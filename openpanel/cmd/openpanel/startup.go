@@ -162,10 +162,37 @@ func flushRedisCache(c *cache.Cache) {
 	log.Printf("BOOTSTRAP - Redis cache cleared: %d key(s) deleted, sessions preserved", deleted)
 }
 
-// caddyCertDirs is where Caddy stores certs, checked in this order
-var caddyCertDirs = []string{
-	"/etc/openpanel/caddy/ssl/custom/",
-	"/etc/openpanel/caddy/ssl/acme-v02.api.letsencrypt.org-directory/",
+// caddySSLDir is where Caddy keeps certificates, a var so tests can point it elsewhere
+var caddySSLDir = "/etc/openpanel/caddy/ssl"
+
+// certCandidates lists the cert/key pairs for domain in lookup order: a custom cert (OpenAdmin's SSL page and
+// `opencli domains-ssl custom` write fullchain.pem/key.pem, older guides <domain>.crt/.key) wins over Let's Encrypt
+func certCandidates(domain string) [][2]string {
+	custom := filepath.Join(caddySSLDir, "custom", domain)
+	le := filepath.Join(caddySSLDir, "acme-v02.api.letsencrypt.org-directory", domain)
+	return [][2]string{
+		{filepath.Join(custom, "fullchain.pem"), filepath.Join(custom, "key.pem")},
+		{filepath.Join(custom, domain+".crt"), filepath.Join(custom, domain+".key")},
+		{filepath.Join(le, domain+".crt"), filepath.Join(le, domain+".key")},
+	}
+}
+
+// findCert returns the first pair from certCandidates where both files exist
+func findCert(domain string) (certFile, keyFile string, ok bool) {
+	if domain == "" {
+		return "", "", false
+	}
+	for _, c := range certCandidates(domain) {
+		if isRegularFile(c[0]) && isRegularFile(c[1]) {
+			return c[0], c[1], true
+		}
+	}
+	return "", "", false
+}
+
+func isRegularFile(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
 }
 
 // opencli runs `opencli <args>` with a 5s timeout; errors are swallowed since callers treat a failed lookup as "not configured", not fatal
@@ -179,24 +206,12 @@ func opencli(args ...string) (string, bool) {
 	return strings.TrimSpace(string(out)), true
 }
 
-// checkSSLExists returns the first non-empty <base>/<domain>/ dir across caddyCertDirs
-func checkSSLExists(domain string) (dir string, ok bool) {
-	for _, base := range caddyCertDirs {
-		certDir := filepath.Join(base, domain)
-		entries, err := os.ReadDir(certDir)
-		if err == nil && len(entries) > 0 {
-			return certDir, true
-		}
-	}
-	return "", false
-}
-
 // tlsCertPaths decides if this server should terminate TLS itself: only when the domain already has a cert and the admin port isn't 443 - falls back to plain HTTP otherwise (no domain, no cert, Caddy on 443, or listenAddr not matching the configured admin port)
-func tlsCertPaths(listenAddr string) (certFile, keyFile string, ok bool) {
+func tlsCertPaths(listenAddr string) (domain, certFile, keyFile string, ok bool) {
 	domain, domainOK := opencli("domain")
 	if !domainOK || domain == "" {
 		log.Printf("BOOTSTRAP - could not determine panel domain (opencli domain failed or empty), running plain HTTP.")
-		return "", "", false
+		return "", "", "", false
 	}
 	port, portOK := opencli("port")
 	if port == "" {
@@ -205,29 +220,18 @@ func tlsCertPaths(listenAddr string) (certFile, keyFile string, ok bool) {
 	}
 	if !strings.HasSuffix(listenAddr, ":"+port) {
 		log.Printf("BOOTSTRAP - listen address %q doesn't match configured admin port %q, running plain HTTP.", listenAddr, port)
-		return "", "", false
+		return "", "", "", false
 	}
 
-	certDir, found := checkSSLExists(domain)
+	if port == "443" {
+		log.Printf("BOOTSTRAP - port is 443: Caddy handles TLS for %q, server runs plain HTTP.", domain)
+		return "", "", "", false
+	}
+	certFile, keyFile, found := findCert(domain)
 	if !found {
 		log.Printf("BOOTSTRAP - no SSL certificate found for %q, running plain HTTP.", domain)
-		return "", "", false
-	}
-	if port == "443" {
-		log.Printf("BOOTSTRAP - domain %q has SSL but port is 443: Caddy handles TLS, server runs plain HTTP.", domain)
-		return "", "", false
-	}
-
-	certFile = filepath.Join(certDir, domain+".crt")
-	keyFile = filepath.Join(certDir, domain+".key")
-	if _, err := os.Stat(certFile); err != nil {
-		log.Printf("BOOTSTRAP - SSL cert file missing for %q (%s): %v, running plain HTTP.", domain, certFile, err)
-		return "", "", false
-	}
-	if _, err := os.Stat(keyFile); err != nil {
-		log.Printf("BOOTSTRAP - SSL key file missing for %q (%s): %v, running plain HTTP.", domain, keyFile, err)
-		return "", "", false
+		return "", "", "", false
 	}
 	log.Printf("BOOTSTRAP - domain %q has SSL, server will terminate TLS directly (cert=%s)", domain, certFile)
-	return certFile, keyFile, true
+	return domain, certFile, keyFile, true
 }

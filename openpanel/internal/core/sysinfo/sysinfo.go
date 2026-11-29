@@ -80,8 +80,9 @@ func GetOpenPanelVersion(ctx context.Context, c *cache.Cache) string {
 func HasSSL(ctx context.Context, c *cache.Cache, hostname string) bool {
 	v, _ := cache.Memoize(ctx, c, "app.has_ssl:"+hostname, 6*time.Minute, func() (bool, error) {
 		acme := "/etc/openpanel/caddy/ssl/acme-v02.api.letsencrypt.org-directory/" + hostname + "/" + hostname + ".crt"
-		custom := "/etc/openpanel/caddy/ssl/custom/" + hostname + "/" + hostname + ".crt"
-		return fileExists(acme) || fileExists(custom), nil
+		// OpenAdmin's SSL page and opencli domains-ssl custom write fullchain.pem, older guides <hostname>.crt
+		custom := "/etc/openpanel/caddy/ssl/custom/" + hostname + "/"
+		return fileExists(acme) || fileExists(custom+"fullchain.pem") || fileExists(custom+hostname+".crt"), nil
 	})
 	return v
 }

@@ -203,7 +203,7 @@ func handleGetTLSAHash(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	customCert := "/etc/openpanel/caddy/ssl/custom/" + domain + "/" + domain + "/fullchain.pem"
+	customCert := "/etc/openpanel/caddy/ssl/custom/" + domain + "/fullchain.pem"
 	leCert := "/etc/openpanel/caddy/ssl/acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt"
 
 	certPath, certType := "", ""

@@ -153,9 +153,9 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	certFile, keyFile, useTLS := tlsCertPaths(listenAddr)
+	panelDomain, certFile, keyFile, useTLS := tlsCertPaths(listenAddr)
 	if useTLS {
-		reloader, err := newCertReloader(certFile, keyFile)
+		reloader, err := newCertReloader(certFile, keyFile, func() (string, string, bool) { return findCert(panelDomain) })
 		if err != nil {
 			log.Printf("BOOTSTRAP - could not load %s: %v, running plain HTTP.", certFile, err)
 			useTLS = false
