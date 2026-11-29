@@ -25,7 +25,7 @@ opencli db-password
 ```
 </details>
 
-Without `--password` a random 32 character password is generated. It changes the password for every `root` and `panel` account in `mysql.user` (all hosts), writes it to `MYSQL_ROOT_PASSWORD` (and `MYSQL_PASSWORD` if present) in `/root/.env`, `/etc/my.cnf` and `/etc/openpanel/mysql/container_my.cnf`, recreates the `openpanel_mysql` container so its environment has the new password, and restarts the `openpanel` container and the `admin` service. If the files can't be written or the panel can't connect with the new password, the previous password is restored. The password is never passed on the command line of `mariadb` or `podman`, so it doesn't show in the process list.
+Without `--password` a random 32 character password is generated. It changes the password for every `root` and `panel` account in `mysql.user` (all hosts), writes it to `MYSQL_ROOT_PASSWORD` (and `MYSQL_PASSWORD` if present) in `/root/.env`, `/etc/my.cnf` and `/etc/openpanel/mysql/container_my.cnf`, recreates the `openpanel_mysql` and `openpanel` containers so the database container's environment has the new password (`openpanel` is created with a dependency on `openpanel_mysql`, so they go together), and restarts the `admin` service. OpenPanel is unavailable for a few seconds while this runs. If the files can't be written or the panel can't connect with the new password, the previous password is restored. The password is never passed on the command line of `mariadb` or `podman`, so it doesn't show in the process list.
 
 Set a specific password, 16-128 characters from `A-Z a-z 0-9 . _ -`:
 
@@ -42,7 +42,7 @@ opencli db-password --password=MyNew.Strong_Password123
 ```
 </details>
 
-Add `--no-restart` to only change the password and the files, without recreating `openpanel_mysql` or restarting OpenPanel and OpenAdmin:
+Add `--no-restart` to only change the password and the files, without recreating the `openpanel_mysql` and `openpanel` containers or restarting OpenAdmin:
 
 ```bash
 opencli db-password --no-restart

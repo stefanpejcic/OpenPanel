@@ -16,7 +16,7 @@ Run as root:
 opencli db-password
 ```
 
-This generates a new random password, sets it for the database users, updates all three files, recreates `openpanel_mysql` and restarts OpenPanel and OpenAdmin. It takes a few seconds. If anything fails, the previous password is restored.
+This generates a new random password, sets it for the database users, updates all three files, recreates the `openpanel_mysql` and `openpanel` containers and restarts OpenAdmin. OpenPanel is unavailable for a few seconds while this runs. If anything fails, the previous password is restored.
 
 To set a specific password instead of a random one:
 
