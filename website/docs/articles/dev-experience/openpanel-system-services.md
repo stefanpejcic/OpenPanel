@@ -73,6 +73,11 @@ MYSQL_RAM="0.5g"
 MYSQL_CPUS="1.0"
 ```
 
+`MARIADB_VERSION` sets the MariaDB image tag, new installs use `11.4`. Servers installed before 2.0.32 have `image: mariadb:10-focal` in `/root/docker-compose.yml` instead. Back up the `mysql` volume before raising the version, the data directory is upgraded on the first start (`MARIADB_AUTO_UPGRADE`) and can't go back to an older version:
+```
+MARIADB_VERSION="11.4"
+```
+
 `MYSQL_ROOT_PASSWORD` stores the random mysql root password:
 ```
 MYSQL_ROOT_PASSWORD=
