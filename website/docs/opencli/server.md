@@ -12,6 +12,8 @@ Reads configuration: [`logrotate_enable`](/docs/opencli/config/#logrotate_enable
 
 When the distribution already rotates syslog (`/etc/logrotate.d/rsyslog` on Ubuntu and Debian), it adds `maxsize` with the `logrotate_size_limit` value to that file, so syslog is rotated as soon as it grows past the limit instead of once a week. It also makes `/etc/logrotate.d/lfd` (installed by CSF) not group-writable, otherwise logrotate skips it and every run fails.
 
+It also makes `/var/log/openpanel/updates/` and the update logs in it readable only by root, and masks passwords, secrets and tokens that older updates wrote to them.
+
 If journald has no `SystemMaxUse` set, it limits the journal to 1G with `/etc/systemd/journald.conf.d/openpanel.conf`, since container output is stored there too.
 
 ```bash

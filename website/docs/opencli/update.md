@@ -57,6 +57,8 @@ opencli update
 ```
 </details>
 
+Update logs are written to `/var/log/openpanel/updates/<version>.log`. The directory and files are readable only by root, and passwords, secrets and tokens in the output (like `MYSQL_ROOT_PASSWORD=` in the `podman run` lines of recreated containers) are written as `***`. Each update, and `opencli server-logrotate`, also masks them in older logs and makes those root-only.
+
 Add `--no-restart` to install the update without restarting the `openpanel` container and the `admin` service. The new versions are applied on their next restart, and `/root/openpanel_restart_needed` and `/root/openadmin_restart_needed` are created so OpenAdmin shows that a restart is needed:
 ```bash
 opencli update --force --no-restart
