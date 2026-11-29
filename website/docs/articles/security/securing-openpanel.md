@@ -13,6 +13,7 @@ For Server Administrators (OpenAdmin):
 - [Change OpenPanel or OpenAdmin ports](/docs/admin/settings/general/#ports)
 - [Restrict access to OpenAdmin](/docs/articles/dev-experience/limit_access_to_openadmin/)
 - [Check passwords against weakpass.com lists](/docs/admin/settings/openpanel/#passwords)
+- [Change the OpenPanel database password](/docs/articles/security/rotate-openpanel-database-password/)
 - [Enable Two-factor authentication for OpenAdmin](/docs/admin/security/2fa/)
 - [Log in to OpenAdmin with Passkeys](/docs/admin/security/passkeys/)
 - [Changing the OpenPanel Administrator Username](/docs/admin/accounts/administrators/#create-new-admin)

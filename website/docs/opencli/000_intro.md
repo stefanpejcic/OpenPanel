@@ -62,6 +62,10 @@ opencli config
 Description: Get or update a value in the OpenPanel configuration file.
 Usage: opencli config <get|update> <setting_name> [new_value]
 ------------------------
+opencli db-password
+Description: Change the password of the OpenPanel database (root and panel users in openpanel_mysql).
+Usage: opencli db-password [--password=<NEW_PASSWORD>] [--no-restart]
+------------------------
 opencli docker
 Description: Open an interactive shell inside a system or user container, picking the user and container via fzf if not given.
 Usage: opencli docker [<user> [<container>]]
