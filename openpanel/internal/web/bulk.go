@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -23,14 +24,15 @@ import (
 
 // BulkAction is one button in the shared bulk-actions bar (partials/_bulk.html)
 type BulkAction struct {
-	Key     string
-	Label   string
-	Confirm string // question shown before running it
-	Danger  bool
-	Input   *BulkInput // asks for a value on confirm, e.g. a new CPU limit
-	Feature string     // only offered when the user has this feature
-	Icon    string     // bootstrap icon class, falls back to bulkIcons by Key
-	Client  bool       // runs in the browser, the page listens for the bulk-<Key> window event instead of a POST
+	Key      string
+	Label    string
+	Confirm  string // question shown before running it
+	Danger   bool
+	Input    *BulkInput // asks for a value on confirm, e.g. a new CPU limit
+	Feature  string     // only offered when the user has this feature
+	Features []string   // only offered when the user has at least one of these
+	Icon     string     // bootstrap icon class, falls back to bulkIcons by Key
+	Client   bool       // runs in the browser, the page listens for the bulk-<Key> window event instead of a POST
 }
 
 // bulkIcons is what the bar shows instead of the label on small screens
@@ -447,9 +449,13 @@ func AllowedBulkActions(a *appctx.App, r *http.Request, actions []BulkAction) []
 	}
 	out := actions[:0:0]
 	for _, act := range actions {
-		if act.Feature == "" || allowed[act.Feature] {
-			out = append(out, act)
+		if act.Feature != "" && !allowed[act.Feature] {
+			continue
 		}
+		if len(act.Features) > 0 && !slices.ContainsFunc(act.Features, func(f string) bool { return allowed[f] }) {
+			continue
+		}
+		out = append(out, act)
 	}
 	return out
 }

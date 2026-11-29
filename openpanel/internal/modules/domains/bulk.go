@@ -8,6 +8,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -26,7 +27,7 @@ func domainsBulkActions(t i18n.Translator, phpVersions []string) []web.BulkActio
 			Input: &web.BulkInput{Type: "select", Options: []web.BulkOption{{Value: "On", Label: t.Get("On")}, {Value: "Off", Label: t.Get("Off")}}}},
 		{Key: "cloudflare", Label: t.Get("Cloudflare"), Confirm: t.Get("Cloudflare-only access for the selected domains, restricted domains not proxied through Cloudflare return 403 to visitors:"),
 			Input: &web.BulkInput{Type: "select", Options: []web.BulkOption{{Value: "enable", Label: t.Get("Restrict to Cloudflare")}, {Value: "disable", Label: t.Get("Unrestrict")}}}},
-		{Key: "purge", Label: t.Get("Purge cache"), Confirm: t.Get("Purge the server cache for the selected domains?")},
+		{Key: "purge", Label: t.Get("Purge cache"), Confirm: t.Get("Purge the server cache for the selected domains?"), Features: cache.PurgeFeatures},
 		{Key: "delete", Label: t.Get("Delete"), Confirm: t.Get("Permanently delete the selected domains, including their websites, files and DNS zones? This cannot be undone."), Danger: true},
 	}
 }

@@ -176,6 +176,9 @@ func skipped(name, reason string) PurgeLayer {
 	return PurgeLayer{Name: name, State: PurgeSkipped, Detail: reason}
 }
 
+// PurgeFeatures are the modules whose caches a purge clears, the user needs at least one of them to see it
+var PurgeFeatures = []string{"varnish", "php", "wordpress"}
+
 // PurgeDomain clears the server-side caches the panel runs for one domain: its Varnish objects, its scripts in OPcache and the object cache of WordPress sites on it. The caller checks ownership first.
 func PurgeDomain(ctx context.Context, a *appctx.App, userContext, domain string) (PurgeResult, error) {
 	res := PurgeResult{Domain: domain}

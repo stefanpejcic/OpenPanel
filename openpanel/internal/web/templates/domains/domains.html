@@ -297,6 +297,7 @@
                     <button role="menuitem" type="submit" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-cloud-line text-base leading-none text-gray-500" aria-hidden="true"></i>{{if $domain.Cloudflare}}{{$root.T.Get "Remove Cloudflare restriction"}}{{else}}{{$root.T.Get "Restrict to Cloudflare"}}{{end}}</button>
                 </form>
             </li>
+            {{if or $root.UserAllowed.varnish $root.UserAllowed.php $root.UserAllowed.wordpress}}
             <li>
                 <form method="post" action="/domains/purge-cache">
                     <input type="hidden" name="csrf_token" value="{{$root.CSRFToken}}"/>
@@ -304,6 +305,7 @@
                     <button role="menuitem" type="submit" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-eraser-line text-base leading-none text-gray-500" aria-hidden="true"></i>{{$root.T.Get "Purge cache"}}</button>
                 </form>
             </li>
+            {{end}}
             {{if $root.UserAllowed.docroot}}
             <li><a role="menuitem" href="/domains/docroot?domain_name={{$domain.DomainURL}}" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-folder-line text-base leading-none text-gray-500" aria-hidden="true"></i>{{$root.T.Get "Change docroot"}}</a></li>
             {{end}}

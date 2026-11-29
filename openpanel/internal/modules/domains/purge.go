@@ -2,6 +2,7 @@ package domains
 
 import (
 	"net/http"
+	"slices"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
@@ -11,6 +12,16 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
+
+// canPurgeCache is the same rule as the menu item, a user without varnish, php or wordpress has nothing to purge
+func canPurgeCache(a *appctx.App, r *http.Request, userID int) bool {
+	injected, err := a.InjectData(r.Context(), userID)
+	if err != nil {
+		return false
+	}
+	list, _ := injected["user_allowed"].([]string)
+	return slices.ContainsFunc(list, func(f string) bool { return slices.Contains(cache.PurgeFeatures, f) })
+}
 
 // purgeDomainCache runs the purge for a domain the caller already checked and writes the activity log line
 func purgeDomainCache(a *appctx.App, r *http.Request, userID int, domain, via string) (cache.PurgeResult, error) {
@@ -45,6 +56,10 @@ func handleDomainPurgeCache(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		http.Error(w, "You do not own this domain.", http.StatusForbidden)
 		return
 	}
+	if !canPurgeCache(a, r, userID) {
+		http.Error(w, "Purging the cache is not available on your plan.", http.StatusForbidden)
+		return
+	}
 
 	res, err := purgeDomainCache(a, r, userID, domainName, "")
 	if err != nil {
@@ -63,6 +78,10 @@ func apiDomainsPurgeCache(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	}
 	if strings.HasSuffix(domain, ".onion") {
 		writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "Not available for .onion domains."})
+		return
+	}
+	if !canPurgeCache(a, r, userID) {
+		writeAPIDomainsJSON(w, http.StatusForbidden, map[string]string{"error": "Purging the cache is not available on your plan."})
 		return
 	}
 	res, err := purgeDomainCache(a, r, userID, domain, " via API")
