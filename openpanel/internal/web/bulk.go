@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -23,14 +24,15 @@ import (
 
 // BulkAction is one button in the shared bulk-actions bar (partials/_bulk.html)
 type BulkAction struct {
-	Key     string
-	Label   string
-	Confirm string // question shown before running it
-	Danger  bool
-	Input   *BulkInput // asks for a value on confirm, e.g. a new CPU limit
-	Feature string     // only offered when the user has this feature
-	Icon    string     // bootstrap icon class, falls back to bulkIcons by Key
-	Client  bool       // runs in the browser, the page listens for the bulk-<Key> window event instead of a POST
+	Key      string
+	Label    string
+	Confirm  string // question shown before running it
+	Danger   bool
+	Input    *BulkInput // asks for a value on confirm, e.g. a new CPU limit
+	Feature  string     // only offered when the user has this feature
+	Features []string   // only offered when the user has at least one of these
+	Icon     string     // bootstrap icon class, falls back to bulkIcons by Key
+	Client   bool       // runs in the browser, the page listens for the bulk-<Key> window event instead of a POST
 }
 
 // bulkIcons is what the bar shows instead of the label on small screens
@@ -43,7 +45,7 @@ var bulkIcons = map[string]string{
 	"redirect": "bi-signpost-split", "unredirect": "bi-signpost", "ttl": "bi-clock", "schedule": "bi-calendar-event",
 	"overlap_on": "bi-layers", "overlap_off": "bi-layers-half", "waf": "bi-shield-check", "set_level": "bi-sliders",
 	"apply_profile": "bi-ui-checks", "cloudflare": "bi-cloud", "safe": "bi-check2-circle", "repair": "bi-wrench",
-	"optimize": "bi-speedometer2", "version": "bi-tag", "php": "bi-filetype-php", "path": "bi-folder", "container": "bi-box",
+	"optimize": "bi-speedometer2", "purge": "bi-eraser", "version": "bi-tag", "php": "bi-filetype-php", "path": "bi-folder", "container": "bi-box",
 	"detach": "bi-plug", "cpu": "bi-cpu", "ram": "bi-memory", "pids": "bi-list-ol", "quota": "bi-hdd", "add_target": "bi-plus-circle",
 }
 
@@ -57,7 +59,7 @@ var plannerBulkIcons = map[string]string{
 	"redirect": "ri-signpost-line", "unredirect": "ri-signpost-line", "ttl": "ri-time-line", "schedule": "ri-calendar-event-line",
 	"overlap_on": "ri-stack-line", "overlap_off": "ri-stack-line", "waf": "ri-shield-check-line", "set_level": "ri-equalizer-line",
 	"apply_profile": "ri-list-check-3", "cloudflare": "ri-cloud-line", "safe": "ri-checkbox-circle-line", "repair": "ri-tools-line",
-	"optimize": "ri-dashboard-3-line", "version": "ri-price-tag-3-line", "php": "ri-code-s-slash-line", "path": "ri-folder-line", "container": "ri-box-3-line",
+	"optimize": "ri-dashboard-3-line", "purge": "ri-eraser-line", "version": "ri-price-tag-3-line", "php": "ri-code-s-slash-line", "path": "ri-folder-line", "container": "ri-box-3-line",
 	"detach": "ri-plug-line", "cpu": "ri-cpu-line", "ram": "ri-ram-2-line", "pids": "ri-list-ordered", "quota": "ri-hard-drive-3-line", "add_target": "ri-add-circle-line",
 }
 
@@ -447,9 +449,13 @@ func AllowedBulkActions(a *appctx.App, r *http.Request, actions []BulkAction) []
 	}
 	out := actions[:0:0]
 	for _, act := range actions {
-		if act.Feature == "" || allowed[act.Feature] {
-			out = append(out, act)
+		if act.Feature != "" && !allowed[act.Feature] {
+			continue
 		}
+		if len(act.Features) > 0 && !slices.ContainsFunc(act.Features, func(f string) bool { return allowed[f] }) {
+			continue
+		}
+		out = append(out, act)
 	}
 	return out
 }
