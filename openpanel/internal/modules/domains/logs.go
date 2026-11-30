@@ -139,6 +139,34 @@ func accessLogPath(domain string) (string, bool) {
 	return filepath.ToSlash(p), true
 }
 
+// logDay is the ?day= value: "" for the current access.log, "previous" for access.log.1,
+// logrotate moves the log aside every night (copytruncate + delaycompress, so .1 stays plain text)
+func logDay(q url.Values) string {
+	if q.Get("day") == "previous" {
+		return "previous"
+	}
+	return ""
+}
+
+// accessLogFile is the current log, or the one rotated out last night for day "previous"
+func accessLogFile(domain, day string) (string, bool) {
+	p, ok := accessLogPath(domain)
+	if ok && day == "previous" {
+		p += ".1"
+	}
+	return p, ok
+}
+
+// logPeriod is the first and last request in the log as "Nov 29 00:00 – Nov 29 23:53 UTC", entries are newest first
+func logPeriod(entries []AccessLogEntry) string {
+	if len(entries) == 0 {
+		return ""
+	}
+	at := func(ts float64) time.Time { return time.Unix(int64(ts), 0).UTC() }
+	first, last := at(entries[len(entries)-1].TS), at(entries[0].TS)
+	return first.Format("Jan 2 15:04") + " – " + last.Format("Jan 2 15:04") + " UTC"
+}
+
 func humanBytes(n int) string {
 	switch {
 	case n < 1000:
@@ -270,7 +298,8 @@ func handleViewDomainAccessLog(a *appctx.App, w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	logFilePath, ok := accessLogPath(domainName)
+	day := logDay(r.URL.Query())
+	logFilePath, ok := accessLogFile(domainName, day)
 	if !ok {
 		http.Error(w, "Invalid domain.", http.StatusBadRequest)
 		return
@@ -278,14 +307,21 @@ func handleViewDomainAccessLog(a *appctx.App, w http.ResponseWriter, r *http.Req
 	domainsList, _ := a.AllDomainsForUser(ctx, userID)
 	files := domainLogFiles(domainsList)
 	content, err := tenantfs.ReadFile(logFilePath)
-	if err != nil {
+	if err != nil && day == "" {
 		renderDomainLogsSelectPage(a, w, r, files, domainName)
 		return
 	}
+	// no access.log.1 yet (new domain, or nothing logged yesterday) is an empty previous log, not a missing domain
 
 	data := buildDomainLogsData(domainName, parseAccessLog(string(content)), r.URL.Query(),
 		web.AtoiDefault(a.Config.Get("domain_log_per_page", "1000"), 1000),
 		web.AtoiDefault(a.Config.Get("domain_log_max_for_show_all", "10000"), 10000))
+	data.Day, data.LogFile = day, logFilePath
+	if prev, ok := accessLogFile(domainName, "previous"); ok {
+		if info, err := tenantfs.Stat(prev); err == nil && info.Size() > 0 {
+			data.HasPrevious = true
+		}
+	}
 	renderDomainLogsPage(a, w, r, data, files)
 }
 
@@ -301,6 +337,7 @@ func buildDomainLogsData(domain string, entries []AccessLogEntry, params url.Val
 	if params.Get("view") == "raw" {
 		d.View = "raw"
 	}
+	d.Day = logDay(params)
 	q := strings.ToLower(d.Search)
 	var matched []AccessLogEntry
 	for _, e := range entries {
@@ -316,6 +353,7 @@ func buildDomainLogsData(domain string, entries []AccessLogEntry, params url.Val
 		}
 	}
 	d.Matched = len(matched)
+	d.Period = logPeriod(entries)
 
 	if perPage < 1 {
 		perPage = 1000
@@ -338,7 +376,8 @@ func buildDomainLogsData(domain string, entries []AccessLogEntry, params url.Val
 func handleDownloadDomainAccessLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domainName := r.PathValue("domain_name")
-	p, ok := accessLogPath(domainName)
+	day := logDay(r.URL.Query())
+	p, ok := accessLogFile(domainName, day)
 	if !ok {
 		http.Error(w, "Invalid domain.", http.StatusBadRequest)
 		return
@@ -354,7 +393,7 @@ func handleDownloadDomainAccessLog(a *appctx.App, w http.ResponseWriter, r *http
 	}
 	defer f.Close()
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+domainName+`-access.log"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="`+domainName+`-access.log`+map[string]string{"previous": ".1"}[day]+`"`)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	if info, err := f.Stat(); err == nil {
 		w.Header().Set("Content-Length", strconv.FormatInt(info.Size(), 10))
