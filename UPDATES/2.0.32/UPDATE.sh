@@ -213,3 +213,132 @@ for name, svc in services.items():
         print(f"Warning: {ctx}'s container {name} is on the socket-proxy network, only cron and backup should be. Remove it from that network in {path}.")
 PY
 done
+
+# Varnish: varnish:stable is 9.1 now, which runs as user varnish and can't write its VCL, and rejects "return (miss)" in vcl_hit
+# the container restarts in a loop and port 80 of the account answers 502 (https://github.com/stefanpejcic/OpenPanel/issues/1403)
+# the templates for new accounts and the files of existing accounts get the fix, Varnish is only recreated where it's on and not answering
+
+# adds "user: root" under the image of the varnish service, checked with the yaml parser, prints "added", "present" or "skip"
+varnish_user() {
+    python3 - "$1" "$2" <<'PY' 2>/dev/null || echo skip
+import re, sys, yaml
+path, out = sys.argv[1], sys.argv[2]
+text = open(path).read()
+def services(t):
+    return (yaml.safe_load(t) or {}).get("services") or {}
+try:
+    old = services(text)
+except Exception:
+    print("skip"); sys.exit()
+svc = old.get("varnish")
+# no varnish service, another image or a user set by the admin: nothing to do
+if not isinstance(svc, dict) or not str(svc.get("image", "")).startswith("varnish:") or "user" in svc:
+    print("present"); sys.exit()
+lines = text.split("\n")
+ind = lambda l: len(l) - len(l.lstrip())
+skip = lambda l: not l.strip() or l.lstrip().startswith("#")
+top = [i for i, l in enumerate(lines) if re.match(r"^services:\s*$", l)]
+if len(top) != 1:
+    print("skip"); sys.exit()
+first = next((j for j in range(top[0] + 1, len(lines)) if not skip(lines[j])), None)
+if first is None:
+    print("skip"); sys.exit()
+# depends_on can have a varnish: line too, only the one at the service indent counts
+start = [i for i, l in enumerate(lines) if re.match(r"^\s+['\"]?varnish['\"]?:\s*$", l) and ind(l) == ind(lines[first])]
+if len(start) != 1:
+    print("skip"); sys.exit()
+s0 = start[0]
+end = next((j for j in range(s0 + 1, len(lines)) if not skip(lines[j]) and ind(lines[j]) <= ind(lines[s0])), len(lines))
+key = next((j for j in range(s0 + 1, end) if not skip(lines[j])), None)
+if key is None:
+    print("skip"); sys.exit()
+image = [j for j in range(s0 + 1, end) if ind(lines[j]) == ind(lines[key]) and re.match(r"^\s+['\"]?image['\"]?:\s*\S", lines[j])]
+if len(image) != 1:
+    print("skip"); sys.exit()
+pad = " " * ind(lines[image[0]])
+lines[image[0] + 1:image[0] + 1] = [
+    pad + "# newer images run as user varnish, which can't write the VCL, root here is the account's own rootless user",
+    pad + "user: root",
+]
+new = "\n".join(lines)
+# the only difference allowed is the new key
+try:
+    now = services(new)
+    if (now.get("varnish") or {}).pop("user", None) != "root" or now != old:
+        print("skip"); sys.exit()
+except Exception:
+    print("skip"); sys.exit()
+open(out, "w").write(new)
+print("added")
+PY
+}
+
+# patch_varnish_files <docker-compose.yml> <default.vcl>, returns 0 when one of them changed
+# written in place so the files keep their owner, mode and inode (default.vcl is mounted into the container as a single file)
+patch_varnish_files() {
+    local compose="$1" vcl="$2" tmp res changed=1
+    tmp=$(mktemp)
+    if [ -f "$compose" ] && [ ! -L "$compose" ]; then
+        res=$(varnish_user "$compose" "$tmp")
+        case "$res" in
+            added)
+                cat "$tmp" > "$compose"
+                changed=0 ;;
+            present) ;;
+            *) echo "Could not add 'user: root' to the varnish service in $compose (custom setup?), left as it is." ;;
+        esac
+    fi
+    if [ -f "$vcl" ] && [ ! -L "$vcl" ] && grep -qE '^[[:space:]]*return[[:space:]]*\([[:space:]]*miss[[:space:]]*\)[[:space:]]*;' "$vcl"; then
+        if sed -E 's/^([[:space:]]*)return[[:space:]]*\([[:space:]]*miss[[:space:]]*\)[[:space:]]*;.*$/\1return (pass);/' "$vcl" > "$tmp" && [ -s "$tmp" ]; then
+            cat "$tmp" > "$vcl"
+            changed=0
+        fi
+    fi
+    rm -f "$tmp"
+    return $changed
+}
+
+# podman against the account's own socket: vpod <seconds> <podman args>
+vpod() {
+    local t="$1"; shift
+    CONTAINER_HOST="unix://$sock" timeout "$t" podman --remote "$@" </dev/null
+}
+varnish_answers() {
+    vpod 20 exec varnish varnishadm ping 2>/dev/null | grep -q PONG
+}
+
+if patch_varnish_files /etc/openpanel/docker/compose/1.0/docker-compose.yml /etc/openpanel/varnish/default.vcl; then
+    echo "Fixed the Varnish service in the templates for new accounts"
+fi
+
+for f in /home/*/docker-compose.yml; do
+    [ -f "$f" ] || continue
+    home_dir=$(dirname "$f")
+    ctx=$(basename "$home_dir")
+    [ -f "$home_dir/.env" ] || continue
+    patch_varnish_files "$f" "$home_dir/default.vcl" && echo "Fixed the Varnish files of $ctx"
+    # PROXY_HTTP_PORT is on in .env for as long as Varnish is enabled for the account
+    grep -qE '^[[:space:]]*PROXY_HTTP_PORT=' "$home_dir/.env" || continue
+    sock="/run/user/$(stat -c '%u' "$home_dir" 2>/dev/null)/podman/podman.sock"
+    [ -S "$sock" ] || continue
+    # a Varnish that answers is left running, also one on an older image that never had the problem
+    varnish_answers && continue
+    # it resolves the webserver when it starts, without one it would only restart in a loop again
+    ws=$(grep -E '^WEB_SERVER=' "$home_dir/.env" | tail -n 1 | cut -d= -f2- | tr -d "\"' \r")
+    if [ -z "$ws" ] || [ "$(vpod 20 inspect -f '{{.State.Running}}' "$ws" 2>/dev/null)" != true ]; then
+        echo "Varnish is on for $ctx but its webserver isn't running, Varnish was left as it is."
+        continue
+    fi
+    vpod 60 rm -f varnish >/dev/null 2>&1
+    (cd "$home_dir" && CONTAINER_HOST="unix://$sock" timeout 120 podman-compose up -d --no-deps varnish) >/dev/null 2>&1 </dev/null
+    ok=0
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 3
+        if varnish_answers; then ok=1; break; fi
+    done
+    if [ "$ok" = 1 ]; then
+        echo "Varnish for $ctx is running again"
+    else
+        echo "Varnish for $ctx still doesn't start, turn it off for the account or check: CONTAINER_HOST=unix://$sock podman --remote logs --tail 20 varnish"
+    fi
+done
