@@ -294,3 +294,42 @@ for f in /home/*/docker-compose.yml; do
         echo "varnish for $ctx does not stay up after the change, see its logs with: podman logs varnish as $ctx (previous files: $f.bak-2.0.32, $vcl.bak-2.0.32)"
     fi
 done
+
+# backups: offen/docker-volume-backup v2.51.0 uploads archives smaller than AWS_PART_SIZE to S3 instead of failing, and uploads faster (#1301)
+# v2 is a moving tag, every account that has the image pulls it again into its own rootless store and a running, idle backup container is recreated on it
+# a backup container that isn't running needs nothing more, activating it is a compose up that creates it from the pulled image
+BACKUP_IMAGE=docker.io/offen/docker-volume-backup:v2
+BACKUP_LOCK=/var/run/lock/dockervolumebackup.lock
+bpod() {
+    local t="$1"; shift
+    CONTAINER_HOST="$bsock" timeout "$t" podman --remote "$@" </dev/null
+}
+for f in /home/*/docker-compose.yml; do
+    [ -f "$f" ] || continue
+    grep -qE '^\s+image: *(docker\.io/)?offen/docker-volume-backup:v2\s*$' "$f" || continue
+    home_dir=$(dirname "$f")
+    ctx=$(basename "$home_dir")
+    bsock="unix:///run/user/$(stat -c '%u' "$home_dir" 2>/dev/null)/podman/podman.sock"
+    [ -S "${bsock#unix://}" ] || continue
+    # an account that never ran a backup doesn't have the image, it pulls the current one when it does
+    bpod 30 image exists "$BACKUP_IMAGE" || continue
+    if ! bpod 300 pull -q "$BACKUP_IMAGE" >/dev/null 2>&1; then
+        echo "Could not pull $BACKUP_IMAGE for $ctx, run this update again later."
+        continue
+    fi
+    [ "$(bpod 20 inspect -f '{{.State.Running}}' backup 2>/dev/null)" = true ] || continue
+    new_id=$(bpod 20 image inspect -f '{{.Id}}' "$BACKUP_IMAGE" 2>/dev/null)
+    [ -n "$new_id" ] && [ "$(bpod 20 inspect -f '{{.Image}}' backup 2>/dev/null)" != "$new_id" ] || continue
+    # same check as the panel: the lock file stays after every run, only a held lock means a backup is in progress
+    if bpod 20 exec backup sh -c "test -f $BACKUP_LOCK && ! flock -n $BACKUP_LOCK true" >/dev/null 2>&1; then
+        echo "A backup is running for $ctx, its backup container stays on the old image until it's restarted. Run this update again when the backup is done."
+        continue
+    fi
+    bpod 30 rm -f backup >/dev/null 2>&1
+    (cd "$home_dir" && CONTAINER_HOST="$bsock" timeout 120 podman-compose up -d --no-deps backup) >/dev/null 2>&1 </dev/null
+    if [ "$(bpod 20 inspect -f '{{.Image}}' backup 2>/dev/null)" = "$new_id" ]; then
+        echo "Updated the backup container for $ctx"
+    else
+        echo "The backup container for $ctx didn't come back after the image update, start it with: cd $home_dir && podman-compose up -d --no-deps backup (as $ctx)"
+    fi
+done
