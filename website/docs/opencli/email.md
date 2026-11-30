@@ -1000,6 +1000,97 @@ Most mail to made-up addresses is spam with a forged sender. Two kinds of defaul
 - An address outside this server, or an alias that forwards outside. The receiver may refuse the forwarded spam. With SRS, which `opencli domain set` turns on when the panel uses a hostname, it passes SPF, but the forged sender has no DKIM signature, so DMARC still fails. Without SRS, SPF fails too.
 - A full mailbox. The quota check at RCPT sees only the made-up address, which has no mailbox, so the mail is refused only after it has been accepted.
 
+## Outgoing port 25 block
+
+Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > Firewall. New installs have it on.
+
+Show whether the block is on:
+```bash
+opencli email-smtp-block
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block
+Outgoing port 25 block: on
+Blocked ports:          25
+Allowed accounts:       none
+Allowed groups:         mail, mailman
+```
+</details>
+
+The same as JSON:
+```bash
+opencli email-smtp-block status --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block status --json
+{"enabled":true,"ports":"25","allow_users":[],"allow_groups":["mail","mailman"]}
+```
+</details>
+
+Turn it on or off:
+```bash
+opencli email-smtp-block on
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block on
+Outgoing port 25 is now blocked for every account. Websites can still send through the OpenPanel mail server, and on ports 465 and 587.
+```
+</details>
+
+```bash
+opencli email-smtp-block off
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block off
+Outgoing port 25 is no longer blocked.
+```
+</details>
+
+Let one account connect to port 25 while the block is on, for a site that sends through an outside service on port 25, and take it off the list again:
+```bash
+opencli email-smtp-block allow stefan
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block allow stefan
+'stefan' can connect to port 25 while the block is on.
+```
+</details>
+
+```bash
+opencli email-smtp-block remove stefan
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block remove stefan
+'stefan' is blocked like the other accounts again.
+```
+</details>
+
+The settings are `SMTP_BLOCK`, `SMTP_PORTS` and `SMTP_ALLOWUSER` in `/etc/csf/csf.conf`, and every change restarts CSF with `csf -r`. Blocked attempts are logged by the kernel as `*TCP_OUT Blocked*` with the account's `UID`.
+
 ## Manage
 
 Run a command inside the mailserver container:

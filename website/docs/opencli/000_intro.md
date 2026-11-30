@@ -198,6 +198,10 @@ opencli email-setup
 Description: Setup email addresses, forwarders, filters..
 Usage: opencli email-setup <COMMAND> <ATTRIBUTES>
 ------------------------
+opencli email-smtp-block
+Description: Block websites from sending mail straight to other mail servers on port 25
+Usage: opencli email-smtp-block [status|on|off|allow <user>|remove <user>] [--json]
+------------------------
 opencli email-usage
 Description: Refresh the cached email accounts and quota usage file for users.
 Usage: opencli email-usage <USERNAME|--all>
