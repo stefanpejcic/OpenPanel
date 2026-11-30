@@ -215,68 +215,102 @@ PY
 done
 
 # varnish: the stable image runs as user varnish since 9.x, which can't write /etc/varnish/default.vcl, so varnish exits and sites behind it get 502 (#1403)
-# the compose template got user: root (root of the account's rootless user), existing accounts get it here and a varnish that was set up is recreated
-varnish_user_root() {
-    python3 - "$1" <<'PY' 2>/dev/null || echo skip
-import re, sys, yaml
-path = sys.argv[1]
-text = open(path).read()
-def svc(t):
-    return ((yaml.safe_load(t) or {}).get("services") or {}).get("varnish")
+# existing accounts and the templates for new accounts get user: root (root of the account's rootless user), and a varnish that was set up is recreated
+# the files are in the account's home, so each one is opened once with O_NOFOLLOW and read, backed up and rewritten through that fd:
+# a symlink an account puts in place of the file or of its .bak-2.0.32 can't make root read or write another file
+# varnish_fix <compose|vcl> <file> prints "added", "present", "none" or "skip"
+varnish_fix() {
+    python3 - "$1" "$2" <<'PY' 2>/dev/null || echo skip
+import os, re, stat, sys, yaml
+kind, path = sys.argv[1], sys.argv[2]
+def done(s):
+    print(s); sys.exit()
 try:
-    v = svc(text)
-except Exception:
-    print("skip"); sys.exit()
-if not isinstance(v, dict):
-    print("none"); sys.exit()
-if "user" in v:
-    print("present"); sys.exit()
-lines = text.split("\n")
-ind = lambda l: len(l) - len(l.lstrip())
-start = [i for i, l in enumerate(lines) if re.match(r"^\s+varnish:\s*$", l)]
-img = [i for s in start for i in range(s + 1, len(lines))
-       if re.match(r"^\s+image:\s*['\"]?varnish:", lines[i]) and ind(lines[i]) > ind(lines[s])
-       and all(not lines[k].strip() or lines[k].lstrip().startswith("#") or ind(lines[k]) > ind(lines[s]) for k in range(s + 1, i))]
-if len(img) != 1:
-    print("skip"); sys.exit()
-i = img[0]
-lines.insert(i + 1, " " * ind(lines[i]) + "user: root")
-new = "\n".join(lines)
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+except FileNotFoundError:
+    done("none")
+except OSError:
+    done("skip")
+f = os.fdopen(fd, "r+b")
+st = os.fstat(fd)
+if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+    done("skip")
+data = f.read()
+text = data.decode()
+if kind == "vcl":
+    # the old template had return (miss) in vcl_hit, which current Varnish doesn't compile
+    new = re.sub(r"return[ \t]*\([ \t]*miss[ \t]*\)[ \t]*;.*", "return (pass);  # past ttl and grace, fetch from the backend", text)
+    if new == text:
+        done("present")
+else:
+    def svc(t):
+        return ((yaml.safe_load(t) or {}).get("services") or {}).get("varnish")
+    try:
+        v = svc(text)
+    except Exception:
+        done("skip")
+    if not isinstance(v, dict):
+        done("none")
+    if "user" in v:
+        done("present")
+    lines = text.split("\n")
+    ind = lambda l: len(l) - len(l.lstrip())
+    start = [i for i, l in enumerate(lines) if re.match(r"^\s+varnish:\s*$", l)]
+    img = [i for s in start for i in range(s + 1, len(lines))
+           if re.match(r"^\s+image:\s*['\"]?varnish:", lines[i]) and ind(lines[i]) > ind(lines[s])
+           and all(not lines[k].strip() or lines[k].lstrip().startswith("#") or ind(lines[k]) > ind(lines[s]) for k in range(s + 1, i))]
+    if len(img) != 1:
+        done("skip")
+    i = img[0]
+    lines.insert(i + 1, " " * ind(lines[i]) + "user: root")
+    new = "\n".join(lines)
+    try:
+        if (svc(new) or {}).get("user") != "root":
+            done("skip")
+    except Exception:
+        done("skip")
+# the copy from the first run is kept, O_EXCL also refuses a symlink left under that name
 try:
-    if (svc(new) or {}).get("user") != "root":
-        print("skip"); sys.exit()
-except Exception:
-    print("skip"); sys.exit()
-open(path + ".op-2032v", "w").write(new)
+    b = os.open(path + ".bak-2.0.32", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+except FileExistsError:
+    b = None
+if b is not None:
+    with os.fdopen(b, "wb") as bf:
+        bf.write(data)
+        os.fchown(b, st.st_uid, st.st_gid)
+        os.fchmod(b, stat.S_IMODE(st.st_mode))
+# in place: the file keeps its owner and mode, and default.vcl is bind mounted into varnish
+f.seek(0)
+f.truncate()
+f.write(new.encode())
+f.close()
 print("added")
 PY
 }
+
+# new accounts are copied from these and the update doesn't download them again
+[ "$(varnish_fix compose /etc/openpanel/docker/compose/1.0/docker-compose.yml)" = added ] && echo "Set user: root for varnish in the compose template for new accounts"
+[ "$(varnish_fix vcl /etc/openpanel/varnish/default.vcl)" = added ] && echo "Replaced return (miss) in /etc/openpanel/varnish/default.vcl"
 
 for f in /home/*/docker-compose.yml; do
     [ -f "$f" ] || continue
     ctx=$(basename "$(dirname "$f")")
     changed=0
-    case "$(varnish_user_root "$f")" in
+    case "$(varnish_fix compose "$f")" in
         added)
-            [ -f "$f.bak-2.0.32" ] || cp -p "$f" "$f.bak-2.0.32"
-            cat "$f.op-2032v" > "$f"
-            rm -f "$f.op-2032v"
             echo "Set user: root for varnish in $f"
             changed=1 ;;
         skip)
-            rm -f "$f.op-2032v"
             echo "Could not set user: root for varnish in $f, add it under the varnish service by hand if Varnish Caching is used." ;;
     esac
-    # the old template had return (miss) in vcl_hit, which current Varnish doesn't compile; in place since the file is bind mounted into varnish
     vcl="$(dirname "$f")/default.vcl"
-    if [ -f "$vcl" ] && grep -qE 'return[[:space:]]*\([[:space:]]*miss[[:space:]]*\)' "$vcl"; then
-        cp -p "$vcl" "$vcl.bak-2.0.32"
-        vtmp=$(mktemp)
-        sed -E 's/return[[:space:]]*\([[:space:]]*miss[[:space:]]*\)[[:space:]]*;.*/return (pass);  # past ttl and grace, fetch from the backend/' "$vcl" > "$vtmp" && cat "$vtmp" > "$vcl"
-        rm -f "$vtmp"
-        echo "Replaced return (miss) in $vcl"
-        changed=1
-    fi
+    case "$(varnish_fix vcl "$vcl")" in
+        added)
+            echo "Replaced return (miss) in $vcl"
+            changed=1 ;;
+        skip)
+            echo "Could not check $vcl for return (miss), replace it with return (pass) by hand if Varnish Caching is used." ;;
+    esac
     [ "$changed" = 1 ] || continue
     uid=$(id -u "$ctx" 2>/dev/null) || continue
     sock="unix:///run/user/$uid/podman/podman.sock"
