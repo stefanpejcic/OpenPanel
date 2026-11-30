@@ -6,6 +6,7 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
+    ["2.0.32", "Real-time malware scanning", "Uploaded and changed website files are scanned within seconds by ImunifyAV, ClamAV or maldet, and infected ones are quarantined."],
     ["2.0.32", "Golub webmail", "A fast, privacy-first webmail you can switch to from Roundcube, with the same one-click login from OpenPanel."],
     ["2.0.28", "OpenCLI rewritten in Go", "Every opencli command in one binary, about 2x faster with the same commands and output."],
     ["2.0.28", "PHP 8.6 and user panel themes", "PHP 8.6 by default for new users, Saturn and Modern themes, and users can pick their own theme."],
