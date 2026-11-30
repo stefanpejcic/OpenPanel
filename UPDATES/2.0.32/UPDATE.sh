@@ -213,3 +213,157 @@ for name, svc in services.items():
         print(f"Warning: {ctx}'s container {name} is on the socket-proxy network, only cron and backup should be. Remove it from that network in {path}.")
 PY
 done
+
+# varnish: the stable image runs as user varnish since 9.x, which can't write /etc/varnish/default.vcl, so varnish exits and sites behind it get 502 (#1403)
+# existing accounts and the templates for new accounts get user: root (root of the account's rootless user), and a varnish that was set up is recreated
+# the files are in the account's home, so each one is opened once with O_NOFOLLOW and read, backed up and rewritten through that fd:
+# a symlink an account puts in place of the file or of its .bak-2.0.32 can't make root read or write another file
+# varnish_fix <compose|vcl> <file> prints "added", "present", "none" or "skip"
+varnish_fix() {
+    python3 - "$1" "$2" <<'PY' 2>/dev/null || echo skip
+import os, re, stat, sys, yaml
+kind, path = sys.argv[1], sys.argv[2]
+def done(s):
+    print(s); sys.exit()
+try:
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+except FileNotFoundError:
+    done("none")
+except OSError:
+    done("skip")
+f = os.fdopen(fd, "r+b")
+st = os.fstat(fd)
+if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+    done("skip")
+data = f.read()
+text = data.decode()
+if kind == "vcl":
+    # the old template had return (miss) in vcl_hit, which current Varnish doesn't compile
+    new = re.sub(r"return[ \t]*\([ \t]*miss[ \t]*\)[ \t]*;.*", "return (pass);  # past ttl and grace, fetch from the backend", text)
+    if new == text:
+        done("present")
+else:
+    def svc(t):
+        return ((yaml.safe_load(t) or {}).get("services") or {}).get("varnish")
+    try:
+        v = svc(text)
+    except Exception:
+        done("skip")
+    if not isinstance(v, dict):
+        done("none")
+    if "user" in v:
+        done("present")
+    lines = text.split("\n")
+    ind = lambda l: len(l) - len(l.lstrip())
+    start = [i for i, l in enumerate(lines) if re.match(r"^\s+varnish:\s*$", l)]
+    img = [i for s in start for i in range(s + 1, len(lines))
+           if re.match(r"^\s+image:\s*['\"]?varnish:", lines[i]) and ind(lines[i]) > ind(lines[s])
+           and all(not lines[k].strip() or lines[k].lstrip().startswith("#") or ind(lines[k]) > ind(lines[s]) for k in range(s + 1, i))]
+    if len(img) != 1:
+        done("skip")
+    i = img[0]
+    lines.insert(i + 1, " " * ind(lines[i]) + "user: root")
+    new = "\n".join(lines)
+    try:
+        if (svc(new) or {}).get("user") != "root":
+            done("skip")
+    except Exception:
+        done("skip")
+# the copy from the first run is kept, O_EXCL also refuses a symlink left under that name
+try:
+    b = os.open(path + ".bak-2.0.32", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+except FileExistsError:
+    b = None
+if b is not None:
+    with os.fdopen(b, "wb") as bf:
+        bf.write(data)
+        os.fchown(b, st.st_uid, st.st_gid)
+        os.fchmod(b, stat.S_IMODE(st.st_mode))
+# in place: the file keeps its owner and mode, and default.vcl is bind mounted into varnish
+f.seek(0)
+f.truncate()
+f.write(new.encode())
+f.close()
+print("added")
+PY
+}
+
+# new accounts are copied from these and the update doesn't download them again
+[ "$(varnish_fix compose /etc/openpanel/docker/compose/1.0/docker-compose.yml)" = added ] && echo "Set user: root for varnish in the compose template for new accounts"
+[ "$(varnish_fix vcl /etc/openpanel/varnish/default.vcl)" = added ] && echo "Replaced return (miss) in /etc/openpanel/varnish/default.vcl"
+
+for f in /home/*/docker-compose.yml; do
+    [ -f "$f" ] || continue
+    ctx=$(basename "$(dirname "$f")")
+    changed=0
+    case "$(varnish_fix compose "$f")" in
+        added)
+            echo "Set user: root for varnish in $f"
+            changed=1 ;;
+        skip)
+            echo "Could not set user: root for varnish in $f, add it under the varnish service by hand if Varnish Caching is used." ;;
+    esac
+    vcl="$(dirname "$f")/default.vcl"
+    case "$(varnish_fix vcl "$vcl")" in
+        added)
+            echo "Replaced return (miss) in $vcl"
+            changed=1 ;;
+        skip)
+            echo "Could not check $vcl for return (miss), replace it with return (pass) by hand if Varnish Caching is used." ;;
+    esac
+    [ "$changed" = 1 ] || continue
+    uid=$(id -u "$ctx" 2>/dev/null) || continue
+    sock="unix:///run/user/$uid/podman/podman.sock"
+    # only accounts that have a varnish container, the others get the fixed files when they turn Varnish Caching on
+    CONTAINER_HOST="$sock" timeout 30 podman --remote container exists varnish </dev/null 2>/dev/null || continue
+    echo "Recreating varnish for $ctx..."
+    CONTAINER_HOST="$sock" timeout 60 podman --remote rm -f varnish >/dev/null 2>&1 </dev/null
+    (cd "$(dirname "$f")" && CONTAINER_HOST="$sock" timeout 300 podman-compose up -d --no-deps varnish) >/dev/null 2>&1 </dev/null
+    # a VCL that doesn't compile makes varnish restart over and over, it has to keep the same restart count for a few seconds
+    sleep 3
+    a=$(CONTAINER_HOST="$sock" timeout 30 podman --remote inspect -f '{{.State.Running}} {{.RestartCount}}' varnish 2>/dev/null </dev/null)
+    sleep 4
+    b=$(CONTAINER_HOST="$sock" timeout 30 podman --remote inspect -f '{{.State.Running}} {{.RestartCount}}' varnish 2>/dev/null </dev/null)
+    if [ "${a%% *}" != "true" ] || [ "$a" != "$b" ]; then
+        echo "varnish for $ctx does not stay up after the change, see its logs with: podman logs varnish as $ctx (previous files: $f.bak-2.0.32, $vcl.bak-2.0.32)"
+    fi
+done
+
+# backups: offen/docker-volume-backup v2.51.0 uploads archives smaller than AWS_PART_SIZE to S3 instead of failing, and uploads faster (#1301)
+# v2 is a moving tag, every account that has the image pulls it again into its own rootless store and a running, idle backup container is recreated on it
+# a backup container that isn't running needs nothing more, activating it is a compose up that creates it from the pulled image
+BACKUP_IMAGE=docker.io/offen/docker-volume-backup:v2
+BACKUP_LOCK=/var/run/lock/dockervolumebackup.lock
+bpod() {
+    local t="$1"; shift
+    CONTAINER_HOST="$bsock" timeout "$t" podman --remote "$@" </dev/null
+}
+for f in /home/*/docker-compose.yml; do
+    [ -f "$f" ] || continue
+    grep -qE '^\s+image: *(docker\.io/)?offen/docker-volume-backup:v2\s*$' "$f" || continue
+    home_dir=$(dirname "$f")
+    ctx=$(basename "$home_dir")
+    bsock="unix:///run/user/$(stat -c '%u' "$home_dir" 2>/dev/null)/podman/podman.sock"
+    [ -S "${bsock#unix://}" ] || continue
+    # an account that never ran a backup doesn't have the image, it pulls the current one when it does
+    bpod 30 image exists "$BACKUP_IMAGE" || continue
+    if ! bpod 300 pull -q "$BACKUP_IMAGE" >/dev/null 2>&1; then
+        echo "Could not pull $BACKUP_IMAGE for $ctx, run this update again later."
+        continue
+    fi
+    [ "$(bpod 20 inspect -f '{{.State.Running}}' backup 2>/dev/null)" = true ] || continue
+    new_id=$(bpod 20 image inspect -f '{{.Id}}' "$BACKUP_IMAGE" 2>/dev/null)
+    [ -n "$new_id" ] && [ "$(bpod 20 inspect -f '{{.Image}}' backup 2>/dev/null)" != "$new_id" ] || continue
+    # same check as the panel: the lock file stays after every run, only a held lock means a backup is in progress
+    if bpod 20 exec backup sh -c "test -f $BACKUP_LOCK && ! flock -n $BACKUP_LOCK true" >/dev/null 2>&1; then
+        echo "A backup is running for $ctx, its backup container stays on the old image until it's restarted. Run this update again when the backup is done."
+        continue
+    fi
+    bpod 30 rm -f backup >/dev/null 2>&1
+    (cd "$home_dir" && CONTAINER_HOST="$bsock" timeout 120 podman-compose up -d --no-deps backup) >/dev/null 2>&1 </dev/null
+    if [ "$(bpod 20 inspect -f '{{.Image}}' backup 2>/dev/null)" = "$new_id" ]; then
+        echo "Updated the backup container for $ctx"
+    else
+        echo "The backup container for $ctx didn't come back after the image update, start it with: cd $home_dir && podman-compose up -d --no-deps backup (as $ctx)"
+    fi
+done
