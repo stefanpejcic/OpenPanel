@@ -213,3 +213,84 @@ for name, svc in services.items():
         print(f"Warning: {ctx}'s container {name} is on the socket-proxy network, only cron and backup should be. Remove it from that network in {path}.")
 PY
 done
+
+# varnish: the stable image runs as user varnish since 9.x, which can't write /etc/varnish/default.vcl, so varnish exits and sites behind it get 502 (#1403)
+# the compose template got user: root (root of the account's rootless user), existing accounts get it here and a varnish that was set up is recreated
+varnish_user_root() {
+    python3 - "$1" <<'PY' 2>/dev/null || echo skip
+import re, sys, yaml
+path = sys.argv[1]
+text = open(path).read()
+def svc(t):
+    return ((yaml.safe_load(t) or {}).get("services") or {}).get("varnish")
+try:
+    v = svc(text)
+except Exception:
+    print("skip"); sys.exit()
+if not isinstance(v, dict):
+    print("none"); sys.exit()
+if "user" in v:
+    print("present"); sys.exit()
+lines = text.split("\n")
+ind = lambda l: len(l) - len(l.lstrip())
+start = [i for i, l in enumerate(lines) if re.match(r"^\s+varnish:\s*$", l)]
+img = [i for s in start for i in range(s + 1, len(lines))
+       if re.match(r"^\s+image:\s*['\"]?varnish:", lines[i]) and ind(lines[i]) > ind(lines[s])
+       and all(not lines[k].strip() or lines[k].lstrip().startswith("#") or ind(lines[k]) > ind(lines[s]) for k in range(s + 1, i))]
+if len(img) != 1:
+    print("skip"); sys.exit()
+i = img[0]
+lines.insert(i + 1, " " * ind(lines[i]) + "user: root")
+new = "\n".join(lines)
+try:
+    if (svc(new) or {}).get("user") != "root":
+        print("skip"); sys.exit()
+except Exception:
+    print("skip"); sys.exit()
+open(path + ".op-2032v", "w").write(new)
+print("added")
+PY
+}
+
+for f in /home/*/docker-compose.yml; do
+    [ -f "$f" ] || continue
+    ctx=$(basename "$(dirname "$f")")
+    changed=0
+    case "$(varnish_user_root "$f")" in
+        added)
+            [ -f "$f.bak-2.0.32" ] || cp -p "$f" "$f.bak-2.0.32"
+            cat "$f.op-2032v" > "$f"
+            rm -f "$f.op-2032v"
+            echo "Set user: root for varnish in $f"
+            changed=1 ;;
+        skip)
+            rm -f "$f.op-2032v"
+            echo "Could not set user: root for varnish in $f, add it under the varnish service by hand if Varnish Caching is used." ;;
+    esac
+    # the old template had return (miss) in vcl_hit, which current Varnish doesn't compile; in place since the file is bind mounted into varnish
+    vcl="$(dirname "$f")/default.vcl"
+    if [ -f "$vcl" ] && grep -qE 'return[[:space:]]*\([[:space:]]*miss[[:space:]]*\)' "$vcl"; then
+        cp -p "$vcl" "$vcl.bak-2.0.32"
+        vtmp=$(mktemp)
+        sed -E 's/return[[:space:]]*\([[:space:]]*miss[[:space:]]*\)[[:space:]]*;.*/return (pass);  # past ttl and grace, fetch from the backend/' "$vcl" > "$vtmp" && cat "$vtmp" > "$vcl"
+        rm -f "$vtmp"
+        echo "Replaced return (miss) in $vcl"
+        changed=1
+    fi
+    [ "$changed" = 1 ] || continue
+    uid=$(id -u "$ctx" 2>/dev/null) || continue
+    sock="unix:///run/user/$uid/podman/podman.sock"
+    # only accounts that have a varnish container, the others get the fixed files when they turn Varnish Caching on
+    CONTAINER_HOST="$sock" timeout 30 podman --remote container exists varnish </dev/null 2>/dev/null || continue
+    echo "Recreating varnish for $ctx..."
+    CONTAINER_HOST="$sock" timeout 60 podman --remote rm -f varnish >/dev/null 2>&1 </dev/null
+    (cd "$(dirname "$f")" && CONTAINER_HOST="$sock" timeout 300 podman-compose up -d --no-deps varnish) >/dev/null 2>&1 </dev/null
+    # a VCL that doesn't compile makes varnish restart over and over, it has to keep the same restart count for a few seconds
+    sleep 3
+    a=$(CONTAINER_HOST="$sock" timeout 30 podman --remote inspect -f '{{.State.Running}} {{.RestartCount}}' varnish 2>/dev/null </dev/null)
+    sleep 4
+    b=$(CONTAINER_HOST="$sock" timeout 30 podman --remote inspect -f '{{.State.Running}} {{.RestartCount}}' varnish 2>/dev/null </dev/null)
+    if [ "${a%% *}" != "true" ] || [ "$a" != "$b" ]; then
+        echo "varnish for $ctx does not stay up after the change, see its logs with: podman logs varnish as $ctx (previous files: $f.bak-2.0.32, $vcl.bak-2.0.32)"
+    fi
+done
