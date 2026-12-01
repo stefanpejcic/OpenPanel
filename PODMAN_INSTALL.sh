@@ -957,6 +957,8 @@ EOF
     # FASTSTART=0: at boot FASTSTART restores the iptables snapshot from shutdown (stale netavark rules for the old
     # container IPs) and skips csfpre/csfpost, which broke container -> own-IP:587 until a manual `csf -r`
     sed -i -e 's/TESTING = "1"/TESTING = "0"/' -e 's/RESTRICT_SYSLOG = "0"/RESTRICT_SYSLOG = "3"/' -e 's/ETH_DEVICE_SKIP = ""/ETH_DEVICE_SKIP = "podman0,podman1,podman2,podman3"/' -e 's/FASTSTART = "1"/FASTSTART = "0"/' -e 's/^DENY_IP_LIMIT = .*/DENY_IP_LIMIT = "500"/' -e 's/^DENY_TEMP_IP_LIMIT = .*/DENY_TEMP_IP_LIMIT = "250"/' /etc/csf/csf.conf
+    # websites can't send straight to other mail servers on port 25, only through the mailserver or 465/587; turn off with: opencli email-smtp-block off
+    sed -i -e 's/^SMTP_BLOCK = .*/SMTP_BLOCK = "1"/' -e 's/^SMTP_PORTS = .*/SMTP_PORTS = "25"/' /etc/csf/csf.conf
     cp "${ETC_DIR}csf/csf.blocklists" /etc/csf/csf.blocklists
 
     local email; email=$(grep -E "^e-mail=" "$CONFIG_FILE" | cut -d= -f2 || true)
