@@ -367,3 +367,37 @@ for f in /home/*/docker-compose.yml; do
         echo "The backup container for $ctx didn't come back after the image update, start it with: cd $home_dir && podman-compose up -d --no-deps backup (as $ctx)"
     fi
 done
+
+# .NET applications are new in 2.0.32: the compose template the installer reads, and the module under OpenAdmin > Settings > Modules
+CONFIG_RAW="${CONFIG_RAW:-https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main}"
+DOTNET_TPL=/etc/openpanel/docker/compose/dotnet.yml
+dotnet_tmp=$(mktemp)
+if wget --timeout=15 --tries=2 -q -O "$dotnet_tmp" "$CONFIG_RAW/docker/compose/dotnet.yml" </dev/null && grep -q "SERVICE_NAME_DOTNET_TAG" "$dotnet_tmp"; then
+    mkdir -p "$(dirname "$DOTNET_TPL")"
+    cat "$dotnet_tmp" > "$DOTNET_TPL"
+    chmod 644 "$DOTNET_TPL"
+    echo "Updated $DOTNET_TPL"
+else
+    echo "Could not download the .NET compose template, .NET apps can't be installed until this update runs again."
+fi
+rm -f "$dotnet_tmp"
+
+FEATURES_JSON="/etc/openpanel/openadmin/config/features.json"
+if [ -f "$FEATURES_JSON" ] && ! jq -e '.[] | select(.name == "dotnet")' "$FEATURES_JSON" >/dev/null 2>&1; then
+    echo "Adding the .NET Applications module to $FEATURES_JSON..."
+    tmp=$(mktemp)
+    if jq '. + [{
+        "name": "dotnet",
+        "title": ".NET Applications",
+        "description": "If enabled, containerized .NET (ASP.NET Core) applications can be setup from the Autoinstaller.",
+        "link": "/dotnet",
+        "type": "enterprise",
+        "help_link": "https://openpanel.com/docs/admin/settings/modules/#dotnet"
+    }]' "$FEATURES_JSON" > "$tmp"; then
+        # write in place so the file keeps its owner and permissions
+        cat "$tmp" > "$FEATURES_JSON"
+    else
+        echo "Failed to add the .NET Applications module to $FEATURES_JSON"
+    fi
+    rm -f "$tmp"
+fi

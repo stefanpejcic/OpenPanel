@@ -269,6 +269,10 @@ func renderPythonNodeAppsPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 			data.StartupFile = "index.js"
 		case "ruby":
 			data.StartupFile = "app.rb"
+		case "java":
+			data.StartupFile = "Main.java"
+		case "dotnet":
+			data.StartupFile = "App.dll"
 		default:
 			data.StartupFile = "app.py"
 		}

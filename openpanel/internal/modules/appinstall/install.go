@@ -251,12 +251,12 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	if subdirectory == "" {
 		var otherSitesCount int
 		if countErr := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM sites WHERE site_name LIKE ?", topDomain+"/%").Scan(&otherSitesCount); countErr == nil && otherSitesCount > 0 {
-			emit(map[string]any{"error": "This domain already has " + strconv.Itoa(otherSitesCount) + " other site(s) installed in a subdirectory. Installing " + kind.DisplayAppType + " at the domain root would make those unreachable (a root app's reverse proxy catches every request on the domain, including existing subdirectories) - install into a subdirectory instead, or remove the other site(s) first."})
+			emit(map[string]any{"error": "This domain already has " + strconv.Itoa(otherSitesCount) + " other site(s) installed in a subdirectory. Installing " + kind.label() + " at the domain root would make those unreachable (a root app's reverse proxy catches every request on the domain, including existing subdirectories) - install into a subdirectory instead, or remove the other site(s) first."})
 			return
 		}
 	} else {
 		var rootAppType string
-		if scanErr := a.DB.QueryRowContext(ctx, "SELECT type FROM sites WHERE site_name = ? AND type IN ('NodeJS','Python','Ruby','Java','Docker')", topDomain).Scan(&rootAppType); scanErr == nil {
+		if scanErr := a.DB.QueryRowContext(ctx, "SELECT type FROM sites WHERE site_name = ? AND type IN ('NodeJS','Python','Ruby','Java','DotNet','Docker')", topDomain).Scan(&rootAppType); scanErr == nil {
 			emit(map[string]any{"error": "This domain already has a " + rootAppType + " application installed at its root. That root app's reverse proxy catches every request on the domain, so a new site in a subdirectory would never actually be reachable - remove the root application first, or choose a different domain."})
 			return
 		}
@@ -270,8 +270,8 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		selectedDomain = selectedDomain + "/" + subdirectory
 	}
 
-	emit(map[string]any{"status": "Generating docker-compose entry for " + kind.DisplayAppType + " application: '" + serviceName + "'"})
-	emit(map[string]any{"status": "Starting the actual install of " + kind.DisplayAppType + " application"})
+	emit(map[string]any{"status": "Generating docker-compose entry for " + kind.label() + " application: '" + serviceName + "'"})
+	emit(map[string]any{"status": "Starting the actual install of " + kind.label() + " application"})
 
 	templatePath := "/etc/openpanel/docker/compose/" + kind.AppType + ".yml"
 	templateBytes, tmplErr := tenantfs.ReadFile(templatePath)
@@ -352,7 +352,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 			return
 		}
 		// same reindent as the service block above (see composeServiceIndent/indentComposeService) - a fixed 2-space indent broke the very first n8n install found during manual testing, nesting every subsequent volume (webserver_data, mysql_data, ...) as a child of this one instead of a sibling once docker.SaveCompose had already reformatted the file to 4-space
-		volBlockRaw := "  " + serviceName + "_data:\n    driver: local\n    labels:\n      description: \"This volume holds the " + kind.DisplayAppType + " application's data directory.\"\n      purpose: \"storage\"\n"
+		volBlockRaw := "  " + serviceName + "_data:\n    driver: local\n    labels:\n      description: \"This volume holds the " + kind.label() + " application's data directory.\"\n      purpose: \"storage\"\n"
 		indentedVolBlock := "\n" + indentComposeService(volBlockRaw, composeServiceIndent(newLines[volPos:]))
 		withVol := make([]string, 0, len(newLines)+1)
 		withVol = append(withVol, newLines[:volPos]...)
@@ -486,8 +486,8 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
 
-	emit(appkit.InstallDoneEvent("New "+kind.DisplayAppType+" application setup completed!", selectedDomain, appkit.InstallInfo{}))
-	_ = logger.RecordUserAction(a.Config, currentUsername, "created a new "+kind.DisplayAppType+" application on domain "+selectedDomain, ipAddress)
+	emit(appkit.InstallDoneEvent("New "+kind.label()+" application setup completed!", selectedDomain, appkit.InstallInfo{}))
+	_ = logger.RecordUserAction(a.Config, currentUsername, "created a new "+kind.label()+" application on domain "+selectedDomain, ipAddress)
 }
 
 // formatPyFloat formats a float for the .env values written here, keeping at least one digit after the decimal point - unlike strconv.FormatFloat's -1 precision, which drops a bare ".0"

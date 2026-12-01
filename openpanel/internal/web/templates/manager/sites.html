@@ -238,6 +238,7 @@
                             {{else if contains $group.Type "python"}}{{$.T.Get "Python containers"}}
                             {{else if contains $group.Type "ruby"}}{{$.T.Get "Ruby applications"}}
                             {{else if contains $group.Type "java"}}{{$.T.Get "Java applications"}}
+                            {{else if contains $group.Type "dotnet"}}{{$.T.Get ".NET applications"}}
                             {{else if contains $group.Type "n8n"}}n8n
                             {{else if eq $group.Type "docker"}}{{$.T.Get "Docker containers"}}
                             {{else if contains $group.Type "mautic"}}Mautic
@@ -358,6 +359,10 @@ c6.183-2.355,12.954,0.883,15.31,7.066c7.066,19.138,10.6,39.453,10.6,60.063C653.7
 <a href="/website?domain={{$site.SiteName}}" title="{{$.T.Get "Open Site Manager"}}">
 <i class="ri-java-line text-xl" aria-hidden="true"></i>
 </a>
+                            {{else if contains $typeLower "dotnet"}}
+<a href="/website?domain={{$site.SiteName}}" title="{{$.T.Get "Open Site Manager"}}">
+<i class="ri-code-box-line text-xl" aria-hidden="true"></i>
+</a>
                             {{else if contains $typeLower "n8n"}}
 <a href="/website?domain={{$site.SiteName}}" title="{{$.T.Get "Open Site Manager"}}">
 <i class="ri-organization-chart text-xl" aria-hidden="true"></i>
@@ -401,7 +406,7 @@ c6.183-2.355,12.954,0.883,15.31,7.066c7.066,19.138,10.6,39.453,10.6,60.063C653.7
                         </td>
                         <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 text-right">
                             {{$isCMS := or (eq $typeLower "wordpress") (eq $typeLower "joomla") (eq $typeLower "opencart") (eq $typeLower "nextcloud") (eq $typeLower "prestashop") (eq $typeLower "drupal") (eq $typeLower "matomo") (eq $typeLower "moodle") (eq $typeLower "mediawiki") (eq $typeLower "flarum") (eq $typeLower "sofawiki") (eq $typeLower "dokuwiki") (eq $typeLower "phpbb") (eq $typeLower "ojs")}}
-                            {{$isPM2 := or (contains $typeLower "nodejs") (contains $typeLower "python") (contains $typeLower "ruby") (contains $typeLower "java")}}
+                            {{$isPM2 := or (contains $typeLower "nodejs") (contains $typeLower "python") (contains $typeLower "ruby") (contains $typeLower "java") (contains $typeLower "dotnet")}}
                             {{/* tinyphotogallery/tinyfilemanager support Backup/Delete but not Clone (no source_domain/source_folder concept to clone from) - kept separate from $isCMS so $hasClone below doesn't pick them up too. */}}
                             {{$hasBackupOnly := or (eq $typeLower "tinyphotogallery") (eq $typeLower "tinyfilemanager")}}
                             {{$hasAutologin := or (eq $typeLower "wordpress") (eq $typeLower "joomla") (eq $typeLower "opencart") (eq $typeLower "nextcloud") (eq $typeLower "prestashop") (eq $typeLower "drupal") (eq $typeLower "matomo") (eq $typeLower "mediawiki") (eq $typeLower "ojs")}}

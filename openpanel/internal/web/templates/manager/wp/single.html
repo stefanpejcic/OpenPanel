@@ -1659,7 +1659,7 @@
                             var t = this.takenBy();
                             if (!t) return '';
                             // the sites table stores lower case types, show the product name
-                            var names = { wordpress: 'WordPress', nodejs: 'Node.js', python: 'Python', ruby: 'Ruby', java: 'Java', php: 'PHP', n8n: 'n8n', drupal: 'Drupal', joomla: 'Joomla', nextcloud: 'Nextcloud', prestashop: 'PrestaShop', opencart: 'OpenCart', moodle: 'Moodle', matomo: 'Matomo', mediawiki: 'MediaWiki', phpbb: 'phpBB', dokuwiki: 'DokuWiki', flarum: 'Flarum', website_builder: 'Website Builder' };
+                            var names = { wordpress: 'WordPress', nodejs: 'Node.js', python: 'Python', ruby: 'Ruby', java: 'Java', dotnet: '.NET', php: 'PHP', n8n: 'n8n', drupal: 'Drupal', joomla: 'Joomla', nextcloud: 'Nextcloud', prestashop: 'PrestaShop', opencart: 'OpenCart', moodle: 'Moodle', matomo: 'Matomo', mediawiki: 'MediaWiki', phpbb: 'phpBB', dokuwiki: 'DokuWiki', flarum: 'Flarum', website_builder: 'Website Builder' };
                             var app = names[String(t).toLowerCase()] || t;
                             return t === 'self' ? {{toJSON (.T.Get "That's this site. Pick another domain or a new subfolder.")}} : {{toJSON (.T.Get "{target} already has a {app} site. Pick another domain or a new subfolder.")}}.replace('{target}', this.name()).replace('{app}', app);
                         }

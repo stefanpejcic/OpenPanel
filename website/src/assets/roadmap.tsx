@@ -38,8 +38,4 @@ export const plannedFeatures = [
         icon: <ProvidersIcon />,
         title: "AI assistant: OpenAI Responses API (/v1/responses)",
     },
-    {
-        icon: <ComponentsIcon />,
-        title: ".NET (ASP.NET Core) applications",
-    },
 ];

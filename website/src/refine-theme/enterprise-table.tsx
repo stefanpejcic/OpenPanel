@@ -850,6 +850,16 @@ const tableData = [
                 },
             },
             {
+                description: ".NET Applications",
+                feature: "dotnet",
+                community: <CrossIcon />,
+                enterprise: <CheckIcon />,
+                valueType: {
+                    community: "icon",
+                    enterprise: "icon",
+                },
+            },
+            {
                 description: "Git Deployments",
                 feature: "git",
                 community: <CrossIcon />,

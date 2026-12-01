@@ -442,6 +442,9 @@ const MavenInstallCmd = "(if [ -f ./mvnw ]; then sh ./mvnw install; else " +
 	"curl -fsSL https://archive.apache.org/dist/maven/maven-3/" + MavenVersion + "/binaries/apache-maven-" + MavenVersion + "-bin.tar.gz" +
 	" | tar -xz -C /opt/maven --strip-components=1 && ln -sf /opt/maven/bin/mvn /usr/local/bin/mvn)) && mvn install; fi)"
 
+// DotNetPublishCmd builds a .NET project into ./out, the startup file is then out/App.dll; it has to match the compose template literally
+const DotNetPublishCmd = "dotnet publish -c Release -o out"
+
 // installPackagesInContainer runs the install command for the given package manager (pip/npm/pnpm/bundle) inside a site's container.
 func installPackagesInContainer(a *appctx.App, r *http.Request, userContext, siteName, installType string) (bool, string) {
 	if !pm2SafeNameRE.MatchString(siteName) {
@@ -465,6 +468,8 @@ func installPackagesInContainer(a *appctx.App, r *http.Request, userContext, sit
 		argv = podmanmanager.PodmanArgv(userContext, "exec", siteName, "bundle", "install")
 	case "mvn":
 		argv = podmanmanager.PodmanArgv(userContext, "exec", siteName, "sh", "-c", MavenInstallCmd)
+	case "dotnet":
+		argv = podmanmanager.PodmanArgv(userContext, "exec", siteName, "sh", "-c", DotNetPublishCmd)
 	default:
 		return false, "Unsupported install type"
 	}
@@ -486,8 +491,8 @@ func handleInstallPackages(a *appctx.App, w http.ResponseWriter, r *http.Request
 	siteName := strings.ToLower(r.PathValue("selected_domain"))
 	installType := strings.ToLower(r.PathValue("install_type"))
 
-	if installType != "pip" && installType != "npm" && installType != "pnpm" && installType != "bundle" && installType != "mvn" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"message": "Invalid install type. Use 'pip' for Python apps, 'npm' or 'pnpm' for NodeJS, 'bundle' for Ruby, or 'mvn' for Java."})
+	if installType != "pip" && installType != "npm" && installType != "pnpm" && installType != "bundle" && installType != "mvn" && installType != "dotnet" {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"message": "Invalid install type. Use 'pip' for Python apps, 'npm' or 'pnpm' for NodeJS, 'bundle' for Ruby, 'mvn' for Java, or 'dotnet' for .NET."})
 		return
 	}
 
@@ -501,6 +506,8 @@ func handleInstallPackages(a *appctx.App, w http.ResponseWriter, r *http.Request
 			successMsg = "Gems installed successfully."
 		case "mvn":
 			successMsg = "Maven dependencies installed successfully."
+		case "dotnet":
+			successMsg = "Project published successfully."
 		}
 		_ = logger.RecordUserAction(a.Config, currentUsername, "executed "+installType+" install for application "+siteName, reqip.ClientIP(r))
 		web.WriteJSON(w, http.StatusOK, map[string]string{"message": successMsg, "output": output})
@@ -514,6 +521,8 @@ func handleInstallPackages(a *appctx.App, w http.ResponseWriter, r *http.Request
 		errorMsg = "An error occurred while installing gems."
 	case "mvn":
 		errorMsg = "An error occurred while installing Maven dependencies."
+	case "dotnet":
+		errorMsg = "An error occurred while publishing the project."
 	}
 	web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"message": errorMsg, "error_output": output})
 }

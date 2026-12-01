@@ -1354,6 +1354,15 @@ const tableData = [
                     openpanel: "text",
                 },
             },
+            {
+                description: ".NET Applications",
+                plesk: <TableText>.NET Toolkit extension</TableText>,
+                openpanel: <TableText>Containerized</TableText>,
+                valueType: {
+                    plesk: "text",
+                    openpanel: "text",
+                },
+            },
         ],
     },
     {

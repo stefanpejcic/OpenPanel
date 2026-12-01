@@ -36,6 +36,7 @@ const (
 	deployPythonPort = 8000
 	deployRubyPort   = 3000
 	deployJavaPort   = 8080
+	deployDotNetPort = 8080
 )
 
 var nodeMajorRE = regexp.MustCompile(`(\d{2})`)
@@ -103,6 +104,8 @@ func detectStackInDir(dir string) (*StackPlan, error) {
 		return detectRuby(dir), nil
 	case has(dir, "pom.xml"):
 		return detectJava(dir), nil
+	case rootCsproj(dir) != "":
+		return detectDotNet(dir), nil
 	case has(dir, "index.html"):
 		return &StackPlan{
 			AppType: "nodejs", Framework: "static", Port: deployNodePort, Version: "latest",
@@ -112,7 +115,7 @@ func detectStackInDir(dir string) (*StackPlan, error) {
 	case has(dir, "Dockerfile") || has(dir, "docker-compose.yml") || has(dir, "compose.yml"):
 		return nil, errors.Join(ErrUnsupportedStack, errors.New("only a Dockerfile or compose file was found, building images isn't supported by deploy yet, add the service through the Containers API instead"))
 	}
-	return nil, errors.Join(ErrUnsupportedStack, errors.New("no package.json, requirements.txt, pyproject.toml, manage.py, Gemfile, pom.xml or index.html at the repository root"))
+	return nil, errors.Join(ErrUnsupportedStack, errors.New("no package.json, requirements.txt, pyproject.toml, manage.py, Gemfile, pom.xml, *.csproj or index.html at the repository root"))
 }
 
 func detectNode(dir string) (*StackPlan, error) {
@@ -280,6 +283,50 @@ func detectRuby(dir string) *StackPlan {
 			plan.Notes = append(plan.Notes, "No config.ru or app.rb found, pass start_cmd.")
 		}
 	}
+	return plan
+}
+
+// rootCsproj returns the first *.csproj at the repo root, "" when there is none
+func rootCsproj(dir string) string {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return ""
+	}
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".csproj") {
+			return e.Name()
+		}
+	}
+	return ""
+}
+
+var (
+	csprojAssemblyRE  = regexp.MustCompile(`<AssemblyName>\s*([A-Za-z0-9_.-]+)\s*</AssemblyName>`)
+	csprojFrameworkRE = regexp.MustCompile(`<TargetFramework>\s*net(\d+)\.0\s*</TargetFramework>`)
+)
+
+// csprojInfo gives the dll name dotnet publish writes (AssemblyName, else the project file name) and the .NET major it targets
+func csprojInfo(dir, name string) (dll, major string) {
+	text := readSmall(dir, name)
+	asm := strings.TrimSuffix(name, ".csproj")
+	if m := csprojAssemblyRE.FindStringSubmatch(text); m != nil {
+		asm = m[1]
+	}
+	if m := csprojFrameworkRE.FindStringSubmatch(text); m != nil {
+		major = m[1]
+	}
+	return asm + ".dll", major
+}
+
+// detectDotNet publishes into ./out on start and runs the dll from there
+func detectDotNet(dir string) *StackPlan {
+	dll, major := csprojInfo(dir, rootCsproj(dir))
+	plan := &StackPlan{AppType: "dotnet", Install: true, Port: deployDotNetPort, Framework: "aspnetcore", Version: "latest",
+		StartCmd: "dotnet out/" + dll}
+	if major != "" {
+		plan.Version = major + ".0"
+	}
+	plan.Notes = append(plan.Notes, ".NET apps are expected to listen on port 8080, the default of the .NET 8+ images.")
 	return plan
 }
 

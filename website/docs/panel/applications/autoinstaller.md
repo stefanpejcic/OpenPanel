@@ -38,6 +38,7 @@ To make an application available, the administrator has to enable its module in 
 - [Python Applications*](/docs/panel/applications/python)
 - [Ruby Applications*](/docs/panel/applications/ruby)
 - [Java Applications*](/docs/panel/applications/java)
+- [.NET Applications*](/docs/panel/applications/dotnet)
 - [PHP Applications](/docs/panel/applications/php)
 - [Website Builder](/docs/panel/applications/builder)
 

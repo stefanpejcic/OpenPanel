@@ -75,7 +75,7 @@ const CATEGORIES: Category[] = [
             "PHP versions",
             "WP Manager",
             "One-Click App Installer",
-            "NodeJS, Python, Ruby & Java",
+            "NodeJS, Python, Ruby, Java & .NET",
             "Varnish",
             "Object Caching",
             "Server settings",
