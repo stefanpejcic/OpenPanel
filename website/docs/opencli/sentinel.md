@@ -44,10 +44,11 @@ Checking logins, resources, and DNS...
 [✔] All nameservers resolve to local IPs.
 [✔] No dead user containers found (checked in 2s).
 [✔] Mail queue 0 < threshold 500
+[✔] Outgoing port 25 block is off, nothing to check.
 --------------------------------------------------------------------------------
 All Tests Passed!
 --------------------------------------------------------------------------------
-19 PASS  0 WARN  0 FAIL
+20 PASS  0 WARN  0 FAIL
 --------------------------------------------------------------------------------
 ```
 </details>
@@ -220,7 +221,9 @@ Checking traffic:
 
 Sentinel checks the queue of the `openadmin_mailserver` container on every run. When more than 500 emails are waiting, not counting ones on hold, a *Large mail queue!* alert lists the 5 senders with the most queued emails and the OpenPanel user each one belongs to. A sudden big queue from one mailbox usually means its password was stolen or a website form is abused by spammers.
 
-Sentinel also puts all queued emails of the top sender on hold if it has at least 250 queued and belongs to a local account. Bounces and relayed mail are never held. Held emails are not delivered until you release them with `opencli email-server unhold ALL` (or one `QUEUE_ID`), or delete them with `opencli email-server delete QUEUE_ID`, see them with `opencli email-server queue`. Once the queue is back under the threshold, the alert is marked as resolved.
+The threshold is `mail_queue` in `notifications.ini`, 500 when the key is missing, and `0` turns the check off. Change it on OpenAdmin > Settings > Notifications > Mail queue, or with `opencli admin notifications update mail_queue 200`.
+
+Sentinel also puts all queued emails of the top sender on hold if it has at least half of the threshold queued (250 by default) and belongs to a local account. `opencli admin notifications update mail_hold no` turns that off, the alert still fires. Bounces and relayed mail are never held. Held emails are not delivered until you release them with `opencli email-server unhold ALL` (or one `QUEUE_ID`), or delete them with `opencli email-server delete QUEUE_ID`, see them with `opencli email-server queue`. Once the queue is back under the threshold, the alert is marked as resolved.
 
 <details>
   <summary>Example output</summary>
@@ -234,6 +237,50 @@ Sentinel also puts all queued emails of the top sender on hold if it has at leas
 ...
 [✘] Mail queue 650 > threshold 500. Sentinel put 600 email(s) from info@example.com on hold. Review them with: opencli email-server queue, then release them all with: opencli email-server unhold ALL or delete one with: opencli email-server delete QUEUE_ID.
 ...
+# opencli admin notifications update mail_queue 0
+Updated mail_queue to 0
+# opencli sentinel
+...
+[!] Mail queue checks are disabled.
+...
+```
+</details>
+
+### Blocked outgoing mail
+
+With the [outgoing port 25 block](/docs/opencli/email/#outgoing-port-25-block) on, CSF logs every refused connection to the kernel log with the Linux user it came from. On every run Sentinel reads the new lines and, when an account tried to connect straight to other mail servers, writes one *Websites tried to send mail on port 25* alert that lists each account with its number of attempts and mail servers. Malware on a hacked website sends spam this way, so the accounts in the alert are the ones to scan.
+
+- The check only runs while `SMTP_BLOCK = "1"` in `/etc/csf/csf.conf`, and covers the ports in `SMTP_PORTS`.
+- The first run after the block is turned on only sets the starting point, so older lines are not reported.
+- CSF logs at most 30 blocked connections a minute, so the alert says "at least".
+- While the alert is unread, later detections raise its counter and don't send another email. Every detection is also written to `/var/log/openpanel/admin/smtp_block.log`.
+- Linux users that are not OpenPanel accounts are listed as `system user <name>`.
+- `opencli admin notifications update smtp_block no` turns the check off, or the **Blocked outgoing mail on port 25** switch on OpenAdmin > Settings > Notifications.
+
+A website that really has to send on port 25 can be allowed with `opencli email-smtp-block allow <user>`.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli sentinel
+...
+[✔] Outgoing port 25 block is off, nothing to check.
+...
+# opencli sentinel
+...
+[✔] Watching for blocked outgoing mail from now on.
+...
+# opencli sentinel
+...
+[!] Blocked outgoing mail from 1 account(s) since the last check.
+...
+# opencli sentinel
+...
+[✔] No blocked outgoing mail since the last check.
+...
+# cat /var/log/openpanel/admin/smtp_block.log
+2026-11-30 16:05:54 stefan: at least 3 attempts to 3 mail servers, at 2026-11-30 16:05
 ```
 </details>
 
