@@ -1355,6 +1355,15 @@ const tableData = [
                     openpanel: "text",
                 },
             },
+            {
+                description: ".NET Applications",
+                cpanel: <CrossIcon />,
+                openpanel: <TableText>Containerized</TableText>,
+                valueType: {
+                    cpanel: "icon",
+                    openpanel: "text",
+                },
+            },
           
         ],
     },

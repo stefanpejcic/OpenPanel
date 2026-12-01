@@ -224,3 +224,45 @@ func TestBuildOnceIsSafeForComposeAndEnv(t *testing.T) {
 		t.Fatal("unbalanced parentheses")
 	}
 }
+
+func TestDetectDotNet(t *testing.T) {
+	dir := repoWith(t, map[string]string{"HelloWorld.csproj": `<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net8.0</TargetFramework></PropertyGroup></Project>`, "Program.cs": "var app = WebApplication.Create();"})
+	plan, err := detectStackInDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.AppType != "dotnet" || plan.StartCmd != "dotnet out/HelloWorld.dll" || plan.Version != "8.0" || plan.Port != 8080 || !plan.Install {
+		t.Errorf("unexpected plan: %+v", plan)
+	}
+
+	dir = repoWith(t, map[string]string{"src.csproj": `<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net10.0</TargetFramework><AssemblyName>Shop.Web</AssemblyName></PropertyGroup></Project>`})
+	plan, err = detectStackInDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.StartCmd != "dotnet out/Shop.Web.dll" || plan.Version != "10.0" {
+		t.Errorf("AssemblyName should win: %+v", plan)
+	}
+}
+
+func TestIsValidStartupFileDll(t *testing.T) {
+	if !isValidStartupFile("/var/www/html/example.com/out/App.dll") {
+		t.Error("a .dll under the docroot should be accepted")
+	}
+	if isValidStartupFile("/var/www/html/../etc/App.dll") {
+		t.Error("traversal should be refused")
+	}
+	if !isValidVersion("8.0") || !isValidVersion("10.0") {
+		t.Error(".NET channel tags should be valid versions")
+	}
+}
+
+func TestFilterDotNetTags(t *testing.T) {
+	got, err := filterDotNetTags([]string{"6.0", "6.0.428", "8.0", "8.0.404", "9.0-alpine", "10.0", "10.0.100", "11.0", "11.0.100-preview.1", "latest"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(got, ",") != "10.0,8.0" {
+		t.Errorf("got %v", got)
+	}
+}

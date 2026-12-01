@@ -101,11 +101,14 @@ Receive notifications when services are down or unresponsive. Services are check
 - **OpenAdmin:** Notification if OpenAdmin UI fails.
 - **Caddy:** Notification if webserver is not responding.
 - **MySQL:** Notification if database is unreachable.
+- **phpMyAdmin:** Notification if phpMyAdmin is down and users can't open their databases.
 - **Podman:** Notification if Podman service is down.
 - **BIND9:** Notification if DNS service is down or unresponsive.
 - **Sentinel Firewall:** Notification if Sentinel (CSF) is disabled.
 
-When a service is turned off but should be monitored, a recommendation is shown under it: the core services (OpenPanel, OpenAdmin, Caddy, MySQL, Podman), BIND9 when the DNS module is enabled, and Sentinel Firewall when CSF is installed. A note is also shown when BIND9 is on but the DNS module is disabled, or Sentinel Firewall is on but CSF isn't installed.
+When a service is turned off but should be monitored, a recommendation is shown under it: the core services (OpenPanel, OpenAdmin, Caddy, MySQL, Podman), BIND9 when the DNS module is enabled, and Sentinel Firewall when CSF is installed. A note is also shown when BIND9 is on but the DNS module is disabled, or Sentinel Firewall is on but CSF isn't installed. For phpMyAdmin, the recommendation shows when the phpMyAdmin module is enabled, and a note when it's disabled.
+
+Services in the `services` option of `notifications.ini` that have no switch on this page, for example ones added with `opencli admin notifications update services`, stay monitored when the page is saved.
 
 ---
 

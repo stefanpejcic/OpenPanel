@@ -27,3 +27,7 @@ Each log entry contains detailed information, including:
 * **Duration** – Time taken by Caddy to process and forward the request to your web server
 
 By default, 1,000 results are shown per page. This limit is configurable by the server administrator.
+
+## Current and previous log
+
+The domain logs are rotated every night, so the current log only holds the requests since the last rotation. Use the **Current log** / **Previous log** switch at the top of the page to open the log rotated out last night (`access.log.1`), the header shows the period the selected log covers. Search, status filters, paging and **Download** all follow the selected log, the previous one downloads as `example.com-access.log.1`. The switch shows once a previous log exists.

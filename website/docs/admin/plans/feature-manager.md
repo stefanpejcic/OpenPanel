@@ -101,6 +101,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | NodeJS Applications | `/nodejs` | Enterprise | Containerized NodeJS applications can be set up from the AutoInstaller. |
 | Ruby Applications | `/ruby` | Enterprise | Containerized Ruby applications can be setup from the Autoinstaller. |
 | Java Applications | `/java` | Enterprise | Containerized Java applications can be setup from the Autoinstaller. |
+| .NET Applications | `/dotnet` | Enterprise | Containerized .NET (ASP.NET Core) applications can be setup from the Autoinstaller. |
 | AutoInstaller | `/auto-installer` | Community | Users can use the Auto-Installer page to manage websites and install applications. |
 | Disk Usage Explorer | `/disk-usage` | Enterprise | Users can access the Disk Usage page to browse current disk usage per directory. |
 | Inodes Explorer | `/inodes-explorer` | Enterprise | Users can access the Inodes Usage page to browse current inode usage per directory. |

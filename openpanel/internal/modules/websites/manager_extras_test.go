@@ -157,9 +157,23 @@ func TestReadSiteFileRejectsOutsideDocroot(t *testing.T) {
 }
 
 func TestManifestFile(t *testing.T) {
-	for typ, want := range map[string]string{"nodejs": "package.json", "python": "requirements.txt", "ruby": "Gemfile", "java": "pom.xml"} {
+	for typ, want := range map[string]string{"nodejs": "package.json", "python": "requirements.txt", "ruby": "Gemfile", "java": "pom.xml", "dotnet": "App.csproj"} {
 		if got := manifestFile(typ); got != want {
 			t.Errorf("%s: %s", typ, got)
 		}
+	}
+}
+
+func TestParseCsproj(t *testing.T) {
+	data := []byte(`<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net8.0</TargetFramework><AssemblyName>HelloWorld</AssemblyName></PropertyGroup><ItemGroup><PackageReference Include="Serilog" Version="4.0.0" /><PackageReference Include="Dapper"><Version>2.1.35</Version></PackageReference></ItemGroup></Project>`)
+	groups := parseCsproj(data)
+	if len(groups) != 2 {
+		t.Fatalf("want 2 groups, got %d", len(groups))
+	}
+	if groups[0].Rows[0].Value != "Microsoft.NET.Sdk.Web" || groups[0].Rows[1].Value != "net8.0" {
+		t.Errorf("project rows: %+v", groups[0].Rows)
+	}
+	if groups[1].Rows[0].Name != "Serilog" || groups[1].Rows[1].Value != "2.1.35" {
+		t.Errorf("package rows: %+v", groups[1].Rows)
 	}
 }

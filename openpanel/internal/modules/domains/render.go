@@ -314,6 +314,9 @@ type DomainLogsPageData struct {
 	TotalPages, TotalLines      int
 	TotalAllowedLinesForShowAll int
 	LogPageEntries              []PageEntry
+	// Day is "" for the current access.log, "previous" for access.log.1 (rotated nightly), Period is its first-last request
+	Day, LogFile, Period string
+	HasPrevious          bool
 }
 
 // URL links to another page or status chip of the same log, keeping the search and view
@@ -327,6 +330,9 @@ func (d DomainLogsPageData) URL(page int, status string) string {
 	}
 	if d.View != "" {
 		v.Set("view", d.View)
+	}
+	if d.Day != "" {
+		v.Set("day", d.Day)
 	}
 	if page > 1 {
 		v.Set("page", strconv.Itoa(page))

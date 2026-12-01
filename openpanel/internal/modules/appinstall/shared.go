@@ -23,19 +23,21 @@ import (
 // HandleDockerTags proxies endoflife.date's release feed for the "version" dropdown on the nodejs/python install forms (cached 24h). For ruby it queries Docker Hub's own tag list directly instead, reshaped into the same [{"latest": "X.Y.Z"}, ...] shape so the frontend doesn't need a ruby-specific branch.
 func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	appType := r.PathValue("type")
-	if appType != "nodejs" && appType != "python" && appType != "ruby" && appType != "java" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid type. Use 'nodejs', 'python', 'ruby' or 'java'."})
+	if appType != "nodejs" && appType != "python" && appType != "ruby" && appType != "java" && appType != "dotnet" {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid type. Use 'nodejs', 'python', 'ruby', 'java' or 'dotnet'."})
 		return
 	}
 
 	ctx := r.Context()
 
 	// ruby and java both come straight from Docker Hub's tag list. Java has no plain "X.Y.Z" tags at all (eclipse-temurin only ships suffixed tags like "21-jdk-jammy"), so it gets its own cache key and filter, reshaped into the same [{"latest": "X"}, ...] shape - no java-specific branch needed in the frontend.
-	if appType == "ruby" || appType == "java" {
+	if appType == "ruby" || appType == "java" || appType == "dotnet" {
 		cacheKey, fetch := "docker_tags_for_ruby", fetchRubyDockerHubVersions
 		switch appType {
 		case "java":
 			cacheKey, fetch = "docker_tags_for_java", fetchJavaDockerHubVersions
+		case "dotnet":
+			cacheKey, fetch = "docker_tags_for_dotnet", fetchDotNetMCRVersions
 		}
 		versions, err := cache.Memoize(ctx, a.Cache, cacheKey, 24*time.Hour, func() ([]string, error) {
 			return fetch(ctx)
@@ -92,6 +94,9 @@ func WarmDockerTags(ctx context.Context, a *appctx.App) {
 	})
 	_, _ = cache.Memoize(ctx, a.Cache, "docker_tags_for_java", 24*time.Hour, func() ([]string, error) {
 		return fetchJavaDockerHubVersions(ctx)
+	})
+	_, _ = cache.Memoize(ctx, a.Cache, "docker_tags_for_dotnet", 24*time.Hour, func() ([]string, error) {
+		return fetchDotNetMCRVersions(ctx)
 	})
 }
 
@@ -208,6 +213,66 @@ func compareJavaVersions(a, b string) int {
 	return na - nb
 }
 
+// dotnetCleanTagRE matches the sdk image's "major.0" channel tags, dotnetGATagRE a released sdk like "10.0.100" so a channel tag pushed during previews isn't offered yet
+var (
+	dotnetCleanTagRE = regexp.MustCompile(`^(\d+)\.0$`)
+	dotnetGATagRE    = regexp.MustCompile(`^(\d+)\.0\.\d+$`)
+)
+
+// dotnetMinMajor is the oldest .NET offered, 8 is the first whose images listen on 8080 and older ones are out of support
+const dotnetMinMajor = 8
+
+// fetchDotNetMCRVersions lists the dotnet/sdk channel tags from Microsoft's registry, newest first
+func fetchDotNetMCRVersions(ctx context.Context) ([]string, error) {
+	client := &http.Client{Timeout: 8 * time.Second}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://mcr.microsoft.com/v2/dotnet/sdk/tags/list", nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, errors.New("unexpected status code from mcr.microsoft.com")
+	}
+	var payload struct {
+		Tags []string `json:"tags"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&payload); err != nil {
+		return nil, err
+	}
+	return filterDotNetTags(payload.Tags)
+}
+
+// filterDotNetTags keeps released "major.0" channels from dotnetMinMajor up, newest first
+func filterDotNetTags(tags []string) ([]string, error) {
+	released := map[string]bool{}
+	for _, t := range tags {
+		if m := dotnetGATagRE.FindStringSubmatch(t); m != nil {
+			released[m[1]] = true
+		}
+	}
+	var versions []string
+	for _, t := range tags {
+		if m := dotnetCleanTagRE.FindStringSubmatch(t); m != nil && released[m[1]] {
+			if n, _ := strconv.Atoi(m[1]); n >= dotnetMinMajor {
+				versions = append(versions, t)
+			}
+		}
+	}
+	if len(versions) == 0 {
+		return nil, errors.New("no dotnet versions found on mcr.microsoft.com")
+	}
+	sort.Slice(versions, func(i, j int) bool {
+		a, _ := strconv.Atoi(dotnetCleanTagRE.FindStringSubmatch(versions[i])[1])
+		b, _ := strconv.Atoi(dotnetCleanTagRE.FindStringSubmatch(versions[j])[1])
+		return a > b
+	})
+	return versions, nil
+}
+
 // HandleCheckFileExists mirrors helpers.check_file_exists(), used by both install forms' startup-file input to show a live exists/does-not-exist indicator
 func HandleCheckFileExists(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, userContext, err := injectedContext(a, r)
@@ -230,8 +295,8 @@ func HandleCheckFileExists(a *appctx.App, w http.ResponseWriter, r *http.Request
 	realFilePath := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + file
 
 	ext := stdpath.Ext(file)
-	if ext != ".py" && ext != ".js" && ext != ".rb" && ext != ".java" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid file extension. Only .py, .js, .rb, or .java are allowed."})
+	if ext != ".py" && ext != ".js" && ext != ".rb" && ext != ".java" && ext != ".dll" {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid file extension. Only .py, .js, .rb, .java or .dll are allowed."})
 		return
 	}
 

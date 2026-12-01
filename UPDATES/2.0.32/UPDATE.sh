@@ -18,7 +18,7 @@ if [ -f "$MAIL_COMPOSE" ] && ! grep -q '^  golub:' "$MAIL_COMPOSE"; then
     cat > "$golub_block" <<'BLOCK'
   # alternative webmail, only one of roundcube and golub runs since both use port 8080; switch with: opencli email-webmail client golub
   golub:
-    image: ghcr.io/stefanpejcic/golub:0.3.1
+    image: ghcr.io/stefanpejcic/golub:0.3.3
     container_name: openadmin_golub
     env_file: golub.env
     restart: always
@@ -59,13 +59,13 @@ BLOCK
     ' "$MAIL_COMPOSE" > "$MAIL_COMPOSE.tmp" && mv "$MAIL_COMPOSE.tmp" "$MAIL_COMPOSE"
     rm -f "$golub_block"
 fi
-# servers that got the golub block from an earlier 2.0.32 beta move up to 0.3.1; only the golub container is recreated, never the mailserver
-if [ -f "$MAIL_COMPOSE" ] && grep -qE 'ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.0)$' "$MAIL_COMPOSE"; then
-    echo "Updating Golub webmail to 0.3.1 in $MAIL_COMPOSE..."
-    sed -i -E 's#ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.0)$#ghcr.io/stefanpejcic/golub:0.3.1#' "$MAIL_COMPOSE"
+# servers that got the golub block from an earlier 2.0.32 beta move up to 0.3.3; only the golub container is recreated, never the mailserver
+if [ -f "$MAIL_COMPOSE" ] && grep -qE 'ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.[0-2])$' "$MAIL_COMPOSE"; then
+    echo "Updating Golub webmail to 0.3.3 in $MAIL_COMPOSE..."
+    sed -i -E 's#ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.[0-2])$#ghcr.io/stefanpejcic/golub:0.3.3#' "$MAIL_COMPOSE"
     if podman ps --format '{{.Names}}' | grep -qx openadmin_golub; then
         # pull first so golub is down only for the restart itself
-        podman pull -q ghcr.io/stefanpejcic/golub:0.3.1 >/dev/null
+        podman pull -q ghcr.io/stefanpejcic/golub:0.3.3 >/dev/null
         podman stop -t 10 openadmin_golub >/dev/null
         podman rm -f openadmin_golub >/dev/null
         (cd "$MAIL_DIR" && podman-compose up -d --no-deps golub >/dev/null 2>&1)
@@ -367,3 +367,37 @@ for f in /home/*/docker-compose.yml; do
         echo "The backup container for $ctx didn't come back after the image update, start it with: cd $home_dir && podman-compose up -d --no-deps backup (as $ctx)"
     fi
 done
+
+# .NET applications are new in 2.0.32: the compose template the installer reads, and the module under OpenAdmin > Settings > Modules
+CONFIG_RAW="${CONFIG_RAW:-https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main}"
+DOTNET_TPL=/etc/openpanel/docker/compose/dotnet.yml
+dotnet_tmp=$(mktemp)
+if wget --timeout=15 --tries=2 -q -O "$dotnet_tmp" "$CONFIG_RAW/docker/compose/dotnet.yml" </dev/null && grep -q "SERVICE_NAME_DOTNET_TAG" "$dotnet_tmp"; then
+    mkdir -p "$(dirname "$DOTNET_TPL")"
+    cat "$dotnet_tmp" > "$DOTNET_TPL"
+    chmod 644 "$DOTNET_TPL"
+    echo "Updated $DOTNET_TPL"
+else
+    echo "Could not download the .NET compose template, .NET apps can't be installed until this update runs again."
+fi
+rm -f "$dotnet_tmp"
+
+FEATURES_JSON="/etc/openpanel/openadmin/config/features.json"
+if [ -f "$FEATURES_JSON" ] && ! jq -e '.[] | select(.name == "dotnet")' "$FEATURES_JSON" >/dev/null 2>&1; then
+    echo "Adding the .NET Applications module to $FEATURES_JSON..."
+    tmp=$(mktemp)
+    if jq '. + [{
+        "name": "dotnet",
+        "title": ".NET Applications",
+        "description": "If enabled, containerized .NET (ASP.NET Core) applications can be setup from the Autoinstaller.",
+        "link": "/dotnet",
+        "type": "enterprise",
+        "help_link": "https://openpanel.com/docs/admin/settings/modules/#dotnet"
+    }]' "$FEATURES_JSON" > "$tmp"; then
+        # write in place so the file keeps its owner and permissions
+        cat "$tmp" > "$FEATURES_JSON"
+    else
+        echo "Failed to add the .NET Applications module to $FEATURES_JSON"
+    fi
+    rm -f "$tmp"
+fi
