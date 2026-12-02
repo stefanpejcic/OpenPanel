@@ -15,8 +15,8 @@ export default function ForHostingProviders() {
             eyebrow="OpenPanel for hosting providers"
             heroTitle={
                 <>
-                    Fewer licences.{" "}
-                    <SolutionAccent>More margin per server.</SolutionAccent>
+                    One licence.{" "}
+                    <SolutionAccent>Everything built in.</SolutionAccent>
                 </>
             }
             heroText={
@@ -28,6 +28,9 @@ export default function ForHostingProviders() {
                     add to the bill.
                 </>
             }
+            heroImage="/img/openadmin-screenshots/accounts/users-list"
+            heroImageAlt="OpenAdmin user accounts list with each account's package, memory, CPU and disk usage"
+            heroBadges={["Isolated per account", "WAF on", "Scheduled backups"]}
             stats={[
                 { value: "€14.95", label: "per server per month, flat" },
                 { value: "€0", label: "per-account or per-site fees" },

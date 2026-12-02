@@ -6,14 +6,18 @@ import { Disclosure, Transition } from "@headlessui/react";
 import { CommonHeader } from "@site/src/refine-theme/common-header";
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { BlogFooter } from "@site/src/refine-theme/blog-footer";
-import { CommonThemedImage } from "@site/src/refine-theme/common-themed-image";
 import { CommonCircleChevronDown } from "@site/src/refine-theme/common-circle-chevron-down";
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { AiSparkleIcon } from "@site/src/refine-theme/icons/ai-sparkle";
+import { CommonCopyButton } from "@site/src/refine-theme/common-copy-button";
+import { PackageItem, PackagesContainer } from "@site/src/refine-theme/landing-packages";
+import { LandingSectionCtaButton } from "@site/src/refine-theme/landing-section-cta-button";
+import { ClosingCta, HeroVisual } from "@site/src/refine-theme/solutions-page";
 
 const features = [
     {
         eyebrow: "AI Assistant",
+        badges: ["Knows the user's plan", "Asks before every change", "Logged in activity log"],
         title: "A helper on every page of the panel",
         description:
             "Users click the AI button in the header and ask in their own words: how do I add a domain, why does my site show a 502, which email accounts do I have. It answers from the OpenPanel documentation, knows the user's plan and the page they're on, and can look things up or make changes in their account.",
@@ -24,13 +28,13 @@ const features = [
         ],
         link: "/docs/panel/dashboard/dashboard/#ai-assistant",
         linkLabel: "How the AI Assistant works",
-        imageLight: "/img/openpanel-screenshots/dashboard/dashboard-ai-window.png",
-        imageDark: "/img/openpanel-screenshots/dashboard/dashboard-ai-window_dark.png",
+        image: "/img/openpanel-screenshots/dashboard/dashboard-ai-window",
         imageAlt:
             "AI Assistant open on the right side of the OpenPanel dashboard, answering how to point a domain to the server",
     },
     {
         eyebrow: "MCP server",
+        badges: ["Read-only tokens", "Pick features per token", "Revoke any time"],
         title: "Manage your hosting from Claude, Cursor or Codex",
         description:
             "Every OpenPanel has an MCP server at /mcp. Generate a token on Account > AI Assistant (MCP), paste one line into your AI client, and it can manage domains, DNS records, databases, cron jobs, email accounts and everything else the OpenPanel API offers.",
@@ -41,13 +45,13 @@ const features = [
         ],
         link: "/docs/panel/account/mcp/",
         linkLabel: "Connect your AI client",
-        imageLight: "/img/openpanel-screenshots/account/mcp-page.png",
-        imageDark: "/img/openpanel-screenshots/account/mcp-page_dark.png",
+        image: "/img/openpanel-screenshots/account/mcp-page",
         imageAlt:
             "MCP page in OpenPanel with the token generator and connection snippets for Claude Code and Claude Desktop",
     },
     {
         eyebrow: "AI & Bot Control",
+        badges: ["Allow, limit or block", "Googlebot unaffected", "Policy per site"],
         title: "Decide what AI crawlers get from your websites",
         description:
             "Allow, rate-limit or block GPTBot, ClaudeBot, PerplexityBot, Bytespider, CCBot and 15 other AI crawlers, per website or for every website at once. Googlebot, Bingbot and normal visitors are never affected.",
@@ -58,20 +62,35 @@ const features = [
         ],
         link: "/docs/admin/security/bot-control/",
         linkLabel: "Set up AI & Bot Control",
-        imageLight: "/img/openadmin-screenshots/security/bot-control-policies.png",
-        imageDark: "/img/openadmin-screenshots/security/bot-control-policies_dark.png",
+        image: "/img/openadmin-screenshots/security/bot-control-policies",
         imageAlt:
             "Per-site AI crawler policies table with hits, AI hits, blocked requests and the policy of each domain",
     },
 ];
 
-const prompts = [
-    "Which domains do I have, and which of them have no SSL?",
-    "Create info@example.com with a 2 GB quota.",
-    "Add an A record for shop.example.com pointing to 203.0.113.10.",
-    "Make a new MySQL database and user for my WordPress site.",
-    "Deploy github.com/me/my-app to app.example.com.",
-    "What is using most of my disk space?",
+const LOOKUP = "Looks it up right away";
+const CHANGE = "Shows an approval card first";
+const DESTRUCTIVE = "Destructive: always asks";
+
+const promptsOne = [
+    { label: "Which domains do I have?", tooltip: LOOKUP },
+    { label: "What is using most of my disk space?", tooltip: LOOKUP },
+    { label: "Why does my site show a 502 error?", tooltip: LOOKUP },
+    { label: "Which of my sites have no SSL?", tooltip: LOOKUP },
+    { label: "List my email accounts", tooltip: LOOKUP },
+    { label: "Show my cron jobs", tooltip: LOOKUP },
+    { label: "How do I point my domain to this server?", tooltip: "Answers from the docs" },
+    { label: "What can I do on this page?", tooltip: "Answers from the docs" },
+];
+
+const promptsTwo = [
+    { label: "Create info@example.com with a 2 GB quota", tooltip: CHANGE },
+    { label: "Add an A record for shop.example.com", tooltip: CHANGE },
+    { label: "Make a MySQL database and user for WordPress", tooltip: CHANGE },
+    { label: "Deploy github.com/me/my-app to app.example.com", tooltip: CHANGE },
+    { label: "Add a nightly cron job", tooltip: CHANGE },
+    { label: "Block AI crawlers on my blog", tooltip: CHANGE },
+    { label: "Remove old.example.com", tooltip: DESTRUCTIVE },
 ];
 
 const trust = [
@@ -142,6 +161,14 @@ const faq = [
         answer: "No. It only matches the user agents of known AI crawlers. Search engines like Googlebot and Bingbot and normal visitors are never affected.",
     },
 ];
+
+const MCP_COMMAND =
+    'claude mcp add --transport http openpanel https://<your-panel-domain>/mcp --header "Authorization: Bearer <token>"';
+
+const inlineLink = clsx(
+    "font-semibold underline underline-offset-4",
+    "dark:text-refine-cyan-alt text-refine-blue",
+);
 
 const sectionWidth = clsx(
     "mx-auto",
@@ -424,17 +451,11 @@ const AiPage: React.FC = () => {
                                         {item.linkLabel} →
                                     </Link>
                                 </div>
-                                <div className={clsx(cardClass, "p-2 landing-sm:p-3")}>
-                                    <CommonThemedImage
-                                        srcLight={item.imageLight}
-                                        srcDark={item.imageDark}
+                                <div className="px-3 landing-sm:px-6 py-4">
+                                    <HeroVisual
+                                        src={item.image}
                                         alt={item.imageAlt}
-                                        loading="lazy"
-                                        className={clsx(
-                                            "w-full",
-                                            "rounded-xl landing-sm:rounded-2xl",
-                                            "border dark:border-gray-700 border-gray-200",
-                                        )}
+                                        badges={item.badges}
                                     />
                                 </div>
                             </div>
@@ -442,31 +463,69 @@ const AiPage: React.FC = () => {
                     </div>
 
                     {/* Example prompts */}
-                    <div className={clsx("px-4 landing-md:px-10")}>
-                        <h2 className={h2Class}>Just ask</h2>
-                        <p className={clsx("mt-4", "text-base", "dark:text-gray-400 text-gray-600")}>
-                            A few things users ask the AI Assistant or their MCP client every day.
-                        </p>
+                    <div className={clsx("w-full", "px-4 landing-md:px-10")}>
+                        <h2 className={h2Class}>
+                            Just{" "}
+                            <span className="dark:text-refine-cyan-alt text-refine-blue">ask</span>.
+                        </h2>
                         <div
                             className={clsx(
-                                "mt-8",
-                                "grid grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3",
-                                "gap-4",
+                                "w-full",
+                                "relative",
+                                "mt-8 landing-sm:mt-12",
+                                "pb-4 landing-md:pb-10",
+                                "dark:bg-landing-packages-dark bg-landing-packages",
+                                "dark:bg-gray-800 bg-gray-50",
+                                "rounded-2xl landing-sm:rounded-3xl",
+                                "overflow-hidden",
                             )}
                         >
-                            {prompts.map((prompt) => (
-                                <div
-                                    key={prompt}
+                            <div className={clsx("landing-packages-mask", "pt-4 landing-md:pt-10")}>
+                                <PackagesContainer animDirection="right">
+                                    {[...promptsOne, ...promptsOne].map((item, i) => (
+                                        <PackageItem key={i} label={item.label} tooltip={item.tooltip} />
+                                    ))}
+                                </PackagesContainer>
+                                <PackagesContainer animDirection="left">
+                                    {[...promptsTwo, ...promptsTwo].map((item, i) => (
+                                        <PackageItem key={i} label={item.label} tooltip={item.tooltip} />
+                                    ))}
+                                </PackagesContainer>
+                            </div>
+                            <div className={clsx("mt-4 landing-sm:mt-6 landing-lg:mt-10", "px-4 landing-sm:px-10")}>
+                                <h3
                                     className={clsx(
-                                        cardClass,
-                                        "p-5",
-                                        "text-base",
-                                        "dark:text-gray-300 text-gray-700",
+                                        "p-0",
+                                        "font-semibold",
+                                        "text-base landing-sm:text-2xl",
+                                        "dark:text-gray-300 text-gray-900",
                                     )}
                                 >
-                                    “{prompt}”
+                                    Questions and changes, in plain words
+                                </h3>
+                                <div
+                                    className={clsx(
+                                        "flex items-center justify-between",
+                                        "flex-wrap",
+                                        "gap-4 landing-sm:gap-8",
+                                    )}
+                                >
+                                    <p
+                                        className={clsx(
+                                            "p-0",
+                                            "mt-2 landing-sm:mt-4",
+                                            "text-base",
+                                            "dark:text-gray-400 text-gray-600",
+                                        )}
+                                    >
+                                        Lookups run right away. Changes show an approval card first, and
+                                        anything destructive always asks.
+                                    </p>
+                                    <LandingSectionCtaButton to="/docs/panel/dashboard/dashboard/#ai-assistant">
+                                        How it works
+                                    </LandingSectionCtaButton>
                                 </div>
-                            ))}
+                            </div>
                         </div>
                     </div>
 
@@ -499,79 +558,58 @@ const AiPage: React.FC = () => {
 
                     {/* Connect */}
                     <div className={clsx("px-4 landing-md:px-10")}>
-                        <div
-                            className={clsx(
-                                cardClass,
-                                "p-6 landing-sm:p-10",
-                                "grid grid-cols-1 landing-md:grid-cols-2",
-                                "gap-8 items-center",
-                            )}
-                        >
-                            <div>
-                                <h2 className={h2Class}>Works with the AI tools you already use</h2>
-                                <div className={clsx("mt-6", "flex flex-wrap gap-2")}>
-                                    {clients.map((client) => (
-                                        <span
-                                            key={client}
-                                            className={clsx(
-                                                "text-sm font-medium",
-                                                "px-3 py-1.5 rounded-full",
-                                                "border dark:border-gray-600 border-gray-300",
-                                                "dark:text-gray-300 text-gray-700",
-                                            )}
-                                        >
-                                            {client}
-                                        </span>
-                                    ))}
-                                </div>
-                                <p className={clsx("mt-6", "text-base", "dark:text-gray-400 text-gray-600")}>
-                                    Researching OpenPanel with an AI? Point it at{" "}
-                                    <Link to="/llms.txt">llms.txt</Link> or{" "}
-                                    <Link to="/llms-full.txt">llms-full.txt</Link> for the whole
-                                    documentation in one file.
-                                </p>
+                        <div className={clsx(cardClass, "p-6 landing-sm:p-10", "flex flex-col gap-6")}>
+                            <h2 className={h2Class}>Works with the AI tools you already use</h2>
+                            <div className={clsx("flex flex-wrap gap-2")}>
+                                {clients.map((client) => (
+                                    <span
+                                        key={client}
+                                        className={clsx(
+                                            "text-sm font-medium",
+                                            "px-3 py-1.5 rounded-full",
+                                            "border dark:border-gray-600 border-gray-300",
+                                            "dark:text-gray-300 text-gray-700",
+                                        )}
+                                    >
+                                        {client}
+                                    </span>
+                                ))}
                             </div>
-                            <pre
-                                className={clsx(
-                                    "m-0",
-                                    "p-4 landing-sm:p-5",
-                                    "rounded-xl",
-                                    "bg-gray-900 text-gray-100",
-                                    "text-sm leading-6",
-                                    "overflow-x-auto",
-                                    "whitespace-pre",
-                                )}
-                            >
-                                <code>{`claude mcp add --transport http openpanel \\
-  https://<your-panel-domain>/mcp \\
-  --header "Authorization: Bearer <token>"`}</code>
-                            </pre>
+                            <div className="relative">
+                                <pre
+                                    className={clsx(
+                                        "m-0",
+                                        "p-4 landing-sm:p-5 pr-14",
+                                        "rounded-xl",
+                                        "bg-gray-900 text-gray-100",
+                                        "text-sm leading-6",
+                                        "overflow-x-auto",
+                                        "whitespace-pre",
+                                    )}
+                                >
+                                    <code>{MCP_COMMAND}</code>
+                                </pre>
+                                <div className="absolute top-3 right-3">
+                                    <CommonCopyButton code={MCP_COMMAND} className="" />
+                                </div>
+                            </div>
+                            <p className={clsx("text-base", "dark:text-gray-400 text-gray-600")}>
+                                Researching OpenPanel with an AI? Point it at{" "}
+                                <a href="/llms.txt" className={inlineLink}>llms.txt</a> or{" "}
+                                <a href="/llms-full.txt" className={inlineLink}>llms-full.txt</a> for the whole
+                                documentation in one file.
+                            </p>
                         </div>
                     </div>
 
                     <AiFaq />
 
-                    {/* CTA */}
-                    <div
-                        className={clsx(
-                            "flex flex-col items-center text-center",
-                            "gap-6",
-                            "px-4 landing-md:px-10",
-                        )}
-                    >
-                        <h2 className={h2Class}>Bring AI to your hosting customers</h2>
-                        <p className={clsx("max-w-4xl", "text-base landing-sm:text-lg", "dark:text-gray-400 text-gray-600")}>
-                            Unlimited accounts, AI Assistant and MCP included, €14.95 per server a month.
-                        </p>
-                        <div className={clsx("flex flex-col landing-xs:flex-row", "items-center", "gap-4")}>
-                            <Link to="/enterprise/" className={primaryButton}>
-                                Get OpenPanel Enterprise
-                            </Link>
-                            <Link to="/demo" className={secondaryButton}>
-                                Try the live demo
-                            </Link>
-                        </div>
-                    </div>
+                    <ClosingCta
+                        title="Bring AI to your hosting customers"
+                        text="Unlimited accounts, AI Assistant and MCP included, €14.95 per server a month."
+                        eventPrefix="ai"
+                        wideText
+                    />
                 </div>
                 <BlogFooter />
             </div>

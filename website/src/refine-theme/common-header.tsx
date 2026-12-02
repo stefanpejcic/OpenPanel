@@ -77,7 +77,7 @@ export const CommonHeader = ({ trackProgress }: Props) => {
                                 "landing-lg:w-[200px]",
                             )}
                         >
-                            <Link to="/" class="no-underline flex items-center gap-2" onContextMenu={openFigma}>
+                            <Link to="/" className="no-underline flex items-center gap-2" onContextMenu={openFigma}>
                                 <OpenPanelLogoIcon className="text-gray-900 dark:text-gray-0" />
                             
                 <span
