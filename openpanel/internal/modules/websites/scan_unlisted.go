@@ -209,7 +209,7 @@ func pruneGoneScanListed(ctx context.Context, a *appctx.App, userID int, userCon
 	rows, err := a.DB.QueryContext(ctx, `
 		SELECT s.id, s.site_name, s.type, d.domain_url, d.docroot FROM sites s
 		JOIN domains d ON d.domain_id = s.domain_id
-		WHERE d.user_id = ? AND s.admin_email = ?`, userID, appctx.ScanListedMark)
+		WHERE d.user_id = ? AND s.admin_email = ? AND s.type IN ('PHP', 'static')`, userID, appctx.ScanListedMark)
 	if err != nil {
 		return nil
 	}
@@ -244,7 +244,7 @@ func pruneGoneScanListed(ctx context.Context, a *appctx.App, userID int, userCon
 		if !scanListedFilesGone(dir, l.typ) {
 			continue
 		}
-		if _, delErr := a.DB.ExecContext(ctx, "DELETE FROM sites WHERE id = ? AND admin_email = ?", l.id, appctx.ScanListedMark); delErr == nil {
+		if _, delErr := a.DB.ExecContext(ctx, "DELETE FROM sites WHERE id = ? AND "+appctx.ScanListedSQL, l.id); delErr == nil {
 			removed = append(removed, l.name)
 		}
 	}

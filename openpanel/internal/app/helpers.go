@@ -201,8 +201,16 @@ func (p PlanDetails) UpgradeMessage() string {
 // ScanListedMark sits in admin_email on rows Scan listed without an installer (plain PHP and static sites)
 const ScanListedMark = "listed-by-scan"
 
+// ScanListedSQL matches those rows, the type check is there because clone forms store a posted admin_email as is
+const ScanListedSQL = "(COALESCE(admin_email, '') = '" + ScanListedMark + "' AND type IN ('PHP', 'static'))"
+
 // SitesCountedSQL filters sites down to the ones that use up the plan's website limit
-const SitesCountedSQL = "COALESCE(admin_email, '') <> '" + ScanListedMark + "'"
+const SitesCountedSQL = "NOT " + ScanListedSQL
+
+// ScanListed is ScanListedSQL for a row already read
+func ScanListed(adminEmail, siteType string) bool {
+	return adminEmail == ScanListedMark && (siteType == "PHP" || siteType == "static")
+}
 
 // WebsitesLimitError is non-nil once the account's plan has no room for another website, 0 or an unreadable plan means unlimited
 func (a *App) WebsitesLimitError(ctx context.Context, userID int) error {

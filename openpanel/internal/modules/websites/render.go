@@ -56,7 +56,7 @@ func fillSitesSummary(a *appctx.App, r *http.Request, data *SitesPageData) {
 	for _, g := range data.Groups {
 		for _, s := range g.Sites {
 			data.SiteCount++
-			if s.AdminEmail != appctx.ScanListedMark {
+			if !appctx.ScanListed(s.AdminEmail, s.Type) {
 				metered++
 			}
 			used[s.DomainID] = true

@@ -704,7 +704,7 @@ func GetUserWebsites(a *appctx.App, ctx context.Context, userID int) ([]UserWebs
 			}
 			s.SiteName, s.Type, s.DomainURL, s.PHPVersion = siteName.String, siteType.String, domainURL.String, phpVersion.String
 			s.Container, s.Ports = container.String, ports.String
-			s.Unmetered = adminEmail.String == appctx.ScanListedMark
+			s.Unmetered = appctx.ScanListed(adminEmail.String, siteType.String)
 			sites = append(sites, s)
 		}
 		return sites, rows.Err()
