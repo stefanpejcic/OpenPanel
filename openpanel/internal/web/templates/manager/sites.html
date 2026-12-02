@@ -145,56 +145,7 @@
         </div>
     </div>
 
-    <div id="scanForSitesExplain" class="hidden mx-4 mb-4 sm:mx-6 lg:mx-8 rounded-md bg-gray-100 p-4 text-sm text-gray-900 dark:bg-gray-800/70 dark:text-gray-400">
-        <p>{{.T.Get "This will scan for installations that exist on disk but aren't in Site Manager yet - files will be scanned, detected, and (if reachable) imported automatically."}}</p>
-        <div class="mt-3 flex gap-2">
-            <button type="button" id="scanForSitesConfirm" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
-                {{.T.Get "Start scan"}}
-            </button>
-            <button type="button" id="scanForSitesCancel" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">
-                {{.T.Get "Cancel"}}
-            </button>
-        </div>
-    </div>
-
-    <script>
-        (function() {
-            const scanButton = document.getElementById("scanForSitesButton");
-            const explainArea = document.getElementById("scanForSitesExplain");
-            const confirmButton = document.getElementById("scanForSitesConfirm");
-            const cancelButton = document.getElementById("scanForSitesCancel");
-            if (!scanButton) return;
-
-            scanButton.addEventListener("click", function() {
-                explainArea.classList.remove("hidden");
-            });
-            cancelButton.addEventListener("click", function() {
-                explainArea.classList.add("hidden");
-            });
-            confirmButton.addEventListener("click", function() {
-                confirmButton.disabled = true;
-                confirmButton.textContent = {{toJSON (.T.Get "Scanning...")}};
-                showToast({{toJSON (.T.Get "Scanning started... this may take a while.")}}, 'loading');
-
-                fetch("/sites/scan", { method: 'POST', headers: { 'X-CSRF-Token': csrf_token } })
-                    .then(response => response.text())
-                    .then(resultText => {
-                        if (resultText.trim() === "Scan completed. Found installations:") {
-                            showToast({{toJSON (.T.Get "No new installations found.")}}, 'warning');
-                        } else {
-                            showToast(resultText, 'success');
-                        }
-                        setTimeout(() => { window.location.reload(); }, 1500);
-                    })
-                    .catch(error => {
-                        console.error('Error during scan:', error);
-                        showToast({{toJSON (.T.Get "Error occurred during scan. Try again.")}}, 'error');
-                        confirmButton.disabled = false;
-                        confirmButton.textContent = {{toJSON (.T.Get "Start scan")}};
-                    });
-            });
-        })();
-    </script>
+    {{template "sites_scan_panel" .}}
 
     <div class="relative overflow-x-auto pb-48">
         <div class="whitespace-nowrap border-t border-gray-200 dark:border-gray-800">
@@ -250,6 +201,7 @@
                             {{else if eq $group.Type "dokuwiki"}}DokuWiki
                             {{else if eq $group.Type "phpbb"}}phpBB
                             {{else if eq $group.Type "ojs"}}Open Journal Systems (OJS)
+                            {{else if eq $group.Type "static"}}{{$.T.Get "Static websites"}}
                             {{else}}{{title $group.Type}}
                             {{end}}
                             <span class="ml-1.5 font-medium text-gray-500 tabular-nums">{{len $group.Sites}}</span>
@@ -374,6 +326,10 @@ c6.183-2.355,12.954,0.883,15.31,7.066c7.066,19.138,10.6,39.453,10.6,60.063C653.7
                             {{else if eq $typeLower "websitebuilder"}}
 <a href="/website-builder/edit?domain={{$site.SiteName}}" title="{{$.T.Get "Open Website Builder"}}" target="_blank" class="inline-flex rounded-md p-1 hover:text-gray-900 dark:hover:text-gray-50">
 <i class="ri-brush-line text-xl" aria-hidden="true"></i>
+</a>
+                            {{else if $site.IsStatic}}
+<a {{if $.UserAllowed.filemanager}}href="/files/{{$site.SiteName}}"{{end}} title="{{$.T.Get "Open in File Manager"}}">
+<i class="ri-html5-line text-xl" aria-hidden="true"></i>
 </a>
                             {{else}}
 <i class="ri-apps-2-line text-xl" aria-hidden="true"></i>
@@ -707,13 +663,20 @@ document.addEventListener("DOMContentLoaded", function () {
 <div class="mx-4 flex h-64 flex-col items-center justify-center rounded-md border border-dashed border-gray-300 sm:mx-6 lg:mx-8 dark:border-gray-800">
     <p class="font-medium text-gray-900 dark:text-gray-50">{{.T.Get "No websites yet"}}</p>
     <p class="mt-2 text-sm text-gray-500 dark:text-gray-500">{{.T.Get "Create your first website to get started"}}</p>
-    {{if .UserAllowed.autoinstaller}}
-    <a href="/auto-installer" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 mt-4 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
-        <i class="ri-add-line text-base" aria-hidden="true"></i>
-        {{.T.Get "New website"}}
-    </a>
-    {{end}}
+    <div class="mt-4 flex flex-col items-center gap-2 sm:flex-row">
+        <button type="button" id="scanForSitesButton" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">
+            <i class="ri-search-eye-line text-base" aria-hidden="true"></i>
+            {{.T.Get "Scan"}}
+        </button>
+        {{if .UserAllowed.autoinstaller}}
+        <a href="/auto-installer" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
+            <i class="ri-add-line text-base" aria-hidden="true"></i>
+            {{.T.Get "New website"}}
+        </a>
+        {{end}}
+    </div>
 </div>
+<div class="mt-4">{{template "sites_scan_panel" .}}</div>
 {{end}}
 
 <script>
@@ -804,4 +767,147 @@ document.addEventListener("DOMContentLoaded", function () {
 
 {{define "sort_header"}}
 <button type="button" data-sort-key="{{.Key}}" data-sort-type="{{.Type}}" onclick="sortSitesTable(event, this);" class="group -mx-1.5 inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded px-1.5 py-1 text-xs font-semibold text-gray-900 transition hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2">{{.Label}}<i class="ri-arrow-up-down-line text-sm leading-none text-gray-400 group-hover:text-gray-600 dark:text-gray-600 dark:group-hover:text-gray-400" aria-hidden="true"></i></button>
+{{end}}
+
+{{define "sites_scan_panel"}}
+<div id="scanForSitesExplain" class="hidden mx-4 mb-4 sm:mx-6 lg:mx-8 rounded-md bg-gray-100 p-4 text-sm text-gray-900 dark:bg-gray-800/70 dark:text-gray-400">
+    <div id="scanForSitesIntro">
+    <p>{{.T.Get "This will scan for installations that exist on disk but aren't in Site Manager yet. A CMS it recognises is imported right away, for other PHP and HTML sites you choose which ones to list."}}</p>
+    <div class="mt-3 flex gap-2">
+        <button type="button" id="scanForSitesConfirm" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
+            {{.T.Get "Start scan"}}
+        </button>
+        <button type="button" id="scanForSitesCancel" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">
+            {{.T.Get "Cancel"}}
+        </button>
+    </div>
+    </div>
+    <div id="scanForSitesResults" class="hidden">
+        <p class="font-medium text-gray-900 dark:text-gray-50">{{.T.Get "These sites are on disk but not in Site Manager."}}</p>
+        <p class="mt-1">{{.T.Get "Tick the ones you want listed. They don't count towards your plan's website limit, and the next scan offers the rest again."}}</p>
+        <div id="scanForSitesList" class="mt-3 flex flex-col gap-2"></div>
+        <div class="mt-4 flex gap-2">
+            <button type="button" id="scanForSitesAdd" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
+                {{.T.Get "Add selected"}}
+            </button>
+            <button type="button" id="scanForSitesSkip" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">
+                {{.T.Get "Not now"}}
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const scanButton = document.getElementById("scanForSitesButton");
+        const explainArea = document.getElementById("scanForSitesExplain");
+        const confirmButton = document.getElementById("scanForSitesConfirm");
+        const cancelButton = document.getElementById("scanForSitesCancel");
+        const introArea = document.getElementById("scanForSitesIntro");
+        const resultsArea = document.getElementById("scanForSitesResults");
+        const listArea = document.getElementById("scanForSitesList");
+        const addButton = document.getElementById("scanForSitesAdd");
+        const skipButton = document.getElementById("scanForSitesSkip");
+        if (!scanButton) return;
+        const typeLabels = { "PHP": {{toJSON (.T.Get "PHP application")}}, "static": {{toJSON (.T.Get "Static website")}} };
+        let reloadWhenDone = false;
+
+        scanButton.addEventListener("click", function() {
+            explainArea.classList.remove("hidden");
+        });
+        // the dashboard's Scan link lands here
+        if (new URLSearchParams(window.location.search).has("scan")) {
+            explainArea.classList.remove("hidden");
+            explainArea.scrollIntoView({ block: "center" });
+        }
+        cancelButton.addEventListener("click", function() {
+            explainArea.classList.add("hidden");
+        });
+        function leaveScan() {
+            if (reloadWhenDone) { window.location.href = "/sites"; return; }
+            explainArea.classList.add("hidden");
+            resultsArea.classList.add("hidden");
+            introArea.classList.remove("hidden");
+            confirmButton.disabled = false;
+            confirmButton.textContent = {{toJSON (.T.Get "Start scan")}};
+        }
+        function showCandidates(candidates) {
+            listArea.replaceChildren();
+            candidates.forEach(function(c) {
+                const label = document.createElement("label");
+                label.className = "flex items-center gap-2";
+                const box = document.createElement("input");
+                box.type = "checkbox";
+                box.checked = true;
+                box.value = c.site;
+                box.className = "size-4 rounded border-gray-300 dark:border-gray-700";
+                const name = document.createElement("span");
+                name.className = "font-medium text-gray-900 dark:text-gray-50";
+                name.textContent = c.site;
+                const kind = document.createElement("span");
+                kind.className = "text-gray-500";
+                kind.textContent = typeLabels[c.type] || c.type;
+                label.append(box, name, kind);
+                listArea.append(label);
+            });
+            introArea.classList.add("hidden");
+            resultsArea.classList.remove("hidden");
+        }
+        skipButton.addEventListener("click", leaveScan);
+        addButton.addEventListener("click", function() {
+            const body = new URLSearchParams();
+            listArea.querySelectorAll("input:checked").forEach(function(box) { body.append("site", box.value); });
+            if (!body.has("site")) { leaveScan(); return; }
+            addButton.disabled = true;
+            fetch("/sites/scan/add", { method: 'POST', headers: { 'X-CSRF-Token': csrf_token }, body: body })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.error || (result.failed && result.failed.length)) {
+                        showToast(result.error || ({{toJSON (.T.Get "Could not list:")}} + " " + result.failed.join(", ")), 'error');
+                    } else if (!result.added || !result.added.length) {
+                        // already listed or gone since the scan
+                        showToast({{toJSON (.T.Get "Nothing was added, those sites are already listed or no longer on disk.")}}, 'warning');
+                    } else {
+                        showToast({{toJSON (.T.Get "Added to Site Manager.")}}, 'success');
+                    }
+                    setTimeout(() => { window.location.href = "/sites"; }, 1500);
+                })
+                .catch(error => {
+                    console.error('Error adding scanned sites:', error);
+                    showToast({{toJSON (.T.Get "Error occurred during scan. Try again.")}}, 'error');
+                    addButton.disabled = false;
+                });
+        });
+        confirmButton.addEventListener("click", function() {
+            confirmButton.disabled = true;
+            confirmButton.textContent = {{toJSON (.T.Get "Scanning...")}};
+            showToast({{toJSON (.T.Get "Scanning started... this may take a while.")}}, 'loading');
+
+            fetch("/sites/scan", { method: 'POST', headers: { 'X-CSRF-Token': csrf_token, 'Accept': 'application/json' } })
+                .then(response => response.json())
+                .then(result => {
+                    reloadWhenDone = result.imported > 0 || result.removed > 0;
+                    if (result.imported > 0 || result.skipped > 0 || result.removed > 0) {
+                        // imports, skipped CMSs and sites whose files are gone
+                        showToast(result.summary, result.skipped > 0 ? 'warning' : 'success');
+                    }
+                    if (result.candidates.length) {
+                        showCandidates(result.candidates);
+                        if (!result.imported && !result.skipped && !result.removed) showToast({{toJSON (.T.Get "Scan finished. Choose which sites to list.")}}, 'success');
+                        return;
+                    }
+                    if (!result.imported && !result.skipped && !result.removed) {
+                        showToast({{toJSON (.T.Get "No new installations found.")}}, 'warning');
+                    }
+                    setTimeout(() => { window.location.href = "/sites"; }, 1500);
+                })
+                .catch(error => {
+                    console.error('Error during scan:', error);
+                    showToast({{toJSON (.T.Get "Error occurred during scan. Try again.")}}, 'error');
+                    confirmButton.disabled = false;
+                    confirmButton.textContent = {{toJSON (.T.Get "Start scan")}};
+                });
+        });
+    })();
+</script>
 {{end}}

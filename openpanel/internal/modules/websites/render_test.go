@@ -45,6 +45,7 @@ func TestRenderSitesPage(t *testing.T) {
 		if err := sitesPage.Render(w, 200, data); err != nil {
 			t.Fatalf("Render: %v", err)
 		}
+		assertScanControls(t, w.Body.String())
 	})
 
 	t.Run("no sites", func(t *testing.T) {
@@ -53,7 +54,18 @@ func TestRenderSitesPage(t *testing.T) {
 		if err := sitesPage.Render(w, 200, data); err != nil {
 			t.Fatalf("Render: %v", err)
 		}
+		// manually installed sites need the scan button even before anything is listed
+		assertScanControls(t, w.Body.String())
 	})
+}
+
+func assertScanControls(t *testing.T, body string) {
+	t.Helper()
+	for _, id := range []string{`id="scanForSitesButton"`, `id="scanForSitesExplain"`, `id="scanForSitesConfirm"`, `id="scanForSitesAdd"`, `id="scanForSitesList"`, `"/sites/scan"`, `"/sites/scan/add"`} {
+		if n := strings.Count(body, id); n != 1 {
+			t.Errorf("%s appears %d times, want 1", id, n)
+		}
+	}
 }
 
 func TestRenderWebsiteBuilderPage(t *testing.T) {
@@ -166,4 +178,3 @@ func TestWPDebuggingErrorLogs(t *testing.T) {
 		}
 	}
 }
-
