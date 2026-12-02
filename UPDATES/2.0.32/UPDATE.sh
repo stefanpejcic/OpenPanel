@@ -190,6 +190,40 @@ if [ -f "$OPENPANEL_CONFIG" ] && ! grep -q "^docker_socket=" "$OPENPANEL_CONFIG"
     echo "Added docker_socket=no to $OPENPANEL_CONFIG"
 fi
 
+# WordPress auto-update defaults for new sites (OpenAdmin > Settings > OpenPanel), so opencli config update can change them before OpenAdmin saves the settings once
+# the values are what WordPress does on its own, so adding them changes nothing for new sites
+if [ -f "$OPENPANEL_CONFIG" ]; then
+    grep -q "^\[USERS\]" "$OPENPANEL_CONFIG" || printf '\n[USERS]\n' >> "$OPENPANEL_CONFIG"
+    # each one goes right under [USERS], so the list is walked backwards to keep the template's order
+    for kv in wp_auto_update_lock=no wp_auto_update_themes=false wp_auto_update_plugins=false wp_auto_update_core=minor; do
+        if ! grep -q "^${kv%%=*}=" "$OPENPANEL_CONFIG"; then
+            sed -i "/^\[USERS\]/a $kv" "$OPENPANEL_CONFIG"
+            echo "Added $kv to $OPENPANEL_CONFIG"
+        fi
+    done
+fi
+
+# the mu-plugin copied into new WordPress sites applies WP_AUTO_UPDATE_PLUGINS and WP_AUTO_UPDATE_THEMES, WordPress only reads WP_AUTO_UPDATE_CORE itself
+# without the new copy those two settings do nothing on sites installed after the update
+MU_PLUGIN=/etc/openpanel/wordpress/mu-plugin.php
+# sha256 of the only earlier stock mu-plugin.php, a file that differs from it was edited by the admin and is left alone
+MU_PLUGIN_OLD_SHA=795265944c3af21d397ff1ef2290f06cad96c48b55abb138d1685ef324d3a80e
+if [ -f "$MU_PLUGIN" ] && ! grep -q "auto_update_plugin" "$MU_PLUGIN"; then
+    if [ "$(sha256sum "$MU_PLUGIN" | cut -d' ' -f1)" != "$MU_PLUGIN_OLD_SHA" ]; then
+        echo "$MU_PLUGIN was changed on this server and was left as it is. For automatic plugin and theme updates on new WordPress sites, add the auto_update_plugin and auto_update_theme filters from $CONFIG_RAW/wordpress/mu-plugin.php to it."
+    else
+        mu_tmp=$(mktemp)
+        if wget --timeout=15 --tries=2 -q -O "$mu_tmp" "$CONFIG_RAW/wordpress/mu-plugin.php" </dev/null && grep -q "auto_update_plugin" "$mu_tmp" && grep -q "^<?php" "$mu_tmp"; then
+            # in place so the file keeps its owner and mode
+            cat "$mu_tmp" > "$MU_PLUGIN"
+            echo "Updated $MU_PLUGIN"
+        else
+            echo "Could not download the WordPress mu-plugin, automatic plugin and theme updates for new sites won't work until this update runs again."
+        fi
+        rm -f "$mu_tmp"
+    fi
+fi
+
 # containers set up before this keep what they have, list them so the admin can look
 for f in /home/*/docker-compose.yml; do
     [ -f "$f" ] || continue
