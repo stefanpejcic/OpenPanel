@@ -15802,3 +15802,7 @@ msgstr ""
 #: modules/errorlogs
 msgid "HTTP 5xx responses"
 msgstr ""
+
+#: templates/dashboard/usage.html:62
+msgid "Not collected yet"
+msgstr ""

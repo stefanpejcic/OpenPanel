@@ -351,13 +351,14 @@ func handleDiskInodes(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	username, _ := data["current_username"].(string)
-	if username == "" {
+	// quota_report.json is keyed by the system user, which is the context and stays the same after a rename
+	userContext, _ := data["context"].(string)
+	if userContext == "" {
 		writeJSONError(w, http.StatusNotFound, "User ID not found.")
 		return
 	}
 
-	disk, err := getDiskAndInodesForUser(a, r.Context(), username)
+	disk, err := getDiskAndInodesForUser(a, r.Context(), userContext)
 	if err != nil || disk == nil {
 		writeJSONError(w, http.StatusInternalServerError, "Failed to retrieve disk usage information.")
 		return
@@ -612,7 +613,7 @@ func PlanUsage(a *appctx.App, ctx context.Context, userID int, injected map[stri
 	if userAllowed["ftp"] {
 		usage["ftp"] = countFTPAccounts(a, ctx, userContext)
 	}
-	if disk, err := getDiskAndInodesForUser(a, ctx, currentUsername); err == nil && disk != nil {
+	if disk, err := getDiskAndInodesForUser(a, ctx, userContext); err == nil && disk != nil {
 		// quota numbers are 1K blocks, the soft limits are what the plan set
 		usage["disk_used_kb"], usage["disk_soft_kb"] = int(disk.DiskUsed), int(disk.DiskSoft)
 		usage["inodes"], usage["inodes_soft"] = int(disk.InodesUsed), int(disk.InodesSoft)
@@ -737,14 +738,15 @@ type DiskInodes struct {
 	Date       string `json:"date"`
 }
 
-func getDiskAndInodesForUser(a *appctx.App, ctx context.Context, username string) (*DiskInodes, error) {
-	return cache.Memoize(ctx, a.Cache, "get_disk_and_inodes_for_user:"+username, 1800*time.Second, func() (*DiskInodes, error) {
+// getDiskAndInodesForUser takes the context, the report rows are system users
+func getDiskAndInodesForUser(a *appctx.App, ctx context.Context, userContext string) (*DiskInodes, error) {
+	return cache.Memoize(ctx, a.Cache, "get_disk_and_inodes_for_user:"+userContext, 1800*time.Second, func() (*DiskInodes, error) {
 		report, err := loadQuotaReport(a, ctx)
 		if err != nil || report == nil {
 			return nil, err
 		}
 		for _, u := range report.Users {
-			if u.Username != username {
+			if u.Username != userContext {
 				continue
 			}
 			device := u.HomePath
