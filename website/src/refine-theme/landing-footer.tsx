@@ -6,6 +6,7 @@ import { HeartOutlinedIcon } from "./icons/heart-outlined";
 import Link from "@docusaurus/Link";
 import { RefineLogoSingleIcon } from "./icons/refine-logo-single";
 import { StatusBadge } from "./status-badge";
+import { AskAI } from "./ask-ai";
 
 export const LandingFooter = () => {
     const currentYear = new Date().getFullYear();    
@@ -246,6 +247,7 @@ export const LandingFooter = () => {
                         {info}
                         {social}
                     </div>
+                    <AskAI />
                 </div>
             </div>
             <div
