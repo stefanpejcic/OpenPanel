@@ -44,4 +44,9 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         title: "Real-time malware scan: auto-lock a domain when many infected files are found",
         link: "https://github.com/stefanpejcic/opencli/pull/284#issuecomment-7379522117",
     },
+    {
+        icon: <ProvidersIcon />,
+        title: "Git: connect GitLab and Bitbucket accounts and pick repositories from a list, like GitHub",
+        link: "https://github.com/stefanpejcic/OpenPanel/discussions/1389",
+    },
 ];
