@@ -134,3 +134,64 @@ for f in files:
     print(f"Set the SSH host key of {host}:{port} in {f}")
 PY
 fi
+
+# https://github.com/stefanpejcic/OpenPanel/issues/1421
+MAIL_DIR=/usr/local/mail/openmail
+MAIL_COMPOSE=$MAIL_DIR/compose.yml
+if [ -f "$MAIL_COMPOSE" ]; then
+    # prints the roundcube hostname when golub still has the factory plain-text values and roundcube uses ssl://, else nothing
+    golub_tls_host=$(python3 - "$MAIL_COMPOSE" <<'PY' 2>/dev/null
+import sys, yaml
+s = (yaml.safe_load(open(sys.argv[1])) or {}).get("services") or {}
+def env(name):
+    e = (s.get(name) or {}).get("environment") or {}
+    if isinstance(e, list):
+        e = dict(str(x).split("=", 1) for x in e if "=" in str(x))
+    return {k: str(v) for k, v in e.items()}
+g, r = env("golub"), env("roundcube")
+factory = {"GOLUB_IMAP_HOST": "mailserver", "GOLUB_IMAP_TLS": "none", "GOLUB_SMTP_HOST": "mailserver", "GOLUB_SMTP_TLS": "none"}
+host = r.get("ROUNDCUBEMAIL_DEFAULT_HOST", "")
+if "golub" in s and all(g.get(k) == v for k, v in factory.items()) and host.startswith("ssl://") and host[6:]:
+    print(host[6:])
+PY
+)
+    if [ -n "$golub_tls_host" ]; then
+        echo "Pointing Golub webmail at $golub_tls_host with TLS in $MAIL_COMPOSE..."
+        cp -p "$MAIL_COMPOSE" "$MAIL_COMPOSE.bak-2.0.33"
+        tmp=$(mktemp)
+        cat "$MAIL_COMPOSE" > "$tmp"
+        sed -i -e "s|GOLUB_IMAP_HOST=mailserver\$|GOLUB_IMAP_HOST=$golub_tls_host|" -e "s|GOLUB_SMTP_HOST=mailserver\$|GOLUB_SMTP_HOST=$golub_tls_host|" \
+               -e "s|GOLUB_IMAP_TLS=none\$|GOLUB_IMAP_TLS=implicit|" -e "s|GOLUB_SMTP_TLS=none\$|GOLUB_SMTP_TLS=implicit|" "$tmp"
+        # the pin opencli domain writes under roundcube, copied as it is under golub when golub has none
+        pin=$(grep -A1 'extra_hosts: # opencli domain' "$tmp" | sed -n 2p)
+        if [ -n "$pin" ] && ! sed -n '/container_name: openadmin_golub/,+1p' "$tmp" | grep -q 'extra_hosts:'; then
+            hdr=$(grep -m1 'extra_hosts: # opencli domain' "$tmp")
+            awk -v h="$hdr" -v p="$pin" '{ print } /container_name: openadmin_golub/ { print h; print p }' "$tmp" > "$tmp.2" && cat "$tmp.2" > "$tmp"
+            rm -f "$tmp.2"
+        fi
+        ok=$(python3 - "$tmp" "$golub_tls_host" <<'PY' 2>/dev/null
+import sys, yaml
+g = ((yaml.safe_load(open(sys.argv[1])) or {}).get("services") or {}).get("golub") or {}
+e = dict(str(x).split("=", 1) for x in (g.get("environment") or []) if "=" in str(x))
+want = {"GOLUB_IMAP_HOST": sys.argv[2], "GOLUB_SMTP_HOST": sys.argv[2], "GOLUB_IMAP_TLS": "implicit", "GOLUB_SMTP_TLS": "implicit"}
+print("ok" if all(e.get(k) == v for k, v in want.items()) else "")
+PY
+)
+        if [ "$ok" = ok ]; then
+            # in place so the file keeps its owner and mode
+            cat "$tmp" > "$MAIL_COMPOSE"
+            rm -f "$MAIL_COMPOSE.bak-2.0.33"
+            # the environment is read when the container is created, a running golub is recreated, roundcube and the mailserver are not touched
+            if podman ps --format '{{.Names}}' | grep -qx openadmin_golub; then
+                podman stop -t 10 openadmin_golub >/dev/null
+                podman rm -f openadmin_golub >/dev/null
+                (cd "$MAIL_DIR" && timeout 120 podman-compose up -d --no-deps golub >/dev/null 2>&1 </dev/null)
+                podman ps --format '{{.Names}}' | grep -qx openadmin_golub || echo "Golub didn't start again, start it with: cd $MAIL_DIR && podman-compose up -d --no-deps golub"
+            fi
+        else
+            echo "Could not point Golub at $golub_tls_host in $MAIL_COMPOSE, left as it is. Run: opencli domain set $golub_tls_host"
+            rm -f "$MAIL_COMPOSE.bak-2.0.33"
+        fi
+        rm -f "$tmp"
+    fi
+fi
