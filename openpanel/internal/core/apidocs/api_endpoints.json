@@ -5110,7 +5110,7 @@
       {
         "method": "DELETE",
         "path": "/api/pm2/<domain>",
-        "description": "Delete app and remove from compose."
+        "description": "Delete app and remove from compose. Files in the app folder are kept."
       }
     ]
   },
@@ -5450,7 +5450,7 @@
       {
         "method": "POST",
         "path": "/api/deploy",
-        "description": "Deploy a git repository to a domain in one call: detect the stack, install it as a Node.js, Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when the app answers, 202 when it is installed but not answering yet (poll /api/deploy/status), 422 when the install failed.",
+        "description": "Deploy a git repository to a domain in one call: detect the stack, install it as a Node.js, Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when the app answers, 202 when it is installed but not answering yet (poll /api/deploy/status), 422 when the install failed. With an MCP token, the token needs the feature of the detected runtime (nodejs, python, ruby, java or dotnet) as well as pm2, otherwise the answer is 403 with a hint.",
         "body": {
           "repo_url": "https://github.com/user/app",
           "domain": "example.com"
