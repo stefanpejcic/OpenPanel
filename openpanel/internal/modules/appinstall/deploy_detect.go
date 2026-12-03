@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/go-git/go-git/v5"
@@ -126,12 +128,17 @@ func has(dir, name string) bool {
 func readSmall(dir, name string) string {
 	p := filepath.Join(dir, name)
 	if tenantfs.IsVolumePath(p) {
-		// the account owns this file, so skip anything that isn't a small regular file before reading it whole
-		info, err := tenantfs.Stat(p)
+		// the account owns this file and can swap or grow it, so check and read the same handle and never read past the limit
+		f, err := tenantfs.OpenFile(p, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+		if err != nil {
+			return ""
+		}
+		defer f.Close()
+		info, err := f.Stat()
 		if err != nil || !info.Mode().IsRegular() || info.Size() > readSmallLimit {
 			return ""
 		}
-		data, _ := tenantfs.ReadFile(p)
+		data, _ := io.ReadAll(io.LimitReader(f, readSmallLimit))
 		return string(data)
 	}
 	f, err := os.Open(p)

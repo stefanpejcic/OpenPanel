@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io/fs"
 	"net/http"
+	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -281,14 +282,19 @@ func writeRebuildFlag(volumeDir, cmd, workdir string) error {
 		}
 		return nil
 	}
-	flag := filepath.Join(dir, rebuildFlag)
-	if err := tenantfs.WriteFile(flag, nil, 0o644); err != nil {
+	// the account can leave a fifo at this name, so open without blocking and only accept a plain file
+	f, err := tenantfs.OpenFile(filepath.Join(dir, rebuildFlag), os.O_WRONLY|os.O_CREATE|os.O_TRUNC|syscall.O_NONBLOCK, 0o644)
+	if err != nil {
 		return err
+	}
+	defer f.Close()
+	if info, err := f.Stat(); err != nil || !info.Mode().IsRegular() {
+		return errors.New(rebuildFlag + " in the app folder is not a regular file")
 	}
 	// owned like the folder so the app's own rm can clear it
 	if info, err := tenantfs.Stat(dir); err == nil {
 		if st, ok := info.Sys().(*syscall.Stat_t); ok {
-			_ = tenantfs.Chown(flag, int(st.Uid), int(st.Gid))
+			_ = f.Chown(int(st.Uid), int(st.Gid))
 		}
 	}
 	return nil
