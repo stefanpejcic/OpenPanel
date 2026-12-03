@@ -59,6 +59,50 @@ In every other case, and automatically when OpenSSH fails before the download st
 
 On the same link OpenSSH is usually 2-3x faster: in our tests 8-15 MB/s, the built-in client about 4-5 MB/s. A restore that stops halfway because the connection dropped is logged as failed, never as done.
 
+### SSH host key
+
+`docker-volume-backup` v2.50 and newer checks the identity of an SSH/SFTP destination and refuses to start without it. Every `backup.env` with `SSH_HOST_NAME` also needs `SSH_HOST_PUBLIC_KEY`, otherwise every run fails in a few seconds with:
+
+```
+Fatal error running command: main.(*Config).resolve: SSH hostname given without a public key or known_hosts, refer to the documentation for guidance
+```
+
+The image tag `offen/docker-volume-backup:v2` follows new releases, so a server that worked before can start failing right after an OpenPanel update pulls the newer image, with no change to the configuration.
+
+OpenAdmin (**Configuration** tab) and the panel (**Backups > Destinations**) read the key from the server and save it on their own when you save an SSH destination, or when you change its host or port. Files edited by hand, copied from another server, or saved before the key was required don't have it, add it yourself:
+
+1. Read the key the destination presents. Pick the ECDSA key if the server has one, otherwise RSA, and ed25519 only when it has neither (the order the panel's SSH client uses):
+
+   ```bash
+   ssh-keyscan -p 23 -t ecdsa u123456.your-storagebox.de
+   ```
+
+2. Add it right after `SSH_HOST_NAME`, without the `[host]:port` prefix and without quotes:
+
+   ```env
+   SSH_HOST_NAME=u123456.your-storagebox.de
+   SSH_HOST_PUBLIC_KEY=ecdsa-sha2-nistp521 AAAAE2VjZHNhLXNoYTItbmlzdHA1MjEAAAAIbmlzdHA1MjE...
+   SSH_PORT=23
+   ```
+
+3. Do this in the template `/etc/openpanel/backups/backup.env` and in each existing account's `/home/<context>/backup.env`. Some accounts' `backup.env` can be a symlink to the template; with `sed -i` use `--follow-symlinks`, otherwise `sed` replaces the link with a regular file. No restart is needed: `opencli docker-backup` reads the file on every run.
+
+4. Check with one account before the next scheduled run:
+
+   ```bash
+   opencli docker-backup --account=<username>
+   ```
+
+   The [Runs](#runs) log should show *Backup completed* and *Backups reindexed* for it.
+
+:::warning Use the key type the panel negotiates
+The backup container connects with exactly the key type you set. The panel's own SSH client (reindex, list and restore) lets the server choose, and servers that have an ECDSA key pick it. If you set an ed25519 or RSA key on such a server, backups upload fine but the reindex after each backup, the **Restore & Download** page and restores fail with *ssh: handshake failed: ssh: host key mismatch*. Use the key of the first type the server has, in this order: ECDSA, RSA, ed25519.
+:::
+
+The 2.0.33 update does this for you: it adds `SSH_HOST_PUBLIC_KEY` to the template and to every account's `backup.env` that has `SSH_HOST_NAME` but no key, removes quotes around an existing key, and replaces a key of the wrong type when the server still presents it. A key that doesn't match the server any more is left as it is and reported in the update log. Copies of the changed files are kept in `/root/backup-env-2.0.33/`.
+
+If the destination is reinstalled or its host key changes, backups and restores stop with a host key error until you update `SSH_HOST_PUBLIC_KEY`. Check the new key with your provider before you replace it.
+
 ### Configuration
 
 Edits `/etc/openpanel/backups/backup.env`, the default `docker-volume-backup` settings (destination, retention, notifications, etc.) every **new** user account is provisioned with. This does not change any existing user's own backup settings, only what future accounts start with.

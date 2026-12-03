@@ -56,6 +56,7 @@ To enable and configure a remote SSH destination, uncomment and update the follo
 # SSH_PASSWORD=
 # SSH_IDENTITY_FILE=/var/www/html/id_rsa
 # SSH_IDENTITY_PASSPHRASE=
+# SSH_HOST_PUBLIC_KEY=
 ```
 
 **Example:**
@@ -63,6 +64,7 @@ To enable and configure a remote SSH destination, uncomment and update the follo
 ```env
 ########### SSH/SFTP STORAGE
 SSH_HOST_NAME=185.119.22.54
+SSH_HOST_PUBLIC_KEY=ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTY...
 SSH_PORT=22
 SSH_REMOTE_PATH=/backups/
 SSH_USER=root
@@ -70,6 +72,8 @@ SSH_PASSWORD=NotSoStrongP@ssword
 # SSH_IDENTITY_FILE=/var/www/html/id_rsa
 # SSH_IDENTITY_PASSPHRASE=
 ```
+
+`SSH_HOST_PUBLIC_KEY` is required: since `docker-volume-backup` v2.50 backups to an SSH host without it fail with *SSH hostname given without a public key or known_hosts*. Get it with `ssh-keyscan -p <port> -t ecdsa <host>` (RSA if the server has no ECDSA key, ed25519 only when it has neither) and paste the part after the host name. Saving the destination in OpenAdmin or the panel fills it in for you. See [SSH host key](/docs/admin/backups/user/#ssh-host-key).
 
 > 🔗 For more destination types and examples, see [Backups Documentation](/docs/panel/backups/#destinations)
 
