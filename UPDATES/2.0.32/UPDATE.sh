@@ -38,7 +38,9 @@ if [ -f "$MAIL_COMPOSE" ] && ! grep -q '^  golub:' "$MAIL_COMPOSE"; then
 
 BLOCK
     # with a hostname roundcube connects over TLS to it and has it pinned to the public IP, golub does the same
-    mail_host=$(grep '^OVERRIDE_HOSTNAME=' "$MAIL_ENV" 2>/dev/null | cut -d= -f2-)
+    # roundcube's ssl://<hostname> is what works on this server, OVERRIDE_HOSTNAME can be missing from mailserver.env when the mailserver has a certificate (#1421)
+    mail_host=$(grep -m1 -oP 'ROUNDCUBEMAIL_DEFAULT_HOST=ssl://\K[^[:space:]"]+' "$MAIL_COMPOSE" 2>/dev/null)
+    [ -n "$mail_host" ] || mail_host=$(grep '^OVERRIDE_HOSTNAME=' "$MAIL_ENV" 2>/dev/null | cut -d= -f2-)
     if [ -n "$mail_host" ]; then
         sed -i -e "s|GOLUB_IMAP_HOST=mailserver|GOLUB_IMAP_HOST=$mail_host|" -e "s|GOLUB_SMTP_HOST=mailserver|GOLUB_SMTP_HOST=$mail_host|" \
                -e "s|GOLUB_IMAP_TLS=none|GOLUB_IMAP_TLS=implicit|" -e "s|GOLUB_SMTP_TLS=none|GOLUB_SMTP_TLS=implicit|" "$golub_block"
