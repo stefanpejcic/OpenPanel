@@ -71,7 +71,7 @@ The image tag `offen/docker-volume-backup:v2` follows new releases, so a server 
 
 OpenAdmin (**Configuration** tab) and the panel (**Backups > Destinations**) read the key from the server and save it on their own when you save an SSH destination, or when you change its host or port. Files edited by hand, copied from another server, or saved before the key was required don't have it, add it yourself:
 
-1. Read the key the destination presents. Pick the ECDSA key if the server has one, otherwise RSA, and ed25519 only when it has neither (the order the panel's SSH client uses):
+1. Read the key the destination presents. Before 2.0.33 pick the ECDSA key if the server has one, otherwise RSA, and ed25519 only when it has neither (see the warning below):
 
    ```bash
    ssh-keyscan -p 23 -t ecdsa u123456.your-storagebox.de
@@ -95,8 +95,10 @@ OpenAdmin (**Configuration** tab) and the panel (**Backups > Destinations**) rea
 
    The [Runs](#runs) log should show *Backup completed* and *Backups reindexed* for it.
 
-:::warning Use the key type the panel negotiates
-The backup container connects with exactly the key type you set. The panel's own SSH client (reindex, list and restore) lets the server choose, and servers that have an ECDSA key pick it. If you set an ed25519 or RSA key on such a server, backups upload fine but the reindex after each backup, the **Restore & Download** page and restores fail with *ssh: handshake failed: ssh: host key mismatch*. Use the key of the first type the server has, in this order: ECDSA, RSA, ed25519.
+:::warning Before 2.0.33: use the key type the panel negotiates
+The backup container connects with exactly the key type you set. Before 2.0.33 the panel's own SSH client (reindex, list and restore) let the server choose, and servers that have an ECDSA key pick it. With an ed25519 or RSA key on such a server, backups upload fine but the reindex after each backup, the **Restore & Download** page and restores fail with *ssh: handshake failed: ssh: host key mismatch*. On those versions use the key of the first type the server has, in this order: ECDSA, RSA, ed25519. Since 2.0.33 the panel limits the handshake to the pinned key's type, so any of them works.
+
+Before 2.0.33 OpenAdmin and the panel also saved the key they read from the server in quotes. `opencli docker-backup` passes `backup.env` to `podman --env-file`, which keeps quotes as part of the value, so write the key without them. Since 2.0.33 keys are saved unquoted, and a quoted one is rewritten without quotes the next time the settings are saved.
 :::
 
 The 2.0.33 update does this for you: it adds `SSH_HOST_PUBLIC_KEY` to the template and to every account's `backup.env` that has `SSH_HOST_NAME` but no key, removes quotes around an existing key, and replaces a key of the wrong type when the server still presents it. A key that doesn't match the server any more is left as it is and reported in the update log. Copies of the changed files are kept in `/root/backup-env-2.0.33/`.
