@@ -304,6 +304,10 @@ func handleWebsiteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 			SSLExpires:  sbCert.Expires,
 		})
 
+	case "static":
+		// a plain HTML site has nothing to manage but its files
+		http.Redirect(w, r, "/files/"+strings.TrimPrefix(docroot, "/var/www/html/"), http.StatusFound)
+
 	default:
 		// mautic/anything else: not a supported CMS type here
 		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Unknown CMS type"})

@@ -249,7 +249,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		HowToGuides:           d.HowToGuides,
 		HowToTopics:           convertHowToTopics(d.HowToTopics),
 		KnowledgeBaseLink:     d.KnowledgeBaseLink,
-		UserWebsitesCount:     len(d.UserWebsites),
+		UserWebsitesCount:     countedSites(d.UserWebsites),
 		Websites:              dashboardSites(r.Context(), a, currentUsername, userContext, web.Theme(r), d.UserWebsites),
 		ShowSites:             showSites,
 		AltList:               altList,
@@ -274,7 +274,7 @@ func anyPlanLimitReached(d DashboardData) bool {
 		l := atoiDefault(limit, 0)
 		return l != 0 && usage >= l
 	}
-	return atOrOver(len(d.UserWebsites), d.Plan.WebsitesLimit) ||
+	return atOrOver(countedSites(d.UserWebsites), d.Plan.WebsitesLimit) ||
 		atOrOver(len(d.MainDomains), d.Plan.DomainsLimit) ||
 		atOrOver(d.DBUsage, d.Plan.DBLimit) ||
 		atOrOver(d.EmailCount, d.Plan.EmailLimit) ||
@@ -287,7 +287,7 @@ func upsellImprovesReachedLimit(d DashboardData) bool {
 		l := atoiDefault(current, 0)
 		return l != 0 && usage >= l && d.Plan.HasHigherLimit(current, upsell)
 	}
-	return reachedAndImproved(len(d.UserWebsites), d.Plan.WebsitesLimit, d.Plan.UpsellWebsitesLimit) ||
+	return reachedAndImproved(countedSites(d.UserWebsites), d.Plan.WebsitesLimit, d.Plan.UpsellWebsitesLimit) ||
 		reachedAndImproved(len(d.MainDomains), d.Plan.DomainsLimit, d.Plan.UpsellDomainsLimit) ||
 		reachedAndImproved(d.DBUsage, d.Plan.DBLimit, d.Plan.UpsellDBLimit) ||
 		reachedAndImproved(d.EmailCount, d.Plan.EmailLimit, d.Plan.UpsellEmailLimit) ||
@@ -462,6 +462,19 @@ type UserWebsite struct {
 	// compose service and port for apps in their own container
 	Container string
 	Ports     string
+	// listed by Scan, doesn't use up the website limit
+	Unmetered bool
+}
+
+// countedSites is how many of the sites use up the plan's website limit
+func countedSites(sites []UserWebsite) int {
+	n := 0
+	for _, s := range sites {
+		if !s.Unmetered {
+			n++
+		}
+	}
+	return n
 }
 
 // buildDashboardData mirrors dashboard()'s full body, everything up through the render_template call
@@ -666,7 +679,7 @@ func getDatabaseCount(a *appctx.App, ctx context.Context, username, userContext 
 func GetUserWebsites(a *appctx.App, ctx context.Context, userID int) ([]UserWebsite, error) {
 	return cache.Memoize(ctx, a.Cache, fmt.Sprintf("get_user_websites:%d", userID), 30*time.Second, func() ([]UserWebsite, error) {
 		rows, err := a.DB.QueryContext(ctx, `
-			SELECT s.site_name, s.type, d.domain_url, d.php_version, s.container, s.ports FROM sites s
+			SELECT s.site_name, s.type, d.domain_url, d.php_version, s.container, s.ports, s.admin_email FROM sites s
 			JOIN domains d ON d.domain_id = s.domain_id
 			WHERE d.user_id = ? ORDER BY s.id DESC LIMIT 1000`, userID)
 		if err != nil {
@@ -684,12 +697,14 @@ func GetUserWebsites(a *appctx.App, ctx context.Context, userID int) ([]UserWebs
 				phpVersion sql.NullString
 				container  sql.NullString
 				ports      sql.NullString
+				adminEmail sql.NullString
 			)
-			if err := rows.Scan(&siteName, &siteType, &domainURL, &phpVersion, &container, &ports); err != nil {
+			if err := rows.Scan(&siteName, &siteType, &domainURL, &phpVersion, &container, &ports, &adminEmail); err != nil {
 				return nil, err
 			}
 			s.SiteName, s.Type, s.DomainURL, s.PHPVersion = siteName.String, siteType.String, domainURL.String, phpVersion.String
 			s.Container, s.Ports = container.String, ports.String
+			s.Unmetered = appctx.ScanListed(adminEmail.String, siteType.String)
 			sites = append(sites, s)
 		}
 		return sites, rows.Err()

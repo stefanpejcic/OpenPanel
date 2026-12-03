@@ -69,6 +69,20 @@ func TestRenderDashboardAltList(t *testing.T) {
 	if strings.Contains(body, "No websites yet") {
 		t.Error("websites card shown on a plan without sites")
 	}
+	if strings.Contains(body, "/sites?scan=1") {
+		t.Error("scan button shown on a plan without sites")
+	}
+
+	sites := base
+	sites.ShowSites = true
+	w = httptest.NewRecorder()
+	if err := dashboardPage.Render(w, 200, sites); err != nil {
+		t.Fatalf("Render: %v", err)
+	}
+	// the scan link shows even with no sites listed yet, that's when it's needed
+	if body := w.Body.String(); strings.Count(body, `href="/sites?scan=1"`) != 1 {
+		t.Error("websites card should have one scan link")
+	}
 
 	none := base
 	w = httptest.NewRecorder()
@@ -186,5 +200,12 @@ func TestDashboardTabsWithoutUpsell(t *testing.T) {
 	}
 	if len(dashboardTabs("/dashboard", true)) != 2 {
 		t.Error("with an upsell the Upgrade tab should be there too")
+	}
+}
+
+func TestCountedSitesSkipsScanListed(t *testing.T) {
+	sites := []UserWebsite{{SiteName: "wp.tld"}, {SiteName: "whmcs.tld", Type: "PHP", Unmetered: true}, {SiteName: "page.tld", Type: "static", Unmetered: true}}
+	if got := countedSites(sites); got != 1 {
+		t.Errorf("countedSites = %d, want 1", got)
 	}
 }
