@@ -156,6 +156,16 @@ func sslState(https string, cert domains.SSLCertInfo) string {
 	return "valid"
 }
 
+// appBuildFailed looks for the note a failed build leaves in the app folder, same file name as appinstall's buildFailedFile
+func appBuildFailed(userContext, workdir string) bool {
+	rel := strings.TrimPrefix(workdir, "/var/www/html/")
+	if rel == workdir || rel == "" || strings.Contains(rel, "..") {
+		return false
+	}
+	_, err := tenantfs.Lstat("/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + rel + "/.op-build-failed")
+	return err == nil
+}
+
 // wpRedisDropinOn reads the site's object-cache.php drop-in like the Cache tab does, a file read so the header can show it without asking Redis
 func wpRedisDropinOn(userContext, docroot string) bool {
 	rel := strings.TrimPrefix(docroot, "/var/www/html/")
@@ -220,6 +230,8 @@ type PythonNodeAppsPageData struct {
 	PM2Status                                                                   string // pm2_data.status stringified ("true"/"false"/"unknown")
 	CPU, RAM, PIDs, StartupFile, CustomCmd, Workdir, CurrentVersion, GitRepoURL string
 	RequirementsSelected                                                        bool
+	BuildFailed                                                                 bool            // the last build failed, the container idles as running so the status alone can't show it
+	CanRebuild                                                                  bool            // the start command has the build step Rebuild reruns
 	EnvVars                                                                     string          // the service's current `environment:` list from docker-compose.yml, one "KEY=VALUE" per line, for the Env Vars tab's textarea - empty if none set yet
 	Domains                                                                     []appctx.Domain // every domain the user owns, for the Clone tab's target domain dropdown - same list appinstall's own install page uses
 	StartCommand                                                                string          // the service's compose command without its sh -c wrapper
@@ -280,6 +292,8 @@ func renderPythonNodeAppsPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		}
 	}
 	data.CustomCmd = pm2val("CUSTOM_CMD")
+	// same markers as appinstall.CanRebuild, which this package can't import
+	data.CanRebuild = strings.Contains(data.CustomCmd, ".op-rebuild") || strings.Contains(data.CustomCmd, ".git/op-built")
 	data.Workdir = pm2val("WORKDIR")
 	data.CurrentVersion = pm2val("TAG")
 	data.GitRepoURL = pm2val("GIT_URL")

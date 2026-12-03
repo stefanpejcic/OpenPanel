@@ -783,9 +783,18 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
     </div>
     <div id="scanForSitesResults" class="hidden">
+        <div id="scanForSitesPick" class="hidden">
         <p class="font-medium text-gray-900 dark:text-gray-50">{{.T.Get "These sites are on disk but not in Site Manager."}}</p>
         <p class="mt-1">{{.T.Get "Tick the ones you want listed. They don't count towards your plan's website limit, and the next scan offers the rest again."}}</p>
         <div id="scanForSitesList" class="mt-3 flex flex-col gap-2"></div>
+        </div>
+        {{if .UserAllowed.nodejs}}
+        <div id="scanForNodeApps" class="hidden">
+            <p class="font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Node.js apps on disk"}}</p>
+            <p class="mt-1">{{.T.Get "These need their own container before they can run. Set up opens the Node.js form filled in from what was found, so you can check it before installing."}}</p>
+            <ul id="scanForNodeAppsList" class="mt-3 flex flex-col gap-3"></ul>
+        </div>
+        {{end}}
         <div class="mt-4 flex gap-2">
             <button type="button" id="scanForSitesAdd" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
                 {{.T.Get "Add selected"}}
@@ -808,6 +817,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const listArea = document.getElementById("scanForSitesList");
         const addButton = document.getElementById("scanForSitesAdd");
         const skipButton = document.getElementById("scanForSitesSkip");
+        const pickArea = document.getElementById("scanForSitesPick");
+        const nodeArea = document.getElementById("scanForNodeApps");
+        const nodeList = document.getElementById("scanForNodeAppsList");
         if (!scanButton) return;
         const typeLabels = { "PHP": {{toJSON (.T.Get "PHP application")}}, "static": {{toJSON (.T.Get "Static website")}} };
         let reloadWhenDone = false;
@@ -850,8 +862,63 @@ document.addEventListener("DOMContentLoaded", function () {
                 label.append(box, name, kind);
                 listArea.append(label);
             });
+        }
+        // Node apps need a container, so each one links to the install form instead of getting a tick box
+        function showNodeApps(apps) {
+            nodeList.replaceChildren();
+            apps.forEach(function(app) {
+                const row = document.createElement("li");
+                row.className = "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between";
+                const info = document.createElement("div");
+                info.className = "min-w-0";
+                const title = document.createElement("p");
+                const name = document.createElement("span");
+                name.className = "font-medium text-gray-900 dark:text-gray-50";
+                name.textContent = app.site;
+                const kind = document.createElement("span");
+                kind.className = "ml-2 text-gray-500";
+                kind.textContent = app.framework;
+                title.append(name, kind);
+                const where = document.createElement("p");
+                where.className = "mt-0.5 truncate font-mono text-xs text-gray-500";
+                where.textContent = app.path;
+                info.append(title, where);
+                if (app.blocked) {
+                    const why = document.createElement("p");
+                    why.className = "mt-0.5 text-xs text-yellow-600 dark:text-yellow-500";
+                    why.textContent = app.blocked;
+                    info.append(why);
+                }
+                row.append(info);
+                if (!app.blocked) {
+                    const link = document.createElement("a");
+                    link.className = skipButton.className + " shrink-0";
+                    link.textContent = {{toJSON (.T.Get "Set up")}};
+                    link.href = "/nodejs/install?found=" + encodeURIComponent(app.site);
+                    row.append(link);
+                }
+                nodeList.append(row);
+            });
+        }
+        function showResults(candidates, apps) {
+            showCandidates(candidates);
+            pickArea.classList.toggle("hidden", !candidates.length);
+            addButton.classList.toggle("hidden", !candidates.length);
+            if (nodeArea) {
+                showNodeApps(apps);
+                nodeArea.classList.toggle("hidden", !apps.length);
+                nodeArea.classList.toggle("mt-6", candidates.length > 0);
+            }
             introArea.classList.add("hidden");
             resultsArea.classList.remove("hidden");
+        }
+        // the list only exists for plans with Node.js, and a failed lookup just means no apps to show
+        function loadNodeApps() {
+            if (!nodeArea) return Promise.resolve([]);
+            return fetch("/json/found-apps")
+                .then(res => res.ok ? res.json() : { apps: [] })
+                .then(data => data.apps || [])
+                .catch(() => []);
         }
         skipButton.addEventListener("click", leaveScan);
         addButton.addEventListener("click", function() {
@@ -883,16 +950,17 @@ document.addEventListener("DOMContentLoaded", function () {
             confirmButton.textContent = {{toJSON (.T.Get "Scanning...")}};
             showToast({{toJSON (.T.Get "Scanning started... this may take a while.")}}, 'loading');
 
-            fetch("/sites/scan", { method: 'POST', headers: { 'X-CSRF-Token': csrf_token, 'Accept': 'application/json' } })
-                .then(response => response.json())
-                .then(result => {
+            const scanned = fetch("/sites/scan", { method: 'POST', headers: { 'X-CSRF-Token': csrf_token, 'Accept': 'application/json' } })
+                .then(response => response.json());
+            Promise.all([scanned, loadNodeApps()])
+                .then(([result, apps]) => {
                     reloadWhenDone = result.imported > 0 || result.removed > 0;
                     if (result.imported > 0 || result.skipped > 0 || result.removed > 0) {
                         // imports, skipped CMSs and sites whose files are gone
                         showToast(result.summary, result.skipped > 0 ? 'warning' : 'success');
                     }
-                    if (result.candidates.length) {
-                        showCandidates(result.candidates);
+                    if (result.candidates.length || apps.length) {
+                        showResults(result.candidates, apps);
                         if (!result.imported && !result.skipped && !result.removed) showToast({{toJSON (.T.Get "Scan finished. Choose which sites to list.")}}, 'success');
                         return;
                     }

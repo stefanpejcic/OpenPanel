@@ -26,7 +26,7 @@
             <p class="text-sm text-gray-500">{{if eq .Type "nodejs"}}Node.js{{else if eq .Type "python"}}Python{{else if eq .Type "ruby"}}Ruby{{else if eq .Type "java"}}Java{{else if eq .Type "dotnet"}}.NET{{else}}{{title .Type}}{{end}}{{with .Container.Version}} {{.}}{{end}}</p>
             <h1 class="mt-0.5 truncate text-lg font-semibold text-gray-900 dark:text-gray-50">{{.CurrentDomain}}</h1>
             <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-700 dark:text-gray-300">
-                <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full {{if eq .PM2Status "true"}}bg-emerald-500{{else if eq .PM2Status "false"}}bg-red-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{if eq .PM2Status "true"}}{{.T.Get "Active"}}{{else if eq .PM2Status "false"}}{{.T.Get "Inactive"}}{{else}}{{.T.Get "Unknown"}}{{end}}</span>
+                <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full {{if .BuildFailed}}bg-red-500{{else if eq .PM2Status "true"}}bg-emerald-500{{else if eq .PM2Status "false"}}bg-red-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{if .BuildFailed}}{{.T.Get "Build failed"}}{{else if eq .PM2Status "true"}}{{.T.Get "Active"}}{{else if eq .PM2Status "false"}}{{.T.Get "Inactive"}}{{else}}{{.T.Get "Unknown"}}{{end}}</span>
                 {{if eq .SSLState "valid"}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20" title="{{.T.Get "Expires"}} {{.SSLExpires}}">{{.T.Get "SSL valid"}}</span>
                 {{else if eq .SSLState "expiring"}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-yellow-50 text-yellow-900 ring-yellow-600/30 dark:bg-yellow-400/10 dark:text-yellow-500 dark:ring-yellow-400/20" title="{{.T.Get "Expires"}} {{.SSLExpires}}">{{.T.Get "SSL expiring"}}</span>
                 {{else if eq .SSLState "expired"}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-red-50 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/20">{{.T.Get "SSL expired"}}</span>
@@ -154,11 +154,15 @@
                 <div class="hidden" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
 
         <dl class="grid grid-cols-2 gap-x-8 gap-y-5 px-4 py-6 sm:grid-cols-4 sm:px-6 lg:px-8">
-            <div><dt class="text-sm text-gray-500">{{.T.Get "Status"}}</dt><dd class="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 shrink-0 rounded-full {{if eq .PM2Status "true"}}bg-emerald-500{{else if eq .PM2Status "false"}}bg-red-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{if eq .PM2Status "true"}}{{.T.Get "Active"}}{{else if eq .PM2Status "false"}}{{.T.Get "Inactive"}}{{else}}{{.T.Get "Unknown"}}{{end}}</dd></div>
+            <div><dt class="text-sm text-gray-500">{{.T.Get "Status"}}</dt><dd class="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 shrink-0 rounded-full {{if .BuildFailed}}bg-red-500{{else if eq .PM2Status "true"}}bg-emerald-500{{else if eq .PM2Status "false"}}bg-red-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{if .BuildFailed}}{{.T.Get "Build failed"}}{{else if eq .PM2Status "true"}}{{.T.Get "Active"}}{{else if eq .PM2Status "false"}}{{.T.Get "Inactive"}}{{else}}{{.T.Get "Unknown"}}{{end}}</dd></div>
             <div><dt class="text-sm text-gray-500">{{if eq .Type "nodejs"}}{{.T.Get "Node.js"}}{{else if eq .Type "python"}}{{.T.Get "Python"}}{{else if eq .Type "ruby"}}{{.T.Get "Ruby"}}{{else if eq .Type "java"}}{{.T.Get "Java"}}{{else if eq .Type "dotnet"}}{{.T.Get ".NET"}}{{end}} {{.T.Get "version"}}</dt><dd class="mt-1 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">{{.Container.Version}}</dd></div>
             <div><dt class="text-sm text-gray-500">{{.T.Get "CPU limit"}}</dt><dd class="mt-1 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">{{.CPU}}</dd></div>
             <div><dt class="text-sm text-gray-500">{{.T.Get "Memory limit"}}</dt><dd class="mt-1 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">{{.RAM}}</dd></div>
         </dl>
+
+        {{if .BuildFailed}}
+        <div id="buildFailedNotice" class="mx-4 mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:mx-6 lg:mx-8 dark:border-red-900 dark:bg-red-950/70 dark:text-red-300">{{.T.Get "The last build failed, so the app is not running. Check the logs, fix the code, then use Rebuild."}}</div>
+        {{end}}
 
         <!-- one surface split by lines: the app on the left, speed, visitors and firewall on the right -->
         <div class="grid grid-cols-1 gap-px border-y border-gray-200 bg-gray-200 lg:grid-cols-3 dark:border-gray-800 dark:bg-gray-800">
@@ -276,6 +280,41 @@
         xhr.send();
     });
 </script>
+
+{{if .CanRebuild}}
+<button type="button" id="rebuildButton" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 w-full"><i class="ri-hammer-line"></i> {{.T.Get "Rebuild"}}</button>
+
+<script>
+    document.getElementById('rebuildButton').addEventListener('click', function(event) {
+        event.preventDefault();
+        const pm2Id = {{toJSON .Service}};
+        showToast({{toJSON (.T.Get "Rebuild requested, restarting the application. Please wait.")}}, 'loading');
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `/pm2/rebuild/${pm2Id}`, true);
+        xhr.setRequestHeader("X-CSRF-Token", csrf_token);
+        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+
+        xhr.onload = function() {
+            if (xhr.status >= 200 && xhr.status < 300) {
+                showToast({{toJSON (.T.Get "Restarted, the build is running. The app answers again when it is done.")}}, 'success');
+                setTimeout(() => { location.reload(); }, 1000);
+            } else {
+                let msg = {{toJSON (.T.Get "Error rebuilding application.")}};
+                try { msg = JSON.parse(xhr.responseText).error || msg; } catch (e) {}
+                showToast(msg, 'error');
+                console.error('Rebuild failed:', xhr.statusText);
+            }
+        };
+        xhr.onerror = function() {
+            showToast({{toJSON (.T.Get "Error rebuilding application.")}}, 'error');
+            console.error('Network error occurred');
+        };
+        xhr.send();
+    });
+</script>
+{{end}}
 
   </div>
 </div>
