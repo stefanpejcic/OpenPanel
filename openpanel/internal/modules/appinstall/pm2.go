@@ -280,7 +280,8 @@ func validatePM2Settings(s pm2Settings) []string {
 	if !isValidRequirements(s.Requirements) {
 		errs = append(errs, "Requirements must be empty (No) or 1 (Yes)")
 	}
-	if !isValidStartupFile(s.StartupFile) {
+	// empty is fine, the install form allows it too and the run command falls back to the default file
+	if s.StartupFile != "" && !isValidStartupFile(s.StartupFile) {
 		errs = append(errs, "Startup file invalid (must start with /var/www/html/, no path traversal, ends with .js, .py, or .rb)")
 	}
 	if s.CustomCmd != "" && !isValidCustomCommand(s.CustomCmd) {
