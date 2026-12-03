@@ -67,6 +67,26 @@ func hostKeyCallback(config map[string]string) (ssh.HostKeyCallback, error) {
 	return ssh.FixedHostKey(key), nil
 }
 
+// pinnedHostKeyAlgorithms limits the handshake to the pinned key's type like docker-volume-backup does, otherwise the server picks its preferred type (ECDSA first) and an ed25519 or RSA pin fails with "host key mismatch" (#1426)
+func pinnedHostKeyAlgorithms(config map[string]string) []string {
+	raw := strings.TrimSpace(config["SSH_HOST_PUBLIC_KEY"])
+	if raw == "" {
+		return nil
+	}
+	key, _, _, _, err := ssh.ParseAuthorizedKey([]byte(raw))
+	if err != nil {
+		return nil
+	}
+	switch key.Type() {
+	case ssh.KeyAlgoRSA:
+		// an ssh-rsa key signs with rsa-sha2-*, plain ssh-rsa (SHA-1) is refused by current servers
+		return []string{ssh.KeyAlgoRSASHA512, ssh.KeyAlgoRSASHA256, ssh.KeyAlgoRSA}
+	case ssh.CertAlgoRSAv01:
+		return []string{ssh.CertAlgoRSASHA512v01, ssh.CertAlgoRSASHA256v01, ssh.CertAlgoRSAv01}
+	}
+	return []string{key.Type()}
+}
+
 func sshAddr(config map[string]string) string {
 	port := config["SSH_PORT"]
 	if port == "" {
@@ -86,10 +106,11 @@ func dialSSH(config map[string]string) (*ssh.Client, error) {
 		return nil, err
 	}
 	clientConfig := &ssh.ClientConfig{
-		User:            config["SSH_USER"],
-		Auth:            auth,
-		HostKeyCallback: hostKey,
-		Timeout:         15 * time.Second,
+		User:              config["SSH_USER"],
+		Auth:              auth,
+		HostKeyCallback:   hostKey,
+		HostKeyAlgorithms: pinnedHostKeyAlgorithms(config),
+		Timeout:           15 * time.Second,
 	}
 	return sshDial(config, clientConfig)
 }

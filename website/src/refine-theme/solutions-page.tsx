@@ -1,7 +1,7 @@
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CommonHeader } from "@site/src/refine-theme/common-header";
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { LandingFooter } from "@site/src/refine-theme/landing-footer";
@@ -50,6 +50,11 @@ export type SolutionPageProps = {
     eyebrow: string;
     heroTitle: React.ReactNode;
     heroText: React.ReactNode;
+    // panel screenshot path without extension, "_dark.png" is the dark variant
+    heroImage: string;
+    heroImageAlt: string;
+    // up to three short labels floating over the screenshot
+    heroBadges: string[];
     eventPrefix: string;
     stats: SolutionStat[];
     groups: SolutionGroup[];
@@ -163,152 +168,118 @@ const PlusIcon = ({ className }: { className?: string }) => (
     </svg>
 );
 
-// Hero visual: the add-on licence stack a typical panel needs, next to the
-// single OpenPanel licence that already contains it. On load the typical
-// stack builds up one licence at a time, then the whole OpenPanel column
-// lands at once to make the contrast obvious.
-const STEP = 0.35; // seconds between typical-stack rows
-const FIRST = 0.3;
-
-const licenseStackCss = `
-@keyframes lsIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes lsPop { 0% { opacity: 0; transform: scale(.96); } 60% { opacity: 1; transform: scale(1.015); } 100% { opacity: 1; transform: none; } }
-@keyframes lsGlow { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.0); } 40% { box-shadow: 0 0 0 6px rgba(16,185,129,.18); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
-.ls-in { opacity: 0; animation: lsIn .45s ease-out forwards; }
-.ls-pop { opacity: 0; animation: lsPop .6s cubic-bezier(.2,.8,.2,1) forwards; }
-.ls-glow { opacity: 0; animation: lsPop .6s cubic-bezier(.2,.8,.2,1) forwards, lsGlow 1.2s ease-out forwards; }
+// Hero visual: a real panel screenshot in a window frame, with a few
+// floating labels for what is already switched on, so the first thing
+// visitors see is the product rather than a diagram.
+const heroCss = `
+@keyframes heroBadgeIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.hero-badge { opacity: 0; animation: heroBadgeIn .5s cubic-bezier(.2,.8,.2,1) forwards; }
 @media (prefers-reduced-motion: reduce) {
-  .ls-in, .ls-pop, .ls-glow { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .hero-badge { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
 `;
 
-const delay = (s: number) => ({ animationDelay: `${s.toFixed(2)}s` });
+const badgePositions = [
+    "-top-4 left-6 landing-sm:left-16",
+    "top-[42%] -right-2 landing-sm:-right-5",
+    "-bottom-4 left-4 landing-sm:left-10",
+];
 
-const LicenseStackVisual = ({ rows }: { rows: SolutionCompareRow[] }) => {
-    const items = rows.slice(0, 6);
-    // control panel row + one row per add-on, then the "N licences" note
-    const leftDone = FIRST + (items.length + 1) * STEP;
-    const rightAt = leftDone + 0.5;
+export const HeroVisual = ({
+    src,
+    alt,
+    badges,
+}: {
+    src: string;
+    alt: string;
+    badges: string[];
+}) => {
+    // badges animate in once the frame is on screen, so pages that use this
+    // further down still show the motion
+    const ref = useRef<HTMLDivElement>(null);
+    const [visible, setVisible] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof IntersectionObserver === "undefined") {
+            setVisible(true);
+            return;
+        }
+        const io = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((e) => e.isIntersecting)) {
+                    setVisible(true);
+                    io.disconnect();
+                }
+            },
+            { threshold: 0.3 },
+        );
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
     return (
+    <div className="relative" ref={ref}>
+        <style>{heroCss}</style>
+        <div
+            aria-hidden="true"
+            className={clsx(
+                "absolute -inset-6 -z-10",
+                "rounded-[40px] blur-3xl",
+                "dark:bg-refine-cyan-alt/10 bg-refine-blue/10",
+            )}
+        />
         <div
             className={clsx(
-                cardBase,
-                "p-4 landing-sm:p-6",
-                "grid grid-cols-1 landing-sm:grid-cols-2 gap-6 landing-sm:gap-4",
-                "text-xs landing-sm:text-sm",
+                "overflow-hidden rounded-2xl",
+                "border dark:border-gray-700 border-gray-200",
+                "dark:bg-gray-900 bg-white",
+                "shadow-xl dark:shadow-none",
             )}
-            aria-label="A typical hosting stack needs a separate licence for each layer, OpenPanel includes them in one licence"
         >
-            <style>{licenseStackCss}</style>
-            <div className="flex flex-col gap-2">
-                <div
-                    className={clsx(
-                        "font-semibold uppercase tracking-wide text-[11px]",
-                        "dark:text-gray-500 text-gray-500",
-                    )}
-                >
-                    Typical stack
-                </div>
-                <div
-                    className={clsx(
-                        "ls-in",
-                        "rounded-lg px-3 py-2",
-                        "dark:bg-gray-700 bg-gray-200",
-                        "dark:text-gray-200 text-gray-800",
-                        "font-medium",
-                    )}
-                    style={delay(FIRST)}
-                >
-                    Control panel licence
-                </div>
-                {items.map((r, i) => (
-                    <div
-                        key={r.feature}
-                        className={clsx(
-                            "ls-in",
-                            "flex items-center justify-between gap-2",
-                            "rounded-lg px-3 py-2",
-                            "border border-dashed",
-                            "dark:border-gray-600 border-gray-300",
-                            "dark:text-gray-400 text-gray-600",
-                        )}
-                        style={delay(FIRST + (i + 1) * STEP)}
-                    >
-                        <span className="truncate">{r.feature}</span>
-                        <PlusIcon className="shrink-0 text-orange-500" />
-                    </div>
-                ))}
-                <div
-                    className={clsx(
-                        "ls-in",
-                        "mt-1 text-center text-[11px]",
-                        "dark:text-orange-400 text-orange-600",
-                    )}
-                    style={delay(leftDone)}
-                >
-                    {items.length + 1} licences, {items.length + 1} renewals
-                </div>
+            <div
+                className={clsx(
+                    "flex items-center gap-1.5 px-4 py-2.5",
+                    "border-b dark:border-gray-700 border-gray-200",
+                )}
+                aria-hidden="true"
+            >
+                <span className="h-2.5 w-2.5 rounded-full dark:bg-gray-600 bg-gray-300" />
+                <span className="h-2.5 w-2.5 rounded-full dark:bg-gray-600 bg-gray-300" />
+                <span className="h-2.5 w-2.5 rounded-full dark:bg-gray-600 bg-gray-300" />
             </div>
-            <div className="flex flex-col gap-2">
-                <div
-                    className={clsx(
-                        "ls-in",
-                        "font-semibold uppercase tracking-wide text-[11px]",
-                        "dark:text-refine-cyan-alt text-refine-blue",
-                    )}
-                    style={delay(rightAt - 0.15)}
-                >
-                    OpenPanel Enterprise
-                </div>
-                <div
-                    className={clsx(
-                        "ls-glow",
-                        "flex-1 flex flex-col gap-2",
-                        "rounded-xl p-3",
-                        "border",
-                        "dark:border-refine-cyan-alt/40 border-refine-blue/30",
-                        "dark:bg-refine-cyan-alt/5 bg-refine-blue/5",
-                    )}
-                    style={delay(rightAt)}
-                >
-                    <div
-                        className={clsx(
-                            "rounded-lg px-3 py-2",
-                            "dark:bg-gray-700 bg-white",
-                            "dark:text-gray-0 text-gray-900",
-                            "font-medium",
-                        )}
-                    >
-                        Control panel
-                    </div>
-                    {items.map((r) => (
-                        <div
-                            key={r.feature}
-                            className={clsx(
-                                "flex items-center justify-between gap-2",
-                                "rounded-lg px-3 py-2",
-                                "dark:bg-gray-700/60 bg-white",
-                                "dark:text-gray-200 text-gray-800",
-                            )}
-                        >
-                            <span className="truncate">{r.feature}</span>
-                            <CheckIcon className="shrink-0 text-emerald-500" />
-                        </div>
-                    ))}
-                </div>
-                <div
-                    className={clsx(
-                        "ls-in",
-                        "mt-1 text-center text-[11px] font-semibold",
-                        "dark:text-gray-0 text-gray-900",
-                    )}
-                    style={delay(rightAt + 0.4)}
-                >
-                    1 licence · €14.95/month
-                </div>
-            </div>
+            <img
+                src={`${src}.png`}
+                alt={alt}
+                className="block dark:hidden w-full"
+            />
+            <img
+                src={`${src}_dark.png`}
+                alt={alt}
+                className="hidden dark:block w-full"
+            />
         </div>
-    );
+        {visible && badges.slice(0, 3).map((b, i) => (
+            <div
+                key={b}
+                className={clsx(
+                    "hero-badge",
+                    "absolute",
+                    badgePositions[i],
+                    "flex items-center gap-2",
+                    "rounded-full px-3 py-1.5",
+                    "text-xs landing-sm:text-sm font-medium",
+                    "dark:bg-gray-800 bg-white",
+                    "border dark:border-gray-600 border-gray-200",
+                    "dark:text-gray-0 text-gray-900",
+                    "shadow-lg",
+                )}
+                style={{ animationDelay: `${0.4 + i * 0.25}s` }}
+            >
+                <CheckIcon className="shrink-0 text-emerald-500" />
+                {b}
+            </div>
+        ))}
+    </div>
+);
 };
 
 const Hero = (p: SolutionPageProps) => (
@@ -317,25 +288,28 @@ const Hero = (p: SolutionPageProps) => (
             sectionWidth,
             "not-prose",
             "grid grid-cols-1 landing-md:grid-cols-2",
-            "gap-10 landing-md:gap-12",
+            "gap-12 landing-md:gap-14",
             "items-center",
-            "mt-4 landing-sm:mt-8",
+            "mt-4 landing-sm:mt-10",
         )}
     >
         <div className="flex flex-col landing-sm:pl-6 landing-md:pl-10">
             <div
                 className={clsx(
+                    "self-start",
+                    "rounded-full px-3 py-1",
                     "text-xs font-semibold uppercase tracking-wider",
-                    "dark:text-gray-500 text-gray-500",
+                    "dark:bg-refine-cyan-alt/10 bg-refine-blue/10",
+                    "dark:text-refine-cyan-alt text-refine-blue",
                 )}
             >
                 {p.eyebrow}
             </div>
             <h1
                 className={clsx(
-                    "mt-3",
-                    "text-[32px] leading-[40px] landing-sm:text-[48px] landing-sm:leading-[60px]",
-                    "tracking-tight",
+                    "mt-5",
+                    "text-[36px] leading-[44px] landing-sm:text-[52px] landing-sm:leading-[60px]",
+                    "font-semibold tracking-tight",
                     "dark:text-gray-0 text-gray-900",
                 )}
             >
@@ -343,7 +317,8 @@ const Hero = (p: SolutionPageProps) => (
             </h1>
             <p
                 className={clsx(
-                    "mt-6 max-w-[480px]",
+                    "mt-6 max-w-[520px]",
+                    "text-base landing-sm:text-lg",
                     "dark:text-gray-400 text-gray-600",
                 )}
             >
@@ -368,44 +343,47 @@ const Hero = (p: SolutionPageProps) => (
                         "text-sm font-semibold",
                         "dark:text-gray-0 text-gray-900",
                         "underline underline-offset-4",
+                        "whitespace-nowrap",
                     )}
                 >
-                    See what's built in →
+                    See everything that's included →
                 </Link>
             </div>
             <p className="mt-3 text-xs dark:text-gray-500 text-gray-500">
                 No credit card required · Cancel anytime
             </p>
         </div>
-        <LicenseStackVisual rows={p.compareRows} />
+        <HeroVisual src={p.heroImage} alt={p.heroImageAlt} badges={p.heroBadges} />
     </div>
 );
 
 const Stats = ({ stats }: { stats: SolutionStat[] }) => (
-    <div
-        className={clsx(
-            sectionWidth,
-            "not-prose",
-            "grid grid-cols-2 landing-md:grid-cols-4",
-            "gap-4",
-        )}
-    >
-        {stats.map((s) => (
-            <div key={s.label} className={clsx(cardBase, "p-5 landing-sm:p-6")}>
-                <div
-                    className={clsx(
-                        "text-[28px] leading-9 landing-sm:text-[40px] landing-sm:leading-[48px]",
-                        "font-semibold tracking-tight",
-                        accent,
-                    )}
-                >
-                    {s.value}
+    <div className={clsx(sectionWidth, "not-prose", "-mt-6 landing-md:-mt-12")}>
+        <div
+            className={clsx(
+                "grid grid-cols-2 landing-md:grid-cols-4",
+                "gap-y-2",
+                "border-y dark:border-gray-700 border-gray-200",
+                "landing-md:divide-x dark:divide-gray-700 divide-gray-200",
+            )}
+        >
+            {stats.map((s) => (
+                <div key={s.label} className="px-2 landing-sm:px-6 py-4 landing-sm:py-5">
+                    <div
+                        className={clsx(
+                            "text-2xl landing-sm:text-[28px] leading-8",
+                            "font-semibold tracking-tight",
+                            "dark:text-gray-0 text-gray-900",
+                        )}
+                    >
+                        {s.value}
+                    </div>
+                    <div className="mt-1 text-sm dark:text-gray-400 text-gray-600">
+                        {s.label}
+                    </div>
                 </div>
-                <div className="mt-2 text-sm dark:text-gray-400 text-gray-600">
-                    {s.label}
-                </div>
-            </div>
-        ))}
+            ))}
+        </div>
     </div>
 );
 
@@ -818,14 +796,16 @@ const Faq = ({ title, faq }: { title: string; faq: SolutionFaq[] }) => {
     );
 };
 
-const ClosingCta = ({
+export const ClosingCta = ({
     title,
     text,
     eventPrefix,
+    wideText,
 }: {
     title: string;
     text: string;
     eventPrefix: string;
+    wideText?: boolean;
 }) => (
     <div className={clsx(sectionWidth, "not-prose", "landing-lg:max-w-[1000px]")}>
         <div
@@ -846,7 +826,7 @@ const ClosingCta = ({
             >
                 {title}
             </h2>
-            <p className="mt-4 mx-auto max-w-[560px] dark:text-gray-400 text-gray-600">
+            <p className={clsx("mt-4 mx-auto dark:text-gray-400 text-gray-600", wideText ? "max-w-[760px]" : "max-w-[560px]")}>
                 {text}
             </p>
             <div

@@ -206,7 +206,10 @@
             <h3 class="inline text-sm font-semibold text-gray-900 dark:text-gray-50">{{$root.T.Get "Websites"}}</h3><a href="/sites" class="ml-2 text-sm text-blue-500 hover:underline hover:underline-offset-4">{{$root.T.Get "View all"}} &rarr;</a>
             <p class="text-sm/6 text-gray-500" x-show="open">{{$root.T.Get "Your newest sites and what they run on."}}</p>
           </div>
+          <div class="flex shrink-0 items-center gap-1">
+          <a href="/sites?scan=1" title="{{$root.T.Get "Find sites installed by hand and add them to Site manager"}}" class="inline-flex h-7 items-center gap-1 rounded-md px-2 text-sm text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 cursor-pointer"><i class="ri-search-eye-line" aria-hidden="true"></i><span>{{$root.T.Get "Scan"}}</span></a>
           <button type="button" @click="toggle()" :aria-expanded="open.toString()" :aria-label="open ? '{{$root.T.Get "Collapse"}}' : '{{$root.T.Get "Expand"}}'" class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 cursor-pointer"><i class="ri-arrow-up-s-line text-lg leading-none transition-transform" :class="open || 'rotate-180'" aria-hidden="true"></i></button>
+          </div>
         </div>
         <div x-show="open">
         {{with .Websites}}

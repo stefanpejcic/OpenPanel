@@ -39,6 +39,7 @@ const tips: Record<string, Tip> = {
     "Node / Python Enviroment": { description: "Users run Node.js and Python applications next to their PHP sites." },
     "Ruby Applications": { description: "Users run Ruby and Rails applications next to their PHP sites.", link: "/docs/panel/applications/ruby/" },
     "Java Applications": { description: "Users run Java and Spring Boot applications next to their PHP sites.", link: "/docs/panel/applications/java/" },
+    ".NET Applications": { description: "Users run ASP.NET Core applications next to their PHP sites, no Windows server needed.", link: "/docs/panel/applications/dotnet/" },
     "Users can manage Containers": { description: "Users start, stop and configure the containers of their own account." },
     "Users can add Containers": { description: "Users add their own services as containers to their account." },
     "API for every UI action": { description: "Everything you can do in the interface can also be done through the REST API.", link: "/docs/admin/api/" },

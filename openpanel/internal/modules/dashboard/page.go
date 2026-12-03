@@ -120,6 +120,8 @@ func (s DashboardSite) Tile() (icon, hue string) {
 		return "terminal", "red"
 	case "Java":
 		return "terminal", "orange"
+	case ".NET":
+		return "terminal", "indigo"
 	case "PHP":
 		return "php", "purple"
 	case "n8n", "Docker":
@@ -139,6 +141,8 @@ func (s DashboardSite) plannerTileIcon() string {
 		return "ri-nodejs-line"
 	case "Java":
 		return "ri-java-line"
+	case ".NET":
+		return "ri-code-box-line"
 	case "Python", "Ruby":
 		return "ri-terminal-box-line"
 	case "PHP":
@@ -202,7 +206,7 @@ func dashboardSites(ctx context.Context, a *appctx.App, username, userContext, k
 		}
 		// apps in their own runtime container don't use the domain's PHP version
 		switch t := strings.ToLower(s.Type); {
-		case strings.Contains(t, "node"), strings.Contains(t, "python"), strings.Contains(t, "ruby"), strings.Contains(t, "java"), strings.Contains(t, "n8n"), strings.Contains(t, "docker"):
+		case strings.Contains(t, "node"), strings.Contains(t, "python"), strings.Contains(t, "ruby"), strings.Contains(t, "java"), strings.Contains(t, "dotnet"), strings.Contains(t, "n8n"), strings.Contains(t, "docker"):
 			php = ""
 			if s.Container != "" {
 				row.Service, row.Port = strings.ToLower(s.Container), s.Ports
@@ -282,7 +286,7 @@ func timeAgo(t i18n.Translator, stamp string, now time.Time) string {
 
 // siteTypeLabel turns the stored site type into the product name people know
 func siteTypeLabel(t string) string {
-	names := map[string]string{"wordpress": "WordPress", "nodejs": "Node.js", "python": "Python", "ruby": "Ruby", "java": "Java", "n8n": "n8n",
+	names := map[string]string{"wordpress": "WordPress", "nodejs": "Node.js", "python": "Python", "ruby": "Ruby", "java": "Java", "dotnet": ".NET", "n8n": "n8n",
 		"php": "PHP", "drupal": "Drupal", "joomla": "Joomla", "websitebuilder": "Website Builder", "website builder": "Website Builder", "docker": "Docker"}
 	if n, ok := names[strings.ToLower(strings.TrimSpace(t))]; ok {
 		return n

@@ -268,7 +268,7 @@ Usage: opencli license [key|verify|info|delete|<LICENSE_KEY>] [--json] [--no-res
 ------------------------
 opencli malware-realtime
 Description: Scan website files for malware the moment they are uploaded or changed.
-Usage: opencli malware-realtime <status [--json]|enable [--scanner=<name>] [--action=<name>]|disable|scanner <auto|imunify|clamav|maldet>|action <quarantine|notify>>
+Usage: opencli malware-realtime <status [--json]|enable [--scanner=<name>] [--action=<name>]|disable|scanner <auto|imunify|clamav|maldet>|action <quarantine|notify>|exclude <list|add <folder>|remove <folder>>>
 ------------------------
 opencli php-default
 Description: View or change the default PHP version used for new domains added by user.

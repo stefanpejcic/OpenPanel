@@ -204,6 +204,8 @@ func TestBuildAppRunCommand(t *testing.T) {
 		{Ruby, "", "", "server.rb", "", "ruby server.rb"},
 		{Java, "1", "", "", "", websites.MavenInstallCmd + " && java Main.java"},
 		{Java, "", "", "App.java", "", "java App.java"},
+		{DotNet, "1", "", "/var/www/html/example.com/out/Hello.dll", "", "dotnet publish -c Release -o out && dotnet /var/www/html/example.com/out/Hello.dll"},
+		{DotNet, "", "", "", "", "dotnet App.dll"},
 	}
 	for _, c := range cases {
 		if got := buildAppRunCommand(c.kind, c.requirements, c.customCmd, c.startupFile, c.gitURL); got != c.want {

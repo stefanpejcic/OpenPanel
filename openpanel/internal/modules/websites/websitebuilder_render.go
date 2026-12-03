@@ -3,6 +3,7 @@ package websites
 import (
 	"log"
 	"net/http"
+	"net/url"
 	"path"
 	"regexp"
 	"strconv"
@@ -59,6 +60,7 @@ func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request,
 	data := map[string]any{
 		"Favicon": layout.Favicon, "BrandName": layout.BrandName, "CSRFToken": layout.CSRFToken,
 		"HTML": html, "CSS": css, "T": layout.T,
+		"BackHref": "/website?domain=" + url.QueryEscape(currentDomain),
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := grapesJSEditorFragment.ExecuteTemplate(w, "grapejs_editor", data); err != nil {

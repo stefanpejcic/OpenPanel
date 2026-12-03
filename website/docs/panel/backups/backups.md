@@ -48,6 +48,7 @@ Once backup is selected, it's options are available on **Backups > Configuration
 | **SSH_PASSWORD**    | The password for the SSH server. Example: `password`  |
 | **SSH_IDENTITY_FILE**    | The private key path inside `/var/www/html/` for SSH server. Non-RSA keys (e.g. ed25519) will also work.  |
 | **SSH_IDENTITY_PASSPHRASE**    | The passphrase for the identity file if applicable. Example: `pass`  |
+| **SSH_HOST_PUBLIC_KEY**    | The SSH server's public host key, used to check that backups go to the right server. Filled in automatically when you save the destination. Example: `ecdsa-sha2-nistp256 AAAAE2VjZHNh...`  |
 
 ### S3
 
@@ -564,6 +565,14 @@ If the account's backups are configured by the administrator (**Admin Configured
 ### Backups list shows *openat ...: no such file or directory*
 
 On an account with **Admin Configured** backups, this means the account lost its `admin.backups` marker, so the panel looks for the SSH key inside your website files instead of using the administrator's key. Ask your administrator to check the marker as described in [User backups](/docs/admin/backups/user/#settings).
+
+### Backups fail with *SSH hostname given without a public key or known_hosts*
+
+The backup service checks the SSH server's identity and needs its host key in **SSH_HOST_PUBLIC_KEY**. Open **Backups > Destinations** and save the SSH destination again: the panel reads the host key from the server and stores it. If your backups are configured by the administrator, ask them to add the key as described in [User backups](/docs/admin/backups/user/#ssh-host-key).
+
+### *ssh: handshake failed: ssh: host key mismatch*
+
+The key in **SSH_HOST_PUBLIC_KEY** isn't the one the server presents. Either the server's key changed (for example, it was reinstalled), or the key is of a different type than the one the server offers first (for example ed25519 while the server also has an ECDSA key). Clear **SSH_HOST_PUBLIC_KEY** and save the destination so the panel reads the key again, but first confirm with your provider that the server's key really changed.
 
 ### Destination directory doesn't exist
 

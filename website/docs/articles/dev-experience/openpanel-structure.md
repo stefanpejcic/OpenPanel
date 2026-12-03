@@ -89,6 +89,7 @@ Files that are used for new services/domains that users add.
 - `/etc/openpanel/docker/compose/python.yml`       - Used for new docker services via 'OpenPanel > Websites > Install App > Python' page.
 - `/etc/openpanel/docker/compose/ruby.yml`       - Used for new docker services via 'OpenPanel > Websites > Install App > Ruby' page.
 - `/etc/openpanel/docker/compose/java.yml`       - Used for new docker services via 'OpenPanel > Websites > Install App > Java' page.
+- `/etc/openpanel/docker/compose/dotnet.yml`     - Used for new docker services via 'OpenPanel > Websites > Install App > .NET' page.
 - `/etc/openpanel/docker/daemon/rootless.json`     - Used for new users to configure docker rootless service.
 - `/etc/openpanel/apache/httpd.conf`     - Main configuration file used for new users with Apache webserver.
 - `/etc/openpanel/backups/backup.env`     - Template used for new user backups.

@@ -116,10 +116,6 @@ const timeline = [
                     "Formalized the company, incorporating OpenPanel as an LLC.",
             },
             {
-                title: "100,000+ installations",
-                description: "Crossed 100,000 active installations worldwide.",
-            },
-            {
                 title: "OpenPanel 2.0",
                 link: "/blog/podman-switch-openpanel-2",
                 description:

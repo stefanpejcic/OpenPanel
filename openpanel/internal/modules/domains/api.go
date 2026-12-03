@@ -1220,7 +1220,8 @@ func apiDomainsLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	logPath, ok := accessLogPath(domain)
+	// ?day=previous reads access.log.1, what logrotate moved aside last night
+	logPath, ok := accessLogFile(domain, logDay(r.URL.Query()))
 	if !ok {
 		writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid domain."})
 		return

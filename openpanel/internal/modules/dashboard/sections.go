@@ -363,6 +363,7 @@ var appItems = map[string]SectionItem{
 	"python":           {"python", "/python/install", "bi-filetype-py", "Python", "", false},
 	"ruby":             {"ruby", "/ruby/install", "bi-filetype-rb", "Ruby", "", false},
 	"java":             {"java", "/java/install", "bi-filetype-java", "Java", "", false},
+	"dotnet":           {"dotnet", "/dotnet/install", "bi-filetype-cs", ".NET", "", false},
 	"php":              {"php", "/php/install", "bi-filetype-php", "PHP", "", false},
 	"docker":           {"docker", "/containers/new", "bi-box-seam", "Docker", "", false},
 }
@@ -389,6 +390,7 @@ var appItemsClassicIcons = map[string]string{
 	"python":           "ri-code-s-slash-line",
 	"ruby":             "ri-copper-diamond-line",
 	"java":             "ri-java-line",
+	"dotnet":           "ri-code-box-line",
 	"php":              "ri-php-line",
 	"docker":           "ri-box-3-line",
 }
