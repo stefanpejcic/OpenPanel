@@ -283,6 +283,26 @@ type EditFilePageData struct {
 	EditorOptions   []EditorOption
 	Breadcrumbs     []Breadcrumb
 	FullscreenQS    string
+	BackHref        string
+}
+
+// editorBackLink is where the editor's back link goes when no File Manager tab opened it: the page that links to the special files, or the file's folder
+func editorBackLink(filePath string) string {
+	switch filePath {
+	case "wpcli_themes.txt", "wpcli_plugins.txt":
+		return "/wordpress"
+	case "pagespeed_api_key.txt":
+		return "/sites"
+	}
+	dir := path.Dir(strings.Trim(filePath, "/"))
+	if dir == "." || dir == "/" {
+		return "/files"
+	}
+	parts := strings.Split(dir, "/")
+	for i, part := range parts {
+		parts[i] = url.PathEscape(part)
+	}
+	return "/files/" + strings.Join(parts, "/")
 }
 
 func renderEditFilePage(a *appctx.App, w http.ResponseWriter, r *http.Request, filePath, fileContent, editor string) {
@@ -310,6 +330,7 @@ func renderEditFilePage(a *appctx.App, w http.ResponseWriter, r *http.Request, f
 	}
 
 	data := EditFilePageData{
+		BackHref:   editorBackLink(filePath),
 		LayoutData: layout, FilePath: filePath, FilePathJSON: jsonString(filePath),
 		FileContent: fileContent, FileContentJSON: jsonString(fileContent),
 		Editor: editor, EditorLabel: label, EditorOptions: opts,
