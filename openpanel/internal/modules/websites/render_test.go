@@ -109,6 +109,10 @@ func TestRenderPythonNodeAppsPage(t *testing.T) {
 		if err := pythonNodeAppsPage.Render(w, 200, data); err != nil {
 			t.Fatalf("Render: %v", err)
 		}
+		// apps started by a custom command have no startup file, the edit form must still save them
+		if strings.Contains(w.Body.String(), `required id="startup_file"`) {
+			t.Error("startup file is required on the edit form")
+		}
 	}
 
 	t.Run("python running", func(t *testing.T) { render(t, "true", "python") })
