@@ -15,6 +15,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/postgresmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 )
 
@@ -80,10 +81,31 @@ func restoreDumpSafely(ctx context.Context, userContext, engine, dbName string, 
 		f.Close()
 	}
 	if err != nil {
-		keep = true
-		return fmt.Errorf("%w; putting the previous database back also failed (%v), its copy is kept in the panel container at %s", restoreErr, err, copyPath)
+		kept, moveErr := keepCopyInHome(userContext, dbName, copyPath)
+		if moveErr != nil {
+			keep = true
+			return fmt.Errorf("%w; putting the previous database back also failed (%v), its copy is kept in the panel container at %s", restoreErr, err, copyPath)
+		}
+		return fmt.Errorf("%w; putting the previous database back also failed (%v), its copy is kept at %s", restoreErr, err, kept)
 	}
 	return fmt.Errorf("%w; the database was put back the way it was", restoreErr)
+}
+
+// where a copy that couldn't be put back waits for the admin, in the account's home but outside its volumes
+var keptCopyDir = func(userContext string) string { return "/home/" + userContext + "/db-restore-copies" }
+
+// keepCopyInHome moves the copy out of the panel's /tmp, which is gone once the container is recreated
+func keepCopyInHome(userContext, dbName, copyPath string) (string, error) {
+	dir := keptCopyDir(userContext)
+	if err := tenantfs.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	dst := filepath.Join(dir, dbName+"-"+time.Now().UTC().Format("20060102-150405")+".sql")
+	if err := tenantfs.CopyFile(copyPath, dst, 0o600); err != nil {
+		_ = tenantfs.Remove(dst)
+		return "", err
+	}
+	return dst, nil
 }
 
 // clientErrorLine picks the ERROR line from the client's stderr, psql ends with LINE/caret lines that say nothing alone

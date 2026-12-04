@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -149,19 +150,39 @@ func TestRestoreSafelyNotEnoughSpace(t *testing.T) {
 }
 
 func TestRestoreSafelyRollbackFailsKeepsCopy(t *testing.T) {
-	db := &fakeDB{exists: true, content: "old", failWith: map[string]error{"broken": errors.New("lost connection"), "old": errors.New("disk full")}}
-	useFakeDB(t, db)
-	err := restoreDumpSafely(context.Background(), "u", "mysql", "shop", strings.NewReader("broken"))
-	if err == nil || !strings.Contains(err.Error(), "lost connection") || !strings.Contains(err.Error(), "disk full") {
-		t.Fatalf("err = %v", err)
-	}
-	i := strings.Index(err.Error(), "kept in the panel container at ")
-	if i < 0 {
-		t.Fatalf("no path in %v", err)
-	}
-	path := err.Error()[i+len("kept in the panel container at "):]
-	if b, readErr := os.ReadFile(path); readErr != nil || string(b) != "old" {
-		t.Errorf("kept copy %s = %q, %v", path, b, readErr)
+	for _, homeOK := range []bool{true, false} {
+		db := &fakeDB{exists: true, content: "old", failWith: map[string]error{"broken": errors.New("lost connection"), "old": errors.New("disk full")}}
+		useFakeDB(t, db)
+		home := t.TempDir()
+		orig := keptCopyDir
+		keptCopyDir = func(string) string { return filepath.Join(home, "db-restore-copies") }
+		marker := "kept at "
+		if !homeOK {
+			// a file where the folder should be, so the move fails and the copy stays in /tmp
+			os.WriteFile(filepath.Join(home, "db-restore-copies"), nil, 0o600)
+			marker = "kept in the panel container at "
+		}
+		err := restoreDumpSafely(context.Background(), "u", "mysql", "shop", strings.NewReader("broken"))
+		keptCopyDir = orig
+		if err == nil || !strings.Contains(err.Error(), "lost connection") || !strings.Contains(err.Error(), "disk full") {
+			t.Fatalf("homeOK=%v: err = %v", homeOK, err)
+		}
+		i := strings.Index(err.Error(), marker)
+		if i < 0 {
+			t.Fatalf("homeOK=%v: no path in %v", homeOK, err)
+		}
+		path := err.Error()[i+len(marker):]
+		if b, readErr := os.ReadFile(path); readErr != nil || string(b) != "old" {
+			t.Errorf("homeOK=%v: kept copy %s = %q, %v", homeOK, path, b, readErr)
+		}
+		if homeOK {
+			if !strings.HasPrefix(path, home) {
+				t.Errorf("copy kept at %s, want it under the home", path)
+			}
+			if left := leftovers(t, db.tmp); len(left) != 0 {
+				t.Errorf("copy also left in tmp: %v", left)
+			}
+		}
 	}
 }
 
