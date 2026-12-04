@@ -111,6 +111,22 @@ Every remote repository has a **Webhook URL** in its **Settings**. Add it as a p
 
 For a repository added through a [connected GitHub account](#connect-a-github-account) in automatic mode, OpenPanel adds this webhook on GitHub itself and removes it again when you remove the repository. GitHub has to be able to reach the panel for that, so it only happens when the panel runs on a domain with a valid SSL certificate. On a panel that is opened by IP address, or when the token has no **Webhooks** permission, the repository is still added and you add the webhook URL by hand.
 
+Only a push to the repository's branch starts a pull. A ping, a tag, a push to another branch or any other event is answered with `ignored` and nothing happens. Pushes that arrive while a pull is running don't each start their own: they are folded into one more run after it. A delivery that brings no new commit, such as a redelivery, is pulled but not deployed again.
+
+### Webhook secret
+
+Below the URL, the **Settings** also show a **Webhook secret**. Put it in the secret field of the webhook (**Secret** on GitHub, Bitbucket and Gitea, **Secret token** on GitLab) and every delivery is signed with it. After the first signed delivery OpenPanel refuses deliveries without a valid signature, so someone who gets hold of the URL can no longer start a pull. Webhooks that OpenPanel adds on GitHub itself are signed from the start.
+
+Until then the URL works on its own, so webhooks you added earlier keep working.
+
+To call the webhook from your own script, send the secret in an `X-Gitlab-Token` header:
+
+```bash
+curl -X POST -H "X-Gitlab-Token: YOUR_SECRET" https://panel.example.com:2083/git-webhook/username/token
+```
+
+A call like this, with no event header, always pulls and deploys.
+
 ## Manage repositories
 
 ![Show Columns menu with switches for each column of the repositories table](/img/openpanel-screenshots/applications/git-columns.png#gh-light-mode-only)

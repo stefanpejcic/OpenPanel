@@ -48,7 +48,7 @@ func apiList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
 		return
 	}
-	repos, err := loadRepos(userContext)
+	repos, err := reposWithSecrets(userContext)
 	if err != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return

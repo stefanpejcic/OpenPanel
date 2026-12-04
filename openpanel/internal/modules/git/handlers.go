@@ -175,6 +175,9 @@ func createRepo(ctx context.Context, a *appctx.App, userID int, userContext stri
 	}
 
 	r.WebhookToken = randomToken(32)
+	if r.Source == SourceRemote {
+		r.WebhookSecret = randomToken(40)
+	}
 	r.CreatedAt = nowStr()
 	pushPassword := ""
 	if r.Source == SourceLocal {
