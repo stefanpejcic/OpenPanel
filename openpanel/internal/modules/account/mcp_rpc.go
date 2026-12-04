@@ -631,7 +631,7 @@ func mcpCallTool(dispatcher http.Handler, tool *mcpTool, arguments map[string]an
 
 	failed := rec.status() >= 400
 	if rec.over() {
-		return mcpOversized(tool, arguments, rec.size, rec.head, rec.end(), failed)
+		return mcpOversized(tool, arguments, rec.size, rec.head, rec.end(), rec.header.Get("Content-Type"), failed)
 	}
 	var payload any
 	if err := json.Unmarshal(rec.head, &payload); err != nil {

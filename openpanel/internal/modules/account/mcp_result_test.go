@@ -183,6 +183,46 @@ func TestMCPBigInstallKeepsItsLastEvents(t *testing.T) {
 	}
 }
 
+func TestMCPLooksBinary(t *testing.T) {
+	png := append([]byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"), bytes.Repeat([]byte{0xff, 0x10}, 100)...)
+	cases := map[string]bool{
+		"plain log line\n":   false,
+		`{"status":"ok"}`:    false,
+		"ქართული ტექსტი":     false,
+		string(png):          true,
+		"text\x00with a nul": true,
+		"bad \xff byte here": true,
+		// cut in the middle of a rune by the cap
+		"ტექსტი"[:len("ტექსტი")-1]: false,
+	}
+	for in, want := range cases {
+		if got := mcpLooksBinary([]byte(in)); got != want {
+			t.Errorf("mcpLooksBinary(%q) = %v, want %v", in, got, want)
+		}
+	}
+}
+
+func TestMCPBigBinaryWriteLeavesTheBytesOut(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /api/sites/{domain}/screenshot", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write([]byte("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"))
+		_, _ = w.Write(bytes.Repeat([]byte{0x00, 0xff, 0x7f, 0x80}, 200*1024))
+	})
+	_, result := mcpDo(t, anyFeature(mux), "tools/call", map[string]any{"name": "sites_domain_screenshot_post", "arguments": map[string]any{"domain": "example.com"}})
+	out := toolText(t, result)
+	if result["isError"] != false || out["truncated"] != true || out["content_type"] != "image/png" {
+		t.Errorf("isError=%v note=%v", result["isError"], out)
+	}
+	if out["output_start"] != nil || out["output_end"] != nil || !strings.Contains(fmt.Sprint(out["message"]), "binary") {
+		t.Errorf("binary bytes came back: message=%v keys=%v", out["message"], len(out))
+	}
+	content, _ := result["content"].([]any)
+	if text := fmt.Sprint(content[0].(map[string]any)["text"]); len(text) > 1024 {
+		t.Errorf("the note is %d bytes", len(text))
+	}
+}
+
 func TestMCPBigWriteOutputKeepsBothEnds(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /api/domains", func(w http.ResponseWriter, r *http.Request) {

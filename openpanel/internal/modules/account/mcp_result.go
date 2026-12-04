@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apirisk"
 )
@@ -182,9 +183,28 @@ func mcpSmallerCall(tool *mcpTool, arguments map[string]any, size int, head []by
 	return "Call it again with query." + param + " set to " + strconv.Itoa(n) + " or lower.", map[string]any{"query": map[string]any{param: n}}
 }
 
+// mcpLooksBinary is true for output that isn't text, a rune cut off at the end doesn't count
+func mcpLooksBinary(sample []byte) bool {
+	sample = sample[:min(len(sample), 8192)]
+	for i := 0; i < len(sample); {
+		if !utf8.FullRune(sample[i:]) {
+			break
+		}
+		r, n := utf8.DecodeRune(sample[i:])
+		if r == 0 || (r == utf8.RuneError && n == 1) {
+			return true
+		}
+		i += n
+	}
+	return false
+}
+
 // mcpOversized is what goes back in place of an answer over the cap: how to ask again for a read, the two ends of the output for a call that already changed something
-func mcpOversized(tool *mcpTool, arguments map[string]any, size int, head, end []byte, failed bool) (any, bool) {
+func mcpOversized(tool *mcpTool, arguments map[string]any, size int, head, end []byte, contentType string, failed bool) (any, bool) {
 	note := map[string]any{"size_bytes": size, "max_bytes": mcpMaxResultBytes}
+	if contentType != "" {
+		note["content_type"] = contentType
+	}
 	over := "The result is " + mcpHumanSize(size) + ", over the " + mcpHumanSize(mcpMaxResultBytes) + " limit for one tool result."
 	if tool.Risk == apirisk.Read {
 		hint, retry := mcpSmallerCall(tool, arguments, size, head)
@@ -203,6 +223,11 @@ func mcpOversized(tool *mcpTool, arguments map[string]any, size int, head, end [
 		note["progress"] = events[:len(events)-1]
 		return note, failed || mcpEventFailed(last)
 	}
+	// bytes of an image or archive mean nothing to an agent and only use up its context
+	if mcpLooksBinary(head) {
+		note["message"] = over + " The call already ran, so don't repeat it. The output is binary, so none of it is included."
+		return note, failed
+	}
 	note["output_start"] = strings.ToValidUTF8(string(head[:min(len(head), mcpKeepBytes)]), "")
 	note["output_end"] = strings.ToValidUTF8(string(end), "")
 	return note, failed
@@ -212,7 +237,7 @@ func mcpOversized(tool *mcpTool, arguments map[string]any, size int, head, end [
 func mcpSizedResult(tool *mcpTool, arguments map[string]any, payload any, isError bool) map[string]any {
 	text, _ := json.Marshal(payload)
 	if len(text) > mcpMaxResultBytes {
-		payload, isError = mcpOversized(tool, arguments, len(text), text[:mcpMaxResultBytes], text[len(text)-mcpKeepBytes:], isError)
+		payload, isError = mcpOversized(tool, arguments, len(text), text[:mcpMaxResultBytes], text[len(text)-mcpKeepBytes:], "application/json", isError)
 		text, _ = json.Marshal(payload)
 	}
 	return mcpTextResult(text, isError)
