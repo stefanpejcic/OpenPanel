@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -187,9 +188,25 @@ func TestProbeApp(t *testing.T) {
 	if !h.Listening || h.HTTPStatus != 200 || gotArgv[0] != "node" || !strings.Contains(gotArgv[2], "127.0.0.1:3000") {
 		t.Errorf("node probe: %+v argv=%v", h, gotArgv)
 	}
-	out = "npm warn something\n404\n"
-	if h := probeApp(context.Background(), "u", "shop", "python", 8000); !h.Listening || h.HTTPStatus != 404 || gotArgv[0] != "python" {
+	if h.Problem != "" {
+		t.Errorf("a bare 200 from an older probe must not be flagged: %+v", h)
+	}
+	out = "200 4096\n"
+	if h := probeApp(context.Background(), "u", "shop", "nodejs", 3000); !h.Listening || h.HTTPStatus != 200 || h.Problem != "" {
+		t.Errorf("200 with a body: %+v", h)
+	}
+	out = "200 0\n"
+	if h := probeApp(context.Background(), "u", "shop", "nodejs", 3000); !h.Listening || !strings.Contains(h.Problem, "empty page") {
+		t.Errorf("200 with no body: %+v", h)
+	}
+	out = "npm warn something\n404 139\n"
+	if h := probeApp(context.Background(), "u", "shop", "python", 8000); !h.Listening || h.HTTPStatus != 404 || gotArgv[0] != "python" || !strings.Contains(h.Problem, "HTTP 404") {
 		t.Errorf("python probe with noise: %+v", h)
+	}
+	// a tool's last line can start with a number without being a probe answer
+	out = "3 packages are looking for funding\n"
+	if h := probeApp(context.Background(), "u", "shop", "nodejs", 3000); h.Listening || h.ProbeError == "" {
+		t.Errorf("noise read as an answer: %+v", h)
 	}
 	out = "ERR ECONNREFUSED\n"
 	if h := probeApp(context.Background(), "u", "shop", "ruby", 3000); h.Listening || !strings.Contains(h.ProbeError, "3000") {
@@ -202,6 +219,75 @@ func TestProbeApp(t *testing.T) {
 	gotArgv = nil
 	if h := probeApp(context.Background(), "u", "shop", "nodejs", 3000); h.Container != "exited" || gotArgv != nil {
 		t.Errorf("stopped container was probed: %+v", h)
+	}
+}
+
+func TestParseProbeLine(t *testing.T) {
+	cases := []struct {
+		line         string
+		status, body int
+		ok           bool
+	}{
+		{"200 4096", 200, 4096, true},
+		{"301 0", 301, 0, true},
+		{"404", 404, -1, true},
+		{"ERR ECONNREFUSED", 0, 0, false},
+		{"ERR curl 000 0", 0, 0, false},
+		{"000 0", 0, 0, false},
+		{"3 packages", 0, 0, false},
+		{"200 12 extra", 0, 0, false},
+		{"", 0, 0, false},
+	}
+	for _, c := range cases {
+		status, body, ok := parseProbeLine(c.line)
+		if status != c.status || body != c.body || ok != c.ok {
+			t.Errorf("%q: got %d %d %v", c.line, status, body, ok)
+		}
+	}
+}
+
+func TestPageProblem(t *testing.T) {
+	for _, ok := range [][2]int{{200, 512}, {200, -1}, {201, 1}, {301, 0}, {302, 154}, {304, 0}} {
+		if p := pageProblem(ok[0], ok[1]); p != "" {
+			t.Errorf("%v flagged: %s", ok, p)
+		}
+	}
+	bad := map[[2]int]string{
+		{200, 0}:   "empty page",
+		{204, 0}:   "empty page",
+		{404, 139}: "serves no page",
+		{401, 0}:   "asks for a login",
+		{403, 20}:  "asks for a login",
+		{500, 21}:  "fails on the request",
+		{502, 0}:   "fails on the request",
+		{101, 0}:   "unexpected",
+	}
+	for in, want := range bad {
+		if p := pageProblem(in[0], in[1]); !strings.Contains(p, want) || !strings.Contains(p, strconv.Itoa(in[0])) {
+			t.Errorf("%v: %q, want %q with the status in it", in, p, want)
+		}
+	}
+}
+
+func TestDeployVerdict(t *testing.T) {
+	cases := []struct {
+		h      appHealth
+		status int
+		want   string
+	}{
+		{appHealth{Container: "running", Listening: true, HTTPStatus: 200}, 200, "The app is answering"},
+		{appHealth{Container: "running", Listening: true, HTTPStatus: 302}, 200, "The app is answering"},
+		{appHealth{Container: "running", Listening: true, HTTPStatus: 404, Problem: pageProblem(404, 139)}, 202, "HTTP 404"},
+		{appHealth{Container: "running", Listening: true, HTTPStatus: 200, Problem: pageProblem(200, 0)}, 202, "empty page"},
+		{appHealth{Container: "running", Listening: true, HTTPStatus: 500, Problem: pageProblem(500, 21)}, 202, "HTTP 500"},
+		{appHealth{Container: "running"}, 202, "isn't answering yet"},
+		{appHealth{Container: "exited"}, 202, "the container is exited"},
+	}
+	for _, c := range cases {
+		status, next := deployVerdict("example.com", c.h)
+		if status != c.status || !strings.Contains(next, c.want) {
+			t.Errorf("%+v: got %d %q", c.h, status, next)
+		}
 	}
 }
 
