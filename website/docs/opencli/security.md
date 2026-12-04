@@ -1,0 +1,111 @@
+---
+sidebar_position: 34
+---
+
+# Security status
+
+`opencli security status` checks every security layer on the server in one go and says which ones are on, off or set up unsafely. OpenAdmin > Security > Security center shows the same report in plain words.
+
+The checks run side by side and take a few seconds, most of it waiting for ImunifyAV to answer. Nothing is changed on the server.
+
+## Status
+
+```bash
+opencli security status
+```
+
+Prints one line per layer, the ones that need attention first, with the numbers each check found.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli security status
+8 of 12 layers on (checked in 4310ms)
+
+warn     ssh              password_login=true port=22 root_login=yes
+partial  waf              blocked_24h=51 domains=36 domains_off=[example.com example.net] domains_on=34 image=true logged_24h=97 module=true
+off      blocklists       enabled=[]
+off      realtime_scan    scanner=imunify
+on       firewall         deny_count=200 running=true testing=false
+on       brute_force      blocks_24h=36 blocks_total=349 ftp_tries=10 mail_tries=5 ssh_tries=5
+on       waf_rules        age_days=3 updated=2026-11-30 version=4.31.0
+on       bot_control      blocked=1 domains=36 rate_limited=1
+on       imunify_scan     interval=month last_scan=2026-12-01 last_scan_files=2394 last_scan_malicious=0
+on       clamav           container=running module=true
+on       auto_repair      license=imunifyAVPlus
+on       rbl_server       checked=9 checked_at=2026-12-04 00:00:14 listed=[]
+```
+</details>
+
+Add `--json` for the full report. `memory_mb` is the memory the layer's service uses right now, swap included, and `took_ms` how long its check took.
+
+```bash
+opencli security status --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli security status --json
+{
+  "checked_at": "2026-12-04T11:38:02Z",
+  "took_ms": 4310,
+  "layers": [
+    {
+      "id": "firewall",
+      "state": "on",
+      "took_ms": 12,
+      "facts": {
+        "deny_count": 200,
+        "running": true,
+        "testing": false
+      }
+    },
+    {
+      "id": "brute_force",
+      "state": "on",
+      "memory_mb": 34,
+      "took_ms": 310,
+      "facts": {
+        "blocks_24h": 36,
+        "blocks_total": 349,
+        "ftp_tries": 10,
+        "mail_tries": 5,
+        "ssh_tries": 5
+      }
+    },
+    ...
+  ]
+}
+```
+</details>
+
+## States
+
+| State | Meaning |
+|---|---|
+| `on` | Working as it should. |
+| `partial` | On, but not everywhere, for example the WAF is off for some domains. |
+| `warn` | On or available, but set up unsafely, for example root can log in over SSH with a password. |
+| `off` | Installed, but switched off. |
+| `missing` | Not installed. |
+| `unknown` | The tool did not answer in time. |
+
+## Layers
+
+| ID | What is checked | On when |
+|---|---|---|
+| `firewall` | CSF is running, `TESTING` in `/etc/csf/csf.conf`, entries in `/etc/csf/csf.deny` | CSF runs and is not in testing mode (`warn` while testing) |
+| `brute_force` | lfd is running, `LF_SSHD`, `LF_FTPD`, `LF_SMTPAUTH`, blocks in `/var/log/lfd.log` | lfd runs and `LF_SSHD` is above 0 |
+| `blocklists` | lists turned on in `/etc/csf/csf.blocklists` | at least one list is on |
+| `waf` | WAF module, the `openpanel/caddy-coraza` image, `SecRuleEngine` per domain in `/etc/openpanel/caddy/domains/`, requests blocked in the last 24 hours | on for every domain (`partial` if some are off) |
+| `waf_rules` | OWASP CRS version and age in `/etc/openpanel/caddy/coreruleset` | updated in the last 62 days, `warn` if older |
+| `bot_control` | domains that block or rate-limit AI crawlers | `/etc/openpanel/caddy/botcontrol.conf` exists |
+| `realtime_scan` | `opencli malware-realtime status --json` | enabled |
+| `imunify_scan` | ImunifyAV scan schedule and the last scheduled scan | a schedule is set |
+| `clamav` | the `clamav` container | running |
+| `auto_repair` | ImunifyAV license type | a license that can clean files (ImunifyAV+ or Imunify360) |
+| `rbl_server` | the last Sentinel blacklist check in `/var/lib/openpanel/rbl/` | the server IP is not listed (`warn` if it is) |
+| `ssh` | `sshd -T`: port, root login and password login | `warn` if root can log in with a password |
