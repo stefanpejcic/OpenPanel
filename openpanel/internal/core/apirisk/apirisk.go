@@ -31,8 +31,31 @@ var wpCLIWriteActions = map[string]bool{
 	"update_debug": true, "update_site_information": true, "update_now": true, "update_update_preferences": true,
 }
 
+// wpCLIPostPath runs the wp-cli action named at its end, some of them only list things
+const wpCLIPostPath = "/api/wp-cli/"
+
+// wpCLIPostReads are the actions of POST /api/wp-cli/<action> that change nothing
+var wpCLIPostReads = map[string]bool{
+	"core_update_check": true, "list_plugins": true, "list_themes": true,
+}
+
+// PerCall is true for the routes whose risk hangs on the action in the path, ForRequest tells those apart for each request
+func PerCall(method, path string) bool {
+	return (method == http.MethodGet && path == wpCLIWritePath+"<action>") || (method == http.MethodPost && path == wpCLIPostPath+"<action>")
+}
+
+// readOnlyPosts take a body but only look things up, so they count as reads
+var readOnlyPosts = map[string]bool{
+	"/api/deploy/detect":                   true,
+	"/api/helpers/check-file-exists":       true,
+	"/api/helpers/detect-git-startup-file": true,
+}
+
 // Classify takes a documented route path (with <param> placeholders) and its description
 func Classify(method, path, desc string) Risk {
+	if method == http.MethodPost && readOnlyPosts[path] {
+		return Read
+	}
 	// without the action we can't tell, so the whole route counts as a change
 	if method == http.MethodGet && path == wpCLIWritePath+"<action>" {
 		return Change
@@ -103,6 +126,9 @@ func ForRequest(r *http.Request) Risk {
 		if wpCLIWriteActions[strings.TrimPrefix(r.URL.Path, wpCLIWritePath)] {
 			return Change
 		}
+		return Read
+	}
+	if r.Method == http.MethodPost && wpCLIPostReads[strings.TrimPrefix(r.URL.Path, wpCLIPostPath)] {
 		return Read
 	}
 	if pattern := r.Pattern; pattern != "" {
