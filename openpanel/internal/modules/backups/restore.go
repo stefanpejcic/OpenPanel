@@ -34,16 +34,17 @@ func restoreDump(ctx context.Context, userContext, engine, dbName string, dump i
 	if engine == "postgres" {
 		safeDB := strings.ReplaceAll(dbName, `"`, `""`)
 		if _, err := postgresmanager.Exec(ctx, userContext, `DROP DATABASE IF EXISTS "`+safeDB+`"`, ""); err != nil {
-			return err
+			return &dropError{err}
 		}
 		if _, err := postgresmanager.Exec(ctx, userContext, `CREATE DATABASE "`+safeDB+`"`, ""); err != nil {
 			return err
 		}
-		argv = podmanmanager.PodmanArgv(userContext, "exec", "-i", "postgres", "psql", "-U", "postgres", "-X", "-q", "-d", dbName)
+		// without ON_ERROR_STOP psql skips a failing statement and still exits 0, so a broken dump looked restored
+		argv = podmanmanager.PodmanArgv(userContext, "exec", "-i", "postgres", "psql", "-U", "postgres", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", dbName)
 	} else {
 		safeDB := strings.ReplaceAll(dbName, "`", "``")
 		if _, err := mysqlmanager.Exec(ctx, userContext, "DROP DATABASE IF EXISTS `"+safeDB+"`", ""); err != nil {
-			return err
+			return &dropError{err}
 		}
 		if _, err := mysqlmanager.Exec(ctx, userContext, "CREATE DATABASE `"+safeDB+"`", ""); err != nil {
 			return err
@@ -62,8 +63,7 @@ func restoreDump(ctx context.Context, userContext, engine, dbName string, dump i
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
 		if msg := strings.TrimSpace(stderr.String()); msg != "" {
-			lines := strings.Split(msg, "\n")
-			return fmt.Errorf("restoring database %s: %s", dbName, lines[len(lines)-1])
+			return fmt.Errorf("restoring database %s: %s", dbName, clientErrorLine(msg))
 		}
 		return fmt.Errorf("restoring database %s: %w", dbName, err)
 	}

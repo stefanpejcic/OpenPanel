@@ -45,6 +45,10 @@ func useFakeDB(t *testing.T, db *fakeDB) {
 		db.replaces = append(db.replaces, string(b))
 		db.exists = true
 		if err := db.failWith[string(b)]; err != nil {
+			var de *dropError
+			if errors.As(err, &de) {
+				return err
+			}
 			db.content = "partial"
 			return err
 		}
@@ -154,6 +158,35 @@ func TestRestoreSafelyRollbackFailsKeepsCopy(t *testing.T) {
 	path := err.Error()[i+len("kept in the panel container at "):]
 	if b, readErr := os.ReadFile(path); readErr != nil || string(b) != "old" {
 		t.Errorf("kept copy %s = %q, %v", path, b, readErr)
+	}
+}
+
+func TestRestoreSafelyDropRefusedChangesNothing(t *testing.T) {
+	db := &fakeDB{exists: true, content: "old", failWith: map[string]error{"new": &dropError{errors.New(`database "shop" is being accessed by other users`)}}}
+	useFakeDB(t, db)
+	err := restoreDumpSafely(context.Background(), "u", "postgres", "shop", strings.NewReader("new"))
+	if err == nil || !strings.Contains(err.Error(), "nothing was changed") || !strings.Contains(err.Error(), "other users") || strings.Contains(err.Error(), "put back") {
+		t.Fatalf("err = %v", err)
+	}
+	if db.content != "old" || len(db.replaces) != 1 {
+		t.Errorf("content=%q replaces=%q", db.content, db.replaces)
+	}
+	if left := leftovers(t, db.tmp); len(left) != 0 {
+		t.Errorf("safety copy left behind: %v", left)
+	}
+}
+
+func TestClientErrorLine(t *testing.T) {
+	psql := "psql:<stdin>:3: ERROR:  syntax error at or near \"THIS\"\nLINE 1: THIS IS NOT SQL;\n        ^"
+	mysql := "ERROR 1064 (42000) at line 3: You have an error in your SQL syntax"
+	for in, want := range map[string]string{
+		psql:                 `psql:<stdin>:3: ERROR:  syntax error at or near "THIS"`,
+		mysql:                mysql,
+		"warning\nsomething": "something",
+	} {
+		if got := clientErrorLine(in); got != want {
+			t.Errorf("clientErrorLine(%q) = %q, want %q", in, got, want)
+		}
 	}
 }
 

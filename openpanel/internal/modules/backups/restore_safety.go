@@ -62,6 +62,10 @@ func restoreDumpSafely(ctx context.Context, userContext, engine, dbName string, 
 	if restoreErr == nil {
 		return nil
 	}
+	var notDropped *dropError
+	if errors.As(restoreErr, &notDropped) {
+		return fmt.Errorf("restoring database %s, it couldn't be replaced so nothing was changed: %w", dbName, notDropped.err)
+	}
 
 	f, err := os.Open(copyPath)
 	if err == nil {
@@ -74,6 +78,23 @@ func restoreDumpSafely(ctx context.Context, userContext, engine, dbName string, 
 	}
 	return fmt.Errorf("%w; the database was put back the way it was", restoreErr)
 }
+
+// clientErrorLine picks the ERROR line from the client's stderr, psql ends with LINE/caret lines that say nothing alone
+func clientErrorLine(stderr string) string {
+	lines := strings.Split(strings.TrimSpace(stderr), "\n")
+	for i := len(lines) - 1; i >= 0; i-- {
+		if strings.Contains(lines[i], "ERROR") {
+			return strings.TrimSpace(lines[i])
+		}
+	}
+	return strings.TrimSpace(lines[len(lines)-1])
+}
+
+// dropError means the restore stopped at DROP DATABASE, so the old database is still all there
+type dropError struct{ err error }
+
+func (e *dropError) Error() string { return e.err.Error() }
+func (e *dropError) Unwrap() error { return e.err }
 
 // writeSafetyCopy dumps the database into path, a dump that fails halfway is an error and never counts as a copy
 func writeSafetyCopy(ctx context.Context, userContext, engine, dbName, path string) error {
