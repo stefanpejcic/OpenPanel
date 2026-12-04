@@ -6,7 +6,7 @@ sidebar_position: 34
 
 `opencli security status` checks every security layer on the server in one go and says which ones are on, off or set up unsafely. OpenAdmin > Security > Security center shows the same report in plain words.
 
-The checks run side by side and take a few seconds, most of it waiting for ImunifyAV to answer. Nothing is changed on the server.
+The checks run side by side and take 5 to 20 seconds, most of it for the list of waiting OS updates. Nothing is changed on the server.
 
 ## Status
 
@@ -21,8 +21,9 @@ Prints one line per layer, the ones that need attention first, with the numbers 
 
 ```bash
 # opencli security status
-8 of 12 layers on (checked in 4310ms)
+8 of 13 layers on (checked in 6120ms)
 
+warn     os_updates       reboot_needed=false security_updates=12
 warn     ssh              password_login=true port=22 root_login=yes
 partial  waf              blocked_24h=51 domains=36 domains_off=[example.com example.net] domains_on=34 image=true logged_24h=97 module=true
 off      blocklists       enabled=[]
@@ -51,7 +52,7 @@ opencli security status --json
 # opencli security status --json
 {
   "checked_at": "2026-12-04T11:38:02Z",
-  "took_ms": 4310,
+  "took_ms": 6120,
   "layers": [
     {
       "id": "firewall",
@@ -108,4 +109,7 @@ opencli security status --json
 | `clamav` | the `clamav` container | running |
 | `auto_repair` | ImunifyAV license type | a license that can clean files (ImunifyAV+ or Imunify360) |
 | `rbl_server` | the last Sentinel blacklist check in `/var/lib/openpanel/rbl/` | the server IP is not listed (`warn` if it is) |
+| `os_updates` | waiting security updates (`dnf updateinfo` or `apt-get -s upgrade`) and whether a reboot is needed | no security updates are waiting, `warn` otherwise |
 | `ssh` | `sshd -T`: port, root login and password login | `warn` if root can log in with a password |
+
+The OS update check runs with low CPU and disk priority.
