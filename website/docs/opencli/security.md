@@ -101,7 +101,7 @@ opencli security status --json
 | `firewall` | CSF is running, `TESTING` in `/etc/csf/csf.conf`, entries in `/etc/csf/csf.deny` | CSF runs and is not in testing mode (`warn` while testing) |
 | `brute_force` | lfd is running, `LF_SSHD`, `LF_FTPD`, `LF_SMTPAUTH`, blocks in `/var/log/lfd.log` | lfd runs and `LF_SSHD` is above 0 |
 | `blocklists` | lists turned on in `/etc/csf/csf.blocklists` | at least one list is on |
-| `waf` | WAF module, the `openpanel/caddy-coraza` image, `SecRuleEngine` per domain in `/etc/openpanel/caddy/domains/`, requests blocked in the last 24 hours (from the last 8 MB of each audit log) | on for every domain (`partial` if some are off) |
+| `waf` | WAF module, the `openpanel/caddy-coraza` image, `SecRuleEngine` per domain in `/etc/openpanel/caddy/domains/`, requests blocked in the last 24 hours | on for every domain (`partial` if some are off) |
 | `waf_rules` | OWASP CRS version and age in `/etc/openpanel/caddy/coreruleset` | updated in the last 62 days, `warn` if older |
 | `bot_control` | domains that block or rate-limit AI crawlers | `/etc/openpanel/caddy/botcontrol.conf` exists |
 | `realtime_scan` | `opencli malware-realtime status --json` | enabled |
@@ -113,3 +113,5 @@ opencli security status --json
 | `ssh` | port, root login and password login from `sshd -T`, or from `/etc/ssh/sshd_config` and its `Include` files when sshd gives no answer | `warn` if root can log in with a password |
 
 The OS update check runs with low CPU and disk priority.
+
+The WAF count reads each audit log from the end and stops at the first entry older than 24 hours, so its cost follows the last day's traffic and not the size of the logs. It reads at most 8 MB per log and 256 MB in one run. When a cap cuts the count short, the `waf` layer gets `blocked_24h_capped=true` and the real numbers are higher.
