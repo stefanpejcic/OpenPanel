@@ -43,6 +43,8 @@ func scopedMuxApp(t *testing.T, extra ...string) (http.Handler, *fakeStore, *app
 	apiregistry.Handle(mux, a, "dns", "POST /api/testdns", ok)
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites/wp-cli/{action}", ok)
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites/{rest...}", ok)
+	apiregistry.Handle(mux, a, "websites", "POST /api/deploy/detect", ok)
+	apiregistry.Handle(mux, a, "websites", "POST /api/wp-cli/{action}", ok)
 	return auth.LoadUser(a)(mux), store, a
 }
 
@@ -209,6 +211,37 @@ func TestEmptyListAllowsNothing(t *testing.T) {
 	store.setFeats(id, "")
 	if rec := bearer(h, "POST", "/api/testdns", dnsToken, `{}`); rec.Code != http.StatusForbidden {
 		t.Fatalf("empty list token on dns: got %d %s, want 403", rec.Code, rec.Body)
+	}
+}
+
+func TestReadOnlyTokenRunsPostsThatOnlyRead(t *testing.T) {
+	h, store, _ := scopedMuxApp(t, "pm2")
+	store.addScopedToken(7, roToken, "viewer", "readonly", "")
+	// the same through /mcp, where the tool check and the replayed request both have to let it pass
+	call := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"%s","arguments":{"body":{"repo_url":"https://example.com/a.git"}}}}`
+	if rec := bearer(h, "POST", "/mcp", roToken, fmt.Sprintf(call, "deploy_detect")); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"isError":false`) {
+		t.Fatalf("read-only token calling deploy_detect over /mcp: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/mcp", roToken, fmt.Sprintf(call, "deploy")); !strings.Contains(rec.Body.String(), "read-only") {
+		t.Fatalf("read-only token calling deploy over /mcp: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/deploy/detect", roToken, `{"repo_url":"https://example.com/a.git"}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("read-only token on deploy detect: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/testwrite", roToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "read-only") {
+		t.Fatalf("read-only token on a write: got %d %s, want 403", rec.Code, rec.Body)
+	}
+
+	// POST wp-cli lists or changes depending on its action
+	store.addScopedToken(7, modifyToken, "agent", "modify", "")
+	site := `{"domain":"example.com"}`
+	for _, token := range []string{roToken, modifyToken} {
+		if rec := bearer(h, "POST", "/api/wp-cli/list_plugins", token, site); rec.Code != http.StatusNoContent {
+			t.Errorf("%s listing plugins: got %d %s", token, rec.Code, rec.Body)
+		}
+		if rec := bearer(h, "POST", "/api/wp-cli/core_update", token, site); rec.Code != http.StatusForbidden {
+			t.Errorf("%s running core_update: got %d %s, want 403", token, rec.Code, rec.Body)
+		}
 	}
 }
 
