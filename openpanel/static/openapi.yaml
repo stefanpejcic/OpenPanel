@@ -11829,7 +11829,7 @@ paths:
       security:
       - bearerAuth: []
     delete:
-      summary: Delete app and remove from compose.
+      summary: Delete app and remove from compose. Files in the app folder are kept.
       operationId: delete_pm2_domain
       tags:
       - Node.js / Python Apps
@@ -12111,7 +12111,8 @@ paths:
       summary: 'Deploy a git repository to a domain in one call: detect the stack, install it as a Node.js,
         Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when
         the app answers, 202 when it is installed but not answering yet (poll /api/deploy/status), 422
-        when the install failed.'
+        when the install failed. With an MCP token, the token needs the feature of the detected runtime
+        (nodejs, python, ruby, java or dotnet) as well as pm2, otherwise the answer is 403 with a hint.'
       operationId: deploy
       tags:
       - App Deploy

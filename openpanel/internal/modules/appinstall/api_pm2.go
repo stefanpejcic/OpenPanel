@@ -409,5 +409,6 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "deleted PM2 application "+siteName, reqip.ClientIP(r))
-	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " deleted successfully"})
+	// the code stays, a new deploy to the same folder starts from what is left there
+	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " deleted successfully. Files in the app folder were kept, remove them with the file manager if you no longer need them."})
 }

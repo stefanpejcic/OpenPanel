@@ -72,12 +72,27 @@ const Roadmap: React.FC = () => {
                             <p className={lead}>Up next, in no particular order.</p>
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {plannedFeatures.map((f) => (
-                                <div key={f.title} className={clsx(card, "flex items-center gap-4")}>
-                                    <div className="shrink-0">{f.icon}</div>
-                                    <h3 className="text-base font-semibold text-gray-900 dark:text-gray-0 m-0">{f.title}</h3>
-                                </div>
-                            ))}
+                            {plannedFeatures.map((f) => {
+                                const body = (
+                                    <>
+                                        <div className="shrink-0">{f.icon}</div>
+                                        <h3 className="text-base font-semibold text-gray-900 dark:text-gray-0 m-0">{f.title}</h3>
+                                    </>
+                                );
+                                return f.link ? (
+                                    <Link
+                                        key={f.title}
+                                        to={f.link}
+                                        className={clsx(card, "flex items-center gap-4 no-underline hover:border-gray-400 dark:hover:border-gray-500")}
+                                    >
+                                        {body}
+                                    </Link>
+                                ) : (
+                                    <div key={f.title} className={clsx(card, "flex items-center gap-4")}>
+                                        {body}
+                                    </div>
+                                );
+                            })}
                         </div>
                     </section>
 

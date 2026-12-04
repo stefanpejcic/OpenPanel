@@ -232,6 +232,7 @@ type PythonNodeAppsPageData struct {
 	RequirementsSelected                                                        bool
 	BuildFailed                                                                 bool            // the last build failed, the container idles as running so the status alone can't show it
 	CanRebuild                                                                  bool            // the start command has the build step Rebuild reruns
+	SavedStartupFile                                                            string          // STARTUP_FILE as stored, empty when the app runs the default file or a custom command
 	EnvVars                                                                     string          // the service's current `environment:` list from docker-compose.yml, one "KEY=VALUE" per line, for the Env Vars tab's textarea - empty if none set yet
 	Domains                                                                     []appctx.Domain // every domain the user owns, for the Clone tab's target domain dropdown - same list appinstall's own install page uses
 	StartCommand                                                                string          // the service's compose command without its sh -c wrapper
@@ -276,6 +277,7 @@ func renderPythonNodeAppsPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		data.PIDs = "100"
 	}
 	data.StartupFile = pm2val("STARTUP_FILE")
+	data.SavedStartupFile = data.StartupFile
 	if data.StartupFile == "" {
 		// an empty STARTUP_FILE is a valid, common install-time choice (see appinstall/install.go's defaultStartupFile) - the docker-compose template substitutes the same per-type default at runtime, so show that default here instead of a blank field
 		switch data.Type {

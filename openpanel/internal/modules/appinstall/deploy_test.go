@@ -157,6 +157,10 @@ func TestParseInstallStream(t *testing.T) {
 	if denied.OK || denied.Error != "Access denied" {
 		t.Errorf("403 = %+v", denied)
 	}
+	scoped := parseInstallStream([]byte(`{"error":"This token isn't allowed to use the 'nodejs' feature","hint":"Make a new token that includes 'nodejs'"}`), 403)
+	if scoped.OK || scoped.Hint != "Make a new token that includes 'nodejs'" {
+		t.Errorf("403 with hint = %+v", scoped)
+	}
 	var long strings.Builder
 	for i := 0; i < 30; i++ {
 		long.WriteString("{\"status\":\"step\"}\n")
