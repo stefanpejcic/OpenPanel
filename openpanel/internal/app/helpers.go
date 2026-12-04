@@ -198,6 +198,20 @@ func (p PlanDetails) UpgradeMessage() string {
 	return fmt.Sprintf(" Upgrade to the %s plan for higher limits.", p.UpsellPlanName)
 }
 
+// ScanListedMark sits in admin_email on rows Scan listed without an installer (plain PHP and static sites)
+const ScanListedMark = "listed-by-scan"
+
+// ScanListedSQL matches those rows, the type check is there because clone forms store a posted admin_email as is
+const ScanListedSQL = "(COALESCE(admin_email, '') = '" + ScanListedMark + "' AND type IN ('PHP', 'static'))"
+
+// SitesCountedSQL filters sites down to the ones that use up the plan's website limit
+const SitesCountedSQL = "NOT " + ScanListedSQL
+
+// ScanListed is ScanListedSQL for a row already read
+func ScanListed(adminEmail, siteType string) bool {
+	return adminEmail == ScanListedMark && (siteType == "PHP" || siteType == "static")
+}
+
 // WebsitesLimitError is non-nil once the account's plan has no room for another website, 0 or an unreadable plan means unlimited
 func (a *App) WebsitesLimitError(ctx context.Context, userID int) error {
 	injected, _ := a.InjectData(ctx, userID)
@@ -212,7 +226,7 @@ func (a *App) WebsitesLimitError(ctx context.Context, userID int) error {
 	}
 	// not cached, the dashboard's 30s cached list would let a quick second install through
 	var count int
-	if err := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM sites WHERE domain_id IN (SELECT domain_id FROM domains WHERE user_id = ?)", userID).Scan(&count); err != nil {
+	if err := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM sites WHERE "+SitesCountedSQL+" AND domain_id IN (SELECT domain_id FROM domains WHERE user_id = ?)", userID).Scan(&count); err != nil {
 		return nil
 	}
 	if count >= limit {

@@ -112,7 +112,7 @@ func defaultServiceName(domain, subdirectory string) string {
 func applyOverrides(plan *StackPlan, req deployRequest) string {
 	if req.AppType != "" {
 		if _, ok := kindsByAppType[req.AppType]; !ok {
-			return "app_type must be nodejs, python, ruby or java."
+			return "app_type must be nodejs, python, ruby, java or dotnet."
 		}
 		plan.AppType = req.AppType
 	}
@@ -157,6 +157,7 @@ func lookupOwnedDomain(ctx context.Context, a *appctx.App, userID int, domain st
 type installOutcome struct {
 	OK    bool     `json:"ok"`
 	Error string   `json:"error,omitempty"`
+	Hint  string   `json:"hint,omitempty"`
 	Steps []string `json:"steps"`
 }
 
@@ -170,6 +171,8 @@ func parseInstallStream(raw []byte, status int) installOutcome {
 			msg = strings.TrimSpace(string(raw))
 		}
 		out.Error = msg
+		// the API middleware says how to get past a refusal, callers need that more than the refusal itself
+		out.Hint, _ = e["hint"].(string)
 		return out
 	}
 	for _, line := range bytes.Split(raw, []byte("\n")) {
@@ -227,6 +230,9 @@ func probeCommand(appType string, port int) []string {
 		return []string{"python", "-c", "import urllib.request as u,urllib.error as e\ntry:\n print(u.urlopen('" + target + "',timeout=5).status)\nexcept e.HTTPError as x:\n print(x.code)\nexcept Exception as x:\n print('ERR',x)"}
 	case "ruby":
 		return []string{"ruby", "-rnet/http", "-e", "begin; puts Net::HTTP.get_response(URI('" + target + "')).code; rescue => e; puts 'ERR ' + e.class.name; end"}
+	case "dotnet":
+		// the sdk image ships curl, which prints 000 when nothing answers so that case is turned into ERR
+		return []string{"sh", "-c", "c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 " + target + ") && echo $c || echo ERR curl $c"}
 	}
 	return nil
 }
@@ -346,6 +352,17 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 	if plan.Port == 0 {
 		writeDeployJSON(w, http.StatusBadRequest, map[string]string{"error": "port is required when app_type and start_cmd are both given."})
 		return
+	}
+	// the install runs under the runtime's own feature, so a token without it is refused before anything is written
+	if tok, isToken := auth.MCPTokenInfo(r); isToken {
+		if msg, hint := auth.MCPScopeBlock(tok.Scope, plan.AppType, r); msg != "" {
+			writeDeployJSON(w, http.StatusForbidden, map[string]any{
+				"error": msg + ", which deploying a " + plan.AppType + " app needs on top of 'pm2'",
+				"hint":  hint,
+				"plan":  plan,
+			})
+			return
+		}
 	}
 
 	form := url.Values{

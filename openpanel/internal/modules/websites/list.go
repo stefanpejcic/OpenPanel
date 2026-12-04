@@ -43,6 +43,13 @@ func handleListSites(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// before the query, so a site whose files were deleted is already off the list
+	if _, _, userContext, injErr := auth.Injected(a, r); injErr == nil {
+		if removed := pruneGoneScanListed(ctx, a, userID, userContext); len(removed) > 0 {
+			web.Flash(a, w, r, "warning", web.Tr(a, r, "Removed from Site Manager because their files are no longer on disk: %(sites)s", "sites", strings.Join(removed, ", ")))
+		}
+	}
+
 	viewMode := r.URL.Query().Get("view")
 	if viewMode == "" {
 		viewMode = "table"

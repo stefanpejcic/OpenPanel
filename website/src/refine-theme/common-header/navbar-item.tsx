@@ -36,7 +36,7 @@ export const NavbarItem: React.FC<NavbarItemProps> = ({ item }) => {
             key={item.label}
             to={item.href}
             className={clsx(
-                "inline-flex items-center gap-2",
+                "inline-flex items-center gap-1",
                 "text-sm leading-6 font-normal text-gray-900 dark:text-gray-300",
                 "transition-colors duration-150 ease-in-out",
                 "no-underline",

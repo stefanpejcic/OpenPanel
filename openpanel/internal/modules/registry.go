@@ -22,6 +22,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/dokuwiki"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/domains"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/dotnet"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/drupal"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/dynamicdns"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
@@ -305,6 +306,7 @@ var configured = map[string]Registrar{
 	"nodejs":            func(mux *http.ServeMux, a *appctx.App) { nodejs.Register(mux, a); nodejs.RegisterAPI(mux, a) },
 	"ruby":              func(mux *http.ServeMux, a *appctx.App) { ruby.Register(mux, a); ruby.RegisterAPI(mux, a) },
 	"java":              func(mux *http.ServeMux, a *appctx.App) { java.Register(mux, a); java.RegisterAPI(mux, a) },
+	"dotnet":            func(mux *http.ServeMux, a *appctx.App) { dotnet.Register(mux, a); dotnet.RegisterAPI(mux, a) },
 	"autoinstaller": func(mux *http.ServeMux, a *appctx.App) {
 		autoinstaller.Register(mux, a)
 		autoinstaller.RegisterAPI(mux, a)

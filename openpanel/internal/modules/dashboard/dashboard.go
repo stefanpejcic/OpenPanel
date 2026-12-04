@@ -249,7 +249,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		HowToGuides:           d.HowToGuides,
 		HowToTopics:           convertHowToTopics(d.HowToTopics),
 		KnowledgeBaseLink:     d.KnowledgeBaseLink,
-		UserWebsitesCount:     len(d.UserWebsites),
+		UserWebsitesCount:     countedSites(d.UserWebsites),
 		Websites:              dashboardSites(r.Context(), a, currentUsername, userContext, web.Theme(r), d.UserWebsites),
 		ShowSites:             showSites,
 		AltList:               altList,
@@ -274,7 +274,7 @@ func anyPlanLimitReached(d DashboardData) bool {
 		l := atoiDefault(limit, 0)
 		return l != 0 && usage >= l
 	}
-	return atOrOver(len(d.UserWebsites), d.Plan.WebsitesLimit) ||
+	return atOrOver(countedSites(d.UserWebsites), d.Plan.WebsitesLimit) ||
 		atOrOver(len(d.MainDomains), d.Plan.DomainsLimit) ||
 		atOrOver(d.DBUsage, d.Plan.DBLimit) ||
 		atOrOver(d.EmailCount, d.Plan.EmailLimit) ||
@@ -287,7 +287,7 @@ func upsellImprovesReachedLimit(d DashboardData) bool {
 		l := atoiDefault(current, 0)
 		return l != 0 && usage >= l && d.Plan.HasHigherLimit(current, upsell)
 	}
-	return reachedAndImproved(len(d.UserWebsites), d.Plan.WebsitesLimit, d.Plan.UpsellWebsitesLimit) ||
+	return reachedAndImproved(countedSites(d.UserWebsites), d.Plan.WebsitesLimit, d.Plan.UpsellWebsitesLimit) ||
 		reachedAndImproved(len(d.MainDomains), d.Plan.DomainsLimit, d.Plan.UpsellDomainsLimit) ||
 		reachedAndImproved(d.DBUsage, d.Plan.DBLimit, d.Plan.UpsellDBLimit) ||
 		reachedAndImproved(d.EmailCount, d.Plan.EmailLimit, d.Plan.UpsellEmailLimit) ||
@@ -351,13 +351,14 @@ func handleDiskInodes(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	username, _ := data["current_username"].(string)
-	if username == "" {
+	// quota_report.json is keyed by the system user, which is the context and stays the same after a rename
+	userContext, _ := data["context"].(string)
+	if userContext == "" {
 		writeJSONError(w, http.StatusNotFound, "User ID not found.")
 		return
 	}
 
-	disk, err := getDiskAndInodesForUser(a, r.Context(), username)
+	disk, err := getDiskAndInodesForUser(a, r.Context(), userContext)
 	if err != nil || disk == nil {
 		writeJSONError(w, http.StatusInternalServerError, "Failed to retrieve disk usage information.")
 		return
@@ -461,6 +462,19 @@ type UserWebsite struct {
 	// compose service and port for apps in their own container
 	Container string
 	Ports     string
+	// listed by Scan, doesn't use up the website limit
+	Unmetered bool
+}
+
+// countedSites is how many of the sites use up the plan's website limit
+func countedSites(sites []UserWebsite) int {
+	n := 0
+	for _, s := range sites {
+		if !s.Unmetered {
+			n++
+		}
+	}
+	return n
 }
 
 // buildDashboardData mirrors dashboard()'s full body, everything up through the render_template call
@@ -612,7 +626,7 @@ func PlanUsage(a *appctx.App, ctx context.Context, userID int, injected map[stri
 	if userAllowed["ftp"] {
 		usage["ftp"] = countFTPAccounts(a, ctx, userContext)
 	}
-	if disk, err := getDiskAndInodesForUser(a, ctx, currentUsername); err == nil && disk != nil {
+	if disk, err := getDiskAndInodesForUser(a, ctx, userContext); err == nil && disk != nil {
 		// quota numbers are 1K blocks, the soft limits are what the plan set
 		usage["disk_used_kb"], usage["disk_soft_kb"] = int(disk.DiskUsed), int(disk.DiskSoft)
 		usage["inodes"], usage["inodes_soft"] = int(disk.InodesUsed), int(disk.InodesSoft)
@@ -665,7 +679,7 @@ func getDatabaseCount(a *appctx.App, ctx context.Context, username, userContext 
 func GetUserWebsites(a *appctx.App, ctx context.Context, userID int) ([]UserWebsite, error) {
 	return cache.Memoize(ctx, a.Cache, fmt.Sprintf("get_user_websites:%d", userID), 30*time.Second, func() ([]UserWebsite, error) {
 		rows, err := a.DB.QueryContext(ctx, `
-			SELECT s.site_name, s.type, d.domain_url, d.php_version, s.container, s.ports FROM sites s
+			SELECT s.site_name, s.type, d.domain_url, d.php_version, s.container, s.ports, s.admin_email FROM sites s
 			JOIN domains d ON d.domain_id = s.domain_id
 			WHERE d.user_id = ? ORDER BY s.id DESC LIMIT 1000`, userID)
 		if err != nil {
@@ -683,12 +697,14 @@ func GetUserWebsites(a *appctx.App, ctx context.Context, userID int) ([]UserWebs
 				phpVersion sql.NullString
 				container  sql.NullString
 				ports      sql.NullString
+				adminEmail sql.NullString
 			)
-			if err := rows.Scan(&siteName, &siteType, &domainURL, &phpVersion, &container, &ports); err != nil {
+			if err := rows.Scan(&siteName, &siteType, &domainURL, &phpVersion, &container, &ports, &adminEmail); err != nil {
 				return nil, err
 			}
 			s.SiteName, s.Type, s.DomainURL, s.PHPVersion = siteName.String, siteType.String, domainURL.String, phpVersion.String
 			s.Container, s.Ports = container.String, ports.String
+			s.Unmetered = appctx.ScanListed(adminEmail.String, siteType.String)
 			sites = append(sites, s)
 		}
 		return sites, rows.Err()
@@ -737,14 +753,15 @@ type DiskInodes struct {
 	Date       string `json:"date"`
 }
 
-func getDiskAndInodesForUser(a *appctx.App, ctx context.Context, username string) (*DiskInodes, error) {
-	return cache.Memoize(ctx, a.Cache, "get_disk_and_inodes_for_user:"+username, 1800*time.Second, func() (*DiskInodes, error) {
+// getDiskAndInodesForUser takes the context, the report rows are system users
+func getDiskAndInodesForUser(a *appctx.App, ctx context.Context, userContext string) (*DiskInodes, error) {
+	return cache.Memoize(ctx, a.Cache, "get_disk_and_inodes_for_user:"+userContext, 1800*time.Second, func() (*DiskInodes, error) {
 		report, err := loadQuotaReport(a, ctx)
 		if err != nil || report == nil {
 			return nil, err
 		}
 		for _, u := range report.Users {
-			if u.Username != username {
+			if u.Username != userContext {
 				continue
 			}
 			device := u.HomePath

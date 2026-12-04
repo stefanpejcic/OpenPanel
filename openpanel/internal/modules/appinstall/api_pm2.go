@@ -216,7 +216,7 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	kind, ok := kindByAppType(appType)
 	if !ok {
-		writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, or Ruby applications can be updated"})
+		writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be updated"})
 		return
 	}
 
@@ -334,7 +334,7 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	kind, ok := kindByAppType(appType.String)
 	if !ok {
-		writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, or Ruby applications can be deleted"})
+		writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be deleted"})
 		return
 	}
 
@@ -387,5 +387,6 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "deleted PM2 application "+siteName, reqip.ClientIP(r))
-	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " deleted successfully"})
+	// the code stays, a new deploy to the same folder starts from what is left there
+	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " deleted successfully. Files in the app folder were kept, remove them with the file manager if you no longer need them."})
 }

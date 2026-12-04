@@ -70,7 +70,7 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	kind, ok := kindByAppType(lookup.Type)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, or Ruby applications can be cloned"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be cloned"})
 		return
 	}
 
@@ -170,7 +170,7 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_ = logger.RecordUserAction(a.Config, currentUsername, "cloned "+kind.DisplayAppType+" application from "+lookup.SiteName+" to "+targetSiteName, reqip.ClientIP(r))
+	_ = logger.RecordUserAction(a.Config, currentUsername, "cloned "+kind.label()+" application from "+lookup.SiteName+" to "+targetSiteName, reqip.ClientIP(r))
 	web.WriteJSON(w, http.StatusOK, map[string]any{"status": "success", "target": targetSiteName})
 }
 

@@ -1343,6 +1343,15 @@ const tableData = [
                     openpanel: "text",
                 },
             },
+            {
+                description: ".NET Applications",
+                cyberpanel: <CrossIcon />,
+                openpanel: <TableText>Containerized</TableText>,
+                valueType: {
+                    cyberpanel: "icon",
+                    openpanel: "text",
+                },
+            },
         ],
     },
     {
