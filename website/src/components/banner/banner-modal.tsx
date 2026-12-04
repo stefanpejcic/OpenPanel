@@ -5,6 +5,7 @@ import { ArrowRightIcon } from "@site/src/refine-theme/icons/arrow-right";
 import Link from "@docusaurus/Link";
 import { Dialog, Transition } from "@headlessui/react";
 import { CloseIcon } from "@site/src/refine-theme/icons/close";
+import { CheckCircle } from "@site/src/refine-theme/icons/check-circle";
 import useScrollTracker from "@site/src/hooks/use-scroll-tracker";
 import useLocalStorage from "@site/src/hooks/use-localstorage";
 import { useLocation } from "@docusaurus/router";
@@ -14,7 +15,10 @@ const SCROLL_MAX = 100;
 const MAX_VISIT_COUNT = 9;
 
 type Props = {
+    tag?: string;
     title?: string;
+    description?: string;
+    points?: string[];
     variant?: "gray" | "purple";
     image?: {
         src?: string;
@@ -29,11 +33,17 @@ type Props = {
 };
 
 export const BannerModal: FC<Props> = ({
-    title = "Give every user their own isolated container, at one flat price per server.",
+    tag = "Enterprise · Containers",
+    title = "A container for every service.",
+    description = "Each user's web server, database, cache and cron run in separate isolated containers. One flat price per server, unlimited accounts.",
+    points = [
+        "CPU, memory and PID limits per service",
+        "One noisy service never takes down the rest",
+    ],
     variant = "purple",
     image = {
-        src: "/img/openadmin-screenshots/001_dashboard-window_dark.png",
-        alt: "OpenAdmin dashboard screenshot",
+        src: "/img/banner/modal-user-services.jpg",
+        alt: "OpenAdmin user page listing apache, backup and cron as separate containers with their own CPU and memory limits",
         href: "https://openpanel.com/demo?ref=banner-modal",
     },
     button = {
@@ -120,7 +130,7 @@ export const BannerModal: FC<Props> = ({
                                     className={clsx(
                                         "relative",
                                         "rounded-3xl",
-                                        "max-w-[576px]",
+                                        "w-[calc(100%-2rem)] max-w-[520px]",
                                         "py-8",
                                         "px-4 md:px-8",
                                         variant === "gray" &&
@@ -133,38 +143,34 @@ export const BannerModal: FC<Props> = ({
                                         className={clsx(
                                             "flex",
                                             "flex-col",
-                                            "items-center",
-                                            "gap-8",
-                                            "text-center",
+                                            "items-start",
+                                            "text-left",
                                             "not-prose",
                                         )}
                                     >
-                                        <Link
-                                            to={image?.href ?? button?.href}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className={clsx(
-                                                "flex",
-                                                "h-auto xl:h-[192px]",
-                                                "flex-shrink-0",
-                                                "rounded-lg",
-                                                "overflow-hidden",
-                                                "focus:outline-none",
-                                            )}
-                                        >
-                                            <img
+                                        {tag && (
+                                            <span
                                                 className={clsx(
-                                                    "object-contain",
+                                                    "inline-flex",
+                                                    "px-3 py-1",
+                                                    "mb-4",
+                                                    "rounded-full",
+                                                    "border border-gray-0/40",
+                                                    "bg-gray-0/10",
+                                                    "text-xs",
+                                                    "font-semibold",
+                                                    "text-gray-0",
                                                 )}
-                                                src={image?.src}
-                                                alt={image?.alt ?? title}
-                                                loading="lazy"
-                                            />
-                                        </Link>
+                                            >
+                                                {tag}
+                                            </span>
+                                        )}
                                         <p
                                             className={clsx(
                                                 "text-2xl",
-                                                "font-semibold",
+                                                "font-bold",
+                                                "leading-tight",
+                                                "mb-2",
                                                 variant === "gray" &&
                                                     "bg-clip-text",
                                                 variant === "gray" &&
@@ -177,46 +183,125 @@ export const BannerModal: FC<Props> = ({
                                         >
                                             {title}
                                         </p>
-                                        <LandingRainbowButton
-                                            className={clsx("w-max")}
-                                            buttonClassname={clsx(
-                                                "!px-4",
-                                                "!py-4",
-                                            )}
-                                            href={button.href}
-                                            onClick={button.onClick}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <div
+                                        {description && (
+                                            <p
                                                 className={clsx(
-                                                    "text-gray-900",
-                                                    "text-base",
-                                                    "font-bold",
+                                                    "text-[15px]",
+                                                    "leading-relaxed",
+                                                    "text-gray-100",
+                                                    "mb-6",
                                                 )}
                                             >
-                                                {button.text}
-                                            </div>
-                                            <ArrowRightIcon
-                                                className={clsx("w-4", "h-4")}
-                                            />
-                                        </LandingRainbowButton>
+                                                {description}
+                                            </p>
+                                        )}
                                         <Link
-                                            to={
-                                                "https://openpanel.com/trial?ref=banner-modal"
-                                            }
+                                            to={image?.href ?? button?.href}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className={clsx(
-                                                "-mt-5",
-                                                "text-sm",
-                                                "text-gray-100 hover:text-gray-0",
-                                                "underline",
+                                                "block",
+                                                "w-full",
+                                                "rounded-xl",
+                                                "overflow-hidden",
+                                                "border border-gray-0/20",
+                                                "bg-gray-1000",
+                                                "shadow-[0_16px_40px_rgba(0,0,0,0.35)]",
+                                                "focus:outline-none",
                                             )}
                                         >
-                                            or start a 30-day free Enterprise
-                                            trial
+                                            <img
+                                                className={clsx(
+                                                    "block",
+                                                    "w-full",
+                                                    "h-auto",
+                                                )}
+                                                src={image?.src}
+                                                alt={image?.alt ?? title}
+                                                width={1000}
+                                                height={503}
+                                                loading="lazy"
+                                            />
                                         </Link>
+                                        {points?.length > 0 && (
+                                            <ul
+                                                className={clsx(
+                                                    "list-none",
+                                                    "p-0",
+                                                    "m-0",
+                                                    "mt-5",
+                                                    "flex flex-col gap-2",
+                                                )}
+                                            >
+                                                {points.map((point) => (
+                                                    <li
+                                                        key={point}
+                                                        className={clsx(
+                                                            "flex items-center gap-2.5",
+                                                            "text-sm",
+                                                            "text-gray-0",
+                                                        )}
+                                                    >
+                                                        <CheckCircle
+                                                            className={clsx(
+                                                                "w-4 h-4",
+                                                                "flex-shrink-0",
+                                                            )}
+                                                        />
+                                                        {point}
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                        <div
+                                            className={clsx(
+                                                "flex flex-wrap items-center",
+                                                "gap-x-5 gap-y-3",
+                                                "mt-6",
+                                            )}
+                                        >
+                                            <LandingRainbowButton
+                                                className={clsx("w-max")}
+                                                buttonClassname={clsx(
+                                                    "!px-4",
+                                                    "!py-3",
+                                                )}
+                                                href={button.href}
+                                                onClick={button.onClick}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <div
+                                                    className={clsx(
+                                                        "text-gray-900",
+                                                        "text-base",
+                                                        "font-bold",
+                                                    )}
+                                                >
+                                                    {button.text}
+                                                </div>
+                                                <ArrowRightIcon
+                                                    className={clsx(
+                                                        "w-4",
+                                                        "h-4",
+                                                    )}
+                                                />
+                                            </LandingRainbowButton>
+                                            <Link
+                                                to={
+                                                    "https://openpanel.com/trial?ref=banner-modal"
+                                                }
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className={clsx(
+                                                    "text-sm",
+                                                    "text-gray-100 hover:text-gray-0",
+                                                    "underline",
+                                                )}
+                                            >
+                                                or start a 30-day free Enterprise trial
+                                            </Link>
+                                        </div>
                                     </div>
                                     <button
                                         className={clsx(
