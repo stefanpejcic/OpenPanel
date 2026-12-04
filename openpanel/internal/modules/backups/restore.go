@@ -92,7 +92,7 @@ func dumpEngine(name string) (string, bool) {
 }
 
 // restoreDumpInto is swapped in tests, the real one needs the account's db container
-var restoreDumpInto = restoreDump
+var restoreDumpInto = restoreDumpSafely
 
 // restoreDatabasesFromTar restores every dump in the archive (or only the one named only) straight off the stream, returns the restored database names
 // with only set it stops right after that dump or once the dump dirs are past, on archives with 01- dump dirs that's before html/

@@ -1,0 +1,166 @@
+package backups
+
+import (
+	"context"
+	"errors"
+	"io"
+	"os"
+	"strings"
+	"testing"
+)
+
+// fakeDB is one account database the restore hooks read and write
+type fakeDB struct {
+	exists   bool
+	content  string
+	saveErr  error
+	failWith map[string]error // dump content -> error replaceDB returns after wiping the db
+	free     uint64
+	saves    int
+	replaces []string
+	tmp      string
+}
+
+func useFakeDB(t *testing.T, db *fakeDB) {
+	db.tmp = t.TempDir()
+	t.Setenv("TMPDIR", db.tmp)
+	origSize, origSave, origReplace, origFree := currentDBSize, saveCurrentDB, replaceDB, freeSpaceUnder
+	t.Cleanup(func() {
+		currentDBSize, saveCurrentDB, replaceDB, freeSpaceUnder = origSize, origSave, origReplace, origFree
+	})
+	currentDBSize = func(context.Context, string, string, string) (int64, bool, error) {
+		return int64(len(db.content)), db.exists, nil
+	}
+	saveCurrentDB = func(_ context.Context, _, _, _ string, w io.Writer) error {
+		db.saves++
+		if db.saveErr != nil {
+			io.WriteString(w, "half a dump")
+			return db.saveErr
+		}
+		_, err := io.WriteString(w, db.content)
+		return err
+	}
+	replaceDB = func(_ context.Context, _, _, _ string, dump io.Reader) error {
+		b, _ := io.ReadAll(dump)
+		db.replaces = append(db.replaces, string(b))
+		db.exists = true
+		if err := db.failWith[string(b)]; err != nil {
+			db.content = "partial"
+			return err
+		}
+		db.content = string(b)
+		return nil
+	}
+	freeSpaceUnder = func(string) (uint64, bool) {
+		if db.free == 0 {
+			return 1 << 40, true
+		}
+		return db.free, true
+	}
+}
+
+func leftovers(t *testing.T, dir string) []string {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	return names
+}
+
+func TestRestoreSafelyNewDatabaseSkipsCopy(t *testing.T) {
+	db := &fakeDB{}
+	useFakeDB(t, db)
+	if err := restoreDumpSafely(context.Background(), "u", "mysql", "shop", strings.NewReader("new")); err != nil {
+		t.Fatal(err)
+	}
+	if db.saves != 0 || len(db.replaces) != 1 || db.content != "new" {
+		t.Errorf("saves=%d replaces=%q content=%q", db.saves, db.replaces, db.content)
+	}
+}
+
+func TestRestoreSafelySuccessCleansUp(t *testing.T) {
+	db := &fakeDB{exists: true, content: "old"}
+	useFakeDB(t, db)
+	if err := restoreDumpSafely(context.Background(), "u", "mysql", "shop", strings.NewReader("new")); err != nil {
+		t.Fatal(err)
+	}
+	if db.saves != 1 || len(db.replaces) != 1 || db.content != "new" {
+		t.Errorf("saves=%d replaces=%q content=%q", db.saves, db.replaces, db.content)
+	}
+	if left := leftovers(t, db.tmp); len(left) != 0 {
+		t.Errorf("safety copy left behind: %v", left)
+	}
+}
+
+func TestRestoreSafelyFailurePutsOldBack(t *testing.T) {
+	for _, engine := range []string{"mysql", "postgres"} {
+		db := &fakeDB{exists: true, content: "old", failWith: map[string]error{"broken": errors.New("ERROR 1064 at line 9")}}
+		useFakeDB(t, db)
+		err := restoreDumpSafely(context.Background(), "u", engine, "shop", strings.NewReader("broken"))
+		if err == nil || !strings.Contains(err.Error(), "ERROR 1064") || !strings.Contains(err.Error(), "put back") {
+			t.Fatalf("%s: err = %v", engine, err)
+		}
+		if db.content != "old" || len(db.replaces) != 2 || db.replaces[1] != "old" {
+			t.Errorf("%s: content=%q replaces=%q", engine, db.content, db.replaces)
+		}
+		if left := leftovers(t, db.tmp); len(left) != 0 {
+			t.Errorf("%s: safety copy left behind: %v", engine, left)
+		}
+	}
+}
+
+func TestRestoreSafelyCopyFailsLeavesDatabaseAlone(t *testing.T) {
+	db := &fakeDB{exists: true, content: "old", saveErr: errors.New("mysqldump: Got errno 28 on write")}
+	useFakeDB(t, db)
+	err := restoreDumpSafely(context.Background(), "u", "mysql", "shop", strings.NewReader("new"))
+	if err == nil || !strings.Contains(err.Error(), "nothing was changed") || !strings.Contains(err.Error(), "errno 28") {
+		t.Fatalf("err = %v", err)
+	}
+	if len(db.replaces) != 0 || db.content != "old" {
+		t.Errorf("db touched: replaces=%q content=%q", db.replaces, db.content)
+	}
+	if left := leftovers(t, db.tmp); len(left) != 0 {
+		t.Errorf("half a copy left behind: %v", left)
+	}
+}
+
+func TestRestoreSafelyNotEnoughSpace(t *testing.T) {
+	db := &fakeDB{exists: true, content: "old", free: 1024}
+	useFakeDB(t, db)
+	err := restoreDumpSafely(context.Background(), "u", "mysql", "shop", strings.NewReader("new"))
+	if err == nil || !strings.Contains(err.Error(), "not enough free disk space") {
+		t.Fatalf("err = %v", err)
+	}
+	if db.saves != 0 || len(db.replaces) != 0 {
+		t.Errorf("saves=%d replaces=%q", db.saves, db.replaces)
+	}
+}
+
+func TestRestoreSafelyRollbackFailsKeepsCopy(t *testing.T) {
+	db := &fakeDB{exists: true, content: "old", failWith: map[string]error{"broken": errors.New("lost connection"), "old": errors.New("disk full")}}
+	useFakeDB(t, db)
+	err := restoreDumpSafely(context.Background(), "u", "mysql", "shop", strings.NewReader("broken"))
+	if err == nil || !strings.Contains(err.Error(), "lost connection") || !strings.Contains(err.Error(), "disk full") {
+		t.Fatalf("err = %v", err)
+	}
+	i := strings.Index(err.Error(), "kept in the panel container at ")
+	if i < 0 {
+		t.Fatalf("no path in %v", err)
+	}
+	path := err.Error()[i+len("kept in the panel container at "):]
+	if b, readErr := os.ReadFile(path); readErr != nil || string(b) != "old" {
+		t.Errorf("kept copy %s = %q, %v", path, b, readErr)
+	}
+}
+
+func TestHumanBytes(t *testing.T) {
+	for n, want := range map[uint64]string{512: "512 B", 2048: "2.0 KiB", 300 << 20: "300.0 MiB", 3 << 30: "3.0 GiB"} {
+		if got := humanBytes(n); got != want {
+			t.Errorf("humanBytes(%d) = %q, want %q", n, got, want)
+		}
+	}
+}
