@@ -40,7 +40,11 @@ func useFakeDB(t *testing.T, db *fakeDB) {
 		_, err := io.WriteString(w, db.content)
 		return err
 	}
-	replaceDB = func(_ context.Context, _, _, _ string, dump io.Reader) error {
+	replaceDB = func(ctx context.Context, _, _, _ string, dump io.Reader) error {
+		if err := ctx.Err(); err != nil {
+			db.content = "partial"
+			return err
+		}
 		b, _ := io.ReadAll(dump)
 		db.replaces = append(db.replaces, string(b))
 		db.exists = true
@@ -173,6 +177,24 @@ func TestRestoreSafelyDropRefusedChangesNothing(t *testing.T) {
 	}
 	if left := leftovers(t, db.tmp); len(left) != 0 {
 		t.Errorf("safety copy left behind: %v", left)
+	}
+}
+
+func TestRestoreSafelyCancelledStillPutsOldBack(t *testing.T) {
+	db := &fakeDB{exists: true, content: "old"}
+	useFakeDB(t, db)
+	ctx, cancel := context.WithCancel(context.Background())
+	save := saveCurrentDB
+	saveCurrentDB = func(c context.Context, u, e, d string, w io.Writer) error {
+		defer cancel()
+		return save(c, u, e, d, w)
+	}
+	err := restoreDumpSafely(ctx, "u", "mysql", "shop", strings.NewReader("new"))
+	if err == nil || !strings.Contains(err.Error(), "put back the way it was") {
+		t.Fatalf("err = %v", err)
+	}
+	if db.content != "old" {
+		t.Errorf("content = %q, want the old database back", db.content)
 	}
 }
 

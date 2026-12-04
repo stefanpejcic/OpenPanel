@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
@@ -19,6 +20,9 @@ import (
 
 // spare room left on the panel's disk after the safety copy, so a restore never fills it to the last byte
 const safetyCopyHeadroom = 256 << 20
+
+// longest the put-back of the previous database may take
+const putBackTimeout = 6 * time.Hour
 
 // swapped in tests, the real ones need the account's db containers
 var (
@@ -67,9 +71,12 @@ func restoreDumpSafely(ctx context.Context, userContext, engine, dbName string, 
 		return fmt.Errorf("restoring database %s, it couldn't be replaced so nothing was changed: %w", dbName, notDropped.err)
 	}
 
+	// a cancelled restore lands here too, so the put-back can't run on the cancelled context
+	backCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), putBackTimeout)
+	defer cancel()
 	f, err := os.Open(copyPath)
 	if err == nil {
-		err = replaceDB(ctx, userContext, engine, dbName, f)
+		err = replaceDB(backCtx, userContext, engine, dbName, f)
 		f.Close()
 	}
 	if err != nil {
@@ -133,11 +140,14 @@ func dumpCurrentDB(ctx context.Context, userContext, engine, dbName string, w io
 		argv = podmanmanager.PodmanArgv(userContext, "exec", "postgres", "pg_dump", "-U", "postgres", dbName)
 	} else {
 		// container and dump tool follow MYSQL_TYPE, like the restore client
-		container, tool := "mysql", "mysqldump"
+		args := []string{"exec", "mysql", "mysqldump", "-u", "root", "--single-transaction", "--routines", "--triggers", "--events"}
 		if webserver.GetEnvFileValue(userContext, "MYSQL_TYPE") == "mariadb" {
-			container, tool = "mariadb", "mariadb-dump"
+			args[1], args[2] = "mariadb", "mariadb-dump"
+		} else {
+			// with GTIDs on, the dump would carry a SET GTID_PURGED that the same server refuses on the way back
+			args = append(args, "--set-gtid-purged=OFF")
 		}
-		argv = podmanmanager.PodmanArgv(userContext, "exec", container, tool, "-u", "root", "--single-transaction", "--routines", "--triggers", "--events", dbName)
+		argv = podmanmanager.PodmanArgv(userContext, append(args, dbName)...)
 	}
 	cmd := podmanmanager.Command(ctx, userContext, argv)
 	cmd.Stdout = w
