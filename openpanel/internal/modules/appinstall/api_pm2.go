@@ -54,7 +54,7 @@ func apiPM2GetDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	http.NotFound(w, r)
 }
 
-// apiPM2PostDispatch dispatches POST /api/pm2/{site_name}/start|stop|restart.
+// apiPM2PostDispatch dispatches POST /api/pm2/{site_name}/start|stop|restart|rebuild.
 func apiPM2PostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	rest := r.PathValue("rest")
 	switch {
@@ -67,6 +67,9 @@ func apiPM2PostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case strings.HasSuffix(rest, "/restart"):
 		r.SetPathValue("site_name", strings.TrimSuffix(rest, "/restart"))
 		apiPM2Action(a, w, r, "restart")
+	case strings.HasSuffix(rest, "/rebuild"):
+		r.SetPathValue("site_name", strings.TrimSuffix(rest, "/rebuild"))
+		apiPM2Action(a, w, r, "rebuild")
 	default:
 		http.NotFound(w, r)
 	}
@@ -133,7 +136,7 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 		return
 	}
 
-	service, _, ok := appService(ctx, a, siteName)
+	service, appType, ok := appService(ctx, a, siteName)
 	if !ok {
 		writeAPIPM2JSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
 		return
@@ -162,7 +165,22 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 		out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "down", service))
 	case "start":
 		out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", service))
-	case "restart":
+	case "restart", "rebuild":
+		if action == "rebuild" {
+			kind, known := kindByAppType(appType)
+			if !known {
+				writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be rebuilt"})
+				return
+			}
+			svc, _, _ := strings.Cut(service, "_")
+			if flagErr := flagRebuild(userContext, svc, kind); flagErr != nil {
+				writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": flagErr.Error()})
+				return
+			}
+		}
+		if kind, known := kindByAppType(appType); known {
+			clearBuildFailed(userContext, service, kind)
+		}
 		if !opts.NoPull {
 			out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "pull", service))
 		}
@@ -180,8 +198,12 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 	if action != "stop" {
 		refreshProxyUpstreams(ctx, userContext)
 	}
-	_ = logger.RecordUserAction(a.Config, currentUsername, action+"ed PM2 application "+siteName, reqip.ClientIP(r))
-	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " " + action + "ed successfully"})
+	done := action + "ed"
+	if action == "rebuild" {
+		done = "rebuilt"
+	}
+	_ = logger.RecordUserAction(a.Config, currentUsername, done+" PM2 application "+siteName, reqip.ClientIP(r))
+	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " " + done + " successfully"})
 }
 
 // apiPM2Update mirrors api_pm2_update().

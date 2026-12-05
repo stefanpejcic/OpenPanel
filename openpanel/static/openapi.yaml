@@ -11723,6 +11723,42 @@ paths:
                 additionalProperties: true
         default:
           $ref: '#/components/responses/Error'
+  /api/pm2/{domain}/rebuild:
+    post:
+      summary: Restart the application and run its build step again, even when a finished build is already
+        on disk. Only for apps whose start command has a build step. Pulls the newest image first unless no_pull
+        is true.
+      operationId: pm2_domain_rebuild
+      tags:
+      - Node.js / Python Apps
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                no_pull:
+                  type: boolean
+                  default: false
+                  description: Skip pulling the runtime image, which is slow and only needed to pick up
+                    a newer image.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
   /api/pm2/{domain}:
