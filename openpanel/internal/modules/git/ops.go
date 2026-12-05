@@ -286,8 +286,8 @@ func deployAndRecord(ctx context.Context, userContext string, r Repo) error {
 	return err
 }
 
-// pullAndRecord fetches, then deploys too when the repo is on automatic
-func pullAndRecord(ctx context.Context, userContext string, r Repo) error {
+// fetchAndRecord fetches under the repo lock and stores the outcome on the repo
+func fetchAndRecord(ctx context.Context, userContext string, r Repo) error {
 	unlock := lockRepo(userContext, r.Name)
 	out, err := fetchRepo(ctx, userContext, r)
 	unlock()
@@ -299,7 +299,12 @@ func pullAndRecord(ctx context.Context, userContext string, r Repo) error {
 			x.LastOutput = truncateOutput(redact(out))
 		}
 	})
-	if err != nil {
+	return err
+}
+
+// pullAndRecord fetches, then deploys too when the repo is on automatic
+func pullAndRecord(ctx context.Context, userContext string, r Repo) error {
+	if err := fetchAndRecord(ctx, userContext, r); err != nil {
 		return err
 	}
 	if r.DeployMode == DeployAutomatic {

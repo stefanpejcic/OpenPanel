@@ -13,7 +13,7 @@ import (
 
 var gitPage = web.LoadPage("manager/git.html")
 
-// RepoView is a Repo plus what the UI shows next to it, secrets left out
+// RepoView is a Repo plus what the UI shows next to it, credentials left out
 type RepoView struct {
 	Name             string   `json:"name"`
 	Source           string   `json:"source"`
@@ -35,6 +35,8 @@ type RepoView struct {
 	ActionsContainer string   `json:"actions_container"`
 	CloneURL         string   `json:"clone_url"`
 	WebhookURL       string   `json:"webhook_url"`
+	WebhookSecret    string   `json:"webhook_secret"`
+	HookSigned       bool     `json:"webhook_signed"`
 	CreatedAt        string   `json:"created_at"`
 	LastPull         string   `json:"last_pull"`
 	LastDeploy       string   `json:"last_deploy"`
@@ -72,6 +74,7 @@ func buildViews(ctx context.Context, userContext, username, baseURL string, repo
 			v.CloneURL = baseURL + strings.TrimPrefix(httpPrefix, "/") + username + "/" + r.Name + ".git"
 		} else {
 			v.WebhookURL = baseURL + strings.TrimPrefix(webhookPrefix, "/") + username + "/" + r.WebhookToken
+			v.WebhookSecret, v.HookSigned = r.WebhookSecret, r.HookSigned
 		}
 		var skip []string
 		if r.Source == SourceLocal {
@@ -128,7 +131,7 @@ func renderGitPage(a *appctx.App, w http.ResponseWriter, r *http.Request, userID
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	repos, err := loadRepos(userContext)
+	repos, err := reposWithSecrets(userContext)
 	if err != nil {
 		log.Printf("GIT - %s: could not read repos.json: %v", username, err)
 	}
@@ -183,7 +186,7 @@ func handleSiteJSON(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
-	repos, err := loadRepos(userContext)
+	repos, err := reposWithSecrets(userContext)
 	if err != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return

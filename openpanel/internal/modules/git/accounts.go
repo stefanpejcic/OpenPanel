@@ -374,7 +374,11 @@ func hookURLFor(baseURL, username string, r Repo) (string, bool) {
 
 // ensureHook registers the push webhook on GitHub for a repo added through an account, true when it added one
 func ensureHook(ctx context.Context, userContext, username, baseURL string, r Repo) (bool, error) {
-	if r.RemoteRepo == "" || r.HookID != 0 {
+	if r.RemoteRepo == "" {
+		return false, nil
+	}
+	if r.HookID != 0 {
+		signHook(ctx, userContext, r)
 		return false, nil
 	}
 	acct, ok := getAccount(userContext, r.AccountID)
@@ -385,11 +389,15 @@ func ensureHook(ctx context.Context, userContext, username, baseURL string, r Re
 	if !ok {
 		return false, errHookUnreachable
 	}
+	secret := r.WebhookSecret
+	if secret == "" {
+		secret = randomToken(40)
+	}
 	payload := map[string]any{
 		"name":   "web",
 		"active": true,
 		"events": []string{"push"},
-		"config": map[string]string{"url": hookURL, "content_type": "json"},
+		"config": map[string]string{"url": hookURL, "content_type": "json", "secret": secret},
 	}
 	resp, err := githubapi.Do(ctx, http.MethodPost, "/repos/"+r.RemoteRepo+"/hooks", acct.Token, payload, apiTimeout)
 	if err != nil {
@@ -401,7 +409,7 @@ func ensureHook(ctx context.Context, userContext, username, baseURL string, r Re
 	if err := json.Unmarshal(resp.Body, &hook); err != nil || hook.ID == 0 {
 		return false, errors.New("GitHub sent an answer the panel could not read.")
 	}
-	return true, saveRepoFields(userContext, r.Name, func(x *Repo) { x.HookID = hook.ID })
+	return true, saveRepoFields(userContext, r.Name, func(x *Repo) { x.HookID, x.WebhookSecret, x.HookSigned = hook.ID, secret, true })
 }
 
 // dropHook removes the webhook the panel registered, best effort since the token may already be gone
