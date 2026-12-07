@@ -266,8 +266,8 @@ func RequireAPI(a *appctx.App, featureName string) func(http.Handler) http.Handl
 
 			// only the json-rpc transport itself is exempt, token create/revoke under /api/account/mcp is not
 			isMCPTransport := r.Method == http.MethodPost && r.URL.Path == "/mcp"
-			// a few GET routes change things too (wp-cli update_now), so it's the route's risk that counts, not just the method
-			if via == ViaMCP && MCPReadOnly(r) && !isMCPTransport && (r.Method != http.MethodGet && r.Method != http.MethodHead || apirisk.ForRequest(r) != apirisk.Read) {
+			// a few GET routes change things (wp-cli update_now) and a few POSTs only read (deploy detect), so it's the route's risk that counts, not the method
+			if via == ViaMCP && MCPReadOnly(r) && !isMCPTransport && apirisk.ForRequest(r) != apirisk.Read {
 				log.Printf("APP - API user %d (%s): read-only MCP token blocked %s %s", userID, details.Username, r.Method, r.URL.Path)
 				writeJSONError(w, http.StatusForbidden, "This token is read-only", "Generate a token without the read-only option to make changes")
 				return
