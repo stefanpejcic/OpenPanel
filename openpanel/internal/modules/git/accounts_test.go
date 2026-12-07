@@ -27,6 +27,7 @@ type fakeGitHub struct {
 	mu       sync.Mutex
 	calls    map[string]int
 	hookURLs []string
+	secrets  []string
 	deleted  []string
 }
 
@@ -79,9 +80,19 @@ func withFakeGitHub(t *testing.T) *fakeGitHub {
 		_ = json.Unmarshal(data, &body)
 		f.mu.Lock()
 		f.hookURLs = append(f.hookURLs, body.Config["url"])
+		f.secrets = append(f.secrets, body.Config["secret"])
 		f.mu.Unlock()
 		w.WriteHeader(http.StatusCreated)
 		_, _ = w.Write([]byte(`{"id":77}`))
+	}))
+	mux.HandleFunc("PATCH /repos/acme/site/hooks/{id}/config", authed(func(w http.ResponseWriter, r *http.Request) {
+		var body map[string]string
+		data, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(data, &body)
+		f.mu.Lock()
+		f.secrets = append(f.secrets, body["secret"])
+		f.mu.Unlock()
+		_, _ = w.Write([]byte(`{"content_type":"json"}`))
 	}))
 	mux.HandleFunc("DELETE /repos/acme/site/hooks/{id}", authed(func(w http.ResponseWriter, r *http.Request) {
 		f.mu.Lock()
@@ -280,6 +291,9 @@ func TestWebhookIsAddedAndRemoved(t *testing.T) {
 	saved, _ := getRepo(userContext, "site")
 	if saved.HookID != 77 {
 		t.Fatalf("hook id not stored: %+v", saved)
+	}
+	if len(gh.secrets) != 1 || len(gh.secrets[0]) < 32 || saved.WebhookSecret != gh.secrets[0] || !saved.HookSigned {
+		t.Fatalf("the hook should be registered with the repo's secret and marked signed: sent %v, saved %+v", gh.secrets, saved)
 	}
 	if added, err := ensureHook(ctx, userContext, "bob", "https://panel.example.com:2083/", saved); added || err != nil || gh.count("POST /repos/acme/site/hooks") != 1 {
 		t.Fatal("a repo that already has its hook should be left alone")

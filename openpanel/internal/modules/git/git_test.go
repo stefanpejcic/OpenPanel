@@ -279,7 +279,7 @@ func TestRenderGitPage(t *testing.T) {
 		LayoutData: layout, Username: "bob", Containers: []string{"php-fpm-8.3"}, PublicKey: "ssh-ed25519 AAAA",
 		Repos: []RepoView{
 			{Name: "site", Source: SourceLocal, Branch: "main", Domain: "example.com", TargetDir: "/var/www/html/example.com", DeployMode: DeployAutomatic, CloneURL: "https://x/git-http/bob/site.git", Latest: latest, BulkSkip: "pull"},
-			{Name: "blog", Source: SourceRemote, RemoteURL: "https://github.com/u/blog.git", Branch: "trunk", Branches: []string{"trunk", "dev"}, DeployMode: DeployManual, WebhookURL: "https://x/git-webhook/bob/t", Actions: "echo", ActionsContainer: "php-fpm-8.3", LastError: "boom"},
+			{Name: "blog", Source: SourceRemote, RemoteURL: "https://github.com/u/blog.git", Branch: "trunk", Branches: []string{"trunk", "dev"}, DeployMode: DeployManual, WebhookURL: "https://x/git-webhook/bob/t", WebhookSecret: "sec123", Actions: "echo", ActionsContainer: "php-fpm-8.3", LastError: "boom"},
 		},
 		pageExtras:  pageExtras{NewPassword: "pw123", NewPasswordRepo: "site"},
 		BulkActions: gitBulkActions(mgr.Translator("en"), web.ThemeClassic),
@@ -289,7 +289,7 @@ func TestRenderGitPage(t *testing.T) {
 		t.Fatalf("Render: %v", err)
 	}
 	body := w.Body.String()
-	for _, want := range []string{`id="add-repository"`, "pw123", "https://x/git-http/bob/site.git", "https://x/git-webhook/bob/t", `id="repo-blog"`, `id="git-table"`, `id="bulk-actions-bar"`, `data-bulk-action="mode"`, `data-bulk-skip="pull"`, "ri-git-branch-line"} {
+	for _, want := range []string{`id="add-repository"`, "pw123", "https://x/git-http/bob/site.git", "https://x/git-webhook/bob/t", "sec123", "Webhook secret", `id="repo-blog"`, `id="git-table"`, `id="bulk-actions-bar"`, `data-bulk-action="mode"`, `data-bulk-skip="pull"`, "ri-git-branch-line"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("rendered page missing %q", want)
 		}
