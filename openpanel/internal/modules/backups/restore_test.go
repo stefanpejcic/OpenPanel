@@ -14,7 +14,7 @@ import (
 func fakeRestores(t *testing.T) map[string]string {
 	got := map[string]string{}
 	orig := restoreDumpInto
-	restoreDumpInto = func(_ context.Context, _, engine, db string, dump io.Reader) error {
+	restoreDumpInto = func(_ context.Context, _, engine, db string, dump io.Reader, _ bool) error {
 		b, err := io.ReadAll(dump)
 		got[engine+"/"+db] = string(b)
 		return err
@@ -42,7 +42,7 @@ func TestRestoreDatabaseEarlyLayoutStopsAtDump(t *testing.T) {
 	got := fakeRestores(t)
 	archive := earlyLayoutArchive(t)
 	cr := &countingReader{r: bytes.NewReader(archive)}
-	restored, err := restoreDatabasesFromTar(context.Background(), "u", cr, "wp_db", "")
+	restored, err := restoreDatabasesFromTar(context.Background(), "u", cr, "wp_db", "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestRestoreDatabaseEarlyLayoutMissingStopsBeforeHTML(t *testing.T) {
 	fakeRestores(t)
 	archive := earlyLayoutArchive(t)
 	cr := &countingReader{r: bytes.NewReader(archive)}
-	restored, err := restoreDatabasesFromTar(context.Background(), "u", cr, "nope", "")
+	restored, err := restoreDatabasesFromTar(context.Background(), "u", cr, "nope", "", false)
 	if err != nil || len(restored) != 0 {
 		t.Fatalf("restored=%v err=%v", restored, err)
 	}
@@ -69,7 +69,7 @@ func TestRestoreDatabaseEarlyLayoutMissingStopsBeforeHTML(t *testing.T) {
 
 func TestRestoreDatabasesAllEngines(t *testing.T) {
 	got := fakeRestores(t)
-	restored, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(earlyLayoutArchive(t)), "", "")
+	restored, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(earlyLayoutArchive(t)), "", "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +80,7 @@ func TestRestoreDatabasesAllEngines(t *testing.T) {
 
 func TestRestoreDatabaseLegacyLayout(t *testing.T) {
 	got := fakeRestores(t)
-	restored, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(newFormatArchive(t, true)), "analytics", "")
+	restored, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(newFormatArchive(t, true)), "analytics", "", false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,13 +189,13 @@ func TestRestoreDatabasePicksEngine(t *testing.T) {
 		{name: "/backup/01-postgres/app.sql", body: []byte("pg dump")},
 	})
 	got := fakeRestores(t)
-	restored, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(archive), "app", "postgres")
+	restored, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(archive), "app", "postgres", false)
 	if err != nil || !reflect.DeepEqual(restored, []string{"app"}) || got["postgres/app"] != "pg dump" || len(got) != 1 {
 		t.Fatalf("restored=%v err=%v got=%v", restored, err, got)
 	}
 
 	got = fakeRestores(t)
-	if _, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(archive), "app", ""); err != nil || got["mysql/app"] != "mysql dump" || len(got) != 1 {
+	if _, err := restoreDatabasesFromTar(context.Background(), "u", bytes.NewReader(archive), "app", "", false); err != nil || got["mysql/app"] != "mysql dump" || len(got) != 1 {
 		t.Fatalf("no engine given: err=%v got=%v", err, got)
 	}
 }
