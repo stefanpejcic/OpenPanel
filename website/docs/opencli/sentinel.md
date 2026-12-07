@@ -239,11 +239,15 @@ Sentinel also puts all queued emails of the top sender on hold if it has at leas
 
 ### Blocklists
 
-Once a day Sentinel looks up the server's IPv4 address on every mail blocklist in `/etc/openpanel/openadmin/config/rbl.txt` (one zone per line), but only when the mail server is installed, has email accounts and doesn't send through a relay host. A listing sends a *Server IP is on a mail blocklist* alert, and the result of each day is kept in `/var/lib/openpanel/rbl/` for 90 days. The check is on by default and is turned off with **Server IP on a mail blocklist** in **OpenAdmin > Settings > Notifications** (`rbl=no` in `/etc/openpanel/openadmin/config/notifications.ini`).
+Once a day Sentinel checks two kinds of blocklists. Both checks are on by default and are turned off together with **Server IP or hosted domains on a blocklist** in **OpenAdmin > Settings > Notifications** (`rbl=no` in `/etc/openpanel/openadmin/config/notifications.ini`).
 
-Some lists, Spamhaus among them, answer "not listed" to queries that come through public DNS resolvers such as 8.8.8.8 or 1.1.1.1. Sentinel asks each list's own name servers first and falls back to the server's resolver. Before trusting a list it looks up the list's test record (`127.0.0.2`), which must come back as listed. A list that doesn't return it is named in the output as not checked and is never counted as clean. A lookup that gets no reply is tried once more and then counts as not checked.
+**Mail blocklists** hold IP addresses that sent spam. Sentinel looks up the server's IPv4 address on every list in `/etc/openpanel/openadmin/config/rbl.txt` (one zone per line), but only when the mail server is installed, has email accounts and doesn't send through a relay host. A listing sends a *Server IP is on a mail blocklist* alert, and the result of each day is kept in `/var/lib/openpanel/rbl/` for 90 days.
 
-The alert is only marked as resolved by a check that could tell: it stays while a list can't be checked and the IP was on it the last time it answered.
+**Domain blocklists** hold domain names used in spam, phishing and malware, a hacked website or mailbox usually ends up there. Sentinel looks up every domain hosted on the server, and the parent domains of subdomains, on Spamhaus DBL, SURBL and URIBL (black list only). A listing sends a *Hosted domains are on a blocklist* alert with the domain, the list, the reason and the user it belongs to, and the result of each day is kept in `/var/lib/openpanel/rbl-domains/` for 90 days. When a domain and its subdomains are on the same list only the domain is reported.
+
+Some lists, Spamhaus among them, answer "not listed" to queries that come through public DNS resolvers such as 8.8.8.8 or 1.1.1.1. Sentinel asks each list's own name servers first and falls back to the server's resolver. Before trusting a list it looks up the list's test record, which must come back as listed. A list that doesn't return it is named in the output as not checked and is never counted as clean.
+
+An alert is only marked as resolved by a check that could tell. The domain alert stays until a run has looked up every domain on all three lists, so a run that ran out of time (it stops after 5 minutes) or lost a list halfway leaves it in place. The mail alert stays while a list can't be checked and the IP was on it the last time it answered. A lookup that gets no reply is tried once more and then counts as not checked, on every list.
 
 <details>
   <summary>Example output</summary>
@@ -252,18 +256,22 @@ The alert is only marked as resolved by a check that could tell: it stays while 
 # opencli sentinel
 ...
 [✔] Server IP 203.0.113.10 is not on any of 8 mail blocklists.
+[✔] None of 35 hosted domains is on any of 3 domain blocklists.
 ...
 # opencli sentinel
 ...
 [!] Server IP 203.0.113.10 is on 1 of 8 mail blocklists.
+[!] Hosted domains have 1 listing(s) on domain blocklists.
 ...
 # opencli sentinel
 ...
 [!] Server IP 203.0.113.10 is not on any of the 7 mail blocklists that answered. 1 could not be checked (zen.spamhaus.org), they refuse or don't answer queries from this server.
+[!] No listing found for 35 hosted domains, but only 2 of 3 domain blocklists were checked in full. URIBL could not be checked, it refuses or doesn't answer queries from this server.
 ...
 # opencli sentinel
 ...
 [✔] Blocklists already checked today.
+[✔] Domain blocklists already checked today.
 ...
 ```
 </details>
