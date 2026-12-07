@@ -521,7 +521,7 @@ const AiPage: React.FC = () => {
                                         Lookups run right away. Changes show an approval card first, and
                                         anything destructive always asks.
                                     </p>
-                                    <LandingSectionCtaButton to="/docs/panel/dashboard/dashboard/#ai-assistant">
+                                    <LandingSectionCtaButton to="/docs/panel/dashboard/#ai-assistant">
                                         How it works
                                     </LandingSectionCtaButton>
                                 </div>
