@@ -394,6 +394,9 @@ export const NAV: NavItem[] = [
     },
 ];
 
+// hover accent per submenu item, cycling colors (same palette as golubmail.com's menu)
+const HOVER_COLORS = ["#00add8", "#34d399", "#a78bfa", "#f97316"];
+
 const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> }) => {
     const [open, setOpen] = useState(false);
     const panelId = `nav-${item.label.toLowerCase()}`;
@@ -432,8 +435,13 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                 <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] shadow-2xl overflow-hidden">
                     <div className="flex">
                         <div className={clsx("p-2", item.side ? "w-[340px]" : "w-[360px]")}>
-                            {item.items.map((it) => (
-                                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} className="block rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors">
+                            {item.items.map((it, i) => (
+                                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} className="group relative block rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors">
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-full scale-y-0 group-hover:scale-y-100 transition-transform duration-200"
+                                        style={{ background: HOVER_COLORS[i % HOVER_COLORS.length] }}
+                                    />
                                     <span className="block text-[14px] !text-[#ededed]">{it.label}</span>
                                     <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[#8a8a8a]">{it.desc}</span>
                                 </Link>
