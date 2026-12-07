@@ -196,6 +196,178 @@ PY
     fi
 fi
 
+# docker-proxy: 2.0.32 installed the haproxy template from main, whose rules read /tmp/self-refs.lst since openpanel-configuration d5805c2,
+# but not the entrypoint that writes that list, so docker-proxy of every account created after the update exits at start (#1444)
+# Both files come from that commit, the entrypoint is mounted next to the template wherever the template is mounted, the broken proxies are recreated
+PROXY_RAW=https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/d5805c2f94d0bf01a95dae1676dbeebcc83219dd
+PROXY_DIR=/etc/openpanel/docker/socket-proxy
+PROXY_TPL=$PROXY_DIR/haproxy.cfg.template
+PROXY_EP=$PROXY_DIR/docker-entrypoint.sh
+PROXY_TPL_MOUNT="$PROXY_TPL:/usr/local/etc/haproxy/haproxy.cfg.template:ro"
+PROXY_EP_MOUNT="$PROXY_EP:/usr/local/bin/docker-entrypoint.sh:ro"
+PROXY_COMPOSE_TPL=/etc/openpanel/docker/compose/1.0/docker-compose.yml
+
+# prints "added", "present" or "skip"; adds the mount after docker-proxy's last volume with that line's indent, checked with the yaml parser
+# needs, when given, a mount that docker-proxy must already have, else "none"
+proxy_add_mount() {
+    python3 - "$1" "$2" "${3:-}" <<'PY' 2>/dev/null || echo skip
+import re, sys, yaml
+path, mount, needs = sys.argv[1], sys.argv[2], sys.argv[3]
+text = open(path).read()
+def proxy_vols(t):
+    svc = ((yaml.safe_load(t) or {}).get("services") or {}).get("docker-proxy") or {}
+    return [str(v) for v in (svc.get("volumes") or [])]
+try:
+    vols = proxy_vols(text)
+except Exception:
+    print("skip"); sys.exit()
+if needs and needs not in vols:
+    print("none"); sys.exit()
+if mount in vols:
+    print("present"); sys.exit()
+lines = text.split("\n")
+ind = lambda l: len(l) - len(l.lstrip())
+skip = lambda l: not l.strip() or l.lstrip().startswith("#")
+top = [i for i, l in enumerate(lines) if re.match(r"^services:\s*$", l)]
+if len(top) != 1:
+    print("skip"); sys.exit()
+first = next((j for j in range(top[0] + 1, len(lines)) if not skip(lines[j])), None)
+if first is None:
+    print("skip"); sys.exit()
+# depends_on in cron and backup has a docker-proxy: line too, only the one at the service indent counts
+start = [i for i, l in enumerate(lines) if re.match(r"^\s+['\"]?docker-proxy['\"]?:\s*$", l) and ind(l) == ind(lines[first])]
+if len(start) != 1:
+    print("skip"); sys.exit()
+s0 = start[0]
+end = next((j for j in range(s0 + 1, len(lines)) if not skip(lines[j]) and ind(lines[j]) <= ind(lines[s0])), len(lines))
+vk = [j for j in range(s0 + 1, end) if re.match(r"^\s*volumes:\s*$", lines[j])]
+if len(vk) != 1:
+    print("skip"); sys.exit()
+items = []
+for j in range(vk[0] + 1, end):
+    l = lines[j]
+    if skip(l):
+        continue
+    if not l.lstrip().startswith("-") or ind(l) < ind(lines[vk[0]]):
+        break
+    items.append(j)
+if not items:
+    print("skip"); sys.exit()
+i = items[-1]
+lines.insert(i + 1, re.match(r"^(\s*-\s*)", lines[i]).group(1) + mount)
+new = "\n".join(lines)
+try:
+    if mount not in proxy_vols(new):
+        print("skip"); sys.exit()
+except Exception:
+    print("skip"); sys.exit()
+open(path + ".op-2033", "w").write(new)
+print("added")
+PY
+}
+
+# prints the result of proxy_add_mount, an added mount is written in place so the file keeps its owner and mode
+proxy_patch() {
+    local f="$1" res
+    res=$(proxy_add_mount "$@")
+    if [ "$res" = added ]; then
+        cp -p "$f" "$f.bak-2.0.33"
+        cat "$f.op-2033" > "$f"
+    fi
+    rm -f "$f.op-2033"
+    echo "$res"
+}
+
+# a bind mount of a file that didn't exist yet leaves an empty directory in its place, which can't be written over,
+# and a docker-proxy created with that directory mounted has to be created again once the file is there
+proxy_dirs=0
+for p in "$PROXY_EP" "$PROXY_TPL"; do
+    if [ -d "$p" ] && rmdir "$p" 2>/dev/null; then
+        echo "Removed the empty directory $p, the file goes in its place"
+        proxy_dirs=1
+    fi
+done
+
+ep_tmp=$(mktemp)
+tpl_tmp=$(mktemp)
+if [ -d "$PROXY_EP" ] || [ -d "$PROXY_TPL" ]; then
+    echo "$PROXY_EP or $PROXY_TPL is a directory with files in it, docker-proxy was left as it is. Move it away and run this update again."
+elif wget --timeout=15 --tries=2 -q -O "$ep_tmp" "$PROXY_RAW/docker/socket-proxy/docker-entrypoint.sh" </dev/null \
+    && [ "$(head -n1 "$ep_tmp")" = "#!/bin/sh" ] && grep -q "/tmp/self-refs.lst" "$ep_tmp" && sh -n "$ep_tmp" \
+    && [ "$(grep -v '^[[:space:]]*$' "$ep_tmp" | tail -n1)" = 'exec "$@"' ] \
+    && wget --timeout=15 --tries=2 -q -O "$tpl_tmp" "$PROXY_RAW/docker/socket-proxy/haproxy.cfg.template" </dev/null \
+    && grep -q "containers/(create|prune)" "$tpl_tmp" && grep -q "self-refs.lst" "$tpl_tmp"; then
+    mkdir -p "$PROXY_DIR"
+    cat "$ep_tmp" > "$PROXY_EP"
+    chmod 755 "$PROXY_EP"
+
+    # new accounts: the template and then the entrypoint, the compose template of a server where the 2.0.32 download failed has neither
+    proxy_ok=1
+    for m in "$PROXY_TPL_MOUNT" "$PROXY_EP_MOUNT"; do
+        case "$(proxy_patch "$PROXY_COMPOSE_TPL" "$m")" in
+            added|present) ;;
+            *) proxy_ok=0 ;;
+        esac
+    done
+    [ "$proxy_ok" = 1 ] || echo "Could not add the docker-proxy mounts to $PROXY_COMPOSE_TPL (custom docker-proxy setup?), add $PROXY_TPL_MOUNT and $PROXY_EP_MOUNT under docker-proxy's volumes by hand."
+
+    # existing accounts: only the ones that mount the template, the others run the image's own rules and entrypoint
+    proxy_users=""
+    for f in /home/*/docker-compose.yml; do
+        [ -f "$f" ] || continue
+        ctx=$(basename "$(dirname "$f")")
+        case "$(proxy_patch "$f" "$PROXY_EP_MOUNT" "$PROXY_TPL_MOUNT")" in
+            added)
+                echo "Added the docker-proxy entrypoint mount to $f"
+                proxy_users="$proxy_users $ctx" ;;
+            present)
+                [ "$proxy_dirs" = 1 ] && proxy_users="$proxy_users $ctx" ;;
+            none) ;;
+            *)
+                echo "Could not add the docker-proxy entrypoint mount to $f, add $PROXY_EP_MOUNT under docker-proxy's volumes by hand."
+                proxy_ok=0 ;;
+        esac
+    done
+
+    # the template with the ID rules only once nothing mounts it without the entrypoint, a proxy started with it and without the list exits
+    # (a missing template is written either way, the compose template mounts it now)
+    if [ "$proxy_ok" = 1 ] || [ ! -s "$PROXY_TPL" ]; then
+        cat "$tpl_tmp" > "$PROXY_TPL"
+        chmod 644 "$PROXY_TPL"
+    elif grep -q "self-refs.lst" "$PROXY_TPL" 2>/dev/null; then
+        echo "docker-proxy of the accounts listed above won't start until the entrypoint mount is added, then run as the user: podman rm -f docker-proxy && podman-compose up -d docker-proxy"
+    fi
+
+    # the mounts are read when the container is created: a running docker-proxy, or one cron needs, is created again, a stopped one is removed
+    # and opencli creates it from the new file the next time it needs it
+    ppod() {
+        local t="$1"; shift
+        CONTAINER_HOST="$psock" timeout "$t" podman --remote "$@" </dev/null
+    }
+    for ctx in $proxy_users; do
+        home_dir=/home/$ctx
+        psock="unix:///run/user/$(stat -c '%u' "$home_dir" 2>/dev/null)/podman/podman.sock"
+        [ -S "${psock#unix://}" ] || continue
+        ppod 30 container exists docker-proxy 2>/dev/null || continue
+        if [ "$(ppod 20 inspect -f '{{.State.Running}}' docker-proxy 2>/dev/null)" = true ] \
+            || [ "$(ppod 20 inspect -f '{{.State.Running}}' cron 2>/dev/null)" = true ]; then
+            ppod 60 rm -f docker-proxy >/dev/null 2>&1
+            (cd "$home_dir" && CONTAINER_HOST="$psock" timeout 120 podman-compose up -d --no-deps docker-proxy) >/dev/null 2>&1 </dev/null
+            sleep 3
+            if [ "$(ppod 20 inspect -f '{{.State.Running}}' docker-proxy 2>/dev/null)" = true ]; then
+                echo "Recreated docker-proxy for $ctx"
+            else
+                echo "docker-proxy for $ctx didn't start after the update, see its logs with: podman logs docker-proxy (as $ctx)"
+            fi
+        else
+            ppod 60 rm -f docker-proxy >/dev/null 2>&1
+        fi
+    done
+else
+    echo "Could not download the docker-proxy entrypoint, docker-proxy was left as it is. Run this update again later."
+fi
+rm -f "$ep_tmp" "$tpl_tmp"
+
 # mail.<domain> gets its own certificate so mail apps that connect to it don't get a name mismatch, served by SNI in Dovecot and Postfix (#1432)
 # opencli email-sni sync adds the Caddy import, a site for every domain whose mail. resolves here, and the Dovecot/Postfix config once Caddy has the certificates
 CRON_FILE=/etc/cron.d/openpanel
