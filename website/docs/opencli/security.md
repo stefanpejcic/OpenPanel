@@ -4,7 +4,7 @@ sidebar_position: 34
 
 # Security status
 
-`opencli security status` checks every security layer on the server in one go and says which ones are on, off or set up unsafely. OpenAdmin > Security > Security center shows the same report in plain words.
+`opencli security status` checks every security layer on the server in one go and says which ones are on, off or set up unsafely. OpenAdmin > Security > [Security center](/docs/admin/security/security-center/) shows the same report in plain words.
 
 The checks run side by side and take 5 to 20 seconds, most of it for the list of waiting OS updates. Nothing is changed on the server.
 
@@ -110,7 +110,12 @@ opencli security status --json
 | `auto_repair` | ImunifyAV license type | a license that can clean files (ImunifyAV+ or Imunify360) |
 | `rbl_server` | the last Sentinel blacklist check in `/var/lib/openpanel/rbl/` | the server IP is not listed (`warn` if it is) |
 | `os_updates` | waiting security updates (`dnf updateinfo` or `apt-get -s upgrade`) and whether a reboot is needed | no security updates are waiting, `warn` otherwise |
+| `os` | release name from `/etc/os-release`, its end of security support from [endoflife.date](https://endoflife.date/) (cached a week), the running kernel and the newest one in `/boot` | support ends in more than about six months and no newer kernel waits for a reboot (`partial` within six months, `warn` once support ended or a reboot is waiting) |
 | `ssh` | port, root login and password login from `sshd -T`, or from `/etc/ssh/sshd_config` and its `Include` files when sshd gives no answer | `warn` if root can log in with a password |
+| `admin_access` | the OpenAdmin port in CSF `TCP_IN` and `csf.allow`, the hostname Caddy serves OpenAdmin on over 443, Basic Auth, whether OpenAdmin is disabled | the login page isn't open to everyone, Basic Auth is on or OpenAdmin is disabled (`partial` if the login page is open to everyone) |
+| `api_access` | whether the OpenAdmin API is on, and the same exposure as `admin_access` | the API is off, or not open to everyone (`warn` if it is on and open, Basic Auth doesn't cover `/api`) |
+| `ssl` | every domain's certificate (valid, expiring within 14 days, expired, self-signed, none, AutoSSL or custom) and the domains Caddy failed to get a certificate for in the last 24 hours | every domain has a valid certificate (`partial` for missing or self-signed ones, `warn` for expiring or expired ones or a Let's Encrypt rate limit) |
+| `ssh_sessions` | who is logged in over SSH now, logins of the last 7 days and failed logins of the last 24 hours from the journal | root didn't log in with a password in the last 7 days (`warn` if it did) |
 
 The OS update check runs with low CPU and disk priority.
 
