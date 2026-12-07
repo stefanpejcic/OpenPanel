@@ -7,12 +7,12 @@ import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
 import { EnterpriseHeroSection } from "@site/src/refine-theme/cyberpanel-hero-section";
 import { CyberpanelIntroContent } from "@site/src/refine-theme/cyberpanel-intro-content";
-import { EnterpriseGetInTouchCta } from "@site/src/refine-theme/enterprise-get-in-touch-cta";
 import { EnterpriseFaq } from "@site/src/refine-theme/cyberpanel-faq";
 import { EnterpriseTable } from "@site/src/refine-theme/cyberpanel-table";
 import { LandingFooter } from "@site/src/refine-theme/landing-footer";
+import { FinalCta } from "@site/src/new-site/ui";
+import { CompareLinks } from "@site/src/new-site/compare-links";
 import { ResourceComparison } from "@site/src/refine-theme/resource-comparison";
-import { ENTERPRISE_TRIAL_URL } from "@site/src/refine-theme/enterprise-get-in-touch-button";
 
 const Enterprise: React.FC = () => {
     const title = "OpenPanel vs CyberPanel: Alternative Hosting Panel Compared";
@@ -75,78 +75,7 @@ const Enterprise: React.FC = () => {
                                 "w-full landing-lg:max-w-[792px] mx-auto",
                             )}
                         />
-                        <div className={clsx(sectionPadding, sectionWidth)}>
-                            <div
-                                className={clsx(
-                                    "pl-4 landing-sm:pl-6 landing-md:pl-10",
-                                    "text-2xl landing-sm:text-[32px] landing-sm:leading-[40px]",
-                                )}
-                            >
-                                <h2
-                                    className={clsx(
-                                        "font-semibold",
-                                        "dark:text-gray-400 text-gray-600",
-                                    )}
-                                >
-                                    See how OpenPanel compares to other
-                                    hosting panels
-                                </h2>
-                            </div>
-                            <div
-                                className={clsx(
-                                    "grid",
-                                    "grid-cols-2 landing-sm:grid-cols-5",
-                                    "gap-4",
-                                    "mt-8 landing-md:mt-12",
-                                )}
-                            >
-                                {[
-                                    {
-                                        label: "vs cPanel",
-                                        to: "/cpanel-alternative/",
-                                    },
-                                    {
-                                        label: "vs Plesk",
-                                        to: "/plesk-alternative/",
-                                    },
-                                    {
-                                        label: "vs DirectAdmin",
-                                        to: "/directadmin-alternative/",
-                                    },
-                                    {
-                                        label: "vs Enhance",
-                                        to: "/enhance-alternative/",
-                                    },
-                                    {
-                                        label: "OpenPanel Enterprise",
-                                        to: "/enterprise/",
-                                    },
-                                ].map((item) => (
-                                    <Link
-                                        key={item.to}
-                                        to={item.to}
-                                        className={clsx(
-                                            "not-prose",
-                                            "flex items-center justify-center text-center",
-                                            "p-4 landing-sm:p-6",
-                                            "dark:bg-landing-noise",
-                                            "dark:bg-gray-800 bg-gray-50",
-                                            "rounded-2xl",
-                                            "text-sm landing-sm:text-base",
-                                            "font-semibold",
-                                            "text-gray-900 dark:text-gray-0",
-                                            "transition-[filter]",
-                                            "duration-150",
-                                            "ease-in-out",
-                                            "hover:brightness-110",
-                                            "hover:!no-underline",
-                                        )}
-                                    >
-                                        {item.label}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
+                        <CompareLinks current="cyberpanel" />
                         <EnterpriseFaq
                             className={clsx(
                                 sectionPadding,
@@ -154,37 +83,8 @@ const Enterprise: React.FC = () => {
                                 "w-full landing-lg:max-w-[792px] mx-auto",
                             )}
                         />
-                        <EnterpriseGetInTouchCta
-                            className={clsx(
-                                sectionPadding,
-                                sectionWidth,
-                                "landing-lg:max-w-[792px]",
-                            )}
-                            question="Try Enterprise free for 30 days?"
-                            subtext="No credit card required."
-                            buttonLabel="Start free trial"
-                            buttonHref={ENTERPRISE_TRIAL_URL}
-                            eventName="trial_click_cta_cyberpanel"
-                        />
-                        <div
-                            className={clsx(
-                                sectionPadding,
-                                sectionWidth,
-                                "text-center",
-                            )}
-                        >
-                            <Link
-                                to="mailto:info@openpanel.com"
-                                className={clsx(
-                                    "text-sm",
-                                    "dark:text-gray-400 text-gray-600",
-                                )}
-                            >
-                                Have questions first? Contact us at
-                                info@openpanel.com
-                            </Link>
-                        </div>
                     </div>
+                    <FinalCta />
                     <LandingFooter />
                 </div>
             </CommonLayout>

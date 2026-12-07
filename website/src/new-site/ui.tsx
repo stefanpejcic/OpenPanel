@@ -1,0 +1,1151 @@
+import React, { useEffect, useRef, useState } from "react";
+import Head from "@docusaurus/Head";
+import Link from "@docusaurus/Link";
+import clsx from "clsx";
+import { useColorMode } from "@docusaurus/theme-common";
+
+import { CommonLayout } from "@site/src/refine-theme/common-layout";
+import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
+import { secondaryMenuItems, socialLinks } from "@site/src/refine-theme/footer-data";
+import { HeartOutlinedIcon } from "@site/src/refine-theme/icons/heart-outlined";
+import { providers as AI_PROVIDERS, agentLinks as AI_AGENT_LINKS, ClaudeIcon, OpenAIIcon } from "@site/src/refine-theme/ask-ai";
+import { OpenPanelLogoIcon } from "@site/src/refine-theme/icons/small-openpanel-logo";
+import {
+    HostkeyIcon,
+    AltusHostIcon,
+    DigitalOceanIcon,
+    UpworkIcon,
+    UnlimitedIcon,
+    AstralInternetIcon,
+} from "@site/src/components/landing/icons";
+
+import s from "./new-site.module.css";
+
+/* ================================================================== */
+/* data                                                                */
+/* ================================================================== */
+
+export const INSTALL_CMD = "bash <(curl -sSL https://openpanel.org)";
+
+// Copied by "Give OpenPanel to your agent": a prompt for Claude Code, Codex, Cursor etc.
+// Facts come from docs/articles/install-update/system-requirements.md.
+export const AGENT_PROMPT = `Install OpenPanel (https://openpanel.com), a container-based web hosting control panel, on my server.
+
+Before you start, ask me for:
+1. The server's public IP address
+2. The SSH username (root, or a user with sudo) and the SSH port
+3. An SSH private key or password to log in
+
+Then connect over SSH and:
+1. Check that the server meets the requirements, and stop and tell me if it doesn't:
+   - a clean install of Ubuntu 22.04, 24.04 or 26.04 (24.04 recommended), Debian 10-13, AlmaLinux 9.5 or 10, or Rocky Linux 9.6 or 10
+   - no other control panel or web server installed
+   - at least 1 GB RAM (4 GB recommended) and 20 GB disk, with 5 GB free
+   - x86_64 or ARM64, a full VM or bare metal (not OpenVZ, LXC or Docker), and a public IPv4 address
+2. Run the installer as root: ${INSTALL_CMD}
+3. When it finishes, give me the OpenAdmin URL (https://SERVER_IP:2087) and the admin username and password that the installer printed.
+
+Docs: https://openpanel.com/docs/admin/intro/
+Full context for AI agents: https://openpanel.com/llms-full.txt`;
+export const REPO = "stefanpejcic/OpenPanel";
+// last known GitHub star count (2026-12-07), shown until/unless the live count loads
+export const STARS_FALLBACK = "788";
+
+
+export const LOGOS = [
+    // note: the HostkeyIcon / AltusHostIcon components are named the other way round
+    { icon: <HostkeyIcon />, href: "https://altushost.com/?utm_source=openpanel.com" },
+    { icon: <AltusHostIcon />, href: "https://hostkey.com/apps/hosting-control-panels/openpanel/?utm_source=openpanel.com" },
+    { icon: <UpworkIcon />, href: "https://logicweb.com/?utm_source=openpanel.com" },
+    { icon: <UnlimitedIcon />, href: "https://clouding.io/?utm_source=openpanel.com" },
+    { icon: <DigitalOceanIcon />, href: "https://digitalocean.com/?utm_source=openpanel.com" },
+    { icon: <AstralInternetIcon />, href: "https://www.astralinternet.com/hebergement-vps-dedie/?utm_source=openpanel.com" },
+];
+
+export const FOOTER = [
+    {
+        title: "Product",
+        links: [
+            ["Features", "/features"],
+            ["Enterprise", "/enterprise"],
+            ["Compare editions", "/pricing/#compare"],
+            ["Live demo", "/demo"],
+            ["Roadmap", "/roadmap"],
+            ["Changelog", "/docs/changelog/intro/"],
+        ],
+    },
+    {
+        title: "Switch from",
+        links: [
+            ["cPanel", "/cpanel-alternative"],
+            ["Plesk", "/plesk-alternative"],
+            ["DirectAdmin", "/directadmin-alternative"],
+            ["CyberPanel", "/cyberpanel-alternative"],
+            ["Migrations", "/migrations"],
+        ],
+    },
+    {
+        title: "Docs",
+        links: [
+            ["OpenPanel", "/docs/panel/intro/"],
+            ["OpenAdmin", "/docs/admin/intro/"],
+            ["OpenCLI", "/docs/opencli/intro/"],
+            ["REST API", "/docs/admin/api/"],
+            ["Install", "/install"],
+        ],
+    },
+    {
+        title: "Company",
+        links: [
+            ["About", "/about"],
+            ["Blog", "/blog"],
+            ["Statistics", "/statistics"],
+            ["Partners", "/licenses-for-partners"],
+            ["Contact", "mailto:info@openpanel.com"],
+        ],
+    },
+    {
+        title: "Tools",
+        links: [
+            ["Savings calculator", "/calculator/"],
+            ["Benchmark", "/calculator/benchmark"],
+            ["Mobile app", "/mobile"],
+        ],
+    },
+];
+
+/* ================================================================== */
+/* small building blocks                                               */
+/* ================================================================== */
+
+export const track = (event: string) => {
+    if (typeof window !== "undefined" && typeof (window as any).gtag !== "undefined") {
+        (window as any).gtag("event", event);
+    }
+};
+
+export const PrimaryBtn = ({ to, children, className, event }: { to: string; children: React.ReactNode; className?: string; event?: string }) => (
+    <Link
+        to={to}
+        onClick={() => event && track(event)}
+        className={clsx(
+            "inline-flex items-center justify-center rounded-full",
+            "bg-[#ededed] !text-black font-medium",
+            "px-5 py-3 text-[15px] leading-none",
+            "transition-colors hover:bg-white",
+            className,
+        )}
+    >
+        {children}
+    </Link>
+);
+
+export const SecondaryBtn = ({ to, children, className, event }: { to: string; children: React.ReactNode; className?: string; event?: string }) => (
+    <Link
+        to={to}
+        onClick={() => event && track(event)}
+        className={clsx(
+            "inline-flex items-center justify-center rounded-full",
+            "bg-[#141414] !text-[#ededed] font-medium",
+            "px-5 py-3 text-[15px] leading-none",
+            "transition-colors hover:bg-[#1f1f1f]",
+            className,
+        )}
+    >
+        {children}
+    </Link>
+);
+
+export const Reveal = ({ children, className }: { children: React.ReactNode; className?: string }) => {
+    const ref = useRef<HTMLDivElement>(null);
+    const [shown, setShown] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || typeof IntersectionObserver === "undefined") {
+            setShown(true);
+            return;
+        }
+        const io = new IntersectionObserver(
+            ([e]) => {
+                if (e.isIntersecting) {
+                    setShown(true);
+                    io.disconnect();
+                }
+            },
+            { rootMargin: "0px 0px -10% 0px" },
+        );
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+    return (
+        <div ref={ref} className={clsx(s.reveal, shown && s.revealed, className)}>
+            {children}
+        </div>
+    );
+};
+
+export const Container = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+    <div className={clsx("mx-auto w-full max-w-[1240px] px-5 landing-sm:px-6", className)}>{children}</div>
+);
+
+export const useCopy = (text: string = INSTALL_CMD, event = "install_copy_landing") => {
+    const [copied, setCopied] = useState(false);
+    const copy = () => {
+        navigator.clipboard?.writeText(text);
+        track(event);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1800);
+    };
+    return { copied, copy };
+};
+
+/* --- icons (simple strokes, drawn for this page) -------------------- */
+
+export const Ico = ({ d, className, size = 18 }: { d: string; className?: string; size?: number }) => (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <path d={d} />
+    </svg>
+);
+
+export const I = {
+    home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+    users: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 19v-1a4 4 0 0 0-3-3.87M16 3.13a3.5 3.5 0 0 1 0 6.75",
+    globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
+    db: "M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+    mail: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M3 7l9 6 9-6",
+    shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+    term: "M4 17l6-5-6-5M12 19h8",
+    gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1",
+    server: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+    box: "M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8",
+    copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+    arrow: "M7 17L17 7M8 7h9v9",
+    right: "M5 12h14M13 6l6 6-6 6",
+    lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+    check: "M5 12l5 5L20 7",
+    headset: "M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1zM18 20a3 3 0 0 1-3 2h-2",
+    archive: "M3 4h18v4H3zM5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4",
+    palette: "M12 3a9 9 0 1 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.8.7-1.4 1.5-1.4H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM7.5 11.5h.01M9.5 7.5h.01M14.5 7.5h.01M17 11h.01",
+    grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+    github: "M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9A5.4 5.4 0 0 0 20 4.8 5 5 0 0 0 19.9 1S18.7.7 16 2.5a13.4 13.4 0 0 0-7 0C6.3.7 5.1 1 5.1 1A5 5 0 0 0 5 4.8a5.4 5.4 0 0 0-1.5 3.8c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22",
+};
+
+export const Logo = ({ size, className }: { size: number; className?: string }) => (
+    <span className={clsx(s.fill, "inline-flex shrink-0", className)} style={{ width: size, height: size }}>
+        <OpenPanelLogoIcon />
+    </span>
+);
+
+export const SIDEBAR = [I.home, I.users, I.globe, I.db, I.mail, I.shield, I.term, I.gear];
+
+export const AppWindow = ({ active = 0, children, className, fade = true }: { active?: number; children: React.ReactNode; className?: string; fade?: boolean }) => (
+    <div className={clsx(s.window, fade && s.fadeBottom, className)}>
+        <div className="flex gap-2 px-4 pt-4 pb-2">
+            {[0, 1, 2].map((i) => (
+                <span key={i} className="w-[11px] h-[11px] rounded-full bg-[#2a2a2a]" />
+            ))}
+        </div>
+        <div className="flex">
+            <div className="hidden landing-sm:flex flex-col gap-[22px] pt-5 pb-10 px-6 text-[#8a8a8a] border-0 border-r border-solid border-[#161616] relative">
+                {SIDEBAR.map((d, i) => (
+                    <div key={i} className={clsx("relative", i === active && "text-[#ededed]")}>
+                        {i === active && <span className="absolute -left-6 top-0 h-full w-[2px] bg-[#ededed]" />}
+                        <Ico d={d} />
+                    </div>
+                ))}
+            </div>
+            <div className="flex-1 min-w-0 px-6 landing-md:px-10 py-5">{children}</div>
+        </div>
+    </div>
+);
+
+export const Chip = ({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "green" | "amber" | "neutral" | "blue" }) => (
+    <span
+        className={clsx(
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] leading-none",
+            tone === "green" && "bg-[#0d2416] text-[#3ecf72]",
+            tone === "amber" && "bg-[#2a1a08] text-[#f59e2b]",
+            tone === "blue" && "bg-[#0a1c2e] text-[#4aa8ff]",
+            tone === "neutral" && "bg-[#161616] text-[#a1a1a1]",
+        )}
+    >
+        {children}
+    </span>
+);
+
+export const OutlineChip = ({ children }: { children: React.ReactNode }) => (
+    <span className="inline-flex items-center rounded-full border border-solid border-[#2a2a2a] px-4 py-2 text-[17px] text-[#ededed] leading-none">
+        {children}
+    </span>
+);
+
+// Gemini mark (four-point star), drawn here; Claude and OpenAI marks come from ask-ai.tsx.
+const GeminiIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg viewBox="0 0 24 24" {...props}>
+        <defs>
+            <linearGradient id="gemini-g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#4f8bff" />
+                <stop offset="1" stopColor="#a56bff" />
+            </linearGradient>
+        </defs>
+        <path fill="url(#gemini-g)" d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0z" />
+    </svg>
+);
+
+// Claude Code, Codex and Gemini CLI marks, overlapping (Strix "Give ... to your agent" style).
+const AgentMarks = () => (
+    <span className="flex items-center pl-0.5" aria-hidden="true">
+        {[
+            [ClaudeIcon, "text-[#d97757]"],
+            [OpenAIIcon, "text-[#ededed]"],
+            [GeminiIcon, ""],
+        ].map(([Mark, color], i) => {
+            const M = Mark as React.FC<React.SVGProps<SVGSVGElement>>;
+            return (
+                <span
+                    key={i}
+                    className={clsx("w-7 h-7 rounded-full bg-[#1f1f1f] ring-2 ring-[#141414] flex items-center justify-center", i > 0 && "-ml-2", color as string)}
+                    style={{ zIndex: 3 - i }}
+                >
+                    <M width={14} height={14} />
+                </span>
+            );
+        })}
+    </span>
+);
+
+export const AgentPromptButton = () => {
+    const { copied, copy } = useCopy(AGENT_PROMPT, "agent_prompt_copy_landing");
+    return (
+        <button
+            type="button"
+            onClick={copy}
+            title="Copy a prompt that tells your AI agent (Claude Code, Codex, Cursor...) to install OpenPanel on your server"
+            className="cursor-pointer inline-flex items-center gap-2.5 rounded-full bg-[#141414] hover:bg-[#1a1a1a] border border-solid border-[#262626] pl-2 pr-4 py-2 text-[#ededed] text-[15px] transition-colors"
+        >
+            <AgentMarks />
+            {copied ? "Prompt copied, paste it into your agent" : "Give OpenPanel to your agent"}
+            <span className="text-[#8a8a8a]">
+                {copied ? <Ico d={I.check} size={16} className="text-[#3ecf72]" /> : <Ico d={I.copy} size={16} />}
+            </span>
+        </button>
+    );
+};
+
+/* ================================================================== */
+/* header                                                              */
+/* ================================================================== */
+
+type NavLink = { label: string; to: string; desc?: string };
+type NavItem =
+    | { label: string; to: string }
+    | { label: string; items: NavLink[]; side?: { title: string; links: NavLink[] }; cta: NavLink };
+
+// Simple, sales-first menu: the pages that sell (Enterprise, Pricing) are top-level links,
+// everything else sits in two text-only dropdowns.
+export const NAV: NavItem[] = [
+    {
+        label: "Product",
+        items: [
+            { label: "Features", to: "/features/", desc: "Everything that's included, feature by feature." },
+            { label: "AI", to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
+            { label: "Free Migration", to: "/migrations/", desc: "We move your accounts from cPanel, Plesk and more." },
+            { label: "Mobile App", to: "/mobile/", desc: "Manage your servers from your phone." },
+            { label: "Changelog", to: "/docs/changelog/intro/", desc: "Every release, documented as it ships." },
+        ],
+        cta: { label: "Try Enterprise free for 30 days", to: "/trial" },
+    },
+    {
+        label: "Solutions",
+        items: [
+            { label: "For Hosting Providers", to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
+            { label: "For Agencies", to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
+            { label: "Billing Integrations", to: "/billing/", desc: "WHMCS, Blesta, FOSSBilling and more." },
+        ],
+        side: {
+            title: "Switch from",
+            links: [
+                { label: "cPanel", to: "/cpanel-alternative/" },
+                { label: "Plesk", to: "/plesk-alternative/" },
+                { label: "DirectAdmin", to: "/directadmin-alternative/" },
+                { label: "CyberPanel", to: "/cyberpanel-alternative/" },
+                { label: "Enhance", to: "/enhance-alternative/" },
+            ],
+        },
+        cta: { label: "Calculate your savings", to: "/calculator/" },
+    },
+    { label: "Enterprise", to: "/enterprise/" },
+    { label: "Pricing", to: "/pricing/" },
+    { label: "Docs", to: "/docs/" },
+    { label: "Blog", to: "/blog" },
+];
+
+const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> }) => {
+    const [open, setOpen] = useState(false);
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const show = () => {
+        if (timer.current) clearTimeout(timer.current);
+        setOpen(true);
+    };
+    const hide = () => {
+        timer.current = setTimeout(() => setOpen(false), 120);
+    };
+    return (
+        <div className="relative" onMouseEnter={show} onMouseLeave={hide}>
+            <button
+                type="button"
+                onClick={() => setOpen((o) => !o)}
+                aria-expanded={open}
+                className={clsx(
+                    "cursor-pointer bg-transparent border-0 p-0 flex items-center gap-1 text-[13.5px] transition-colors",
+                    open ? "text-[#ededed]" : "text-[#a1a1a1] hover:text-[#ededed]",
+                )}
+            >
+                {item.label}
+                <svg width="10" height="10" viewBox="0 0 10 10" className={clsx("transition-transform", open && "rotate-180")}>
+                    <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" />
+                </svg>
+            </button>
+            <div
+                className={clsx(
+                    "absolute top-full -left-5 pt-4 transition-[opacity,transform] duration-150",
+                    open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none",
+                )}
+            >
+                <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] shadow-2xl overflow-hidden">
+                    <div className="flex">
+                        <div className={clsx("p-2", item.side ? "w-[340px]" : "w-[360px]")}>
+                            {item.items.map((it) => (
+                                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} className="block rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors">
+                                    <span className="block text-[14px] !text-[#ededed]">{it.label}</span>
+                                    <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[#8a8a8a]">{it.desc}</span>
+                                </Link>
+                            ))}
+                        </div>
+                        {item.side && (
+                            <div className="w-[180px] border-0 border-l border-solid border-[#1c1c1c] p-5">
+                                <div className="text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">{item.side.title}</div>
+                                <div className="flex flex-col gap-2.5">
+                                    {item.side.links.map((l) => (
+                                        <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="text-[13.5px] !text-[#a1a1a1] hover:!text-white">
+                                            {l.label}
+                                        </Link>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <Link
+                        to={item.cta.to}
+                        onClick={() => setOpen(false)}
+                        className="group flex items-center justify-between border-0 border-t border-solid border-[#1c1c1c] bg-[#0d0d0d] px-5 py-3.5 text-[13px] !text-[#ededed] hover:bg-[#141414]"
+                    >
+                        {item.cta.label}
+                        <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                    </Link>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) => (
+    <div className={clsx("landing-md:hidden fixed inset-0 top-[68px] z-50 bg-black overflow-y-auto transition-opacity", open ? "opacity-100" : "opacity-0 pointer-events-none")}>
+        <Container className="py-6 flex flex-col gap-8">
+            {NAV.map((item) =>
+                "items" in item ? (
+                    <div key={item.label}>
+                        <div className="text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b] mb-3">{item.label}</div>
+                        <div className="flex flex-col gap-3">
+                            {item.items.map((it) => (
+                                <Link key={it.label} to={it.to} onClick={onClose} className="text-[17px] !text-[#ededed]">
+                                    {it.label}
+                                </Link>
+                            ))}
+                            {item.side?.links.map((l) => (
+                                <Link key={l.to} to={l.to} onClick={onClose} className="text-[15px] !text-[#a1a1a1]">
+                                    {item.side!.title} {l.label}
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                ) : (
+                    <Link key={item.label} to={item.to} onClick={onClose} className="text-[17px] !text-[#ededed]">
+                        {item.label}
+                    </Link>
+                ),
+            )}
+            <div className="flex gap-2">
+                <PrimaryBtn to="/trial">Get Started</PrimaryBtn>
+                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+            </div>
+        </Container>
+    </div>
+);
+
+// Reading progress line under the header (blog posts).
+const ReadProgress = () => {
+    const [p, setP] = useState(0);
+    useEffect(() => {
+        const on = () => {
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            setP(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+        };
+        on();
+        window.addEventListener("scroll", on, { passive: true });
+        window.addEventListener("resize", on);
+        return () => {
+            window.removeEventListener("scroll", on);
+            window.removeEventListener("resize", on);
+        };
+    }, []);
+    return (
+        <div className="absolute left-0 -bottom-px h-0.5 w-full">
+            <div className="h-full bg-[#ededed]" style={{ width: `${p * 100}%` }} />
+        </div>
+    );
+};
+
+// Right-click (desktop) or long-press (touch) on the logo opens the brand assets page, same as the old header.
+const openAssets = () => window.open("https://openpanel.com/assets", "_blank")?.focus();
+let pressTimer: ReturnType<typeof setTimeout> | null = null;
+let longPressed = false;
+const brandLinkHandlers = {
+    onContextMenu: (e: React.MouseEvent) => {
+        e.preventDefault();
+        if (!longPressed) openAssets();
+    },
+    onTouchStart: () => {
+        longPressed = false;
+        pressTimer = setTimeout(() => {
+            longPressed = true;
+            openAssets();
+        }, 600);
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+        if (pressTimer) clearTimeout(pressTimer);
+        if (longPressed) e.preventDefault(); // don't also follow the link to /
+    },
+    onTouchMove: () => {
+        if (pressTimer) clearTimeout(pressTimer);
+    },
+};
+
+export const Header = ({ solid = false, trackProgress = false }: { solid?: boolean; trackProgress?: boolean }) => {
+    // saved count shown right away; the live GitHub count replaces it when the API answers
+    // (it is rate-limited, so this fallback is what visitors see when it fails)
+    const [stars, setStars] = useState<string>(STARS_FALLBACK);
+    useEffect(() => {
+        fetch(`https://api.github.com/repos/${REPO}`)
+            .then((r) => r.json())
+            .then((d) => {
+                if (typeof d?.stargazers_count === "number") {
+                    const n = d.stargazers_count;
+                    setStars(n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
+                }
+            })
+            .catch(() => {});
+    }, []);
+
+    const [scrolled, setScrolled] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 8);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, []);
+
+    return (
+        <header
+            className={clsx(
+                "sticky top-0 z-50 transition-colors duration-200",
+                "border-0 border-b border-solid",
+                scrolled || mobileOpen ? "bg-black/80 backdrop-blur-md border-[#1c1c1c]" : solid ? "bg-black border-transparent" : "bg-transparent border-transparent",
+            )}
+        >
+            <Container className="flex items-center h-[68px] gap-8">
+                <Link to="/" className="flex items-center gap-2 !text-[#ededed] shrink-0 select-none [-webkit-touch-callout:none]" {...brandLinkHandlers}>
+                    <Logo size={28} />
+                    <span className="text-[21px] font-semibold tracking-tight">OpenPanel</span>
+                </Link>
+                <nav className="hidden landing-md:flex items-center gap-7">
+                    {NAV.map((item) =>
+                        "items" in item ? (
+                            <NavDropdown key={item.label} item={item} />
+                        ) : (
+                            <Link key={item.label} to={item.to} className="text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed] transition-colors">
+                                {item.label}
+                            </Link>
+                        ),
+                    )}
+                </nav>
+                <div className="ml-auto flex items-center gap-6">
+                    <a
+                        href={`https://github.com/${REPO}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hidden landing-lg:flex items-center gap-1.5 text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed]"
+                    >
+                        <Ico d={I.github} size={16} />
+                        {stars} <span className="text-[#f5c518]">★</span>
+                    </a>
+                    <Link to="/demo" className="hidden landing-sm:block text-[13.5px] font-medium !text-[#ededed]">
+                        Live Demo
+                    </Link>
+                    <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px]">
+                        Get Started
+                    </PrimaryBtn>
+                    <button
+                        type="button"
+                        aria-label="Menu"
+                        onClick={() => setMobileOpen((o) => !o)}
+                        className="landing-md:hidden cursor-pointer bg-transparent border-0 p-1 text-[#ededed]"
+                    >
+                        <Ico d={mobileOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} size={22} />
+                    </button>
+                </div>
+            </Container>
+            <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} />
+            {trackProgress && <ReadProgress />}
+        </header>
+    );
+};
+
+/* ================================================================== */
+/* logos                                                               */
+/* ================================================================== */
+
+export const Logos = () => (
+    <section className="py-16">
+        <Container>
+            <p className="m-0 text-[13px] text-[#8a8a8a] tracking-[0.01em]">
+                Used by hosting providers at
+            </p>
+            <div className="mt-8 grid grid-cols-2 landing-sm:grid-cols-3 landing-lg:grid-cols-6 gap-y-6 gap-x-8 items-center">
+                {LOGOS.map((l, i) => (
+                    <a key={i} href={l.href} target="_blank" rel="noopener noreferrer" className={clsx(s.logo, "flex items-center justify-start h-14")}>
+                        {l.icon}
+                    </a>
+                ))}
+            </div>
+        </Container>
+    </section>
+);
+
+export const SideCopy = ({ text }: { text: string }) => (
+    <div>
+        <p className="m-0 text-[16.5px] leading-[28px] text-[#a1a1a1] max-w-[290px] tracking-[0.01em]">{text}</p>
+        <div className="mt-8 flex gap-2">
+            <PrimaryBtn to="/trial" event="trial_click_landing_section">Get Started</PrimaryBtn>
+            <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+        </div>
+    </div>
+);
+
+export const IconTile = ({ label, children }: { label: React.ReactNode; children: React.ReactNode }) => (
+    <div className="relative w-[132px] h-[132px] rounded-[22px] border border-solid border-[#262626] flex items-center justify-center">
+        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#0a0a0a] px-2 text-[11px] tracking-[0.12em] text-[#8a8a8a]">{label}</span>
+        <div className="w-[92px] h-[92px] rounded-[16px] border border-solid border-[#262626] flex items-center justify-center">{children}</div>
+    </div>
+);
+
+export const ArrowCircle = () => (
+    <span className="shrink-0 w-9 h-9 rounded-full border border-solid border-[#2a2a2a] flex items-center justify-center text-[#a1a1a1] group-hover:text-white group-hover:border-[#444] transition-colors">
+        <Ico d={I.arrow} size={14} />
+    </span>
+);
+
+/* ================================================================== */
+/* final cta                                                           */
+/* ================================================================== */
+
+// Same content as the homepage "Try it on your own server" section (LandingTryItSection),
+// restyled for this page.
+export const FinalCta = () => {
+    const { copied, copy } = useCopy();
+    return (
+        <section id="playground" className="pt-48 pb-48" style={{ scrollMarginTop: "6rem" }}>
+            <Container>
+                <Reveal>
+                    <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>Try it on your own server</h2>
+                    <p className="mt-8 mb-0 text-[16.5px] leading-[28px] text-[#a1a1a1]">
+                        Community Edition is free. It's meant for your own VPS and handles up to 3 users and 50 websites.
+                    </p>
+                    <p className="mt-3 mb-0 text-[16.5px] leading-[28px] text-[#a1a1a1]">
+                        When you need more, switch to Enterprise on the same server. That adds email, FTP, container management and removes the limits.
+                    </p>
+                </Reveal>
+                <Reveal className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
+                    <div className="rounded-md bg-[#0a0a0a] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
+                        <div>
+                            <div className="text-[13px] text-[#8a8a8a] tracking-[0.12em] uppercase">Enterprise</div>
+                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[#ededed] max-w-[440px]">
+                                €14.95 per server per month, no matter how many accounts you host.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
+                            <SecondaryBtn to="/trial" event="trial_click_landing_final">Start free trial</SecondaryBtn>
+                        </div>
+                    </div>
+
+                    <div className="flex landing-md:flex-col items-center justify-center gap-3 py-2 landing-md:py-0 landing-md:px-3">
+                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[#1c1c1c]" />
+                        <span className="text-[13px] text-[#8a8a8a]">or</span>
+                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[#1c1c1c]" />
+                    </div>
+
+                    <div className="rounded-md bg-[#0a0a0a] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
+                        <div>
+                            <div className="text-[13px] text-[#8a8a8a] tracking-[0.12em] uppercase">Community</div>
+                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[#ededed] max-w-[440px]">
+                                Free forever, with the basic features and a 3 user limit.
+                            </p>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={copy}
+                            className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[#141414] hover:bg-[#1a1a1a] border border-solid border-[#262626] px-5 py-3 transition-colors"
+                        >
+                            <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[#a1a1a1]">{INSTALL_CMD}</code>
+                            <span className="shrink-0 text-[#8a8a8a]">
+                                {copied ? <Ico d={I.check} size={16} className="text-[#3ecf72]" /> : <Ico d={I.copy} size={16} />}
+                            </span>
+                        </button>
+                    </div>
+                </Reveal>
+            </Container>
+        </section>
+    );
+};
+
+/* ================================================================== */
+/* footer                                                              */
+/* ================================================================== */
+
+// Light / dark switch (Docusaurus color mode). The new-site pages are dark-only for now,
+// so this mainly affects docs, blog and the pages not yet redesigned.
+const ThemeSwitch = () => {
+    const { colorMode, setColorMode } = useColorMode();
+    const opts: { mode: "light" | "dark"; label: string; d: string }[] = [
+        { mode: "light", label: "Light theme", d: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" },
+        { mode: "dark", label: "Dark theme", d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8" },
+    ];
+    return (
+        <div role="radiogroup" aria-label="Theme" className="mt-6 inline-flex rounded-full border border-solid border-[#262626] p-1 gap-1">
+            {opts.map((o) => {
+                const on = colorMode === o.mode;
+                return (
+                    <button
+                        key={o.label}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        aria-label={o.label}
+                        title={o.label}
+                        onClick={() => setColorMode(o.mode)}
+                        className={clsx(
+                            "cursor-pointer border-0 rounded-full w-8 h-8 flex items-center justify-center transition-colors",
+                            on ? "bg-[#262626] text-[#ededed]" : "bg-transparent text-[#6b6b6b] hover:text-[#ededed]",
+                        )}
+                    >
+                        <Ico d={o.d} size={15} />
+                    </button>
+                );
+            })}
+        </div>
+    );
+};
+
+export const Footer = ({ solid = false }: { solid?: boolean }) => {
+    const socialLabels = ["GitHub", "Discord", "Reddit", "X", "LinkedIn"];
+    return (
+        <footer className={clsx("relative overflow-hidden", solid && "bg-black text-[#ededed] pt-20")}>
+            <Container className="grid grid-cols-2 landing-md:grid-cols-[268px_repeat(5,1fr)] gap-10 pb-16">
+                <div className="col-span-2 landing-md:col-span-1">
+                    <Link to="/" className="flex items-center gap-2 !text-[#ededed]">
+                        <Logo size={32} />
+                        <span className="text-[24px] font-semibold tracking-tight">OpenPanel</span>
+                    </Link>
+                    <div className="mt-6 flex items-center gap-4">
+                        {socialLinks.map(({ icon: SocialIcon, href }, i) => (
+                            <a
+                                key={href}
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={socialLabels[i]}
+                                className={clsx(s.fill, "inline-flex w-[18px] h-[18px] !text-[#a1a1a1] hover:!text-white transition-colors")}
+                            >
+                                <SocialIcon />
+                            </a>
+                        ))}
+                    </div>
+                    <ThemeSwitch />
+                </div>
+                {FOOTER.map((col) => (
+                    <div key={col.title}>
+                        <div className="text-[13px] text-[#ededed] mb-5">{col.title}</div>
+                        <ul className="list-none m-0 p-0 flex flex-col gap-3">
+                            {col.links.map(([label, to]) => (
+                                <li key={label}>
+                                    <Link to={to} className="text-[13px] !text-[#a1a1a1] hover:!text-white">
+                                        {label}
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
+            </Container>
+            <Container>
+                {/* Ask AI strip: hidden for now, remove "hidden" to bring it back */}
+                <div className="hidden flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-6 border-0 border-t border-solid border-[#1c1c1c]">
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                        <span className="text-[13px] text-[#ededed]">Ask AI about OpenPanel</span>
+                        {AI_PROVIDERS.map(({ label, href, icon: AiIcon }) => (
+                            <a
+                                key={label}
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer nofollow"
+                                className="inline-flex items-center gap-1.5 text-[13px] !text-[#a1a1a1] hover:!text-white transition-colors"
+                            >
+                                <AiIcon className="w-3.5 h-3.5" />
+                                {label}
+                            </a>
+                        ))}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#8a8a8a]">
+                        <span>For agents:</span>
+                        {AI_AGENT_LINKS.map((l) => (
+                            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] !text-[#a1a1a1] hover:!text-white">
+                                {l.label}
+                            </a>
+                        ))}
+                    </div>
+                </div>
+            </Container>
+            <Container>
+                <div className="flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 pt-6 pb-10 border-0 border-t border-solid border-[#1c1c1c]">
+                    <div className="flex flex-wrap gap-x-6 gap-y-2">
+                        {secondaryMenuItems.map((m) => (
+                            <a key={m.label} href={m.href} className="text-[12px] !text-[#8a8a8a] hover:!text-white transition-colors">
+                                {m.label}
+                            </a>
+                        ))}
+                    </div>
+                    <span className="text-[12px] text-[#8a8a8a] inline-flex items-center gap-1">
+                        © 2023 - {new Date().getFullYear()} OpenPanel, LLC · made with
+                        <HeartOutlinedIcon className="text-[#e5484d] inline w-3.5 h-3.5" />
+                        in Serbia
+                    </span>
+                </div>
+            </Container>
+        </footer>
+    );
+};
+
+
+/* ================================================================== */
+/* inner page building blocks                                          */
+/* ================================================================== */
+
+// Scan-line blocks behind inner page heroes (Strix style), drifting slowly left/right.
+const HERO_BLOCKS: { l: string; t: number; w: number; h: number; d: number; r?: boolean }[] = [
+    { l: "-2%", t: 70, w: 22, h: 90, d: 9 },
+    { l: "0%", t: 150, w: 16, h: 80, d: 7, r: true },
+    { l: "30%", t: 0, w: 22, h: 60, d: 8 },
+    { l: "44%", t: 120, w: 14, h: 120, d: 6, r: true },
+    { l: "61%", t: -20, w: 14, h: 70, d: 9 },
+    { l: "70%", t: 90, w: 32, h: 110, d: 7, r: true },
+    { l: "86%", t: 10, w: 16, h: 60, d: 8 },
+];
+
+export const HeroLines = () => (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden hidden landing-md:block">
+        <div className={s.density}>
+            {HERO_BLOCKS.map((b, i) => (
+                <div
+                    key={i}
+                    className={clsx(s.stripes, s.drift)}
+                    style={{
+                        left: b.l,
+                        top: b.t,
+                        width: `${b.w}%`,
+                        height: b.h,
+                        animationDuration: `${b.d}s`,
+                        animationDirection: b.r ? "alternate-reverse" : "alternate",
+                    }}
+                />
+            ))}
+        </div>
+    </div>
+);
+
+export const InnerHero = ({
+    crumb,
+    title,
+    text,
+    children,
+    note,
+}: {
+    crumb?: { label: string; to: string };
+    title: React.ReactNode;
+    text: React.ReactNode;
+    children?: React.ReactNode;
+    note?: React.ReactNode;
+}) => (
+    <section className="relative">
+        <HeroLines />
+        <Container className="relative pt-20 landing-lg:pt-24 pb-16 text-center flex flex-col items-center">
+            {crumb && (
+                <div className="mb-5 flex items-center gap-2 text-[13px] text-[#8a8a8a]">
+                    <Logo size={14} className="text-[#a1a1a1]" />
+                    <Link to={crumb.to} className="!text-[#8a8a8a] hover:!text-white">{crumb.label}</Link>
+                    <span>/</span>
+                    <span className="text-[#ededed]">{typeof title === "string" ? title : ""}</span>
+                </div>
+            )}
+            <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
+            <p className="mt-6 mb-0 max-w-[560px] text-[16.5px] leading-[26px] text-[#a1a1a1]">{text}</p>
+            {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
+            {note && <p className="mt-4 mb-0 text-[12px] text-[#8a8a8a]">{note}</p>}
+        </Container>
+    </section>
+);
+
+export const SectionTitle = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+    <h2 className={clsx(s.display, "text-[36px] landing-sm:text-[56px]", className)}>{children}</h2>
+);
+
+export const CheckList = ({ items, className }: { items: React.ReactNode[]; className?: string }) => (
+    <ul className={clsx("list-none m-0 p-0", className)}>
+        {items.map((it, i) => (
+            <li key={i} className="flex items-start gap-3 border-0 border-t border-solid border-[#1c1c1c] py-4 text-[14.5px] text-[#d4d4d4]">
+                <span className="mt-0.5 text-[#8a8a8a]">
+                    <Ico d={I.check} size={16} />
+                </span>
+                <span>{it}</span>
+            </li>
+        ))}
+    </ul>
+);
+
+export const Faq = ({ items, className }: { items: { question: React.ReactNode; answer: React.ReactNode }[]; className?: string }) => {
+    const [open, setOpen] = useState<number | null>(null);
+    return (
+        <div className={className}>
+            {items.map((it, i) => {
+                const isOpen = open === i;
+                return (
+                    <div key={i} className="border-0 border-b border-solid border-[#1c1c1c]">
+                        <button
+                            type="button"
+                            onClick={() => setOpen(isOpen ? null : i)}
+                            aria-expanded={isOpen}
+                            className="w-full cursor-pointer bg-transparent border-0 px-0 py-5 flex items-center justify-between gap-6 text-left text-[16px] text-[#ededed]"
+                        >
+                            {it.question}
+                            <span className={clsx("shrink-0 w-8 h-8 rounded-full bg-[#1c1c1c] flex items-center justify-center text-[#ededed] transition-transform", isOpen && "rotate-45")}>
+                                <Ico d="M12 5v14M5 12h14" size={14} />
+                            </span>
+                        </button>
+                        <div className={clsx("grid transition-[grid-template-rows] duration-300", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                            <div className="overflow-hidden">
+                                <div className="pb-6 pr-14 text-[14.5px] leading-[24px] text-[#a1a1a1] [&_a]:!text-[#ededed] [&_a]:underline">{it.answer}</div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
+
+// Strix-style feature accordion: left list (auto-advances with a progress line), right visual.
+export const FeatureAccordion = ({
+    title,
+    text,
+    items,
+    interval = 7000,
+    reverse = false,
+}: {
+    title: React.ReactNode;
+    text: React.ReactNode;
+    items: { title: string; text: React.ReactNode; visual: React.ReactNode }[];
+    interval?: number;
+    reverse?: boolean;
+}) => {
+    const [active, setActive] = useState(0);
+    const [paused, setPaused] = useState(false);
+    useEffect(() => {
+        if (paused) return;
+        const t = setTimeout(() => setActive((a) => (a + 1) % items.length), interval);
+        return () => clearTimeout(t);
+    }, [active, paused, items.length, interval]);
+    return (
+        <section className="py-20 landing-lg:py-28">
+            <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
+                <div className={clsx(reverse && "landing-lg:order-2")}>
+                    <SectionTitle>{title}</SectionTitle>
+                    <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[#a1a1a1]">{text}</p>
+                    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+                        {items.map((it, i) => {
+                            const on = i === active;
+                            return (
+                                <button
+                                    key={it.title}
+                                    type="button"
+                                    onClick={() => setActive(i)}
+                                    className="relative block w-full text-left cursor-pointer bg-transparent border-0 border-t border-solid border-[#1c1c1c] px-0 py-5"
+                                >
+                                    {on && (
+                                        <span
+                                            key={`${active}-${paused}`}
+                                            className={clsx("absolute -top-px left-0 h-px w-full bg-[#ededed]", !paused && s.progress)}
+                                            style={{ animationDuration: `${interval}ms` }}
+                                        />
+                                    )}
+                                    <span className={clsx("block text-[17px] transition-colors", on ? "text-[#ededed]" : "text-[#8a8a8a]")}>{it.title}</span>
+                                    <span className={clsx("grid transition-[grid-template-rows] duration-300", on ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                                        <span className="overflow-hidden">
+                                            <span className="block pt-3 text-[14.5px] leading-[23px] text-[#a1a1a1]">{it.text}</span>
+                                        </span>
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+                <div className={clsx("relative min-w-0 overflow-hidden landing-lg:overflow-visible", reverse && "landing-lg:order-1")}>
+                    {items.map((it, i) => (
+                        <div
+                            key={it.title}
+                            className={clsx("transition-opacity duration-500", i === active ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0")}
+                        >
+                            {it.visual}
+                        </div>
+                    ))}
+                </div>
+            </Container>
+        </section>
+    );
+};
+
+// Card with a visual on top and copy below (Strix "trusted by" cards).
+export const VisualCard = ({ title, chips, text, children }: { title: string; chips?: string[]; text: React.ReactNode; children: React.ReactNode }) => (
+    <div className="rounded-lg bg-[#0a0a0a] p-6 flex flex-col">
+        <div className="text-[17px] text-[#ededed]">{title}</div>
+        <div className="flex-1 flex items-center justify-center min-h-[200px] py-8">{children}</div>
+        {chips && (
+            <div className="flex flex-wrap justify-center gap-2 mb-8">
+                {chips.map((c) => (
+                    <span key={c} className="rounded-full border border-solid border-[#2a2a2a] px-3.5 py-1.5 text-[13.5px] text-[#ededed]">
+                        {c}
+                    </span>
+                ))}
+            </div>
+        )}
+        <p className="m-0 max-w-[300px] text-[13.5px] leading-[20px] text-[#a1a1a1]">{text}</p>
+    </div>
+);
+
+// Centered closing CTA (Strix "Start with your code, app or API").
+export const CenterCta = ({ title, children }: { title: React.ReactNode; children: React.ReactNode }) => (
+    <section className="py-24 landing-lg:py-32">
+        <Container className="text-center flex flex-col items-center">
+            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] max-w-[900px]")}>{title}</h2>
+            <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>
+        </Container>
+    </section>
+);
+
+// Big install command bar with a copy button (homepage hero style).
+export const InstallBar = ({ className, event = "install_copy" }: { className?: string; event?: string }) => {
+    const { copied, copy } = useCopy(INSTALL_CMD, event);
+    return (
+        <div className={clsx("flex items-center w-[600px] max-w-full rounded-full border border-solid border-[#262626] bg-[#050505] pl-7 pr-1.5 py-1.5", className)}>
+            <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[15px] text-[#8a8a8a] font-mono">{INSTALL_CMD}</code>
+            <button
+                type="button"
+                onClick={copy}
+                className="shrink-0 cursor-pointer border-0 rounded-full bg-[#ededed] hover:bg-white text-black font-medium text-[15px] px-6 py-3.5"
+            >
+                {copied ? "Copied!" : "Copy command"}
+            </button>
+        </div>
+    );
+};
+
+// Row of big numbers with a label and a small note (community stats, features facts).
+export const StatRow = ({ items }: { items: { value: React.ReactNode; label: string; note?: string; to?: string }[] }) => (
+    <section className="py-10">
+        <Container>
+            <div className={clsx("grid grid-cols-2 border-0 border-t border-solid border-[#1c1c1c]", items.length === 3 ? "landing-md:grid-cols-3" : "landing-md:grid-cols-4")}>
+                {items.map((it, i) => {
+                    const inner = (
+                        <>
+                            <span className={clsx(s.display, "block text-[44px] landing-sm:text-[56px] text-[#ededed]")}>{it.value}</span>
+                            <span className="mt-3 block text-[14.5px] text-[#ededed]">{it.label}</span>
+                            {it.note && <span className="mt-1 block text-[13px] text-[#6b6b6b] group-hover:text-[#a1a1a1] transition-colors">{it.note}</span>}
+                        </>
+                    );
+                    const cls = clsx(
+                        "group block pt-8 pb-2 pr-6 !no-underline",
+                        i > 0 && "landing-md:pl-8 landing-md:border-0 landing-md:border-l landing-md:border-solid landing-md:border-[#1c1c1c]",
+                        i % 2 === 1 && "pl-6 border-0 border-l border-solid border-[#1c1c1c] landing-md:pl-8",
+                        i >= 2 && "mt-8 landing-md:mt-0",
+                    );
+                    return it.to ? (
+                        <Link key={it.label} to={it.to} className={cls}>
+                            {inner}
+                        </Link>
+                    ) : (
+                        <div key={it.label} className={cls}>
+                            {inner}
+                        </div>
+                    );
+                })}
+            </div>
+        </Container>
+    </section>
+);
+
+/* ================================================================== */
+/* page shell: layout + header + footer for every new-site page        */
+/* ================================================================== */
+
+export const PageShell = ({
+    title,
+    description,
+    image = "/img/og/index.png",
+    activePage = "index",
+    children,
+    tryIt = true,
+}: {
+    title: string;
+    description: string;
+    image?: string;
+    activePage?: string;
+    children: React.ReactNode;
+    tryIt?: boolean;
+}) => (
+    <CommonLayout description={description} image={image}>
+        <Head>
+            <html data-active-page={activePage} />
+            <title>{title}</title>
+            <meta property="og:title" content={title} />
+            <meta property="og:image:width" content="1200" />
+            <meta property="og:image:height" content="630" />
+            <meta property="og:image:type" content="image/png" />
+        </Head>
+        <div className={s.page}>
+            <Header />
+            {children}
+            {tryIt && <FinalCta />}
+            <Footer />
+        </div>
+    </CommonLayout>
+);

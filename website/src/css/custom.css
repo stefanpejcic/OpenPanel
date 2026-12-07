@@ -211,13 +211,34 @@ html.docs-wrapper {
 }
 
 [data-theme="dark"] {
-    --tutorial-card-bg: #252527;
-    --tutorial-card-bg-hover: #2c2e33;
-    --ifm-font-color-base: #f6f6f9;
-    --docusaurus-highlighted-code-line-bg: #303450;
-    --browser-window-bezel-color: #292d3e;
-    --browser-window-bezel-color-accent: #4e5264;
-    --tutorial-toc-bg-color: #27272a;
+    /* new site color scheme */
+    --ifm-background-color: #000;
+    --ifm-background-surface-color: #0a0a0a;
+    --ifm-navbar-background-color: rgba(0, 0, 0, 0.8);
+    --ifm-footer-background-color: #000;
+    --ifm-color-emphasis-200: #1c1c1c;
+    --ifm-color-emphasis-300: #262626;
+    --ifm-toc-border-color: #1c1c1c;
+    --ifm-hr-border-color: #1c1c1c;
+    --ifm-table-border-color: #1c1c1c;
+    --ifm-code-background: #141414;
+    --prism-background-color: #0a0a0a;
+    --ifm-menu-color-background-active: #141414;
+    --ifm-menu-color-background-hover: #0f0f0f;
+    --ifm-color-primary: #ededed;
+    --ifm-color-primary-dark: #d4d4d4;
+    --ifm-color-primary-darker: #c4c4c4;
+    --ifm-color-primary-darkest: #a1a1a1;
+    --ifm-color-primary-light: #f5f5f5;
+    --ifm-color-primary-lighter: #fafafa;
+    --ifm-color-primary-lightest: #ffffff;
+    --tutorial-card-bg: #0a0a0a;
+    --tutorial-card-bg-hover: #141414;
+    --ifm-font-color-base: #ededed;
+    --docusaurus-highlighted-code-line-bg: #1c1c1c;
+    --browser-window-bezel-color: #141414;
+    --browser-window-bezel-color-accent: #333333;
+    --tutorial-toc-bg-color: #0a0a0a;
     --tutorial-toc-text-color: #ebedf0;
     --tutorial-toc-text-color-dark: #f1f1f1;
     --tutorial-toc-text-color-light: #dddee0;
@@ -750,7 +771,7 @@ html[data-customized="true"]
 html[data-theme="dark"]:not([data-customized="true"])
     #__docusaurus
     footer.refine-footer {
-    background-color: #272729;
+    background-color: #000;
 }
 
 html[data-customized="true"] #__docusaurus .navbar-theme-toggle {
@@ -767,7 +788,7 @@ html[data-theme="dark"][data-customized="true"] {
 }
 
 html[data-theme="dark"]:not([data-customized="true"]) #__docusaurus .navbar {
-    @apply border-0 border-b border-solid border-b-[#2A2A42] border-opacity-80 bg-[#272729] bg-opacity-80;
+    @apply border-0 border-b border-solid border-b-[#1c1c1c] border-opacity-80 bg-black bg-opacity-80;
 }
 
 html:not([data-theme="dark"]):not([data-customized="true"])
@@ -1217,4 +1238,15 @@ a[class~="bg-refine-blue"]:hover {
 }
 html[data-theme="dark"] a[class~="dark:bg-refine-cyan-alt"]:hover {
     color: rgb(var(--color-gray-900));
+}
+
+
+/* new scheme: links in dark docs/blog content are white, so underline them */
+html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]) {
+    text-decoration: underline;
+    text-decoration-color: #555;
+    text-underline-offset: 3px;
+}
+html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]):hover {
+    text-decoration-color: #ededed;
 }
