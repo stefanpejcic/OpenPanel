@@ -95,6 +95,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 			{Href: "/mysql/users", Label: "Users", Active: path == "/mysql/users"},
 		}
 		links = add(links, "phpmyadmin", "/mysql/phpmyadmin", "phpMyAdmin", path == "/mysql/phpmyadmin", "_blank")
+		links = add(links, "gavran", "/mysql/gavran", "Gavran", path == "/mysql/gavran", "_blank")
 		links = append(links,
 			NavLink{Href: "/mysql/wizard", Label: "Database wizard", Active: path == "/mysql/wizard"},
 			NavLink{Href: "/mysql/new", Label: "Create database", Active: path == "/mysql/new"},
@@ -117,6 +118,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 			{Href: "/postgresql", Label: "Databases", Active: path == "/postgresql"},
 			{Href: "/postgresql/users", Label: "Users", Active: path == "/postgresql/users"},
 		}
+		links = add(links, "gavran", "/postgresql/gavran", "Gavran", path == "/postgresql/gavran", "_blank")
 		links = append(links,
 			NavLink{Href: "/postgresql/wizard", Label: "Database wizard", Active: path == "/postgresql/wizard"},
 			NavLink{Href: "/postgresql/new", Label: "Create database", Active: path == "/postgresql/new"},

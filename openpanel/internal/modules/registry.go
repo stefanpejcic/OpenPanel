@@ -31,6 +31,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/fixpermissions"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/flarum"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/ftp"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/gavran"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/git"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/goaccess"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/imunifyav"
@@ -130,6 +131,7 @@ var configured = map[string]Registrar{
 	},
 	"malware_scan": func(mux *http.ServeMux, a *appctx.App) { malwarescan.Register(mux, a); malwarescan.RegisterAPI(mux, a) },
 	"imunifyav":    imunifyav.Register,
+	"gavran":       gavran.Register,
 	"trash":        func(mux *http.ServeMux, a *appctx.App) { trash.Register(mux, a); trash.RegisterAPI(mux, a) },
 	"ftp":          func(mux *http.ServeMux, a *appctx.App) { ftp.Register(mux, a); ftp.RegisterAPI(mux, a) },
 	"backup_wizard": func(mux *http.ServeMux, a *appctx.App) {
