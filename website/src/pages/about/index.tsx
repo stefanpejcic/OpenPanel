@@ -8,6 +8,7 @@ import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { HeaderDiscordIcon } from "@site/src/refine-theme/icons/header-discord";
 import { FooterGithubIcon } from "@site/src/refine-theme/icons/footer-github";
 import { team } from "../../assets/team";
+import contributorsData from "../../assets/contributors.json";
 import { inProgress, plannedFeatures } from "../../assets/roadmap";
 import { WizardsIcon } from "@site/src/components/landing/icons";
 
@@ -386,6 +387,40 @@ const About: React.FC = () => {
                             ))}
                         </div>
                     </section>
+
+                    {contributorsData.contributors.length > 0 && (
+                        <section className="flex flex-col gap-6">
+                            <div className="flex flex-col gap-2">
+                                <h2 className={h2}>Built by the community</h2>
+                                <p className={lead}>
+                                    {contributorsData.contributors.length} people have sent code, fixes or translations to OpenPanel. Thank you.
+                                </p>
+                            </div>
+                            <ul className="m-0 p-0 list-none flex flex-wrap gap-2.5">
+                                {contributorsData.contributors.map((c) => (
+                                    <li key={c.login}>
+                                        <Link
+                                            to={c.url}
+                                            title={`${c.login} · ${c.contributions} contribution${c.contributions === 1 ? "" : "s"}`}
+                                            className="block rounded-full ring-2 ring-transparent hover:ring-refine-blue dark:hover:ring-refine-cyan-alt transition"
+                                        >
+                                            <img
+                                                src={`${c.avatar}${c.avatar.includes("?") ? "&" : "?"}s=96`}
+                                                alt={c.login}
+                                                width={48}
+                                                height={48}
+                                                loading="lazy"
+                                                className="w-12 h-12 rounded-full bg-gray-100 dark:bg-gray-800"
+                                            />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                            <Link to={`${GITHUB}/blob/main/CONTRIBUTING.md`} className={clsx("self-start text-sm font-semibold", link)}>
+                                Become a contributor →
+                            </Link>
+                        </section>
+                    )}
 
                     <section className={clsx(card, "flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between sm:!p-8")}>
                         <div className="flex flex-col gap-1">

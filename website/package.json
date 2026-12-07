@@ -13,7 +13,8 @@
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "serve": "docusaurus serve",
-    "clear": "docusaurus clear"
+    "clear": "docusaurus clear",
+    "contributors": "node scripts/generate-contributors.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

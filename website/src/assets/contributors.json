@@ -1,0 +1,404 @@
+{
+  "generatedAt": "2026-12-07",
+  "contributors": [
+    {
+      "login": "stefanpejcic",
+      "avatar": "https://avatars.githubusercontent.com/u/6408320?v=4",
+      "url": "https://github.com/stefanpejcic",
+      "contributions": 17960,
+      "repos": [
+        "OpenPanel",
+        "openadmin",
+        "openpanel-translations",
+        "opencli",
+        "openpanel-configuration"
+      ]
+    },
+    {
+      "login": "radovanjecmenica",
+      "avatar": "https://avatars.githubusercontent.com/u/147708271?v=4",
+      "url": "https://github.com/radovanjecmenica",
+      "contributions": 439,
+      "repos": [
+        "OpenPanel",
+        "openadmin",
+        "opencli",
+        "openpanel-configuration"
+      ]
+    },
+    {
+      "login": "caesarmind",
+      "avatar": "https://avatars.githubusercontent.com/u/18045554?v=4",
+      "url": "https://github.com/caesarmind",
+      "contributions": 417,
+      "repos": [
+        "OpenPanel",
+        "openadmin",
+        "opencli",
+        "openpanel-configuration"
+      ]
+    },
+    {
+      "login": "p3t4rc",
+      "avatar": "https://avatars.githubusercontent.com/u/147734357?v=4",
+      "url": "https://github.com/p3t4rc",
+      "contributions": 216,
+      "repos": [
+        "OpenPanel",
+        "openpanel-translations",
+        "opencli"
+      ]
+    },
+    {
+      "login": "f1lk3",
+      "avatar": "https://avatars.githubusercontent.com/u/152178979?v=4",
+      "url": "https://github.com/f1lk3",
+      "contributions": 186,
+      "repos": [
+        "OpenPanel",
+        "opencli"
+      ]
+    },
+    {
+      "login": "smetsliam",
+      "avatar": "https://avatars.githubusercontent.com/u/175555878?v=4",
+      "url": "https://github.com/smetsliam",
+      "contributions": 24,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "X-Vlad",
+      "avatar": "https://avatars.githubusercontent.com/u/6319920?v=4",
+      "url": "https://github.com/X-Vlad",
+      "contributions": 9,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "lazarunl",
+      "avatar": "https://avatars.githubusercontent.com/u/286703702?v=4",
+      "url": "https://github.com/lazarunl",
+      "contributions": 7,
+      "repos": [
+        "OpenPanel",
+        "opencli"
+      ]
+    },
+    {
+      "login": "MrErikCodes",
+      "avatar": "https://avatars.githubusercontent.com/u/44114242?v=4",
+      "url": "https://github.com/MrErikCodes",
+      "contributions": 6,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "dsoundmn",
+      "avatar": "https://avatars.githubusercontent.com/u/1131489?v=4",
+      "url": "https://github.com/dsoundmn",
+      "contributions": 4,
+      "repos": [
+        "OpenPanel",
+        "opencli"
+      ]
+    },
+    {
+      "login": "extremeshok",
+      "avatar": "https://avatars.githubusercontent.com/u/5957328?v=4",
+      "url": "https://github.com/extremeshok",
+      "contributions": 3,
+      "repos": [
+        "OpenPanel",
+        "opencli"
+      ]
+    },
+    {
+      "login": "JouanDeag",
+      "avatar": "https://avatars.githubusercontent.com/u/61161558?v=4",
+      "url": "https://github.com/JouanDeag",
+      "contributions": 3,
+      "repos": [
+        "OpenPanel",
+        "openpanel-translations",
+        "openpanel-configuration"
+      ]
+    },
+    {
+      "login": "KennyBZA",
+      "avatar": "https://avatars.githubusercontent.com/u/3846855?v=4",
+      "url": "https://github.com/KennyBZA",
+      "contributions": 3,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "nebstudio",
+      "avatar": "https://avatars.githubusercontent.com/u/60005228?v=4",
+      "url": "https://github.com/nebstudio",
+      "contributions": 3,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "nimdassdev",
+      "avatar": "https://avatars.githubusercontent.com/u/10478266?v=4",
+      "url": "https://github.com/nimdassdev",
+      "contributions": 3,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "castricop",
+      "avatar": "https://avatars.githubusercontent.com/u/139583031?v=4",
+      "url": "https://github.com/castricop",
+      "contributions": 2,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "frussane",
+      "avatar": "https://avatars.githubusercontent.com/u/16597335?v=4",
+      "url": "https://github.com/frussane",
+      "contributions": 2,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "hasnainali9",
+      "avatar": "https://avatars.githubusercontent.com/u/61244281?v=4",
+      "url": "https://github.com/hasnainali9",
+      "contributions": 2,
+      "repos": [
+        "openpanel-translations",
+        "opencli"
+      ]
+    },
+    {
+      "login": "inak1205",
+      "avatar": "https://avatars.githubusercontent.com/u/7804536?v=4",
+      "url": "https://github.com/inak1205",
+      "contributions": 2,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "justiceakorede",
+      "avatar": "https://avatars.githubusercontent.com/u/74359650?v=4",
+      "url": "https://github.com/justiceakorede",
+      "contributions": 2,
+      "repos": [
+        "OpenPanel",
+        "opencli"
+      ]
+    },
+    {
+      "login": "kess78",
+      "avatar": "https://avatars.githubusercontent.com/u/46758030?v=4",
+      "url": "https://github.com/kess78",
+      "contributions": 2,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "mendozal",
+      "avatar": "https://avatars.githubusercontent.com/u/4621970?v=4",
+      "url": "https://github.com/mendozal",
+      "contributions": 2,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "MihailF4",
+      "avatar": "https://avatars.githubusercontent.com/u/179114266?v=4",
+      "url": "https://github.com/MihailF4",
+      "contributions": 2,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "slavaolesik",
+      "avatar": "https://avatars.githubusercontent.com/u/8694853?v=4",
+      "url": "https://github.com/slavaolesik",
+      "contributions": 2,
+      "repos": [
+        "OpenPanel",
+        "openpanel-configuration"
+      ]
+    },
+    {
+      "login": "bounkirdni-2025",
+      "avatar": "https://avatars.githubusercontent.com/u/228050635?v=4",
+      "url": "https://github.com/bounkirdni-2025",
+      "contributions": 1,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "CorwinDev",
+      "avatar": "https://avatars.githubusercontent.com/u/88144943?v=4",
+      "url": "https://github.com/CorwinDev",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "dabonzo",
+      "avatar": "https://avatars.githubusercontent.com/u/6929055?v=4",
+      "url": "https://github.com/dabonzo",
+      "contributions": 1,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "damiencal",
+      "avatar": "https://avatars.githubusercontent.com/u/2505223?v=4",
+      "url": "https://github.com/damiencal",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "fefezey",
+      "avatar": "https://avatars.githubusercontent.com/u/222704987?v=4",
+      "url": "https://github.com/fefezey",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "germebl",
+      "avatar": "https://avatars.githubusercontent.com/u/129985242?v=4",
+      "url": "https://github.com/germebl",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "itecsa-dev",
+      "avatar": "https://avatars.githubusercontent.com/u/202676541?v=4",
+      "url": "https://github.com/itecsa-dev",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "madeITBelgium",
+      "avatar": "https://avatars.githubusercontent.com/u/20304892?v=4",
+      "url": "https://github.com/madeITBelgium",
+      "contributions": 1,
+      "repos": [
+        "openpanel-configuration"
+      ]
+    },
+    {
+      "login": "mgsmeris",
+      "avatar": "https://avatars.githubusercontent.com/u/6105815?v=4",
+      "url": "https://github.com/mgsmeris",
+      "contributions": 1,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "micwonder",
+      "avatar": "https://avatars.githubusercontent.com/u/130264564?v=4",
+      "url": "https://github.com/micwonder",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "mmhospedagem",
+      "avatar": "https://avatars.githubusercontent.com/u/11893565?v=4",
+      "url": "https://github.com/mmhospedagem",
+      "contributions": 1,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "omaromairi",
+      "avatar": "https://avatars.githubusercontent.com/u/196482851?v=4",
+      "url": "https://github.com/omaromairi",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "raztor",
+      "avatar": "https://avatars.githubusercontent.com/u/71042858?v=4",
+      "url": "https://github.com/raztor",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "SadeepaThilakarathna",
+      "avatar": "https://avatars.githubusercontent.com/u/17681366?v=4",
+      "url": "https://github.com/SadeepaThilakarathna",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "scasal5",
+      "avatar": "https://avatars.githubusercontent.com/u/77444767?v=4",
+      "url": "https://github.com/scasal5",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    },
+    {
+      "login": "slaweally",
+      "avatar": "https://avatars.githubusercontent.com/u/184173055?v=4",
+      "url": "https://github.com/slaweally",
+      "contributions": 1,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "theanupambista",
+      "avatar": "https://avatars.githubusercontent.com/u/83806461?v=4",
+      "url": "https://github.com/theanupambista",
+      "contributions": 1,
+      "repos": [
+        "openpanel-translations"
+      ]
+    },
+    {
+      "login": "yasershahi",
+      "avatar": "https://avatars.githubusercontent.com/u/61106110?v=4",
+      "url": "https://github.com/yasershahi",
+      "contributions": 1,
+      "repos": [
+        "OpenPanel"
+      ]
+    }
+  ]
+}
