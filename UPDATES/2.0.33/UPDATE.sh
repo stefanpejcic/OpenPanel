@@ -195,3 +195,20 @@ PY
         rm -f "$tmp"
     fi
 fi
+
+# mail.<domain> gets its own certificate so mail apps that connect to it don't get a name mismatch, served by SNI in Dovecot and Postfix (#1432)
+# opencli email-sni sync adds the Caddy import, a site for every domain whose mail. resolves here, and the Dovecot/Postfix config once Caddy has the certificates
+CRON_FILE=/etc/cron.d/openpanel
+if [ -f "$CRON_FILE" ] && ! grep -q "opencli email-sni" "$CRON_FILE"; then
+    # in place, the file keeps its mode (cron ignores a group or world writable one)
+    printf '%s\n' '45 */4 * * * root /usr/local/bin/opencli email-sni sync --quiet && echo "$(date) Synced mail.<domain> certificates for the mailserver" >> /var/log/openpanel/admin/cron.log' >> "$CRON_FILE"
+    echo "Added the opencli email-sni cron job to $CRON_FILE"
+fi
+if opencli email-sni list >/dev/null 2>&1; then
+    # every domain gets a DNS check and new certificates are waited for, so it runs on its own and at most 20 new domains go per run
+    mkdir -p /var/log/openpanel/admin
+    nohup opencli email-sni sync >/var/log/openpanel/admin/email-sni.log 2>&1 </dev/null &
+    echo "Setting up mail.<domain> certificates in the background, see /var/log/openpanel/admin/email-sni.log"
+else
+    echo "opencli has no email-sni command yet, mail.<domain> certificates are set up by the cron job once it's updated."
+fi
