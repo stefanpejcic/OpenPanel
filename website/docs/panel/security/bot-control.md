@@ -12,6 +12,9 @@ The page is available when the `bot_control` feature is enabled on your hosting 
 
 ## Policies
 
+![AI & bot control page explaining the Allow, Rate-limit and Block policies, with a policy dropdown and a Who's hitting me button for each domain](/img/openpanel-screenshots/security/bot-control-list.png#gh-light-mode-only)
+![AI & bot control page explaining the Allow, Rate-limit and Block policies, with a policy dropdown and a Who's hitting me button for each domain](/img/openpanel-screenshots/security/bot-control-list_dark.png#gh-dark-mode-only)
+
 The page lists your domains with their current policy. Pick one of three for each domain:
 
 | Policy | What AI crawlers get |
@@ -24,7 +27,12 @@ The change is applied right away. If the web server rejects it, nothing is chang
 
 ## Who's hitting me
 
-Click a domain to open its report, for the last hour, 24 hours or 7 days. It's built from the domain's access log and shows:
+Click a domain or **Who's hitting me** to open its report, for the last hour, 24 hours or 7 days.
+
+![Who's hitting me report for example.com with total requests, AI crawler hits, blocked or throttled hits, and the top bots, networks and URLs](/img/openpanel-screenshots/security/bot-control-report.png#gh-light-mode-only)
+![Who's hitting me report for example.com with total requests, AI crawler hits, blocked or throttled hits, and the top bots, networks and URLs](/img/openpanel-screenshots/security/bot-control-report_dark.png#gh-dark-mode-only)
+
+The report is built from the domain's access log and shows:
 
 - **Total requests**, **AI crawler & scraper hits** and **AI crawlers blocked / throttled** (403 or 429 sent to an AI crawler). If other visitors also got 403 or 429, a note shows how many: those come from the site's per-IP rate limit or the WAF, not from bot control.
 - **Top bots & user-agents** with the operator, category, hits and blocked hits.

@@ -46,6 +46,13 @@ const DOMAINS = {
   'tests.openpanel.org': 'example.com',
   // test server domain, for pages shot there with PANEL_URL
   'example.test.rs': 'example.com',
+  // local test VM domains and account, for pages shot there with PANEL_URL
+  'sub.cetest1.com': 'blog.example.com',
+  'cetest1.com': 'example.com',
+  ceuser1: 'john',
+  // the VM's crawler traffic came from localhost
+  '127.0.0.0/24': '203.0.113.0/24',
+  'OpenPanel latest': 'OpenPanel 2.0.33',
   'aliasexample@': 'sales@',
   'something@gmail.com': 'team@example.org',
   'test1@': 'john@',
@@ -195,6 +202,21 @@ const mysqlFixtures = async page => {
       if (sizeCell && sizeCell.style.display !== 'none') sizeCell.textContent = size;
     });
   });
+};
+
+// menu style comes from the menu_style cookie, which the server reads, so set it and reload; cleared again so later shots get the default
+const menuStyle = style => async page => {
+  await page.context().addCookies([{ name: 'menu_style', value: style, url: page.url() }]);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(800);
+  await page.context().clearCookies({ name: 'menu_style' });
+};
+
+// the wizard loads each tab's data with fetch, wait for its loading line to go away
+const wizardTab = name => async page => {
+  if (name !== 'extensions') await page.locator(`main button[role=tab]:has-text("${name[0].toUpperCase() + name.slice(1)}")`).first().click();
+  await page.waitForFunction(() => ![...document.querySelectorAll('main p')].some(p => p.offsetParent && /Loading\.\.\./.test(p.textContent)), null, { timeout: 30000 });
+  await page.waitForTimeout(600);
 };
 
 // rows selected with the bulk actions bar open under the table, optionally on an action's confirm step
@@ -1400,6 +1422,15 @@ export const pages = {
       quarantineAction('delete', 'Delete', 'Quarantined file about to be deleted, its path crossed out in red with the Delete permanently and Cancel buttons in its row'),
     ],
   },
+  // the PHP wizard is newer than the demo: PANEL_URL=https://host:2083 node shoot.mjs php/wizard
+  'php/wizard': {
+    url: '/php/wizard?v=8.5',
+    shots: [
+      { name: 'extensions', alt: 'PHP wizard with the list of PHP versions on the left and PHP 8.5 open on the Extensions tab', prepare: wizardTab('extensions'), crop: { content: 'main', maxHeight: 1150 }, viewportWidth: 1280 },
+      { name: 'options', alt: 'Options tab of the PHP wizard with memory_limit, upload and time limits, and the display_errors and log_errors switches', prepare: wizardTab('options'), crop: 'content', viewportWidth: 1280, viewportHeight: 2000 },
+      { name: 'domains', alt: 'Domains tab of the PHP wizard listing the domains on PHP 8.5, each with a version dropdown and a Move button', prepare: wizardTab('domains'), crop: 'content', viewportWidth: 1280 },
+    ],
+  },
   // bulk actions are new in 2.0.12, until the demo has them: PANEL_URL=https://host:2083 node shoot.mjs php/domains
   'php/domains': {
     url: '/php/domains',
@@ -1851,6 +1882,31 @@ export const pages = {
         viewportHeight: 820,
         prepare: aiDrawer(AI_CHAT, true),
         crop: { from: '#ai-assistant-drawer .ai-drawer-head', to: '#ai-assistant-about', clamp: false, pad: 1 },
+      },
+    ],
+  },
+  // shot on a test server with crawler traffic in the access logs: PANEL_URL=https://host:2083 node shoot.mjs security/bot-control
+  'security/bot-control': {
+    url: '/server/bot-control',
+    shots: [
+      { name: 'list', alt: 'AI & bot control page explaining the Allow, Rate-limit and Block policies, with a policy dropdown and a Who\'s hitting me button for each domain', crop: 'content' },
+      { name: 'report', url: '/server/bot-control/cetest1.com', alt: 'Who\'s hitting me report for example.com with total requests, AI crawler hits, blocked or throttled hits, and the top bots, networks and URLs', crop: 'content' },
+    ],
+  },
+  'dashboard/menu-style': {
+    url: '/mysql',
+    shots: [
+      { name: 'modern', alt: 'Modern menu: one sidebar link per area, with the MySQL pages as tabs at the top of the page', before: menuStyle('modern'), viewportHeight: 760 },
+      { name: 'classic', alt: 'Classic menu: the MySQL section expanded in the sidebar with Databases, Users, Database wizard and the other pages', before: menuStyle('classic'), viewportHeight: 760 },
+      {
+        name: 'toggle',
+        alt: 'Profile menu open at the bottom of the sidebar with the Menu style switch for Classic and Modern',
+        prepare: async page => {
+          await page.evaluate(() => { window.Alpine.$data(document.getElementById('popup-menu').parentElement).isOpen = true; });
+          await page.waitForTimeout(400);
+        },
+        crop: { from: '#popup-menu [role=menu]', to: '[data-sidebar=footer]', pad: 4, clamp: false },
+        viewportHeight: 760,
       },
     ],
   },
