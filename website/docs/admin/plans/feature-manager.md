@@ -51,7 +51,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | Switch WebServer | `/containers/webserver` | Enterprise | Users can switch the webserver used for their account from the user panel. |
 | Switch MySQL Type | `/containers/mysql` | Enterprise | Users can switch between MySQL, MariaDB and Percona for their account from the user panel. |
 | FTP accounts | `/ftp` | Enterprise | Users can create and manage FTP accounts. The FTP server must be configured separately. |
-| Webmail (Roundcube) | `/webmail` | Enterprise | Users can auto-login to webmail (Roundcube) for email accounts. The Roundcube service must be configured separately. |
+| Webmail | `/webmail` | Enterprise | Users can auto-login to webmail (Roundcube or Golub) for email accounts. The webmail service must be configured separately. |
 | Email accounts | `/emails` | Enterprise | Users can create and manage email accounts. The mail server must be configured separately. |
 | Email Deliverability | `/emails/deliverability` | Enterprise | Users can check SPF, DKIM and DMARC for their domains. |
 | Email Filters | `/emails/filter` | Enterprise | Users can configure filters and forwarders for their emails. |
@@ -111,6 +111,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | Coraza WAF | `/waf` | Enterprise | Coraza WAF is automatically enabled for new domains, and users can enable/disable protection per domain. |
 | File Manager | `/files` | Community | Users have access to the File Manager to manage website files (`/var/www/html/`). Disable this feature for 'Email-only' or 'DNS-only' plans. |
 | Trash | `/files.trash` | Enterprise | Users can view and manage the Trash folder. |
+| ImunifyAV | `/imunifyav` | Community | Users get ImunifyAV's own interface for their account and a summary of infected files and scans. Needs ImunifyAV installed from **OpenAdmin > Security > ImunifyAV**. |
 | ClamAV (Malware Scanner) | `/malware-scanner` | Enterprise | The ClamAV service is started and users can run scans against their files. |
 | Fix Permissions | `/fix-permissions` | Community | Users have access to the Fix Permissions tool to change owner and permissions for website files. |
 | Git | `/git` | Enterprise | Users can deploy websites from Git repositories: clone from GitHub, GitLab or Bitbucket, or push to repositories hosted on the server over HTTPS. |
@@ -140,6 +141,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | 2FA | `/account/2fa` | Community | Users can enable Two-Factor Authentication (2FA) for their account. |
 | Passkeys | `/account/passkeys` | Enterprise | Users can configure Passkeys for their account. |
 | Activity Log | `/account/activity` | Community | Users can browse all recorded actions for their account. |
+| AI & Bot Control | `/server/bot-control` | Enterprise | Users can allow, rate-limit or block AI crawlers per website and see the top bots, networks and URLs hitting it. |
 | IP Blocker | `/security/ip-blocker` | Enterprise | Users can block IP addresses from accessing their websites. |
 | API | `/api/login` | Enterprise | Users can use JWT tokens to perform panel actions via the API. |
 | MCP | `/account/mcp` | Enterprise | Users can use the MCP server to perform panel actions. |
@@ -172,6 +174,52 @@ Create two separate feature sets:
 * **Beginner Users Set**:
   Do **not** enable advanced features. Instead, allow access to a **PHP selector** with limited options. This keeps the UI simple and safe for users with minimal technical experience.
 
+### Example 3: WordPress hosting
+
+Create a feature set named **"WordPress"** for managed WordPress plans. Turn on what a WordPress site needs and leave the rest off:
+
+* **Domains**, **SSL**, **DNS** and **Domain Redirects**
+* **WordPress**, **AutoInstaller**, **File Manager** and **Backup Wizard**
+* **MySQL** and **phpMyAdmin**
+* **PHP** and **PHP Options**, without **PHP.INI Editor** and **PHP Extensions**
+* **Redis** for object caching, and **Varnish Caching** if you offer it
+* **Coraza WAF**, **AI & Bot Control** and **ClamAV (Malware Scanner)** or **ImunifyAV**
+
+Users see WP Manager, their domains and the few tools a site owner needs, and none of the Docker, application or database pages.
+
+### Example 4: Email-only plans
+
+For customers who host only their mail with you, create an **"Email only"** feature set with **Domains**, **DNS**, **Email accounts**, **Webmail**, **Email Aliases**, **Email Filters**, **Email Deliverability**, **Default Address**, **Address Importer**, **Address Exporter** and **Email Migration**.
+
+Leave out the website features (WordPress, AutoInstaller, PHP, MySQL, File Manager). Users can add their domain, set up mailboxes, move their old mail over with Email Migration and check SPF, DKIM and DMARC, without pages for websites they don't have.
+
+### Example 5: Developer plans
+
+Create a **"Developer"** feature set for users who deploy their own code:
+
+* **Git**, **Python Applications**, **NodeJS Applications**, **Ruby Applications**, **Java Applications** and **.NET Applications**
+* **Docker (Containers)**, **Web Terminal** and **Change Container Image Tag**
+* **PostgreSQL**, **MongoDB** and **Remote MySQL** next to **MySQL**
+* **Redis**, **Valkey**, **Elasticsearch** and **Opensearch**
+* **API** and **MCP**, so they can script their account or connect an AI agent to it
+
+Combine it with a hosting plan that has more CPU, memory and disk, since these users run long-lived processes.
+
+### Example 6: Keep risky tools for trusted users
+
+Some features let users change how their services run, and a mistake can take their sites down: **Edit VirtualHosts**, **Webserver Configuration**, **PHP.INI Editor**, **MySQL Configuration**, **PostgreSQL Configuration**, **Switch WebServer**, **Switch MySQL Type** and **Web Terminal**.
+
+Leave them out of the feature sets you give to new or untrusted customers, and keep them in a separate set for users you trust. If a user needs one of them later, move their hosting plan to the other feature set instead of editing the set everyone else uses.
+
+### Example 7: Upsell with an upgrade plan
+
+Give your cheapest plan a small feature set, for example without **Backups**, **Git**, **Coraza WAF** and **Email accounts**, and a bigger plan a feature set that has them. Then set the bigger plan as the [upgrade plan](/docs/panel/dashboard/upgrade/).
+
+Features that the user's plan doesn't have but the upgrade plan does are no longer hidden: they're shown greyed out with a lock icon in the menu and on the dashboard, and clicking one opens the **Upgrade now** page that compares the two plans. Upgrade plans are only available on the Enterprise edition.
+
+### Example 8: Try a new feature on one plan first
+
+To try a new feature before all your users get it, create a new feature set with the same features as the one your plan uses, turn the new feature on in it, and assign it to a test plan or a few users. When it works well for them, turn it on in your other feature sets too.
 
 ## Feature not showing?
 
