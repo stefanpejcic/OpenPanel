@@ -281,7 +281,7 @@ The install script is automatically tested against each distribution below:
 | AlmaLinux | 10 | 2026-12-07 09:33 UTC | ✅ Pass | 10m23s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
-| RockyLinux | 10 | 2026-12-06 10:01 UTC | ✅ Pass | 11m9s |  |
+| RockyLinux | 10 | 2026-12-07 10:53 UTC | ✅ Pass | 11m33s |  |
 | CentOS | 9.5 | | | |  |
 | CentOS | 10 | 2026-12-07 10:02 UTC | ✅ Pass | 9m11s |  |
 
