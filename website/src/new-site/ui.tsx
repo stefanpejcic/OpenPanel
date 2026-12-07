@@ -49,6 +49,8 @@ Docs: https://openpanel.com/docs/admin/intro/
 Full context for AI agents: https://openpanel.com/llms-full.txt`;
 export const REPO = "stefanpejcic/OpenPanel";
 // last known GitHub star count (2026-12-07), shown until/unless the live count loads
+// customer area (licences, invoices), same target as the old header's "Account" link
+export const LOGIN_URL = "https://my.openpanel.com/clientarea.php";
 export const STARS_FALLBACK = "788";
 
 
@@ -341,17 +343,17 @@ type NavItem =
     | { label: string; to: string }
     | { label: string; items: NavLink[]; side?: { title: string; links: NavLink[] }; cta: NavLink };
 
-// Simple, sales-first menu: the pages that sell (Enterprise, Pricing) are top-level links,
-// everything else sits in two text-only dropdowns.
+// Sales-first menu. Pricing before Enterprise (people look for the price first),
+// Resources groups the content pages; anchor texts use the terms people search for.
 export const NAV: NavItem[] = [
     {
         label: "Product",
         items: [
             { label: "Features", to: "/features/", desc: "Everything that's included, feature by feature." },
-            { label: "AI", to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
+            { label: "AI & MCP server", to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
+            { label: "Community Edition", to: "/community/", desc: "The free hosting panel for your own VPS." },
             { label: "Free Migration", to: "/migrations/", desc: "We move your accounts from cPanel, Plesk and more." },
             { label: "Mobile App", to: "/mobile/", desc: "Manage your servers from your phone." },
-            { label: "Changelog", to: "/docs/changelog/intro/", desc: "Every release, documented as it ships." },
         ],
         cta: { label: "Try Enterprise free for 30 days", to: "/trial" },
     },
@@ -361,27 +363,40 @@ export const NAV: NavItem[] = [
             { label: "For Hosting Providers", to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
             { label: "For Agencies", to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
             { label: "Billing Integrations", to: "/billing/", desc: "WHMCS, Blesta, FOSSBilling and more." },
+            { label: "NOC Partner Licences", to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
+            { label: "Resource Calculator", to: "/calculator/", desc: "Estimate hardware and licence cost." },
         ],
         side: {
             title: "Switch from",
             links: [
-                { label: "cPanel", to: "/cpanel-alternative/" },
-                { label: "Plesk", to: "/plesk-alternative/" },
-                { label: "DirectAdmin", to: "/directadmin-alternative/" },
-                { label: "CyberPanel", to: "/cyberpanel-alternative/" },
-                { label: "Enhance", to: "/enhance-alternative/" },
+                { label: "cPanel alternative", to: "/cpanel-alternative/" },
+                { label: "Plesk alternative", to: "/plesk-alternative/" },
+                { label: "DirectAdmin alternative", to: "/directadmin-alternative/" },
+                { label: "CyberPanel alternative", to: "/cyberpanel-alternative/" },
+                { label: "Enhance alternative", to: "/enhance-alternative/" },
             ],
         },
-        cta: { label: "Calculate your savings", to: "/calculator/" },
+        cta: { label: "Compare Community and Enterprise", to: "/pricing/#compare" },
     },
-    { label: "Enterprise", to: "/enterprise/" },
     { label: "Pricing", to: "/pricing/" },
+    { label: "Enterprise", to: "/enterprise/" },
     { label: "Docs", to: "/docs/" },
-    { label: "Blog", to: "/blog" },
+    {
+        label: "Resources",
+        items: [
+            { label: "Blog", to: "/blog", desc: "Guides and news about Linux hosting." },
+            { label: "How-to Guides", to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
+            { label: "Changelog", to: "/docs/changelog/intro/", desc: "Every release, documented as it ships." },
+            { label: "Roadmap", to: "/roadmap/", desc: "What we're building next." },
+            { label: "Discussions", to: "https://github.com/stefanpejcic/OpenPanel/discussions", desc: "Share ideas and upvote features." },
+        ],
+        cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
+    },
 ];
 
 const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> }) => {
     const [open, setOpen] = useState(false);
+    const panelId = `nav-${item.label.toLowerCase()}`;
     const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const show = () => {
         if (timer.current) clearTimeout(timer.current);
@@ -396,6 +411,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
+                aria-controls={panelId}
                 className={clsx(
                     "cursor-pointer bg-transparent border-0 p-0 flex items-center gap-1 text-[13.5px] transition-colors",
                     open ? "text-[#ededed]" : "text-[#a1a1a1] hover:text-[#ededed]",
@@ -407,6 +423,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                 </svg>
             </button>
             <div
+                id={panelId}
                 className={clsx(
                     "absolute top-full -left-5 pt-4 transition-[opacity,transform] duration-150",
                     open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none",
@@ -423,7 +440,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                             ))}
                         </div>
                         {item.side && (
-                            <div className="w-[180px] border-0 border-l border-solid border-[#1c1c1c] p-5">
+                            <div className="w-[220px] border-0 border-l border-solid border-[#1c1c1c] p-5">
                                 <div className="text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">{item.side.title}</div>
                                 <div className="flex flex-col gap-2.5">
                                     {item.side.links.map((l) => (
@@ -464,7 +481,7 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                             ))}
                             {item.side?.links.map((l) => (
                                 <Link key={l.to} to={l.to} onClick={onClose} className="text-[15px] !text-[#a1a1a1]">
-                                    {item.side!.title} {l.label}
+                                    {l.label}
                                 </Link>
                             ))}
                         </div>
@@ -475,10 +492,13 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                     </Link>
                 ),
             )}
-            <div className="flex gap-2">
-                <PrimaryBtn to="/trial">Get Started</PrimaryBtn>
+            <div className="flex flex-wrap gap-2">
+                <PrimaryBtn to="/trial">Start free trial</PrimaryBtn>
                 <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
             </div>
+            <a href={LOGIN_URL} className="text-[15px] !text-[#a1a1a1]">
+                Log in to your account &rarr;
+            </a>
         </Container>
     </div>
 );
@@ -561,7 +581,15 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
             className={clsx(
                 "sticky top-0 z-50 transition-colors duration-200",
                 "border-0 border-b border-solid",
-                scrolled || mobileOpen ? "bg-black/80 backdrop-blur-md border-[#1c1c1c]" : solid ? "bg-black border-transparent" : "bg-transparent border-transparent",
+                // no backdrop-blur while the mobile menu is open: backdrop-filter makes the header the
+                // containing block of the fixed menu panel, which then collapses to the header's height
+                mobileOpen
+                    ? "bg-black border-[#1c1c1c]"
+                    : scrolled
+                      ? "bg-black/80 backdrop-blur-md border-[#1c1c1c]"
+                      : solid
+                        ? "bg-black border-transparent"
+                        : "bg-transparent border-transparent",
             )}
         >
             <Container className="flex items-center h-[68px] gap-8">
@@ -569,7 +597,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                     <Logo size={28} />
                     <span className="text-[21px] font-semibold tracking-tight">OpenPanel</span>
                 </Link>
-                <nav className="hidden landing-md:flex items-center gap-7">
+                <nav aria-label="Main" className="hidden landing-md:flex items-center gap-7">
                     {NAV.map((item) =>
                         "items" in item ? (
                             <NavDropdown key={item.label} item={item} />
@@ -590,11 +618,14 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         <Ico d={I.github} size={16} />
                         {stars} <span className="text-[#f5c518]">★</span>
                     </a>
+                    <a href={LOGIN_URL} className="hidden landing-lg:block text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed]">
+                        Log in
+                    </a>
                     <Link to="/demo" className="hidden landing-sm:block text-[13.5px] font-medium !text-[#ededed]">
                         Live Demo
                     </Link>
-                    <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px]">
-                        Get Started
+                    <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap">
+                        Start free trial
                     </PrimaryBtn>
                     <button
                         type="button"
