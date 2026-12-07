@@ -322,6 +322,10 @@ opencli report
 Description: Generate a system report and send it to OpenPanel support team.
 Usage: opencli report [--public|--link|--upload] [--non-interactive] [--user <USERNAME>]
 ------------------------
+opencli security
+Description: One status report for every security layer on the server, read by the OpenAdmin Security center.
+Usage: opencli security status [--json]
+------------------------
 opencli sentinel
 Description: Check system services, traffic and resource usage, and log/send custom notifications on request.
 Usage: opencli sentinel [--startup] [--report] [--action=<name> --title=<title> --message=<msg> [--severity=<level>] [--details=<json> [--merge-key=<key>]] [--no-send]]
