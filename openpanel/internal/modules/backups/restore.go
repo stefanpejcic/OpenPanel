@@ -32,6 +32,12 @@ import (
 func restoreDump(ctx context.Context, userContext, engine, dbName string, dump io.Reader) error {
 	var argv []string
 	if engine == "postgres" {
+		// owner and grant lines for roles this server lacks are left out, a dump from another server restores without them like it did before ON_ERROR_STOP
+		roles, err := serverPgRoles(ctx, userContext)
+		if err != nil {
+			return &dropError{err}
+		}
+		dump = newPgRoleFilter(dump, func(role string) bool { return roles[role] })
 		safeDB := strings.ReplaceAll(dbName, `"`, `""`)
 		if _, err := postgresmanager.Exec(ctx, userContext, `DROP DATABASE IF EXISTS "`+safeDB+`"`, ""); err != nil {
 			return &dropError{err}
@@ -92,11 +98,17 @@ func dumpEngine(name string) (string, bool) {
 }
 
 // restoreDumpInto is swapped in tests, the real one needs the account's db container
-var restoreDumpInto = restoreDumpSafely
+var restoreDumpInto = restoreDumpWith
+
+// keepDBCopy reads the restore form's opt-in for a copy of each database that is put back when its restore fails
+func keepDBCopy(form url.Values) bool {
+	v := strings.ToLower(strings.TrimSpace(form.Get("keep_db_copy")))
+	return v == "1" || v == "true" || v == "on"
+}
 
 // restoreDatabasesFromTar restores every dump in the archive (or only the one named only) straight off the stream, returns the restored database names
 // with only set it stops right after that dump or once the dump dirs are past, on archives with 01- dump dirs that's before html/
-func restoreDatabasesFromTar(ctx context.Context, userContext string, archive io.Reader, only, onlyEngine string) ([]string, error) {
+func restoreDatabasesFromTar(ctx context.Context, userContext string, archive io.Reader, only, onlyEngine string, keepCopy bool) ([]string, error) {
 	gz, err := gzip.NewReader(archive)
 	if err != nil {
 		return nil, err
@@ -143,7 +155,7 @@ func restoreDatabasesFromTar(ctx context.Context, userContext string, archive io
 			}
 			dump = zr
 		}
-		if err := restoreDumpInto(ctx, userContext, engine, dbName, dump); err != nil {
+		if err := restoreDumpInto(ctx, userContext, engine, dbName, dump, keepCopy); err != nil {
 			return restored, err
 		}
 		restored = append(restored, dbName)
@@ -370,7 +382,7 @@ func performRestore(ctx context.Context, a *appctx.App, req restoreRequest) (int
 		defer rc.Close()
 
 		if restoreTarget == "database" {
-			restored, err := restoreDatabasesFromTar(ctx, req.UserContext, progress.reader(rc), database, engine)
+			restored, err := restoreDatabasesFromTar(ctx, req.UserContext, progress.reader(rc), database, engine, keepDBCopy(req.Form))
 			if err != nil {
 				return http.StatusInternalServerError, map[string]any{"error": err.Error()}
 			}
@@ -432,7 +444,7 @@ func performRestore(ctx context.Context, a *appctx.App, req restoreRequest) (int
 		return http.StatusInternalServerError, map[string]any{"error": err.Error()}
 	}
 	progress.startPhase("databases")
-	if _, err := restoreDatabasesFromTar(ctx, req.UserContext, progress.reader(f), "", ""); err != nil {
+	if _, err := restoreDatabasesFromTar(ctx, req.UserContext, progress.reader(f), "", "", keepDBCopy(req.Form)); err != nil {
 		return http.StatusInternalServerError, map[string]any{"error": err.Error()}
 	}
 	_ = logger.RecordUserAction(a.Config, req.Username, "restored full backup from "+safeName, req.IP)

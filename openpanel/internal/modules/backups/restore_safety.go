@@ -33,6 +33,22 @@ var (
 	freeSpaceUnder = freeBytes
 )
 
+// restoreDumpWith restores one dump over dbName, keepCopy is the restore form's opt-in for restoreDumpSafely
+func restoreDumpWith(ctx context.Context, userContext, engine, dbName string, dump io.Reader, keepCopy bool) error {
+	if keepCopy {
+		return restoreDumpSafely(ctx, userContext, engine, dbName, dump)
+	}
+	err := replaceDB(ctx, userContext, engine, dbName, dump)
+	if err == nil {
+		return nil
+	}
+	var notDropped *dropError
+	if errors.As(err, &notDropped) {
+		return fmt.Errorf("restoring database %s, it couldn't be replaced so nothing was changed: %w", dbName, notDropped.err)
+	}
+	return fmt.Errorf("%w; the database is left incomplete, restore it again or from another backup", err)
+}
+
 // restoreDumpSafely saves the database as it is now before restoreDump drops it, and puts that copy back when the restore fails, so a broken dump, a dropped connection or a full disk can't leave the account with half a database
 func restoreDumpSafely(ctx context.Context, userContext, engine, dbName string, dump io.Reader) error {
 	size, exists, err := currentDBSize(ctx, userContext, engine, dbName)
@@ -58,10 +74,13 @@ func restoreDumpSafely(ctx context.Context, userContext, engine, dbName string, 
 		return fmt.Errorf("not enough free disk space to keep a copy of database %s while it is restored (about %s needed, %s free), nothing was changed", dbName, humanBytes(uint64(size)+safetyCopyHeadroom), humanBytes(free))
 	}
 
+	// its own step, so a restore that is busy copying a big database doesn't look stuck
+	progressFrom(ctx).setStep("db_copy", dbName)
 	copyPath := filepath.Join(dir, dbName+".sql")
 	if err := writeSafetyCopy(ctx, userContext, engine, dbName, copyPath); err != nil {
 		return fmt.Errorf("couldn't save a copy of database %s before restoring it, nothing was changed: %w", dbName, err)
 	}
+	progressFrom(ctx).setStep("database", dbName)
 
 	restoreErr := replaceDB(ctx, userContext, engine, dbName, dump)
 	if restoreErr == nil {
@@ -75,6 +94,7 @@ func restoreDumpSafely(ctx context.Context, userContext, engine, dbName string, 
 	// a cancelled restore lands here too, so the put-back can't run on the cancelled context
 	backCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), putBackTimeout)
 	defer cancel()
+	progressFrom(ctx).setStep("db_put_back", dbName)
 	f, err := os.Open(copyPath)
 	if err == nil {
 		err = replaceDB(backCtx, userContext, engine, dbName, f)
@@ -108,7 +128,7 @@ func keepCopyInHome(userContext, dbName, copyPath string) (string, error) {
 	return dst, nil
 }
 
-// clientErrorLine picks the ERROR line from the client's stderr, psql ends with LINE/caret lines that say nothing alone
+// clientErrorLine picks the ERROR line from the client's or dump tool's stderr, psql ends with LINE/caret lines that say nothing alone
 func clientErrorLine(stderr string) string {
 	lines := strings.Split(strings.TrimSpace(stderr), "\n")
 	for i := len(lines) - 1; i >= 0; i-- {
@@ -177,8 +197,7 @@ func dumpCurrentDB(ctx context.Context, userContext, engine, dbName string, w io
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
 		if msg := strings.TrimSpace(stderr.String()); msg != "" {
-			lines := strings.Split(msg, "\n")
-			return errors.New(lines[len(lines)-1])
+			return errors.New(clientErrorLine(msg))
 		}
 		return err
 	}
