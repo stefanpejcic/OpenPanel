@@ -41,6 +41,23 @@ If webmail isn't running but email accounts exist, a warning links to [Service S
 ![Webmail section with the webmail status, client dropdown and webmail domain](/img/openadmin-screenshots/emails/settings-webmail.png#gh-light-mode-only)
 ![Webmail section with the webmail status, client dropdown and webmail domain](/img/openadmin-screenshots/emails/settings-webmail_dark.png#gh-dark-mode-only)
 
+## Mail hostnames per domain {#mail-hostnames-per-domain}
+
+Mail apps of a domain can connect to `mail.<domain>` instead of the server hostname, without a certificate name mismatch in Thunderbird, Outlook or iOS Mail. The mailserver serves each `mail.<domain>` its own certificate by SNI, clients that don't send SNI still get the hostname certificate.
+
+There is nothing to turn on, `opencli email-sni` handles it every 4 hours and when a domain is added or deleted:
+
+- A domain gets `mail.<domain>` and `webmail.<domain>` in Caddy once `mail.<domain>` resolves to this server on public DNS (the default DNS zone already has both as CNAME records). Caddy issues and renews the certificates, `webmail.<domain>` also opens webmail. At most 20 new domains are added per run because of Let's Encrypt order limits.
+- Once the certificate is issued, Dovecot and Postfix serve it for `mail.<domain>` on ports 25, 143, 465, 587 and 993. They are reloaded, not restarted, and only when a certificate changed.
+- **Connect devices** in OpenPanel and OpenAdmin and the Thunderbird, Outlook and Apple configuration files show `mail.<domain>` when the mailserver serves its certificate and the domain's MX points to this server, otherwise the server hostname as before.
+
+This needs TLS on the mailserver, so a [server hostname](/docs/admin/settings/general/) with an SSL certificate. To set it up right away instead of waiting for the next run, or to see the state of each domain:
+
+```bash
+opencli email-sni sync
+opencli email-sni list
+```
+
 ## Storage
 
 Configure where email data (mailboxes) is stored on disk.

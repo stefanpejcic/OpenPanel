@@ -74,6 +74,8 @@ Click an action, confirm it, and it runs on the selected accounts one after anot
 
 Click **Connect devices** to view the email server settings for that account.
 
+The server is `mail.<your-domain>` when the mail server has its own certificate for that name and the domain's MX record points to this server. Otherwise it's the server hostname, which works the same: both are the same mail server.
+
 ![Connect Devices page with the username, incoming and outgoing servers and the IMAP and SMTP ports](/img/openpanel-screenshots/emails/connect-page.png#gh-light-mode-only)
 ![Connect Devices page with the username, incoming and outgoing servers and the IMAP and SMTP ports](/img/openpanel-screenshots/emails/connect-page_dark.png#gh-dark-mode-only)
 
