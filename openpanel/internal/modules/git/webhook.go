@@ -194,13 +194,20 @@ func (q *hookQueue) add(key string, force bool, run func(force bool)) bool {
 	return true
 }
 
+// signTried keeps a delivery from calling GitHub again for a hook it already tried to sign, a broken token would otherwise cost a failed API call on every push
+var signTried sync.Map
+
 // hookPull is one webhook run: fetch, then deploy unless the branch is already deployed at that commit
 func hookPull(ctx context.Context, userContext, name string, force bool) error {
 	repo, ok := getRepo(userContext, name)
 	if !ok || repo.Source != SourceRemote {
 		return nil
 	}
-	signHook(ctx, userContext, repo)
+	if !repo.HookSigned && repo.HookID != 0 {
+		if _, tried := signTried.LoadOrStore(userContext+"/"+name, true); !tried {
+			signHook(ctx, userContext, repo)
+		}
+	}
 	failed := repo.LastError != ""
 	if err := fetchAndRecord(ctx, userContext, repo); err != nil {
 		return err
@@ -221,7 +228,7 @@ func needsSecret(r Repo) bool {
 	return r.Source == SourceRemote && r.WebhookSecret == ""
 }
 
-// reposWithSecrets is loadRepos for the pages that show the webhook secret, repos from before it existed get one here
+// reposWithSecrets is loadRepos for the Git page and GET /api/git, the only places the secret is shown, repos from before it existed get one here
 func reposWithSecrets(userContext string) ([]Repo, error) {
 	repos, err := loadRepos(userContext)
 	if err != nil {
