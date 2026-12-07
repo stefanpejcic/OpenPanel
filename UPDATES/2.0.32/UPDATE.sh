@@ -87,11 +87,17 @@ fi
 
 # docker-proxy: deny rules so nothing on the socket-proxy network can create containers, change them or copy files in or out
 # the rules are a haproxy template mounted over the image's own, only the compose template for new accounts gets the mount
+# pinned to the template of this release: the one on main reads /tmp/self-refs.lst, which only the entrypoint 2.0.33 adds writes (#1444)
 CONFIG_RAW="${CONFIG_RAW:-https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main}"
+PROXY_RAW=https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/8df21196c94b3d61dbc0b8bc7b5a210b2ea95615
 PROXY_TPL=/etc/openpanel/docker/socket-proxy/haproxy.cfg.template
 PROXY_MOUNT="$PROXY_TPL:/usr/local/etc/haproxy/haproxy.cfg.template:ro"
 tpl_tmp=$(mktemp)
-if wget --timeout=15 --tries=2 -q -O "$tpl_tmp" "$CONFIG_RAW/docker/socket-proxy/haproxy.cfg.template" </dev/null && grep -q "containers/(create|prune)" "$tpl_tmp"; then
+# a bind mount of a file that didn't exist yet leaves an empty directory in its place, which can't be written over
+[ -d "$PROXY_TPL" ] && rmdir "$PROXY_TPL" 2>/dev/null
+if [ -d "$PROXY_TPL" ]; then
+    echo "$PROXY_TPL is a directory with files in it, docker-proxy was left as it is. Move it away and run this update again."
+elif wget --timeout=15 --tries=2 -q -O "$tpl_tmp" "$PROXY_RAW/docker/socket-proxy/haproxy.cfg.template" </dev/null && grep -q "containers/(create|prune)" "$tpl_tmp" && ! grep -q "self-refs.lst" "$tpl_tmp"; then
     mkdir -p "$(dirname "$PROXY_TPL")"
     cat "$tpl_tmp" > "$PROXY_TPL"
     chmod 644 "$PROXY_TPL"
@@ -178,7 +184,7 @@ patch_proxy_compose() {
     esac
 }
 
-if [ -s "$PROXY_TPL" ]; then
+if [ -f "$PROXY_TPL" ] && [ -s "$PROXY_TPL" ]; then
     patch_proxy_compose /etc/openpanel/docker/compose/1.0/docker-compose.yml >/dev/null || true
 fi
 
