@@ -40,6 +40,8 @@ Only one webmail client runs at a time. Both use port 8080 behind the same webma
 
 Users open either client from **Emails > Webmail** in OpenPanel without typing a password, and you can open an account's webmail from the [Email accounts](/docs/admin/emails/emails) page the same way.
 
+The webmail domain needs a DNS A record that points at the server. While it has none, the settings page shows a warning and those webmail links open `http://<server IP>:8080` instead, so webmail keeps working. They switch to the domain within a minute of the record showing up. The `/webmail` path on user domains is a plain redirect and still goes to the domain.
+
 The same switch from the terminal:
 
 ```bash
