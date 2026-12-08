@@ -73,8 +73,6 @@ export const FOOTER = [
             ["Compare editions", "/pricing/#compare"],
             ["NOC pricing", "/licenses-for-partners"],
             ["Live demo", "/demo"],
-            ["Roadmap", "/roadmap"],
-            ["Changelog", "/docs/changelog/intro/"],
         ],
     },
     {
