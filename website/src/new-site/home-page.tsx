@@ -54,7 +54,7 @@ const INCLUDED = [
         tag: "Billing",
         title: "WHMCS & FOSSBilling",
         body: "Billing modules create, suspend and upgrade accounts automatically when your customers pay.",
-        to: "/docs/articles/intro/",
+        to: "/billing/",
     },
     {
         tag: "AI",
