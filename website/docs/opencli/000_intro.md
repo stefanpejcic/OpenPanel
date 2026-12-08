@@ -192,7 +192,7 @@ Usage: opencli email-ratelimit [--username=<user>] [--domain=<domain>] [--all-us
 ------------------------
 opencli email-server
 Description: Manage mailserver
-Usage: opencli email-server <status|config|install|uninstall|start|stop|restart|queue|flush|view|unhold|delete|fail2ban|ports|postconf|logs|login|supervisor|postfwd|pflogsumm|update-check|update-packages|versions> [args] [--debug]
+Usage: opencli email-server <status|config|install|uninstall|start|stop|restart|queue|flush|view|unhold|delete|fail2ban|ports|postconf|logs|login|supervisor|postfwd|pflogsumm|dkim|update-check|update-packages|versions> [args] [--debug]
 ------------------------
 opencli email-setup
 Description: Setup email addresses, forwarders, filters..

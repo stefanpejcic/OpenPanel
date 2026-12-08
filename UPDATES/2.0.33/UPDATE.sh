@@ -384,3 +384,15 @@ if opencli email-sni list >/dev/null 2>&1; then
 else
     echo "opencli has no email-sni command yet, mail.<domain> certificates are set up by the cron job once it's updated."
 fi
+
+# DKIM keys for domains that have none, like the ones added before the mailserver was installed (#1453)
+if [ -f /usr/local/mail/openmail/compose.yml ] && [ "$(podman inspect -f '{{.State.Status}}' openadmin_mailserver 2>/dev/null)" = "running" ]; then
+    if opencli email-server 2>/dev/null | grep -q "email-server dkim"; then
+        # a key takes a second or two per domain and opendkim restarts once at the end, so it runs on its own
+        mkdir -p /var/log/openpanel/admin
+        nohup opencli email-server dkim >/var/log/openpanel/admin/email-dkim.log 2>&1 </dev/null &
+        echo "Generating DKIM keys for domains that have none in the background, see /var/log/openpanel/admin/email-dkim.log"
+    else
+        echo "opencli has no email-server dkim command yet, run it after opencli is updated to generate the missing DKIM keys."
+    fi
+fi
