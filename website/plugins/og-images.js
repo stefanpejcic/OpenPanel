@@ -185,12 +185,6 @@ const SITE_PAGES = [
             "Free migration from cPanel, Plesk, DirectAdmin and CyberPanel to OpenPanel for annual Enterprise license holders - up to 20 accounts and 500 GB included.",
     },
     {
-        permalink: "/patches/",
-        title: "OpenPanel Patches | OpenPanel",
-        description:
-            "Official OpenPanel patches for reported bugs - apply a fix immediately with one command instead of waiting for the next release.",
-    },
-    {
         permalink: "/privacy-policy/",
         title: "Privacy Policy | OpenPanel",
         description:

@@ -71,6 +71,7 @@ export const FOOTER = [
             ["Features", "/features"],
             ["Enterprise", "/enterprise"],
             ["Compare editions", "/pricing/#compare"],
+            ["NOC pricing", "/licenses-for-partners"],
             ["Live demo", "/demo"],
             ["Roadmap", "/roadmap"],
             ["Changelog", "/docs/changelog/intro/"],
@@ -102,7 +103,7 @@ export const FOOTER = [
             ["About", "/about"],
             ["Blog", "/blog"],
             ["Statistics", "/statistics"],
-            ["Partners", "/licenses-for-partners"],
+            ["Partners", "/hosting-providers"],
             ["Contact", "https://my.openpanel.com/submitticket.php?step=2&deptid=1"],
         ],
     },
@@ -110,7 +111,6 @@ export const FOOTER = [
         title: "Tools",
         links: [
             ["Savings calculator", "/calculator/"],
-            ["Benchmark", "/calculator/benchmark"],
             ["Mobile app", "/mobile"],
         ],
     },
@@ -424,8 +424,9 @@ export const NAV: NavItem[] = [
 // Menu links to other sites open in a new tab and carry a small ↗ arrow.
 const isExternal = (to: string) => /^https?:\/\//.test(to);
 const ext = (to: string) => (isExternal(to) ? { target: "_blank", rel: "noopener noreferrer" } : {});
-export const ExtArrow = ({ to, className }: { to: string; className?: string }) =>
-    isExternal(to) ? (
+// `always` shows it for internal links opened in a new tab too
+export const ExtArrow = ({ to, className, always }: { to: string; className?: string; always?: boolean }) =>
+    always || isExternal(to) ? (
         <svg aria-label="(opens in a new tab)" role="img" width="10" height="10" viewBox="0 0 10 10" className={clsx("inline-block ml-1.5 align-[1px] text-[#6b6b6b]", className)}>
             <path d="M3 2h5v5M8 2L2.5 7.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
