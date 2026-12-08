@@ -44,6 +44,8 @@ Click **Details** next to a domain to see, for each of SPF, DKIM, and DMARC:
 
 Use this comparison to update your DNS zone so that the current value matches the expected one.
 
+If the mail server has no DKIM key for the domain yet, a **Generate DKIM key** button appears under the DKIM row. It creates the key, adds the record to the DNS zone when this server hosts it, and reloads the page with the record to publish. The button is not shown for a domain that already has a key.
+
 ---
 
 For a full deliverability checklist, including reverse DNS and blocklists, see [Why Do My Emails Go to Spam?](/docs/articles/email/why-emails-go-to-spam/)

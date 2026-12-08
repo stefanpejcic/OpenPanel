@@ -1307,6 +1307,25 @@ To setup DKIM:
 opencli email-setup config dkim [ ARGUMENTS... ]
 ```
 
+With `domain <domain>`, the key is made for that domain only. When this server hosts the domain's DNS zone and the zone has no `mail._domainkey` record yet, the record is added to the zone and the zone is reloaded:
+
+```bash
+opencli email-setup config dkim domain example.com
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-setup config dkim domain example.com
+Creating DKIM private key '/tmp/docker-mailserver/opendkim/keys/example.com/mail.private'
+Creating DKIM KeyTable
+Creating DKIM SigningTable
+Creating DKIM TrustedHosts
+DKIM record mail._domainkey was added to the DNS zone of example.com
+```
+</details>
+
 <details>
   <summary>Example output</summary>
 
