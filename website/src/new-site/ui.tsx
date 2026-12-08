@@ -1,3 +1,4 @@
+import { StatusBadge } from "@site/src/refine-theme/status-badge";
 import React, { useEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
@@ -894,6 +895,7 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                             </a>
                         ))}
                     </div>
+                    <StatusBadge className="mt-6" />
                 </div>
                 {FOOTER.map((col) => (
                     <div key={col.title}>

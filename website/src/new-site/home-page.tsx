@@ -1,3 +1,4 @@
+import { LandingHeroAnimation } from "@site/src/refine-theme/landing-hero-animation";
 import React, { useState } from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
@@ -95,46 +96,6 @@ const POSTS = [
 /* hero                                                                */
 /* ================================================================== */
 
-const HeroMock = () => (
-    <AppWindow active={1} className={clsx(s.fadeRight, "w-[720px]")}>
-        <div className="w-16 h-16 rounded-md bg-[#1a1a1a] flex items-center justify-center text-[#8a8a8a]">
-            <Ico d={I.box} size={28} />
-        </div>
-        <div className="mt-6 text-[16px] text-[#ededed]">New account ready: john</div>
-        <p className="mt-2 mb-0 text-[14.5px] leading-[22px] text-[#8a8a8a] max-w-[520px]">
-            Started Nginx, PHP 8.3 and MariaDB containers, applied the Pro plan limits and issued a Let's Encrypt certificate for example.com.
-        </p>
-        <div className="mt-6 border-0 border-t border-solid border-[#1c1c1c]" />
-        <div className="mt-6 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-md bg-[#0a1c2e] text-[#4aa8ff] flex items-center justify-center">
-                <Ico d={I.globe} />
-            </div>
-            <div>
-                <div className="text-[15px] text-[#ededed]">example.com</div>
-                <div className="text-[14px] text-[#8a8a8a] flex items-center gap-1.5">
-                    <span className={clsx("w-1.5 h-1.5 rounded-full bg-[#3ecf72]", s.pulse)} /> Running
-                </div>
-            </div>
-        </div>
-        <div className="mt-4 flex flex-col gap-2.5 pb-4">
-            {[
-                ["nginx", "2 CPU · 1 GB RAM · port 80, 443"],
-                ["php-fpm-8.3", "pm.max_children 20 · 512 MB"],
-                ["mariadb", "own my.cnf · 2 GB RAM"],
-                ["redis", "on demand"],
-            ].map(([n, d]) => (
-                <div key={n} className="flex rounded-md bg-[#141414] px-4 py-3">
-                    <span className="w-[2px] rounded bg-[#3ecf72] mr-4" />
-                    <div>
-                        <div className="text-[14.5px] text-[#d4d4d4]">{n}</div>
-                        <div className="text-[14px] text-[#6b6b6b]">{d}</div>
-                    </div>
-                </div>
-            ))}
-        </div>
-    </AppWindow>
-);
-
 const Hero = () => {
     const { copied, copy } = useCopy();
     return (
@@ -162,7 +123,7 @@ const Hero = () => {
                         Every hosting account runs in its own containers, with its own MySQL server, PHP versions and the limits you set.
                     </p>
 
-                    <div className="mt-16 flex items-center max-w-[600px] rounded-full border border-solid border-[#262626] bg-[#050505] pl-7 pr-1.5 py-1.5">
+                    <div className="mt-16 flex items-center max-w-[560px] rounded-full border border-solid border-[#262626] bg-[#050505] pl-7 pr-1.5 py-1.5">
                         <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-[15px] text-[#8a8a8a] font-mono">
                             {INSTALL_CMD}
                         </code>
@@ -187,8 +148,9 @@ const Hero = () => {
                     </p>
                 </div>
 
-                <div className="hidden landing-lg:block absolute top-8 left-[calc(50%+125px)]">
-                    <HeroMock />
+                {/* the animated illustration from the previous homepage */}
+                <div className="hidden landing-lg:block absolute top-[88px] -right-14 origin-top-right scale-[0.96]">
+                    <LandingHeroAnimation />
                 </div>
             </Container>
         </section>
