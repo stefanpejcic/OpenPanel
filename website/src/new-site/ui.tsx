@@ -70,9 +70,9 @@ export const FOOTER = [
         links: [
             ["Features", "/features"],
             ["Enterprise", "/enterprise"],
+            ["Multi-server", "/clustering"],
             ["Compare editions", "/pricing/#compare"],
             ["NOC pricing", "/licenses-for-partners"],
-            ["Live demo", "/demo"],
         ],
     },
     {
@@ -362,6 +362,7 @@ export const NAV: NavItem[] = [
         items: [
             { label: "Features", to: "/features/", desc: "Everything that's included, feature by feature." },
             { label: "AI & MCP server", to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
+            { label: "Multi-Server", to: "/clustering/", badge: "Enterprise", desc: "Manage all your servers from one OpenAdmin." },
             { label: "Community Edition", to: "/community/", desc: "The free hosting panel for your own VPS." },
             { label: "Mobile App", to: "/mobile/", desc: "Manage your servers from your phone." },
             { label: "Live Demo", to: "/demo/", badge: "Free", desc: "Try OpenPanel and OpenAdmin in your browser." },

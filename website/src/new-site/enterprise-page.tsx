@@ -307,7 +307,12 @@ export default function EnterprisePage() {
 
             <InnerHero
                 title="OpenPanel Enterprise"
-                text="Everything in Community, plus email, FTP, resellers, multi-server, DNS clustering and unlimited accounts. One price per server: €14.95 per month, however many accounts you host."
+                text={
+                    <>
+                        Everything in Community, plus email, FTP, resellers, <Link to="/clustering/" className="!text-[#ededed] underline decoration-[#4a4a4a] underline-offset-[3px] hover:decoration-[#ededed]">multi-server</Link>, DNS clustering and unlimited accounts. One price per server: €14.95 per month,
+                        however many accounts you host.
+                    </>
+                }
                 note="No credit card required · Cancel anytime"
             >
                 <PrimaryBtn to="/trial" event="trial_click_enterprise_hero" conversion>

@@ -120,6 +120,6 @@ Multi-Server is part of OpenPanel Enterprise at no extra cost. The license is st
 
 ## Get started
 
-Update to OpenPanel 2.0.20, then open **System > Multi-Server** in OpenAdmin. The [Multi-Server documentation](/docs/admin/system/multi-server/) covers each step: [adding servers](/docs/admin/system/multi-server/add-servers), [working with all servers](/docs/admin/system/multi-server/all-servers), [syncing settings](/docs/admin/system/multi-server/sync-settings), [moving accounts](/docs/admin/system/multi-server/move-accounts) and [managing servers](/docs/admin/system/multi-server/manage-servers).
+Update to OpenPanel 2.0.20, then open **System > Multi-Server** in OpenAdmin. For an overview of everything it does, see the [multi-server clustering page](/clustering/). The [Multi-Server documentation](/docs/admin/system/multi-server/) covers each step: [adding servers](/docs/admin/system/multi-server/add-servers), [working with all servers](/docs/admin/system/multi-server/all-servers), [syncing settings](/docs/admin/system/multi-server/sync-settings), [moving accounts](/docs/admin/system/multi-server/move-accounts) and [managing servers](/docs/admin/system/multi-server/manage-servers).
 
 Questions or feedback? Let us know on [Discord](https://discord.openpanel.com/) or in [GitHub Discussions](https://github.com/stefanpejcic/OpenPanel/discussions).

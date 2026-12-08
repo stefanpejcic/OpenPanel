@@ -42,7 +42,7 @@ const INCLUDED = [
         tag: "Multi-server",
         title: "One admin panel",
         body: "Manage users, settings and services of every server from one place, and move accounts between them.",
-        to: "/blog/multi-server-openpanel",
+        to: "/clustering/",
     },
     {
         tag: "Backups",
