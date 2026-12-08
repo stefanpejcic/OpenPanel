@@ -2,7 +2,7 @@ import React from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
-import { Container, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { Container, ExtArrow, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
 
 const DEMOS = [
     {
@@ -31,7 +31,7 @@ const DEMOS = [
 
 // real screenshot inside the same window chrome the mockups use
 const ScreenshotWindow = ({ src, alt, href }: { src: string; alt: string; href: string }) => (
-    <a href={href} className="group block rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] overflow-hidden !no-underline">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="group block rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] overflow-hidden !no-underline">
         <div className="flex items-center gap-2 px-4 py-3 border-0 border-b border-solid border-[#161616]">
             {[0, 1, 2].map((i) => (
                 <span key={i} className="w-[11px] h-[11px] rounded-full bg-[#2a2a2a]" />
@@ -62,11 +62,11 @@ export default function DemoPage() {
                 title="Live Demo"
                 text="Both panels run on a real server with test data. The login is already filled in, so just click Log in. Nothing to install or sign up for."
             >
-                <PrimaryBtn to={DEMOS[0].url} event="demo_open_openpanel_hero">
-                    Open OpenPanel demo
+                <PrimaryBtn to={DEMOS[0].url} event="demo_open_openpanel_hero" newTab>
+                    Open user panel demo<ExtArrow to="https://demo.openpanel.com" className="!text-current opacity-60" />
                 </PrimaryBtn>
-                <SecondaryBtn to={DEMOS[1].url} event="demo_open_openadmin_hero">
-                    Open OpenAdmin demo
+                <SecondaryBtn to={DEMOS[1].url} event="demo_open_openadmin_hero" newTab>
+                    Open admin panel demo<ExtArrow to="https://demo.openpanel.com" className="!text-current opacity-60" />
                 </SecondaryBtn>
             </InnerHero>
 
@@ -87,8 +87,8 @@ export default function DemoPage() {
                                 ))}
                             </ul>
                             <div className="mt-8 flex flex-wrap items-center gap-6">
-                                <PrimaryBtn to={d.url} event={`demo_open_${d.name.toLowerCase()}`}>
-                                    Open the {d.name} demo
+                                <PrimaryBtn to={d.url} event={`demo_open_${d.name.toLowerCase()}`} newTab>
+                                    Open the {d.name} demo<ExtArrow to="https://demo.openpanel.com" className="!text-current opacity-60" />
                                 </PrimaryBtn>
                                 <Link to={d.docs} className="text-[14px] !text-[#a1a1a1] hover:!text-white">
                                     Read the docs &rarr;

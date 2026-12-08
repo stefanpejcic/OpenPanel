@@ -4,6 +4,7 @@ import Head from "@docusaurus/Head";
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { CommonHeader } from "@site/src/refine-theme/common-header";
 import { BlogFooter } from "@site/src/refine-theme/blog-footer";
+import { FinalCta } from "@site/src/new-site/ui";
 
 const ORDER = "https://my.openpanel.com/index.php?rp=/store/partners/noc";
 const TICKET = "https://my.openpanel.com/submitticket.php?step=2&deptid=1";
@@ -54,12 +55,12 @@ const NetworkTablePage: React.FC = () => {
             <div className="refine-prose">
                 <CommonHeader hasSticky={true} />
 
-                <div className="not-prose flex flex-col gap-12 pt-8 lg:pt-16 pb-32 max-w-[928px] landing-lg:max-w-[1232px] w-full mx-auto px-4">
+                <div className="not-prose flex flex-col gap-12 pt-8 lg:pt-16 max-w-[928px] landing-lg:max-w-[1232px] w-full mx-auto px-4">
                     <section className="flex flex-col gap-5">
                         <span className="self-start rounded-full px-3 py-1 text-xs font-semibold bg-refine-blue/10 text-refine-blue dark:bg-refine-cyan-alt/10 dark:text-refine-cyan-alt">
                             NOC partner program
                         </span>
-                        <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 dark:text-gray-0 m-0 max-w-[800px]">
+                        <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 dark:text-gray-0 m-0">
                             OpenPanel Enterprise for your whole IP range
                         </h1>
                         <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 m-0 max-w-[720px]">
@@ -174,28 +175,11 @@ const NetworkTablePage: React.FC = () => {
                         </div>
                         <p className="text-xs text-gray-500 dark:text-gray-400 m-0">Click a row to see it in the calculator above.</p>
                     </section>
-
-                    <section className={clsx(card, "flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between")}>
-                        <div className="flex flex-col gap-1">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Need a single server instead?</h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 m-0">
-                                See the regular{" "}
-                                <a href="/enterprise/" className="text-refine-react-light-link dark:text-refine-react-dark-link hover:underline">
-                                    Enterprise edition
-                                </a>{" "}
-                                or ask us about your network through a{" "}
-                                <a href={TICKET} className="text-refine-react-light-link dark:text-refine-react-dark-link hover:underline">
-                                    support ticket
-                                </a>
-                                .
-                            </p>
-                        </div>
-                        <a href={row.price !== undefined ? orderUrl(row.bits) : ORDER} className={clsx(primaryBtn, "self-start sm:self-auto whitespace-nowrap")}>
-                            Order NOC package
-                        </a>
-                    </section>
                 </div>
 
+                <div className="not-prose">
+                    <FinalCta />
+                </div>
                 <BlogFooter />
             </div>
         </>

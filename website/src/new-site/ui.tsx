@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { useColorMode } from "@docusaurus/theme-common";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
+import { gtagReportConversion } from "@site/src/refine-theme/enterprise-get-in-touch-button";
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
 import { secondaryMenuItems, socialLinks } from "@site/src/refine-theme/footer-data";
 import { HeartOutlinedIcon } from "@site/src/refine-theme/icons/heart-outlined";
@@ -103,7 +104,7 @@ export const FOOTER = [
             ["Blog", "/blog"],
             ["Statistics", "/statistics"],
             ["Partners", "/licenses-for-partners"],
-            ["Contact", "mailto:info@openpanel.com"],
+            ["Contact", "https://my.openpanel.com/submitticket.php?step=2&deptid=1"],
         ],
     },
     {
@@ -126,10 +127,21 @@ export const track = (event: string) => {
     }
 };
 
-export const PrimaryBtn = ({ to, children, className, event }: { to: string; children: React.ReactNode; className?: string; event?: string }) => (
+// conversion: trial/purchase click-throughs also fire the Google Ads conversion,
+// holding navigation until the ping is sent (see gtagReportConversion).
+const clickThrough = (e: React.MouseEvent, to: string, event?: string, conversion?: boolean) => {
+    if (event) track(event);
+    if (conversion) {
+        e.preventDefault();
+        gtagReportConversion(to);
+    }
+};
+
+export const PrimaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
-        onClick={() => event && track(event)}
+        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",
             "bg-[#ededed] !text-black font-medium",
@@ -142,10 +154,11 @@ export const PrimaryBtn = ({ to, children, className, event }: { to: string; chi
     </Link>
 );
 
-export const SecondaryBtn = ({ to, children, className, event }: { to: string; children: React.ReactNode; className?: string; event?: string }) => (
+export const SecondaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
-        onClick={() => event && track(event)}
+        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",
             "bg-[#141414] !text-[#ededed] font-medium",
@@ -338,7 +351,7 @@ export const AgentPromptButton = () => {
 /* header                                                              */
 /* ================================================================== */
 
-type NavLink = { label: string; to: string; desc?: string };
+type NavLink = { label: string; to: string; desc?: string; badge?: string };
 type NavItem =
     | { label: string; to: string }
     | { label: string; items: NavLink[]; side?: { title: string; links: NavLink[] }; cta: NavLink };
@@ -352,8 +365,8 @@ export const NAV: NavItem[] = [
             { label: "Features", to: "/features/", desc: "Everything that's included, feature by feature." },
             { label: "AI & MCP server", to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
             { label: "Community Edition", to: "/community/", desc: "The free hosting panel for your own VPS." },
-            { label: "Free Migration", to: "/migrations/", desc: "We move your accounts from cPanel, Plesk and more." },
             { label: "Mobile App", to: "/mobile/", desc: "Manage your servers from your phone." },
+            { label: "Live Demo", to: "/demo/", badge: "Free", desc: "Try OpenPanel and OpenAdmin in your browser." },
         ],
         cta: { label: "Try Enterprise free for 30 days", to: "/trial" },
     },
@@ -362,6 +375,7 @@ export const NAV: NavItem[] = [
         items: [
             { label: "For Hosting Providers", to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
             { label: "For Agencies", to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
+            { label: "Free Migration", to: "/migrations/", desc: "We move your accounts from cPanel or Plesk." },
             { label: "Billing Integrations", to: "/billing/", desc: "WHMCS, Blesta, FOSSBilling and more." },
             { label: "NOC Partner Licences", to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
             { label: "Resource Calculator", to: "/calculator/", desc: "Estimate hardware and licence cost." },
@@ -393,6 +407,22 @@ export const NAV: NavItem[] = [
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
     },
 ];
+
+// Menu links to other sites open in a new tab and carry a small ↗ arrow.
+const isExternal = (to: string) => /^https?:\/\//.test(to);
+const ext = (to: string) => (isExternal(to) ? { target: "_blank", rel: "noopener noreferrer" } : {});
+export const ExtArrow = ({ to, className }: { to: string; className?: string }) =>
+    isExternal(to) ? (
+        <svg aria-label="(opens in a new tab)" role="img" width="10" height="10" viewBox="0 0 10 10" className={clsx("inline-block ml-1.5 align-[1px] text-[#6b6b6b]", className)}>
+            <path d="M3 2h5v5M8 2L2.5 7.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    ) : null;
+
+// small pill next to a menu item, same look as the edition chips on /features
+const NavBadge = ({ text }: { text?: string }) =>
+    text ? (
+        <span className="ml-2 inline-block rounded-full bg-[#ededed] px-2 py-[1px] align-[1px] text-[11px] leading-[16px] font-medium text-black">{text}</span>
+    ) : null;
 
 // hover accent per submenu item, cycling colors (same palette as golubmail.com's menu)
 const HOVER_COLORS = ["#00add8", "#34d399", "#a78bfa", "#f97316"];
@@ -436,13 +466,17 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                     <div className="flex">
                         <div className={clsx("p-2", item.side ? "w-[340px]" : "w-[360px]")}>
                             {item.items.map((it, i) => (
-                                <Link key={it.label} to={it.to} onClick={() => setOpen(false)} className="group relative block rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors">
+                                <Link key={it.label} to={it.to} {...ext(it.to)} onClick={() => setOpen(false)} className="group relative block rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors">
                                     <span
                                         aria-hidden="true"
                                         className="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-full scale-y-0 group-hover:scale-y-100 transition-transform duration-200"
                                         style={{ background: HOVER_COLORS[i % HOVER_COLORS.length] }}
                                     />
-                                    <span className="block text-[14px] !text-[#ededed]">{it.label}</span>
+                                    <span className="block text-[14px] !text-[#ededed]">
+                                        {it.label}
+                                        <NavBadge text={it.badge} />
+                                        <ExtArrow to={it.to} className="group-hover:text-[#ededed]" />
+                                    </span>
                                     <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[#8a8a8a]">{it.desc}</span>
                                 </Link>
                             ))}
@@ -452,8 +486,9 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                 <div className="text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">{item.side.title}</div>
                                 <div className="flex flex-col gap-2.5">
                                     {item.side.links.map((l) => (
-                                        <Link key={l.to} to={l.to} onClick={() => setOpen(false)} className="text-[13.5px] !text-[#a1a1a1] hover:!text-white">
+                                        <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => setOpen(false)} className="text-[13.5px] !text-[#a1a1a1] hover:!text-white">
                                             {l.label}
+                                            <ExtArrow to={l.to} />
                                         </Link>
                                     ))}
                                 </div>
@@ -462,11 +497,16 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                     </div>
                     <Link
                         to={item.cta.to}
+                        {...ext(item.cta.to)}
                         onClick={() => setOpen(false)}
                         className="group flex items-center justify-between border-0 border-t border-solid border-[#1c1c1c] bg-[#0d0d0d] px-5 py-3.5 text-[13px] !text-[#ededed] hover:bg-[#141414]"
                     >
                         {item.cta.label}
-                        <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                        {isExternal(item.cta.to) ? (
+                            <ExtArrow to={item.cta.to} className="!text-[#8a8a8a] group-hover:!text-white" />
+                        ) : (
+                            <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                        )}
                     </Link>
                 </div>
             </div>
@@ -483,13 +523,16 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                         <div className="text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b] mb-3">{item.label}</div>
                         <div className="flex flex-col gap-3">
                             {item.items.map((it) => (
-                                <Link key={it.label} to={it.to} onClick={onClose} className="text-[17px] !text-[#ededed]">
+                                <Link key={it.label} to={it.to} {...ext(it.to)} onClick={onClose} className="text-[17px] !text-[#ededed]">
                                     {it.label}
+                                    <NavBadge text={it.badge} />
+                                    <ExtArrow to={it.to} />
                                 </Link>
                             ))}
                             {item.side?.links.map((l) => (
-                                <Link key={l.to} to={l.to} onClick={onClose} className="text-[15px] !text-[#a1a1a1]">
+                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={onClose} className="text-[15px] !text-[#a1a1a1]">
                                     {l.label}
+                                    <ExtArrow to={l.to} />
                                 </Link>
                             ))}
                         </div>
@@ -504,8 +547,9 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                 <PrimaryBtn to="/trial">Start free trial</PrimaryBtn>
                 <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
             </div>
-            <a href={LOGIN_URL} className="text-[15px] !text-[#a1a1a1]">
-                Log in to your account &rarr;
+            <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="text-[15px] !text-[#a1a1a1]">
+                Log in to your account
+                <ExtArrow to={LOGIN_URL} />
             </a>
         </Container>
     </div>
@@ -626,12 +670,10 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         <Ico d={I.github} size={16} />
                         {stars} <span className="text-[#f5c518]">★</span>
                     </a>
-                    <a href={LOGIN_URL} className="hidden landing-lg:block text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed]">
+                    <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="hidden landing-lg:block text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed]">
                         Log in
+                        <ExtArrow to={LOGIN_URL} />
                     </a>
-                    <Link to="/demo" className="hidden landing-sm:block text-[13.5px] font-medium !text-[#ededed]">
-                        Live Demo
-                    </Link>
                     <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap">
                         Start free trial
                     </PrimaryBtn>
@@ -797,6 +839,35 @@ const ThemeSwitch = () => {
     );
 };
 
+// "Ask AI about OpenPanel" strip: chat links that open with a question about OpenPanel, plus the llms files for agents.
+export const AskAiStrip = ({ className }: { className?: string }) => (
+    <div className={clsx("flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-6 border-0 border-t border-solid border-[#1c1c1c]", className ?? "flex")}>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <span className="text-[13px] text-[#ededed]">Ask AI about OpenPanel</span>
+            {AI_PROVIDERS.map(({ label, href, icon: AiIcon }) => (
+                <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center gap-1.5 text-[13px] !text-[#a1a1a1] hover:!text-white transition-colors"
+                >
+                    <AiIcon className="w-3.5 h-3.5" />
+                    {label}
+                </a>
+            ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#8a8a8a]">
+            <span>For agents:</span>
+            {AI_AGENT_LINKS.map((l) => (
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] !text-[#a1a1a1] hover:!text-white">
+                    {l.label}
+                </a>
+            ))}
+        </div>
+    </div>
+);
+
 export const Footer = ({ solid = false }: { solid?: boolean }) => {
     const socialLabels = ["GitHub", "Discord", "Reddit", "X", "LinkedIn"];
     return (
@@ -829,42 +900,15 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                         <ul className="list-none m-0 p-0 flex flex-col gap-3">
                             {col.links.map(([label, to]) => (
                                 <li key={label}>
-                                    <Link to={to} className="text-[13px] !text-[#a1a1a1] hover:!text-white">
+                                    <Link to={to} {...ext(to)} className="text-[13px] !text-[#a1a1a1] hover:!text-white">
                                         {label}
+                                        <ExtArrow to={to} />
                                     </Link>
                                 </li>
                             ))}
                         </ul>
                     </div>
                 ))}
-            </Container>
-            <Container>
-                {/* Ask AI strip: hidden for now, remove "hidden" to bring it back */}
-                <div className="hidden flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-6 border-0 border-t border-solid border-[#1c1c1c]">
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                        <span className="text-[13px] text-[#ededed]">Ask AI about OpenPanel</span>
-                        {AI_PROVIDERS.map(({ label, href, icon: AiIcon }) => (
-                            <a
-                                key={label}
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer nofollow"
-                                className="inline-flex items-center gap-1.5 text-[13px] !text-[#a1a1a1] hover:!text-white transition-colors"
-                            >
-                                <AiIcon className="w-3.5 h-3.5" />
-                                {label}
-                            </a>
-                        ))}
-                    </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#8a8a8a]">
-                        <span>For agents:</span>
-                        {AI_AGENT_LINKS.map((l) => (
-                            <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] !text-[#a1a1a1] hover:!text-white">
-                                {l.label}
-                            </a>
-                        ))}
-                    </div>
-                </div>
             </Container>
             <Container>
                 <div className="flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 pt-6 pb-10 border-0 border-t border-solid border-[#1c1c1c]">
@@ -929,12 +973,14 @@ export const InnerHero = ({
     text,
     children,
     note,
+    wide = false,
 }: {
-    crumb?: { label: string; to: string };
+    crumb?: { label: string; to: string; current?: string };
     title: React.ReactNode;
     text: React.ReactNode;
     children?: React.ReactNode;
     note?: React.ReactNode;
+    wide?: boolean;
 }) => (
     <section className="relative">
         <HeroLines />
@@ -944,11 +990,11 @@ export const InnerHero = ({
                     <Logo size={14} className="text-[#a1a1a1]" />
                     <Link to={crumb.to} className="!text-[#8a8a8a] hover:!text-white">{crumb.label}</Link>
                     <span>/</span>
-                    <span className="text-[#ededed]">{typeof title === "string" ? title : ""}</span>
+                    <span className="text-[#ededed]">{crumb.current ?? (typeof title === "string" ? title : "")}</span>
                 </div>
             )}
             <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
-            <p className="mt-6 mb-0 max-w-[560px] text-[16.5px] leading-[26px] text-[#a1a1a1]">{text}</p>
+            <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[#a1a1a1]", wide ? "max-w-[720px]" : "max-w-[560px]")}>{text}</p>
             {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
             {note && <p className="mt-4 mb-0 text-[12px] text-[#8a8a8a]">{note}</p>}
         </Container>
@@ -972,8 +1018,8 @@ export const CheckList = ({ items, className }: { items: React.ReactNode[]; clas
     </ul>
 );
 
-export const Faq = ({ items, className }: { items: { question: React.ReactNode; answer: React.ReactNode }[]; className?: string }) => {
-    const [open, setOpen] = useState<number | null>(null);
+export const Faq = ({ items, className, defaultOpen = null }: { items: { question: React.ReactNode; answer: React.ReactNode }[]; className?: string; defaultOpen?: number | null }) => {
+    const [open, setOpen] = useState<number | null>(defaultOpen);
     return (
         <div className={className}>
             {items.map((it, i) => {

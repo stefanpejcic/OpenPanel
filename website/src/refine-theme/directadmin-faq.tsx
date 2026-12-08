@@ -108,7 +108,7 @@ export const EnterpriseFaq = ({ className }: { className?: string }) => {
     );
 };
 
-const faq = [
+export const faq = [
     {
         question: "Can I import existing accounts from a DirectAdmin server?",
         answer: "There is no automatic import tool, migration needs to be performed manually.",

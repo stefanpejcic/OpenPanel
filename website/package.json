@@ -14,7 +14,8 @@
     "deploy": "docusaurus deploy",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
-    "contributors": "node scripts/generate-contributors.mjs"
+    "contributors": "node scripts/generate-contributors.mjs",
+    "ideas": "node scripts/generate-ideas.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
