@@ -310,10 +310,10 @@ export default function EnterprisePage() {
                 text="Everything in Community, plus email, FTP, resellers, multi-server, DNS clustering and unlimited accounts. One price per server: €14.95 per month, however many accounts you host."
                 note="No credit card required · Cancel anytime"
             >
-                <PrimaryBtn to="/trial" event="trial_click_enterprise_hero">
+                <PrimaryBtn to="/trial" event="trial_click_enterprise_hero" conversion>
                     Start free 30-day trial
                 </PrimaryBtn>
-                <SecondaryBtn to={ENTERPRISE_PURCHASE_URL} event="purchase_click_enterprise_hero">
+                <SecondaryBtn to={ENTERPRISE_PURCHASE_URL} event="purchase_click_enterprise_hero" conversion>
                     Purchase license
                 </SecondaryBtn>
             </InnerHero>

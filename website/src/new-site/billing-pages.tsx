@@ -104,7 +104,7 @@ export const BillingPage = () => (
             title="Billing integrations"
             text="Connect OpenPanel to the billing software you already use. Accounts are created when an order is paid, suspended when it's overdue and removed when it's cancelled."
         >
-            <PrimaryBtn to="/trial" event="trial_click_billing">
+            <PrimaryBtn to="/trial" event="trial_click_billing" conversion>
                 Start free trial
             </PrimaryBtn>
             <SecondaryBtn to="/docs/admin/api/">OpenAdmin API</SecondaryBtn>
@@ -151,7 +151,7 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
                 <PrimaryBtn to={m.docs} event={`billing_docs_${key}`}>
                     Read the setup guide
                 </PrimaryBtn>
-                <SecondaryBtn to="/trial" event={`trial_click_billing_${key}`}>
+                <SecondaryBtn to="/trial" event={`trial_click_billing_${key}`} conversion>
                     Start free trial
                 </SecondaryBtn>
             </InnerHero>

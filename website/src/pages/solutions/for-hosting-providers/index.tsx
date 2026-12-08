@@ -3,7 +3,7 @@ import {
     SolutionAccent,
     SolutionBillingStrip,
     SolutionPage,
-} from "@site/src/refine-theme/solutions-page";
+} from "@site/src/new-site/solution-page";
 
 export default function ForHostingProviders() {
     return (
@@ -15,7 +15,8 @@ export default function ForHostingProviders() {
             eyebrow="OpenPanel for hosting providers"
             heroTitle={
                 <>
-                    One licence.{" "}
+                    One licence.
+                    <br />
                     <SolutionAccent>Everything built in.</SolutionAccent>
                 </>
             }

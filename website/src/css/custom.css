@@ -765,12 +765,6 @@ html[data-customized="true"]
 }
 
 #__docusaurus footer.refine-footer {
-    background-color: #f6f6f9;
-}
-
-html[data-theme="dark"]:not([data-customized="true"])
-    #__docusaurus
-    footer.refine-footer {
     background-color: #000;
 }
 
@@ -778,23 +772,12 @@ html[data-customized="true"] #__docusaurus .navbar-theme-toggle {
     display: none;
 }
 
-html[data-customized="true"],
-html[data-theme="dark"][data-customized="true"] {
-    background: white;
+html[data-customized="true"] {
+    background: black;
 }
 
 #__docusaurus .navbar {
-    @apply border-0 border-b border-solid border-b-[#F6F6F9] border-opacity-80 bg-white bg-opacity-80;
-}
-
-html[data-theme="dark"]:not([data-customized="true"]) #__docusaurus .navbar {
     @apply border-0 border-b border-solid border-b-[#1c1c1c] border-opacity-80 bg-black bg-opacity-80;
-}
-
-html:not([data-theme="dark"]):not([data-customized="true"])
-    #__docusaurus
-    .navbar {
-    @apply border-0 border-b border-solid border-b-[#F6F6F9] border-opacity-80 bg-white bg-opacity-80;
 }
 
 html[data-theme="dark"]:not([data-customized="true"])
@@ -1218,8 +1201,7 @@ html[data-theme="dark"] .sandpack-container .sp-layout .resize-handler {
     font-size: 0.8em;
 }
 /* docs screenshots: an image whose URL ends in #gh-light-mode-only / #gh-dark-mode-only only shows in that theme */
-[data-theme="light"] img[src*="#gh-dark-mode-only"],
-[data-theme="dark"] img[src*="#gh-light-mode-only"] {
+img[src*="#gh-light-mode-only"] {
   display: none;
 }
 

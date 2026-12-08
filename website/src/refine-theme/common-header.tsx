@@ -10,7 +10,6 @@ import { openFigma } from "../utils/open-figma";
 import { Header } from "../new-site/ui";
 import { Menu } from "./common-header/menu";
 import { MobileMenuModal } from "./common-header/mobile-menu-modal";
-import { CommonThemeToggle } from "./common-theme-toggle";
 import { TopAnnouncement } from "./top-announcement";
 
 
@@ -163,7 +162,6 @@ export const OldCommonHeader = ({ trackProgress }: Props) => {
                             >
                                 Start free trial
                             </Link>
-                            <CommonThemeToggle />
                         </div>
                         <MobileMenuModal
                             isModalOpen={isModalOpen}

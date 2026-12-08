@@ -5,22 +5,9 @@ import clsx from "clsx";
 import { inProgress, plannedFeatures } from "@site/src/assets/roadmap";
 import { HIGHLIGHTS } from "@site/src/components/changelog-overview";
 import { NEW_IDEA_URL, UnderConsideration } from "./ideas";
-import { CenterCta, Container, ExtArrow, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { CenterCta, Container, ExtArrow, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, Split } from "./ui";
 
 const DISCORD = "https://discord.com/invite/7bNY8fANqF";
-
-// big title left (sticky on desktop), content right
-const Split = ({ title, text, children }: { title: React.ReactNode; text?: React.ReactNode; children: React.ReactNode }) => (
-    <section className="py-20 landing-lg:py-28">
-        <Container className="grid gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] landing-lg:gap-20 items-start">
-            <div className="landing-lg:sticky landing-lg:top-[110px]">
-                <SectionTitle className="m-0">{title}</SectionTitle>
-                {text && <p className="mt-6 mb-0 max-w-[420px] text-[16px] leading-[25px] text-[#a1a1a1] [&_a]:!text-[#ededed] [&_a]:underline">{text}</p>}
-            </div>
-            <div className="min-w-0">{children}</div>
-        </Container>
-    </section>
-);
 
 const rowCls = "group flex items-center justify-between gap-6 border-0 border-t border-solid border-[#1c1c1c] py-5 first:border-t-0 first:pt-0";
 

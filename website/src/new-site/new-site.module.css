@@ -242,3 +242,182 @@
         animation: none;
     }
 }
+
+/* /search page from the search plugin, restyled to the new look */
+.searchPage :global(.container) {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+}
+.searchPage h1 {
+    display: none;
+}
+.searchPage input[type="search"] {
+    width: 100%;
+    border-radius: 9999px;
+    border: 1px solid #262626;
+    background: #050505;
+    color: #ededed;
+    padding: 14px 22px;
+    font-size: 16px;
+    outline: none;
+}
+.searchPage input[type="search"]:focus {
+    border-color: #4a4a4a;
+}
+.searchPage label {
+    color: #8a8a8a;
+    font-size: 13px;
+}
+.searchPage article {
+    border-top: 1px solid #1c1c1c;
+    padding: 20px 0;
+    margin: 0;
+}
+.searchPage article h2 {
+    font-size: 18px;
+    font-weight: 400;
+    margin: 0 0 6px;
+}
+.searchPage article h2 a {
+    color: #ededed !important;
+}
+.searchPage article p {
+    color: #a1a1a1;
+    font-size: 14px;
+    margin: 0;
+}
+.searchPage mark {
+    background: transparent;
+    color: #ededed;
+    text-decoration: underline;
+}
+
+/* header and footer links never underline, also on old pages whose prose styles underline every link on hover */
+.noUnderline a,
+.noUnderline a:hover {
+    text-decoration: none !important;
+}
+
+/* long-form text pages, see prose-page.tsx */
+.prose {
+    color: #a1a1a1;
+    font-size: 16px;
+    line-height: 27px;
+}
+.prose > h1:first-child {
+    display: none;
+}
+.prose h2 {
+    margin: 64px 0 18px;
+    padding-top: 28px;
+    border-top: 1px solid #1c1c1c;
+    color: #ededed;
+    font-size: 26px;
+    line-height: 34px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+.prose h3 {
+    margin: 36px 0 12px;
+    color: #ededed;
+    font-size: 19px;
+    font-weight: 400;
+}
+.prose h4 {
+    margin: 28px 0 10px;
+    color: #d4d4d4;
+    font-size: 16px;
+    font-weight: 500;
+}
+.prose p {
+    margin: 0 0 18px;
+}
+.prose ul,
+.prose ol {
+    margin: 0 0 20px;
+    padding-left: 22px;
+}
+.prose li {
+    margin: 6px 0;
+}
+.prose li::marker {
+    color: #4a4a4a;
+}
+.prose strong {
+    color: #ededed;
+    font-weight: 500;
+}
+.prose a {
+    color: #ededed !important;
+    text-decoration: underline !important;
+    text-decoration-color: #4a4a4a !important;
+    text-underline-offset: 3px;
+}
+.prose a:hover {
+    text-decoration-color: #ededed !important;
+}
+.prose :not(pre) > code {
+    border: 1px solid #262626;
+    border-radius: 4px;
+    background: #0f0f0f;
+    color: #ededed;
+    padding: 1px 6px;
+    font-size: 0.88em;
+}
+.prose pre,
+.prose :global(.theme-code-block) {
+    border-radius: 8px;
+    background: #0a0a0a !important;
+    border: 1px solid #1c1c1c;
+    font-size: 13.5px;
+}
+.prose :global(.theme-code-block) pre {
+    border: 0;
+}
+.prose table {
+    display: table;
+    width: 100%;
+    margin: 0 0 24px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.prose th,
+.prose td {
+    border: 0 !important;
+    border-bottom: 1px solid #1c1c1c !important;
+    background: transparent !important;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+.prose th {
+    color: #6b6b6b;
+    font-weight: 400;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+.prose td {
+    color: #d4d4d4;
+}
+.prose hr {
+    border: 0;
+    border-top: 1px solid #1c1c1c;
+    margin: 40px 0;
+}
+.prose blockquote {
+    margin: 0 0 20px;
+    padding: 4px 0 4px 18px;
+    border-left: 2px solid #2a2a2a;
+    color: #8a8a8a;
+}
+.prose h1 {
+    display: none;
+}
+.prose ul {
+    list-style: disc;
+}
+.prose ol {
+    list-style: decimal;
+}

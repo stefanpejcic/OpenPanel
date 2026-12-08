@@ -146,10 +146,10 @@ export default function PricingPage() {
                             label="All Community features, plus"
                             items={ENTERPRISE}
                         >
-                            <PrimaryBtn to="/trial" event="trial_click_pricing">
+                            <PrimaryBtn to="/trial" event="trial_click_pricing" conversion>
                                 Start free trial
                             </PrimaryBtn>
-                            <SecondaryBtn to={ENTERPRISE_PURCHASE_URL} event="purchase_click_pricing">
+                            <SecondaryBtn to={ENTERPRISE_PURCHASE_URL} event="purchase_click_pricing" conversion>
                                 Purchase license
                             </SecondaryBtn>
                         </Plan>
@@ -189,7 +189,7 @@ export default function PricingPage() {
             </section>
 
             <CenterCta title="Start with one server">
-                <PrimaryBtn to="/trial" event="trial_click_pricing_cta">
+                <PrimaryBtn to="/trial" event="trial_click_pricing_cta" conversion>
                     Get Started
                 </PrimaryBtn>
                 <AgentPromptButton />

@@ -9,7 +9,6 @@ import { useSidebarItems } from "./doc-sidebar";
 import { DocVersionTabs } from "./doc-version-tabs";
 import { DocRefineLogo } from "./doc-refine-logo";
 import { DocVersionDropdown } from "./doc-version-dropdown";
-import { CommonThemeToggleAlt } from "./common-theme-toggle";
 
 type Props = {
     isOpen: boolean;
@@ -146,25 +145,6 @@ export const DocSidebarModal = ({ isOpen, onClose }: Props) => {
                                         "gap-0",
                                     )}
                                 >
-                                    <div
-                                        className={clsx(
-                                            "flex items-center justify-start",
-                                            "gap-10",
-                                            "px-2",
-                                            "py-4",
-                                        )}
-                                    >
-                                        <span
-                                            className={clsx(
-                                                "text-sm",
-                                                "text-gray-800",
-                                                "dark:text-gray-100",
-                                            )}
-                                        >
-                                            Appearance
-                                        </span>
-                                        <CommonThemeToggleAlt />
-                                    </div>
                                     <div
                                         className={clsx(
                                             "border-t",

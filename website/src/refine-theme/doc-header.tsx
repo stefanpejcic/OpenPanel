@@ -4,7 +4,6 @@ import clsx from "clsx";
 import React, { useState } from "react";
 import copyPageButtonStyles from "../copy-page-button-styles";
 import { CommonHamburgerIcon } from "./common-hamburger-icon";
-import { CommonThemeToggle } from "./common-theme-toggle";
 import { DocSidebarModal } from "./doc-sidebar-modal";
 import { DocVersionDropdown } from "./doc-version-dropdown";
 import { TopAnnouncement } from "./top-announcement";
@@ -56,9 +55,6 @@ const Desktop = () => {
                     }}
                 />
 
-                <CommonThemeToggle
-                    className={clsx("scale-75", "sm:scale-100")}
-                />
             </div>
         </div>
     );

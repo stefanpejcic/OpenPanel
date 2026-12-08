@@ -386,6 +386,8 @@ const siteConfig = {
         },
         colorMode: {
             defaultMode: "dark",
+            disableSwitch: true,
+            respectPrefersColorScheme: false,
         },
     },
     customFields: {

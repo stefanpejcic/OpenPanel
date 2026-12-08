@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
-import { useColorMode } from "@docusaurus/theme-common";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { gtagReportConversion } from "@site/src/refine-theme/enterprise-get-in-touch-button";
@@ -354,7 +353,7 @@ export const AgentPromptButton = () => {
 type NavLink = { label: string; to: string; desc?: string; badge?: string };
 type NavItem =
     | { label: string; to: string }
-    | { label: string; items: NavLink[]; side?: { title: string; links: NavLink[] }; cta: NavLink };
+    | { label: string; items: NavLink[]; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; cta: NavLink };
 
 // Sales-first menu. Pricing before Enterprise (people look for the price first),
 // Resources groups the content pages; anchor texts use the terms people search for.
@@ -376,20 +375,34 @@ export const NAV: NavItem[] = [
             { label: "For Hosting Providers", to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
             { label: "For Agencies", to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
             { label: "Free Migration", to: "/migrations/", desc: "We move your accounts from cPanel or Plesk." },
-            { label: "Billing Integrations", to: "/billing/", desc: "WHMCS, Blesta, FOSSBilling and more." },
             { label: "NOC Partner Licences", to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
             { label: "Resource Calculator", to: "/calculator/", desc: "Estimate hardware and licence cost." },
         ],
-        side: {
-            title: "Switch from",
-            links: [
-                { label: "cPanel alternative", to: "/cpanel-alternative/" },
-                { label: "Plesk alternative", to: "/plesk-alternative/" },
-                { label: "DirectAdmin alternative", to: "/directadmin-alternative/" },
-                { label: "CyberPanel alternative", to: "/cyberpanel-alternative/" },
-                { label: "Enhance alternative", to: "/enhance-alternative/" },
-            ],
-        },
+        side: [
+            {
+                title: "Switch from",
+                cols: 2,
+                links: [
+                    { label: "cPanel", to: "/cpanel-alternative/" },
+                    { label: "Plesk", to: "/plesk-alternative/" },
+                    { label: "DirectAdmin", to: "/directadmin-alternative/" },
+                    { label: "CyberPanel", to: "/cyberpanel-alternative/" },
+                    { label: "Enhance", to: "/enhance-alternative/" },
+                ],
+            },
+            {
+                title: "Billing integrations",
+                to: "/billing/",
+                cols: 2,
+                links: [
+                    { label: "WHMCS", to: "/billing/whmcs-module/" },
+                    { label: "FOSSBilling", to: "/billing/fossbilling-module/" },
+                    { label: "Blesta", to: "/billing/blesta-module/" },
+                    { label: "ClientExec", to: "/billing/clientexec-module/" },
+                    { label: "WISECP", to: "/billing/wisecp-module/" },
+                ],
+            },
+        ],
         cta: { label: "Compare Community and Enterprise", to: "/pricing/#compare" },
     },
     { label: "Pricing", to: "/pricing/" },
@@ -482,16 +495,26 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                             ))}
                         </div>
                         {item.side && (
-                            <div className="w-[220px] border-0 border-l border-solid border-[#1c1c1c] p-5">
-                                <div className="text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">{item.side.title}</div>
-                                <div className="flex flex-col gap-2.5">
-                                    {item.side.links.map((l) => (
-                                        <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => setOpen(false)} className="text-[13.5px] !text-[#a1a1a1] hover:!text-white">
-                                            {l.label}
-                                            <ExtArrow to={l.to} />
-                                        </Link>
-                                    ))}
-                                </div>
+                            <div className="w-[220px] border-0 border-l border-solid border-[#1c1c1c] p-5 flex flex-col gap-7">
+                                {item.side.map((g) => (
+                                    <div key={g.title}>
+                                        {g.to ? (
+                                            <Link to={g.to} onClick={() => setOpen(false)} className="group block text-[11px] uppercase tracking-[0.14em] !text-[#6b6b6b] hover:!text-white mb-3">
+                                                {g.title} <span className="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                                            </Link>
+                                        ) : (
+                                            <div className="text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">{g.title}</div>
+                                        )}
+                                        <div className={g.cols === 2 ? "grid grid-cols-2 gap-x-4 gap-y-2.5" : "flex flex-col gap-2.5"}>
+                                            {g.links.map((l) => (
+                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => setOpen(false)} className="text-[13.5px] !text-[#a1a1a1] hover:!text-white">
+                                                    {l.label}
+                                                    <ExtArrow to={l.to} />
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>
@@ -529,11 +552,22 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                                     <ExtArrow to={it.to} />
                                 </Link>
                             ))}
-                            {item.side?.links.map((l) => (
-                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={onClose} className="text-[15px] !text-[#a1a1a1]">
-                                    {l.label}
-                                    <ExtArrow to={l.to} />
-                                </Link>
+                            {item.side?.map((g) => (
+                                <React.Fragment key={g.title}>
+                                    {g.to ? (
+                                        <Link to={g.to} onClick={onClose} className="mt-3 text-[12px] uppercase tracking-[0.12em] !text-[#6b6b6b]">
+                                            {g.title} &rarr;
+                                        </Link>
+                                    ) : (
+                                        <div className="mt-3 text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b]">{g.title}</div>
+                                    )}
+                                    {g.links.map((l) => (
+                                        <Link key={l.to} to={l.to} {...ext(l.to)} onClick={onClose} className="text-[15px] !text-[#a1a1a1]">
+                                            {l.label}
+                                            <ExtArrow to={l.to} />
+                                        </Link>
+                                    ))}
+                                </React.Fragment>
                             ))}
                         </div>
                     </div>
@@ -544,7 +578,7 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                 ),
             )}
             <div className="flex flex-wrap gap-2">
-                <PrimaryBtn to="/trial">Start free trial</PrimaryBtn>
+                <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>
                 <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
             </div>
             <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="text-[15px] !text-[#a1a1a1]">
@@ -631,6 +665,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
     return (
         <header
             className={clsx(
+                s.noUnderline,
                 "sticky top-0 z-50 transition-colors duration-200",
                 "border-0 border-b border-solid",
                 // no backdrop-blur while the mobile menu is open: backdrop-filter makes the header the
@@ -674,7 +709,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         Log in
                         <ExtArrow to={LOGIN_URL} />
                     </a>
-                    <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap">
+                    <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" conversion>
                         Start free trial
                     </PrimaryBtn>
                     <button
@@ -718,7 +753,7 @@ export const SideCopy = ({ text }: { text: string }) => (
     <div>
         <p className="m-0 text-[16.5px] leading-[28px] text-[#a1a1a1] max-w-[290px] tracking-[0.01em]">{text}</p>
         <div className="mt-8 flex gap-2">
-            <PrimaryBtn to="/trial" event="trial_click_landing_section">Get Started</PrimaryBtn>
+            <PrimaryBtn to="/trial" event="trial_click_landing_section" conversion>Get Started</PrimaryBtn>
             <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
         </div>
     </div>
@@ -767,7 +802,7 @@ export const FinalCta = () => {
                         </div>
                         <div className="flex flex-wrap gap-2">
                             <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
-                            <SecondaryBtn to="/trial" event="trial_click_landing_final">Start free trial</SecondaryBtn>
+                            <SecondaryBtn to="/trial" event="trial_click_landing_final" conversion>Start free trial</SecondaryBtn>
                         </div>
                     </div>
 
@@ -805,40 +840,6 @@ export const FinalCta = () => {
 /* footer                                                              */
 /* ================================================================== */
 
-// Light / dark switch (Docusaurus color mode). The new-site pages are dark-only for now,
-// so this mainly affects docs, blog and the pages not yet redesigned.
-const ThemeSwitch = () => {
-    const { colorMode, setColorMode } = useColorMode();
-    const opts: { mode: "light" | "dark"; label: string; d: string }[] = [
-        { mode: "light", label: "Light theme", d: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" },
-        { mode: "dark", label: "Dark theme", d: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8" },
-    ];
-    return (
-        <div role="radiogroup" aria-label="Theme" className="mt-6 inline-flex rounded-full border border-solid border-[#262626] p-1 gap-1">
-            {opts.map((o) => {
-                const on = colorMode === o.mode;
-                return (
-                    <button
-                        key={o.label}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        aria-label={o.label}
-                        title={o.label}
-                        onClick={() => setColorMode(o.mode)}
-                        className={clsx(
-                            "cursor-pointer border-0 rounded-full w-8 h-8 flex items-center justify-center transition-colors",
-                            on ? "bg-[#262626] text-[#ededed]" : "bg-transparent text-[#6b6b6b] hover:text-[#ededed]",
-                        )}
-                    >
-                        <Ico d={o.d} size={15} />
-                    </button>
-                );
-            })}
-        </div>
-    );
-};
-
 // "Ask AI about OpenPanel" strip: chat links that open with a question about OpenPanel, plus the llms files for agents.
 export const AskAiStrip = ({ className }: { className?: string }) => (
     <div className={clsx("flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-6 border-0 border-t border-solid border-[#1c1c1c]", className ?? "flex")}>
@@ -871,7 +872,7 @@ export const AskAiStrip = ({ className }: { className?: string }) => (
 export const Footer = ({ solid = false }: { solid?: boolean }) => {
     const socialLabels = ["GitHub", "Discord", "Reddit", "X", "LinkedIn"];
     return (
-        <footer className={clsx("relative overflow-hidden", solid && "bg-black text-[#ededed] pt-20")}>
+        <footer className={clsx("relative overflow-hidden", s.noUnderline, solid && "bg-black text-[#ededed] pt-20")}>
             <Container className="grid grid-cols-2 landing-md:grid-cols-[268px_repeat(5,1fr)] gap-10 pb-16">
                 <div className="col-span-2 landing-md:col-span-1">
                     <Link to="/" className="flex items-center gap-2 !text-[#ededed]">
@@ -892,7 +893,6 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                             </a>
                         ))}
                     </div>
-                    <ThemeSwitch />
                 </div>
                 {FOOTER.map((col) => (
                     <div key={col.title}>
@@ -974,6 +974,7 @@ export const InnerHero = ({
     children,
     note,
     wide = false,
+    titleClassName,
 }: {
     crumb?: { label: string; to: string; current?: string };
     title: React.ReactNode;
@@ -981,6 +982,7 @@ export const InnerHero = ({
     children?: React.ReactNode;
     note?: React.ReactNode;
     wide?: boolean;
+    titleClassName?: string;
 }) => (
     <section className="relative">
         <HeroLines />
@@ -993,7 +995,7 @@ export const InnerHero = ({
                     <span className="text-[#ededed]">{crumb.current ?? (typeof title === "string" ? title : "")}</span>
                 </div>
             )}
-            <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
+            <h1 className={clsx(s.display, titleClassName ?? "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
             <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[#a1a1a1]", wide ? "max-w-[720px]" : "max-w-[560px]")}>{text}</p>
             {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
             {note && <p className="mt-4 mb-0 text-[12px] text-[#8a8a8a]">{note}</p>}
@@ -1003,6 +1005,19 @@ export const InnerHero = ({
 
 export const SectionTitle = ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <h2 className={clsx(s.display, "text-[36px] landing-sm:text-[56px]", className)}>{children}</h2>
+);
+
+// big title left (sticky on desktop), content right
+export const Split = ({ title, text, children, id }: { title: React.ReactNode; text?: React.ReactNode; children: React.ReactNode; id?: string }) => (
+    <section id={id} className="py-20 landing-lg:py-28 scroll-mt-20">
+        <Container className="grid gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] landing-lg:gap-20 items-start">
+            <div className="landing-lg:sticky landing-lg:top-[110px]">
+                <SectionTitle className="m-0">{title}</SectionTitle>
+                {text && <p className="mt-6 mb-0 max-w-[420px] text-[16px] leading-[25px] text-[#a1a1a1] [&_a]:!text-[#ededed] [&_a]:underline">{text}</p>}
+            </div>
+            <div className="min-w-0">{children}</div>
+        </Container>
+    </section>
 );
 
 export const CheckList = ({ items, className }: { items: React.ReactNode[]; className?: string }) => (

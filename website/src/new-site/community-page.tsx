@@ -341,7 +341,7 @@ export default function CommunityPage() {
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
-                            <PrimaryBtn to="/trial" event="trial_click_community">
+                            <PrimaryBtn to="/trial" event="trial_click_community" conversion>
                                 Start free trial
                             </PrimaryBtn>
                             <SecondaryBtn to="/enterprise/">See Enterprise</SecondaryBtn>

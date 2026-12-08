@@ -1,28 +1,16 @@
 import React from "react";
-import Head from "@docusaurus/Head";
-import { BlogFooter } from "@site/src/refine-theme/blog-footer";
-import { CommonHeader } from "@site/src/refine-theme/common-header";
-import { CommonLayout } from "@site/src/refine-theme/common-layout";
+import { ProsePage } from "@site/src/new-site/prose-page";
 
 const License: React.FC = () => {
     return (
-        <CommonLayout
+        <ProsePage
+            metaTitle="LICENSE | OpenPanel"
             description="The OpenPanel End User License Agreement (EULA) covering license grant, restrictions, ownership, and purchase terms."
             image="/img/og/LICENSE.png"
+            activePage="license"
+            crumb="Legal"
+            title="End User License Agreement (EULA)"
         >
-            <Head>
-                <title>LICENSE | OpenPanel</title>
-                <meta property="og:title" content="LICENSE | OpenPanel" />
-                <meta property="og:image:width" content="1200" />
-                <meta property="og:image:height" content="630" />
-                <meta property="og:image:type" content="image/png" />
-                <html data-page="license" data-customized="true" />
-            </Head>
-            <div className="refine-prose">
-                <CommonHeader hasSticky={true} />
-
-                <div className="flex-1 flex flex-col pt-8 lg:pt-16 pb-32 max-w-[800px] w-full mx-auto px-2">
-                    <h1>End User License Agreement (EULA)</h1>
                     <p><strong>Last updated: 10.08.2026</strong></p>
 
                     <p>
@@ -124,11 +112,7 @@ const License: React.FC = () => {
 
 
                     
-                </div>
-
-                <BlogFooter />
-            </div>
-        </CommonLayout>
+        </ProsePage>
     );
 };
 

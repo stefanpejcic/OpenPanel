@@ -316,7 +316,7 @@ export default function FeaturesPage() {
                 title="Features"
                 text="Each account has its own web server, database, PHP and resource limits, in separate containers. Below is the full list, grouped by area."
             >
-                <PrimaryBtn to="/trial" event="trial_click_features">
+                <PrimaryBtn to="/trial" event="trial_click_features" conversion>
                     Get Started
                 </PrimaryBtn>
                 <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>

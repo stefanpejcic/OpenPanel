@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { team } from "../assets/team";
 import contributorsData from "../assets/contributors.json";
 import { inProgress, plannedFeatures } from "../assets/roadmap";
-import { CenterCta, Container, ExtArrow, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
+import { CenterCta, Container, ExtArrow, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow, Split } from "./ui";
 import { UnderConsideration } from "./ideas";
 import s from "./new-site.module.css";
 
@@ -136,19 +136,6 @@ const getInitials = (name: string) =>
         .join("")
         .slice(0, 2)
         .toUpperCase();
-
-// big title left (sticky on desktop), content right
-const Split = ({ title, text, children }: { title: React.ReactNode; text?: React.ReactNode; children: React.ReactNode }) => (
-    <section className="py-20 landing-lg:py-28">
-        <Container className="grid gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] landing-lg:gap-20 items-start">
-            <div className="landing-lg:sticky landing-lg:top-[110px]">
-                <SectionTitle className="m-0">{title}</SectionTitle>
-                {text && <p className="mt-6 mb-0 max-w-[420px] text-[16px] leading-[25px] text-[#a1a1a1]">{text}</p>}
-            </div>
-            <div className="min-w-0">{children}</div>
-        </Container>
-    </section>
-);
 
 const Arrow = () => <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition inline-block">&rarr;</span>;
 
