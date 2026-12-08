@@ -111,6 +111,7 @@ type DeliverabilityCheck struct {
 	Domain   string            `json:"domain"`
 	ServerIP string            `json:"server_ip"`
 	OK       bool              `json:"ok"`
+	MX       DeliverabilityRec `json:"mx"`
 	DKIM     DeliverabilityRec `json:"dkim"`
 	SPF      DeliverabilityRec `json:"spf"`
 	DMARC    DeliverabilityRec `json:"dmarc"`
@@ -190,6 +191,7 @@ func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serve
 		DKIM:  DeliverabilityRec{Type: "TXT", Name: "mail._domainkey." + domain, Status: dkimStatus, Current: strPtr(dkimCurrent, dkimCurrentOK), Expected: strPtr(dkimExpected, dkimExpectedOK)},
 		SPF:   DeliverabilityRec{Type: "TXT", Name: domain, Status: spfStatus, Current: strPtr(spfCurrent, spfCurrentOK), Expected: strPtr(spfExpected, true)},
 		DMARC: DeliverabilityRec{Type: "TXT", Name: "_dmarc." + domain, Status: dmarcStatus, Current: strPtr(dmarcCurrent, dmarcCurrentOK), Expected: strPtr(dmarcExpected, true)},
+		MX:    checkMX(ctx, a, domain, serverIP),
 	}
 }
 
