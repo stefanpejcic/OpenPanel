@@ -51,7 +51,7 @@ const HeroMock = () => (
             </div>
         </AppWindow>
 
-        {/* floating card, like the Strix feature hero */}
+        {/* floating card over the hero */}
         <div className="hidden landing-lg:block absolute -left-[170px] top-[190px] w-[250px] rounded-lg border border-solid border-[#262626] bg-[#0a0a0a]/95 backdrop-blur p-5 shadow-2xl">
             <div className="flex items-center gap-3">
                 <span className="w-10 h-10 rounded-md bg-[#161616] flex items-center justify-center text-[#ededed]">

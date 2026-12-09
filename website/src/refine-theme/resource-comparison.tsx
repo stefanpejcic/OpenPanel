@@ -17,7 +17,7 @@ const PANELS: { key: PanelKey; name: string; ramGb: number; note?: string; sourc
 
 const MAX = Math.max(...PANELS.map((p) => p.ramGb));
 
-// new-site style (black, Strix-like): title + facts left, bars in a dark card right.
+// new-site style (black): title + facts left, bars in a dark card right.
 export const ResourceComparison = ({ competitor }: { competitor: PanelKey; className?: string }) => {
     const rival = PANELS.find((p) => p.key === competitor)!;
     return (

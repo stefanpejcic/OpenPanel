@@ -306,7 +306,7 @@ const GeminiIcon = (props: React.SVGProps<SVGSVGElement>) => (
     </svg>
 );
 
-// Claude Code, Codex and Gemini CLI marks, overlapping (Strix "Give ... to your agent" style).
+// Claude Code, Codex and Gemini CLI marks, overlapping ("Give ... to your agent" button).
 const AgentMarks = () => (
     <span className="flex items-center pl-0.5" aria-hidden="true">
         {[
@@ -350,7 +350,27 @@ export const AgentPromptButton = () => {
 /* header                                                              */
 /* ================================================================== */
 
-type NavLink = { label: string; to: string; desc?: string; badge?: string };
+type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string };
+
+// line icons (24px grid, one path each) for the dropdown menu items
+const NI = {
+    features: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
+    ai: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z M18.5 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z",
+    servers: "M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01",
+    community: "M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 20a6 6 0 0 1 12 0 M16 5.5a3 3 0 0 1 0 5.5 M18 14.5a6 6 0 0 1 3 5.5",
+    mobile: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2",
+    demo: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M10 8.5l5 3.5-5 3.5z",
+    providers: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M3.5 9h17 M3.5 15h17 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18",
+    agencies: "M4 8h16v11H4z M9 8V5h6v3 M4 13h16",
+    migration: "M4 8h14l-3-3 M20 16H6l3 3",
+    licences: "M15 4a5 5 0 1 1-4.6 7L4 17.5V20h2.5v-2h2v-2h2l1.1-1.1A5 5 0 0 1 15 4z M16.5 7.5h.01",
+    calculator: "M6 3h12v18H6z M9 7h6 M9 12h.01 M12 12h.01 M15 12h.01 M9 16h.01 M12 16h.01 M15 16h.01",
+    blog: "M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4",
+    guides: "M5 5a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2z M5 19V5 M9 7h6",
+    changelog: "M4 6h9 M4 12h5 M4 18h5 M17 11a5 5 0 1 0 0 10a5 5 0 0 0 0-10z M17 14v2l1.5 1",
+    roadmap: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
+    support: "M4 14v-2a8 8 0 0 1 16 0v2 M4 14h3v5H5a1 1 0 0 1-1-1z M20 14h-3v5h2a1 1 0 0 0 1-1z",
+};
 type NavItem =
     | { label: string; to: string }
     | { label: string; items: NavLink[]; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; cta: NavLink };
@@ -361,23 +381,23 @@ export const NAV: NavItem[] = [
     {
         label: "Product",
         items: [
-            { label: "Features", to: "/features/", desc: "Everything that's included, feature by feature." },
-            { label: "AI & MCP server", to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
-            { label: "Multi-Server", to: "/clustering/", badge: "Enterprise", desc: "Manage all your servers from one OpenAdmin." },
-            { label: "Community Edition", to: "/community/", desc: "The free hosting panel for your own VPS." },
-            { label: "Mobile App", to: "/mobile/", desc: "Manage your servers from your phone." },
-            { label: "Live Demo", to: "/demo/", badge: "Free", desc: "Try OpenPanel and OpenAdmin in your browser." },
+            { label: "Features", icon: NI.features, to: "/features/", desc: "Everything that's included, feature by feature." },
+            { label: "AI & MCP server", icon: NI.ai, to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
+            { label: "Multi-Server", icon: NI.servers, to: "/clustering/", badge: "Enterprise", desc: "Manage all your servers from one OpenAdmin." },
+            { label: "Community Edition", icon: NI.community, to: "/community/", desc: "The free hosting panel for your own VPS." },
+            { label: "Mobile App", icon: NI.mobile, to: "/mobile/", desc: "Manage your servers from your phone." },
+            { label: "Live Demo", icon: NI.demo, to: "/demo/", badge: "Free", desc: "Try OpenPanel and OpenAdmin in your browser." },
         ],
         cta: { label: "Try Enterprise free for 30 days", to: "/trial" },
     },
     {
         label: "Solutions",
         items: [
-            { label: "For Hosting Providers", to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
-            { label: "For Agencies", to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
-            { label: "Free Migration", to: "/migrations/", desc: "We move your accounts from cPanel or Plesk." },
-            { label: "NOC Partner Licences", to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
-            { label: "Resource Calculator", to: "/calculator/", desc: "Estimate hardware and licence cost." },
+            { label: "For Hosting Providers", icon: NI.providers, to: "/solutions/for-hosting-providers/", desc: "One licence, no add-ons, more margin." },
+            { label: "For Agencies", icon: NI.agencies, to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
+            { label: "Free Migration", icon: NI.migration, to: "/migrations/", desc: "We move your accounts from cPanel or Plesk." },
+            { label: "NOC Partner Licences", icon: NI.licences, to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
+            { label: "Resource Calculator", icon: NI.calculator, to: "/calculator/", desc: "Estimate hardware and licence cost." },
         ],
         side: [
             {
@@ -412,11 +432,11 @@ export const NAV: NavItem[] = [
     {
         label: "Resources",
         items: [
-            { label: "Blog", to: "/blog", desc: "Guides and news about Linux hosting." },
-            { label: "How-to Guides", to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
-            { label: "Changelog", to: "/docs/changelog/intro/", desc: "Every release, documented as it ships." },
-            { label: "Roadmap", to: "/roadmap/", desc: "What we're building next." },
-            { label: "Support", to: "/support/", desc: "Tickets, community help and bug reports." },
+            { label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
+            { label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
+            { label: "Changelog", icon: NI.changelog, to: "/docs/changelog/intro/", desc: "Every release, documented as it ships." },
+            { label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
+            { label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
         ],
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
     },
@@ -479,20 +499,30 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
             >
                 <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] shadow-2xl overflow-hidden">
                     <div className="flex">
-                        <div className={clsx("p-2", item.side ? "w-[340px]" : "w-[360px]")}>
+                        <div className={clsx("p-2", item.side ? "w-[380px]" : "w-[400px]")}>
                             {item.items.map((it, i) => (
-                                <Link key={it.label} to={it.to} {...ext(it.to)} onClick={() => setOpen(false)} className="group relative block rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors">
-                                    <span
-                                        aria-hidden="true"
-                                        className="absolute left-0 top-2.5 bottom-2.5 w-[2px] rounded-full scale-y-0 group-hover:scale-y-100 transition-transform duration-200"
-                                        style={{ background: HOVER_COLORS[i % HOVER_COLORS.length] }}
-                                    />
-                                    <span className="block text-[14px] !text-[#ededed]">
-                                        {it.label}
-                                        <NavBadge text={it.badge} />
-                                        <ExtArrow to={it.to} className="group-hover:text-[#ededed]" />
+                                <Link
+                                    key={it.label}
+                                    to={it.to}
+                                    {...ext(it.to)}
+                                    onClick={() => setOpen(false)}
+                                    className="group relative flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors"
+                                    style={{ "--hc": HOVER_COLORS[i % HOVER_COLORS.length] } as React.CSSProperties}
+                                >
+                                    {it.icon && (
+                                        // icon takes the item's hover color
+                                        <span aria-hidden="true" className="mt-0.5 w-8 h-8 shrink-0 rounded-md border border-solid border-[#262626] bg-[#0a0a0a] flex items-center justify-center text-[#a1a1a1] group-hover:text-[var(--hc)] group-hover:border-[#333] transition-colors">
+                                            <Ico d={it.icon} size={16} />
+                                        </span>
+                                    )}
+                                    <span className="block min-w-0">
+                                        <span className="block text-[14px] !text-[#ededed]">
+                                            {it.label}
+                                            <NavBadge text={it.badge} />
+                                            <ExtArrow to={it.to} className="group-hover:text-[#ededed]" />
+                                        </span>
+                                        <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[#8a8a8a]">{it.desc}</span>
                                     </span>
-                                    <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[#8a8a8a]">{it.desc}</span>
                                 </Link>
                             ))}
                         </div>
@@ -938,7 +968,7 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
 /* inner page building blocks                                          */
 /* ================================================================== */
 
-// Scan-line blocks behind inner page heroes (Strix style), drifting slowly left/right.
+// Scan-line blocks behind inner page heroes, drifting slowly left/right.
 const HERO_BLOCKS: { l: string; t: number; w: number; h: number; d: number; r?: boolean }[] = [
     { l: "-2%", t: 70, w: 22, h: 90, d: 9 },
     { l: "0%", t: 150, w: 16, h: 80, d: 7, r: true },
@@ -1076,7 +1106,13 @@ export const Faq = ({ items, className, defaultOpen = null }: { items: { questio
     );
 };
 
-// Strix-style feature accordion: left list (auto-advances with a progress line), right visual.
+// Feature accordion: left list, right visual.
+// Wide screens: the section pins (sticky) and scrolling opens the items one by one,
+// the line above the open item fills as you scroll through it; clicking an item
+// scrolls to it. Narrow screens and reduced motion: items auto-advance on a timer.
+const ACCORDION_STEP = 380; // px of page scroll per item
+const ACCORDION_TOP = 120; // sticky offset, clears the header
+
 export const FeatureAccordion = ({
     title,
     text,
@@ -1092,61 +1128,120 @@ export const FeatureAccordion = ({
 }) => {
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
+    const [scrollMode, setScrollMode] = useState(false);
+    const [fill, setFill] = useState(0); // 0..1, progress through the open item in scroll mode
+    const outer = useRef<HTMLDivElement>(null);
+    const inner = useRef<HTMLDivElement>(null);
+    const [innerH, setInnerH] = useState(0);
+
+    // scroll mode only on wide screens without reduced motion
     useEffect(() => {
-        if (paused) return;
+        const mq = window.matchMedia("(min-width: 1296px) and (prefers-reduced-motion: no-preference)");
+        const on = () => setScrollMode(mq.matches);
+        on();
+        mq.addEventListener("change", on);
+        return () => mq.removeEventListener("change", on);
+    }, []);
+
+    // timer mode
+    useEffect(() => {
+        if (scrollMode || paused) return;
         const t = setTimeout(() => setActive((a) => (a + 1) % items.length), interval);
         return () => clearTimeout(t);
-    }, [active, paused, items.length, interval]);
+    }, [scrollMode, active, paused, items.length, interval]);
+
+    // scroll mode: track the pinned block's height, map scroll position to an item
+    useEffect(() => {
+        if (!scrollMode || !inner.current) return;
+        const ro = new ResizeObserver(() => setInnerH(inner.current?.offsetHeight ?? 0));
+        ro.observe(inner.current);
+        const onScroll = () => {
+            if (!outer.current) return;
+            const scrolled = ACCORDION_TOP - outer.current.getBoundingClientRect().top;
+            const pos = Math.min(Math.max(scrolled / ACCORDION_STEP, 0), items.length - 0.001);
+            setActive(Math.floor(pos));
+            setFill(pos - Math.floor(pos));
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        return () => {
+            ro.disconnect();
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+        };
+    }, [scrollMode, items.length]);
+
+    const choose = (i: number) => {
+        if (!scrollMode || !outer.current) return setActive(i);
+        const top = outer.current.getBoundingClientRect().top + window.scrollY - ACCORDION_TOP;
+        window.scrollTo({ top: top + i * ACCORDION_STEP + 2, behavior: "smooth" });
+    };
+
     return (
         <section className="py-20 landing-lg:py-28">
-            <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
-                <div className={clsx(reverse && "landing-lg:order-2")}>
-                    <SectionTitle>{title}</SectionTitle>
-                    <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[#a1a1a1]">{text}</p>
-                    <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-                        {items.map((it, i) => {
-                            const on = i === active;
-                            return (
-                                <button
-                                    key={it.title}
-                                    type="button"
-                                    onClick={() => setActive(i)}
-                                    className="relative block w-full text-left cursor-pointer bg-transparent border-0 border-t border-solid border-[#1c1c1c] px-0 py-5"
-                                >
-                                    {on && (
-                                        <span
-                                            key={`${active}-${paused}`}
-                                            className={clsx("absolute -top-px left-0 h-px w-full bg-[#ededed]", !paused && s.progress)}
-                                            style={{ animationDuration: `${interval}ms` }}
-                                        />
-                                    )}
-                                    <span className={clsx("block text-[17px] transition-colors", on ? "text-[#ededed]" : "text-[#8a8a8a]")}>{it.title}</span>
-                                    <span className={clsx("grid transition-[grid-template-rows] duration-300", on ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
-                                        <span className="overflow-hidden">
-                                            <span className="block pt-3 text-[14.5px] leading-[23px] text-[#a1a1a1]">{it.text}</span>
-                                        </span>
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-                <div className={clsx("relative min-w-0 overflow-hidden landing-lg:overflow-visible", reverse && "landing-lg:order-1")}>
-                    {items.map((it, i) => (
-                        <div
-                            key={it.title}
-                            className={clsx("transition-opacity duration-500", i === active ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0")}
-                        >
-                            {it.visual}
+            <div
+                ref={outer}
+                style={scrollMode && innerH ? { height: innerH + (items.length - 1) * ACCORDION_STEP + ACCORDION_STEP / 2 } : undefined}
+            >
+                <div ref={inner} className={clsx(scrollMode && "sticky")} style={scrollMode ? { top: ACCORDION_TOP } : undefined}>
+                    <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
+                        <div className={clsx(reverse && "landing-lg:order-2")}>
+                            <SectionTitle>{title}</SectionTitle>
+                            <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[#a1a1a1]">{text}</p>
+                            <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+                                {items.map((it, i) => {
+                                    const on = i === active;
+                                    return (
+                                        <button
+                                            key={it.title}
+                                            type="button"
+                                            onClick={() => choose(i)}
+                                            aria-expanded={on}
+                                            className="relative block w-full text-left cursor-pointer bg-transparent border-0 border-t border-solid border-[#1c1c1c] px-0 py-5"
+                                        >
+                                            {on &&
+                                                (scrollMode ? (
+                                                    <span
+                                                        className="absolute -top-px left-0 h-px w-full bg-[#ededed] origin-left"
+                                                        style={{ transform: `scaleX(${Math.max(fill, 0.04)})` }}
+                                                    />
+                                                ) : (
+                                                    <span
+                                                        key={`${active}-${paused}`}
+                                                        className={clsx("absolute -top-px left-0 h-px w-full bg-[#ededed]", !paused && s.progress)}
+                                                        style={{ animationDuration: `${interval}ms` }}
+                                                    />
+                                                ))}
+                                            <span className={clsx("block text-[17px] transition-colors", on ? "text-[#ededed]" : "text-[#8a8a8a]")}>{it.title}</span>
+                                            <span className={clsx("grid transition-[grid-template-rows] duration-300", on ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+                                                <span className="overflow-hidden">
+                                                    <span className="block pt-3 text-[14.5px] leading-[23px] text-[#a1a1a1]">{it.text}</span>
+                                                </span>
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
-                    ))}
+                        <div className={clsx("relative min-w-0 overflow-hidden landing-lg:overflow-visible", reverse && "landing-lg:order-1")}>
+                            {items.map((it, i) => (
+                                <div
+                                    key={it.title}
+                                    className={clsx("transition-opacity duration-500", i === active ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0")}
+                                >
+                                    {it.visual}
+                                </div>
+                            ))}
+                        </div>
+                    </Container>
                 </div>
-            </Container>
+            </div>
         </section>
     );
 };
 
-// Card with a visual on top and copy below (Strix "trusted by" cards).
+// Card with a visual on top and copy below.
 export const VisualCard = ({ title, chips, text, children }: { title: string; chips?: string[]; text: React.ReactNode; children: React.ReactNode }) => (
     <div className="rounded-lg bg-[#0a0a0a] p-6 flex flex-col">
         <div className="text-[17px] text-[#ededed]">{title}</div>
@@ -1164,7 +1259,7 @@ export const VisualCard = ({ title, chips, text, children }: { title: string; ch
     </div>
 );
 
-// Centered closing CTA (Strix "Start with your code, app or API").
+// Centered closing CTA.
 export const CenterCta = ({ title, children }: { title: React.ReactNode; children: React.ReactNode }) => (
     <section className="py-24 landing-lg:py-32">
         <Container className="text-center flex flex-col items-center">
