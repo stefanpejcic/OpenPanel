@@ -106,7 +106,6 @@ export const FOOTER = [
             ["About", "/about"],
             ["Blog", "/blog"],
             ["Transparency", "/transparency/"],
-            ["Statistics", "/statistics"],
             ["Partners", "/hosting-providers"],
             ["Support", "/support"],
             ["Contact", "https://my.openpanel.com/submitticket.php?step=2&deptid=1"],
@@ -132,7 +131,9 @@ export const track = (event: string) => {
 };
 
 // conversion: trial/purchase click-throughs also fire the Google Ads conversion,
-// holding navigation until the ping is sent (see gtagReportConversion).
+// holding navigation until the ping is sent (see gtagReportConversion). They open
+// in the same tab: Link would open the external my.openpanel.com checkout in a new
+// one, which adblockers block as a popup.
 const clickThrough = (e: React.MouseEvent, to: string, event?: string, conversion?: boolean) => {
     if (event) track(event);
     if (conversion) {
@@ -144,7 +145,7 @@ const clickThrough = (e: React.MouseEvent, to: string, event?: string, conversio
 export const PrimaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
-        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : conversion ? { target: "_self" } : {})}
         onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",
@@ -161,7 +162,7 @@ export const PrimaryBtn = ({ to, children, className, event, conversion, newTab 
 export const SecondaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
-        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : conversion ? { target: "_self" } : {})}
         onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",

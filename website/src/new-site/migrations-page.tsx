@@ -146,7 +146,7 @@ export default function MigrationsPage() {
                     Request a migration
                     <Ext to={TICKET} />
                 </PrimaryBtn>
-                <SecondaryBtn to={LICENSE} newTab conversion event="purchase_click_migrations">
+                <SecondaryBtn to={LICENSE} conversion event="purchase_click_migrations">
                     Get an annual license
                     <Ext to={LICENSE} />
                 </SecondaryBtn>

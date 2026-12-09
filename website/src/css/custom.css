@@ -1187,13 +1187,37 @@ html[data-theme="dark"] .sandpack-container .sp-layout .resize-handler {
     background: none;
 }
 
-/* Ctrl/Cmd+K hint badge inside the search input — searchHint_xxxxx is a
-   CSS-module hash from @easyops-cn/docusaurus-search-local that can change
-   between builds, so match on the stable readable prefix instead. */
-[class*="searchHint"] {
-    background-color: transparent;
-    font-size: 0.8em;
+/* docs search: only the magnifier until clicked, then the input opens to the
+   left (the header is right-aligned). It stays open while it holds a query. */
+.navbar__search-input {
+    width: 2.25rem;
+    padding-right: 0;
+    cursor: pointer;
+    transition: width 0.2s ease;
 }
+.navbar__search-input:focus,
+.navbar__search-input:not(:placeholder-shown) {
+    width: 18rem;
+    padding-right: 2.25rem;
+    cursor: text;
+}
+.navbar__search-input:not(:focus):placeholder-shown::placeholder {
+    color: transparent;
+}
+@media (max-width: 576px) {
+    .navbar__search-input:focus,
+    .navbar__search-input:not(:placeholder-shown) {
+        width: calc(100vw - 9rem);
+    }
+}
+
+/* active search result: the plugin paints it with --ifm-color-primary, which is
+   near-white in dark mode, under white text. Use a subtle row instead. */
+:root {
+    --search-local-highlight-color: var(--ifm-color-emphasis-200);
+    --search-local-hit-active-color: var(--ifm-font-color-base);
+}
+
 /* docs screenshots: an image whose URL ends in #gh-light-mode-only / #gh-dark-mode-only only shows in that theme */
 [data-theme="light"] img[src*="#gh-dark-mode-only"],
 [data-theme="dark"] img[src*="#gh-light-mode-only"] {
@@ -1306,4 +1330,37 @@ html[data-theme="light"] {
 
 [data-theme="light"] {
     --ifm-background-color: #fff;
+}
+
+/* <details> in docs (mostly "Example output" under a command): a neutral panel
+   instead of the teal info alert Docusaurus gives it */
+.markdown details.alert {
+    --ifm-alert-background-color: transparent;
+    --ifm-alert-background-color-highlight: transparent;
+    --ifm-alert-foreground-color: var(--ifm-font-color-base);
+    --ifm-alert-border-color: var(--ifm-color-emphasis-300);
+    --ifm-alert-border-left-width: 1px;
+    --ifm-alert-padding-vertical: 0.6rem;
+    --ifm-alert-padding-horizontal: 0.9rem;
+    --docusaurus-details-decoration-color: var(--ifm-color-emphasis-600);
+    border-radius: 8px;
+    box-shadow: none;
+}
+.markdown details.alert > summary {
+    font-size: 0.875rem;
+    color: var(--ifm-color-emphasis-700);
+}
+.markdown details.alert > summary:hover {
+    color: var(--ifm-font-color-base);
+}
+.markdown details.alert [class*="collapsibleContent"] {
+    border-top-color: var(--ifm-color-emphasis-300);
+}
+.markdown details.alert [class*="collapsibleContent"] > :last-child,
+.markdown details.alert [class*="collapsibleContent"] [class*="codeBlockContainer"]:last-child {
+    margin-bottom: 0;
+}
+.markdown details.alert .refine-common-code-block {
+    margin-left: 0;
+    margin-right: 0;
 }

@@ -115,10 +115,6 @@ export const menuItems = [
                 href: "/blog",
             },
             {
-                label: "Statistics",
-                href: "/statistics",
-            },            
-            {
                 label: "Contact",
                 href: "mailto:info@openpanel.com",
             },

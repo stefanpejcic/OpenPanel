@@ -192,6 +192,12 @@ const siteConfig = {
                 indexBlog: false,
                 indexPages: false,
                 ignoreFiles: [/\/changelog\//],
+                // default 8 is filled by page titles and headings first, so a
+                // page whose text matches the query exactly never got listed
+                searchResultLimits: 20,
+                searchResultContextMaxLength: 80,
+                highlightSearchTermsOnTargetPage: true,
+                searchBarShortcutHint: false,
             },
         ],
         [

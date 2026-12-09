@@ -50,4 +50,4 @@ That's it! CSF/LFD will now send notifications to your specified email address.
 
 > **Note:** CSF/LFD is third-party software not developed or maintained by OpenPanel.
 > For support, please contact Sentinel Firewall directly:
-> [https://sentinelfirewall.org/](https://sentinelfirewall.org/)
+> [https://sentinelfirewall.github.io/website/](https://sentinelfirewall.github.io/website/)
