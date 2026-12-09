@@ -62,6 +62,10 @@ opencli config
 Description: Get or update a value in the OpenPanel configuration file.
 Usage: opencli config <get|update> <setting_name> [new_value]
 ------------------------
+opencli crowdsec
+Description: Install and manage CrowdSec (IP reputation and blocking).
+Usage: opencli crowdsec [status|install|uninstall|start|stop|sharing|refresh] [--json]
+------------------------
 opencli db-password
 Description: Change the password of the OpenPanel database (root and panel users in openpanel_mysql).
 Usage: opencli db-password [--password=<NEW_PASSWORD>] [--no-restart]
