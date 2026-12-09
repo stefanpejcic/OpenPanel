@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: bold;
   font-display: swap;
-  src: url(disket-mono-bold.ttf) format('truetype');
+  src: url(disket-mono-bold.woff2) format('woff2'), url(disket-mono-bold.ttf) format('truetype');
 }
 
 @font-face {
@@ -11,5 +11,5 @@
   font-style: normal;
   font-weight: normal;
   font-display: swap;
-  src: url(disket-mono-regular.ttf) format('truetype');
+  src: url(disket-mono-regular.woff2) format('woff2'), url(disket-mono-regular.ttf) format('truetype');
 }

@@ -57,12 +57,12 @@ export const STARS_FALLBACK = "788";
 
 export const LOGOS = [
     // note: the HostkeyIcon / AltusHostIcon components are named the other way round
-    { icon: <HostkeyIcon />, href: "https://altushost.com/?utm_source=openpanel.com" },
-    { icon: <AltusHostIcon />, href: "https://hostkey.com/apps/hosting-control-panels/openpanel/?utm_source=openpanel.com" },
-    { icon: <UpworkIcon />, href: "https://logicweb.com/?utm_source=openpanel.com" },
-    { icon: <UnlimitedIcon />, href: "https://clouding.io/?utm_source=openpanel.com" },
-    { icon: <DigitalOceanIcon />, href: "https://digitalocean.com/?utm_source=openpanel.com" },
-    { icon: <AstralInternetIcon />, href: "https://www.astralinternet.com/hebergement-vps-dedie/?utm_source=openpanel.com" },
+    { name: "AltusHost", icon: <HostkeyIcon />, href: "https://altushost.com/?utm_source=openpanel.com" },
+    { name: "Hostkey", icon: <AltusHostIcon />, href: "https://hostkey.com/apps/hosting-control-panels/openpanel/?utm_source=openpanel.com" },
+    { name: "LogicWeb", icon: <UpworkIcon />, href: "https://logicweb.com/?utm_source=openpanel.com" },
+    { name: "Clouding.io", icon: <UnlimitedIcon />, href: "https://clouding.io/?utm_source=openpanel.com" },
+    { name: "DigitalOcean", icon: <DigitalOceanIcon />, href: "https://digitalocean.com/?utm_source=openpanel.com" },
+    { name: "Astral Internet", icon: <AstralInternetIcon />, href: "https://www.astralinternet.com/hebergement-vps-dedie/?utm_source=openpanel.com" },
 ];
 
 export const FOOTER = [
@@ -780,7 +780,7 @@ export const Logos = () => (
             </p>
             <div className="mt-8 grid grid-cols-2 landing-sm:grid-cols-3 landing-lg:grid-cols-6 gap-y-6 gap-x-8 items-center">
                 {LOGOS.map((l, i) => (
-                    <a key={i} href={l.href} target="_blank" rel="noopener noreferrer" className={clsx(s.logo, "flex items-center justify-start h-14")}>
+                    <a key={i} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} title={l.name} className={clsx(s.logo, "flex items-center justify-start h-14")}>
                         {l.icon}
                     </a>
                 ))}
@@ -1338,6 +1338,14 @@ export const StatRow = ({ items }: { items: { value: React.ReactNode; label: str
 // Keep in sync with permalinkToOgImagePath() in plugins/og-images.js
 export const ogImageFor = (permalink: string) => `/img/og${permalink.replace(/\/+$/, "") || "/index"}.png`;
 
+// Blog covers also exist at these widths (plugins/og-images.js, THUMB_WIDTHS), as <permalink>-<w>w.png.
+export const OG_THUMB_WIDTHS = [400, 800] as const;
+export const ogThumbFor = (permalink: string, width: number) =>
+    `/img/og${permalink.replace(/\/+$/, "") || "/index"}-${width}w.png`;
+// srcSet for a blog cover: the two thumbnails plus the full 1200px image
+export const ogSrcSet = (permalink: string) =>
+    [...OG_THUMB_WIDTHS.map((w) => `${ogThumbFor(permalink, w)} ${w}w`), `${ogImageFor(permalink)} 1200w`].join(", ");
+
 export const PageShell = ({
     title,
     description,
@@ -1367,8 +1375,10 @@ export const PageShell = ({
         </Head>
         <div className={s.page}>
             <Header />
-            {children}
-            {tryIt && <FinalCta />}
+            <main>
+                {children}
+                {tryIt && <FinalCta />}
+            </main>
             <Footer />
         </div>
     </CommonLayout>

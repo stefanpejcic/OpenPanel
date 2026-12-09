@@ -115,7 +115,6 @@ const siteConfig = {
                 theme: {
                     customCss: [
                         require.resolve("./src/refine-theme/css/colors.css"),
-                        require.resolve("./src/refine-theme/css/fonts.css"),
                         require.resolve("./src/refine-theme/css/custom.css"),
                         require.resolve("./src/css/custom.css"),
                         require.resolve("./src/css/split-pane.css"),

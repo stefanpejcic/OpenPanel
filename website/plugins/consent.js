@@ -48,17 +48,25 @@ module.exports = function consentPlugin() {
             // dev: the consent functions only, so the banner works, no tracking
             const headTags = [{ tagName: "script", innerHTML: consentSnippet }];
             if (isProd) {
-                headTags.push(
-                    { tagName: "link", attributes: { rel: "preconnect", href: "https://www.googletagmanager.com" } },
-                    {
-                        tagName: "script",
-                        attributes: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${GTAG_IDS[0]}` },
-                    },
-                    {
-                        tagName: "script",
-                        innerHTML: `gtag('js', new Date());\n${GTAG_IDS.map((id) => `gtag('config', '${id}');`).join("\n")}`,
-                    },
-                );
+                // gtag.js (and the Ads container it pulls in) is fetched after the page has
+                // loaded, so it doesn't compete with the first render. Commands pushed to
+                // dataLayer before that are queued and run once it arrives.
+                const src = `https://www.googletagmanager.com/gtag/js?id=${GTAG_IDS[0]}`;
+                headTags.push({
+                    tagName: "script",
+                    innerHTML: `gtag('js', new Date());
+${GTAG_IDS.map((id) => `gtag('config', '${id}');`).join("\n")}
+(function () {
+  function load() {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = ${JSON.stringify(src)};
+    document.head.appendChild(s);
+  }
+  function later() { (window.requestIdleCallback || function (f) { setTimeout(f, 1); })(load, { timeout: 2000 }); }
+  if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+})();`,
+                });
             }
             return { headTags };
         },
