@@ -7,6 +7,10 @@ import s from "@site/src/new-site/new-site.module.css";
 const TICKET = "https://my.openpanel.com/submitticket.php?step=2&deptid=1";
 const DISCUSSIONS = "https://github.com/stefanpejcic/OpenPanel/discussions";
 const BUG = "https://github.com/stefanpejcic/openpanel/issues/new?assignees=&labels=Bug&projects=&template=1_Bug_report.yaml";
+const EMAIL = "info@openpanel.com";
+const DISCORD = "https://discord.com/invite/7bNY8fANqF";
+const SECURITY_POLICY = "https://github.com/stefanpejcic/OpenPanel/security/policy";
+const SECURITY_REPORT = "https://github.com/stefanpejcic/OpenPanel/security/advisories/new";
 
 const Btn = ({ to, primary, children }: { to: string; primary?: boolean; children: React.ReactNode }) => {
     const B = primary ? PrimaryBtn : SecondaryBtn;
@@ -47,9 +51,23 @@ export default function Support() {
                 crumb={{ label: "OpenPanel", to: "/", current: "Support" }}
                 title="Support"
                 text="Support is answered by the people who write OpenPanel and OpenAdmin. This is usually the fastest way to get an answer:"
+                wide="full"
             />
             <section className="pb-28">
                 <Container className="max-w-[1000px] flex flex-col gap-4">
+                    {/* why the channels are split this way */}
+                    <div className="rounded-lg border border-solid border-[#1f1f1f] p-7 landing-sm:p-9 text-[15px] leading-[25px] text-[#a1a1a1]">
+                        <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">How we keep the price low</div>
+                        <p className="m-0">
+                            OpenPanel Enterprise has one fixed price per server, low for everything it includes: all the integrations and features, with no
+                            per-account fees. That is possible because support is run efficiently: every kind of question has its own channel, and the
+                            developers spend their time on fixes instead of answering the same thing in five places.
+                        </p>
+                        <p className="mt-3 mb-0">
+                            <span className="text-[#ededed]">Please use the right channel below and respect our time</span>, so it can stay this way.
+                        </p>
+                    </div>
+
                     <Step
                         n="01"
                         title="Search for similar questions"
@@ -68,53 +86,87 @@ export default function Support() {
                         </p>
                     </Step>
 
+                    <Step
+                        n="02"
+                        title="Something is down on a production server"
+                        tag="Enterprise Edition"
+                        actions={
+                            <Btn to={TICKET} primary>
+                                Submit a ticket
+                            </Btn>
+                        }
+                    >
+                        <p>
+                            Tickets are for Enterprise customers when something stopped working on a production server and we need to log in and fix it
+                            as soon as possible.
+                        </p>
+                        <p>
+                            Include clear steps to reproduce the issue, then create a new admin account named <strong>opsupport</strong> and share the
+                            login credentials in the ticket so we can get to work right away.
+                        </p>
+                    </Step>
+
                     <div className="grid gap-4 landing-lg:grid-cols-2">
-                        <Step
-                            n="02a"
-                            compact
-                            title="Open a support ticket"
-                            tag="Enterprise Edition"
-                            actions={
-                                <Btn to={TICKET} primary>
-                                    Submit a ticket
-                                </Btn>
-                            }
-                        >
-                            <p>If you need fast and reliable assistance, please open a support ticket.</p>
-                            <p>In your ticket, include clear steps to reproduce the issue so we can replicate it and provide a patch or workaround.</p>
+                        <Step n="03" compact title="Found a bug?" tag="Both editions" actions={<Btn to={BUG}>Open a GitHub issue</Btn>}>
                             <p>
-                                If you would like our team to log in to your server and resolve the issue as quickly as possible, please create a new admin
-                                account named <strong>opsupport</strong> and share the login credentials.
+                                Bugs and other problems in OpenPanel or OpenAdmin go to the GitHub issue tracker, for Community and Enterprise alike. Every
+                                report there is public, so the fix helps everyone who hits the same thing.
                             </p>
                         </Step>
-                        <Step
-                            n="02b"
-                            compact
-                            title="Post on GitHub Discussions"
-                            tag="Community Edition"
-                            actions={<Btn to={DISCUSSIONS}>Ask the Community</Btn>}
-                        >
+                        <Step n="04" compact title="Have a question?" tag="Both editions" actions={<Btn to={DISCUSSIONS}>Ask on Discussions</Btn>}>
                             <p>
-                                If you can wait for answers from our community and don't want to spend any money, ask your question in GitHub Discussions.
-                                Every member of the OpenPanel staff also monitors Discussions and tries to help out whenever we can. We generally prioritize
-                                paid support queries (we've got bills to pay, after all), but our Discussions are very active, and our community is
-                                knowledgeable.
+                                Questions about how something works, setup advice and feature ideas go to GitHub Discussions. The team reads Discussions
+                                every day, and the answers stay there for the next person who searches.
                             </p>
                         </Step>
                     </div>
 
-                    <Step n="03" title="Found a bug?" actions={<Btn to={BUG}>File a bug</Btn>}>
+                    <div className="grid gap-4 landing-lg:grid-cols-2">
+                        <Step
+                            n="05"
+                            compact
+                            title="Billing, invoices and partnerships"
+                            actions={<Btn to={`mailto:${EMAIL}`}>{EMAIL}</Btn>}
+                        >
+                            <p>
+                                For payments, invoices, licenses, brand assets and advertising, email us at{" "}
+                                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+                            </p>
+                            <p>
+                                <strong>Community Edition:</strong> we don&apos;t answer technical questions by email. Please use GitHub (steps 03 and 04).
+                            </p>
+                        </Step>
+                        <Step n="06" compact title="Chat with the community" tag="Unofficial" actions={<Btn to={DISCORD}>Join Discord</Btn>}>
+                            <p>
+                                Our Discord has users who have run OpenPanel for two years or more and are happy to help. It&apos;s good for a quick answer,
+                                often within about 10 minutes.
+                            </p>
+                            <p>Answers there come from other users, so check them before you apply them on a server. We don&apos;t guarantee anything posted on Discord.</p>
+                        </Step>
+                    </div>
+
+                    <Step
+                        n="07"
+                        title="Reporting a security issue"
+                        actions={
+                            <>
+                                <Btn to={SECURITY_REPORT} primary>
+                                    Report a vulnerability
+                                </Btn>
+                                <Btn to={SECURITY_POLICY}>Security policy</Btn>
+                            </>
+                        }
+                    >
                         <p>
-                            If you've found a bug in OpenPanel or OpenAdmin, Community or Enterprise edition,{" "}
-                            <a href={BUG} target="_blank" rel="noopener noreferrer">
-                                please file a bug
+                            Please don&apos;t email security issues to <code>security@</code>. Read our{" "}
+                            <a href={SECURITY_POLICY} target="_blank" rel="noopener noreferrer">
+                                security policy
                             </a>{" "}
-                            in the relevant GitHub issue tracker for the project you're reporting on or{" "}
-                            <a href={DISCUSSIONS} target="_blank" rel="noopener noreferrer">
-                                post to Discussions
-                            </a>{" "}
-                            or report to the appropriate <code>security@</code> email address if reporting security issues. It benefits everyone when you
-                            let us know about bugs you find in our software.
+                            and report the issue privately through{" "}
+                            <a href={SECURITY_REPORT} target="_blank" rel="noopener noreferrer">
+                                GitHub security advisories
+                            </a>
+                            . Only the maintainers can see the report until a fix is released.
                         </p>
                     </Step>
                 </Container>

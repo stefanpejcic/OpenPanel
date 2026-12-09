@@ -2,22 +2,67 @@ import React from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
-import { Container } from "./ui";
+import { Container, Logo } from "./ui";
 import s from "./new-site.module.css";
 
+// mark/color: the small badge in the compare sidebar (initials in the panel's brand color, no logos)
 const ALL = [
-    { key: "cpanel", label: "vs cPanel", text: "Per-server pricing instead of per-account.", to: "/cpanel-alternative/" },
-    { key: "plesk", label: "vs Plesk", text: "Everything included, no paid extensions.", to: "/plesk-alternative/" },
-    { key: "directadmin", label: "vs DirectAdmin", text: "Containers and isolation per account.", to: "/directadmin-alternative/" },
-    { key: "cyberpanel", label: "vs CyberPanel", text: "Any web server, not only OpenLiteSpeed.", to: "/cyberpanel-alternative/" },
-    { key: "enhance", label: "vs Enhance", text: "Self-hosted, on servers you own.", to: "/enhance-alternative/" },
+    { key: "cpanel", name: "cPanel", mark: "cP", color: "#FF6C2C", label: "vs cPanel", text: "Per-server pricing instead of per-account.", to: "/cpanel-alternative/" },
+    { key: "plesk", name: "Plesk", mark: "P", color: "#52BBE6", label: "vs Plesk", text: "Everything included, no paid extensions.", to: "/plesk-alternative/" },
+    { key: "directadmin", name: "DirectAdmin", mark: "DA", color: "#2D7BC4", label: "vs DirectAdmin", text: "Containers and isolation per account.", to: "/directadmin-alternative/" },
+    { key: "cyberpanel", name: "CyberPanel", mark: "CP", color: "#4F6BFF", label: "vs CyberPanel", text: "Any web server, not only OpenLiteSpeed.", to: "/cyberpanel-alternative/" },
+    { key: "enhance", name: "Enhance", mark: "E", color: "#8B5CF6", label: "vs Enhance", text: "Self-hosted, on servers you own.", to: "/enhance-alternative/" },
 ];
+
+// Sticky list beside the comparison table: switch to another panel's comparison.
+export const CompareSidebar = ({ current }: { current: string }) => (
+    <aside className="hidden landing-lg:block landing-lg:sticky landing-lg:top-24 self-start pt-2">
+        <div className="text-[13.5px] text-[#8a8a8a]">Compare OpenPanel with</div>
+        <ul className="list-none m-0 mt-5 -ml-1.5 p-0 flex flex-col gap-1">
+            {ALL.map((i) => {
+                const active = i.key === current;
+                return (
+                    <li key={i.key} className="m-0">
+                        <Link
+                            to={`${i.to}#compare`}
+                            aria-current={active ? "page" : undefined}
+                            className={clsx(
+                                "flex items-center gap-3 h-11 rounded-md px-2 text-[15px] !no-underline transition-colors",
+                                active ? "bg-[#141414] !text-[#ededed]" : "!text-[#a1a1a1] hover:bg-[#0d0d0d] hover:!text-[#ededed]",
+                            )}
+                        >
+                            <span
+                                className="w-7 h-7 shrink-0 rounded-[5px] flex items-center justify-center text-[11px] font-semibold text-white"
+                                style={{ background: i.color }}
+                            >
+                                {i.mark}
+                            </span>
+                            {i.name}
+                        </Link>
+                    </li>
+                );
+            })}
+        </ul>
+    </aside>
+);
 
 // "See how OpenPanel compares" grid for the *-alternative pages, new-site style.
 export const CompareLinks = ({ current }: { current: string }) => {
     const items = [
         ...ALL.filter((i) => i.key !== current),
-        { key: "enterprise", label: "OpenPanel Enterprise", text: "€14.95 per server, unlimited accounts.", to: "/enterprise/" },
+        {
+            key: "enterprise",
+            // logo + "Enterprise" so it fits on one line like the "vs X" cards
+            label: (
+                <span className="inline-flex items-center gap-2 align-top">
+                    <Logo size={18} />
+                    <span className="sr-only">OpenPanel </span>
+                    Enterprise
+                </span>
+            ) as React.ReactNode,
+            text: "€14.95 per server, unlimited accounts.",
+            to: "/enterprise/",
+        },
     ];
     return (
         <section className="not-prose py-20 landing-lg:py-28">

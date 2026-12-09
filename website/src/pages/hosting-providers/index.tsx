@@ -80,6 +80,7 @@ export default function ProvidersTable() {
         crumb={{ label: "OpenPanel", to: "/", current: "Hosting partners" }}
         title="OpenPanel Hosting Partners"
         text="Hosting providers offering OpenPanel on their VPS and dedicated servers."
+        wide="full"
       />
       <section className="pb-12">
         <Container className="grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
@@ -89,11 +90,13 @@ export default function ProvidersTable() {
               <div className={clsx("h-20 rounded-md flex items-center justify-center px-6", p.logo.includes("clouding") ? "bg-[#1a1a1a]" : "bg-[#ededed]")}>
                 <img src={p.logo} alt={p.company} loading="lazy" className="max-h-9 max-w-full object-contain" />
               </div>
-              <h2 className="mt-6 mb-3 text-[19px] font-normal text-[#ededed]">{p.company}</h2>
-              <Row k="Server Location" v={p.location} />
-              <Row k="Services" v={p.services} />
-              <Row k="Managed Support" v={p.managedSupport} />
-              <Row k="Free Enterprise license" v={p.freeEnterprise} />
+              {/* no company name heading: the logo already says who it is */}
+              <div className="mt-5">
+                <Row k="Server Location" v={p.location} />
+                <Row k="Services" v={p.services} />
+                <Row k="Managed Support" v={p.managedSupport} />
+                <Row k="Free Enterprise license" v={p.freeEnterprise} />
+              </div>
               <a
                 href={p.link}
                 target="_blank"

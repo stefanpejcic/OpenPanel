@@ -205,8 +205,16 @@ export default function CommunityPage() {
             />
 
             <InnerHero
-                title="OpenPanel Community"
+                title={
+                    <>
+                        OpenPanel, the free control panel
+                        <br className="hidden landing-md:block" /> for your own server
+                    </>
+                }
+                badge="Community Edition"
+                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
                 text="A free web hosting control panel for your own VPS and private use. Up to 3 users and 50 domains, free forever."
+                wide="full"
             >
                 <div className="w-full flex flex-col items-center gap-4">
                     <InstallBar event="install_copy_community" />

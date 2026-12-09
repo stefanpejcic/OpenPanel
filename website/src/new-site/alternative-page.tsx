@@ -5,11 +5,22 @@ import { ENTERPRISE_PURCHASE_URL, ENTERPRISE_TRIAL_URL } from "@site/src/refine-
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
 import { ResourceComparison } from "@site/src/refine-theme/resource-comparison";
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
-import { CompareLinks } from "./compare-links";
+import { CompareLinks, CompareSidebar } from "./compare-links";
 import { Container, Faq, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
 import s from "./new-site.module.css";
 
 type FaqItem = { question: string; answer: React.ReactNode; schemaAnswer?: string };
+
+// One word in each hero title, aimed at that panel's most common complaint
+// (the hyphen is swapped for a non-breaking one so "production-ready" never splits).
+// enhance: "lighter" is backed by the RAM bars in ResourceComparison (1 GB vs 2 GB).
+const HERO_ADJECTIVE: Record<"cpanel" | "plesk" | "directadmin" | "cyberpanel" | "enhance", string> = {
+    cpanel: "fixed-price",
+    plesk: "all-included",
+    directadmin: "isolated",
+    cyberpanel: "production-ready",
+    enhance: "lighter",
+};
 
 // Shared template for the /<panel>-alternative pages: hero, comparison table,
 // resource usage, "how OpenPanel compares", links to the other comparisons, FAQ.
@@ -52,8 +63,16 @@ export const AlternativePage = ({
             />
 
             <InnerHero
-                title={<>OpenPanel, the {name} alternative</>}
+                title={
+                    <>
+                        OpenPanel, the {HERO_ADJECTIVE[competitor].replace("-", "\u2011")}
+                        <br className="hidden landing-md:block" /> {name} alternative
+                    </>
+                }
                 text={heroText}
+                wide="full"
+                // wider than the default 900px so "OpenPanel, the production-ready" fits on the first line
+                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
                 note="30-day free trial · No credit card required · Cancel anytime"
             >
                 <PrimaryBtn to={ENTERPRISE_TRIAL_URL} event={`trial_click_hero_${competitor}`} conversion>
@@ -65,18 +84,21 @@ export const AlternativePage = ({
             </InnerHero>
 
             <section className="not-prose pt-8 landing-lg:pt-12">
-                <Container>
-                    <div className={clsx(!showAll && s.collapsed)}>
-                        <Table className={s.compareTable} />
-                    </div>
-                    <div className="mt-6 flex justify-center">
-                        <button
-                            type="button"
-                            onClick={() => setShowAll((v) => !v)}
-                            className="cursor-pointer rounded-full border border-solid border-[#2a2a2a] bg-transparent px-5 py-2.5 text-[14px] text-[#ededed] hover:border-[#4a4a4a]"
-                        >
-                            {showAll ? "Show less" : "Show the full comparison"}
-                        </button>
+                <Container className="landing-lg:grid landing-lg:grid-cols-[207px_minmax(0,1fr)] landing-lg:gap-10">
+                    <CompareSidebar current={competitor} />
+                    <div className="min-w-0">
+                        <div className={clsx(!showAll && s.collapsed)}>
+                            <Table className={s.compareTable} />
+                        </div>
+                        <div className="mt-6 flex justify-center">
+                            <button
+                                type="button"
+                                onClick={() => setShowAll((v) => !v)}
+                                className="cursor-pointer rounded-full border border-solid border-[#2a2a2a] bg-transparent px-5 py-2.5 text-[14px] text-[#ededed] hover:border-[#4a4a4a]"
+                            >
+                                {showAll ? "Show less" : "Show the full comparison"}
+                            </button>
+                        </div>
                     </div>
                 </Container>
             </section>

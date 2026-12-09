@@ -100,6 +100,12 @@ const story = [
         description:
             "All 1.x versions ran on Docker. For 2.0 we rewrote the container layer for Podman. There is no Docker daemon anymore, containers run rootless, and every feature from 1.x still works.",
     },
+    {
+        icon: I.gear,
+        title: "What stays the same",
+        description:
+            "OpenPanel stays open source, so anyone can review the code and see exactly what runs on their server. We're a small team of a few people working on it full-time, and the same people who write the code also answer support, so you always talk to someone who knows the panel best. We stay independent, and we don't raise prices: the price you start Enterprise at is the price you keep for life.",
+    },
 ];
 
 const beliefs = [
@@ -153,7 +159,7 @@ export default function AboutPage() {
                 title="We run a hosting company, and we built the panel we wanted to use"
                 text={
                     <>
-                        OpenPanel started inside UNLIMITED.RS, a hosting company in Serbia.
+                        We started OpenPanel in 2023 inside UNLIMITED.RS, the hosting company we run in Serbia.
                         <br className="hidden landing-md:block" /> The price per server stays the same whether you host 10 accounts or 1,000.
                     </>
                 }

@@ -143,7 +143,7 @@ const Hero = () => {
                         </Link>
                     </div>
 
-                    <p className="mt-4 mb-0 text-[12px] leading-[17px] text-[#8a8a8a] max-w-[360px]">
+                    <p className="mt-4 mb-0 text-[12px] leading-[17px] text-[#8a8a8a]">
                         Self-hosted on your own server. Upgrade to Enterprise when you need more, for €14.95 per server.
                     </p>
                 </div>

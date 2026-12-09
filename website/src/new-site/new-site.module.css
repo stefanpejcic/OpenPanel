@@ -188,6 +188,7 @@
 }
 
 .compareTable h2 {
+    scroll-margin-top: 96px; /* #compare links from the sidebar land below the sticky header */
     font-weight: 500 !important;
     color: #ededed !important;
     letter-spacing: -0.045em;
@@ -420,4 +421,22 @@
 }
 .prose ol {
     list-style: decimal;
+}
+
+/* legal pages: headings without the divider, room under the sticky header when jumped to */
+.legal > :first-child,
+.legal > h1:first-child + * {
+    margin-top: 0;
+}
+.legal h2 {
+    margin-top: 72px;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 500;
+    scroll-margin-top: 96px;
+}
+.legal h3 {
+    scroll-margin-top: 96px;
 }

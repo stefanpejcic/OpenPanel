@@ -131,6 +131,7 @@ const Assets: React.FC = () => {
                 crumb={{ label: "OpenPanel", to: "/", current: "Brand assets" }}
                 title="Brand assets"
                 text="Logos, colors and screenshots for articles, reviews, partner pages and integrations. Download what you need, and please keep the logo as it is."
+                textClassName="max-w-[600px]"
             />
             <Container className="pb-28">
                 <div className="flex flex-col gap-4">

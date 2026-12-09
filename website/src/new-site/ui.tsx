@@ -978,14 +978,18 @@ export const InnerHero = ({
     note,
     wide = false,
     titleClassName,
+    textClassName,
+    badge,
 }: {
     crumb?: { label: string; to: string; current?: string };
     title: React.ReactNode;
     text: React.ReactNode;
     children?: React.ReactNode;
     note?: React.ReactNode;
-    wide?: boolean;
+    wide?: boolean | "full"; // "full": text spans the container
     titleClassName?: string;
+    textClassName?: string; // overrides the width set by `wide`
+    badge?: React.ReactNode; // small pill above the title, e.g. the edition name
 }) => (
     <section className="relative">
         <HeroLines />
@@ -998,8 +1002,13 @@ export const InnerHero = ({
                     <span className="text-[#ededed]">{crumb.current ?? (typeof title === "string" ? title : "")}</span>
                 </div>
             )}
+            {badge && (
+                <span className="mb-6 inline-flex items-center rounded-full border border-solid border-[#2a2a2a] bg-[#0a0a0a] px-3.5 py-1 text-[13px] leading-[20px] text-[#ededed]">
+                    {badge}
+                </span>
+            )}
             <h1 className={clsx(s.display, titleClassName ?? "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
-            <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[#a1a1a1]", wide ? "max-w-[720px]" : "max-w-[560px]")}>{text}</p>
+            <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[#a1a1a1]", textClassName ?? (wide === "full" ? "max-w-none" : wide ? "max-w-[720px]" : "max-w-[560px]"))}>{text}</p>
             {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
             {note && <p className="mt-4 mb-0 text-[12px] text-[#8a8a8a]">{note}</p>}
         </Container>

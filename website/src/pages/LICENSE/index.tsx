@@ -1,18 +1,16 @@
 import React from "react";
-import { ProsePage } from "@site/src/new-site/prose-page";
+import { LegalPage } from "@site/src/new-site/prose-page";
 
 const License: React.FC = () => {
     return (
-        <ProsePage
+        <LegalPage
             metaTitle="LICENSE | OpenPanel"
             description="The OpenPanel End User License Agreement (EULA) covering license grant, restrictions, ownership, and purchase terms."
             image="/img/og/LICENSE.png"
             activePage="license"
-            crumb="Legal"
+            lastUpdated="August 10, 2026"
             title="End User License Agreement (EULA)"
         >
-                    <p><strong>Last updated: 10.08.2026</strong></p>
-
                     <p>
                         This End User License Agreement ("Agreement") is a legal agreement between you ("Licensee")
                         and OpenPanel, LLC. ("Licensor") for the use of the software applications known as OpenAdmin
@@ -112,7 +110,7 @@ const License: React.FC = () => {
 
 
                     
-        </ProsePage>
+        </LegalPage>
     );
 };
 
