@@ -1,4 +1,5 @@
 import { StatusBadge } from "@site/src/refine-theme/status-badge";
+import { CommonThemeToggle } from "@site/src/refine-theme/common-theme-toggle";
 import React, { useEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
@@ -143,9 +144,9 @@ export const PrimaryBtn = ({ to, children, className, event, conversion, newTab 
         onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",
-            "bg-[#ededed] !text-black font-medium",
+            "bg-[color:var(--np-ededed)] !text-[color:var(--np-000)] font-medium",
             "px-5 py-3 text-[15px] leading-none",
-            "transition-colors hover:bg-white",
+            "transition-colors hover:bg-[color:var(--np-fff)]",
             className,
         )}
     >
@@ -160,9 +161,9 @@ export const SecondaryBtn = ({ to, children, className, event, conversion, newTa
         onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",
-            "bg-[#141414] !text-[#ededed] font-medium",
+            "bg-[color:var(--np-141414)] !text-[color:var(--np-ededed)] font-medium",
             "px-5 py-3 text-[15px] leading-none",
-            "transition-colors hover:bg-[#1f1f1f]",
+            "transition-colors hover:bg-[color:var(--np-1f1f1f)]",
             className,
         )}
     >
@@ -256,14 +257,14 @@ export const AppWindow = ({ active = 0, children, className, fade = true }: { ac
     <div className={clsx(s.window, fade && s.fadeBottom, className)}>
         <div className="flex gap-2 px-4 pt-4 pb-2">
             {[0, 1, 2].map((i) => (
-                <span key={i} className="w-[11px] h-[11px] rounded-full bg-[#2a2a2a]" />
+                <span key={i} className="w-[11px] h-[11px] rounded-full bg-[color:var(--np-2a2a2a)]" />
             ))}
         </div>
         <div className="flex">
-            <div className="hidden landing-sm:flex flex-col gap-[22px] pt-5 pb-10 px-6 text-[#8a8a8a] border-0 border-r border-solid border-[#161616] relative">
+            <div className="hidden landing-sm:flex flex-col gap-[22px] pt-5 pb-10 px-6 text-[color:var(--np-8a8a8a)] border-0 border-r border-solid border-[color:var(--np-161616)] relative">
                 {SIDEBAR.map((d, i) => (
-                    <div key={i} className={clsx("relative", i === active && "text-[#ededed]")}>
-                        {i === active && <span className="absolute -left-6 top-0 h-full w-[2px] bg-[#ededed]" />}
+                    <div key={i} className={clsx("relative", i === active && "text-[color:var(--np-ededed)]")}>
+                        {i === active && <span className="absolute -left-6 top-0 h-full w-[2px] bg-[color:var(--np-ededed)]" />}
                         <Ico d={d} />
                     </div>
                 ))}
@@ -277,10 +278,10 @@ export const Chip = ({ children, tone = "neutral" }: { children: React.ReactNode
     <span
         className={clsx(
             "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] leading-none",
-            tone === "green" && "bg-[#0d2416] text-[#3ecf72]",
-            tone === "amber" && "bg-[#2a1a08] text-[#f59e2b]",
-            tone === "blue" && "bg-[#0a1c2e] text-[#4aa8ff]",
-            tone === "neutral" && "bg-[#161616] text-[#a1a1a1]",
+            tone === "green" && "bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]",
+            tone === "amber" && "bg-[color:var(--np-2a1a08)] text-[#f59e2b]",
+            tone === "blue" && "bg-[color:var(--np-0a1c2e)] text-[color:var(--np-4aa8ff)]",
+            tone === "neutral" && "bg-[color:var(--np-161616)] text-[color:var(--np-a1a1a1)]",
         )}
     >
         {children}
@@ -288,7 +289,7 @@ export const Chip = ({ children, tone = "neutral" }: { children: React.ReactNode
 );
 
 export const OutlineChip = ({ children }: { children: React.ReactNode }) => (
-    <span className="inline-flex items-center rounded-full border border-solid border-[#2a2a2a] px-4 py-2 text-[17px] text-[#ededed] leading-none">
+    <span className="inline-flex items-center rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-4 py-2 text-[17px] text-[color:var(--np-ededed)] leading-none">
         {children}
     </span>
 );
@@ -311,14 +312,14 @@ const AgentMarks = () => (
     <span className="flex items-center pl-0.5" aria-hidden="true">
         {[
             [ClaudeIcon, "text-[#d97757]"],
-            [OpenAIIcon, "text-[#ededed]"],
+            [OpenAIIcon, "text-[color:var(--np-ededed)]"],
             [GeminiIcon, ""],
         ].map(([Mark, color], i) => {
             const M = Mark as React.FC<React.SVGProps<SVGSVGElement>>;
             return (
                 <span
                     key={i}
-                    className={clsx("w-7 h-7 rounded-full bg-[#1f1f1f] ring-2 ring-[#141414] flex items-center justify-center", i > 0 && "-ml-2", color as string)}
+                    className={clsx("w-7 h-7 rounded-full bg-[color:var(--np-1f1f1f)] ring-2 ring-[color:var(--np-141414)] flex items-center justify-center", i > 0 && "-ml-2", color as string)}
                     style={{ zIndex: 3 - i }}
                 >
                     <M width={14} height={14} />
@@ -335,12 +336,12 @@ export const AgentPromptButton = () => {
             type="button"
             onClick={copy}
             title="Copy a prompt that tells your AI agent (Claude Code, Codex, Cursor...) to install OpenPanel on your server"
-            className="cursor-pointer inline-flex items-center gap-2.5 rounded-full bg-[#141414] hover:bg-[#1a1a1a] border border-solid border-[#262626] pl-2 pr-4 py-2 text-[#ededed] text-[15px] transition-colors"
+            className="cursor-pointer inline-flex items-center gap-2.5 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] pl-2 pr-4 py-2 text-[color:var(--np-ededed)] text-[15px] transition-colors"
         >
             <AgentMarks />
             {copied ? "Prompt copied, paste it into your agent" : "Give OpenPanel to your agent"}
-            <span className="text-[#8a8a8a]">
-                {copied ? <Ico d={I.check} size={16} className="text-[#3ecf72]" /> : <Ico d={I.copy} size={16} />}
+            <span className="text-[color:var(--np-8a8a8a)]">
+                {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
             </span>
         </button>
     );
@@ -448,7 +449,7 @@ const ext = (to: string) => (isExternal(to) ? { target: "_blank", rel: "noopener
 // `always` shows it for internal links opened in a new tab too
 export const ExtArrow = ({ to, className, always }: { to: string; className?: string; always?: boolean }) =>
     always || isExternal(to) ? (
-        <svg aria-label="(opens in a new tab)" role="img" width="10" height="10" viewBox="0 0 10 10" className={clsx("inline-block ml-1.5 align-[1px] text-[#6b6b6b]", className)}>
+        <svg aria-label="(opens in a new tab)" role="img" width="10" height="10" viewBox="0 0 10 10" className={clsx("inline-block ml-1.5 align-[1px] text-[color:var(--np-6b6b6b)]", className)}>
             <path d="M3 2h5v5M8 2L2.5 7.5" stroke="currentColor" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
     ) : null;
@@ -456,7 +457,7 @@ export const ExtArrow = ({ to, className, always }: { to: string; className?: st
 // small pill next to a menu item, same look as the edition chips on /features
 const NavBadge = ({ text }: { text?: string }) =>
     text ? (
-        <span className="ml-2 inline-block rounded-full bg-[#ededed] px-2 py-[1px] align-[1px] text-[11px] leading-[16px] font-medium text-black">{text}</span>
+        <span className="ml-2 inline-block rounded-full bg-[color:var(--np-ededed)] px-2 py-[1px] align-[1px] text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]">{text}</span>
     ) : null;
 
 // hover accent per submenu item, cycling colors (same palette as golubmail.com's menu)
@@ -482,7 +483,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                 aria-controls={panelId}
                 className={clsx(
                     "cursor-pointer bg-transparent border-0 p-0 flex items-center gap-1 text-[13.5px] transition-colors",
-                    open ? "text-[#ededed]" : "text-[#a1a1a1] hover:text-[#ededed]",
+                    open ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)]",
                 )}
             >
                 {item.label}
@@ -497,7 +498,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                     open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none",
                 )}
             >
-                <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] shadow-2xl overflow-hidden">
+                <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] shadow-2xl overflow-hidden">
                     <div className="flex">
                         <div className={clsx("p-2", item.side ? "w-[380px]" : "w-[400px]")}>
                             {item.items.map((it, i) => (
@@ -506,40 +507,40 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                     to={it.to}
                                     {...ext(it.to)}
                                     onClick={() => setOpen(false)}
-                                    className="group relative flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-[#141414] transition-colors"
+                                    className="group relative flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-[color:var(--np-141414)] transition-colors"
                                     style={{ "--hc": HOVER_COLORS[i % HOVER_COLORS.length] } as React.CSSProperties}
                                 >
                                     {it.icon && (
                                         // icon takes the item's hover color
-                                        <span aria-hidden="true" className="mt-0.5 w-8 h-8 shrink-0 rounded-md border border-solid border-[#262626] bg-[#0a0a0a] flex items-center justify-center text-[#a1a1a1] group-hover:text-[var(--hc)] group-hover:border-[#333] transition-colors">
+                                        <span aria-hidden="true" className="mt-0.5 w-8 h-8 shrink-0 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:text-[var(--hc)] group-hover:border-[color:var(--np-333)] transition-colors">
                                             <Ico d={it.icon} size={16} />
                                         </span>
                                     )}
                                     <span className="block min-w-0">
-                                        <span className="block text-[14px] !text-[#ededed]">
+                                        <span className="block text-[14px] !text-[color:var(--np-ededed)]">
                                             {it.label}
                                             <NavBadge text={it.badge} />
-                                            <ExtArrow to={it.to} className="group-hover:text-[#ededed]" />
+                                            <ExtArrow to={it.to} className="group-hover:text-[color:var(--np-ededed)]" />
                                         </span>
-                                        <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[#8a8a8a]">{it.desc}</span>
+                                        <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[color:var(--np-8a8a8a)]">{it.desc}</span>
                                     </span>
                                 </Link>
                             ))}
                         </div>
                         {item.side && (
-                            <div className="w-[220px] border-0 border-l border-solid border-[#1c1c1c] p-5 flex flex-col gap-7">
+                            <div className="w-[220px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] p-5 flex flex-col gap-7">
                                 {item.side.map((g) => (
                                     <div key={g.title}>
                                         {g.to ? (
-                                            <Link to={g.to} onClick={() => setOpen(false)} className="group block text-[11px] uppercase tracking-[0.14em] !text-[#6b6b6b] hover:!text-white mb-3">
+                                            <Link to={g.to} onClick={() => setOpen(false)} className="group block text-[11px] uppercase tracking-[0.14em] !text-[color:var(--np-6b6b6b)] hover:!text-[color:var(--np-fff)] mb-3">
                                                 {g.title} <span className="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                                             </Link>
                                         ) : (
-                                            <div className="text-[11px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">{g.title}</div>
+                                            <div className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-3">{g.title}</div>
                                         )}
                                         <div className={g.cols === 2 ? "grid grid-cols-2 gap-x-4 gap-y-2.5" : "flex flex-col gap-2.5"}>
                                             {g.links.map((l) => (
-                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => setOpen(false)} className="text-[13.5px] !text-[#a1a1a1] hover:!text-white">
+                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => setOpen(false)} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
                                                     {l.label}
                                                     <ExtArrow to={l.to} />
                                                 </Link>
@@ -554,13 +555,13 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                         to={item.cta.to}
                         {...ext(item.cta.to)}
                         onClick={() => setOpen(false)}
-                        className="group flex items-center justify-between border-0 border-t border-solid border-[#1c1c1c] bg-[#0d0d0d] px-5 py-3.5 text-[13px] !text-[#ededed] hover:bg-[#141414]"
+                        className="group flex items-center justify-between border-0 border-t border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0d0d0d)] px-5 py-3.5 text-[13px] !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-141414)]"
                     >
                         {item.cta.label}
                         {isExternal(item.cta.to) ? (
-                            <ExtArrow to={item.cta.to} className="!text-[#8a8a8a] group-hover:!text-white" />
+                            <ExtArrow to={item.cta.to} className="!text-[color:var(--np-8a8a8a)] group-hover:!text-[color:var(--np-fff)]" />
                         ) : (
-                            <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+                            <span className="text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                         )}
                     </Link>
                 </div>
@@ -570,15 +571,15 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
 };
 
 const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) => (
-    <div className={clsx("landing-md:hidden fixed inset-0 top-[68px] z-50 bg-black overflow-y-auto transition-opacity", open ? "opacity-100" : "opacity-0 pointer-events-none")}>
+    <div className={clsx("landing-md:hidden fixed inset-0 top-[68px] z-50 bg-[color:var(--np-000)] overflow-y-auto transition-opacity", open ? "opacity-100" : "opacity-0 pointer-events-none")}>
         <Container className="py-6 flex flex-col gap-8">
             {NAV.map((item) =>
                 "items" in item ? (
                     <div key={item.label}>
-                        <div className="text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b] mb-3">{item.label}</div>
+                        <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)] mb-3">{item.label}</div>
                         <div className="flex flex-col gap-3">
                             {item.items.map((it) => (
-                                <Link key={it.label} to={it.to} {...ext(it.to)} onClick={onClose} className="text-[17px] !text-[#ededed]">
+                                <Link key={it.label} to={it.to} {...ext(it.to)} onClick={onClose} className="text-[17px] !text-[color:var(--np-ededed)]">
                                     {it.label}
                                     <NavBadge text={it.badge} />
                                     <ExtArrow to={it.to} />
@@ -587,14 +588,14 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                             {item.side?.map((g) => (
                                 <React.Fragment key={g.title}>
                                     {g.to ? (
-                                        <Link to={g.to} onClick={onClose} className="mt-3 text-[12px] uppercase tracking-[0.12em] !text-[#6b6b6b]">
+                                        <Link to={g.to} onClick={onClose} className="mt-3 text-[12px] uppercase tracking-[0.12em] !text-[color:var(--np-6b6b6b)]">
                                             {g.title} &rarr;
                                         </Link>
                                     ) : (
-                                        <div className="mt-3 text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b]">{g.title}</div>
+                                        <div className="mt-3 text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">{g.title}</div>
                                     )}
                                     {g.links.map((l) => (
-                                        <Link key={l.to} to={l.to} {...ext(l.to)} onClick={onClose} className="text-[15px] !text-[#a1a1a1]">
+                                        <Link key={l.to} to={l.to} {...ext(l.to)} onClick={onClose} className="text-[15px] !text-[color:var(--np-a1a1a1)]">
                                             {l.label}
                                             <ExtArrow to={l.to} />
                                         </Link>
@@ -604,7 +605,7 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                         </div>
                     </div>
                 ) : (
-                    <Link key={item.label} to={item.to} onClick={onClose} className="text-[17px] !text-[#ededed]">
+                    <Link key={item.label} to={item.to} onClick={onClose} className="text-[17px] !text-[color:var(--np-ededed)]">
                         {item.label}
                     </Link>
                 ),
@@ -613,7 +614,7 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                 <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>
                 <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
             </div>
-            <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="text-[15px] !text-[#a1a1a1]">
+            <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="text-[15px] !text-[color:var(--np-a1a1a1)]">
                 Log in to your account
                 <ExtArrow to={LOGIN_URL} />
             </a>
@@ -639,7 +640,7 @@ const ReadProgress = () => {
     }, []);
     return (
         <div className="absolute left-0 -bottom-px h-0.5 w-full">
-            <div className="h-full bg-[#ededed]" style={{ width: `${p * 100}%` }} />
+            <div className="h-full bg-[color:var(--np-ededed)]" style={{ width: `${p * 100}%` }} />
         </div>
     );
 };
@@ -703,16 +704,16 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                 // no backdrop-blur while the mobile menu is open: backdrop-filter makes the header the
                 // containing block of the fixed menu panel, which then collapses to the header's height
                 mobileOpen
-                    ? "bg-black border-[#1c1c1c]"
+                    ? "bg-[color:var(--np-000)] border-[color:var(--np-1c1c1c)]"
                     : scrolled
-                      ? "bg-black/80 backdrop-blur-md border-[#1c1c1c]"
+                      ? "bg-[color:var(--np-glass)] backdrop-blur-md border-[color:var(--np-1c1c1c)]"
                       : solid
-                        ? "bg-black border-transparent"
+                        ? "bg-[color:var(--np-000)] border-transparent"
                         : "bg-transparent border-transparent",
             )}
         >
             <Container className="flex items-center h-[68px] gap-8">
-                <Link to="/" className="flex items-center gap-2 !text-[#ededed] shrink-0 select-none [-webkit-touch-callout:none]" {...brandLinkHandlers}>
+                <Link to="/" className="flex items-center gap-2 !text-[color:var(--np-ededed)] shrink-0 select-none [-webkit-touch-callout:none]" {...brandLinkHandlers}>
                     <Logo size={28} />
                     <span className="text-[21px] font-semibold tracking-tight">OpenPanel</span>
                 </Link>
@@ -721,7 +722,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         "items" in item ? (
                             <NavDropdown key={item.label} item={item} />
                         ) : (
-                            <Link key={item.label} to={item.to} className="text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed] transition-colors">
+                            <Link key={item.label} to={item.to} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] transition-colors">
                                 {item.label}
                             </Link>
                         ),
@@ -732,12 +733,12 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         href={`https://github.com/${REPO}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hidden landing-lg:flex items-center gap-1.5 text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed]"
+                        className="hidden landing-lg:flex items-center gap-1.5 text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]"
                     >
                         <Ico d={I.github} size={16} />
                         {stars} <span className="text-[#f5c518]">★</span>
                     </a>
-                    <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="hidden landing-lg:block text-[13.5px] !text-[#a1a1a1] hover:!text-[#ededed]">
+                    <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="hidden landing-lg:block text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]">
                         Log in
                         <ExtArrow to={LOGIN_URL} />
                     </a>
@@ -748,7 +749,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         type="button"
                         aria-label="Menu"
                         onClick={() => setMobileOpen((o) => !o)}
-                        className="landing-md:hidden cursor-pointer bg-transparent border-0 p-1 text-[#ededed]"
+                        className="landing-md:hidden cursor-pointer bg-transparent border-0 p-1 text-[color:var(--np-ededed)]"
                     >
                         <Ico d={mobileOpen ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} size={22} />
                     </button>
@@ -767,7 +768,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
 export const Logos = () => (
     <section className="py-16">
         <Container>
-            <p className="m-0 text-[13px] text-[#8a8a8a] tracking-[0.01em]">
+            <p className="m-0 text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.01em]">
                 Used by hosting providers at
             </p>
             <div className="mt-8 grid grid-cols-2 landing-sm:grid-cols-3 landing-lg:grid-cols-6 gap-y-6 gap-x-8 items-center">
@@ -781,25 +782,15 @@ export const Logos = () => (
     </section>
 );
 
-export const SideCopy = ({ text }: { text: string }) => (
-    <div>
-        <p className="m-0 text-[16.5px] leading-[28px] text-[#a1a1a1] max-w-[290px] tracking-[0.01em]">{text}</p>
-        <div className="mt-8 flex gap-2">
-            <PrimaryBtn to="/trial" event="trial_click_landing_section" conversion>Get Started</PrimaryBtn>
-            <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
-        </div>
-    </div>
-);
-
 export const IconTile = ({ label, children }: { label: React.ReactNode; children: React.ReactNode }) => (
-    <div className="relative w-[132px] h-[132px] rounded-[22px] border border-solid border-[#262626] flex items-center justify-center">
-        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[#0a0a0a] px-2 text-[11px] tracking-[0.12em] text-[#8a8a8a]">{label}</span>
-        <div className="w-[92px] h-[92px] rounded-[16px] border border-solid border-[#262626] flex items-center justify-center">{children}</div>
+    <div className="relative w-[132px] h-[132px] rounded-[22px] border border-solid border-[color:var(--np-262626)] flex items-center justify-center">
+        <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[color:var(--np-0a0a0a)] px-2 text-[11px] tracking-[0.12em] text-[color:var(--np-8a8a8a)]">{label}</span>
+        <div className="w-[92px] h-[92px] rounded-[16px] border border-solid border-[color:var(--np-262626)] flex items-center justify-center">{children}</div>
     </div>
 );
 
 export const ArrowCircle = () => (
-    <span className="shrink-0 w-9 h-9 rounded-full border border-solid border-[#2a2a2a] flex items-center justify-center text-[#a1a1a1] group-hover:text-white group-hover:border-[#444] transition-colors">
+    <span className="shrink-0 w-9 h-9 rounded-full border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:text-[color:var(--np-fff)] group-hover:border-[color:var(--np-444)] transition-colors">
         <Ico d={I.arrow} size={14} />
     </span>
 );
@@ -817,18 +808,18 @@ export const FinalCta = () => {
             <Container>
                 <Reveal>
                     <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>Try it on your own server</h2>
-                    <p className="mt-8 mb-0 text-[16.5px] leading-[28px] text-[#a1a1a1]">
+                    <p className="mt-8 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
                         Community Edition is free. It's meant for your own VPS and handles up to 3 users and 50 websites.
                     </p>
-                    <p className="mt-3 mb-0 text-[16.5px] leading-[28px] text-[#a1a1a1]">
+                    <p className="mt-3 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
                         When you need more, switch to Enterprise on the same server. That adds email, FTP, container management and removes the limits.
                     </p>
                 </Reveal>
                 <Reveal className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
-                    <div className="rounded-md bg-[#0a0a0a] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
+                    <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
                         <div>
-                            <div className="text-[13px] text-[#8a8a8a] tracking-[0.12em] uppercase">Enterprise</div>
-                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[#ededed] max-w-[440px]">
+                            <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Enterprise</div>
+                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
                                 €14.95 per server per month, no matter how many accounts you host.
                             </p>
                         </div>
@@ -839,26 +830,26 @@ export const FinalCta = () => {
                     </div>
 
                     <div className="flex landing-md:flex-col items-center justify-center gap-3 py-2 landing-md:py-0 landing-md:px-3">
-                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[#1c1c1c]" />
-                        <span className="text-[13px] text-[#8a8a8a]">or</span>
-                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[#1c1c1c]" />
+                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[color:var(--np-1c1c1c)]" />
+                        <span className="text-[13px] text-[color:var(--np-8a8a8a)]">or</span>
+                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[color:var(--np-1c1c1c)]" />
                     </div>
 
-                    <div className="rounded-md bg-[#0a0a0a] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
+                    <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
                         <div>
-                            <div className="text-[13px] text-[#8a8a8a] tracking-[0.12em] uppercase">Community</div>
-                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[#ededed] max-w-[440px]">
+                            <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Community</div>
+                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
                                 Free forever, with the basic features and a 3 user limit.
                             </p>
                         </div>
                         <button
                             type="button"
                             onClick={copy}
-                            className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[#141414] hover:bg-[#1a1a1a] border border-solid border-[#262626] px-5 py-3 transition-colors"
+                            className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
                         >
-                            <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[#a1a1a1]">{INSTALL_CMD}</code>
-                            <span className="shrink-0 text-[#8a8a8a]">
-                                {copied ? <Ico d={I.check} size={16} className="text-[#3ecf72]" /> : <Ico d={I.copy} size={16} />}
+                            <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
+                            <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
+                                {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
                             </span>
                         </button>
                     </div>
@@ -874,26 +865,26 @@ export const FinalCta = () => {
 
 // "Ask AI about OpenPanel" strip: chat links that open with a question about OpenPanel, plus the llms files for agents.
 export const AskAiStrip = ({ className }: { className?: string }) => (
-    <div className={clsx("flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-6 border-0 border-t border-solid border-[#1c1c1c]", className ?? "flex")}>
+    <div className={clsx("flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-6 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]", className ?? "flex")}>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <span className="text-[13px] text-[#ededed]">Ask AI about OpenPanel</span>
+            <span className="text-[13px] text-[color:var(--np-ededed)]">Ask AI about OpenPanel</span>
             {AI_PROVIDERS.map(({ label, href, icon: AiIcon }) => (
                 <a
                     key={label}
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer nofollow"
-                    className="inline-flex items-center gap-1.5 text-[13px] !text-[#a1a1a1] hover:!text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 text-[13px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] transition-colors"
                 >
                     <AiIcon className="w-3.5 h-3.5" />
                     {label}
                 </a>
             ))}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[#8a8a8a]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-[color:var(--np-8a8a8a)]">
             <span>For agents:</span>
             {AI_AGENT_LINKS.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] !text-[#a1a1a1] hover:!text-white">
+                <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
                     {l.label}
                 </a>
             ))}
@@ -904,10 +895,10 @@ export const AskAiStrip = ({ className }: { className?: string }) => (
 export const Footer = ({ solid = false }: { solid?: boolean }) => {
     const socialLabels = ["GitHub", "Discord", "Reddit", "X", "LinkedIn"];
     return (
-        <footer className={clsx("relative overflow-hidden", s.noUnderline, solid && "bg-black text-[#ededed] pt-20")}>
+        <footer className={clsx("relative overflow-hidden", s.noUnderline, solid && "bg-[color:var(--np-000)] text-[color:var(--np-ededed)] pt-20")}>
             <Container className="grid grid-cols-2 landing-md:grid-cols-[268px_repeat(5,1fr)] gap-10 pb-16">
                 <div className="col-span-2 landing-md:col-span-1">
-                    <Link to="/" className="flex items-center gap-2 !text-[#ededed]">
+                    <Link to="/" className="flex items-center gap-2 !text-[color:var(--np-ededed)]">
                         <Logo size={32} />
                         <span className="text-[24px] font-semibold tracking-tight">OpenPanel</span>
                     </Link>
@@ -919,21 +910,23 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={socialLabels[i]}
-                                className={clsx(s.fill, "inline-flex w-[18px] h-[18px] !text-[#a1a1a1] hover:!text-white transition-colors")}
+                                className={clsx(s.fill, "inline-flex w-[18px] h-[18px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] transition-colors")}
                             >
                                 <SocialIcon />
                             </a>
                         ))}
                     </div>
+                    {/* dark / light switch, dark is the default */}
+                    <CommonThemeToggle className="mt-6 !w-9 !h-9" />
                     <StatusBadge className="mt-6" />
                 </div>
                 {FOOTER.map((col) => (
                     <div key={col.title}>
-                        <div className="text-[13px] text-[#ededed] mb-5">{col.title}</div>
+                        <div className="text-[13px] text-[color:var(--np-ededed)] mb-5">{col.title}</div>
                         <ul className="list-none m-0 p-0 flex flex-col gap-3">
                             {col.links.map(([label, to]) => (
                                 <li key={label}>
-                                    <Link to={to} {...ext(to)} className="text-[13px] !text-[#a1a1a1] hover:!text-white">
+                                    <Link to={to} {...ext(to)} className="text-[13px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
                                         {label}
                                         <ExtArrow to={to} />
                                     </Link>
@@ -944,15 +937,15 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                 ))}
             </Container>
             <Container>
-                <div className="flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 pt-6 pb-10 border-0 border-t border-solid border-[#1c1c1c]">
+                <div className="flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 pt-6 pb-10 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
                         {secondaryMenuItems.map((m) => (
-                            <a key={m.label} href={m.href} className="text-[12px] !text-[#8a8a8a] hover:!text-white transition-colors">
+                            <a key={m.label} href={m.href} className="text-[12px] !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)] transition-colors">
                                 {m.label}
                             </a>
                         ))}
                     </div>
-                    <span className="text-[12px] text-[#8a8a8a] inline-flex items-center gap-1">
+                    <span className="text-[12px] text-[color:var(--np-8a8a8a)] inline-flex items-center gap-1">
                         © 2023 - {new Date().getFullYear()} OpenPanel, LLC · made with
                         <HeartOutlinedIcon className="text-[#e5484d] inline w-3.5 h-3.5" />
                         in Serbia
@@ -1025,22 +1018,22 @@ export const InnerHero = ({
         <HeroLines />
         <Container className="relative pt-20 landing-lg:pt-24 pb-16 text-center flex flex-col items-center">
             {crumb && (
-                <div className="mb-5 flex items-center gap-2 text-[13px] text-[#8a8a8a]">
-                    <Logo size={14} className="text-[#a1a1a1]" />
-                    <Link to={crumb.to} className="!text-[#8a8a8a] hover:!text-white">{crumb.label}</Link>
+                <div className="mb-5 flex items-center gap-2 text-[13px] text-[color:var(--np-8a8a8a)]">
+                    <Logo size={14} className="text-[color:var(--np-a1a1a1)]" />
+                    <Link to={crumb.to} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)]">{crumb.label}</Link>
                     <span>/</span>
-                    <span className="text-[#ededed]">{crumb.current ?? (typeof title === "string" ? title : "")}</span>
+                    <span className="text-[color:var(--np-ededed)]">{crumb.current ?? (typeof title === "string" ? title : "")}</span>
                 </div>
             )}
             {badge && (
-                <span className="mb-6 inline-flex items-center rounded-full border border-solid border-[#2a2a2a] bg-[#0a0a0a] px-3.5 py-1 text-[13px] leading-[20px] text-[#ededed]">
+                <span className="mb-6 inline-flex items-center rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] px-3.5 py-1 text-[13px] leading-[20px] text-[color:var(--np-ededed)]">
                     {badge}
                 </span>
             )}
             <h1 className={clsx(s.display, titleClassName ?? "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
-            <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[#a1a1a1]", textClassName ?? (wide === "full" ? "max-w-none" : wide ? "max-w-[720px]" : "max-w-[560px]"))}>{text}</p>
+            <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[color:var(--np-a1a1a1)]", textClassName ?? (wide === "full" ? "max-w-none" : wide ? "max-w-[720px]" : "max-w-[560px]"))}>{text}</p>
             {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
-            {note && <p className="mt-4 mb-0 text-[12px] text-[#8a8a8a]">{note}</p>}
+            {note && <p className="mt-4 mb-0 text-[12px] text-[color:var(--np-8a8a8a)]">{note}</p>}
         </Container>
     </section>
 );
@@ -1055,7 +1048,7 @@ export const Split = ({ title, text, children, id }: { title: React.ReactNode; t
         <Container className="grid gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] landing-lg:gap-20 items-start">
             <div className="landing-lg:sticky landing-lg:top-[110px]">
                 <SectionTitle className="m-0">{title}</SectionTitle>
-                {text && <p className="mt-6 mb-0 max-w-[420px] text-[16px] leading-[25px] text-[#a1a1a1] [&_a]:!text-[#ededed] [&_a]:underline">{text}</p>}
+                {text && <p className="mt-6 mb-0 max-w-[420px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">{text}</p>}
             </div>
             <div className="min-w-0">{children}</div>
         </Container>
@@ -1065,8 +1058,8 @@ export const Split = ({ title, text, children, id }: { title: React.ReactNode; t
 export const CheckList = ({ items, className }: { items: React.ReactNode[]; className?: string }) => (
     <ul className={clsx("list-none m-0 p-0", className)}>
         {items.map((it, i) => (
-            <li key={i} className="flex items-start gap-3 border-0 border-t border-solid border-[#1c1c1c] py-4 text-[14.5px] text-[#d4d4d4]">
-                <span className="mt-0.5 text-[#8a8a8a]">
+            <li key={i} className="flex items-start gap-3 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-4 text-[14.5px] text-[color:var(--np-d4d4d4)]">
+                <span className="mt-0.5 text-[color:var(--np-8a8a8a)]">
                     <Ico d={I.check} size={16} />
                 </span>
                 <span>{it}</span>
@@ -1082,21 +1075,21 @@ export const Faq = ({ items, className, defaultOpen = null }: { items: { questio
             {items.map((it, i) => {
                 const isOpen = open === i;
                 return (
-                    <div key={i} className="border-0 border-b border-solid border-[#1c1c1c]">
+                    <div key={i} className="border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
                         <button
                             type="button"
                             onClick={() => setOpen(isOpen ? null : i)}
                             aria-expanded={isOpen}
-                            className="w-full cursor-pointer bg-transparent border-0 px-0 py-5 flex items-center justify-between gap-6 text-left text-[16px] text-[#ededed]"
+                            className="w-full cursor-pointer bg-transparent border-0 px-0 py-5 flex items-center justify-between gap-6 text-left text-[16px] text-[color:var(--np-ededed)]"
                         >
                             {it.question}
-                            <span className={clsx("shrink-0 w-8 h-8 rounded-full bg-[#1c1c1c] flex items-center justify-center text-[#ededed] transition-transform", isOpen && "rotate-45")}>
+                            <span className={clsx("shrink-0 w-8 h-8 rounded-full bg-[color:var(--np-1c1c1c)] flex items-center justify-center text-[color:var(--np-ededed)] transition-transform", isOpen && "rotate-45")}>
                                 <Ico d="M12 5v14M5 12h14" size={14} />
                             </span>
                         </button>
                         <div className={clsx("grid transition-[grid-template-rows] duration-300", isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
                             <div className="overflow-hidden">
-                                <div className="pb-6 pr-14 text-[14.5px] leading-[24px] text-[#a1a1a1] [&_a]:!text-[#ededed] [&_a]:underline">{it.answer}</div>
+                                <div className="pb-6 pr-14 text-[14.5px] leading-[24px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">{it.answer}</div>
                             </div>
                         </div>
                     </div>
@@ -1119,12 +1112,14 @@ export const FeatureAccordion = ({
     items,
     interval = 7000,
     reverse = false,
+    actions,
 }: {
     title: React.ReactNode;
     text: React.ReactNode;
     items: { title: string; text: React.ReactNode; visual: React.ReactNode }[];
     interval?: number;
     reverse?: boolean;
+    actions?: React.ReactNode; // buttons under the list
 }) => {
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -1188,7 +1183,7 @@ export const FeatureAccordion = ({
                     <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
                         <div className={clsx(reverse && "landing-lg:order-2")}>
                             <SectionTitle>{title}</SectionTitle>
-                            <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[#a1a1a1]">{text}</p>
+                            <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{text}</p>
                             <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
                                 {items.map((it, i) => {
                                     const on = i === active;
@@ -1198,31 +1193,32 @@ export const FeatureAccordion = ({
                                             type="button"
                                             onClick={() => choose(i)}
                                             aria-expanded={on}
-                                            className="relative block w-full text-left cursor-pointer bg-transparent border-0 border-t border-solid border-[#1c1c1c] px-0 py-5"
+                                            className="relative block w-full text-left cursor-pointer bg-transparent border-0 border-t border-solid border-[color:var(--np-1c1c1c)] px-0 py-5"
                                         >
                                             {on &&
                                                 (scrollMode ? (
                                                     <span
-                                                        className="absolute -top-px left-0 h-px w-full bg-[#ededed] origin-left"
+                                                        className="absolute -top-px left-0 h-px w-full bg-[color:var(--np-ededed)] origin-left"
                                                         style={{ transform: `scaleX(${Math.max(fill, 0.04)})` }}
                                                     />
                                                 ) : (
                                                     <span
                                                         key={`${active}-${paused}`}
-                                                        className={clsx("absolute -top-px left-0 h-px w-full bg-[#ededed]", !paused && s.progress)}
+                                                        className={clsx("absolute -top-px left-0 h-px w-full bg-[color:var(--np-ededed)]", !paused && s.progress)}
                                                         style={{ animationDuration: `${interval}ms` }}
                                                     />
                                                 ))}
-                                            <span className={clsx("block text-[17px] transition-colors", on ? "text-[#ededed]" : "text-[#8a8a8a]")}>{it.title}</span>
+                                            <span className={clsx("block text-[17px] transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>{it.title}</span>
                                             <span className={clsx("grid transition-[grid-template-rows] duration-300", on ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
                                                 <span className="overflow-hidden">
-                                                    <span className="block pt-3 text-[14.5px] leading-[23px] text-[#a1a1a1]">{it.text}</span>
+                                                    <span className="block pt-3 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{it.text}</span>
                                                 </span>
                                             </span>
                                         </button>
                                     );
                                 })}
                             </div>
+                            {actions && <div className="mt-8 flex flex-wrap gap-2">{actions}</div>}
                         </div>
                         <div className={clsx("relative min-w-0 overflow-hidden landing-lg:overflow-visible", reverse && "landing-lg:order-1")}>
                             {items.map((it, i) => (
@@ -1243,19 +1239,19 @@ export const FeatureAccordion = ({
 
 // Card with a visual on top and copy below.
 export const VisualCard = ({ title, chips, text, children }: { title: string; chips?: string[]; text: React.ReactNode; children: React.ReactNode }) => (
-    <div className="rounded-lg bg-[#0a0a0a] p-6 flex flex-col">
-        <div className="text-[17px] text-[#ededed]">{title}</div>
+    <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col">
+        <div className="text-[17px] text-[color:var(--np-ededed)]">{title}</div>
         <div className="flex-1 flex items-center justify-center min-h-[200px] py-8">{children}</div>
         {chips && (
             <div className="flex flex-wrap justify-center gap-2 mb-8">
                 {chips.map((c) => (
-                    <span key={c} className="rounded-full border border-solid border-[#2a2a2a] px-3.5 py-1.5 text-[13.5px] text-[#ededed]">
+                    <span key={c} className="rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3.5 py-1.5 text-[13.5px] text-[color:var(--np-ededed)]">
                         {c}
                     </span>
                 ))}
             </div>
         )}
-        <p className="m-0 max-w-[300px] text-[13.5px] leading-[20px] text-[#a1a1a1]">{text}</p>
+        <p className="m-0 max-w-[300px] text-[13.5px] leading-[20px] text-[color:var(--np-a1a1a1)]">{text}</p>
     </div>
 );
 
@@ -1273,12 +1269,12 @@ export const CenterCta = ({ title, children }: { title: React.ReactNode; childre
 export const InstallBar = ({ className, event = "install_copy" }: { className?: string; event?: string }) => {
     const { copied, copy } = useCopy(INSTALL_CMD, event);
     return (
-        <div className={clsx("flex items-center w-[600px] max-w-full rounded-full border border-solid border-[#262626] bg-[#050505] pl-7 pr-1.5 py-1.5", className)}>
-            <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[15px] text-[#8a8a8a] font-mono">{INSTALL_CMD}</code>
+        <div className={clsx("flex items-center w-[600px] max-w-full rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-7 pr-1.5 py-1.5", className)}>
+            <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[15px] text-[color:var(--np-8a8a8a)] font-mono">{INSTALL_CMD}</code>
             <button
                 type="button"
                 onClick={copy}
-                className="shrink-0 cursor-pointer border-0 rounded-full bg-[#ededed] hover:bg-white text-black font-medium text-[15px] px-6 py-3.5"
+                className="shrink-0 cursor-pointer border-0 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] text-[color:var(--np-000)] font-medium text-[15px] px-6 py-3.5"
             >
                 {copied ? "Copied!" : "Copy command"}
             </button>
@@ -1290,19 +1286,19 @@ export const InstallBar = ({ className, event = "install_copy" }: { className?: 
 export const StatRow = ({ items }: { items: { value: React.ReactNode; label: string; note?: string; to?: string }[] }) => (
     <section className="py-10">
         <Container>
-            <div className={clsx("grid grid-cols-2 border-0 border-t border-solid border-[#1c1c1c]", items.length === 3 ? "landing-md:grid-cols-3" : "landing-md:grid-cols-4")}>
+            <div className={clsx("grid grid-cols-2 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]", items.length === 3 ? "landing-md:grid-cols-3" : "landing-md:grid-cols-4")}>
                 {items.map((it, i) => {
                     const inner = (
                         <>
-                            <span className={clsx(s.display, "block text-[44px] landing-sm:text-[56px] text-[#ededed]")}>{it.value}</span>
-                            <span className="mt-3 block text-[14.5px] text-[#ededed]">{it.label}</span>
-                            {it.note && <span className="mt-1 block text-[13px] text-[#6b6b6b] group-hover:text-[#a1a1a1] transition-colors">{it.note}</span>}
+                            <span className={clsx(s.display, "block text-[44px] landing-sm:text-[56px] text-[color:var(--np-ededed)]")}>{it.value}</span>
+                            <span className="mt-3 block text-[14.5px] text-[color:var(--np-ededed)]">{it.label}</span>
+                            {it.note && <span className="mt-1 block text-[13px] text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-a1a1a1)] transition-colors">{it.note}</span>}
                         </>
                     );
                     const cls = clsx(
                         "group block pt-8 pb-2 pr-6 !no-underline",
-                        i > 0 && "landing-md:pl-8 landing-md:border-0 landing-md:border-l landing-md:border-solid landing-md:border-[#1c1c1c]",
-                        i % 2 === 1 && "pl-6 border-0 border-l border-solid border-[#1c1c1c] landing-md:pl-8",
+                        i > 0 && "landing-md:pl-8 landing-md:border-0 landing-md:border-l landing-md:border-solid landing-md:border-[color:var(--np-1c1c1c)]",
+                        i % 2 === 1 && "pl-6 border-0 border-l border-solid border-[color:var(--np-1c1c1c)] landing-md:pl-8",
                         i >= 2 && "mt-8 landing-md:mt-0",
                     );
                     return it.to ? (

@@ -48,16 +48,16 @@ const useCountUp = (target: number, ms = 1400) => {
 const Card = ({ value, label, to }: { value: React.ReactNode; label: string; to?: string }) => {
     const body = (
         <>
-            <span className={clsx(s.display, "block whitespace-nowrap text-[44px] landing-sm:text-[64px] text-[#ededed]")}>{value}</span>
-            <span className="mt-4 flex items-center justify-between text-[14.5px] text-[#8a8a8a]">
+            <span className={clsx(s.display, "block whitespace-nowrap text-[44px] landing-sm:text-[64px] text-[color:var(--np-ededed)]")}>{value}</span>
+            <span className="mt-4 flex items-center justify-between text-[14.5px] text-[color:var(--np-8a8a8a)]">
                 {label}
-                {to && <span className="text-[#4a4a4a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>}
+                {to && <span className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>}
             </span>
         </>
     );
-    const cls = "group block rounded-lg bg-[#0a0a0a] p-7 landing-sm:p-10 min-h-[200px] flex flex-col justify-between";
+    const cls = "group block rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-10 min-h-[200px] flex flex-col justify-between";
     return to ? (
-        <Link to={to} className={clsx(cls, "hover:bg-[#111] transition-colors !no-underline")}>
+        <Link to={to} className={clsx(cls, "hover:bg-[color:var(--np-111)] transition-colors !no-underline")}>
             {body}
         </Link>
     ) : (

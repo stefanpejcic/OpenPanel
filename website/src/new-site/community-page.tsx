@@ -37,7 +37,7 @@ const SitesMock = () => (
         <Crumbs a="OpenPanel" b="Auto Installer" />
         <div className="grid grid-cols-3 gap-2 mb-5">
             {["WordPress", "NextCloud", "Matomo", "phpBB", "DokuWiki", "Website Builder"].map((a, i) => (
-                <div key={a} className={clsx("rounded-md px-3 py-3 text-[13px]", i === 0 ? "bg-[#1c1c1c] text-[#ededed]" : "bg-[#111] text-[#8a8a8a]")}>
+                <div key={a} className={clsx("rounded-md px-3 py-3 text-[13px]", i === 0 ? "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-ededed)]" : "bg-[color:var(--np-111)] text-[color:var(--np-8a8a8a)]")}>
                     {a}
                 </div>
             ))}
@@ -48,9 +48,9 @@ const SitesMock = () => (
                 ["cloud.myblog.com", "NextCloud", "PHP 8.3"],
             ].map(([d, app, php], i) => (
                 <Row key={d} active={i === 0}>
-                    <Ico d={I.globe} size={16} className="text-[#8a8a8a]" />
+                    <Ico d={I.globe} size={16} className="text-[color:var(--np-8a8a8a)]" />
                     <span className="flex-1">{d}</span>
-                    <span className="text-[12.5px] text-[#6b6b6b]">{app}</span>
+                    <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">{app}</span>
                     <Chip>{php}</Chip>
                 </Row>
             ))}
@@ -69,9 +69,9 @@ const DbMock = () => (
                 ["analytics", "9.6 MB", "1 user"],
             ].map(([n, size, users], i) => (
                 <Row key={n} active={i === 0}>
-                    <Ico d={I.db} size={16} className="text-[#8a8a8a]" />
+                    <Ico d={I.db} size={16} className="text-[color:var(--np-8a8a8a)]" />
                     <span className="flex-1 font-mono text-[13px]">{n}</span>
-                    <span className="text-[12.5px] text-[#6b6b6b]">{users}</span>
+                    <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">{users}</span>
                     <Chip>{size}</Chip>
                 </Row>
             ))}
@@ -95,7 +95,7 @@ const DnsMock = () => (
                 ["TXT", "myblog.com", "v=spf1 a mx ~all"],
                 ["CAA", "myblog.com", '0 issue "letsencrypt.org"'],
             ].map(([t, n, v], i) => (
-                <div key={t} className={clsx("grid grid-cols-[64px_1fr_1.3fr] gap-3 rounded-md px-3 py-2.5", i === 0 ? "bg-[#161616] text-[#ededed]" : "text-[#8a8a8a]")}>
+                <div key={t} className={clsx("grid grid-cols-[64px_1fr_1.3fr] gap-3 rounded-md px-3 py-2.5", i === 0 ? "bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
                     <span>{t}</span>
                     <span className="truncate">{n}</span>
                     <span className="truncate">{v}</span>
@@ -104,7 +104,7 @@ const DnsMock = () => (
         </div>
         <div className="mt-5 flex items-center gap-2">
             <Chip tone="green">SSL active</Chip>
-            <span className="text-[12.5px] text-[#6b6b6b]">Let's Encrypt · renews automatically</span>
+            <span className="text-[12.5px] text-[color:var(--np-6b6b6b)]">Let's Encrypt · renews automatically</span>
         </div>
         <Done>BIND9 runs locally, zones created for every new domain</Done>
     </AppWindow>
@@ -122,7 +122,7 @@ const SecurityMock = () => (
                 ["Fix permissions", "Ready", "neutral"],
             ].map(([k, v, tone], i) => (
                 <Row key={k} active={i === 0}>
-                    <Ico d={I.shield} size={16} className="text-[#8a8a8a]" />
+                    <Ico d={I.shield} size={16} className="text-[color:var(--np-8a8a8a)]" />
                     <span className="flex-1">{k}</span>
                     <Chip tone={tone as "green" | "neutral"}>{v}</Chip>
                 </Row>
@@ -218,15 +218,15 @@ export default function CommunityPage() {
             >
                 <div className="w-full flex flex-col items-center gap-4">
                     <InstallBar event="install_copy_community" />
-                    <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[13px] text-[#8a8a8a]">
+                    <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[13px] text-[color:var(--np-8a8a8a)]">
                         <span>Ubuntu 24.04 · 1GB RAM minimum</span>
-                        <Link to="/docs/admin/intro/#requirements" className="!text-[#ededed] hover:underline">
+                        <Link to="/docs/admin/intro/#requirements" className="!text-[color:var(--np-ededed)] hover:underline">
                             Full requirements
                         </Link>
-                        <Link to="/install/" className="!text-[#ededed] hover:underline">
+                        <Link to="/install/" className="!text-[color:var(--np-ededed)] hover:underline">
                             Customize install command
                         </Link>
-                        <Link to="/docs/" className="!text-[#ededed] hover:underline">
+                        <Link to="/docs/" className="!text-[color:var(--np-ededed)] hover:underline">
                             Read the docs
                         </Link>
                     </div>
@@ -276,7 +276,7 @@ export default function CommunityPage() {
                             <br />
                             OpenPanel community
                         </SectionTitle>
-                        <p className="mt-6 mb-12 text-[16px] leading-[25px] text-[#a1a1a1]">
+                        <p className="mt-6 mb-12 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                             Get help, share feedback, or contribute. OpenPanel is built in the open, with our users.
                         </p>
                     </Reveal>
@@ -287,14 +287,14 @@ export default function CommunityPage() {
                                 href={c.href}
                                 target={c.href.startsWith("http") ? "_blank" : undefined}
                                 rel="noopener noreferrer"
-                                className="group rounded-lg bg-[#0a0a0a] p-6 flex flex-col min-h-[260px] hover:bg-[#111] transition-colors !no-underline"
+                                className="group rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[260px] hover:bg-[color:var(--np-111)] transition-colors !no-underline"
                             >
-                                <span className="w-11 h-11 rounded-full bg-[#161616] flex items-center justify-center text-[#ededed]">
+                                <span className="w-11 h-11 rounded-full bg-[color:var(--np-161616)] flex items-center justify-center text-[color:var(--np-ededed)]">
                                     <Ico d={c.icon} size={20} />
                                 </span>
-                                <span className="mt-auto block text-[20px] text-[#ededed]">{c.title}</span>
-                                <span className="mt-2 block text-[14px] leading-[21px] text-[#a1a1a1]">{c.text}</span>
-                                <span className="mt-5 flex items-center gap-2 text-[14px] text-[#ededed]">
+                                <span className="mt-auto block text-[20px] text-[color:var(--np-ededed)]">{c.title}</span>
+                                <span className="mt-2 block text-[14px] leading-[21px] text-[color:var(--np-a1a1a1)]">{c.text}</span>
+                                <span className="mt-5 flex items-center gap-2 text-[14px] text-[color:var(--np-ededed)]">
                                     {c.cta}
                                     <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
                                 </span>
@@ -302,13 +302,13 @@ export default function CommunityPage() {
                         ))}
                     </div>
 
-                    <div className="mt-4 rounded-lg bg-[#0a0a0a] p-6 landing-md:p-8 flex flex-col landing-md:flex-row landing-md:items-center gap-6 landing-md:gap-10">
+                    <div className="mt-4 rounded-lg bg-[color:var(--np-0a0a0a)] p-6 landing-md:p-8 flex flex-col landing-md:flex-row landing-md:items-center gap-6 landing-md:gap-10">
                         <div className="landing-md:w-[260px] shrink-0">
-                            <div className="text-[20px] text-[#ededed]">Built by the community</div>
-                            <p className="mt-2 mb-4 text-[14px] leading-[21px] text-[#a1a1a1]">
+                            <div className="text-[20px] text-[color:var(--np-ededed)]">Built by the community</div>
+                            <p className="mt-2 mb-4 text-[14px] leading-[21px] text-[color:var(--np-a1a1a1)]">
                                 {contributorsData.contributors.length} people have sent code, fixes or translations to OpenPanel. Thank you.
                             </p>
-                            <Link to="https://github.com/stefanpejcic/OpenPanel/blob/main/CONTRIBUTING.md" className="group text-[14px] !text-[#ededed]">
+                            <Link to="https://github.com/stefanpejcic/OpenPanel/blob/main/CONTRIBUTING.md" className="group text-[14px] !text-[color:var(--np-ededed)]">
                                 Become a contributor <span className="inline-block transition-transform group-hover:translate-x-0.5">&rarr;</span>
                             </Link>
                         </div>
@@ -318,7 +318,7 @@ export default function CommunityPage() {
                                     <Link
                                         to={c.url}
                                         title={`${c.login} · ${c.contributions} contribution${c.contributions === 1 ? "" : "s"}`}
-                                        className="block rounded-full ring-2 ring-transparent hover:ring-[#ededed] transition grayscale hover:grayscale-0"
+                                        className="block rounded-full ring-2 ring-transparent hover:ring-[color:var(--np-ededed)] transition grayscale hover:grayscale-0"
                                     >
                                         <img
                                             src={`${c.avatar}${c.avatar.includes("?") ? "&" : "?"}s=80`}
@@ -326,7 +326,7 @@ export default function CommunityPage() {
                                             width={40}
                                             height={40}
                                             loading="lazy"
-                                            className="block w-10 h-10 rounded-full bg-[#161616]"
+                                            className="block w-10 h-10 rounded-full bg-[color:var(--np-161616)]"
                                         />
                                     </Link>
                                 </li>
@@ -338,13 +338,13 @@ export default function CommunityPage() {
 
             <section className="pb-20 landing-lg:pb-28">
                 <Container>
-                    <div className="rounded-lg border border-solid border-[#1c1c1c] p-8 landing-md:p-12 grid gap-10 landing-md:grid-cols-[1fr_auto] items-center">
+                    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] p-8 landing-md:p-12 grid gap-10 landing-md:grid-cols-[1fr_auto] items-center">
                         <div>
-                            <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-4">Outgrowing Community?</div>
+                            <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-4">Outgrowing Community?</div>
                             <h3 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[40px] max-w-[640px]")}>
                                 Switch to Enterprise on the same server
                             </h3>
-                            <p className="mt-4 mb-0 max-w-[560px] text-[15px] leading-[24px] text-[#a1a1a1]">
+                            <p className="mt-4 mb-0 max-w-[560px] text-[15px] leading-[24px] text-[color:var(--np-a1a1a1)]">
                                 Add a license key and the limits are gone: unlimited accounts, email, FTP, resellers, multi-server and DNS clustering. €14.95 per server per month.
                             </p>
                         </div>

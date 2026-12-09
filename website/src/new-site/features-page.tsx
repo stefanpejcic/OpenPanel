@@ -22,7 +22,7 @@ const HeroMock = () => (
     <div className="relative max-w-[920px] mx-auto">
         <AppWindow active={6}>
             <Crumbs a="shop-eu" b="Containers" />
-            <div className="grid grid-cols-[1.4fr_1fr_0.6fr_0.7fr_auto] gap-x-4 px-4 pb-2 text-[12px] text-[#6b6b6b]">
+            <div className="grid grid-cols-[1.4fr_1fr_0.6fr_0.7fr_auto] gap-x-4 px-4 pb-2 text-[12px] text-[color:var(--np-6b6b6b)]">
                 <span>Service</span>
                 <span>Type</span>
                 <span>CPU</span>
@@ -35,11 +35,11 @@ const HeroMock = () => (
                         key={n}
                         className={clsx(
                             "grid grid-cols-[1.4fr_1fr_0.6fr_0.7fr_auto] gap-x-4 items-center rounded-md border border-solid px-4 py-3 text-[13.5px]",
-                            i === 0 ? "border-[#3a3a3a] bg-[#161616] text-[#ededed]" : "border-[#1c1c1c] text-[#a1a1a1]",
+                            i === 0 ? "border-[color:var(--np-3a3a3a)] bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-1c1c1c)] text-[color:var(--np-a1a1a1)]",
                         )}
                     >
                         <span className="flex items-center gap-2.5 font-mono text-[13px]">
-                            <Ico d={I.box} size={15} className="text-[#6b6b6b]" />
+                            <Ico d={I.box} size={15} className="text-[color:var(--np-6b6b6b)]" />
                             {n}
                         </span>
                         <span>{t}</span>
@@ -52,14 +52,14 @@ const HeroMock = () => (
         </AppWindow>
 
         {/* floating card over the hero */}
-        <div className="hidden landing-lg:block absolute -left-[170px] top-[190px] w-[250px] rounded-lg border border-solid border-[#262626] bg-[#0a0a0a]/95 backdrop-blur p-5 shadow-2xl">
+        <div className="hidden landing-lg:block absolute -left-[170px] top-[190px] w-[250px] rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)]/95 backdrop-blur p-5 shadow-2xl">
             <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-md bg-[#161616] flex items-center justify-center text-[#ededed]">
+                <span className="w-10 h-10 rounded-md bg-[color:var(--np-161616)] flex items-center justify-center text-[color:var(--np-ededed)]">
                     <Ico d={I.users} size={18} />
                 </span>
                 <div>
-                    <div className="text-[14px] text-[#ededed]">shop-eu</div>
-                    <div className="text-[12.5px] text-[#3ecf72]">Business plan</div>
+                    <div className="text-[14px] text-[color:var(--np-ededed)]">shop-eu</div>
+                    <div className="text-[12.5px] text-[color:var(--np-3ecf72)]">Business plan</div>
                 </div>
             </div>
             <div className="mt-5 flex flex-col gap-3 text-[13px]">
@@ -70,16 +70,16 @@ const HeroMock = () => (
                 ].map(([k, v, p]) => (
                     <div key={k as string}>
                         <div className="flex justify-between mb-1.5">
-                            <span className="text-[#8a8a8a]">{k}</span>
-                            <span className="text-[#ededed]">{v}</span>
+                            <span className="text-[color:var(--np-8a8a8a)]">{k}</span>
+                            <span className="text-[color:var(--np-ededed)]">{v}</span>
                         </div>
-                        <div className="h-1 rounded-full bg-[#1c1c1c]">
-                            <div className="h-1 rounded-full bg-[#ededed]" style={{ width: `${(p as number) * 100}%` }} />
+                        <div className="h-1 rounded-full bg-[color:var(--np-1c1c1c)]">
+                            <div className="h-1 rounded-full bg-[color:var(--np-ededed)]" style={{ width: `${(p as number) * 100}%` }} />
                         </div>
                     </div>
                 ))}
             </div>
-            <div className="mt-5 text-[12px] text-[#6b6b6b]">Limits enforced per account, per service</div>
+            <div className="mt-5 text-[12px] text-[color:var(--np-6b6b6b)]">Limits enforced per account, per service</div>
         </div>
     </div>
 );
@@ -103,11 +103,11 @@ const Area = ({ id }: { id: string }) => {
     const c = CATEGORIES.find((x) => x.id === id)!;
     return (
         <a href={`#${c.id}`} className="group block !no-underline">
-            <span className="w-9 h-9 rounded-md border border-solid border-[#2a2a2a] flex items-center justify-center text-[#ededed] group-hover:border-[#4a4a4a] transition-colors">
+            <span className="w-9 h-9 rounded-md border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-ededed)] group-hover:border-[color:var(--np-4a4a4a)] transition-colors">
                 <Ico d={AREA_ICON[c.id]} size={17} />
             </span>
-            <span className="mt-4 block text-[16px] text-[#ededed]">{c.title}</span>
-            <span className="mt-2 block text-[13.5px] leading-[20px] text-[#8a8a8a]">{c.lead}</span>
+            <span className="mt-4 block text-[16px] text-[color:var(--np-ededed)]">{c.title}</span>
+            <span className="mt-2 block text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{c.lead}</span>
         </a>
     );
 };
@@ -115,7 +115,7 @@ const Area = ({ id }: { id: string }) => {
 const OverviewMock = () => (
     <AppWindow active={1}>
         <Crumbs a="OpenAdmin" b="Users" />
-        <div className="text-[13px] text-[#6b6b6b] mb-1">Accounts on this server</div>
+        <div className="text-[13px] text-[color:var(--np-6b6b6b)] mb-1">Accounts on this server</div>
         <div className={clsx(s.display, "text-[44px] mb-5")}>248</div>
         <div className="flex flex-col">
             {[
@@ -124,10 +124,10 @@ const OverviewMock = () => (
                 ["myblog", "Starter", "Active"],
                 ["old-client", "Starter", "Suspended"],
             ].map(([u, plan, st]) => (
-                <div key={u} className="flex items-center justify-between border-0 border-b border-solid border-[#1c1c1c] py-3 text-[13.5px]">
-                    <span className="text-[#ededed]">{u}</span>
+                <div key={u} className="flex items-center justify-between border-0 border-b border-solid border-[color:var(--np-1c1c1c)] py-3 text-[13.5px]">
+                    <span className="text-[color:var(--np-ededed)]">{u}</span>
                     <span className="flex items-center gap-4">
-                        <span className="text-[#6b6b6b] text-[12.5px]">{plan}</span>
+                        <span className="text-[color:var(--np-6b6b6b)] text-[12.5px]">{plan}</span>
                         <Chip tone={st === "Active" ? "green" : "amber"}>{st}</Chip>
                     </span>
                 </div>
@@ -168,25 +168,25 @@ const EveryLayer = () => (
 const FeatureRow = ({ f }: { f: Feature }) => {
     const Icon = f.icon;
     return (
-        <div className="flex gap-4 border-0 border-t border-solid border-[#1c1c1c] py-5">
-            <span className="shrink-0 w-9 h-9 rounded-md bg-[#111] flex items-center justify-center overflow-hidden grayscale">
-                {Icon ? <Icon className="w-5 h-5" /> : <span className="text-[13px] font-semibold text-[#a1a1a1]">{f.name[0]}</span>}
+        <div className="flex gap-4 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-5">
+            <span className="shrink-0 w-9 h-9 rounded-md bg-[color:var(--np-111)] flex items-center justify-center overflow-hidden grayscale">
+                {Icon ? <Icon className="w-5 h-5" /> : <span className="text-[13px] font-semibold text-[color:var(--np-a1a1a1)]">{f.name[0]}</span>}
             </span>
             <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[15px] text-[#ededed]">{f.name}</span>
+                    <span className="text-[15px] text-[color:var(--np-ededed)]">{f.name}</span>
                     <span
                         className={clsx(
                             "rounded-full border border-solid px-2 py-0.5 text-[11px] leading-[14px]",
-                            f.enterprise ? "border-[#ededed] bg-[#ededed] text-black" : "border-[#262626] text-[#8a8a8a]",
+                            f.enterprise ? "border-[color:var(--np-ededed)] bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "border-[color:var(--np-262626)] text-[color:var(--np-8a8a8a)]",
                         )}
                     >
                         {f.enterprise ? "Enterprise" : "Community"}
                     </span>
                 </div>
-                <p className="mt-1.5 mb-0 text-[13.5px] leading-[21px] text-[#8a8a8a]">{f.description}</p>
+                <p className="mt-1.5 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{f.description}</p>
                 {f.url && (
-                    <a href={f.url} className="mt-2 inline-block text-[12.5px] !text-[#a1a1a1] hover:!text-white">
+                    <a href={f.url} className="mt-2 inline-block text-[12.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
                         Docs &rarr;
                     </a>
                 )}
@@ -228,9 +228,9 @@ const Catalogue = () => {
 
     return (
         <section id="all-features" className="pb-24">
-            <div className="sticky top-[68px] z-20 bg-black/90 backdrop-blur-md border-0 border-y border-solid border-[#1c1c1c]">
+            <div className="sticky top-[68px] z-20 bg-[color:var(--np-glass)] backdrop-blur-md border-0 border-y border-solid border-[color:var(--np-1c1c1c)]">
                 <Container className="flex flex-wrap items-center gap-3 py-3">
-                    <div className="flex rounded-full border border-solid border-[#262626] p-[3px]">
+                    <div className="flex rounded-full border border-solid border-[color:var(--np-262626)] p-[3px]">
                         {EDITIONS.map((e) => (
                             <button
                                 key={e.id}
@@ -238,20 +238,20 @@ const Catalogue = () => {
                                 onClick={() => setEdition(e.id)}
                                 className={clsx(
                                     "cursor-pointer border-0 rounded-full px-4 py-1.5 text-[13px] transition-colors",
-                                    edition === e.id ? "bg-[#ededed] text-black" : "bg-transparent text-[#a1a1a1] hover:text-white",
+                                    edition === e.id ? "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "bg-transparent text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-fff)]",
                                 )}
                             >
                                 {e.label}
                             </button>
                         ))}
                     </div>
-                    <label className="ml-auto flex items-center gap-2 rounded-full border border-solid border-[#262626] px-4 py-2 w-full landing-sm:w-[240px]">
-                        <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={14} className="text-[#6b6b6b]" />
+                    <label className="ml-auto flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-2 w-full landing-sm:w-[240px]">
+                        <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={14} className="text-[color:var(--np-6b6b6b)]" />
                         <input
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder={`Search ${FEATURES.length} features`}
-                            className="w-full bg-transparent border-0 outline-none text-[13px] text-[#ededed] placeholder:text-[#6b6b6b]"
+                            className="w-full bg-transparent border-0 outline-none text-[13px] text-[color:var(--np-ededed)] placeholder:text-[color:var(--np-6b6b6b)]"
                         />
                     </label>
                 </Container>
@@ -265,16 +265,16 @@ const Catalogue = () => {
                         <div key={c.id} id={c.id} className="grid gap-8 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] landing-lg:gap-16 pt-20">
                             <div className="landing-lg:sticky landing-lg:top-[150px] self-start">
                                 <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[40px]")}>{c.title}</h2>
-                                <p className="mt-4 mb-6 text-[15px] leading-[24px] text-[#a1a1a1]">{c.lead}</p>
+                                <p className="mt-4 mb-6 text-[15px] leading-[24px] text-[color:var(--np-a1a1a1)]">{c.lead}</p>
                                 <ul className="list-none m-0 p-0 flex flex-col gap-2.5">
                                     {c.points.map((pt) => (
-                                        <li key={pt} className="flex items-start gap-2.5 text-[14px] text-[#d4d4d4]">
-                                            <Ico d={I.check} size={15} className="mt-0.5 text-[#6b6b6b] shrink-0" />
+                                        <li key={pt} className="flex items-start gap-2.5 text-[14px] text-[color:var(--np-d4d4d4)]">
+                                            <Ico d={I.check} size={15} className="mt-0.5 text-[color:var(--np-6b6b6b)] shrink-0" />
                                             {pt}
                                         </li>
                                     ))}
                                 </ul>
-                                <div className="mt-6 text-[12.5px] text-[#6b6b6b]">
+                                <div className="mt-6 text-[12.5px] text-[color:var(--np-6b6b6b)]">
                                     {items.length} feature{items.length === 1 ? "" : "s"}
                                 </div>
                             </div>
@@ -287,9 +287,9 @@ const Catalogue = () => {
                     );
                 })}
                 {!shown.length && (
-                    <div className="py-24 text-center text-[15px] text-[#8a8a8a]">
+                    <div className="py-24 text-center text-[15px] text-[color:var(--np-8a8a8a)]">
                         Nothing matches "{query}".{" "}
-                        <button type="button" onClick={() => (setQuery(""), setEdition("all"))} className="cursor-pointer bg-transparent border-0 p-0 text-[15px] text-[#ededed] underline">
+                        <button type="button" onClick={() => (setQuery(""), setEdition("all"))} className="cursor-pointer bg-transparent border-0 p-0 text-[15px] text-[color:var(--np-ededed)] underline">
                             Clear the filters
                         </button>
                     </div>

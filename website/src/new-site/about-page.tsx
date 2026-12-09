@@ -143,7 +143,7 @@ const getInitials = (name: string) =>
         .slice(0, 2)
         .toUpperCase();
 
-const Arrow = () => <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition inline-block">&rarr;</span>;
+const Arrow = () => <span className="text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition inline-block">&rarr;</span>;
 
 export default function AboutPage() {
     return (
@@ -180,19 +180,19 @@ export default function AboutPage() {
             <Split title={<>Where we&apos;ve been</>} text="The main dates, from the first beta to today.">
                 <ol className="list-none m-0 p-0">
                     {timeline.map((t) => (
-                        <li key={t.year} className="grid grid-cols-[80px_1fr] landing-sm:grid-cols-[120px_1fr] gap-x-6 border-0 border-t border-solid border-[#1c1c1c] py-8 first:pt-0 first:border-t-0">
-                            <span className={clsx(s.display, "text-[32px] landing-sm:text-[40px] leading-none text-[#ededed]")}>{t.year}</span>
+                        <li key={t.year} className="grid grid-cols-[80px_1fr] landing-sm:grid-cols-[120px_1fr] gap-x-6 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-8 first:pt-0 first:border-t-0">
+                            <span className={clsx(s.display, "text-[32px] landing-sm:text-[40px] leading-none text-[color:var(--np-ededed)]")}>{t.year}</span>
                             <div className="flex flex-col gap-6">
                                 {t.achievements.map((a) => (
                                     <div key={a.title}>
                                         {a.link ? (
-                                            <Link to={a.link} className="group text-[18px] !text-[#ededed] !no-underline">
+                                            <Link to={a.link} className="group text-[18px] !text-[color:var(--np-ededed)] !no-underline">
                                                 {a.title} <Arrow />
                                             </Link>
                                         ) : (
-                                            <span className="text-[18px] text-[#ededed]">{a.title}</span>
+                                            <span className="text-[18px] text-[color:var(--np-ededed)]">{a.title}</span>
                                         )}
-                                        <p className="mt-2 mb-0 text-[15px] leading-[24px] text-[#a1a1a1]">{a.description}</p>
+                                        <p className="mt-2 mb-0 text-[15px] leading-[24px] text-[color:var(--np-a1a1a1)]">{a.description}</p>
                                     </div>
                                 ))}
                             </div>
@@ -207,24 +207,24 @@ export default function AboutPage() {
                         <div className="flex flex-wrap items-end justify-between gap-6">
                             <div>
                                 <SectionTitle className="m-0">Where we&apos;re heading</SectionTitle>
-                                <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[#a1a1a1]">What we&apos;re working on now and what comes after.</p>
+                                <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">What we&apos;re working on now and what comes after.</p>
                             </div>
-                            <Link to="/roadmap/" className="group text-[14.5px] !text-[#ededed] !no-underline">
+                            <Link to="/roadmap/" className="group text-[14.5px] !text-[color:var(--np-ededed)] !no-underline">
                                 See the full roadmap <Arrow />
                             </Link>
                         </div>
                         <div className="mt-12 grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
                             {inProgress.map((f) => (
-                                <div key={f.title} className="rounded-lg bg-[#0a0a0a] p-6">
-                                    <div className="text-[12px] uppercase tracking-[0.12em] text-[#3ecf72]">In progress</div>
-                                    <div className="mt-3 text-[16px] text-[#ededed]">{f.title}</div>
-                                    <p className="mt-2 mb-0 text-[13.5px] leading-[20px] text-[#8a8a8a]">{f.description}</p>
+                                <div key={f.title} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-6">
+                                    <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-3ecf72)]">In progress</div>
+                                    <div className="mt-3 text-[16px] text-[color:var(--np-ededed)]">{f.title}</div>
+                                    <p className="mt-2 mb-0 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{f.description}</p>
                                 </div>
                             ))}
                             {plannedFeatures.map((f) => (
-                                <div key={f.title} className="rounded-lg bg-[#0a0a0a] p-6">
-                                    <div className="text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b]">Planned</div>
-                                    <div className="mt-3 text-[16px] text-[#ededed]">{f.title}</div>
+                                <div key={f.title} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-6">
+                                    <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Planned</div>
+                                    <div className="mt-3 text-[16px] text-[color:var(--np-ededed)]">{f.title}</div>
                                 </div>
                             ))}
                         </div>
@@ -237,11 +237,11 @@ export default function AboutPage() {
             <Split title="Our story" text="How the project started and why it runs on containers.">
                 <Faq
                     defaultOpen={0}
-                    className="border-0 border-t border-solid border-[#1c1c1c]"
+                    className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]"
                     items={story.map((st, i) => ({
                         question: (
                             <span className="flex items-center gap-4">
-                                <span className="font-mono text-[12px] text-[#6b6b6b]">0{i + 1}</span>
+                                <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">0{i + 1}</span>
                                 <span className="text-[20px]">{st.title}</span>
                             </span>
                         ),
@@ -253,13 +253,13 @@ export default function AboutPage() {
             <Split title="What we believe" text="A few rules we try to follow.">
                 <ul className="list-none m-0 p-0">
                     {beliefs.map((b) => (
-                        <li key={b.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[#1c1c1c] py-8 first:pt-0 first:border-t-0">
-                            <span className="w-10 h-10 rounded-md border border-solid border-[#2a2a2a] flex items-center justify-center text-[#ededed]">
+                        <li key={b.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-8 first:pt-0 first:border-t-0">
+                            <span className="w-10 h-10 rounded-md border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-ededed)]">
                                 <Ico d={b.icon} size={18} />
                             </span>
                             <div>
-                                <h3 className="m-0 text-[20px] font-normal text-[#ededed]">{b.title}</h3>
-                                <p className="mt-3 mb-0 text-[15px] leading-[25px] text-[#a1a1a1]">{b.description}</p>
+                                <h3 className="m-0 text-[20px] font-normal text-[color:var(--np-ededed)]">{b.title}</h3>
+                                <p className="mt-3 mb-0 text-[15px] leading-[25px] text-[color:var(--np-a1a1a1)]">{b.description}</p>
                             </div>
                         </li>
                     ))}
@@ -268,12 +268,12 @@ export default function AboutPage() {
 
             <section className="py-20 landing-lg:py-28">
                 <Container>
-                    <div className="rounded-lg bg-[#0a0a0a] p-8 landing-sm:p-14 text-center flex flex-col items-center">
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b]">Independent by choice</div>
+                    <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-14 text-center flex flex-col items-center">
+                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Independent by choice</div>
                         <p className={clsx(s.display, "mt-6 mb-0 max-w-[860px] text-[30px] landing-sm:text-[44px]")}>
                             We will never charge per user or per website.
                         </p>
-                        <p className="mt-6 mb-0 max-w-[640px] text-[15.5px] leading-[25px] text-[#a1a1a1]">
+                        <p className="mt-6 mb-0 max-w-[640px] text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                             We&apos;ve had offers from competitors and from investors. We said no, because every offer came with conditions we
                             didn&apos;t want for the product. We&apos;re still self-funded, and the promise stays.
                         </p>
@@ -288,7 +288,7 @@ export default function AboutPage() {
             <section className="py-20 landing-lg:py-28">
                 <Container>
                     <SectionTitle className="m-0">Who&apos;s behind it</SectionTitle>
-                    <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[#a1a1a1]">OpenPanel is our full-time job.</p>
+                    <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">OpenPanel is our full-time job.</p>
                     <div className="mt-12 grid gap-4 grid-cols-2 landing-lg:grid-cols-4">
                         {team.map(({ name, avatar, role1, role2, linkedin }) => (
                             <a
@@ -296,16 +296,16 @@ export default function AboutPage() {
                                 href={linkedin}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group rounded-lg bg-[#0a0a0a] hover:bg-[#111] transition-colors p-6 flex flex-col !no-underline"
+                                className="group rounded-lg bg-[color:var(--np-0a0a0a)] hover:bg-[color:var(--np-111)] transition-colors p-6 flex flex-col !no-underline"
                             >
                                 {avatar ? (
                                     <img src={avatar} alt={name} loading="lazy" className="w-16 h-16 rounded-full object-cover transition" />
                                 ) : (
-                                    <span className="w-16 h-16 rounded-full bg-[#1c1c1c] flex items-center justify-center text-[18px] text-[#ededed]">{getInitials(name)}</span>
+                                    <span className="w-16 h-16 rounded-full bg-[color:var(--np-1c1c1c)] flex items-center justify-center text-[18px] text-[color:var(--np-ededed)]">{getInitials(name)}</span>
                                 )}
-                                <span className="mt-6 text-[16px] text-[#ededed]">{name}</span>
-                                <span className="mt-1 text-[13px] text-[#8a8a8a]">{role1}</span>
-                                {role2 && <span className="text-[13px] text-[#8a8a8a]">{role2}</span>}
+                                <span className="mt-6 text-[16px] text-[color:var(--np-ededed)]">{name}</span>
+                                <span className="mt-1 text-[13px] text-[color:var(--np-8a8a8a)]">{role1}</span>
+                                {role2 && <span className="text-[13px] text-[color:var(--np-8a8a8a)]">{role2}</span>}
                             </a>
                         ))}
                     </div>
@@ -318,11 +318,11 @@ export default function AboutPage() {
                         <div className="flex flex-wrap items-end justify-between gap-6">
                             <div>
                                 <SectionTitle className="m-0">Built by the community</SectionTitle>
-                                <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[#a1a1a1]">
+                                <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                                     {contributorsData.contributors.length} people have sent code, fixes or translations to OpenPanel. Thank you.
                                 </p>
                             </div>
-                            <a href={`${GITHUB}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" className="group text-[14.5px] !text-[#ededed] !no-underline">
+                            <a href={`${GITHUB}/blob/main/CONTRIBUTING.md`} target="_blank" rel="noopener noreferrer" className="group text-[14.5px] !text-[color:var(--np-ededed)] !no-underline">
                                 Become a contributor <Arrow />
                             </a>
                         </div>
@@ -334,7 +334,7 @@ export default function AboutPage() {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         title={`${c.login} · ${c.contributions} contribution${c.contributions === 1 ? "" : "s"}`}
-                                        className="block rounded-full ring-1 ring-[#262626] hover:ring-[#ededed] transition"
+                                        className="block rounded-full ring-1 ring-[color:var(--np-262626)] hover:ring-[color:var(--np-ededed)] transition"
                                     >
                                         <img
                                             src={`${c.avatar}${c.avatar.includes("?") ? "&" : "?"}s=96`}
@@ -342,7 +342,7 @@ export default function AboutPage() {
                                             width={48}
                                             height={48}
                                             loading="lazy"
-                                            className="block w-12 h-12 rounded-full bg-[#111] transition"
+                                            className="block w-12 h-12 rounded-full bg-[color:var(--np-111)] transition"
                                         />
                                     </a>
                                 </li>
@@ -362,9 +362,9 @@ export default function AboutPage() {
                     <ExtArrow to={CONTRIBUTING} className="!text-current opacity-60" />
                 </SecondaryBtn>
             </CenterCta>
-            <p className="-mt-16 mb-24 text-center text-[14px] text-[#8a8a8a]">
+            <p className="-mt-16 mb-24 text-center text-[14px] text-[color:var(--np-8a8a8a)]">
                 Or just say hello at{" "}
-                <a href="mailto:info@openpanel.com" className="!text-[#ededed] underline">
+                <a href="mailto:info@openpanel.com" className="!text-[color:var(--np-ededed)] underline">
                     info@openpanel.com
                 </a>
                 .

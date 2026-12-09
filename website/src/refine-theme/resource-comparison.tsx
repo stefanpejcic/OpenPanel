@@ -29,29 +29,29 @@ export const ResourceComparison = ({ competitor }: { competitor: PanelKey; class
                         <br />
                         OpenPanel vs {rival.name}
                     </h2>
-                    <p className="mt-6 mb-0 max-w-[460px] text-[16px] leading-[25px] text-[#a1a1a1]">
-                        OpenPanel uses about <span className="text-[#ededed]">53 MB of RAM</span> at idle (user panel ~20 MB, admin panel ~33 MB)
+                    <p className="mt-6 mb-0 max-w-[460px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+                        OpenPanel uses about <span className="text-[color:var(--np-ededed)]">53 MB of RAM</span> at idle (user panel ~20 MB, admin panel ~33 MB)
                         and about 324 MB of disk, so almost all of the server's memory goes to your users' websites.
                     </p>
-                    <div className="mt-10 grid grid-cols-2 border-0 border-t border-solid border-[#1c1c1c]">
+                    <div className="mt-10 grid grid-cols-2 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
                         {[
                             ["~53 MB", "Panel RAM at idle"],
                             ["~15 MB", "RAM per idle account"],
                         ].map(([v, l], i) => (
-                            <div key={l} className={clsx("pt-6", i === 1 && "pl-6 border-0 border-l border-solid border-[#1c1c1c]")}>
-                                <div className={clsx(s.display, "text-[44px] text-[#ededed]")}>{v}</div>
-                                <div className="mt-2 text-[14px] text-[#a1a1a1]">{l}</div>
+                            <div key={l} className={clsx("pt-6", i === 1 && "pl-6 border-0 border-l border-solid border-[color:var(--np-1c1c1c)]")}>
+                                <div className={clsx(s.display, "text-[44px] text-[color:var(--np-ededed)]")}>{v}</div>
+                                <div className="mt-2 text-[14px] text-[color:var(--np-a1a1a1)]">{l}</div>
                             </div>
                         ))}
                     </div>
-                    <a href="/calculator/" className="group mt-8 inline-flex items-center gap-2 text-[14.5px] !text-[#ededed] !no-underline">
+                    <a href="/calculator/" className="group mt-8 inline-flex items-center gap-2 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline">
                         Size your server with the resource calculator
                         <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
                     </a>
                 </div>
 
-                <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] p-6 landing-md:p-8">
-                    <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-6">Minimum RAM to install</div>
+                <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-6 landing-md:p-8">
+                    <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-6">Minimum RAM to install</div>
                     <ul className="m-0 p-0 list-none flex flex-col gap-5">
                         {PANELS.map((p) => {
                             const ours = p.key === "openpanel";
@@ -59,17 +59,17 @@ export const ResourceComparison = ({ competitor }: { competitor: PanelKey; class
                             return (
                                 <li key={p.key} className={clsx(!focus && "opacity-50")}>
                                     <div className="flex items-baseline justify-between gap-3 text-[14px] mb-2">
-                                        <a href={p.source} className={clsx("!no-underline hover:!underline", focus ? "!text-[#ededed]" : "!text-[#a1a1a1]")}>
+                                        <a href={p.source} className={clsx("!no-underline hover:!underline", focus ? "!text-[color:var(--np-ededed)]" : "!text-[color:var(--np-a1a1a1)]")}>
                                             {p.name}
                                         </a>
-                                        <span className="font-mono text-[13px] text-[#ededed]">
+                                        <span className="font-mono text-[13px] text-[color:var(--np-ededed)]">
                                             {p.ramGb} GB
-                                            {p.note && <span className="font-sans text-[12px] text-[#6b6b6b]"> · {p.note}</span>}
+                                            {p.note && <span className="font-sans text-[12px] text-[color:var(--np-6b6b6b)]"> · {p.note}</span>}
                                         </span>
                                     </div>
-                                    <div className="h-1.5 rounded-full bg-[#1c1c1c] overflow-hidden">
+                                    <div className="h-1.5 rounded-full bg-[color:var(--np-1c1c1c)] overflow-hidden">
                                         <div
-                                            className={clsx("h-full rounded-full", ours ? "bg-[#ededed]" : p.key === competitor ? "bg-[#6b6b6b]" : "bg-[#3a3a3a]")}
+                                            className={clsx("h-full rounded-full", ours ? "bg-[color:var(--np-ededed)]" : p.key === competitor ? "bg-[color:var(--np-6b6b6b)]" : "bg-[color:var(--np-3a3a3a)]")}
                                             style={{ width: `${(p.ramGb / MAX) * 100}%` }}
                                         />
                                     </div>
@@ -77,7 +77,7 @@ export const ResourceComparison = ({ competitor }: { competitor: PanelKey; class
                             );
                         })}
                     </ul>
-                    <p className="mt-6 mb-0 text-[12.5px] leading-[19px] text-[#6b6b6b]">
+                    <p className="mt-6 mb-0 text-[12.5px] leading-[19px] text-[color:var(--np-6b6b6b)]">
                         From each vendor's published install requirements, click a name for the source. Real usage depends on your sites and traffic.
                     </p>
                 </div>

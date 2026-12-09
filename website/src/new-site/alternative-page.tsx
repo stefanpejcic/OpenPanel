@@ -94,7 +94,7 @@ export const AlternativePage = ({
                             <button
                                 type="button"
                                 onClick={() => setShowAll((v) => !v)}
-                                className="cursor-pointer rounded-full border border-solid border-[#2a2a2a] bg-transparent px-5 py-2.5 text-[14px] text-[#ededed] hover:border-[#4a4a4a]"
+                                className="cursor-pointer rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-transparent px-5 py-2.5 text-[14px] text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
                             >
                                 {showAll ? "Show less" : "Show the full comparison"}
                             </button>
@@ -114,7 +114,7 @@ export const AlternativePage = ({
                         <br />
                         asked questions
                     </SectionTitle>
-                    <Faq items={faq} className="border-0 border-t border-solid border-[#1c1c1c]" />
+                    <Faq items={faq} className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]" />
                 </Container>
             </section>
         </PageShell>

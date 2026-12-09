@@ -50,7 +50,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
         body: (
             <>
                 Submit a{" "}
-                <a href={TICKET} className="!text-[#ededed] underline" target="_blank" rel="noopener noreferrer">
+                <a href={TICKET} className="!text-[color:var(--np-ededed)] underline" target="_blank" rel="noopener noreferrer">
                     migration request ticket
                 </a>{" "}
                 from the account that owns the annual license.
@@ -60,7 +60,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     {
         title: "Provide details",
         body: (
-            <ul className="m-0 mt-2 pl-5 list-disc flex flex-col gap-1.5 marker:text-[#4a4a4a]">
+            <ul className="m-0 mt-2 pl-5 list-disc flex flex-col gap-1.5 marker:text-[color:var(--np-4a4a4a)]">
                 <li>Your license key and the destination server IP</li>
                 <li>Source panel name and version</li>
                 <li>Number of accounts to migrate and approximate total disk usage</li>
@@ -108,8 +108,8 @@ const ELIGIBLE = [
 const List = ({ items, ok = true }: { items: React.ReactNode[]; ok?: boolean }) => (
     <ul className="list-none m-0 p-0">
         {items.map((it, i) => (
-            <li key={i} className="flex items-start gap-3 border-0 border-t border-solid border-[#1c1c1c] py-4 first:border-t-0 first:pt-0 text-[14.5px] leading-[23px] text-[#d4d4d4]">
-                <span className={clsx("mt-0.5 shrink-0", ok ? "text-[#3ecf72]" : "text-[#6b6b6b]")}>
+            <li key={i} className="flex items-start gap-3 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-4 first:border-t-0 first:pt-0 text-[14.5px] leading-[23px] text-[color:var(--np-d4d4d4)]">
+                <span className={clsx("mt-0.5 shrink-0", ok ? "text-[color:var(--np-3ecf72)]" : "text-[color:var(--np-6b6b6b)]")}>
                     <Ico d={ok ? I.check : "M6 6l12 12M18 6L6 18"} size={16} />
                 </span>
                 <span>{it}</span>
@@ -119,8 +119,8 @@ const List = ({ items, ok = true }: { items: React.ReactNode[]; ok?: boolean }) 
 );
 
 const Panel = ({ title, children }: { title: React.ReactNode; children: React.ReactNode }) => (
-    <div className="rounded-lg bg-[#0a0a0a] p-7 landing-sm:p-8">
-        <h3 className="m-0 mb-6 text-[20px] font-normal text-[#ededed]">{title}</h3>
+    <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8">
+        <h3 className="m-0 mb-6 text-[20px] font-normal text-[color:var(--np-ededed)]">{title}</h3>
         {children}
     </div>
 );
@@ -164,19 +164,19 @@ export default function MigrationsPage() {
             <section id="panels" className="py-20 landing-lg:py-28 scroll-mt-20">
                 <Container>
                     <SectionTitle className="m-0">Supported source panels</SectionTitle>
-                    <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[#a1a1a1]">The source server has to run one of these control panels.</p>
+                    <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">The source server has to run one of these control panels.</p>
                     <div className="mt-12 grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-5">
                         {PANELS.map((p) => {
                             const inner = (
                                 <>
-                                    <span className="text-[18px] text-[#ededed]">{p.name}</span>
-                                    <span className="mt-2 text-[13.5px] leading-[20px] text-[#8a8a8a]">{p.note}</span>
-                                    {p.href && <span className="mt-auto pt-6 text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>}
+                                    <span className="text-[18px] text-[color:var(--np-ededed)]">{p.name}</span>
+                                    <span className="mt-2 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{p.note}</span>
+                                    {p.href && <span className="mt-auto pt-6 text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>}
                                 </>
                             );
-                            const cls = "group rounded-lg bg-[#0a0a0a] p-6 flex flex-col min-h-[150px] !no-underline";
+                            const cls = "group rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[150px] !no-underline";
                             return p.href ? (
-                                <Link key={p.name} to={p.href} className={clsx(cls, "hover:bg-[#111] transition-colors")}>
+                                <Link key={p.name} to={p.href} className={clsx(cls, "hover:bg-[color:var(--np-111)] transition-colors")}>
                                     {inner}
                                 </Link>
                             ) : (
@@ -187,7 +187,7 @@ export default function MigrationsPage() {
                         })}
                     </div>
                     <div className="mt-10">
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-5">Not supported</div>
+                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">Not supported</div>
                         <List items={NOT_SUPPORTED} ok={false} />
                     </div>
                 </Container>
@@ -196,9 +196,9 @@ export default function MigrationsPage() {
             <section id="eligibility" className="py-20 landing-lg:py-28 scroll-mt-20">
                 <Container className="grid gap-4 landing-lg:grid-cols-2">
                     <Panel title="Who can get it">
-                        <p className="mt-0 mb-5 text-[14px] text-[#8a8a8a]">All of these have to be true:</p>
+                        <p className="mt-0 mb-5 text-[14px] text-[color:var(--np-8a8a8a)]">All of these have to be true:</p>
                         <List items={ELIGIBLE} />
-                        <p className="mt-6 mb-0 text-[14px] text-[#8a8a8a]">One free migration is included per annual license.</p>
+                        <p className="mt-6 mb-0 text-[14px] text-[color:var(--np-8a8a8a)]">One free migration is included per annual license.</p>
                     </Panel>
                     <Panel title="Limits & pricing">
                         <dl className="m-0">
@@ -207,17 +207,17 @@ export default function MigrationsPage() {
                                 ["Additional accounts", <><b>€10 per account</b> above 20</>],
                                 ["Data above 500 GB", "Quoted individually"],
                             ].map(([k, v]) => (
-                                <div key={k as string} className="grid grid-cols-[150px_1fr] gap-4 border-0 border-t border-solid border-[#1c1c1c] py-4 first:border-t-0 first:pt-0 text-[14.5px]">
-                                    <dt className="text-[#8a8a8a]">{k}</dt>
-                                    <dd className="m-0 text-[#d4d4d4] [&_b]:font-normal [&_b]:text-[#ededed]">{v}</dd>
+                                <div key={k as string} className="grid grid-cols-[150px_1fr] gap-4 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-4 first:border-t-0 first:pt-0 text-[14.5px]">
+                                    <dt className="text-[color:var(--np-8a8a8a)]">{k}</dt>
+                                    <dd className="m-0 text-[color:var(--np-d4d4d4)] [&_b]:font-normal [&_b]:text-[color:var(--np-ededed)]">{v}</dd>
                                 </div>
                             ))}
                         </dl>
-                        <p className="mt-6 mb-0 text-[14px] leading-[22px] text-[#8a8a8a]">
+                        <p className="mt-6 mb-0 text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)]">
                             Total data includes website files, databases and mailboxes across all migrated accounts. Additional accounts and data are
                             invoiced before the migration starts.
                         </p>
-                        <p className="mt-4 mb-0 text-[14px] leading-[22px] text-[#8a8a8a]">
+                        <p className="mt-4 mb-0 text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)]">
                             An "account" is one hosting user on the source panel (a cPanel account, a Plesk subscription, a DirectAdmin user, a
                             CyberPanel website owner or an OpenPanel user), including all of its domains, databases and mailboxes.
                         </p>
@@ -239,11 +239,11 @@ export default function MigrationsPage() {
             <Split id="procedure" title="How it works" text="From the ticket to the final sync, your source server stays online the whole time.">
                 <ol className="list-none m-0 p-0">
                     {STEPS.map((st, i) => (
-                        <li key={st.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[#1c1c1c] py-7 first:pt-0 first:border-t-0">
-                            <span className={clsx(s.display, "text-[32px] leading-none text-[#4a4a4a] w-10")}>{i + 1}</span>
+                        <li key={st.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-7 first:pt-0 first:border-t-0">
+                            <span className={clsx(s.display, "text-[32px] leading-none text-[color:var(--np-4a4a4a)] w-10")}>{i + 1}</span>
                             <div>
-                                <h3 className="m-0 text-[19px] font-normal text-[#ededed]">{st.title}</h3>
-                                <div className="mt-2 text-[15px] leading-[24px] text-[#a1a1a1]">{st.body}</div>
+                                <h3 className="m-0 text-[19px] font-normal text-[color:var(--np-ededed)]">{st.title}</h3>
+                                <div className="mt-2 text-[15px] leading-[24px] text-[color:var(--np-a1a1a1)]">{st.body}</div>
                             </div>
                         </li>
                     ))}
@@ -259,14 +259,14 @@ export default function MigrationsPage() {
                     </div>
                     <div className="flex flex-col gap-4">
                         <Panel title="Credentials & security">
-                            <p className="m-0 text-[14.5px] leading-[23px] text-[#a1a1a1] [&_b]:font-normal [&_b]:text-[#ededed]">
+                            <p className="m-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)] [&_b]:font-normal [&_b]:text-[color:var(--np-ededed)]">
                                 Credentials are accepted <b>only through our support ticket system</b>, never send them by email, chat or social media.
                                 They are used only for the migration, are not shared with third parties, and are removed from the ticket once the
                                 migration is complete.
                             </p>
                         </Panel>
                         <Panel title="Timeframe">
-                            <p className="m-0 text-[14.5px] leading-[23px] text-[#a1a1a1]">
+                            <p className="m-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">
                                 Migrations usually start within 3 business days after all required information is received. Duration depends on the
                                 number of accounts and the amount of data.
                             </p>
@@ -276,11 +276,11 @@ export default function MigrationsPage() {
             </section>
 
             <Split title="Right to refuse">
-                <p className="m-0 text-[15.5px] leading-[25px] text-[#a1a1a1]">
+                <p className="m-0 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                     We may decline or stop a migration if the source server is not accessible, the data is corrupted or incomplete, the content
                     violates our terms of service, or the migration is not technically possible. In that case we will explain the reason in the ticket.
                 </p>
-                <p className="mt-5 mb-0 text-[15.5px] leading-[25px] text-[#a1a1a1] [&_a]:!text-[#ededed] [&_a]:underline">
+                <p className="mt-5 mb-0 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">
                     A migration does not change the <Link to="/refund-policy">Refund Policy</Link>: the license is activated before migration and
                     activated licenses are not refundable.
                 </p>
@@ -296,9 +296,9 @@ export default function MigrationsPage() {
                     <Ext to={TICKET} />
                 </SecondaryBtn>
             </CenterCta>
-            <p className="-mt-16 mb-24 px-4 text-center text-[14px] text-[#8a8a8a]">
+            <p className="-mt-16 mb-24 px-4 text-center text-[14px] text-[color:var(--np-8a8a8a)]">
                 Ask us before purchasing through a support ticket or at{" "}
-                <a href="mailto:info@openpanel.com" className="!text-[#ededed] underline">
+                <a href="mailto:info@openpanel.com" className="!text-[color:var(--np-ededed)] underline">
                     info@openpanel.com
                 </a>
                 .

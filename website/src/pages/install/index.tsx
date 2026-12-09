@@ -233,12 +233,12 @@ const fieldClass = clsx(
     "w-full",
     "rounded-md",
     "border border-solid",
-    "bg-[#111]",
-    "text-[#ededed]",
-    "placeholder:text-[#4a4a4a]",
+    "bg-[color:var(--np-111)]",
+    "text-[color:var(--np-ededed)]",
+    "placeholder:text-[color:var(--np-4a4a4a)]",
     "px-3 py-2.5",
     "text-[14px]",
-    "outline-none focus:border-[#4a4a4a]",
+    "outline-none focus:border-[color:var(--np-4a4a4a)]",
 );
 
 const Install: React.FC = () => {
@@ -304,20 +304,20 @@ const Install: React.FC = () => {
                         className={clsx(
                             "sticky top-[76px] z-[5]",
                             "rounded-lg",
-                            "border border-solid border-[#262626]",
-                            "bg-[#0a0a0a]/95 backdrop-blur",
+                            "border border-solid border-[color:var(--np-262626)]",
+                            "bg-[color:var(--np-0a0a0a)]/95 backdrop-blur",
                             "shadow-2xl",
                             "p-5 flex flex-col gap-4",
                         )}
                     >
                         <div className="flex items-center justify-between gap-3">
-                            <span className="text-[13px] uppercase tracking-[0.12em] text-[#6b6b6b]">Install command</span>
+                            <span className="text-[13px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Install command</span>
                             <div className="flex items-center gap-2">
                                 {changed && (
                                     <button
                                         type="button"
                                         onClick={() => setValues({})}
-                                        className="cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] border border-solid border-[#2a2a2a] bg-transparent text-[#ededed] hover:border-[#4a4a4a]"
+                                        className="cursor-pointer rounded-full px-3.5 py-1.5 text-[12.5px] border border-solid border-[color:var(--np-2a2a2a)] bg-transparent text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
                                     >
                                         Reset
                                     </button>
@@ -325,7 +325,7 @@ const Install: React.FC = () => {
                                 <button
                                     type="button"
                                     onClick={copy}
-                                    className="cursor-pointer border-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium bg-[#ededed] text-black hover:bg-white"
+                                    className="cursor-pointer border-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium bg-[color:var(--np-ededed)] text-[color:var(--np-000)] hover:bg-[color:var(--np-fff)]"
                                 >
                                     {copied ? "Copied" : "Copy"}
                                 </button>
@@ -333,7 +333,7 @@ const Install: React.FC = () => {
                         </div>
                         <code
                             data-testid="install-command"
-                            className="block rounded-md border border-solid border-[#1c1c1c] bg-[#050505] px-4 py-3.5 font-mono text-[14px] text-[#ededed] break-all whitespace-pre-wrap"
+                            className="block rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] px-4 py-3.5 font-mono text-[14px] text-[color:var(--np-ededed)] break-all whitespace-pre-wrap"
                         >
                             {command}
                         </code>
@@ -343,19 +343,19 @@ const Install: React.FC = () => {
                         {GROUPS.map((g) => (
                             <section
                                 key={g.title}
-                                className="rounded-lg bg-[#0a0a0a] p-6 sm:p-8 flex flex-col gap-6"
+                                className="rounded-lg bg-[color:var(--np-0a0a0a)] p-6 sm:p-8 flex flex-col gap-6"
                             >
                                 <div className="flex flex-col gap-1">
-                                    <h2 className="text-[20px] font-normal text-[#ededed] m-0">{g.title}</h2>
-                                    <p className="text-[14px] leading-[22px] text-[#8a8a8a] m-0">{g.description}</p>
+                                    <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">{g.title}</h2>
+                                    <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">{g.description}</p>
                                 </div>
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     {g.options.map((o) => {
                                         const v = values[o.flag];
                                         const err = errors[o.flag];
                                         const meta = (
-                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[#6b6b6b]">
-                                                <code className="rounded border border-solid border-[#262626] bg-[#0f0f0f] px-1.5 py-0.5 font-mono text-[#d4d4d4]">
+                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-[color:var(--np-6b6b6b)]">
+                                                <code className="rounded border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0f0f0f)] px-1.5 py-0.5 font-mono text-[color:var(--np-d4d4d4)]">
                                                     --{o.flag}
                                                 </code>
                                                 {o.docs && (
@@ -363,7 +363,7 @@ const Install: React.FC = () => {
                                                         href={o.docs}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="!text-[#a1a1a1] hover:!text-white underline"
+                                                        className="!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] underline"
                                                     >
                                                         Docs
                                                         <ExtArrow to={o.docs} always className="!ml-1 !text-current" />
@@ -379,7 +379,7 @@ const Install: React.FC = () => {
                                                     className={clsx(
                                                         "flex items-start gap-3 rounded-md p-3.5 cursor-pointer transition-colors",
                                                         "border border-solid",
-                                                        v === true ? "border-[#4a4a4a] bg-[#141414]" : "border-[#1c1c1c] hover:border-[#2a2a2a]",
+                                                        v === true ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-141414)]" : "border-[color:var(--np-1c1c1c)] hover:border-[color:var(--np-2a2a2a)]",
                                                     )}
                                                 >
                                                     <input
@@ -390,10 +390,10 @@ const Install: React.FC = () => {
                                                         className="mt-1 h-4 w-4 shrink-0 accent-[#ededed]"
                                                     />
                                                     <span className="flex flex-col gap-1">
-                                                        <span className="text-[14px] text-[#ededed]">
+                                                        <span className="text-[14px] text-[color:var(--np-ededed)]">
                                                             {o.label}
                                                         </span>
-                                                        <span className="text-[13px] leading-[20px] text-[#8a8a8a]">{o.description}</span>
+                                                        <span className="text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{o.description}</span>
                                                         {meta}
                                                     </span>
                                                 </label>
@@ -401,7 +401,7 @@ const Install: React.FC = () => {
                                         }
                                         return (
                                             <div key={o.flag} className="flex flex-col gap-1.5">
-                                                <label htmlFor={o.flag} className="text-[13px] text-[#ededed]">
+                                                <label htmlFor={o.flag} className="text-[13px] text-[color:var(--np-ededed)]">
                                                     {o.label}
                                                 </label>
                                                 <input
@@ -421,13 +421,13 @@ const Install: React.FC = () => {
                                                         fieldClass,
                                                         err
                                                             ? "border-[#e5484d]"
-                                                            : "border-[#2a2a2a]",
+                                                            : "border-[color:var(--np-2a2a2a)]",
                                                     )}
                                                 />
                                                 {err ? (
                                                     <span className="text-[12.5px] text-[#ff6369]">{err}</span>
                                                 ) : (
-                                                    <span className="text-[13px] leading-[20px] text-[#8a8a8a]">{o.description}</span>
+                                                    <span className="text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{o.description}</span>
                                                 )}
                                                 {meta}
                                             </div>
@@ -438,18 +438,18 @@ const Install: React.FC = () => {
                         ))}
                     </div>
 
-                    <p className="mt-8 text-[14.5px] leading-[24px] text-[#a1a1a1] m-0">
+                    <p className="mt-8 text-[14.5px] leading-[24px] text-[color:var(--np-a1a1a1)] m-0">
                         Not sure the server is big enough? See the{" "}
-                        <a href="/docs/articles/install-update/system-requirements/" target="_blank" rel="noopener noreferrer" className="!text-[#ededed] underline">
+                        <a href="/docs/articles/install-update/system-requirements/" target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-ededed)] underline">
                             system requirements
                             <ExtArrow to="/docs/articles/install-update/system-requirements/" always className="!ml-1 !text-current" />
                         </a>{" "}
                         or the{" "}
-                        <a href="/calculator/" className="!text-[#ededed] underline">
+                        <a href="/calculator/" className="!text-[color:var(--np-ededed)] underline">
                             resource calculator
                         </a>
                         . After the install, follow the{" "}
-                        <a href="/docs/admin/intro/#post-install-steps" target="_blank" rel="noopener noreferrer" className="!text-[#ededed] underline">
+                        <a href="/docs/admin/intro/#post-install-steps" target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-ededed)] underline">
                             post-install steps
                             <ExtArrow to="/docs/admin/intro/#post-install-steps" always className="!ml-1 !text-current" />
                         </a>

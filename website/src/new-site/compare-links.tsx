@@ -17,7 +17,7 @@ const ALL = [
 // Sticky list beside the comparison table: switch to another panel's comparison.
 export const CompareSidebar = ({ current }: { current: string }) => (
     <aside className="hidden landing-lg:block landing-lg:sticky landing-lg:top-24 self-start pt-2">
-        <div className="text-[13.5px] text-[#8a8a8a]">Compare OpenPanel with</div>
+        <div className="text-[13.5px] text-[color:var(--np-8a8a8a)]">Compare OpenPanel with</div>
         <ul className="list-none m-0 mt-5 -ml-1.5 p-0 flex flex-col gap-1">
             {ALL.map((i) => {
                 const active = i.key === current;
@@ -28,7 +28,7 @@ export const CompareSidebar = ({ current }: { current: string }) => (
                             aria-current={active ? "page" : undefined}
                             className={clsx(
                                 "flex items-center gap-3 h-11 rounded-md px-2 text-[15px] !no-underline transition-colors",
-                                active ? "bg-[#141414] !text-[#ededed]" : "!text-[#a1a1a1] hover:bg-[#0d0d0d] hover:!text-[#ededed]",
+                                active ? "bg-[color:var(--np-141414)] !text-[color:var(--np-ededed)]" : "!text-[color:var(--np-a1a1a1)] hover:bg-[color:var(--np-0d0d0d)] hover:!text-[color:var(--np-ededed)]",
                             )}
                         >
                             <span
@@ -77,11 +77,11 @@ export const CompareLinks = ({ current }: { current: string }) => {
                         <Link
                             key={i.key}
                             to={i.to}
-                            className="group rounded-lg bg-[#0a0a0a] p-6 flex flex-col min-h-[170px] hover:bg-[#111] transition-colors !no-underline"
+                            className="group rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[170px] hover:bg-[color:var(--np-111)] transition-colors !no-underline"
                         >
-                            <span className="text-[18px] text-[#ededed]">{i.label}</span>
-                            <span className="mt-2 text-[13.5px] leading-[20px] text-[#8a8a8a]">{i.text}</span>
-                            <span className="mt-auto pt-6 text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>
+                            <span className="text-[18px] text-[color:var(--np-ededed)]">{i.label}</span>
+                            <span className="mt-2 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{i.text}</span>
+                            <span className="mt-auto pt-6 text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>
                         </Link>
                     ))}
                 </div>

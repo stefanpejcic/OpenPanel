@@ -1,6 +1,5 @@
 import React from "react";
 import Link from "@docusaurus/Link";
-import clsx from "clsx";
 
 import { Container, ExtArrow, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
 
@@ -31,17 +30,17 @@ const DEMOS = [
 
 // real screenshot inside the same window chrome the mockups use
 const ScreenshotWindow = ({ src, alt, href }: { src: string; alt: string; href: string }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="group block rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] overflow-hidden !no-underline">
-        <div className="flex items-center gap-2 px-4 py-3 border-0 border-b border-solid border-[#161616]">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="group block rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden !no-underline">
+        <div className="flex items-center gap-2 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-161616)]">
             {[0, 1, 2].map((i) => (
-                <span key={i} className="w-[11px] h-[11px] rounded-full bg-[#2a2a2a]" />
+                <span key={i} className="w-[11px] h-[11px] rounded-full bg-[color:var(--np-2a2a2a)]" />
             ))}
-            <span className="ml-3 font-mono text-[12px] text-[#6b6b6b] truncate">{href.replace("https://", "")}</span>
+            <span className="ml-3 font-mono text-[12px] text-[color:var(--np-6b6b6b)] truncate">{href.replace("https://", "")}</span>
         </div>
         <div className="relative">
             <img src={src} alt={alt} loading="lazy" className="block w-full aspect-[16/10] object-cover object-left-top" />
             <span className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/50 transition-colors">
-                <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-[#ededed] text-black px-5 py-2.5 text-[14px] font-medium">
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity rounded-full bg-[color:var(--np-ededed)] text-[color:var(--np-000)] px-5 py-2.5 text-[14px] font-medium">
                     Open the live demo &rarr;
                 </span>
             </span>
@@ -70,18 +69,18 @@ export default function DemoPage() {
                 </SecondaryBtn>
             </InnerHero>
 
-            {DEMOS.map((d, i) => (
+            {DEMOS.map((d) => (
                 <section key={d.name} className="py-16 landing-lg:py-24">
                     <Container className="grid gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] landing-lg:gap-16 items-center">
-                        <div className={clsx(i % 2 === 1 && "landing-lg:order-2")}>
-                            <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-4">{d.role}</div>
+                        <div>
+                            <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-4">{d.role}</div>
                             <SectionTitle>{d.name}</SectionTitle>
-                            <div className="mt-3 font-mono text-[13px] text-[#8a8a8a]">demo.openpanel.com:{d.port}</div>
-                            <p className="mt-6 mb-6 text-[16px] leading-[25px] text-[#a1a1a1]">{d.lead} Things to try:</p>
+                            <div className="mt-3 font-mono text-[13px] text-[color:var(--np-8a8a8a)]">demo.openpanel.com:{d.port}</div>
+                            <p className="mt-6 mb-6 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{d.lead} Things to try:</p>
                             <ul className="list-none m-0 p-0">
                                 {d.tries.map((t) => (
-                                    <li key={t} className="flex items-start gap-3 border-0 border-t border-solid border-[#1c1c1c] py-3.5 text-[14.5px] text-[#d4d4d4]">
-                                        <Ico d={I.check} size={16} className="mt-0.5 text-[#6b6b6b] shrink-0" />
+                                    <li key={t} className="flex items-start gap-3 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-3.5 text-[14.5px] text-[color:var(--np-d4d4d4)]">
+                                        <Ico d={I.check} size={16} className="mt-0.5 text-[color:var(--np-6b6b6b)] shrink-0" />
                                         {t}
                                     </li>
                                 ))}
@@ -90,12 +89,12 @@ export default function DemoPage() {
                                 <PrimaryBtn to={d.url} event={`demo_open_${d.name.toLowerCase()}`} newTab>
                                     Open the {d.name} demo<ExtArrow to="https://demo.openpanel.com" className="!text-current opacity-60" />
                                 </PrimaryBtn>
-                                <Link to={d.docs} className="text-[14px] !text-[#a1a1a1] hover:!text-white">
+                                <Link to={d.docs} className="text-[14px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
                                     Read the docs &rarr;
                                 </Link>
                             </div>
                         </div>
-                        <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-1")}>
+                        <div className="min-w-0">
                             <ScreenshotWindow src={d.screenshot} alt={d.alt} href={d.url} />
                         </div>
                     </Container>

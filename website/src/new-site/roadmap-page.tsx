@@ -9,7 +9,7 @@ import { CenterCta, Container, ExtArrow, InnerHero, PageShell, PrimaryBtn, Secon
 
 const DISCORD = "https://discord.com/invite/7bNY8fANqF";
 
-const rowCls = "group flex items-center justify-between gap-6 border-0 border-t border-solid border-[#1c1c1c] py-5 first:border-t-0 first:pt-0";
+const rowCls = "group flex items-center justify-between gap-6 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-5 first:border-t-0 first:pt-0";
 
 export default function RoadmapPage() {
     return (
@@ -24,6 +24,7 @@ export default function RoadmapPage() {
                 crumb={{ label: "OpenPanel", to: "/", current: "Roadmap" }}
                 title="Roadmap"
                 text="What we're building next. Nothing is set in stone, priorities can shift based on community feedback."
+                wide="full"
             >
                 <PrimaryBtn to={NEW_IDEA_URL} newTab event="roadmap_suggest_hero">
                     Suggest an idea
@@ -37,13 +38,13 @@ export default function RoadmapPage() {
                     <Container>
                         <div className="grid gap-4 grid-cols-1 landing-md:grid-cols-2">
                             {inProgress.map((f) => (
-                                <div key={f.title} className="rounded-lg border border-solid border-[#1f3d2b] bg-[#0a0a0a] p-7">
-                                    <div className="flex items-center gap-2 text-[12px] uppercase tracking-[0.12em] text-[#3ecf72]">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#3ecf72]" />
+                                <div key={f.title} className="rounded-lg border border-solid border-[color:var(--np-1f3d2b)] bg-[color:var(--np-0a0a0a)] p-7">
+                                    <div className="flex items-center gap-2 text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-3ecf72)]">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--np-3ecf72)]" />
                                         In progress
                                     </div>
-                                    <h3 className="mt-4 mb-0 text-[20px] font-normal text-[#ededed]">{f.title}</h3>
-                                    <p className="mt-2 mb-0 text-[14.5px] leading-[23px] text-[#a1a1a1]">{f.description}</p>
+                                    <h3 className="mt-4 mb-0 text-[20px] font-normal text-[color:var(--np-ededed)]">{f.title}</h3>
+                                    <p className="mt-2 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{f.description}</p>
                                 </div>
                             ))}
                         </div>
@@ -57,10 +58,10 @@ export default function RoadmapPage() {
                         const inner = (
                             <>
                                 <span className="flex items-center gap-4">
-                                    <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#4a4a4a]" />
-                                    <span className="text-[17px] text-[#ededed]">{f.title}</span>
+                                    <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-[color:var(--np-4a4a4a)]" />
+                                    <span className="text-[17px] text-[color:var(--np-ededed)]">{f.title}</span>
                                 </span>
-                                {f.link && <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>}
+                                {f.link && <span className="text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>}
                             </>
                         );
                         return (
@@ -93,15 +94,15 @@ export default function RoadmapPage() {
                         <li key={title}>
                             <Link
                                 to={`/docs/changelog/${v}/`}
-                                className="group grid grid-cols-[72px_1fr] landing-sm:grid-cols-[96px_1fr] gap-x-6 border-0 border-t border-solid border-[#1c1c1c] py-7 !no-underline"
+                                className="group grid grid-cols-[72px_1fr] landing-sm:grid-cols-[96px_1fr] gap-x-6 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-7 !no-underline"
                             >
-                                <span className="font-mono text-[13px] text-[#6b6b6b] pt-1">{v}</span>
+                                <span className="font-mono text-[13px] text-[color:var(--np-6b6b6b)] pt-1">{v}</span>
                                 <span>
-                                    <span className="text-[18px] text-[#ededed]">
+                                    <span className="text-[18px] text-[color:var(--np-ededed)]">
                                         {title}{" "}
-                                        <span className="text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition inline-block">&rarr;</span>
+                                        <span className="text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition inline-block">&rarr;</span>
                                     </span>
-                                    <span className="mt-2 block text-[14.5px] leading-[23px] text-[#a1a1a1]">{desc}</span>
+                                    <span className="mt-2 block text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{desc}</span>
                                 </span>
                             </Link>
                         </li>
@@ -119,7 +120,7 @@ export default function RoadmapPage() {
                     <ExtArrow to={DISCORD} className="!text-current opacity-60" />
                 </SecondaryBtn>
             </CenterCta>
-            <p className={clsx("-mt-16 mb-24 mx-auto max-w-[560px] px-4 text-center text-[14px] leading-[22px] text-[#8a8a8a]")}>
+            <p className={clsx("-mt-16 mb-24 mx-auto max-w-[560px] px-4 text-center text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)]")}>
                 Tell us what matters most to your hosting business, operator feedback drives what we build next.
             </p>
         </PageShell>

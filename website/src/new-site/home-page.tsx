@@ -10,6 +10,7 @@ import {
     ArrowCircle,
     Chip,
     Container,
+    FeatureAccordion,
     I,
     INSTALL_CMD,
     Ico,
@@ -20,7 +21,6 @@ import {
     PrimaryBtn,
     Reveal,
     SecondaryBtn,
-    SideCopy,
     useCopy,
     PageShell,
 } from "./ui";
@@ -119,18 +119,18 @@ const Hero = () => {
                     <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[64px] landing-lg:text-[76px]")}>
                         Container-based hosting panel
                     </h1>
-                    <p className="mt-8 mb-0 text-[17px] leading-[26px] text-[#a1a1a1] max-w-[420px] tracking-[0.01em]">
+                    <p className="mt-8 mb-0 text-[17px] leading-[26px] text-[color:var(--np-a1a1a1)] max-w-[420px] tracking-[0.01em]">
                         Every hosting account runs in its own containers, with its own MySQL server, PHP versions and the limits you set.
                     </p>
 
-                    <div className="mt-16 flex items-center max-w-[560px] rounded-full border border-solid border-[#262626] bg-[#050505] pl-7 pr-1.5 py-1.5">
-                        <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-[15px] text-[#8a8a8a] font-mono">
+                    <div className="mt-16 flex items-center max-w-[560px] rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-7 pr-1.5 py-1.5">
+                        <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-[15px] text-[color:var(--np-8a8a8a)] font-mono">
                             {INSTALL_CMD}
                         </code>
                         <button
                             type="button"
                             onClick={copy}
-                            className="shrink-0 cursor-pointer border-0 rounded-full bg-[#ededed] hover:bg-white text-black font-medium text-[15px] px-6 py-3.5"
+                            className="shrink-0 cursor-pointer border-0 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] text-[color:var(--np-000)] font-medium text-[15px] px-6 py-3.5"
                         >
                             {copied ? "Copied!" : "Copy command"}
                         </button>
@@ -138,12 +138,12 @@ const Hero = () => {
 
                     <div className="mt-3 flex flex-wrap items-center gap-8">
                         <AgentPromptButton />
-                        <Link to="/demo" className="text-[15px] font-medium !text-[#ededed]">
+                        <Link to="/demo" className="text-[15px] font-medium !text-[color:var(--np-ededed)]">
                             Live Demo
                         </Link>
                     </div>
 
-                    <p className="mt-4 mb-0 text-[12px] leading-[17px] text-[#8a8a8a]">
+                    <p className="mt-4 mb-0 text-[12px] leading-[17px] text-[color:var(--np-8a8a8a)]">
                         Self-hosted on your own server. Upgrade to Enterprise when you need more, for €14.95 per server.
                     </p>
                 </div>
@@ -163,21 +163,21 @@ const Hero = () => {
 
 const AccountMock = () => (
     <AppWindow active={1}>
-        <div className="text-[14.5px] text-[#6b6b6b]">
+        <div className="text-[14.5px] text-[color:var(--np-6b6b6b)]">
             Users <span className="mx-2">/</span> john
         </div>
-        <div className="mt-8 text-[16px] text-[#ededed]">john · example.com</div>
+        <div className="mt-8 text-[16px] text-[color:var(--np-ededed)]">john · example.com</div>
         <div className="mt-3 flex gap-2">
             <Chip tone="green">● Active</Chip>
             <Chip tone="blue">Pro plan</Chip>
             <Chip>node2</Chip>
         </div>
-        <div className="mt-10 text-[15px] text-[#8a8a8a]">Services</div>
-        <p className="mt-2 mb-0 text-[15px] leading-[23px] text-[#d4d4d4] max-w-[580px]">
-            <span className="text-white">Nginx</span>, <span className="text-white">PHP 8.3</span>, <span className="text-white">MariaDB</span> and <span className="text-white">Redis</span>, each in its own rootless container with its own configuration files, that the user can edit.
+        <div className="mt-10 text-[15px] text-[color:var(--np-8a8a8a)]">Services</div>
+        <p className="mt-2 mb-0 text-[15px] leading-[23px] text-[color:var(--np-d4d4d4)] max-w-[580px]">
+            <span className="text-[color:var(--np-fff)]">Nginx</span>, <span className="text-[color:var(--np-fff)]">PHP 8.3</span>, <span className="text-[color:var(--np-fff)]">MariaDB</span> and <span className="text-[color:var(--np-fff)]">Redis</span>, each in its own rootless container with its own configuration files, that the user can edit.
         </p>
-        <div className="mt-8 border-0 border-t border-solid border-[#1c1c1c]" />
-        <div className="mt-8 text-[15px] text-[#6b6b6b]">Limits</div>
+        <div className="mt-8 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]" />
+        <div className="mt-8 text-[15px] text-[color:var(--np-6b6b6b)]">Limits</div>
         <div className="mt-3 grid grid-cols-2 landing-md:grid-cols-4 gap-4 pb-14">
             {[
                 ["CPU", "2 cores"],
@@ -186,8 +186,8 @@ const AccountMock = () => (
                 ["Port speed", "100 Mbit"],
             ].map(([k, v]) => (
                 <div key={k}>
-                    <div className="text-[13px] text-[#6b6b6b]">{k}</div>
-                    <div className="text-[15px] text-[#a1a1a1]">{v}</div>
+                    <div className="text-[13px] text-[color:var(--np-6b6b6b)]">{k}</div>
+                    <div className="text-[15px] text-[color:var(--np-a1a1a1)]">{v}</div>
                 </div>
             ))}
         </div>
@@ -198,7 +198,7 @@ const CliMock = () => {
     const [tab, setTab] = useState<"cli" | "api">("cli");
     return (
         <AppWindow active={6}>
-            <div className="flex gap-7 border-0 border-b border-solid border-[#1c1c1c]">
+            <div className="flex gap-7 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
                 {(["cli", "api"] as const).map((t) => (
                     <button
                         key={t}
@@ -206,40 +206,40 @@ const CliMock = () => {
                         onClick={() => setTab(t)}
                         className={clsx(
                             "cursor-pointer bg-transparent border-0 px-0 pb-3 text-[16px] -mb-px border-b-2 border-solid",
-                            tab === t ? "text-[#ededed] border-[#ededed]" : "text-[#8a8a8a] border-transparent",
+                            tab === t ? "text-[color:var(--np-ededed)] border-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)] border-transparent",
                         )}
                     >
                         {t === "cli" ? "opencli" : "REST API"}
                     </button>
                 ))}
             </div>
-            <div className="mt-7 text-[15px] text-[#6b6b6b]">How do I create an account?</div>
-            <p className="mt-2 mb-0 text-[15px] leading-[24px] text-[#d4d4d4]">
+            <div className="mt-7 text-[15px] text-[color:var(--np-6b6b6b)]">How do I create an account?</div>
+            <p className="mt-2 mb-0 text-[15px] leading-[24px] text-[color:var(--np-d4d4d4)]">
                 {tab === "cli"
                     ? "Run one command with the username, password, email and hosting plan. Everything else is set up from the plan."
                     : "Send the same data to the OpenAdmin API from your billing system or your own scripts."}
             </p>
-            <div className="mt-5 rounded-md bg-[#0d0d0d] border border-solid border-[#1a1a1a] p-3 font-mono text-[12.5px] leading-[24px]">
-                <div className="text-[#8a8a8a] mb-2">{tab === "cli" ? "root@server:~" : "POST /api/users"}</div>
+            <div className="mt-5 rounded-md bg-[color:var(--np-0d0d0d)] border border-solid border-[color:var(--np-1a1a1a)] p-3 font-mono text-[12.5px] leading-[24px]">
+                <div className="text-[color:var(--np-8a8a8a)] mb-2">{tab === "cli" ? "root@server:~" : "POST /api/users"}</div>
                 {tab === "cli" ? (
                     <>
-                        <div className="px-2 text-[#d4d4d4]"><span className="text-[#6b6b6b] mr-3">$</span>opencli user-add john generate john@example.com 'Pro'</div>
-                        <div className="px-2 bg-[#0a1c2e]/60 text-[#4aa8ff]"><span className="text-[#6b6b6b] mr-3">&nbsp;</span>  --webserver=nginx --sql=mariadb --send-email</div>
-                        <div className="px-2 bg-[#0d2416]/70 text-[#3ecf72]"><span className="text-[#6b6b6b] mr-3">&nbsp;</span>[✔] Successfully added user john with password: k3Vq9XbT2mWz</div>
-                        <div className="px-2 text-[#d4d4d4]"><span className="text-[#6b6b6b] mr-3">$</span>opencli domains-add example.com john</div>
-                        <div className="px-2 text-[#d4d4d4]"><span className="text-[#6b6b6b] mr-3">$</span>opencli user-suspend john</div>
+                        <div className="px-2 text-[color:var(--np-d4d4d4)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">$</span>opencli user-add john generate john@example.com 'Pro'</div>
+                        <div className="px-2 bg-[color:var(--np-0a1c2e)]/60 text-[color:var(--np-4aa8ff)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">&nbsp;</span>  --webserver=nginx --sql=mariadb --send-email</div>
+                        <div className="px-2 bg-[color:var(--np-0d2416)]/70 text-[color:var(--np-3ecf72)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">&nbsp;</span>[✔] Successfully added user john with password: k3Vq9XbT2mWz</div>
+                        <div className="px-2 text-[color:var(--np-d4d4d4)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">$</span>opencli domains-add example.com john</div>
+                        <div className="px-2 text-[color:var(--np-d4d4d4)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">$</span>opencli user-suspend john</div>
                     </>
                 ) : (
                     <>
-                        <div className="px-2 text-[#d4d4d4]">{"{"}</div>
-                        <div className="px-2 text-[#4aa8ff] bg-[#0a1c2e]/60">  "username": "john",</div>
-                        <div className="px-2 text-[#4aa8ff] bg-[#0a1c2e]/60">  "email": "john@example.com",</div>
-                        <div className="px-2 text-[#4aa8ff] bg-[#0a1c2e]/60">  "plan_name": "Pro"</div>
-                        <div className="px-2 text-[#d4d4d4]">{"}"}</div>
+                        <div className="px-2 text-[color:var(--np-d4d4d4)]">{"{"}</div>
+                        <div className="px-2 text-[color:var(--np-4aa8ff)] bg-[color:var(--np-0a1c2e)]/60">  "username": "john",</div>
+                        <div className="px-2 text-[color:var(--np-4aa8ff)] bg-[color:var(--np-0a1c2e)]/60">  "email": "john@example.com",</div>
+                        <div className="px-2 text-[color:var(--np-4aa8ff)] bg-[color:var(--np-0a1c2e)]/60">  "plan_name": "Pro"</div>
+                        <div className="px-2 text-[color:var(--np-d4d4d4)]">{"}"}</div>
                     </>
                 )}
             </div>
-            <div className="mt-5 pb-6 text-[14.5px] text-[#3ecf72] flex items-center gap-2">
+            <div className="mt-5 pb-6 text-[14.5px] text-[color:var(--np-3ecf72)] flex items-center gap-2">
                 <Ico d={I.check} size={16} /> 100+ commands — anything you can click in OpenAdmin
             </div>
         </AppWindow>
@@ -259,7 +259,7 @@ const FleetMock = () => {
     ];
     return (
         <AppWindow active={0}>
-            <div className="text-[16px] text-[#ededed]">Cluster overview</div>
+            <div className="text-[16px] text-[color:var(--np-ededed)]">Cluster overview</div>
             <div className="mt-10 flex items-end gap-[11px]">
                 {cols.map((c, ci) => (
                     <div key={ci} className="flex flex-col gap-[9px] w-[71px]">
@@ -271,69 +271,53 @@ const FleetMock = () => {
                     </div>
                 ))}
             </div>
-            <div className="mt-10 text-[15px] text-[#6b6b6b]">Needs attention</div>
+            <div className="mt-10 text-[15px] text-[color:var(--np-6b6b6b)]">Needs attention</div>
             <div className="mt-2 flex flex-col gap-3 pb-10 text-[15.5px]">
-                <div className="text-[#a1a1a1]">node5 · disk 91% used — move 3 accounts to node6</div>
-                <div className="text-[#6b6b6b]">john · CPU limit reached 14 times in the last hour</div>
-                <div className="text-[#3a3a3a]">OpenPanel 2.0.33 is available for 4 servers</div>
+                <div className="text-[color:var(--np-a1a1a1)]">node5 · disk 91% used — move 3 accounts to node6</div>
+                <div className="text-[color:var(--np-6b6b6b)]">john · CPU limit reached 14 times in the last hour</div>
+                <div className="text-[color:var(--np-3a3a3a)]">OpenPanel 2.0.33 is available for 4 servers</div>
             </div>
         </AppWindow>
     );
 };
 
+// containers, opencli and multi-server in one pinned section: scrolling opens them one by one
 const FeatureSections = () => (
-    <>
-        {/* 1: mock left, copy right */}
-        <section className="pt-32 pb-16">
-            <Container>
-                <Reveal>
-                    <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] max-w-[720px]")}>
-                        Every account in its own containers
-                    </h2>
-                </Reveal>
-                <Reveal className="mt-12 grid grid-cols-1 landing-lg:grid-cols-[790px_1fr] gap-12 landing-lg:gap-[120px] items-start">
-                    <AccountMock />
-                    <SideCopy text="Each user gets a separate MySQL or MariaDB server, their own PHP versions, Redis or Memcached when they need it, and limits you set on CPU, memory and disk. One busy site can't slow the server down." />
-                </Reveal>
-            </Container>
-        </section>
-
-        {/* 2: copy left (bottom aligned), headline + mock right */}
-        <section className="pt-32 pb-16">
-            <Container className="grid grid-cols-1 landing-lg:grid-cols-[1fr_788px] gap-12 landing-lg:gap-[100px]">
-                <div className="order-2 landing-lg:order-1 self-end pb-36">
-                    <Reveal>
-                        <SideCopy text="Everything you can click in OpenAdmin also works from the terminal with opencli and over the REST API, so you can script it or connect your billing system." />
-                    </Reveal>
-                </div>
-                <div className="order-1 landing-lg:order-2">
-                    <Reveal>
-                        <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>
-                            Every click in the panel, also a command
-                        </h2>
-                    </Reveal>
-                    <Reveal className="mt-12">
-                        <CliMock />
-                    </Reveal>
-                </div>
-            </Container>
-        </section>
-
-        {/* 3: mock left, copy right */}
-        <section className="pt-32 pb-16">
-            <Container>
-                <Reveal>
-                    <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] max-w-[780px]")}>
-                        All your servers, managed from one place
-                    </h2>
-                </Reveal>
-                <Reveal className="mt-12 grid grid-cols-1 landing-lg:grid-cols-[790px_1fr] gap-12 landing-lg:gap-[120px] items-center">
-                    <FleetMock />
-                    <SideCopy text="Add servers right from the install command, manage users, settings and services on every node from one OpenAdmin, and move accounts between servers. The price per server stays the same." />
-                </Reveal>
-            </Container>
-        </section>
-    </>
+    <FeatureAccordion
+        title={
+            <>
+                How OpenPanel
+                <br />
+                runs your hosting
+            </>
+        }
+        text="Isolation for every account, a command behind every click, and one panel for all your servers."
+        items={[
+            {
+                title: "Every account in its own containers",
+                text: "Each user gets a separate MySQL or MariaDB server, their own PHP versions, Redis or Memcached when they need it, and limits you set on CPU, memory and disk. One busy site can't slow the server down.",
+                visual: <AccountMock />,
+            },
+            {
+                title: "Every click in the panel, also a command",
+                text: "Everything you can click in OpenAdmin also works from the terminal with opencli and over the REST API, so you can script it or connect your billing system.",
+                visual: <CliMock />,
+            },
+            {
+                title: "All your servers, managed from one place",
+                text: "Add servers right from the install command, manage users, settings and services on every node from one OpenAdmin, and move accounts between servers. The price per server stays the same.",
+                visual: <FleetMock />,
+            },
+        ]}
+        actions={
+            <>
+                <PrimaryBtn to="/trial" event="trial_click_landing_section" conversion>
+                    Get Started
+                </PrimaryBtn>
+                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+            </>
+        }
+    />
 );
 
 /* ================================================================== */
@@ -359,19 +343,19 @@ const Included = () => (
                     <Link
                         key={c.title}
                         to={c.to}
-                        className="group flex flex-col justify-between min-h-[300px] rounded-md bg-[#0a0a0a] p-6 !text-[#ededed] hover:bg-[#0f0f0f] transition-colors"
+                        className="group flex flex-col justify-between min-h-[300px] rounded-md bg-[color:var(--np-0a0a0a)] p-6 !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-0f0f0f)] transition-colors"
                     >
                         <div className="flex items-center justify-between">
-                            <span className="text-[15px] text-[#a1a1a1] flex items-center gap-2">
-                                <Logo size={16} className="text-[#ededed]" /> {c.tag}
+                            <span className="text-[15px] text-[color:var(--np-a1a1a1)] flex items-center gap-2">
+                                <Logo size={16} className="text-[color:var(--np-ededed)]" /> {c.tag}
                             </span>
-                            <span className="w-8 h-8 rounded-full border border-solid border-[#2a2a2a] flex items-center justify-center text-[#a1a1a1] group-hover:text-white group-hover:border-[#444] transition-colors">
+                            <span className="w-8 h-8 rounded-full border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:text-[color:var(--np-fff)] group-hover:border-[color:var(--np-444)] transition-colors">
                                 <Ico d={I.right} size={14} />
                             </span>
                         </div>
                         <div>
                             <div className={clsx(s.display, "text-[32px]")}>{c.title}</div>
-                            <p className="mt-4 mb-0 text-[14px] leading-[22px] text-[#a1a1a1]">{c.body}</p>
+                            <p className="mt-4 mb-0 text-[14px] leading-[22px] text-[color:var(--np-a1a1a1)]">{c.body}</p>
                         </div>
                     </Link>
                 ))}
@@ -393,12 +377,12 @@ const OnYourTerms = () => (
             </Reveal>
             <Reveal className="mt-11 grid grid-cols-1 landing-md:grid-cols-3 gap-3">
                 {/* 1 */}
-                <div className="rounded-md bg-[#0a0a0a] p-6 flex flex-col min-h-[460px]">
-                    <div className="text-[24px] tracking-[-0.02em] text-[#ededed]">Runs on your servers</div>
+                <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
+                    <div className="text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">Runs on your servers</div>
                     <div className="flex-1 flex flex-col items-center justify-center gap-6 py-10">
                         <IconTile label={<Ico d={I.lock} size={14} />}>
-                            <div className="w-[52px] h-[52px] rounded-lg bg-black flex items-center justify-center">
-                                <Logo size={32} className="text-white" />
+                            <div className="w-[52px] h-[52px] rounded-lg bg-[color:var(--np-000)] flex items-center justify-center">
+                                <Logo size={32} className="text-[color:var(--np-fff)]" />
                             </div>
                         </IconTile>
                         <div className="flex flex-wrap justify-center gap-2">
@@ -407,22 +391,22 @@ const OnYourTerms = () => (
                             <OutlineChip>Cluster</OutlineChip>
                         </div>
                     </div>
-                    <p className="m-0 text-[13px] leading-[22px] text-[#a1a1a1] max-w-[260px]">
+                    <p className="m-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[260px]">
                         Install on any Debian-based or RHEL-based server you own. Your customers' data never leaves it.
                     </p>
                 </div>
                 {/* 2 */}
-                <div className="rounded-md bg-[#0a0a0a] p-6 flex flex-col min-h-[460px]">
-                    <div className="text-[24px] tracking-[-0.02em] text-[#ededed]">Your brand, not ours</div>
+                <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
+                    <div className="text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">Your brand, not ours</div>
                     <div className="flex-1 flex flex-col items-center justify-center gap-6 py-10">
                         <div className="w-[232px] flex flex-col gap-2.5">
-                            <div className="flex items-center justify-between rounded-md bg-[#161616] px-3.5 py-3 text-[13px]">
-                                <span className="text-[#ededed] flex items-center gap-2"><Logo size={14} /> MyHost Panel</span>
-                                <span className="text-[#6b6b6b]">Name</span>
+                            <div className="flex items-center justify-between rounded-md bg-[color:var(--np-161616)] px-3.5 py-3 text-[13px]">
+                                <span className="text-[color:var(--np-ededed)] flex items-center gap-2"><Logo size={14} /> MyHost Panel</span>
+                                <span className="text-[color:var(--np-6b6b6b)]">Name</span>
                             </div>
-                            <div className="flex items-center justify-between rounded-md bg-[#161616] px-3.5 py-3 text-[13px]">
-                                <span className="text-[#a1a1a1]">ns1.myhost.com</span>
-                                <span className="text-[#6b6b6b]">Nameserver</span>
+                            <div className="flex items-center justify-between rounded-md bg-[color:var(--np-161616)] px-3.5 py-3 text-[13px]">
+                                <span className="text-[color:var(--np-a1a1a1)]">ns1.myhost.com</span>
+                                <span className="text-[color:var(--np-6b6b6b)]">Nameserver</span>
                             </div>
                         </div>
                         <div className="flex flex-wrap justify-center gap-2">
@@ -430,23 +414,23 @@ const OnYourTerms = () => (
                             <OutlineChip>Custom themes</OutlineChip>
                         </div>
                     </div>
-                    <p className="m-0 text-[13px] leading-[22px] text-[#a1a1a1] max-w-[270px]">
+                    <p className="m-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[270px]">
                         Apply your colors and logo, rename the panel, set your own nameservers and hide any feature you don't want users to see.
                     </p>
                 </div>
                 {/* 3 */}
-                <div className="rounded-md bg-[#0a0a0a] p-6 flex flex-col min-h-[460px]">
-                    <div className="text-[24px] tracking-[-0.02em] text-[#ededed]">Open code, fair price</div>
+                <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
+                    <div className="text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">Open code, fair price</div>
                     <div className="flex-1 flex flex-col items-center justify-center gap-6 py-10">
                         <IconTile label="PUBLIC">
-                            <Ico d={I.github} size={44} className="text-white" />
+                            <Ico d={I.github} size={44} className="text-[color:var(--np-fff)]" />
                         </IconTile>
                         <div className="flex flex-wrap justify-center gap-2">
                             <OutlineChip>Open source</OutlineChip>
                             <OutlineChip>€14.95 / server</OutlineChip>
                         </div>
                     </div>
-                    <p className="m-0 text-[13px] leading-[22px] text-[#a1a1a1] max-w-[280px]">
+                    <p className="m-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[280px]">
                         Read the code you run. Enterprise is one flat price per server, no matter how many accounts you host.
                     </p>
                 </div>
@@ -469,26 +453,26 @@ const Blog = () => {
                     <SecondaryBtn to="/blog" className="!text-[13px] !px-3 !py-2.5 mb-2">See all posts</SecondaryBtn>
                 </Reveal>
                 <Reveal className="mt-12 grid grid-cols-1 landing-lg:grid-cols-[666px_1fr] gap-12">
-                    <Link to={main.to} className="group !text-[#ededed]">
-                        <div className="aspect-[666/350] rounded-md overflow-hidden border border-solid border-[#1c1c1c] bg-[#0a0a0a]">
+                    <Link to={main.to} className="group !text-[color:var(--np-ededed)]">
+                        <div className="aspect-[666/350] rounded-md overflow-hidden border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)]">
                             <img src={main.img} alt="" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
                         </div>
                         <div className="mt-8 flex items-start justify-between gap-6">
                             <div>
-                                <div className="text-[13px] text-[#8a8a8a]">{main.date}</div>
+                                <div className="text-[13px] text-[color:var(--np-8a8a8a)]">{main.date}</div>
                                 <div className="mt-2 text-[26px] leading-[36px] tracking-[-0.01em]">{main.title}</div>
                             </div>
                             <ArrowCircle />
                         </div>
                     </Link>
-                    <div className="border-0 border-t border-solid border-[#1c1c1c]">
+                    <div className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
                         {rest.map((p) => (
-                            <Link key={p.to} to={p.to} className="group flex items-center gap-5 py-[34px] border-0 border-b border-solid border-[#1c1c1c] !text-[#ededed]">
-                                <div className="w-[168px] aspect-[168/88] shrink-0 rounded overflow-hidden border border-solid border-[#1c1c1c]">
+                            <Link key={p.to} to={p.to} className="group flex items-center gap-5 py-[34px] border-0 border-b border-solid border-[color:var(--np-1c1c1c)] !text-[color:var(--np-ededed)]">
+                                <div className="w-[168px] aspect-[168/88] shrink-0 rounded overflow-hidden border border-solid border-[color:var(--np-1c1c1c)]">
                                     <img src={p.img} alt="" className="w-full h-full object-cover" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-[13px] text-[#8a8a8a]">{p.date}</div>
+                                    <div className="text-[13px] text-[color:var(--np-8a8a8a)]">{p.date}</div>
                                     <div className="mt-1.5 text-[16px] leading-[24px]">{p.title}</div>
                                 </div>
                                 <ArrowCircle />

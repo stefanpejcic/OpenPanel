@@ -144,15 +144,15 @@ const faq = [
 // `small` for cropped UI parts: centered in the frame instead of filling it
 const Shot = ({ src, alt, badges, small }: { src: string; alt: string; badges?: string[]; small?: boolean }) => (
     <div>
-        <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] overflow-hidden">
-            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[#1c1c1c]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2a]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2a]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2a]" />
+        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
+            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
             </div>
             {small ? (
-                <div className="px-6 py-16 landing-sm:px-12 landing-sm:py-24 flex justify-center bg-[#050505]">
-                    <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full max-w-[467px] rounded-md border border-solid border-[#1c1c1c]" />
+                <div className="px-6 py-16 landing-sm:px-12 landing-sm:py-24 flex justify-center bg-[color:var(--np-050505)]">
+                    <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full max-w-[467px] rounded-md border border-solid border-[color:var(--np-1c1c1c)]" />
                 </div>
             ) : (
                 <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full" />
@@ -161,8 +161,8 @@ const Shot = ({ src, alt, badges, small }: { src: string; alt: string; badges?: 
         {badges && (
             <div className="mt-4 flex flex-wrap gap-2">
                 {badges.map((b) => (
-                    <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[#2a2a2a] px-3 py-1.5 text-[12.5px] text-[#ededed]">
-                        <Ico d={I.check} size={12} className="text-[#3ecf72]" />
+                    <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
+                        <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
                         {b}
                     </span>
                 ))}
@@ -172,7 +172,7 @@ const Shot = ({ src, alt, badges, small }: { src: string; alt: string; badges?: 
 );
 
 const Lead = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <p className={clsx("mt-6 mb-0 max-w-[680px] text-[16px] leading-[26px] text-[#a1a1a1]", className)}>{children}</p>
+    <p className={clsx("mt-6 mb-0 max-w-[680px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]", className)}>{children}</p>
 );
 
 export default function ClusteringPage() {
@@ -220,12 +220,12 @@ export default function ClusteringPage() {
                     </Lead>
                     <div className="mt-12 grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-4">
                         {HOW.map((h) => (
-                            <div key={h.title} className="rounded-lg bg-[#0a0a0a] p-7 flex flex-col">
-                                <span className="w-10 h-10 rounded-md border border-solid border-[#2a2a2a] flex items-center justify-center text-[#ededed]">
+                            <div key={h.title} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 flex flex-col">
+                                <span className="w-10 h-10 rounded-md border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-ededed)]">
                                     <Ico d={h.icon} size={18} />
                                 </span>
-                                <h3 className="mt-6 mb-0 text-[18px] font-normal text-[#ededed]">{h.title}</h3>
-                                <p className="mt-2 mb-0 text-[14px] leading-[22px] text-[#8a8a8a]">{h.text}</p>
+                                <h3 className="mt-6 mb-0 text-[18px] font-normal text-[color:var(--np-ededed)]">{h.title}</h3>
+                                <p className="mt-2 mb-0 text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)]">{h.text}</p>
                             </div>
                         ))}
                     </div>
@@ -237,11 +237,11 @@ export default function ClusteringPage() {
                     {features.map((f, i) => (
                         <Reveal key={f.title} className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                             <div className={clsx(i % 2 === 1 && "landing-lg:order-2")}>
-                                <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-5">{f.eyebrow}</div>
+                                <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">{f.eyebrow}</div>
                                 <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>{f.title}</h2>
-                                <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[#a1a1a1]">{f.description}</p>
+                                <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">{f.description}</p>
                                 <CheckList items={f.points} />
-                                <Link to={f.link} className="mt-6 inline-block text-[14.5px] !text-[#ededed] hover:!text-white">
+                                <Link to={f.link} className="mt-6 inline-block text-[14.5px] !text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
                                     {f.linkLabel} &rarr;
                                 </Link>
                             </div>
@@ -261,25 +261,25 @@ export default function ClusteringPage() {
                         master and pick up changes on its own within 5 minutes. Settings you pin on it stay local even then.
                     </Lead>
                     <div className="mt-12 grid gap-4 landing-lg:grid-cols-[1.4fr_1fr]">
-                        <div className="rounded-lg bg-[#0a0a0a] p-7 landing-sm:p-9">
-                            <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b]">Synced from the master</div>
+                        <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-9">
+                            <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Synced from the master</div>
                             <CheckList items={SYNCED} className="mt-5" />
                         </div>
                         <div className="flex flex-col gap-4">
-                            <div className="rounded-lg bg-[#0a0a0a] p-7 landing-sm:p-9">
-                                <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b]">Never synced</div>
+                            <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-9">
+                                <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Never synced</div>
                                 <div className="mt-5 flex flex-wrap gap-2">
                                     {NEVER.map((n) => (
-                                        <span key={n} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[#2a2a2a] px-3 py-1.5 text-[13px] text-[#ededed]">
-                                            <Ico d="M6 6l12 12M18 6L6 18" size={12} className="text-[#6b6b6b]" />
+                                        <span key={n} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[13px] text-[color:var(--np-ededed)]">
+                                            <Ico d="M6 6l12 12M18 6L6 18" size={12} className="text-[color:var(--np-6b6b6b)]" />
                                             {n}
                                         </span>
                                     ))}
                                 </div>
                             </div>
-                            <div className="rounded-lg bg-[#0a0a0a] p-7 landing-sm:p-9 flex-1">
-                                <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b]">Undo last sync</div>
-                                <p className="mt-4 mb-0 text-[14.5px] leading-[23px] text-[#a1a1a1]">
+                            <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-9 flex-1">
+                                <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Undo last sync</div>
+                                <p className="mt-4 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">
                                     Before every sync the server backs up the files it's about to change, so Undo last sync on that server restores them.
                                 </p>
                             </div>
@@ -294,23 +294,23 @@ export default function ClusteringPage() {
             <section className="py-20 landing-lg:py-28">
                 <Container className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                     <div>
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-5">Add servers</div>
+                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">Add servers</div>
                         <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>A new server joins from the install command</h2>
-                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[#a1a1a1]">
+                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                             Click Generate install command on the master and run it on the new VPS. When the installation finishes, the server joins the cluster on its own, the master syncs your
                             settings to it straight away, and from then on it follows the master. Each command adds one server and is valid for 24 hours.
                         </p>
-                        <pre className="m-0 rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] px-5 py-4 font-mono text-[13px] leading-[22px] text-[#ededed] whitespace-pre-wrap break-all">
-                            <span className="text-[#6b6b6b]">$ </span>bash &lt;(curl -sSL https://openpanel.org) --key=YOUR_ENTERPRISE_KEY --join-cluster=opinvite-...
+                        <pre className="m-0 rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] px-5 py-4 font-mono text-[13px] leading-[22px] text-[color:var(--np-ededed)] whitespace-pre-wrap break-all">
+                            <span className="text-[color:var(--np-6b6b6b)]">$ </span>bash &lt;(curl -sSL https://openpanel.org) --key=YOUR_ENTERPRISE_KEY --join-cluster=opinvite-...
                         </pre>
-                        <p className="mt-6 mb-0 text-[14.5px] leading-[23px] text-[#8a8a8a]">
+                        <p className="mt-6 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-8a8a8a)]">
                             An existing server joins with a join code: Generate join code on it, then paste the code and its address into Add server on the master.
                         </p>
                         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
-                            <Link to={`${DOCS}add-servers`} className="!text-[#ededed] hover:!text-white">
+                            <Link to={`${DOCS}add-servers`} className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
                                 Add servers &rarr;
                             </Link>
-                            <Link to="/install/" className="!text-[#ededed] hover:!text-white">
+                            <Link to="/install/" className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
                                 Install command generator &rarr;
                             </Link>
                         </div>
@@ -324,9 +324,9 @@ export default function ClusteringPage() {
             <section className="py-20 landing-lg:py-28">
                 <Container className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                     <div className="landing-lg:order-2">
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-5">Pricing</div>
+                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">Pricing</div>
                         <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>No cluster add-ons. Ever.</h2>
-                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[#a1a1a1]">
+                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                             Multi-server is part of OpenPanel Enterprise at no extra cost. The license is still €14.95 per server per month, and every Enterprise feature works the same on every
                             server in the cluster.
                         </p>
@@ -349,7 +349,7 @@ export default function ClusteringPage() {
                         <br />
                         asked questions
                     </SectionTitle>
-                    <Faq items={faq} className="border-0 border-t border-solid border-[#1c1c1c]" />
+                    <Faq items={faq} className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]" />
                 </Container>
             </section>
 

@@ -92,13 +92,13 @@ export const LegalPage = ({
         <PageShell title={metaTitle} description={description} image={image} activePage={activePage} tryIt={false}>
             <Container className="pt-20 landing-lg:pt-28">
                 <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[60px]")}>{title}</h1>
-                <p className="mt-5 mb-0 text-[15px] text-[#8a8a8a]">Last updated: {lastUpdated}</p>
+                <p className="mt-5 mb-0 text-[15px] text-[color:var(--np-8a8a8a)]">Last updated: {lastUpdated}</p>
             </Container>
             <Container className="pt-6 landing-lg:pt-24 pb-28 landing-lg:grid landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,760px)] landing-lg:gap-16">
                 <nav aria-label="On this page" className="hidden landing-lg:block landing-lg:sticky landing-lg:top-24 self-start">
                     {toc.length > 0 && (
                         <>
-                            <div className="text-[13px] text-[#6b6b6b] mb-5">On this page</div>
+                            <div className="text-[13px] text-[color:var(--np-6b6b6b)] mb-5">On this page</div>
                             <ul className="list-none m-0 p-0 flex flex-col gap-4">
                                 {toc.map((t) => (
                                     <li key={t.id}>
@@ -106,7 +106,7 @@ export const LegalPage = ({
                                             href={`#${t.id}`}
                                             className={clsx(
                                                 "block text-[14px] leading-[18px] !no-underline transition-colors",
-                                                active === t.id ? "!text-[#ededed]" : "!text-[#8a8a8a] hover:!text-[#ededed]",
+                                                active === t.id ? "!text-[color:var(--np-ededed)]" : "!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)]",
                                             )}
                                         >
                                             {t.text}

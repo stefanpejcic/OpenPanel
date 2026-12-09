@@ -35,8 +35,8 @@ const OpsMarquee = ({ ops }: { ops: string[] }) => (
         {[0, 1].map((copy) => (
             <div key={copy} className={s.marqueeTrack} aria-hidden={copy === 1}>
                 {ops.map((l) => (
-                    <span key={l} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[#2a2a2a] px-3 py-1.5 text-[12.5px] text-[#ededed] whitespace-nowrap">
-                        <Ico d={I.check} size={12} className="text-[#3ecf72]" />
+                    <span key={l} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)] whitespace-nowrap">
+                        <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
                         {l}
                     </span>
                 ))}
@@ -47,29 +47,29 @@ const OpsMarquee = ({ ops }: { ops: string[] }) => (
 
 // billing app -> OpenAdmin API -> OpenPanel account
 const FlowMock = ({ name, ops, note = "Runs automatically when an order is paid, overdue or cancelled." }: { name: string; ops: string[]; note?: string }) => (
-    <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] p-6 landing-sm:p-10">
+    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-6 landing-sm:p-10">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 landing-sm:gap-6">
-            <div className="rounded-md border border-solid border-[#2a2a2a] bg-[#111] px-4 py-5 text-center">
-                <div className="text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b]">Billing</div>
-                <div className="mt-2 text-[18px] landing-sm:text-[22px] text-[#ededed]">{name}</div>
+            <div className="rounded-md border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-111)] px-4 py-5 text-center">
+                <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Billing</div>
+                <div className="mt-2 text-[18px] landing-sm:text-[22px] text-[color:var(--np-ededed)]">{name}</div>
             </div>
-            <div className="flex flex-col items-center gap-1.5 text-[#6b6b6b]">
+            <div className="flex flex-col items-center gap-1.5 text-[color:var(--np-6b6b6b)]">
                 <span className="font-mono text-[11px] landing-sm:text-[12px]">API :2087</span>
-                <span className="block w-12 landing-sm:w-24 h-px bg-[#3a3a3a] relative">
-                    <span className="absolute -right-0.5 -top-[3px] w-0 h-0 border-y-[3.5px] border-y-transparent border-l-[6px] border-l-[#3a3a3a]" />
+                <span className="block w-12 landing-sm:w-24 h-px bg-[color:var(--np-3a3a3a)] relative">
+                    <span className="absolute -right-0.5 -top-[3px] w-0 h-0 border-y-[3.5px] border-y-transparent border-l-[6px] border-l-[color:var(--np-3a3a3a)]" />
                 </span>
             </div>
-            <div className="rounded-md border border-solid border-[#3a3a3a] bg-[#161616] px-4 py-5 text-center">
-                <div className="text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b]">Server</div>
-                <div className="mt-2 flex items-center justify-center gap-2 text-[18px] landing-sm:text-[22px] text-[#ededed]">
-                    <Logo size={18} className="text-[#ededed]" /> OpenPanel
+            <div className="rounded-md border border-solid border-[color:var(--np-3a3a3a)] bg-[color:var(--np-161616)] px-4 py-5 text-center">
+                <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Server</div>
+                <div className="mt-2 flex items-center justify-center gap-2 text-[18px] landing-sm:text-[22px] text-[color:var(--np-ededed)]">
+                    <Logo size={18} className="text-[color:var(--np-ededed)]" /> OpenPanel
                 </div>
             </div>
         </div>
         <div className="mt-8 -mx-6 landing-sm:-mx-10">
             <OpsMarquee ops={ops} />
         </div>
-        <p className="mt-6 mb-0 text-center text-[13px] text-[#6b6b6b]">{note}</p>
+        <p className="mt-6 mb-0 text-center text-[13px] text-[color:var(--np-6b6b6b)]">{note}</p>
     </div>
 );
 
@@ -77,14 +77,14 @@ const Card = ({ name, text, to, external }: { name: string; text: string; to: st
     <Link
         to={to}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="group rounded-lg bg-[#0a0a0a] p-6 flex flex-col min-h-[170px] hover:bg-[#111] transition-colors !no-underline"
+        className="group rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[170px] hover:bg-[color:var(--np-111)] transition-colors !no-underline"
     >
-        <span className="text-[20px] text-[#ededed]">
+        <span className="text-[20px] text-[color:var(--np-ededed)]">
             {name}
             <ExtArrow to={external ? to : ""} />
         </span>
-        <span className="mt-2 text-[13.5px] leading-[20px] text-[#8a8a8a]">{text}</span>
-        <span className="mt-auto pt-6 text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>
+        <span className="mt-2 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{text}</span>
+        <span className="mt-auto pt-6 text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>
     </Link>
 );
 
@@ -119,7 +119,7 @@ export const BillingPage = () => (
         <section className="py-20 landing-lg:py-28">
             <Container>
                 <SectionTitle className="m-0">Supported billing software</SectionTitle>
-                <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[#a1a1a1]">
+                <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                     Each module takes about 5 minutes to set up. Pick yours for the step-by-step guide.
                 </p>
                 <div className="mt-12 grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
@@ -166,22 +166,22 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
                 <Container className="grid gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] landing-lg:gap-20 items-start">
                     <div className="landing-lg:sticky landing-lg:top-[110px]">
                         <SectionTitle className="m-0">Setup in {d.timeline.length} steps</SectionTitle>
-                        <p className="mt-6 mb-0 max-w-[420px] text-[16px] leading-[25px] text-[#a1a1a1]">
+                        <p className="mt-6 mb-0 max-w-[420px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                             Every step links to the matching part of the full guide.
                         </p>
                     </div>
                     <ol className="list-none m-0 p-0">
                         {d.timeline.map((step, i) => (
-                            <li key={step.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[#1c1c1c] py-8 first:pt-0 first:border-t-0">
-                                <span className={clsx(s.display, "text-[32px] leading-none text-[#4a4a4a] w-10")}>{i + 1}</span>
+                            <li key={step.title} className="grid grid-cols-[auto_1fr] gap-x-5 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-8 first:pt-0 first:border-t-0">
+                                <span className={clsx(s.display, "text-[32px] leading-none text-[color:var(--np-4a4a4a)] w-10")}>{i + 1}</span>
                                 <div>
-                                    <h3 className="m-0 text-[20px] font-normal text-[#ededed]">{step.title}</h3>
+                                    <h3 className="m-0 text-[20px] font-normal text-[color:var(--np-ededed)]">{step.title}</h3>
                                     <p
-                                        className="mt-3 mb-0 text-[15px] leading-[25px] text-[#a1a1a1] [&_strong]:font-normal [&_strong]:text-[#ededed]"
+                                        className="mt-3 mb-0 text-[15px] leading-[25px] text-[color:var(--np-a1a1a1)] [&_strong]:font-normal [&_strong]:text-[color:var(--np-ededed)]"
                                         dangerouslySetInnerHTML={{ __html: step.description }}
                                     />
                                     {step.link && (
-                                        <Link to={step.link} className="mt-3 inline-block text-[13.5px] !text-[#a1a1a1] hover:!text-white">
+                                        <Link to={step.link} className="mt-3 inline-block text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
                                             Details &rarr;
                                         </Link>
                                     )}

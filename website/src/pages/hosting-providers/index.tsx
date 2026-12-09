@@ -61,9 +61,9 @@ const providers = [
 ];
 
 const Row = ({ k, v }: { k: string; v: string }) => (
-  <div className="flex items-center justify-between gap-4 border-0 border-t border-solid border-[#1c1c1c] py-3 text-[14px]">
-    <span className="text-[#6b6b6b]">{k}</span>
-    <span className={clsx("text-right", v === "No" ? "text-[#6b6b6b]" : "text-[#ededed]")}>{v}</span>
+  <div className="flex items-center justify-between gap-4 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-3 text-[14px]">
+    <span className="text-[color:var(--np-6b6b6b)]">{k}</span>
+    <span className={clsx("text-right", v === "No" ? "text-[color:var(--np-6b6b6b)]" : "text-[color:var(--np-ededed)]")}>{v}</span>
   </div>
 );
 
@@ -85,9 +85,9 @@ export default function ProvidersTable() {
       <section className="pb-12">
         <Container className="grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
           {providers.map((p) => (
-            <div key={p.link} className="rounded-lg bg-[#0a0a0a] p-7 flex flex-col">
+            <div key={p.link} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 flex flex-col">
               {/* the Clouding.io logo is white, every other one needs a light background */}
-              <div className={clsx("h-20 rounded-md flex items-center justify-center px-6", p.logo.includes("clouding") ? "bg-[#1a1a1a]" : "bg-[#ededed]")}>
+              <div className={clsx("h-20 rounded-md flex items-center justify-center px-6", p.logo.includes("clouding") ? "bg-[color:var(--np-1a1a1a)]" : "bg-[color:var(--np-ededed)]")}>
                 <img src={p.logo} alt={p.company} loading="lazy" className="max-h-9 max-w-full object-contain" />
               </div>
               {/* no company name heading: the logo already says who it is */}
@@ -101,7 +101,7 @@ export default function ProvidersTable() {
                 href={p.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 self-start rounded-full border border-solid border-[#2a2a2a] px-4 py-2 text-[13.5px] !text-[#ededed] hover:border-[#4a4a4a] !no-underline"
+                className="mt-6 self-start rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-4 py-2 text-[13.5px] !text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)] !no-underline"
               >
                 Visit {p.company}
                 <ExtArrow to={p.link} className="!text-current opacity-60" />

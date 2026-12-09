@@ -15,7 +15,7 @@ export const UnderConsideration = ({ bare, limit = 9 }: { bare?: { h2: string; l
             <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
                     {bare ? <h2 className={bare.h2}>Under consideration</h2> : <SectionTitle className="m-0">Under consideration</SectionTitle>}
-                    <p className={bare ? `${bare.lead} mt-2` : "mt-6 mb-0 max-w-[560px] text-[16px] leading-[25px] text-[#a1a1a1]"}>
+                    <p className={bare ? `${bare.lead} mt-2` : "mt-6 mb-0 max-w-[560px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]"}>
                         Ideas from the community that we&apos;re looking at. Upvote the ones you want on GitHub, or suggest your own.
                     </p>
                 </div>
@@ -39,17 +39,17 @@ export const UnderConsideration = ({ bare, limit = 9 }: { bare?: { h2: string; l
                             target="_blank"
                             rel="noopener noreferrer"
                             title="Upvote or comment on GitHub"
-                            className="group rounded-lg bg-[#0a0a0a] hover:bg-[#111] transition-colors p-5 flex gap-4 !no-underline"
+                            className="group rounded-lg bg-[color:var(--np-0a0a0a)] hover:bg-[color:var(--np-111)] transition-colors p-5 flex gap-4 !no-underline"
                         >
-                            <span className="shrink-0 w-12 h-14 rounded-md border border-solid border-[#2a2a2a] group-hover:border-[#4a4a4a] flex flex-col items-center justify-center text-[#ededed] transition-colors">
+                            <span className="shrink-0 w-12 h-14 rounded-md border border-solid border-[color:var(--np-2a2a2a)] group-hover:border-[color:var(--np-4a4a4a)] flex flex-col items-center justify-center text-[color:var(--np-ededed)] transition-colors">
                                 <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
                                     <path d="M5 2l4 5H1z" fill="currentColor" />
                                 </svg>
                                 <span className="mt-1 text-[14px] leading-none">{idea.votes}</span>
                             </span>
                             <span className="min-w-0 flex flex-col">
-                                <span className="text-[15px] leading-[22px] text-[#ededed]">{idea.title}</span>
-                                <span className="mt-auto pt-3 text-[12.5px] text-[#6b6b6b]">
+                                <span className="text-[15px] leading-[22px] text-[color:var(--np-ededed)]">{idea.title}</span>
+                                <span className="mt-auto pt-3 text-[12.5px] text-[color:var(--np-6b6b6b)]">
                                     #{idea.number} · {idea.comments} {idea.comments === 1 ? "comment" : "comments"}
                                 </span>
                             </span>

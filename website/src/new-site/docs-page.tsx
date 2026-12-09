@@ -83,24 +83,24 @@ export const DocsPage = () => (
         <section className="not-prose pb-20">
             <Container className="grid gap-4 grid-cols-1 landing-md:grid-cols-3">
                 {MAIN.map((m) => (
-                    <div key={m.name} className="rounded-lg bg-[#0a0a0a] p-7 landing-sm:p-8 flex flex-col">
+                    <div key={m.name} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8 flex flex-col">
                         <Link to={m.href} className="group flex items-center gap-3 !no-underline">
-                            <span className="w-10 h-10 rounded-md border border-solid border-[#2a2a2a] flex items-center justify-center text-[#ededed]">
+                            <span className="w-10 h-10 rounded-md border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-ededed)]">
                                 <Ico d={m.icon} size={18} />
                             </span>
-                            <span className="text-[22px] tracking-[-0.02em] text-[#ededed]">{m.name}</span>
-                            <span className="ml-auto text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>
+                            <span className="text-[22px] tracking-[-0.02em] text-[color:var(--np-ededed)]">{m.name}</span>
+                            <span className="ml-auto text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>
                         </Link>
-                        <p className="mt-4 mb-6 text-[14px] leading-[22px] text-[#8a8a8a]">{m.lead}</p>
+                        <p className="mt-4 mb-6 text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)]">{m.lead}</p>
                         <ul className="list-none m-0 p-0 mt-auto">
                             {m.links.map(([label, href]) => (
                                 <li key={href + label}>
                                     <Link
                                         to={href}
-                                        className="group flex items-center justify-between border-0 border-t border-solid border-[#1c1c1c] py-3 text-[14.5px] !text-[#d4d4d4] hover:!text-white !no-underline"
+                                        className="group flex items-center justify-between border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-3 text-[14.5px] !text-[color:var(--np-d4d4d4)] hover:!text-[color:var(--np-fff)] !no-underline"
                                     >
                                         {label}
-                                        <span className="text-[#4a4a4a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>
+                                        <span className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>
                                     </Link>
                                 </li>
                             ))}
@@ -118,11 +118,11 @@ export const DocsPage = () => (
                         <Link
                             key={i.to}
                             to={i.to}
-                            className="group rounded-lg bg-[#0a0a0a] p-6 flex flex-col min-h-[160px] hover:bg-[#111] transition-colors !no-underline"
+                            className="group rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[160px] hover:bg-[color:var(--np-111)] transition-colors !no-underline"
                         >
-                            <span className="text-[18px] text-[#ededed]">{i.label}</span>
-                            <span className="mt-2 text-[13.5px] leading-[20px] text-[#8a8a8a]">{i.text}</span>
-                            <span className="mt-auto pt-6 text-[#8a8a8a] group-hover:text-white group-hover:translate-x-0.5 transition">&rarr;</span>
+                            <span className="text-[18px] text-[color:var(--np-ededed)]">{i.label}</span>
+                            <span className="mt-2 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{i.text}</span>
+                            <span className="mt-auto pt-6 text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition">&rarr;</span>
                         </Link>
                     ))}
                 </div>

@@ -128,23 +128,23 @@ const ALL_ADDONS: Record<string, AddonCost> = {
 const round = (value: number, step: number) => Math.ceil(value / step) * step;
 
 
-const card = "rounded-lg bg-[#0a0a0a] p-6 sm:p-8 flex flex-col gap-6";
-const cardTitle = "text-[20px] font-normal text-[#ededed] m-0";
-const cardLead = "text-[14px] leading-[22px] text-[#8a8a8a] m-0";
-const fieldLabel = "text-[13px] text-[#ededed]";
-const fieldHint = "text-[13px] text-[#6b6b6b]";
+const card = "rounded-lg bg-[color:var(--np-0a0a0a)] p-6 sm:p-8 flex flex-col gap-6";
+const cardTitle = "text-[20px] font-normal text-[color:var(--np-ededed)] m-0";
+const cardLead = "text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0";
+const fieldLabel = "text-[13px] text-[color:var(--np-ededed)]";
+const fieldHint = "text-[13px] text-[color:var(--np-6b6b6b)]";
 const fieldInput = clsx(
-    "w-full rounded-md border border-solid border-[#2a2a2a]",
-    "bg-[#111] text-[#ededed]",
+    "w-full rounded-md border border-solid border-[color:var(--np-2a2a2a)]",
+    "bg-[color:var(--np-111)] text-[color:var(--np-ededed)]",
     "px-3 py-2.5 text-[14px] outline-none",
-    "focus:border-[#4a4a4a]",
+    "focus:border-[color:var(--np-4a4a4a)]",
 );
 const toggleCard = (on: boolean) =>
     clsx(
         "flex items-start gap-3 rounded-md p-3.5 cursor-pointer border border-solid transition-colors",
-        on ? "border-[#4a4a4a] bg-[#141414]" : "border-[#1c1c1c] hover:border-[#2a2a2a]",
+        on ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-141414)]" : "border-[color:var(--np-1c1c1c)] hover:border-[color:var(--np-2a2a2a)]",
     );
-const link = "!text-[#ededed] underline";
+const link = "!text-[color:var(--np-ededed)] underline";
 
 const Calculator: React.FC = () => {
     const [users, setUsers] = useState(10);
@@ -380,9 +380,9 @@ const Calculator: React.FC = () => {
                         className="mt-1 h-4 w-4 shrink-0 accent-[#ededed]"
                     />
                     <span className="flex flex-col gap-1">
-                        <span className="text-[14px] text-[#ededed]">{addon.label}</span>
-                        <span className="text-[13px] leading-[20px] text-[#8a8a8a]">{addon.description}</span>
-                        <span className="text-[11.5px] text-[#6b6b6b] font-mono">
+                        <span className="text-[14px] text-[color:var(--np-ededed)]">{addon.label}</span>
+                        <span className="text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{addon.description}</span>
+                        <span className="text-[11.5px] text-[color:var(--np-6b6b6b)] font-mono">
                             +{addon.cpu} core · +{addon.ramGb} GB RAM · +{addon.diskGb} GB disk
                         </span>
                     </span>
@@ -471,28 +471,28 @@ const Calculator: React.FC = () => {
                         ref={resultsRef}
                         className={clsx(
                             "sticky top-[76px] z-[5] scroll-mt-24",
-                            "rounded-lg border border-solid border-[#262626]",
-                            "bg-[#0a0a0a]/95 backdrop-blur shadow-2xl",
+                            "rounded-lg border border-solid border-[color:var(--np-262626)]",
+                            "bg-[color:var(--np-0a0a0a)]/95 backdrop-blur shadow-2xl",
                             "p-5 flex flex-col gap-4",
                         )}
                     >
                         <div className="flex items-center justify-between gap-3">
-                            <span className="text-[13px] uppercase tracking-[0.12em] text-[#6b6b6b]">Recommended server</span>
+                            <span className="text-[13px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Recommended server</span>
                             <button
                                 type="button"
                                 onClick={copyLink}
-                                className="cursor-pointer border-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium bg-[#ededed] text-black hover:bg-white"
+                                className="cursor-pointer border-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium bg-[color:var(--np-ededed)] text-[color:var(--np-000)] hover:bg-[color:var(--np-fff)]"
                             >
                                 {copied ? "Copied" : "Copy link"}
                             </button>
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {resultStats.map((s) => (
-                                <div key={s.label} className="rounded-md border border-solid border-[#1c1c1c] bg-[#050505] px-4 py-3">
-                                    <div className="text-[24px] sm:text-[30px] tracking-[-0.03em] text-[#ededed]" data-testid={`result-${s.label}`}>
+                                <div key={s.label} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] px-4 py-3">
+                                    <div className="text-[24px] sm:text-[30px] tracking-[-0.03em] text-[color:var(--np-ededed)]" data-testid={`result-${s.label}`}>
                                         {s.value}
                                     </div>
-                                    <div className="text-[12.5px] text-[#8a8a8a]">{s.label}</div>
+                                    <div className="text-[12.5px] text-[color:var(--np-8a8a8a)]">{s.label}</div>
                                 </div>
                             ))}
                         </div>
@@ -557,8 +557,8 @@ const Calculator: React.FC = () => {
                                     className="mt-1 h-4 w-4 shrink-0 accent-[#ededed]"
                                 />
                                 <span className="flex flex-col gap-1">
-                                    <span className="text-[14px] text-[#ededed]">Cron</span>
-                                    <span className="text-[13px] text-[#8a8a8a]">Scheduled jobs for your users.</span>
+                                    <span className="text-[14px] text-[color:var(--np-ededed)]">Cron</span>
+                                    <span className="text-[13px] text-[color:var(--np-8a8a8a)]">Scheduled jobs for your users.</span>
                                 </span>
                             </label>
                         </div>
@@ -583,15 +583,15 @@ const Calculator: React.FC = () => {
                     </section>
 
                     <section className="flex flex-col gap-3 pt-12">
-                        <h2 className="text-[24px] font-normal text-[#ededed] m-0">How these numbers work</h2>
-                        <p className="text-[14.5px] leading-[24px] text-[#a1a1a1] m-0">
+                        <h2 className="text-[24px] font-normal text-[color:var(--np-ededed)] m-0">How these numbers work</h2>
+                        <p className="text-[14.5px] leading-[24px] text-[color:var(--np-a1a1a1)] m-0">
                             This assumes typical usage, where most users are idle most of the time, the same pattern we see across
                             real OpenPanel servers. If every single user maxed out their plan at the exact same moment, you'd need{" "}
-                            <strong className="font-normal text-[#ededed]">{round(maxCpu, 1)}</strong> cores and{" "}
-                            <strong className="font-normal text-[#ededed]">{round(maxRamGb, 0.5)}</strong> GB RAM. Oversell
+                            <strong className="font-normal text-[color:var(--np-ededed)]">{round(maxCpu, 1)}</strong> cores and{" "}
+                            <strong className="font-normal text-[color:var(--np-ededed)]">{round(maxRamGb, 0.5)}</strong> GB RAM. Oversell
                             between the two is normal and expected, the same way every shared hosting platform is priced.
                         </p>
-                        <p className="text-[13.5px] leading-[22px] text-[#6b6b6b] m-0">
+                        <p className="text-[13.5px] leading-[22px] text-[color:var(--np-6b6b6b)] m-0">
                             Figures are based on internal OpenPanel benchmarks (idle overhead of ~{PER_USER_IDLE_CPU} core and
                             ~{PER_USER_IDLE_RAM_MB}MB RAM per user, ~{PER_USER_DISK_MB}MB disk per user, and a ~{SYSTEM_BASE_DISK_GB}GB
                             shared system image baseline) and are an estimate, actual usage varies with real traffic.{" "}
@@ -602,10 +602,10 @@ const Calculator: React.FC = () => {
                         </p>
                     </section>
 
-                    <section className="mt-12 rounded-lg bg-[#0a0a0a] p-7 sm:p-10 flex flex-col sm:flex-row gap-6 sm:items-center sm:justify-between">
+                    <section className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)] p-7 sm:p-10 flex flex-col sm:flex-row gap-6 sm:items-center sm:justify-between">
                         <div className="flex flex-col gap-2">
-                            <h2 className="text-[24px] font-normal text-[#ededed] m-0">Got your server?</h2>
-                            <p className="text-[14.5px] text-[#a1a1a1] m-0">
+                            <h2 className="text-[24px] font-normal text-[color:var(--np-ededed)] m-0">Got your server?</h2>
+                            <p className="text-[14.5px] text-[color:var(--np-a1a1a1)] m-0">
                                 Check the{" "}
                                 <a href="/docs/articles/install-update/system-requirements/" className={link}>
                                     system requirements

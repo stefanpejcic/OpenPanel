@@ -1,6 +1,6 @@
 .page {
-    background: #000;
-    color: #ededed;
+    background: var(--np-000);
+    color: var(--np-ededed);
     min-height: 100vh;
     font-feature-settings: "ss01", "cv11";
     -webkit-font-smoothing: antialiased;
@@ -16,7 +16,7 @@
     font-weight: 500;
     letter-spacing: -0.045em;
     line-height: 1.02;
-    color: #ededed;
+    color: var(--np-ededed);
     margin: 0;
 }
 
@@ -26,8 +26,8 @@
     pointer-events: none;
     background-image: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.09) 0px,
-        rgba(255, 255, 255, 0.09) 1px,
+        var(--np-line) 0px,
+        var(--np-line) 1px,
         transparent 1px,
         transparent 6px
     );
@@ -39,8 +39,8 @@
     pointer-events: none;
     background-image: repeating-linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.11) 0px,
-        rgba(255, 255, 255, 0.11) 1px,
+        var(--np-line-strong) 0px,
+        var(--np-line-strong) 1px,
         transparent 1px,
         transparent 6px
     );
@@ -52,16 +52,16 @@
 .markWrap {
     position: absolute;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, var(--np-000) 0%, var(--np-000) 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, var(--np-000) 0%, var(--np-000) 55%, transparent 100%);
 }
 
 /* density wave: a soft band of full-strength lines that travels left -> right -> left */
 .density {
     position: absolute;
     inset: 0;
-    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, #000 40%, #000 60%, rgba(0,0,0,0.35) 100%);
-    mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, #000 40%, #000 60%, rgba(0,0,0,0.35) 100%);
+    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, var(--np-000) 40%, var(--np-000) 60%, rgba(0,0,0,0.35) 100%);
+    mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, var(--np-000) 40%, var(--np-000) 60%, rgba(0,0,0,0.35) 100%);
     -webkit-mask-size: 250% 100%;
     mask-size: 250% 100%;
     animation: density 9s ease-in-out infinite alternate;
@@ -84,8 +84,8 @@
 
 /* app window chrome */
 .window {
-    background: linear-gradient(180deg, #111 0%, #0a0a0a 100%);
-    border: 1px solid #1c1c1c;
+    background: linear-gradient(180deg, var(--np-111) 0%, var(--np-0a0a0a) 100%);
+    border: 1px solid var(--np-1c1c1c);
     border-radius: 6px;
     overflow: hidden;
     position: relative;
@@ -98,7 +98,7 @@
     right: 0;
     bottom: 0;
     height: 35%;
-    background: linear-gradient(180deg, transparent, #000 95%);
+    background: linear-gradient(180deg, transparent, var(--np-000) 95%);
     pointer-events: none;
 }
 
@@ -109,7 +109,7 @@
     bottom: 0;
     right: 0;
     width: 18%;
-    background: linear-gradient(90deg, transparent, #000);
+    background: linear-gradient(90deg, transparent, var(--np-000));
     pointer-events: none;
     z-index: 2;
 }
@@ -190,7 +190,7 @@
 .compareTable h2 {
     scroll-margin-top: 96px; /* #compare links from the sidebar land below the sticky header */
     font-weight: 500 !important;
-    color: #ededed !important;
+    color: var(--np-ededed) !important;
     letter-spacing: -0.045em;
     line-height: 1.02;
     font-size: 40px;
@@ -205,16 +205,16 @@
 .collapsed {
     max-height: 1500px;
     overflow: clip; /* clip, not hidden: hidden would break the sticky table head */
-    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
-    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, var(--np-000) 70%, transparent);
+    mask-image: linear-gradient(to bottom, var(--np-000) 70%, transparent);
 }
 
 /* sliding app rows (enterprise one-click installs) */
 .marquee {
     display: flex;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--np-000) 10%, var(--np-000) 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, var(--np-000) 10%, var(--np-000) 90%, transparent);
 }
 
 .marqueeTrack {
@@ -256,22 +256,22 @@
 .searchPage input[type="search"] {
     width: 100%;
     border-radius: 9999px;
-    border: 1px solid #262626;
-    background: #050505;
-    color: #ededed;
+    border: 1px solid var(--np-262626);
+    background: var(--np-050505);
+    color: var(--np-ededed);
     padding: 14px 22px;
     font-size: 16px;
     outline: none;
 }
 .searchPage input[type="search"]:focus {
-    border-color: #4a4a4a;
+    border-color: var(--np-4a4a4a);
 }
 .searchPage label {
-    color: #8a8a8a;
+    color: var(--np-8a8a8a);
     font-size: 13px;
 }
 .searchPage article {
-    border-top: 1px solid #1c1c1c;
+    border-top: 1px solid var(--np-1c1c1c);
     padding: 20px 0;
     margin: 0;
 }
@@ -281,16 +281,16 @@
     margin: 0 0 6px;
 }
 .searchPage article h2 a {
-    color: #ededed !important;
+    color: var(--np-ededed) !important;
 }
 .searchPage article p {
-    color: #a1a1a1;
+    color: var(--np-a1a1a1);
     font-size: 14px;
     margin: 0;
 }
 .searchPage mark {
     background: transparent;
-    color: #ededed;
+    color: var(--np-ededed);
     text-decoration: underline;
 }
 
@@ -302,7 +302,7 @@
 
 /* long-form text pages, see prose-page.tsx */
 .prose {
-    color: #a1a1a1;
+    color: var(--np-a1a1a1);
     font-size: 16px;
     line-height: 27px;
 }
@@ -312,8 +312,8 @@
 .prose h2 {
     margin: 64px 0 18px;
     padding-top: 28px;
-    border-top: 1px solid #1c1c1c;
-    color: #ededed;
+    border-top: 1px solid var(--np-1c1c1c);
+    color: var(--np-ededed);
     font-size: 26px;
     line-height: 34px;
     font-weight: 400;
@@ -321,13 +321,13 @@
 }
 .prose h3 {
     margin: 36px 0 12px;
-    color: #ededed;
+    color: var(--np-ededed);
     font-size: 19px;
     font-weight: 400;
 }
 .prose h4 {
     margin: 28px 0 10px;
-    color: #d4d4d4;
+    color: var(--np-d4d4d4);
     font-size: 16px;
     font-weight: 500;
 }
@@ -343,34 +343,34 @@
     margin: 6px 0;
 }
 .prose li::marker {
-    color: #4a4a4a;
+    color: var(--np-4a4a4a);
 }
 .prose strong {
-    color: #ededed;
+    color: var(--np-ededed);
     font-weight: 500;
 }
 .prose a {
-    color: #ededed !important;
+    color: var(--np-ededed) !important;
     text-decoration: underline !important;
-    text-decoration-color: #4a4a4a !important;
+    text-decoration-color: var(--np-4a4a4a) !important;
     text-underline-offset: 3px;
 }
 .prose a:hover {
-    text-decoration-color: #ededed !important;
+    text-decoration-color: var(--np-ededed) !important;
 }
 .prose :not(pre) > code {
-    border: 1px solid #262626;
+    border: 1px solid var(--np-262626);
     border-radius: 4px;
-    background: #0f0f0f;
-    color: #ededed;
+    background: var(--np-0f0f0f);
+    color: var(--np-ededed);
     padding: 1px 6px;
     font-size: 0.88em;
 }
 .prose pre,
 .prose :global(.theme-code-block) {
     border-radius: 8px;
-    background: #0a0a0a !important;
-    border: 1px solid #1c1c1c;
+    background: var(--np-0a0a0a) !important;
+    border: 1px solid var(--np-1c1c1c);
     font-size: 13.5px;
 }
 .prose :global(.theme-code-block) pre {
@@ -386,32 +386,32 @@
 .prose th,
 .prose td {
     border: 0 !important;
-    border-bottom: 1px solid #1c1c1c !important;
+    border-bottom: 1px solid var(--np-1c1c1c) !important;
     background: transparent !important;
     padding: 10px 12px;
     text-align: left;
     vertical-align: top;
 }
 .prose th {
-    color: #6b6b6b;
+    color: var(--np-6b6b6b);
     font-weight: 400;
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
 }
 .prose td {
-    color: #d4d4d4;
+    color: var(--np-d4d4d4);
 }
 .prose hr {
     border: 0;
-    border-top: 1px solid #1c1c1c;
+    border-top: 1px solid var(--np-1c1c1c);
     margin: 40px 0;
 }
 .prose blockquote {
     margin: 0 0 20px;
     padding: 4px 0 4px 18px;
-    border-left: 2px solid #2a2a2a;
-    color: #8a8a8a;
+    border-left: 2px solid var(--np-2a2a2a);
+    color: var(--np-8a8a8a);
 }
 .prose h1 {
     display: none;
@@ -439,4 +439,10 @@
 }
 .legal h3 {
     scroll-margin-top: 96px;
+}
+
+/* light theme: logo silhouettes go black instead of white */
+:global(html[data-theme="light"]) .logo svg,
+:global(html[data-theme="light"]) .logo img {
+    filter: brightness(0);
 }

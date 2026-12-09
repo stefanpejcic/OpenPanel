@@ -49,16 +49,16 @@ const Plan = ({
         <p className="mt-9 mb-0 flex items-end gap-x-2.5">
             <span className={clsx(s.display, "text-[60px] leading-[58px] whitespace-nowrap")}>
                 {price}
-                <span className="text-white/20"> /</span>
+                <span className="text-[color:var(--np-4a4a4a)]"> /</span>
             </span>
-            <span className="mb-[3px] text-[15px] text-[#8a8a8a] whitespace-nowrap">{unit}</span>
+            <span className="mb-[3px] text-[15px] text-[color:var(--np-8a8a8a)] whitespace-nowrap">{unit}</span>
         </p>
-        <p className="mt-4 mb-0 min-h-[44px] max-w-[300px] text-[14px] leading-[20px] text-[#a1a1a1]">{text}</p>
-        <p className="mt-9 mb-0 pb-4 text-[14px] text-[#8a8a8a]">{label}</p>
+        <p className="mt-4 mb-0 min-h-[44px] max-w-[300px] text-[14px] leading-[20px] text-[color:var(--np-a1a1a1)]">{text}</p>
+        <p className="mt-9 mb-0 pb-4 text-[14px] text-[color:var(--np-8a8a8a)]">{label}</p>
         <ul className="list-none m-0 p-0">
             {items.map(([icon, t]) => (
-                <li key={t} className="flex items-center gap-3 border-0 border-t border-solid border-[#1c1c1c] py-4 text-[14.5px] text-[#d4d4d4]">
-                    <Ico d={icon} size={18} className="text-[#6b6b6b] shrink-0" />
+                <li key={t} className="flex items-center gap-3 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-4 text-[14.5px] text-[color:var(--np-d4d4d4)]">
+                    <Ico d={icon} size={18} className="text-[color:var(--np-6b6b6b)] shrink-0" />
                     {t}
                 </li>
             ))}
@@ -73,10 +73,10 @@ const InstallPill = () => {
         <button
             type="button"
             onClick={copy}
-            className="cursor-pointer flex items-center gap-3 whitespace-nowrap rounded-full border border-solid border-[#2a2a2a] bg-[#0a0a0a] px-4 py-3 font-mono text-[12px] text-[#d4d4d4] hover:border-[#3a3a3a]"
+            className="cursor-pointer flex items-center gap-3 whitespace-nowrap rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0a0a0a)] px-4 py-3 font-mono text-[12px] text-[color:var(--np-d4d4d4)] hover:border-[color:var(--np-3a3a3a)]"
         >
             {copied ? "Copied ✓" : INSTALL_CMD}
-            {!copied && <Ico d={I.copy} size={14} className="text-[#8a8a8a]" />}
+            {!copied && <Ico d={I.copy} size={14} className="text-[color:var(--np-8a8a8a)]" />}
         </button>
     );
 };
@@ -98,10 +98,10 @@ export default function PricingPage() {
                 <Container className="relative pt-14 landing-lg:pt-[120px] grid gap-14 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] landing-lg:gap-x-10">
                     <div>
                         <h1 className={clsx(s.display, "text-[60px] leading-[0.95]")}>Pricing</h1>
-                        <div role="tablist" aria-label="Billing period" className="relative mt-7 flex h-14 w-[280px] rounded-full border border-solid border-[#2a2a2a] p-[3px]">
+                        <div role="tablist" aria-label="Billing period" className="relative mt-7 flex h-14 w-[280px] rounded-full border border-solid border-[color:var(--np-2a2a2a)] p-[3px]">
                             <span
                                 aria-hidden="true"
-                                className="absolute top-[3px] left-[3px] h-12 w-[135px] rounded-full bg-[#ededed] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                                className="absolute top-[3px] left-[3px] h-12 w-[135px] rounded-full bg-[color:var(--np-ededed)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                                 style={{ transform: `translateX(${yearly ? 137 : 0}px)` }}
                             />
                             {(["monthly", "yearly"] as Billing[]).map((b) => (
@@ -113,16 +113,16 @@ export default function PricingPage() {
                                     onClick={() => setBilling(b)}
                                     className={clsx(
                                         "relative z-10 h-12 w-[135px] cursor-pointer rounded-full border-0 bg-transparent text-[14px] font-medium capitalize transition-colors duration-300",
-                                        billing === b ? "text-black" : "text-[#ededed]",
+                                        billing === b ? "text-[color:var(--np-000)]" : "text-[color:var(--np-ededed)]",
                                         b === "yearly" && "ml-0.5",
                                     )}
                                 >
                                     {b}
-                                    {b === "yearly" && <span className={clsx("ml-1.5 text-[11px]", yearly ? "text-black/60" : "text-[#3ecf72]")}>-17%</span>}
+                                    {b === "yearly" && <span className={clsx("ml-1.5 text-[11px]", yearly ? "text-[color:var(--np-000)] opacity-60" : "text-[color:var(--np-3ecf72)]")}>-17%</span>}
                                 </button>
                             ))}
                         </div>
-                        <p className="mt-5 mb-0 max-w-[330px] text-[16px] leading-[22px] text-[#a1a1a1]">
+                        <p className="mt-5 mb-0 max-w-[330px] text-[16px] leading-[22px] text-[color:var(--np-a1a1a1)]">
                             One price per server. No per-account fees, however many websites you host.
                         </p>
                     </div>
@@ -166,7 +166,7 @@ export default function PricingPage() {
                         <button
                             type="button"
                             onClick={() => setShowAll((v) => !v)}
-                            className="cursor-pointer rounded-full border border-solid border-[#2a2a2a] bg-transparent px-5 py-2.5 text-[14px] text-[#ededed] hover:border-[#4a4a4a]"
+                            className="cursor-pointer rounded-full border border-solid border-[color:var(--np-2a2a2a)] bg-transparent px-5 py-2.5 text-[14px] text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
                         >
                             {showAll ? "Show less" : "Show all features"}
                         </button>
@@ -178,9 +178,9 @@ export default function PricingPage() {
                 <Container className="max-w-[800px]">
                     <SectionTitle className="!text-[34px] landing-sm:!text-[40px] mb-6">Frequently asked questions</SectionTitle>
                     <Faq items={faq} />
-                    <p className="mt-6 text-[13.5px] text-[#8a8a8a]">
+                    <p className="mt-6 text-[13.5px] text-[color:var(--np-8a8a8a)]">
                         Need volume pricing for many servers?{" "}
-                        <a href="/licenses-for-partners/" className="!text-[#ededed] underline">
+                        <a href="/licenses-for-partners/" className="!text-[color:var(--np-ededed)] underline">
                             See NOC partner licences
                         </a>
                         .

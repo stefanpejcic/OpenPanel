@@ -23,14 +23,14 @@ const Btn = ({ to, primary, children }: { to: string; primary?: boolean; childre
 };
 
 const Step = ({ n, title, tag, children, actions, compact }: { n: string; title: string; tag?: string; children: React.ReactNode; actions: React.ReactNode; compact?: boolean }) => (
-    <div className={clsx("rounded-lg bg-[#0a0a0a] p-7 landing-sm:p-9 grid gap-6", !compact && "landing-md:grid-cols-[120px_1fr]")}>
-        <span className={clsx(s.display, "text-[40px] leading-none text-[#3a3a3a]")}>{n}</span>
+    <div className={clsx("rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-9 grid gap-6", !compact && "landing-md:grid-cols-[120px_1fr]")}>
+        <span className={clsx(s.display, "text-[40px] leading-none text-[color:var(--np-3a3a3a)]")}>{n}</span>
         <div>
             <div className="flex flex-wrap items-center gap-3">
-                <h2 className="m-0 text-[22px] font-normal text-[#ededed]">{title}</h2>
-                {tag && <span className="rounded-full border border-solid border-[#2a2a2a] px-2.5 py-0.5 text-[12px] text-[#a1a1a1]">{tag}</span>}
+                <h2 className="m-0 text-[22px] font-normal text-[color:var(--np-ededed)]">{title}</h2>
+                {tag && <span className="rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-2.5 py-0.5 text-[12px] text-[color:var(--np-a1a1a1)]">{tag}</span>}
             </div>
-            <div className="mt-3 flex flex-col gap-3 text-[15px] leading-[25px] text-[#a1a1a1] [&_p]:m-0 [&_strong]:font-normal [&_strong]:text-[#ededed] [&_a]:!text-[#ededed] [&_a]:underline [&_code]:text-[#ededed]">
+            <div className="mt-3 flex flex-col gap-3 text-[15px] leading-[25px] text-[color:var(--np-a1a1a1)] [&_p]:m-0 [&_strong]:font-normal [&_strong]:text-[color:var(--np-ededed)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline [&_code]:text-[color:var(--np-ededed)]">
                 {children}
             </div>
             <div className="mt-6 flex flex-wrap gap-2">{actions}</div>
@@ -56,15 +56,15 @@ export default function Support() {
             <section className="pb-28">
                 <Container className="max-w-[1000px] flex flex-col gap-4">
                     {/* why the channels are split this way */}
-                    <div className="rounded-lg border border-solid border-[#1f1f1f] p-7 landing-sm:p-9 text-[15px] leading-[25px] text-[#a1a1a1]">
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-3">How we keep the price low</div>
+                    <div className="rounded-lg border border-solid border-[color:var(--np-1f1f1f)] p-7 landing-sm:p-9 text-[15px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-3">How we keep the price low</div>
                         <p className="m-0">
                             OpenPanel Enterprise has one fixed price per server, low for everything it includes: all the integrations and features, with no
                             per-account fees. That is possible because support is run efficiently: every kind of question has its own channel, and the
                             developers spend their time on fixes instead of answering the same thing in five places.
                         </p>
                         <p className="mt-3 mb-0">
-                            <span className="text-[#ededed]">Please use the right channel below and respect our time</span>, so it can stay this way.
+                            <span className="text-[color:var(--np-ededed)]">Please use the right channel below and respect our time</span>, so it can stay this way.
                         </p>
                     </div>
 

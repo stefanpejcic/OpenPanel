@@ -765,6 +765,12 @@ html[data-customized="true"]
 }
 
 #__docusaurus footer.refine-footer {
+    background-color: #f6f6f9;
+}
+
+html[data-theme="dark"]:not([data-customized="true"])
+    #__docusaurus
+    footer.refine-footer {
     background-color: #000;
 }
 
@@ -773,10 +779,14 @@ html[data-customized="true"] #__docusaurus .navbar-theme-toggle {
 }
 
 html[data-customized="true"] {
-    background: black;
+    background: var(--np-000);
 }
 
 #__docusaurus .navbar {
+    @apply border-0 border-b border-solid border-b-[#F6F6F9] border-opacity-80 bg-white bg-opacity-80;
+}
+
+html[data-theme="dark"]:not([data-customized="true"]) #__docusaurus .navbar {
     @apply border-0 border-b border-solid border-b-[#1c1c1c] border-opacity-80 bg-black bg-opacity-80;
 }
 
@@ -1185,7 +1195,8 @@ html[data-theme="dark"] .sandpack-container .sp-layout .resize-handler {
     font-size: 0.8em;
 }
 /* docs screenshots: an image whose URL ends in #gh-light-mode-only / #gh-dark-mode-only only shows in that theme */
-img[src*="#gh-light-mode-only"] {
+[data-theme="light"] img[src*="#gh-dark-mode-only"],
+[data-theme="dark"] img[src*="#gh-light-mode-only"] {
   display: none;
 }
 
@@ -1215,4 +1226,82 @@ html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]) {
 }
 html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]):hover {
     text-decoration-color: #ededed;
+}
+
+/* new-site palette: every gray on the new pages is one of these. Dark values are the
+   original colors; light flips them (black <-> white, dark surfaces <-> light ones). */
+:root {
+    --np-line: rgba(255, 255, 255, 0.09); /* hero scan lines */
+    --np-line-strong: rgba(255, 255, 255, 0.11);
+    --np-glass: rgba(0, 0, 0, 0.85); /* sticky bars over content */
+    --np-000: #000;
+    --np-050505: #050505;
+    --np-0a0a0a: #0a0a0a;
+    --np-0d0d0d: #0d0d0d;
+    --np-0f0f0f: #0f0f0f;
+    --np-111: #111;
+    --np-141414: #141414;
+    --np-161616: #161616;
+    --np-1a1a1a: #1a1a1a;
+    --np-1c1c1c: #1c1c1c;
+    --np-1f1f1f: #1f1f1f;
+    --np-232323: #232323;
+    --np-262626: #262626;
+    --np-2a2a2a: #2a2a2a;
+    --np-333: #333;
+    --np-3a3a3a: #3a3a3a;
+    --np-444: #444;
+    --np-4a4a4a: #4a4a4a;
+    --np-6b6b6b: #6b6b6b;
+    --np-8a8a8a: #8a8a8a;
+    --np-a1a1a1: #a1a1a1;
+    --np-d4d4d4: #d4d4d4;
+    --np-ededed: #ededed;
+    --np-fff: #fff;
+    --np-0a1c2e: #0a1c2e;
+    --np-0d2416: #0d2416;
+    --np-2a1a08: #2a1a08;
+    --np-1f3d2b: #1f3d2b;
+    --np-3ecf72: #3ecf72;
+    --np-4aa8ff: #4aa8ff;
+}
+
+html[data-theme="light"] {
+    --np-line: rgba(0, 0, 0, 0.08);
+    --np-line-strong: rgba(0, 0, 0, 0.1);
+    --np-glass: rgba(255, 255, 255, 0.85);
+    --np-000: #fff;
+    --np-050505: #fafafa;
+    --np-0a0a0a: #fafafa;
+    --np-0d0d0d: #f5f5f5;
+    --np-0f0f0f: #f5f5f5;
+    --np-111: #f4f4f4;
+    --np-141414: #f0f0f0;
+    --np-161616: #eeeeee;
+    --np-1a1a1a: #ebebeb;
+    --np-1c1c1c: #e8e8e8;
+    --np-1f1f1f: #e5e5e5;
+    --np-232323: #e2e2e2;
+    --np-262626: #e0e0e0;
+    --np-2a2a2a: #dcdcdc;
+    --np-333: #d0d0d0;
+    --np-3a3a3a: #c8c8c8;
+    --np-444: #b4b4b4;
+    --np-4a4a4a: #a8a8a8;
+    --np-6b6b6b: #8a8a8a;
+    --np-8a8a8a: #6b6b6b;
+    --np-a1a1a1: #525252;
+    --np-d4d4d4: #262626;
+    --np-ededed: #171717;
+    --np-fff: #000;
+    --np-0a1c2e: #e6f0fb;
+    --np-0d2416: #e3f6ea;
+    --np-2a1a08: #fdf0e1;
+    --np-1f3d2b: #bfe5cc;
+    --np-3ecf72: #1a9f50;
+    --np-4aa8ff: #1f7ae0;
+}
+
+[data-theme="light"] {
+    --ifm-background-color: #fff;
 }

@@ -194,36 +194,36 @@ const HeroMock = () => (
         <AppWindow active={4}>
             <Crumbs a="shop-eu" b="AI Assistant" />
             <div className="flex flex-col gap-4 text-[14px]">
-                <div className="self-end max-w-[75%] rounded-lg bg-[#1c1c1c] px-4 py-3 text-[#ededed]">
+                <div className="self-end max-w-[75%] rounded-lg bg-[color:var(--np-1c1c1c)] px-4 py-3 text-[color:var(--np-ededed)]">
                     Create info@shop-eu.com with a 2 GB quota
                 </div>
-                <div className="max-w-[85%] text-[#a1a1a1] leading-[22px]">
+                <div className="max-w-[85%] text-[color:var(--np-a1a1a1)] leading-[22px]">
                     Your plan allows 10 more email accounts. I'll create this one, please approve:
                 </div>
-                <div className="max-w-[460px] rounded-lg border border-solid border-[#2a2a2a] bg-[#0f0f0f] p-4">
-                    <div className="flex items-center gap-2 text-[13px] text-[#ededed]">
-                        <Ico d={I.mail} size={15} className="text-[#8a8a8a]" />
+                <div className="max-w-[460px] rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0f0f0f)] p-4">
+                    <div className="flex items-center gap-2 text-[13px] text-[color:var(--np-ededed)]">
+                        <Ico d={I.mail} size={15} className="text-[color:var(--np-8a8a8a)]" />
                         Create email account
                     </div>
                     <div className="mt-3 grid grid-cols-[90px_1fr] gap-y-1.5 font-mono text-[12.5px]">
-                        <span className="text-[#6b6b6b]">address</span>
-                        <span className="text-[#ededed]">info@shop-eu.com</span>
-                        <span className="text-[#6b6b6b]">quota</span>
-                        <span className="text-[#ededed]">2048 MB</span>
+                        <span className="text-[color:var(--np-6b6b6b)]">address</span>
+                        <span className="text-[color:var(--np-ededed)]">info@shop-eu.com</span>
+                        <span className="text-[color:var(--np-6b6b6b)]">quota</span>
+                        <span className="text-[color:var(--np-ededed)]">2048 MB</span>
                     </div>
                     <div className="mt-4 flex gap-2">
-                        <span className="rounded-full bg-[#ededed] px-4 py-1.5 text-[12.5px] font-medium text-black">Approve</span>
-                        <span className="rounded-full bg-[#1c1c1c] px-4 py-1.5 text-[12.5px] text-[#ededed]">Cancel</span>
+                        <span className="rounded-full bg-[color:var(--np-ededed)] px-4 py-1.5 text-[12.5px] font-medium text-[color:var(--np-000)]">Approve</span>
+                        <span className="rounded-full bg-[color:var(--np-1c1c1c)] px-4 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">Cancel</span>
                     </div>
                 </div>
-                <div className="flex items-center gap-2 text-[12.5px] text-[#6b6b6b]">
+                <div className="flex items-center gap-2 text-[12.5px] text-[color:var(--np-6b6b6b)]">
                     <Ico d={I.check} size={13} /> Logged in the activity log after approval
                 </div>
             </div>
         </AppWindow>
-        <div className="hidden landing-lg:block absolute -left-[170px] top-[200px] w-[240px] rounded-lg border border-solid border-[#262626] bg-[#0a0a0a]/95 backdrop-blur p-5 shadow-2xl">
-            <div className="text-[12px] uppercase tracking-[0.12em] text-[#6b6b6b]">MCP token</div>
-            <div className="mt-3 font-mono text-[13px] text-[#ededed]">claude-code</div>
+        <div className="hidden landing-lg:block absolute -left-[170px] top-[200px] w-[240px] rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)]/95 backdrop-blur p-5 shadow-2xl">
+            <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">MCP token</div>
+            <div className="mt-3 font-mono text-[13px] text-[color:var(--np-ededed)]">claude-code</div>
             <div className="mt-4 flex flex-col gap-2.5 text-[13px]">
                 {[
                     ["Read-only", false],
@@ -232,8 +232,8 @@ const HeroMock = () => (
                     ["Expires in 30 days", true],
                 ].map(([k, on]) => (
                     <div key={k as string} className="flex items-center justify-between">
-                        <span className="text-[#a1a1a1]">{k}</span>
-                        <span className={clsx("text-[12px]", on ? "text-[#3ecf72]" : "text-[#6b6b6b]")}>{on ? "on" : "off"}</span>
+                        <span className="text-[color:var(--np-a1a1a1)]">{k}</span>
+                        <span className={clsx("text-[12px]", on ? "text-[color:var(--np-3ecf72)]" : "text-[color:var(--np-6b6b6b)]")}>{on ? "on" : "off"}</span>
                     </div>
                 ))}
             </div>
@@ -247,18 +247,18 @@ const HeroMock = () => (
 
 const Shot = ({ src, alt, badges }: { src: string; alt: string; badges: string[] }) => (
     <div>
-        <div className="rounded-lg border border-solid border-[#1c1c1c] bg-[#0a0a0a] overflow-hidden">
-            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[#1c1c1c]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2a]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2a]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#2a2a2a]" />
+        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
+            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
             </div>
             <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full" />
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
             {badges.map((b) => (
-                <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[#2a2a2a] px-3 py-1.5 text-[12.5px] text-[#ededed]">
-                    <Ico d={I.check} size={12} className="text-[#3ecf72]" />
+                <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
+                    <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
                     {b}
                 </span>
             ))}
@@ -272,11 +272,11 @@ const Features = () => (
             {features.map((f, i) => (
                 <Reveal key={f.title} className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                     <div className={clsx(i % 2 === 1 && "landing-lg:order-2")}>
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[#6b6b6b] mb-5">{f.eyebrow}</div>
+                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">{f.eyebrow}</div>
                         <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>{f.title}</h2>
-                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[#a1a1a1]">{f.description}</p>
+                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">{f.description}</p>
                         <CheckList items={f.points} />
-                        <Link to={f.link} className="mt-6 inline-block text-[14.5px] !text-[#ededed] hover:!text-white">
+                        <Link to={f.link} className="mt-6 inline-block text-[14.5px] !text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
                             {f.linkLabel} &rarr;
                         </Link>
                     </div>
@@ -299,29 +299,29 @@ const Connect = () => {
         <section className="py-20 landing-lg:py-28">
             <Container className="text-center flex flex-col items-center">
                 <SectionTitle className="m-0 max-w-[820px]">Works with the AI tools you already use</SectionTitle>
-                <p className="mt-6 mb-0 max-w-[520px] text-[16px] leading-[25px] text-[#a1a1a1]">
+                <p className="mt-6 mb-0 max-w-[520px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                     Generate a token in OpenPanel, paste one line into your AI client, and it can manage the whole account.
                 </p>
-                <div className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-4 text-[19px] tracking-[-0.01em] text-[#6b6b6b]">
+                <div className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-4 text-[19px] tracking-[-0.01em] text-[color:var(--np-6b6b6b)]">
                     {clients.map((c) => (
                         <span key={c}>{c}</span>
                     ))}
                 </div>
-                <div className="mt-12 flex items-center w-[760px] max-w-full rounded-full border border-solid border-[#262626] bg-[#050505] pl-6 pr-1.5 py-1.5">
-                    <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[13.5px] text-[#8a8a8a] font-mono">{MCP_COMMAND}</code>
+                <div className="mt-12 flex items-center w-[760px] max-w-full rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-6 pr-1.5 py-1.5">
+                    <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-left text-[13.5px] text-[color:var(--np-8a8a8a)] font-mono">{MCP_COMMAND}</code>
                     <button
                         type="button"
                         onClick={copy}
-                        className="shrink-0 cursor-pointer border-0 rounded-full bg-[#ededed] hover:bg-white text-black font-medium text-[14px] px-5 py-3"
+                        className="shrink-0 cursor-pointer border-0 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] text-[color:var(--np-000)] font-medium text-[14px] px-5 py-3"
                     >
                         {copied ? "Copied!" : "Copy"}
                     </button>
                 </div>
-                <p className="mt-4 mb-0 text-[13px] text-[#6b6b6b]">
-                    Setup for every client in the <Link to="/docs/panel/account/mcp/" className="!text-[#a1a1a1] hover:!text-white underline">MCP docs</Link>.
+                <p className="mt-4 mb-0 text-[13px] text-[color:var(--np-6b6b6b)]">
+                    Setup for every client in the <Link to="/docs/panel/account/mcp/" className="!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] underline">MCP docs</Link>.
                     Researching OpenPanel with an AI? Point it at{" "}
-                    <a href="/llms.txt" className="!text-[#a1a1a1] hover:!text-white underline">llms.txt</a> or{" "}
-                    <a href="/llms-full.txt" className="!text-[#a1a1a1] hover:!text-white underline">llms-full.txt</a>.
+                    <a href="/llms.txt" className="!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] underline">llms.txt</a> or{" "}
+                    <a href="/llms-full.txt" className="!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] underline">llms-full.txt</a>.
                 </p>
             </Container>
         </section>
@@ -473,7 +473,7 @@ export default function AiPage() {
                         <br />
                         asked questions
                     </SectionTitle>
-                    <Faq items={faq} className="border-0 border-t border-solid border-[#1c1c1c]" />
+                    <Faq items={faq} className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]" />
                 </Container>
             </section>
 
