@@ -988,7 +988,7 @@ const HERO_BLOCKS: { l: string; t: number; w: number; h: number; d: number; r?: 
 ];
 
 export const HeroLines = () => (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden hidden landing-md:block">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] max-h-full overflow-hidden hidden landing-md:block">
         <div className={s.density}>
             {HERO_BLOCKS.map((b, i) => (
                 <div
