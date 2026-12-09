@@ -254,6 +254,26 @@ export const Logo = ({ size, className }: { size: number; className?: string }) 
     </span>
 );
 
+const MARK_HOST = "M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z";
+
+const MARK_BOX = "M1195 1510 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z";
+
+// header logo: the box cut out of the hexagon is open on its left side; on hover of the
+// parent `s.brand` link that side swings shut like a lid, and opens again when the pointer leaves
+export const BrandLogo = ({ size }: { size: number }) => {
+    const id = React.useId().replace(/:/g, "");
+    return (
+        <svg width={size} height={size} viewBox="0 0 213 215" className="shrink-0" aria-hidden="true">
+            <mask id={`bm${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="213" height="215">
+                <path d={MARK_HOST} transform="translate(0,215) scale(0.1,-0.1)" fill="#fff" />
+                <path d={MARK_BOX} transform="translate(0,215) scale(0.1,-0.1)" fill="#000" />
+                <polygon className={s.brandLid} points="63.5,88 102.5,111 102.5,155.5 63.5,132.5" fill="#000" />
+            </mask>
+            <rect width="213" height="215" fill="currentColor" mask={`url(#bm${id})`} />
+        </svg>
+    );
+};
+
 export const SIDEBAR = [I.home, I.users, I.globe, I.db, I.mail, I.shield, I.term, I.gear];
 
 export const AppWindow = ({ active = 0, children, className, fade = true }: { active?: number; children: React.ReactNode; className?: string; fade?: boolean }) => (
@@ -720,8 +740,8 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
             )}
         >
             <Container className="flex items-center h-[68px] gap-8">
-                <Link to="/" className="flex items-center gap-2 !text-[color:var(--np-ededed)] shrink-0 select-none [-webkit-touch-callout:none]" {...brandLinkHandlers}>
-                    <Logo size={28} />
+                <Link to="/" className={clsx(s.brand, "flex items-center gap-2 !text-[color:var(--np-ededed)] shrink-0 select-none [-webkit-touch-callout:none]")} {...brandLinkHandlers}>
+                    <BrandLogo size={28} />
                     <span className="text-[21px] font-semibold tracking-tight">OpenPanel</span>
                 </Link>
                 <nav aria-label="Main" className="hidden landing-md:flex items-center gap-7">
