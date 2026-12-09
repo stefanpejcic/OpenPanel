@@ -133,12 +133,14 @@ tags:
 - name: WordPress
   description: Requires the `wordpress` feature to be enabled on the account's plan.
 - name: Node.js / Python Apps
-  description: Requires the `nodejs or python` feature to be enabled on the account's plan.
+  description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
+    account's plan.
 - name: App Installer
   description: Requires the `nodejs or python or java or ruby` feature to be enabled on the account's
     plan.
 - name: App Deploy
-  description: Requires the `pm2` feature to be enabled on the account's plan.
+  description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
+    account's plan.
 - name: Helpers
   description: Requires the `helpers` feature to be enabled on the account's plan.
 - name: API
@@ -12076,8 +12078,9 @@ paths:
         Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when
         the app answers / with a non-empty 2xx page or a redirect, 202 when it is installed but not answering
         yet or answers with an error or an empty page (poll /api/deploy/status, health.problem says which),
-        422 when the install failed. With an MCP token, the token needs the feature of the detected runtime
-        (nodejs, python, ruby, java or dotnet) as well as pm2, otherwise the answer is 403 with a hint.'
+        422 when the install failed. The account, and an MCP token if one is used, need the feature of
+        the detected runtime (nodejs, python, ruby, java or dotnet), otherwise the answer is 403 with
+        a hint.'
       operationId: deploy
       tags:
       - App Deploy

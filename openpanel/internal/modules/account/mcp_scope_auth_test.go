@@ -215,7 +215,7 @@ func TestEmptyListAllowsNothing(t *testing.T) {
 }
 
 func TestReadOnlyTokenRunsPostsThatOnlyRead(t *testing.T) {
-	h, store, _ := scopedMuxApp(t, "pm2")
+	h, store, _ := scopedMuxApp(t, "nodejs")
 	store.addScopedToken(7, roToken, "viewer", "readonly", "")
 	// the same through /mcp, where the tool check and the replayed request both have to let it pass
 	call := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"%s","arguments":{"body":{"repo_url":"https://example.com/a.git"}}}}`
@@ -305,5 +305,54 @@ func TestFrozenTokenStopsGrowing(t *testing.T) {
 	}
 	if tok, _ = store.tokenByName("old"); fmt.Sprint(tok.feats) != frozen {
 		t.Errorf("frozen token changed: %s -> %s", frozen, fmt.Sprint(tok.feats))
+	}
+}
+
+func TestRuntimeRoutesTakeAnyRuntimeFeature(t *testing.T) {
+	newMux := func(features ...string) (http.Handler, *fakeStore) {
+		ctxDir := featureContext(t, append([]string{"mcp", "api", "dns"}, features...)...)
+		a, store := newFakeApp(t, nil, map[int]*fakeUser{7: {username: "alice", email: "alice@example.test", context: ctxDir}})
+		store.scoped = true
+		mux := http.NewServeMux()
+		apiregistry.HandleAny(mux, a, []string{"nodejs", "python", "ruby"}, "POST /api/testruntime", func(w http.ResponseWriter, r *http.Request) {
+			// what the app handlers do once they know the app's runtime
+			if msg, _ := auth.FeatureBlock(a, r, r.URL.Query().Get("app")); msg != "" {
+				http.Error(w, msg, http.StatusForbidden)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+		})
+		return auth.LoadUser(a)(mux), store
+	}
+
+	// a python-only plan gets in, but not to a nodejs app
+	h, store := newMux("python")
+	store.addScopedToken(7, fullToken, "owner", "full", "python")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", fullToken, `{}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("python plan on a python app: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/testruntime?app=nodejs", fullToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "'nodejs'") {
+		t.Fatalf("python plan on a nodejs app: got %d %s, want 403", rec.Code, rec.Body)
+	}
+
+	// a token scoped to one runtime is checked against that one, not the first in the list
+	h, store = newMux("nodejs", "python")
+	store.addScopedToken(7, fullToken, "py bot", "full", "python")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", fullToken, `{}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("python token on a python app: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/testruntime?app=nodejs", fullToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "token") {
+		t.Fatalf("python token on a nodejs app: got %d %s, want 403", rec.Code, rec.Body)
+	}
+	store.addScopedToken(7, dnsToken, "dns bot", "full", "dns")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", dnsToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "any of") {
+		t.Fatalf("dns token on a runtime route: got %d %s, want 403", rec.Code, rec.Body)
+	}
+
+	// no runtime on the plan at all
+	h, store = newMux()
+	store.addScopedToken(7, fullToken, "owner", "full", "")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", fullToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "any of") {
+		t.Fatalf("plan without runtimes: got %d %s, want 403", rec.Code, rec.Body)
 	}
 }

@@ -87,8 +87,8 @@ var alwaysOn = []Registrar{
 	appinstall.RegisterShared,         // docker tags + check_if_file_exists helpers
 	appinstall.RegisterSharedAPI,      // API twin of RegisterShared, gated internally via apiregistry.Handle
 	appinstall.RegisterPM2,            // pm2 logs/action/delete
-	appinstall.RegisterPM2API,         // gated internally via apiregistry.Handle ("pm2" feature)
-	appinstall.RegisterDeployAPI,      // repo to running app, gated internally ("pm2" feature)
+	appinstall.RegisterPM2API,         // gated internally on the runtime features (nodejs, python, ...)
+	appinstall.RegisterDeployAPI,      // repo to running app, gated internally on the runtime features
 	appinstall.RegisterPM2Clone,       // pm2 clone (copy files + settings onto a new domain)
 	appinstall.RegisterPM2Backup,      // pm2 backup/list/restore
 	filemanager.RegisterDirectorySize, // get_folder_size helper
