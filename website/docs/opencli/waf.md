@@ -179,6 +179,17 @@ SecRuleEngine DetectionOnly is now set for domain example.com
 ```
 </details>
 
+The enable, disable and monitor commands return once Caddy has reloaded, so the change is live when they finish. If Caddy does not accept its configuration, for example because another domain's file is broken, the domain is put back to the setting it had and the command exits with a non-zero code:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli waf domain example.com enable
+Failed setting SecRuleEngine On for domain example.com. Caddy did not accept the configuration, so nothing was changed: adapting config using caddyfile: /etc/openpanel/caddy/domains/example.net.conf:2: unrecognized directive: ...
+```
+</details>
+
 ### App profiles
 
 Show the protection level (`compatibility`, `standard`, `strict`, or `custom` when edited by hand) and the app profiles (CRS plugins) turned on for a domain:
@@ -201,6 +212,8 @@ App profiles active for domain example.com:
 ## User
 
 Users can have CorazaWAF turned off for all their domains, including domains they add later. Turning it off creates `/home/<CONTEXT>/waf.disabled`, and `opencli domains-add` sets `SecRuleEngine Off` for new domains of that user while the file exists.
+
+Enable and disable return once Caddy has reloaded. If Caddy does not accept its configuration, the user's domains and the `waf.disabled` file are left as they were and the command exits with a non-zero code.
 
 ### Status
 Check if CorazaWAF is used for new domains of a user and show the status of each of their domains:
