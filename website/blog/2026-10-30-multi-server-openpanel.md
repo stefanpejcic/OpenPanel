@@ -4,7 +4,6 @@ description: "OpenPanel 2.0.20 adds multi-server clustering to Enterprise. Manag
 slug: multi-server-openpanel
 authors: stefanpejcic
 tags: [OpenPanel, OpenAdmin, Enterprise, Multi-Server, Cluster, Hosting]
-image: https://openpanel.com/img/blog/multi_server_cover.png
 hide_table_of_contents: false
 is_featured: true
 ---

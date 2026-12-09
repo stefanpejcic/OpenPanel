@@ -1233,6 +1233,7 @@ html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]):hover {
 :root {
     --np-line: rgba(255, 255, 255, 0.09); /* hero scan lines */
     --np-line-strong: rgba(255, 255, 255, 0.11);
+    --np-line-hi: rgba(255, 255, 255, 0.26); /* hero lines under the sweep band */
     --np-glass: rgba(0, 0, 0, 0.85); /* sticky bars over content */
     --np-000: #000;
     --np-050505: #050505;
@@ -1269,6 +1270,7 @@ html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]):hover {
 html[data-theme="light"] {
     --np-line: rgba(0, 0, 0, 0.08);
     --np-line-strong: rgba(0, 0, 0, 0.1);
+    --np-line-hi: rgba(0, 0, 0, 0.22);
     --np-glass: rgba(255, 255, 255, 0.85);
     --np-000: #fff;
     --np-050505: #fafafa;

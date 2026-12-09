@@ -4,7 +4,6 @@ description: Discover the top cPanel alternatives in 2026 offering better perfor
 slug: best-cpanel-alternatives
 authors: stefanpejcic
 tags: [OpenPanel, comparison, cPanel, hosting, alternative]
-image: https://openpanel.com/img/blog/the_best_cpanel_alternaties.png
 hide_table_of_contents: true
 ---
 

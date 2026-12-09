@@ -4,7 +4,6 @@ description: How to setup WordPress Hosting plans with OpenPanel Enterprise edit
 slug: wordpress-hosting-with-openpanel
 authors: stefanpejcic
 tags: [OpenPanel, WordPress]
-image: https://openpanel.com/img/blog/wordpress-hosting-with-openpanel.png
 hide_table_of_contents: true
 ---
 

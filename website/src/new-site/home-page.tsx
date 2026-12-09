@@ -223,8 +223,7 @@ const CliMock = () => {
                 <div className="text-[color:var(--np-8a8a8a)] mb-2">{tab === "cli" ? "root@server:~" : "POST /api/users"}</div>
                 {tab === "cli" ? (
                     <>
-                        <div className="px-2 text-[color:var(--np-d4d4d4)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">$</span>opencli user-add john generate john@example.com 'Pro'</div>
-                        <div className="px-2 bg-[color:var(--np-0a1c2e)]/60 text-[color:var(--np-4aa8ff)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">&nbsp;</span>  --webserver=nginx --sql=mariadb --send-email</div>
+                        <div className="px-2 text-[color:var(--np-d4d4d4)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">$</span>opencli user-add john generate john@example.com 'Pro' <span className="text-[color:var(--np-4aa8ff)]">--webserver=nginx --sql=mariadb --send-email</span></div>
                         <div className="px-2 bg-[color:var(--np-0d2416)]/70 text-[color:var(--np-3ecf72)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">&nbsp;</span>[✔] Successfully added user john with password: k3Vq9XbT2mWz</div>
                         <div className="px-2 text-[color:var(--np-d4d4d4)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">$</span>opencli domains-add example.com john</div>
                         <div className="px-2 text-[color:var(--np-d4d4d4)]"><span className="text-[color:var(--np-6b6b6b)] mr-3">$</span>opencli user-suspend john</div>
@@ -286,9 +285,9 @@ const FeatureSections = () => (
     <FeatureAccordion
         title={
             <>
-                How OpenPanel
+                Isolated, scriptable
                 <br />
-                runs your hosting
+                and ready to scale
             </>
         }
         text="Isolation for every account, a command behind every click, and one panel for all your servers."

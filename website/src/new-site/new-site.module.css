@@ -56,20 +56,37 @@
     mask-image: linear-gradient(180deg, var(--np-000) 0%, var(--np-000) 55%, transparent 100%);
 }
 
-/* density wave: a soft band of full-strength lines that travels left -> right -> left */
+/* hero line sweep: lines sit dim, a bright band runs left -> right -> left over them
+   (same idea as the accordion progress line) */
 .density {
     position: absolute;
     inset: 0;
-    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, var(--np-000) 40%, var(--np-000) 60%, rgba(0,0,0,0.35) 100%);
-    mask-image: linear-gradient(90deg, rgba(0,0,0,0.35) 0%, var(--np-000) 40%, var(--np-000) 60%, rgba(0,0,0,0.35) 100%);
-    -webkit-mask-size: 250% 100%;
-    mask-size: 250% 100%;
-    animation: density 9s ease-in-out infinite alternate;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.4) 44%, #000 50%, rgba(0,0,0,0.4) 56%, rgba(0,0,0,0.4) 100%);
+    mask-image: linear-gradient(90deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0.4) 44%, #000 50%, rgba(0,0,0,0.4) 56%, rgba(0,0,0,0.4) 100%);
+    -webkit-mask-size: 200% 100%;
+    mask-size: 200% 100%;
+    animation: density 7s ease-in-out infinite alternate;
+}
+
+/* lines inside the sweep are drawn brighter, the mask keeps them dim outside the band */
+.density .stripes,
+.density .mark {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        var(--np-line-hi) 0px,
+        var(--np-line-hi) 1px,
+        transparent 1px,
+        transparent 6px
+    );
 }
 
 @keyframes density {
     from { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
     to { -webkit-mask-position: 0% 0; mask-position: 0% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .density { animation: none; -webkit-mask-position: 50% 0; mask-position: 50% 0; }
 }
 
 /* torn slices drift sideways and back */
@@ -445,4 +462,51 @@
 :global(html[data-theme="light"]) .logo svg,
 :global(html[data-theme="light"]) .logo img {
     filter: brightness(0);
+}
+
+/* blog post body: a bit larger text, headings clear the sticky header when jumped to */
+.post {
+    font-size: 17px;
+    line-height: 30px;
+}
+.post > :first-child {
+    margin-top: 0;
+}
+.post h2 {
+    margin-top: 56px;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    scroll-margin-top: 96px;
+}
+.post h3 {
+    font-size: 21px;
+    line-height: 29px;
+    font-weight: 500;
+    scroll-margin-top: 96px;
+}
+.post img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--np-1c1c1c);
+}
+.post :global(.admonition),
+.post :global(.theme-admonition) {
+    margin: 0 0 24px;
+}
+
+/* blog sales card: dots running towards OpenPanel */
+.hop {
+    animation: hop 1.2s ease-in-out infinite;
+}
+@keyframes hop {
+    0%, 100% { opacity: 0.25; transform: translateX(0); }
+    40% { opacity: 1; transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hop { animation: none; }
 }

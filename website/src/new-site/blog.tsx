@@ -1,0 +1,314 @@
+import React from "react";
+import Link from "@docusaurus/Link";
+import clsx from "clsx";
+import { useBlogPost } from "@docusaurus/plugin-content-blog/client";
+import { blogPostContainerID } from "@docusaurus/utils-common";
+import MDXContent from "@theme/MDXContent";
+import { usePluginData } from "@docusaurus/useGlobalData";
+
+import { CommonLayout } from "@site/src/refine-theme/common-layout";
+import { Container, FinalCta, Footer, Header, I, Ico, ogImageFor } from "./ui";
+import s from "./new-site.module.css";
+import { SideBanner } from "./blog-banners";
+
+// Blog list, tag pages and the post page in the new-site style. Covers are the
+// og:images that plugins/og-images.js draws for every post, unless a post sets `image:`.
+
+type PostMeta = {
+    permalink: string;
+    title: string;
+    description?: string;
+    date: string | Date;
+    readingTime?: number;
+    frontMatter?: { image?: string; is_featured?: boolean };
+    tags?: { label: string; permalink: string }[];
+    authors?: { name?: string; imageURL?: string; title?: string }[];
+};
+
+export const postCover = (m: Pick<PostMeta, "permalink" | "frontMatter">) => m.frontMatter?.image ?? ogImageFor(m.permalink);
+
+const fmtDate = (d: string | Date) =>
+    new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+const Meta = ({ m, className }: { m: PostMeta; className?: string }) => (
+    <div className={clsx("flex items-center gap-2 text-[13px] text-[color:var(--np-8a8a8a)]", className)}>
+        <time dateTime={new Date(m.date).toISOString()}>{fmtDate(m.date)}</time>
+        {m.readingTime ? (
+            <>
+                <span className="w-[3px] h-[3px] rounded-full bg-[color:var(--np-4a4a4a)]" />
+                <span>{Math.max(1, Math.round(m.readingTime))} min read</span>
+            </>
+        ) : null}
+    </div>
+);
+
+const Cover = ({ m, className, eager }: { m: PostMeta; className?: string; eager?: boolean }) => (
+    <div className={clsx("overflow-hidden rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)]", className)}>
+        <img
+            src={postCover(m)}
+            alt=""
+            width={1200}
+            height={630}
+            loading={eager ? "eager" : "lazy"}
+            className="block w-full aspect-[1200/630] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+        />
+    </div>
+);
+
+export const PostCard = ({ m }: { m: PostMeta }) => (
+    <Link to={m.permalink} className="group flex flex-col !no-underline">
+        <Cover m={m} />
+        <Meta m={m} className="mt-5" />
+        <h3 className="mt-2 mb-0 text-[19px] leading-[26px] font-medium tracking-[-0.01em] text-[color:var(--np-ededed)] group-hover:underline decoration-[color:var(--np-4a4a4a)] underline-offset-4">
+            {m.title}
+        </h3>
+        {m.description && (
+            <p className="mt-2 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-8a8a8a)] line-clamp-2">{m.description}</p>
+        )}
+    </Link>
+);
+
+const FeaturedCard = ({ m }: { m: PostMeta }) => (
+    <Link to={m.permalink} className="group grid gap-8 landing-lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] landing-lg:gap-14 items-center !no-underline">
+        <Cover m={m} eager />
+        <div>
+            <span className="inline-flex rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">Latest</span>
+            <h2 className={clsx(s.display, "mt-5 mb-0 text-[32px] landing-sm:text-[40px] leading-[1.08] group-hover:underline decoration-[color:var(--np-4a4a4a)] underline-offset-[6px] decoration-2")}>
+                {m.title}
+            </h2>
+            {m.description && <p className="mt-5 mb-0 text-[16px] leading-[27px] text-[color:var(--np-a1a1a1)] line-clamp-4">{m.description}</p>}
+            <Meta m={m} className="mt-6" />
+        </div>
+    </Link>
+);
+
+// header, page and footer of the new site, without PageShell's <title>: the blog sets its own metadata
+const Frame = ({ children, trackProgress }: { children: React.ReactNode; trackProgress?: boolean }) => (
+    <CommonLayout>
+        <div className={s.page}>
+            <Header trackProgress={trackProgress} />
+            {children}
+            <FinalCta />
+            <Footer />
+        </div>
+    </CommonLayout>
+);
+
+type ListItem = { content: { metadata: PostMeta } };
+
+export const BlogListView = ({
+    items,
+    title = "Blog",
+    text = "Guides, release notes and how-tos for running a hosting business on OpenPanel.",
+    crumb,
+    featureFirst = true,
+}: {
+    items: ListItem[];
+    title?: React.ReactNode;
+    text?: React.ReactNode;
+    crumb?: React.ReactNode;
+    featureFirst?: boolean;
+}) => {
+    const posts = items.map((i) => i.content.metadata);
+    // the newest post marked is_featured leads the page, otherwise the newest post
+    const lead = featureFirst ? posts.find((p) => p.frontMatter?.is_featured) ?? posts[0] : undefined;
+    const rest = posts.filter((p) => p !== lead);
+
+    return (
+        <Frame>
+            <Container className="pt-20 landing-lg:pt-28">
+                {crumb && <div className="mb-5 text-[14px] text-[color:var(--np-8a8a8a)]">{crumb}</div>}
+                <h1 className={clsx(s.display, "m-0 text-[48px] landing-sm:text-[72px]")}>{title}</h1>
+                <p className="mt-5 mb-0 text-[17px] leading-[28px] text-[color:var(--np-a1a1a1)]">{text}</p>
+            </Container>
+            {lead && (
+                <Container className="pt-14 landing-lg:pt-20">
+                    <FeaturedCard m={lead} />
+                </Container>
+            )}
+            <Container className="pt-16 landing-lg:pt-24 pb-28">
+                <div className="grid gap-x-8 gap-y-14 landing-sm:grid-cols-2 landing-lg:grid-cols-3 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] pt-14">
+                    {rest.map((m) => (
+                        <PostCard key={m.permalink} m={m} />
+                    ))}
+                </div>
+            </Container>
+        </Frame>
+    );
+};
+
+type Toc = { value: string; id: string; level: number }[];
+
+// "On this page": the h2/h3 list of the post, the section in view is highlighted
+const PostToc = ({ toc }: { toc: Toc }) => {
+    const items = toc.filter((t) => t.level <= 3);
+    const [active, setActive] = React.useState<string | null>(null);
+
+    React.useEffect(() => {
+        const hs = items.map((t) => document.getElementById(t.id)).filter(Boolean) as HTMLElement[];
+        if (!hs.length) return;
+        const onScroll = () => {
+            const line = window.innerHeight / 3;
+            let current = hs[0].id;
+            for (const h of hs) if (h.getBoundingClientRect().top <= line) current = h.id;
+            setActive(current);
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
+    }, [toc]);
+
+    if (!items.length) return null;
+    return (
+        <nav aria-label="On this page">
+            <div className="text-[13px] text-[color:var(--np-6b6b6b)] mb-5">On this page</div>
+            <ul className="list-none m-0 p-0 flex flex-col gap-3.5">
+                {items.map((t) => (
+                    <li key={t.id} className={t.level === 3 ? "pl-3" : undefined}>
+                        <a
+                            href={`#${t.id}`}
+                            className={clsx(
+                                "block text-[13.5px] leading-[19px] !no-underline transition-colors",
+                                active === t.id ? "!text-[color:var(--np-ededed)]" : "!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)]",
+                            )}
+                            // headings can hold markup (code, links), the toc value is html
+                            dangerouslySetInnerHTML={{ __html: t.value }}
+                        />
+                    </li>
+                ))}
+            </ul>
+        </nav>
+    );
+};
+
+const Share = ({ url, title }: { url: string; title: string }) => {
+    const u = encodeURIComponent(url);
+    const t = encodeURIComponent(title);
+    const links = [
+        { label: "X", href: `https://x.com/intent/post?url=${u}&text=${t}` },
+        { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
+        { label: "Reddit", href: `https://www.reddit.com/submit?url=${u}&title=${t}` },
+    ];
+    return (
+        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+            <span className="text-[color:var(--np-6b6b6b)] mr-1">Share</span>
+            {links.map((l) => (
+                <a
+                    key={l.label}
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full border border-solid border-[color:var(--np-262626)] px-3 py-1 !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] hover:border-[color:var(--np-444)] !no-underline transition-colors"
+                >
+                    {l.label}
+                </a>
+            ))}
+        </div>
+    );
+};
+
+export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
+    const { metadata, toc } = useBlogPost() as unknown as { metadata: PostMeta & { frontMatter: Record<string, any> }; toc: Toc };
+    const { relatedByPermalink } = usePluginData("openpanel-related-posts-plugin") as {
+        relatedByPermalink: Record<string, PostMeta[]>;
+    };
+    const related = (relatedByPermalink[metadata.permalink] ?? []).slice(0, 3);
+    const author = metadata.authors?.[0];
+    const showToc = !metadata.frontMatter.hide_table_of_contents && toc.length > 1;
+    const url = `https://openpanel.com${metadata.permalink}`;
+
+    return (
+        <Frame trackProgress>
+            {/* modal turned off for now, BlogModal in blog-banners.tsx is ready to be put back here */}
+            {/* <BlogModal /> */}
+            <article>
+                <Container className="pt-16 landing-lg:pt-24">
+                    <div className="max-w-[860px]">
+                        <div className="flex items-center gap-2 text-[14px]">
+                            <Link to="/blog" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                                Blog
+                            </Link>
+                            {metadata.tags?.[0] && (
+                                <>
+                                    <span className="text-[color:var(--np-4a4a4a)]">/</span>
+                                    <Link to={metadata.tags[0].permalink} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                                        {metadata.tags[0].label}
+                                    </Link>
+                                </>
+                            )}
+                        </div>
+                        <h1 className={clsx(s.display, "mt-6 mb-0 text-[36px] landing-sm:text-[52px] leading-[1.06]")} itemProp="headline">
+                            {metadata.title}
+                        </h1>
+                        {metadata.description && (
+                            <p className="mt-6 mb-0 text-[18px] leading-[30px] text-[color:var(--np-a1a1a1)]">{metadata.description}</p>
+                        )}
+                        <div className="mt-8 pb-8 flex flex-wrap items-center justify-between gap-4 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                            <div className="flex items-center gap-3">
+                                {author?.imageURL && <img src={author.imageURL} alt="" className="w-9 h-9 rounded-full object-cover" />}
+                                <div>
+                                    {author?.name && <div className="text-[14px] text-[color:var(--np-ededed)]">{author.name}</div>}
+                                    <Meta m={metadata} className="mt-0.5" />
+                                </div>
+                            </div>
+                            <Share url={url} title={metadata.title} />
+                        </div>
+                    </div>
+                </Container>
+
+                <Container className="pt-12 landing-lg:pt-16 pb-24 landing-lg:grid landing-lg:grid-cols-[minmax(0,760px)_minmax(0,1fr)] landing-lg:gap-20">
+                    <div className="min-w-0">
+                        <div id={blogPostContainerID} className={clsx("markdown", s.prose, s.post)} itemProp="articleBody">
+                            <MDXContent>{children}</MDXContent>
+                        </div>
+                    </div>
+                    {/* right column: "On this page", then the sales banner under it */}
+                    <aside className="hidden landing-lg:block">
+                        <div className="sticky top-28 flex flex-col gap-10">
+                            {showToc && (
+                                <div className="max-h-[calc(100vh-560px)] min-h-[120px] overflow-y-auto pr-2">
+                                    <PostToc toc={toc} />
+                                </div>
+                            )}
+                            <SideBanner />
+                        </div>
+                    </aside>
+                </Container>
+
+                {metadata.tags && metadata.tags.length > 0 && (
+                    <Container className="pb-20">
+                        <div className="max-w-[760px] flex flex-wrap gap-2 pt-8 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
+                            {metadata.tags.map((t) => (
+                                <Link
+                                    key={t.permalink}
+                                    to={t.permalink}
+                                    className="rounded-full border border-solid border-[color:var(--np-262626)] px-3 py-1 text-[12.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] !no-underline"
+                                >
+                                    {t.label}
+                                </Link>
+                            ))}
+                        </div>
+                    </Container>
+                )}
+            </article>
+
+            {related.length > 0 && (
+                <section className="pb-28">
+                    <Container>
+                        <div className="flex items-end justify-between gap-6 mb-12">
+                            <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>Keep reading</h2>
+                            <Link to="/blog" className="text-[14px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] !no-underline inline-flex items-center gap-1">
+                                All posts <Ico d={I.right} className="w-4 h-4" />
+                            </Link>
+                        </div>
+                        <div className="grid gap-x-8 gap-y-14 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
+                            {related.map((m) => (
+                                <PostCard key={m.permalink} m={m} />
+                            ))}
+                        </div>
+                    </Container>
+                </section>
+            )}
+        </Frame>
+    );
+};

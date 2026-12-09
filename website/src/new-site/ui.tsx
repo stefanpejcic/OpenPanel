@@ -3,6 +3,7 @@ import { CommonThemeToggle } from "@site/src/refine-theme/common-theme-toggle";
 import React, { useEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
+import { useLocation } from "@docusaurus/router";
 import clsx from "clsx";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
@@ -917,7 +918,6 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                         ))}
                     </div>
                     {/* dark / light switch, dark is the default */}
-                    <CommonThemeToggle className="mt-6 !w-9 !h-9" />
                     <StatusBadge className="mt-6" />
                 </div>
                 {FOOTER.map((col) => (
@@ -937,7 +937,8 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                 ))}
             </Container>
             <Container>
-                <div className="flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 pt-6 pb-10 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
+                {/* three columns on desktop: legal links, theme switch in the middle, copyright */}
+                <div className="flex flex-col landing-md:grid landing-md:grid-cols-[1fr_auto_1fr] landing-md:items-center gap-4 pt-6 pb-10 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
                         {secondaryMenuItems.map((m) => (
                             <a key={m.label} href={m.href} className="text-[12px] !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)] transition-colors">
@@ -945,7 +946,8 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                             </a>
                         ))}
                     </div>
-                    <span className="text-[12px] text-[color:var(--np-8a8a8a)] inline-flex items-center gap-1">
+                    <CommonThemeToggle className="!w-8 !h-8 shrink-0 order-last landing-md:order-none" />
+                    <span className="text-[12px] text-[color:var(--np-8a8a8a)] inline-flex items-center gap-1 landing-md:justify-self-end">
                         © 2023 - {new Date().getFullYear()} OpenPanel, LLC · made with
                         <HeartOutlinedIcon className="text-[#e5484d] inline w-3.5 h-3.5" />
                         in Serbia
@@ -1320,10 +1322,13 @@ export const StatRow = ({ items }: { items: { value: React.ReactNode; label: str
 /* page shell: layout + header + footer for every new-site page        */
 /* ================================================================== */
 
+// Keep in sync with permalinkToOgImagePath() in plugins/og-images.js
+export const ogImageFor = (permalink: string) => `/img/og${permalink.replace(/\/+$/, "") || "/index"}.png`;
+
 export const PageShell = ({
     title,
     description,
-    image = "/img/og/index.png",
+    image,
     activePage = "index",
     children,
     tryIt = true,
@@ -1334,8 +1339,11 @@ export const PageShell = ({
     activePage?: string;
     children: React.ReactNode;
     tryIt?: boolean;
-}) => (
-    <CommonLayout description={description} image={image}>
+}) => {
+    // pages without their own image get the one generated for their route
+    const { pathname } = useLocation();
+    return (
+    <CommonLayout description={description} image={image ?? ogImageFor(pathname)}>
         <Head>
             <html data-active-page={activePage} />
             <title>{title}</title>
@@ -1351,4 +1359,5 @@ export const PageShell = ({
             <Footer />
         </div>
     </CommonLayout>
-);
+    );
+};

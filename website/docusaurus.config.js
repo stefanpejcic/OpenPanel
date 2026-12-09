@@ -20,6 +20,8 @@ const siteConfig = {
     projectName: "openpanel",
     organizationName: "stefanpejcic",
     trailingSlash: true,
+    // new localStorage namespace for the redesign: theme choices saved on the old site are ignored, everyone starts in dark
+    storage: { type: "localStorage", namespace: "np2" },
     favicon: "img/favicon.svg",
     scripts: [
       'https://platform.twitter.com/widgets.js',

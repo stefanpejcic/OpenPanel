@@ -1,6 +1,11 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 
+// Generates the social preview (og:image) for every docs page, blog post and site page
+// into static/img/og/<permalink>.png at build time. Blog posts use the same image as their
+// cover on /blog and on the post page, so a new post needs no image of its own.
+// A page with `image:` in its front matter keeps that image.
+
 const fs = require("fs-extra");
 const path = require("path");
 const crypto = require("crypto");
@@ -9,16 +14,26 @@ const { Resvg } = require("@resvg/resvg-js");
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
-const BACKGROUND_COLOR = "#0B0F17";
-const ACCENT_COLOR = "#1890FF";
-const MUTED_COLOR = "#9AA4B2";
-const SITE_URL = "https://openpanel.com";
+const SITE_HOST = "openpanel.com";
+// bump when the design changes, so every cached image is drawn again
+const DESIGN = "np2-1";
+
+// new-site colours (dark theme)
+const C = {
+    bg: "#000000",
+    text: "#ededed",
+    muted: "#8a8a8a",
+    faint: "#6b6b6b",
+    pillBg: "#0a0a0a",
+    pillBorder: "#333333",
+};
 
 // static/icons/openpanel_logo.svg, viewBox "0 0 213 215"
 const LOGO_PATH =
     "M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z";
 
-// Keep in sync with permalinkToOgImagePath() in src/theme/DocItem/Metadata/index.js
+// Keep in sync with permalinkToOgImagePath() in src/theme/DocItem/Metadata/index.js,
+// src/new-site/ui.tsx (PageShell) and src/new-site/blog.tsx
 function permalinkToOgImagePath(permalink) {
     const clean = permalink.replace(/\/+$/, "") || "/index";
     return `/img/og${clean}.png`;
@@ -228,233 +243,207 @@ const SITE_PAGES = [
     },
 ];
 
-// Background screenshot for docs pages, keyed by permalink section. Sections
-// not listed here (changelog, articles, the docs root, ...) keep the plain
-// background, unchanged.
-function docBackgroundFilename(permalink) {
-    if (/\/panel\//.test(permalink)) {
-        return "openpanel_screenshot.png";
-    }
-    if (/\/admin\//.test(permalink)) {
-        return "openadmin_screenshot.png";
-    }
-    return undefined;
+// pages added with the redesign
+SITE_PAGES.push(
+    {
+        permalink: "/pricing/",
+        title: "OpenPanel Pricing | Community free, Enterprise €14.95 per server",
+        description:
+            "OpenPanel Community is free forever for up to 3 users. Enterprise is €14.95 per server per month, or €149.50 per year, with unlimited accounts.",
+    },
+    {
+        permalink: "/blog/",
+        title: "Blog | OpenPanel",
+        description:
+            "Guides, release notes and how-tos for running a hosting business on OpenPanel.",
+    },
+);
+
+// What the image says for a site page when its <title> doesn't read well as a headline:
+// the page's own hero heading, and the pill above it.
+const PAGE_OG = {
+    "/": { label: "Hosting control panel", heading: "Container-based hosting panel" },
+    "/enterprise/": { label: "Enterprise Edition", heading: "OpenPanel Enterprise, built for hosting businesses" },
+    "/community/": { label: "Community Edition", heading: "OpenPanel, the free control panel for your own server" },
+    "/pricing/": { label: "Pricing", heading: "Community is free. Enterprise is €14.95 per server." },
+    "/cpanel-alternative/": { label: "Compare", heading: "OpenPanel, the fixed-price cPanel alternative" },
+    "/plesk-alternative/": { label: "Compare", heading: "OpenPanel, the all-included Plesk alternative" },
+    "/directadmin-alternative/": { label: "Compare", heading: "OpenPanel, the isolated DirectAdmin alternative" },
+    "/cyberpanel-alternative/": { label: "Compare", heading: "OpenPanel, the production-ready CyberPanel alternative" },
+    "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the lighter Enhance alternative" },
+    "/about/": { label: "Company", heading: "About OpenPanel" },
+    "/LICENSE/": { label: "Legal", heading: "License" },
+    "/privacy-policy/": { label: "Legal", heading: "Privacy Policy" },
+    "/refund-policy/": { label: "Legal", heading: "Refund Policy" },
+};
+
+function pageLabel(permalink) {
+    if (permalink.startsWith("/billing/")) return "Billing";
+    if (permalink.startsWith("/solutions/")) return "Solutions";
+    if (permalink.startsWith("/calculator/")) return "Tools";
+    return "OpenPanel";
+}
+
+function docLabel(permalink) {
+    if (permalink.startsWith("/docs/admin/")) return "Docs · OpenAdmin";
+    if (permalink.startsWith("/docs/panel/")) return "Docs · OpenPanel";
+    if (permalink.startsWith("/docs/changelog/")) return "Changelog";
+    if (permalink.startsWith("/docs/articles/")) return "Guides";
+    if (permalink.startsWith("/docs/api/")) return "Docs · REST API";
+    if (permalink.includes("/opencli")) return "Docs · OpenCLI";
+    return "Docs";
+}
+
+// "Support | OpenPanel" -> "Support"; "OpenPanel | Next ..." keeps the second half
+function headline(title) {
+    const parts = title.split("|").map((p) => p.trim()).filter(Boolean);
+    if (parts.length < 2) return title.trim();
+    const rest = parts.filter((p) => !/^OpenPanel( Project| Enterprise)?$/.test(p));
+    return (rest.length ? rest : parts).join(" · ");
 }
 
 // Strip emoji/symbol glyphs the Inter font can't render (would show as tofu boxes).
-const EMOJI_PATTERN =
-    /[\u{2190}-\u{2BFF}\u{1F000}-\u{1FFFF}\u{FE0F}\u{200D}]/gu;
+const EMOJI_PATTERN = /[\u{2190}-\u{2BFF}\u{1F000}-\u{1FFFF}\u{FE0F}\u{200D}]/gu;
 
-function truncate(rawText, maxLength) {
-    const text = rawText.replace(EMOJI_PATTERN, "").replace(/\s+/g, " ").trim();
-    if (text.length <= maxLength) {
-        return text;
-    }
-    return `${text.slice(0, maxLength).trimEnd()}…`;
+function clean(rawText, maxLength) {
+    const text = String(rawText || "").replace(EMOJI_PATTERN, "").replace(/\s+/g, " ").trim();
+    return text.length <= maxLength ? text : `${text.slice(0, maxLength).trimEnd()}…`;
 }
 
 let fontsPromise = null;
-
 function loadFonts() {
     if (!fontsPromise) {
-        fontsPromise = Promise.all([
-            fs.readFile(
-                require.resolve(
-                    "@fontsource/inter/files/inter-latin-400-normal.woff",
-                ),
-            ),
-            fs.readFile(
-                require.resolve(
-                    "@fontsource/inter/files/inter-latin-700-normal.woff",
-                ),
-            ),
-        ]).then(([regular, bold]) => [
-            { name: "Inter", data: regular, weight: 400, style: "normal" },
-            { name: "Inter", data: bold, weight: 700, style: "normal" },
-        ]);
+        const file = (w) => fs.readFile(require.resolve(`@fontsource/inter/files/inter-latin-${w}-normal.woff`));
+        fontsPromise = Promise.all([400, 500, 600].map(file)).then((data) =>
+            [400, 500, 600].map((weight, i) => ({ name: "Inter", data: data[i], weight, style: "normal" })),
+        );
     }
     return fontsPromise;
 }
 
-const screenshotPromises = {};
-
-// static/img/<filename>, base64-encoded once per filename and reused across
-// every OG image that shares that background screenshot.
-function loadScreenshotDataUri(siteDir, filename) {
-    if (!screenshotPromises[filename]) {
-        screenshotPromises[filename] = fs
-            .readFile(path.join(siteDir, "static", "img", filename))
-            .then((buf) => `data:image/png;base64,${buf.toString("base64")}`);
-    }
-    return screenshotPromises[filename];
+// The hero's scan-line art, frozen: the OpenPanel mark and a few torn blocks drawn with
+// 1px lines, brighter in a vertical band like the sweep on the site, fading out at the bottom.
+let artUri = null;
+function linesArt() {
+    if (artUri) return artUri;
+    const W = OG_WIDTH;
+    const H = OG_HEIGHT;
+    const k = 640 / 213;
+    let rows = "";
+    for (let y = 0; y < H; y += 6) rows += `<rect x="0" y="${y}" width="${W}" height="1.2"/>`;
+    const blocks = [[640, 470, 150, 40], [1060, 520, 120, 70], [560, 60, 110, 26], [980, 0, 220, 60]];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+<defs>
+<linearGradient id="g" x1="0" x2="${W}" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+<stop offset="0" stop-color="#fff" stop-opacity="0.08"/><stop offset="0.72" stop-color="#fff" stop-opacity="0.34"/><stop offset="0.9" stop-color="#fff" stop-opacity="0.12"/><stop offset="1" stop-color="#fff" stop-opacity="0.08"/>
+</linearGradient>
+<clipPath id="c">
+<path transform="translate(690,30) scale(${k}) translate(0,215) scale(0.1,-0.1)" d="${LOGO_PATH}"/>
+${blocks.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`).join("")}
+</clipPath>
+<linearGradient id="f" x1="0" x2="0" y1="0" y2="1"><stop offset="0.55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="m"><rect width="${W}" height="${H}" fill="url(#f)"/></mask>
+</defs>
+<g clip-path="url(#c)" mask="url(#m)" fill="url(#g)">${rows}</g>
+</svg>`;
+    artUri = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+    return artUri;
 }
 
-async function renderOgImage(title, description, permalink, backgroundImageDataUri) {
-    const fonts = await loadFonts();
-    const logoFill = backgroundImageDataUri ? "#FFFFFF" : ACCENT_COLOR;
-    const pageUrl = `${SITE_URL}${permalink}`;
+const el = (type, style, children, extra = {}) => ({ type, props: { style, children, ...extra } });
 
+async function renderOgImage({ label, title, description, footer }) {
+    const fonts = await loadFonts();
+    const size = title.length <= 28 ? 72 : title.length <= 60 ? 62 : 52;
     const svg = await satori(
-        {
-            type: "div",
-            props: {
-                style: {
-                    position: "relative",
-                    height: "100%",
-                    width: "100%",
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    backgroundColor: BACKGROUND_COLOR,
-                    padding: "72px",
-                    fontFamily: "Inter",
-                },
-                children: [
-                    ...(backgroundImageDataUri
-                        ? [
-                              {
-                                  type: "img",
-                                  props: {
-                                      src: backgroundImageDataUri,
-                                      width: OG_WIDTH,
-                                      height: OG_HEIGHT,
-                                      style: {
-                                          position: "absolute",
-                                          top: 0,
-                                          left: 0,
-                                          width: OG_WIDTH,
-                                          height: OG_HEIGHT,
-                                          objectFit: "cover",
-                                          opacity: 0.16,
-                                      },
-                                  },
-                              },
-                          ]
-                        : []),
-                    {
-                        type: "div",
-                        props: {
-                            style: {
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "16px",
-                            },
-                            children: [
-                                {
-                                    type: "svg",
-                                    props: {
-                                        width: 44,
-                                        height: 44,
-                                        viewBox: "0 0 213 215",
-                                        children: {
-                                            type: "path",
-                                            props: {
-                                                d: LOGO_PATH,
-                                                transform:
-                                                    "translate(0,215) scale(0.1,-0.1)",
-                                                fill: logoFill,
-                                            },
-                                        },
-                                    },
-                                },
-                                {
-                                    type: "span",
-                                    props: {
-                                        style: {
-                                            fontSize: 28,
-                                            fontWeight: 700,
-                                            color: "#FFFFFF",
-                                        },
-                                        children: "OpenPanel",
-                                    },
-                                },
-                            ],
-                        },
-                    },
-                    {
-                        type: "div",
-                        props: {
-                            style: { display: "flex", flexDirection: "column" },
-                            children: [
-                                // A "|" in the title (e.g. "OpenPanel Enterprise |
-                                // Next Generation Hosting Panel") breaks onto its
-                                // own line instead of rendering the pipe glyph.
-                                ...title
-                                    .split("|")
-                                    .map((line) => line.trim())
-                                    .filter(Boolean)
-                                    .map((line, index) => ({
-                                        type: "div",
-                                        props: {
-                                            style: {
-                                                display: "-webkit-box",
-                                                WebkitBoxOrient: "vertical",
-                                                WebkitLineClamp: 2,
-                                                textOverflow: "ellipsis",
-                                                overflow: "hidden",
-                                                fontSize: 58,
-                                                fontWeight: 700,
-                                                lineHeight: 1.15,
-                                                color: "#FFFFFF",
-                                                maxWidth: 1000,
-                                                ...(index > 0
-                                                    ? { marginTop: 4 }
-                                                    : {}),
-                                            },
-                                            children: line,
-                                        },
-                                    })),
-                                ...(description
-                                    ? [
-                                          {
-                                              type: "div",
-                                              props: {
-                                                  style: {
-                                                      display: "-webkit-box",
-                                                      WebkitBoxOrient:
-                                                          "vertical",
-                                                      WebkitLineClamp: 3,
-                                                      textOverflow: "ellipsis",
-                                                      overflow: "hidden",
-                                                      marginTop: 20,
-                                                      fontSize: 28,
-                                                      lineHeight: 1.4,
-                                                      color: MUTED_COLOR,
-                                                      maxWidth: 960,
-                                                  },
-                                                  children: description,
-                                              },
-                                          },
-                                      ]
-                                    : []),
-                            ],
-                        },
-                    },
-                    {
-                        type: "div",
-                        props: {
-                            style: {
-                                display: "flex",
-                                fontSize: 22,
-                                color: ACCENT_COLOR,
-                            },
-                            children: pageUrl,
-                        },
-                    },
-                ],
+        el(
+            "div",
+            {
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                background: C.bg,
+                padding: "64px 72px",
+                fontFamily: "Inter",
             },
-        },
+            [
+                el("img", { position: "absolute", left: 0, top: 0, width: OG_WIDTH, height: OG_HEIGHT }, undefined, {
+                    src: linesArt(),
+                    width: OG_WIDTH,
+                    height: OG_HEIGHT,
+                }),
+                el("div", { display: "flex", alignItems: "center", gap: 14 }, [
+                    el(
+                        "svg",
+                        {},
+                        el("path", {}, undefined, { d: LOGO_PATH, transform: "translate(0,215) scale(0.1,-0.1)", fill: C.text }),
+                        { width: 40, height: 40, viewBox: "0 0 213 215" },
+                    ),
+                    el("span", { fontSize: 30, fontWeight: 600, color: C.text, letterSpacing: -0.6 }, "OpenPanel"),
+                ]),
+                el(
+                    "div",
+                    { display: "flex", flexDirection: "column", alignItems: "flex-start" },
+                    [
+                        el(
+                            "div",
+                            {
+                                display: "flex",
+                                fontSize: 18,
+                                fontWeight: 500,
+                                color: C.text,
+                                border: `1px solid ${C.pillBorder}`,
+                                background: C.pillBg,
+                                borderRadius: 999,
+                                padding: "7px 18px",
+                                marginBottom: 26,
+                            },
+                            label,
+                        ),
+                        el(
+                            "div",
+                            {
+                                display: "block",
+                                lineClamp: 3,
+                                fontSize: size,
+                                fontWeight: 600,
+                                lineHeight: 1.06,
+                                letterSpacing: -size * 0.036,
+                                color: C.text,
+                                maxWidth: 840,
+                            },
+                            title,
+                        ),
+                        description
+                            ? el(
+                                  "div",
+                                  { display: "block", lineClamp: 2, marginTop: 22, fontSize: 24, lineHeight: 1.45, color: C.muted, maxWidth: 720 },
+                                  description,
+                              )
+                            : null,
+                    ].filter(Boolean),
+                ),
+                el("div", { display: "flex", fontSize: 19, color: C.faint, letterSpacing: 0.2 }, footer),
+            ],
+        ),
         { width: OG_WIDTH, height: OG_HEIGHT, fonts },
     );
+    return new Resvg(svg, { fitTo: { mode: "width", value: OG_WIDTH } }).render().asPng();
+}
 
-    const resvg = new Resvg(svg, { fitTo: { mode: "width", value: OG_WIDTH } });
-    return resvg.render().asPng();
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function shortDate(date) {
+    const d = new Date(date);
+    return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
 }
 
 async function readCache(cacheFile) {
     try {
         return await fs.readJson(cacheFile);
-    } catch (e) {
+    } catch {
         return {};
     }
 }
@@ -463,105 +452,62 @@ function pluginOgImages(context) {
     return {
         name: "openpanel-plugin-og-images",
         async allContentLoaded({ allContent }) {
-            const docsContent = allContent["docusaurus-plugin-content-docs"];
+            const jobs = [];
 
-            const currentVersion = docsContent?.default.loadedVersions.find(
-                (version) => version.versionName === "current",
+            const docs = allContent["docusaurus-plugin-content-docs"]?.default?.loadedVersions?.find(
+                (v) => v.versionName === "current",
             );
-
-            if (!currentVersion) {
-                return;
+            for (const doc of docs?.docs ?? []) {
+                if (doc.frontMatter?.image) continue; // a manually set image wins
+                jobs.push({
+                    permalink: doc.permalink,
+                    label: docLabel(doc.permalink),
+                    title: clean(doc.title || "OpenPanel Docs", 90),
+                    description: clean(doc.description, 170),
+                    footer: `${SITE_HOST}${doc.permalink}`,
+                });
             }
 
-            const cacheFile = path.join(
-                context.siteDir,
-                "node_modules",
-                ".cache",
-                "og-images.json",
-            );
-
-            const cache = await readCache(cacheFile);
-            const nextCache = {};
-
-            for (const doc of currentVersion.docs) {
-                if (doc.frontMatter?.image) {
-                    // Respect a manually set image, don't generate one.
-                    continue;
-                }
-
-                const title = truncate(doc.title || "OpenPanel Docs", 80);
-                const description = truncate(doc.description ?? "", 160);
-                const imagePath = permalinkToOgImagePath(doc.permalink);
-                const outputFile = path.join(
-                    context.siteDir,
-                    "static",
-                    imagePath,
-                );
-                const backgroundFilename = docBackgroundFilename(doc.permalink);
-                const hash = crypto
-                    .createHash("sha1")
-                    .update(`${title} ${description} ${backgroundFilename ?? ""}`)
-                    .digest("hex");
-
-                nextCache[imagePath] = hash;
-
-                if (
-                    cache[imagePath] === hash &&
-                    (await fs.pathExists(outputFile))
-                ) {
-                    continue;
-                }
-
-                const backgroundDataUri = backgroundFilename
-                    ? await loadScreenshotDataUri(
-                          context.siteDir,
-                          backgroundFilename,
-                      )
-                    : undefined;
-
-                const png = await renderOgImage(
-                    title,
-                    description,
-                    doc.permalink,
-                    backgroundDataUri,
-                );
-                await fs.ensureDir(path.dirname(outputFile));
-                await fs.writeFile(outputFile, png);
+            const blog = allContent["docusaurus-plugin-content-blog"]?.default;
+            for (const post of blog?.blogPosts ?? []) {
+                const m = post.metadata;
+                if (m.frontMatter?.image) continue;
+                const minutes = m.readingTime ? ` · ${Math.max(1, Math.round(m.readingTime))} min read` : "";
+                jobs.push({
+                    permalink: m.permalink,
+                    label: "Blog",
+                    title: clean(m.title, 110),
+                    description: clean(m.description, 170),
+                    footer: `${SITE_HOST}/blog · ${shortDate(m.date)}${minutes}`,
+                });
             }
 
             for (const page of SITE_PAGES) {
-                const title = truncate(page.title, 80);
-                const description = truncate(page.description, 160);
-                const imagePath = permalinkToOgImagePath(page.permalink);
-                const outputFile = path.join(
-                    context.siteDir,
-                    "static",
-                    imagePath,
-                );
+                const og = PAGE_OG[page.permalink] ?? {};
+                jobs.push({
+                    permalink: page.permalink,
+                    label: og.label ?? pageLabel(page.permalink),
+                    title: clean(og.heading ?? headline(page.title), 90),
+                    description: clean(page.description, 170),
+                    footer: `${SITE_HOST}${page.permalink}`,
+                });
+            }
+
+            const cacheFile = path.join(context.siteDir, "node_modules", ".cache", "og-images.json");
+            const cache = await readCache(cacheFile);
+            const nextCache = {};
+
+            for (const job of jobs) {
+                const imagePath = permalinkToOgImagePath(job.permalink);
+                const outputFile = path.join(context.siteDir, "static", imagePath);
                 const hash = crypto
                     .createHash("sha1")
-                    .update(`${title} ${description} screenshot-bg`)
+                    .update([DESIGN, job.label, job.title, job.description, job.footer].join("\n"))
                     .digest("hex");
-
                 nextCache[imagePath] = hash;
+                if (cache[imagePath] === hash && (await fs.pathExists(outputFile))) continue;
 
-                if (
-                    cache[imagePath] === hash &&
-                    (await fs.pathExists(outputFile))
-                ) {
-                    continue;
-                }
-
-                const screenshotDataUri = await loadScreenshotDataUri(
-                    context.siteDir,
-                    "openpanel_screenshot.png",
-                );
-                const png = await renderOgImage(
-                    title,
-                    description,
-                    page.permalink,
-                    screenshotDataUri,
-                );
+                const png = await renderOgImage(job);
                 await fs.ensureDir(path.dirname(outputFile));
                 await fs.writeFile(outputFile, png);
             }
