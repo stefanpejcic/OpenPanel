@@ -74,6 +74,7 @@ export const FOOTER = [
             ["Features", "/features"],
             ["Enterprise", "/enterprise"],
             ["Multi-server", "/clustering"],
+            ["Security", "/security/"],
             ["Compare editions", "/pricing/#compare"],
             ["NOC pricing", "/licenses-for-partners"],
         ],
@@ -103,6 +104,7 @@ export const FOOTER = [
         links: [
             ["About", "/about"],
             ["Blog", "/blog"],
+            ["Transparency", "/transparency/"],
             ["Statistics", "/statistics"],
             ["Partners", "/hosting-providers"],
             ["Support", "/support"],
@@ -372,6 +374,8 @@ const NI = {
     changelog: "M4 6h9 M4 12h5 M4 18h5 M17 11a5 5 0 1 0 0 10a5 5 0 0 0 0-10z M17 14v2l1.5 1",
     roadmap: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
     support: "M4 14v-2a8 8 0 0 1 16 0v2 M4 14h3v5H5a1 1 0 0 1-1-1z M20 14h-3v5h2a1 1 0 0 0 1-1z",
+    security: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4",
+    transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
 };
 type NavItem =
     | { label: string; to: string }
@@ -385,6 +389,7 @@ export const NAV: NavItem[] = [
         items: [
             { label: "Features", icon: NI.features, to: "/features/", desc: "Everything that's included, feature by feature." },
             { label: "AI & MCP server", icon: NI.ai, to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
+            { label: "Security", icon: NI.security, to: "/security/", desc: "Ten layers of protection, built in." },
             { label: "Multi-Server", icon: NI.servers, to: "/clustering/", badge: "Enterprise", desc: "Manage all your servers from one OpenAdmin." },
             { label: "Community Edition", icon: NI.community, to: "/community/", desc: "The free hosting panel for your own VPS." },
             { label: "Mobile App", icon: NI.mobile, to: "/mobile/", desc: "Manage your servers from your phone." },
@@ -438,6 +443,7 @@ export const NAV: NavItem[] = [
             { label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
             { label: "Changelog", icon: NI.changelog, to: "/docs/changelog/intro/", desc: "Every release, documented as it ships." },
             { label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
+            { label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
             { label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
         ],
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },

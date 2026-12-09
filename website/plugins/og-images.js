@@ -246,6 +246,18 @@ const SITE_PAGES = [
 // pages added with the redesign
 SITE_PAGES.push(
     {
+        permalink: "/security/",
+        title: "Security | OpenPanel",
+        description:
+            "Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, an activity log and encrypted backups.",
+    },
+    {
+        permalink: "/transparency/",
+        title: "Transparency | OpenPanel",
+        description:
+            "Public code in separate repositories, public builds on GitHub Actions, Trivy scans, daily install tests on every OS and Playwright tests on every release.",
+    },
+    {
         permalink: "/pricing/",
         title: "OpenPanel Pricing | Community free, Enterprise €14.95 per server",
         description:
@@ -272,6 +284,8 @@ const PAGE_OG = {
     "/cyberpanel-alternative/": { label: "Compare", heading: "OpenPanel, the production-ready CyberPanel alternative" },
     "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the lighter Enhance alternative" },
     "/about/": { label: "Company", heading: "About OpenPanel" },
+    "/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
+    "/transparency/": { label: "Transparency", heading: "Built in the open, tested every day" },
     "/LICENSE/": { label: "Legal", heading: "License" },
     "/privacy-policy/": { label: "Legal", heading: "Privacy Policy" },
     "/refund-policy/": { label: "Legal", heading: "Refund Policy" },
