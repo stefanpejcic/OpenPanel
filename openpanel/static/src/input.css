@@ -226,7 +226,7 @@
 
   /* thin gray scrollbars everywhere, color inherits down from html */
   html { scrollbar-color: var(--color-gray-300) transparent; }
-  html.dark { scrollbar-color: var(--color-gray-700) transparent; }
+  .dark { scrollbar-color: var(--color-gray-700) transparent; }
   * { scrollbar-width: thin; }
 }
 
