@@ -252,6 +252,11 @@ SITE_PAGES.push(
             "Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log.",
     },
     {
+        permalink: "/changelog/",
+        title: "Changelog | OpenPanel",
+        description: "Every OpenPanel release: what's new, security fixes, bug fixes and polish, version by version, with what's in progress for the next update.",
+    },
+    {
         permalink: "/transparency/",
         title: "Transparency | OpenPanel",
         description:
@@ -285,6 +290,7 @@ const PAGE_OG = {
     "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the lighter Enhance alternative" },
     "/about/": { label: "Company", heading: "About OpenPanel" },
     "/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
+    "/changelog/": { label: "Changelog", heading: "What's new in OpenPanel" },
     "/transparency/": { label: "Transparency", heading: "Built in the open, tested every day" },
     "/LICENSE/": { label: "Legal", heading: "License" },
     "/privacy-policy/": { label: "Legal", heading: "Privacy Policy" },

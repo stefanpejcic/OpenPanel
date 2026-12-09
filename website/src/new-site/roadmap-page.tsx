@@ -30,7 +30,7 @@ export default function RoadmapPage() {
                     Suggest an idea
                     <ExtArrow to={NEW_IDEA_URL} className="!text-current opacity-60" />
                 </PrimaryBtn>
-                <SecondaryBtn to="/docs/changelog/intro/">Changelog</SecondaryBtn>
+                <SecondaryBtn to="/changelog/">Changelog</SecondaryBtn>
             </InnerHero>
 
             {inProgress.length > 0 && (
@@ -85,7 +85,7 @@ export default function RoadmapPage() {
                 title="Recently shipped"
                 text={
                     <>
-                        The biggest changes from the last releases, see the <Link to="/docs/changelog/intro/">changelog</Link> for everything.
+                        The biggest changes from the last releases, see the <Link to="/changelog/">changelog</Link> for everything.
                     </>
                 }
             >

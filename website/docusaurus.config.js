@@ -223,6 +223,7 @@ const siteConfig = {
             : [["./plugins/related-posts-plugin.js", { relatedCount: 3 }]]),
         "./plugins/clarity.js",
         "./plugins/og-images.js",
+        "./plugins/changelog-data.js",
     ],
     themeConfig: {
         prism: {

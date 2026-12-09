@@ -308,7 +308,7 @@ export default function TransparencyPage() {
                 <PrimaryBtn to={`${GH}/OpenPanel`} newTab>
                     View on GitHub
                 </PrimaryBtn>
-                <SecondaryBtn to="/docs/changelog/intro/">Changelog</SecondaryBtn>
+                <SecondaryBtn to="/changelog/">Changelog</SecondaryBtn>
             </InnerHero>
 
             <section className="pb-20">
@@ -432,7 +432,7 @@ export default function TransparencyPage() {
             >
                 <div className="grid gap-3 landing-md:grid-cols-3">
                     {[
-                        ["Changelog", "Every change that goes into an update, version by version.", "/docs/changelog/intro/"],
+                        ["Changelog", "Every change that goes into an update, version by version.", "/changelog/"],
                         ["Roadmap", "What we're building next and what's planned for later.", "/roadmap/"],
                         ["Under consideration", "Ideas from GitHub Discussions. Submit your own and vote on others.", "/roadmap/"],
                     ].map(([t, d, h]) => (

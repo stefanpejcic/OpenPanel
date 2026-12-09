@@ -97,6 +97,7 @@ export const FOOTER = [
             ["OpenCLI", "/docs/opencli/intro/"],
             ["REST API", "/docs/admin/api/"],
             ["Install", "/install"],
+            ["Changelog", "/changelog/"],
         ],
     },
     {
@@ -441,7 +442,7 @@ export const NAV: NavItem[] = [
         items: [
             { label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
             { label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
-            { label: "Changelog", icon: NI.changelog, to: "/docs/changelog/intro/", desc: "Every release, documented as it ships." },
+            { label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
             { label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
             { label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
             { label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
