@@ -6,16 +6,14 @@ const LOGO_URL = "/img/svg/openpanel_logo.svg";
 
 const VARIANTS = [
     { id: "black", name: "Black", fill: "#000000", bg: "#FFFFFF", note: "On white and light backgrounds" },
-    { id: "white", name: "White", fill: "#FFFFFF", bg: "#14141F", note: "On dark backgrounds and photos" },
-    { id: "blue", name: "Blue", fill: "#0080FF", bg: "#FFFFFF", note: "Brand color on light backgrounds" },
-    { id: "cyan", name: "Cyan", fill: "#47EBEB", bg: "#14141F", note: "Brand color on dark backgrounds" },
+    { id: "white", name: "White", fill: "#FFFFFF", bg: "#000000", note: "On dark backgrounds and photos" },
 ];
 
 const COLORS = [
-    { name: "OpenPanel Blue", hex: "#0080FF", rgb: "0, 128, 255", text: "#FFFFFF" },
-    { name: "Cyan", hex: "#47EBEB", rgb: "71, 235, 235", text: "#14141F" },
-    { name: "Night", hex: "#14141F", rgb: "20, 20, 31", text: "#FFFFFF" },
-    { name: "White", hex: "#FFFFFF", rgb: "255, 255, 255", text: "#14141F" },
+    { name: "Black", hex: "#000000", rgb: "0, 0, 0", text: "#EDEDED" },
+    { name: "Gray", hex: "#A1A1A1", rgb: "161, 161, 161", text: "#000000" },
+    { name: "Off-white", hex: "#EDEDED", rgb: "237, 237, 237", text: "#000000" },
+    { name: "White", hex: "#FFFFFF", rgb: "255, 255, 255", text: "#000000" },
 ];
 
 const SCREENSHOTS = [
@@ -89,7 +87,7 @@ const CopyChip = ({ value }: { value: string }) => {
 
 const Assets: React.FC = () => {
     const [svg, setSvg] = useState("");
-    const [custom, setCustom] = useState("#0080FF");
+    const [custom, setCustom] = useState("#A1A1A1");
 
     useEffect(() => {
         fetch(LOGO_URL)
@@ -140,7 +138,7 @@ const Assets: React.FC = () => {
                             <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Logo</h2>
                             <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">Pick the version that has the most contrast with your background.</p>
                         </div>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
                             {VARIANTS.map((v) => (
                                 <div key={v.id} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden flex flex-col">
                                     <div className="h-40 flex items-center justify-center" style={{ background: v.bg }}>
@@ -169,7 +167,7 @@ const Assets: React.FC = () => {
                             <div className="grid grid-cols-2 gap-3">
                                 {[
                                     { fill: "#000000", bg: "#FFFFFF", id: "black" },
-                                    { fill: "#FFFFFF", bg: "#14141F", id: "white" },
+                                    { fill: "#FFFFFF", bg: "#000000", id: "white" },
                                 ].map((l) => (
                                     <div key={l.id} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden flex flex-col">
                                         <div className="h-24 flex items-center justify-center gap-2 px-3" style={{ background: l.bg }}>
