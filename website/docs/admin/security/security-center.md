@@ -6,8 +6,8 @@ sidebar_position: 0
 
 **Security > Security center** shows every protection on the server on one page: what each one does, whether it's on, what it costs the server and a button to the page where you change it.
 
-![Security center with the summary, filters and protection rows grouped by where they act](/img/openadmin-screenshots/security/security-center.png#gh-light-mode-only)
-![Security center with the summary, filters and protection rows grouped by where they act](/img/openadmin-screenshots/security/security-center_dark.png#gh-dark-mode-only)
+![Security center with the summary, filters and protection rows grouped by where they act](/img/openadmin-screenshots/security/security-center-page.png#gh-light-mode-only)
+![Security center with the summary, filters and protection rows grouped by where they act](/img/openadmin-screenshots/security/security-center-page_dark.png#gh-dark-mode-only)
 
 The top of the page shows how many protections are on, how many need attention and how much memory they use together, measured on this server.
 

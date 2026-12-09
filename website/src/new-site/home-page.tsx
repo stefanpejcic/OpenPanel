@@ -23,6 +23,7 @@ import {
     SecondaryBtn,
     useCopy,
     PageShell,
+    ogImageFor,
 } from "./ui";
 import s from "./new-site.module.css";
 
@@ -70,25 +71,21 @@ const POSTS = [
         date: "Nov 1, 2026",
         title: "Why OpenPanel Still Ships PHP 5.6, and How to Turn It Off",
         to: "/blog/remove-old-php-versions-openpanel",
-        img: "/img/blog/remove_old_php_versions_cover.png",
     },
     {
         date: "Oct 30, 2026",
         title: "Multi-Server in OpenPanel 2.0.20: Manage All Your Servers From One OpenAdmin",
         to: "/blog/multi-server-openpanel",
-        img: "/img/blog/multi_server_cover.png",
     },
     {
         date: "Oct 21, 2026",
         title: "Critical PHP Vulnerabilities: How to Update PHP on Your OpenPanel Server",
         to: "/blog/php-security-update-openpanel",
-        img: "/img/blog/php_security_update_cover.png",
     },
     {
         date: "Oct 15, 2026",
         title: "Is Your Origin IP Leaking Behind Cloudflare?",
         to: "/blog/cloudflare-origin-ip-leak",
-        img: "/img/blog/cloudflare_origin_ip_cover.png",
     },
 ];
 
@@ -454,7 +451,7 @@ const Blog = () => {
                 <Reveal className="mt-12 grid grid-cols-1 landing-lg:grid-cols-[666px_1fr] gap-12">
                     <Link to={main.to} className="group !text-[color:var(--np-ededed)]">
                         <div className="aspect-[666/350] rounded-md overflow-hidden border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)]">
-                            <img src={main.img} alt="" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
+                            <img src={ogImageFor(main.to)} alt="" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
                         </div>
                         <div className="mt-8 flex items-start justify-between gap-6">
                             <div>
@@ -468,7 +465,7 @@ const Blog = () => {
                         {rest.map((p) => (
                             <Link key={p.to} to={p.to} className="group flex items-center gap-5 py-[34px] border-0 border-b border-solid border-[color:var(--np-1c1c1c)] !text-[color:var(--np-ededed)]">
                                 <div className="w-[168px] aspect-[168/88] shrink-0 rounded overflow-hidden border border-solid border-[color:var(--np-1c1c1c)]">
-                                    <img src={p.img} alt="" className="w-full h-full object-cover" />
+                                    <img src={ogImageFor(p.to)} alt="" className="w-full h-full object-cover" />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="text-[13px] text-[color:var(--np-8a8a8a)]">{p.date}</div>
