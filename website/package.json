@@ -107,7 +107,7 @@
     "ora": "^5.4.1",
     "react-docgen-typescript": "^2.2.2",
     "satori": "^0.33.5",
-    "sucrase": "^3.27.0",
+    "sucrase": "^3.35.1",
     "typescript": "^4.4.2"
   },
   "resolutions": {

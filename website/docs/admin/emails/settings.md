@@ -33,8 +33,20 @@ Displays the total number of email accounts currently active on the server. This
 
 - Status - displays current webmail service status
 - Current Software - displays current selected client
-- Select Webmail Client - Choose the webmail client your users will interact with. The service will be restarted to apply any changes made.
-- Set Webmail domain - Configure domain to be used for webmail service. Webmail will be available on this domain and /webmail on every user domain will redirect to this domain.
+- Webmail client - the webmail your users get: **Roundcube** (the default) or **[Golub](https://golubmail.com/)**. Pick one and click **Save client**.
+- Webmail domain - Configure domain to be used for webmail service. Webmail will be available on this domain and /webmail on every user domain will redirect to this domain.
+
+Only one webmail client runs at a time. Both use port 8080 behind the same webmail domain, so switching swaps the webmail container and leaves the mail server running. It takes a few seconds, or a few minutes the first time you pick Golub because its image is pulled then. The choice is kept as `WEBMAIL_CLIENT` in the mail server's env file, so restarting the mail server brings back the same client.
+
+Users open either client from **Emails > Webmail** in OpenPanel without typing a password, and you can open an account's webmail from the [Email accounts](/docs/admin/emails/emails) page the same way.
+
+The same switch from the terminal:
+
+```bash
+opencli email-webmail client golub
+```
+
+See [`opencli email-webmail`](/docs/opencli/email/#webmail).
 
 If webmail isn't running but email accounts exist, a warning links to [Service Status](/docs/admin/services/status) to start it, since users can't read their mail in the browser until then.
 
