@@ -249,7 +249,7 @@ SITE_PAGES.push(
         permalink: "/security/",
         title: "Security | OpenPanel",
         description:
-            "Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, an activity log and encrypted backups.",
+            "Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log.",
     },
     {
         permalink: "/transparency/",

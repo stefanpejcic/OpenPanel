@@ -206,26 +206,23 @@ const WpArt = () => (
     </Panel>
 );
 
-const BackupArt = () => (
-    <Panel title="Backups · john" right={<Pill tone="ok">Encrypted with age</Pill>}>
+const ImagesArt = () => (
+    <Panel title="OpenAdmin · Podman · Images" right={<Pill tone="strong">Scanned with Trivy</Pill>}>
         {[
-            ["Today 03:00", "Files, databases, email", "S3 · eu-central", "ok"],
-            ["Yesterday 03:00", "Files, databases, email", "S3 · eu-central", "ok"],
-            ["2 days ago", "Files, databases, email", "S3 · eu-central", "ok"],
-        ].map(([t, a, d, tone], i) => (
+            ["openpanel/php-fpm:8.4", "Nightly build", "0 fixable", "ok"],
+            ["nginx:latest", "Official", "0 fixable", "ok"],
+            ["mariadb:11", "Official", "2 no fix yet", "warn"],
+            ["custom/redis:7", "Added by admin", "1 critical, fixable", "bad"],
+        ].map(([n, src, v, tone], i) => (
             <Row key={i}>
-                <span className="w-[120px] shrink-0 text-[13px] text-[color:var(--np-d4d4d4)]">{t}</span>
-                <span className="flex-1 min-w-0 truncate text-[13px] text-[color:var(--np-8a8a8a)]">{a}</span>
-                <Mono className="hidden landing-sm:inline !text-[color:var(--np-6b6b6b)]">{d}</Mono>
-                <Pill tone={tone as any}>Restore</Pill>
+                <Mono className="flex-1 min-w-0 truncate">{n}</Mono>
+                <span className="hidden landing-sm:inline w-[110px] shrink-0 text-[12.5px] text-[color:var(--np-8a8a8a)]">{src}</span>
+                <Pill tone={tone as any}>{v}</Pill>
             </Row>
         ))}
         <div className="mt-4 flex flex-wrap gap-1.5">
-            <Pill>S3</Pill>
-            <Pill>SSH</Pill>
-            <Pill>WebDAV</Pill>
-            <Pill>Azure</Pill>
-            <Pill>Dropbox</Pill>
+            <Pill>Check all for vulnerabilities</Pill>
+            <Pill>Check all for updates</Pill>
         </div>
     </Panel>
 );
@@ -330,6 +327,16 @@ const LAYERS: Layer[] = [
         Art: WafArt,
     },
     {
+        id: "images",
+        short: "Trusted images",
+        title: "Know what every container runs",
+        text: "Web servers and databases run on official images by default. PHP runs on our own openpanel/php-fpm images, rebuilt every night with the latest PHP patch release and Debian security updates, and scanned with Trivy. OpenAdmin scans every image on the server for high and critical CVEs, including any image you add yourself.",
+        points: ["Official images by default, add any image you trust", "PHP 5.6 to 8.6 images rebuilt every night", "Trivy scan with fixable CVEs first, update in one click"],
+        edition: "both",
+        docs: { label: "Podman images docs", to: "/docs/admin/services/podman/" },
+        Art: ImagesArt,
+    },
+    {
         id: "isolation",
         short: "Container isolation",
         title: "Every account in its own containers",
@@ -390,17 +397,6 @@ const LAYERS: Layer[] = [
         edition: "both",
         docs: { label: "Activity log docs", to: "/docs/panel/security/account_activity/" },
         Art: AuditArt,
-    },
-    {
-        id: "backups",
-        short: "Backups & restore",
-        title: "When all else fails, roll back",
-        text: "Users schedule their own backups to S3, SSH, WebDAV, Azure or Dropbox, encrypted with GPG or age, and restore files, databases or the whole account themselves. A hacked site is a restore away, not a rebuild.",
-        points: ["Schedule, rotation and what to include, per user", "Encrypted before it leaves the server", "Restore or download any backup from the panel"],
-        edition: "both",
-        note: "Scheduled remote backups are Enterprise, the Backup Wizard for one-click local backups is in both editions.",
-        docs: { label: "Backups docs", to: "/docs/panel/backups/" },
-        Art: BackupArt,
     },
 ];
 
@@ -606,6 +602,8 @@ const PROCESS: [string, string][] = [
 ];
 
 const TABLE: [string, boolean, boolean][] = [
+    ["Trivy vulnerability scan of every image", true, true],
+    ["Nightly rebuilt PHP images", true, true],
     ["Container isolation per account", true, true],
     ["Resource limits per plan and service", true, true],
     ["Sentinel firewall (CSF)", true, true],
@@ -614,14 +612,12 @@ const TABLE: [string, boolean, boolean][] = [
     ["Two-factor login and login history", true, true],
     ["WordPress vulnerability scan, Safe Browsing and integrity check", true, true],
     ["Activity log", true, true],
-    ["Backup Wizard", true, true],
     ["Turn off OpenAdmin", true, true],
     ["CorazaWAF with OWASP rules", false, true],
     ["AI & bot control", false, true],
     ["ClamAV Malware Scanner and quarantine in OpenPanel", false, true],
     ["Passkeys", false, true],
     ["IP Blocker", false, true],
-    ["Scheduled, encrypted remote backups", false, true],
 ];
 
 const Mark = ({ on }: { on: boolean }) =>
@@ -674,7 +670,7 @@ export default function SecurityPage() {
     return (
         <PageShell
             title="Security | OpenPanel"
-            description="Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, an activity log and encrypted backups."
+            description="Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log."
             activePage="security"
         >
             <InnerHero
@@ -686,7 +682,7 @@ export default function SecurityPage() {
                     </>
                 }
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
-                text="Firewall, WAF, container isolation, real-time malware scanning, WordPress checks, login protection and backups come with OpenPanel. Nothing to buy separately, nothing to bolt on."
+                text="Firewall, WAF, container isolation, real-time malware scanning, WordPress checks and login protection come with OpenPanel. Nothing to buy separately, nothing to bolt on."
                 wide="full"
             >
                 <PrimaryBtn to="/trial" event="trial_click_security" conversion>

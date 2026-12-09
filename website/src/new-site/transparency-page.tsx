@@ -67,6 +67,7 @@ const REPOS: { group: string; items: [string, string, string][] }[] = [
         group: "Services, apps and tests",
         items: [
             ["OpenMail", "The mail server stack: docker-mailserver and Roundcube", "OpenMail"],
+            ["php-fpm", "PHP 5.6 to 8.6 images, rebuilt and scanned every night", "php-fpm"],
             ["OpenPanel-FTP", "The vsftpd image for FTP accounts", "OpenPanel-FTP"],
             ["openpanel-mobile-app", "Mobile app for OpenPanel accounts and OpenAdmin servers", "openpanel-mobile-app"],
             ["openpanel-tests", "The Playwright suites run against every release", "openpanel-tests"],
