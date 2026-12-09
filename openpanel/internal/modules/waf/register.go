@@ -29,6 +29,13 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("/server/waf/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleWAFDomain(a, w, r) }))
 	mux.Handle("/server/waf", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleWAFList(a, w, r) }))
 	mux.Handle("POST /server/waf/bulk", requireLogin(func(w http.ResponseWriter, r *http.Request) {
+		// on and off write every conf first and reload caddy once
+		if status := map[string]string{"enable": "On", "disable": "Off"}[web.PeekBulkAction(r)]; status != "" {
+			if act, ok := web.FindBulkAction(wafBulkActions(web.RequestTranslator(a, r)), web.PeekBulkAction(r)); ok {
+				ServeEngineBulk(a, w, r, act.Label, status)
+				return
+			}
+		}
 		web.ServeBulkDispatch(a, mux, w, r, wafBulkActions(web.RequestTranslator(a, r)), func(action, value, domain string) (*web.BulkCall, web.BulkResult) {
 			switch action {
 			case "set_level":
