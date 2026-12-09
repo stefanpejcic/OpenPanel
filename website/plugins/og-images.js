@@ -206,6 +206,12 @@ const SITE_PAGES = [
             "Read the OpenPanel privacy policy to learn what data we collect, how it's used, and how we protect it.",
     },
     {
+        permalink: "/cookie-policy/",
+        title: "Cookie Policy | OpenPanel",
+        description:
+            "Which cookies the OpenPanel website sets, what they are for, how long they last and how to change your choice.",
+    },
+    {
         permalink: "/refund-policy/",
         title: "Refund Policy | OpenPanel",
         description:
@@ -295,6 +301,7 @@ const PAGE_OG = {
     "/LICENSE/": { label: "Legal", heading: "License" },
     "/privacy-policy/": { label: "Legal", heading: "Privacy Policy" },
     "/refund-policy/": { label: "Legal", heading: "Refund Policy" },
+    "/cookie-policy/": { label: "Legal", heading: "Cookie Policy" },
 };
 
 function pageLabel(permalink) {

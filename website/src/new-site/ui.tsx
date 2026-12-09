@@ -1,4 +1,3 @@
-import { StatusBadge } from "@site/src/refine-theme/status-badge";
 import { CommonThemeToggle } from "@site/src/refine-theme/common-theme-toggle";
 import React, { useEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
@@ -9,8 +8,7 @@ import clsx from "clsx";
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { gtagReportConversion } from "@site/src/refine-theme/enterprise-get-in-touch-button";
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
-import { secondaryMenuItems, socialLinks } from "@site/src/refine-theme/footer-data";
-import { HeartOutlinedIcon } from "@site/src/refine-theme/icons/heart-outlined";
+import { secondaryMenuItems } from "@site/src/refine-theme/footer-data";
 import { providers as AI_PROVIDERS, agentLinks as AI_AGENT_LINKS, ClaudeIcon, OpenAIIcon } from "@site/src/refine-theme/ask-ai";
 import { OpenPanelLogoIcon } from "@site/src/refine-theme/icons/small-openpanel-logo";
 import {
@@ -902,32 +900,38 @@ export const AskAiStrip = ({ className }: { className?: string }) => (
 );
 
 export const Footer = ({ solid = false }: { solid?: boolean }) => {
-    const socialLabels = ["GitHub", "Discord", "Reddit", "X", "LinkedIn"];
+    const row = "border-0 border-t border-solid border-[color:var(--np-1c1c1c)]";
     return (
         <footer className={clsx("relative overflow-hidden", s.noUnderline, solid && "bg-[color:var(--np-000)] text-[color:var(--np-ededed)] pt-20")}>
-            <Container className="grid grid-cols-2 landing-md:grid-cols-[268px_repeat(5,1fr)] gap-10 pb-16">
-                <div className="col-span-2 landing-md:col-span-1">
-                    <Link to="/" className="flex items-center gap-2 !text-[color:var(--np-ededed)]">
-                        <Logo size={32} />
-                        <span className="text-[24px] font-semibold tracking-tight">OpenPanel</span>
+            {/* logo and tagline left, "ask AI about OpenPanel" right */}
+            <Container>
+                <div className={clsx(row, "flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-5")}>
+                    <Link to="/" className="flex items-center gap-3 !text-[color:var(--np-ededed)]">
+                        <Logo size={22} />
+                        <span className="text-[14px] text-[color:var(--np-a1a1a1)]">Container-based hosting panel</span>
                     </Link>
-                    <div className="mt-6 flex items-center gap-4">
-                        {socialLinks.map(({ icon: SocialIcon, href }, i) => (
-                            <a
-                                key={href}
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={socialLabels[i]}
-                                className={clsx(s.fill, "inline-flex w-[18px] h-[18px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] transition-colors")}
-                            >
-                                <SocialIcon />
-                            </a>
-                        ))}
+                    <div className="flex items-center gap-3">
+                        <span className="text-[13px] text-[color:var(--np-a1a1a1)]">Ask about OpenPanel on</span>
+                        <div className="flex items-center gap-2">
+                            {AI_PROVIDERS.map(({ label, href, icon: AiIcon }) => (
+                                <a
+                                    key={label}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer nofollow"
+                                    aria-label={label}
+                                    title={label}
+                                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] hover:border-[color:var(--np-333)] transition-colors"
+                                >
+                                    <AiIcon className="w-4 h-4" />
+                                </a>
+                            ))}
+                        </div>
                     </div>
-                    {/* dark / light switch, dark is the default */}
-                    <StatusBadge className="mt-6" />
                 </div>
+            </Container>
+            <Container>
+                <div className={clsx(row, "grid grid-cols-2 landing-md:grid-cols-5 gap-10 py-12")}>
                 {FOOTER.map((col) => (
                     <div key={col.title}>
                         <div className="text-[13px] text-[color:var(--np-ededed)] mb-5">{col.title}</div>
@@ -943,10 +947,11 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                         </ul>
                     </div>
                 ))}
+                </div>
             </Container>
+            {/* legal links left, theme switch and copyright right */}
             <Container>
-                {/* three columns on desktop: legal links, theme switch in the middle, copyright */}
-                <div className="flex flex-col landing-md:grid landing-md:grid-cols-[1fr_auto_1fr] landing-md:items-center gap-4 pt-6 pb-10 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
+                <div className={clsx(row, "flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 pt-4 pb-4")}>
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
                         {secondaryMenuItems.map((m) => (
                             <a key={m.label} href={m.href} className="text-[12px] !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)] transition-colors">
@@ -954,12 +959,12 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                             </a>
                         ))}
                     </div>
-                    <CommonThemeToggle className="!w-8 !h-8 shrink-0 order-last landing-md:order-none" />
-                    <span className="text-[12px] text-[color:var(--np-8a8a8a)] inline-flex items-center gap-1 landing-md:justify-self-end">
-                        © 2023 - {new Date().getFullYear()} OpenPanel, LLC · made with
-                        <HeartOutlinedIcon className="text-[#e5484d] inline w-3.5 h-3.5" />
-                        in Serbia
-                    </span>
+                    <div className="flex items-center gap-4">
+                        <CommonThemeToggle className="!w-8 !h-8 shrink-0" />
+                        <span className="text-[12px] text-[color:var(--np-8a8a8a)]">
+                            © 2023 - {new Date().getFullYear()} OpenPanel, LLC
+                        </span>
+                    </div>
                 </div>
             </Container>
         </footer>

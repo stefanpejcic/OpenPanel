@@ -41,7 +41,7 @@ We delete these data as soon as you delete your user account with us or once the
 
 ### Contact
 
-To provide customer service, OpenPanel may collect your personal data to respond to your questions you submit through email or the contact form on the website, including helping you with any issues which may arise regarding our website and/or services. If you use the online chat function, the data processed by OpenPanel for this purpose are IP address, your name, email address, and data that you enter in the contact form to or a chat conversation with OpenPanel. The processing of these personal data is necessary for the purposes of the legitimate interests pursued by OpenPanel (Article 6.1(f) GDPR), namely being able to serve you efficiently and to optimize OpenPanel´s customer service. We may also contact you at a later moment about our services. Your personal data is stored for a period of 6 months after responding to your message or resolving your complaint.
+To provide customer service, OpenPanel may collect your personal data to respond to your questions you submit through email or the contact form on the website, including helping you with any issues which may arise regarding our website and/or services. The data processed by OpenPanel for this purpose are your name, email address, IP address and the data you enter in the contact form or your message. The processing of these personal data is necessary for the purposes of the legitimate interests pursued by OpenPanel (Article 6.1(f) GDPR), namely being able to serve you efficiently and to optimize OpenPanel´s customer service. We may also contact you at a later moment about our services. Your personal data is stored for a period of 6 months after responding to your message or resolving your complaint.
 
 ### Newsletters
 
@@ -49,10 +49,6 @@ OpenPanel wishes to inform you on the developments of its products, if you have 
 
 To subscribe you have to provide us with your email address. The processing thereof is necessary for the purposes of the legitimate interests pursued by OpenPanel (Article 6.1(f) GDPR), namely direct marketing. OpenPanel retains your e-mail address for as long as you are subscribed to the newsletter and not longer than 1 month after you unsubscribe.
 
-### Careers
-
-
-If you apply for a position at OpenPanel, you will provide your personal data such as your first and last name, full address, email address, phone number, and your CV and other attachments to your application. OpenPanel uses this information to review your application and respond to your application. The processing of these personal data is necessary for the purposes of the legitimate interests pursued by OpenPanel (Article 6.1(f) GDPR), namely recruitment. OpenPanel retains your personal data for 4 weeks after rejection or, with your consent (Article 6(a) GDPR), for a period of 1 year.
 
 ### Server installations log files
 
@@ -60,14 +56,25 @@ OpenPanel automatically collects generated data about your installation. This in
 
 OpenPanel requires this information in order for the service to work as optimally as possible, the processing of these personal data is therefore necessary for the purposes of the legitimate interests pursued by OpenPanel (Article 6.1(f) GDPR).
 
+### Website visits
+
+When you visit the website, our hosting and content delivery providers process your IP address and request data to deliver the pages and protect them from abuse (Article 6.1(f) GDPR). If you accept cookies, Google Analytics and Google Ads also collect usage data and cookie identifiers so we can see how the website is used and which ads work (Article 6.1(a) GDPR). You can withdraw that consent at any time on the [Cookie Policy](/cookie-policy) page. Without consent, Google only receives cookieless signals that don't identify you.
+
 ## Does OpenPanel share your personal data?
 
 
-When you make a transaction, your transaction data is sent to the relevant payment service provider in order to process your payment. For example:
+OpenPanel uses the following service providers, who process personal data on our behalf:
 
-- When paying by credit card, your payment is processed by Stripe Inc. (United States).
+| Provider | What for | Data | Location |
+|---|---|---|---|
+| Stripe, Inc. | Card payments | Name, email, billing address, payment details | United States |
+| Mercury (Mercury Technologies, Inc., with its partner banks) | Payments by bank transfer | Name and the details on your payment | United States |
+| United Internet Ltd. | Hosting of the client area (my.openpanel.com) and our email | Account, billing, license and support data, emails | Serbia |
+| Cloudflare, Inc. | DNS, content delivery and protection of the website | IP address, request data | United States / global |
+| GitHub, Inc. | Hosting of the website and of the public code repositories | IP address, request data | United States |
+| Google LLC (Google Analytics, Google Ads) | Website statistics and measuring our ads | Usage data, cookie identifiers (only with your consent) | United States |
 
-If you request OpenPanel to register a domain on your behalf, we need to provide the required data to the corresponding registration service provider.
+When you pay by bank transfer, no payment provider other than the banks involved processes your payment.
 
 In addition, OpenPanel will provide your personal data to external parties, such as police and government institutions if OpenPanel is obliged to do so on the basis applicable laws and / or regulations or by means of a court order or a legal verdict, or has obtained consent from you for the provision to third parties.
 
@@ -95,7 +102,7 @@ If OpenPanel does not take action on your request, OpenPanel shall inform you wi
 
 ## What are cookies and how does OpenPanel use them?
 
-When using the website or app, various cookies are saved on your computer, mobile device and/or tablet, which can then be accessed. Please consult the OpenPanel cookie policy for more information about how OpenPanel uses cookies.
+The website uses cookies for analytics and to measure our ads only if you accept them in the cookie banner; strictly necessary cookies and local storage are always used. See the [Cookie Policy](/cookie-policy) for every cookie, its purpose and duration, and to change your choice.
 
 ## Complaints
 In case you suspect a breach of data protection legislation and the matter is not solved amicably between us in negotiations, you also have the right to lodge a complaint with a supervisory authority.

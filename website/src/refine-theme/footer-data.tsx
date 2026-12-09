@@ -132,6 +132,10 @@ export const secondaryMenuItems = [
         href: "/refund-policy",
     },
     {
+        label: "Cookie Policy",
+        href: "/cookie-policy",
+    },
+    {
         label: "License",
         href: "/LICENSE",
     },

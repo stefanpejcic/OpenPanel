@@ -23,28 +23,6 @@ const siteConfig = {
     // new localStorage namespace for the redesign: theme choices saved on the old site are ignored, everyone starts in dark
     storage: { type: "localStorage", namespace: "np2" },
     favicon: "img/favicon.svg",
-    scripts: [
-      'https://platform.twitter.com/widgets.js',
-    ],
-    headTags: [
-        {
-            tagName: "script",
-            attributes: {
-                async: "true",
-                src: "https://www.googletagmanager.com/gtag/js?id=AW-18287005046",
-            },
-        },
-        {
-            tagName: "script",
-            attributes: {},
-            innerHTML: `
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', 'AW-18287005046');
-            `,
-        },
-    ],
     presets: [
         [
             "@docusaurus/preset-classic",
@@ -144,9 +122,6 @@ const siteConfig = {
                         require.resolve("./src/css/demo-page.css"),
                     ],
                 },
-                gtag: {
-                    trackingID: ["G-5YBHWWDTL4", "AW-18287005046"],
-                },
                 sitemap: {
                     ignorePatterns: ["**/_*.md"],
                 },
@@ -227,7 +202,8 @@ const siteConfig = {
         ...(process.env.DISABLE_BLOG
             ? []
             : [["./plugins/related-posts-plugin.js", { relatedCount: 3 }]]),
-        "./plugins/clarity.js",
+        // Google Analytics/Ads in Consent Mode (cookie banner: src/new-site/cookie-banner.tsx)
+        "./plugins/consent.js",
         "./plugins/og-images.js",
         "./plugins/changelog-data.js",
     ],
