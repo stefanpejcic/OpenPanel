@@ -159,7 +159,7 @@ export const LandingPackages: FC<Props> = ({ className }) => {
     );
 };
 
-const PackagesContainer = ({
+export const PackagesContainer = ({
     children,
     className,
     animDirection,
@@ -208,8 +208,8 @@ const PackagesContainer = ({
     );
 };
 
-const PackageItem = (props: {
-    icon: ReactNode;
+export const PackageItem = (props: {
+    icon?: ReactNode;
     label: string;
     tooltip: string;
 }) => {

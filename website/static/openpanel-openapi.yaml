@@ -133,12 +133,14 @@ tags:
 - name: WordPress
   description: Requires the `wordpress` feature to be enabled on the account's plan.
 - name: Node.js / Python Apps
-  description: Requires the `nodejs or python` feature to be enabled on the account's plan.
+  description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
+    account's plan.
 - name: App Installer
   description: Requires the `nodejs or python or java or ruby` feature to be enabled on the account's
     plan.
 - name: App Deploy
-  description: Requires the `pm2` feature to be enabled on the account's plan.
+  description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
+    account's plan.
 - name: Helpers
   description: Requires the `helpers` feature to be enabled on the account's plan.
 - name: API

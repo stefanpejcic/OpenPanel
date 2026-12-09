@@ -484,7 +484,8 @@ func (b *builder) checkDisk(ctx context.Context) {
 		return
 	}
 	for _, u := range report.Users {
-		if u.Username != b.username {
+		// report rows are system users, so match the context, not the panel username
+		if u.Username != b.userContext {
 			continue
 		}
 		// quota numbers are 1K blocks

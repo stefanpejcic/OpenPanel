@@ -14,6 +14,11 @@ const showDocsLogo = page => page.evaluate(src => document.querySelectorAll('img
 
 // demo host names and addresses -> example ones
 const DEMO_NAMES = {
+  // op-alma-ce test VM used for the Security center
+  'sub.cetest1.com': 'blog.example.com',
+  'cetest1.com': 'example.com',
+  'panel.localhost': 'server.example.com',
+  'quick_falcon4': 'admin',
   // second test server used for pages the demo can't show
   '185.7.32.112': '203.0.113.10',
   'stefan.openpanel.org': 'server.example.com',
@@ -609,6 +614,30 @@ export const pages = {
       { name: 'rate-limit', alt: 'Rate limit for AI crawlers box with the requests per minute field and the Save button', crop: { from: '#bot_rate_limit', to: '#bot_rate_limit', pad: 8 } },
       { name: 'traffic', alt: "Who's hitting the server section with the totals, top bots and user-agents, top networks and top hit URLs", crop: { from: 'main section:has(h2:text-is("Who\'s hitting the server"))', to: 'main section:has(h2:text-is("Who\'s hitting the server"))', pad: 8 } },
       { name: 'policies', alt: 'Per-site AI crawler policies table with the hits, AI hits and blocked requests of each domain, its policy and the Change policy dropdown', crop: { from: 'main section:has(h2:text-is("Per-site AI crawler policies"))', to: 'main section:has(h2:text-is("Per-site AI crawler policies"))', pad: 8 } },
+    ],
+  },
+  // ADMIN_URL=https://panel.localhost:2087 node shoot.mjs --admin security/security-center (a server with opencli security status)
+  'security/security-center': {
+    url: '/security/center',
+    // the first visit starts the check in the background, wait for it and load the page again
+    before: async page => {
+      for (let i = 0; i < 12 && (await page.getByText('Checking every layer').count()); i++) {
+        await page.waitForTimeout(5000);
+        await page.reload();
+      }
+    },
+    shots: [
+      { name: 'page', alt: 'Security center with the summary, filters and protection rows grouped by where they act', viewportHeight: 1800, crop: 'content' },
+      {
+        name: 'row',
+        alt: 'SSH sessions row opened, with why it matters, the recommendation and the recent logins',
+        prepare: page => page.evaluate(() => {
+          const row = [...document.querySelectorAll('main li [role=button]')].find(b => b.textContent.includes('SSH sessions'));
+          row.click();
+          row.closest('li').id = 'shot-row';
+        }).then(() => page.waitForTimeout(400)),
+        crop: { from: '#shot-row', to: '#shot-row', pad: 0 },
+      },
     ],
   },
   'security/waf': {

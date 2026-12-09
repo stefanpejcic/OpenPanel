@@ -4,7 +4,6 @@ description: OpenPanel 2.0.11 adds a Modern menu style with one sidebar link per
 slug: modern-menu-style-openpanel
 authors: stefanpejcic
 tags: [OpenPanel, OpenAdmin, UI, UX, 2.0.11]
-image: https://openpanel.com/img/blog/openpanel_modern_menu.png
 hide_table_of_contents: true
 ---
 

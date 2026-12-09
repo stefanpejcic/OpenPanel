@@ -56,9 +56,10 @@ type scanFound struct {
 type scanOutcome struct {
 	found   []scanFound
 	skipped []string
+	removed []string
 }
 
-func (o *scanOutcome) writeSummary(w http.ResponseWriter) {
+func (o *scanOutcome) summary(candidates []scanCandidate) string {
 	var summary strings.Builder
 	summary.WriteString("Scan completed. Found installations:\n\n")
 	for _, f := range o.found {
@@ -68,7 +69,14 @@ func (o *scanOutcome) writeSummary(w http.ResponseWriter) {
 	for _, s := range o.skipped {
 		summary.WriteString("Skipped: " + s + "\n")
 	}
-	_, _ = w.Write([]byte(summary.String()))
+	for _, name := range o.removed {
+		summary.WriteString("Removed: " + name + " (files no longer on disk)\n")
+	}
+	// these wait for the user to pick them on the Sites page
+	for _, c := range candidates {
+		summary.WriteString("Not listed yet: " + c.SiteName + " (" + c.Type + ")\n")
+	}
+	return summary.String()
 }
 
 // ---------------------- DETACH ---------------------- //
@@ -173,7 +181,62 @@ func handleSitesScan(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if len(outcome.found) > 0 {
 		_ = a.Cache.Delete(ctx, fmt.Sprintf("get_user_websites:%d", userID))
 	}
-	outcome.writeSummary(w)
+	outcome.removed = pruneGoneScanListed(ctx, a, userID, userContext)
+	// last, so a CMS found above keeps its own type
+	candidates := unlistedCandidates(ctx, a, userID, baseDirectory, wwwBaseDirectory, allowed)
+	if strings.Contains(r.Header.Get("Accept"), "application/json") {
+		if candidates == nil {
+			candidates = []scanCandidate{}
+		}
+		web.WriteJSON(w, http.StatusOK, map[string]any{"summary": outcome.summary(nil), "imported": len(outcome.found), "skipped": len(outcome.skipped), "removed": len(outcome.removed), "candidates": candidates})
+		return
+	}
+	_, _ = w.Write([]byte(outcome.summary(candidates)))
+}
+
+// handleSitesScanAdd lists the plain PHP and static sites the user picked from a scan, checked again against what's on disk
+func handleSitesScanAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	userID, currentUsername, userContext, err := auth.Injected(a, r)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	_ = r.ParseForm()
+	wanted := make(map[string]bool, len(r.Form["site"]))
+	for _, s := range r.Form["site"] {
+		wanted[s] = true
+	}
+	if len(wanted) == 0 {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "No sites selected."})
+		return
+	}
+
+	injectedData, _ := a.InjectData(ctx, userID)
+	allowedSlice, _ := injectedData["user_allowed"].([]string)
+	allowed := make(map[string]bool, len(allowedSlice))
+	for _, m := range allowedSlice {
+		allowed[m] = true
+	}
+	const wwwBaseDirectory = "/var/www/html/"
+	baseDirectory := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/"
+
+	added, failed := []string{}, []string{}
+	for _, c := range unlistedCandidates(ctx, a, userID, baseDirectory, wwwBaseDirectory, allowed) {
+		if !wanted[c.SiteName] {
+			continue
+		}
+		if addErr := addUnlistedSite(ctx, a, userContext, c); addErr != nil {
+			failed = append(failed, c.SiteName)
+			continue
+		}
+		added = append(added, c.SiteName)
+		_ = logger.RecordUserAction(a.Config, currentUsername, "listed website "+c.SiteName+" from a scan", reqip.ClientIP(r))
+	}
+	if len(added) > 0 {
+		_ = a.Cache.Delete(ctx, fmt.Sprintf("get_user_websites:%d", userID))
+	}
+	web.WriteJSON(w, http.StatusOK, map[string]any{"added": added, "failed": failed})
 }
 
 // insertScannedSite is the shared final step every scanX function ends with once a config file has passed detection+repair+connectivity-check.

@@ -1,0 +1,526 @@
+.page {
+    background: var(--np-000);
+    color: var(--np-ededed);
+    min-height: 100vh;
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip; /* not hidden: hidden breaks the sticky header */
+}
+
+.page a:hover {
+    text-decoration: none;
+}
+
+/* huge tight section headlines */
+.display {
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    color: var(--np-ededed);
+    margin: 0;
+}
+
+/* horizontal scan-line blocks used as hero decoration */
+.stripes {
+    position: absolute;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        var(--np-line) 0px,
+        var(--np-line) 1px,
+        transparent 1px,
+        transparent 6px
+    );
+}
+
+/* OpenPanel mark drawn with scan lines (hero background) */
+.mark {
+    position: absolute;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        var(--np-line-strong) 0px,
+        var(--np-line-strong) 1px,
+        transparent 1px,
+        transparent 6px
+    );
+    -webkit-mask: url(/img/new-site/openpanel-mark-mask.svg) center / contain no-repeat;
+    mask: url(/img/new-site/openpanel-mark-mask.svg) center / contain no-repeat;
+}
+
+/* fades a stripe layer out towards the bottom and the text */
+.markWrap {
+    position: absolute;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(180deg, var(--np-000) 0%, var(--np-000) 55%, transparent 100%);
+    mask-image: linear-gradient(180deg, var(--np-000) 0%, var(--np-000) 55%, transparent 100%);
+}
+
+/* hero line sweep: lines sit dim, a bright band runs left -> right -> left over them
+   (same idea as the accordion progress line). The dimming is a page-coloured layer
+   at 60% over the lines with a clear band in the middle; it moves with transform,
+   so the browser animates it on the compositor (a moving mask-position repaints
+   every frame). Over the plain page background the layer is invisible. */
+.density {
+    position: absolute;
+    inset: 0;
+    isolation: isolate; /* keeps the ::after layer under the hero content */
+}
+
+.density::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 200%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.6;
+    background: linear-gradient(90deg, var(--np-000) 0%, var(--np-000) 44%, transparent 50%, var(--np-000) 56%, var(--np-000) 100%);
+    animation: density 7s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+/* lines inside the sweep are drawn brighter, the ::after layer keeps them dim outside the band */
+.density .stripes,
+.density .mark {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        var(--np-line-hi) 0px,
+        var(--np-line-hi) 1px,
+        transparent 1px,
+        transparent 6px
+    );
+}
+
+@keyframes density {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .density::after { animation: none; transform: translateX(-25%); }
+}
+
+/* torn slices drift sideways and back */
+.drift {
+    animation: drift 6s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+    from { transform: translateX(-28px); }
+    to { transform: translateX(28px); }
+}
+
+/* app window chrome */
+.window {
+    background: linear-gradient(180deg, var(--np-111) 0%, var(--np-0a0a0a) 100%);
+    border: 1px solid var(--np-1c1c1c);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+}
+
+.fadeBottom::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 35%;
+    background: linear-gradient(180deg, transparent, var(--np-000) 95%);
+    pointer-events: none;
+}
+
+.fadeRight::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 18%;
+    background: linear-gradient(90deg, transparent, var(--np-000));
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* scroll reveal */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.revealed {
+    opacity: 1;
+    transform: none;
+}
+
+/* logo strip: make every brand logo a flat white silhouette */
+.logo svg,
+.logo img {
+    filter: brightness(0) invert(1);
+    opacity: 0.85;
+    width: 100% !important;
+    max-width: 170px;
+    height: 56px !important;
+}
+
+.fill svg {
+    width: 100%;
+    height: 100%;
+}
+
+.pulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    .pulse,
+    .density,
+    .drift {
+        animation: none;
+    }
+}
+
+/* accordion progress bar (auto-advancing feature lists) */
+.progress {
+    transform-origin: left;
+    animation: progress linear forwards;
+}
+
+@keyframes progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progress {
+        animation: none;
+        transform: scaleX(1);
+    }
+}
+
+/* old EnterpriseTable, re-dressed for the new pricing page */
+.compareTable > div:first-child {
+    padding-left: 0 !important;
+}
+
+.compareTable h2 {
+    scroll-margin-top: 96px; /* #compare links from the sidebar land below the sticky header */
+    font-weight: 500 !important;
+    color: var(--np-ededed) !important;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    font-size: 40px;
+}
+
+@media (min-width: 720px) {
+    .compareTable h2 {
+        font-size: 56px;
+    }
+}
+
+.collapsed {
+    max-height: 1500px;
+    overflow: clip; /* clip, not hidden: hidden would break the sticky table head */
+    -webkit-mask-image: linear-gradient(to bottom, var(--np-000) 70%, transparent);
+    mask-image: linear-gradient(to bottom, var(--np-000) 70%, transparent);
+}
+
+/* sliding app rows (enterprise one-click installs) */
+.marquee {
+    display: flex;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, var(--np-000) 10%, var(--np-000) 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, var(--np-000) 10%, var(--np-000) 90%, transparent);
+}
+
+.marqueeTrack {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    padding-right: 8px;
+    animation: marquee 40s linear infinite;
+}
+
+.marquee:hover .marqueeTrack {
+    animation-play-state: paused;
+}
+
+.marqueeReverse .marqueeTrack {
+    animation-direction: reverse;
+}
+
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marqueeTrack {
+        animation: none;
+    }
+}
+
+/* /search page from the search plugin, restyled to the new look */
+.searchPage :global(.container) {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+}
+.searchPage h1 {
+    display: none;
+}
+.searchPage input[type="search"] {
+    width: 100%;
+    border-radius: 9999px;
+    border: 1px solid var(--np-262626);
+    background: var(--np-050505);
+    color: var(--np-ededed);
+    padding: 14px 22px;
+    font-size: 16px;
+    outline: none;
+}
+.searchPage input[type="search"]:focus {
+    border-color: var(--np-4a4a4a);
+}
+.searchPage label {
+    color: var(--np-8a8a8a);
+    font-size: 13px;
+}
+.searchPage article {
+    border-top: 1px solid var(--np-1c1c1c);
+    padding: 20px 0;
+    margin: 0;
+}
+.searchPage article h2 {
+    font-size: 18px;
+    font-weight: 400;
+    margin: 0 0 6px;
+}
+.searchPage article h2 a {
+    color: var(--np-ededed) !important;
+}
+.searchPage article p {
+    color: var(--np-a1a1a1);
+    font-size: 14px;
+    margin: 0;
+}
+.searchPage mark {
+    background: transparent;
+    color: var(--np-ededed);
+    text-decoration: underline;
+}
+
+/* header and footer links never underline, also on old pages whose prose styles underline every link on hover */
+.noUnderline a,
+.noUnderline a:hover {
+    text-decoration: none !important;
+}
+
+/* long-form text pages, see prose-page.tsx */
+.prose {
+    color: var(--np-a1a1a1);
+    font-size: 16px;
+    line-height: 27px;
+}
+.prose > h1:first-child {
+    display: none;
+}
+.prose h2 {
+    margin: 64px 0 18px;
+    padding-top: 28px;
+    border-top: 1px solid var(--np-1c1c1c);
+    color: var(--np-ededed);
+    font-size: 26px;
+    line-height: 34px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+}
+.prose h3 {
+    margin: 36px 0 12px;
+    color: var(--np-ededed);
+    font-size: 19px;
+    font-weight: 400;
+}
+.prose h4 {
+    margin: 28px 0 10px;
+    color: var(--np-d4d4d4);
+    font-size: 16px;
+    font-weight: 500;
+}
+.prose p {
+    margin: 0 0 18px;
+}
+.prose ul,
+.prose ol {
+    margin: 0 0 20px;
+    padding-left: 22px;
+}
+.prose li {
+    margin: 6px 0;
+}
+.prose li::marker {
+    color: var(--np-4a4a4a);
+}
+.prose strong {
+    color: var(--np-ededed);
+    font-weight: 500;
+}
+.prose a {
+    color: var(--np-ededed) !important;
+    text-decoration: underline !important;
+    text-decoration-color: var(--np-4a4a4a) !important;
+    text-underline-offset: 3px;
+}
+.prose a:hover {
+    text-decoration-color: var(--np-ededed) !important;
+}
+.prose :not(pre) > code {
+    border: 1px solid var(--np-262626);
+    border-radius: 4px;
+    background: var(--np-0f0f0f);
+    color: var(--np-ededed);
+    padding: 1px 6px;
+    font-size: 0.88em;
+}
+.prose pre,
+.prose :global(.theme-code-block) {
+    border-radius: 8px;
+    background: var(--np-0a0a0a) !important;
+    border: 1px solid var(--np-1c1c1c);
+    font-size: 13.5px;
+}
+.prose :global(.theme-code-block) pre {
+    border: 0;
+}
+.prose table {
+    display: table;
+    width: 100%;
+    margin: 0 0 24px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.prose th,
+.prose td {
+    border: 0 !important;
+    border-bottom: 1px solid var(--np-1c1c1c) !important;
+    background: transparent !important;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+.prose th {
+    color: var(--np-6b6b6b);
+    font-weight: 400;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+.prose td {
+    color: var(--np-d4d4d4);
+}
+.prose hr {
+    border: 0;
+    border-top: 1px solid var(--np-1c1c1c);
+    margin: 40px 0;
+}
+.prose blockquote {
+    margin: 0 0 20px;
+    padding: 4px 0 4px 18px;
+    border-left: 2px solid var(--np-2a2a2a);
+    color: var(--np-8a8a8a);
+}
+.prose h1 {
+    display: none;
+}
+.prose ul {
+    list-style: disc;
+}
+.prose ol {
+    list-style: decimal;
+}
+
+/* legal pages: headings without the divider, room under the sticky header when jumped to */
+.legal > :first-child,
+.legal > h1:first-child + * {
+    margin-top: 0;
+}
+.legal h2 {
+    margin-top: 72px;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 500;
+    scroll-margin-top: 96px;
+}
+.legal h3 {
+    scroll-margin-top: 96px;
+}
+
+/* light theme: logo silhouettes go black instead of white */
+:global(html[data-theme="light"]) .logo svg,
+:global(html[data-theme="light"]) .logo img {
+    filter: brightness(0);
+}
+
+/* blog post body: a bit larger text, headings clear the sticky header when jumped to */
+.post {
+    font-size: 17px;
+    line-height: 30px;
+}
+.post > :first-child {
+    margin-top: 0;
+}
+.post h2 {
+    margin-top: 56px;
+    padding-top: 0;
+    border-top: 0;
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    scroll-margin-top: 96px;
+}
+.post h3 {
+    font-size: 21px;
+    line-height: 29px;
+    font-weight: 500;
+    scroll-margin-top: 96px;
+}
+.post img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--np-1c1c1c);
+}
+.post :global(.admonition),
+.post :global(.theme-admonition) {
+    margin: 0 0 24px;
+}
+
+/* blog sales card: dots running towards OpenPanel */
+.hop {
+    animation: hop 1.2s ease-in-out infinite;
+}
+@keyframes hop {
+    0%, 100% { opacity: 0.25; transform: translateX(0); }
+    40% { opacity: 1; transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hop { animation: none; }
+}

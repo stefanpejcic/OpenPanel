@@ -57,6 +57,12 @@
                 fetch('/json/disk_inodes')
                     .then(response => response.json())
                     .then(data => {
+                        // no row in the quota report yet, the error body has none of the fields and would render as NaN
+                        if (data.disk_used === undefined) {
+                            this.disk = { used: "{{.T.Get "Not collected yet"}}", allocated: "", percentage: 0 };
+                            this.inodes = { used: "{{.T.Get "Not collected yet"}}", allocated: "", percentage: 0 };
+                            return;
+                        }
                         const isDiskUnlimited = data.disk_soft === 0;
                         const isInodesUnlimited = data.inodes_soft === 0;
 

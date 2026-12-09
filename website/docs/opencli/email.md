@@ -835,6 +835,55 @@ Webmail client is now golub.
 
 Only one client runs at a time, both are served on port 8080 behind the webmail domain. The choice is saved as `WEBMAIL_CLIENT` in `/usr/local/mail/openmail/mailserver.env`, and the mailserver restarts bring back the chosen client. Switching to Golub creates the single sign-on key `/etc/openpanel/openpanel/golub_sso.key` and `/usr/local/mail/openmail/golub.env`, so OpenPanel users log into Golub without a password like with Roundcube. Switch back with `opencli email-webmail client roundcube`.
 
+## Mail hostnames (SNI) {#email-sni}
+
+Give `mail.<domain>` and `webmail.<domain>` of every domain their own certificate, served by SNI in Dovecot and Postfix, so mail apps that connect to `mail.<domain>` don't get a certificate name mismatch:
+```bash
+opencli email-sni
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-sni
+Added "import /etc/openpanel/caddy/mail_domains/*.conf" to /etc/openpanel/caddy/Caddyfile
+example.com: mail.example.com, webmail.example.com
+Mailserver serves its own certificate to mail.<domain> of: example.com
+```
+</details>
+
+For each domain it checks on public DNS (1.1.1.1, then 8.8.8.8) whether `mail.<domain>` and `webmail.<domain>` resolve to this server, and writes the ones that do to `/etc/openpanel/caddy/mail_domains/<domain>.conf`, which the Caddyfile imports. Caddy issues and renews their certificates, `webmail.<domain>` proxies to the same webmail as the hostname's webmail domain. A domain whose `mail.` doesn't point here gets nothing, one that moved away is removed, and a failed lookup leaves the domain as it is. At most 20 new domains are added per run, each name is its own Let's Encrypt order. Names Caddy already serves, such as the hostname's webmail domain or a domain added as `mail.<domain>`, are skipped.
+
+Once Caddy has a certificate, the domain gets a `local_name` block in `docker-data/dms/config/dovecot-sni.conf` (included from `dovecot.cf`) and a line in the `postfix-sni` map, which `tls_server_sni_maps` in `postfix-main.cf` points to. Both are applied with `doveadm reload` and `postfix reload`, only when a file or a certificate changed, and stay after a mailserver restart. Clients that don't send SNI still get the hostname certificate. This needs TLS on the mailserver: without a hostname certificate (`SSL_TYPE` empty in `mailserver.env`) only the Caddy part runs.
+
+The domains the mailserver serves are written to `/etc/openpanel/caddy/mail_domains/sni.list`. OpenPanel and OpenAdmin show `mail.<domain>` on **Connect devices** for those domains when their MX points to this server.
+
+It runs every 4 hours from cron, for the new domain after `opencli domains-add`, and `opencli domains-delete` runs `opencli email-sni remove <domain>`. Options:
+
+- `--domain=example.com` checks only that domain.
+- `--quiet` prints only errors.
+
+Remove a domain's mail names from Caddy, Dovecot and Postfix:
+```bash
+opencli email-sni remove example.com
+```
+
+Show the domains that have mail names and whether the mailserver serves their certificate yet:
+```bash
+opencli email-sni list
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-sni list
+example.com	served by the mailserver
+shop.example.net	waiting for certificate
+```
+</details>
+
 ## Rate limits
 
 `opencli email-ratelimit` generates postfwd rate-limiting rules for users and domains, based on the `max_hourly_email` limit of their plan. The limit is per account: each domain gets a rule that tags its emails with the account (`set(op_account=<USERNAME>)`) and a counting rule with the shared id `limit_<USERNAME>_rate`, so emails from all domains of the account add up to one hourly limit.

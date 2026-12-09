@@ -15,6 +15,7 @@ import {
     PartnerIcon,
     CalculatorIcon,
 } from "../icons/popover";
+import { AiSparkleIcon } from "../icons/ai-sparkle";
 
 export type NavbarPopoverItemType = {
     isPopover: true;
@@ -82,6 +83,12 @@ export const MENU_ITEMS: MenuItemType[] = [
         icon: IntegrationsIcon,
       },
     ],
+  },
+  {
+    isPopover: false,
+    label: "AI",
+    href: "/ai/",
+    icon: AiSparkleIcon,
   },
   {
     isPopover: true,

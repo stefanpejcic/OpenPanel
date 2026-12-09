@@ -501,8 +501,8 @@
 
 {{define "cmsinstall_script_3"}}<script type="module">
     function generateRandomStrongPassword(length) {
-        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+";
-        // installers pass the password as its own CLI argument, a leading - reads as an option (#1207)
+        const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_+";
+        // installers pass the password as its own CLI argument, a leading - reads as an option (#1207), and no = since prestashop cli cuts the value there (#1420)
         const firstCharset = charset.replace("-", "");
         let result = "";
         for (let i = 0; i < length; i++) {

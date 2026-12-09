@@ -4,7 +4,6 @@ description: OpenPanel can now be installed with a single click on HostKey VPS a
 slug: openpanel-is-available-on-hostkey
 authors: stefanpejcic
 tags: [OpenPanel, news, HostKey, VPS, Dedicated Servers, hosting panel]
-image: https://openpanel.com/img/blog/openpanel-is-available-on-hostkey.png
 hide_table_of_contents: true
 ---
 

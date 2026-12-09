@@ -37,6 +37,7 @@
     summaryItems: [],
     running: false,
     finished: false,
+    keepDbCopy: false,
     downloadOpen: false,
     picker: { open: false, file: '', path: '', dirs: [], files: [], loading: false, error: '', picked: {} },
     downloading: false,
@@ -369,7 +370,12 @@
             this.summaryItems = [{ target: this.tab === 'full' ? 'all' : this.tab, database: '', file: b.file, created: b.created, status: 'pending', message: '' }];
         }
         this.finished = false;
+        this.keepDbCopy = false;
         this.summaryOpen = true;
+    },
+    // only restores that replace a database get the keep a copy option
+    restoresDatabases() {
+        return this.summaryItems.some(i => i.target === 'all' || i.target === 'database');
     },
     // adds every summary item to the account's restore queue, then shows the queue on the overview
     async runRestore() {
@@ -383,6 +389,7 @@
                 formData.append('restore_target', item.target);
                 if (item.database) formData.append('database', item.database);
                 if (item.engine) formData.append('engine', item.engine);
+                if (this.keepDbCopy && (item.target === 'all' || item.target === 'database')) formData.append('keep_db_copy', '1');
                 for (const pick of (item.picks || [])) formData.append('items', pick);
                 const resp = await fetch('/backups/queue', { method: 'POST', body: formData });
                 const data = await resp.json();
@@ -447,6 +454,8 @@
         <span data-step="files">{{.T.Get "Restoring files"}}</span>
         <span data-step="databases">{{.T.Get "Restoring databases"}}</span>
         <span data-step="database">{{.T.Get "Restoring database"}}</span>
+        <span data-step="db_copy">{{.T.Get "Keeping a copy of the current database"}}</span>
+        <span data-step="db_put_back">{{.T.Get "Putting the previous database back"}}</span>
         <span data-step="apply">{{.T.Get "Applying cron jobs, DNS and vhosts"}}</span>
         <span data-step="html">{{.T.Get "Restoring website files"}}</span>
         <span data-step="vhosts">{{.T.Get "Restoring domains"}}</span>
@@ -1200,6 +1209,14 @@
                         </template>
                     </ul>
                 </div>
+
+                <label x-show="restoresDatabases() && !finished" class="flex cursor-pointer items-start gap-3">
+                    <input type="checkbox" x-model="keepDbCopy" :disabled="running" class="mt-0.5 shrink-0"/>
+                    <span class="min-w-0">
+                        <span class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Keep a copy of the current database and put it back if the restore fails"}}</span>
+                        <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "The restore takes longer and needs free disk space for the copy. Without it, a restore that fails leaves the database incomplete."}}</span>
+                    </span>
+                </label>
             </div>
 
             <div class="flex flex-col-reverse gap-2 border-t border-gray-200 px-4 py-3 sm:flex-row sm:justify-end dark:border-gray-800">
