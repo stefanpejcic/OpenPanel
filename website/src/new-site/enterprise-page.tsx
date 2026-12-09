@@ -279,8 +279,8 @@ const AppRow = ({ apps, reverse }: { apps: typeof APPS; reverse?: boolean }) => 
         {[0, 1].map((copy) => (
             <div key={copy} className={s.marqueeTrack} aria-hidden={copy === 1}>
                 {apps.map(([name, AppIcon]) => (
-                    <span key={name} className="group flex items-center gap-2.5 rounded-full bg-[#111] pl-2 pr-4 py-2 text-[14px] text-[#d4d4d4] whitespace-nowrap">
-                        <span className="w-7 h-7 rounded-full bg-[#1c1c1c] flex items-center justify-center grayscale group-hover:grayscale-0 transition">
+                    <span key={name} className="flex items-center gap-2.5 rounded-full bg-[#111] pl-2 pr-4 py-2 text-[14px] text-[#d4d4d4] whitespace-nowrap">
+                        <span className="w-7 h-7 rounded-full bg-[#1c1c1c] flex items-center justify-center">
                             <AppIcon width={16} height={16} />
                         </span>
                         {name}
