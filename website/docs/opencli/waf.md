@@ -112,18 +112,6 @@ CorazaWAF is DISABLED: 'waf' module is not enabled in OpenAdmin > Settings > Mod
 
 ## Domain
 
-The enable, disable and monitor commands return once Caddy has loaded the change, which takes a few seconds. If Caddy does not accept its configuration, for example because another domain's file is broken, the domain is put back to the setting it had and the command exits with a non-zero code:
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli waf domain example.com enable
-Caddy config is invalid, kept the running one: ...
-Failed setting SecRuleEngine On for domain example.com. Caddy did not accept the configuration, so nothing was changed. Run 'podman exec caddy caddy validate --config /etc/caddy/Caddyfile' to see what is wrong.
-```
-</details>
-
 
 ### Status
 Check if CorazaWAF is enabled (`On`), disabled (`Off`) or in monitor only mode (`DetectionOnly`) for domain:
@@ -212,8 +200,6 @@ App profiles active for domain example.com:
 ## User
 
 Users can have CorazaWAF turned off for all their domains, including domains they add later. Turning it off creates `/home/<CONTEXT>/waf.disabled`, and `opencli domains-add` sets `SecRuleEngine Off` for new domains of that user while the file exists.
-
-Enable and disable return once Caddy has loaded the change. If Caddy does not accept its configuration, the user's domains and the `waf.disabled` file are left as they were and the command exits with a non-zero code.
 
 ### Status
 Check if CorazaWAF is used for new domains of a user and show the status of each of their domains:
