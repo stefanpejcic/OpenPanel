@@ -1,5 +1,5 @@
 import { CommonThemeToggle } from "@site/src/refine-theme/common-theme-toggle";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import { useLocation } from "@docusaurus/router";
@@ -637,42 +637,11 @@ const NavAskCard = ({ ask, active, onClick }: { ask: NavAsk; active: boolean; on
     );
 };
 
-const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> }) => {
-    const [open, setOpen] = useState(false);
-    const panelId = `nav-${item.label.toLowerCase()}`;
-    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const show = () => {
-        if (timer.current) clearTimeout(timer.current);
-        setOpen(true);
-    };
-    const hide = () => {
-        timer.current = setTimeout(() => setOpen(false), 120);
-    };
-    return (
-        <div className="relative" onMouseEnter={show} onMouseLeave={hide}>
-            <button
-                type="button"
-                onClick={() => setOpen((o) => !o)}
-                aria-expanded={open}
-                aria-controls={panelId}
-                className={clsx(
-                    "cursor-pointer bg-transparent border-0 p-0 flex items-center gap-1 text-[13.5px] transition-colors",
-                    open ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)]",
-                )}
-            >
-                {item.label}
-                <svg width="10" height="10" viewBox="0 0 10 10" className={clsx("transition-transform", open && "rotate-180")}>
-                    <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" />
-                </svg>
-            </button>
-            <div
-                id={panelId}
-                className={clsx(
-                    "absolute top-full -left-5 pt-4 transition-[opacity,transform] duration-150",
-                    open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none",
-                )}
-            >
-                <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] shadow-2xl overflow-hidden">
+type DropItem = Extract<NavItem, { items: NavLink[] }>;
+
+// what one menu shows, all menus share the panel in DesktopNav
+const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close: () => void }) => (
+    <>
                     <div className="flex">
                         {/* items with a group go in titled columns, long lists without one in two columns */}
                         {(() => {
@@ -681,7 +650,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                     key={it.label}
                                     to={it.to}
                                     {...ext(it.to)}
-                                    onClick={() => setOpen(false)}
+                                    onClick={() => close()}
                                     // the dashes run faster on hover; playbackRate keeps them from jumping
                                     onPointerEnter={it.highlight ? (e) => dashRate(e.currentTarget, 3) : undefined}
                                     onPointerLeave={it.highlight ? (e) => dashRate(e.currentTarget, 1) : undefined}
@@ -720,7 +689,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                             const allLink = item.all && (
                                 <Link
                                     to={item.all.to}
-                                    onClick={() => setOpen(false)}
+                                    onClick={() => close()}
                                     className="group mt-2 mx-3 mb-1 self-start inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-1.5 text-[13px] !text-[color:var(--np-ededed)] !no-underline hover:border-[color:var(--np-444)] hover:bg-[color:var(--np-141414)] transition-colors"
                                 >
                                     {item.all.label}
@@ -746,7 +715,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                                     {ci === 0 && gi === 0 && item.all && (
                                                         <Link
                                                             to={item.all.to}
-                                                            onClick={() => setOpen(false)}
+                                                            onClick={() => close()}
                                                             className="group inline-flex items-center gap-1 text-[12px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] !no-underline transition-colors"
                                                         >
                                                             {item.all.label}
@@ -780,7 +749,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                 {item.side.map((g) => (
                                     <div key={g.title}>
                                         {g.to ? (
-                                            <Link to={g.to} onClick={() => setOpen(false)} className="group block text-[11px] uppercase tracking-[0.14em] !text-[color:var(--np-6b6b6b)] hover:!text-[color:var(--np-fff)] mb-3">
+                                            <Link to={g.to} onClick={() => close()} className="group block text-[11px] uppercase tracking-[0.14em] !text-[color:var(--np-6b6b6b)] hover:!text-[color:var(--np-fff)] mb-3">
                                                 {g.title} <span className="inline-block group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                                             </Link>
                                         ) : (
@@ -788,7 +757,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                         )}
                                         <div className={g.cols === 2 ? "grid grid-cols-2 gap-x-4 gap-y-2.5" : "flex flex-col gap-2.5"}>
                                             {g.links.map((l) => (
-                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => setOpen(false)} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
+                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => close()} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
                                                     {l.label}
                                                     <ExtArrow to={l.to} />
                                                 </Link>
@@ -798,12 +767,12 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                 ))}
                             </div>
                         )}
-                        {item.ask && <NavAskCard ask={item.ask} active={open} onClick={() => setOpen(false)} />}
+                        {item.ask && <NavAskCard ask={item.ask} active={open} onClick={() => close()} />}
                     </div>
                     <Link
                         to={item.cta.to}
                         {...ext(item.cta.to)}
-                        onClick={() => setOpen(false)}
+                        onClick={() => close()}
                         className="group flex items-center justify-between border-0 border-t border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0d0d0d)] px-5 py-3.5 text-[14px] !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-141414)]"
                     >
                         <span>
@@ -816,9 +785,131 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                             <span className="text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition-transform">&rarr;</span>
                         )}
                     </Link>
+    </>
+);
+
+// one panel for every menu: moving to the next menu slides and resizes it to that menu instead of closing one and opening the other
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+const DesktopNav = () => {
+    const [active, setActive] = useState<string | null>(null);
+    // the last menu stays in the panel while it fades out
+    const [last, setLast] = useState<string | null>(null);
+    const current = useRef<string | null>(null);
+    const [box, setBox] = useState<{ left: number; width: number; height: number } | null>(null);
+    // no size animation when the panel opens, only when it moves from one menu to another
+    const [moving, setMoving] = useState(false);
+    const nav = useRef<HTMLElement>(null);
+    const btns = useRef<Record<string, HTMLButtonElement | null>>({});
+    const panels = useRef<Record<string, HTMLDivElement | null>>({});
+    const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const menus = NAV.filter((i): i is DropItem => "items" in i);
+    const index = (label: string | null) => menus.findIndex((m) => m.label === label);
+
+    const set = (label: string | null) => {
+        if (timer.current) clearTimeout(timer.current);
+        setMoving(current.current !== null && label !== null && current.current !== label);
+        current.current = label;
+        setActive(label);
+        if (label) setLast(label);
+    };
+    const open = (label: string) => set(label);
+    const close = () => set(null);
+    const hide = () => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => set(null), 120);
+    };
+
+    useIsoLayoutEffect(() => {
+        if (!active || !nav.current) return;
+        const b = btns.current[active];
+        const p = panels.current[active];
+        if (!b || !p) return;
+        const navLeft = nav.current.getBoundingClientRect().left;
+        // keep it inside the window when a wide menu opens from a button on the right
+        const room = document.documentElement.clientWidth - navLeft - 16;
+        const left = Math.max(-navLeft + 16, Math.min(b.getBoundingClientRect().left - navLeft - 20, room - p.offsetWidth));
+        setBox({ left, width: p.offsetWidth, height: p.offsetHeight });
+    }, [active]);
+
+    useEffect(() => {
+        if (!active) return;
+        const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+        window.addEventListener("keydown", esc);
+        return () => window.removeEventListener("keydown", esc);
+    }, [active]);
+
+    const ease = "cubic-bezier(0.32, 0.72, 0, 1)";
+    return (
+        <nav ref={nav} aria-label="Main" className="relative hidden landing-md:flex items-center gap-7" onMouseLeave={hide}>
+            {NAV.map((item) =>
+                "items" in item ? (
+                    <button
+                        key={item.label}
+                        ref={(el) => (btns.current[item.label] = el)}
+                        type="button"
+                        onMouseEnter={() => open(item.label)}
+                        onClick={() => (active === item.label ? close() : open(item.label))}
+                        aria-expanded={active === item.label}
+                        aria-controls={`nav-${item.label.toLowerCase()}`}
+                        className={clsx(
+                            "cursor-pointer bg-transparent border-0 p-0 flex items-center gap-1 text-[13.5px] transition-colors",
+                            active === item.label ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)]",
+                        )}
+                    >
+                        {item.label}
+                        <svg width="10" height="10" viewBox="0 0 10 10" className={clsx("transition-transform", active === item.label && "rotate-180")}>
+                            <path d="M2 4l3 3 3-3" stroke="currentColor" strokeWidth="1.4" fill="none" />
+                        </svg>
+                    </button>
+                ) : (
+                    <Link key={item.label} to={item.to} onMouseEnter={hide} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] transition-colors">
+                        {item.label}
+                    </Link>
+                ),
+            )}
+            <div
+                className={clsx("absolute top-full pt-4 transition-[opacity,transform] duration-150", active ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1 pointer-events-none")}
+                style={{
+                    left: box?.left ?? 0,
+                    transition: moving ? `left 320ms ${ease}, opacity 150ms, transform 150ms` : undefined,
+                }}
+                onMouseEnter={() => timer.current && clearTimeout(timer.current)}
+            >
+                <div
+                    className="relative rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] shadow-2xl overflow-hidden"
+                    style={{
+                        width: box?.width,
+                        height: box?.height,
+                        transition: moving ? `width 320ms ${ease}, height 320ms ${ease}` : undefined,
+                    }}
+                >
+                    {menus.map((m, i) => {
+                        const shown = active ?? last;
+                        const on = m.label === shown;
+                        // menus left of the open one wait off to the left, the others to the right, so a move slides them across
+                        const shift = on ? 0 : i < index(shown) ? -32 : 32;
+                        return (
+                            <div
+                                key={m.label}
+                                id={`nav-${m.label.toLowerCase()}`}
+                                ref={(el) => (panels.current[m.label] = el)}
+                                aria-hidden={!on || !active}
+                                {...(!on && { inert: "" })}
+                                className={clsx("absolute top-0 left-0 w-max", on ? "opacity-100" : "opacity-0 pointer-events-none")}
+                                style={{
+                                    transform: `translateX(${shift}px)`,
+                                    // the old menu fades out quickly, the new one comes in a moment later so they barely overlap
+                                    transition: moving ? (on ? `opacity 200ms ease 90ms, transform 320ms ${ease}` : `opacity 90ms ease, transform 320ms ${ease}`) : "none",
+                                }}
+                            >
+                                <NavPanel item={m} open={on && !!active} close={close} />
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
-        </div>
+        </nav>
     );
 };
 
@@ -988,17 +1079,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                     <BrandLogo size={28} />
                     <span className="text-[21px] font-semibold tracking-tight">OpenPanel</span>
                 </Link>
-                <nav aria-label="Main" className="hidden landing-md:flex items-center gap-7">
-                    {NAV.map((item) =>
-                        "items" in item ? (
-                            <NavDropdown key={item.label} item={item} />
-                        ) : (
-                            <Link key={item.label} to={item.to} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] transition-colors">
-                                {item.label}
-                            </Link>
-                        ),
-                    )}
-                </nav>
+                <DesktopNav />
                 <div className="ml-auto flex items-center gap-6">
                     <a
                         href={`https://github.com/${REPO}`}
