@@ -100,7 +100,7 @@ export const EnterpriseFaq = ({ className }: { className?: string }) => {
     );
 };
 
-const faq = [
+export const faq = [
     {
         question:
             "Are there any limitations regarding the number of user accounts I can create?",

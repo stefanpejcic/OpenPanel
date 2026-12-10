@@ -153,3 +153,43 @@ func TestAllPagesParse(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// the bootstrap plugin's routes exist only when it's in enabled_modules, and every one of them wants a login
+func TestRegisterAllWiresBootstrapPlugin(t *testing.T) {
+	orig := web.PluginsDir
+	web.PluginsDir = "../web/testdata/plugins"
+	t.Cleanup(func() { web.PluginsDir = orig; web.LoadPlugins() })
+	web.LoadPlugins()
+
+	routes := []struct{ method, path string }{
+		{"GET", "/plugins/bootstrap"},
+		{"GET", "/plugins/bootstrap/about"},
+		{"GET", "/plugins/bootstrap/static/app.js"},
+		{"GET", "/plugins/bootstrap/icon.svg"},
+		{"POST", "/plugins/bootstrap/action/php_version"},
+	}
+	for _, enabled := range []bool{true, false} {
+		a := testApp(t)
+		if enabled {
+			a.EnabledModules = append(a.EnabledModules, "bootstrap")
+		}
+		mux := http.NewServeMux()
+		RegisterAll(mux, a)
+		for _, rt := range routes {
+			w := httptest.NewRecorder()
+			mux.ServeHTTP(w, httptest.NewRequest(rt.method, rt.path, nil))
+			switch {
+			case enabled && (w.Code != http.StatusFound || w.Header().Get("Location") != "/login"):
+				t.Errorf("enabled %s %s: %d %s, want a login redirect", rt.method, rt.path, w.Code, w.Header().Get("Location"))
+			case !enabled && w.Code != http.StatusNotFound && w.Code != http.StatusMethodNotAllowed:
+				t.Errorf("disabled %s %s: %d, want no route", rt.method, rt.path, w.Code)
+			}
+		}
+		// a page the plugin doesn't list isn't served
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest("GET", "/plugins/bootstrap/nope", nil))
+		if enabled && w.Code != http.StatusFound {
+			t.Errorf("unknown page: %d", w.Code)
+		}
+	}
+}

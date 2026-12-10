@@ -687,7 +687,7 @@ const Compare = ({
     </div>
 );
 
-const COMPARE_PAGES = [
+export const COMPARE_PAGES = [
     { label: "cPanel/WHM", to: "/cpanel-alternative/" },
     { label: "Plesk", to: "/plesk-alternative/" },
     { label: "DirectAdmin", to: "/directadmin-alternative/" },
@@ -695,7 +695,7 @@ const COMPARE_PAGES = [
     { label: "Enhance", to: "/enhance-alternative/" },
 ];
 
-const COMPARE_INTRO =
+export const COMPARE_INTRO =
     "OpenPanel isolates every user in their own context and runs each of their services in a separate container, and includes the WAF, malware scanning, backups, WordPress manager, resellers and branding in the base licence, for a flat €14.95 per server with unlimited accounts. Many other panels sell isolation, security or backups as separate add-ons, or price by the number of accounts.";
 
 // Appended to the FAQ of every solutions page.
@@ -929,11 +929,11 @@ export const SolutionBillingStrip = () => (
             )}
         >
             {[
-                { label: "WHMCS", to: "/billing/whmcs-module/" },
-                { label: "Blesta", to: "/billing/blesta-module/" },
-                { label: "FOSSBilling", to: "/billing/fossbilling-module/" },
-                { label: "ClientExec", to: "/billing/clientexec-module/" },
-                { label: "WiseCP", to: "/billing/wisecp-module/" },
+                { label: "WHMCS", to: "/features/billing/whmcs-module/" },
+                { label: "Blesta", to: "/features/billing/blesta-module/" },
+                { label: "FOSSBilling", to: "/features/billing/fossbilling-module/" },
+                { label: "ClientExec", to: "/features/billing/clientexec-module/" },
+                { label: "WiseCP", to: "/features/billing/wisecp-module/" },
                 { label: "ClientFence", to: "https://clientfence.com/" },
             ].map((item) => (
                 <Link

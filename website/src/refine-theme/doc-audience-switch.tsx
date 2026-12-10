@@ -3,11 +3,12 @@ import { useLocation } from "@docusaurus/router";
 import clsx from "clsx";
 import React from "react";
 
-// User / Admin / CLI switch on the panel, admin and opencli docs only, like Virtualizor's End User / Admin toggle
+// User / Admin / CLI / Guides switch on the panel, admin, opencli and articles docs, like Virtualizor's End User / Admin toggle
 const SECTIONS = [
     { key: "panel", label: "User", to: "/docs/panel/intro/" },
     { key: "admin", label: "Admin", to: "/docs/admin/intro/" },
     { key: "opencli", label: "CLI", to: "/docs/opencli/intro/" },
+    { key: "articles", label: "Guides", to: "/docs/articles/intro/" },
 ];
 
 export const useDocAudience = (): string | undefined => {
@@ -15,9 +16,10 @@ export const useDocAudience = (): string | undefined => {
     return SECTIONS.find((s) => pathname.startsWith(`/docs/${s.key}/`))?.key;
 };
 
-export const DocAudienceSwitch = ({ className }: { className?: string }) => {
+// `always`: render on every docs page (the header), with no tab selected outside the three sections
+export const DocAudienceSwitch = ({ className, always, compact }: { className?: string; always?: boolean; compact?: boolean }) => {
     const current = useDocAudience();
-    if (!current) {
+    if (!current && !always) {
         return null;
     }
 
@@ -26,11 +28,11 @@ export const DocAudienceSwitch = ({ className }: { className?: string }) => {
             role="tablist"
             aria-label="Documentation for"
             className={clsx(
-                "grid grid-cols-3",
+                "grid grid-cols-4",
                 "p-1",
                 "rounded-full",
                 "border border-gray-300 dark:border-gray-700",
-                "text-sm font-semibold",
+                compact ? "text-[13px] font-semibold" : "text-sm font-semibold",
                 className,
             )}
         >
@@ -44,7 +46,7 @@ export const DocAudienceSwitch = ({ className }: { className?: string }) => {
                         aria-selected={active}
                         className={clsx(
                             "text-center",
-                            "py-1.5 px-2",
+                            compact ? "py-1 px-4" : "py-1.5 px-2",
                             "whitespace-nowrap",
                             "rounded-full",
                             "no-underline hover:no-underline",

@@ -1,7 +1,9 @@
 import Link from "@docusaurus/Link";
+import { useLatestVersion } from "@docusaurus/plugin-content-docs/client";
 import clsx from "clsx";
 import React from "react";
 import { openFigma } from "../utils/open-figma";
+import { DocAudienceSwitch } from "./doc-audience-switch";
 
 interface Props {
     className?: string;
@@ -20,10 +22,15 @@ export const DocRefineLogo = ({ className }: Props) => {
         >
             <Link
                 to="/"
-                className={clsx("no-underline", "flex items-center gap-2")}
+                className={clsx(
+                    "no-underline",
+                    "flex items-center gap-2",
+                    "text-gray-1000 dark:text-gray-0",
+                    "hover:text-gray-1000 dark:hover:text-gray-0",
+                )}
                 onContextMenu={openFigma}
             >
-                <Logo className="text-refine-cyan dark:text-refine-cyan-alt" />
+                <Logo />
                 <span
                     className={clsx(
                         "text-gray-1000 dark:text-gray-0",
@@ -34,33 +41,50 @@ export const DocRefineLogo = ({ className }: Props) => {
                     OpenPanel
                 </span>
             </Link>
+            <VersionTag />
+            {/* User / Admin / CLI switch in place of a "Documentation" label, desktop only (no room next to the logo on phones, the side menu has it there) */}
             <span
                 className={clsx(
-                    "block",
+                    "hidden lg:block",
                     "h-6",
                     "w-px",
                     "mx-1",
                     "bg-gray-300 dark:bg-gray-600",
                 )}
             />
-            <Link to="/docs" className={clsx("no-underline")}>
-                <span
-                    className={clsx(
-                        "text-gray-1000 dark:text-gray-0",
-                        "text-base font-normal",
-                    )}
-                >
-                    Documentation
-                </span>
-            </Link>
+            <DocAudienceSwitch always compact className="hidden lg:grid" />
         </div>
+    );
+};
+
+// latest released version, read from the docs `current` label in docusaurus.config.js
+// (the release commit bumps it), linked to that version's changelog
+const VersionTag = () => {
+    const { label } = useLatestVersion();
+    if (!/^\d+(\.\d+)+$/.test(label)) return null;
+    return (
+        <Link
+            to={`/docs/changelog/${label}/`}
+            title={`OpenPanel ${label} changelog`}
+            className={clsx(
+                "no-underline hover:no-underline",
+                "rounded-full border border-solid",
+                "border-gray-300 dark:border-gray-700",
+                "px-2 py-[1px] text-[11px] leading-[16px] font-medium",
+                "text-gray-500 dark:text-gray-400",
+                "hover:text-gray-1000 dark:hover:text-gray-0 hover:border-gray-500",
+                "transition-colors",
+            )}
+        >
+            v{label}
+        </Link>
     );
 };
 
 const Logo = (props: React.SVGProps<SVGSVGElement>) => (
 <svg version="1.0" xmlns="http://www.w3.org/2000/svg"
  width="24" height="24" viewBox="0 0 213.000000 215.000000"
- preserveAspectRatio="xMidYMid meet">
+ preserveAspectRatio="xMidYMid meet" {...props}>
 
 <g transform="translate(0.000000,215.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
 <path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158

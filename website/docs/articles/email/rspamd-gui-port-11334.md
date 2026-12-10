@@ -64,6 +64,8 @@ Rspamd includes a web-based GUI that displays statistics and filtering data.
 
 The interface is accessible via port `11334`.
 
+The port is closed until you open it in the firewall: add `11334` to the TCP ports on *OpenAdmin > Security > Firewall*, or add it to `TCP_IN` in `/etc/csf/csf.conf` and run `csf -r`.
+
 ![rspamd login](/img/docs-content/HWSMgjMf-2025-08-11-17-56.png)
 
 1. Open your browser and visit:

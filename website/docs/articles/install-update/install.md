@@ -18,7 +18,7 @@ bash <(curl -sSL https://openpanel.org)
 
 The installation script supports [optional flags](/install) that can be used to configure openpanel, skip certain installation steps or simply display debugging information.
 
-If you encountered any errors while running the installation script, please copy & paste the installation log file to [GitHub Discussions](https://github.com/stefanpejcic/OpenPanel/discussions).
+If you encountered any errors while running the installation script, please copy & paste the installation log, `openpanel_install.log` in the directory where you ran the command, to [GitHub Discussions](https://github.com/stefanpejcic/OpenPanel/discussions).
 
 ![OpenPanel installer output in a terminal: the OpenPanel banner with version, OS, IP and Podman engine, each installation step marked OK, and the OpenAdmin URL with the generated username and password at the end](/img/openpanel-screenshots/install/installer-output-generic.png#screenshot)
 

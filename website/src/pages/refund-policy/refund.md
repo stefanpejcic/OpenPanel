@@ -1,7 +1,5 @@
 # Refund Policy
 
-Effective Date: June 2026
-
 ## Overview
 
 OpenPanel LLC ("Company," "we," "us") offers commercial hosting panel licenses sold through our website at openpanel.com and billed via WHMCS. This Refund Policy governs all purchases of monthly and annual license subscriptions. By purchasing a license, you agree to the terms set forth below.
@@ -37,7 +35,7 @@ To submit a refund request, contact our support team via [this support ticket](h
 - Confirmation that the license has not been activated.
 - A brief reason for the request.
 
-We reserve the right to verify activation status before approving any refund. Approved refunds will be returned to the original payment method (PayPal or Stripe) within 5–10 business days.
+We reserve the right to verify activation status before approving any refund. Approved refunds will be returned to the original payment method (card or bank transfer) within 5–10 business days.
 
 ## Chargebacks & Disputes
 

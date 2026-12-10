@@ -1,187 +1,120 @@
 import clsx from "clsx";
-import React, { SVGProps } from "react";
+import React from "react";
 
-export const TopAnnouncement = () => {
-    return (
-        <div
-            className={clsx(
-                "w-full h-12",
-                "relative",
-                "bg-top-announcement",
-                "not-prose",
-                "font-inter",
-                "z-top-announcement",
-            )}
-        >
-            <div
-                className={clsx(
-                    "hidden lg:flex",
-                    "w-full h-full",
-                    "max-w-screen",
-                    "overflow-hidden",
-                    "border-b border-solid border-[#47ebeb26]",
-                    "top-announcement-mask",
-                )}
-            >
-                <div
-                    className={clsx(
-                        "w-[1280px] h-full",
-                        "mx-auto",
-                        "flex",
-                        "justify-between",
-                    )}
-                >
-                    <div
-                        className={clsx(
-                            "w-[calc(50%-300px)] h-full",
-                            "relative",
-                        )}
-                    >
-                        <GlowSmall
-                            style={{
-                                animationDelay: "1.5s",
-                            }}
-                            className={clsx(
-                                "absolute",
-                                "top-[2px]",
-                                "right-[220px]",
-                            )}
-                            id={"1"}
-                        />
-                        <GlowSmall
-                            style={{
-                                animationDelay: "1s",
-                            }}
-                            className={clsx(
-                                "absolute",
-                                "rotate-180",
-                                "top-[8px] right-[100px]",
-                            )}
-                            id={"2"}
-                        />
-                        <GlowBig
-                            className={clsx("absolute", "right-[10px]")}
-                            id={"3"}
-                        />
-                    </div>
-
-                    <div
-                        className={clsx(
-                            "w-[calc(50%-300px)] h-full",
-                            "relative",
-                        )}
-                    >
-                        <GlowSmall
-                            style={{
-                                animationDelay: "2s",
-                            }}
-                            className={clsx(
-                                "absolute",
-                                "rotate-180",
-                                "top-[6px] right-[180px]",
-                            )}
-                            id={"4"}
-                        />
-                        <GlowSmall
-                            style={{
-                                animationDelay: "0.5s",
-                            }}
-                            className={clsx(
-                                "delay-[1300]",
-                                "absolute",
-                                "top-[2px]",
-                                "right-[40px]",
-                            )}
-                            id={"5"}
-                        />
-
-                        <GlowBig
-                            className={clsx("absolute", "right-[-70px]")}
-                            id={"6"}
-                        />
-                    </div>
-                </div>
-            </div>
-            <Text />
-        </div>
-    );
-};
-
+// Docs top bar, styled like the new site (black, #ededed text, pill shapes).
+// Height stays 48px (h-12): common-drawer offsets the mobile drawer by it.
 
 const CART_URL =
     "https://my.openpanel.com/cart.php?a=add&pid=1&billingcycle=annually&skipconfig=1";
 
-const messages = [
+type Message = {
+    tag: string;
+    color: string; // tag dot, from the new-site accent palette
+    text: React.ReactNode; // desktop
+    short: React.ReactNode; // mobile, one line
+    href: string;
+    cta: string;
+    id: string; // analytics label
+};
+
+const Hi = ({ children }: { children: React.ReactNode }) => (
+    <span className="text-[#ededed] font-medium">{children}</span>
+);
+
+const messages: Message[] = [
     {
+        id: "multi-server",
+        tag: "New",
+        color: "#00add8",
         text: (
             <>
-                🖧 New in 2.0.20: <span className="font-semibold">Multi-Server</span>. Manage all your OpenPanel
-                servers from one OpenAdmin.
+                <Hi>Multi-server</Hi> in 2.0.20: manage every OpenPanel server from one OpenAdmin.
             </>
         ),
-        href: "/blog/multi-server-openpanel?utm_content=multi-server",
-        cta: "Read More",
+        short: <><Hi>Multi-server</Hi> is here</>,
+        href: "/features/clustering?utm_source=docs&utm_content=multi-server",
+        cta: "See how it works",
     },
     {
+        id: "free-months",
+        tag: "Save 17%",
+        color: "#34d399",
         text: (
             <>
-                🎉 <span className="font-semibold">Enterprise for €149.50/year</span>: pay for 10 months, get 12.
-                That's <span className="font-semibold">€12.46/mo</span> per server.
+                <Hi>Enterprise €149.50/year</Hi>: pay for 10 months, get 12. That's €12.46/mo per server.
             </>
         ),
-        href: `${CART_URL}&utm_content=free-months`,
-        cta: "Get 2 Months Free",
+        short: <><Hi>2 months free</Hi> on annual</>,
+        href: `${CART_URL}&utm_source=docs&utm_content=free-months`,
+        cta: "Get 2 months free",
     },
     {
+        id: "trial-30d",
+        tag: "Free trial",
+        color: "#a78bfa",
         text: (
             <>
-                🧪 Try <span className="font-semibold">OpenPanel Enterprise free for 30 days</span>. Every feature,
-                no card required.
+                Try <Hi>OpenPanel Enterprise free for 30 days</Hi>. Every feature, no card required.
             </>
         ),
-        href: "/trial?utm_content=trial-30d",
-        cta: "Start Free Trial",
+        short: <><Hi>30-day</Hi> Enterprise trial</>,
+        href: "/trial?utm_source=docs&utm_content=trial-30d",
+        cta: "Start free trial",
     },
     {
+        id: "ce-upgrade",
+        tag: "Enterprise",
+        color: "#f97316",
         text: (
             <>
-                🚀 Running Community Edition?{" "}
-                <span className="font-semibold">Upgrade to Enterprise</span> for user isolation, resource limits,
-                white-label & priority support.
+                On Community? <Hi>Enterprise</Hi> adds email, FTP, resellers, white-label and priority support.
             </>
         ),
-        href: "/enterprise?utm_content=ce-upgrade",
-        cta: "See What You Get",
+        short: <>Upgrade to <Hi>Enterprise</Hi></>,
+        href: "/enterprise?utm_source=docs&utm_content=ce-upgrade",
+        cta: "See what you get",
     },
     {
+        id: "flat-price",
+        tag: "Pricing",
+        color: "#34d399",
         text: (
             <>
-                💸 Tired of per-account pricing?{" "}
-                <span className="font-semibold">One flat price per server</span>, unlimited accounts. From €12.46/mo.
+                Tired of per-account pricing? <Hi>One flat price per server</Hi>, unlimited accounts.
             </>
         ),
-        href: `${CART_URL}&utm_content=flat-price`,
-        cta: "Switch to OpenPanel",
+        short: <><Hi>Unlimited accounts</Hi>, one price</>,
+        href: `/pricing?utm_source=docs&utm_content=flat-price`,
+        cta: "Compare plans",
     },
     {
+        id: "price-lock",
+        tag: "Price lock",
+        color: "#00add8",
         text: (
             <>
-                🔒 <span className="font-semibold">Price locked for life</span> on annual Enterprise. Today's rate
-                is the one you'll keep paying.
+                <Hi>Price locked for life</Hi> on annual Enterprise. Today's rate is the one you keep.
             </>
         ),
-        href: `${CART_URL}&utm_content=price-lock`,
-        cta: "Lock In €149.50/yr",
+        short: <><Hi>Lock in</Hi> €149.50/yr</>,
+        href: `${CART_URL}&utm_source=docs&utm_content=price-lock`,
+        cta: "Lock in €149.50/yr",
     },
 ];
 
-const Text = () => {
-    // picked after hydration, the pre-rendered bar stays empty until then so one message never flashes and swaps to another
-    const [randomMessage, setRandomMessage] = React.useState<(typeof messages)[number] | null>(null);
+const track = (id: string) => {
+    if (typeof window !== "undefined" && typeof (window as any).gtag !== "undefined") {
+        (window as any).gtag("event", "docs_announcement_click", { content: id });
+    }
+};
+
+export const TopAnnouncement = () => {
+    // picked after hydration: the pre-rendered bar stays empty until then so one message never flashes and swaps to another
+    const [m, setM] = React.useState<Message | null>(null);
 
     React.useEffect(() => {
         // multi-server is new, so it gets half of the views and the rest are split evenly
-        setRandomMessage(
+        setM(
             Math.random() < 0.5
                 ? messages[0]
                 : messages[1 + Math.floor(Math.random() * (messages.length - 1))],
@@ -189,109 +122,89 @@ const Text = () => {
     }, []);
 
     return (
-        <a
-            href={randomMessage?.href}
-            rel="noreferrer"
-            aria-hidden={!randomMessage}
+        <div
             className={clsx(
-                "transition-opacity duration-300",
-                randomMessage ? "opacity-100" : "opacity-0 pointer-events-none",
-                "relative lg:absolute",
-                "px-2 lg:px-0",
-                "top-0",
-                "left-[50%]",
-                "translate-x-[-50%]",
-                "bg-top-announcement-text",
-                "h-full w-full",
-                "flex items-center justify-center",
-                "text-white",
-                "text-xs sm:text-sm",
-                "text-center",
-                "no-underline",
-                "hover:no-underline",
-                "hover:text-white",
+                "w-full h-12",
+                "relative",
+                "bg-black",
+                "border-0 border-b border-solid border-[#1f1f1f]",
                 "not-prose",
+                "z-top-announcement",
             )}
         >
-            <div className="ml-2 not-prose">
-                {randomMessage?.text}
-                <span
-                    className={clsx(
-                        "text-refine-cyan-alt hover:text-refine-cyan-alt",
-                        "font-semibold",
-                        "ml-2"
-                    )}
-                >
-                    {randomMessage?.cta}
-                </span>
+            {/* hexagon pattern from the old bar, on the sides only, fading out toward the text in the middle */}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 hidden lg:block"
+                style={{
+                    maskImage: "linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%)",
+                    WebkitMaskImage: "linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%)",
+                }}
+            >
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        background: "rgba(255, 255, 255, 0.12)",
+                        maskImage: "url(/assets/hexagon.svg)",
+                        WebkitMaskImage: "url(/assets/hexagon.svg)",
+                        maskRepeat: "repeat",
+                        WebkitMaskRepeat: "repeat",
+                    }}
+                />
             </div>
-        </a>
+            {/* faint accent glow behind the tag, takes the message's color */}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+                style={{
+                    opacity: m ? 1 : 0,
+                    background: m
+                        ? `radial-gradient(420px 48px at 50% 100%, ${m.color}1f, transparent 70%)`
+                        : undefined,
+                }}
+            />
+            <a
+                href={m?.href}
+                rel="noreferrer"
+                aria-hidden={!m}
+                onClick={() => m && track(m.id)}
+                className={clsx(
+                    "group relative",
+                    "h-full w-full px-3",
+                    "flex items-center justify-center gap-3",
+                    "text-[13px] sm:text-[13.5px] text-[#a1a1a1]",
+                    "no-underline hover:no-underline hover:text-[#a1a1a1]",
+                    "transition-opacity duration-300",
+                    m ? "opacity-100" : "opacity-0 pointer-events-none",
+                )}
+            >
+                {m && (
+                    <>
+                        <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-solid border-[#262626] bg-[#111] px-2.5 py-[3px] text-[11px] leading-[16px] font-medium uppercase tracking-[0.08em] text-[#ededed]">
+                            <span
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ background: m.color, boxShadow: `0 0 8px ${m.color}` }}
+                            />
+                            {m.tag}
+                        </span>
+                        <span className="hidden md:inline truncate">{m.text}</span>
+                        <span className="md:hidden truncate">{m.short}</span>
+                        <span
+                            className={clsx(
+                                "shrink-0 inline-flex items-center gap-1",
+                                "rounded-full bg-[#ededed] text-black font-medium",
+                                "px-3 py-[5px] text-[12.5px] leading-none",
+                                "transition-colors group-hover:bg-white",
+                            )}
+                        >
+                            {m.cta}
+                            <svg width="10" height="10" viewBox="0 0 10 10" className="transition-transform group-hover:translate-x-0.5">
+                                <path d="M2 5h6M5.5 2.5L8 5 5.5 7.5" stroke="currentColor" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                        </span>
+                    </>
+                )}
+            </a>
+        </div>
     );
 };
-
-
-const GlowSmall = (props: SVGProps<SVGSVGElement>) => (
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width={80}
-        height={40}
-        fill="none"
-        {...props}
-        className={clsx(
-            "animate-top-announcement-glow",
-            "opacity-1",
-            props.className,
-        )}
-    >
-        <circle cx={40} r={40} fill={`url(#${props.id}-a)`} fillOpacity={0.5} />
-        <defs>
-            <radialGradient
-                id={`${props.id}-a`}
-                cx={0}
-                cy={0}
-                r={1}
-                gradientTransform="matrix(0 40 -40 0 40 0)"
-                gradientUnits="userSpaceOnUse"
-            >
-                <stop stopColor="#47EBEB" />
-                <stop offset={1} stopColor="#47EBEB" stopOpacity={0} />
-            </radialGradient>
-        </defs>
-    </svg>
-);
-
-const GlowBig = (props: SVGProps<SVGSVGElement>) => (
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width={120}
-        height={48}
-        fill="none"
-        {...props}
-        className={clsx(
-            "animate-top-announcement-glow",
-            "opacity-1",
-            props.className,
-        )}
-    >
-        <circle
-            cx={60}
-            cy={24}
-            r={60}
-            fill={`url(#${props.id}-a)`}
-            fillOpacity={0.5}
-        />
-        <defs>
-            <radialGradient
-                id={`${props.id}-a`}
-                cx={0}
-                cy={0}
-                r={1}
-                gradientTransform="matrix(0 60 -60 0 60 24)"
-                gradientUnits="userSpaceOnUse"
-            >
-                <stop stopColor="#47EBEB" />
-                <stop offset={1} stopColor="#47EBEB" stopOpacity={0} />
-            </radialGradient>
-        </defs>
-    </svg>
-);

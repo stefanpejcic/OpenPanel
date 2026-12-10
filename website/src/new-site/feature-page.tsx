@@ -1,0 +1,194 @@
+// Shared template for the /features/<slug>/ landing pages (WordPress, containers, email, ...).
+// Each page is data only, see feature-pages-data.tsx. Built for search and AI answers:
+// one topic per page, FAQPage + SoftwareApplication + BreadcrumbList structured data,
+// plain answers in the FAQ, and links to the docs for the details.
+import React from "react";
+import Link from "@docusaurus/Link";
+import clsx from "clsx";
+
+import { FaqSchema } from "@site/src/refine-theme/faq-schema";
+import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
+import { COMPARE_INTRO, COMPARE_PAGES } from "@site/src/refine-theme/solutions-page";
+import { Shot } from "./solution-page";
+import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
+import { FEATURE_PAGES, type FeaturePageData, type FeatureFaq } from "./feature-pages-data";
+
+const SITE = "https://openpanel.com";
+
+// second, grey half of a two-tone headline
+export const FeatureAccent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
+
+const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
+    <span
+        className={clsx(
+            "rounded-full border border-solid px-2.5 py-0.5 text-[11.5px] leading-[16px]",
+            edition === "enterprise" ? "border-[color:var(--np-ededed)] bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "border-[color:var(--np-2a2a2a)] text-[color:var(--np-8a8a8a)]",
+        )}
+    >
+        {edition === "enterprise" ? "Enterprise" : "Community"}
+    </span>
+);
+
+// appended to every feature page FAQ, same text as on the solutions pages
+const COMPARE_FAQ: FeatureFaq = {
+    question: "How is OpenPanel different from other control panels?",
+    answer: `${COMPARE_INTRO} Side-by-side comparisons: ${COMPARE_PAGES.map((c) => `OpenPanel vs ${c.label} (${SITE}${c.to})`).join(", ")}.`,
+    answerNode: (
+        <>
+            {COMPARE_INTRO} See the side-by-side comparisons:{" "}
+            {COMPARE_PAGES.map((c, i) => (
+                <React.Fragment key={c.to}>
+                    <Link to={c.to}>OpenPanel vs {c.label}</Link>
+                    {i < COMPARE_PAGES.length - 2 ? ", " : i === COMPARE_PAGES.length - 2 ? " and " : "."}
+                </React.Fragment>
+            ))}
+        </>
+    ),
+};
+
+const BreadcrumbSchema = ({ items }: { items: { name: string; url: string }[] }) => (
+    <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: it.url })),
+            }).replace(/</g, "\\u003c"),
+        }}
+    />
+);
+
+export const FeaturePage = ({ slug }: { slug: string }) => {
+    const p = FEATURE_PAGES.find((x) => x.slug === slug) as FeaturePageData;
+    const url = `${SITE}/features/${p.slug}/`;
+    const faq = [...p.faq, COMPARE_FAQ];
+    const related = [...FEATURE_PAGES.filter((x) => x.slug !== p.slug).map((x) => ({ label: x.short, text: x.lead, to: `/features/${x.slug}/` })), ...p.related];
+
+    return (
+        <PageShell title={p.metaTitle} description={p.metaDescription} activePage="features" tryIt={false}>
+            <SoftwareApplicationSchema name="OpenPanel" description={p.metaDescription} url={url} offers={{ price: "14.95", priceCurrency: "EUR", priceUnit: "per server per month" }} />
+            <FaqSchema faq={faq.map((f) => ({ question: f.question, answer: f.answer }))} />
+            <BreadcrumbSchema
+                items={[
+                    { name: "OpenPanel", url: `${SITE}/` },
+                    { name: "Features", url: `${SITE}/features/` },
+                    { name: p.short, url },
+                ]}
+            />
+
+            <InnerHero crumb={{ label: "Features", to: "/features/", current: p.short }} title={p.heroTitle} text={p.heroText} wide textClassName="max-w-[980px]" badge={p.badge}>
+                <PrimaryBtn to="/trial" event={`trial_click_hero_feature_${p.slug}`} conversion>
+                    Start free 30-day trial
+                </PrimaryBtn>
+                <SecondaryBtn to="/demo/">Try the live demo</SecondaryBtn>
+            </InnerHero>
+
+            <section className="pb-8">
+                <Container className={p.heroVisual ? "max-w-[1180px]" : "max-w-[1000px]"}>
+                    {p.heroVisual ?? <Shot src={p.heroImage!} alt={p.heroImageAlt ?? ""} />}
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                        {p.heroBadges.map((b) => (
+                            <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
+                                <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
+                                {b}
+                            </span>
+                        ))}
+                    </div>
+                </Container>
+            </section>
+
+            <StatRow items={p.stats} />
+
+            {/* one row per capability, screenshot alternating left and right */}
+            {p.sections.map((sec, i) => (
+                <React.Fragment key={sec.id}>
+                {sec.before}
+                <section id={sec.id} className="py-16 landing-lg:py-24 scroll-mt-20">
+                    <Container className="grid gap-10 landing-lg:grid-cols-2 landing-lg:gap-16 items-center">
+                        <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-2")}>
+                            <div className="flex items-center gap-3">
+                                <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(i + 1).padStart(2, "0")}</span>
+                                {sec.edition && <EditionPill edition={sec.edition} />}
+                            </div>
+                            <SectionTitle className="mt-4 mb-0 !text-[30px] landing-sm:!text-[40px]">{sec.title}</SectionTitle>
+                            <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">{sec.text}</p>
+                            <CheckList items={sec.points} className="mt-6" />
+                            {sec.docs && (
+                                <Link to={sec.docs.to} className="mt-5 inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                                    {sec.docs.label} <Ico d={I.right} size={14} />
+                                </Link>
+                            )}
+                        </div>
+                        {/* tall screenshots are cut off, the top of the page is what matters */}
+                        <div className="min-w-0 max-h-[640px] overflow-hidden rounded-lg">
+                            <Shot src={sec.image} alt={sec.imageAlt} />
+                        </div>
+                    </Container>
+                </section>
+                </React.Fragment>
+            ))}
+
+            <section className="py-20 landing-lg:py-28">
+                <Container>
+                    <SectionTitle className="m-0 max-w-[900px]">{p.compareTitle}</SectionTitle>
+                    <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{p.compareSubtitle}</p>
+                    <div className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)] overflow-hidden">
+                        <div className="grid grid-cols-[1.2fr_1fr_1fr] gap-3 px-5 landing-sm:px-8 py-4 text-[12px] landing-sm:text-[13px] uppercase tracking-[0.1em] text-[color:var(--np-6b6b6b)] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                            <span />
+                            <span>Typical panel</span>
+                            <span className="text-[color:var(--np-ededed)]">OpenPanel</span>
+                        </div>
+                        {p.compareRows.map((r, i) => (
+                            <div
+                                key={r.feature}
+                                className={clsx(
+                                    "grid grid-cols-[1.2fr_1fr_1fr] gap-3 items-start px-5 landing-sm:px-8 py-4 text-[13px] landing-sm:text-[14.5px]",
+                                    i < p.compareRows.length - 1 && "border-0 border-b border-solid border-[color:var(--np-1c1c1c)]",
+                                )}
+                            >
+                                <span className="text-[color:var(--np-ededed)]">{r.feature}</span>
+                                <span className="text-[color:var(--np-8a8a8a)]">{r.typical}</span>
+                                <span className="flex items-start gap-2 text-[color:var(--np-ededed)]">
+                                    <Ico d={I.check} size={14} className="mt-[3px] shrink-0 text-[color:var(--np-3ecf72)]" />
+                                    {r.openpanel}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </Container>
+            </section>
+
+            <section className="py-20 landing-lg:py-28">
+                <Container className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] landing-lg:gap-20 items-start">
+                    <SectionTitle className="m-0">Questions</SectionTitle>
+                    <Faq defaultOpen={0} className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]" items={faq.map((f) => ({ question: f.question, answer: f.answerNode ?? f.answer }))} />
+                </Container>
+            </section>
+
+            <section className="py-20 landing-lg:py-28">
+                <Container>
+                    <SectionTitle className="m-0">Related</SectionTitle>
+                    <div className="mt-12 grid gap-4 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
+                        {related.map((r) => (
+                            <Link key={r.to} to={r.to} className="group rounded-lg bg-[color:var(--np-0a0a0a)] hover:bg-[color:var(--np-111)] transition-colors p-6 !no-underline">
+                                <span className="flex items-center justify-between text-[16px] text-[color:var(--np-ededed)]">
+                                    {r.label}
+                                    <Ico d={I.right} size={15} className="text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
+                                </span>
+                                <span className="mt-2 block text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{r.text}</span>
+                            </Link>
+                        ))}
+                    </div>
+                </Container>
+            </section>
+
+            <CenterCta title={p.ctaTitle}>
+                <PrimaryBtn to="/trial" event={`trial_click_cta_feature_${p.slug}`} conversion>
+                    Start free 30-day trial
+                </PrimaryBtn>
+                <SecondaryBtn to="/install/">Install Community Edition</SecondaryBtn>
+            </CenterCta>
+        </PageShell>
+    );
+};

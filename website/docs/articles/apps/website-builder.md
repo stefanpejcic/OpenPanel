@@ -14,7 +14,7 @@ It's a good fit for landing pages, "coming soon" pages, portfolios and simple bu
 ## Create a Website
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and, under **Website Builder**, click **Create website**.
+2. Go to **OpenPanel → Websites → Install app** and, under **Website Builder**, click **Create website**.
 3. Choose the **domain** and, optionally, a **subdirectory**.
 4. Click **Open Website Builder**.
 

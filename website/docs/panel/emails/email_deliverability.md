@@ -31,6 +31,7 @@ Records are checked live via DNS lookup, so each row briefly shows "Checking..."
 | **Missing** | No matching TXT record was found |
 | **Mismatch** | A DKIM record was found, but its value does not match the key generated for this server |
 | **Wrong IP** | An SPF record was found, but it does not include this server's IP address |
+| **Not verified** | A DKIM record was found, but the server has no key for this domain to compare it with |
 
 ## Viewing record details
 
@@ -42,7 +43,11 @@ Click **Details** next to a domain to see, for each of SPF, DKIM, and DMARC:
 - **Current**: the value currently published in DNS for that record (or "Not found" if none exists)
 - **Expected**: the value OpenPanel expects, based on this server's configuration
 
+Below them, **Incoming mail (MX)** shows the domain's MX records and whether mail sent to the domain arrives on **This server** or **Another server**. It is only information, not a check: receiving mail at an outside provider is a normal setup and doesn't affect mail sent from this server.
+
 Use this comparison to update your DNS zone so that the current value matches the expected one.
+
+If the mail server has no DKIM key for the domain yet, a **Generate DKIM key** button appears under the DKIM row. It creates the key, adds the record to the DNS zone when this server hosts it, and reloads the page with the record to publish. The button is not shown for a domain that already has a key.
 
 ---
 

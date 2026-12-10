@@ -11,7 +11,7 @@ When creating a user, you can select which MySQL-compatible database type to use
 
 Users also have the *Change MySQL Type* option, which allows switching between these types after creation.
 
-Administrators can configure the default database type for new users from [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/).
+Administrators can configure the default database type for new users from [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/).
 
 ---
 
@@ -32,7 +32,7 @@ To set MySQL for a single user during creation:
 
 To make MySQL the default for all newly created users:
 
-* Go to [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/) and select **MySQL** as the default database type.
+* Go to [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/) and select **MySQL** as the default database type.
 
 ![mysql as default](/img/guides/mysql_default.png)
 
@@ -56,7 +56,7 @@ To set MariaDB for a single user during creation:
 
 To make MariaDB the default for all newly created users:
 
-* Go to [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/) and select **MariaDB** as the default database type.
+* Go to [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/) and select **MariaDB** as the default database type.
 
 ![mariadb as default](/img/guides/mariadb_default.png)
 
@@ -78,6 +78,6 @@ Existing users switch their database engine from **MySQL > Server Type**, which 
 
 ### Set as Default
 
-To make Percona the default for all newly created users, go to [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/) and select **Percona** as the default database type. New accounts then run it as their `mysql` service.
+To make Percona the default for all newly created users, go to [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/) and select **Percona** as the default database type. New accounts then run it as their `mysql` service.
 
 The **New User** form in OpenAdmin only offers MySQL and MariaDB, so to create a single account on Percona, switch it from **MySQL > Server Type** right after creation.

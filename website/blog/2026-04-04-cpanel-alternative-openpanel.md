@@ -4,7 +4,6 @@ description: The Honest cPanel Alternative in 2026 - Why Hosting Operators Are S
 slug: honest-cpanel-alternative-openpanel
 authors: stefanpejcic
 tags: [cPanel alternative, web hosting panel, OpenPanel, selfhosted hosting, VPS hosting panel]
-image: https://openpanel.com/img/blog/OPENPANEL BLOG 1500x800.png
 hide_table_of_contents: true
 is_featured: false
 ---

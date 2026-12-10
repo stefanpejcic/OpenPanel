@@ -4,7 +4,7 @@ sidebar_label: "OpenAdmin System Crons"
 
 # System Cron Jobs Explained
 
-Cron jobs used by OpenPanel are configured in the **`/etc/cron.d/openpanel`** file and should **not be edited manually**. Schedules and logging can be changed from [OpenAdmin > Server > Scheduled Actions](/docs/admin/advanced/crons), and the whole file is replaced with the default one when running [`opencli update --cron`](/docs/opencli/update/).
+Cron jobs used by OpenPanel are configured in the **`/etc/cron.d/openpanel`** file and should **not be edited manually**. Schedules and logging can be changed from [OpenAdmin > Server > Scheduled actions](/docs/admin/advanced/crons), and the whole file is replaced with the default one when running [`opencli update --cron`](/docs/opencli/update/).
 
 Each job logs a line to `/var/log/openpanel/admin/cron.log` when it runs.
 
@@ -70,7 +70,7 @@ Command `opencli ftp-users` recreates the FTP users file that displays users in 
 
 
 ## email-server pflogsumm
-Command `opencli email-server pflogsumm` generates an **HTML email summary report**, visible in **OpenAdmin > Emails > Summary Reports**.
+Command `opencli email-server pflogsumm` generates an **HTML email summary report**, visible in **OpenAdmin > Emails > Summary reports**.
 
 - **Default schedule:** daily at 01:45 (`45 1 * * *`)
 - **Documentation:** [opencli email-server pflogsumm](/docs/opencli/email/#pflogsumm)
@@ -91,7 +91,7 @@ Command `opencli waf update` updates the default **OWASP CRS WAF rules**. Update
 
 
 ## backup
-Command `opencli backup` backs up the OpenPanel and OpenAdmin system configuration. User data (website files, databases, mailboxes) is not included. Runs can be viewed from **OpenAdmin > Backups > System > Runs**.
+Command `opencli backup` backs up the OpenPanel and OpenAdmin system configuration. User data (website files, databases, mailboxes) is not included. Runs can be viewed from **OpenAdmin > Backups > System backups > Runs**.
 
 - **Default schedule:** weekly on Sunday at 01:00 (`0 1 * * 0`)
 - **Documentation:** [opencli backup](/docs/opencli/backup/)

@@ -58,7 +58,7 @@ To set a custom name visible in the OpenPanel sidebar and on login pages, enter 
 
 ## Customize Templates
 
-You can customize all templates that are displayed to users, from [OpenAdmin > Domains > Domain Templates](/docs/admin/domains/file_templates/):
+You can customize all templates that are displayed to users, from [OpenAdmin > Domains > Domain templates](/docs/admin/domains/file_templates/):
 
 - [Default Landing Page](/docs/admin/domains/file_templates/#default-page)
 - [Suspended Website Template](/docs/admin/domains/file_templates/#suspended-website)
@@ -71,7 +71,7 @@ You can customize all templates that are displayed to users, from [OpenAdmin > D
 
 ## Set a custom color scheme
 
-To set a custom color-scheme for OpenPanel interface, add your CSS in [OpenAdmin > Settings > Custom Code > Custom CSS](/docs/admin/settings/custom_code/#custom-css), or edit the `/etc/openpanel/openpanel/custom_code/custom.css` file directly:
+To set a custom color-scheme for OpenPanel interface, add your CSS in [OpenAdmin > Settings > Custom code > Custom CSS](/docs/admin/settings/custom_code/#custom-css), or edit the `/etc/openpanel/openpanel/custom_code/custom.css` file directly:
 
 ```bash
 nano /etc/openpanel/openpanel/custom_code/custom.css
@@ -95,7 +95,7 @@ Example:
 
 [OpenPanel Dashboard page](/docs/panel/dashboard) displays [How-to articles](/docs/panel/dashboard/#how-to-guides) from the OpenPanel Docs, however these can be changed to display your knowledgebase articles instead. 
 
-Edit the file `/etc/openpanel/openpanel/conf/knowledge_base_articles.json` (also editable in OpenAdmin > Settings > Custom Code) and in it set your links:
+Edit the file `/etc/openpanel/openpanel/conf/knowledge_base_articles.json` (also editable in OpenAdmin > Settings > Custom code) and in it set your links:
 
 ```json
 {
@@ -114,7 +114,7 @@ Edit the file `/etc/openpanel/openpanel/conf/knowledge_base_articles.json` (also
 
 ## Add custom CSS or JS code
 
-Custom code is available on the [Enterprise edition](https://openpanel.com/enterprise/) and is managed from [OpenAdmin > Settings > Custom Code](/docs/admin/settings/custom_code/), which saves it to the files below. OpenPanel loads them when it starts, so run `podman restart openpanel` after editing the files by hand.
+Custom code is available on the [Enterprise edition](https://openpanel.com/enterprise/) and is managed from [OpenAdmin > Settings > Custom code](/docs/admin/settings/custom_code/), which saves it to the files below. OpenPanel loads them when it starts, so run `podman restart openpanel` after editing the files by hand.
 
 To add custom CSS code to the OpenPanel interface, edit the file `/etc/openpanel/openpanel/custom_code/custom.css`:
 
@@ -143,7 +143,7 @@ nano /etc/openpanel/openpanel/custom_code/in_footer.html
 
 ## Custom dashboard section and welcome email
 
-From [OpenAdmin > Settings > Custom Code](/docs/admin/settings/custom_code/) you can also add a [custom section to the OpenPanel Dashboard](/docs/admin/settings/custom_code/#custom-section) and set the [welcome email](/docs/admin/settings/custom_code/#welcome-email) sent to new users.
+From [OpenAdmin > Settings > Custom code](/docs/admin/settings/custom_code/) you can also add a [custom section to the OpenPanel Dashboard](/docs/admin/settings/custom_code/#custom-section) and set the [welcome email](/docs/admin/settings/custom_code/#welcome-email) sent to new users.
 
 ## Customize Email templates
 

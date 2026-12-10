@@ -14,7 +14,7 @@ The update process performs the following actions:
 * Executes any update scripts provided for configuration changes
 * Checks and installs updates via the system package manager
 * Verifies if any kernel updates require a reboot
-* Executes post-update scripts if provided by the administrator
+* Runs your own post-update script, `/root/openpanel_run_after_update`, if it exists
 
 If both **autoupdate** and **autopatch** options are enabled, updates will be applied automatically when a new version is released.
 

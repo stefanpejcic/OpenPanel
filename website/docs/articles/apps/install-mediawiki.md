@@ -20,7 +20,7 @@ description: "How to install MediaWiki (the software behind Wikipedia) with Open
 ## Install MediaWiki
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install MediaWiki**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install MediaWiki**.
 3. Choose the **domain**, **MediaWiki version** (*Latest*), **site name**, and the **admin username, password and email**.
 4. Start the installation.
 
@@ -29,7 +29,7 @@ description: "How to install MediaWiki (the software behind Wikipedia) with Open
 
 OpenPanel downloads the official release, creates a MySQL/MariaDB database, runs MediaWiki's installer, and adds a cron job for MediaWiki's job queue.
 
-Open `https://wiki.example.com`, or click **Login as Admin** on the wiki's manage page.
+Open `https://wiki.example.com`, or click **Login as admin** on the wiki's manage page.
 
 ---
 
@@ -75,7 +75,7 @@ For busy wikis, enable the **Redis** service and set `$wgMainCacheType` to use i
 
 The wiki's manage page in **OpenPanel → Websites → Sites** has:
 
-- **Login as Admin** - a one-time admin login link.
+- **Login as admin** - a one-time admin login link.
 - **Update** - updates MediaWiki core and runs the database update script; `LocalSettings.php` and `images/` are kept.
 - **Clone** - copies the wiki to another domain, for example for testing an upgrade.
 - **Backups** - on-demand backups of the database, files or both, with one-click restore.

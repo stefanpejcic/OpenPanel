@@ -9,7 +9,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap");
 @import url("/fonts/disket.css");
 
 @layer utilities {
@@ -192,7 +191,7 @@
     --ifm-alert-shadow: 0.5px 1px 1px 0px rgba(0, 0, 0, 0.15);
     /* var(--ifm-font-size-base)/var(--ifm-line-height-base) var(--ifm-font-family-base) */
     --ifm-menu-link-sublist-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' class='feather feather-chevron-up'%3E%3Cpolyline points='18 15 12 9 6 15'%3E%3C/polyline%3E%3C/svg%3E");
-    --primary-font-sans: "Inter";
+    --primary-font-sans: "Inter Variable", "Inter";
     --ifm-font-family-base: var(--primary-font-sans), system-ui, -apple-system,
         "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif,
         BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif,
@@ -211,13 +210,34 @@ html.docs-wrapper {
 }
 
 [data-theme="dark"] {
-    --tutorial-card-bg: #252527;
-    --tutorial-card-bg-hover: #2c2e33;
-    --ifm-font-color-base: #f6f6f9;
-    --docusaurus-highlighted-code-line-bg: #303450;
-    --browser-window-bezel-color: #292d3e;
-    --browser-window-bezel-color-accent: #4e5264;
-    --tutorial-toc-bg-color: #27272a;
+    /* new site color scheme */
+    --ifm-background-color: #000;
+    --ifm-background-surface-color: #0a0a0a;
+    --ifm-navbar-background-color: rgba(0, 0, 0, 0.8);
+    --ifm-footer-background-color: #000;
+    --ifm-color-emphasis-200: #1c1c1c;
+    --ifm-color-emphasis-300: #262626;
+    --ifm-toc-border-color: #1c1c1c;
+    --ifm-hr-border-color: #1c1c1c;
+    --ifm-table-border-color: #1c1c1c;
+    --ifm-code-background: #141414;
+    --prism-background-color: #0a0a0a;
+    --ifm-menu-color-background-active: #141414;
+    --ifm-menu-color-background-hover: #0f0f0f;
+    --ifm-color-primary: #ededed;
+    --ifm-color-primary-dark: #d4d4d4;
+    --ifm-color-primary-darker: #c4c4c4;
+    --ifm-color-primary-darkest: #a1a1a1;
+    --ifm-color-primary-light: #f5f5f5;
+    --ifm-color-primary-lighter: #fafafa;
+    --ifm-color-primary-lightest: #ffffff;
+    --tutorial-card-bg: #0a0a0a;
+    --tutorial-card-bg-hover: #141414;
+    --ifm-font-color-base: #ededed;
+    --docusaurus-highlighted-code-line-bg: #1c1c1c;
+    --browser-window-bezel-color: #141414;
+    --browser-window-bezel-color-accent: #333333;
+    --tutorial-toc-bg-color: #0a0a0a;
     --tutorial-toc-text-color: #ebedf0;
     --tutorial-toc-text-color-dark: #f1f1f1;
     --tutorial-toc-text-color-light: #dddee0;
@@ -750,16 +770,15 @@ html[data-customized="true"]
 html[data-theme="dark"]:not([data-customized="true"])
     #__docusaurus
     footer.refine-footer {
-    background-color: #272729;
+    background-color: #000;
 }
 
 html[data-customized="true"] #__docusaurus .navbar-theme-toggle {
     display: none;
 }
 
-html[data-customized="true"],
-html[data-theme="dark"][data-customized="true"] {
-    background: white;
+html[data-customized="true"] {
+    background: var(--np-000);
 }
 
 #__docusaurus .navbar {
@@ -767,13 +786,7 @@ html[data-theme="dark"][data-customized="true"] {
 }
 
 html[data-theme="dark"]:not([data-customized="true"]) #__docusaurus .navbar {
-    @apply border-0 border-b border-solid border-b-[#2A2A42] border-opacity-80 bg-[#272729] bg-opacity-80;
-}
-
-html:not([data-theme="dark"]):not([data-customized="true"])
-    #__docusaurus
-    .navbar {
-    @apply border-0 border-b border-solid border-b-[#F6F6F9] border-opacity-80 bg-white bg-opacity-80;
+    @apply border-0 border-b border-solid border-b-[#1c1c1c] border-opacity-80 bg-black bg-opacity-80;
 }
 
 html[data-theme="dark"]:not([data-customized="true"])
@@ -1098,22 +1111,6 @@ html[data-theme="dark"] .sourcecode-badge {
     display: block;
 }
 
-.bg-top-announcement {
-    border-bottom: 1px solid rgba(71, 235, 235, 0.15);
-    background: radial-gradient(
-            218.19% 111.8% at 0% 0%,
-            rgba(71, 235, 235, 0.1) 0%,
-            rgba(71, 235, 235, 0.2) 100%
-        ),
-        #14141f;
-}
-
-.top-announcement-mask {
-    mask-image: url(/assets/hexagon.svg);
-    mask-repeat: repeat;
-    background: rgba(71, 235, 235, 0.25);
-}
-
 .refine-info-badge {
     margin-bottom: 2px;
 }
@@ -1189,13 +1186,37 @@ html[data-theme="dark"] .sandpack-container .sp-layout .resize-handler {
     background: none;
 }
 
-/* Ctrl/Cmd+K hint badge inside the search input — searchHint_xxxxx is a
-   CSS-module hash from @easyops-cn/docusaurus-search-local that can change
-   between builds, so match on the stable readable prefix instead. */
-[class*="searchHint"] {
-    background-color: transparent;
-    font-size: 0.8em;
+/* docs search: only the magnifier until clicked, then the input opens to the
+   left (the header is right-aligned). It stays open while it holds a query. */
+.navbar__search-input {
+    width: 2.25rem;
+    padding-right: 0;
+    cursor: pointer;
+    transition: width 0.2s ease;
 }
+.navbar__search-input:focus,
+.navbar__search-input:not(:placeholder-shown) {
+    width: 18rem;
+    padding-right: 2.25rem;
+    cursor: text;
+}
+.navbar__search-input:not(:focus):placeholder-shown::placeholder {
+    color: transparent;
+}
+@media (max-width: 576px) {
+    .navbar__search-input:focus,
+    .navbar__search-input:not(:placeholder-shown) {
+        width: calc(100vw - 9rem);
+    }
+}
+
+/* active search result: the plugin paints it with --ifm-color-primary, which is
+   near-white in dark mode, under white text. Use a subtle row instead. */
+:root {
+    --search-local-highlight-color: var(--ifm-color-emphasis-200);
+    --search-local-hit-active-color: var(--ifm-font-color-base);
+}
+
 /* docs screenshots: an image whose URL ends in #gh-light-mode-only / #gh-dark-mode-only only shows in that theme */
 [data-theme="light"] img[src*="#gh-dark-mode-only"],
 [data-theme="dark"] img[src*="#gh-light-mode-only"] {
@@ -1217,4 +1238,151 @@ a[class~="bg-refine-blue"]:hover {
 }
 html[data-theme="dark"] a[class~="dark:bg-refine-cyan-alt"]:hover {
     color: rgb(var(--color-gray-900));
+}
+
+
+/* new scheme: links in dark docs/blog content are white, so underline them */
+html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]) {
+    text-decoration: underline;
+    text-decoration-color: #555;
+    text-underline-offset: 3px;
+}
+html[data-theme="dark"] .markdown a:not(.card):not([class*="button"]):hover {
+    text-decoration-color: #ededed;
+}
+
+/* new-site palette: every gray on the new pages is one of these. Dark values are the
+   original colors; light flips them (black <-> white, dark surfaces <-> light ones). */
+:root {
+    --np-line: rgba(255, 255, 255, 0.09); /* hero scan lines */
+    --np-line-strong: rgba(255, 255, 255, 0.11);
+    --np-line-hi: rgba(255, 255, 255, 0.26); /* hero lines under the sweep band */
+    --np-glass: rgba(0, 0, 0, 0.85); /* sticky bars over content */
+    --np-000: #000;
+    --np-050505: #050505;
+    --np-0a0a0a: #0a0a0a;
+    --np-0d0d0d: #0d0d0d;
+    --np-0f0f0f: #0f0f0f;
+    --np-111: #111;
+    --np-141414: #141414;
+    --np-161616: #161616;
+    --np-1a1a1a: #1a1a1a;
+    --np-1c1c1c: #1c1c1c;
+    --np-1f1f1f: #1f1f1f;
+    --np-232323: #232323;
+    --np-262626: #262626;
+    --np-2a2a2a: #2a2a2a;
+    --np-333: #333;
+    --np-3a3a3a: #3a3a3a;
+    --np-444: #444;
+    --np-4a4a4a: #4a4a4a;
+    --np-6b6b6b: #6b6b6b;
+    --np-8a8a8a: #8a8a8a;
+    --np-a1a1a1: #a1a1a1;
+    --np-d4d4d4: #d4d4d4;
+    --np-ededed: #ededed;
+    --np-fff: #fff;
+    --np-0a1c2e: #0a1c2e;
+    --np-0d2416: #0d2416;
+    --np-2a1a08: #2a1a08;
+    --np-1f3d2b: #1f3d2b;
+    --np-3ecf72: #3ecf72;
+    --np-4aa8ff: #4aa8ff;
+}
+
+html[data-theme="light"] {
+    --np-line: rgba(0, 0, 0, 0.08);
+    --np-line-strong: rgba(0, 0, 0, 0.1);
+    --np-line-hi: rgba(0, 0, 0, 0.22);
+    --np-glass: rgba(255, 255, 255, 0.85);
+    --np-000: #fff;
+    --np-050505: #fafafa;
+    --np-0a0a0a: #fafafa;
+    --np-0d0d0d: #f5f5f5;
+    --np-0f0f0f: #f5f5f5;
+    --np-111: #f4f4f4;
+    --np-141414: #f0f0f0;
+    --np-161616: #eeeeee;
+    --np-1a1a1a: #ebebeb;
+    --np-1c1c1c: #e8e8e8;
+    --np-1f1f1f: #e5e5e5;
+    --np-232323: #e2e2e2;
+    --np-262626: #e0e0e0;
+    --np-2a2a2a: #dcdcdc;
+    --np-333: #d0d0d0;
+    --np-3a3a3a: #c8c8c8;
+    --np-444: #b4b4b4;
+    --np-4a4a4a: #a8a8a8;
+    --np-6b6b6b: #8a8a8a;
+    --np-8a8a8a: #6b6b6b;
+    --np-a1a1a1: #525252;
+    --np-d4d4d4: #262626;
+    --np-ededed: #171717;
+    --np-fff: #000;
+    --np-0a1c2e: #e6f0fb;
+    --np-0d2416: #e3f6ea;
+    --np-2a1a08: #fdf0e1;
+    --np-1f3d2b: #bfe5cc;
+    --np-3ecf72: #1a9f50;
+    --np-4aa8ff: #1f7ae0;
+}
+
+[data-theme="light"] {
+    --ifm-background-color: #fff;
+}
+
+/* <details> in docs (mostly "Example output" under a command): a neutral panel
+   instead of the teal info alert Docusaurus gives it */
+.markdown details.alert {
+    --ifm-alert-background-color: transparent;
+    --ifm-alert-background-color-highlight: transparent;
+    --ifm-alert-foreground-color: var(--ifm-font-color-base);
+    --ifm-alert-border-color: var(--ifm-color-emphasis-300);
+    --ifm-alert-border-left-width: 1px;
+    --ifm-alert-padding-vertical: 0.6rem;
+    --ifm-alert-padding-horizontal: 0.9rem;
+    --docusaurus-details-decoration-color: var(--ifm-color-emphasis-600);
+    border-radius: 8px;
+    box-shadow: none;
+}
+.markdown details.alert > summary {
+    font-size: 0.875rem;
+    color: var(--ifm-color-emphasis-700);
+}
+.markdown details.alert > summary:hover {
+    color: var(--ifm-font-color-base);
+}
+.markdown details.alert [class*="collapsibleContent"] {
+    border-top-color: var(--ifm-color-emphasis-300);
+}
+.markdown details.alert [class*="collapsibleContent"] > :last-child,
+.markdown details.alert [class*="collapsibleContent"] [class*="codeBlockContainer"]:last-child {
+    margin-bottom: 0;
+}
+.markdown details.alert .refine-common-code-block {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* animated dashed outline on highlighted menu items (Live Demo) */
+.np-nav-dash rect {
+    fill: none;
+    stroke: var(--np-444);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    animation: np-nav-dash 1.2s linear infinite;
+    transition: stroke 0.15s;
+}
+.group:hover > .np-nav-dash rect {
+    stroke: var(--np-6b6b6b);
+}
+@keyframes np-nav-dash {
+    to {
+        stroke-dashoffset: -16;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .np-nav-dash rect {
+        animation: none;
+    }
 }

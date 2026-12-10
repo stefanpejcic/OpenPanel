@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useRef, ChangeEvent } from "react";
-import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
-import { BlogFooter } from "@site/src/refine-theme/blog-footer";
-import { CommonHeader } from "@site/src/refine-theme/common-header";
-import { CommonLayout } from "@site/src/refine-theme/common-layout";
+import { Container, InnerHero, PageShell, PrimaryBtn, SecondaryBtn } from "@site/src/new-site/ui";
 
 // Fixed system baseline: mysql, redis, caddy running idle. OpenPanel UI is a
 // separate toggle below since it can be disabled. Based on real telemetry
@@ -131,25 +128,23 @@ const ALL_ADDONS: Record<string, AddonCost> = {
 const round = (value: number, step: number) => Math.ceil(value / step) * step;
 
 
-const card = "rounded-2xl border border-gray-300 dark:border-gray-700 p-5 sm:p-6 flex flex-col gap-5";
-const cardTitle = "text-lg font-semibold text-gray-900 dark:text-gray-0 m-0";
-const cardLead = "text-sm text-gray-600 dark:text-gray-400 m-0";
-const fieldLabel = "text-sm font-semibold text-gray-900 dark:text-gray-100";
-const fieldHint = "text-sm text-gray-600 dark:text-gray-400";
+const card = "rounded-lg bg-[color:var(--np-0a0a0a)] p-6 sm:p-8 flex flex-col gap-6";
+const cardTitle = "text-[20px] font-normal text-[color:var(--np-ededed)] m-0";
+const cardLead = "text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0";
+const fieldLabel = "text-[13px] text-[color:var(--np-ededed)]";
+const fieldHint = "text-[13px] text-[color:var(--np-6b6b6b)]";
 const fieldInput = clsx(
-    "w-full rounded-lg border border-gray-300 dark:border-gray-700",
-    "bg-gray-0 dark:bg-gray-900 text-gray-900 dark:text-gray-100",
-    "px-3 py-2 text-sm outline-none",
-    "focus:ring-2 focus:ring-refine-blue/40 dark:focus:ring-refine-cyan-alt/40",
+    "w-full rounded-md border border-solid border-[color:var(--np-2a2a2a)]",
+    "bg-[color:var(--np-111)] text-[color:var(--np-ededed)]",
+    "px-3 py-2.5 text-[14px] outline-none",
+    "focus:border-[color:var(--np-4a4a4a)]",
 );
 const toggleCard = (on: boolean) =>
     clsx(
-        "flex items-start gap-3 rounded-xl p-3 cursor-pointer border",
-        on
-            ? "border-refine-blue dark:border-refine-cyan-alt bg-refine-blue-2-light dark:bg-refine-blue-2 dark:bg-opacity-10"
-            : "border-gray-200 dark:border-gray-700 hover:border-gray-400 dark:hover:border-gray-500",
+        "flex items-start gap-3 rounded-md p-3.5 cursor-pointer border border-solid transition-colors",
+        on ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-141414)]" : "border-[color:var(--np-1c1c1c)] hover:border-[color:var(--np-2a2a2a)]",
     );
-const link = "text-refine-react-light-link dark:text-refine-react-dark-link hover:underline";
+const link = "!text-[color:var(--np-ededed)] underline";
 
 const Calculator: React.FC = () => {
     const [users, setUsers] = useState(10);
@@ -382,12 +377,12 @@ const Calculator: React.FC = () => {
                         name={key}
                         checked={addons[key]}
                         onChange={handleAddonChange}
-                        className="mt-1 h-4 w-4 shrink-0 accent-refine-blue"
+                        className="mt-1 h-4 w-4 shrink-0 accent-[#ededed]"
                     />
                     <span className="flex flex-col gap-1">
-                        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{addon.label}</span>
-                        <span className="text-sm text-gray-600 dark:text-gray-400">{addon.description}</span>
-                        <span className="text-xs text-gray-500 dark:text-gray-400 font-mono">
+                        <span className="text-[14px] text-[color:var(--np-ededed)]">{addon.label}</span>
+                        <span className="text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{addon.description}</span>
+                        <span className="text-[11.5px] text-[color:var(--np-6b6b6b)] font-mono">
                             +{addon.cpu} core · +{addon.ramGb} GB RAM · +{addon.diskGb} GB disk
                         </span>
                     </span>
@@ -458,58 +453,46 @@ const Calculator: React.FC = () => {
     );
 
     return (
-        <CommonLayout
+        <PageShell
+            title="Resource Calculator | OpenPanel"
             description="Estimate the CPU, RAM, and disk you need to host a given number of users on OpenPanel, based on real benchmarks, plus your OpenPanel license cost."
             image="/img/og/calculator.png"
+            activePage="calculator"
+            tryIt={false}
         >
-            <Head>
-                <title>Resource Calculator | OpenPanel</title>
-                <meta property="og:title" content="Resource Calculator | OpenPanel" />
-                <meta property="og:image:width" content="1200" />
-                <meta property="og:image:height" content="630" />
-                <meta property="og:image:type" content="image/png" />
-                <html data-page="calculator" data-customized="true" />
-            </Head>
-            <div className="refine-prose">
-                <CommonHeader hasSticky={true} />
-
-                <div className="not-prose flex-1 flex flex-col gap-8 pt-8 lg:pt-16 pb-32 max-w-[928px] landing-lg:max-w-[1232px] w-full mx-auto px-4">
-                    <div className="flex flex-col gap-3">
-                        <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-gray-0 m-0">
-                            Resource calculator
-                        </h1>
-                        <p className="text-base text-gray-600 dark:text-gray-400 m-0 max-w-[720px]">
-                            Find the right server size for your hosting business. Estimates are based on real OpenPanel
-                            benchmarks, change the options below and the numbers update as you go.
-                        </p>
-                    </div>
-
+            <InnerHero
+                crumb={{ label: "OpenPanel", to: "/", current: "Resource calculator" }}
+                title="Resource calculator"
+                text="Find the right server size for your hosting business. Estimates are based on real OpenPanel benchmarks, change the options below and the numbers update as you go."
+            />
+            <Container className="pb-28">
+                <div className="flex flex-col gap-4">
                     <div
                         ref={resultsRef}
                         className={clsx(
-                            "sticky top-[72px] z-[5] scroll-mt-24",
-                            "rounded-2xl border border-gray-300 dark:border-gray-700",
-                            "bg-gray-0/95 dark:bg-gray-900/95 backdrop-blur shadow-sm",
-                            "p-4 flex flex-col gap-3",
+                            "sticky top-[76px] z-[5] scroll-mt-24",
+                            "rounded-lg border border-solid border-[color:var(--np-262626)]",
+                            "bg-[color:var(--np-0a0a0a)]/95 backdrop-blur shadow-2xl",
+                            "p-5 flex flex-col gap-4",
                         )}
                     >
                         <div className="flex items-center justify-between gap-3">
-                            <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Recommended server</span>
+                            <span className="text-[13px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Recommended server</span>
                             <button
                                 type="button"
                                 onClick={copyLink}
-                                className="rounded-full px-4 py-1.5 text-xs font-semibold bg-refine-blue dark:bg-refine-cyan-alt text-gray-0 dark:text-gray-900 hover:brightness-110"
+                                className="cursor-pointer border-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium bg-[color:var(--np-ededed)] text-[color:var(--np-000)] hover:bg-[color:var(--np-fff)]"
                             >
                                 {copied ? "Copied" : "Copy link"}
                             </button>
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {resultStats.map((s) => (
-                                <div key={s.label} className="rounded-lg bg-gray-100 dark:bg-gray-800 px-4 py-3">
-                                    <div className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-0" data-testid={`result-${s.label}`}>
+                                <div key={s.label} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] px-4 py-3">
+                                    <div className="text-[24px] sm:text-[30px] tracking-[-0.03em] text-[color:var(--np-ededed)]" data-testid={`result-${s.label}`}>
                                         {s.value}
                                     </div>
-                                    <div className="text-xs text-gray-600 dark:text-gray-400">{s.label}</div>
+                                    <div className="text-[12.5px] text-[color:var(--np-8a8a8a)]">{s.label}</div>
                                 </div>
                             ))}
                         </div>
@@ -571,11 +554,11 @@ const Calculator: React.FC = () => {
                                     id="cron"
                                     checked={cronEnabled}
                                     onChange={(e) => setCronEnabled(e.target.checked)}
-                                    className="mt-1 h-4 w-4 shrink-0 accent-refine-blue"
+                                    className="mt-1 h-4 w-4 shrink-0 accent-[#ededed]"
                                 />
                                 <span className="flex flex-col gap-1">
-                                    <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">Cron</span>
-                                    <span className="text-sm text-gray-600 dark:text-gray-400">Scheduled jobs for your users.</span>
+                                    <span className="text-[14px] text-[color:var(--np-ededed)]">Cron</span>
+                                    <span className="text-[13px] text-[color:var(--np-8a8a8a)]">Scheduled jobs for your users.</span>
                                 </span>
                             </label>
                         </div>
@@ -599,16 +582,16 @@ const Calculator: React.FC = () => {
                         {renderAddonGrid(ENTERPRISE_ADDONS)}
                     </section>
 
-                    <section className="flex flex-col gap-3">
-                        <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">How these numbers work</h2>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 m-0">
+                    <section className="flex flex-col gap-3 pt-12">
+                        <h2 className="text-[24px] font-normal text-[color:var(--np-ededed)] m-0">How these numbers work</h2>
+                        <p className="text-[14.5px] leading-[24px] text-[color:var(--np-a1a1a1)] m-0">
                             This assumes typical usage, where most users are idle most of the time, the same pattern we see across
                             real OpenPanel servers. If every single user maxed out their plan at the exact same moment, you'd need{" "}
-                            <strong className="text-gray-900 dark:text-gray-0">{round(maxCpu, 1)}</strong> cores and{" "}
-                            <strong className="text-gray-900 dark:text-gray-0">{round(maxRamGb, 0.5)}</strong> GB RAM. Oversell
+                            <strong className="font-normal text-[color:var(--np-ededed)]">{round(maxCpu, 1)}</strong> cores and{" "}
+                            <strong className="font-normal text-[color:var(--np-ededed)]">{round(maxRamGb, 0.5)}</strong> GB RAM. Oversell
                             between the two is normal and expected, the same way every shared hosting platform is priced.
                         </p>
-                        <p className="text-sm text-gray-500 dark:text-gray-500 m-0">
+                        <p className="text-[13.5px] leading-[22px] text-[color:var(--np-6b6b6b)] m-0">
                             Figures are based on internal OpenPanel benchmarks (idle overhead of ~{PER_USER_IDLE_CPU} core and
                             ~{PER_USER_IDLE_RAM_MB}MB RAM per user, ~{PER_USER_DISK_MB}MB disk per user, and a ~{SYSTEM_BASE_DISK_GB}GB
                             shared system image baseline) and are an estimate, actual usage varies with real traffic.{" "}
@@ -619,10 +602,10 @@ const Calculator: React.FC = () => {
                         </p>
                     </section>
 
-                    <section className="rounded-2xl border border-gray-300 dark:border-gray-700 p-6 sm:p-8 flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
-                        <div className="flex flex-col gap-1">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Got your server?</h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 m-0">
+                    <section className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)] p-7 sm:p-10 flex flex-col sm:flex-row gap-6 sm:items-center sm:justify-between">
+                        <div className="flex flex-col gap-2">
+                            <h2 className="text-[24px] font-normal text-[color:var(--np-ededed)] m-0">Got your server?</h2>
+                            <p className="text-[14.5px] text-[color:var(--np-a1a1a1)] m-0">
                                 Check the{" "}
                                 <a href="/docs/articles/install-update/system-requirements/" className={link}>
                                     system requirements
@@ -630,17 +613,14 @@ const Calculator: React.FC = () => {
                                 and install OpenPanel with one command.
                             </p>
                         </div>
-                        <a
-                            href="/install/"
-                            className="self-start sm:self-auto rounded-full px-5 py-2.5 text-sm font-semibold bg-refine-blue dark:bg-refine-cyan-alt text-gray-0 dark:text-gray-900 hover:brightness-110 no-underline whitespace-nowrap"
-                        >
-                            Install command
-                        </a>
+                        <div className="flex flex-wrap gap-2">
+                            <PrimaryBtn to="/install/">Install command</PrimaryBtn>
+                            <SecondaryBtn to="/calculator/benchmark/">How we benchmarked</SecondaryBtn>
+                        </div>
                     </section>
                 </div>
-                <BlogFooter />
-            </div>
-        </CommonLayout>
+            </Container>
+        </PageShell>
     );
 };
 

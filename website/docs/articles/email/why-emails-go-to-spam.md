@@ -98,7 +98,7 @@ With a correct technical setup, remaining spam-folder problems are usually about
 
 ## 8. Using an External DNS Provider?
 
-If your domain's nameservers point to Cloudflare, your registrar or another DNS host, **OpenPanel's DNS zone isn't used**. Copy the SPF, DKIM, DMARC and MX records from **OpenPanel → Domains → DNS** to your DNS provider. With Cloudflare, mail hostnames must be **DNS only** (grey cloud) - see [Use Cloudflare with OpenPanel](/docs/articles/domains/cloudflare-with-openpanel/).
+If your domain's nameservers point to Cloudflare, your registrar or another DNS host, **OpenPanel's DNS zone isn't used**. Copy the SPF, DKIM, DMARC and MX records from **OpenPanel → Domains → DNS zone editor** to your DNS provider. With Cloudflare, mail hostnames must be **DNS only** (grey cloud) - see [Use Cloudflare with OpenPanel](/docs/articles/domains/cloudflare-with-openpanel/).
 
 ---
 

@@ -49,7 +49,7 @@ export const menuItems = [
         items: [
             {
                 label: "Compare editions",
-                href: "/enterprise/#compare",
+                href: "/pricing/#compare",
             },
             {
                 label: "Partner / NOC Pricing",
@@ -61,7 +61,7 @@ export const menuItems = [
             },
             {
                 label: "Mobile App",
-                href: "/mobile",
+                href: "/features/mobile",
                 icon: <NewBadgeIcon />,
             },
             {
@@ -115,10 +115,6 @@ export const menuItems = [
                 href: "/blog",
             },
             {
-                label: "Statistics",
-                href: "/statistics",
-            },            
-            {
                 label: "Contact",
                 href: "mailto:info@openpanel.com",
             },
@@ -132,8 +128,16 @@ export const secondaryMenuItems = [
         href: "/privacy-policy",
     },
     {
+        label: "Terms of Service",
+        href: "/terms-of-service",
+    },
+    {
         label: "Refund Policy",
         href: "/refund-policy",
+    },
+    {
+        label: "Cookie Policy",
+        href: "/cookie-policy",
     },
     {
         label: "License",

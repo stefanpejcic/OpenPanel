@@ -3,7 +3,7 @@ import {
     SolutionAccent,
     SolutionBillingStrip,
     SolutionPage,
-} from "@site/src/refine-theme/solutions-page";
+} from "@site/src/new-site/solution-page";
 
 export default function ForHostingProviders() {
     return (
@@ -15,7 +15,8 @@ export default function ForHostingProviders() {
             eyebrow="OpenPanel for hosting providers"
             heroTitle={
                 <>
-                    One licence.{" "}
+                    One licence.
+                    <br />
                     <SolutionAccent>Everything built in.</SolutionAccent>
                 </>
             }
@@ -156,7 +157,7 @@ export default function ForHostingProviders() {
                             title: "Moving customers in is slow and risky",
                             problem:
                                 "Migrating from another panel, or between your own servers, is where weekends disappear.",
-                            solvedBy: ["cPanel import", "Account transfer"],
+                            solvedBy: ["cPanel import", "Account transfer", "Multi-server"],
                             product: "Migrations and multi-server",
                             description:
                                 "Import accounts straight from cPanel backups, transfer accounts between OpenPanel servers, and manage several servers as a cluster with DNS clustering.",

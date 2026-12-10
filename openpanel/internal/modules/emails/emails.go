@@ -776,11 +776,14 @@ func handleEmails(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	if web.Theme(r) == web.ThemeModern {
 		connect.Host, connect.Secure = mailConnectHost(ctx, a, currentUsername)
+		if connect.Created != "" {
+			connect.Host = mailConnectionForAddress(ctx, a, currentUsername, connect.Created).Host
+		}
 	}
 	// classic shows the same mailbox through its own Created block
 	created := createdMailboxFromRequest(r, userDomains)
 	if created.Address != "" {
-		created.Conn = currentMailConnection(ctx, a, currentUsername)
+		created.Conn = mailConnectionForAddress(ctx, a, currentUsername, created.Address)
 	}
 	renderAccountsPage(a, w, r, currentEmailsList, domains, emailLimit, maxEmailQuota, aliases, connect, created)
 }
@@ -991,7 +994,7 @@ func handleEmailsServerInfo(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	conn := currentMailConnection(r.Context(), a, currentUsername)
+	conn := mailConnectionForAddress(r.Context(), a, currentUsername, address)
 	scheme := "http"
 	if conn.SSL {
 		scheme = "https"
@@ -1065,7 +1068,7 @@ func handleEmailConfiguration(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	conn := currentMailConnection(ctx, a, currentUsername)
+	conn := mailConnectionForAddress(ctx, a, currentUsername, account)
 	mailHost, incomingPort, outgoingPort, encryption, sslTrueFalse := conn.Host, conn.IMAPPort, conn.SMTPPort, conn.Security, conn.appleSSLValue()
 	username, domain, _ := strings.Cut(account, "@")
 

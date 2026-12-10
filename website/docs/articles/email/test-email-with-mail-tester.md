@@ -58,7 +58,7 @@ Expand **You're not fully authenticated** to see which check failed. In this exa
 
 ### SPF: "Your server is not allowed to send"
 
-The sending IP isn't in the domain's SPF record. Check the record in **OpenPanel → Domains → DNS** and make sure it includes your server's IP (and any relay you use). See [Add additional hosts to SPF](/docs/articles/domains/how-to-add-additional-hosts-in-spf/).
+The sending IP isn't in the domain's SPF record. Check the record in **OpenPanel → Domains → DNS zone editor** and make sure it includes your server's IP (and any relay you use). See [Add additional hosts to SPF](/docs/articles/domains/how-to-add-additional-hosts-in-spf/).
 
 ### DKIM: "Your message is not signed"
 

@@ -4,20 +4,17 @@ sidebar_label: "How license expiration affects OpenPanel"
 
 # What Happens When an Enterprise License Expires?
 
-When the Enterprise license expires, all OpenAdmin UI pages are redirected to a **“License Expired”** page, example:
+Three days before the license's next due date, **OpenAdmin > License** shows a warning under the license details. If the invoice is not paid by the due date, the license is suspended.
 
-![license expired openadmin](/img/docs-content/Xj7ncdPm-Snimak-ekrana-napravlen-dana-2026-03-05-19-40-35.png)
+While the license is expired or suspended, OpenAdmin treats the key as invalid and works as the **Community Edition**: Enterprise features such as email and FTP management, resellers, the API and multi-server are not available. The server, the user accounts and their websites keep running, and users can still log in to OpenPanel.
 
-This continues until the license key is removed. Once the key is removed, the admin panel automatically downgrades to the **Community Edition**, meaning premium features are no longer available.
-
-The **OpenPanel UI** continues to function normally, and all features remain accessible to existing users.
-
-To downgrade OpenPanel Enterprise to Community edition: [How-to Guides > Downgrade License](/docs/articles/license/how_to_downgrade_openpanel_license/)
+Once you pay the invoice, the license is active again and the Enterprise features come back. If you don't plan to renew, remove the key to switch to the Community Edition for good: [How-to Guides > Downgrade License](/docs/articles/license/how_to_downgrade_openpanel_license/).
 
 **Summary**
 
-- **License expired, key still present:** Admin panel is blocked; user panel works normally.  
-- **License expired, key removed:** Admin panel downgrades to Community Edition features only.
+- **License expired or suspended:** OpenAdmin works as Community Edition, websites and users keep running.
+- **Invoice paid:** Enterprise features are back.
+- **Key removed:** the server stays on the Community Edition.
 
 Our goal is not to lock you into using the panel or increase prices year after year. We provide the **Community Edition** so you can familiarize yourself with the stack.
 

@@ -71,12 +71,12 @@ Go to **OpenPanel → Websites → Install App → Setup Python Application** an
 | **Name** | e.g. `flaskapp` |
 | **Domain** | `example.com` (optionally with a subfolder) |
 | **Port** | `8000` |
-| **Startup File** | `app.py` |
-| **Custom Startup Command** | `gunicorn --bind 0.0.0.0:8000 --workers 2 app:app` |
+| **Startup file** | `app.py` |
+| **Custom startup command** | `gunicorn --bind 0.0.0.0:8000 --workers 2 app:app` |
 | **Version** | a current Python version, e.g. 3.12 |
-| **Run Install** | ✅ Yes - runs `pip install -r requirements.txt` on start |
+| **Install packages before startup** | ✅ Yes - runs `pip install -r requirements.txt` on start |
 | **Git repository** | optional - an `https://` URL of your repository |
-| **CPU / Memory** | e.g. `1` core and `0.5` GB |
+| **CPU (cores)** / **Memory (GB)** | e.g. `1` core and `0.5` GB |
 
 ![Install Python Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/python_install-form.png#gh-light-mode-only)
 ![Install Python Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/python_install-form_dark.png#gh-dark-mode-only)
@@ -157,7 +157,7 @@ More details: [Python applications](/docs/panel/applications/python/).
 | Problem | Fix |
 |---|---|
 | **502 Bad Gateway** | The app isn't listening on the configured port, or crashed on start. Check **Logs**, and make sure Gunicorn binds to `0.0.0.0:8000` - not `127.0.0.1`. See [502 errors](/docs/articles/domains/bad-gateway-502-error-troubleshooting/). |
-| `ModuleNotFoundError` | The package is missing from `requirements.txt`, or **Run Install** is off. |
+| `ModuleNotFoundError` | The package is missing from `requirements.txt`, or **Install packages before startup** is off. |
 | Database connection refused | Use `mysql` / `mariadb` / `postgres` as the host, never `localhost`. |
 | Container restarts in a loop / killed | The memory limit is too low. Increase it in **Overview**. |
 

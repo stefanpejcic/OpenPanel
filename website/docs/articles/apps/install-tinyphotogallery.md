@@ -12,7 +12,7 @@ description: "How to create a simple photo gallery website with TinyPhotoGallery
 ## Install TinyPhotoGallery
 
 1. Add a domain or subdomain in **OpenPanel → Domains**, e.g. `photos.example.com`.
-2. Go to **OpenPanel → Websites → Install App** and click **Install TinyPhotoGallery**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install TinyPhotoGallery**.
 3. Select the **domain** (and optional subfolder) and start the installation.
 
 ![Install TinyPhotoGallery form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/tinyphotogallery-form.png#gh-light-mode-only)

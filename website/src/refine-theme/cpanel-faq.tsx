@@ -108,7 +108,7 @@ export const EnterpriseFaq = ({ className }: { className?: string }) => {
     );
 };
 
-const faq = [
+export const faq = [
     {
         question: "Can I import existing accounts from a cPanel/WHM server?",
         answer: "Yes, you can import accounts using the 'cPanel Backup Importer'.",

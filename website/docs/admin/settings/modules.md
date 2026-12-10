@@ -9,7 +9,7 @@ Modules extend the OpenPanel UI by adding new features and pages. To make a feat
 Modules are managed on **Settings > Modules**. They are grouped by the area of OpenPanel they belong to: Account, Domains & DNS, Websites & apps, Email, Databases, Files & backups, PHP & runtimes, Containers & server and Security. Each module is one compact row with its name, path, edition and a switch to turn it on or off.
 
 - Click an area in the side list to show only its modules, or **All modules** to show them all again.
-- Use the search box to find modules by name or path, and the filters to show only enabled or disabled modules, or only Community or Enterprise ones.
+- Use the search box to find modules by name or path, and the filters to show only enabled or disabled modules, or only Community, Enterprise or plugin ones.
 - **Enable all** and **Disable all** next to an area turn on or off every module in it. They only touch the modules currently shown, so filter first to change just some of them.
 - Changes are saved together: click **Save changes**, or **Discard** to drop them.
 
@@ -19,6 +19,14 @@ Modules that need an Enterprise license are marked as such and can't be turned o
 ![Modules page with the areas in a side list and one row per module with its path, edition and switch](/img/openadmin-screenshots/settings/modules-page_dark.png#gh-dark-mode-only)
 
 - Modules are **core features** that are already available on installation and are developed by OpenPanel.
+
+## Plugins
+
+Plugins add pages to the user panel and are managed on the same page. Click **Add plugin** to see the plugins from the official list that aren't installed yet, and **Install** one. Installed plugins are listed in the **Plugins** area like any other module: turn one on, click **Save changes**, and add it to the feature sets of the plans that should get it in **Hosting plans > Feature manager**.
+
+Each installed plugin shows its version, an **Update to x.y.z** button when the list has a newer version, and **Uninstall**, which deletes the plugin and turns it off. Use the **Plugins** filter to show only plugins.
+
+A plugin only runs commands inside each user's own containers, never on the server. To build or install one by hand, see [Plugins](/docs/articles/dev-experience/openpanel-plugins/).
 
 Available Modules:
 

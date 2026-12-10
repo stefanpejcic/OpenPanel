@@ -18,18 +18,18 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// RegisterPM2API wires the pm2 API routes onto mux. GET .../logs and the three POST .../start|stop|restart routes share a site-name prefix with a literal suffix, but http.ServeMux needs a "{...}" wildcard to be the final segment - so each method gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand. apiregistry.Add still records each logical route separately.
+// RegisterPM2API wires the pm2 API routes onto mux, open to any runtime feature, then each handler checks the app's own. GET .../logs and the three POST .../start|stop|restart routes share a site-name prefix with a literal suffix, but http.ServeMux needs a "{...}" wildcard to be the final segment - so each method gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand. apiregistry.Add still records each logical route separately.
 func RegisterPM2API(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Add("GET /api/pm2/{site_name}/logs")
-	mux.Handle("GET /api/pm2/{rest...}", auth.RequireAPI(a, "pm2")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPM2GetDispatch(a, w, r) })))
+	mux.Handle("GET /api/pm2/{rest...}", auth.RequireAPIAny(a, runtimeFeatures...)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPM2GetDispatch(a, w, r) })))
 
 	apiregistry.Add("POST /api/pm2/{site_name}/start")
 	apiregistry.Add("POST /api/pm2/{site_name}/stop")
 	apiregistry.Add("POST /api/pm2/{site_name}/restart")
-	mux.Handle("POST /api/pm2/{rest...}", auth.RequireAPI(a, "pm2")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPM2PostDispatch(a, w, r) })))
+	mux.Handle("POST /api/pm2/{rest...}", auth.RequireAPIAny(a, runtimeFeatures...)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPM2PostDispatch(a, w, r) })))
 
-	apiregistry.Handle(mux, a, "pm2", "PATCH /api/pm2/{site_name...}", func(w http.ResponseWriter, r *http.Request) { apiPM2Update(a, w, r) })
-	apiregistry.Handle(mux, a, "pm2", "DELETE /api/pm2/{site_name...}", func(w http.ResponseWriter, r *http.Request) { apiPM2Delete(a, w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "PATCH /api/pm2/{site_name...}", func(w http.ResponseWriter, r *http.Request) { apiPM2Update(a, w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "DELETE /api/pm2/{site_name...}", func(w http.ResponseWriter, r *http.Request) { apiPM2Delete(a, w, r) })
 }
 
 // appService finds the compose service behind a site the caller owns; the API takes site names like example.com/blog,
@@ -75,6 +75,24 @@ func apiPM2PostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// appFeatureBlocked answers 403 when the caller doesn't have the app's own runtime feature, apps with no runtime kind only need the route's
+func appFeatureBlocked(a *appctx.App, w http.ResponseWriter, r *http.Request, appType string) bool {
+	kind, ok := kindByAppType(appType)
+	if !ok {
+		return false
+	}
+	msg, hint := auth.FeatureBlock(a, r, kind.AppType)
+	if msg == "" {
+		return false
+	}
+	body := map[string]string{"error": msg}
+	if hint != "" {
+		body["hint"] = hint
+	}
+	writeAPIPM2JSON(w, http.StatusForbidden, body)
+	return true
+}
+
 func writeAPIPM2JSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
@@ -92,9 +110,12 @@ func apiPM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIPM2JSON(w, http.StatusForbidden, map[string]string{"error": "You do not own this domain"})
 		return
 	}
-	containerName, _, ok := appService(ctx, a, siteName)
+	containerName, appType, ok := appService(ctx, a, siteName)
 	if !ok {
 		writeAPIPM2JSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		return
+	}
+	if appFeatureBlocked(a, w, r, appType) {
 		return
 	}
 
@@ -139,6 +160,9 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 	service, appType, ok := appService(ctx, a, siteName)
 	if !ok {
 		writeAPIPM2JSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		return
+	}
+	if appFeatureBlocked(a, w, r, appType) {
 		return
 	}
 	// pulling a fresh image is slow and only needed for :latest tags, a redeploy only wants the restart
@@ -239,6 +263,9 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	kind, ok := kindByAppType(appType)
 	if !ok {
 		writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be updated"})
+		return
+	}
+	if appFeatureBlocked(a, w, r, appType) {
 		return
 	}
 
@@ -357,6 +384,9 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	kind, ok := kindByAppType(appType.String)
 	if !ok {
 		writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be deleted"})
+		return
+	}
+	if appFeatureBlocked(a, w, r, appType.String) {
 		return
 	}
 

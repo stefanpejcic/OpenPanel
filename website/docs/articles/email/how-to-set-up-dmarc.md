@@ -34,7 +34,7 @@ DMARC passes only when **SPF or DKIM passes and aligns** with the domain in the 
 
 ## Step 1: Start Monitoring with Reports
 
-Edit the `_dmarc` TXT record in **OpenPanel → Domains → DNS** (or at your external DNS provider) and add a report address:
+Edit the `_dmarc` TXT record in **OpenPanel → Domains → DNS zone editor** (or at your external DNS provider) and add a report address:
 
 ```
 v=DMARC1; p=none; rua=mailto:dmarc@example.com; fo=1

@@ -31,7 +31,7 @@ The override is only checked once, at startup, so restart the service to apply i
 cd /root && podman-compose up -d openpanel
 ```
 
-The same directory also holds the custom code from **OpenAdmin > Settings > Custom Code** (`custom.css`, `custom.js`, `in_header.html`, `in_footer.html`), if you're customizing one you may want the others too; see [Branding & White-Label](/docs/articles/dev-experience/customizing-openpanel-user-interface#set-a-custom-color-scheme).
+The same directory also holds the custom code from **OpenAdmin > Settings > Custom code** (`custom.css`, `custom.js`, `in_header.html`, `in_footer.html`), if you're customizing one you may want the others too; see [Branding & White-Label](/docs/articles/dev-experience/customizing-openpanel-user-interface#set-a-custom-color-scheme).
 
 ## OpenAdmin
 

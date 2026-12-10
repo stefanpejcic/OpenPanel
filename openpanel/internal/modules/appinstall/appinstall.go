@@ -40,6 +40,9 @@ var kindsByAppType = map[string]Kind{
 	DotNet.AppType: DotNet,
 }
 
+// runtimeFeatures open the app API and deploy, a caller needs at least one of them and then the one of the app it touches
+var runtimeFeatures = []string{NodeJS.AppType, Python.AppType, Ruby.AppType, Java.AppType, DotNet.AppType}
+
 // label is the name used in install messages and the activity log
 func (k Kind) label() string {
 	if k.Name != "" {

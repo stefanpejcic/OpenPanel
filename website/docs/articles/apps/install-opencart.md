@@ -20,7 +20,7 @@ description: "How to install OpenCart and launch an online store with OpenPanel:
 ## Install OpenCart
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install OpenCart**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install OpenCart**.
 3. Choose the **domain**, **OpenCart version** (*Latest*), and the **admin username, password and email**.
 4. Start the installation.
 
@@ -29,7 +29,7 @@ description: "How to install OpenCart and launch an online store with OpenPanel:
 
 OpenPanel downloads the official release, creates a MySQL/MariaDB database, prepares `config.php` and `admin/config.php`, runs OpenCart's CLI installer, and deletes the `install/` folder afterwards.
 
-The store opens at `https://example.com`, the admin at `https://example.com/admin/`. You can also use **Login as Admin** on the store's manage page in **OpenPanel → Websites → Sites**.
+The store opens at `https://example.com`, the admin at `https://example.com/admin/`. You can also use **Login as admin** on the store's manage page in **OpenPanel → Websites → Sites**.
 
 ---
 
@@ -60,7 +60,7 @@ In **System → Settings → Mail**, choose **SMTP** and enter your mailbox deta
 
 The manage page shows versions, files and database details, and has:
 
-- **Login as Admin** - one-time login link, valid for 10 minutes.
+- **Login as admin** - one-time login link, valid for 10 minutes.
 - **Cache** - the same as *Refresh cache* in the admin; use it after installing extensions.
 - **Logs** - `system/storage/logs/error.log`.
 - **Remove** - uninstalls the store and its database.

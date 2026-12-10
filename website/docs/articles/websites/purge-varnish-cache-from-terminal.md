@@ -4,7 +4,7 @@ sidebar_label: "Purging Varnish Cache"
 
 # How to Purge the Varnish Cache from the Terminal
 
-If Varnish is enabled for a website, cache can be purged from the terminal or directly through OpenPanel.
+Varnish is available on OpenPanel Enterprise. If Varnish is enabled for a website, its cache can be purged with `curl` from inside the account (a cron job, the website itself or a WordPress plugin), or emptied completely by restarting the Varnish container.
 
 ## Purge from Terminal
 
@@ -26,14 +26,11 @@ curl -X PURGE -H "Host: example.com" -H "X-Purge-Method: regex" http://example.c
 
 ### Purge All Websites
 
-To remove all cached objects across all domains handled by Varnish:
-```
-curl -X BAN http://localhost/.* 
-```
+There is no single purge request for every domain: run the regex purge above once per domain, or restart Varnish, which empties its whole cache. Restart it from **OpenPanel > Containers** (the `varnish` container), or as root:
 
-:::info 
-Alternatively, you can simply restart the Varnish service (see below).
-:::
+```bash
+opencli podman USERNAME restart varnish
+```
 
 ## Purge from Crons
 
@@ -51,14 +48,9 @@ To purge cache using the plugin:
 1. Login to wp-admin and go to **Settings → CLP Varnish Cache**.
 2. Click on **Purge Entire Cache** button.
 
-## Purge from Terminal
-
-You can purge cache entries manually using the `curl` command.
-
 ---
-
 ### Notes
 
 * The `Host` header is required because Varnish stores cache separately for each domain name.
 * The `X-Purge-Method: regex` header allows purging multiple URLs using pattern matching.
-* Purge requests must come from localhost (the website itself or php/webserver containers).
+* Purge requests must come from the account itself (localhost or one of its containers); Varnish answers `405 PURGE not allowed` to any other address.

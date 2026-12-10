@@ -11,7 +11,6 @@ import { HEADER_HEIGHT } from "./doc-header";
 import { ChevronDownIcon } from "./icons/chevron-down";
 import { DashIcon } from "./icons/dash";
 import { NewBadgePurple } from "./icons/new-badge-purple";
-import { DocAudienceSwitch } from "./doc-audience-switch";
 
 const SIDEBAR_WIDTH = 260;
 
@@ -138,7 +137,7 @@ const SidebarCategory = ({
                     !isHeader && "hover:text-gray-600 dark:hover:text-gray-300",
                     "font-normal",
                     "flex items-center",
-                    isHeader ? "pt-2 pb-4" : "py-2",
+                    isHeader ? "pt-2 pb-4" : "py-1.5",
                     "pr-2",
                     isHeader && "pl-2",
                     !isHeader && "pl-0.5",
@@ -335,7 +334,7 @@ const SidebarLink = ({
                 !isActive && "hover:text-gray-600 dark:hover:text-gray-300",
                 isActive &&
                     "text-refine-react-light-link dark:text-refine-react-dark-link",
-                "px-4 py-2",
+                "px-4 py-1.5",
                 "text-sm font-normal",
                 "flex items-start justify-start",
                 dashed && !line && "pl-0.5",
@@ -559,10 +558,9 @@ export const DocSidebar = () => {
                     "px-4",
                     "py-4",
                     "border-r border-r-gray-300 dark:border-r-gray-700",
-                    "flex flex-col gap-6",
+                    "flex flex-col gap-3",
                 )}
             >
-                <DocAudienceSwitch />
                 {renderItems({
                     items: sidebar?.items,
                     path: pathname,

@@ -6,16 +6,16 @@ sidebar_label: "Upgrade to Enterprise"
 
 OpenPanel is available in two editions:
 
-- **Community** - a free hosting control panel for Debian and Ubuntu OS, suitable for VPS and private use.
-- **Enterprise** - offers advanced features for user isolation and management, suitable for web hosting providers.
+- **Community** - free, for your own VPS and private use, with up to 3 user accounts and 50 domains.
+- **Enterprise** - no account limits, plus email, FTP, resellers, the API, multi-server and billing integrations, for web hosting providers.
 
 More information: [OpenPanel Community VS Enterprise edition](/enterprise)
 
 ## Purchase License
 
-To purchase a license for the OpenPanel Enterprise edition [click here](https://my.openpanel.com/cart.php?a=add&pid=1).
+To purchase a license for the OpenPanel Enterprise edition [click here](https://my.openpanel.com/cart.php?a=add&pid=1). New customers can [try Enterprise free for 30 days](/blog/openpanel-enterprise-free-trial/) first.
 
-After payment, license key is automatically issued and you will see it under the Services page:
+After payment, the license key is issued automatically and you will see it under **Licenses > My Licenses**:
 
 ![license key](/img/guides/add_license.png)
 
@@ -38,6 +38,10 @@ After payment, license key is automatically issued and you will see it under the
 
 ### To new installation:
 
-If you will be installing OpenPanel Enterprise on another server, copy the install command from your service page and paste it into new server:
+To install OpenPanel Enterprise on a new server, add your key to the install command:
 
-![install command](/img/guides/key_code.png)
+```bash
+bash <(curl -sSL https://openpanel.org) --key=enterprise-XXX
+```
+
+Replace `enterprise-XXX` with your license key. The [install command generator](/install) can add the key and your other options for you.

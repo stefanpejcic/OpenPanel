@@ -7,7 +7,7 @@ const data = [
     {
         title: "Give every customer their own VPS, minus the VPS bill",
         description:
-            "OpenPanel Enterprise isolates each user in their own container with CPU, RAM and disk limits, so one noisy site never takes down the rest. One flat price per server, unlimited accounts, from €12.46/mo.",
+            "OpenPanel Enterprise runs every service of every user in its own isolated container, with CPU, RAM and disk limits per user, so one noisy site never takes down the rest. One flat price per server, unlimited accounts, from €12.46/mo.",
         image: {
             src: "/img/openadmin-screenshots/001_dashboard-window_dark.png",
             alt: "OpenAdmin dashboard with an OpenPanel Enterprise license",

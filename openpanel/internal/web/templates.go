@@ -129,6 +129,15 @@ var (
 
 // MustLoadPage registers files (relative to web/templates/) as one template set - by convention the layout file among them defines a top-level {{define "layout"}} that Render executes. Parsing waits for the first Render, ParseAllPages covers broken templates in tests.
 func MustLoadPage(files ...string) *Page {
+	p := &Page{paths: pageFiles(files...)}
+	pagesMu.Lock()
+	allPages = append(allPages, p)
+	pagesMu.Unlock()
+	return p
+}
+
+// pageFiles is files under templates/ plus the partials every page built on them gets without listing
+func pageFiles(files ...string) []string {
 	paths := make([]string, 0, len(files)+1)
 	hasBase, hasBulk, hasDateRange, hasHeader, hasAI, hasDraft := false, false, false, false, false, false
 	for _, f := range files {
@@ -155,11 +164,7 @@ func MustLoadPage(files ...string) *Page {
 	if hasHeader && !hasAI {
 		paths = append(paths, "templates/"+aiPartial)
 	}
-	p := &Page{paths: paths}
-	pagesMu.Lock()
-	allPages = append(allPages, p)
-	pagesMu.Unlock()
-	return p
+	return paths
 }
 
 func (p *Page) parse(d *themeDef) (*template.Template, error) {

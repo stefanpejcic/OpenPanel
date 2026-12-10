@@ -24,7 +24,7 @@ For this to work:
 - The domain (and `www`) must point to the server's IP, so the certificate can be issued.
 - Ports `80` and `443` must be open.
 
-If the site still loads over `http://`, check the SSL status in **OpenPanel → Domains → SSL** and see [SSL troubleshooting](/docs/articles/domains/ssl-troubleshooting-guide/).
+If the site still loads over `http://`, check the SSL status in **OpenPanel → Domains → SSL certificates** and see [SSL troubleshooting](/docs/articles/domains/ssl-troubleshooting-guide/).
 
 To tell browsers to *always* use HTTPS, even before the first redirect, enable [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/).
 

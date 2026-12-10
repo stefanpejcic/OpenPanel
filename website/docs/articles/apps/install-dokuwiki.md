@@ -19,7 +19,7 @@ description: "How to install DokuWiki, a simple wiki that needs no database, wit
 ## Install DokuWiki
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install DokuWiki**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install DokuWiki**.
 3. Fill in the **domain**, **site title**, and the **admin username, password, full name and email**.
 4. Start the installation.
 

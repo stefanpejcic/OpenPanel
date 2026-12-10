@@ -17,9 +17,10 @@ import { FULL_WIDTH_TABLE_VARIABLE_NAME } from "./common-table";
 
 export const DocItemLayout = ({ children }) => {
     const {
-        frontMatter: { swizzle, source },
+        frontMatter: { swizzle, source, breadcrumb_label },
     } = useDoc();
-    const { badge, label } = useDocsVersion();
+    // the latest version is shown next to the logo in the header, so the badge is only for older versions
+    const { badge, label, isLast } = useDocsVersion();
     // a changelog page is about one release already, the docs version badge would only confuse
     const isChangelog = useLocation().pathname.startsWith("/docs/changelog/");
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -66,7 +67,7 @@ export const DocItemLayout = ({ children }) => {
                 <div className={clsx("max-w-screen-content w-full")}>
                     <DocVersionBanner />
                     <div className={clsx("flex flex-col", "mb-6 sm:mb-10")}>
-                        <DocBreadcrumbs />
+                        <DocBreadcrumbs lastLabel={breadcrumb_label} />
                         <div
                             className={clsx(
                                 "flex",
@@ -75,7 +76,7 @@ export const DocItemLayout = ({ children }) => {
                                 "items-center",
                             )}
                         >
-                            {badge && !isChangelog && (
+                            {badge && !isLast && !isChangelog && (
                                 <DocVersionBadge version={label} />
                             )}
                             {swizzle && <SwizzleBadge />}
@@ -83,9 +84,10 @@ export const DocItemLayout = ({ children }) => {
                         </div>
                     </div>
                     <DocTOCMobile />
-                    <div className={clsx("refine-prose")}>
+                    {/* article: docusaurus-search-local takes page titles and headings from "article h1, h2, h3" */}
+                    <article className={clsx("refine-prose")}>
                         <DocItemContent>{children}</DocItemContent>
-                    </div>
+                    </article>
                     <DocItemFooter />
                 </div>
                 <div className={clsx("max-w-screen-content", "w-full")}>

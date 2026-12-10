@@ -51,6 +51,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpbb"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/plugins"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/postgresql"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/prestashop"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/processmanager"
@@ -68,6 +69,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/webserverconf"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/websites"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/wordpress"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // Registrar wires one feature module's routes onto mux.
@@ -87,8 +89,8 @@ var alwaysOn = []Registrar{
 	appinstall.RegisterShared,         // docker tags + check_if_file_exists helpers
 	appinstall.RegisterSharedAPI,      // API twin of RegisterShared, gated internally via apiregistry.Handle
 	appinstall.RegisterPM2,            // pm2 logs/action/delete
-	appinstall.RegisterPM2API,         // gated internally via apiregistry.Handle ("pm2" feature)
-	appinstall.RegisterDeployAPI,      // repo to running app, gated internally ("pm2" feature)
+	appinstall.RegisterPM2API,         // gated internally on the runtime features (nodejs, python, ...)
+	appinstall.RegisterDeployAPI,      // repo to running app, gated internally on the runtime features
 	appinstall.RegisterPM2Clone,       // pm2 clone (copy files + settings onto a new domain)
 	appinstall.RegisterPM2Backup,      // pm2 backup/list/restore
 	filemanager.RegisterDirectorySize, // get_folder_size helper
@@ -327,6 +329,11 @@ func RegisterAll(mux *http.ServeMux, a *appctx.App) {
 	for _, name := range a.EnabledModules {
 		reg, ok := configured[name]
 		if !ok {
+			// a name that isn't a built-in module can be a plugin folder
+			if p := web.PluginByName(name); p != nil {
+				plugins.Register(mux, a, p)
+				log.Printf("APP - Registered plugin: %s", name)
+			}
 			continue
 		}
 		reg(mux, a)

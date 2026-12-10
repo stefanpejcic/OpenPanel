@@ -13,7 +13,7 @@ sidebar_label: "Offload Email Storage to a Remote NFS Server"
 
 ## Before You Start
 
-**Check your email storage path** in OpenAdmin > Emails > Settings you can configure where mail is stored. The default since v1.0 is `/var/mail/`. This setting is locked once email accounts exist, so check the current value and substitute it in the paths below.
+**Check your email storage path** in OpenAdmin > Emails > Settings you can configure where mail is stored. The default is `/var/mail/`. This setting is locked once email accounts exist, so check the current value and substitute it in the paths below.
 
 **Check your package manager**: the commands below assume a Debian-based distro. Replace `apt` with your distro's package manager if needed.
 

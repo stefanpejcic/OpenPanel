@@ -40,12 +40,12 @@ Go to **OpenPanel → Websites → Install App → Setup Node.js Application** a
 | **Name** | `api` | `web` |
 | **Domain** | `api.example.com` | `example.com` |
 | **Port** | `3000` | `3000` |
-| **Startup File** | `app.js` | `server.js` (any `.js` file - the custom command is used) |
-| **Custom Startup Command** | *(empty - runs `node app.js`)* | `npm run build && npx next start -H 0.0.0.0 -p 3000` |
+| **Startup file** | `app.js` | `server.js` (any `.js` file - the custom command is used) |
+| **Custom startup command** | *(empty - runs `node app.js`)* | `npm run build && npx next start -H 0.0.0.0 -p 3000` |
 | **Version** | current LTS, e.g. 22 | current LTS, e.g. 22 |
-| **Run Install** | ✅ runs `npm install` | ✅ runs `npm install` |
+| **Install packages before startup** | ✅ runs `npm install` | ✅ runs `npm install` |
 | **Git repository** | optional | optional |
-| **CPU / Memory** | `0.5` / `0.5` GB | `1` / `2` GB (builds need memory) |
+| **CPU (cores)** / **Memory (GB)** | `0.5` / `0.5` GB | `1` / `2` GB (builds need memory) |
 
 ![Install Node.js Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/nodejs_install-form.png#gh-light-mode-only)
 ![Install Node.js Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/nodejs_install-form_dark.png#gh-dark-mode-only)
@@ -67,7 +67,7 @@ app.listen(port, "0.0.0.0", () => console.log(`Listening on ${port}`));
 
 ### Other frameworks
 
-| Framework | Custom Startup Command |
+| Framework | Custom startup command |
 |---|---|
 | **Next.js** | `npm run build && npx next start -H 0.0.0.0 -p 3000` |
 | **Nuxt 3** | `npm run build && node .output/server/index.mjs` (set `PORT=3000`, `HOST=0.0.0.0` in `.env`) |
@@ -133,7 +133,7 @@ More: [Node.js applications](/docs/panel/applications/nodejs/).
 | Problem | Fix |
 |---|---|
 | **502 Bad Gateway** | The app crashed or listens on a different port / on `127.0.0.1`. Check **Logs** and match the **Port** field. |
-| `Cannot find module` | Enable **Run Install**, or make sure the dependency is in `dependencies` (not only `devDependencies` if you run `npm install --production`). |
+| `Cannot find module` | Enable **Install packages before startup**, or make sure the dependency is in `dependencies` (not only `devDependencies` if you run `npm install --production`). |
 | Build killed / `JavaScript heap out of memory` | Increase the memory limit, or build outside the server. |
 | Changes don't show up | **Restart** the app - Node doesn't reload code automatically. |
 

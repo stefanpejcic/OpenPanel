@@ -12,6 +12,10 @@ Follow [this guide](/docs/articles/user-experience/how-to-setup-email-in-openpan
 
 Fail2ban is an intrusion prevention software framework. Written in the Python programming language, it is designed to prevent against brute-force attacks. It is able to run on POSIX systems that have an interface to a packet-control system or firewall installed locally, such as NFTables or TCP Wrapper. [More Information](https://en.wikipedia.org/wiki/Fail2ban)
 
+:::info Blocked by the firewall already
+Since OpenPanel 2.0.34 the server firewall (CSF/lfd) reads the mail server log and blocks IP addresses after repeated failed SMTP, IMAP or POP3 logins (10 for IMAP and POP3), like it does for SSH. Fail2ban inside the mail server is optional on top of that, for example if you want different limits or ban times for mail.
+:::
+
 Enabling Fail2Ban support requires granting at least the `NET_ADMIN` capability to the mailserver in order to interact with the kernel and ban IP addresses.
 
 
@@ -25,7 +29,7 @@ To enable Fail2ban, navigate to **OpenAdmin > Emails > Settings** and under 'Ser
 
 ## 2. Recreate mailserver
 
-Fail2ban requires that the mailserver container is stopped, and start again in order to activate. Navigate to **OpenAdmin > Services > Service Status** and click 'Stop' for mailserver, then again 'Start'.
+Fail2ban requires that the mailserver container is stopped, and start again in order to activate. Navigate to **OpenAdmin > Services > Service status** and click 'Stop' for mailserver, then again 'Start'.
 
 [![2025-07-17-15-37.png](/img/docs-content/d3hgY01F-2025-07-17-15-37.png)](pathname:///img/docs-content/d3hgY01F-2025-07-17-15-37.png)
 

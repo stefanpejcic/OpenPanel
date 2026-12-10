@@ -75,6 +75,7 @@ func RegisterDeliverability(mux *http.ServeMux, a *appctx.App) {
 
 	mux.Handle("GET /emails/deliverability", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailsDeliverability(a, w, r) }))
 	mux.Handle("GET /emails/deliverability/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailDeliverabilityDomain(a, w, r) }))
+	mux.Handle("POST /emails/deliverability/{domain}/dkim", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleGenerateDKIM(a, w, r) }))
 }
 
 // RegisterExport wires the email export route onto mux.

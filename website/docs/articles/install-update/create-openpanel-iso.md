@@ -23,3 +23,5 @@ opencli domain set YOUR_DOMAIN
 ```
 
 Additionally, it is recommended to **change the MySQL root password** and update it in `/etc/my.cnf` to ensure security.
+
+An Enterprise license is bound to the IP address of the server where it was first activated, so remove the key before you create the image (`opencli license delete`) and add a license on each deployed server.

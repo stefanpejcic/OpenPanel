@@ -18,7 +18,7 @@ The webservers in the template are offered on:
 
 The webservers in a user's own `docker-compose.yml` are offered on:
 
-- **OpenPanel > Web Server Config > [Web Server Type](/docs/panel/webserver/webserver_type/)**, and the API endpoint behind it
+- **OpenPanel > Web server config > [Web Server Type](/docs/panel/webserver/webserver_type/)**, and the API endpoint behind it
 - the webserver step of the onboarding wizard on the OpenPanel dashboard
 - the webserver setting on the user's page in OpenAdmin
 
@@ -40,7 +40,7 @@ Users then don't have access to the **Web Server Type** page, and the onboarding
 
 ## Option 2: Remove a webserver for new users
 
-Remove the webserver's service block from the template. You can edit it from **OpenAdmin > Settings > User Defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. The block starts at the service name, for example `  openresty:`, and ends right before the next service.
+Remove the webserver's service block from the template. You can edit it from **OpenAdmin > Settings > User defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. The block starts at the service name, for example `  openresty:`, and ends right before the next service.
 
 Or remove it with a script. Set `WS` to the webserver you want to remove:
 

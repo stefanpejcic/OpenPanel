@@ -1,0 +1,26 @@
+{{define "content"}}
+<div class="p-4 sm:p-6 lg:p-8">
+  <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.Plugin.Title}}</h1>
+  <p class="mt-1 text-sm text-gray-500 dark:text-gray-500">{{.T.Get "Hello"}} {{.CurrentUsername}}, this page comes from templates/index.html of the plugin and renders inside the panel layout.</p>
+
+  <section class="mt-6 max-w-2xl rounded-md border border-gray-200 p-4 dark:border-gray-800">
+    <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-50">PHP version</h2>
+    <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">Runs <code>php -v</code> in your default PHP container.</p>
+    <form class="mt-3" method="post" action="{{.Plugin.ActionURL "php_version"}}" data-plugin-action data-output="php-version-out">
+      <button type="submit" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-900 shadow-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50">Check</button>
+    </form>
+    <pre id="php-version-out" class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-md bg-gray-50 p-3 text-xs dark:bg-gray-900"></pre>
+  </section>
+
+  <section class="mt-4 max-w-2xl rounded-md border border-gray-200 p-4 dark:border-gray-800">
+    <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-50">Website files</h2>
+    <p class="mt-1 text-xs text-gray-500 dark:text-gray-500">Lists /var/www/html/&lt;domain&gt; from the PHP container. The domain has to match the pattern in actions.json or the panel refuses it.</p>
+    <form class="mt-3 flex gap-2" method="post" action="{{.Plugin.ActionURL "list_files"}}" data-plugin-action data-output="list-files-out">
+      <input name="domain" required placeholder="example.com" class="block w-64 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-xs dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50">
+      <button type="submit" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-900 shadow-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50">List files</button>
+    </form>
+    <pre id="list-files-out" class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-md bg-gray-50 p-3 text-xs dark:bg-gray-900"></pre>
+  </section>
+</div>
+<script src="{{.Plugin.Static "app.js"}}"></script>
+{{end}}

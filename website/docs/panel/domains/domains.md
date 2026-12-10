@@ -1,4 +1,3 @@
-| **Purge cache** | Clears the server-side caches of the selected domains, see [Purge cache](#purge-cache). |
 ---
 sidebar_position: 1
 ---

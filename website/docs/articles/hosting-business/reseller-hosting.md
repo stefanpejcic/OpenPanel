@@ -37,7 +37,7 @@ Tip: give reseller plans a clear name prefix (e.g. `R-Starter`, `R-Business`) so
 
 ## Step 2: Create Reseller Packages
 
-Go to **OpenAdmin → Hosting Plans → Reseller Packages** and create one package per reseller tier you sell (see [Pricing Reseller Hosting](#pricing-reseller-hosting) below), each with:
+Go to **OpenAdmin → Hosting plans → Reseller packages** and create one package per reseller tier you sell (see [Pricing Reseller Hosting](#pricing-reseller-hosting) below), each with:
 
 - **Max Accounts** - how many client accounts resellers on it can create,
 - **Max Disk Usage** - their total disk allowance across all clients,

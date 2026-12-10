@@ -42,6 +42,7 @@ function loadPost(blogDir, routeBasePath, file) {
             title: frontMatter.title,
             description: frontMatter.description,
             tags: (frontMatter.tags ?? []).map(String),
+            hidden: Boolean(frontMatter.draft || frontMatter.unlisted),
             date,
         };
     });
@@ -79,7 +80,7 @@ module.exports = function relatedPostsPlugin(context, options) {
             posts.forEach((post) => {
                 const related = posts.filter(
                     (candidate) =>
-                        candidate.permalink !== post.permalink &&
+                        candidate.permalink !== post.permalink && !candidate.hidden &&
                         candidate.tags.some((tag) =>
                             post.tags.includes(tag),
                         ),
@@ -101,7 +102,15 @@ module.exports = function relatedPostsPlugin(context, options) {
                 }));
             });
 
-            actions.setGlobalData({ relatedByPermalink });
+            // newest first for the home page's "From the blog", so a new post shows up there on its own
+            const shortDate = new Intl.DateTimeFormat("en", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+            const latest = posts
+                .filter((p) => p.date && !p.hidden)
+                .sort((a, b) => b.date - a.date)
+                .slice(0, 5)
+                .map((p) => ({ title: p.title, to: p.permalink, date: shortDate.format(p.date) }));
+
+            actions.setGlobalData({ relatedByPermalink, latest });
         },
     };
 };

@@ -74,7 +74,7 @@ Customers usually start in your billing system, not in the panel. Connect OpenPa
 
 ## 7. Default Content for New Websites
 
-- **Default page** for new domains (the "site coming soon" page) - edit it in **OpenAdmin → Domains → Domain Templates**.
+- **Default page** for new domains (the "site coming soon" page) - edit it in **OpenAdmin → Domains → Domain templates**.
 - **Suspended page** shown for suspended accounts or domains.
 - **WordPress starter plugins and themes** installed with every new site - [Themes and plugins sets](/docs/articles/websites/wordpress-plugins-themes-sets-in-openpanel/).
 

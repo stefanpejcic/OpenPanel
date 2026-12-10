@@ -6,6 +6,7 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
+    ["2.0.34", "CrowdSec", "IPs that attack the server over SSH or HTTP are banned in the firewall, together with CrowdSec's community blocklist."],
     ["2.0.33", "Real-time malware scanning", "Uploaded and changed website files are scanned within seconds by ImunifyAV, ClamAV or maldet, and infected ones are quarantined."],
     ["2.0.32", "Golub webmail", "A fast, privacy-first webmail you can switch to from Roundcube, with the same one-click login from OpenPanel."],
     ["2.0.28", "OpenCLI rewritten in Go", "Every opencli command in one binary, about 2x faster with the same commands and output."],

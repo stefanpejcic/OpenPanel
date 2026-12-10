@@ -10,7 +10,7 @@ sidebar_label: "Enable Updates"
 <Tabs>
   <TabItem value="openadmin-admin-updates" label="With OpenAdmin" default>
 
-To enable automatic updates, navigate to **OpenAdmin > Settings > Updates** and change 'Update automatically' option to 'Both':
+To enable automatic updates, navigate to **OpenAdmin > Settings > Updates** and change the **Update automatically** option to **Both minor and major versions**:
 
 ![openadmin update preferences](/img/admin/openadmin_set_update_preferences.png)
 
@@ -20,11 +20,11 @@ To enable automatic updates, navigate to **OpenAdmin > Settings > Updates** and 
 To enable automatic updates from the terminal use commands:
 
 ```bash
-opencli config update autoupdate yes
+opencli config update autoupdate on
 ```
 
 ```bash
-opencli config update autopatch yes
+opencli config update autopatch on
 ```
   </TabItem>
 </Tabs>

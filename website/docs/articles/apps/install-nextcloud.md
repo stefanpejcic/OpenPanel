@@ -26,7 +26,7 @@ Add `cloud.example.com` in **OpenPanel → Domains** ([Add a new domain](/docs/p
 
 ## Step 2: Install Nextcloud
 
-1. Go to **OpenPanel → Websites → Install App** and click **Install Nextcloud**.
+1. Go to **OpenPanel → Websites → Install app** and click **Install Nextcloud**.
 2. Select the **domain** and leave the subfolder empty to install at the root.
 3. Choose the **Nextcloud version** - *Latest* is recommended.
 4. Enter the **admin username**, **password** (leave empty to generate one) and **email**.
@@ -37,7 +37,7 @@ Add `cloud.example.com` in **OpenPanel → Domains** ([Add a new domain](/docs/p
 
 OpenPanel downloads the official release, creates a dedicated MySQL/MariaDB database, runs Nextcloud's installer, and sets `trusted_domains` and `overwrite.cli.url` to your domain.
 
-Open `https://cloud.example.com` and log in - or use **Login as Admin** on the app's manage page.
+Open `https://cloud.example.com` and log in - or use **Login as admin** on the app's manage page.
 
 ---
 
@@ -50,7 +50,7 @@ After installing, open **Administration settings → Overview** in Nextcloud. It
 Nextcloud should run its background jobs every 5 minutes with cron instead of on page loads (AJAX).
 
 1. In Nextcloud, go to **Administration settings → Basic settings** and select **Cron (Recommended)**.
-2. In **OpenPanel → Cron Jobs**, create a job:
+2. In **OpenPanel → Cron jobs**, create a job:
    - **Container**: the domain's PHP container, e.g. `php-fpm-8.3`
    - **Schedule**: **Every 5 Minutes**
    - **Command**: `php -f /var/www/html/cloud.example.com/cron.php`
@@ -59,7 +59,7 @@ See [Cron Jobs](/docs/panel/cronjobs/).
 
 ### PHP memory and upload limits
 
-Nextcloud recommends at least **512 MB** of PHP memory. For large uploads, raise the upload limits too. In **OpenPanel → PHP → PHP.INI Editor**, set for the domain's PHP version:
+Nextcloud recommends at least **512 MB** of PHP memory. For large uploads, raise the upload limits too. In **OpenPanel → PHP → php.ini Editor**, set for the domain's PHP version:
 
 ```ini
 memory_limit = 512M
@@ -72,7 +72,7 @@ See [How to increase PHP limits](/docs/articles/websites/how-to-set-or-increase-
 
 ### Redis caching
 
-Enable the **Redis** service in **OpenPanel → Cache → Redis**, then add this to `config/config.php`:
+Enable the **Redis** service in **OpenPanel → Cache & search → Redis**, then add this to `config/config.php`:
 
 ```php
 'memcache.local' => '\OC\Memcache\APCu',
@@ -100,7 +100,7 @@ Use `redis` as the host, not `localhost` - see [Redis](/docs/panel/caching/Redis
 
 Nextcloud appears in **OpenPanel → Websites → Sites**. Its manage page shows the version, PHP version, database details and folder size, and has:
 
-- **Login as Admin** - one-click login without the password.
+- **Login as admin** - one-click login without the password.
 - **Cache** - clears the preview/thumbnail cache.
 - **Logs** - the tail of `data/nextcloud.log`.
 - **Remove** - uninstalls Nextcloud, including its database and files.

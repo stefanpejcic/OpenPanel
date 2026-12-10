@@ -27,7 +27,8 @@ function DocCategoryGeneratedIndexPageMetadata({ categoryGeneratedIndex }) {
 function DocCategoryGeneratedIndexPageContent({ categoryGeneratedIndex }) {
     const category = useCurrentSidebarCategory();
 
-    const { label } = useDocsVersion();
+    // the latest version is shown next to the logo in the header, so the badge is only for older versions
+    const { label, isLast } = useDocsVersion();
 
     return (
         <>
@@ -43,9 +44,11 @@ function DocCategoryGeneratedIndexPageContent({ categoryGeneratedIndex }) {
                     <DocVersionBanner />
                     <div className={clsx("flex flex-col", "mb-8")}>
                         <DocBreadcrumbs />
-                        <div className="flex">
-                            <DocVersionBadge version={label} />
-                        </div>
+                        {!isLast && (
+                            <div className="flex">
+                                <DocVersionBadge version={label} />
+                            </div>
+                        )}
                     </div>
                     <div className="refine-prose mb-16">
                         <header>

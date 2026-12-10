@@ -133,12 +133,14 @@ tags:
 - name: WordPress
   description: Requires the `wordpress` feature to be enabled on the account's plan.
 - name: Node.js / Python Apps
-  description: Requires the `nodejs or python` feature to be enabled on the account's plan.
+  description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
+    account's plan.
 - name: App Installer
   description: Requires the `nodejs or python or java or ruby` feature to be enabled on the account's
     plan.
 - name: App Deploy
-  description: Requires the `pm2` feature to be enabled on the account's plan.
+  description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
+    account's plan.
 - name: Helpers
   description: Requires the `helpers` feature to be enabled on the account's plan.
 - name: API
@@ -12110,9 +12112,11 @@ paths:
     post:
       summary: 'Deploy a git repository to a domain in one call: detect the stack, install it as a Node.js,
         Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when
-        the app answers, 202 when it is installed but not answering yet (poll /api/deploy/status), 422
-        when the install failed. With an MCP token, the token needs the feature of the detected runtime
-        (nodejs, python, ruby, java or dotnet) as well as pm2, otherwise the answer is 403 with a hint.'
+        the app answers / with a non-empty 2xx page or a redirect, 202 when it is installed but not answering
+        yet or answers with an error or an empty page (poll /api/deploy/status, health.problem says which),
+        422 when the install failed. The account, and an MCP token if one is used, need the feature of
+        the detected runtime (nodejs, python, ruby, java or dotnet), otherwise the answer is 403 with
+        a hint.'
       operationId: deploy
       tags:
       - App Deploy
@@ -12200,7 +12204,7 @@ paths:
   /api/deploy/status:
     get:
       summary: 'Health of a deployed app: container state, whether it answers HTTP on its port, the status
-        code, and the newest log lines.'
+        code, a problem line when / answers with an error or an empty page, and the newest log lines.'
       operationId: deploy_status
       tags:
       - App Deploy
@@ -13491,7 +13495,8 @@ paths:
     post:
       summary: 'Restore from a backup archive. restore_target is all, database (set database), files,
         one part: html, mail, vhosts, dns, crons, or single items in items: paths, mailboxes, domains,
-        dns_zones.'
+        dns_zones. keep_db_copy true keeps a copy of each database it replaces and puts it back if
+        the restore fails, which takes longer and needs disk space for the copy.'
       operationId: backups_restore
       tags:
       - Backups

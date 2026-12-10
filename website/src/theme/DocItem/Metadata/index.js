@@ -3,7 +3,7 @@ import Head from "@docusaurus/Head";
 import { PageMetadata } from "@docusaurus/theme-common";
 import { useDoc } from "@docusaurus/plugin-content-docs/client";
 
-// Keep in sync with permalinkToOgImagePath() and OG_WIDTH/OG_HEIGHT in plugins/og-images.ts
+// Keep in sync with permalinkToOgImagePath() and OG_WIDTH/OG_HEIGHT in plugins/og-images.js
 function permalinkToOgImagePath(permalink) {
     const clean = permalink.replace(/\/+$/, "") || "/index";
     return `/img/og${clean}.png`;

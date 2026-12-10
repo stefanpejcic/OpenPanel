@@ -16,7 +16,7 @@ In OpenPanel:
     crontab.
 -   Each **user has their own cron container**.
 -   Jobs run **inside a specified container** (e.g. `openlitespeed`,
-    `nginx`, `php`, etc.).
+    `nginx`, `php-fpm-8.4`, etc.).
 -   Cron jobs are defined in **`/home/USERNAME/crons.ini`**, not in
     `/etc/crontab`.
 

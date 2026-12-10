@@ -63,6 +63,21 @@ enterprise-a1b2c3d4e5
 ```
 </details>
 
+When piped the key is printed without colors, so the current key can be re-applied (for example to restore Enterprise features after an update):
+```bash
+opencli license $(opencli license key)
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli license $(opencli license key)
+License key enterprise-a1b2c3d4e5 added.
+OpenPanel and OpenAdmin are restarted to apply Enterprise features.
+```
+</details>
+
 Verify the current license key, this only checks the key and doesn't restart any services:
 ```bash
 opencli license verify

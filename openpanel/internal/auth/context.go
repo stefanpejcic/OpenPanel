@@ -5,6 +5,7 @@ import (
 	"context"
 	"net/http"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/accesslog"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mcptokens"
 )
 
@@ -69,6 +70,7 @@ func SessionToken(r *http.Request) string {
 func withAuth(r *http.Request, userID int, via AuthVia) *http.Request {
 	ctx := context.WithValue(r.Context(), userIDKey, userID)
 	ctx = context.WithValue(ctx, authViaKey, via)
+	accesslog.SetUser(ctx, userID, string(via))
 	return r.WithContext(ctx)
 }
 

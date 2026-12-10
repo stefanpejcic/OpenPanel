@@ -6,7 +6,7 @@ import copyPageButtonStyles from "../copy-page-button-styles";
 import { CommonHamburgerIcon } from "./common-hamburger-icon";
 import { CommonThemeToggle } from "./common-theme-toggle";
 import { DocSidebarModal } from "./doc-sidebar-modal";
-import { DocVersionDropdown } from "./doc-version-dropdown";
+import { DocVersionDropdown, SHOW_VERSIONS } from "./doc-version-dropdown";
 import { TopAnnouncement } from "./top-announcement";
 import { DocRefineLogo } from "./doc-refine-logo";
 
@@ -39,7 +39,8 @@ const Desktop = () => {
                     <SearchBar />
                 </div>
 
-                <DocVersionDropdown />
+                {/* version picker hidden for now, only one docs version is published */}
+                {SHOW_VERSIONS && <DocVersionDropdown />}
 
                 <CopyPageButton
                     customStyles={{

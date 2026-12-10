@@ -183,9 +183,9 @@ window.TOUR_STEPS = [
     },
     {
         path: '/dashboard',
-        element: '#theme-toggle',
-        title: 'Dark Mode',
-        description: 'Click your profile at the bottom of the sidebar, then use this toggle to switch between light and dark theme.',
+        element: '#theme-modes',
+        title: 'Theme',
+        description: 'Click your profile at the bottom of the sidebar, then pick Light, Dark, or Split (dark sidebar, light content).',
         side: 'top',
         align: 'start',
         beforeShow: 'openProfileMenu',

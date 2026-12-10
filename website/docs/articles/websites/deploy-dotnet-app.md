@@ -30,10 +30,10 @@ The .NET 8+ container images make Kestrel listen on port **8080** (`ASPNETCORE_H
 |---|---|
 | **Domain** | `example.com` |
 | **Port** | `8080` |
-| **Startup File** | `/var/www/html/example.com/out/MyApp.dll` (the project name, or `AssemblyName` if the `.csproj` sets one) |
+| **Startup file** | `/var/www/html/example.com/out/MyApp.dll` (the project name, or `AssemblyName` if the `.csproj` sets one) |
 | **Version** | the .NET version your app targets, e.g. `8.0` or `10.0` |
 | **Run dotnet publish** | ✅ on |
-| **CPU / Memory** | `1` core, `1` GB |
+| **CPU (cores)** / **Memory (GB)** | `1` core, `1` GB |
 
 With **Run dotnet publish** on, every start of the container runs `dotnet publish -c Release -o out` and then `dotnet out/MyApp.dll`. The app keeps the domain folder as its working directory, so `appsettings.json` and `wwwroot/` next to the `.csproj` are found as usual.
 
