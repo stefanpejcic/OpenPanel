@@ -51,9 +51,9 @@ Create the app in **OpenPanel → Websites → Install App → Setup Ruby Applic
 |---|---|
 | **Domain** | `example.com` |
 | **Port** | `3000` |
-| **Startup File** | `app.rb` |
+| **Startup file** | `app.rb` |
 | **Version** | a current Ruby version |
-| **Run Install** | ✅ runs `bundle install` |
+| **Install packages before startup** | ✅ runs `bundle install` |
 
 ![Install Ruby Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/ruby_install-form.png#gh-light-mode-only)
 ![Install Ruby Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/ruby_install-form_dark.png#gh-dark-mode-only)
@@ -102,10 +102,10 @@ DATABASE_PASSWORD=strong-password
 |---|---|
 | **Domain** | `example.com` |
 | **Port** | `3000` |
-| **Startup File** | `config/application.rb` (any `.rb` file - the custom command below is what runs) |
-| **Custom Startup Command** | `bundle exec rails db:migrate && bundle exec rails assets:precompile && bundle exec puma -b tcp://0.0.0.0:3000 -e production` |
-| **Run Install** | ✅ runs `bundle install` |
-| **CPU / Memory** | `1` core, `1` GB or more |
+| **Startup file** | `config/application.rb` (any `.rb` file - the custom command below is what runs) |
+| **Custom startup command** | `bundle exec rails db:migrate && bundle exec rails assets:precompile && bundle exec puma -b tcp://0.0.0.0:3000 -e production` |
+| **Install packages before startup** | ✅ runs `bundle install` |
+| **CPU (cores)** / **Memory (GB)** | `1` core, `1` GB or more |
 
 Asset precompilation on every start makes restarts slower. For bigger apps, precompile assets locally or in CI, upload `public/assets`, and remove `assets:precompile` from the command.
 

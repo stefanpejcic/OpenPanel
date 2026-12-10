@@ -47,11 +47,11 @@ server.forward-headers-strategy=framework
 |---|---|
 | **Domain** | `example.com` |
 | **Port** | `8080` |
-| **Startup File** | `Main.java` (required field - the custom command is what runs) |
-| **Custom Startup Command** | `java -Xmx512m -jar app.jar` |
+| **Startup file** | `Main.java` (required field - the custom command is what runs) |
+| **Custom startup command** | `java -Xmx512m -jar app.jar` |
 | **Version** | the JDK your app targets - 17 or 21 for Spring Boot 3 |
-| **Run Install** | ❌ off |
-| **CPU / Memory** | `1` core, `1` GB |
+| **Install packages before startup** | ❌ off |
+| **CPU (cores)** / **Memory (GB)** | `1` core, `1` GB |
 
 ![Install Java Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/java_install-form.png#gh-light-mode-only)
 ![Install Java Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/java_install-form_dark.png#gh-dark-mode-only)
@@ -64,7 +64,7 @@ To deploy a new version, upload the new JAR over the old one and **Restart** the
 
 ## Option 2: Single-File Java Server
 
-Since Java 11, `java Main.java` compiles and runs a single source file directly - no build tool needed. This is the default when you set the **Startup File** to `Main.java`:
+Since Java 11, `java Main.java` compiles and runs a single source file directly - no build tool needed. This is the default when you set the **Startup file** to `Main.java`:
 
 ```java
 import com.sun.net.httpserver.HttpServer;
@@ -84,7 +84,7 @@ public class Main {
 }
 ```
 
-Use port `3000` in the app form and leave **Run Install** off.
+Use port `3000` in the app form and leave **Install packages before startup** off.
 
 ---
 

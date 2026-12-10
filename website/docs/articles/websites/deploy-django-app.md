@@ -117,17 +117,17 @@ Go to **OpenPanel → Websites → Install App → Setup Python Application**:
 | **Name** | `mysite` |
 | **Domain** | `example.com` |
 | **Port** | `8000` |
-| **Startup File** | `manage.py` |
-| **Custom Startup Command** | see below |
+| **Startup file** | `manage.py` |
+| **Custom startup command** | see below |
 | **Version** | a Python version supported by your Django release, e.g. 3.12 |
-| **Run Install** | ✅ Yes |
+| **Install packages before startup** | ✅ Yes |
 | **Git repository** | optional, `https://` URL |
-| **CPU / Memory** | e.g. `1` core, `1` GB |
+| **CPU (cores)** / **Memory (GB)** | e.g. `1` core, `1` GB |
 
 ![Install Python Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/python_install-form.png#gh-light-mode-only)
 ![Install Python Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/python_install-form_dark.png#gh-dark-mode-only)
 
-**Custom Startup Command** - runs migrations, collects static files, then starts Gunicorn:
+**Custom startup command** - runs migrations, collects static files, then starts Gunicorn:
 
 ```bash
 python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn mysite.wsgi:application --bind 0.0.0.0:8000 --workers 3

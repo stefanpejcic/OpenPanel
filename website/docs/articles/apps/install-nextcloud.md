@@ -72,7 +72,7 @@ See [How to increase PHP limits](/docs/articles/websites/how-to-set-or-increase-
 
 ### Redis caching
 
-Enable the **Redis** service in **OpenPanel → Cache → Redis**, then add this to `config/config.php`:
+Enable the **Redis** service in **OpenPanel → Cache & search → Redis**, then add this to `config/config.php`:
 
 ```php
 'memcache.local' => '\OC\Memcache\APCu',

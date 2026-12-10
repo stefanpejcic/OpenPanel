@@ -17,7 +17,7 @@ Redis caches **database queries** (object cache). A page cache (like Varnish or 
 
 ## Step 1: Start the Redis Service
 
-1. Go to **OpenPanel → Cache → Redis**.
+1. Go to **OpenPanel → Cache & search → Redis**.
 2. Click **Click to Enable**.
 
 ![Redis Status row with the Click to Enable or Click to Disable button](/img/openpanel-screenshots/caching/redis-status.png#gh-light-mode-only)
@@ -34,7 +34,7 @@ Redis starts in its own container and is reachable from your websites at:
 Optionally click **Edit limits** to give Redis more memory - 128-256 MB is plenty for most sites. See [Redis](/docs/panel/caching/Redis/).
 
 :::info Valkey
-Prefer [Valkey](https://valkey.io/), the open-source Redis fork? Enable it under **Cache → Valkey** instead and use `valkey` as the host below - the plugin works the same way.
+Prefer [Valkey](https://valkey.io/), the open-source Redis fork? Enable it under **Cache & search → Valkey** instead and use `valkey` as the host below - the plugin works the same way.
 :::
 
 ---
@@ -106,7 +106,7 @@ Flush the cache after migrating or restoring a site, or when changes don't show 
 
 | Problem | Fix |
 |---|---|
-| **Status: Not connected** / *Connection refused* | The Redis service is stopped - enable it in **Cache → Redis**. Make sure `WP_REDIS_HOST` is `redis`, not `127.0.0.1`. |
+| **Status: Not connected** / *Connection refused* | The Redis service is stopped - enable it in **Cache & search → Redis**. Make sure `WP_REDIS_HOST` is `redis`, not `127.0.0.1`. |
 | Site shows **Error establishing a Redis connection** | Redis was stopped while `object-cache.php` is active. Start Redis again, or delete `wp-content/object-cache.php` to disable the object cache. |
 | Two sites show each other's content | Both use the same keys - give each site a different `WP_REDIS_PREFIX`. |
 | Redis memory keeps filling up | Raise Redis's memory limit with **Edit limits**, or flush the cache. Restarting Redis clears all cached data. |
