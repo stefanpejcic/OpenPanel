@@ -113,7 +113,7 @@ Files that are used for new services/domains that users add.
 - `/etc/openpanel/ftp/vsftpd.conf` - Vsftpd main configuration file.
 - `/etc/openpanel/goaccess/goaccess.conf` - GoAccess main configuration file.
 - `/etc/openpanel/mysql/initialize/1.1/plans.sql` - Initializes database on OpenPanel installation.
-- `/etc/openpanel/mysql/host_mysql.cnf` - Stores mysql logins for the OpenPanel installation.
+- `/etc/openpanel/mysql/host_my.cnf` - Stores mysql logins for the OpenPanel installation.
 - `/etc/openpanel/mysql/keys.txt` - List of configuration keys editable from 'OpenPanel > MySQL > Configuration' page.
 - `/etc/openpanel/mysql/mysqld.cnf` - Configuration file for MySQL service.
 - `/etc/openpanel/docker/templates/docker_apache_domain.conf` - VirtualHosts template for new domains on Apache webserver.

@@ -16,12 +16,12 @@ To create a hook, first create a new directory: `/etc/openpanel/openpanel/hooks/
 To run a custom script before the user creation process (opencli *user-add*) you would create a new file:
 ```bash
 /etc/openpanel/openpanel/hooks/pre_user-add.sh
-````
+```
 
 
 Another example to run **after a domain is added**:
 
-When a user adds a new domain via the UI, the underlying command executed is:
+When a user adds a new domain via the UI, the underlying command is `opencli domains-add`, so the hook file is:
 
 ```bash
 /etc/openpanel/openpanel/hooks/post_domains-add.sh
