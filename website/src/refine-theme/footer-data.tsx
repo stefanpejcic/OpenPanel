@@ -128,6 +128,10 @@ export const secondaryMenuItems = [
         href: "/privacy-policy",
     },
     {
+        label: "Terms of Service",
+        href: "/terms-of-service",
+    },
+    {
         label: "Refund Policy",
         href: "/refund-policy",
     },

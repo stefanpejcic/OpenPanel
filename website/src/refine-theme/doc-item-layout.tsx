@@ -19,7 +19,8 @@ export const DocItemLayout = ({ children }) => {
     const {
         frontMatter: { swizzle, source },
     } = useDoc();
-    const { badge, label } = useDocsVersion();
+    // the latest version is shown next to the logo in the header, so the badge is only for older versions
+    const { badge, label, isLast } = useDocsVersion();
     // a changelog page is about one release already, the docs version badge would only confuse
     const isChangelog = useLocation().pathname.startsWith("/docs/changelog/");
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -75,7 +76,7 @@ export const DocItemLayout = ({ children }) => {
                                 "items-center",
                             )}
                         >
-                            {badge && !isChangelog && (
+                            {badge && !isLast && !isChangelog && (
                                 <DocVersionBadge version={label} />
                             )}
                             {swizzle && <SwizzleBadge />}

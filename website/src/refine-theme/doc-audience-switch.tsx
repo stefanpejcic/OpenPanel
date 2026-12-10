@@ -15,9 +15,10 @@ export const useDocAudience = (): string | undefined => {
     return SECTIONS.find((s) => pathname.startsWith(`/docs/${s.key}/`))?.key;
 };
 
-export const DocAudienceSwitch = ({ className }: { className?: string }) => {
+// `always`: render on every docs page (the header), with no tab selected outside the three sections
+export const DocAudienceSwitch = ({ className, always, compact }: { className?: string; always?: boolean; compact?: boolean }) => {
     const current = useDocAudience();
-    if (!current) {
+    if (!current && !always) {
         return null;
     }
 
@@ -30,7 +31,7 @@ export const DocAudienceSwitch = ({ className }: { className?: string }) => {
                 "p-1",
                 "rounded-full",
                 "border border-gray-300 dark:border-gray-700",
-                "text-sm font-semibold",
+                compact ? "text-[13px] font-semibold" : "text-sm font-semibold",
                 className,
             )}
         >
@@ -44,7 +45,7 @@ export const DocAudienceSwitch = ({ className }: { className?: string }) => {
                         aria-selected={active}
                         className={clsx(
                             "text-center",
-                            "py-1.5 px-2",
+                            compact ? "py-1 px-4" : "py-1.5 px-2",
                             "whitespace-nowrap",
                             "rounded-full",
                             "no-underline hover:no-underline",

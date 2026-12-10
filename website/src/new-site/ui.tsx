@@ -28,7 +28,7 @@ import s from "./new-site.module.css";
 
 export const INSTALL_CMD = "bash <(curl -sSL https://openpanel.org)";
 
-// Copied by "Give OpenPanel to your agent": a prompt for Claude Code, Codex, Cursor etc.
+// Copied by "Let your agent install OpenPanel": a prompt for Claude Code, Codex, Cursor etc.
 // Facts come from docs/articles/install-update/system-requirements.md.
 export const AGENT_PROMPT = `Install OpenPanel (https://openpanel.com), a container-based web hosting control panel, on my server.
 
@@ -370,7 +370,7 @@ export const AgentPromptButton = () => {
             className="cursor-pointer inline-flex items-center gap-2.5 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] pl-2 pr-4 py-2 text-[color:var(--np-ededed)] text-[15px] transition-colors"
         >
             <AgentMarks />
-            {copied ? "Prompt copied, paste it into your agent" : "Give OpenPanel to your agent"}
+            {copied ? "Prompt copied, paste it into your agent" : "Let your agent install OpenPanel"}
             <span className="text-[color:var(--np-8a8a8a)]">
                 {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
             </span>
@@ -398,7 +398,6 @@ const NI = {
     agencies: "M4 8h16v11H4z M9 8V5h6v3 M4 13h16",
     migration: "M4 8h14l-3-3 M20 16H6l3 3",
     licences: "M15 4a5 5 0 1 1-4.6 7L4 17.5V20h2.5v-2h2v-2h2l1.1-1.1A5 5 0 0 1 15 4z M16.5 7.5h.01",
-    calculator: "M6 3h12v18H6z M9 7h6 M9 12h.01 M12 12h.01 M15 12h.01 M9 16h.01 M12 16h.01 M15 16h.01",
     blog: "M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4",
     guides: "M5 5a2 2 0 0 1 2-2h12v16H7a2 2 0 0 0-2 2z M5 19V5 M9 7h6",
     changelog: "M4 6h9 M4 12h5 M4 18h5 M17 11a5 5 0 1 0 0 10a5 5 0 0 0 0-10z M17 14v2l1.5 1",
@@ -438,7 +437,7 @@ export const NAV: NavItem[] = [
             { group: "Features", label: "Security", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
             { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
             { group: "Get started", label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
-            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", badge: "Free", highlight: true, desc: "Try it in your browser." },
+            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
             { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
@@ -461,7 +460,6 @@ export const NAV: NavItem[] = [
             { label: "For Agencies", icon: NI.agencies, to: "/solutions/for-agencies/", desc: "Secure, isolated hosting for your clients." },
             { label: "Free Migration", icon: NI.migration, to: "/migrations/", desc: "We move your accounts from cPanel or Plesk." },
             { label: "NOC Partner Licences", icon: NI.licences, to: "/licenses-for-partners/", desc: "Volume pricing for hosting providers." },
-            { label: "Resource Calculator", icon: NI.calculator, to: "/calculator/", desc: "Estimate hardware and licence cost." },
         ],
         side: [
             {

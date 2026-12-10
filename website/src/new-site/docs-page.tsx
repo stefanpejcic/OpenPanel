@@ -57,7 +57,7 @@ const MAIN = [
 ];
 
 const MORE = [
-    { label: "How-to guides", text: "Step-by-step guides for common tasks.", to: "/docs/articles/intro/" },
+    { label: "OpenPanel API", text: "REST API for everything users can do in the panel.", to: "/docs/panel/api/" },
     { label: "OpenAdmin API", text: "REST API for every action in the admin panel.", to: "/docs/admin/api/" },
     { label: "Changelog", text: "Every release, documented as it ships.", to: "/changelog/" },
     { label: "Install command generator", text: "Pick your options, copy one command.", to: "/install/" },

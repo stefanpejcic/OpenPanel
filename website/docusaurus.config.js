@@ -84,15 +84,6 @@ const siteConfig = {
                                   return [...versions, ...rest, ...intro];
                               }
 
-                              // admin and panel menus: every category starts open (trial)
-                              if (args.item.dirName === 'admin' || args.item.dirName === 'panel') {
-                                  const expand = (items) =>
-                                      items.map((item) =>
-                                          item.type === 'category' ? { ...item, collapsed: false, items: expand(item.items) } : item,
-                                      );
-                                  return expand(modifiedSidebarItems);
-                              }
-
                               return modifiedSidebarItems;
                           },
                       },
@@ -380,7 +371,7 @@ const siteConfig = {
         colorMode: {
             defaultMode: "dark",
             disableSwitch: false,
-            respectPrefersColorScheme: false,
+            respectPrefersColorScheme: true,
         },
     },
     customFields: {

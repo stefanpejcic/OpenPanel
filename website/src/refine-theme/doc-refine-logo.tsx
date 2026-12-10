@@ -3,6 +3,7 @@ import { useLatestVersion } from "@docusaurus/plugin-content-docs/client";
 import clsx from "clsx";
 import React from "react";
 import { openFigma } from "../utils/open-figma";
+import { DocAudienceSwitch } from "./doc-audience-switch";
 
 interface Props {
     className?: string;
@@ -41,25 +42,17 @@ export const DocRefineLogo = ({ className }: Props) => {
                 </span>
             </Link>
             <VersionTag />
+            {/* User / Admin / CLI switch in place of a "Documentation" label, desktop only (no room next to the logo on phones, the side menu has it there) */}
             <span
                 className={clsx(
-                    "block",
+                    "hidden lg:block",
                     "h-6",
                     "w-px",
                     "mx-1",
                     "bg-gray-300 dark:bg-gray-600",
                 )}
             />
-            <Link to="/docs" className={clsx("no-underline")}>
-                <span
-                    className={clsx(
-                        "text-gray-1000 dark:text-gray-0",
-                        "text-base font-normal",
-                    )}
-                >
-                    Documentation
-                </span>
-            </Link>
+            <DocAudienceSwitch always compact className="hidden lg:grid" />
         </div>
     );
 };

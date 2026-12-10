@@ -4,7 +4,7 @@ import Link from "@docusaurus/Link";
 import { useSidebarBreadcrumbs } from "@docusaurus/plugin-content-docs/client";
 import { useHomePageRoute } from "@docusaurus/theme-common/internal";
 import { translate } from "@docusaurus/Translate";
-import { HomeIcon } from "./icons/home";
+import { OpenPanelLogoIcon } from "./icons/small-openpanel-logo";
 import { ChevronRightIcon } from "./icons/chevron-right";
 import { useTWBreakpoints } from "../hooks/use-tw-breakpoints";
 import { useLocation } from "@docusaurus/router";
@@ -88,7 +88,9 @@ export const DocBreadcrumbs = () => {
                         itemType="https://schema.org/ListItem"
                     >
                         <Link href="/docs" itemProp="item" itemID={absUrl("/docs/")}>
-                            <HomeIcon className="text-gray-400 dark:text-gray-500" />
+                            <span className="flex text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300 transition-colors">
+                                <OpenPanelLogoIcon />
+                            </span>
                             <span className="sr-only" itemProp="name">
                                 Documentation
                             </span>

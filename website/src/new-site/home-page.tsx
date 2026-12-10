@@ -1,6 +1,7 @@
 import { LandingHeroAnimation } from "@site/src/refine-theme/landing-hero-animation";
 import React, { useState } from "react";
 import Link from "@docusaurus/Link";
+import { useLatestVersion } from "@docusaurus/plugin-content-docs/client";
 import clsx from "clsx";
 
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
@@ -116,8 +117,9 @@ const Hero = () => {
             <div className={clsx(s.stripes, s.drift)} style={{ right: 300, top: -68, width: 300, height: 110, animationDuration: "9s" }} />
             <div className={clsx(s.stripes, s.drift)} style={{ right: 15, top: -68, width: 85, height: 110, animationDuration: "7s", animationDirection: "alternate-reverse" }} />
 
-            <Container className="relative pt-24 landing-lg:pt-[120px] pb-16 min-h-[640px]">
+            <Container className="relative pt-[38px] landing-lg:pt-[62px] pb-16 min-h-[640px]">
                 <div className="relative z-[1] max-w-[680px]">
+                    <LatestVersion />
                     <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[64px] landing-lg:text-[76px]")}>
                         Web hosting <br className="hidden landing-md:inline" />
                         control panel
@@ -442,6 +444,27 @@ const OnYourTerms = () => (
         </Container>
     </section>
 );
+
+// latest release above the hero title, from the docs `current` label in docusaurus.config.js
+// (bumped by the release commit), linked to its changelog
+const LatestVersion = () => {
+    const { label } = useLatestVersion();
+    if (!/^\d+(\.\d+)+$/.test(label)) return null;
+    return (
+        <Link
+            to={`/docs/changelog/${label}/`}
+            className="group mb-6 inline-flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] py-1.5 pl-2.5 pr-3.5 text-[13px] !text-[color:var(--np-a1a1a1)] !no-underline hover:border-[color:var(--np-444)] hover:!text-[color:var(--np-ededed)] transition-colors"
+        >
+            <Logo size={14} className="text-[color:var(--np-ededed)]" />
+            <span>
+                Latest version <span className="text-[color:var(--np-ededed)]">{label}</span>
+            </span>
+            <span aria-hidden="true" className="h-3 w-px bg-[color:var(--np-333)]" />
+            <span>Changelog</span>
+            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
+        </Link>
+    );
+};
 
 /* ================================================================== */
 /* blog                                                                */

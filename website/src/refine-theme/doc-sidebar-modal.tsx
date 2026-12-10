@@ -8,6 +8,7 @@ import { CommonHamburgerIcon } from "./common-hamburger-icon";
 import { useSidebarItems } from "./doc-sidebar";
 import { DocVersionTabs } from "./doc-version-tabs";
 import { DocRefineLogo } from "./doc-refine-logo";
+import { DocAudienceSwitch } from "./doc-audience-switch";
 import { DocVersionDropdown, SHOW_VERSIONS } from "./doc-version-dropdown";
 import { CommonThemeToggleAlt } from "./common-theme-toggle";
 
@@ -132,10 +133,11 @@ export const DocSidebarModal = ({ isOpen, onClose }: Props) => {
                                                 "h-full",
                                                 "px-8",
                                                 "absolute",
-                                                "flex flex-col gap-6",
+                                                "flex flex-col gap-3",
                                                 "py-6",
                                             )}
                                         >
+                                            <DocAudienceSwitch />
                                             {items}
                                         </div>
                                     </div>

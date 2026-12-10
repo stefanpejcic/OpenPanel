@@ -248,6 +248,12 @@ const SITE_PAGES = [
             "Which cookies the OpenPanel website sets, what they are for, how long they last and how to change your choice.",
     },
     {
+        permalink: "/terms-of-service/",
+        title: "Terms of Service | OpenPanel",
+        description:
+            "The terms for using openpanel.com, the my.openpanel.com client area, OpenPanel Enterprise licenses, support and the free migration service.",
+    },
+    {
         permalink: "/refund-policy/",
         title: "Refund Policy | OpenPanel",
         description:
@@ -341,6 +347,7 @@ const PAGE_OG = {
     "/LICENSE/": { label: "Legal", heading: "License" },
     "/privacy-policy/": { label: "Legal", heading: "Privacy Policy" },
     "/refund-policy/": { label: "Legal", heading: "Refund Policy" },
+    "/terms-of-service/": { label: "Legal", heading: "Terms of Service" },
     "/cookie-policy/": { label: "Legal", heading: "Cookie Policy" },
 };
 

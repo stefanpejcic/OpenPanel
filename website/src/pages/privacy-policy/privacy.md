@@ -50,11 +50,22 @@ OpenPanel wishes to inform you on the developments of its products, if you have 
 To subscribe you have to provide us with your email address. The processing thereof is necessary for the purposes of the legitimate interests pursued by OpenPanel (Article 6.1(f) GDPR), namely direct marketing. OpenPanel retains your e-mail address for as long as you are subscribed to the newsletter and not longer than 1 month after you unsubscribe.
 
 
-### Server installations log files
+### Servers running OpenPanel
 
-OpenPanel automatically collects generated data about your installation. This information consists of your server IP address (an unique number, which makes it possible to connect your licence with server); licence activity and updates logs.
+OpenPanel runs on your own server and we have no access to it, to its websites or to the data of your users. A few features contact services we run, and those receive only the data described here:
 
-OpenPanel requires this information in order for the service to work as optimally as possible, the processing of these personal data is therefore necessary for the purposes of the legitimate interests pursued by OpenPanel (Article 6.1(f) GDPR).
+- **License checks** (`api.openpanel.com`): an Enterprise server sends its license key and public IP address, so we can confirm the license and bind it to that server. We keep license activity and update logs for as long as the license exists, and the server's IP address for as long as it is bound to the license (Article 6.1(b) GDPR).
+- **Public IP lookup** (`ip.openpanel.com`): the server asks for its own public IP address, for example when adding a domain. We see the server's IP address in our access logs. If our service does not answer, the server asks `ifconfig.me`, a third-party service, instead.
+- **WordPress vulnerability checks** (`api.openpanel.com/vulnerability`): the server sends the WordPress core version and the names of installed plugins and themes, never the domain or the content of the website. We see the server's IP address in our access logs.
+- **Temporary links** (`preview.openpanel.org`, on by default, can be [self-hosted](/docs/articles/dev-experience/selfhosted-temporary-links-api/)): when a user opens a website through a temporary link, the request goes through our server to the OpenPanel server. We process the domain, the server's IP address, and the visitor's IP address and request data, only to deliver the page and protect the service from abuse.
+
+The access logs of these services, including IP addresses, are deleted after at most 30 days. These services run on our servers at United Internet Ltd. in Serbia, behind Cloudflare. The legal basis is our legitimate interest in providing the features you use and keeping them secure (Article 6.1(f) GDPR), except for license checks, which are needed for your license (Article 6.1(b) GDPR).
+
+Website screenshots are made on your own server by default and are not sent to us. To install and update OpenPanel, the server downloads software directly from Docker Hub and GitHub, which see the server's IP address under their own privacy policies.
+
+### Support and migrations
+
+When you open a support ticket, we process your name, email address and what you write in the ticket, and the system report or server access you choose to give us. When we migrate accounts for you, or look into a problem on your server, we may see the data of your own customers on that server. We use it only for your request, as a processor on your behalf (Article 28 GDPR); server credentials are removed from the ticket once the work is done. If you need a data processing agreement, ask us through a ticket. Tickets are kept for as long as your account exists, so we can see the history of your requests (Article 6.1(b) GDPR).
 
 ### Website visits
 

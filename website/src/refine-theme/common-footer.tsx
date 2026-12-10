@@ -29,16 +29,8 @@ export const CommonFooter = () => {
                     )}
                 >
 
-                <a
-                    href="https://pejcic.rs/?utm_src=openpanel.com/docs"
-                    target="_blank"
-                    className={clsx(
-                        "no-underline",
-                    )}
-                >
-                    OpenPanel
-                </a>
-                     © {`2023–${currentYear}`}
+                    {/* same text as the main site footer */}
+                    © 2023 - {currentYear} OpenPanel, LLC
                 </div>
 
                 <div

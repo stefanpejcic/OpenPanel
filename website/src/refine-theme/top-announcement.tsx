@@ -132,6 +132,26 @@ export const TopAnnouncement = () => {
                 "z-top-announcement",
             )}
         >
+            {/* hexagon pattern from the old bar, on the sides only, fading out toward the text in the middle */}
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 hidden lg:block"
+                style={{
+                    maskImage: "linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%)",
+                    WebkitMaskImage: "linear-gradient(90deg, #000 0%, transparent 32%, transparent 68%, #000 100%)",
+                }}
+            >
+                <div
+                    className="absolute inset-0"
+                    style={{
+                        background: "rgba(255, 255, 255, 0.12)",
+                        maskImage: "url(/assets/hexagon.svg)",
+                        WebkitMaskImage: "url(/assets/hexagon.svg)",
+                        maskRepeat: "repeat",
+                        WebkitMaskRepeat: "repeat",
+                    }}
+                />
+            </div>
             {/* faint accent glow behind the tag, takes the message's color */}
             <div
                 aria-hidden
