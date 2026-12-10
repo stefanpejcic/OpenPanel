@@ -112,6 +112,8 @@ export const FOOTER = [
             ["Install command generator", "/install"],
             ["Resource calculator", "/calculator/"],
             ["Mobile app", "/features/mobile"],
+            ["Plugins", "/plugins/"],
+            ["Themes", "/themes/"],
         ],
     },
 ];
@@ -382,7 +384,8 @@ export const AgentPromptButton = () => {
 /* header                                                              */
 /* ================================================================== */
 
-type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string; highlight?: boolean };
+// stack: the group goes under the previous one in the same column instead of a column of its own
+type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string; stack?: boolean; highlight?: boolean };
 
 // line icons (24px grid, one path each) for the dropdown menu items
 const NI = {
@@ -409,6 +412,8 @@ const NI = {
     containers: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9",
     mail: "M3 6h18v12H3z M3 7l9 6 9-6",
     transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+    plugins: "M4 7h3a1 1 0 0 0 1-1V5a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a2 2 0 0 0-4 0v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a2 2 0 0 0 0-4H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1",
+    themes: "M12 21a9 9 0 1 1 9-9c0 1.7-1.3 3-3 3h-1.8a1.5 1.5 0 0 0-1.1 2.5 1.5 1.5 0 0 1-1.1 2.5z M7.5 11.5h.01 M10.5 7.5h.01 M15.5 8.5h.01",
 };
 // speed of the running dashed outline on a highlighted menu item
 const dashRate = (el: HTMLElement, rate: number) =>
@@ -436,7 +441,9 @@ export const NAV: NavItem[] = [
             { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with live SPF, DKIM and DMARC checks." },
             { group: "Features", label: "Security", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
             { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
-            { group: "Get started", label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
+            { group: "Marketplace", label: "Plugins", icon: NI.plugins, to: "/plugins/", desc: "New pages for the user panel." },
+            { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
+            { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
             { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
             { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
@@ -721,14 +728,22 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                 </Link>
                             );
                             const groups = [...new Set(item.items.map((it) => it.group).filter(Boolean))] as string[];
+                            // a group marked stack shares the column of the group before it
+                            const columns: string[][] = [];
+                            for (const g of groups) {
+                                if (columns.length && item.items.some((it) => it.group === g && it.stack)) columns[columns.length - 1].push(g);
+                                else columns.push([g]);
+                            }
                             if (groups.length) {
                                 return (
                                     <div className="p-2 flex">
-                                        {groups.map((g, gi) => (
-                                            <div key={g} className={clsx("flex flex-col", gi === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
-                                                <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
+                                        {columns.map((col, ci) => (
+                                            <div key={col[0]} className={clsx("flex flex-col", ci === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
+                                            {col.map((g, gi) => (
+                                            <React.Fragment key={g}>
+                                                <div className={clsx("flex items-center justify-between px-3 pt-2.5 pb-1", gi > 0 && "mt-2")}>
                                                     <span className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{g}</span>
-                                                    {gi === 0 && item.all && (
+                                                    {ci === 0 && gi === 0 && item.all && (
                                                         <Link
                                                             to={item.all.to}
                                                             onClick={() => setOpen(false)}
@@ -740,6 +755,8 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                                     )}
                                                 </div>
                                                 {item.items.map((it, i) => (it.group === g ? renderItem(it, i) : null))}
+                                            </React.Fragment>
+                                            ))}
                                             </div>
                                         ))}
                                     </div>

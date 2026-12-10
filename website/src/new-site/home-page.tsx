@@ -2,6 +2,7 @@ import { LandingHeroAnimation } from "@site/src/refine-theme/landing-hero-animat
 import React, { useState } from "react";
 import Link from "@docusaurus/Link";
 import { useLatestVersion } from "@docusaurus/plugin-content-docs/client";
+import { usePluginData } from "@docusaurus/useGlobalData";
 import clsx from "clsx";
 
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
@@ -72,28 +73,6 @@ const INCLUDED = [
     },
 ];
 
-const POSTS = [
-    {
-        date: "Nov 1, 2026",
-        title: "Why OpenPanel Still Ships PHP 5.6, and How to Turn It Off",
-        to: "/blog/remove-old-php-versions-openpanel",
-    },
-    {
-        date: "Oct 30, 2026",
-        title: "Multi-Server in OpenPanel 2.0.20: Manage All Your Servers From One OpenAdmin",
-        to: "/blog/multi-server-openpanel",
-    },
-    {
-        date: "Oct 21, 2026",
-        title: "Critical PHP Vulnerabilities: How to Update PHP on Your OpenPanel Server",
-        to: "/blog/php-security-update-openpanel",
-    },
-    {
-        date: "Oct 15, 2026",
-        title: "Is Your Origin IP Leaking Behind Cloudflare?",
-        to: "/blog/cloudflare-origin-ip-leak",
-    },
-];
 
 /* ================================================================== */
 /* hero                                                                */
@@ -470,8 +449,15 @@ const LatestVersion = () => {
 /* blog                                                                */
 /* ================================================================== */
 
+// newest posts from blog/, read at build time by plugins/related-posts-plugin.js
+type Post = { title: string; to: string; date: string };
+
 const Blog = () => {
-    const [main, ...rest] = POSTS;
+    const data = usePluginData("openpanel-related-posts-plugin", undefined, { failfast: false }) as { latest?: Post[] } | undefined;
+    const posts = data?.latest ?? [];
+    // the blog is off in docs-only dev builds
+    if (!posts.length) return null;
+    const [main, ...rest] = posts;
     return (
         <section className="pt-40 pb-16">
             <Container>

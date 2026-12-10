@@ -1,7 +1,7 @@
 Plugin Name: Bootstrap Plugin
 Plugin URI: https://github.com/stefanpejcic/bootstrap-openpanel-plugin
-Author: OpenPanel
-Author URI: https://openpanel.com
+Author: Stefan Pejcic
+Author URI: https://pejcic.rs
 Version: 1.0.0
 License: MIT
 License URI: https://github.com/stefanpejcic/bootstrap-openpanel-plugin/blob/main/LICENSE

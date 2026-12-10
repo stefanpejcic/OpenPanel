@@ -260,6 +260,18 @@ const SITE_PAGES = [
             "OpenPanel Enterprise refund policy - licenses can be refunded within 7 days of purchase if not yet activated.",
     },
     {
+        permalink: "/plugins/",
+        title: "Plugins | OpenPanel",
+        description:
+            "Plugins for the OpenPanel user panel, built and shared by the community. Install them from OpenAdmin in one click, or build and submit your own.",
+    },
+    {
+        permalink: "/themes/",
+        title: "Themes | OpenPanel",
+        description:
+            "Themes for the OpenPanel user panel, built and shared by the community. Install them from OpenAdmin in one click, or build and submit your own.",
+    },
+    {
         permalink: "/roadmap/",
         title: "Roadmap | OpenPanel",
         description:

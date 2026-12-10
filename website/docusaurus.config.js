@@ -196,6 +196,7 @@ const siteConfig = {
         "./plugins/consent.js",
         "./plugins/og-images.js",
         "./plugins/changelog-data.js",
+        "./plugins/marketplace-data.js",
     ],
     themeConfig: {
         prism: {
