@@ -225,3 +225,25 @@ EOF
     bash -c "$(sed -n '/^# csf.s TCP_IN and UDP_IN only filter INPUT/,$p' "$CSFPOST")"
     echo "Published container ports now follow csf's TCP_IN and UDP_IN, add a port there (OpenAdmin > Security > Firewall) to open it."
 fi
+
+# Use-After-Rebirth (CVE-2026-143204, CVE-2026-143466): any account's PHP or SSH can get root through the shared kernel, and only Debian has a fixed kernel so far
+# user.max_user_namespaces=0 would stop the public exploit but breaks rootless podman, so only these two:
+# panic_on_oops makes 143466 crash the kernel instead of giving root, and the public 143204 exploit needs optmem_max >= 131072 (the default since kernel 6.9, EL8/9 have 81920)
+# kernel.panic=0 would leave the server hanging after that crash, so it reboots after 10 seconds unless the admin already set a value
+# the file goes in before 99-sysctl.conf, so a value an admin set in /etc/sysctl.conf still wins
+UAR_CONF=/etc/sysctl.d/90-openpanel-cve-2026-143204.conf
+if [ ! -f "$UAR_CONF" ]; then
+    uar_panic=$(sysctl -n kernel.panic 2>/dev/null)
+    {
+        echo "# OpenPanel 2.0.34: CVE-2026-143204 and CVE-2026-143466 mitigation, can be removed once the server runs a fixed kernel"
+        echo "kernel.panic_on_oops = 1"
+        [ "$uar_panic" = "0" ] && echo "kernel.panic = 10"
+        uar_optmem=$(sysctl -n net.core.optmem_max 2>/dev/null)
+        [ -n "$uar_optmem" ] && [ "$uar_optmem" -gt 81920 ] && echo "net.core.optmem_max = 81920"
+    } > "$UAR_CONF"
+    if sysctl -p "$UAR_CONF" >/dev/null 2>&1; then
+        echo "Kernel: set panic_on_oops=1 and optmem_max=81920 against CVE-2026-143204 and CVE-2026-143466 ($UAR_CONF), install the fixed kernel when your OS releases it."
+    else
+        echo "Could not apply $UAR_CONF, run: sysctl -p $UAR_CONF"
+    fi
+fi
