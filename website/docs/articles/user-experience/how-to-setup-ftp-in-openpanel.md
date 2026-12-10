@@ -50,7 +50,7 @@ FTP access must be explicitly enabled in the hosting plan's feature set.
 
 To do this:
 
-* Go to **OpenAdmin > Hosting Plans > Feature Manager**
+* Go to **OpenAdmin > Hosting plans > Feature manager**
 * Select the feature set you want to modify
 * Enable the **ftp** feature
 
@@ -64,7 +64,7 @@ Restarting OpenPanel ensures that the newly enabled module and feature sets take
 
 To restart:
 
-* Go to **OpenAdmin > Services > Service Status**
+* Go to **OpenAdmin > Services > Service status**
 * Click **Restart** next to **OpenPanel**
 
 ![Restart OpenPanel](/img/docs-content/pd1PdJ3V-2025-07-09-11-40.png)
@@ -73,7 +73,7 @@ To restart:
 
 ## FTP Setup Complete
 
-FTP is now enabled for all hosting plans that include the **ftp** feature. Affected users can access it under **OpenPanel > Files > FTP Accounts**.
+FTP is now enabled for all hosting plans that include the **ftp** feature. Affected users can access it under **OpenPanel > Files > FTP accounts**.
 
 [![2025-07-09-11-42.png](/img/docs-content/rsjn8QYQ-2025-07-09-11-42.png)](pathname:///img/docs-content/rsjn8QYQ-2025-07-09-11-42.png)
 

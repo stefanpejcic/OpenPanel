@@ -51,7 +51,7 @@ Emails access must be explicitly enabled in the hosting plan's feature set.
 
 To do this:
 
-* Go to **OpenAdmin > Hosting Plans > Feature Manager**
+* Go to **OpenAdmin > Hosting plans > Feature manager**
 * Select the feature set you want to modify
 * Enable the **emails** feature
 
@@ -65,7 +65,7 @@ Restarting OpenPanel ensures that the newly enabled module and feature sets take
 
 To restart:
 
-* Go to **OpenAdmin > Services > Service Status**
+* Go to **OpenAdmin > Services > Service status**
 * Click **Restart** next to **OpenPanel**
 
 ![Restart OpenPanel](/img/docs-content/pd1PdJ3V-2025-07-09-11-40.png)

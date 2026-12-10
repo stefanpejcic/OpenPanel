@@ -1,6 +1,6 @@
 # Customizing FTP Server Info and Client Templates
 
-The **FTP Accounts** page (`OpenPanel > Files > FTP Accounts`) shows users the FTP server address/port and lets them download ready-made config files for **FileZilla** and **Cyberduck**.
+The **FTP Accounts** page (`OpenPanel > Files > FTP accounts`) shows users the FTP server address/port and lets them download ready-made config files for **FileZilla** and **Cyberduck**.
 
 By default:
 - The server address shown is the user's dedicated IP (if one is assigned) or the server's public IP, and the port is always `21`.
