@@ -6,8 +6,13 @@ import { HeartOutlinedIcon } from "./icons/heart-outlined";
 import Link from "@docusaurus/Link";
 import { RefineLogoSingleIcon } from "./icons/refine-logo-single";
 import { StatusBadge } from "./status-badge";
+import { AskAI } from "./ask-ai";
+import { Footer } from "../new-site/ui";
 
-export const LandingFooter = () => {
+// new-site: pages that used the old footer now get the new one. Old footer kept below (old-site tag).
+export const LandingFooter = () => <Footer solid />;
+
+export const OldLandingFooter = () => {
     const currentYear = new Date().getFullYear();    
     const info = (
         <div
@@ -246,6 +251,7 @@ export const LandingFooter = () => {
                         {info}
                         {social}
                     </div>
+                    <AskAI />
                 </div>
             </div>
             <div

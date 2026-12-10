@@ -284,9 +284,40 @@ A website that really has to send on port 25 can be allowed with `opencli email-
 ```
 </details>
 
+### Blocklists
+
+Once a day Sentinel looks up the server's IPv4 address on every mail blocklist in `/etc/openpanel/openadmin/config/rbl.txt` (one zone per line), but only when the mail server is installed, has email accounts and doesn't send through a relay host. A listing sends a *Server IP is on a mail blocklist* alert, and the result of each day is kept in `/var/lib/openpanel/rbl/` for 90 days. The check is on by default and is turned off with **Server IP on a mail blocklist** in **OpenAdmin > Settings > Notifications** (`rbl=no` in `/etc/openpanel/openadmin/config/notifications.ini`).
+
+Some lists, Spamhaus among them, answer "not listed" to queries that come through public DNS resolvers such as 8.8.8.8 or 1.1.1.1. Sentinel asks each list's own name servers first and falls back to the server's resolver. Before trusting a list it looks up the list's test record (`127.0.0.2`), which must come back as listed. A list that doesn't return it is named in the output as not checked and is never counted as clean. A lookup that gets no reply is tried once more and then counts as not checked.
+
+The alert is only marked as resolved by a check that could tell: it stays while a list can't be checked and the IP was on it the last time it answered.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli sentinel
+...
+[✔] Server IP 203.0.113.10 is not on any of 8 mail blocklists.
+...
+# opencli sentinel
+...
+[!] Server IP 203.0.113.10 is on 1 of 8 mail blocklists.
+...
+# opencli sentinel
+...
+[!] Server IP 203.0.113.10 is not on any of the 7 mail blocklists that answered. 1 could not be checked (zen.spamhaus.org), they refuse or don't answer queries from this server.
+...
+# opencli sentinel
+...
+[✔] Blocklists already checked today.
+...
+```
+</details>
+
 ### Timeouts
 
-So a hung `podman` command can't stop monitoring, every podman call Sentinel makes has a timeout, each check in the parallel part (logins, disk, load, RAM, CPU, SWAP, DNS, user containers, rate limits, mail queue) is stopped after 10 minutes, and the whole run is stopped after 15 minutes. A stopped check sends a *Sentinel checks did not finish* alert listing which checks hung, and a stopped run sends a critical *Sentinel checks timed out!* alert. Both are resolved on the next run that finishes in time. If a previous run is still going, the new one exits with *Error: Another instance is already running.*
+So a hung `podman` command can't stop monitoring, every podman call Sentinel makes has a timeout, each check in the parallel part (logins, disk, load, RAM, CPU, SWAP, DNS, user containers, rate limits, mail queue, mail report, blocklists, license expiry) is stopped after 10 minutes, and the whole run is stopped after 15 minutes. A stopped check sends a *Sentinel checks did not finish* alert listing which checks hung, and a stopped run sends a critical *Sentinel checks timed out!* alert. Both are resolved on the next run that finishes in time. If a previous run is still going, the new one exits with *Error: Another instance is already running.*
 
 <details>
   <summary>Example output</summary>

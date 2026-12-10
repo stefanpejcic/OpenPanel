@@ -4,7 +4,6 @@ description: OpenPanel 2.0.3 adds one-click installers for Drupal, Joomla, Moodl
 slug: new-app-installers-in-openpanel
 authors: stefanpejcic
 tags: [OpenPanel, Autoinstaller, CMS, WordPress, Moodle, OJS]
-image: https://openpanel.com/img/blog/openpanel_new_installers.png
 hide_table_of_contents: true
 ---
 

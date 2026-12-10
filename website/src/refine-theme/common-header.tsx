@@ -7,9 +7,9 @@ import { HamburgerIcon } from "./icons/hamburger";
 import { OpenPanelLogoIcon } from "./icons/openpanel-logo";
 
 import { openFigma } from "../utils/open-figma";
+import { Header } from "../new-site/ui";
 import { Menu } from "./common-header/menu";
 import { MobileMenuModal } from "./common-header/mobile-menu-modal";
-import { CommonThemeToggle } from "./common-theme-toggle";
 import { TopAnnouncement } from "./top-announcement";
 
 
@@ -18,7 +18,11 @@ type Props = {
     trackProgress?: boolean;
 };
 
-export const CommonHeader = ({ trackProgress }: Props) => {
+// new-site: every page that used the old header now gets the new one (docs keep their own navbar).
+// The old header stays below for reference; it lives on in the old-site tag.
+export const CommonHeader = ({ trackProgress }: Props) => <Header solid trackProgress={trackProgress} />;
+
+export const OldCommonHeader = ({ trackProgress }: Props) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const { scrollYProgress } = useScroll();
 
@@ -77,7 +81,7 @@ export const CommonHeader = ({ trackProgress }: Props) => {
                                 "landing-lg:w-[200px]",
                             )}
                         >
-                            <Link to="/" class="no-underline flex items-center gap-2" onContextMenu={openFigma}>
+                            <Link to="/" className="no-underline flex items-center gap-2" onContextMenu={openFigma}>
                                 <OpenPanelLogoIcon className="text-gray-900 dark:text-gray-0" />
                             
                 <span
@@ -158,7 +162,6 @@ export const CommonHeader = ({ trackProgress }: Props) => {
                             >
                                 Start free trial
                             </Link>
-                            <CommonThemeToggle />
                         </div>
                         <MobileMenuModal
                             isModalOpen={isModalOpen}

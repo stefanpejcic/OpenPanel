@@ -83,9 +83,10 @@ export const DocItemLayout = ({ children }) => {
                         </div>
                     </div>
                     <DocTOCMobile />
-                    <div className={clsx("refine-prose")}>
+                    {/* article: docusaurus-search-local takes page titles and headings from "article h1, h2, h3" */}
+                    <article className={clsx("refine-prose")}>
                         <DocItemContent>{children}</DocItemContent>
-                    </div>
+                    </article>
                     <DocItemFooter />
                 </div>
                 <div className={clsx("max-w-screen-content", "w-full")}>

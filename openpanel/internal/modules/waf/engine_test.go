@@ -1,7 +1,10 @@
 package waf
 
 import (
+	"context"
+	"errors"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -37,6 +40,43 @@ func TestSetWAFForDomainsIncludesMonitor(t *testing.T) {
 	content, _ = readFile(path)
 	if engineStatus(content) != "On" {
 		t.Fatal("not On")
+	}
+}
+
+// a bulk switch is one reload for the whole selection, and every conf goes back when caddy refuses it
+func TestSetEngineForDomainsReloadsOnce(t *testing.T) {
+	path, reloads := withTestDomain(t)
+	dir := filepath.Dir(path)
+	names := []string{"example.com", "a.example.com", "b.example.com"}
+	for _, n := range names[1:] {
+		if err := writeFile(filepath.Join(dir, n+".conf"), testDomainConf); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before, _ := readFile(path)
+	to := "Off"
+	if engineStatus(before) == "Off" {
+		to = "On"
+	}
+	changed, failed, err := setEngineForDomains(t.Context(), append(names, "missing.com"), to)
+	if err != nil || len(changed) != 3 || strings.Join(failed, ",") != "missing.com" || *reloads != 1 {
+		t.Fatalf("changed=%v failed=%v err=%v reloads=%d", changed, failed, err, *reloads)
+	}
+	for _, n := range names {
+		if c, _ := readFile(filepath.Join(dir, n+".conf")); engineStatus(c) != to {
+			t.Fatalf("%s not switched to %s", n, to)
+		}
+	}
+
+	reloadCaddy = func(context.Context) error { return errors.New("refused") }
+	changed, _, err = setEngineForDomains(t.Context(), names, engineMonitor)
+	if err == nil || len(changed) != 3 {
+		t.Fatalf("changed=%v err=%v", changed, err)
+	}
+	for _, n := range names {
+		if c, _ := readFile(filepath.Join(dir, n+".conf")); engineStatus(c) != to {
+			t.Fatalf("%s not put back after the refused reload", n)
+		}
 	}
 }
 

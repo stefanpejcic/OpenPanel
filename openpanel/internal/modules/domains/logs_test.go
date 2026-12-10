@@ -113,3 +113,29 @@ func TestAccessLogPath(t *testing.T) {
 		t.Errorf("accessLogPath = %q %v", p, ok)
 	}
 }
+
+func TestPreviousLog(t *testing.T) {
+	if logDay(url.Values{"day": {"previous"}}) != "previous" || logDay(url.Values{"day": {"../x"}}) != "" || logDay(nil) != "" {
+		t.Error("logDay should only accept previous")
+	}
+	cur, _ := accessLogFile("example.com", "")
+	prev, ok := accessLogFile("example.com", "previous")
+	if !ok || prev != cur+".1" || !strings.HasSuffix(cur, "/example.com/access.log") {
+		t.Errorf("paths wrong: %q %q", cur, prev)
+	}
+	if _, ok := accessLogFile("../etc", "previous"); ok {
+		t.Error("a traversal name must stay rejected for the previous log")
+	}
+
+	entries := readAccessLog(t)
+	d := buildDomainLogsData("example.com", entries, url.Values{"day": {"previous"}, "status": {"4"}}, 2, 100)
+	if d.Day != "previous" || !strings.Contains(d.URL(2, "4"), "day=previous") {
+		t.Errorf("paging links should keep the day: %q", d.URL(2, "4"))
+	}
+	if !strings.HasSuffix(d.Period, " UTC") || !strings.Contains(d.Period, " – ") {
+		t.Errorf("period wrong: %q", d.Period)
+	}
+	if logPeriod(nil) != "" {
+		t.Error("an empty log has no period")
+	}
+}

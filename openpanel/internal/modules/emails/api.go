@@ -238,7 +238,7 @@ func apiEmailDetailGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		"address": email, "quota_limit": quotaLimit, "quota_used": quotaUsed,
 		"incoming": restriction("receive"), "outgoing": restriction("send"),
 		"server_ip": a.GetCachedIPForUserOrPublicIPv4(ctx, currentUsername),
-		"mail_host": getDedicatedOrSharedIP(ctx, currentUsername),
+		"mail_host": mailConnectionForAddress(ctx, a, currentUsername, email).Host,
 	})
 }
 
@@ -371,7 +371,7 @@ func apiEmailConfiguration(a *appctx.App, w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	conn := currentMailConnection(ctx, a, currentUsername)
+	conn := mailConnectionForAddress(ctx, a, currentUsername, account)
 	mailHost, incomingPort, outgoingPort, encryption, sslTrueFalse := conn.Host, conn.IMAPPort, conn.SMTPPort, conn.Security, conn.appleSSLValue()
 	username, domain, _ := strings.Cut(account, "@")
 

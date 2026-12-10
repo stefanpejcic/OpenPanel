@@ -1,4 +1,7 @@
 :root {
+    /* accent + navy bg, as variables so the dark scheme can swap them */
+    --refine-cyan-alt: 71 235 235;
+    --refine-bg: 10 10 41;
     --color-gray-0: 255 255 255;
     --color-gray-50: 244 248 251;
     --color-gray-100: 237 242 247;
@@ -25,5 +28,27 @@ html.docs-wrapper {
     --color-gray-700: 52 58 70;
     --color-gray-800: 35 39 47;
     --color-gray-900: 35 39 47; /* mising */
+    --color-gray-1000: 0 0 0;
+}
+
+/* ------------------------------------------------------------------
+   New site color scheme (dark mode only): neutral black/white, no blue
+   tint, white accent instead of cyan. Light mode keeps the old values.
+   ------------------------------------------------------------------ */
+html[data-theme="dark"],
+html.docs-wrapper[data-theme="dark"] {
+    --refine-cyan-alt: 237 237 237;
+    --refine-bg: 0 0 0;
+    --color-gray-0: 237 237 237;   /* primary text */
+    --color-gray-50: 228 228 228;
+    --color-gray-100: 212 212 212;
+    --color-gray-200: 190 190 190;
+    --color-gray-300: 161 161 161; /* body text */
+    --color-gray-400: 138 138 138; /* muted text */
+    --color-gray-500: 107 107 107;
+    --color-gray-600: 51 51 51;    /* strong borders */
+    --color-gray-700: 28 28 28;    /* borders */
+    --color-gray-800: 10 10 10;    /* cards / surfaces */
+    --color-gray-900: 0 0 0;       /* page background */
     --color-gray-1000: 0 0 0;
 }

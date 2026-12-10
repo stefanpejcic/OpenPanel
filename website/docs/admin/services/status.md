@@ -20,6 +20,8 @@ This table provides key details for each service:
 * **Monitoring** – Shows whether the service is actively being monitored and logged.
 * **Action** – Options to start, stop, or restart the service.
 
+When a start, stop or restart fails, the notice says in one sentence what went wrong, for the common cases: an old container that other containers still depend on, a name or IP address that is still taken, a port in use, a full disk, an image that can't be pulled or a missing container. For a leftover container it includes the command that fixes it, and when another running container holds the service's IP address it names that container so you can stop it. **Show details** opens podman's full output with a **Copy** button.
+
 ## Bulk actions
 
 Tick the checkbox of one or more services, or the checkbox in the table header to select all services shown by the current search. A bar appears at the bottom of the page with the number selected, a **Clear** link and these actions:

@@ -4,10 +4,12 @@ sidebar_label: "Setting Custom SSL Certificates for OpenPanel, OpenAdmin, and We
 
 # How to Set a Custom SSL Certificate for the Control Panel and Webmail
 
-⚠️ Currently, adding custom SSL certificates for OpenPanel and Webmail is only possible from the terminal.
+A custom certificate for the panel hostname can also be pasted on the SSL page of that domain in **OpenAdmin > Domains**, which writes the files and the Caddyfile for you. **Switch back to AutoSSL** on the same page removes the `tls` line and the custom certificate files again. For Webmail the steps below are still done from the terminal.
 
 - Let's Encrypt certificates are stored in `/etc/openpanel/caddy/ssl/acme-v02.api.letsencrypt.org-directory/`
-- Custom certificates must be placed in `/etc/openpanel/caddy/ssl/custom/`
+- Custom certificates must be placed in `/etc/openpanel/caddy/ssl/custom/<domain>/`, named `fullchain.pem` and `key.pem`, or `<domain>.crt` and `<domain>.key`
+
+OpenPanel (port 2083) and OpenAdmin (port 2087) load a new or changed certificate within a minute, without a restart.
 
 ---
 
@@ -28,7 +30,7 @@ Then create directory name same as your domain
 mkdir -p /etc/openpanel/caddy/ssl/custom/YOUR_DOMAIN_HERE/
 ```
 
-Upload your SSL files to this directory and name them:
+Upload your SSL files to this directory and name them `fullchain.pem` and `key.pem`, or:
 
 * `$DOMAIN.crt`
 * `$DOMAIN.key`

@@ -189,6 +189,11 @@ func contains(list []string, want string) bool {
 
 // RequireAPI is middleware for API routes: Bearer-token auth only (JWT or MCP) or an AI Assistant replay, feature-gated like RequireLogin
 func RequireAPI(a *appctx.App, featureName string) func(http.Handler) http.Handler {
+	return RequireAPIAny(a, featureName)
+}
+
+// RequireAPIAny is RequireAPI for routes more than one feature can use, the first one both the account and the token have is the one checked
+func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := r.Context()
@@ -229,6 +234,13 @@ func RequireAPI(a *appctx.App, featureName string) func(http.Handler) http.Handl
 				return
 			}
 
+			featureName := pickFeature(r, via, userFeatures, featureNames)
+			if len(featureNames) > 1 && !contains(userFeatures, featureName) {
+				log.Printf("APP - API user %d (%s): access denied to %s (none of %v enabled for this account)", userID, details.Username, r.URL.Path, featureNames)
+				writeJSONError(w, http.StatusForbidden, "Access denied", "This account doesn't have any of the "+quoteFeatures(featureNames)+" features")
+				return
+			}
+
 			// the ai assistant acts for a logged in user, so it only needs the route's own feature
 			if featureName != "api" && via != ViaAI && !contains(userFeatures, "api") {
 				log.Printf("APP - API user %d (%s): API access not enabled for this account", userID, details.Username)
@@ -266,8 +278,8 @@ func RequireAPI(a *appctx.App, featureName string) func(http.Handler) http.Handl
 
 			// only the json-rpc transport itself is exempt, token create/revoke under /api/account/mcp is not
 			isMCPTransport := r.Method == http.MethodPost && r.URL.Path == "/mcp"
-			// a few GET routes change things too (wp-cli update_now), so it's the route's risk that counts, not just the method
-			if via == ViaMCP && MCPReadOnly(r) && !isMCPTransport && (r.Method != http.MethodGet && r.Method != http.MethodHead || apirisk.ForRequest(r) != apirisk.Read) {
+			// a few GET routes change things (wp-cli update_now) and a few POSTs only read (deploy detect), so it's the route's risk that counts, not the method
+			if via == ViaMCP && MCPReadOnly(r) && !isMCPTransport && apirisk.ForRequest(r) != apirisk.Read {
 				log.Printf("APP - API user %d (%s): read-only MCP token blocked %s %s", userID, details.Username, r.Method, r.URL.Path)
 				writeJSONError(w, http.StatusForbidden, "This token is read-only", "Generate a token without the read-only option to make changes")
 				return
@@ -275,7 +287,11 @@ func RequireAPI(a *appctx.App, featureName string) func(http.Handler) http.Handl
 
 			if via == ViaMCP && !isMCPTransport {
 				tok, _ := MCPTokenInfo(r)
-				if msg, hint := MCPScopeBlock(tok.Scope, featureName, r); msg != "" {
+				msg, hint := MCPScopeBlock(tok.Scope, featureName, r)
+				if len(featureNames) > 1 && !tok.Scope.Allows(featureName) {
+					msg, hint = "This token isn't allowed to use any of the "+quoteFeatures(featureNames)+" features", "Make a new token that includes one of them on Account > AI Assistant (MCP)"
+				}
+				if msg != "" {
 					log.Printf("APP - API user %d (%s): MCP token #%d blocked %s %s: %s", userID, details.Username, tok.ID, r.Method, r.URL.Path, msg)
 					writeJSONError(w, http.StatusForbidden, msg, hint)
 					return
@@ -297,6 +313,47 @@ func RequireAPI(a *appctx.App, featureName string) func(http.Handler) http.Handl
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+// pickFeature is the first of names the account has and an MCP token allows, else the first the account has, else names[0]
+func pickFeature(r *http.Request, via AuthVia, userFeatures, names []string) string {
+	tok, isToken := MCPTokenInfo(r)
+	for _, f := range names {
+		if contains(userFeatures, f) && (via != ViaMCP || !isToken || tok.Scope.Allows(f)) {
+			return f
+		}
+	}
+	for _, f := range names {
+		if contains(userFeatures, f) {
+			return f
+		}
+	}
+	return names[0]
+}
+
+func quoteFeatures(names []string) string {
+	return "'" + strings.Join(names, "', '") + "'"
+}
+
+// FeatureBlock says why this API request can't use feature, for handlers that only learn the feature from the request itself, empty when it can
+func FeatureBlock(a *appctx.App, r *http.Request, feature string) (string, string) {
+	ctx := r.Context()
+	userID, _ := UserID(r)
+	details, err := a.GetUserDetailsWithPlan(ctx, userID)
+	if err != nil || !details.Found {
+		return "Could not load the account's features", ""
+	}
+	userFeatures, err := a.LoadUserFeatures(ctx, details.Username, details.Context)
+	if err != nil {
+		return "Could not load the account's features", ""
+	}
+	if !contains(userFeatures, feature) {
+		return "This account doesn't have the '" + feature + "' feature", "Ask your hosting provider to add '" + feature + "' to your plan"
+	}
+	if tok, ok := MCPTokenInfo(r); ok && Via(r) == ViaMCP {
+		return MCPScopeBlock(tok.Scope, feature, r)
+	}
+	return "", ""
 }
 
 // MCPScopeBlock says why a token may not make this request, empty when it may

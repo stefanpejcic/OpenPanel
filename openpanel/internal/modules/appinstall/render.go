@@ -28,6 +28,8 @@ func displayFor(kind Kind) kindDisplay {
 		return rubyDisplay
 	case Java.AppType:
 		return javaDisplay
+	case DotNet.AppType:
+		return dotnetDisplay
 	default:
 		return pythonDisplay
 	}

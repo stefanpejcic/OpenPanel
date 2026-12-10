@@ -8,6 +8,7 @@
         <link rel="shortcut icon" type="image/x-icon" href="{{if .Favicon}}{{.Favicon}}{{else}}{{static "images/favicon.svg"}}{{end}}">
         <title>GrapesJS {{.T.Get "Website editor"}} - {{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}</title>
         <link href="{{static "vendor/grapesjs/grapes.min.css"}}" rel="stylesheet">
+        <link href="{{static "vendor/remixicon/remixicon.css"}}" rel="stylesheet">
 
         <script type="text/javascript">
             var csrf_token = "{{.CSRFToken}}";
@@ -30,6 +31,27 @@
             .gjs-four-color, .gjs-four-color-h:hover { color: #3b82f6; }
             .gjs-pn-btn { border-radius: 6px; }
             .gjs-pn-btn.gjs-pn-active { background-color: #1f2937; box-shadow: none; }
+
+            /* back button: a text link in the toolbar, 14px with a 16px Remix icon and the panel's blue focus ring */
+            .gjs-pn-btn.gjs-back-button { order: -1; display: inline-flex; align-items: center; gap: 6px; width: auto; margin-right: 12px; padding: 0 10px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+            .gjs-pn-btn.gjs-back-button:hover { color: #f9fafb; }
+            .gjs-pn-btn.gjs-back-button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+            .gjs-pn-btn.gjs-back-button i { font-size: 16px; line-height: 1; }
+
+            /* leave confirm: the panel's opConfirm danger dialog rebuilt in plain CSS, this page doesn't load output.css */
+            .op-leave { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(0 0 0 / .7); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+            .op-leave-card { width: 100%; max-width: 32rem; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .1), 0 4px 6px -4px rgb(0 0 0 / .1); }
+            .op-leave-body { display: flex; gap: 16px; padding: 24px 24px 0; }
+            .op-leave-icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9999px; background: #fef2f2; color: #dc2626; font-size: 20px; }
+            .op-leave h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: #111827; }
+            .op-leave p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: #6b7280; }
+            .op-leave-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; padding: 16px 24px; border-top: 1px solid #e5e7eb; }
+            .op-leave-foot button { padding: 8px 12px; border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+            .op-leave-foot button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+            .op-leave-cancel { border-color: #d1d5db !important; background: #fff; color: #111827; }
+            .op-leave-cancel:hover { background: #f9fafb; }
+            .op-leave-ok { background: #dc2626; color: #fff; }
+            .op-leave-ok:hover { background: #b91c1c; }
 
             .change-theme-button {
                 width: 40px;
@@ -72,12 +94,84 @@
 				attributes: { title: 'Save' }
 			}]);
 
+			// the editor is a page of its own with no panel menu, so it carries its own way back
+			editor.Panels.getPanel('options').get('buttons').add([{
+				id: 'back-button',
+				className: 'gjs-back-button',
+				label: '<i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{.T.Get "Back to Site Manager"}}</span>',
+				command: 'back-to-panel',
+				attributes: { role: 'button', tabindex: '0' }
+			}]);
+
+			// storageManager is off, so GrapesJS never counts changes and its own leave warning stays silent: compare with what was last saved instead
+			const snapshot = () => editor.getHtml() + '\n' + editor.getCss();
+			let savedSnapshot = null;
+			let leaving = false;
+			const isDirty = () => savedSnapshot !== null && snapshot() !== savedSnapshot;
+			editor.on('load', () => { savedSnapshot = snapshot(); });
+			// closing the tab can only get the browser's own prompt, the Back button asks in the page
+			window.addEventListener('beforeunload', (e) => {
+				if (leaving || !isDirty()) return;
+				e.preventDefault();
+				e.returnValue = '';
+			});
+
+			const confirmLeave = () => new Promise((resolve) => {
+				const prev = document.activeElement;
+				const wrap = document.createElement('div');
+				wrap.className = 'op-leave';
+				wrap.setAttribute('role', 'alertdialog');
+				wrap.setAttribute('aria-modal', 'true');
+				wrap.setAttribute('aria-labelledby', 'op-leave-title');
+				wrap.setAttribute('aria-describedby', 'op-leave-text');
+				wrap.innerHTML =
+					'<div class="op-leave-card"><div class="op-leave-body">' +
+					'<span class="op-leave-icon"><i class="ri-alert-line" aria-hidden="true"></i></span>' +
+					'<div><h2 id="op-leave-title">{{.T.Get "Leave without saving?"}}</h2>' +
+					'<p id="op-leave-text">{{.T.Get "Your unsaved changes to this page will be lost."}}</p></div></div>' +
+					'<div class="op-leave-foot"><button type="button" class="op-leave-cancel" data-act="cancel">{{.T.Get "Cancel"}}</button>' +
+					'<button type="button" class="op-leave-ok" data-act="ok">{{.T.Get "Leave"}}</button></div></div>';
+				const done = (ok) => {
+					document.removeEventListener('keydown', onKey, true);
+					wrap.remove();
+					if (prev && prev.focus) prev.focus();
+					resolve(ok);
+				};
+				const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } };
+				wrap.addEventListener('click', (e) => {
+					if (e.target === wrap) return done(false);
+					const act = e.target.closest('[data-act]');
+					if (act) done(act.dataset.act === 'ok');
+				});
+				document.addEventListener('keydown', onKey, true);
+				document.body.appendChild(wrap);
+				wrap.querySelector('[data-act=cancel]').focus();
+			});
+
+			editor.Commands.add('back-to-panel', {
+				run: async function(editor, sender) {
+					if (sender && sender.set) sender.set('active', false);
+					if (isDirty() && !(await confirmLeave())) return;
+					leaving = true;
+					window.location.href = "{{.BackHref}}";
+				}
+			});
+
+			// GrapesJS panel buttons are spans, so give the back button the keyboard activation a link has
+			editor.on('load', () => {
+				const back = document.querySelector('.gjs-back-button');
+				if (back) back.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editor.runCommand('back-to-panel'); }
+				});
+			});
+
 editor.Commands.add('save-content', {
 	run: function(editor, sender) {
 		sender && sender.set('active');
 
 		let html = editor.getHtml();
 		const css = editor.getCss();
+		const sentSnapshot = snapshot();
 
 		const tailwindCDN = `<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">`;
 
@@ -111,6 +205,7 @@ ${html}
         body: new URLSearchParams({ html: html, css: css })
         }).then(res => {
         if (res.ok) {
+            savedSnapshot = sentSnapshot;
             const successHtml = `
             <div style="padding:10px;">{{.T.Get "Saved successfully!"}}</div>
             ${domain ? `<div style="padding:10px;"><a href="http://${domain}" target="_blank" rel="noopener noreferrer">{{.T.Get "View your site"}}</a> {{.T.Get "or close the modal and keep editing."}}</div>` : ""}

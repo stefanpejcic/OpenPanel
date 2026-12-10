@@ -221,3 +221,21 @@ func TestRenderEditFilePage(t *testing.T) {
 		}
 	})
 }
+
+func TestEditorBackLink(t *testing.T) {
+	cases := map[string]string{
+		"index.php":                  "/files",
+		"/index.php":                 "/files",
+		"example.com/wp-config.php":  "/files/example.com",
+		"example.com/my dir/a#b.txt": "/files/example.com/my%20dir",
+		"wpcli_themes.txt":           "/wordpress",
+		"wpcli_plugins.txt":          "/wordpress",
+		"pagespeed_api_key.txt":      "/sites",
+		"sub/pagespeed_api_key.txt":  "/files/sub",
+	}
+	for in, want := range cases {
+		if got := editorBackLink(in); got != want {
+			t.Errorf("editorBackLink(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

@@ -68,8 +68,6 @@ export const BannerExamples: FC<Props> = ({
                 className={clsx("mt-9")}
                 href={button.href}
                 onClick={button.onClick}
-                target="_blank"
-                rel="noopener noreferrer"
             >
                 <div
                     className={clsx("text-gray-900", "text-base", "font-bold")}

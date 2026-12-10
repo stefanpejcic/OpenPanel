@@ -100,7 +100,7 @@ export const MobileFaq = ({ className }: { className?: string }) => {
     );
 };
 
-const faq = [
+export const faq = [
     {
         question: "Is there a limit on how many accounts or servers I can add?",
         answer: "No, add as many OpenPanel accounts and OpenAdmin servers as you manage - there's no limit.",

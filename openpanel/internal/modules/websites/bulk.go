@@ -46,14 +46,14 @@ var cmsRemoveTypes = map[string]bool{
 // cmsBackupTypes covers every type with a working POST /<type>/backup/run route - same set as cmsRemoveTypes, all 11 modules have backups.go.
 var cmsBackupTypes = cmsRemoveTypes
 
-// cmsUpdateTypes covers every type with a real one-click "Update now" CLI flow - Joomla/OpenCart/PrestaShop are browser-link-only by design, and PM2 apps (nodejs/python/ruby) require a version/requirements form, not a simple bulk update.
+// cmsUpdateTypes covers every type with a real one-click "Update now" CLI flow - Joomla/OpenCart/PrestaShop are browser-link-only by design, and PM2 apps (nodejs/python/ruby/java/dotnet) require a version/requirements form, not a simple bulk update.
 // Every type here except wordpress uses the generic POST /<type>/update?domain=&docroot= route; wordpress instead has its own POST /wordpress/wp-cli/update_now?website=&docroot=, handled as a special case in dispatchBulk.
 var cmsUpdateTypes = map[string]bool{
 	"wordpress": true, "drupal": true, "nextcloud": true, "matomo": true, "moodle": true, "mediawiki": true, "flarum": true, "dokuwiki": true, "ojs": true,
 }
 
 func isPM2Type(typeLower string) bool {
-	return strings.Contains(typeLower, "nodejs") || strings.Contains(typeLower, "python") || strings.Contains(typeLower, "ruby") || strings.Contains(typeLower, "java")
+	return strings.Contains(typeLower, "nodejs") || strings.Contains(typeLower, "python") || strings.Contains(typeLower, "ruby") || strings.Contains(typeLower, "java") || strings.Contains(typeLower, "dotnet")
 }
 
 // handleSitesBulk runs Update/Backup/Detach/Delete across multiple selected sites at once, dispatching to the exact same per-type routes each manager page's own buttons already call - one internal, in-process HTTP call per site, reusing the current request's authenticated session/CSRF, no new per-type logic duplicated here.

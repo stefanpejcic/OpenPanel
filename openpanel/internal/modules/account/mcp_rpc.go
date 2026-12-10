@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"io"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -145,6 +146,7 @@ type mcpTool struct {
 	Features   []string
 	Form       bool
 	Risk       apirisk.Risk
+	SizeParam  string
 	PathParams []mcpPathParam
 	Schema     map[string]any
 	terms      map[string]int
@@ -266,7 +268,7 @@ func mcpDescribeTool(name, feature string, ep docEndpoint) *mcpTool {
 	}
 
 	return &mcpTool{
-		Name: name, Method: method, Path: path, Form: form, Risk: risk, PathParams: pathParams,
+		Name: name, Method: method, Path: path, Form: form, Risk: risk, SizeParam: mcpSizeParam(querySchema, ep.Params), PathParams: pathParams,
 		Schema: map[string]any{
 			"name":        name,
 			"title":       mcpToolTitle(description),
@@ -374,11 +376,11 @@ type mcpAccess struct {
 func (t *mcpTool) blockReason(acc mcpAccess) string {
 	switch acc.scope.Mode {
 	case mcptokens.ModeReadOnly:
-		if t.Method != "GET" && t.Method != "HEAD" {
+		if !t.reads() {
 			return "This token is read-only"
 		}
 	case mcptokens.ModeModify:
-		if t.Risk == apirisk.Destructive {
+		if t.Risk == apirisk.Destructive && !apirisk.PerCall(t.Method, t.Path) {
 			return "This token can't delete or overwrite things"
 		}
 	}
@@ -396,6 +398,11 @@ func (t *mcpTool) blockReason(acc mcpAccess) string {
 		return "This token can't read database passwords or log in to phpMyAdmin"
 	}
 	return ""
+}
+
+// reads is true for tools a read-only token may call, the wp-cli ones stay in because the auth layer checks their action on each call
+func (t *mcpTool) reads() bool {
+	return t.Risk == apirisk.Read || apirisk.PerCall(t.Method, t.Path)
 }
 
 func (t *mcpTool) hasFeature(ok func(string) bool) bool {
@@ -565,7 +572,7 @@ func mcpParseStream(raw []byte) ([]any, bool) {
 }
 
 // mcpCallTool substitutes path params, then dispatches the equivalent HTTP request through dispatcher (mux wrapped in auth.LoadUser, so the replayed Authorization header actually resolves to a user - raw mux.ServeHTTP would skip that)
-func mcpCallTool(dispatcher http.Handler, tool *mcpTool, arguments map[string]any, orig *http.Request) (any, int) {
+func mcpCallTool(dispatcher http.Handler, tool *mcpTool, arguments map[string]any, orig *http.Request) (any, bool) {
 	body, hasBody := arguments["body"]
 	query, hasQuery := arguments["query"]
 
@@ -573,7 +580,7 @@ func mcpCallTool(dispatcher http.Handler, tool *mcpTool, arguments map[string]an
 	for _, p := range tool.PathParams {
 		v, ok := arguments[p.Name]
 		if !ok {
-			return map[string]string{"error": "Missing required path parameter '" + p.Name + "'"}, 400
+			return map[string]string{"error": "Missing required path parameter '" + p.Name + "'"}, true
 		}
 		actualPath = strings.Replace(actualPath, p.Token, (&url.URL{Path: toStringArg(v)}).EscapedPath(), 1)
 	}
@@ -619,26 +626,25 @@ func mcpCallTool(dispatcher http.Handler, tool *mcpTool, arguments map[string]an
 		}
 	}
 
-	rec := httptest.NewRecorder()
+	rec := newMCPCapture(mcpMaxResultBytes)
 	dispatcher.ServeHTTP(rec, req)
 
-	status := rec.Code
+	failed := rec.status() >= 400
+	if rec.over() {
+		return mcpOversized(tool, arguments, rec.size, rec.head, rec.end(), rec.header.Get("Content-Type"), failed)
+	}
 	var payload any
-	if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
-		events, ok := mcpParseStream(rec.Body.Bytes())
+	if err := json.Unmarshal(rec.head, &payload); err != nil {
+		events, ok := mcpParseStream(rec.head)
 		if !ok {
-			return map[string]string{"raw": rec.Body.String()}, status
+			return map[string]string{"raw": string(rec.head)}, failed
 		}
 		// installers stream progress and answer 200 even when the last line is an error
 		last := events[len(events)-1]
-		if m, isMap := last.(map[string]any); isMap && status < 400 {
-			if msg, _ := m["error"].(string); msg != "" {
-				status = http.StatusInternalServerError
-			}
-		}
+		failed = failed || mcpEventFailed(last)
 		payload = map[string]any{"result": last, "progress": events[:len(events)-1]}
 	}
-	return payload, status
+	return payload, failed
 }
 
 func toStringArg(v any) string {
@@ -672,7 +678,8 @@ func newMCPRateLimiter(a *appctx.App) *mcpRateLimiter {
 	return &mcpRateLimiter{limit: limit, win: map[string]*window{}}
 }
 
-func (l *mcpRateLimiter) allow(key string) bool {
+// allow counts one request, a refused one also gets the seconds left until its window ends
+func (l *mcpRateLimiter) allow(key string) (bool, int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	now := time.Now()
@@ -682,7 +689,10 @@ func (l *mcpRateLimiter) allow(key string) bool {
 		l.win[key] = w
 	}
 	w.count++
-	return w.count <= l.limit
+	if w.count <= l.limit {
+		return true, 0
+	}
+	return false, int(math.Ceil((time.Minute - now.Sub(w.start)).Seconds()))
 }
 
 func mcpRateLimitKey(r *http.Request) string {
@@ -709,6 +719,10 @@ func jsonRPCError(id any, code int, message string) map[string]any {
 
 func mcpToolResult(payload any, isError bool) map[string]any {
 	text, _ := json.Marshal(payload)
+	return mcpTextResult(text, isError)
+}
+
+func mcpTextResult(text []byte, isError bool) map[string]any {
 	return map[string]any{
 		"content": []map[string]any{{"type": "text", "text": string(text)}},
 		"isError": isError,
@@ -750,10 +764,16 @@ func mcpNegotiateVersion(params map[string]any) string {
 
 // handle dispatches one JSON-RPC request per MCP's Streamable HTTP transport
 func (s *mcpServer) handle(w http.ResponseWriter, r *http.Request) {
-	if !s.limiter.allow(mcpRateLimitKey(r)) {
+	if ok, wait := s.limiter.allow(mcpRateLimitKey(r)); !ok {
 		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Retry-After", strconv.Itoa(wait))
 		w.WriteHeader(http.StatusTooManyRequests)
-		_ = json.NewEncoder(w).Encode(map[string]string{"error": "rate_limit_exceeded", "message": "Too many requests. Please try again later."})
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"error":       "rate_limit_exceeded",
+			"message":     "Too many requests. Try again in " + strconv.Itoa(wait) + " seconds.",
+			"retry_after": wait,
+			"limit":       s.limiter.limit,
+		})
 		return
 	}
 
@@ -825,7 +845,7 @@ func (s *mcpServer) handle(w http.ResponseWriter, r *http.Request) {
 			_ = json.NewEncoder(w).Encode(jsonRPCError(payload.ID, -32602, "Unknown tool '"+name+"'"))
 			return
 		}
-		if acc.scope.Mode == mcptokens.ModeReadOnly && tool.Method != "GET" && tool.Method != "HEAD" {
+		if acc.scope.Mode == mcptokens.ModeReadOnly && !tool.reads() {
 			_ = json.NewEncoder(w).Encode(jsonRPCError(payload.ID, -32602, "This token is read-only"))
 			return
 		}
@@ -833,8 +853,8 @@ func (s *mcpServer) handle(w http.ResponseWriter, r *http.Request) {
 			_ = json.NewEncoder(w).Encode(jsonRPCResult(payload.ID, mcpToolResult(map[string]string{"error": reason}, true)))
 			return
 		}
-		responseBody, status := mcpCallTool(s.dispatcher, tool, arguments, r)
-		_ = json.NewEncoder(w).Encode(jsonRPCResult(payload.ID, mcpToolResult(responseBody, status >= 400)))
+		responseBody, isError := mcpCallTool(s.dispatcher, tool, arguments, r)
+		_ = json.NewEncoder(w).Encode(jsonRPCResult(payload.ID, mcpSizedResult(tool, arguments, responseBody, isError)))
 
 	default:
 		_ = json.NewEncoder(w).Encode(jsonRPCError(payload.ID, -32601, "Unknown method '"+payload.Method+"'"))

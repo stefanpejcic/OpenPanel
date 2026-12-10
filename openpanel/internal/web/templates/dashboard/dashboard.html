@@ -206,7 +206,10 @@
             <h3 class="inline text-sm font-semibold text-gray-900 dark:text-gray-50">{{$root.T.Get "Websites"}}</h3><a href="/sites" class="ml-2 text-sm text-blue-500 hover:underline hover:underline-offset-4">{{$root.T.Get "View all"}} &rarr;</a>
             <p class="text-sm/6 text-gray-500" x-show="open">{{$root.T.Get "Your newest sites and what they run on."}}</p>
           </div>
+          <div class="flex shrink-0 items-center gap-1">
+          <a href="/sites?scan=1" title="{{$root.T.Get "Find sites installed by hand and add them to Site manager"}}" class="inline-flex h-7 items-center gap-1 rounded-md px-2 text-sm text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 cursor-pointer"><i class="ri-search-eye-line" aria-hidden="true"></i><span>{{$root.T.Get "Scan"}}</span></a>
           <button type="button" @click="toggle()" :aria-expanded="open.toString()" :aria-label="open ? '{{$root.T.Get "Collapse"}}' : '{{$root.T.Get "Expand"}}'" class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 cursor-pointer"><i class="ri-arrow-up-s-line text-lg leading-none transition-transform" :class="open || 'rotate-180'" aria-hidden="true"></i></button>
+          </div>
         </div>
         <div x-show="open">
         {{with .Websites}}
@@ -316,7 +319,7 @@
         </div>
       </div>
       {{end}}{{end}}
-      <div id="dashboard_usage" class="flex flex-col bg-white dark:bg-gray-950" data-widget="usage" x-init="$nextTick(() => { const h = document.getElementById('dash-right-howto'); const set = () => { const q = document.querySelector('[data-widget=quick]'); $el.style.minHeight = (open && h && innerWidth >= 1024) ? Math.max(0, h.offsetHeight - (q ? q.offsetHeight : 0)) + 'px' : '' }; window.ResizeObserver && h && new ResizeObserver(set).observe(h); $watch('open', set); addEventListener('resize', set); set() })"
+      <div id="dashboard_usage" class="flex flex-col bg-white dark:bg-gray-950" data-widget="usage" x-init="$nextTick(() => { const h = document.getElementById('dash-right-howto'), t = document.getElementById('dash-right-top'), s = document.querySelector('[data-widget=sites]'), q = document.querySelector('[data-widget=quick]'); const set = () => { $el.style.minHeight = (open && h && innerWidth >= 1024) ? window.dashUsageMin(h, t, s, q) + 'px' : '' }; window.ResizeObserver && h && [h, t, s, q, ...h.children].forEach(e => e && new ResizeObserver(set).observe(e)); $watch('open', set); addEventListener('resize', set); set() })"
            x-data="{ open: (function () { try { return localStorage.getItem('dash_widget_usage') !== 'closed' } catch (e) { return true } })(), toggle() { this.open = !this.open; try { localStorage.setItem('dash_widget_usage', this.open ? 'open' : 'closed') } catch (e) {} } }">
         <div class="flex items-center justify-between gap-4 px-6 py-4" :class="open && 'border-b border-gray-200 dark:border-gray-800'">
           <div class="min-w-0">
@@ -413,13 +416,15 @@
       </div>
     </div>
     <script>
+    // usage stretches so the left column ends with how-to, measured from how-to's content since the box itself grows with the row and fed back forever
+    window.dashUsageMin = function (h, t, s, q) { var hn = 0; for (var i = 0; i < h.children.length; i++) hn += h.children[i].offsetHeight; return hn ? Math.max(0, (t ? t.offsetHeight + 1 : 0) + hn - (s ? s.offsetHeight : 0) - (q ? q.offsetHeight : 0)) : 0 };
     // first paint: Websites is as tall as the 2FA and info block beside it, Alpine keeps it in sync after
     (function () { var t = document.getElementById('dash-right-top'), s = document.querySelector('[data-widget="sites"]'), closed = false;
       try { closed = localStorage.getItem('dash_widget_sites') === 'closed' } catch (e) {}
       if (t && s && !closed && innerWidth >= 1024 && t.offsetHeight) s.style.minHeight = t.offsetHeight + 'px';
       var h = document.getElementById('dash-right-howto'), u = document.querySelector('[data-widget="usage"]'), q = document.querySelector('[data-widget="quick"]'), uclosed = false;
       try { uclosed = localStorage.getItem('dash_widget_usage') === 'closed' } catch (e) {}
-      if (h && u && !uclosed && innerWidth >= 1024 && h.offsetHeight) u.style.minHeight = Math.max(0, h.offsetHeight - (q ? q.offsetHeight : 0)) + 'px'; })();
+      if (h && u && !uclosed && innerWidth >= 1024) u.style.minHeight = window.dashUsageMin(h, t, s, q) + 'px'; })();
     </script>
 
     <!-- tools: the sortable, collapsible sections with a find box over them -->

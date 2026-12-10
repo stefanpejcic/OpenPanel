@@ -273,17 +273,17 @@ The install script is automatically tested against each distribution below:
 <!-- OS_TEST_RESULTS_START -->
 | Operating System | Version | Last Tested | Status | Average install time[^2] | Notes |
 |---|---|---|---|---|---|
-| Ubuntu | 24 | 2026-11-30 10:30 UTC | ✅ Pass | 2m24s | **recommended for AMD CPU** |
-| Ubuntu | 26 | 2026-11-30 10:18 UTC | ✅ Pass | 4m39s |  |
-| Debian | 12 | 2026-11-30 10:38 UTC | ✅ Pass | 2m46s |  |
-| Debian | 13 | 2026-11-30 10:47 UTC | ✅ Pass | 2m32s |  |
-| AlmaLinux | 9.7 | 2026-11-30 09:50 UTC | ✅ Pass | 7m49s | **recommended for ARM CPU** |
-| AlmaLinux | 10 | 2026-11-30 09:34 UTC | ✅ Pass | 10m25s |  |
+| Ubuntu | 24 | 2026-12-09 13:27 UTC | ✅ Pass | 2m22s | **recommended for AMD CPU** |
+| Ubuntu | 26 | 2026-12-09 13:11 UTC | ✅ Pass | 8m12s |  |
+| Debian | 12 | 2026-12-09 13:35 UTC | ✅ Pass | 2m58s |  |
+| Debian | 13 | 2026-12-09 13:44 UTC | ✅ Pass | 2m26s |  |
+| AlmaLinux | 9.7 | 2026-12-09 12:41 UTC | ✅ Pass | 7m51s | **recommended for ARM CPU** |
+| AlmaLinux | 10 | 2026-12-09 12:25 UTC | ✅ Pass | 10m37s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
-| RockyLinux | 10 | 2026-11-30 10:55 UTC | ✅ Pass | 11m52s |  |
+| RockyLinux | 10 | 2026-12-09 13:52 UTC | ✅ Pass | 11m36s |  |
 | CentOS | 9.5 | | | |  |
-| CentOS | 10 | 2026-11-30 10:03 UTC | ✅ Pass | 9m49s |  |
+| CentOS | 10 | 2026-12-09 12:54 UTC | ✅ Pass | 11m22s |  |
 
 <!-- OS_TEST_RESULTS_END -->
 
@@ -370,7 +370,7 @@ More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).
 
 ## Version
 
-Latest OpenPanel version is: **2.0.31** - [View Changelog](https://openpanel.com/docs/changelog/2.0.31/)
+Latest OpenPanel version is: **2.0.33** - [View Changelog](https://openpanel.com/docs/changelog/2.0.33/)
 
 ## Team
 

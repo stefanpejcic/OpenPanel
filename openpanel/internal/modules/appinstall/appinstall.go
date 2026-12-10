@@ -14,6 +14,7 @@ import (
 type Kind struct {
 	AppType        string // "python" | "nodejs" | "ruby", used in URLs and the compose template filename
 	DisplayAppType string // "Python" | "NodeJS" | "Ruby", stored in sites.type and shown in messages
+	Name           string // shown in messages when the stored type isn't the product name, e.g. ".NET" for "DotNet"
 	PyOrNode       string // "PY" | "NODE" | "RUBY", the env-var/compose-template placeholder infix
 	Title          string // page title / DISPLAY_APP_TYPE-based heading
 
@@ -36,6 +37,18 @@ var kindsByAppType = map[string]Kind{
 	Python.AppType: Python,
 	Ruby.AppType:   Ruby,
 	Java.AppType:   Java,
+	DotNet.AppType: DotNet,
+}
+
+// runtimeFeatures open the app API and deploy, a caller needs at least one of them and then the one of the app it touches
+var runtimeFeatures = []string{NodeJS.AppType, Python.AppType, Ruby.AppType, Java.AppType, DotNet.AppType}
+
+// label is the name used in install messages and the activity log
+func (k Kind) label() string {
+	if k.Name != "" {
+		return k.Name
+	}
+	return k.DisplayAppType
 }
 
 // kindByAppType looks up a Kind by its lowercase sites.type value.
@@ -51,7 +64,7 @@ func isValidServiceName(name string) bool {
 	return validServiceNameRE.MatchString(name)
 }
 
-// versionRE accepts plain dotted-numeric tags ("3.3.6", "18") used by ruby/python/nodejs, plus the "_NN"/"-jdk-jammy" suffixes eclipse-temurin's Java tags always carry (see shared.go's javaCleanTagRE)
+// versionRE accepts plain dotted-numeric tags ("3.3.6", "18", "8.0") used by ruby/python/nodejs/dotnet, plus the "_NN"/"-jdk-jammy" suffixes eclipse-temurin's Java tags always carry (see shared.go's javaCleanTagRE)
 var versionRE = regexp.MustCompile(`^[0-9]+(\.[0-9]+)*(_[0-9]+)?(-jdk-jammy)?$`)
 
 func isValidVersion(version string) bool {
@@ -75,12 +88,12 @@ func noPathTraversal(p string) bool {
 	return true
 }
 
-// isValidStartupFile is shared between all app types: accepts .py, .js, .rb, or .java regardless of which install form submitted it
+// isValidStartupFile is shared between all app types: accepts .py, .js, .rb, .java or .dll regardless of which install form submitted it
 func isValidStartupFile(path string) bool {
 	if !noPathTraversal(path) {
 		return false
 	}
-	return strings.HasSuffix(path, ".py") || strings.HasSuffix(path, ".js") || strings.HasSuffix(path, ".rb") || strings.HasSuffix(path, ".java")
+	return strings.HasSuffix(path, ".py") || strings.HasSuffix(path, ".js") || strings.HasSuffix(path, ".rb") || strings.HasSuffix(path, ".java") || strings.HasSuffix(path, ".dll")
 }
 
 func isValidCustomCommand(cmd string) bool {

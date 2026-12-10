@@ -654,13 +654,33 @@ const TableTabs = ({ activeTab, setActiveTab }) => {
     );
 };
 
+// Stick right under whatever header the page uses (old header + banner, or the new-site header).
+const useHeaderBottom = () => {
+    const [top, setTop] = useState(64);
+    useEffect(() => {
+        const update = () => {
+            const h = document.querySelector("header");
+            if (h) setTop(Math.max(0, Math.round(h.getBoundingClientRect().bottom)));
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        return () => {
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
+    }, []);
+    return top;
+};
+
 const TableStickyHeader = ({ activeTab, setActiveTab }) => {
+    const top = useHeaderBottom();
     return (
         <div
+            style={{ top }}
             className={clsx(
                 "sticky",
                 "z-[1]",
-                "top-[64px]",
                 "pt-4",
                 "flex",
                 "justify-end",
@@ -842,6 +862,16 @@ const tableData = [
             {
                 description: "Java Applications",
                 feature: "java",
+                community: <CrossIcon />,
+                enterprise: <CheckIcon />,
+                valueType: {
+                    community: "icon",
+                    enterprise: "icon",
+                },
+            },
+            {
+                description: ".NET Applications",
+                feature: "dotnet",
                 community: <CrossIcon />,
                 enterprise: <CheckIcon />,
                 valueType: {

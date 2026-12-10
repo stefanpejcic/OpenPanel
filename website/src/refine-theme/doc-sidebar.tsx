@@ -138,7 +138,7 @@ const SidebarCategory = ({
                     !isHeader && "hover:text-gray-600 dark:hover:text-gray-300",
                     "font-normal",
                     "flex items-center",
-                    isHeader ? "pt-2 pb-4" : "py-2",
+                    isHeader ? "pt-2 pb-4" : "py-1",
                     "pr-2",
                     isHeader && "pl-2",
                     !isHeader && "pl-0.5",
@@ -335,7 +335,7 @@ const SidebarLink = ({
                 !isActive && "hover:text-gray-600 dark:hover:text-gray-300",
                 isActive &&
                     "text-refine-react-light-link dark:text-refine-react-dark-link",
-                "px-4 py-2",
+                "px-4 py-1",
                 "text-sm font-normal",
                 "flex items-start justify-start",
                 dashed && !line && "pl-0.5",

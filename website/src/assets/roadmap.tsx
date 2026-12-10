@@ -12,8 +12,8 @@ import {
 export const inProgress: { icon: React.ReactNode; title: string; description: string }[] = [
 ];
 
-// Everything else that's planned. Keep this list up to date manually.
-export const plannedFeatures = [
+// Everything else that's planned. Keep this list up to date manually, link is optional (issue, PR comment or docs).
+export const plannedFeatures: { icon: React.ReactNode; title: string; link?: string }[] = [
     {
         icon: <MonitorIcon />,
         title: "Export OpenAdmin settings",
@@ -37,5 +37,14 @@ export const plannedFeatures = [
     {
         icon: <ProvidersIcon />,
         title: "AI assistant: OpenAI Responses API (/v1/responses)",
+    },
+    {
+        icon: <ProvidersIcon />,
+        title: "Git: connect GitLab and Bitbucket accounts and pick repositories from a list, like GitHub",
+        link: "https://github.com/stefanpejcic/OpenPanel/discussions/1389",
+    },
+    {
+        icon: <ComponentsIcon />,
+        title: "Plugin marketplace for OpenPanel",
     },
 ];

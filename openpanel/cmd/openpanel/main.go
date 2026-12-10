@@ -22,6 +22,7 @@ import (
 	openpanel "gist.github.com/stefanpejcic/openpanel"
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/accesslog"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backups"
@@ -145,6 +146,13 @@ func main() {
 	handler = frameGuard(handler)
 	// outermost, a blocked bot gets nothing else, not even the login page
 	handler = auth.BlockUseragents()(handler)
+	// wraps the bot block too so blocked requests still show up in the log
+	accessLog, err := accesslog.Open(accessLogPath, lookupUsername(a))
+	if err != nil {
+		fatalLogger.Printf("BOOTSTRAP - access log disabled, can't open %s: %v", accessLogPath, err)
+	} else {
+		handler = accessLog.Middleware(handler)
+	}
 
 	listenAddr := envOrDefault("LISTEN_ADDR", defaultListenAddr)
 	srv := &http.Server{
@@ -192,6 +200,25 @@ func main() {
 	defer cancel()
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		log.Printf("BOOTSTRAP - shutdown error: %v", err)
+	}
+	if accessLog != nil {
+		_ = accessLog.Close()
+	}
+}
+
+// lookupUsername is the access log's user id to username lookup, it caches the answer itself
+func lookupUsername(a *appctx.App) func(ctx context.Context, userID int) string {
+	return func(ctx context.Context, userID int) string {
+		if a.DB == nil {
+			return ""
+		}
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+		defer cancel()
+		var name string
+		if err := a.DB.QueryRowContext(ctx, "SELECT username FROM users WHERE id = ?", userID).Scan(&name); err != nil {
+			return ""
+		}
+		return name
 	}
 }
 

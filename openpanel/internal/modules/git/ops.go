@@ -74,8 +74,20 @@ func remoteEnv(ctx context.Context, userContext string, r Repo) ([]string, error
 		ip = "[" + ip + "]"
 	}
 	kv := []string{"http.followRedirects", "false", "http.curloptResolve", host + ":" + port + ":" + ip}
-	if r.RemoteUser != "" || r.RemotePass != "" {
-		auth := base64.StdEncoding.EncodeToString([]byte(r.RemoteUser + ":" + r.RemotePass))
+	user, pass := r.RemoteUser, r.RemotePass
+	if r.RemoteRepo != "" {
+		acct, ok := getAccount(userContext, r.AccountID)
+		if !ok {
+			return nil, errAccountGone
+		}
+		// the token only ever goes to the host the panel built the URL for
+		if !strings.HasPrefix(r.RemoteURL, githubCloneBase) {
+			return nil, errors.New("this repository's address does not match its connected account")
+		}
+		user, pass = "x-access-token", acct.Token
+	}
+	if user != "" || pass != "" {
+		auth := base64.StdEncoding.EncodeToString([]byte(user + ":" + pass))
 		kv = append(kv, "http.extraHeader", "Authorization: Basic "+auth)
 	}
 	env := []string{"GIT_CONFIG_COUNT=" + strconv.Itoa(len(kv)/2)}
@@ -274,8 +286,8 @@ func deployAndRecord(ctx context.Context, userContext string, r Repo) error {
 	return err
 }
 
-// pullAndRecord fetches, then deploys too when the repo is on automatic
-func pullAndRecord(ctx context.Context, userContext string, r Repo) error {
+// fetchAndRecord fetches under the repo lock and stores the outcome on the repo
+func fetchAndRecord(ctx context.Context, userContext string, r Repo) error {
 	unlock := lockRepo(userContext, r.Name)
 	out, err := fetchRepo(ctx, userContext, r)
 	unlock()
@@ -287,7 +299,12 @@ func pullAndRecord(ctx context.Context, userContext string, r Repo) error {
 			x.LastOutput = truncateOutput(redact(out))
 		}
 	})
-	if err != nil {
+	return err
+}
+
+// pullAndRecord fetches, then deploys too when the repo is on automatic
+func pullAndRecord(ctx context.Context, userContext string, r Repo) error {
+	if err := fetchAndRecord(ctx, userContext, r); err != nil {
 		return err
 	}
 	if r.DeployMode == DeployAutomatic {
