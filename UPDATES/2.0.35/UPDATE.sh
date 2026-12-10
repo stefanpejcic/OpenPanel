@@ -78,3 +78,34 @@ if [ -f "$COMPOSE" ] && grep -q '^  clamav:' "$COMPOSE"; then
     fi
     rm -f "$tmp"
 fi
+
+# caddy faces the internet with the host network, NET_ADMIN there would let it change the host's firewall and routes, and bind to a dedicated IP doesn't need it
+# phpmyadmin only runs pma.php, read-only keeps a compromised phpmyadmin from rewriting it on the host
+if [ -f "$COMPOSE" ]; then
+    tmp=$(mktemp)
+    awk '
+        /^  [^ #]/ { svc = $1 }
+        svc == "caddy:" && /^[ \t]*-[ \t]*NET_ADMIN[ \t]*$/ { next }
+        svc == "phpmyadmin:" && /pma\.php:\/var\/www\/html\/pma\.php[ \t]*$/ { sub(/pma\.php[ \t]*$/, "pma.php:ro") }
+        { lines[++n] = $0; owner[n] = svc }
+        END {
+            for (i = 1; i <= n; i++) {
+                # a cap_add left with no entries goes too
+                if (owner[i] == "caddy:" && lines[i] ~ /^    cap_add:[ \t]*$/ && lines[i+1] !~ /^      -/) continue
+                print lines[i]
+            }
+        }' "$COMPOSE" > "$tmp"
+    if [ -s "$tmp" ] && ! cmp -s "$tmp" "$COMPOSE"; then
+        changed=$(diff "$COMPOSE" "$tmp")
+        [ -f "$COMPOSE.bak-2.0.35" ] || cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35"
+        cat "$tmp" > "$COMPOSE"
+        for svc in caddy phpmyadmin; do
+            if echo "$changed" | grep -q "$( [ $svc = caddy ] && echo NET_ADMIN || echo pma.php)" && podman container exists "$svc" 2>/dev/null; then
+                echo "Recreating $svc with the updated $COMPOSE"
+                (cd "$(dirname "$COMPOSE")" && timeout 300 podman-compose up -d --no-deps --force-recreate "$svc" >/dev/null 2>&1) \
+                    || echo "Could not recreate $svc, run: cd /root && podman-compose up -d --no-deps --force-recreate $svc"
+            fi
+        done
+    fi
+    rm -f "$tmp"
+fi
