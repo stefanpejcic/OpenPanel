@@ -122,7 +122,8 @@ The `mail` / MX hostname is proxied. Set it to **DNS only**.
 Behind Cloudflare, requests arrive from Cloudflare's IP addresses. Cloudflare passes the real visitor IP in the `CF-Connecting-IP` and `X-Forwarded-For` headers.
 
 - **OpenPanel and OpenAdmin login pages** read `CF-Connecting-IP` automatically.
-- For **website logs, statistics and IP blocking**, the administrator can make the proxy trust Cloudflare's ranges: OpenPanel ships a ready-made snippet in `/etc/openpanel/caddy/templates/cf.proxy` - import it in the Caddyfile and add `import cloudflare_trusted_proxies` in the domain's `reverse_proxy` blocks, as described in the file.
+- For **website logs, statistics and IP blocking**, nothing needs to be set up: Caddy, the proxy in front of the websites, trusts Cloudflare's IP ranges out of the box and takes the visitor IP from `CF-Connecting-IP` (the `trusted_proxies` block in `/etc/openpanel/caddy/Caddyfile`).
+- To let **only Cloudflare** reach a domain, so nobody can bypass it through the server IP, run `opencli domains-cloudflare enable example.com` ([opencli domains-cloudflare](/docs/opencli/domains/)).
 - In **WordPress**, plugins like *Cloudflare* or security plugins can use the `CF-Connecting-IP` header.
 
 ---

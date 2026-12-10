@@ -24,10 +24,10 @@ What makes a domain a "subdomain", "addon" or "parked" domain is only how you se
 
 ## Add a Subdomain
 
-1. Go to **OpenPanel → Domains** and click **Add Domain**.
+1. Go to **OpenPanel → Domains** and click **Add domain**.
 2. Enter the full subdomain, e.g. `blog.example.com`.
 3. Optionally change the **Document Root** (default: `/var/www/html/blog.example.com`).
-4. Click **Add Domain**.
+4. Click **Add domain**.
 
 When the main domain (`example.com`) is already in your account:
 
@@ -44,8 +44,8 @@ You can now install WordPress or any other app on the subdomain, just like on a 
 
 An addon domain is simply another domain with its own website.
 
-1. Go to **OpenPanel → Domains → Add Domain**.
-2. Enter the domain, e.g. `another.com`, and click **Add Domain**.
+1. Go to **OpenPanel → Domains → Add domain**.
+2. Enter the domain, e.g. `another.com`, and click **Add domain**.
 3. Point the domain to the server: either set its **nameservers** at the registrar to your server's nameservers (see [Configure nameservers](/docs/articles/domains/how-to-configure-nameservers-in-openpanel/)), or create an `A` record for `another.com` and `www` pointing to the server's IP.
 
 Addon domains count toward your plan's domain limit.
@@ -58,9 +58,9 @@ A parked domain shows the **same website** as another domain - for example `exam
 
 ### Option 1: Same content on both domains
 
-1. Go to **OpenPanel → Domains → Add Domain** and enter `example.net`.
+1. Go to **OpenPanel → Domains → Add domain** and enter `example.net`.
 2. Set **Document Root** to the **main domain's folder**, e.g. `/var/www/html/example.com`.
-3. Click **Add Domain**.
+3. Click **Add domain**.
 
 Both domains now serve the same files, each with its own SSL certificate.
 

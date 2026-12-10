@@ -99,7 +99,7 @@ Certificates are issued only for domains added on the **Domains** page (and thei
 
 Once the cause is fixed:
 
-1. Go to **OpenPanel → Domains → SSL** for the domain.
+1. Go to **OpenPanel → Domains → SSL certificates** for the domain.
 2. Click **Generate now** (or **Switch to Let's Encrypt and generate** if it was using a custom certificate).
 3. Open `https://example.com` in a browser.
 
