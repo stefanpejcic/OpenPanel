@@ -8,7 +8,7 @@ import { CommonHamburgerIcon } from "./common-hamburger-icon";
 import { useSidebarItems } from "./doc-sidebar";
 import { DocVersionTabs } from "./doc-version-tabs";
 import { DocRefineLogo } from "./doc-refine-logo";
-import { DocVersionDropdown } from "./doc-version-dropdown";
+import { DocVersionDropdown, SHOW_VERSIONS } from "./doc-version-dropdown";
 import { CommonThemeToggleAlt } from "./common-theme-toggle";
 
 type Props = {
@@ -93,6 +93,7 @@ export const DocSidebarModal = ({ isOpen, onClose }: Props) => {
                                         "border border-gray-300 dark:border-gray-600",
                                     )}
                                 >
+                                    {SHOW_VERSIONS && (
                                     <div
                                         className={clsx(
                                             "h-12",
@@ -115,6 +116,7 @@ export const DocSidebarModal = ({ isOpen, onClose }: Props) => {
                                         <DocVersionDropdown />
                                         {/* <DocVersionTabs /> */}
                                     </div>
+                                    )}
 
                                     <div
                                         className={clsx(

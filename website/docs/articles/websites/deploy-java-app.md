@@ -125,4 +125,5 @@ More: [Java applications](/docs/panel/applications/java/).
 
 - [Deploy a Node.js app](/docs/articles/websites/deploy-nodejs-app/)
 - [Deploy a Ruby app](/docs/articles/websites/deploy-ruby-app/)
+- [Deploy a .NET app](/docs/articles/websites/deploy-dotnet-app/)
 - [Deploy a Laravel app](/docs/articles/websites/deploy-laravel-app/)

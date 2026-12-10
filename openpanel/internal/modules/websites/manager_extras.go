@@ -202,6 +202,8 @@ func manifestFile(appType string) string {
 		return "Gemfile"
 	case "java":
 		return "pom.xml"
+	case "dotnet":
+		return "App.csproj"
 	default:
 		return "requirements.txt"
 	}
@@ -210,6 +212,11 @@ func manifestFile(appType string) string {
 // loadManifest reads and parses the app's manifest (plus its lock file) from dir, an empty Manifest with Found=false when it's missing
 func loadManifest(userContext, appType, dir string) Manifest {
 	m := Manifest{File: manifestFile(appType)}
+	if appType == "dotnet" {
+		if name := findCsproj(userContext, dir); name != "" {
+			m.File = name
+		}
+	}
 	m.Path = path.Join(dir, m.File)
 	data, ok := readSiteFile(userContext, m.Path, maxManifestBytes)
 	if !ok {
@@ -227,6 +234,8 @@ func loadManifest(userContext, appType, dir string) Manifest {
 		m.Groups = parseGemfile(data, lock("Gemfile.lock"))
 	case "java":
 		m.Groups = parsePom(data)
+	case "dotnet":
+		m.Groups = parseCsproj(data)
 	default:
 		m.Groups = parseRequirements(data)
 	}
@@ -442,6 +451,84 @@ func parsePom(data []byte) []ManifestGroup {
 			value += " (" + strings.TrimSpace(d.Scope) + ")"
 		}
 		deps.Rows = append(deps.Rows, ManifestRow{Name: strings.TrimSpace(d.GroupID) + ":" + strings.TrimSpace(d.ArtifactID), Value: value})
+	}
+	if len(deps.Rows) > 0 {
+		groups = append(groups, deps)
+	}
+	return groups
+}
+
+// findCsproj returns the first *.csproj name in dir, the project file is named after the app so it can't be guessed
+func findCsproj(userContext, dir string) string {
+	hostDir, ok := cmsMappedDir(userContext, path.Clean(dir))
+	if !ok {
+		return ""
+	}
+	entries, err := tenantfs.ReadDir(hostDir)
+	if err != nil {
+		return ""
+	}
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".csproj") {
+			return e.Name()
+		}
+	}
+	return ""
+}
+
+// parseCsproj lists a .csproj's SDK, target framework and NuGet package references
+func parseCsproj(data []byte) []ManifestGroup {
+	var proj struct {
+		Sdk    string `xml:"Sdk,attr"`
+		Groups []struct {
+			TargetFramework  string `xml:"TargetFramework"`
+			TargetFrameworks string `xml:"TargetFrameworks"`
+			AssemblyName     string `xml:"AssemblyName"`
+			OutputType       string `xml:"OutputType"`
+		} `xml:"PropertyGroup"`
+		Items []struct {
+			Packages []struct {
+				Include string `xml:"Include,attr"`
+				Version string `xml:"Version,attr"`
+				VerElem string `xml:"Version"`
+			} `xml:"PackageReference"`
+		} `xml:"ItemGroup"`
+	}
+	if xml.Unmarshal(data, &proj) != nil {
+		return nil
+	}
+	project := ManifestGroup{Title: "Project", ValueLabel: "Value"}
+	add := func(name, value string) {
+		if value = strings.TrimSpace(value); value != "" {
+			project.Rows = append(project.Rows, ManifestRow{Name: name, Value: value})
+		}
+	}
+	add("SDK", proj.Sdk)
+	for _, g := range proj.Groups {
+		add("Target framework", g.TargetFramework)
+		add("Target frameworks", g.TargetFrameworks)
+		add("Assembly name", g.AssemblyName)
+		add("Output type", g.OutputType)
+	}
+	var groups []ManifestGroup
+	if len(project.Rows) > 0 {
+		groups = append(groups, project)
+	}
+	deps := ManifestGroup{Title: "Packages", ValueLabel: "Version"}
+	for _, it := range proj.Items {
+		for _, p := range it.Packages {
+			if strings.TrimSpace(p.Include) == "" {
+				continue
+			}
+			v := strings.TrimSpace(p.Version)
+			if v == "" {
+				v = strings.TrimSpace(p.VerElem)
+			}
+			if v == "" {
+				v = "managed"
+			}
+			deps.Rows = append(deps.Rows, ManifestRow{Name: strings.TrimSpace(p.Include), Value: v})
+		}
 	}
 	if len(deps.Rows) > 0 {
 		groups = append(groups, deps)

@@ -1506,6 +1506,26 @@ Customize options:
 > **NOTE:** Java apps run via Java 11+'s single-file source-code launch (`java Main.java`) by default - no build step needed for a simple app. Projects with a `pom.xml` can enable the "Run Maven install before starting the app" option to run `mvn install` first.
 
 
+## .NET
+
+The **`dotnet`** module allows users to setup and manage containerized .NET (ASP.NET Core) applications. It is toggled independently from the [NodeJS](#nodejs), [Python](#python), [Ruby](#ruby) and [Java](#java) modules above.
+
+When enabled:
+* Users can [manage .NET applications using Site Manager](/docs/panel/applications/dotnet/#manage-applications).
+* .NET is available on the Autoinstaller page.
+* Users can [setup .NET applications using Auto Installer](/docs/panel/applications/dotnet/#create-an-application), choosing a .NET version (released `mcr.microsoft.com/dotnet/sdk` versions from 8.0 up).
+
+When disabled:
+* .NET is not available on the Autoinstaller page.
+* .NET applications can not be managed via Openpanel.
+
+Customize options:
+* To **customize docker service template for new .NET applications** edit `/etc/openpanel/docker/compose/dotnet.yml` file.
+* To **customize headers for Nginx proxy of new .NET applications** edit `/etc/openpanel/nginx/vhosts/1.1/nginx_proxy_headers.txt` file.
+
+> **NOTE:** .NET apps run with ASP.NET Core's built-in Kestrel server on port 8080, behind the domain's web server. The "Run dotnet publish before starting the app" option runs `dotnet publish -c Release -o out` first, so the startup file is then `out/App.dll`. Classic ASP.NET Framework 4.x apps need Windows and IIS and are not supported.
+
+
 ## Resources usage
 
 The **`usage`** module allows users to view resource usage for their services.

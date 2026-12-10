@@ -4,7 +4,6 @@ description: "Turn on the MySQL or MariaDB slow query log, summarize it with mys
 slug: mysqldumpslow-slow-query-analysis
 authors: stefanpejcic
 tags: [MySQL, MariaDB, Performance, Slow Query Log, mysqldumpslow, Tutorial]
-image: https://openpanel.com/img/blog/mysqldumpslow_cover.png
 hide_table_of_contents: false
 ---
 

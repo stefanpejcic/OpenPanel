@@ -16,6 +16,16 @@ func TestForRequestUsesTheDocs(t *testing.T) {
 		// documented as a password change, so destructive though it's a PATCH
 		{"PATCH", "PATCH /api/emails/{email}", "/api/emails/a@example.com", Destructive},
 		{"POST", "POST /api/domains/{domain}/suspend", "/api/domains/example.com/suspend", Destructive},
+		// these take a body but only look things up
+		{"POST", "POST /api/deploy/detect", "/api/deploy/detect", Read},
+		{"POST", "POST /api/helpers/check-file-exists", "/api/helpers/check-file-exists", Read},
+		{"POST", "", "/api/helpers/detect-git-startup-file", Read},
+		{"POST", "POST /api/deploy", "/api/deploy", Change},
+		// POST wp-cli goes by its action
+		{"POST", "POST /api/wp-cli/{action}", "/api/wp-cli/list_plugins", Read},
+		{"POST", "POST /api/wp-cli/{action}", "/api/wp-cli/core_update_check", Read},
+		{"POST", "POST /api/wp-cli/{action}", "/api/wp-cli/core_update", Destructive},
+		{"POST", "POST /api/wp-cli/{action}", "/api/wp-cli/made_up", Destructive},
 		// undocumented routes fall back to the path
 		{"POST", "POST /api/made-up/{id}/restore", "/api/made-up/1/restore", Destructive},
 		{"POST", "", "/api/made-up/thing", Change},

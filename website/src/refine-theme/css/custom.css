@@ -1,6 +1,6 @@
 .docs-wrapper:root,
 .blog-wrapper:root {
-    --primary-font-sans: "Inter";
+    --primary-font-sans: "Inter Variable", "Inter";
 }
 
 /* Firefox */

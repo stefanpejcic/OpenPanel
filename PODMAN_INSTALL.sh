@@ -42,7 +42,7 @@ custom_username=""
 custom_password=""
 license_key=""
 
-readonly DEFAULT_PANEL_VERSION="2.0.31"
+readonly DEFAULT_PANEL_VERSION="2.0.33"
 readonly CONTAINER_ENGINE="podman"
 readonly SHARED_STORE="/var/lib/containers/shared-storage"
 readonly ETC_DIR="/etc/openpanel/"
@@ -948,6 +948,13 @@ podman network reload --all
 for rule in "INPUT -i podman+" "OUTPUT -o podman+" "FORWARD -i podman+" "FORWARD -o podman+"; do
   # shellcheck disable=SC2086
   iptables -C $rule -j ACCEPT 2>/dev/null || iptables -I $rule -j ACCEPT
+done
+# csf only hooks its allow and deny lists into INPUT, published container ports are DNATed and pass through FORWARD,
+# so an IP lfd blocked could still reach mail, FTP, DNS, the panel and phpMyAdmin (#1466). Has to stay above the ACCEPT rules.
+for ipt in iptables ip6tables; do
+  $ipt -S LOCALINPUT >/dev/null 2>&1 || continue
+  while $ipt -D FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null; do :; done
+  $ipt -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
 done
 EOF
 

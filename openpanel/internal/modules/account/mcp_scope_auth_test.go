@@ -43,6 +43,8 @@ func scopedMuxApp(t *testing.T, extra ...string) (http.Handler, *fakeStore, *app
 	apiregistry.Handle(mux, a, "dns", "POST /api/testdns", ok)
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites/wp-cli/{action}", ok)
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites/{rest...}", ok)
+	apiregistry.Handle(mux, a, "websites", "POST /api/deploy/detect", ok)
+	apiregistry.Handle(mux, a, "websites", "POST /api/wp-cli/{action}", ok)
 	return auth.LoadUser(a)(mux), store, a
 }
 
@@ -212,6 +214,37 @@ func TestEmptyListAllowsNothing(t *testing.T) {
 	}
 }
 
+func TestReadOnlyTokenRunsPostsThatOnlyRead(t *testing.T) {
+	h, store, _ := scopedMuxApp(t, "nodejs")
+	store.addScopedToken(7, roToken, "viewer", "readonly", "")
+	// the same through /mcp, where the tool check and the replayed request both have to let it pass
+	call := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"%s","arguments":{"body":{"repo_url":"https://example.com/a.git"}}}}`
+	if rec := bearer(h, "POST", "/mcp", roToken, fmt.Sprintf(call, "deploy_detect")); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"isError":false`) {
+		t.Fatalf("read-only token calling deploy_detect over /mcp: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/mcp", roToken, fmt.Sprintf(call, "deploy")); !strings.Contains(rec.Body.String(), "read-only") {
+		t.Fatalf("read-only token calling deploy over /mcp: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/deploy/detect", roToken, `{"repo_url":"https://example.com/a.git"}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("read-only token on deploy detect: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/testwrite", roToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "read-only") {
+		t.Fatalf("read-only token on a write: got %d %s, want 403", rec.Code, rec.Body)
+	}
+
+	// POST wp-cli lists or changes depending on its action
+	store.addScopedToken(7, modifyToken, "agent", "modify", "")
+	site := `{"domain":"example.com"}`
+	for _, token := range []string{roToken, modifyToken} {
+		if rec := bearer(h, "POST", "/api/wp-cli/list_plugins", token, site); rec.Code != http.StatusNoContent {
+			t.Errorf("%s listing plugins: got %d %s", token, rec.Code, rec.Body)
+		}
+		if rec := bearer(h, "POST", "/api/wp-cli/core_update", token, site); rec.Code != http.StatusForbidden {
+			t.Errorf("%s running core_update: got %d %s, want 403", token, rec.Code, rec.Body)
+		}
+	}
+}
+
 func TestReadOnlyTokenCantRunWPCLIWritesOverGET(t *testing.T) {
 	h, store := scopedMux(t)
 	store.addScopedToken(7, roToken, "viewer", "readonly", "")
@@ -272,5 +305,54 @@ func TestFrozenTokenStopsGrowing(t *testing.T) {
 	}
 	if tok, _ = store.tokenByName("old"); fmt.Sprint(tok.feats) != frozen {
 		t.Errorf("frozen token changed: %s -> %s", frozen, fmt.Sprint(tok.feats))
+	}
+}
+
+func TestRuntimeRoutesTakeAnyRuntimeFeature(t *testing.T) {
+	newMux := func(features ...string) (http.Handler, *fakeStore) {
+		ctxDir := featureContext(t, append([]string{"mcp", "api", "dns"}, features...)...)
+		a, store := newFakeApp(t, nil, map[int]*fakeUser{7: {username: "alice", email: "alice@example.test", context: ctxDir}})
+		store.scoped = true
+		mux := http.NewServeMux()
+		apiregistry.HandleAny(mux, a, []string{"nodejs", "python", "ruby"}, "POST /api/testruntime", func(w http.ResponseWriter, r *http.Request) {
+			// what the app handlers do once they know the app's runtime
+			if msg, _ := auth.FeatureBlock(a, r, r.URL.Query().Get("app")); msg != "" {
+				http.Error(w, msg, http.StatusForbidden)
+				return
+			}
+			w.WriteHeader(http.StatusNoContent)
+		})
+		return auth.LoadUser(a)(mux), store
+	}
+
+	// a python-only plan gets in, but not to a nodejs app
+	h, store := newMux("python")
+	store.addScopedToken(7, fullToken, "owner", "full", "python")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", fullToken, `{}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("python plan on a python app: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/testruntime?app=nodejs", fullToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "'nodejs'") {
+		t.Fatalf("python plan on a nodejs app: got %d %s, want 403", rec.Code, rec.Body)
+	}
+
+	// a token scoped to one runtime is checked against that one, not the first in the list
+	h, store = newMux("nodejs", "python")
+	store.addScopedToken(7, fullToken, "py bot", "full", "python")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", fullToken, `{}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("python token on a python app: got %d %s", rec.Code, rec.Body)
+	}
+	if rec := bearer(h, "POST", "/api/testruntime?app=nodejs", fullToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "token") {
+		t.Fatalf("python token on a nodejs app: got %d %s, want 403", rec.Code, rec.Body)
+	}
+	store.addScopedToken(7, dnsToken, "dns bot", "full", "dns")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", dnsToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "any of") {
+		t.Fatalf("dns token on a runtime route: got %d %s, want 403", rec.Code, rec.Body)
+	}
+
+	// no runtime on the plan at all
+	h, store = newMux()
+	store.addScopedToken(7, fullToken, "owner", "full", "")
+	if rec := bearer(h, "POST", "/api/testruntime?app=python", fullToken, `{}`); rec.Code != http.StatusForbidden || !strings.Contains(rec.Body.String(), "any of") {
+		t.Fatalf("plan without runtimes: got %d %s, want 403", rec.Code, rec.Body)
 	}
 }

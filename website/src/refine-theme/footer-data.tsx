@@ -49,7 +49,7 @@ export const menuItems = [
         items: [
             {
                 label: "Compare editions",
-                href: "/enterprise/#compare",
+                href: "/pricing/#compare",
             },
             {
                 label: "Partner / NOC Pricing",
@@ -115,10 +115,6 @@ export const menuItems = [
                 href: "/blog",
             },
             {
-                label: "Statistics",
-                href: "/statistics",
-            },            
-            {
                 label: "Contact",
                 href: "mailto:info@openpanel.com",
             },
@@ -134,6 +130,10 @@ export const secondaryMenuItems = [
     {
         label: "Refund Policy",
         href: "/refund-policy",
+    },
+    {
+        label: "Cookie Policy",
+        href: "/cookie-policy",
     },
     {
         label: "License",

@@ -18,7 +18,7 @@ if [ -f "$MAIL_COMPOSE" ] && ! grep -q '^  golub:' "$MAIL_COMPOSE"; then
     cat > "$golub_block" <<'BLOCK'
   # alternative webmail, only one of roundcube and golub runs since both use port 8080; switch with: opencli email-webmail client golub
   golub:
-    image: ghcr.io/stefanpejcic/golub:0.3.1
+    image: ghcr.io/stefanpejcic/golub:0.3.3
     container_name: openadmin_golub
     env_file: golub.env
     restart: always
@@ -38,7 +38,9 @@ if [ -f "$MAIL_COMPOSE" ] && ! grep -q '^  golub:' "$MAIL_COMPOSE"; then
 
 BLOCK
     # with a hostname roundcube connects over TLS to it and has it pinned to the public IP, golub does the same
-    mail_host=$(grep '^OVERRIDE_HOSTNAME=' "$MAIL_ENV" 2>/dev/null | cut -d= -f2-)
+    # roundcube's ssl://<hostname> is what works on this server, OVERRIDE_HOSTNAME can be missing from mailserver.env when the mailserver has a certificate (#1421)
+    mail_host=$(grep -m1 -oP 'ROUNDCUBEMAIL_DEFAULT_HOST=ssl://\K[^[:space:]"]+' "$MAIL_COMPOSE" 2>/dev/null)
+    [ -n "$mail_host" ] || mail_host=$(grep '^OVERRIDE_HOSTNAME=' "$MAIL_ENV" 2>/dev/null | cut -d= -f2-)
     if [ -n "$mail_host" ]; then
         sed -i -e "s|GOLUB_IMAP_HOST=mailserver|GOLUB_IMAP_HOST=$mail_host|" -e "s|GOLUB_SMTP_HOST=mailserver|GOLUB_SMTP_HOST=$mail_host|" \
                -e "s|GOLUB_IMAP_TLS=none|GOLUB_IMAP_TLS=implicit|" -e "s|GOLUB_SMTP_TLS=none|GOLUB_SMTP_TLS=implicit|" "$golub_block"
@@ -59,13 +61,13 @@ BLOCK
     ' "$MAIL_COMPOSE" > "$MAIL_COMPOSE.tmp" && mv "$MAIL_COMPOSE.tmp" "$MAIL_COMPOSE"
     rm -f "$golub_block"
 fi
-# servers that got the golub block from an earlier 2.0.32 beta move up to 0.3.1; only the golub container is recreated, never the mailserver
-if [ -f "$MAIL_COMPOSE" ] && grep -qE 'ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.0)$' "$MAIL_COMPOSE"; then
-    echo "Updating Golub webmail to 0.3.1 in $MAIL_COMPOSE..."
-    sed -i -E 's#ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.0)$#ghcr.io/stefanpejcic/golub:0.3.1#' "$MAIL_COMPOSE"
+# servers that got the golub block from an earlier 2.0.32 beta move up to 0.3.3; only the golub container is recreated, never the mailserver
+if [ -f "$MAIL_COMPOSE" ] && grep -qE 'ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.[0-2])$' "$MAIL_COMPOSE"; then
+    echo "Updating Golub webmail to 0.3.3 in $MAIL_COMPOSE..."
+    sed -i -E 's#ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.[0-2])$#ghcr.io/stefanpejcic/golub:0.3.3#' "$MAIL_COMPOSE"
     if podman ps --format '{{.Names}}' | grep -qx openadmin_golub; then
         # pull first so golub is down only for the restart itself
-        podman pull -q ghcr.io/stefanpejcic/golub:0.3.1 >/dev/null
+        podman pull -q ghcr.io/stefanpejcic/golub:0.3.3 >/dev/null
         podman stop -t 10 openadmin_golub >/dev/null
         podman rm -f openadmin_golub >/dev/null
         (cd "$MAIL_DIR" && podman-compose up -d --no-deps golub >/dev/null 2>&1)
@@ -73,28 +75,6 @@ if [ -f "$MAIL_COMPOSE" ] && grep -qE 'ghcr.io/stefanpejcic/golub:0\.(1|2|3|3\.0
 fi
 if [ -f "$MAIL_ENV" ] && ! grep -q '^WEBMAIL_CLIENT=' "$MAIL_ENV"; then
     printf '\n# webmail client for the users: roundcube or golub, change it with: opencli email-webmail client golub\nWEBMAIL_CLIENT=roundcube\n' >> "$MAIL_ENV"
-fi
-
-# mail relay: with PERMIT_DOCKER=connected-networks the mailserver trusts its podman network, and users' containers reach it from that network's gateway,
-# so any website could send mail to any address through 10.89.0.x:25 without a login. none makes them log in, like on the public IP; Roundcube and Golub already do.
-# the env file covers the next recreate, postconf + reload takes the container networks out of mynetworks now without restarting the mailserver
-if [ -f "$MAIL_ENV" ] && grep -q '^PERMIT_DOCKER=connected-networks' "$MAIL_ENV"; then
-    echo "Mail server: requiring a login for mail sent from container networks (PERMIT_DOCKER=none)..."
-    sed -i 's/^PERMIT_DOCKER=connected-networks.*/PERMIT_DOCKER=none/' "$MAIL_ENV"
-    if podman ps --format '{{.Names}}' | grep -qx openadmin_mailserver; then
-        subnets=" $(for net in $(podman inspect openadmin_mailserver --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'); do
-            podman network inspect "$net" --format '{{range .Subnets}}{{.Subnet}} {{end}}'
-        done | tr '\n' ' ') "
-        current=$(podman exec openadmin_mailserver postconf -h mynetworks | tr ',' ' ')
-        keep=""
-        for entry in $current; do
-            case "$subnets" in *" $entry "*) ;; *) keep="$keep $entry" ;; esac
-        done
-        keep="${keep# }"
-        if [ -n "$keep" ] && [ "$keep" != "$(echo $current)" ]; then
-            podman exec openadmin_mailserver postconf -e "mynetworks = $keep" && podman exec openadmin_mailserver postfix reload >/dev/null 2>&1
-        fi
-    fi
 fi
 
 # the webmail feature isn't only Roundcube anymore
@@ -107,11 +87,17 @@ fi
 
 # docker-proxy: deny rules so nothing on the socket-proxy network can create containers, change them or copy files in or out
 # the rules are a haproxy template mounted over the image's own, only the compose template for new accounts gets the mount
+# pinned to the template of this release: the one on main reads /tmp/self-refs.lst, which only the entrypoint 2.0.33 adds writes (#1444)
 CONFIG_RAW="${CONFIG_RAW:-https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main}"
+PROXY_RAW=https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/8df21196c94b3d61dbc0b8bc7b5a210b2ea95615
 PROXY_TPL=/etc/openpanel/docker/socket-proxy/haproxy.cfg.template
 PROXY_MOUNT="$PROXY_TPL:/usr/local/etc/haproxy/haproxy.cfg.template:ro"
 tpl_tmp=$(mktemp)
-if wget --timeout=15 --tries=2 -q -O "$tpl_tmp" "$CONFIG_RAW/docker/socket-proxy/haproxy.cfg.template" </dev/null && grep -q "containers/(create|prune)" "$tpl_tmp"; then
+# a bind mount of a file that didn't exist yet leaves an empty directory in its place, which can't be written over
+[ -d "$PROXY_TPL" ] && rmdir "$PROXY_TPL" 2>/dev/null
+if [ -d "$PROXY_TPL" ]; then
+    echo "$PROXY_TPL is a directory with files in it, docker-proxy was left as it is. Move it away and run this update again."
+elif wget --timeout=15 --tries=2 -q -O "$tpl_tmp" "$PROXY_RAW/docker/socket-proxy/haproxy.cfg.template" </dev/null && grep -q "containers/(create|prune)" "$tpl_tmp" && ! grep -q "self-refs.lst" "$tpl_tmp"; then
     mkdir -p "$(dirname "$PROXY_TPL")"
     cat "$tpl_tmp" > "$PROXY_TPL"
     chmod 644 "$PROXY_TPL"
@@ -198,7 +184,7 @@ patch_proxy_compose() {
     esac
 }
 
-if [ -s "$PROXY_TPL" ]; then
+if [ -f "$PROXY_TPL" ] && [ -s "$PROXY_TPL" ]; then
     patch_proxy_compose /etc/openpanel/docker/compose/1.0/docker-compose.yml >/dev/null || true
 fi
 
@@ -210,6 +196,40 @@ if [ -f "$OPENPANEL_CONFIG" ] && ! grep -q "^docker_socket=" "$OPENPANEL_CONFIG"
         printf '\n[DOCKER]\ndocker_socket=no\n' >> "$OPENPANEL_CONFIG"
     fi
     echo "Added docker_socket=no to $OPENPANEL_CONFIG"
+fi
+
+# WordPress auto-update defaults for new sites (OpenAdmin > Settings > OpenPanel), so opencli config update can change them before OpenAdmin saves the settings once
+# the values are what WordPress does on its own, so adding them changes nothing for new sites
+if [ -f "$OPENPANEL_CONFIG" ]; then
+    grep -q "^\[USERS\]" "$OPENPANEL_CONFIG" || printf '\n[USERS]\n' >> "$OPENPANEL_CONFIG"
+    # each one goes right under [USERS], so the list is walked backwards to keep the template's order
+    for kv in wp_auto_update_lock=no wp_auto_update_themes=false wp_auto_update_plugins=false wp_auto_update_core=minor; do
+        if ! grep -q "^${kv%%=*}=" "$OPENPANEL_CONFIG"; then
+            sed -i "/^\[USERS\]/a $kv" "$OPENPANEL_CONFIG"
+            echo "Added $kv to $OPENPANEL_CONFIG"
+        fi
+    done
+fi
+
+# the mu-plugin copied into new WordPress sites applies WP_AUTO_UPDATE_PLUGINS and WP_AUTO_UPDATE_THEMES, WordPress only reads WP_AUTO_UPDATE_CORE itself
+# without the new copy those two settings do nothing on sites installed after the update
+MU_PLUGIN=/etc/openpanel/wordpress/mu-plugin.php
+# sha256 of the only earlier stock mu-plugin.php, a file that differs from it was edited by the admin and is left alone
+MU_PLUGIN_OLD_SHA=795265944c3af21d397ff1ef2290f06cad96c48b55abb138d1685ef324d3a80e
+if [ -f "$MU_PLUGIN" ] && ! grep -q "auto_update_plugin" "$MU_PLUGIN"; then
+    if [ "$(sha256sum "$MU_PLUGIN" | cut -d' ' -f1)" != "$MU_PLUGIN_OLD_SHA" ]; then
+        echo "$MU_PLUGIN was changed on this server and was left as it is. For automatic plugin and theme updates on new WordPress sites, add the auto_update_plugin and auto_update_theme filters from $CONFIG_RAW/wordpress/mu-plugin.php to it."
+    else
+        mu_tmp=$(mktemp)
+        if wget --timeout=15 --tries=2 -q -O "$mu_tmp" "$CONFIG_RAW/wordpress/mu-plugin.php" </dev/null && grep -q "auto_update_plugin" "$mu_tmp" && grep -q "^<?php" "$mu_tmp"; then
+            # in place so the file keeps its owner and mode
+            cat "$mu_tmp" > "$MU_PLUGIN"
+            echo "Updated $MU_PLUGIN"
+        else
+            echo "Could not download the WordPress mu-plugin, automatic plugin and theme updates for new sites won't work until this update runs again."
+        fi
+        rm -f "$mu_tmp"
+    fi
 fi
 
 # containers set up before this keep what they have, list them so the admin can look
@@ -389,3 +409,37 @@ for f in /home/*/docker-compose.yml; do
         echo "The backup container for $ctx didn't come back after the image update, start it with: cd $home_dir && podman-compose up -d --no-deps backup (as $ctx)"
     fi
 done
+
+# .NET applications are new in 2.0.32: the compose template the installer reads, and the module under OpenAdmin > Settings > Modules
+CONFIG_RAW="${CONFIG_RAW:-https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main}"
+DOTNET_TPL=/etc/openpanel/docker/compose/dotnet.yml
+dotnet_tmp=$(mktemp)
+if wget --timeout=15 --tries=2 -q -O "$dotnet_tmp" "$CONFIG_RAW/docker/compose/dotnet.yml" </dev/null && grep -q "SERVICE_NAME_DOTNET_TAG" "$dotnet_tmp"; then
+    mkdir -p "$(dirname "$DOTNET_TPL")"
+    cat "$dotnet_tmp" > "$DOTNET_TPL"
+    chmod 644 "$DOTNET_TPL"
+    echo "Updated $DOTNET_TPL"
+else
+    echo "Could not download the .NET compose template, .NET apps can't be installed until this update runs again."
+fi
+rm -f "$dotnet_tmp"
+
+FEATURES_JSON="/etc/openpanel/openadmin/config/features.json"
+if [ -f "$FEATURES_JSON" ] && ! jq -e '.[] | select(.name == "dotnet")' "$FEATURES_JSON" >/dev/null 2>&1; then
+    echo "Adding the .NET Applications module to $FEATURES_JSON..."
+    tmp=$(mktemp)
+    if jq '. + [{
+        "name": "dotnet",
+        "title": ".NET Applications",
+        "description": "If enabled, containerized .NET (ASP.NET Core) applications can be setup from the Autoinstaller.",
+        "link": "/dotnet",
+        "type": "enterprise",
+        "help_link": "https://openpanel.com/docs/admin/settings/modules/#dotnet"
+    }]' "$FEATURES_JSON" > "$tmp"; then
+        # write in place so the file keeps its owner and permissions
+        cat "$tmp" > "$FEATURES_JSON"
+    else
+        echo "Failed to add the .NET Applications module to $FEATURES_JSON"
+    fi
+    rm -f "$tmp"
+fi

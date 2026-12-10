@@ -293,7 +293,9 @@ Rules can also be managed from the terminal with [`opencli websites-secure`](/do
 ### Updates
 
 Control how WordPress handles updates for the core, plugins, and themes.
-By default, only minor core updates are auto-enabled.
+By default, only minor core updates are auto-enabled. Your hosting provider can choose different defaults for new sites, which are then already set when the site is installed.
+
+If your hosting provider locked the update preferences, the automatic update options are greyed out and saving them shows "Automatic update preferences are set by your hosting provider and can't be changed here." Auto-updates can't be turned on or off for a single plugin or theme either, but manual updates from this tab keep working.
 
 ![Updates tab listing core, plugin and theme update status](/img/openpanel-screenshots/applications/wordpress-updates.png#gh-light-mode-only)
 ![Updates tab listing core, plugin and theme update status](/img/openpanel-screenshots/applications/wordpress-updates_dark.png#gh-dark-mode-only)

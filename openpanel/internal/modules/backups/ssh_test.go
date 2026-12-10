@@ -1,7 +1,9 @@
 package backups
 
 import (
+	"crypto/ecdsa"
 	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/rand"
 	"errors"
 	"io"
@@ -114,6 +116,7 @@ func TestPinSSHHostKey(t *testing.T) {
 		{"host changed", map[string]string{"SSH_HOST_NAME": "h", "SSH_HOST_PUBLIC_KEY": `"ssh-rsa old"`}, map[string]string{"SSH_HOST_NAME": "h2", "SSH_HOST_PUBLIC_KEY": `"ssh-rsa old"`}, "", true},
 		{"port changed", map[string]string{"SSH_HOST_NAME": "h", "SSH_PORT": "22", "SSH_HOST_PUBLIC_KEY": "k"}, map[string]string{"SSH_HOST_NAME": "h", "SSH_PORT": "2222", "SSH_HOST_PUBLIC_KEY": "k"}, "", true},
 		{"key typed in", map[string]string{}, map[string]string{"SSH_HOST_NAME": "h2"}, "ssh-rsa typed", false},
+		{"key typed in quotes", map[string]string{}, map[string]string{"SSH_HOST_NAME": "h2"}, `"ssh-rsa typed"`, false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -130,8 +133,18 @@ func TestPinSSHHostKey(t *testing.T) {
 			if called != c.wantFetch {
 				t.Fatalf("fetched = %v, want %v", called, c.wantFetch)
 			}
-			if c.wantFetch && updated["SSH_HOST_PUBLIC_KEY"] != `"`+fetched+`"` {
-				t.Errorf("updated key = %q", updated["SSH_HOST_PUBLIC_KEY"])
+			if c.wantFetch && updated["SSH_HOST_PUBLIC_KEY"] != fetched {
+				t.Errorf("updated key = %q, want it unquoted", updated["SSH_HOST_PUBLIC_KEY"])
+			}
+			// podman's --env-file passes quotes on to the backup container (#1426)
+			if k, ok := updated["SSH_HOST_PUBLIC_KEY"]; ok && strings.ContainsAny(k, `"'`) {
+				t.Errorf("updated key %q is quoted", k)
+			}
+			if c.name == "key kept for the same host" && updated["SSH_HOST_PUBLIC_KEY"] != "ssh-rsa old" {
+				t.Errorf("a quoted key kept for the same host should be rewritten unquoted, got %q", updated["SSH_HOST_PUBLIC_KEY"])
+			}
+			if c.typed != "" && updated["SSH_HOST_PUBLIC_KEY"] != unquoteEnv(c.typed) {
+				t.Errorf("typed key = %q, want %q", updated["SSH_HOST_PUBLIC_KEY"], unquoteEnv(c.typed))
 			}
 		})
 	}
@@ -150,5 +163,81 @@ func TestSFTPFileIsNotWriterTo(t *testing.T) {
 	var r io.Reader = &sftpFile{}
 	if _, ok := r.(io.WriterTo); ok {
 		t.Fatal("sftpFile must not implement io.WriterTo, io.Copy would bypass the pipe and deadlock")
+	}
+}
+
+// an ed25519 or RSA pin has to limit the handshake to its type, the server would pick ECDSA and the pin never matches (#1426)
+func TestPinnedHostKeyAlgorithms(t *testing.T) {
+	ed := strings.TrimSpace(string(ssh.MarshalAuthorizedKey(newHostKey(t).PublicKey())))
+	cases := []struct {
+		name string
+		key  string
+		want []string
+	}{
+		{"none", "", nil},
+		{"invalid", "not a key", nil},
+		{"pinned key type", ed, []string{strings.Fields(ed)[0]}},
+	}
+	for _, c := range cases {
+		got := pinnedHostKeyAlgorithms(map[string]string{"SSH_HOST_PUBLIC_KEY": c.key})
+		if strings.Join(got, ",") != strings.Join(c.want, ",") {
+			t.Errorf("%s: got %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// a server with ECDSA and ed25519 host keys and an ed25519 pin: the handshake picked ECDSA and failed with "host key mismatch" (#1426)
+func TestDialSSHPinnedKeyOfNonPreferredType(t *testing.T) {
+	edKey := newHostKey(t)
+	ecPriv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ecKey, err := ssh.NewSignerFromKey(ecPriv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	serverConfig := &ssh.ServerConfig{PasswordCallback: func(ssh.ConnMetadata, []byte) (*ssh.Permissions, error) {
+		return nil, nil
+	}}
+	serverConfig.AddHostKey(ecKey)
+	serverConfig.AddHostKey(edKey)
+	go func() {
+		for {
+			conn, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer conn.Close()
+				sc, chans, reqs, err := ssh.NewServerConn(conn, serverConfig)
+				if err != nil {
+					return
+				}
+				defer sc.Close()
+				go ssh.DiscardRequests(reqs)
+				for ch := range chans {
+					_ = ch.Reject(ssh.Prohibited, "test")
+				}
+			}()
+		}
+	}()
+
+	host, port, _ := net.SplitHostPort(ln.Addr().String())
+	for _, pinned := range []ssh.Signer{edKey, ecKey} {
+		config := map[string]string{
+			"SSH_HOST_NAME": host, "SSH_PORT": port, "SSH_USER": "backup", "SSH_PASSWORD": "x", allowPrivateKey: "1",
+			"SSH_HOST_PUBLIC_KEY": strings.TrimSpace(string(ssh.MarshalAuthorizedKey(pinned.PublicKey()))),
+		}
+		client, err := dialSSH(config)
+		if err != nil {
+			t.Fatalf("pinned %s: %v", pinned.PublicKey().Type(), err)
+		}
+		client.Close()
 	}
 }

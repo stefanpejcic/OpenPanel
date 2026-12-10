@@ -3,7 +3,7 @@ import React from "react";
 export const OpenPanelLogoIcon = (props: React.SVGProps<SVGSVGElement>) => (
 <svg version="1.0" xmlns="http://www.w3.org/2000/svg"
  width="36" height="36" viewBox="0 0 213.000000 215.000000"
- preserveAspectRatio="xMidYMid meet">
+ preserveAspectRatio="xMidYMid meet" {...props}>
 
 <g transform="translate(0.000000,215.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none">
 <path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158

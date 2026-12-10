@@ -328,6 +328,7 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	declareNewVolumes(composeData, r.Form["volume_name"], serviceName)
 
 	services := servicesRaw(composeData)
+	setNoNewPrivileges(newService, nil)
 	services[serviceName] = newService
 	composeData["services"] = services
 	if err := SaveCompose(userContext, composeData); err != nil {
@@ -515,6 +516,7 @@ func handleEditContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		}
 
 		declareNewVolumes(composeData, r.Form["volume_name"], service)
+		setNoNewPrivileges(updatedService, svc)
 		services[service] = updatedService
 		composeData["services"] = services
 		if err := SaveCompose(userContext, composeData); err != nil {
@@ -737,4 +739,24 @@ func keepUneditedKeys(old, updated map[string]any) {
 			updated[k] = v
 		}
 	}
+}
+
+// setNoNewPrivileges adds no-new-privileges to the service's security_opt, per service because rootless podman has no default for it like Docker's daemon.json
+func setNoNewPrivileges(svc, old map[string]any) {
+	var opts []any
+	switch o := old["security_opt"].(type) {
+	case []any:
+		opts = append(opts, o...)
+	case []string:
+		for _, s := range o {
+			opts = append(opts, s)
+		}
+	}
+	for _, o := range opts {
+		if s, ok := o.(string); ok && strings.HasPrefix(s, "no-new-privileges") {
+			svc["security_opt"] = opts
+			return
+		}
+	}
+	svc["security_opt"] = append(opts, "no-new-privileges:true")
 }

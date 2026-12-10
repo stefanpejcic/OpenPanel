@@ -48,14 +48,14 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	if has(WebsiteAppKeys...) {
 		var links []NavLink
 		links = add(links, "autoinstaller", "/auto-installer", "Auto installer",
-			hasAnyPrefix(path, "/auto-installer", "/pm2", "/nodejs", "/python", "/ruby", "/java", "/website-builder/install",
+			hasAnyPrefix(path, "/auto-installer", "/pm2", "/nodejs", "/python", "/ruby", "/java", "/dotnet", "/website-builder/install",
 				"/drupal/install", "/joomla/install", "/opencart/install", "/nextcloud/install",
 				"/prestashop/install", "/matomo/install", "/moodle/install", "/mediawiki/install"), "")
 		links = append(links, NavLink{Href: "/sites", Label: "Site manager",
 			Active: hasAnyPrefix(path, "/sites") || (strings.HasPrefix(path, "/website") && !strings.HasPrefix(path, "/website-builder"))})
 		links = add(links, "wordpress", "/wordpress", "WordPress manager", strings.HasPrefix(path, "/wordpress"), "")
 		links = add(links, "git", "/git", "Git", isGitPath(path), "")
-		open := isGitPath(path) || hasAnyPrefix(path, "/auto-installer", "/sites", "/website", "/wordpress", "/drupal", "/joomla", "/opencart", "/nextcloud", "/prestashop", "/matomo", "/moodle", "/mediawiki", "/pm2", "/nodejs", "/python", "/ruby", "/java")
+		open := isGitPath(path) || hasAnyPrefix(path, "/auto-installer", "/sites", "/website", "/wordpress", "/drupal", "/joomla", "/opencart", "/nextcloud", "/prestashop", "/matomo", "/moodle", "/mediawiki", "/pm2", "/nodejs", "/python", "/ruby", "/java", "/dotnet")
 		groups = append(groups, NavGroup{"Websites", websitesIcon, "websites-menu", links, open, open})
 	}
 

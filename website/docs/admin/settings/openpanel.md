@@ -42,6 +42,7 @@ Each logo is either uploaded or set as a URL. When no logo is set, the field off
 - **Display how-to guides widget:** Show how-to articles on users' dashboards. When enabled, a **How-to articles** field appears below it to edit the Knowledge Base articles shown (needs an active Enterprise license and a non-reseller account to edit).
 - **Applications shown on the dashboard:** Which applications are listed on the users' dashboard.
 - <span id="docker-apps"></span>**Docker apps on the Auto Installer:** Which one-click Docker apps users with the **Docker** feature see in the *Docker applications* section of the [Auto Installer](/docs/panel/applications/autoinstaller/#docker-applications). Every app from `/etc/openpanel/docker/templates/applications.yml` is shown as a button, blue ones are shown to users, click one to hide or show it, and **Restore default** shows them all again. Only the hidden apps are saved, as `hidden_docker_apps=` in the `[PANEL]` section of `openpanel.config`, so apps added to the list in a later update show up on their own. It changes what the Auto Installer lists, not what users can run: with the Docker feature they can still add any image from *Containers*. Applies after OpenPanel restarts.
+- <span id="docker-socket"></span>**Allow the Docker socket in containers:** Lets users give a container their podman socket, with the *Give access to the Docker socket* checkbox on [Containers](/docs/panel/containers/containers/), for tools like Portainer or Watchtower. That container controls every container of the account and can mount any of its files. Off by default, saved as `docker_socket` (`yes` or `no`) in the `[DOCKER]` section of `openpanel.config`.
 - **Display link to report bugs:** Show a "Found a bug? Let us know" link at the bottom of all user pages.
 
 ![Dashboard section with the onboarding wizard, 2FA and how-to widgets, dashboard applications, Docker apps on the Auto Installer and the report bugs link](/img/openadmin-screenshots/settings/openpanel-dashboard.png#gh-light-mode-only)
@@ -198,7 +199,7 @@ A warning is shown when:
 
 ## WordPress
 
-Plugins and themes installed on new WordPress sites, and the profiles users can pick from on *OpenPanel > WordPress > Install*. These options are available on all license types and are saved together with the rest of the page.
+Plugins, themes and automatic update preferences for new WordPress sites, and the profiles users can pick from on *OpenPanel > WordPress > Install*. These options are available on all license types and are saved together with the rest of the page.
 
 ### Default plugins set
 
@@ -219,6 +220,23 @@ Enter one item per row. Supported formats:
 * **URL**: a direct link to a `.zip` theme file hosted online
 
 Stored in `/etc/openpanel/wordpress/sets/themes.txt` file.
+
+### Automatic updates
+
+The automatic update preferences every new WordPress site starts with. They are written to the site's `wp-config.php` right after the install, and the user sees them on *OpenPanel > WordPress > (site) > Updates*.
+
+- **Automatic core updates**: *Minor and security releases* (what WordPress does on its own), *All releases, major included*, or *Off, update manually*. Saved as `wp_auto_update_core` (`minor`, `true` or `false`) and written as `WP_AUTO_UPDATE_CORE`.
+- **Automatic plugin updates**: saved as `wp_auto_update_plugins` (`true` or `false`) and written as `WP_AUTO_UPDATE_PLUGINS`.
+- **Automatic theme updates**: saved as `wp_auto_update_themes` (`true` or `false`) and written as `WP_AUTO_UPDATE_THEMES`.
+- **Lock update preferences**: saved as `wp_auto_update_lock` (`yes` or `no`). When on, users can't change the automatic update preferences of any of their sites, or switch auto-updates on or off for a single plugin or theme. Manual updates from the Updates tab keep working.
+
+For manual updates only, set core to *Off* and leave plugins and themes off.
+
+With the defaults (minor core releases, plugins and themes off) nothing is written and new sites behave as before. Sites that already exist, cloned sites and sites found by a scan keep the settings they have.
+
+The lock covers the panel and its API. A user who can edit files can still change the constants in `wp-config.php` by hand.
+
+The four keys are stored in `/etc/openpanel/openpanel/conf/openpanel.config` and are read when the OpenPanel service starts.
 
 ### WordPress profiles
 

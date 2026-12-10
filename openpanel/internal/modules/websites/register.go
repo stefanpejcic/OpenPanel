@@ -17,6 +17,9 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /sites/scan", requireLogin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handleSitesScan(a, w, r)
 	})))
+	mux.Handle("POST /sites/scan/add", requireLogin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		handleSitesScanAdd(a, w, r)
+	})))
 	mux.Handle("POST /sites/detach", requireLogin(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handleSitesDetach(a, w, r)
 	})))

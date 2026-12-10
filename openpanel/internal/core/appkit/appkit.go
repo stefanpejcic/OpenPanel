@@ -126,10 +126,10 @@ func LookupDomainByID(ctx context.Context, a *appctx.App, domainID string) (Doma
 	return d, true, nil
 }
 
-// CountUserWebsites counts the user's sites, capped at 1000
+// CountUserWebsites counts the user's sites that use up the plan limit, capped at 1000
 func CountUserWebsites(a *appctx.App, userID int) (int, error) {
 	rows, err := a.DB.Query(
-		"SELECT site_name FROM sites WHERE domain_id IN (SELECT domain_id FROM domains WHERE user_id = ?) LIMIT 1000", userID)
+		"SELECT site_name FROM sites WHERE "+appctx.SitesCountedSQL+" AND domain_id IN (SELECT domain_id FROM domains WHERE user_id = ?) LIMIT 1000", userID)
 	if err != nil {
 		return 0, err
 	}
