@@ -1,4 +1,5 @@
 import Link from "@docusaurus/Link";
+import { useLatestVersion } from "@docusaurus/plugin-content-docs/client";
 import clsx from "clsx";
 import React from "react";
 import { openFigma } from "../utils/open-figma";
@@ -39,6 +40,7 @@ export const DocRefineLogo = ({ className }: Props) => {
                     OpenPanel
                 </span>
             </Link>
+            <VersionTag />
             <span
                 className={clsx(
                     "block",
@@ -59,6 +61,30 @@ export const DocRefineLogo = ({ className }: Props) => {
                 </span>
             </Link>
         </div>
+    );
+};
+
+// latest released version, read from the docs `current` label in docusaurus.config.js
+// (the release commit bumps it), linked to that version's changelog
+const VersionTag = () => {
+    const { label } = useLatestVersion();
+    if (!/^\d+(\.\d+)+$/.test(label)) return null;
+    return (
+        <Link
+            to={`/docs/changelog/${label}/`}
+            title={`OpenPanel ${label} changelog`}
+            className={clsx(
+                "no-underline hover:no-underline",
+                "rounded-full border border-solid",
+                "border-gray-300 dark:border-gray-700",
+                "px-2 py-[1px] text-[11px] leading-[16px] font-medium",
+                "text-gray-500 dark:text-gray-400",
+                "hover:text-gray-1000 dark:hover:text-gray-0 hover:border-gray-500",
+                "transition-colors",
+            )}
+        >
+            v{label}
+        </Link>
     );
 };
 
