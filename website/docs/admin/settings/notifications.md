@@ -143,9 +143,21 @@ Receive notifications when specific server-level actions are detected:
 * **OpenAdmin login from new IP:** Triggered when the OpenAdmin panel is accessed from an unrecognized IP address.
 * **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. The IP can be whitelisted in the SSH Allowlist section below.
 * **New update available:** Triggered when a new version of OpenPanel is available for update.
+* **Blocked outgoing mail on port 25:** Only checked while **Security > Firewall > Block outgoing mail on port 25** is on. Fires when an account tried to connect straight to other mail servers, which is how malware on a hacked website sends spam. The notification lists each account with the number of blocked attempts, and every detection is also written to `/var/log/openpanel/admin/smtp_block.log`. See [Blocked outgoing mail](/docs/opencli/sentinel/#blocked-outgoing-mail).
 
 ![Server actions section with toggles for reboot, OOM, DNS and other server events](/img/openadmin-screenshots/settings/notifications-server.png#gh-light-mode-only)
 ![Server actions section with toggles for reboot, OOM, DNS and other server events](/img/openadmin-screenshots/settings/notifications-server_dark.png#gh-dark-mode-only)
+
+---
+
+## Mail queue
+
+Receive a notification when too many emails are waiting to be sent. A sudden big queue usually means a stolen mailbox password or a website form abused by spammers.
+
+* **Emails waiting:** the number of queued emails that triggers the notification, 500 by default. Set it lower on a small server. `0` turns the check off.
+* **Hold the top sender's mail:** on by default. When one account on this server has sent at least half of that number, its queued emails are put on hold until you release or delete them in **Emails > Email queue**.
+
+See [Mail queue](/docs/opencli/sentinel/#mail-queue) for what the check does.
 
 ---
 
