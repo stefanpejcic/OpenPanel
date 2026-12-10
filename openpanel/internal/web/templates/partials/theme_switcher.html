@@ -1,53 +1,53 @@
 {{define "themeswitcher"}}            <div role="group">
-                <span role="menuitem" class="flex justify-between group/DropdownMenuItem relative select-none items-center rounded-md py-1.5 pl-2 pr-1 outline-none transition-colors data-[state=checked]:font-semibold sm:text-sm text-gray-900 dark:text-gray-50">
-                    <span>{{.T.Get "Theme"}}:</span>
-                    <button id="theme-toggle" type="button" class="text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-md text-sm p-2.5 cursor-pointer">
-                        <i class="ri-moon-fill hidden text-xl leading-none" id="theme-toggle-dark-icon" aria-hidden="true"></i>
-                        <i class="ri-sun-fill hidden text-xl leading-none" id="theme-toggle-light-icon" aria-hidden="true"></i>
-                    </button>
-                </span>
+                <div class="flex items-center justify-between gap-3 rounded-md py-1.5 pl-2 pr-1 sm:text-sm text-gray-900 dark:text-gray-50">
+                    <span id="theme-label">{{.T.Get "Theme"}}</span>
+                    <div id="theme-modes" role="radiogroup" aria-labelledby="theme-label" class="inline-flex gap-0.5 rounded-md bg-gray-100 p-0.5 ring-1 ring-gray-200 ring-inset dark:bg-gray-900 dark:ring-gray-800"><button type="button" role="radio" data-theme="light" aria-checked="false" tabindex="-1" aria-label="{{.T.Get "Light"}}" title="{{.T.Get "Light"}}" class="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:text-gray-900 aria-checked:bg-white aria-checked:text-gray-900 aria-checked:shadow-xs aria-checked:ring-1 aria-checked:ring-gray-200 dark:text-gray-500 dark:hover:text-gray-50 dark:aria-checked:bg-gray-950 dark:aria-checked:text-gray-50 dark:aria-checked:ring-gray-800 outline outline-0 outline-offset-1 outline-blue-500 focus-visible:outline-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4"><path d="M12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18ZM12 16C14.2091 16 16 14.2091 16 12C16 9.79086 14.2091 8 12 8C9.79086 8 8 9.79086 8 12C8 14.2091 9.79086 16 12 16ZM11 1H13V4H11V1ZM11 20H13V23H11V20ZM3.51472 4.92893L4.92893 3.51472L7.05025 5.63604L5.63604 7.05025L3.51472 4.92893ZM16.9497 18.364L18.364 16.9497L20.4853 19.0711L19.0711 20.4853L16.9497 18.364ZM19.0711 3.51472L20.4853 4.92893L18.364 7.05025L16.9497 5.63604L19.0711 3.51472ZM5.63604 16.9497L7.05025 18.364L4.92893 20.4853L3.51472 19.0711L5.63604 16.9497ZM23 11V13H20V11H23ZM4 11V13H1V11H4Z"/></svg></button><button type="button" role="radio" data-theme="dark" aria-checked="false" tabindex="-1" aria-label="{{.T.Get "Dark"}}" title="{{.T.Get "Dark"}}" class="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:text-gray-900 aria-checked:bg-white aria-checked:text-gray-900 aria-checked:shadow-xs aria-checked:ring-1 aria-checked:ring-gray-200 dark:text-gray-500 dark:hover:text-gray-50 dark:aria-checked:bg-gray-950 dark:aria-checked:text-gray-50 dark:aria-checked:ring-gray-800 outline outline-0 outline-offset-1 outline-blue-500 focus-visible:outline-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4"><path d="M10 7C10 10.866 13.134 14 17 14C18.9584 14 20.729 13.1957 21.9995 11.8995C22 11.933 22 11.9665 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C12.0335 2 12.067 2 12.1005 2.00049C10.8043 3.27098 10 5.04157 10 7ZM4 12C4 16.4183 7.58172 20 12 20C15.0583 20 17.7158 18.2839 19.062 15.7621C18.3945 15.9187 17.7035 16 17 16C12.0294 16 8 11.9706 8 7C8 6.29648 8.08133 5.60547 8.2379 4.938C5.71611 6.28423 4 8.9417 4 12Z"/></svg></button><button type="button" role="radio" data-theme="split" aria-checked="false" tabindex="-1" aria-label="{{.T.Get "Split: dark sidebar, light content"}}" title="{{.T.Get "Split: dark sidebar, light content"}}" class="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded text-gray-500 transition-colors hover:text-gray-900 aria-checked:bg-white aria-checked:text-gray-900 aria-checked:shadow-xs aria-checked:ring-1 aria-checked:ring-gray-200 dark:text-gray-500 dark:hover:text-gray-50 dark:aria-checked:bg-gray-950 dark:aria-checked:text-gray-50 dark:aria-checked:ring-gray-800 outline outline-0 outline-offset-1 outline-blue-500 focus-visible:outline-2"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="size-4" fill-rule="evenodd"><path d="M21 3C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H21ZM20 5H10V19H20V5Z"/></svg></button></div>
+                </div>
             </div>
 
             <div role="separator" aria-orientation="horizontal" class="-mx-1 my-1 h-px border-t border-gray-200 dark:border-gray-800"></div>
 
-
-
 <script>
-var themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
-var themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
-
-if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-    themeToggleLightIcon.classList.remove('hidden');
-} else {
-    themeToggleDarkIcon.classList.remove('hidden');
-}
-
-var themeToggleBtn = document.getElementById('theme-toggle');
-
-themeToggleBtn.addEventListener('click', function() {
-
-    themeToggleDarkIcon.classList.toggle('hidden');
-    themeToggleLightIcon.classList.toggle('hidden');
-
-    if (localStorage.getItem('color-theme')) {
-        if (localStorage.getItem('color-theme') === 'light') {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('color-theme', 'dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('color-theme', 'light');
-        }
-
-    } else {
-        if (document.documentElement.classList.contains('dark')) {
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('color-theme', 'light');
-        } else {
-            document.documentElement.classList.add('dark');
-            localStorage.setItem('color-theme', 'dark');
-        }
-    }
-
-});
+// theme picker in the user menu: light, dark, or split (dark sidebar, light content)
+(function () {
+    const group = document.getElementById('theme-modes');
+    if (!group) return;
+    const root = document.documentElement;
+    const sidebar = document.getElementById('sidebar');
+    const btns = Array.from(group.querySelectorAll('[data-theme]'));
+    const current = () => root.classList.contains('dark') ? 'dark' : root.classList.contains('theme-split') ? 'split' : 'light';
+    const sync = () => {
+        const mode = current();
+        btns.forEach(b => {
+            const on = b.dataset.theme === mode;
+            b.setAttribute('aria-checked', String(on));
+            b.tabIndex = on ? 0 : -1;
+        });
+    };
+    // transitions pause for a frame so colors don't animate on the flip
+    const set = mode => {
+        const pause = document.createElement('style');
+        pause.textContent = '*,*::before,*::after{transition:none!important}';
+        document.head.appendChild(pause);
+        root.classList.toggle('dark', mode === 'dark');
+        root.classList.toggle('theme-split', mode === 'split');
+        if (sidebar) sidebar.classList.toggle('dark', mode === 'split');
+        localStorage.setItem('color-theme', mode);
+        sync();
+        window.getComputedStyle(pause).opacity;
+        requestAnimationFrame(() => pause.remove());
+    };
+    btns.forEach(b => b.addEventListener('click', () => set(b.dataset.theme)));
+    // arrow keys move between the three like any radio group
+    group.addEventListener('keydown', e => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const next = btns[(btns.findIndex(b => b.dataset.theme === current()) + step + btns.length) % btns.length];
+        set(next.dataset.theme);
+        next.focus();
+    });
+    sync();
+})();
 </script>
 {{end}}

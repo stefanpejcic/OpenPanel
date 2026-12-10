@@ -20,13 +20,13 @@
     <!-- logout is POST only, turn every /logout link into a form submit -->
     <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="/logout"]');if(!a)return;e.preventDefault();var f=document.createElement('form');f.method='post';f.action='/logout';var i=document.createElement('input');i.type='hidden';i.name='csrf_token';i.value=csrf_token;f.appendChild(i);document.body.appendChild(f);f.submit();});</script>
 
-    <!-- DARK MODE -->
-    <script>if(localStorage.getItem('color-theme')==='dark'||(!('color-theme' in localStorage)&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}</script>
+    <!-- THEME: light, dark or split (dark sidebar, light content), no saved pick follows the system -->
+    <script>(function(){var t=localStorage.getItem('color-theme'),c=document.documentElement.classList;if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){c.add('dark');c.remove('theme-split');}else{c.remove('dark');c.toggle('theme-split',t==='split');}})();</script>
 
     <!-- SIDEBAR CLOSE / OPEN -->
     <style>[x-cloak] { display: none !important;}</style>
     <!-- with both logos set only the one for the current mode shows -->
-    <style>html:not(.dark) .op-logo-dark,html.dark .op-logo-light{display:none!important}</style>
+    <style>.op-logo-dark:not(.dark .op-logo-dark),.dark .op-logo-light{display:none!important}</style>
     <style>@media (max-width:639px){#toast-container{left:50%;bottom:1rem;transform:translateX(-50%);width:calc(100% - 2rem);max-width:28rem}}</style>
     <script>(function(){const sidebarState=sessionStorage.getItem('sidebarOpen');const isMobile=window.innerWidth<768;let isOpen=sidebarState===null?!isMobile:sidebarState==='true';if(isOpen){document.documentElement.classList.add('sidebar-open');}else{document.documentElement.classList.remove('sidebar-open');}})();</script>
     <style>@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('{{static "vendor/fonts/inter/inter-700-latin.woff2"}}') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
@@ -403,6 +403,8 @@ document.addEventListener('submit', (e) => {
 
         <div class="relative h-svh max-w-[16rem] bg-transparent transition-[width] duration-150 ease-in-out will-change-transform group-data-[collapsible=true]:w-0"></div>
         <div id="sidebar" class="fixed inset-y-0 z-50 h-svh max-w-[16rem] transition-[left,right,width] duration-150 ease-in-out will-change-transform md:flex left-0 group-data-[collapsible=true]:left-[calc(16rem*-1)] bg-white dark:bg-gray-950 border-r border-gray-200 dark:border-gray-800">
+            <!-- split theme darkens just the sidebar, the dark: classes in here work off the nearest .dark -->
+            <script>if(document.documentElement.classList.contains('theme-split'))document.getElementById('sidebar').classList.add('dark');</script>
 
             <div data-sidebar="sidebar" class="flex h-full w-full flex-col" style="max-width: 16em;">
 
