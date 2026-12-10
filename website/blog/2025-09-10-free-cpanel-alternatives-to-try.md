@@ -4,7 +4,6 @@ description: Explore the best free cPanel alternatives in 2026 for efficient, co
 slug: free-cpanel-alternatives-to-try
 authors: stefanpejcic
 tags: [OpenPanel, comparison, cPanel, hosting, alternative]
-image: https://openpanel.com/img/blog/free-cpanel-alternatives-to-try.png
 hide_table_of_contents: true
 ---
 

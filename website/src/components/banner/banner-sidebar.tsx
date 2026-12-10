@@ -75,8 +75,6 @@ export const BannerSidebar = ({ shouldShowBanner }) => {
 
             <Link
                 to={"https://openpanel.com/trial?ref=banner-sidebar"}
-                target="_blank"
-                rel="noopener noreferrer"
                 className={clsx(
                     "-mt-3",
                     "text-sm",

@@ -4,13 +4,13 @@ sidebar_position: 2
 
 # Firewall
 
-OpenPanel supports [Sentinel Firewall](https://sentinelfirewall.org/) - a fork of the *ConfigServer Security and Firewall* (CSF).
+OpenPanel supports [Sentinel Firewall](https://sentinelfirewall.github.io/website/) - a fork of the *ConfigServer Security and Firewall* (CSF).
 
 ## CSF
 
 Firewall (CSF) UI is displayed on **OpenAdmin > Firewall**.
 
-For instructions on how to use the CSF UI, please refer to [Sentinel Firewall official documentation](https://sentinelfirewall.org/docs/usage/introduction/).
+For instructions on how to use the CSF UI, please refer to [Sentinel Firewall official documentation](https://sentinelfirewall.github.io/website/docs/usage/introduction/).
 
 ![csf firewall](/img/admin/firewall_csf.png)
 

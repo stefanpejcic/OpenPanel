@@ -4,7 +4,6 @@ description: Keep Your Data Under Your Control - Why Self-Hosting with OpenPanel
 slug: selfhosting-with-openpanel
 authors: stefanpejcic
 tags: [OpenPanel, selfhosting, install]
-image: https://openpanel.com/img/blog/selfhosting-with-openpanel.png
 hide_table_of_contents: true
 ---
 

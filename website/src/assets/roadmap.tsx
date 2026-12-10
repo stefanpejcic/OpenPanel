@@ -43,4 +43,8 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         title: "Git: connect GitLab and Bitbucket accounts and pick repositories from a list, like GitHub",
         link: "https://github.com/stefanpejcic/OpenPanel/discussions/1389",
     },
+    {
+        icon: <ComponentsIcon />,
+        title: "Plugin marketplace for OpenPanel",
+    },
 ];

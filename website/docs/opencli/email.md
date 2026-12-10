@@ -1310,7 +1310,7 @@ To setup DKIM:
 opencli email-setup config dkim [ ARGUMENTS... ]
 ```
 
-With `domain <domain>`, the key is made for that domain only. When this server hosts the domain's DNS zone and the zone has no `mail._domainkey` record yet, the record is added to the zone and the zone is reloaded:
+With `domain <domain>`, the key is made for that domain only. When this server hosts the domain's DNS zone and the zone has no `mail._domainkey` record yet, the record is added to the zone, the zone serial is raised so secondary DNS servers pick it up, and the zone is reloaded:
 
 ```bash
 opencli email-setup config dkim domain example.com
@@ -1351,7 +1351,7 @@ opencli email-server dkim
 
 Domains that already have a key are left alone. For a domain whose DNS zone is on this server, the `mail._domainkey` record is added to the zone the same way as above. The new keys are loaded with one restart of opendkim at the end. The mailserver has to be running.
 
-`opencli email-server install` runs this in the background, and so does the update to 2.0.33.
+`opencli email-server install` runs this in the background, and so does the update to 2.0.34.
 
 <details>
   <summary>Example output</summary>

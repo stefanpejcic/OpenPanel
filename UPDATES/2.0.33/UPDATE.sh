@@ -385,14 +385,23 @@ else
     echo "opencli has no email-sni command yet, mail.<domain> certificates are set up by the cron job once it's updated."
 fi
 
-# DKIM keys for domains that have none, like the ones added before the mailserver was installed (#1453)
-if [ -f /usr/local/mail/openmail/compose.yml ] && [ "$(podman inspect -f '{{.State.Status}}' openadmin_mailserver 2>/dev/null)" = "running" ]; then
-    if opencli email-server 2>/dev/null | grep -q "email-server dkim"; then
-        # a key takes a second or two per domain and opendkim restarts once at the end, so it runs on its own
-        mkdir -p /var/log/openpanel/admin
-        nohup opencli email-server dkim >/var/log/openpanel/admin/email-dkim.log 2>&1 </dev/null &
-        echo "Generating DKIM keys for domains that have none in the background, see /var/log/openpanel/admin/email-dkim.log"
-    else
-        echo "opencli has no email-server dkim command yet, run it after opencli is updated to generate the missing DKIM keys."
-    fi
+# Firewall: csf's allow and deny lists only sat on INPUT, published container ports are DNATed and pass through FORWARD, so an IP that
+# lfd or csf -d blocked could still reach mail, FTP, DNS, the panel and phpMyAdmin (#1466). csfpost.sh now sends that traffic through
+# csf's LOCALINPUT chain first, and the rule is added right away so no csf restart is needed.
+CSFPOST=/usr/local/csf/bin/csfpost.sh
+if [ -f "$CSFPOST" ] && grep -q "podman+" "$CSFPOST" && ! grep -q "FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT" "$CSFPOST"; then
+    echo "Applying csf allow and deny lists to published container ports..."
+    cat >> "$CSFPOST" <<'EOF'
+# csf only hooks its allow and deny lists into INPUT, published container ports are DNATed and pass through FORWARD,
+# so an IP lfd blocked could still reach mail, FTP, DNS, the panel and phpMyAdmin (#1466). Has to stay above the ACCEPT rules.
+for ipt in iptables ip6tables; do
+  $ipt -S LOCALINPUT >/dev/null 2>&1 || continue
+  while $ipt -D FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null; do :; done
+  $ipt -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
+done
+EOF
+    for ipt in iptables ip6tables; do
+        $ipt -S LOCALINPUT >/dev/null 2>&1 || continue
+        $ipt -C FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null || $ipt -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
+    done
 fi

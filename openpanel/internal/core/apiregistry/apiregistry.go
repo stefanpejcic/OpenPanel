@@ -61,3 +61,9 @@ func Handle(mux *http.ServeMux, a *appctx.App, featureName, pattern string, h ht
 	Add(pattern)
 	mux.Handle(pattern, auth.RequireAPI(a, featureName)(h))
 }
+
+// HandleAny is Handle for a route that any one of featureNames opens
+func HandleAny(mux *http.ServeMux, a *appctx.App, featureNames []string, pattern string, h http.HandlerFunc) {
+	Add(pattern)
+	mux.Handle(pattern, auth.RequireAPIAny(a, featureNames...)(h))
+}

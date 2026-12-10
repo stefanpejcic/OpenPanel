@@ -51,12 +51,18 @@ func domainWAFRow(domain string, detected map[string][]string) DomainWAFRow {
 	return row
 }
 
-// setWAFForDomains sets SecRuleEngine on every given domain conf with a single caddy reload at the end, monitor-only domains included; returns how many files changed and which failed
-func setWAFForDomains(ctx context.Context, domains []string, enabled bool) (changed int, failed []string, err error) {
+// setWAFForDomains turns the firewall on or off for the given domains, monitor-only domains included; returns how many files changed and which failed
+func setWAFForDomains(ctx context.Context, domains []string, enabled bool) (int, []string, error) {
 	to := "Off"
 	if enabled {
 		to = "On"
 	}
+	changed, failed, err := setEngineForDomains(ctx, domains, to)
+	return len(changed), failed, err
+}
+
+// setEngineForDomains sets SecRuleEngine on every given domain conf with a single caddy reload at the end; returns the domains that changed and the ones whose conf could not be read or written
+func setEngineForDomains(ctx context.Context, domains []string, to string) (changed, failed []string, err error) {
 	olds := map[string][]byte{}
 	for _, d := range domains {
 		path := domainConfigPath(d)
@@ -74,9 +80,9 @@ func setWAFForDomains(ctx context.Context, domains []string, enabled bool) (chan
 			continue
 		}
 		olds[path] = content
-		changed++
+		changed = append(changed, d)
 	}
-	if changed > 0 {
+	if len(changed) > 0 {
 		if err = reloadCaddy(ctx); err != nil {
 			// caddy rejected something, put every file back so the shared config still loads
 			for p, c := range olds {

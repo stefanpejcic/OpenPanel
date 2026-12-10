@@ -1,7 +1,5 @@
 # Refund Policy
 
-Effective Date: June 2026
-
 ## Overview
 
 OpenPanel LLC ("Company," "we," "us") offers commercial hosting panel licenses sold through our website at openpanel.com and billed via WHMCS. This Refund Policy governs all purchases of monthly and annual license subscriptions. By purchasing a license, you agree to the terms set forth below.

@@ -127,6 +127,7 @@ type DeliverabilityCheck struct {
 	Domain   string            `json:"domain"`
 	ServerIP string            `json:"server_ip"`
 	OK       bool              `json:"ok"`
+	MX       DeliverabilityRec `json:"mx"`
 	DKIM     DeliverabilityRec `json:"dkim"`
 	SPF      DeliverabilityRec `json:"spf"`
 	DMARC    DeliverabilityRec `json:"dmarc"`
@@ -150,6 +151,20 @@ func strPtr(s string, ok bool) *string {
 	return &s
 }
 
+// dkimStatusFor is "unverified" when DNS has a record but the server has no key to compare it with, that's not a mismatch
+func dkimStatusFor(current string, currentOK bool, expected string, expectedOK bool) string {
+	switch {
+	case !currentOK:
+		return "missing"
+	case !expectedOK:
+		return "unverified"
+	case strings.TrimSpace(current) == strings.TrimSpace(expected):
+		return "ok"
+	default:
+		return "mismatch"
+	}
+}
+
 // checkDomainDeliverability compares the domain's live DKIM/SPF/DMARC DNS records against the expected values and reports a status for each
 func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serverIP string) DeliverabilityCheck {
 	dkimExpected, dkimExpectedOK, dkimNoKey := readDKIMExpectedRecord(ctx, domain)
@@ -160,12 +175,7 @@ func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serve
 		dkimCurrent = dkimTXT[0]
 	}
 
-	dkimStatus := "missing"
-	if dkimCurrentOK && dkimExpectedOK && strings.TrimSpace(dkimCurrent) == strings.TrimSpace(dkimExpected) {
-		dkimStatus = "ok"
-	} else if dkimCurrentOK {
-		dkimStatus = "mismatch"
-	}
+	dkimStatus := dkimStatusFor(dkimCurrent, dkimCurrentOK, dkimExpected, dkimExpectedOK)
 
 	spfRecords := queryTXTRecords(domain)
 	var spfCurrent string
@@ -208,6 +218,7 @@ func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serve
 		DKIM:  DeliverabilityRec{Type: "TXT", Name: "mail._domainkey." + domain, Status: dkimStatus, Current: strPtr(dkimCurrent, dkimCurrentOK), Expected: strPtr(dkimExpected, dkimExpectedOK)},
 		SPF:   DeliverabilityRec{Type: "TXT", Name: domain, Status: spfStatus, Current: strPtr(spfCurrent, spfCurrentOK), Expected: strPtr(spfExpected, true)},
 		DMARC: DeliverabilityRec{Type: "TXT", Name: "_dmarc." + domain, Status: dmarcStatus, Current: strPtr(dmarcCurrent, dmarcCurrentOK), Expected: strPtr(dmarcExpected, true)},
+		MX:    checkMX(ctx, a, domain, serverIP),
 	}
 }
 

@@ -51,3 +51,24 @@ func TestReadDKIMExpectedRecordRejectsPaths(t *testing.T) {
 		}
 	}
 }
+
+func TestDKIMStatusFor(t *testing.T) {
+	cases := []struct {
+		cur   string
+		curOK bool
+		exp   string
+		expOK bool
+		want  string
+	}{
+		{"", false, "v=DKIM1; p=A", true, "missing"},
+		{"", false, "", false, "missing"},
+		{"v=DKIM1; p=A", true, "", false, "unverified"},
+		{"v=DKIM1; p=A", true, "v=DKIM1; p=A ", true, "ok"},
+		{"v=DKIM1; p=A", true, "v=DKIM1; p=B", true, "mismatch"},
+	}
+	for _, c := range cases {
+		if got := dkimStatusFor(c.cur, c.curOK, c.exp, c.expOK); got != c.want {
+			t.Errorf("dkimStatusFor(%q,%v,%q,%v) = %q, want %q", c.cur, c.curOK, c.exp, c.expOK, got, c.want)
+		}
+	}
+}

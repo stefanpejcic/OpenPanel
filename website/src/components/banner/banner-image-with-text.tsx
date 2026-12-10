@@ -107,8 +107,6 @@ export const BannerImageWithText: FC<Props> = ({
                     buttonClassname={clsx("!px-4", "!py-2")}
                     href={button.href}
                     onClick={button.onClick}
-                    target="_blank"
-                    rel="noopener noreferrer"
                 >
                     <div
                         className={clsx(

@@ -4,7 +4,6 @@ description: "Cloudflare only protects you if attackers can't reach your server 
 slug: cloudflare-origin-ip-leak
 authors: stefanpejcic
 tags: [Cloudflare, Security, DDoS, Firewall, Caddy, Nginx, cPanel, Tutorial]
-image: https://openpanel.com/img/blog/cloudflare_origin_ip_cover.png
 hide_table_of_contents: false
 ---
 

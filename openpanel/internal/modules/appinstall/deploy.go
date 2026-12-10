@@ -38,9 +38,9 @@ var deployServiceRE = regexp.MustCompile(`^[a-z][a-z0-9]{1,30}$`)
 
 // RegisterDeployAPI wires the deploy routes, mux is kept so the installer runs behind its own feature gate
 func RegisterDeployAPI(mux *http.ServeMux, a *appctx.App) {
-	apiregistry.Handle(mux, a, "pm2", "POST /api/deploy/detect", func(w http.ResponseWriter, r *http.Request) { apiDeployDetect(w, r) })
-	apiregistry.Handle(mux, a, "pm2", "POST /api/deploy", func(w http.ResponseWriter, r *http.Request) { apiDeploy(a, mux, w, r) })
-	apiregistry.Handle(mux, a, "pm2", "GET /api/deploy/status", func(w http.ResponseWriter, r *http.Request) { apiDeployStatus(a, w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "POST /api/deploy/detect", func(w http.ResponseWriter, r *http.Request) { apiDeployDetect(w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "POST /api/deploy", func(w http.ResponseWriter, r *http.Request) { apiDeploy(a, mux, w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "GET /api/deploy/status", func(w http.ResponseWriter, r *http.Request) { apiDeployStatus(a, w, r) })
 }
 
 func writeDeployJSON(w http.ResponseWriter, status int, v any) {
@@ -396,16 +396,14 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 		writeDeployJSON(w, http.StatusBadRequest, map[string]string{"error": "port is required when app_type and start_cmd are both given."})
 		return
 	}
-	// the install runs under the runtime's own feature, so a token without it is refused before anything is written
-	if tok, isToken := auth.MCPTokenInfo(r); isToken {
-		if msg, hint := auth.MCPScopeBlock(tok.Scope, plan.AppType, r); msg != "" {
-			writeDeployJSON(w, http.StatusForbidden, map[string]any{
-				"error": msg + ", which deploying a " + plan.AppType + " app needs on top of 'pm2'",
-				"hint":  hint,
-				"plan":  plan,
-			})
-			return
-		}
+	// the install runs under the runtime's own feature, so an account or token without it is refused before anything is written
+	if msg, hint := auth.FeatureBlock(a, r, plan.AppType); msg != "" {
+		writeDeployJSON(w, http.StatusForbidden, map[string]any{
+			"error": msg + ", which deploying a " + plan.AppType + " app needs",
+			"hint":  hint,
+			"plan":  plan,
+		})
+		return
 	}
 
 	form := url.Values{
@@ -475,6 +473,10 @@ func apiDeployStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	kind, ok := kindsByAppType[strings.ToLower(siteType)]
 	if !ok {
 		writeDeployJSON(w, http.StatusNotFound, map[string]string{"error": site + " is a " + siteType + " site, not a deployed app."})
+		return
+	}
+	if msg, hint := auth.FeatureBlock(a, r, kind.AppType); msg != "" {
+		writeDeployJSON(w, http.StatusForbidden, map[string]string{"error": msg, "hint": hint})
 		return
 	}
 	_, userContext, _ := injectedContext(a, r)
