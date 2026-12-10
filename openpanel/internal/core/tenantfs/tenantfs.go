@@ -347,11 +347,29 @@ func WalkDir(p string, fn fs.WalkDirFunc) error {
 	})
 }
 
+// census counts the hard links under p, so the recursive ops below can skip a file also linked from outside it
+func census(p string) paths.LinkCensus {
+	links := paths.LinkCensus{}
+	_ = WalkDir(p, func(_ string, d fs.DirEntry, err error) error {
+		if err == nil && d.Type().IsRegular() {
+			if fi, ierr := d.Info(); ierr == nil {
+				links.Add(fi)
+			}
+		}
+		return nil
+	})
+	return links
+}
+
 // ChownR is chown -R uid:gid p without following symlinks
 func ChownR(p string, uid, gid int) error {
-	return WalkDir(p, func(q string, _ fs.DirEntry, err error) error {
+	links := census(p)
+	return WalkDir(p, func(q string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil //nolint:nilerr // best-effort like chown -R, keep going
+		}
+		if fi, ierr := d.Info(); ierr == nil && links.LinkedOutside(fi) {
+			return nil
 		}
 		_ = Lchown(q, uid, gid)
 		return nil
@@ -360,11 +378,15 @@ func ChownR(p string, uid, gid int) error {
 
 // ChmodR is chmod -R mode p, symlinks are skipped
 func ChmodR(p string, mode os.FileMode) error {
+	links := census(p)
 	return WalkDir(p, func(q string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil //nolint:nilerr // best-effort like chmod -R, keep going
 		}
 		if d.Type()&fs.ModeSymlink != 0 {
+			return nil
+		}
+		if fi, ierr := d.Info(); ierr == nil && links.LinkedOutside(fi) {
 			return nil
 		}
 		return Chmod(q, mode)

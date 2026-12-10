@@ -172,9 +172,13 @@ func (u *UserRoot) createTemp(name string, perm os.FileMode) (string, *os.File, 
 
 // ChownTree lchowns name and everything under it without following symlinks
 func ChownTree(root *os.Root, name string, uid int) error {
-	return fs.WalkDir(root.FS(), name, func(p string, _ fs.DirEntry, err error) error {
+	links := CensusTree(root.FS(), name)
+	return fs.WalkDir(root.FS(), name, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil //nolint:nilerr // best-effort, keep chowning the rest
+		}
+		if fi, ierr := d.Info(); ierr == nil && links.LinkedOutside(fi) {
+			return nil
 		}
 		_ = root.Lchown(p, uid, uid)
 		return nil

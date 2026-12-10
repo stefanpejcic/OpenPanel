@@ -359,3 +359,26 @@ func TestDotDotUnderHomeIsRefused(t *testing.T) {
 		t.Fatalf("victim file changed: %q", got)
 	}
 }
+
+func TestChmodRSkipsFilesLinkedFromOutside(t *testing.T) {
+	dir := t.TempDir()
+	tree := filepath.Join(dir, "tree")
+	os.MkdirAll(tree, 0o755)
+	outside := filepath.Join(dir, "shadow")
+	os.WriteFile(outside, []byte("x"), 0o600)
+	if err := os.Link(outside, filepath.Join(tree, "out")); err != nil {
+		t.Skip("no hard links here:", err)
+	}
+	os.WriteFile(filepath.Join(tree, "a"), []byte("x"), 0o600)
+	os.Link(filepath.Join(tree, "a"), filepath.Join(tree, "b"))
+
+	if err := ChmodR(tree, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if fi, _ := os.Stat(outside); fi.Mode().Perm() != 0o600 {
+		t.Fatalf("file outside the tree went to %v through its hard link", fi.Mode().Perm())
+	}
+	if fi, _ := os.Stat(filepath.Join(tree, "a")); fi.Mode().Perm() != 0o755 {
+		t.Fatalf("links inside the tree should still change, got %v", fi.Mode().Perm())
+	}
+}

@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"syscall"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
@@ -316,8 +317,17 @@ func permissionsError(permissions string) string {
 // chmodPath applies mode to rel, and when recursive is set and rel is a directory, dirMode to it and every folder under it and mode to the files; symlinks inside are skipped rather than followed
 func chmodPath(root *paths.UserRoot, rel string, mode, dirMode os.FileMode, recursive bool) error {
 	if !recursive {
+		fi, err := root.Lstat(rel)
+		if err != nil {
+			return err
+		}
+		// a hard link to a file the account doesn't own could be one to a host file
+		if owner, ok := rootOwner(root); !ok || paths.ForeignHardLink(fi, owner) {
+			return errForeignHardLink
+		}
 		return root.Chmod(rel, mode)
 	}
+	links := paths.CensusTree(root.FS(), rel)
 	return fs.WalkDir(root.FS(), rel, func(itemPath string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -325,11 +335,29 @@ func chmodPath(root *paths.UserRoot, rel string, mode, dirMode os.FileMode, recu
 		if d.Type()&fs.ModeSymlink != 0 {
 			return nil
 		}
+		if fi, ierr := d.Info(); ierr == nil && links.LinkedOutside(fi) {
+			return nil
+		}
 		if d.IsDir() {
 			return root.Chmod(itemPath, dirMode)
 		}
 		return root.Chmod(itemPath, mode)
 	})
+}
+
+var errForeignHardLink = errors.New("this file is a hard link to a file you don't own")
+
+// rootOwner is the uid owning the account's HOME/HTML dir, which is the account's own
+func rootOwner(root *paths.UserRoot) (uint32, bool) {
+	fi, err := root.Stat(".")
+	if err != nil {
+		return 0, false
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return 0, false
+	}
+	return st.Uid, true
 }
 
 // recursiveModes parses the file mode and the optional folder mode, folders get the file mode when no folder mode is sent

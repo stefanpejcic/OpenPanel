@@ -46,3 +46,23 @@ else
     echo "Failed to download $CONFIG_RAW/openpanel/plugins/plugins.yml"
 fi
 rm -f "$tmp"
+
+# clamav only scans, the panel and opencli do the quarantine, so its /home mount goes read-only; a parser bug in a scanned upload then can't write to every account
+COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
+clamav_home_rw() {
+    awk '/^  [^ #]/{f=($1=="clamav:")} f && /^[ \t]*-[ \t]*\/home\/?:\/home\/?[ \t]*$/{found=1} END{exit !found}' "$COMPOSE"
+}
+if [ -f "$COMPOSE" ] && clamav_home_rw; then
+    cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35"
+    tmp=$(mktemp)
+    if awk '/^  [^ #]/{f=($1=="clamav:")} f && /^[ \t]*-[ \t]*\/home\/?:\/home\/?[ \t]*$/{sub(/\/home\/?:\/home\/?/, "&:ro")} {print}' "$COMPOSE" > "$tmp" && [ -s "$tmp" ]; then
+        cat "$tmp" > "$COMPOSE"
+        echo "ClamAV now mounts /home read-only ($COMPOSE, previous copy in $COMPOSE.bak-2.0.35)."
+        if podman container exists clamav 2>/dev/null; then
+            # --no-deps: without it podman-compose 1.0.6 can remove other services of the stack
+            (cd "$(dirname "$COMPOSE")" && timeout 300 podman-compose up -d --no-deps --force-recreate clamav >/dev/null 2>&1) \
+                || echo "Could not recreate clamav, run: cd /root && podman-compose up -d --no-deps --force-recreate clamav"
+        fi
+    fi
+    rm -f "$tmp"
+fi
