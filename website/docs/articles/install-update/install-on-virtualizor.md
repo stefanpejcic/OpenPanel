@@ -14,3 +14,7 @@ To add OpenPanel to your Virtualizor server as an additional control panel avail
 ```bash
 bash <(curl -sSL https://raw.githubusercontent.com/stefanpejcic/OpenPanel-Virtualizor/refs/heads/main/INSTALL.sh)
 ```
+
+:::warning KVM only
+OpenPanel needs a full virtual machine, so offer it on **KVM** plans. On OpenVZ and LXC containers the installer stops with `Running inside a container is not supported.`
+:::

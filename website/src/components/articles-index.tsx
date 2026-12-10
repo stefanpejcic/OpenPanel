@@ -25,7 +25,7 @@ const POPULAR = [
     ["Update manually", "/docs/articles/install-update/how-to-manually-update-openpanel/"],
 ];
 
-const link = "text-refine-react-light-link dark:text-refine-react-dark-link hover:underline";
+const link = "text-refine-react-light-link dark:text-gray-300 dark:hover:text-gray-0 hover:underline";
 const SHOWN = 4;
 
 // every doc under a sidebar item, nested categories included

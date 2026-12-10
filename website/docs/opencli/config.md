@@ -821,24 +821,26 @@ The `autopatch` option allows Administrator to automatically update OpenPanel to
 
 | Autopatch    | Update to minor version  | Update to major version  |
 | -------- | ------- | ------- |
-| yes | 1.0.2 will be updated to 1.0.3 | 1.0.2 will **NOT** be updated to 2.0.0 |
-| no | 1.0.2 will **NOT** be updated to 1.0.3 | 1.0.2 will **NOT** be updated to 2.0.0 |
+| on | 1.0.2 will be updated to 1.0.3 | 1.0.2 will **NOT** be updated to 2.0.0 |
+| off | 1.0.2 will **NOT** be updated to 1.0.3 | 1.0.2 will **NOT** be updated to 2.0.0 |
 
 ```bash
-autopatch=yes
+autopatch=on
 ```
+
+Values are `on` and `off`; anything else counts as `off`.
 
 ### autoupdate
 
-The `autoupdate` option allows Aministrator to enable or disable automatic updates.
+The `autoupdate` option allows Administrator to enable or disable automatic updates.
 
 | Autoupdate    | Update to minor version  | Update to major version  |
 | -------- | ------- | ------- |
-| yes | 1.0.2 will **NOT** be updated to 1.0.3 | 1.0.2 will be updated to 2.0.0 |
-| no | 1.0.2 will **NOT** be updated to 1.0.3 | 1.0.2 will **NOT** be updated to 2.0.0 |
+| on | 1.0.2 will **NOT** be updated to 1.0.3 | 1.0.2 will be updated to 2.0.0 |
+| off | 1.0.2 will **NOT** be updated to 1.0.3 | 1.0.2 will **NOT** be updated to 2.0.0 |
 
 ```bash
-autoupdate=yes
+autoupdate=on
 ```
 
 

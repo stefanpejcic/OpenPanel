@@ -30,3 +30,8 @@ ansible-playbook -i inventory install-openpanel.yml
 ```
 
 This will automatically install OpenPanel on all machines in your inventory.
+
+:::note AlmaLinux, Rocky Linux and CentOS
+If the running kernel is older than the newest installed one, the installer needs a reboot to load the kernel modules ([#745](https://github.com/stefanpejcic/OpenPanel/issues/745)). It asks whether to reboot, and without a terminal to answer it stops. Update the kernel and reboot before installing, or reboot when it stops and run the install again.
+:::
+
