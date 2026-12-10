@@ -23,7 +23,7 @@ Add at least:
 | `MX` | `example.com` | `mail.example.com` | - |
 | `TXT` | `example.com` | your SPF record | - |
 
-Copy the **SPF, DKIM and DMARC** TXT records from the domain's zone in **OpenPanel → Domains → DNS**, so email keeps working.
+Copy the **SPF, DKIM and DMARC** TXT records from the domain's zone in **OpenPanel → Domains → DNS zone editor**, so email keeps working.
 
 :::warning Mail must not be proxied
 Cloudflare's proxy only handles web traffic. Any hostname used for **email** (`mail.example.com`, the MX target), **FTP** or the **control panel ports** (`2083`, `2087`) must be **DNS only** (grey cloud).
