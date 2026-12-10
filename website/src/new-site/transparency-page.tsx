@@ -124,7 +124,7 @@ const PIPELINE: { title: string; text: string; tag?: string }[] = [
     { title: "Go tests and lint", text: "OpenAdmin and opencli are written in Go. Every push runs the Go tests and the linter, and a change that breaks the build doesn't get in.", tag: "every push" },
     { title: "Public build", text: "Releases are built by GitHub Actions. The workflows and their logs are public, so anyone can see what goes into the image and the binary." },
     { title: "Scanned and checksummed", text: "Images are scanned for vulnerabilities with Trivy on GitHub and again on Docker Hub. The opencli binary ships with SHA256 checksums, and every image has its digest on Docker Hub." },
-    { title: "Beta, tested by us", text: "A new version is first published with a -beta tag. We run the full Playwright suite against it: 698 tests for the user panel and 781 for OpenAdmin.", tag: "-beta" },
+    { title: "Beta, tested by us", text: "A new version is first published with a -beta tag. We run the full Playwright suite against it: 683 tests for the user panel and 623 for OpenAdmin.", tag: "-beta" },
     { title: "Release, tested again", text: "Publishing the release starts a GitHub workflow that installs it on a VPS and runs the Playwright suites against it once more." },
     { title: "Your server updates", text: "At 00:15 every night each server checks Docker Hub for a newer image and, if updates are on, updates itself in steps.", tag: "00:15" },
 ];
@@ -281,7 +281,7 @@ const Update = () => (
 /* ------------------------------------------------------------------ */
 
 const STATS: [string, string][] = [
-    ["1,479", "Playwright tests run on every release"],
+    ["1,306", "Playwright tests run on every release"],
     ["Daily", "install tests on every supported OS"],
     [String(REPOS.reduce((n, g) => n + g.items.length, 0)), "public repositories, one for each part"],
     ["100%", "of the code open to read"],

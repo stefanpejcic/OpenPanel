@@ -598,7 +598,7 @@ const PROCESS: [string, string][] = [
     ["Open code", "Every line is public on GitHub, so anyone can review what runs on your server."],
     ["Public builds", "Images and binaries are built by GitHub Actions with public logs, with SHA256 checksums for opencli."],
     ["Scanned images", "Every image is scanned for vulnerabilities with Trivy on GitHub and again on Docker Hub."],
-    ["Tested before it ships", "1,479 Playwright tests run against every beta and again against the release."],
+    ["Tested before it ships", "1,306 Playwright tests run against every beta and again against the release."],
     ["Private reports, public CVEs", "Vulnerabilities are reported privately on GitHub and CVEs are issued there."],
     ["Independent testing", "Freelance security researchers test OpenPanel all the time and report through the security policy."],
 ];
