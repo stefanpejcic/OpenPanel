@@ -675,6 +675,7 @@ export default function SecurityPage() {
             title="Security | OpenPanel"
             description="Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log."
             activePage="security"
+            closer="Still worried about security?"
         >
             <InnerHero
                 crumb={{ label: "Features", to: "/features/", current: "Security" }}

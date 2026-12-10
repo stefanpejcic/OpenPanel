@@ -871,7 +871,16 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
 const ReadProgress = () => {
     const [p, setP] = useState(0);
     useEffect(() => {
+        // progress through the article (full when its end reaches the bottom of the screen), so the
+        // related posts and the closing section after it don't count; the whole page without one
         const on = () => {
+            const article = document.querySelector("main article");
+            if (article) {
+                const r = article.getBoundingClientRect();
+                const travel = r.height - window.innerHeight;
+                setP(travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 1);
+                return;
+            }
             const max = document.documentElement.scrollHeight - window.innerHeight;
             setP(max > 0 ? Math.min(1, window.scrollY / max) : 0);
         };
@@ -1046,60 +1055,146 @@ export const ArrowCircle = () => (
 
 // Same content as the homepage "Try it on your own server" section (LandingTryItSection),
 // restyled for this page.
-export const FinalCta = () => {
+// the text and the two cards, also used by the homepage's scroll animated version (home-page.tsx)
+export const FinalCtaIntro = () => (
+    <>
+        <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>Try it on your own server</h2>
+        <p className="mt-8 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
+            Community Edition is free. It's meant for your own VPS and handles up to 3 users and 50 websites.
+        </p>
+        <p className="mt-3 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
+            When you need more, switch to Enterprise on the same server. That adds email, FTP, container management and removes the limits.
+        </p>
+    </>
+);
+
+export const FinalCtaEnterpriseCard = () => (
+    <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
+        <div>
+            <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Enterprise</div>
+            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
+                €14.95 per server per month, no matter how many accounts you host.
+            </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+            <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
+            <SecondaryBtn to="/trial" event="trial_click_landing_final" conversion>Start free trial</SecondaryBtn>
+        </div>
+    </div>
+);
+
+export const FinalCtaOr = () => (
+    <div className="h-full flex landing-md:flex-col items-center justify-center gap-3 py-2 landing-md:py-0 landing-md:px-3">
+        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[color:var(--np-1c1c1c)]" />
+        <span className="text-[13px] text-[color:var(--np-8a8a8a)]">or</span>
+        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[color:var(--np-1c1c1c)]" />
+    </div>
+);
+
+export const FinalCtaCommunityCard = () => {
     const { copied, copy } = useCopy();
     return (
-        <section id="playground" className="pt-48 pb-48" style={{ scrollMarginTop: "6rem" }}>
-            <Container>
-                <Reveal>
-                    <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>Try it on your own server</h2>
-                    <p className="mt-8 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
-                        Community Edition is free. It's meant for your own VPS and handles up to 3 users and 50 websites.
-                    </p>
-                    <p className="mt-3 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
-                        When you need more, switch to Enterprise on the same server. That adds email, FTP, container management and removes the limits.
-                    </p>
-                </Reveal>
-                <Reveal className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
-                    <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
-                        <div>
-                            <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Enterprise</div>
-                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
-                                €14.95 per server per month, no matter how many accounts you host.
-                            </p>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                            <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
-                            <SecondaryBtn to="/trial" event="trial_click_landing_final" conversion>Start free trial</SecondaryBtn>
-                        </div>
-                    </div>
+        <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
+            <div>
+                <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Community</div>
+                <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
+                    Free forever, with the basic features and a 3 user limit.
+                </p>
+            </div>
+            <button
+                type="button"
+                onClick={copy}
+                className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
+            >
+                <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
+                <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
+                    {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
+                </span>
+            </button>
+        </div>
+    );
+};
 
-                    <div className="flex landing-md:flex-col items-center justify-center gap-3 py-2 landing-md:py-0 landing-md:px-3">
-                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[color:var(--np-1c1c1c)]" />
-                        <span className="text-[13px] text-[color:var(--np-8a8a8a)]">or</span>
-                        <span className="flex-1 h-px w-auto landing-md:w-px landing-md:h-auto bg-[color:var(--np-1c1c1c)]" />
-                    </div>
+export const FinalCta = () => (
+    <section id="playground" className="pt-48 pb-48" style={{ scrollMarginTop: "6rem" }}>
+        <Container>
+            <Reveal>
+                <FinalCtaIntro />
+            </Reveal>
+            <Reveal className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
+                <FinalCtaEnterpriseCard />
+                <FinalCtaOr />
+                <FinalCtaCommunityCard />
+            </Reveal>
+        </Container>
+    </section>
+);
 
-                    <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px]">
-                        <div>
-                            <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Community</div>
-                            <p className="mt-4 mb-0 text-[24px] leading-[32px] tracking-[-0.02em] text-[color:var(--np-ededed)] max-w-[440px]">
-                                Free forever, with the basic features and a 3 user limit.
-                            </p>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={copy}
-                            className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
-                        >
-                            <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
-                            <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
-                                {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
-                            </span>
-                        </button>
+/* ================================================================== */
+/* closing call to action, scroll animated                             */
+/* ================================================================== */
+
+// Shown instead of FinalCta on the sales pages that pass `closer` to PageShell (the question
+// differs per page). Like pcloud.com's "Still wondering...": the section sticks to the screen for a while and
+// the scroll plays it: the question rises and fades, the OpenPanel mark slides in behind,
+// the answer flies in and grows, then the two cards come up. JS only writes the scroll
+// progress (--p, 0..1) on the section; every movement is computed from it in CSS
+// (.closer* in new-site.module.css). Narrow or short screens and reduced motion get the
+// plain section (same content as FinalCta on the other pages).
+export const PinnedFinalCta = ({ question }: { question: React.ReactNode }) => {
+    const ref = useRef<HTMLElement>(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const r = el.getBoundingClientRect();
+            const travel = r.height - window.innerHeight;
+            const p = travel > 0 ? Math.min(1, Math.max(0, -r.top / travel)) : 1;
+            el.style.setProperty("--p", p.toFixed(4));
+        };
+        const onScroll = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+        update();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+            if (frame) cancelAnimationFrame(frame);
+        };
+    }, []);
+
+    return (
+        <section ref={ref} id="playground" className={s.closer} style={{ scrollMarginTop: "6rem" }}>
+            <div className={s.closerStick}>
+                <div aria-hidden="true" className={s.closerMark}>
+                    <div className={s.density}>
+                        <div className={s.mark} style={{ inset: 0 }} />
                     </div>
-                </Reveal>
-            </Container>
+                </div>
+                <p aria-hidden="true" className={clsx(s.display, s.closerQuestion, "m-0 text-[44px] landing-lg:text-[72px]")}>
+                    {question}
+                </p>
+                <Container className="relative">
+                    <div className={s.closerAnswer}>
+                        <FinalCtaIntro />
+                    </div>
+                    <div className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
+                        <div className={s.closerCard1}>
+                            <FinalCtaEnterpriseCard />
+                        </div>
+                        <div className={s.closerCard1}>
+                            <FinalCtaOr />
+                        </div>
+                        <div className={s.closerCard2}>
+                            <FinalCtaCommunityCard />
+                        </div>
+                    </div>
+                </Container>
+            </div>
         </section>
     );
 };
@@ -1515,7 +1610,7 @@ export const VisualCard = ({ title, chips, text, children }: { title: string; ch
 export const CenterCta = ({ title, children }: { title: React.ReactNode; children: React.ReactNode }) => (
     <section className="py-24 landing-lg:py-32">
         <Container className="text-center flex flex-col items-center">
-            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] max-w-[900px]")}>{title}</h2>
+            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] max-w-[900px] [text-wrap:balance]")}>{title}</h2>
             <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>
         </Container>
     </section>
@@ -1594,6 +1689,7 @@ export const PageShell = ({
     activePage = "index",
     children,
     tryIt = true,
+    closer,
 }: {
     title: string;
     description: string;
@@ -1601,6 +1697,8 @@ export const PageShell = ({
     activePage?: string;
     children: React.ReactNode;
     tryIt?: boolean;
+    // the question that opens the scroll animated closing section; without it, the plain FinalCta
+    closer?: React.ReactNode;
 }) => {
     // pages without their own image get the one generated for their route
     const { pathname } = useLocation();
@@ -1618,7 +1716,7 @@ export const PageShell = ({
             <Header />
             <main>
                 {children}
-                {tryIt && <FinalCta />}
+                {closer ? <PinnedFinalCta question={closer} /> : tryIt && <FinalCta />}
             </main>
             <Footer />
         </div>

@@ -227,9 +227,9 @@ const SupportArt = () => (
 const UpdatesArt = () => (
     <div className="flex flex-col gap-2 w-full max-w-[240px] font-mono text-[12.5px]">
         {[
-            ["2.0.33", "today"],
+            ["2.0.34", "today"],
+            ["2.0.33", "1 day ago"],
             ["2.0.32", "1 week ago"],
-            ["2.0.31", "2 weeks ago"],
         ].map(([v, t], i) => (
             <div key={v} className={clsx("flex justify-between rounded-md px-3 py-2", i === 0 ? "bg-[color:var(--np-232323)] text-[color:var(--np-ededed)]" : "bg-[color:var(--np-141414)] text-[color:var(--np-6b6b6b)]")}>
                 <span>v{v}</span>
@@ -311,6 +311,7 @@ export default function EnterprisePage() {
             description="Everything in Community, plus email, FTP, resellers and no account limit. One price per server: €14.95/server/month, however many accounts you host."
             image="/img/og/enterprise.png"
             activePage="enterprise"
+            closer="Still paying per account?"
         >
             <SoftwareApplicationSchema
                 name="OpenPanel Enterprise"

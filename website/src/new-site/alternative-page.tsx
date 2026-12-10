@@ -48,7 +48,7 @@ export const AlternativePage = ({
     const [showAll, setShowAll] = useState(false);
 
     return (
-        <PageShell title={title} description={description} image={`/img/og/${competitor}-alternative.png`}>
+        <PageShell title={title} description={description} image={`/img/og/${competitor}-alternative.png`} closer={`Still on ${name}?`}>
             <SoftwareApplicationSchema
                 name="OpenPanel"
                 description={schemaDescription}

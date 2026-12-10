@@ -42,6 +42,7 @@ export default function PartnersPage() {
             description="OpenPanel Enterprise pricing for NOC partners with their own IP ranges, priced by network prefix length."
             image="/img/og/licenses-for-partners.png"
             activePage="network-table"
+            closer="Still paying per account?"
         >
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/", current: "NOC partner program" }}

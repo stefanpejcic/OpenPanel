@@ -320,6 +320,7 @@ export default function FeaturesPage() {
             description="Each account has its own web server, database, PHP and resource limits, in separate containers. The full list of OpenPanel features, grouped by area."
             image="/img/og/features.png"
             activePage="features"
+            closer="Seen enough?"
         >
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/" }}

@@ -7,7 +7,7 @@ import MDXContent from "@theme/MDXContent";
 import { usePluginData } from "@docusaurus/useGlobalData";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
-import { Container, FinalCta, Footer, Header, I, Ico, ogImageFor, ogSrcSet } from "./ui";
+import { Container, FinalCta, Footer, Header, I, Ico, ogImageFor, ogSrcSet, PinnedFinalCta } from "./ui";
 import s from "./new-site.module.css";
 import { SideBanner } from "./blog-banners";
 
@@ -86,13 +86,15 @@ const FeaturedCard = ({ m }: { m: PostMeta }) => (
 );
 
 // header, page and footer of the new site, without PageShell's <title>: the blog sets its own metadata
-const Frame = ({ children, trackProgress }: { children: React.ReactNode; trackProgress?: boolean }) => (
+// `closer`: the question of the scroll animated closing section (PinnedFinalCta) on the post
+// list and the posts; without it, the plain FinalCta
+const Frame = ({ children, trackProgress, closer }: { children: React.ReactNode; trackProgress?: boolean; closer?: React.ReactNode }) => (
     <CommonLayout>
         <div className={s.page}>
             <Header trackProgress={trackProgress} />
             <main>
                 {children}
-                <FinalCta />
+                {closer ? <PinnedFinalCta question={closer} /> : <FinalCta />}
             </main>
             <Footer />
         </div>
@@ -120,7 +122,7 @@ export const BlogListView = ({
     const rest = posts.filter((p) => p !== lead);
 
     return (
-        <Frame>
+        <Frame closer="Done reading?">
             <Container className="pt-20 landing-lg:pt-28">
                 {crumb && <div className="mb-5 text-[14px] text-[color:var(--np-8a8a8a)]">{crumb}</div>}
                 <h1 className={clsx(s.display, "m-0 text-[48px] landing-sm:text-[72px]")}>{title}</h1>
@@ -223,7 +225,7 @@ export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
     const url = `https://openpanel.com${metadata.permalink}`;
 
     return (
-        <Frame trackProgress>
+        <Frame trackProgress closer="Done reading?">
             {/* modal turned off for now, BlogModal in blog-banners.tsx is ready to be put back here */}
             {/* <BlogModal /> */}
             <article>

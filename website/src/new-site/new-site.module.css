@@ -541,3 +541,76 @@
 @media (prefers-reduced-motion: reduce) {
     .brandLid { transition: none; }
 }
+
+/* homepage closing call to action (PinnedFinalCta in home-page.tsx): the section is 260vh
+   tall and its content sticks under the header while the scroll progress --p (0..1, set
+   by JS) plays the steps below. Each step turns --p into its own 0..1 value (--t) */
+.closer {
+    --p: 0;
+    position: relative;
+    height: 260vh;
+}
+.closerStick {
+    position: sticky;
+    top: 68px;
+    height: calc(100vh - 68px);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+/* 1. the question rises, blurs and fades (p 0.05 -> 0.30) */
+.closerQuestion {
+    --t: clamp(0, calc((var(--p) - 0.05) / 0.25), 1);
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    text-align: center;
+    padding: 0 24px;
+    opacity: calc(1 - var(--t));
+    filter: blur(calc(var(--t) * 10px));
+    transform: translateY(calc(-50% - var(--t) * 120px)) scale(calc(1 - var(--t) * 0.08));
+    pointer-events: none;
+}
+/* 2. the OpenPanel mark slides in from the right behind everything (p 0 -> 0.5) */
+.closerMark {
+    --t: clamp(0, calc(var(--p) / 0.5), 1);
+    position: absolute;
+    top: 50%;
+    right: -120px;
+    width: 760px;
+    height: 780px;
+    pointer-events: none;
+    opacity: calc(0.15 + var(--t) * 0.45);
+    transform: translate(calc((1 - var(--t)) * 70%), -50%);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+}
+/* 3. the answer flies in from the right and grows (p 0.22 -> 0.48) */
+.closerAnswer {
+    --t: clamp(0, calc((var(--p) - 0.22) / 0.26), 1);
+    opacity: var(--t);
+    transform: translateX(calc((1 - var(--t)) * 160px)) scale(calc(0.9 + var(--t) * 0.1));
+    transform-origin: left center;
+}
+/* 4. the cards come up, Enterprise first (p 0.44 -> 0.62, Community 0.52 -> 0.70) */
+.closerCard1,
+.closerCard2 {
+    --t: clamp(0, calc((var(--p) - 0.44) / 0.18), 1);
+    opacity: var(--t);
+    transform: translateY(calc((1 - var(--t)) * 70px));
+}
+.closerCard2 {
+    --t: clamp(0, calc((var(--p) - 0.52) / 0.18), 1);
+}
+
+/* narrow or short screens and reduced motion: the plain section, nothing sticks or moves */
+@media (max-width: 959px), (max-height: 719px), (prefers-reduced-motion: reduce) {
+    .closer { height: auto; padding: 12rem 0; }
+    .closerStick { position: static; height: auto; overflow: visible; display: block; }
+    .closerQuestion,
+    .closerMark { display: none; }
+    .closerAnswer,
+    .closerCard1,
+    .closerCard2 { opacity: 1; transform: none; }
+}

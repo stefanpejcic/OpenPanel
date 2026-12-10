@@ -98,6 +98,7 @@ export const BillingPage = () => (
         description="OpenPanel integrates with WHMCS, FOSSBilling, Blesta, ClientExec, WISECP, and ClientFence for automated hosting account provisioning, suspension, and termination."
         image="/img/og/features/billing.png"
         activePage="billing"
+        closer="Still provisioning accounts by hand?"
     >
         <InnerHero
             crumb={{ label: "Features", to: "/features/", current: "Billing" }}
@@ -142,7 +143,7 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
     const d = moduleData[m.variant];
     const title = `${m.name} module for OpenPanel | OpenPanel`;
     return (
-        <PageShell title={title} description={description} image={`/img/og/features/billing/${key}-module.png`} activePage="billing">
+        <PageShell title={title} description={description} image={`/img/og/features/billing/${key}-module.png`} activePage="billing" closer="Still provisioning accounts by hand?">
             <InnerHero
                 crumb={{ label: "Billing", to: "/features/billing/", current: m.name }}
                 title={`${m.name} module for OpenPanel`}

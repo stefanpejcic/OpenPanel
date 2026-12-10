@@ -213,10 +213,7 @@ const wordpress: FeaturePageData = {
         { label: "Free migration", text: "We move your sites from cPanel and other panels.", to: "/migrations/" },
     ],
     ctaTitle: (
-        <>
-            Run WordPress the way
-            <br /> you'd run it yourself
-        </>
+        <>WordPress hosting your customers can manage themselves</>
     ),
 };
 

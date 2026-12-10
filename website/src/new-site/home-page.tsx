@@ -516,6 +516,7 @@ const Blog = () => {
 export default function HomePage() {
     return (
         <PageShell
+            closer="Still paying per account?"
             title="OpenPanel | Web Hosting Control Panel Built on Containers"
             description="OpenPanel is a multi-user hosting panel where every account runs in its own containers, with its own MySQL server, PHP versions and resource limits."
         >
