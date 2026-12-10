@@ -3,7 +3,6 @@ package git
 import (
 	"errors"
 	"io/fs"
-	"path/filepath"
 	"strconv"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
@@ -33,8 +32,13 @@ func loadGitLimits(a *appctx.App) {
 
 // gitUsage sums the account's git dir, WalkDir doesn't follow symlinks
 func gitUsage(userContext string) int64 {
+	root, err := openAccountStore(userContext)
+	if err != nil {
+		return 0
+	}
+	defer root.Close()
 	var total int64
-	_ = filepath.WalkDir(accountRoot(userContext), func(_ string, d fs.DirEntry, err error) error {
+	_ = fs.WalkDir(root.FS(), ".", func(_ string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
 		}

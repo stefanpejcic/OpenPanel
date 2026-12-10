@@ -121,6 +121,10 @@ func withFakeAccount(t *testing.T) (userContext, htmlVolume string) {
 	tmp := t.TempDir()
 	rootOverride = filepath.Join(tmp, "git")
 	userContext = "tester"
+	// stands in for /home, which always exists
+	if err := os.MkdirAll(rootOverride, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	htmlVolume = filepath.Join(tmp, "html")
 	if err := os.MkdirAll(filepath.Join(htmlVolume, userContext), 0o755); err != nil {
 		t.Fatal(err)
@@ -154,7 +158,7 @@ func TestLocalRepoDeployFlow(t *testing.T) {
 	os.WriteFile(filepath.Join(work, "old.txt"), []byte("old"), 0o644)
 	gitIn(t, work, "add", ".")
 	gitIn(t, work, "commit", "-q", "-m", "first")
-	gitIn(t, work, "push", "-q", repoDir(userContext, "site"), "main")
+	gitIn(t, work, "push", "-q", filepath.Join(accountRoot(userContext), "site.git"), "main")
 
 	var actionsRan string
 	runActions = func(_ context.Context, _, container, workdir, script string) (string, error) {
@@ -181,7 +185,7 @@ func TestLocalRepoDeployFlow(t *testing.T) {
 	os.WriteFile(filepath.Join(work, "index.html"), []byte("v2"), 0o644)
 	gitIn(t, work, "add", "-A")
 	gitIn(t, work, "commit", "-q", "-m", "second")
-	gitIn(t, work, "push", "-q", repoDir(userContext, "site"), "main")
+	gitIn(t, work, "push", "-q", filepath.Join(accountRoot(userContext), "site.git"), "main")
 	// untracked user files in the docroot are left alone
 	os.WriteFile(filepath.Join(volume, "example.com", "uploads.txt"), []byte("keep"), 0o644)
 
@@ -207,7 +211,7 @@ func TestLocalRepoDeployFlow(t *testing.T) {
 	if err := deleteRepo(userContext, "site"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(repoDir(userContext, "site")); err == nil {
+	if _, err := os.Stat(filepath.Join(accountRoot(userContext), "site.git")); err == nil {
 		t.Fatal("bare repo still on disk")
 	}
 	if _, err := os.Stat(filepath.Join(volume, "example.com", "index.html")); err != nil {
@@ -422,7 +426,7 @@ func TestRunCLI(t *testing.T) {
 	os.WriteFile(filepath.Join(work, "index.html"), []byte("cli"), 0o644)
 	gitIn(t, work, "add", ".")
 	gitIn(t, work, "commit", "-q", "-m", "one")
-	gitIn(t, work, "push", "-q", repoDir(userContext, "cli"), "main")
+	gitIn(t, work, "push", "-q", filepath.Join(accountRoot(userContext), "cli.git"), "main")
 
 	var out strings.Builder
 	if code := RunCLI([]string{"deploy", userContext, "cli"}, &out); code != 0 {
@@ -456,12 +460,12 @@ func TestDeployRepopulatesMissingStage(t *testing.T) {
 	os.WriteFile(filepath.Join(work, "index.html"), []byte("v1"), 0o644)
 	gitIn(t, work, "add", ".")
 	gitIn(t, work, "commit", "-q", "-m", "first")
-	gitIn(t, work, "push", "-q", repoDir(userContext, "site"), "main")
+	gitIn(t, work, "push", "-q", filepath.Join(accountRoot(userContext), "site.git"), "main")
 	if _, _, err := deployRepo(ctx, userContext, r); err != nil {
 		t.Fatalf("deploy: %v", err)
 	}
 
-	os.RemoveAll(stageDir(userContext, "site"))
+	os.RemoveAll(filepath.Join(accountRoot(userContext), "site.deploy"))
 	index := filepath.Join(volume, "example.com", "index.html")
 	os.WriteFile(index, []byte("edited"), 0o644)
 	if _, _, err := deployRepo(ctx, userContext, r); err != nil {
@@ -488,11 +492,64 @@ func TestDeployRefusesSymlinkedTarget(t *testing.T) {
 	os.WriteFile(filepath.Join(work, "index.html"), []byte("v1"), 0o644)
 	gitIn(t, work, "add", ".")
 	gitIn(t, work, "commit", "-q", "-m", "first")
-	gitIn(t, work, "push", "-q", repoDir(userContext, "site"), "main")
+	gitIn(t, work, "push", "-q", filepath.Join(accountRoot(userContext), "site.git"), "main")
 	if _, _, err := deployRepo(ctx, userContext, r); err == nil {
 		t.Fatal("deploy through a symlinked target succeeded")
 	}
 	if _, err := os.Stat(filepath.Join(victim, "index.html")); err == nil {
 		t.Fatal("deploy wrote outside the volume")
+	}
+}
+
+func TestGitDirSwapIsRefused(t *testing.T) {
+	userContext, _ := withFakeAccount(t)
+	ctx := context.Background()
+	r := Repo{Name: "site", Source: SourceLocal, Branch: "main"}
+	if err := initRepo(ctx, userContext, &r); err != nil {
+		t.Fatal(err)
+	}
+	if err := updateRepos(userContext, func(rs []Repo) ([]Repo, error) { return append(rs, r), nil }); err != nil {
+		t.Fatal(err)
+	}
+	// another account's git dir, where a swapped-in link would aim
+	victim := filepath.Join(rootOverride, "victim")
+	os.MkdirAll(filepath.Join(victim, "site.git"), 0o700)
+	os.WriteFile(filepath.Join(victim, storeFile), []byte(`[{"name":"site"}]`), 0o600)
+
+	// a handle pinned before the swap keeps pointing at the real dir
+	pinned, done, err := pinGitRoot(userContext)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer done()
+
+	real := accountRoot(userContext)
+	if err := os.Rename(real, real+".moved"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(victim, real); err != nil {
+		t.Fatal(err)
+	}
+	// as root a link we made would be root's, and root's links are followed on purpose
+	if os.Geteuid() == 0 {
+		if err := os.Lchown(real, 12345, 12345); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if _, err := os.Stat(filepath.Join(pinned, "site.git", "HEAD")); err != nil {
+		t.Fatalf("pinned handle followed the swap: %v", err)
+	}
+	if repos, err := loadRepos(userContext); err == nil {
+		t.Fatalf("read repos through a link the account made: %+v", repos)
+	}
+	if err := removeRepo(userContext, "site"); err == nil {
+		t.Fatal("removed a repo through a link the account made")
+	}
+	if _, err := runGit(ctx, userContext, nil, "-C", repoDir("site"), "rev-parse", "--git-dir"); err == nil {
+		t.Fatal("ran git through a link the account made")
+	}
+	if _, err := os.Stat(filepath.Join(victim, "site.git")); err != nil {
+		t.Fatal("the other account's repo was removed")
 	}
 }

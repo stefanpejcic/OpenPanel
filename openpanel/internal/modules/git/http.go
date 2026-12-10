@@ -116,16 +116,19 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "git is not installed", http.StatusInternalServerError)
 		return
 	}
-	if err := checkAccountRoot(userContext); err != nil {
+	// http-backend runs as root, so point it at a pinned handle rather than a path the account could swap
+	gitDir, done, err := pinGitRoot(userContext)
+	if err != nil {
 		http.Error(w, "repository not found", http.StatusNotFound)
 		return
 	}
+	defer done()
 	h := &cgi.Handler{
 		Path: gitBin,
 		Args: []string{"http-backend"},
 		Root: httpPrefix + user,
 		Env: append([]string{
-			"GIT_PROJECT_ROOT=" + accountRoot(userContext),
+			"GIT_PROJECT_ROOT=" + gitDir,
 			"GIT_HTTP_EXPORT_ALL=1",
 			"REMOTE_USER=" + user,
 			"PATH=" + os.Getenv("PATH"),

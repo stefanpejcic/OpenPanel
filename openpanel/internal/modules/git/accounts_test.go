@@ -238,8 +238,8 @@ func TestAccountRepoClonesWithToken(t *testing.T) {
 	updateRepos(userContext, func(rs []Repo) ([]Repo, error) { return append(rs, r), nil })
 
 	// the token is looked up on every fetch and never written into the repo
-	cfg, _ := os.ReadFile(filepath.Join(repoDir(userContext, "site"), "config"))
-	stored, _ := os.ReadFile(storePath(userContext))
+	cfg, _ := os.ReadFile(filepath.Join(filepath.Join(accountRoot(userContext), "site.git"), "config"))
+	stored, _ := os.ReadFile(filepath.Join(accountRoot(userContext), storeFile))
 	if strings.Contains(string(cfg), goodToken) || strings.Contains(string(stored), goodToken) {
 		t.Fatal("the token leaked into the repo config or repos.json")
 	}

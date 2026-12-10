@@ -91,7 +91,8 @@ func UserThemeChoice(userContext string) string {
 	if userContext == "" || strings.ContainsAny(userContext, `/\`) {
 		return ""
 	}
-	b, err := os.ReadFile(userThemeFile(userContext))
+	// the account owns its home, so don't follow a link or read a fifo planted here
+	b, err := tenantfs.ReadFile(userThemeFile(userContext))
 	if err != nil {
 		return ""
 	}
