@@ -109,7 +109,8 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 				http.Error(w, "internal error", http.StatusInternalServerError)
 				return
 			}
-			if !containsAny(userFeatures, featureNames) {
+			// no feature names means any logged-in user, like the plugin icons in the sidebar
+			if len(featureNames) > 0 && !containsAny(userFeatures, featureNames) {
 				log.Printf("APP - user %d (%s): access denied to %s (none of %q enabled for this account)", userID, details.Username, r.URL.Path, featureNames)
 				http.Error(w, "Forbidden", http.StatusForbidden)
 				return
