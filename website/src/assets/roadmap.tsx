@@ -6,6 +6,7 @@ import {
     ComponentsIcon,
     WizardsIcon,
     ProvidersIcon,
+    SecurityIcon,
 } from "@site/src/components/landing/icons";
 
 // what is being worked on right now, empty hides the section; update it once things ship
@@ -46,5 +47,10 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
     {
         icon: <ComponentsIcon />,
         title: "Plugin marketplace for OpenPanel",
+    },
+    {
+        icon: <SecurityIcon />,
+        title: "Coraza WAF: block IPs that keep triggering WAF rules in the firewall, not just single requests",
+        link: "https://github.com/stefanpejcic/OpenPanel/issues/1465",
     },
 ];
