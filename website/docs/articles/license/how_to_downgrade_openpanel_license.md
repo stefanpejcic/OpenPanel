@@ -6,8 +6,8 @@ sidebar_label: "Downgrade License"
 
 OpenPanel is available in two editions:
 
-- **Community** - a free hosting control panel for Debian and Ubuntu OS, suitable for VPS and private use.
-- **Enterprise** - offers advanced features for user isolation and management, suitable for web hosting providers.
+- **Community** - free, for your own VPS and private use, with up to 3 user accounts and 50 domains.
+- **Enterprise** - no account limits, plus email, FTP, resellers, the API, multi-server and billing integrations, for web hosting providers.
 
 More information: [OpenPanel Community VS Enterprise edition](/enterprise)
 

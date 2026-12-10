@@ -1060,7 +1060,7 @@ export const FinalCtaIntro = () => (
     <>
         <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>Try it on your own server</h2>
         <p className="mt-8 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
-            Community Edition is free. It's meant for your own VPS and handles up to 3 users and 50 websites.
+            Community Edition is free. It's meant for your own VPS and handles up to 3 users and 50 domains.
         </p>
         <p className="mt-3 mb-0 text-[16.5px] leading-[28px] text-[color:var(--np-a1a1a1)]">
             When you need more, switch to Enterprise on the same server. That adds email, FTP, container management and removes the limits.

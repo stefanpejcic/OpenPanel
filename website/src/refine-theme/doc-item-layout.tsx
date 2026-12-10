@@ -17,7 +17,7 @@ import { FULL_WIDTH_TABLE_VARIABLE_NAME } from "./common-table";
 
 export const DocItemLayout = ({ children }) => {
     const {
-        frontMatter: { swizzle, source },
+        frontMatter: { swizzle, source, breadcrumb_label },
     } = useDoc();
     // the latest version is shown next to the logo in the header, so the badge is only for older versions
     const { badge, label, isLast } = useDocsVersion();
@@ -67,7 +67,7 @@ export const DocItemLayout = ({ children }) => {
                 <div className={clsx("max-w-screen-content w-full")}>
                     <DocVersionBanner />
                     <div className={clsx("flex flex-col", "mb-6 sm:mb-10")}>
-                        <DocBreadcrumbs />
+                        <DocBreadcrumbs lastLabel={breadcrumb_label} />
                         <div
                             className={clsx(
                                 "flex",

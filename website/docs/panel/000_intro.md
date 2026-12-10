@@ -1,8 +1,10 @@
 ---
 sidebar_position: 1
+sidebar_label: Get Started
+breadcrumb_label: Get Started with OpenPanel
 ---
 
-# Get Started
+# Get Started with OpenPanel
 
 OpenPanel is the main control panel for managing your web services. From OpenPanel, you can create and manage domains, email accounts, website content, SQL databases, and other server-related services.
 

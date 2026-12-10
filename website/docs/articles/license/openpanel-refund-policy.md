@@ -12,6 +12,6 @@ To request a refund for an eligible new license, please [submit a request](https
 
 ## Renewals and Cancellations
 
-**Important**: If your license auto-renewed or is canceled after the 72-hour refund window (Only applies to new license purchases), it will not qualify for a refund.
+**Important**: Renewals are not refunded, and neither is a new license once it has been activated or after the 7-day refund window has passed.
 
 In such cases, you can follow the steps to cancel the license using this article: [How do I cancel my OpenPanel license?](/docs/articles/license/how_to_cancel_openpanel_license)

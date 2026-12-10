@@ -15,13 +15,15 @@ const DOC_SECTIONS = [
     { prefix: "/docs/panel/", label: "OpenPanel", href: "/docs/panel/intro/" },
     { prefix: "/docs/admin/", label: "OpenAdmin", href: "/docs/admin/intro/" },
     { prefix: "/docs/opencli/", label: "OpenCLI", href: "/docs/opencli/intro/" },
-    { prefix: "/docs/articles/", label: "Articles", href: "/docs/articles/intro/" },
+    { prefix: "/docs/articles/", label: "Guides", href: "/docs/articles/intro/" },
     { prefix: "/docs/changelog/", label: "Changelog", href: "/docs/changelog/intro/" },
 ];
 
 const hiddenBreadcrumbText = "...";
 
-export const DocBreadcrumbs = () => {
+// lastLabel: text for the current page (front matter `breadcrumb_label`), when it should differ
+// from its sidebar label, e.g. "Get Started" in the menu, "Get Started with OpenPanel" here
+export const DocBreadcrumbs = ({ lastLabel }: { lastLabel?: string } = {}) => {
     const breakpoints = useTWBreakpoints();
     const breadcrumbs = useSidebarBreadcrumbs();
     const homePageRoute = useHomePageRoute();
@@ -176,7 +178,7 @@ export const DocBreadcrumbs = () => {
                                             : {})}
                                     >
                                         <span {...(isLast ? { itemProp: "name" } : {})}>
-                                            {item.label}
+                                            {isLast && lastLabel ? lastLabel : item.label}
                                         </span>
                                     </span>
                                 )}
