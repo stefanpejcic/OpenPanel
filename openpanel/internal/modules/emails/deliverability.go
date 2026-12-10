@@ -133,6 +133,8 @@ type DeliverabilityCheck struct {
 	DMARC    DeliverabilityRec `json:"dmarc"`
 	// DKIMKeyMissing is true when the mail server has no key for the domain yet
 	DKIMKeyMissing bool `json:"dkim_key_missing"`
+	// DNS says whether the records are published from this server or have to be added at another DNS provider
+	DNS DNSHosting `json:"dns"`
 }
 
 // DeliverabilityRec is one of DKIM/SPF/DMARC's status+current+expected.
@@ -219,6 +221,7 @@ func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serve
 		SPF:   DeliverabilityRec{Type: "TXT", Name: domain, Status: spfStatus, Current: strPtr(spfCurrent, spfCurrentOK), Expected: strPtr(spfExpected, true)},
 		DMARC: DeliverabilityRec{Type: "TXT", Name: "_dmarc." + domain, Status: dmarcStatus, Current: strPtr(dmarcCurrent, dmarcCurrentOK), Expected: strPtr(dmarcExpected, true)},
 		MX:    checkMX(ctx, a, domain, serverIP),
+		DNS:   checkDNSHosting(ctx, a, domain, serverIP),
 	}
 }
 

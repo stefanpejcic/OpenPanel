@@ -46,6 +46,7 @@
                     class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400">
                         <a href="/emails/deliverability/{{$d.DomainURL}}" class="punycode font-medium text-gray-900 hover:underline hover:underline-offset-4 dark:text-gray-50">{{$d.DomainURL}}</a>
+                        <span class="dns-hint ml-2 hidden text-xs text-gray-500 dark:text-gray-400">{{$.T.Get "DNS at another provider"}}</span>
                     </td>
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 text-center spf-cell"><span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{$.T.Get "Checking..."}}</span></td>
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 text-center dkim-cell"><span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{$.T.Get "Checking..."}}</span></td>
@@ -87,6 +88,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 row.querySelector('.spf-cell').innerHTML = deliverabilityBadge(result.spf.status);
                 row.querySelector('.dkim-cell').innerHTML = deliverabilityBadge(result.dkim.status);
                 row.querySelector('.dmarc-cell').innerHTML = deliverabilityBadge(result.dmarc.status);
+                if (result.dns && result.dns.status === 'external') {
+                    const hint = row.querySelector('.dns-hint');
+                    hint.title = (result.dns.nameservers || []).join(', ');
+                    hint.classList.remove('hidden');
+                }
 
                 const hasProblem = ['missing', 'mismatch', 'wrong_ip'].includes(result.spf.status)
                     || ['missing', 'mismatch', 'wrong_ip'].includes(result.dkim.status)
