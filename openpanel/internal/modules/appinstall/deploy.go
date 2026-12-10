@@ -38,9 +38,9 @@ var deployServiceRE = regexp.MustCompile(`^[a-z][a-z0-9]{1,30}$`)
 
 // RegisterDeployAPI wires the deploy routes, mux is kept so the installer runs behind its own feature gate
 func RegisterDeployAPI(mux *http.ServeMux, a *appctx.App) {
-	apiregistry.Handle(mux, a, "pm2", "POST /api/deploy/detect", func(w http.ResponseWriter, r *http.Request) { apiDeployDetect(w, r) })
-	apiregistry.Handle(mux, a, "pm2", "POST /api/deploy", func(w http.ResponseWriter, r *http.Request) { apiDeploy(a, mux, w, r) })
-	apiregistry.Handle(mux, a, "pm2", "GET /api/deploy/status", func(w http.ResponseWriter, r *http.Request) { apiDeployStatus(a, w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "POST /api/deploy/detect", func(w http.ResponseWriter, r *http.Request) { apiDeployDetect(w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "POST /api/deploy", func(w http.ResponseWriter, r *http.Request) { apiDeploy(a, mux, w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "GET /api/deploy/status", func(w http.ResponseWriter, r *http.Request) { apiDeployStatus(a, w, r) })
 }
 
 func writeDeployJSON(w http.ResponseWriter, status int, v any) {
@@ -216,25 +216,68 @@ type appHealth struct {
 	Container  string   `json:"container_state"`
 	Listening  bool     `json:"listening"`
 	HTTPStatus int      `json:"http_status,omitempty"`
+	Problem    string   `json:"problem,omitempty"`
 	ProbeError string   `json:"probe_error,omitempty"`
 	Logs       []string `json:"logs,omitempty"`
 }
 
-// probeCommand asks the app's own runtime to fetch it, so no extra tools are needed in the image
+// probeCommand asks the app's own runtime to fetch it and print "<status> <body bytes>", so no extra tools are needed in the image
 func probeCommand(appType string, port int) []string {
 	target := "http://127.0.0.1:" + strconv.Itoa(port) + "/"
 	switch appType {
 	case "nodejs":
-		return []string{"node", "-e", "require('http').get('" + target + "',r=>{console.log(r.statusCode);process.exit(0)}).on('error',e=>{console.log('ERR '+e.code);process.exit(1)})"}
+		// the first chunk is enough to know the page isn't empty, the timer covers a body that never comes
+		return []string{"node", "-e", "require('http').get('" + target + "',r=>{const d=n=>{console.log(r.statusCode+' '+n);process.exit(0)};r.on('data',c=>d(c.length));r.on('end',()=>d(0));setTimeout(()=>d(0),5000)}).on('error',e=>{console.log('ERR '+e.code);process.exit(1)})"}
 	case "python":
-		return []string{"python", "-c", "import urllib.request as u,urllib.error as e\ntry:\n print(u.urlopen('" + target + "',timeout=5).status)\nexcept e.HTTPError as x:\n print(x.code)\nexcept Exception as x:\n print('ERR',x)"}
+		// the handler stops urllib following redirects, read1 takes what has arrived so a streaming page doesn't time out
+		return []string{"python", "-c", "import urllib.request as u,urllib.error as e\nclass N(u.HTTPRedirectHandler):\n def redirect_request(s,*a,**k):return None\ntry:\n r=u.build_opener(N).open('" + target + "',timeout=5);print(r.status,len(r.read1(4096)))\nexcept e.HTTPError as x:\n print(x.code,len(x.read1(4096)))\nexcept Exception as x:\n print('ERR',x)"}
 	case "ruby":
-		return []string{"ruby", "-rnet/http", "-e", "begin; puts Net::HTTP.get_response(URI('" + target + "')).code; rescue => e; puts 'ERR ' + e.class.name; end"}
+		return []string{"ruby", "-rnet/http", "-e", "begin; r = Net::HTTP.get_response(URI('" + target + "')); puts r.code + ' ' + r.body.to_s.bytesize.to_s; rescue => e; puts 'ERR ' + e.class.name; end"}
 	case "dotnet":
-		// the sdk image ships curl, which prints 000 when nothing answers so that case is turned into ERR
-		return []string{"sh", "-c", "c=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 " + target + ") && echo $c || echo ERR curl $c"}
+		// the sdk image ships curl, which prints 000 when nothing answers; a status counts even if curl timed out on a streaming body
+		return []string{"sh", "-c", "c=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' --max-time 5 " + target + "); case \"$c\" in 000*|'') echo ERR curl $c;; *) echo $c;; esac"}
 	}
 	return nil
+}
+
+// parseProbeLine reads "<status> <body bytes>" or a bare "<status>", anything else is the probe's error text
+func parseProbeLine(line string) (status, bodyBytes int, ok bool) {
+	f := strings.Fields(line)
+	if len(f) != 1 && len(f) != 2 {
+		return 0, 0, false
+	}
+	status, err := strconv.Atoi(f[0])
+	if err != nil || status < 100 || status > 599 {
+		return 0, 0, false
+	}
+	if len(f) == 1 {
+		return status, -1, true
+	}
+	if bodyBytes, err = strconv.Atoi(f[1]); err != nil || bodyBytes < 0 {
+		return 0, 0, false
+	}
+	return status, bodyBytes, true
+}
+
+// pageProblem says why an answer on / doesn't count as a working site, "" for a 2xx with a body or a redirect; bodyBytes is -1 when the probe didn't report it
+func pageProblem(status, bodyBytes int) string {
+	code := "HTTP " + strconv.Itoa(status)
+	switch {
+	case status >= 500:
+		return "the app answers / with " + code + ", so it runs but fails on the request"
+	case status == http.StatusUnauthorized || status == http.StatusForbidden:
+		return "the app answers / with " + code + ", so it asks for a login or refuses the request"
+	case status >= 400:
+		return "the app answers / with " + code + ", so it serves no page at the site's address (fine for an API with no route at /)"
+	case status >= 300:
+		return ""
+	case status >= 200:
+		if bodyBytes == 0 {
+			return "the app answers / with " + code + " but an empty page"
+		}
+		return ""
+	}
+	return "the app answers / with an unexpected " + code
 }
 
 var probeRunner = func(ctx context.Context, userContext, container string, argv []string) (string, error) {
@@ -263,8 +306,8 @@ func probeApp(ctx context.Context, userContext, container, appType string, port 
 	if i := strings.LastIndexByte(line, '\n'); i >= 0 {
 		line = strings.TrimSpace(line[i+1:])
 	}
-	if code, err := strconv.Atoi(line); err == nil {
-		h.Listening, h.HTTPStatus = true, code
+	if code, bodyBytes, ok := parseProbeLine(line); ok {
+		h.Listening, h.HTTPStatus, h.Problem = true, code, pageProblem(code, bodyBytes)
 	} else {
 		h.ProbeError = "nothing answering on port " + strconv.Itoa(port) + " yet (" + line + ")"
 	}
@@ -353,16 +396,14 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 		writeDeployJSON(w, http.StatusBadRequest, map[string]string{"error": "port is required when app_type and start_cmd are both given."})
 		return
 	}
-	// the install runs under the runtime's own feature, so a token without it is refused before anything is written
-	if tok, isToken := auth.MCPTokenInfo(r); isToken {
-		if msg, hint := auth.MCPScopeBlock(tok.Scope, plan.AppType, r); msg != "" {
-			writeDeployJSON(w, http.StatusForbidden, map[string]any{
-				"error": msg + ", which deploying a " + plan.AppType + " app needs on top of 'pm2'",
-				"hint":  hint,
-				"plan":  plan,
-			})
-			return
-		}
+	// the install runs under the runtime's own feature, so an account or token without it is refused before anything is written
+	if msg, hint := auth.FeatureBlock(a, r, plan.AppType); msg != "" {
+		writeDeployJSON(w, http.StatusForbidden, map[string]any{
+			"error": msg + ", which deploying a " + plan.AppType + " app needs",
+			"hint":  hint,
+			"plan":  plan,
+		})
+		return
 	}
 
 	form := url.Values{
@@ -390,22 +431,27 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 	_ = logger.RecordUserAction(a.Config, username, "deployed "+req.RepoURL+" to "+site+" as "+plan.AppType+" app "+service, reqip.ClientIP(r))
 
 	health := waitForApp(ctx, userContext, service, plan.AppType, plan.Port, time.Duration(wait)*time.Second)
-	if !health.Listening {
+	if !health.Listening || health.Problem != "" {
 		health.Logs = recentLogs(ctx, userContext, service, 30)
 	}
 	resp["health"] = health
-	status := http.StatusOK
-	switch {
-	case health.Listening && health.HTTPStatus < 500:
-		resp["next"] = "The app is answering. Open https://" + site + "/ to check it."
-	case health.Container == "running":
-		status = http.StatusAccepted
-		resp["next"] = "Installed, but the app isn't answering yet (it may still be installing dependencies or building). Poll GET /api/deploy/status?site=" + site + " and read the logs."
-	default:
-		status = http.StatusAccepted
-		resp["next"] = "Installed, but the container is " + health.Container + ". Read the logs. A fix in the repo needs a push and POST /api/pm2/" + site + "/restart, a different start_cmd or port needs DELETE /api/pm2/" + site + " and a new deploy."
-	}
+	status, next := deployVerdict(site, health)
+	resp["next"] = next
 	writeDeployJSON(w, status, resp)
+}
+
+// deployVerdict is the deploy answer's status and next step, 200 only when the app serves a page
+func deployVerdict(site string, health appHealth) (int, string) {
+	fix := "A fix in the repo needs a push and POST /api/pm2/" + site + "/restart, a different start_cmd or port needs DELETE /api/pm2/" + site + " and a new deploy."
+	switch {
+	case health.Listening && health.Problem == "":
+		return http.StatusOK, "The app is answering. Open https://" + site + "/ to check it."
+	case health.Listening:
+		return http.StatusAccepted, "Installed and something answers on the port, but " + health.Problem + ". Read the logs and open https://" + site + "/ to see what it serves. " + fix
+	case health.Container == "running":
+		return http.StatusAccepted, "Installed, but the app isn't answering yet (it may still be installing dependencies or building). Poll GET /api/deploy/status?site=" + site + " and read the logs."
+	}
+	return http.StatusAccepted, "Installed, but the container is " + health.Container + ". Read the logs. " + fix
 }
 
 func apiDeployStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
@@ -427,6 +473,10 @@ func apiDeployStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	kind, ok := kindsByAppType[strings.ToLower(siteType)]
 	if !ok {
 		writeDeployJSON(w, http.StatusNotFound, map[string]string{"error": site + " is a " + siteType + " site, not a deployed app."})
+		return
+	}
+	if msg, hint := auth.FeatureBlock(a, r, kind.AppType); msg != "" {
+		writeDeployJSON(w, http.StatusForbidden, map[string]string{"error": msg, "hint": hint})
 		return
 	}
 	_, userContext, _ := injectedContext(a, r)

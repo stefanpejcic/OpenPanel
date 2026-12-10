@@ -1,0 +1,127 @@
+#!/bin/bash
+
+# no-new-privileges: podman ignores the no_new_privileges key user-add wrote to containers.conf, so every container ran without it (setuid binaries inside could raise privileges)
+# it's set per service now, in the templates for new accounts and in each account's compose, running containers get it the next time they're recreated
+# the files are in the account's home, so each one is opened once with O_NOFOLLOW and read, backed up and rewritten through that fd, like the varnish fix in 2.0.32
+# nnp_fix <compose|tpl> <file> prints "added", "present", "none" or "skip"
+nnp_fix() {
+    python3 - "$1" "$2" <<'PY' 2>/dev/null || echo skip
+import os, re, stat, sys, yaml
+kind, path = sys.argv[1], sys.argv[2]
+def done(s):
+    print(s); sys.exit()
+try:
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+except FileNotFoundError:
+    done("none")
+except OSError:
+    done("skip")
+f = os.fdopen(fd, "r+b")
+st = os.fstat(fd)
+if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+    done("skip")
+data = f.read()
+text = data.decode()
+# the app templates (nodejs.yml and the like) hold one service without the services: key
+def services(t):
+    d = yaml.safe_load("services:\n" + t if kind == "tpl" else t) or {}
+    return {k: v for k, v in (d.get("services") or {}).items() if isinstance(v, dict)}
+def has_nnp(v):
+    opts = v.get("security_opt") or []
+    return isinstance(opts, list) and any(str(o).replace("=", ":").split(":")[0].strip() == "no-new-privileges" for o in opts)
+try:
+    svcs = services(text)
+except Exception:
+    done("skip")
+todo = [k for k, v in svcs.items() if not has_nnp(v)]
+if not svcs:
+    done("none")
+if not todo:
+    done("present")
+lines = text.split("\n")
+ind = lambda l: len(l) - len(l.lstrip())
+real = lambda l: l.strip() and not l.lstrip().startswith("#")
+# service headers sit at the first indent under services:, or at the top of an app template
+if kind == "tpl":
+    top, end = -1, len(lines)
+else:
+    top = next((i for i, l in enumerate(lines) if re.match(r"^services:\s*(#.*)?$", l)), None)
+    if top is None:
+        done("skip")
+    end = next((i for i in range(top + 1, len(lines)) if real(lines[i]) and ind(lines[i]) == 0), len(lines))
+body = [i for i in range(top + 1, end) if real(lines[i])]
+if not body:
+    done("skip")
+sind = ind(lines[body[0]])
+heads = {}
+for i in body:
+    m = re.match(r"^\s*['\"]?([^'\"\s:]+)['\"]?:\s*(#.*)?$", lines[i])
+    if ind(lines[i]) == sind and m:
+        heads[m.group(1)] = i
+inserts = []
+for name in todo:
+    h = heads.get(name)
+    if h is None:
+        done("skip")
+    stop = next((i for i in body if i > h and ind(lines[i]) <= sind), end)
+    kids = [i for i in body if h < i < stop]
+    if not kids:
+        done("skip")
+    cind = ind(lines[kids[0]])
+    so = [i for i in kids if ind(lines[i]) == cind and re.match(r"^\s*security_opt:\s*(#.*)?$", lines[i])]
+    if "security_opt" in svcs[name] and not so:
+        # a flow list like security_opt: [label=disable] is left to the admin
+        done("skip")
+    if so:
+        items = [i for i in kids if i > so[0] and ind(lines[i]) > cind and lines[i].lstrip().startswith("- ")]
+        iind = ind(lines[items[0]]) if items else cind + 2
+        inserts.append((so[0] + 1, [" " * iind + "- no-new-privileges:true"]))
+    else:
+        inserts.append((h + 1, [" " * cind + "security_opt:", " " * (cind + 2) + "- no-new-privileges:true"]))
+for at, new_lines in sorted(inserts, reverse=True):
+    lines[at:at] = new_lines
+new = "\n".join(lines)
+try:
+    after = services(new)
+    if set(after) != set(svcs) or not all(has_nnp(v) for v in after.values()):
+        done("skip")
+except Exception:
+    done("skip")
+# the copy from the first run is kept, O_EXCL also refuses a symlink left under that name
+try:
+    b = os.open(path + ".bak-2.0.34", os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+except FileExistsError:
+    b = None
+if b is not None:
+    with os.fdopen(b, "wb") as bf:
+        bf.write(data)
+        os.fchown(b, st.st_uid, st.st_gid)
+        os.fchmod(b, stat.S_IMODE(st.st_mode))
+f.seek(0)
+f.truncate()
+f.write(new.encode())
+f.close()
+print("added")
+PY
+}
+
+# new accounts and new apps are copied from these and the update doesn't download them again
+[ "$(nnp_fix compose /etc/openpanel/docker/compose/1.0/docker-compose.yml)" = added ] && echo "Added no-new-privileges to the compose template for new accounts"
+for tpl in dotnet java n8n nodejs python ruby; do
+    [ "$(nnp_fix tpl /etc/openpanel/docker/compose/$tpl.yml)" = added ] && echo "Added no-new-privileges to /etc/openpanel/docker/compose/$tpl.yml"
+done
+
+nnp_added=0
+for f in /home/*/docker-compose.yml; do
+    [ -f "$f" ] || continue
+    case "$(nnp_fix compose "$f")" in
+        added)
+            nnp_added=$((nnp_added + 1)) ;;
+        skip)
+            echo "Could not add no-new-privileges to $f, add security_opt: [no-new-privileges:true] to its services by hand." ;;
+    esac
+done
+# an if, not &&: as the last line a false test would be the exit code and the update would report the script as failed
+if [ "$nnp_added" -gt 0 ]; then
+    echo "Added no-new-privileges to $nnp_added account compose files, running containers get it the next time they're recreated"
+fi

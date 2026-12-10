@@ -47,6 +47,10 @@ function recordTable(label, record) {
             </div>
             <dl class="divide-y divide-gray-200 rounded-md border border-gray-200 text-sm dark:divide-gray-800 dark:border-gray-800">
                 <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:gap-4">
+                    <dt class="w-28 shrink-0 text-gray-500">{{.T.Get "Record"}}</dt>
+                    <dd class="font-mono text-xs break-all text-gray-900 dark:text-gray-50">${escapeHtml(record.type)} ${escapeHtml(record.name)}</dd>
+                </div>
+                <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:gap-4">
                     <dt class="w-28 shrink-0 text-gray-500">{{.T.Get "Current"}}</dt>
                     <dd class="font-mono text-xs break-all text-gray-900 dark:text-gray-50">${record.current ? escapeHtml(record.current) : '<span class="text-gray-400 dark:text-gray-600">' + {{toJSON (.T.Get "Not found")}} + '</span>'}</dd>
                 </div>

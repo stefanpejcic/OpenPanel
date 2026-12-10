@@ -1,5 +1,5 @@
 import React from "react";
-import { SolutionAccent, SolutionPage } from "@site/src/refine-theme/solutions-page";
+import { SolutionAccent, SolutionPage } from "@site/src/new-site/solution-page";
 
 export default function ForAgencies() {
     return (
@@ -12,7 +12,7 @@ export default function ForAgencies() {
             heroTitle={
                 <>
                     Host every client.{" "}
-                    <br className="hidden landing-md:inline" />
+                    <br />
                     <SolutionAccent>Fix fewer sites.</SolutionAccent>
                 </>
             }

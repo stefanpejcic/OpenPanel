@@ -111,6 +111,7 @@ func apiRestoreFromBackup(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		Database      string   `json:"database"`
 		Engine        string   `json:"engine"`
 		Items         []string `json:"items"`
+		KeepDBCopy    bool     `json:"keep_db_copy"`
 	}
 	if err := decodeJSONBody(r, &body); err != nil {
 		writeAPIError(w, http.StatusBadRequest, "invalid JSON body")
@@ -124,6 +125,9 @@ func apiRestoreFromBackup(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		"engine":         {body.Engine},
 		"items":          body.Items,
 	}
+	if body.KeepDBCopy {
+		form.Set("keep_db_copy", "1")
+	}
 	handleRestoreFromBackup(a, w, web.WithForm(r, form))
 }
 
@@ -135,6 +139,7 @@ func apiQueueRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		Database      string   `json:"database"`
 		Engine        string   `json:"engine"`
 		Items         []string `json:"items"`
+		KeepDBCopy    bool     `json:"keep_db_copy"`
 	}
 	if err := decodeJSONBody(r, &body); err != nil {
 		writeAPIError(w, http.StatusBadRequest, "invalid JSON body")
@@ -148,6 +153,9 @@ func apiQueueRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	if len(body.Items) > 0 {
 		form["items"] = body.Items
+	}
+	if body.KeepDBCopy {
+		form.Set("keep_db_copy", "1")
 	}
 	handleQueueRestore(a, w, web.WithForm(r, form))
 }

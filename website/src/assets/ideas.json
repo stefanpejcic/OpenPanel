@@ -1,0 +1,85 @@
+{
+  "generatedAt": "2026-12-08T10:29:26.688Z",
+  "ideas": [
+    {
+      "number": 1438,
+      "title": "Explain failures in one sentence, with a stable code and a next step",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1438",
+      "votes": 2,
+      "comments": 1,
+      "createdAt": "2026-12-04T20:17:22Z"
+    },
+    {
+      "number": 1435,
+      "title": "Module usage stats for admins, with opt-in anonymous sharing",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1435",
+      "votes": 2,
+      "comments": 4,
+      "createdAt": "2026-12-04T11:23:46Z"
+    },
+    {
+      "number": 1431,
+      "title": "Snuffleupagus: PHP-level protection against web shells",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1431",
+      "votes": 2,
+      "comments": 1,
+      "createdAt": "2026-12-03T12:15:01Z"
+    },
+    {
+      "number": 1419,
+      "title": "Approach to account importers from CWP",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1419",
+      "votes": 2,
+      "comments": 1,
+      "createdAt": "2026-12-02T11:58:56Z"
+    },
+    {
+      "number": 1414,
+      "title": "Allow Users to Request a Server Location Change",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1414",
+      "votes": 2,
+      "comments": 2,
+      "createdAt": "2026-12-01T08:10:53Z"
+    },
+    {
+      "number": 1319,
+      "title": "Enhanced WordPress Plugin, Theme and Core Update Management",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1319",
+      "votes": 2,
+      "comments": 3,
+      "createdAt": "2026-11-06T09:40:14Z"
+    },
+    {
+      "number": 1434,
+      "title": "Malware scanning for WordPress databases with ImunifyAV+",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1434",
+      "votes": 1,
+      "comments": 1,
+      "createdAt": "2026-12-04T06:23:06Z"
+    },
+    {
+      "number": 1344,
+      "title": "Improve webserver configuration in OpenAdmin and onboarding",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1344",
+      "votes": 1,
+      "comments": 3,
+      "createdAt": "2026-11-11T18:59:51Z"
+    },
+    {
+      "number": 1303,
+      "title": "Add a General-Purpose Cache Purge and Management Module",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1303",
+      "votes": 1,
+      "comments": 1,
+      "createdAt": "2026-11-01T14:07:10Z"
+    },
+    {
+      "number": 1245,
+      "title": "Idea from Discord: choose which version to update to",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1245",
+      "votes": 1,
+      "comments": 0,
+      "createdAt": "2026-10-26T10:21:47Z"
+    }
+  ]
+}

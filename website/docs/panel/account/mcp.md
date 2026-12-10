@@ -149,6 +149,8 @@ Detection supports Next.js, Nuxt, SvelteKit, Remix, Astro, NestJS, Express, Fast
 
 Example prompt: "Deploy https://github.com/heroku/node-js-getting-started to example.com/demo and tell me when it's up."
 
+The same is available without the AI Assistant through the [OpenPanel API](/docs/panel/api/#deploy).
+
 ## How tools are listed
 
 OpenPanel has a few hundred API endpoints, too many to hand to an assistant at once. So the MCP server lists a short set of read-only tools (websites, domains, databases, containers, files, usage) plus two helpers:

@@ -4,7 +4,6 @@ description: "Find out why WordPress shows \"Error establishing a database conne
 slug: wordpress-error-establishing-database-connection
 authors: stefanpejcic
 tags: [WordPress, MySQL, MariaDB, Troubleshooting, wp-config.php, Tutorial]
-image: https://openpanel.com/img/blog/wordpress_database_connection_error_cover.png
 hide_table_of_contents: false
 ---
 

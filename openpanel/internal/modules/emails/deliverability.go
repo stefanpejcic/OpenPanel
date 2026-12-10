@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 	"net/http"
+	"os/exec"
 	"regexp"
 	"strings"
 	"sync"
@@ -23,14 +24,19 @@ const (
 
 var quotedChunkRE = regexp.MustCompile(`"([^"]*)"`)
 
-// readDKIMExpectedRecord reads the DKIM TXT record we generated for domain and reconstructs the full value from its (possibly split) quoted chunks
-func readDKIMExpectedRecord(domain string) (string, bool) {
-	keyFile := dkimKeysBasePath + "/" + domain + "/mail.txt"
-	content, err := tenantfs.ReadFile(keyFile)
-	if err != nil {
-		return "", false
-	}
-	chunks := quotedChunkRE.FindAllStringSubmatch(string(content), -1)
+// dkimKeysContainerPath is where the mail server container mounts the same keys
+const dkimKeysContainerPath = "/tmp/docker-mailserver/opendkim/keys"
+
+// readMailserverDKIMFile reads mail.txt through the mail server container, the panel container doesn't mount /usr/local/mail, a var so tests don't need podman
+var readMailserverDKIMFile = func(ctx context.Context, domain string) ([]byte, error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	return exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "cat", dkimKeysContainerPath+"/"+domain+"/mail.txt").Output()
+}
+
+// parseDKIMRecord joins the quoted chunks of an opendkim mail.txt into the TXT value
+func parseDKIMRecord(content string) (string, bool) {
+	chunks := quotedChunkRE.FindAllStringSubmatch(content, -1)
 	if len(chunks) == 0 {
 		return "", false
 	}
@@ -39,6 +45,20 @@ func readDKIMExpectedRecord(domain string) (string, bool) {
 		sb.WriteString(m[1])
 	}
 	return sb.String(), true
+}
+
+// readDKIMExpectedRecord reads the DKIM TXT record we generated for domain, from the host path when it's there, otherwise from the mail server container
+func readDKIMExpectedRecord(ctx context.Context, domain string) (string, bool) {
+	if domain == "" || strings.ContainsAny(domain, "/\\") || strings.Contains(domain, "..") {
+		return "", false
+	}
+	content, err := tenantfs.ReadFile(dkimKeysBasePath + "/" + domain + "/mail.txt")
+	if err != nil {
+		if content, err = readMailserverDKIMFile(ctx, domain); err != nil {
+			return "", false
+		}
+	}
+	return parseDKIMRecord(string(content))
 }
 
 // zoneTemplateText reads the BIND zone template file, memoized 5 minutes.
@@ -98,6 +118,8 @@ type DeliverabilityCheck struct {
 
 // DeliverabilityRec is one of DKIM/SPF/DMARC's status+current+expected.
 type DeliverabilityRec struct {
+	Type     string  `json:"type"`
+	Name     string  `json:"name"`
 	Status   string  `json:"status"`
 	Current  *string `json:"current"`
 	Expected *string `json:"expected"`
@@ -112,7 +134,7 @@ func strPtr(s string, ok bool) *string {
 
 // checkDomainDeliverability compares the domain's live DKIM/SPF/DMARC DNS records against the expected values and reports a status for each
 func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serverIP string) DeliverabilityCheck {
-	dkimExpected, dkimExpectedOK := readDKIMExpectedRecord(domain)
+	dkimExpected, dkimExpectedOK := readDKIMExpectedRecord(ctx, domain)
 	dkimTXT := queryTXTRecords("mail._domainkey." + domain)
 	var dkimCurrent string
 	dkimCurrentOK := len(dkimTXT) > 0
@@ -165,9 +187,9 @@ func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serve
 	return DeliverabilityCheck{
 		Domain: domain, ServerIP: serverIP,
 		OK:    dkimStatus == "ok" && spfStatus == "ok" && dmarcStatus == "ok",
-		DKIM:  DeliverabilityRec{Status: dkimStatus, Current: strPtr(dkimCurrent, dkimCurrentOK), Expected: strPtr(dkimExpected, dkimExpectedOK)},
-		SPF:   DeliverabilityRec{Status: spfStatus, Current: strPtr(spfCurrent, spfCurrentOK), Expected: strPtr(spfExpected, true)},
-		DMARC: DeliverabilityRec{Status: dmarcStatus, Current: strPtr(dmarcCurrent, dmarcCurrentOK), Expected: strPtr(dmarcExpected, true)},
+		DKIM:  DeliverabilityRec{Type: "TXT", Name: "mail._domainkey." + domain, Status: dkimStatus, Current: strPtr(dkimCurrent, dkimCurrentOK), Expected: strPtr(dkimExpected, dkimExpectedOK)},
+		SPF:   DeliverabilityRec{Type: "TXT", Name: domain, Status: spfStatus, Current: strPtr(spfCurrent, spfCurrentOK), Expected: strPtr(spfExpected, true)},
+		DMARC: DeliverabilityRec{Type: "TXT", Name: "_dmarc." + domain, Status: dmarcStatus, Current: strPtr(dmarcCurrent, dmarcCurrentOK), Expected: strPtr(dmarcExpected, true)},
 	}
 }
 

@@ -54,7 +54,10 @@ type Repo struct {
 	ActionsContainer string `json:"actions_container,omitempty"`
 
 	WebhookToken string `json:"webhook_token"`
-	PushPassHash string `json:"push_pass_hash,omitempty"`
+	// WebhookSecret signs deliveries, HookSigned is set once a signed one came in and unsigned ones are refused from then on
+	WebhookSecret string `json:"webhook_secret,omitempty"`
+	HookSigned    bool   `json:"webhook_signed,omitempty"`
+	PushPassHash  string `json:"push_pass_hash,omitempty"`
 
 	CreatedAt    string `json:"created_at"`
 	LastPull     string `json:"last_pull,omitempty"`

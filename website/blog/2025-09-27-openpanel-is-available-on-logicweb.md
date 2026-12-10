@@ -4,7 +4,6 @@ description: OpenPanel is now available as an option on LOGICWEB's VPS and Dedic
 slug: openpanel-is-available-on-logicweb
 authors: stefanpejcic
 tags: [OpenPanel, news, LOGICWEB, VPS, Dedicated Servers, hosting panel]
-image: https://openpanel.com/img/blog/openpanel-is-available-on-logicweb.png
 hide_table_of_contents: true
 ---
 

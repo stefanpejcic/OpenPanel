@@ -160,38 +160,3 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}()
 	}
 }
-
-// handleWebhook is what GitHub/GitLab/Bitbucket call on push, it pulls and deploys in the background
-func handleWebhook(a *appctx.App, w http.ResponseWriter, r *http.Request) {
-	user, token := r.PathValue("user"), r.PathValue("token")
-	userContext, ok := gitAccount(r.Context(), a, user)
-	if !ok {
-		http.NotFound(w, r)
-		return
-	}
-	repos, err := loadRepos(userContext)
-	if err != nil {
-		http.NotFound(w, r)
-		return
-	}
-	var repo Repo
-	found := false
-	for _, x := range repos {
-		if tokensEqual(x.WebhookToken, token) {
-			repo, found = x, true
-			break
-		}
-	}
-	if !found || repo.Source != SourceRemote {
-		http.NotFound(w, r)
-		return
-	}
-
-	go func() {
-		if err := pullAndRecord(context.Background(), userContext, repo); err != nil {
-			log.Printf("GIT - %s/%s: webhook pull failed: %v", user, repo.Name, err)
-		}
-	}()
-	w.WriteHeader(http.StatusAccepted)
-	_, _ = w.Write([]byte("queued\n"))
-}
