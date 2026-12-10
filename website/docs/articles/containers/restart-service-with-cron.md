@@ -25,7 +25,7 @@ The service shuts down and comes straight back up a moment later.
 
 ## Create the Cron Job
 
-1. Go to **OpenPanel → Cron Jobs** and click **Create New**.
+1. Go to **OpenPanel → Cron jobs** and click **Create New**.
 2. **Container**: select the service you want to restart, e.g. `php-fpm-8.3`, `nginx`, `mysql` or your app's container.
 3. **Schedule**: choose when it should run, e.g. **Daily**, or a cron expression like `0 0 4 * * *` for every day at 04:00 (OpenPanel cron schedules have 6 fields - the first one is seconds).
 4. **Command**:

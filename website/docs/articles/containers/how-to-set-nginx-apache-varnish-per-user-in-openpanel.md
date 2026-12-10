@@ -42,7 +42,7 @@ When creating a user, you can set the webserver type to be used:
 
 ---
 
-Administrators can select the default webserver to be used from [*OpenAdmin > Settings > User Defaults*](/docs/admin/settings/defaults/) page.
+Administrators can select the default webserver to be used from [*OpenAdmin > Settings > User defaults*](/docs/admin/settings/defaults/) page.
 
 ---
 
@@ -65,7 +65,7 @@ To set Apache for a single user during creation:
 
 To make Apache the default for all newly created users:
 
-* Go to [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/) and select **Apache** as the default webserver.
+* Go to [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/) and select **Apache** as the default webserver.
 
 
 ---
@@ -85,7 +85,7 @@ To make Apache the default for all newly created users:
 
 ### Set as Default
 
-* Go to [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/) and select **Nginx** as the default webserver.
+* Go to [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/) and select **Nginx** as the default webserver.
 
 ---
 
@@ -105,7 +105,7 @@ To make Apache the default for all newly created users:
 
 ### Set as Default
 
-* Go to [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/) and select **OpenResty** as default.
+* Go to [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/) and select **OpenResty** as default.
 
 ---
 
@@ -124,5 +124,5 @@ To make Apache the default for all newly created users:
 
 ### Set as Default
 
-* Go to [**OpenAdmin > Settings > User Defaults**](/docs/admin/settings/defaults/) and select **OpenLiteSpeed** as default.
+* Go to [**OpenAdmin > Settings > User defaults**](/docs/admin/settings/defaults/) and select **OpenLiteSpeed** as default.
 

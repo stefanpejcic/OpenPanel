@@ -46,7 +46,7 @@ The `docker` module lets users add their own services on the **Containers** page
 
 ## Remove a service for new users
 
-Remove the service block from the template. You can edit it from **OpenAdmin > Settings > User Defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. The block starts at the service name, for example `  elasticsearch:`, and ends right before the next service.
+Remove the service block from the template. You can edit it from **OpenAdmin > Settings > User defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. The block starts at the service name, for example `  elasticsearch:`, and ends right before the next service.
 
 Or remove it with a script. Set `SERVICES` to the services you want to remove:
 
