@@ -197,3 +197,31 @@ if [ -f "$CSF_CONF" ]; then
         systemctl restart lfd >/dev/null 2>&1 || true
     fi
 fi
+
+# published container ports ignored TCP_IN: removing a port there didn't close it, and ports never added to it, like Rspamd's
+# 11334, were open anyway (#1466). csfpost.sh now drops new connections to a published port that isn't in TCP_IN or UDP_IN,
+# and the rules are added right away so no csf restart is needed.
+CSFPOST=/usr/local/csf/bin/csfpost.sh
+if [ -f "$CSFPOST" ] && grep -q "podman+" "$CSFPOST" && ! grep -q "OP_PUBLISHED" "$CSFPOST" && [ -f /etc/csf/csf.conf ]; then
+    cat >> "$CSFPOST" <<'EOF'
+# csf's TCP_IN and UDP_IN only filter INPUT, published container ports are DNATed and pass through FORWARD, so a port taken
+# out of TCP_IN stayed open (#1466). New connections to a published port are dropped unless the port they were sent to is
+# in TCP_IN or UDP_IN. Stays below the LOCALINPUT jump, so csf.allow IPs still reach every port, the same as on the host.
+op_tcp_in=$(sed -n 's/^TCP_IN = "\(.*\)"/\1/p' /etc/csf/csf.conf | tr ',' ' ')
+op_udp_in=$(sed -n 's/^UDP_IN = "\(.*\)"/\1/p' /etc/csf/csf.conf | tr ',' ' ')
+while iptables -D FORWARD ! -i podman+ -o podman+ -m conntrack --ctstate NEW -j OP_PUBLISHED 2>/dev/null; do :; done
+if [ -n "$op_tcp_in" ]; then
+  iptables -N OP_PUBLISHED 2>/dev/null || iptables -F OP_PUBLISHED
+  for p in $op_tcp_in; do iptables -A OP_PUBLISHED -p tcp -m conntrack --ctstate DNAT --ctorigdstport "$p" -j RETURN; done
+  for p in $op_udp_in; do iptables -A OP_PUBLISHED -p udp -m conntrack --ctstate DNAT --ctorigdstport "$p" -j RETURN; done
+  iptables -A OP_PUBLISHED -m conntrack --ctstate DNAT -j DROP
+  iptables -I FORWARD 1 ! -i podman+ -o podman+ -m conntrack --ctstate NEW -j OP_PUBLISHED
+  if iptables -S LOCALINPUT >/dev/null 2>&1; then
+    while iptables -D FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null; do :; done
+    iptables -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
+  fi
+fi
+EOF
+    bash -c "$(sed -n '/^# csf.s TCP_IN and UDP_IN only filter INPUT/,$p' "$CSFPOST")"
+    echo "Published container ports now follow csf's TCP_IN and UDP_IN, add a port there (OpenAdmin > Security > Firewall) to open it."
+fi
