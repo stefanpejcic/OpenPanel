@@ -165,3 +165,15 @@ func TestBulkItemList(t *testing.T) {
 		t.Errorf("cap not applied: %q", got)
 	}
 }
+
+// the body is still there for DecodeBulkRequest after the action was peeked at
+func TestPeekBulkActionKeepsBody(t *testing.T) {
+	r := httptest.NewRequest(http.MethodPost, "/domains/bulk", strings.NewReader(`{"action":"waf","value":"On","items":["a.com","b.com"]}`))
+	if got := PeekBulkAction(r); got != "waf" {
+		t.Fatalf("action = %q", got)
+	}
+	req, ok := DecodeBulkRequest(testBulkApp(), httptest.NewRecorder(), r)
+	if !ok || req.Action != "waf" || req.Value != "On" || len(req.Items) != 2 {
+		t.Fatalf("request after peek: %+v ok=%v", req, ok)
+	}
+}
