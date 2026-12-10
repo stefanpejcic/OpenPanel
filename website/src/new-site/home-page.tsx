@@ -96,7 +96,7 @@ const Hero = () => {
             <div className={clsx(s.stripes, s.drift)} style={{ right: 300, top: -68, width: 300, height: 110, animationDuration: "9s" }} />
             <div className={clsx(s.stripes, s.drift)} style={{ right: 15, top: -68, width: 85, height: 110, animationDuration: "7s", animationDirection: "alternate-reverse" }} />
 
-            <Container className="relative pt-[38px] landing-lg:pt-[62px] pb-16 min-h-[640px]">
+            <Container className="relative pt-[38px] landing-lg:pt-[62px] pb-20 min-h-[680px]">
                 <div className="relative z-[1] max-w-[680px]">
                     <LatestVersion />
                     <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[64px] landing-lg:text-[76px]")}>
