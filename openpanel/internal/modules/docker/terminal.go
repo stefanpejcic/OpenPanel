@@ -100,7 +100,7 @@ func handleDockerTerminalWS(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 	username, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
-	if podmanmanager.IsRootContext(userContext) || !isOwnComposeService(ctx, userContext, containerName) {
+	if podmanmanager.IsRootContext(userContext) || !IsOwnComposeService(ctx, userContext, containerName) {
 		http.Error(w, "Unknown container.", http.StatusForbidden)
 		return
 	}
@@ -227,8 +227,8 @@ func runPTYSession(conn *websocket.Conn, argv []string, rows, cols int, extraEnv
 	}
 }
 
-// isOwnComposeService reports whether name is a service in the account's own compose file
-func isOwnComposeService(ctx context.Context, userContext, name string) bool {
+// IsOwnComposeService reports whether name is a service in the account's own compose file
+func IsOwnComposeService(ctx context.Context, userContext, name string) bool {
 	if name == "" || strings.HasPrefix(name, "-") {
 		return false
 	}

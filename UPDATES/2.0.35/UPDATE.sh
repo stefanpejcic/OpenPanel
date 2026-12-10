@@ -34,3 +34,15 @@ if [ -f "$UAR_CONF" ] && head -1 "$UAR_CONF" | grep -q '^# OpenPanel 2.0.34: CVE
     echo "Removed the temporary CVE-2026-143204 / CVE-2026-143466 kernel mitigation from 2.0.34 ($UAR_CONF) and restored the kernel defaults."
     echo "If this server still runs an unpatched kernel, update the kernel and reboot: https://openpanel.com/blog/linux-kernel-use-after-rebirth-openpanel"
 fi
+
+# plugins folder and plugins.yml for Settings > Modules > Plugins, OpenAdmin falls back to this copy when github can't be reached
+CONFIG_RAW="${CONFIG_RAW:-https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main}"
+mkdir -p /etc/openpanel/openpanel/plugins
+tmp=$(mktemp)
+if wget --timeout=15 --tries=2 -q -O "$tmp" "$CONFIG_RAW/openpanel/plugins/plugins.yml" && grep -q "^plugins:" "$tmp"; then
+    cat "$tmp" > /etc/openpanel/openpanel/plugins/plugins.yml
+    chmod 644 /etc/openpanel/openpanel/plugins/plugins.yml
+else
+    echo "Failed to download $CONFIG_RAW/openpanel/plugins/plugins.yml"
+fi
+rm -f "$tmp"

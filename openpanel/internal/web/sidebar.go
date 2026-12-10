@@ -424,7 +424,7 @@ func BuildSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit string
 	g := navGate{allowed, upsellAllowed}
 	var items []NavItem
 	pendingSection := ""
-	for _, a := range sidebarAreas {
+	for _, a := range navAreas() {
 		if a.section != "" {
 			pendingSection = a.section
 		}
@@ -467,7 +467,7 @@ func ServiceForPath(path string, env func(key string) string) string {
 func BuildPageTabs(allowed, upsellAllowed map[string]bool, path string, ctx TabContext) []NavLink {
 	g := navGate{allowed, upsellAllowed}
 	var tabs []NavLink
-	for _, a := range sidebarAreas {
+	for _, a := range navAreas() {
 		if a.match(path) {
 			tabs = a.tabs(g, path, ctx)
 			break
@@ -555,12 +555,12 @@ func BuildNavTrail(allowed, upsellAllowed map[string]bool, navPath, requestPath,
 	if strings.HasPrefix(navPath, "/dashboard/") {
 		add("/dashboard", "Dashboard")
 	}
-	for _, a := range sidebarAreas {
+	for _, a := range navAreas() {
 		if !a.match(navPath) {
 			continue
 		}
 		if a.parent != "" {
-			for _, sibling := range sidebarAreas {
+			for _, sibling := range navAreas() {
 				if sibling.parent != a.parent {
 					continue
 				}
@@ -622,7 +622,7 @@ func UpgradeFeatures(allowed, upsellAllowed map[string]bool) []FeatureGroup {
 	current, upgraded := navGate{allowed: allowed}, navGate{allowed: combined}
 
 	var groups []FeatureGroup
-	for _, a := range sidebarAreas {
+	for _, a := range navAreas() {
 		if a.keys != nil && !upgraded.has(a.keys...) {
 			continue
 		}

@@ -293,6 +293,8 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 		groups = append(groups, NavGroup{"Account", classicAccountIcon, "account-menu", links, open, open})
 	}
 
+	groups = append(groups, classicPluginGroups(allowed, upsellAllowed, path)...)
+
 	for i := range groups {
 		groups[i].Icon = themedIcon(groups[i].Icon, kit)
 	}

@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="p-4 sm:p-6 lg:p-8">
+  <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.Page.Label}}</h1>
+  <dl class="mt-4 grid max-w-xl grid-cols-3 gap-2 text-sm">
+    <dt class="text-gray-500">Plugin</dt><dd class="col-span-2 text-gray-900 dark:text-gray-50">{{.Plugin.Title}} {{.Plugin.Version}}</dd>
+    <dt class="text-gray-500">Folder</dt><dd class="col-span-2 font-mono text-gray-900 dark:text-gray-50">{{.Plugin.Name}}</dd>
+    <dt class="text-gray-500">Author</dt><dd class="col-span-2 text-gray-900 dark:text-gray-50">{{.Plugin.Author}}</dd>
+    <dt class="text-gray-500">Account</dt><dd class="col-span-2 text-gray-900 dark:text-gray-50">{{.CurrentUsername}} ({{.HostingPlanName}})</dd>
+  </dl>
+  <p class="mt-6 max-w-xl text-sm text-gray-500 dark:text-gray-500">{{.Plugin.Description}}</p>
+</div>
+{{end}}
