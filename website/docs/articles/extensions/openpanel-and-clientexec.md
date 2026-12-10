@@ -42,7 +42,7 @@ ufw allow from CLIENTEXEC_IP_HERE
 ## Create hosting package
 
 Hosting packages need to be created on both OpenPanel and ClientExec servers.
-On OpenPanel server login to admin panel and on `OpenAdmin > Hosting Plans` create hosting packages that you will be assigning to users on ClientExec.
+On OpenPanel server login to admin panel and on `OpenAdmin > Hosting plans` create hosting packages that you will be assigning to users on ClientExec.
 
 # ClientExec
 

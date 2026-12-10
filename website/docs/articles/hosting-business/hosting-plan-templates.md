@@ -52,7 +52,7 @@ opencli plan-create name="Pro" description="20 websites, 75 GB NVMe" emails=100 
 opencli plan-create name="WordPressPro" description="Managed WordPress, 3 sites" emails=10 ftp=3 domains=3 websites=3 disk=40 inodes=500000 databases=5 cpu=2 ram=3 bandwidth=200 feature_set=default max_email_quota=5G max_hourly_email=200
 ```
 
-Or create them in **OpenAdmin → Hosting Plans → User Packages → Create New**. See [opencli plan](/docs/opencli/plan/).
+Or create them in **OpenAdmin → Hosting plans → User packages → Create new**. See [opencli plan](/docs/opencli/plan/).
 
 Use a [Feature Set](/docs/admin/plans/feature-manager/) that matches the tier - for example hide advanced features like the web terminal, containers or PHP.INI editor on the Starter plan, and enable them on Pro.
 
@@ -68,7 +68,7 @@ CPU and RAM limits are **maximums**, not reservations. Most sites are idle most 
 
 Example: a server with **8 cores, 32 GB RAM and 500 GB NVMe** could comfortably host around **60-80 Starter** accounts, or **30-40 Business** accounts, depending on how busy the sites are.
 
-Use the [resource calculator](/calculator) to model your mix, and watch real usage in **OpenAdmin → Server → Resource Usage** as you grow. See [System requirements and sizing](/docs/articles/install-update/system-requirements/).
+Use the [resource calculator](/calculator) to model your mix, and watch real usage in **OpenAdmin → Server → Resource usage** as you grow. See [System requirements and sizing](/docs/articles/install-update/system-requirements/).
 
 ---
 

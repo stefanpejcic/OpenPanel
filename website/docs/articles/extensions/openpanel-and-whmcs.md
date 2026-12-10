@@ -41,7 +41,7 @@ ufw allow from WHMCS_IP_HERE
 
 ## Create hosting package
 Hosting packages need to be created on both OpenPanel and WHMCS servers.
-On OpenPanel server login to admin panel and on `OpenAdmin > Hosting Plans` create hosting packages that you will be assigning to users on WHMCS.
+On OpenPanel server login to admin panel and on `OpenAdmin > Hosting plans` create hosting packages that you will be assigning to users on WHMCS.
 
 # WHMCS
 
