@@ -137,3 +137,26 @@ if [ -f /usr/local/mail/openmail/compose.yml ] && [ "$(podman inspect -f '{{.Sta
         echo "opencli has no email-server dkim command yet, run it after opencli is updated to generate the missing DKIM keys."
     fi
 fi
+
+MAIL_ENV=/usr/local/mail/openmail/mailserver.env
+# mail relay: with PERMIT_DOCKER=connected-networks the mailserver trusts its podman network, and users' containers reach it from that network's gateway,
+# so any website could send mail to any address through 10.89.0.x:25 without a login. none makes them log in, like on the public IP; Roundcube and Golub already do.
+# the env file covers the next recreate, postconf + reload takes the container networks out of mynetworks now without restarting the mailserver
+if [ -f "$MAIL_ENV" ] && grep -q '^PERMIT_DOCKER=connected-networks' "$MAIL_ENV"; then
+    echo "Mail server: requiring a login for mail sent from container networks (PERMIT_DOCKER=none)..."
+    sed -i 's/^PERMIT_DOCKER=connected-networks.*/PERMIT_DOCKER=none/' "$MAIL_ENV"
+    if podman ps --format '{{.Names}}' | grep -qx openadmin_mailserver; then
+        subnets=" $(for net in $(podman inspect openadmin_mailserver --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}'); do
+            podman network inspect "$net" --format '{{range .Subnets}}{{.Subnet}} {{end}}'
+        done | tr '\n' ' ') "
+        current=$(podman exec openadmin_mailserver postconf -h mynetworks | tr ',' ' ')
+        keep=""
+        for entry in $current; do
+            case "$subnets" in *" $entry "*) ;; *) keep="$keep $entry" ;; esac
+        done
+        keep="${keep# }"
+        if [ -n "$keep" ] && [ "$keep" != "$(echo $current)" ]; then
+            podman exec openadmin_mailserver postconf -e "mynetworks = $keep" && podman exec openadmin_mailserver postfix reload >/dev/null 2>&1
+        fi
+    fi
+fi
