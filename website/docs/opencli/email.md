@@ -42,6 +42,7 @@ opencli email-server logs [-f]                        Show logs. Use -f to 'foll
 opencli email-server login                            Run container shell
 opencli email-server supervisor                       Interact with supervisorctl
 opencli email-server pflogsumm                        Generate summary reports
+opencli email-server dkim                             Generate a DKIM key for every domain that has none
 opencli email-server postfwd                          Enable/disable postfwd rate-limiting and edit limits
 opencli email-server uninstall                        Uninstall the email server
 opencli email-server update-check                     Check for container package updates
@@ -68,6 +69,8 @@ Cloning into '/usr/local/mail/openmail'...
 ...
 ```
 </details>
+
+Once the mailserver is up, the install runs `opencli email-server dkim` in the background, so domains that were added before the mailserver get their DKIM keys too.
 
 
 ### Start
@@ -1307,6 +1310,25 @@ To setup DKIM:
 opencli email-setup config dkim [ ARGUMENTS... ]
 ```
 
+With `domain <domain>`, the key is made for that domain only. When this server hosts the domain's DNS zone and the zone has no `mail._domainkey` record yet, the record is added to the zone, the zone serial is raised so secondary DNS servers pick it up, and the zone is reloaded:
+
+```bash
+opencli email-setup config dkim domain example.com
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-setup config dkim domain example.com
+Creating DKIM private key '/tmp/docker-mailserver/opendkim/keys/example.com/mail.private'
+Creating DKIM KeyTable
+Creating DKIM SigningTable
+Creating DKIM TrustedHosts
+DKIM record mail._domainkey was added to the DNS zone of example.com
+```
+</details>
+
 <details>
   <summary>Example output</summary>
 
@@ -1316,6 +1338,41 @@ Creating DKIM private key '/tmp/docker-mailserver/opendkim/keys/example.com/mail
 Creating DKIM KeyTable
 Creating DKIM SigningTable
 Creating DKIM TrustedHosts
+```
+</details>
+
+### Generate missing DKIM keys
+
+To generate a DKIM key for every domain that has none:
+
+```bash
+opencli email-server dkim
+```
+
+Domains that already have a key are left alone. For a domain whose DNS zone is on this server, the `mail._domainkey` record is added to the zone the same way as above. The new keys are loaded with one restart of opendkim at the end. The mailserver has to be running.
+
+`opencli email-server install` runs this in the background, and so does the update to 2.0.34.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-server dkim
+DKIM key generated for example.com
+DKIM record mail._domainkey was added to the DNS zone of example.com
+DKIM key generated for example.net
+Done: 2 generated, 0 failed.
+```
+</details>
+
+When there is nothing to do:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-server dkim
+Every domain already has a DKIM key.
 ```
 </details>
 
