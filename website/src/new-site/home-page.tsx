@@ -23,6 +23,7 @@ import {
     SecondaryBtn,
     useCopy,
     PageShell,
+    NavBadge,
     ogThumbFor,
     ogSrcSet,
 } from "./ui";
@@ -44,6 +45,7 @@ const INCLUDED = [
     {
         tag: "Multi-server",
         title: "One admin panel",
+        badge: "Enterprise",
         body: "Manage users, settings and services of every server from one place, and move accounts between them.",
         to: "/features/clustering/",
     },
@@ -56,12 +58,14 @@ const INCLUDED = [
     {
         tag: "Billing",
         title: "WHMCS & FOSSBilling",
+        badge: "Enterprise",
         body: "Billing modules create, suspend and upgrade accounts automatically when your customers pay.",
         to: "/features/billing/",
     },
     {
         tag: "AI",
         title: "Built-in MCP server",
+        badge: "Enterprise",
         body: "Let AI assistants manage the server through the MCP server, the REST API or 100+ opencli commands.",
         to: "/features/ai",
     },
@@ -115,9 +119,10 @@ const Hero = () => {
             <Container className="relative pt-24 landing-lg:pt-[120px] pb-16 min-h-[640px]">
                 <div className="relative z-[1] max-w-[680px]">
                     <h1 className={clsx(s.display, "text-[44px] landing-sm:text-[64px] landing-lg:text-[76px]")}>
-                        Container-based hosting panel
+                        Web hosting <br className="hidden landing-md:inline" />
+                        control panel
                     </h1>
-                    <p className="mt-8 mb-0 text-[17px] leading-[26px] text-[color:var(--np-a1a1a1)] max-w-[420px] tracking-[0.01em]">
+                    <p className="mt-8 mb-0 text-[17px] leading-[26px] text-[color:var(--np-a1a1a1)] max-w-[540px] tracking-[0.01em]">
                         Every hosting account runs in its own containers, with its own MySQL server, PHP versions and the limits you set.
                     </p>
 
@@ -302,6 +307,7 @@ const FeatureSections = () => (
             },
             {
                 title: "All your servers, managed from one place",
+                badge: "Enterprise",
                 text: "Add servers right from the install command, manage users, settings and services on every node from one OpenAdmin, and move accounts between servers. The price per server stays the same.",
                 visual: <FleetMock />,
             },
@@ -345,6 +351,7 @@ const Included = () => (
                         <div className="flex items-center justify-between">
                             <span className="text-[15px] text-[color:var(--np-a1a1a1)] flex items-center gap-2">
                                 <Logo size={16} className="text-[color:var(--np-ededed)]" /> {c.tag}
+                                {c.badge && <NavBadge text={c.badge} />}
                             </span>
                             <span className="w-8 h-8 rounded-full border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:text-[color:var(--np-fff)] group-hover:border-[color:var(--np-444)] transition-colors">
                                 <Ico d={I.right} size={14} />
@@ -464,10 +471,7 @@ const Blog = () => {
                     </Link>
                     <div className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
                         {rest.map((p) => (
-                            <Link key={p.to} to={p.to} className="group flex items-center gap-5 py-[34px] border-0 border-b border-solid border-[color:var(--np-1c1c1c)] !text-[color:var(--np-ededed)]">
-                                <div className="w-[168px] aspect-[168/88] shrink-0 rounded overflow-hidden border border-solid border-[color:var(--np-1c1c1c)]">
-                                    <img src={ogThumbFor(p.to, 400)} width={400} height={210} loading="lazy" alt="" className="w-full h-full object-cover" />
-                                </div>
+                            <Link key={p.to} to={p.to} className="group flex items-center gap-5 py-[26px] border-0 border-b border-solid border-[color:var(--np-1c1c1c)] !text-[color:var(--np-ededed)]">
                                 <div className="flex-1 min-w-0">
                                     <div className="text-[13px] text-[color:var(--np-8a8a8a)]">{p.date}</div>
                                     <div className="mt-1.5 text-[16px] leading-[24px]">{p.title}</div>

@@ -519,7 +519,7 @@ export const ExtArrow = ({ to, className, always }: { to: string; className?: st
     ) : null;
 
 // small pill next to a menu item, same look as the edition chips on /features
-const NavBadge = ({ text }: { text?: string }) =>
+export const NavBadge = ({ text }: { text?: string }) =>
     text ? (
         <span className="ml-2 inline-block rounded-full bg-[color:var(--np-ededed)] px-2 py-[1px] align-[1px] text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]">{text}</span>
     ) : null;
@@ -1371,7 +1371,7 @@ export const FeatureAccordion = ({
 }: {
     title: React.ReactNode;
     text: React.ReactNode;
-    items: { title: string; text: React.ReactNode; visual: React.ReactNode }[];
+    items: { title: string; badge?: string; text: React.ReactNode; visual: React.ReactNode }[];
     interval?: number;
     reverse?: boolean;
     actions?: React.ReactNode; // buttons under the list
@@ -1463,7 +1463,10 @@ export const FeatureAccordion = ({
                                                         style={{ animationDuration: `${interval}ms` }}
                                                     />
                                                 ))}
-                                            <span className={clsx("block text-[17px] transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>{it.title}</span>
+                                            <span className={clsx("block text-[17px] transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
+                                                {it.title}
+                                                <NavBadge text={it.badge} />
+                                            </span>
                                             <span className={clsx("grid transition-[grid-template-rows] duration-300", on ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
                                                 <span className="overflow-hidden">
                                                     <span className="block pt-3 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{it.text}</span>
