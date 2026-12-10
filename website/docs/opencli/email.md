@@ -42,6 +42,7 @@ opencli email-server logs [-f]                        Show logs. Use -f to 'foll
 opencli email-server login                            Run container shell
 opencli email-server supervisor                       Interact with supervisorctl
 opencli email-server pflogsumm                        Generate summary reports
+opencli email-server dkim                             Generate a DKIM key for every domain that has none
 opencli email-server postfwd                          Enable/disable postfwd rate-limiting and edit limits
 opencli email-server uninstall                        Uninstall the email server
 opencli email-server update-check                     Check for container package updates
@@ -68,6 +69,8 @@ Cloning into '/usr/local/mail/openmail'...
 ...
 ```
 </details>
+
+Once the mailserver is up, the install runs `opencli email-server dkim` in the background, so domains that were added before the mailserver get their DKIM keys too.
 
 
 ### Start
@@ -835,6 +838,55 @@ Webmail client is now golub.
 
 Only one client runs at a time, both are served on port 8080 behind the webmail domain. The choice is saved as `WEBMAIL_CLIENT` in `/usr/local/mail/openmail/mailserver.env`, and the mailserver restarts bring back the chosen client. Switching to Golub creates the single sign-on key `/etc/openpanel/openpanel/golub_sso.key` and `/usr/local/mail/openmail/golub.env`, so OpenPanel users log into Golub without a password like with Roundcube. Switch back with `opencli email-webmail client roundcube`.
 
+## Mail hostnames (SNI) {#email-sni}
+
+Give `mail.<domain>` and `webmail.<domain>` of every domain their own certificate, served by SNI in Dovecot and Postfix, so mail apps that connect to `mail.<domain>` don't get a certificate name mismatch:
+```bash
+opencli email-sni
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-sni
+Added "import /etc/openpanel/caddy/mail_domains/*.conf" to /etc/openpanel/caddy/Caddyfile
+example.com: mail.example.com, webmail.example.com
+Mailserver serves its own certificate to mail.<domain> of: example.com
+```
+</details>
+
+For each domain it checks on public DNS (1.1.1.1, then 8.8.8.8) whether `mail.<domain>` and `webmail.<domain>` resolve to this server, and writes the ones that do to `/etc/openpanel/caddy/mail_domains/<domain>.conf`, which the Caddyfile imports. Caddy issues and renews their certificates, `webmail.<domain>` proxies to the same webmail as the hostname's webmail domain. A domain whose `mail.` doesn't point here gets nothing, one that moved away is removed, and a failed lookup leaves the domain as it is. At most 20 new domains are added per run, each name is its own Let's Encrypt order. Names Caddy already serves, such as the hostname's webmail domain or a domain added as `mail.<domain>`, are skipped.
+
+Once Caddy has a certificate, the domain gets a `local_name` block in `docker-data/dms/config/dovecot-sni.conf` (included from `dovecot.cf`) and a line in the `postfix-sni` map, which `tls_server_sni_maps` in `postfix-main.cf` points to. Both are applied with `doveadm reload` and `postfix reload`, only when a file or a certificate changed, and stay after a mailserver restart. Clients that don't send SNI still get the hostname certificate. This needs TLS on the mailserver: without a hostname certificate (`SSL_TYPE` empty in `mailserver.env`) only the Caddy part runs.
+
+The domains the mailserver serves are written to `/etc/openpanel/caddy/mail_domains/sni.list`. OpenPanel and OpenAdmin show `mail.<domain>` on **Connect devices** for those domains when their MX points to this server.
+
+It runs every 4 hours from cron, for the new domain after `opencli domains-add`, and `opencli domains-delete` runs `opencli email-sni remove <domain>`. Options:
+
+- `--domain=example.com` checks only that domain.
+- `--quiet` prints only errors.
+
+Remove a domain's mail names from Caddy, Dovecot and Postfix:
+```bash
+opencli email-sni remove example.com
+```
+
+Show the domains that have mail names and whether the mailserver serves their certificate yet:
+```bash
+opencli email-sni list
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-sni list
+example.com	served by the mailserver
+shop.example.net	waiting for certificate
+```
+</details>
+
 ## Rate limits
 
 `opencli email-ratelimit` generates postfwd rate-limiting rules for users and domains, based on the `max_hourly_email` limit of their plan. The limit is per account: each domain gets a rule that tags its emails with the account (`set(op_account=<USERNAME>)`) and a counting rule with the shared id `limit_<USERNAME>_rate`, so emails from all domains of the account add up to one hourly limit.
@@ -1002,7 +1054,7 @@ Most mail to made-up addresses is spam with a forged sender. Two kinds of defaul
 
 ## Outgoing port 25 block
 
-Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > Firewall. New installs have it on.
+Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > Firewall. It is off by default, on new installs too.
 
 Show whether the block is on:
 ```bash
@@ -1349,6 +1401,25 @@ To setup DKIM:
 opencli email-setup config dkim [ ARGUMENTS... ]
 ```
 
+With `domain <domain>`, the key is made for that domain only. When this server hosts the domain's DNS zone and the zone has no `mail._domainkey` record yet, the record is added to the zone, the zone serial is raised so secondary DNS servers pick it up, and the zone is reloaded:
+
+```bash
+opencli email-setup config dkim domain example.com
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-setup config dkim domain example.com
+Creating DKIM private key '/tmp/docker-mailserver/opendkim/keys/example.com/mail.private'
+Creating DKIM KeyTable
+Creating DKIM SigningTable
+Creating DKIM TrustedHosts
+DKIM record mail._domainkey was added to the DNS zone of example.com
+```
+</details>
+
 <details>
   <summary>Example output</summary>
 
@@ -1358,6 +1429,41 @@ Creating DKIM private key '/tmp/docker-mailserver/opendkim/keys/example.com/mail
 Creating DKIM KeyTable
 Creating DKIM SigningTable
 Creating DKIM TrustedHosts
+```
+</details>
+
+### Generate missing DKIM keys
+
+To generate a DKIM key for every domain that has none:
+
+```bash
+opencli email-server dkim
+```
+
+Domains that already have a key are left alone. For a domain whose DNS zone is on this server, the `mail._domainkey` record is added to the zone the same way as above. The new keys are loaded with one restart of opendkim at the end. The mailserver has to be running.
+
+`opencli email-server install` runs this in the background, and so does the update to 2.0.34.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-server dkim
+DKIM key generated for example.com
+DKIM record mail._domainkey was added to the DNS zone of example.com
+DKIM key generated for example.net
+Done: 2 generated, 0 failed.
+```
+</details>
+
+When there is nothing to do:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-server dkim
+Every domain already has a DKIM key.
 ```
 </details>
 

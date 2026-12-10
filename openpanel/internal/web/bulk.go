@@ -146,6 +146,18 @@ func DecodeBulkRequest(a *appctx.App, w http.ResponseWriter, r *http.Request) (B
 	return req, true
 }
 
+// PeekBulkAction reads the action key and leaves the body in place for whoever decodes the request next
+func PeekBulkAction(r *http.Request) string {
+	body, err := io.ReadAll(r.Body)
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	if err != nil {
+		return ""
+	}
+	var req BulkRequest
+	_ = json.Unmarshal(body, &req)
+	return req.Action
+}
+
 // RunBulk calls fn for every item and collects the results in order
 func RunBulk(items []string, fn func(item string) BulkResult) []BulkResult {
 	results := make([]BulkResult, 0, len(items))

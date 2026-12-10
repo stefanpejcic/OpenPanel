@@ -1,24 +1,19 @@
 import React, { useEffect, useState } from "react";
 import clsx from "clsx";
-import Head from "@docusaurus/Head";
-import { BlogFooter } from "@site/src/refine-theme/blog-footer";
-import { CommonHeader } from "@site/src/refine-theme/common-header";
-import { CommonLayout } from "@site/src/refine-theme/common-layout";
+import { Container, ExtArrow, InnerHero, PageShell } from "@site/src/new-site/ui";
 
 const LOGO_URL = "/img/svg/openpanel_logo.svg";
 
 const VARIANTS = [
     { id: "black", name: "Black", fill: "#000000", bg: "#FFFFFF", note: "On white and light backgrounds" },
-    { id: "white", name: "White", fill: "#FFFFFF", bg: "#14141F", note: "On dark backgrounds and photos" },
-    { id: "blue", name: "Blue", fill: "#0080FF", bg: "#FFFFFF", note: "Brand color on light backgrounds" },
-    { id: "cyan", name: "Cyan", fill: "#47EBEB", bg: "#14141F", note: "Brand color on dark backgrounds" },
+    { id: "white", name: "White", fill: "#FFFFFF", bg: "#000000", note: "On dark backgrounds and photos" },
 ];
 
 const COLORS = [
-    { name: "OpenPanel Blue", hex: "#0080FF", rgb: "0, 128, 255", text: "#FFFFFF" },
-    { name: "Cyan", hex: "#47EBEB", rgb: "71, 235, 235", text: "#14141F" },
-    { name: "Night", hex: "#14141F", rgb: "20, 20, 31", text: "#FFFFFF" },
-    { name: "White", hex: "#FFFFFF", rgb: "255, 255, 255", text: "#14141F" },
+    { name: "Black", hex: "#000000", rgb: "0, 0, 0", text: "#EDEDED" },
+    { name: "Gray", hex: "#A1A1A1", rgb: "161, 161, 161", text: "#000000" },
+    { name: "Off-white", hex: "#EDEDED", rgb: "237, 237, 237", text: "#000000" },
+    { name: "White", hex: "#FFFFFF", rgb: "255, 255, 255", text: "#000000" },
 ];
 
 const SCREENSHOTS = [
@@ -30,10 +25,10 @@ const SCREENSHOTS = [
 
 const PNG_SIZES = [256, 512, 1024];
 
-const card = "rounded-2xl border border-gray-300 dark:border-gray-700 p-5 sm:p-6 flex flex-col gap-5";
+const card = "rounded-lg bg-[color:var(--np-0a0a0a)] p-6 sm:p-8 flex flex-col gap-6";
 const smallBtn =
-    "rounded-full px-3 py-1.5 text-xs font-semibold border border-gray-300 dark:border-gray-700 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer bg-transparent no-underline";
-const link = "text-refine-react-light-link dark:text-refine-react-dark-link hover:underline";
+    "rounded-full px-3 py-1.5 text-[12px] border border-solid border-[color:var(--np-2a2a2a)] !text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)] cursor-pointer bg-transparent !no-underline";
+const link = "!text-[color:var(--np-ededed)] underline";
 
 const colored = (svg: string, fill: string) => svg.replace(/fill="currentColor"/g, `fill="${fill}"`);
 
@@ -92,7 +87,7 @@ const CopyChip = ({ value }: { value: string }) => {
 
 const Assets: React.FC = () => {
     const [svg, setSvg] = useState("");
-    const [custom, setCustom] = useState("#0080FF");
+    const [custom, setCustom] = useState("#A1A1A1");
 
     useEffect(() => {
         fetch(LOGO_URL)
@@ -123,45 +118,36 @@ const Assets: React.FC = () => {
     );
 
     return (
-        <CommonLayout
+        <PageShell
+            title="Brand Assets | OpenPanel"
             description="Download official OpenPanel brand assets: logo in SVG and PNG, brand colors, font and product screenshots for press, partners and integrations."
             image="/img/og/assets.png"
+            activePage="brand-assets"
+            tryIt={false}
         >
-            <Head>
-                <title>Brand Assets | OpenPanel</title>
-                <meta property="og:title" content="Brand Assets | OpenPanel" />
-                <meta property="og:image:width" content="1200" />
-                <meta property="og:image:height" content="630" />
-                <meta property="og:image:type" content="image/png" />
-                <html data-page="brand-assets" data-customized="true" />
-            </Head>
-            <div className="refine-prose">
-                <CommonHeader hasSticky={true} />
-
-                <div className="not-prose flex flex-col gap-10 pt-8 lg:pt-16 pb-32 max-w-[928px] landing-lg:max-w-[1232px] w-full mx-auto px-4">
-                    <section className="flex flex-col gap-3">
-                        <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 dark:text-gray-0 m-0">Brand assets</h1>
-                        <p className="text-base sm:text-lg text-gray-600 dark:text-gray-400 m-0 max-w-[720px]">
-                            Logos, colors and screenshots for articles, reviews, partner pages and integrations. Download what you
-                            need, and please keep the logo as it is.
-                        </p>
-                    </section>
-
+            <InnerHero
+                crumb={{ label: "OpenPanel", to: "/", current: "Brand assets" }}
+                title="Brand assets"
+                text="Logos, colors and screenshots for articles, reviews, partner pages and integrations. Download what you need, and please keep the logo as it is."
+                textClassName="max-w-[600px]"
+            />
+            <Container className="pb-28">
+                <div className="flex flex-col gap-4">
                     <section className={card}>
                         <div className="flex flex-col gap-1">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Logo</h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 m-0">Pick the version that has the most contrast with your background.</p>
+                            <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Logo</h2>
+                            <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">Pick the version that has the most contrast with your background.</p>
                         </div>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
                             {VARIANTS.map((v) => (
-                                <div key={v.id} className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
+                                <div key={v.id} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden flex flex-col">
                                     <div className="h-40 flex items-center justify-center" style={{ background: v.bg }}>
                                         {icon(v.fill, 96)}
                                     </div>
                                     <div className="p-4 flex flex-col gap-3">
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{v.name}</span>
-                                            <span className="text-xs text-gray-600 dark:text-gray-400">{v.note}</span>
+                                            <span className="text-[14px] text-[color:var(--np-ededed)]">{v.name}</span>
+                                            <span className="text-[12.5px] text-[color:var(--np-8a8a8a)]">{v.note}</span>
                                         </div>
                                         {downloads(v.fill, v.id)}
                                     </div>
@@ -170,20 +156,20 @@ const Assets: React.FC = () => {
                         </div>
                     </section>
 
-                    <section className="grid gap-6 lg:grid-cols-2">
+                    <section className="grid gap-4 lg:grid-cols-2">
                         <div className={card}>
                             <div className="flex flex-col gap-1">
-                                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Logo with name</h2>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 m-0">
+                                <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Logo with name</h2>
+                                <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">
                                     For headers and partner pages. The name is set in Inter Bold.
                                 </p>
                             </div>
                             <div className="grid grid-cols-2 gap-3">
                                 {[
                                     { fill: "#000000", bg: "#FFFFFF", id: "black" },
-                                    { fill: "#FFFFFF", bg: "#14141F", id: "white" },
+                                    { fill: "#FFFFFF", bg: "#000000", id: "white" },
                                 ].map((l) => (
-                                    <div key={l.id} className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
+                                    <div key={l.id} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden flex flex-col">
                                         <div className="h-24 flex items-center justify-center gap-2 px-3" style={{ background: l.bg }}>
                                             {icon(l.fill, 36)}
                                             <span className="text-2xl font-bold" style={{ color: l.fill }}>
@@ -205,14 +191,14 @@ const Assets: React.FC = () => {
 
                         <div className={card}>
                             <div className="flex flex-col gap-1">
-                                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Any color</h2>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 m-0">Need the icon in your own palette? Pick a color and download.</p>
+                                <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Any color</h2>
+                                <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">Need the icon in your own palette? Pick a color and download.</p>
                             </div>
                             <div className="flex items-center gap-5">
-                                <div className="rounded-xl border border-gray-200 dark:border-gray-700 p-4 bg-gray-50 dark:bg-gray-800">{icon(custom, 72)}</div>
-                                <label className="flex flex-col gap-1.5 text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                <div className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] p-4 bg-[color:var(--np-050505)]">{icon(custom, 72)}</div>
+                                <label className="flex flex-col gap-1.5 text-[13px] text-[color:var(--np-a1a1a1)]">
                                     Color
-                                    <input type="color" value={custom} onChange={(e) => setCustom(e.target.value)} className="h-9 w-16 cursor-pointer rounded border border-gray-300 dark:border-gray-700 bg-transparent" />
+                                    <input type="color" value={custom} onChange={(e) => setCustom(e.target.value)} className="h-9 w-16 cursor-pointer rounded border border-solid border-[color:var(--np-2a2a2a)] bg-transparent" />
                                 </label>
                             </div>
                             {downloads(custom, "custom")}
@@ -221,12 +207,12 @@ const Assets: React.FC = () => {
 
                     <section className={card}>
                         <div className="flex flex-col gap-1">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Colors and font</h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 m-0">Click a value to copy it.</p>
+                            <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Colors and font</h2>
+                            <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">Click a value to copy it.</p>
                         </div>
                         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
                             {COLORS.map((c) => (
-                                <div key={c.hex} className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                                <div key={c.hex} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden">
                                     <div className="h-24 p-3 flex flex-col justify-end gap-1" style={{ background: c.hex, color: c.text }}>
                                         <span className="text-sm font-semibold">{c.name}</span>
                                         <div className="flex flex-wrap gap-1.5">
@@ -237,33 +223,34 @@ const Assets: React.FC = () => {
                                 </div>
                             ))}
                         </div>
-                        <div className="rounded-xl bg-gray-50 dark:bg-gray-800/60 p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+                        <div className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
                             <div className="flex flex-col">
-                                <span className="text-2xl font-bold text-gray-900 dark:text-gray-0">Inter</span>
-                                <span className="text-sm text-gray-600 dark:text-gray-400">Used for the website, the panels and the logo name. Source Code Pro for code.</span>
+                                <span className="text-[26px] tracking-[-0.02em] text-[color:var(--np-ededed)]">Inter</span>
+                                <span className="text-[13.5px] text-[color:var(--np-8a8a8a)]">Used for the website, the panels and the logo name. Source Code Pro for code.</span>
                             </div>
-                            <a href="https://fonts.google.com/specimen/Inter" className={link}>
-                                Get Inter on Google Fonts →
+                            <a href="https://fonts.google.com/specimen/Inter" target="_blank" rel="noopener noreferrer" className={link}>
+                                Get Inter on Google Fonts
+                                <ExtArrow to="https://fonts.google.com/specimen/Inter" className="!text-current" />
                             </a>
                         </div>
                     </section>
 
                     <section className={card}>
                         <div className="flex flex-col gap-1">
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Screenshots</h2>
-                            <p className="text-sm text-gray-600 dark:text-gray-400 m-0">Product screenshots for articles and reviews, in light and dark mode.</p>
+                            <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Screenshots</h2>
+                            <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">Product screenshots for articles and reviews.</p>
                         </div>
                         <div className="grid gap-4 sm:grid-cols-2">
                             {SCREENSHOTS.map((s) => {
                                 const dark = s.noDark ? undefined : s.light.replace(/\.png$/, "_dark.png");
                                 return (
-                                    <div key={s.name} className="rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col">
-                                        <a href={s.light} className="block aspect-[16/10] bg-gray-50 dark:bg-gray-800 overflow-hidden">
+                                    <div key={s.name} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden flex flex-col">
+                                        <a href={s.light} className="block aspect-[16/10] bg-[color:var(--np-050505)] overflow-hidden">
                                             <img src={s.light} alt={s.name} loading="lazy" className={clsx("w-full h-full object-cover object-left-top", dark && "dark:hidden")} />
                                             {dark && <img src={dark} alt={s.name} loading="lazy" className="w-full h-full object-cover object-left-top hidden dark:block" />}
                                         </a>
                                         <div className="p-3 flex flex-wrap items-center justify-between gap-2">
-                                            <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{s.name}</span>
+                                            <span className="text-[14px] text-[color:var(--np-ededed)]">{s.name}</span>
                                             <div className="flex gap-2">
                                                 <a href={s.light} download className={smallBtn}>
                                                     {dark ? "Light PNG" : "PNG"}
@@ -279,7 +266,7 @@ const Assets: React.FC = () => {
                                 );
                             })}
                         </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-400 m-0">
+                        <p className="text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)] m-0">
                             More screenshots of every page are in the{" "}
                             <a href="/docs/" className={link}>
                                 documentation
@@ -292,18 +279,18 @@ const Assets: React.FC = () => {
                         </p>
                     </section>
 
-                    <section className="grid gap-6 lg:grid-cols-2">
+                    <section className="grid gap-4 lg:grid-cols-2">
                         <div className={card}>
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Please do</h2>
-                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-sm text-gray-700 dark:text-gray-300">
+                            <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Please do</h2>
+                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)] marker:text-[color:var(--np-4a4a4a)]">
                                 <li>Use the logo to link to OpenPanel, in reviews, tutorials and comparisons</li>
                                 <li>Show it in hosting plans and integrations that run on OpenPanel</li>
                                 <li>Leave clear space around it, about half the icon's width</li>
                             </ul>
                         </div>
                         <div className={card}>
-                            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-0 m-0">Please don't</h2>
-                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-sm text-gray-700 dark:text-gray-300">
+                            <h2 className="text-[20px] font-normal text-[color:var(--np-ededed)] m-0">Please don't</h2>
+                            <ul className="m-0 pl-5 list-disc flex flex-col gap-2 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)] marker:text-[color:var(--np-4a4a4a)]">
                                 <li>Stretch, rotate, outline or add effects to the logo</li>
                                 <li>Use it as your own product's logo or in a way that suggests a partnership we haven't agreed on</li>
                                 <li>Put it on a background where it's hard to see</li>
@@ -311,7 +298,7 @@ const Assets: React.FC = () => {
                         </div>
                     </section>
 
-                    <p className="text-sm text-gray-600 dark:text-gray-400 m-0">
+                    <p className="mt-8 text-[14.5px] text-[color:var(--np-a1a1a1)] m-0">
                         Need something else, like a different format or a partner badge? Write to{" "}
                         <a href="mailto:info@openpanel.com" className={link}>
                             info@openpanel.com
@@ -319,9 +306,8 @@ const Assets: React.FC = () => {
                         .
                     </p>
                 </div>
-                <BlogFooter />
-            </div>
-        </CommonLayout>
+            </Container>
+        </PageShell>
     );
 };
 

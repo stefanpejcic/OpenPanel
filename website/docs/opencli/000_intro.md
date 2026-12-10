@@ -192,7 +192,7 @@ Usage: opencli email-ratelimit [--username=<user>] [--domain=<domain>] [--all-us
 ------------------------
 opencli email-server
 Description: Manage mailserver
-Usage: opencli email-server <status|config|install|uninstall|start|stop|restart|queue|flush|view|unhold|delete|fail2ban|ports|postconf|logs|login|supervisor|postfwd|pflogsumm|update-check|update-packages|versions> [args] [--debug]
+Usage: opencli email-server <status|config|install|uninstall|start|stop|restart|queue|flush|view|unhold|delete|fail2ban|ports|postconf|logs|login|supervisor|postfwd|pflogsumm|dkim|update-check|update-packages|versions> [args] [--debug]
 ------------------------
 opencli email-setup
 Description: Setup email addresses, forwarders, filters..
@@ -270,6 +270,10 @@ opencli license
 Description: Manage OpenPanel Enterprise license.
 Usage: opencli license [key|verify|info|delete|<LICENSE_KEY>] [--json] [--no-restart]
 ------------------------
+opencli malware-realtime
+Description: Scan website files for malware the moment they are uploaded or changed.
+Usage: opencli malware-realtime <status [--json]|enable [--scanner=<name>] [--action=<name>]|disable|scanner <auto|imunify|clamav|maldet>|action <quarantine|notify>|exclude <list|add <folder>|remove <folder>>|notify-user <yes|no>>
+------------------------
 opencli php-default
 Description: View or change the default PHP version used for new domains added by user.
 Usage: opencli php-default <USERNAME> [--update <PHP_VERSION>]
@@ -321,6 +325,10 @@ Usage: opencli proxy [set <path>|default] [--no-restart]
 opencli report
 Description: Generate a system report and send it to OpenPanel support team.
 Usage: opencli report [--public|--link|--upload] [--non-interactive] [--user <USERNAME>]
+------------------------
+opencli security
+Description: One status report for every security layer on the server, read by the OpenAdmin Security center.
+Usage: opencli security status [--json]
 ------------------------
 opencli sentinel
 Description: Check system services, traffic and resource usage, and log/send custom notifications on request.
@@ -440,7 +448,7 @@ Usage: opencli version
 ------------------------
 opencli waf
 Description: Manage CorazaWAF
-Usage: opencli waf <status|enable|disable|domain|user|plugins|tags|ids|update|stats|count> [options]
+Usage: opencli waf <status|enable|disable|domain|user|plugins|tags|ids|update|reload|stats|count> [options]
 ------------------------
 opencli websites-all
 Description: Lists all websites currently hosted on the server.

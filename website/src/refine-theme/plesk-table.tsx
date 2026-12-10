@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import clsx from "clsx";
+import { Logo } from "@site/src/new-site/ui";
 import { FeatureTooltip } from "./enterprise-table";
 import { comparisonTip } from "./comparison-tooltips";
 
@@ -37,7 +38,7 @@ export const EnterpriseTable = ({ className }: { className?: string }) => {
                         "dark:text-gray-400 text-gray-600",
                     )}
                 >
-                    Compare Plesk VS OpenPanel
+                    Compare <span className="text-[#8a8a8a]">Plesk</span> VS OpenPanel
                 </h2>
             </div>
 
@@ -412,7 +413,10 @@ const TableTabs = ({ activeTab, setActiveTab }) => {
                             "text-refine-blue drop-shadow-[0_0_30px_rgba(51,51,255,0.3)]",
                         )}
                     >
-                        OpenPanel Enterprise
+                        <span className="inline-flex items-center gap-2.5">
+                            <Logo size={22} />
+                            OpenPanel Enterprise
+                        </span>
                         <span className={clsx("block", "text-left", "text-xs landing-sm:text-sm", "font-normal", "dark:text-gray-400 text-gray-500")}>14.95€ / month</span>
                     </div>
                 </div>
@@ -1348,6 +1352,15 @@ const tableData = [
             {
                 description: "Java Applications",
                 plesk: <TableText>Tomcat dropped in Obsidian</TableText>,
+                openpanel: <TableText>Containerized</TableText>,
+                valueType: {
+                    plesk: "text",
+                    openpanel: "text",
+                },
+            },
+            {
+                description: ".NET Applications",
+                plesk: <TableText>.NET Toolkit extension</TableText>,
                 openpanel: <TableText>Containerized</TableText>,
                 valueType: {
                     plesk: "text",

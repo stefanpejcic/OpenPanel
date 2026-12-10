@@ -52,9 +52,13 @@ func renderSitesPage(a *appctx.App, w http.ResponseWriter, r *http.Request, doma
 // fillSitesSummary counts sites and containers, finds the domains with no site and reads the plan's website limit
 func fillSitesSummary(a *appctx.App, r *http.Request, data *SitesPageData) {
 	used := map[int]bool{}
+	metered := 0
 	for _, g := range data.Groups {
 		for _, s := range g.Sites {
 			data.SiteCount++
+			if !appctx.ScanListed(s.AdminEmail, s.Type) {
+				metered++
+			}
 			used[s.DomainID] = true
 			if s.Container != "" {
 				data.ContainerCount++
@@ -79,6 +83,6 @@ func fillSitesSummary(a *appctx.App, r *http.Request, data *SitesPageData) {
 		data.WebsitesLimit = web.AtoiDefault(plan.WebsitesLimit, 0)
 	}
 	if data.WebsitesLimit > 0 {
-		data.WebsitesPct = min(100, data.SiteCount*100/data.WebsitesLimit)
+		data.WebsitesPct = min(100, metered*100/data.WebsitesLimit)
 	}
 }

@@ -50,7 +50,7 @@ export const MobileNavItem: React.FC<MobileNavItemProps> = ({
             <div
                 className={clsx("text-gray-800 dark:text-white font-semibold")}
             >
-                <div className={clsx("flex items-center gap-2")}>
+                <div className={clsx("flex items-center gap-1")}>
                     <div>{label}</div>
                     {Icon && <Icon />}
                 </div>

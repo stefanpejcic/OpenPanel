@@ -9,7 +9,7 @@ Upon installing OpenPanel, only the following services are started:
 - **OpenAdmin** – For managing the entire server and users.
 - **Docker** – Needed for all other containerized services and user accounts.
 - **Database** – MySQL database is created and initialized. This database holds Plans, Websites, Domains, and Users.
-- **Firewall** – [Sentinel Firewall](https://sentinelfirewall.org/) is installed and started.
+- **Firewall** – [Sentinel Firewall](https://sentinelfirewall.github.io/website/) is installed and started.
 
 Other services are installed and started only when required.
 

@@ -22,6 +22,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/dokuwiki"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/domains"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/dotnet"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/drupal"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/dynamicdns"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
@@ -86,8 +87,8 @@ var alwaysOn = []Registrar{
 	appinstall.RegisterShared,         // docker tags + check_if_file_exists helpers
 	appinstall.RegisterSharedAPI,      // API twin of RegisterShared, gated internally via apiregistry.Handle
 	appinstall.RegisterPM2,            // pm2 logs/action/delete
-	appinstall.RegisterPM2API,         // gated internally via apiregistry.Handle ("pm2" feature)
-	appinstall.RegisterDeployAPI,      // repo to running app, gated internally ("pm2" feature)
+	appinstall.RegisterPM2API,         // gated internally on the runtime features (nodejs, python, ...)
+	appinstall.RegisterDeployAPI,      // repo to running app, gated internally on the runtime features
 	appinstall.RegisterPM2Clone,       // pm2 clone (copy files + settings onto a new domain)
 	appinstall.RegisterPM2Backup,      // pm2 backup/list/restore
 	filemanager.RegisterDirectorySize, // get_folder_size helper
@@ -305,6 +306,7 @@ var configured = map[string]Registrar{
 	"nodejs":            func(mux *http.ServeMux, a *appctx.App) { nodejs.Register(mux, a); nodejs.RegisterAPI(mux, a) },
 	"ruby":              func(mux *http.ServeMux, a *appctx.App) { ruby.Register(mux, a); ruby.RegisterAPI(mux, a) },
 	"java":              func(mux *http.ServeMux, a *appctx.App) { java.Register(mux, a); java.RegisterAPI(mux, a) },
+	"dotnet":            func(mux *http.ServeMux, a *appctx.App) { dotnet.Register(mux, a); dotnet.RegisterAPI(mux, a) },
 	"autoinstaller": func(mux *http.ServeMux, a *appctx.App) {
 		autoinstaller.Register(mux, a)
 		autoinstaller.RegisterAPI(mux, a)

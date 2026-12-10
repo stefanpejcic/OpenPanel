@@ -10,8 +10,8 @@ Processes are listed sorted by PID by default, and every column (including CPU %
 
 ## Key Features
 
-- 🔍 **Search:** Quickly filter processes by container name, PID, or command.
-- 🧾 **Detailed Info:** View key process metadata such as:
+- **Search:** Quickly filter processes by container name, PID, or command.
+- **Detailed Info:** View key process metadata such as:
   - Container name
   - UID / PID / PPID
   - CPU %
@@ -19,10 +19,10 @@ Processes are listed sorted by PID by default, and every column (including CPU %
   - TTY (Terminal)
   - Total Execution Time
   - Full Command (expandable)
-- 🛑 **Terminate Processes:** Force-stop any non-critical process using the **Terminate** button.
+- **Terminate Processes:** Force-stop any non-critical process using the **Terminate** button.
 
 :::danger
-⚠️ **Warning:** Stopping core services like `MySQL`, `PHP-FPM`, or `Nginx/Apache` will cause your websites to go offline. Only terminate processes you are certain about.
+**Warning:** Stopping core services like `MySQL`, `PHP-FPM`, or `Nginx/Apache` will cause your websites to go offline. Only terminate processes you are certain about.
 :::
 
 ---

@@ -14,7 +14,6 @@ import { LandingHeroPythonIcon } from "./icons/landing-hero/python";
 import { LandingHeroNodeJSIcon } from "./icons/landing-hero/nodejs";
 import { LandingHeroWebsiteBuilderIcon } from "./icons/landing-hero/website-builder";
 import { LandingHeroContainersIcon } from "./icons/landing-hero/containers";
-import { LandingHeroCaddyIcon } from "./icons/landing-hero/caddy";
 import { LandingHeroLiteSpeedIcon } from "./icons/landing-hero/litespeed";
 import { LandingHeroOpenLiteSpeedIcon } from "./icons/landing-hero/openlitespeed";
 import { LandingHeroApacheIcon } from "./icons/landing-hero/apache";
@@ -25,11 +24,6 @@ import { LandingHeroMySQLIcon } from "./icons/landing-hero/mysql";
 import { LandingHeroPerconaIcon } from "./icons/landing-hero/percona";
 import { LandingHeroMongoDBIcon } from "./icons/landing-hero/mongodb";
 import { LandingHeroLlmsTxtIcon } from "./icons/landing-hero/llms-txt";
-import { LandingHeroTailwindCSSIcon } from "./icons/landing-hero/tailwindcss";
-import { LandingHeroAlpineJSIcon } from "./icons/landing-hero/alpinejs";
-import { LandingHeroTremorIcon } from "./icons/landing-hero/tremor";
-import { LandingHeroGoIcon } from "./icons/landing-hero/go";
-import { LandingHeroBashIcon } from "./icons/landing-hero/bash";
 import { LandingHeroVarnishIcon } from "./icons/landing-hero/varnish";
 import { LandingHeroMemcachedIcon } from "./icons/landing-hero/memcached";
 import { LandingHeroRedisIcon } from "./icons/landing-hero/redis";
@@ -43,6 +37,14 @@ import { LandingHeroWisecpIcon } from "./icons/landing-hero/wisecp";
 import { LandingHeroPasskeysIcon } from "./icons/landing-hero/passkeys";
 import { LandingHeroTwoFaIcon } from "./icons/landing-hero/two-fa";
 import { LandingHeroPasswordsIcon } from "./icons/landing-hero/passwords";
+import { LandingHeroWafIcon } from "./icons/landing-hero/waf";
+import { LandingHeroImunifyAvIcon } from "./icons/landing-hero/imunifyav";
+import { LandingHeroClamAvIcon } from "./icons/landing-hero/clamav";
+import { LandingHeroCsfIcon } from "./icons/landing-hero/csf";
+import { LandingHeroBotControlIcon } from "./icons/landing-hero/bot-control";
+import { LandingHeroOpenRestyIcon } from "./icons/landing-hero/openresty";
+import { LandingHeroClientFenceIcon } from "./icons/landing-hero/clientfence";
+import { LandingHeroIpBlockerIcon } from "./icons/landing-hero/ip-blocker";
 import { LandingHeroAnimationItem } from "./landing-hero-animation-item";
 
 type ItemType = {
@@ -60,7 +62,7 @@ type GroupOption = {
 const mono = (props: React.SVGProps<SVGSVGElement>) =>
     clsx("text-gray-1000 dark:text-gray-0", props.className);
 
-// ---- combo A groups ----
+// ---- business set ----
 
 const aiFeatures: GroupOption = {
     section: "AI features",
@@ -101,55 +103,60 @@ const aiFeatures: GroupOption = {
     ],
 };
 
-const frontend: GroupOption = {
-    section: "Frontend",
+const security: GroupOption = {
+    section: "Security",
     items: [
         {
-            name: "TailwindCSS",
+            name: "Coraza WAF",
             icon: (props) => (
-                <LandingHeroTailwindCSSIcon
+                <LandingHeroWafIcon
                     {...props}
                     style={{ marginLeft: "1.5em" }}
                 />
             ),
-            color: "#38BDF8",
+            color: "#2D8FD5",
         },
         {
-            name: "AlpineJS",
+            name: "ImunifyAV",
             icon: (props) => (
-                <LandingHeroAlpineJSIcon
+                <LandingHeroImunifyAvIcon
                     {...props}
                     style={{ marginLeft: "1.5em" }}
                 />
             ),
-            color: "#77C1D2",
+            color: "#3ED47C",
         },
         {
-            name: "TremorUI",
+            name: "ClamAV",
             icon: (props) => (
-                <LandingHeroTremorIcon {...props} style={{ marginLeft: "1.5em" }} />
+                <LandingHeroClamAvIcon
+                    {...props}
+                    style={{ marginLeft: "1.5em" }}
+                />
             ),
-            color: "#6366F1",
-        },
-    ],
-};
-
-const backend: GroupOption = {
-    section: "Backend",
-    items: [
-        {
-            name: "Go",
-            icon: (props) => (
-                <LandingHeroGoIcon {...props} style={{ marginLeft: "1.5em" }} />
-            ),
-            color: "#00ACD7",
+            color: "#E3242B",
         },
         {
-            name: "Bash",
+            name: "CSF",
             icon: (props) => (
-                <LandingHeroBashIcon {...props} style={{ marginLeft: "1.5em" }} />
+                <LandingHeroCsfIcon
+                    {...props}
+                    className={mono(props)}
+                    style={{ marginLeft: "1.5em" }}
+                />
             ),
-            color: "#4EAA25",
+            color: "#F97316",
+        },
+        {
+            name: "Bot control",
+            icon: (props) => (
+                <LandingHeroBotControlIcon
+                    {...props}
+                    className={mono(props)}
+                    style={{ marginLeft: "1.5em" }}
+                />
+            ),
+            color: "#8B5CF6",
         },
     ],
 };
@@ -182,7 +189,7 @@ const billingIntegrations: GroupOption = {
             color: "#22C55E",
         },
         {
-            name: "paymenter.org",
+            name: "Paymenter",
             icon: (props) => (
                 <LandingHeroPaymenterIcon
                     {...props}
@@ -210,6 +217,17 @@ const billingIntegrations: GroupOption = {
                 />
             ),
             color: "#1479D6",
+        },
+        {
+            name: "ClientFence",
+            icon: (props) => (
+                <LandingHeroClientFenceIcon
+                    {...props}
+                    className={mono(props)}
+                    style={{ marginLeft: "1.5em" }}
+                />
+            ),
+            color: "#0EA5E9",
         },
     ],
 };
@@ -240,15 +258,15 @@ const authentication: GroupOption = {
             color: "#EC4899",
         },
         {
-            name: "REST API",
+            name: "IP blocker",
             icon: (props) => (
-                <LandingHeroRestApiIcon
+                <LandingHeroIpBlockerIcon
                     {...props}
                     className={mono(props)}
                     style={{ marginLeft: "1.5em" }}
                 />
             ),
-            color: "#3B82F6",
+            color: "#EF4444",
         },
         {
             name: "Passwords",
@@ -264,7 +282,7 @@ const authentication: GroupOption = {
     ],
 };
 
-// ---- combo B groups ----
+// ---- stack set ----
 
 const applications: GroupOption = {
     section: "applications",
@@ -369,11 +387,14 @@ const webservers: GroupOption = {
             color: "#5E8CDA",
         },
         {
-            name: "Caddy",
+            name: "OpenResty",
             icon: (props) => (
-                <LandingHeroCaddyIcon {...props} style={{ marginLeft: "1.5em" }} />
+                <LandingHeroOpenRestyIcon
+                    {...props}
+                    style={{ marginLeft: "1.5em" }}
+                />
             ),
-            color: "#1F88C0",
+            color: "#A6F26B",
         },
         {
             name: "OpenLiteSpeed",
@@ -446,49 +467,23 @@ const databases: GroupOption = {
     ],
 };
 
-// The whole animation shows one of exactly two combos, chosen once per page
-// load — not 4 independently-randomized corners. Combo A's position 2 has
-// its own further random choice between AI features and Billing
-// Integrations. Starts on combo B (the original/default layout) so server
-// and client render the same markup on hydration, then randomizes
-// client-side only — same pattern as HERO_VARIANTS in
-// landing-hero-section.tsx.
-function usePositions() {
-    const [combo, setCombo] = React.useState<"A" | "B">("B");
-    const [comboAPosition2, setComboAPosition2] = React.useState<
-        "ai" | "billing"
-    >("ai");
-
-    React.useEffect(() => {
-        const chosenCombo = Math.random() < 0.5 ? "A" : "B";
-        setCombo(chosenCombo);
-        if (chosenCombo === "A") {
-            setComboAPosition2(Math.random() < 0.5 ? "ai" : "billing");
-        }
-    }, []);
-
-    if (combo === "A") {
-        return {
-            position1: frontend,
-            position2: backend,
-            position3: comboAPosition2 === "ai" ? aiFeatures : billingIntegrations,
-            position4: authentication,
-        };
-    }
-
-    return {
-        position1: applications,
-        position2: caching,
-        position3: webservers,
-        position4: databases,
-    };
-}
+// Two sets of four cards, shown one after the other in the same visit:
+// first the stack (what runs on the server), then the business side.
+// Each set stays for TICKS_PER_SET ticks (8s each), then all four cards
+// switch to the next set together.
+const SETS = [
+    [applications, caching, webservers, databases],
+    [security, billingIntegrations, aiFeatures, authentication],
+];
+const TICKS_PER_SET = 4;
 
 export const LandingHeroAnimation = React.memo(function HeroAnimation() {
     const ref = React.useRef<HTMLDivElement>(null);
     const inView = useInView(ref);
 
-    const { position1, position2, position3, position4 } = usePositions();
+    const [set, setSet] = React.useState(0);
+    const startedRef = React.useRef(false);
+    const [position1, position2, position3, position4] = SETS[set];
 
     const [active1, setActive1] = React.useState(0);
     const [active2, setActive2] = React.useState(0);
@@ -501,10 +496,25 @@ export const LandingHeroAnimation = React.memo(function HeroAnimation() {
             let t2: NodeJS.Timeout | null = null;
             let t3: NodeJS.Timeout | null = null;
 
-            const interval = setInterval(() => {
+            let ticks = 0;
+
+            let interval: NodeJS.Timeout | null = null;
+
+            const step = () => {
                 if (t1) clearTimeout(t1);
                 if (t2) clearTimeout(t2);
                 if (t3) clearTimeout(t3);
+
+                ticks += 1;
+                if (ticks >= TICKS_PER_SET) {
+                    // batched: the next set renders with every card on its first item
+                    setActive1(0);
+                    setActive2(0);
+                    setActive3(0);
+                    setActive4(0);
+                    setSet((prev) => (prev + 1) % SETS.length);
+                    return;
+                }
 
                 setActive1((prev) => (prev + 1) % position1.items.length);
                 t1 = setTimeout(() => {
@@ -516,10 +526,20 @@ export const LandingHeroAnimation = React.memo(function HeroAnimation() {
                 t3 = setTimeout(() => {
                     setActive4((prev) => (prev + 1) % position4.items.length);
                 }, 6000);
-            }, 8000);
+            };
+
+            // the first round starts soon after the cards appear instead of a full
+            // 8s later; after a set switch the new set gets the full 8s on screen
+            const firstDelay = startedRef.current ? 8000 : 1500;
+            startedRef.current = true;
+            const first = setTimeout(() => {
+                step();
+                interval = setInterval(step, 8000);
+            }, firstDelay);
 
             return () => {
-                clearInterval(interval);
+                clearTimeout(first);
+                if (interval) clearInterval(interval);
                 if (t1) clearTimeout(t1);
                 if (t2) clearTimeout(t2);
                 if (t3) clearTimeout(t3);

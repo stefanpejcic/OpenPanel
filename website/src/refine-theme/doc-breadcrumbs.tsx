@@ -8,6 +8,7 @@ import { HomeIcon } from "./icons/home";
 import { ChevronRightIcon } from "./icons/chevron-right";
 import { useTWBreakpoints } from "../hooks/use-tw-breakpoints";
 import { useLocation } from "@docusaurus/router";
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 
 // the docs section a page belongs to, shown right after the home icon
 const DOC_SECTIONS = [
@@ -26,6 +27,9 @@ export const DocBreadcrumbs = () => {
     const homePageRoute = useHomePageRoute();
     const { pathname } = useLocation();
     const section = DOC_SECTIONS.find((s) => pathname.startsWith(s.prefix));
+    const { siteConfig } = useDocusaurusContext();
+    // schema.org BreadcrumbList: Google wants an absolute URL as each item's id
+    const absUrl = (href: string) => new URL(href, siteConfig.url).href;
 
     if (!breadcrumbs) {
         return null;
@@ -83,13 +87,13 @@ export const DocBreadcrumbs = () => {
                         itemProp="itemListElement"
                         itemType="https://schema.org/ListItem"
                     >
-                        <Link href="/docs" itemProp="item">
+                        <Link href="/docs" itemProp="item" itemID={absUrl("/docs/")}>
                             <HomeIcon className="text-gray-400 dark:text-gray-500" />
                             <span className="sr-only" itemProp="name">
                                 Documentation
                             </span>
-                            <meta itemProp="position" content="1" />
                         </Link>
+                        <meta itemProp="position" content="1" />
                     </li>
                 )}
                 {section && (
@@ -107,7 +111,7 @@ export const DocBreadcrumbs = () => {
                                 "text-base",
                             )}
                             itemProp="item"
-                            itemID={section.href}
+                            itemID={absUrl(section.href)}
                         >
                             <span itemProp="name">{section.label}</span>
                         </Link>
@@ -116,6 +120,23 @@ export const DocBreadcrumbs = () => {
                 )}
                 {breadcrumbList.map((item, idx) => {
                     const isLast = idx === breadcrumbs.length - 1;
+                    // a category without a page has no URL, so it isn't a list
+                    // item; the last crumb is the current page
+                    const itemHref = isLast ? pathname : item.href;
+                    const position = itemHref
+                        ? 1 +
+                          (section ? 2 : 1) +
+                          breadcrumbList
+                              .slice(0, idx)
+                              .filter((b, i) => b.href || i === breadcrumbs.length - 1).length
+                        : 0;
+                    const listItemProps = itemHref
+                        ? {
+                              itemScope: true,
+                              itemProp: "itemListElement",
+                              itemType: "https://schema.org/ListItem",
+                          }
+                        : {};
 
                     return (
                         <React.Fragment key={idx}>
@@ -124,9 +145,7 @@ export const DocBreadcrumbs = () => {
                                     "flex-row flex-nowrap",
                                     item.hideOnMobile ? "hidden" : "flex",
                                 )}
-                                itemScope={true}
-                                itemProp="itemListElement"
-                                itemType="https://schema.org/ListItem"
+                                {...listItemProps}
                             >
                                 <ChevronRightIcon className="text-gray-400 dark:text-gray-500" />
                                 {item.href && !isLast ? (
@@ -137,7 +156,7 @@ export const DocBreadcrumbs = () => {
                                             "text-base",
                                         )}
                                         itemProp="item"
-                                        itemID={item.href}
+                                        itemID={absUrl(item.href)}
                                     >
                                         <span itemProp="name">
                                             {item.label}
@@ -150,18 +169,18 @@ export const DocBreadcrumbs = () => {
                                                 ? "text-gray-400 dark:text-gray-500"
                                                 : "text-gray-500 dark:text-gray-400",
                                         )}
-                                        itemProp="item"
-                                        itemID="#"
+                                        {...(isLast
+                                            ? { itemProp: "item", itemID: absUrl(pathname) }
+                                            : {})}
                                     >
-                                        <span itemProp="name">
+                                        <span {...(isLast ? { itemProp: "name" } : {})}>
                                             {item.label}
                                         </span>
                                     </span>
                                 )}
-                                <meta
-                                    itemProp="position"
-                                    content={String(idx + (section ? 3 : 2))}
-                                />
+                                {position > 0 && (
+                                    <meta itemProp="position" content={String(position)} />
+                                )}
                             </li>
                             {idx === 0 &&
                             breadcrumbList.length > 1 &&

@@ -25,7 +25,7 @@ type Target struct {
 
 // appTypeLabels are the sites.type values that run in their own container
 var appTypeLabels = map[string]string{
-	"NodeJS": "Node.js", "Python": "Python", "Ruby": "Ruby", "Java": "Java", "n8n": "n8n", "Docker": "Container",
+	"NodeJS": "Node.js", "Python": "Python", "Ruby": "Ruby", "Java": "Java", "DotNet": ".NET", "n8n": "n8n", "Docker": "Container",
 }
 
 func loadSites(ctx context.Context, a *appctx.App, userID int) []Site {

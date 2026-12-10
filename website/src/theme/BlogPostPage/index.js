@@ -4,30 +4,13 @@ import {
     HtmlClassNameProvider,
     ThemeClassNames,
 } from "@docusaurus/theme-common";
-import {
-    BlogPostProvider,
-    useBlogPost,
-} from "@docusaurus/plugin-content-blog/client";
-import { usePluginData } from "@docusaurus/useGlobalData";
-import BlogLayout from "@theme/BlogLayout";
+import { BlogPostProvider } from "@docusaurus/plugin-content-blog/client";
 import BlogPostPageMetadata from "@theme/BlogPostPage/Metadata";
-import { BlogTOC } from "../../refine-theme/blog-toc";
 
-import { BlogPostPageView, PostPaginator } from "../../components/blog";
+import { BlogPostView } from "@site/src/new-site/blog";
 
 function BlogPostPageContent({ children }) {
-    const { metadata, toc } = useBlogPost();
-    const { relatedByPermalink } = usePluginData(
-        "openpanel-related-posts-plugin",
-    );
-    const relatedPosts = relatedByPermalink[metadata.permalink] ?? [];
-
-    return (
-        <BlogLayout toc={<BlogTOC toc={toc} />}>
-            <BlogPostPageView>{children}</BlogPostPageView>
-            <PostPaginator title="Related Articles" posts={relatedPosts} />
-        </BlogLayout>
-    );
+    return <BlogPostView>{children}</BlogPostView>;
 }
 
 export default function BlogPostPage(props) {

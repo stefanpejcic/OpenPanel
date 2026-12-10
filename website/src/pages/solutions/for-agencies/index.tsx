@@ -1,5 +1,5 @@
 import React from "react";
-import { SolutionAccent, SolutionPage } from "@site/src/refine-theme/solutions-page";
+import { SolutionAccent, SolutionPage } from "@site/src/new-site/solution-page";
 
 export default function ForAgencies() {
     return (
@@ -12,7 +12,8 @@ export default function ForAgencies() {
             heroTitle={
                 <>
                     Host every client.{" "}
-                    <SolutionAccent>Less time spent fixing client sites.</SolutionAccent>
+                    <br />
+                    <SolutionAccent>Fix fewer sites.</SolutionAccent>
                 </>
             }
             heroText={
@@ -23,6 +24,9 @@ export default function ForAgencies() {
                     backups and WordPress manager come with one licence.
                 </>
             }
+            heroImage="/img/openpanel-screenshots/applications/sites-list"
+            heroImageAlt="OpenPanel Site manager listing a WordPress site with an update available, a Node.js and a Python app"
+            heroBadges={["Isolated per client", "Malware scan clean", "Staging ready"]}
             stats={[
                 { value: "€14.95", label: "per server per month, any number of clients" },
                 { value: "1", label: "isolated environment per client" },

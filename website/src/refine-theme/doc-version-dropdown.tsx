@@ -28,6 +28,9 @@ type Props = {
     wrapperClassName?: string;
 };
 
+// version picker hidden in the docs header and mobile menu for now, only one docs version is published
+export const SHOW_VERSIONS = false;
+
 export const DocVersionDropdown = ({ className, wrapperClassName }: Props) => {
     const docContext = useActiveDocContext();
     const { links } = useVersionLinks();

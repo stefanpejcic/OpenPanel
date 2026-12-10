@@ -114,11 +114,33 @@ func GetPHPVForDomain(ctx context.Context, a *appctx.App, userContext, domainURL
 	return version
 }
 
-// current openlitespeed and litespeed releases, a php version change pins the account to <release>-lsphpXX so bump these when litespeed ships a new release (the old 1.8.5/6.3.5 pins kept accounts on a php without security fixes)
-const (
-	openLiteSpeedRelease = "1.9.3"
-	liteSpeedRelease     = "6.3.7"
+// litespeedRelease is a release and the lowest php it publishes an lsphpXX image for
+type litespeedRelease struct{ release, minPHP string }
+
+// newest first: a php version change pins the account to <release>-lsphpXX with the first release that builds that php, so add a row when litespeed ships a new release
+// (the old 1.8.5/6.3.5 pins kept accounts on a php without security fixes); 1.9.5 has lsphp82-85 only, 1.9.3 is the newest with lsphp74-81
+var (
+	openLiteSpeedReleases = []litespeedRelease{{"1.9.5", "8.2"}, {"1.9.3", "7.4"}}
+	liteSpeedReleases     = []litespeedRelease{{"6.3.7", "7.4"}}
 )
+
+var litespeedTagRE = regexp.MustCompile(`^(\d+(?:\.\d+)*)-lsphp\d+$`)
+
+// litespeedTag is the image tag for php under the account's current tag: the newest known release that builds php,
+// or the account's own release when it is newer than every known one and php is in the newest release's range (a pin to a later release isn't moved back)
+func litespeedTag(releases []litespeedRelease, currentTag, php string) string {
+	release := releases[len(releases)-1].release
+	for _, r := range releases {
+		if !versionLess(php, r.minPHP) {
+			release = r.release
+			break
+		}
+	}
+	if m := litespeedTagRE.FindStringSubmatch(currentTag); m != nil && release == releases[0].release && versionLess(release, m[1]) {
+		release = m[1]
+	}
+	return release + "-lsphp" + strings.ReplaceAll(php, ".", "")
+}
 
 // setEnvLine replaces every key=... line in content, found is false when there's no such line to replace
 func setEnvLine(content, key, value string) (updated string, found bool) {
@@ -145,10 +167,10 @@ func updatePHPVersionPreference(userContext, newPHPVersion string) error {
 	switch webServer {
 	case "openlitespeed":
 		placeholder = "OPENLITESPEED_VERSION"
-		newPHPVersion = openLiteSpeedRelease + "-lsphp" + strings.ReplaceAll(newPHPVersion, ".", "")
+		newPHPVersion = litespeedTag(openLiteSpeedReleases, webserver.GetEnvFileValue(userContext, placeholder), newPHPVersion)
 	case "litespeed":
 		placeholder = "LITESPEED_VERSION"
-		newPHPVersion = liteSpeedRelease + "-lsphp" + strings.ReplaceAll(newPHPVersion, ".", "")
+		newPHPVersion = litespeedTag(liteSpeedReleases, webserver.GetEnvFileValue(userContext, placeholder), newPHPVersion)
 	default:
 		placeholder = "DEFAULT_PHP_VERSION"
 	}

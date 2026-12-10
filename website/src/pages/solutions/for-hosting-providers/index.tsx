@@ -3,7 +3,7 @@ import {
     SolutionAccent,
     SolutionBillingStrip,
     SolutionPage,
-} from "@site/src/refine-theme/solutions-page";
+} from "@site/src/new-site/solution-page";
 
 export default function ForHostingProviders() {
     return (
@@ -15,8 +15,9 @@ export default function ForHostingProviders() {
             eyebrow="OpenPanel for hosting providers"
             heroTitle={
                 <>
-                    Fewer licences.{" "}
-                    <SolutionAccent>More margin per server.</SolutionAccent>
+                    One licence.
+                    <br />
+                    <SolutionAccent>Everything built in.</SolutionAccent>
                 </>
             }
             heroText={
@@ -28,6 +29,9 @@ export default function ForHostingProviders() {
                     add to the bill.
                 </>
             }
+            heroImage="/img/openadmin-screenshots/accounts/users-list"
+            heroImageAlt="OpenAdmin user accounts list with each account's package, memory, CPU and disk usage"
+            heroBadges={["Isolated per account", "WAF on", "Scheduled backups"]}
             stats={[
                 { value: "€14.95", label: "per server per month, flat" },
                 { value: "€0", label: "per-account or per-site fees" },
@@ -153,7 +157,7 @@ export default function ForHostingProviders() {
                             title: "Moving customers in is slow and risky",
                             problem:
                                 "Migrating from another panel, or between your own servers, is where weekends disappear.",
-                            solvedBy: ["cPanel import", "Account transfer"],
+                            solvedBy: ["cPanel import", "Account transfer", "Multi-server"],
                             product: "Migrations and multi-server",
                             description:
                                 "Import accounts straight from cPanel backups, transfer accounts between OpenPanel servers, and manage several servers as a cluster with DNS clustering.",

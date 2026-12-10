@@ -327,7 +327,7 @@
                 const enc = encSel ? encSel.value : encoding;
                 if (enc !== 'utf-8' || p === cfg.filePath) q.set('encoding', enc);
                 const url = '/file-manager/edit-file/' + encodeURIComponent(p) + '?' + q.toString();
-                if (isDirty() && !(await confirmBox(tr('reopenUnsaved', 'You have unsaved changes. Reopen anyway?'), { ok: tr('reopen', 'Reopen'), danger: true }))) return;
+                if (isDirty() && !(await confirmBox(tr('unsavedLost', 'Your unsaved changes to this file will be lost.'), { title: tr('reopenTitle', 'Reopen without saving?'), ok: tr('reopen', 'Reopen'), danger: true }))) return;
                 // ask first so a typo in the path shows a message here instead of leaving the editor
                 try {
                     const res = await fetch(url + '&output=json', { headers: { Accept: 'application/json' } });
@@ -382,6 +382,9 @@
             if (cfg.opener && closeBtn) {
                 closeBtn.hidden = false;
                 closeBtn.addEventListener('click', () => window.close());
+                // the tab that opened us is still there, so Close is the way back, not a second copy of the panel in this tab
+                const backLink = document.getElementById('editorBackLink');
+                if (backLink) backLink.hidden = true;
             }
             const form = root.closest('form') || document.querySelector('form');
             const saveBtn = cfg.saveButton || document.getElementById('editorcontentvalue');
@@ -435,7 +438,7 @@
                 const href = a.getAttribute('href');
                 if (!href || href.startsWith('#') || a.closest('[x-data]')) return;
                 e.preventDefault();
-                confirmBox(tr('unsavedChanges', 'You have unsaved changes. Leave anyway?'), { ok: tr('leave', 'Leave'), danger: true }).then((ok) => {
+                confirmBox(tr('unsavedLost', 'Your unsaved changes to this file will be lost.'), { title: tr('leaveTitle', 'Leave without saving?'), ok: tr('leave', 'Leave'), danger: true }).then((ok) => {
                     if (!ok) return;
                     leaving = true;
                     if (a.target === '_blank') window.open(a.href, '_blank'); else location.href = a.href;

@@ -76,7 +76,7 @@ var (
 
 // isDetectableAppType gates both detect endpoints, n8n has no startup file to guess
 func isDetectableAppType(appType string) bool {
-	return appType == "nodejs" || appType == "python" || appType == "ruby" || appType == "java"
+	return appType == "nodejs" || appType == "python" || appType == "ruby" || appType == "java" || appType == "dotnet"
 }
 
 // detectStartupFile shallow-clones gitURL into a throwaway temp dir just to guess the entry point file, then discards it - never touches a user's actual app container or docroot. appType picks the candidate list/manifest format. Returns the full /var/www/html/ path, or "" if nothing matched.
@@ -171,6 +171,13 @@ func detectEntryFile(ctx context.Context, gitURL string, appType string) (string
 			if fileExists(tmpDir + "/" + candidate) {
 				return candidate, nil
 			}
+		}
+		return "", nil
+	case "dotnet":
+		// the repo has sources, the dll only shows up after the publish step writes it to out/
+		if proj := rootCsproj(tmpDir); proj != "" {
+			dll, _ := csprojInfo(tmpDir, proj)
+			return "out/" + dll, nil
 		}
 		return "", nil
 	default:

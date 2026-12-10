@@ -4,7 +4,6 @@ description: OpenPanel now supports Debian12 🎉
 slug: openpanel-supports-debian12
 authors: stefanpejcic
 tags: [OpenPanel, debian, news]
-image: https://openpanel.com/img/blog/openpanel_supports_debian12.png
 hide_table_of_contents: true
 is_featured: false
 ---

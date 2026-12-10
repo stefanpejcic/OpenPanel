@@ -20,6 +20,8 @@ const HERO_VARIANTS = [
     // technical / containers — default, rendered on the server
     {
         heading: "Container-based",
+        // only this part of the heading gets the gradient; omit to color the whole heading
+        highlight: "Container",
         tagline:
             "OpenPanel is a multi-user hosting panel where every account runs in its own containers. Each user has a separate MySQL server, their own PHP versions, Redis if they want it, and limits you set on CPU, memory and disk.",
     },
@@ -39,7 +41,10 @@ const HERO_VARIANTS = [
 
 export const LandingHeroSection = ({ className }: { className?: string }) => {
     // always the "Next Generation" heading, the others are kept below in case they come back
-    const variant = HERO_VARIANTS[0];
+    const variant: { heading: string; tagline: string; highlight?: string } =
+        HERO_VARIANTS[0];
+    const highlight = variant.highlight ?? variant.heading;
+    const rest = variant.heading.slice(highlight.length);
 
     return (
         <div
@@ -88,7 +93,7 @@ export const LandingHeroSection = ({ className }: { className?: string }) => {
                                 "text-gray-900 dark:text-gray-0",
                             )}
                         >
-			<span class="text-transparent bg-clip-text bg-gradient-to-r text-gradient-to-r from-[#0FBDBD] to-[#26D97F]">{variant.heading}</span><br />Hosting Panel
+			<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0080FF] to-[#3333FF] dark:from-[#6EB3F7] dark:to-[#8080FF]">{highlight}</span>{rest}<br />Hosting Panel
                         </h1>
                         <p
                             className={clsx(

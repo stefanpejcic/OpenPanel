@@ -1,6 +1,7 @@
 package emails
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -430,5 +431,45 @@ func TestAddFailureReason(t *testing.T) {
 		if got := addFailureReason(c.stderr, c.stdout); got != c.want {
 			t.Errorf("addFailureReason(%q, %q) = %q, want %q", c.stderr, c.stdout, got, c.want)
 		}
+	}
+}
+
+func stubWebmailDNS(t *testing.T, missing bool) {
+	orig := webmailHostMissing
+	webmailHostMissing = func(context.Context, string) bool { return missing }
+	webmailDNSCache.Lock()
+	webmailDNSCache.m = map[string]webmailDNSEntry{}
+	webmailDNSCache.Unlock()
+	t.Cleanup(func() { webmailHostMissing = orig })
+}
+
+func TestWebmailOrIPFallsBackWithoutDNS(t *testing.T) {
+	stubWebmailDNS(t, true)
+	if got := webmailOrIP(context.Background(), "https://webmail.example.com/", "203.0.113.5"); got != "http://203.0.113.5:8080/" {
+		t.Fatalf("expected the ip fallback, got %q", got)
+	}
+	if got := webmailOrIP(context.Background(), "https://webmail.example.com/", ""); got != "https://webmail.example.com/" {
+		t.Fatalf("no ip to fall back on must keep the domain, got %q", got)
+	}
+	if got := webmailOrIP(context.Background(), "http://203.0.113.9:8080/", "203.0.113.5"); got != "http://203.0.113.9:8080/" {
+		t.Fatalf("an ip url must stay as it is, got %q", got)
+	}
+}
+
+func TestWebmailOrIPKeepsResolvingDomain(t *testing.T) {
+	stubWebmailDNS(t, false)
+	if got := webmailOrIP(context.Background(), "https://webmail.example.com/", "203.0.113.5"); got != "https://webmail.example.com/" {
+		t.Fatalf("expected the domain, got %q", got)
+	}
+}
+
+func TestWebmailDomainUnresolvedCachesAnswer(t *testing.T) {
+	stubWebmailDNS(t, true)
+	calls := 0
+	webmailHostMissing = func(context.Context, string) bool { calls++; return true }
+	webmailDomainUnresolved(context.Background(), "webmail.example.com")
+	webmailDomainUnresolved(context.Background(), "webmail.example.com")
+	if calls != 1 {
+		t.Fatalf("expected one lookup, got %d", calls)
 	}
 }

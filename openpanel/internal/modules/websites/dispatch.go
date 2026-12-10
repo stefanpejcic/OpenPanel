@@ -233,7 +233,7 @@ func handleWebsiteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 			TakenSites:           accountSites(r, a, userID),
 		})
 
-	case "python", "nodejs", "ruby", "java":
+	case "python", "nodejs", "ruby", "java", "dotnet":
 		pm2Type := "NODE"
 		if cmsType == "python" {
 			pm2Type = "PY"
@@ -241,6 +241,8 @@ func handleWebsiteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 			pm2Type = "RUBY"
 		} else if cmsType == "java" {
 			pm2Type = "JAVA"
+		} else if cmsType == "dotnet" {
+			pm2Type = "DOTNET"
 		}
 		pm2Data := getPM2ForApplication(a, r, userContext, container.Container, pm2Type)
 		svc := composeServiceFor(userContext, container.Container)
@@ -301,6 +303,10 @@ func handleWebsiteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 			SSLState:    sslState(sbHTTPS, sbCert),
 			SSLExpires:  sbCert.Expires,
 		})
+
+	case "static":
+		// a plain HTML site has nothing to manage but its files
+		http.Redirect(w, r, "/files/"+strings.TrimPrefix(docroot, "/var/www/html/"), http.StatusFound)
 
 	default:
 		// mautic/anything else: not a supported CMS type here

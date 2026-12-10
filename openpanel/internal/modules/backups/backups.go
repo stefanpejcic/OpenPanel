@@ -202,10 +202,18 @@ func pinSSHHostKey(before, after, updated map[string]string, fetch func(map[stri
 		return
 	}
 	if typed := unquoteEnv(updated["SSH_HOST_PUBLIC_KEY"]); typed != "" {
+		// stored without quotes: podman's --env-file keeps them, the backup container would get a key starting with a quote (#1426)
+		updated["SSH_HOST_PUBLIC_KEY"] = typed
+		after["SSH_HOST_PUBLIC_KEY"] = typed
 		return
 	}
 	moved := unquoteEnv(before["SSH_HOST_NAME"]) != host || unquoteEnv(before["SSH_PORT"]) != unquoteEnv(after["SSH_PORT"])
-	if unquoteEnv(after["SSH_HOST_PUBLIC_KEY"]) != "" && !moved {
+	if kept := unquoteEnv(after["SSH_HOST_PUBLIC_KEY"]); kept != "" && !moved {
+		// a key saved quoted by older versions is rewritten without the quotes
+		if kept != after["SSH_HOST_PUBLIC_KEY"] {
+			updated["SSH_HOST_PUBLIC_KEY"] = kept
+			after["SSH_HOST_PUBLIC_KEY"] = kept
+		}
 		return
 	}
 	key, err := fetch(map[string]string{"SSH_HOST_NAME": host, "SSH_PORT": unquoteEnv(after["SSH_PORT"]), "SSH_USER": unquoteEnv(after["SSH_USER"])})
@@ -213,9 +221,9 @@ func pinSSHHostKey(before, after, updated map[string]string, fetch func(map[stri
 		log.Printf("BACKUPS - could not read the host key of %s: %v", host, err)
 		return
 	}
-	value := `"` + key + `"`
-	updated["SSH_HOST_PUBLIC_KEY"] = value
-	after["SSH_HOST_PUBLIC_KEY"] = value
+	// no quotes, podman's --env-file would pass them on as part of the key (#1426)
+	updated["SSH_HOST_PUBLIC_KEY"] = key
+	after["SSH_HOST_PUBLIC_KEY"] = key
 }
 
 func renderBackupSettingsFromFile(a *appctx.App, w http.ResponseWriter, r *http.Request, path string) {

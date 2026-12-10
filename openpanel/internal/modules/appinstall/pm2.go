@@ -142,7 +142,7 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	kind, ok := kindByAppType(lookup.Type)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, or Ruby applications can be edited."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be edited."})
 		return
 	}
 
@@ -280,7 +280,8 @@ func validatePM2Settings(s pm2Settings) []string {
 	if !isValidRequirements(s.Requirements) {
 		errs = append(errs, "Requirements must be empty (No) or 1 (Yes)")
 	}
-	if !isValidStartupFile(s.StartupFile) {
+	// empty is fine, the install form allows it too and the run command falls back to the default file
+	if s.StartupFile != "" && !isValidStartupFile(s.StartupFile) {
 		errs = append(errs, "Startup file invalid (must start with /var/www/html/, no path traversal, ends with .js, .py, or .rb)")
 	}
 	if s.CustomCmd != "" && !isValidCustomCommand(s.CustomCmd) {
@@ -500,7 +501,7 @@ func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	kind, ok := kindByAppType(appType)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, or Ruby applications can be removed."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be removed."})
 		return
 	}
 

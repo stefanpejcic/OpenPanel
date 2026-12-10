@@ -108,7 +108,7 @@ export const EnterpriseFaq = ({ className }: { className?: string }) => {
     );
 };
 
-const faq = [
+export const faq = [
     {
         question: "Can I import existing accounts from an Enhance server?",
         answer: "There is no automatic import tool for Enhance, accounts are migrated manually or by our team.",

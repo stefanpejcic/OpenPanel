@@ -4,7 +4,6 @@ description: Create custom install command
 slug: openpanel-advanced-installer
 authors: stefanpejcic
 tags: [OpenPanel, news, install]
-image: https://openpanel.com/img/blog/advanced_installer.png
 hide_table_of_contents: true
 ---
 

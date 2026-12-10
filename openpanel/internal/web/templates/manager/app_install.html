@@ -86,7 +86,12 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(res => res.json())
             .then(data => {
                 if (data.startup_file) {
-                    startupFileInput.value = data.startup_file;
+                    // the detected path is relative to the repo, which gets checked out into the domain folder
+                    const domainSelect = document.getElementById('domain_id');
+                    const opt = domainSelect ? domainSelect.options[domainSelect.selectedIndex] : null;
+                    const subdir = (document.getElementById('subdirectory') || {}).value || '';
+                    const base = ((opt && opt.getAttribute('docroot')) || '/var/www/html').replace(/\/+$/, '') + (subdir ? '/' + subdir : '');
+                    startupFileInput.value = base + '/' + data.startup_file.replace(/^\/var\/www\/html\//, '');
                     startupFileInput.dispatchEvent(new Event('input'));
                     resultDiv.innerHTML = '<i class="ri-check-line text-emerald-600 dark:text-emerald-500" aria-hidden="true"></i> ' +
                         {{toJSON (.T.Get "Detected startup file from repository, feel free to edit it below.")}};
@@ -139,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div x-show="tooltip" x-transition x-cloak class="absolute z-10 mt-2 w-64 rounded-md bg-gray-950 px-3 py-2 text-xs font-normal text-gray-50 shadow-lg dark:bg-gray-800" style="top: 100%; left: 0;">{{.T.Get "Port is optional, if left blank port '80' will be used."}}</div>
                     </span>
                 </label>
-                <input type="number" name="port" id="port" min="1000" max="65535"
+                <input type="number" name="port" id="port" min="1000" max="65535"{{if eq .Kind.AppType "dotnet"}} value="8080"{{end}}
                     class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
             </div>
         </div>

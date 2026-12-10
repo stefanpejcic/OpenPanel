@@ -913,6 +913,130 @@ Updated onboarding to no
 ```
 </details>
 
+### `wp_auto_update_core`
+Automatic core updates for new WordPress sites, written to their `wp-config.php` as `WP_AUTO_UPDATE_CORE` right after the install: `minor` (minor and security releases, what WordPress does on its own), `true` (all releases, major included) or `false` (off). Default is `minor`. Also set from [OpenAdmin > Settings > OpenPanel > WordPress](/docs/admin/settings/openpanel/#automatic-updates). Read when the OpenPanel service starts.
+
+**Check current value**:
+```bash
+opencli config get wp_auto_update_core
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get wp_auto_update_core
+minor
+```
+</details>
+
+**Set new value**:
+```bash
+opencli config update wp_auto_update_core true
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update wp_auto_update_core true
+Updated wp_auto_update_core to true
+```
+</details>
+
+### `wp_auto_update_plugins`
+When `true`, new WordPress sites update their plugins automatically (`WP_AUTO_UPDATE_PLUGINS` in `wp-config.php`). Default is `false`. Read when the OpenPanel service starts.
+
+**Check current value**:
+```bash
+opencli config get wp_auto_update_plugins
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get wp_auto_update_plugins
+false
+```
+</details>
+
+**Set new value**:
+```bash
+opencli config update wp_auto_update_plugins true
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update wp_auto_update_plugins true
+Updated wp_auto_update_plugins to true
+```
+</details>
+
+### `wp_auto_update_themes`
+When `true`, new WordPress sites update their themes automatically (`WP_AUTO_UPDATE_THEMES` in `wp-config.php`). Default is `false`. Read when the OpenPanel service starts.
+
+**Check current value**:
+```bash
+opencli config get wp_auto_update_themes
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get wp_auto_update_themes
+false
+```
+</details>
+
+**Set new value**:
+```bash
+opencli config update wp_auto_update_themes true
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update wp_auto_update_themes true
+Updated wp_auto_update_themes to true
+```
+</details>
+
+### `wp_auto_update_lock`
+When `yes`, users can't change the automatic update preferences of their WordPress sites, or turn auto-updates on or off for a single plugin or theme. Manual updates keep working. Default is `no`. Read when the OpenPanel service starts.
+
+**Check current value**:
+```bash
+opencli config get wp_auto_update_lock
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get wp_auto_update_lock
+no
+```
+</details>
+
+**Set new value**:
+```bash
+opencli config update wp_auto_update_lock yes
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update wp_auto_update_lock yes
+Updated wp_auto_update_lock to yes
+```
+</details>
+
 ### how_to_guides
 
 The `how_to_guides` option allows Aministrator to enable or disable the How-to guides section from users dashboards.
@@ -1753,7 +1877,7 @@ Updated template to
 
 ### `applications_dashboard_items`
 
-Items shown in the **Websites** section of the OpenPanel dashboard, in this order, separated by spaces or commas. Available: `websites`, `wordpress`, `autoinstaller`, `git`, and the apps `joomla`, `drupal`, `website_builder`, `prestashop`, `opencart`, `phpbb`, `flarum`, `mediawiki`, `dokuwiki`, `sofawiki`, `matomo`, `nextcloud`, `tinyphotogallery`, `tinyfilemanager`, `moodle`, `ojs`, `nodejs`, `python`, `ruby`, `java`, `php`, `docker`. Unknown items are ignored and users still only see items for features on their plan. Empty shows the default items. Default is `websites wordpress autoinstaller`.
+Items shown in the **Websites** section of the OpenPanel dashboard, in this order, separated by spaces or commas. Available: `websites`, `wordpress`, `autoinstaller`, `git`, and the apps `joomla`, `drupal`, `website_builder`, `prestashop`, `opencart`, `phpbb`, `flarum`, `mediawiki`, `dokuwiki`, `sofawiki`, `matomo`, `nextcloud`, `tinyphotogallery`, `tinyfilemanager`, `moodle`, `ojs`, `nodejs`, `python`, `ruby`, `java`, `dotnet`, `php`, `docker`. Unknown items are ignored and users still only see items for features on their plan. Empty shows the default items. Default is `websites wordpress autoinstaller`.
 
 **Check current value**:
 ```bash
