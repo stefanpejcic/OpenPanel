@@ -55,6 +55,7 @@ export default function DemoPage() {
             description="Try a live demo of OpenPanel and OpenAdmin online, explore the dashboard and admin panel before you install anything."
             image="/img/og/demo.png"
             activePage="demo"
+            closer="Liked what you saw?"
         >
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/" }}
