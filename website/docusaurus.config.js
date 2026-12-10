@@ -307,7 +307,7 @@ const siteConfig = {
                         },
                         {
                             label: "Mobile App",
-                            to: "/mobile",
+                            to: "/features/mobile",
                         },
                         {
                             label: "Roadmap",

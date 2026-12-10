@@ -33,7 +33,7 @@ const COMPARE_FAQ: SolutionFaq = {
     ),
 };
 
-const Shot = ({ src, alt }: { src: string; alt: string }) => (
+export const Shot = ({ src, alt }: { src: string; alt: string }) => (
     <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] overflow-hidden">
         <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
             <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
@@ -106,11 +106,11 @@ export const SolutionBillingStrip = () => (
             </p>
             <div className="mt-12 grid gap-4 grid-cols-2 landing-sm:grid-cols-3 landing-lg:grid-cols-6">
                 {[
-                    { label: "WHMCS", to: "/billing/whmcs-module/" },
-                    { label: "Blesta", to: "/billing/blesta-module/" },
-                    { label: "FOSSBilling", to: "/billing/fossbilling-module/" },
-                    { label: "ClientExec", to: "/billing/clientexec-module/" },
-                    { label: "WISECP", to: "/billing/wisecp-module/" },
+                    { label: "WHMCS", to: "/features/billing/whmcs-module/" },
+                    { label: "Blesta", to: "/features/billing/blesta-module/" },
+                    { label: "FOSSBilling", to: "/features/billing/fossbilling-module/" },
+                    { label: "ClientExec", to: "/features/billing/clientexec-module/" },
+                    { label: "WISECP", to: "/features/billing/wisecp-module/" },
                     { label: "ClientFence", to: "https://clientfence.com/" },
                 ].map((item) => (
                     <Link

@@ -32,7 +32,7 @@ const messages: Message[] = [
             </>
         ),
         short: <><Hi>Multi-server</Hi> is here</>,
-        href: "/clustering?utm_source=docs&utm_content=multi-server",
+        href: "/features/clustering?utm_source=docs&utm_content=multi-server",
         cta: "See how it works",
     },
     {

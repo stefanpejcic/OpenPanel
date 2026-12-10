@@ -929,11 +929,11 @@ export const SolutionBillingStrip = () => (
             )}
         >
             {[
-                { label: "WHMCS", to: "/billing/whmcs-module/" },
-                { label: "Blesta", to: "/billing/blesta-module/" },
-                { label: "FOSSBilling", to: "/billing/fossbilling-module/" },
-                { label: "ClientExec", to: "/billing/clientexec-module/" },
-                { label: "WiseCP", to: "/billing/wisecp-module/" },
+                { label: "WHMCS", to: "/features/billing/whmcs-module/" },
+                { label: "Blesta", to: "/features/billing/blesta-module/" },
+                { label: "FOSSBilling", to: "/features/billing/fossbilling-module/" },
+                { label: "ClientExec", to: "/features/billing/clientexec-module/" },
+                { label: "WiseCP", to: "/features/billing/wisecp-module/" },
                 { label: "ClientFence", to: "https://clientfence.com/" },
             ].map((item) => (
                 <Link

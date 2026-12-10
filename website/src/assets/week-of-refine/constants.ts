@@ -10,7 +10,7 @@ export const weekOfRefineCards: CardProps[] = [
         logo: StrapiWithText,
         bgLinearGradient:
             "bg-week-of-refine-strapi-card-light dark:bg-week-of-refine-strapi-card",
-        link: "/billing/fossbilling-module/",
+        link: "/features/billing/fossbilling-module/",
     },
     {
         title: "WHMCS",
@@ -20,7 +20,7 @@ export const weekOfRefineCards: CardProps[] = [
         logo: SupabaseWithText,
         bgLinearGradient:
             "bg-week-of-refine-supabase-card-light dark:bg-week-of-refine-supabase-card",
-        link: "/billing/whmcs-module/",
+        link: "/features/billing/whmcs-module/",
     },
     {
         title: "Blesta",
@@ -30,7 +30,7 @@ export const weekOfRefineCards: CardProps[] = [
         logo: StrapiWithText,
         bgLinearGradient:
             "bg-week-of-refine-strapi-card-light dark:bg-week-of-refine-strapi-card",
-        link: "/billing/blesta-module/",
+        link: "/features/billing/blesta-module/",
     },
     {
         title: "ClientExec",
@@ -40,7 +40,7 @@ export const weekOfRefineCards: CardProps[] = [
         logo: SupabaseWithText,
         bgLinearGradient:
             "bg-week-of-refine-supabase-card-light dark:bg-week-of-refine-supabase-card",
-        link: "/billing/clientexec-module/",
+        link: "/features/billing/clientexec-module/",
     },
     {
         title: "WISECP",
@@ -50,7 +50,7 @@ export const weekOfRefineCards: CardProps[] = [
         logo: SupabaseWithText,
         bgLinearGradient:
             "bg-week-of-refine-supabase-card-light dark:bg-week-of-refine-supabase-card",
-        link: "/billing/wisecp-module/",
+        link: "/features/billing/wisecp-module/",
     },
     {
         title: "ClientFence",

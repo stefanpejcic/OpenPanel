@@ -121,13 +121,13 @@ const SITE_PAGES = [
             "Download official OpenPanel brand assets and logo icons in SVG format, with customizable colors for press and partner use.",
     },
     {
-        permalink: "/billing/",
+        permalink: "/features/billing/",
         title: "Billing Software Integrations for OpenPanel | OpenPanel",
         description:
             "OpenPanel integrates with WHMCS, FOSSBilling, Blesta, ClientExec, and WISECP for automated hosting account provisioning, suspension, and termination.",
     },
     {
-        permalink: "/billing/blesta-module/",
+        permalink: "/features/billing/blesta-module/",
         title: "Blesta module for OpenPanel | OpenPanel",
         description:
             "Automate hosting account provisioning between Blesta and OpenPanel - install, configure, and provision in about 5 minutes.",
@@ -145,7 +145,7 @@ const SITE_PAGES = [
             "How we benchmarked OpenPanel 2.0 (Podman) resource usage: test setup, the account-creation script used, and the raw opencli docker-collect_stats results.",
     },
     {
-        permalink: "/billing/clientexec-module/",
+        permalink: "/features/billing/clientexec-module/",
         title: "ClientExec module for OpenPanel | OpenPanel",
         description:
             "Automate hosting account provisioning between ClientExec and OpenPanel - install, configure, and provision in about 5 minutes.",
@@ -169,7 +169,38 @@ const SITE_PAGES = [
             "See every feature built into OpenPanel: multiple PHP versions, per-user isolation, Nginx/OpenLiteSpeed, Podman, backups, and built-in security.",
     },
     {
-        permalink: "/billing/fossbilling-module/",
+        permalink: "/features/ai/",
+        title: "AI in OpenPanel | AI Assistant, MCP server and AI crawler control",
+        description:
+            "OpenPanel brings AI to web hosting: a built-in AI Assistant for your users, an MCP server for Claude, Cursor and Codex, and per-site control over AI crawlers.",
+    },
+    {
+        permalink: "/features/mobile/",
+        title: "OpenPanel Mobile App | Manage your servers from your phone",
+        description:
+            "Download the free OpenPanel mobile app for Android to manage your OpenPanel accounts and OpenAdmin servers on the go.",
+    },
+    // /features/<slug>/ pages, keep in sync with src/new-site/feature-pages-data.tsx
+    {
+        permalink: "/features/wordpress/",
+        title: "WordPress Hosting Control Panel with WP Manager | OpenPanel",
+        description:
+            "Manage all your WordPress sites from one panel: bulk updates and backups, one-click wp-admin login, vulnerability scans, server-level hardening, Varnish and Redis, and every account in its own containers.",
+    },
+    {
+        permalink: "/features/containers/",
+        title: "Docker Hosting Control Panel: Run Any Image Next to Your Sites | OpenPanel",
+        description:
+            "Let users run any Docker image next to their websites: pick the image, limits, volumes and a domain, and OpenPanel sets up the reverse proxy. Every account runs in its own rootless Podman instance with hard CPU and RAM limits.",
+    },
+    {
+        permalink: "/features/email/",
+        title: "Email Hosting Control Panel with SPF, DKIM & DMARC Checks | OpenPanel",
+        description:
+            "Mailboxes, webmail, Sieve filters, IMAP migration from Gmail or cPanel, per-domain sending limits and live SPF, DKIM and DMARC checks with one-click DKIM keys. Included in OpenPanel Enterprise.",
+    },
+    {
+        permalink: "/features/billing/fossbilling-module/",
         title: "FOSSBilling module for OpenPanel | OpenPanel",
         description:
             "Automate hosting account provisioning between FOSSBilling and OpenPanel - install, configure, and provision in about 5 minutes.",
@@ -241,13 +272,13 @@ const SITE_PAGES = [
             "Get help with OpenPanel and OpenAdmin - search the docs, ask the community, open an Enterprise support ticket, or report a bug.",
     },
     {
-        permalink: "/billing/whmcs-module/",
+        permalink: "/features/billing/whmcs-module/",
         title: "WHMCS module for OpenPanel | OpenPanel",
         description:
             "Automate hosting account provisioning between WHMCS and OpenPanel - install, configure, and provision in about 5 minutes.",
     },
     {
-        permalink: "/billing/wisecp-module/",
+        permalink: "/features/billing/wisecp-module/",
         title: "WISECP module for OpenPanel | OpenPanel",
         description:
             "Automate hosting account provisioning between WISECP and OpenPanel - install, configure, and provision in about 5 minutes.",
@@ -257,10 +288,10 @@ const SITE_PAGES = [
 // pages added with the redesign
 SITE_PAGES.push(
     {
-        permalink: "/security/",
+        permalink: "/features/security/",
         title: "Security | OpenPanel",
         description:
-            "Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log.",
+            "Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log.",
     },
     {
         permalink: "/changelog/",
@@ -300,7 +331,11 @@ const PAGE_OG = {
     "/cyberpanel-alternative/": { label: "Compare", heading: "OpenPanel, the production-ready CyberPanel alternative" },
     "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the lighter Enhance alternative" },
     "/about/": { label: "Company", heading: "About OpenPanel" },
-    "/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
+    "/features/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
+    "/features/wordpress/": { label: "WordPress hosting", heading: "All your WordPress sites, managed from one screen" },
+    "/features/containers/": { label: "Docker containers", heading: "Run any Docker image, right next to your websites" },
+    "/features/email/": { label: "Email hosting", heading: "Email that reaches the inbox, not the spam folder" },
+    "/features/ai/": { label: "AI", heading: "Web hosting you can manage by asking" },
     "/changelog/": { label: "Changelog", heading: "What's new in OpenPanel" },
     "/transparency/": { label: "Transparency", heading: "Built in the open, tested every day" },
     "/LICENSE/": { label: "Legal", heading: "License" },
@@ -310,7 +345,8 @@ const PAGE_OG = {
 };
 
 function pageLabel(permalink) {
-    if (permalink.startsWith("/billing/")) return "Billing";
+    if (permalink.startsWith("/features/billing/")) return "Billing";
+    if (permalink.startsWith("/features/")) return "Features";
     if (permalink.startsWith("/solutions/")) return "Solutions";
     if (permalink.startsWith("/calculator/")) return "Tools";
     return "OpenPanel";

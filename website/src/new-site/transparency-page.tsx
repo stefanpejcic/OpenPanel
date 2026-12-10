@@ -418,7 +418,7 @@ export default function TransparencyPage() {
                 </div>
                 <p className="mt-6 mb-0 text-[14px] text-[color:var(--np-a1a1a1)]">
                     Want to know what protects the servers themselves?{" "}
-                    <Link to="/security/" className="!text-[color:var(--np-ededed)] underline">
+                    <Link to="/features/security/" className="!text-[color:var(--np-ededed)] underline">
                         See the ten layers of security
                     </Link>
                     .

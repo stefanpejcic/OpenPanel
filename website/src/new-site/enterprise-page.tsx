@@ -327,7 +327,7 @@ export default function EnterprisePage() {
                 }
                 text={
                     <>
-                        Everything in Community, plus email, FTP, resellers, <Link to="/clustering/" className="!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-4a4a4a)] underline-offset-[3px] hover:decoration-[color:var(--np-ededed)]">multi-server</Link>, DNS clustering and unlimited accounts.
+                        Everything in Community, plus email, FTP, resellers, <Link to="/features/clustering/" className="!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-4a4a4a)] underline-offset-[3px] hover:decoration-[color:var(--np-ededed)]">multi-server</Link>, DNS clustering and unlimited accounts.
                         <br className="hidden landing-md:block" /> One price per server: €14.95 per month, however many accounts you host.
                     </>
                 }

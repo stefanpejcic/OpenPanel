@@ -9,11 +9,11 @@ import s from "./new-site.module.css";
 type Key = "whmcs" | "fossbilling" | "blesta" | "clientexec" | "wisecp";
 
 export const MODULES: { key: Key; name: string; variant: keyof typeof moduleData; to: string; docs: string; text: string }[] = [
-    { key: "whmcs", name: "WHMCS", variant: "supabase", to: "/billing/whmcs-module/", docs: "/docs/articles/extensions/openpanel-and-whmcs/", text: "The most used billing system for hosting providers." },
-    { key: "fossbilling", name: "FOSSBilling", variant: "strapi", to: "/billing/fossbilling-module/", docs: "/docs/articles/extensions/openpanel-and-fossbilling/", text: "Free and open-source billing and client management." },
-    { key: "blesta", name: "Blesta", variant: "blesta", to: "/billing/blesta-module/", docs: "/docs/articles/extensions/openpanel-and-blesta/", text: "Billing with source-available code you can audit." },
-    { key: "clientexec", name: "ClientExec", variant: "clientexec", to: "/billing/clientexec-module/", docs: "/docs/articles/extensions/openpanel-and-clientexec/", text: "Billing, support and automation in one app." },
-    { key: "wisecp", name: "WISECP", variant: "wisecp", to: "/billing/wisecp-module/", docs: "/docs/articles/extensions/openpanel-and-wisecp/", text: "Hosting automation and billing platform." },
+    { key: "whmcs", name: "WHMCS", variant: "supabase", to: "/features/billing/whmcs-module/", docs: "/docs/articles/extensions/openpanel-and-whmcs/", text: "The most used billing system for hosting providers." },
+    { key: "fossbilling", name: "FOSSBilling", variant: "strapi", to: "/features/billing/fossbilling-module/", docs: "/docs/articles/extensions/openpanel-and-fossbilling/", text: "Free and open-source billing and client management." },
+    { key: "blesta", name: "Blesta", variant: "blesta", to: "/features/billing/blesta-module/", docs: "/docs/articles/extensions/openpanel-and-blesta/", text: "Billing with source-available code you can audit." },
+    { key: "clientexec", name: "ClientExec", variant: "clientexec", to: "/features/billing/clientexec-module/", docs: "/docs/articles/extensions/openpanel-and-clientexec/", text: "Billing, support and automation in one app." },
+    { key: "wisecp", name: "WISECP", variant: "wisecp", to: "/features/billing/wisecp-module/", docs: "/docs/articles/extensions/openpanel-and-wisecp/", text: "Hosting automation and billing platform." },
 ];
 
 const CLIENTFENCE = { name: "ClientFence", to: "https://clientfence.com/", text: "Free, open-source billing with built-in OpenPanel support." };
@@ -96,11 +96,11 @@ export const BillingPage = () => (
     <PageShell
         title="Billing Software Integrations for OpenPanel | OpenPanel"
         description="OpenPanel integrates with WHMCS, FOSSBilling, Blesta, ClientExec, WISECP, and ClientFence for automated hosting account provisioning, suspension, and termination."
-        image="/img/og/billing.png"
+        image="/img/og/features/billing.png"
         activePage="billing"
     >
         <InnerHero
-            crumb={{ label: "OpenPanel", to: "/", current: "Billing" }}
+            crumb={{ label: "Features", to: "/features/", current: "Billing" }}
             title="Billing integrations"
             text="Connect OpenPanel to the billing software you already use. Accounts are created when an order is paid, suspended when it's overdue and removed when it's cancelled."
         >
@@ -142,9 +142,9 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
     const d = moduleData[m.variant];
     const title = `${m.name} module for OpenPanel | OpenPanel`;
     return (
-        <PageShell title={title} description={description} image={`/img/og/billing/${key}-module.png`} activePage="billing">
+        <PageShell title={title} description={description} image={`/img/og/features/billing/${key}-module.png`} activePage="billing">
             <InnerHero
-                crumb={{ label: "Billing", to: "/billing/", current: m.name }}
+                crumb={{ label: "Billing", to: "/features/billing/", current: m.name }}
                 title={`${m.name} module for OpenPanel`}
                 text={`Set up ${m.name} and OpenPanel account provisioning in about 5 minutes.`}
             >

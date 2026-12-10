@@ -73,7 +73,7 @@ export const MENU_ITEMS: MenuItemType[] = [
       {
         label: "Mobile App",
         description: "Manage your server from your phone.",
-        link: "/mobile/",
+        link: "/features/mobile/",
         icon: MobileAppIcon,
       },
       {
@@ -87,7 +87,7 @@ export const MENU_ITEMS: MenuItemType[] = [
   {
     isPopover: false,
     label: "AI",
-    href: "/ai/",
+    href: "/features/ai/",
     icon: AiSparkleIcon,
   },
   {
@@ -112,7 +112,7 @@ export const MENU_ITEMS: MenuItemType[] = [
       {
         label: "Billing Integrations",
         description: "WHMCS, Blesta, FOSSBilling, ClientExec, WiseCP, ClientFence.",
-        link: "/billing/",
+        link: "/features/billing/",
         icon: BillingIcon,
       },
     ],
