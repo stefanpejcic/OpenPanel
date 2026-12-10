@@ -4,7 +4,7 @@ sidebar_label: "Themes"
 
 # How to Create and Install Themes for OpenPanel
 
-A theme changes how the OpenPanel user panel looks: page layouts, partials, CSS, JavaScript and images. It doesn't change what the panel can do. Themes are plain folders, so you can build your own, install one from the theme list in OpenAdmin, or copy one onto the server by hand.
+A theme changes how the OpenPanel user panel looks: page layouts, partials, CSS, JavaScript and images. It doesn't change what the panel can do. Themes are plain folders, so you can build your own, install one from the theme list in OpenAdmin, or copy one onto the server by hand. To add new pages and features instead, see [Plugins](/docs/articles/dev-experience/openpanel-plugins/).
 
 ## Where themes live
 
@@ -141,6 +141,6 @@ themes:
 - `download` must be an `https` link to the archive.
 - `screenshot` is shown before the theme is installed. Once installed, the theme's own `screenshot.png` is used.
 
-Once the pull request is merged, every OpenAdmin shows your theme under **Available themes** (the list is refreshed once a day).
+Once the pull request is merged, every OpenAdmin shows your theme under **Available themes**. OpenAdmin downloads the list again when the theme settings are opened and its copy is more than an hour old.
 
 You don't need to be on the list to use a theme: anything copied into `/etc/openpanel/openpanel/templates/` shows up as installed.
