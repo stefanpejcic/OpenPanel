@@ -20,7 +20,7 @@ description: "How to install SofaWiki, a lightweight file-based wiki, with OpenP
 ## Install SofaWiki
 
 1. Add the domain in **OpenPanel → Domains** and set it to PHP 7.4.
-2. Go to **OpenPanel → Websites → Install App** and click **Install SofaWiki**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install SofaWiki**.
 3. Select the **domain** and enter an **admin email** (used as the contact in Site Manager).
 4. Start the installation.
 

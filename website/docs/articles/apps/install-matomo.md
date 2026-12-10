@@ -22,7 +22,7 @@ OpenPanel installs and configures Matomo in one click.
 ## Install Matomo
 
 1. Add `analytics.example.com` in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install Matomo**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install Matomo**.
 3. Choose the **Matomo version** (*Latest*), the **domain**, and the **admin login, email and password**.
 4. Optionally expand **Database settings** - the name, user and password are generated for you.
 5. Start the installation.
@@ -32,7 +32,7 @@ OpenPanel installs and configures Matomo in one click.
 
 OpenPanel downloads Matomo, creates the database, and completes Matomo's setup wizard for you - no browser wizard needed.
 
-Open `https://analytics.example.com`, or click **Login as Admin** on the app's manage page.
+Open `https://analytics.example.com`, or click **Login as admin** on the app's manage page.
 
 ---
 
@@ -52,7 +52,7 @@ You'll see visits in the Matomo dashboard within a few seconds.
 By default, Matomo builds reports when someone opens the dashboard, which gets slow on busy sites. Switch to cron-based archiving:
 
 1. In Matomo, go to **Administration → System → General settings** and set **Archive reports when viewed from the browser** to **No**.
-2. In **OpenPanel → Cron Jobs**, create a job:
+2. In **OpenPanel → Cron jobs**, create a job:
    - **Container**: the domain's PHP container, e.g. `php-fpm-8.3`
    - **Schedule**: **Hourly**
    - **Command**:
@@ -69,7 +69,7 @@ See [Cron Jobs](/docs/panel/cronjobs/).
 
 Matomo appears in **OpenPanel → Websites → Sites**. Its manage page has:
 
-- **Login as Admin** - one-click login to the dashboard.
+- **Login as admin** - one-click login to the dashboard.
 - **Cache** - runs `core:clear-caches`.
 - **Update** - checks for a new release and updates it, including the database schema.
 - **Backups** - full or partial backups and restores.

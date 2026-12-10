@@ -20,7 +20,7 @@ description: "How to install Open Journal Systems (OJS) for academic journal pub
 ## Install OJS
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install OJS**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install OJS**.
 3. Fill in the **domain**, **OJS version** (*Latest*), and the **admin username, password and email** - this becomes the *Site Administrator*.
 4. Start the installation.
 
@@ -29,7 +29,7 @@ description: "How to install Open Journal Systems (OJS) for academic journal pub
 
 OpenPanel downloads the complete release package from PKP, creates a MySQL/MariaDB database, runs OJS's installer and registers the scheduled-tasks cron job. Uploaded submission files are stored in a separate **files directory** next to the app, outside the web root, as PKP recommends.
 
-Log in at `https://journal.example.edu/login`, or use **Login as Admin** on the site's manage page.
+Log in at `https://journal.example.edu/login`, or use **Login as admin** on the site's manage page.
 
 ---
 
@@ -47,7 +47,7 @@ One OJS installation can host multiple journals.
 
 ### Upload size for manuscripts
 
-Raise PHP's limits so authors can upload larger files - in **OpenPanel → PHP → PHP.INI Editor**:
+Raise PHP's limits so authors can upload larger files - in **OpenPanel → PHP → php.ini Editor**:
 
 ```ini
 upload_max_filesize = 64M
@@ -63,13 +63,13 @@ OJS sends a lot of workflow email (submission, review requests, decisions). Conf
 
 ### Scheduled tasks
 
-OJS uses scheduled tasks for review reminders, statistics and other background work. OpenPanel registers this cron job automatically during installation (it runs `lib/pkp/tools/scheduler.php run` every minute in the PHP container) - you can see it in **OpenPanel → Cron Jobs**. If the installer warned that it couldn't add the job, create it there manually with the same command.
+OJS uses scheduled tasks for review reminders, statistics and other background work. OpenPanel registers this cron job automatically during installation (it runs `lib/pkp/tools/scheduler.php run` every minute in the PHP container) - you can see it in **OpenPanel → Cron jobs**. If the installer warned that it couldn't add the job, create it there manually with the same command.
 
 ---
 
 ## Managing OJS
 
-The site's manage page in **OpenPanel → Websites → Sites** has **Login as Admin**, **Cache** (clears OJS's template and data cache - useful after changing themes or plugins), **Logs**, **Backups** and **Remove**.
+The site's manage page in **OpenPanel → Websites → Sites** has **Login as admin**, **Cache** (clears OJS's template and data cache - useful after changing themes or plugins), **Logs**, **Backups** and **Remove**.
 
 More: [OJS in OpenPanel](/docs/panel/applications/ojs/).
 

@@ -21,7 +21,7 @@ description: "How to install Moodle LMS on your own server with OpenPanel: one-c
 ## Install Moodle
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install Moodle**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install Moodle**.
 3. Fill in:
    - **Domain** (and optional subfolder),
    - **Site name** and **short name**,
@@ -53,7 +53,7 @@ When you back up or move the site, you need the **database** and **moodledata** 
 
 ### Upload limits for course files
 
-Moodle's maximum upload size is capped by PHP. For videos and large SCORM packages, raise the limits in **OpenPanel → PHP → PHP.INI Editor**:
+Moodle's maximum upload size is capped by PHP. For videos and large SCORM packages, raise the limits in **OpenPanel → PHP → php.ini Editor**:
 
 ```ini
 upload_max_filesize = 512M

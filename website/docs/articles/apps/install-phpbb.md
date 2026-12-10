@@ -20,7 +20,7 @@ description: "How to install a phpBB forum with OpenPanel: one-click install, th
 ## Install phpBB
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install phpBB**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install phpBB**.
 3. Fill in the **domain**, **phpBB version** (*Latest*), **board name and description**, and the **admin username, password and email**.
 4. Start the installation.
 

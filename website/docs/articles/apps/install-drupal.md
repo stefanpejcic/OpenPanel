@@ -20,7 +20,7 @@ description: "How to install Drupal 10 or 11 with Composer and Drush on OpenPane
 ## Install Drupal
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install App** and click **Install Drupal**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install Drupal**.
 3. Fill in:
    - **Domain** (and optional subfolder),
    - **Site name**,
@@ -57,7 +57,7 @@ The web terminal is an **Enterprise** feature and must be enabled for your plan 
 
 ## Cron
 
-Drupal runs cron on page visits by default (*Automated Cron*). For reliable scheduled tasks, disable the **Automated Cron** module and add a job in **OpenPanel → Cron Jobs**:
+Drupal runs cron on page visits by default (*Automated Cron*). For reliable scheduled tasks, disable the **Automated Cron** module and add a job in **OpenPanel → Cron jobs**:
 
 - **Container**: `php-fpm-8.3`
 - **Schedule**: **Hourly**

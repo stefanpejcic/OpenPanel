@@ -16,7 +16,7 @@ TinyFileManager is a separate app that runs on your website. For managing your o
 ## Install TinyFileManager
 
 1. Add a domain or subdomain in **OpenPanel → Domains**, e.g. `files.example.com`.
-2. Go to **OpenPanel → Websites → Install App** and click **Install TinyFileManager**.
+2. Go to **OpenPanel → Websites → Install app** and click **Install TinyFileManager**.
 3. Select the **domain** (and optional subfolder) and set the **admin username and password** - this is the login TinyFileManager asks for.
 4. Start the installation.
 
