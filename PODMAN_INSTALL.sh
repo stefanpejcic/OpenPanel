@@ -1255,6 +1255,14 @@ setup_log_dirs() {
     install -d -m 755 "$log_dir" "$log_dir/user" "$log_dir/admin"
 }
 
+# zswap for accounts needs the kernel's per-cgroup writeback switch and systemd 256+ for MemoryZSwapWriteback, without them accounts stay on MemorySwapMax=0
+zswap_supported() {
+    [[ -w /sys/module/zswap/parameters/enabled ]] || return 1
+    [[ -f /sys/fs/cgroup/system.slice/memory.zswap.writeback ]] || return 1
+    local sd; sd=$(systemctl --version 2>/dev/null | awk 'NR==1{print $2}')
+    [[ "$sd" =~ ^[0-9]+$ ]] && (( sd >= 256 ))
+}
+
 setup_swap() {
     [[ -n "$(swapon -s)" ]] && { echo "Swap already exists, skipping."; return; }
 
@@ -1265,29 +1273,65 @@ setup_swap() {
         ok "Created ${SWAP_FILE}G swap file."
     }
 
-    local ram_gb
+    local ram_gb zswap=false
     ram_gb=$(awk '/MemTotal/{printf "%.0f", $2/1024/1024}' /proc/meminfo)
+    zswap_supported && zswap=true
 
     auto_size() {
         if   (( ram_gb <= 2  )); then SWAP_FILE=$(( ram_gb * 2 ))
         elif (( ram_gb <= 4  )); then SWAP_FILE=$ram_gb
         elif (( ram_gb <= 8  )); then SWAP_FILE=4
         elif (( ram_gb <= 32 )); then SWAP_FILE=8
+        # zswap keeps a swap slot for every compressed page, so big servers get swap too
+        elif [[ "$zswap" == true ]]; then SWAP_FILE=$(( ram_gb / 4 > 16 ? 16 : ram_gb / 4 ))
         else echo "RAM is ${ram_gb}GB — skipping swap creation."; return 1
         fi
     }
 
-    if [[ "$SETUP_SWAP_ANYWAY" == true ]] || (( ram_gb <= 32 )); then
+    if [[ "$SETUP_SWAP_ANYWAY" == true || "$zswap" == true ]] || (( ram_gb <= 32 )); then
         if [[ -z "$SWAP_FILE" ]]; then
             auto_size || return
         elif ! [[ "$SWAP_FILE" =~ ^[0-9]+$ && "$SWAP_FILE" -ge 1 && "$SWAP_FILE" -le 10 ]]; then
             warn "Invalid swap size '$SWAP_FILE'. Auto-sizing based on RAM."
             auto_size || return
         fi
+        local free_gb; free_gb=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+        (( free_gb < SWAP_FILE + 10 )) && { warn "Only ${free_gb}GB free on /, skipping the ${SWAP_FILE}G swap file."; return; }
         create_swap
     else
         echo "RAM is ${ram_gb}GB — skipping swap creation."
     fi
+}
+
+setup_zswap() {
+    zswap_supported || { echo "zswap needs kernel zswap writeback control and systemd 256+, accounts keep swap off."; return 0; }
+    [[ -n "$(swapon --noheadings)" ]] || { warn "No swap, skipping zswap."; return 0; }
+    cp "${ETC_DIR}systemd/openpanel-zswap.service" "${ETC_DIR}systemd/openpanel-reclaim.service" "${ETC_DIR}systemd/openpanel-reclaim.timer" /etc/systemd/system/
+    run systemctl daemon-reload
+    run systemctl enable --now openpanel-zswap
+    # the kernel only reclaims under pressure, the timer squeezes idle accounts' cold memory into zswap every 5 minutes
+    run systemctl enable --now openpanel-reclaim.timer
+    ok "zswap enabled, accounts' cold memory is compressed in RAM and never written to disk."
+}
+
+# the files live in the configuration repo so they can be tuned, copied once so an update never overwrites a tweak
+setup_sysctl() {
+    local src="${ETC_DIR}sysctl" ram_gb
+    ram_gb=$(awk '/MemTotal/{printf "%.0f", $2/1024/1024}' /proc/meminfo)
+    local files=(90-openpanel.conf) f
+    (( ram_gb > 8 )) && files+=(91-openpanel-dirty.conf)
+    [[ "$(cat /sys/module/zswap/parameters/enabled 2>/dev/null)" == Y ]] && files+=(92-openpanel-zswap.conf)
+    for f in "${files[@]}"; do
+        [[ -f "/etc/sysctl.d/$f" ]] || cp "$src/$f" /etc/sysctl.d/
+    done
+    sysctl --system >/dev/null 2>&1 && ok "Kernel settings applied from /etc/sysctl.d/9*-openpanel*.conf." || warn "Could not apply the kernel settings, run: sysctl --system"
+}
+
+# zswap needs the swap file and the swappiness line needs zswap, so these run in order
+setup_memory() {
+    setup_swap
+    setup_zswap
+    setup_sysctl
 }
 
 hetzner_fix() {
@@ -1319,7 +1363,7 @@ run_housekeeping_parallel() {
     _run_bg "logrotate"  setup_logrotate
     _run_bg "ssh"        configure_ssh
     _run_bg "log_dirs"   setup_log_dirs
-    _run_bg "swap"       setup_swap
+    _run_bg "memory"     setup_memory
     _run_bg "waf"        configure_waf
     _run_bg "redis"      setup_redis
     _run_bg "quotas"     enable_disk_quotas
