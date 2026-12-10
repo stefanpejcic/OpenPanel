@@ -47,17 +47,29 @@ else
 fi
 rm -f "$tmp"
 
-# clamav only scans, the panel and opencli do the quarantine, so its /home mount goes read-only; a parser bug in a scanned upload then can't write to every account
+# clamav on servers installed before 2026-12-04: clamd listened on 0.0.0.0:3310 in the host network, so any account's container could ask it about other accounts' files or SHUTDOWN it
+# the entrypoint keeps its TCP port on localhost (scans use the unix socket), and /home goes read-only since the panel and opencli do the quarantine
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
-clamav_home_rw() {
-    awk '/^  [^ #]/{f=($1=="clamav:")} f && /^[ \t]*-[ \t]*\/home\/?:\/home\/?[ \t]*$/{found=1} END{exit !found}' "$COMPOSE"
-}
-if [ -f "$COMPOSE" ] && clamav_home_rw; then
-    cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35"
+CLAMAV_EP='    entrypoint: ["/bin/sh", "-c", "grep -q '"'"'^TCPAddr '"'"' /etc/clamav/clamd.conf || echo '"'"'TCPAddr 127.0.0.1'"'"' >> /etc/clamav/clamd.conf; exec /init"]'
+if [ -f "$COMPOSE" ] && grep -q '^  clamav:' "$COMPOSE"; then
     tmp=$(mktemp)
-    if awk '/^  [^ #]/{f=($1=="clamav:")} f && /^[ \t]*-[ \t]*\/home\/?:\/home\/?[ \t]*$/{sub(/\/home\/?:\/home\/?/, "&:ro")} {print}' "$COMPOSE" > "$tmp" && [ -s "$tmp" ]; then
+    awk -v ep="$CLAMAV_EP" '
+        /^  [^ #]/ { f = ($1 == "clamav:") }
+        f && /^    entrypoint:/ { hasep = 1 }
+        f && /^[ \t]*-[ \t]*CLAMD_CONF_TCPAddr=/ { next }
+        f && /^[ \t]*-[ \t]*\/home\/?:\/home\/?[ \t]*$/ { sub(/\/home\/?:\/home\/?/, "&:ro") }
+        { lines[++n] = $0; inblk[n] = f }
+        END {
+            for (i = 1; i <= n; i++) {
+                print lines[i]
+                # entrypoint right after container_name, only when the block has none
+                if (inblk[i] && !hasep && !done && lines[i] ~ /^    container_name:/) { print ep; done = 1 }
+            }
+        }' "$COMPOSE" > "$tmp"
+    if [ -s "$tmp" ] && ! cmp -s "$tmp" "$COMPOSE"; then
+        cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35"
         cat "$tmp" > "$COMPOSE"
-        echo "ClamAV now mounts /home read-only ($COMPOSE, previous copy in $COMPOSE.bak-2.0.35)."
+        echo "ClamAV: clamd's TCP port stays on localhost and /home is mounted read-only ($COMPOSE, previous copy in $COMPOSE.bak-2.0.35)."
         if podman container exists clamav 2>/dev/null; then
             # --no-deps: without it podman-compose 1.0.6 can remove other services of the stack
             (cd "$(dirname "$COMPOSE")" && timeout 300 podman-compose up -d --no-deps --force-recreate clamav >/dev/null 2>&1) \
