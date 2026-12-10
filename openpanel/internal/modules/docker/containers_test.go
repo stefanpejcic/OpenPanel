@@ -1,6 +1,9 @@
 package docker
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 // guards against the openlitespeed-hides-itself regression: "litespeed" is a substring of "openlitespeed", so a Contains-based filter removes the active webserver along with the others it's meant to hide
 func TestFilterContainerServicesKeepsActiveWebserver(t *testing.T) {
@@ -71,5 +74,25 @@ func TestKeepUneditedKeys(t *testing.T) {
 	keepUneditedKeys(map[string]any{"image": "x"}, plain)
 	if len(plain) != 0 {
 		t.Fatalf("added keys the service didn't have: %#v", plain)
+	}
+}
+
+func TestSetNoNewPrivileges(t *testing.T) {
+	cases := []struct {
+		old  map[string]any
+		want []any
+	}{
+		{nil, []any{"no-new-privileges:true"}},
+		{map[string]any{"image": "x"}, []any{"no-new-privileges:true"}},
+		{map[string]any{"security_opt": []any{"label=disable"}}, []any{"label=disable", "no-new-privileges:true"}},
+		{map[string]any{"security_opt": []any{"no-new-privileges"}}, []any{"no-new-privileges"}},
+		{map[string]any{"security_opt": []any{"seccomp=unconfined", "no-new-privileges:true"}}, []any{"seccomp=unconfined", "no-new-privileges:true"}},
+	}
+	for _, c := range cases {
+		svc := map[string]any{}
+		setNoNewPrivileges(svc, c.old)
+		if !reflect.DeepEqual(svc["security_opt"], c.want) {
+			t.Errorf("old %v: got %#v want %#v", c.old, svc["security_opt"], c.want)
+		}
 	}
 }

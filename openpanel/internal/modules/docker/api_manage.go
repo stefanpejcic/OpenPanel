@@ -176,6 +176,7 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	services := servicesRaw(composeData)
+	setNoNewPrivileges(newService, nil)
 	services[serviceName] = newService
 	composeData["services"] = services
 	if saveErr := SaveCompose(userContext, composeData); saveErr != nil {
@@ -307,6 +308,8 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		updatedService["healthcheck"] = hc
 	}
 
+	oldSvc, _ := services[service].(map[string]any)
+	setNoNewPrivileges(updatedService, oldSvc)
 	services[service] = updatedService
 	composeData["services"] = services
 	if saveErr := SaveCompose(userContext, composeData); saveErr != nil {
