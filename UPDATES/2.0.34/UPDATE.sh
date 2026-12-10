@@ -160,3 +160,40 @@ if [ -f "$MAIL_ENV" ] && grep -q '^PERMIT_DOCKER=connected-networks' "$MAIL_ENV"
         fi
     fi
 fi
+
+# lfd never saw failed mail logins: csf.conf pointed at /var/log/secure and /var/log/mail.log, the mail server logs to its own
+# file, and LF_IMAPD/LF_POP3D were off (#1465). Only default values are changed, so paths or limits an admin set stay.
+# Sentinel 15.18 is needed for the Dovecot 2.4 and postfix/submissions lines.
+CSF_CONF=/etc/csf/csf.conf
+if [ -f "$CSF_CONF" ]; then
+    MAIL_LOG=/usr/local/mail/openmail/docker-data/dms/mail-logs/mail.log
+    csf_ver=$(cat /etc/csf/version.txt 2>/dev/null)
+    if [ -n "$csf_ver" ] && [ "$(printf '%s\n' "$csf_ver" 15.18 | sort -V | head -1)" != "15.18" ]; then
+        echo "Updating Sentinel Firewall $csf_ver to the latest version..."
+        csf -u >/dev/null 2>&1 || echo "csf -u failed, run it by hand: lfd needs Sentinel 15.18 to read the mail server log."
+    fi
+    lfd_changed=0
+    if grep -q '^SMTPAUTH_LOG = "/var/log/secure"' "$CSF_CONF"; then
+        sed -i "s|^SMTPAUTH_LOG = .*|SMTPAUTH_LOG = \"$MAIL_LOG\"|" "$CSF_CONF"; lfd_changed=1
+    fi
+    for key in POP3D_LOG IMAPD_LOG; do
+        if grep -qE "^$key = \"/var/log/(mail\.log|maillog)\"" "$CSF_CONF"; then
+            sed -i "s|^$key = .*|$key = \"$MAIL_LOG\"|" "$CSF_CONF"; lfd_changed=1
+        fi
+    done
+    for key in LF_POP3D LF_IMAPD; do
+        if grep -q "^$key = \"0\"" "$CSF_CONF"; then
+            sed -i "s/^$key = .*/$key = \"10\"/" "$CSF_CONF"; lfd_changed=1
+        fi
+    done
+    # webmail logs in from the podman gateway, a mistyped password there must not block the gateway
+    for net in 10.88.0.0/16 10.89.0.0/16; do
+        if ! grep -qx "$net" /etc/csf/csf.ignore 2>/dev/null; then
+            echo "$net" >> /etc/csf/csf.ignore; lfd_changed=1
+        fi
+    done
+    if [ "$lfd_changed" -eq 1 ]; then
+        echo "lfd now reads the mail server log and blocks repeated failed SMTP, IMAP and POP3 logins."
+        systemctl restart lfd >/dev/null 2>&1 || true
+    fi
+fi

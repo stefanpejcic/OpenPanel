@@ -966,6 +966,17 @@ EOF
     sed -i -e 's/TESTING = "1"/TESTING = "0"/' -e 's/RESTRICT_SYSLOG = "0"/RESTRICT_SYSLOG = "3"/' -e 's/ETH_DEVICE_SKIP = ""/ETH_DEVICE_SKIP = "podman0,podman1,podman2,podman3"/' -e 's/FASTSTART = "1"/FASTSTART = "0"/' -e 's/^DENY_IP_LIMIT = .*/DENY_IP_LIMIT = "500"/' -e 's/^DENY_TEMP_IP_LIMIT = .*/DENY_TEMP_IP_LIMIT = "250"/' /etc/csf/csf.conf
     cp "${ETC_DIR}csf/csf.blocklists" /etc/csf/csf.blocklists
 
+    # lfd watches the mail server log, so failed SMTP AUTH, IMAP and POP3 logins get blocked like SSH (#1465).
+    # The file appears when the mail server is installed, lfd starts reading it then.
+    local mail_log=/usr/local/mail/openmail/docker-data/dms/mail-logs/mail.log
+    sed -i -e "s|^SMTPAUTH_LOG = .*|SMTPAUTH_LOG = \"$mail_log\"|" -e "s|^POP3D_LOG = .*|POP3D_LOG = \"$mail_log\"|" -e "s|^IMAPD_LOG = .*|IMAPD_LOG = \"$mail_log\"|" \
+        -e 's/^LF_POP3D = .*/LF_POP3D = "10"/' -e 's/^LF_IMAPD = .*/LF_IMAPD = "10"/' /etc/csf/csf.conf
+    # webmail logs in from the podman gateway, a mistyped password there must not block the gateway
+    local net
+    for net in 10.88.0.0/16 10.89.0.0/16; do
+        grep -qx "$net" /etc/csf/csf.ignore || echo "$net" >> /etc/csf/csf.ignore
+    done
+
     local email; email=$(grep -E "^e-mail=" "$CONFIG_FILE" | cut -d= -f2 || true)
     [[ -n "$email" ]] && sed -i "s/LF_ALERT_TO = \"\"/LF_ALERT_TO = \"$email\"/" /etc/csf/csf.conf
 
@@ -986,6 +997,7 @@ EOF
     run csf -r
     run systemctl enable csf
     run systemctl restart csf
+    run systemctl restart lfd
     run systemctl restart podman.socket
 
     install -m 755 /dev/null /usr/sbin/sendmail
