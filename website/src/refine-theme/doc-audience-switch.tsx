@@ -3,11 +3,12 @@ import { useLocation } from "@docusaurus/router";
 import clsx from "clsx";
 import React from "react";
 
-// User / Admin / CLI switch on the panel, admin and opencli docs only, like Virtualizor's End User / Admin toggle
+// User / Admin / CLI / Guides switch on the panel, admin, opencli and articles docs, like Virtualizor's End User / Admin toggle
 const SECTIONS = [
     { key: "panel", label: "User", to: "/docs/panel/intro/" },
     { key: "admin", label: "Admin", to: "/docs/admin/intro/" },
     { key: "opencli", label: "CLI", to: "/docs/opencli/intro/" },
+    { key: "articles", label: "Guides", to: "/docs/articles/intro/" },
 ];
 
 export const useDocAudience = (): string | undefined => {
@@ -27,7 +28,7 @@ export const DocAudienceSwitch = ({ className, always, compact }: { className?: 
             role="tablist"
             aria-label="Documentation for"
             className={clsx(
-                "grid grid-cols-3",
+                "grid grid-cols-4",
                 "p-1",
                 "rounded-full",
                 "border border-gray-300 dark:border-gray-700",
