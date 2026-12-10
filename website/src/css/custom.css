@@ -1363,3 +1363,26 @@ html[data-theme="light"] {
     margin-left: 0;
     margin-right: 0;
 }
+
+/* animated dashed outline on highlighted menu items (Live Demo) */
+.np-nav-dash rect {
+    fill: none;
+    stroke: var(--np-444);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+    animation: np-nav-dash 1.2s linear infinite;
+    transition: stroke 0.15s;
+}
+.group:hover > .np-nav-dash rect {
+    stroke: var(--np-6b6b6b);
+}
+@keyframes np-nav-dash {
+    to {
+        stroke-dashoffset: -16;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .np-nav-dash rect {
+        animation: none;
+    }
+}

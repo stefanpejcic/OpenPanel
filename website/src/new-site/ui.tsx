@@ -382,7 +382,7 @@ export const AgentPromptButton = () => {
 /* header                                                              */
 /* ================================================================== */
 
-type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string };
+type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string; highlight?: boolean };
 
 // line icons (24px grid, one path each) for the dropdown menu items
 const NI = {
@@ -391,6 +391,8 @@ const NI = {
     servers: "M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01",
     community: "M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 20a6 6 0 0 1 12 0 M16 5.5a3 3 0 0 1 0 5.5 M18 14.5a6 6 0 0 1 3 5.5",
     mobile: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2",
+    // Android robot head
+    android: "M4 18a8 8 0 0 1 16 0z M7.5 8.5L5.5 5 M16.5 8.5L18.5 5 M9 14h.01 M15 14h.01",
     demo: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M10 8.5l5 3.5-5 3.5z",
     providers: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M3.5 9h17 M3.5 15h17 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18",
     agencies: "M4 8h16v11H4z M9 8V5h6v3 M4 13h16",
@@ -409,6 +411,13 @@ const NI = {
     mail: "M3 6h18v12H3z M3 7l9 6 9-6",
     transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
 };
+// speed of the running dashed outline on a highlighted menu item
+const dashRate = (el: HTMLElement, rate: number) =>
+    el.querySelector(".np-nav-dash rect")?.getAnimations().forEach((a) => (a.playbackRate = rate));
+
+// icon value that draws the OpenPanel logo instead of a path from NI
+const NAV_LOGO = "openpanel-logo";
+
 type NavItem =
     | { label: string; to: string }
     | { label: string; items: NavLink[]; all?: { label: string; to: string }; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; ask?: NavAsk; cta: NavLink & { text?: string } };
@@ -429,8 +438,8 @@ export const NAV: NavItem[] = [
             { group: "Features", label: "Security", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
             { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
             { group: "Get started", label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
-            { group: "Get started", label: "Live Demo", icon: NI.demo, to: "/demo/", badge: "Free", desc: "Try it in your browser." },
-            { group: "Get started", label: "Mobile App", icon: NI.mobile, to: "/features/mobile/", desc: "Your servers on your phone." },
+            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", badge: "Free", highlight: true, desc: "Try it in your browser." },
+            { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
         ask: {
@@ -668,13 +677,29 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                     to={it.to}
                                     {...ext(it.to)}
                                     onClick={() => setOpen(false)}
-                                    className="group relative flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-[color:var(--np-141414)] transition-colors"
+                                    // the dashes run faster on hover; playbackRate keeps them from jumping
+                                    onPointerEnter={it.highlight ? (e) => dashRate(e.currentTarget, 3) : undefined}
+                                    onPointerLeave={it.highlight ? (e) => dashRate(e.currentTarget, 1) : undefined}
+                                    className={clsx(
+                                        "group relative flex items-start gap-3 rounded-md px-3 py-2.5 hover:bg-[color:var(--np-141414)] transition-colors",
+                                    )}
                                     style={{ "--hc": HOVER_COLORS[i % HOVER_COLORS.length] } as React.CSSProperties}
                                 >
+                                    {it.highlight && (
+                                        // dashed outline that runs around the item, so the demo stands out in the menu
+                                        <svg aria-hidden="true" className="np-nav-dash absolute inset-0 w-full h-full pointer-events-none overflow-visible">
+                                            <rect x="0.5" y="0.5" rx="6" style={{ width: "calc(100% - 1px)", height: "calc(100% - 1px)" }} />
+                                        </svg>
+                                    )}
                                     {it.icon && (
                                         // icon takes the item's hover color
-                                        <span aria-hidden="true" className="mt-0.5 w-8 h-8 shrink-0 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:text-[var(--hc)] group-hover:border-[color:var(--np-333)] transition-colors">
-                                            <Ico d={it.icon} size={it.icon === NI.wordpress ? 15 : 16} filled={it.icon === NI.wordpress} />
+                                        <span aria-hidden="true" className={clsx("mt-0.5 w-8 h-8 shrink-0 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:border-[color:var(--np-333)] transition-colors", it.icon !== NAV_LOGO && "group-hover:text-[var(--hc)]")}>
+                                            {it.icon === NAV_LOGO ? (
+                                                // our logo, kept grey on hover
+                                                <OpenPanelLogoIcon width={16} height={16} />
+                                            ) : (
+                                                <Ico d={it.icon} size={it.icon === NI.wordpress ? 15 : 16} filled={it.icon === NI.wordpress} />
+                                            )}
                                         </span>
                                     )}
                                     <span className="block min-w-0">
