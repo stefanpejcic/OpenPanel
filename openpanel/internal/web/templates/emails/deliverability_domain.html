@@ -24,8 +24,11 @@
 </div>
 
 <script>
-function recordTable(label, record) {
+function recordTable(label, record, hint, noExpected) {
     const map = {
+        local: ['bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20', '{{.T.Get "This server"}}'],
+        remote: ['bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20', '{{.T.Get "Another server"}}'],
+        none: ['bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20', '{{.T.Get "No MX record"}}'],
         ok: ['bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20', 'OK'],
         missing: ['bg-red-50 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/20', 'Missing'],
         mismatch: ['bg-yellow-50 text-yellow-900 ring-yellow-600/30 dark:bg-yellow-400/10 dark:text-yellow-500 dark:ring-yellow-400/20', 'Mismatch'],
@@ -55,11 +58,12 @@ function recordTable(label, record) {
                     <dt class="w-28 shrink-0 text-gray-500">{{.T.Get "Current"}}</dt>
                     <dd class="font-mono text-xs break-all text-gray-900 dark:text-gray-50">${record.current ? escapeHtml(record.current) : '<span class="text-gray-400 dark:text-gray-600">' + {{toJSON (.T.Get "Not found")}} + '</span>'}</dd>
                 </div>
-                <div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:gap-4">
+                ${noExpected ? '' : `<div class="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:gap-4">
                     <dt class="w-28 shrink-0 text-gray-500">{{.T.Get "Expected"}}</dt>
                     <dd class="font-mono text-xs break-all text-gray-900 dark:text-gray-50">${record.expected ? escapeHtml(record.expected) : '<span class="text-gray-400 dark:text-gray-600">—</span>'}</dd>
-                </div>
+                </div>`}
             </dl>
+            ${hint ? `<p class="mt-2 text-xs text-gray-500 dark:text-gray-400">${escapeHtml(hint)}</p>` : ''}
         </div>
     `;
 }
@@ -75,6 +79,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 recordTable('SPF', data.spf) +
                 recordTable('DKIM', data.dkim) +
                 recordTable('DMARC', data.dmarc);
+            if (data.mx) {
+                result.insertAdjacentHTML('beforeend', recordTable({{toJSON (.T.Get "Incoming mail (MX)")}}, data.mx, ({
+                    local: {{toJSON (.T.Get "Mail sent to this domain is delivered to this server.")}},
+                    remote: {{toJSON (.T.Get "Mail sent to this domain is delivered to another mail server. That is normal if you use an outside mail provider, and it does not affect mail sent from this server. Mailboxes created here only receive mail if an MX record points to this server.")}},
+                    none: {{toJSON (.T.Get "The domain has no MX record, so other mail servers deliver to the address of the domain itself.")}},
+                })[data.mx.status] || '', true));
+            }
         })
         .catch(function (err) {
             document.getElementById('deliverabilityLoading').textContent = {{toJSON (.T.Get "Failed to check DNS records.")}};

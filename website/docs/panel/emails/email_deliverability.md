@@ -43,6 +43,8 @@ Click **Details** next to a domain to see, for each of SPF, DKIM, and DMARC:
 - **Current**: the value currently published in DNS for that record (or "Not found" if none exists)
 - **Expected**: the value OpenPanel expects, based on this server's configuration
 
+Below them, **Incoming mail (MX)** shows the domain's MX records and whether mail sent to the domain arrives on **This server** or **Another server**. It is only information, not a check: receiving mail at an outside provider is a normal setup and doesn't affect mail sent from this server.
+
 Use this comparison to update your DNS zone so that the current value matches the expected one.
 
 ---
