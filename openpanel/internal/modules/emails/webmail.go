@@ -123,23 +123,30 @@ func GetWebmailDomain(ctx context.Context, a *appctx.App, currentUsername string
 			if isIPv4(output) {
 				return "http://" + output + ":8080/", nil
 			}
-			return "https://" + output + "/", nil
+			return "https://" + strings.TrimRight(output, "/") + "/", nil
 		}
 
-		if currentUsername != "" {
-			if ip, ok := appctx.ReadDedicatedIPFromFile(currentUsername); ok {
-				return "http://" + ip + ":8080/", nil
-			}
-			ip := a.GetCachedIPForUserOrPublicIPv4(ctx, currentUsername)
-			if ip != "" {
-				return "http://" + ip + ":8080/", nil
-			}
-			return "http://localhost:8080/", nil
+		if ip := webmailUserIP(ctx, a, currentUsername); ip != "" {
+			return "http://" + ip + ":8080/", nil
 		}
-
 		return "http://localhost:8080/", nil
 	})
+	// outside the memo, an hour of ip links after the record shows up would be too long
+	if strings.HasPrefix(domain, "https://") {
+		return webmailOrIP(ctx, domain, webmailUserIP(ctx, a, currentUsername))
+	}
 	return domain
+}
+
+// webmailUserIP is the address webmail answers on for this user, their dedicated ip or the server's
+func webmailUserIP(ctx context.Context, a *appctx.App, currentUsername string) string {
+	if currentUsername == "" {
+		return ""
+	}
+	if ip, ok := appctx.ReadDedicatedIPFromFile(currentUsername); ok {
+		return ip
+	}
+	return a.GetCachedIPForUserOrPublicIPv4(ctx, currentUsername)
 }
 
 // runningWebmail says which webmail client runs, roundcube, golub or "" for none

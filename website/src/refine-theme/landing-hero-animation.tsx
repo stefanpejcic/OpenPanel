@@ -107,37 +107,34 @@ const security: GroupOption = {
     section: "Security",
     items: [
         {
-            name: "WAF",
+            name: "Coraza WAF",
             icon: (props) => (
                 <LandingHeroWafIcon
                     {...props}
-                    className={mono(props)}
                     style={{ marginLeft: "1.5em" }}
                 />
             ),
-            color: "#EF4444",
+            color: "#2D8FD5",
         },
         {
             name: "ImunifyAV",
             icon: (props) => (
                 <LandingHeroImunifyAvIcon
                     {...props}
-                    className={mono(props)}
                     style={{ marginLeft: "1.5em" }}
                 />
             ),
-            color: "#22C55E",
+            color: "#3ED47C",
         },
         {
             name: "ClamAV",
             icon: (props) => (
                 <LandingHeroClamAvIcon
                     {...props}
-                    className={mono(props)}
                     style={{ marginLeft: "1.5em" }}
                 />
             ),
-            color: "#F59E0B",
+            color: "#E3242B",
         },
         {
             name: "CSF",
@@ -394,11 +391,10 @@ const webservers: GroupOption = {
             icon: (props) => (
                 <LandingHeroOpenRestyIcon
                     {...props}
-                    className={mono(props)}
                     style={{ marginLeft: "1.5em" }}
                 />
             ),
-            color: "#2ECC71",
+            color: "#A6F26B",
         },
         {
             name: "OpenLiteSpeed",

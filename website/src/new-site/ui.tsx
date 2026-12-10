@@ -1,4 +1,3 @@
-import { StatusBadge } from "@site/src/refine-theme/status-badge";
 import { CommonThemeToggle } from "@site/src/refine-theme/common-theme-toggle";
 import React, { useEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
@@ -9,8 +8,7 @@ import clsx from "clsx";
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { gtagReportConversion } from "@site/src/refine-theme/enterprise-get-in-touch-button";
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
-import { secondaryMenuItems, socialLinks } from "@site/src/refine-theme/footer-data";
-import { HeartOutlinedIcon } from "@site/src/refine-theme/icons/heart-outlined";
+import { secondaryMenuItems } from "@site/src/refine-theme/footer-data";
 import { providers as AI_PROVIDERS, agentLinks as AI_AGENT_LINKS, ClaudeIcon, OpenAIIcon } from "@site/src/refine-theme/ask-ai";
 import { OpenPanelLogoIcon } from "@site/src/refine-theme/icons/small-openpanel-logo";
 import {
@@ -59,12 +57,12 @@ export const STARS_FALLBACK = "788";
 
 export const LOGOS = [
     // note: the HostkeyIcon / AltusHostIcon components are named the other way round
-    { icon: <HostkeyIcon />, href: "https://altushost.com/?utm_source=openpanel.com" },
-    { icon: <AltusHostIcon />, href: "https://hostkey.com/apps/hosting-control-panels/openpanel/?utm_source=openpanel.com" },
-    { icon: <UpworkIcon />, href: "https://logicweb.com/?utm_source=openpanel.com" },
-    { icon: <UnlimitedIcon />, href: "https://clouding.io/?utm_source=openpanel.com" },
-    { icon: <DigitalOceanIcon />, href: "https://digitalocean.com/?utm_source=openpanel.com" },
-    { icon: <AstralInternetIcon />, href: "https://www.astralinternet.com/hebergement-vps-dedie/?utm_source=openpanel.com" },
+    { name: "AltusHost", icon: <HostkeyIcon />, href: "https://altushost.com/?utm_source=openpanel.com" },
+    { name: "Hostkey", icon: <AltusHostIcon />, href: "https://hostkey.com/apps/hosting-control-panels/openpanel/?utm_source=openpanel.com" },
+    { name: "LogicWeb", icon: <UpworkIcon />, href: "https://logicweb.com/?utm_source=openpanel.com" },
+    { name: "Clouding.io", icon: <UnlimitedIcon />, href: "https://clouding.io/?utm_source=openpanel.com" },
+    { name: "DigitalOcean", icon: <DigitalOceanIcon />, href: "https://digitalocean.com/?utm_source=openpanel.com" },
+    { name: "Astral Internet", icon: <AstralInternetIcon />, href: "https://www.astralinternet.com/hebergement-vps-dedie/?utm_source=openpanel.com" },
 ];
 
 export const FOOTER = [
@@ -106,7 +104,6 @@ export const FOOTER = [
             ["About", "/about"],
             ["Blog", "/blog"],
             ["Transparency", "/transparency/"],
-            ["Statistics", "/statistics"],
             ["Partners", "/hosting-providers"],
             ["Support", "/support"],
             ["Contact", "https://my.openpanel.com/submitticket.php?step=2&deptid=1"],
@@ -132,7 +129,9 @@ export const track = (event: string) => {
 };
 
 // conversion: trial/purchase click-throughs also fire the Google Ads conversion,
-// holding navigation until the ping is sent (see gtagReportConversion).
+// holding navigation until the ping is sent (see gtagReportConversion). They open
+// in the same tab: Link would open the external my.openpanel.com checkout in a new
+// one, which adblockers block as a popup.
 const clickThrough = (e: React.MouseEvent, to: string, event?: string, conversion?: boolean) => {
     if (event) track(event);
     if (conversion) {
@@ -144,7 +143,7 @@ const clickThrough = (e: React.MouseEvent, to: string, event?: string, conversio
 export const PrimaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
-        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : conversion ? { target: "_self" } : {})}
         onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",
@@ -161,7 +160,7 @@ export const PrimaryBtn = ({ to, children, className, event, conversion, newTab 
 export const SecondaryBtn = ({ to, children, className, event, conversion, newTab }: { to: string; children: React.ReactNode; className?: string; event?: string; conversion?: boolean; newTab?: boolean }) => (
     <Link
         to={to}
-        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...(newTab ? { target: "_blank", rel: "noopener noreferrer" } : conversion ? { target: "_self" } : {})}
         onClick={(e) => clickThrough(e, to, event, conversion)}
         className={clsx(
             "inline-flex items-center justify-center rounded-full",
@@ -254,6 +253,26 @@ export const Logo = ({ size, className }: { size: number; className?: string }) 
         <OpenPanelLogoIcon />
     </span>
 );
+
+const MARK_HOST = "M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z";
+
+const MARK_BOX = "M1195 1510 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z";
+
+// header logo: the box cut out of the hexagon is open on its left side; on hover of the
+// parent `s.brand` link that side swings shut like a lid, and opens again when the pointer leaves
+export const BrandLogo = ({ size }: { size: number }) => {
+    const id = React.useId().replace(/:/g, "");
+    return (
+        <svg width={size} height={size} viewBox="0 0 213 215" className="shrink-0" aria-hidden="true">
+            <mask id={`bm${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="213" height="215">
+                <path d={MARK_HOST} transform="translate(0,215) scale(0.1,-0.1)" fill="#fff" />
+                <path d={MARK_BOX} transform="translate(0,215) scale(0.1,-0.1)" fill="#000" />
+                <polygon className={s.brandLid} points="63.5,88 102.5,111 102.5,155.5 63.5,132.5" fill="#000" />
+            </mask>
+            <rect width="213" height="215" fill="currentColor" mask={`url(#bm${id})`} />
+        </svg>
+    );
+};
 
 export const SIDEBAR = [I.home, I.users, I.globe, I.db, I.mail, I.shield, I.term, I.gear];
 
@@ -721,8 +740,8 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
             )}
         >
             <Container className="flex items-center h-[68px] gap-8">
-                <Link to="/" className="flex items-center gap-2 !text-[color:var(--np-ededed)] shrink-0 select-none [-webkit-touch-callout:none]" {...brandLinkHandlers}>
-                    <Logo size={28} />
+                <Link to="/" className={clsx(s.brand, "flex items-center gap-2 !text-[color:var(--np-ededed)] shrink-0 select-none [-webkit-touch-callout:none]")} {...brandLinkHandlers}>
+                    <BrandLogo size={28} />
                     <span className="text-[21px] font-semibold tracking-tight">OpenPanel</span>
                 </Link>
                 <nav aria-label="Main" className="hidden landing-md:flex items-center gap-7">
@@ -781,7 +800,7 @@ export const Logos = () => (
             </p>
             <div className="mt-8 grid grid-cols-2 landing-sm:grid-cols-3 landing-lg:grid-cols-6 gap-y-6 gap-x-8 items-center">
                 {LOGOS.map((l, i) => (
-                    <a key={i} href={l.href} target="_blank" rel="noopener noreferrer" className={clsx(s.logo, "flex items-center justify-start h-14")}>
+                    <a key={i} href={l.href} target="_blank" rel="noopener noreferrer" aria-label={l.name} title={l.name} className={clsx(s.logo, "flex items-center justify-start h-14")}>
                         {l.icon}
                     </a>
                 ))}
@@ -901,32 +920,38 @@ export const AskAiStrip = ({ className }: { className?: string }) => (
 );
 
 export const Footer = ({ solid = false }: { solid?: boolean }) => {
-    const socialLabels = ["GitHub", "Discord", "Reddit", "X", "LinkedIn"];
+    const row = "border-0 border-t border-solid border-[color:var(--np-1c1c1c)]";
     return (
         <footer className={clsx("relative overflow-hidden", s.noUnderline, solid && "bg-[color:var(--np-000)] text-[color:var(--np-ededed)] pt-20")}>
-            <Container className="grid grid-cols-2 landing-md:grid-cols-[268px_repeat(5,1fr)] gap-10 pb-16">
-                <div className="col-span-2 landing-md:col-span-1">
-                    <Link to="/" className="flex items-center gap-2 !text-[color:var(--np-ededed)]">
-                        <Logo size={32} />
-                        <span className="text-[24px] font-semibold tracking-tight">OpenPanel</span>
+            {/* logo and tagline left, "ask AI about OpenPanel" right */}
+            <Container>
+                <div className={clsx(row, "flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 py-5")}>
+                    <Link to="/" className="flex items-center gap-3 !text-[color:var(--np-ededed)]">
+                        <Logo size={22} />
+                        <span className="text-[14px] text-[color:var(--np-a1a1a1)]">Container-based hosting panel</span>
                     </Link>
-                    <div className="mt-6 flex items-center gap-4">
-                        {socialLinks.map(({ icon: SocialIcon, href }, i) => (
-                            <a
-                                key={href}
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={socialLabels[i]}
-                                className={clsx(s.fill, "inline-flex w-[18px] h-[18px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] transition-colors")}
-                            >
-                                <SocialIcon />
-                            </a>
-                        ))}
+                    <div className="flex items-center gap-3">
+                        <span className="text-[13px] text-[color:var(--np-a1a1a1)]">Ask about OpenPanel on</span>
+                        <div className="flex items-center gap-2">
+                            {AI_PROVIDERS.map(({ label, href, icon: AiIcon }) => (
+                                <a
+                                    key={label}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer nofollow"
+                                    aria-label={label}
+                                    title={label}
+                                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)] hover:border-[color:var(--np-333)] transition-colors"
+                                >
+                                    <AiIcon className="w-4 h-4" />
+                                </a>
+                            ))}
+                        </div>
                     </div>
-                    {/* dark / light switch, dark is the default */}
-                    <StatusBadge className="mt-6" />
                 </div>
+            </Container>
+            <Container>
+                <div className={clsx(row, "grid grid-cols-2 landing-md:grid-cols-5 gap-10 py-12")}>
                 {FOOTER.map((col) => (
                     <div key={col.title}>
                         <div className="text-[13px] text-[color:var(--np-ededed)] mb-5">{col.title}</div>
@@ -942,10 +967,11 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                         </ul>
                     </div>
                 ))}
+                </div>
             </Container>
+            {/* legal links left, theme switch and copyright right */}
             <Container>
-                {/* three columns on desktop: legal links, theme switch in the middle, copyright */}
-                <div className="flex flex-col landing-md:grid landing-md:grid-cols-[1fr_auto_1fr] landing-md:items-center gap-4 pt-6 pb-10 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
+                <div className={clsx(row, "flex flex-col landing-md:flex-row landing-md:items-center justify-between gap-4 pt-4 pb-4")}>
                     <div className="flex flex-wrap gap-x-6 gap-y-2">
                         {secondaryMenuItems.map((m) => (
                             <a key={m.label} href={m.href} className="text-[12px] !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)] transition-colors">
@@ -953,12 +979,12 @@ export const Footer = ({ solid = false }: { solid?: boolean }) => {
                             </a>
                         ))}
                     </div>
-                    <CommonThemeToggle className="!w-8 !h-8 shrink-0 order-last landing-md:order-none" />
-                    <span className="text-[12px] text-[color:var(--np-8a8a8a)] inline-flex items-center gap-1 landing-md:justify-self-end">
-                        © 2023 - {new Date().getFullYear()} OpenPanel, LLC · made with
-                        <HeartOutlinedIcon className="text-[#e5484d] inline w-3.5 h-3.5" />
-                        in Serbia
-                    </span>
+                    <div className="flex items-center gap-4">
+                        <CommonThemeToggle className="!w-8 !h-8 shrink-0" />
+                        <span className="text-[12px] text-[color:var(--np-8a8a8a)]">
+                            © 2023 - {new Date().getFullYear()} OpenPanel, LLC
+                        </span>
+                    </div>
                 </div>
             </Container>
         </footer>
@@ -982,7 +1008,7 @@ const HERO_BLOCKS: { l: string; t: number; w: number; h: number; d: number; r?: 
 ];
 
 export const HeroLines = () => (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden hidden landing-md:block">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] max-h-full overflow-hidden hidden landing-md:block">
         <div className={s.density}>
             {HERO_BLOCKS.map((b, i) => (
                 <div
@@ -1332,6 +1358,14 @@ export const StatRow = ({ items }: { items: { value: React.ReactNode; label: str
 // Keep in sync with permalinkToOgImagePath() in plugins/og-images.js
 export const ogImageFor = (permalink: string) => `/img/og${permalink.replace(/\/+$/, "") || "/index"}.png`;
 
+// Blog covers also exist at these widths (plugins/og-images.js, THUMB_WIDTHS), as <permalink>-<w>w.png.
+export const OG_THUMB_WIDTHS = [400, 800] as const;
+export const ogThumbFor = (permalink: string, width: number) =>
+    `/img/og${permalink.replace(/\/+$/, "") || "/index"}-${width}w.png`;
+// srcSet for a blog cover: the two thumbnails plus the full 1200px image
+export const ogSrcSet = (permalink: string) =>
+    [...OG_THUMB_WIDTHS.map((w) => `${ogThumbFor(permalink, w)} ${w}w`), `${ogImageFor(permalink)} 1200w`].join(", ");
+
 export const PageShell = ({
     title,
     description,
@@ -1361,8 +1395,10 @@ export const PageShell = ({
         </Head>
         <div className={s.page}>
             <Header />
-            {children}
-            {tryIt && <FinalCta />}
+            <main>
+                {children}
+                {tryIt && <FinalCta />}
+            </main>
             <Footer />
         </div>
     </CommonLayout>

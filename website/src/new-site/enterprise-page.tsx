@@ -21,7 +21,7 @@ import {
     SectionTitle,
     VisualCard,
 } from "./ui";
-import { Wordpress, Magento, Joomla, Drupal, Laravel, Nextcloud, Presta, Opencart, Moodle, Mediawiki, Matomo, Nodejs, Python } from "@site/src/assets/integration-icons";
+import { Wordpress, Magento, Joomla, Drupal, Laravel, Nextcloud, Presta, Opencart, Moodle, Mediawiki, Matomo, Nodejs, Python, Phpbb, Dokuwiki, PhpLogo, Ruby, Openjdk, Dotnet, Git } from "@site/src/assets/integration-icons";
 import { Crumbs, Done, Radio, Row, Toggle } from "./mocks";
 import s from "./new-site.module.css";
 
@@ -228,8 +228,8 @@ const UpdatesArt = () => (
     <div className="flex flex-col gap-2 w-full max-w-[240px] font-mono text-[12.5px]">
         {[
             ["2.0.33", "today"],
-            ["2.0.32", "4 days ago"],
-            ["2.0.31", "1 week ago"],
+            ["2.0.32", "1 week ago"],
+            ["2.0.31", "2 weeks ago"],
         ].map(([v, t], i) => (
             <div key={v} className={clsx("flex justify-between rounded-md px-3 py-2", i === 0 ? "bg-[color:var(--np-232323)] text-[color:var(--np-ededed)]" : "bg-[color:var(--np-141414)] text-[color:var(--np-6b6b6b)]")}>
                 <span>v{v}</span>
@@ -258,23 +258,36 @@ const ServerArt = () => (
 /* page                                                                */
 /* ------------------------------------------------------------------ */
 
-const APPS: [string, React.ComponentType<React.SVGProps<SVGSVGElement>>][] = [
+type App = [string, React.ComponentType<React.SVGProps<SVGSVGElement>>];
+
+// two rows with different apps: no icon may appear in both rows
+const APPS: App[] = [
     ["WordPress", Wordpress],
     ["Magento", Magento],
     ["Joomla", Joomla],
     ["Drupal", Drupal],
-    ["Laravel", Laravel],
     ["NextCloud", Nextcloud],
     ["PrestaShop", Presta],
     ["OpenCart", Opencart],
     ["Moodle", Moodle],
     ["MediaWiki", Mediawiki],
     ["Matomo", Matomo],
-    ["Node.js", Nodejs],
-    ["Python", Python],
 ];
 
-const AppRow = ({ apps, reverse }: { apps: typeof APPS; reverse?: boolean }) => (
+const APPS_2: App[] = [
+    ["phpBB", Phpbb],
+    ["DokuWiki", Dokuwiki],
+    ["Laravel", Laravel],
+    ["Node.js", Nodejs],
+    ["Python", Python],
+    ["PHP", PhpLogo],
+    ["Ruby", Ruby],
+    ["Java", Openjdk],
+    [".NET", Dotnet],
+    ["Git", Git],
+];
+
+const AppRow = ({ apps, reverse }: { apps: App[]; reverse?: boolean }) => (
     <div className={clsx(s.marquee, reverse && s.marqueeReverse)}>
         {[0, 1].map((copy) => (
             <div key={copy} className={s.marqueeTrack} aria-hidden={copy === 1}>
@@ -447,7 +460,7 @@ export default function EnterprisePage() {
                         </div>
                         <div className="flex flex-col gap-2">
                             <AppRow apps={APPS} />
-                            <AppRow apps={[...APPS.slice(6), ...APPS.slice(0, 6)]} reverse />
+                            <AppRow apps={APPS_2} reverse />
                         </div>
                     </div>
                 </Container>

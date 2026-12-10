@@ -27,14 +27,14 @@ func TestReadDKIMExpectedRecordFallsBackToMailserver(t *testing.T) {
 		asked = domain
 		return []byte(sampleDKIMTxt), nil
 	}
-	got, ok := readDKIMExpectedRecord(context.Background(), "example.com")
+	got, ok, _ := readDKIMExpectedRecord(context.Background(), "example.com")
 	if !ok || got != "v=DKIM1; h=sha256; k=rsa; p=AAAABBBB" || asked != "example.com" {
 		t.Fatalf("got %q, %v (asked %q)", got, ok, asked)
 	}
 
 	readMailserverDKIMFile = func(context.Context, string) ([]byte, error) { return nil, errors.New("no mailserver") }
-	if _, ok := readDKIMExpectedRecord(context.Background(), "example.com"); ok {
-		t.Fatal("expected no record when the mail server can't be read")
+	if _, ok, noKey := readDKIMExpectedRecord(context.Background(), "example.com"); ok || noKey {
+		t.Fatal("an unreachable mail server must not look like a missing key")
 	}
 }
 
@@ -46,8 +46,29 @@ func TestReadDKIMExpectedRecordRejectsPaths(t *testing.T) {
 		return nil, nil
 	}
 	for _, d := range []string{"", "../etc", "a/b", `a\b`, "x..y"} {
-		if _, ok := readDKIMExpectedRecord(context.Background(), d); ok {
+		if _, ok, _ := readDKIMExpectedRecord(context.Background(), d); ok {
 			t.Fatalf("accepted %q", d)
+		}
+	}
+}
+
+func TestDKIMStatusFor(t *testing.T) {
+	cases := []struct {
+		cur   string
+		curOK bool
+		exp   string
+		expOK bool
+		want  string
+	}{
+		{"", false, "v=DKIM1; p=A", true, "missing"},
+		{"", false, "", false, "missing"},
+		{"v=DKIM1; p=A", true, "", false, "unverified"},
+		{"v=DKIM1; p=A", true, "v=DKIM1; p=A ", true, "ok"},
+		{"v=DKIM1; p=A", true, "v=DKIM1; p=B", true, "mismatch"},
+	}
+	for _, c := range cases {
+		if got := dkimStatusFor(c.cur, c.curOK, c.exp, c.expOK); got != c.want {
+			t.Errorf("dkimStatusFor(%q,%v,%q,%v) = %q, want %q", c.cur, c.curOK, c.exp, c.expOK, got, c.want)
 		}
 	}
 }

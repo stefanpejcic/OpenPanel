@@ -10,7 +10,7 @@ export default function PrivacyPolicy() {
             description="Read the OpenPanel privacy policy to learn what data we collect, how it's used, and how we protect it."
             image="/img/og/privacy-policy.png"
             activePage="privacy_policy"
-            lastUpdated="June 4, 2026"
+            lastUpdated="December 9, 2026"
             title="Privacy Policy"
         >
             <Content />

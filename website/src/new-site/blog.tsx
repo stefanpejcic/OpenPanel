@@ -7,7 +7,7 @@ import MDXContent from "@theme/MDXContent";
 import { usePluginData } from "@docusaurus/useGlobalData";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
-import { Container, FinalCta, Footer, Header, I, Ico, ogImageFor } from "./ui";
+import { Container, FinalCta, Footer, Header, I, Ico, ogImageFor, ogSrcSet } from "./ui";
 import s from "./new-site.module.css";
 import { SideBanner } from "./blog-banners";
 
@@ -42,10 +42,13 @@ const Meta = ({ m, className }: { m: PostMeta; className?: string }) => (
     </div>
 );
 
-const Cover = ({ m, className, eager }: { m: PostMeta; className?: string; eager?: boolean }) => (
+const Cover = ({ m, className, eager, sizes = "(min-width: 1024px) 400px, 100vw" }: { m: PostMeta; className?: string; eager?: boolean; sizes?: string }) => (
     <div className={clsx("overflow-hidden rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)]", className)}>
         <img
             src={postCover(m)}
+            // generated covers have smaller copies; a front-matter image doesn't
+            srcSet={m.frontMatter?.image ? undefined : ogSrcSet(m.permalink)}
+            sizes={sizes}
             alt=""
             width={1200}
             height={630}
@@ -70,7 +73,7 @@ export const PostCard = ({ m }: { m: PostMeta }) => (
 
 const FeaturedCard = ({ m }: { m: PostMeta }) => (
     <Link to={m.permalink} className="group grid gap-8 landing-lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] landing-lg:gap-14 items-center !no-underline">
-        <Cover m={m} eager />
+        <Cover m={m} eager sizes="(min-width: 1024px) 720px, 100vw" />
         <div>
             <span className="inline-flex rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">Latest</span>
             <h2 className={clsx(s.display, "mt-5 mb-0 text-[32px] landing-sm:text-[40px] leading-[1.08] group-hover:underline decoration-[color:var(--np-4a4a4a)] underline-offset-[6px] decoration-2")}>
@@ -87,8 +90,10 @@ const Frame = ({ children, trackProgress }: { children: React.ReactNode; trackPr
     <CommonLayout>
         <div className={s.page}>
             <Header trackProgress={trackProgress} />
-            {children}
-            <FinalCta />
+            <main>
+                {children}
+                <FinalCta />
+            </main>
             <Footer />
         </div>
     </CommonLayout>

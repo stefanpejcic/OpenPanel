@@ -50,7 +50,7 @@ export default function PartnersPage() {
                 text="Own a /24 or any other range? License every IP in it with one NOC partner package, priced by the network prefix length."
                 wide
             >
-                <PrimaryBtn to={orderHref} newTab conversion event="noc_order_hero">
+                <PrimaryBtn to={orderHref} conversion event="noc_order_hero">
                     Order NOC package
                     <Ext to={orderHref} />
                 </PrimaryBtn>
@@ -109,7 +109,7 @@ export default function PartnersPage() {
                             ))}
                         </dl>
                         <div>
-                            <PrimaryBtn to={row.price !== undefined ? orderUrl(row.bits) : TICKET} newTab conversion={row.price !== undefined} event="noc_order_calculator">
+                            <PrimaryBtn to={row.price !== undefined ? orderUrl(row.bits) : TICKET} conversion={row.price !== undefined} event="noc_order_calculator">
                                 {row.price !== undefined ? `Order /${row.bits}` : "Ask for a quote"}
                                 <Ext to={TICKET} />
                             </PrimaryBtn>

@@ -106,10 +106,10 @@ module.exports = {
                     "var(--primary-font-sans)",
                     ...defaultTheme.fontFamily.sans,
                 ],
-                mono: ["Source Code Pro", ...defaultTheme.fontFamily.mono],
+                mono: ["Source Code Pro Variable", "Source Code Pro", ...defaultTheme.fontFamily.mono],
                 montserrat: ["Montserrat", ...defaultTheme.fontFamily.serif],
                 disket: ["Disket Mono", ...defaultTheme.fontFamily.mono],
-                inter: ["Inter", ...defaultTheme.fontFamily.serif],
+                inter: ["Inter Variable", "Inter", ...defaultTheme.fontFamily.serif],
                 "jetBrains-mono": [
                     "JetBrains Mono",
                     ...defaultTheme.fontFamily.mono,

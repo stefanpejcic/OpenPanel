@@ -34,10 +34,15 @@ const LOGO_PATH =
 
 // Keep in sync with permalinkToOgImagePath() in src/theme/DocItem/Metadata/index.js,
 // src/new-site/ui.tsx (PageShell) and src/new-site/blog.tsx
-function permalinkToOgImagePath(permalink) {
+function permalinkToOgImagePath(permalink, width) {
     const clean = permalink.replace(/\/+$/, "") || "/index";
-    return `/img/og${clean}.png`;
+    return `/img/og${clean}${width ? `-${width}w` : ""}.png`;
 }
+
+// Smaller copies of blog covers for the post cards (home page, /blog), so a
+// 168px thumbnail doesn't download the 1200px image. Keep in sync with
+// OG_THUMB_WIDTHS / ogThumbFor() in src/new-site/ui.tsx.
+const THUMB_WIDTHS = [400, 800];
 
 // Non-docs site pages (src/pages/**) don't expose title/description to the
 // plugin at content-load time, so they're listed here explicitly. Keep each
@@ -206,6 +211,12 @@ const SITE_PAGES = [
             "Read the OpenPanel privacy policy to learn what data we collect, how it's used, and how we protect it.",
     },
     {
+        permalink: "/cookie-policy/",
+        title: "Cookie Policy | OpenPanel",
+        description:
+            "Which cookies the OpenPanel website sets, what they are for, how long they last and how to change your choice.",
+    },
+    {
         permalink: "/refund-policy/",
         title: "Refund Policy | OpenPanel",
         description:
@@ -295,6 +306,7 @@ const PAGE_OG = {
     "/LICENSE/": { label: "Legal", heading: "License" },
     "/privacy-policy/": { label: "Legal", heading: "Privacy Policy" },
     "/refund-policy/": { label: "Legal", heading: "Refund Policy" },
+    "/cookie-policy/": { label: "Legal", heading: "Cookie Policy" },
 };
 
 function pageLabel(permalink) {
@@ -372,7 +384,7 @@ ${blocks.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h
 
 const el = (type, style, children, extra = {}) => ({ type, props: { style, children, ...extra } });
 
-async function renderOgImage({ label, title, description, footer }) {
+async function renderOgSvg({ label, title, description, footer }) {
     const fonts = await loadFonts();
     const size = title.length <= 28 ? 72 : title.length <= 60 ? 62 : 52;
     const svg = await satori(
@@ -451,7 +463,11 @@ async function renderOgImage({ label, title, description, footer }) {
         ),
         { width: OG_WIDTH, height: OG_HEIGHT, fonts },
     );
-    return new Resvg(svg, { fitTo: { mode: "width", value: OG_WIDTH } }).render().asPng();
+    return svg;
+}
+
+function svgToPng(svg, width) {
+    return new Resvg(svg, { fitTo: { mode: "width", value: width } }).render().asPng();
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -499,6 +515,7 @@ function pluginOgImages(context) {
                     title: clean(m.title, 110),
                     description: clean(m.description, 170),
                     footer: `${SITE_HOST}/blog · ${shortDate(m.date)}${minutes}`,
+                    thumbs: true,
                 });
             }
 
@@ -525,11 +542,18 @@ function pluginOgImages(context) {
                     .update([DESIGN, job.label, job.title, job.description, job.footer].join("\n"))
                     .digest("hex");
                 nextCache[imagePath] = hash;
-                if (cache[imagePath] === hash && (await fs.pathExists(outputFile))) continue;
+                const sizes = [[OG_WIDTH, outputFile]];
+                if (job.thumbs) {
+                    for (const w of THUMB_WIDTHS) {
+                        sizes.push([w, path.join(context.siteDir, "static", permalinkToOgImagePath(job.permalink, w))]);
+                    }
+                }
+                const present = await Promise.all(sizes.map(([, f]) => fs.pathExists(f)));
+                if (cache[imagePath] === hash && present.every(Boolean)) continue;
 
-                const png = await renderOgImage(job);
+                const svg = await renderOgSvg(job);
                 await fs.ensureDir(path.dirname(outputFile));
-                await fs.writeFile(outputFile, png);
+                for (const [w, f] of sizes) await fs.writeFile(f, svgToPng(svg, w));
             }
 
             await fs.ensureDir(path.dirname(cacheFile));

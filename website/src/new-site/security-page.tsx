@@ -319,7 +319,7 @@ const LAYERS: Layer[] = [
     {
         id: "waf",
         short: "Web application firewall",
-        title: "Attacks stop before they reach the site",
+        title: "Attacks stopped at the door",
         text: "CorazaWAF with the OWASP Core Rule Set checks every request to your users' websites and blocks SQL injection, cross-site scripting and malicious bots. Users can switch it off per domain or turn off a single rule.",
         points: ["OWASP Core Rule Set, turned on from OpenAdmin", "Protection level and app profiles per domain", "Blocked requests listed for every website"],
         edition: "enterprise",
@@ -359,7 +359,7 @@ const LAYERS: Layer[] = [
     {
         id: "malware",
         short: "Real-time malware scanning",
-        title: "Malware is caught seconds after upload",
+        title: "Malware caught within seconds",
         text: "Real-time scanning watches every account's files and scans a file a few seconds after it's uploaded or changed, whether it came through PHP, FTP, the file manager or SSH. Malware goes straight to the account's quarantine, with scheduled scans on top.",
         points: ["ImunifyAV, ClamAV or Linux Malware Detect", "Detected files moved to quarantine, the user is notified", "Restore, mark as safe or delete from the quarantine page"],
         edition: "both",
@@ -370,7 +370,7 @@ const LAYERS: Layer[] = [
     {
         id: "wordpress",
         short: "WordPress security",
-        title: "WordPress sites, checked on their own",
+        title: "WordPress sites, checked for you",
         text: "WP Manager scans each site's core, themes and plugins for known vulnerabilities, checks the domain against Google Safe Browsing, and verifies core and plugin files against their checksums. If something was changed, reinstall the core or every plugin at its current version in one click.",
         points: ["Vulnerability scan every two days, owners get an email", "Google Safe Browsing check for every site", "Core and plugin checksums, reinstall in one click"],
         edition: "both",
@@ -682,7 +682,12 @@ export default function SecurityPage() {
                     </>
                 }
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
-                text="Firewall, WAF, container isolation, real-time malware scanning, WordPress checks and login protection come with OpenPanel. Nothing to buy separately, nothing to bolt on."
+                text={
+                    <>
+                        Firewall, WAF, container isolation, real-time malware scanning, WordPress checks and login protection come with OpenPanel.
+                        <br className="hidden landing-md:block" /> Nothing to buy separately, nothing to bolt on.
+                    </>
+                }
                 wide="full"
             >
                 <PrimaryBtn to="/trial" event="trial_click_security" conversion>

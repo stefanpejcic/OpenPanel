@@ -291,8 +291,6 @@ export const BannerModal: FC<Props> = ({
                                                 to={
                                                     "https://openpanel.com/trial?ref=banner-modal"
                                                 }
-                                                target="_blank"
-                                                rel="noopener noreferrer"
                                                 className={clsx(
                                                     "text-sm",
                                                     "text-gray-100 hover:text-gray-0",

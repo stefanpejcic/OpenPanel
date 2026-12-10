@@ -38,6 +38,8 @@ export const CommonThemeToggle = ({ className }: Props) => {
                 className,
             )}
             onClick={toggle}
+            aria-label={colorMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={colorMode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
         >
             <div
                 className={clsx(

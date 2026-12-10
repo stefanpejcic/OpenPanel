@@ -20,7 +20,7 @@ const Eyebrow = ({ children }: { children: React.ReactNode }) => (
 const Section = ({ id, eyebrow, title, text, children }: { id: string; eyebrow: string; title: React.ReactNode; text: React.ReactNode; children: React.ReactNode }) => (
     <section id={id} className="py-20 landing-lg:py-28 border-0 border-t border-solid border-[color:var(--np-111)] scroll-mt-20">
         <Container>
-            <Reveal className="max-w-[760px]">
+            <Reveal>
                 <Eyebrow>{eyebrow}</Eyebrow>
                 <SectionTitle className="mt-4 !text-[34px] landing-sm:!text-[48px] !leading-[1.05]">{title}</SectionTitle>
                 <p className="mt-5 mb-0 text-[16.5px] leading-[27px] text-[color:var(--np-a1a1a1)]">{text}</p>
@@ -67,6 +67,7 @@ const REPOS: { group: string; items: [string, string, string][] }[] = [
         group: "Services, apps and tests",
         items: [
             ["OpenMail", "The mail server stack: docker-mailserver and Roundcube", "OpenMail"],
+            ["Golub", "Golub, a webmail client written in Go, offered as an alternative to Roundcube", "Golub"],
             ["php-fpm", "PHP 5.6 to 8.6 images, rebuilt and scanned every night", "php-fpm"],
             ["OpenPanel-FTP", "The vsftpd image for FTP accounts", "OpenPanel-FTP"],
             ["openpanel-mobile-app", "Mobile app for OpenPanel accounts and OpenAdmin servers", "openpanel-mobile-app"],

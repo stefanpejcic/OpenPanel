@@ -14,7 +14,10 @@ export const ENTERPRISE_TRIAL_URL = "/trial";
 const GOOGLE_ADS_CONVERSION_LABEL = "AW-18287005046/755wCL2tiMkcEPaa9o9E";
 
 export const gtagReportConversion = (url?: string) => {
+    let done = false;
     const navigate = () => {
+        if (done) return;
+        done = true;
         if (typeof url !== "undefined" && typeof window !== "undefined") {
             window.location.href = url;
         }
@@ -25,6 +28,9 @@ export const gtagReportConversion = (url?: string) => {
         return false;
     }
 
+    // window.gtag is defined inline even when an adblocker blocks gtag.js, and
+    // then event_callback never fires: navigate anyway after a short wait.
+    window.setTimeout(navigate, 800);
     window.gtag("event", "conversion", {
         send_to: GOOGLE_ADS_CONVERSION_LABEL,
         event_callback: navigate,

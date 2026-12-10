@@ -21,8 +21,6 @@ const shot = "block w-full h-auto rounded-md border border-solid border-[color:v
 const TrialLink = ({ refName }: { refName: string }) => (
     <Link
         to={`https://openpanel.com/trial?ref=${refName}`}
-        target="_blank"
-        rel="noopener noreferrer"
         className="text-[13px] !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-4a4a4a)] underline-offset-4"
     >
         or start a 30-day free Enterprise trial

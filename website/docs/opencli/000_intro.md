@@ -196,11 +196,15 @@ Usage: opencli email-ratelimit [--username=<user>] [--domain=<domain>] [--all-us
 ------------------------
 opencli email-server
 Description: Manage mailserver
-Usage: opencli email-server <status|config|install|uninstall|start|stop|restart|queue|flush|view|unhold|delete|fail2ban|ports|postconf|logs|login|supervisor|postfwd|pflogsumm|update-check|update-packages|versions> [args] [--debug]
+Usage: opencli email-server <status|config|install|uninstall|start|stop|restart|queue|flush|view|unhold|delete|fail2ban|ports|postconf|logs|login|supervisor|postfwd|pflogsumm|dkim|update-check|update-packages|versions> [args] [--debug]
 ------------------------
 opencli email-setup
 Description: Setup email addresses, forwarders, filters..
 Usage: opencli email-setup <COMMAND> <ATTRIBUTES>
+------------------------
+opencli email-smtp-block
+Description: Block websites from sending mail straight to other mail servers on port 25
+Usage: opencli email-smtp-block [status|on|off|allow <user>|remove <user>] [--json]
 ------------------------
 opencli email-usage
 Description: Refresh the cached email accounts and quota usage file for users.
@@ -448,7 +452,7 @@ Usage: opencli version
 ------------------------
 opencli waf
 Description: Manage CorazaWAF
-Usage: opencli waf <status|enable|disable|domain|user|plugins|tags|ids|update|stats|count> [options]
+Usage: opencli waf <status|enable|disable|domain|user|plugins|tags|ids|update|reload|stats|count> [options]
 ------------------------
 opencli websites-all
 Description: Lists all websites currently hosted on the server.
