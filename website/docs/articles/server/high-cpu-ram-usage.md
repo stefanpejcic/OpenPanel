@@ -11,7 +11,7 @@ When the server is slow, the load is high, or you get *High CPU / RAM usage* not
 
 ## Step 1: Confirm the Problem
 
-In **OpenAdmin → Server → Resource Usage**, check load, CPU and RAM, and open the history to see when it started. See [Resource Usage](/docs/admin/advanced/resource-usage/).
+In **OpenAdmin → Server → Resource usage**, check load, CPU and RAM, and open the history to see when it started. See [Resource Usage](/docs/admin/advanced/resource-usage/).
 
 From the terminal:
 
@@ -46,7 +46,7 @@ Example output:
 
 Here, account `john` is the culprit - its PHP and database containers.
 
-In the UI, open **OpenAdmin → Accounts → Users → *username*** to see that account's resource usage and history. Users can check their own in **OpenPanel → Resource Usage**.
+In the UI, open **OpenAdmin → Accounts → Users → *username*** to see that account's resource usage and history. Users can check their own in **OpenPanel → Statistics → Resource usage**.
 
 System services (the panel, Caddy, MySQL for panel data, mail) are listed with `podman stats --no-stream`.
 
@@ -70,7 +70,7 @@ Look inside the container:
 opencli docker USERNAME php-fpm-8.3      # opens a shell, then run: top
 ```
 
-For databases, see the running queries in **OpenPanel → MySQL → Running Queries** ([Show Processes](/docs/panel/mysql/processlist/)).
+For databases, see the running queries in **OpenPanel → MySQL → Running queries** ([Show Processes](/docs/panel/mysql/processlist/)).
 
 ---
 
@@ -105,7 +105,7 @@ Typical findings:
 - Many hits on search, filter or `?add-to-cart=` URLs → crawlers hitting uncached pages.
 - The same slow URL over and over → a slow page or plugin to optimize.
 
-Users can see the same data in **OpenPanel → Statistics → Raw Access Logs** and [Visitor Statistics](/docs/panel/statistics/goaccess/).
+Users can see the same data in **OpenPanel → Statistics → Access logs** and [Visitor Statistics](/docs/panel/statistics/goaccess/).
 
 ---
 
@@ -126,7 +126,7 @@ Users can see the same data in **OpenPanel → Statistics → Raw Access Logs** 
 Each account's services run with CPU and memory limits from its hosting plan, so one account can't use the whole server. Lower the limits for the account or its plan - see [Are plan limits hard or soft?](/docs/articles/containers/are-plan-limits-hard-or-soft-limits/) and [Hosting plans](/docs/admin/plans/hosting_plans/).
 
 **Restart a stuck service**
-Stop or restart it from **OpenPanel → Services**, or schedule regular restarts: [Restart a service with a cron job](/docs/articles/containers/restart-service-with-cron/).
+Stop or restart it from **OpenPanel → Processes & services → Services**, or schedule regular restarts: [Restart a service with a cron job](/docs/articles/containers/restart-service-with-cron/).
 
 **The server is simply too small**
 If usage is high across many accounts, add RAM/CPU - see [System requirements and sizing](/docs/articles/install-update/system-requirements/) and [Add swap](/docs/articles/server/how-to-add-swap/) as a buffer.
