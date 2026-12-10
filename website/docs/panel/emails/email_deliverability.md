@@ -31,6 +31,7 @@ Records are checked live via DNS lookup, so each row briefly shows "Checking..."
 | **Missing** | No matching TXT record was found |
 | **Mismatch** | A DKIM record was found, but its value does not match the key generated for this server |
 | **Wrong IP** | An SPF record was found, but it does not include this server's IP address |
+| **Not verified** | A DKIM record was found, but the server has no key for this domain to compare it with |
 
 ## Viewing record details
 

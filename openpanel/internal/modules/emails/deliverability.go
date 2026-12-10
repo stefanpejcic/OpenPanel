@@ -132,6 +132,20 @@ func strPtr(s string, ok bool) *string {
 	return &s
 }
 
+// dkimStatusFor is "unverified" when DNS has a record but the server has no key to compare it with, that's not a mismatch
+func dkimStatusFor(current string, currentOK bool, expected string, expectedOK bool) string {
+	switch {
+	case !currentOK:
+		return "missing"
+	case !expectedOK:
+		return "unverified"
+	case strings.TrimSpace(current) == strings.TrimSpace(expected):
+		return "ok"
+	default:
+		return "mismatch"
+	}
+}
+
 // checkDomainDeliverability compares the domain's live DKIM/SPF/DMARC DNS records against the expected values and reports a status for each
 func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serverIP string) DeliverabilityCheck {
 	dkimExpected, dkimExpectedOK := readDKIMExpectedRecord(ctx, domain)
@@ -142,12 +156,7 @@ func checkDomainDeliverability(ctx context.Context, a *appctx.App, domain, serve
 		dkimCurrent = dkimTXT[0]
 	}
 
-	dkimStatus := "missing"
-	if dkimCurrentOK && dkimExpectedOK && strings.TrimSpace(dkimCurrent) == strings.TrimSpace(dkimExpected) {
-		dkimStatus = "ok"
-	} else if dkimCurrentOK {
-		dkimStatus = "mismatch"
-	}
+	dkimStatus := dkimStatusFor(dkimCurrent, dkimCurrentOK, dkimExpected, dkimExpectedOK)
 
 	spfRecords := queryTXTRecords(domain)
 	var spfCurrent string
