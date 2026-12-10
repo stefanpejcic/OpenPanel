@@ -61,7 +61,7 @@ export const menuItems = [
             },
             {
                 label: "Mobile App",
-                href: "/mobile",
+                href: "/features/mobile",
                 icon: <NewBadgeIcon />,
             },
             {

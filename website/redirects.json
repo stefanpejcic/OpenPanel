@@ -150,23 +150,23 @@
     },
     {
       "from": "/whmcs-module",
-      "to": "/billing/whmcs-module/"
+      "to": "/features/billing/whmcs-module/"
     },
     {
       "from": "/blesta-module",
-      "to": "/billing/blesta-module/"
+      "to": "/features/billing/blesta-module/"
     },
     {
       "from": "/fossbilling-module",
-      "to": "/billing/fossbilling-module/"
+      "to": "/features/billing/fossbilling-module/"
     },
     {
       "from": "/clientexec-module",
-      "to": "/billing/clientexec-module/"
+      "to": "/features/billing/clientexec-module/"
     },
     {
       "from": "/wisecp-module",
-      "to": "/billing/wisecp-module/"
+      "to": "/features/billing/wisecp-module/"
     },
     {
       "from": "/docs/articles/dev-experience/openadmin-api",
@@ -303,6 +303,46 @@
     {
       "from": "/docs/category/opencli",
       "to": "/docs/opencli/intro/"
+    },
+    {
+      "from": "/security",
+      "to": "/features/security/"
+    },
+    {
+      "from": "/clustering",
+      "to": "/features/clustering/"
+    },
+    {
+      "from": "/ai",
+      "to": "/features/ai/"
+    },
+    {
+      "from": "/mobile",
+      "to": "/features/mobile/"
+    },
+    {
+      "from": "/billing",
+      "to": "/features/billing/"
+    },
+    {
+      "from": "/billing/whmcs-module",
+      "to": "/features/billing/whmcs-module/"
+    },
+    {
+      "from": "/billing/blesta-module",
+      "to": "/features/billing/blesta-module/"
+    },
+    {
+      "from": "/billing/fossbilling-module",
+      "to": "/features/billing/fossbilling-module/"
+    },
+    {
+      "from": "/billing/clientexec-module",
+      "to": "/features/billing/clientexec-module/"
+    },
+    {
+      "from": "/billing/wisecp-module",
+      "to": "/features/billing/wisecp-module/"
     }
   ]
 }

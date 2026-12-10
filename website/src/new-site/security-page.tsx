@@ -70,7 +70,8 @@ const FirewallArt = () => (
             ["80, 443", "Websites", "Open", "ok"],
             ["2083", "OpenPanel", "Open", "ok"],
             ["3306", "MySQL", "Closed", "muted"],
-            ["185.220.101.4", "Denied address", "Blocked", "bad"],
+            ["185.220.101.4", "CrowdSec · ssh:bruteforce", "Banned", "bad"],
+            ["15,046 IPs", "CrowdSec blocklist", "Blocked", "bad"],
         ].map(([a, b, c, t]) => (
             <Row key={a}>
                 <Mono className="w-[118px] shrink-0">{a}</Mono>
@@ -300,8 +301,8 @@ const LAYERS: Layer[] = [
         id: "firewall",
         short: "Server firewall",
         title: "A firewall in front of the whole server",
-        text: "Sentinel, a fork of ConfigServer Security & Firewall (CSF), comes with OpenPanel and is managed from OpenAdmin. Only the ports OpenPanel and your users need are open, everything else is closed.",
-        points: ["Managed from OpenAdmin > Security > Firewall", "Open and close ports in one place", "Block or allow IP addresses and ranges"],
+        text: "Sentinel, a fork of ConfigServer Security & Firewall (CSF), is preinstalled and managed from OpenAdmin. Only the ports the panel and your users need are open, everything else is closed. CrowdSec can be installed with one click from OpenAdmin: it then reads the SSH and website access logs, bans IPs that attack the server, and blocks around 15,000 IPs already known for attacking other servers.",
+        points: ["Open and close ports, block or allow IPs and ranges", "Optional CrowdSec, installed with one click from OpenAdmin", "Community blocklist, with your CSF allow list never banned"],
         edition: "both",
         docs: { label: "Firewall docs", to: "/docs/admin/security/firewall/" },
         Art: FirewallArt,
@@ -343,7 +344,7 @@ const LAYERS: Layer[] = [
         text: "Each user's web server, PHP, database and cache run in their own rootless containers. A hacked site can't read another user's files or reach the server's, because it simply can't see them.",
         points: ["Own web server, PHP versions and database per user", "Containers have no access to other users or server files", "OpenAdmin and OpenPanel run separately from user websites"],
         edition: "both",
-        docs: { label: "How isolation works", to: "/features/#isolation" },
+        docs: { label: "How isolation works", to: "/features/containers/" },
         Art: IsolationArt,
     },
     {
@@ -482,7 +483,7 @@ const Intro = () => (
     <div>
         <h2 className={clsx(s.display, "m-0 text-[36px] landing-sm:text-[52px] leading-[1.04]")}>From the network edge to the login screen</h2>
         <p className="mt-6 mb-0 max-w-[520px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
-            Every request passes the firewall, bot control and the WAF before it reaches an isolated, limited account. After that, every file and every login is watched.
+            Every request passes the firewall and CrowdSec, bot control and the WAF before it reaches an isolated, limited account. After that, every file and every login is watched.
         </p>
     </div>
 );
@@ -543,7 +544,8 @@ const LayerStack = () => {
             <section className="py-16">
                 <Container>
                     <Intro />
-                    <div className="mt-12 max-w-[560px]">
+                    {/* the stack diagram only on tablets and up, phones go straight to the layers */}
+                    <div className="hidden landing-md:block mt-12 max-w-[560px]">
                         <StackBars spread={1} active={-1} fill={0} />
                     </div>
                     <div className="mt-16 flex flex-col gap-16">
@@ -607,6 +609,7 @@ const TABLE: [string, boolean, boolean][] = [
     ["Container isolation per account", true, true],
     ["Resource limits per plan and service", true, true],
     ["Sentinel firewall (CSF)", true, true],
+    ["CrowdSec IP reputation and community blocklist", true, true],
     ["ImunifyAV", true, true],
     ["Real-time malware scanning", true, true],
     ["Two-factor login and login history", true, true],
@@ -626,7 +629,7 @@ const Mark = ({ on }: { on: boolean }) =>
 const FAQ = [
     {
         question: "Is security an add-on I have to buy?",
-        answer: "No. Everything on this page comes with OpenPanel: the Community Edition includes isolation, limits, the firewall, ImunifyAV, real-time scanning, 2FA and the activity log, and Enterprise adds the WAF, AI & bot control, the ClamAV scanner, passkeys and IP Blocker for €14.95 per server per month. ImunifyAV+ and Imunify360 are licensed separately by CloudLinux if you want infected files cleaned instead of quarantined.",
+        answer: "No. Everything on this page comes with OpenPanel: the Community Edition includes isolation, limits, the firewall, CrowdSec, ImunifyAV, real-time scanning, 2FA and the activity log, and Enterprise adds the WAF, AI & bot control, the ClamAV scanner, passkeys and IP Blocker for €14.95 per server per month. ImunifyAV+ and Imunify360 are licensed separately by CloudLinux if you want infected files cleaned instead of quarantined.",
     },
     {
         question: "Does real-time scanning slow the server down?",
@@ -670,11 +673,11 @@ export default function SecurityPage() {
     return (
         <PageShell
             title="Security | OpenPanel"
-            description="Ten layers of security built into OpenPanel: firewall, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log."
+            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log."
             activePage="security"
         >
             <InnerHero
-                crumb={{ label: "OpenPanel", to: "/", current: "Security" }}
+                crumb={{ label: "Features", to: "/features/", current: "Security" }}
                 title={
                     <>
                         Ten layers of security,

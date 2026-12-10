@@ -228,8 +228,8 @@ const UpdatesArt = () => (
     <div className="flex flex-col gap-2 w-full max-w-[240px] font-mono text-[12.5px]">
         {[
             ["2.0.33", "today"],
-            ["2.0.32", "4 days ago"],
-            ["2.0.31", "1 week ago"],
+            ["2.0.32", "1 week ago"],
+            ["2.0.31", "2 weeks ago"],
         ].map(([v, t], i) => (
             <div key={v} className={clsx("flex justify-between rounded-md px-3 py-2", i === 0 ? "bg-[color:var(--np-232323)] text-[color:var(--np-ededed)]" : "bg-[color:var(--np-141414)] text-[color:var(--np-6b6b6b)]")}>
                 <span>v{v}</span>
@@ -327,7 +327,7 @@ export default function EnterprisePage() {
                 }
                 text={
                     <>
-                        Everything in Community, plus email, FTP, resellers, <Link to="/clustering/" className="!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-4a4a4a)] underline-offset-[3px] hover:decoration-[color:var(--np-ededed)]">multi-server</Link>, DNS clustering and unlimited accounts.
+                        Everything in Community, plus email, FTP, resellers, <Link to="/features/clustering/" className="!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-4a4a4a)] underline-offset-[3px] hover:decoration-[color:var(--np-ededed)]">multi-server</Link>, DNS clustering and unlimited accounts.
                         <br className="hidden landing-md:block" /> One price per server: €14.95 per month, however many accounts you host.
                     </>
                 }

@@ -16,11 +16,14 @@ export interface Category {
     dark?: boolean;
     // names from assets/integrations.ts, icons and descriptions come from there
     items: string[];
+    // landing pages that go deeper into this area
+    pages?: { label: string; to: string }[];
 }
 
 export const CATEGORIES: Category[] = [
     {
         id: "isolation",
+        pages: [{ label: "Docker containers", to: "/features/containers/" }, { label: "Security", to: "/features/security/" }],
         title: "Isolation & security",
         lead: "Every account runs in its own containers, so one site can't see, slow down or break another.",
         points: [
@@ -52,6 +55,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "websites",
+        pages: [{ label: "WordPress hosting", to: "/features/wordpress/" }],
         title: "Websites & apps",
         lead: "Pick the web server, PHP version and stack per account, then install WordPress or an app in one click.",
         points: [
@@ -84,6 +88,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "email-databases",
+        pages: [{ label: "Email hosting", to: "/features/email/" }],
         title: "Email & databases",
         lead: "Mailboxes, webmail and spam filtering next to MySQL, PostgreSQL and MongoDB, all managed from the same panel.",
         points: [
@@ -131,6 +136,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "server",
+        pages: [{ label: "Multi-server", to: "/features/clustering/" }],
         title: "Server management",
         lead: "OpenAdmin runs one server or a whole cluster, and OpenCLI automates everything from the terminal.",
         points: [
@@ -179,6 +185,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "billing",
+        pages: [{ label: "Billing integrations", to: "/features/billing/" }, { label: "AI & MCP", to: "/features/ai/" }],
         title: "Billing & API",
         lead: "Sell hosting with the billing software you already use, or build on the API and MCP server.",
         points: [

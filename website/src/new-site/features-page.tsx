@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import clsx from "clsx";
+import Link from "@docusaurus/Link";
 
 import { CATEGORIES, FEATURES, type Edition, type Feature } from "./features-data";
 import { AppWindow, Chip, Container, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, StatRow } from "./ui";
@@ -274,6 +275,15 @@ const Catalogue = () => {
                                         </li>
                                     ))}
                                 </ul>
+                                {c.pages && (
+                                    <div className="mt-6 flex flex-col gap-2">
+                                        {c.pages.map((pg) => (
+                                            <Link key={pg.to} to={pg.to} className="inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                                                {pg.label} <Ico d={I.right} size={14} />
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
                                 <div className="mt-6 text-[12.5px] text-[color:var(--np-6b6b6b)]">
                                     {items.length} feature{items.length === 1 ? "" : "s"}
                                 </div>

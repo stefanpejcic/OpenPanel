@@ -384,3 +384,24 @@ if opencli email-sni list >/dev/null 2>&1; then
 else
     echo "opencli has no email-sni command yet, mail.<domain> certificates are set up by the cron job once it's updated."
 fi
+
+# Firewall: csf's allow and deny lists only sat on INPUT, published container ports are DNATed and pass through FORWARD, so an IP that
+# lfd or csf -d blocked could still reach mail, FTP, DNS, the panel and phpMyAdmin (#1466). csfpost.sh now sends that traffic through
+# csf's LOCALINPUT chain first, and the rule is added right away so no csf restart is needed.
+CSFPOST=/usr/local/csf/bin/csfpost.sh
+if [ -f "$CSFPOST" ] && grep -q "podman+" "$CSFPOST" && ! grep -q "FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT" "$CSFPOST"; then
+    echo "Applying csf allow and deny lists to published container ports..."
+    cat >> "$CSFPOST" <<'EOF'
+# csf only hooks its allow and deny lists into INPUT, published container ports are DNATed and pass through FORWARD,
+# so an IP lfd blocked could still reach mail, FTP, DNS, the panel and phpMyAdmin (#1466). Has to stay above the ACCEPT rules.
+for ipt in iptables ip6tables; do
+  $ipt -S LOCALINPUT >/dev/null 2>&1 || continue
+  while $ipt -D FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null; do :; done
+  $ipt -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
+done
+EOF
+    for ipt in iptables ip6tables; do
+        $ipt -S LOCALINPUT >/dev/null 2>&1 || continue
+        $ipt -C FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null || $ipt -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
+    done
+fi

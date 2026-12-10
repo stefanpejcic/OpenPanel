@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import s from "./new-site.module.css";
+import { FleetSweep } from "./fleet-sweep";
 
 // Multi-server clustering (Enterprise, 2.0.20+). Text follows the docs under
 // /docs/admin/system/multi-server/ and the blog post /blog/multi-server-openpanel/.
@@ -186,7 +187,7 @@ export default function ClusteringPage() {
         >
             <FaqSchema faq={faq} />
             <InnerHero
-                crumb={{ label: "OpenPanel", to: "/", current: "Multi-server clustering" }}
+                crumb={{ label: "Features", to: "/features/", current: "Multi-server clustering" }}
                 title="Manage all your servers from one OpenAdmin"
                 text="Pick one server as the master and manage users, settings and services of every other server from its OpenAdmin, with one login. Move accounts between servers while they keep running. The price stays the same."
                 wide
@@ -231,6 +232,8 @@ export default function ClusteringPage() {
                     </div>
                 </Container>
             </section>
+
+            <FleetSweep />
 
             <section className="py-20 landing-lg:py-28">
                 <Container className="flex flex-col gap-24 landing-lg:gap-32">

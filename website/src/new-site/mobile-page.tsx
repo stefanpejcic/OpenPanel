@@ -72,7 +72,7 @@ export default function MobilePage() {
         >
             <FaqSchema faq={faq} />
             <InnerHero
-                crumb={{ label: "OpenPanel", to: "/", current: "Mobile App" }}
+                crumb={{ label: "Features", to: "/features/", current: "Mobile App" }}
                 title="OpenPanel mobile app"
                 text="Manage your OpenPanel accounts and OpenAdmin servers from your phone. Add every server you run, check their status, and log in without typing a URL each time."
                 note="Free & open source · Requires Android 7.0 or newer"

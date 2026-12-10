@@ -27,7 +27,7 @@ To enable the WAF and ensure it is used for new domains, run:
 
 Response body inspection is turned off (`SecResponseBodyAccess Off` in `/etc/openpanel/caddy/coraza_rules.conf`), since buffering every HTML page for the CRS data-leakage checks adds around 230 ms per page.
 
-This also disables OWASP CRS rulesets for stacks OpenPanel doesn't use or rarely hosts, by renaming them to `.conf.disabled`: `REQUEST-944-APPLICATION-ATTACK-JAVA`, `RESPONSE-952-DATA-LEAKAGES-JAVA`, `RESPONSE-954-DATA-LEAKAGES-IIS` and `RESPONSE-956-DATA-LEAKAGES-RUBY`. They can be re-enabled from OpenAdmin > Security > CorazaWAF.
+This also disables the OWASP CRS data-leakage rulesets for stacks OpenPanel doesn't use or rarely hosts, by renaming them to `.conf.disabled`: `RESPONSE-952-DATA-LEAKAGES-JAVA`, `RESPONSE-954-DATA-LEAKAGES-IIS` and `RESPONSE-956-DATA-LEAKAGES-RUBY`. They can be re-enabled from OpenAdmin > Security > CorazaWAF. The Java request ruleset (`REQUEST-944-APPLICATION-ATTACK-JAVA`) stays enabled, it is the one that catches Log4Shell payloads sent in a request header.
 
 WAF is turned on for all existing domains, except domains of users that have it turned off with [`opencli waf user USERNAME disable`](#user).
 
@@ -49,7 +49,6 @@ Downloading Coraza rules..
 Downloading OWASP CRS..
 Cloning into '/etc/openpanel/caddy/coreruleset'...
 Disabling rulesets not used by the stack..
-- Disabled ruleset REQUEST-944-APPLICATION-ATTACK-JAVA
 - Disabled ruleset RESPONSE-952-DATA-LEAKAGES-JAVA
 - Disabled ruleset RESPONSE-954-DATA-LEAKAGES-IIS
 - Disabled ruleset RESPONSE-956-DATA-LEAKAGES-RUBY
@@ -312,7 +311,7 @@ opencli waf plugins install
 
 ## Update
 
-Update OWASP CRS and the CRS plugins, then reload Caddy:
+Update OWASP CRS and the CRS plugins, then make Caddy load them:
 
 ```bash
 opencli waf update
@@ -320,12 +319,14 @@ opencli waf update
 
 Rulesets disabled with a `.conf.disabled` file stay disabled after the update, even if the update brings back the original file.
 
+The updated rules are checked first. If Caddy does not accept them it keeps running the previous ones and the command says so. Otherwise they are loaded in the background with [`opencli waf reload`](#reload), which can take a minute on a server with many domains.
+
 <details>
   <summary>Example output</summary>
 
 ```bash
 # opencli waf update
-- Excluding disabled ruleset rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf
+- Excluding disabled ruleset rules/RESPONSE-952-DATA-LEAKAGES-JAVA.conf
 ...
 Updating OWASP CRS..
 - Kept ruleset RESPONSE-952-DATA-LEAKAGES-JAVA.conf disabled
@@ -334,6 +335,7 @@ Updating CRS plugins..
 - Updated plugin dokuwiki-rule-exclusions
 - Updated plugin drupal-rule-exclusions
 ...
+Caddy is loading the updated rules in the background.
 ```
 </details>
 
@@ -353,6 +355,28 @@ opencli waf update log
 3f2c1a9 Merge pull request #4012 from coreruleset/fix-942440-fp
 8d71b0e fix(942440): reduce false positives
 ...
+```
+</details>
+
+## Reload
+
+Make Caddy read the WAF rule files again:
+
+```bash
+opencli waf reload
+```
+
+Caddy keeps the compiled rules of a domain for as long as the WAF section in the domain's Caddy file stays the same, so `caddy reload`, also with `--force`, does not pick up a change inside a rule file. That covers a ruleset renamed to or from `.conf.disabled`, an edited `coraza_rules.conf`, updated CRS files and updated CRS plugins. This command reloads Caddy in a way that compiles the rules of every domain again. Sites stay online while it runs. It takes about a second per domain and exits with a non-zero code if Caddy does not accept the rules, in which case the previous rules stay active.
+
+`opencli waf update` and the rule set switches in OpenAdmin > Security > CorazaWAF run it for you.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli waf reload
+Reloading Caddy so it reads the WAF rule files again..
+WAF rules reloaded.
 ```
 </details>
 

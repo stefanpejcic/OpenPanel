@@ -42,6 +42,7 @@ opencli email-server logs [-f]                        Show logs. Use -f to 'foll
 opencli email-server login                            Run container shell
 opencli email-server supervisor                       Interact with supervisorctl
 opencli email-server pflogsumm                        Generate summary reports
+opencli email-server dkim                             Generate a DKIM key for every domain that has none
 opencli email-server postfwd                          Enable/disable postfwd rate-limiting and edit limits
 opencli email-server uninstall                        Uninstall the email server
 opencli email-server update-check                     Check for container package updates
@@ -68,6 +69,8 @@ Cloning into '/usr/local/mail/openmail'...
 ...
 ```
 </details>
+
+Once the mailserver is up, the install runs `opencli email-server dkim` in the background, so domains that were added before the mailserver get their DKIM keys too.
 
 
 ### Start
@@ -1049,6 +1052,97 @@ Most mail to made-up addresses is spam with a forged sender. Two kinds of defaul
 - An address outside this server, or an alias that forwards outside. The receiver may refuse the forwarded spam. With SRS, which `opencli domain set` turns on when the panel uses a hostname, it passes SPF, but the forged sender has no DKIM signature, so DMARC still fails. Without SRS, SPF fails too.
 - A full mailbox. The quota check at RCPT sees only the made-up address, which has no mailbox, so the mail is refused only after it has been accepted.
 
+## Outgoing port 25 block
+
+Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > Firewall. It is off by default, on new installs too.
+
+Show whether the block is on:
+```bash
+opencli email-smtp-block
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block
+Outgoing port 25 block: on
+Blocked ports:          25
+Allowed accounts:       none
+Allowed groups:         mail, mailman
+```
+</details>
+
+The same as JSON:
+```bash
+opencli email-smtp-block status --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block status --json
+{"enabled":true,"ports":"25","allow_users":[],"allow_groups":["mail","mailman"]}
+```
+</details>
+
+Turn it on or off:
+```bash
+opencli email-smtp-block on
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block on
+Outgoing port 25 is now blocked for every account. Websites can still send through the OpenPanel mail server, and on ports 465 and 587.
+```
+</details>
+
+```bash
+opencli email-smtp-block off
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block off
+Outgoing port 25 is no longer blocked.
+```
+</details>
+
+Let one account connect to port 25 while the block is on, for a site that sends through an outside service on port 25, and take it off the list again:
+```bash
+opencli email-smtp-block allow stefan
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block allow stefan
+'stefan' can connect to port 25 while the block is on.
+```
+</details>
+
+```bash
+opencli email-smtp-block remove stefan
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-smtp-block remove stefan
+'stefan' is blocked like the other accounts again.
+```
+</details>
+
+The settings are `SMTP_BLOCK`, `SMTP_PORTS` and `SMTP_ALLOWUSER` in `/etc/csf/csf.conf`, and every change restarts CSF with `csf -r`. Blocked attempts are logged by the kernel as `*TCP_OUT Blocked*` with the account's `UID`.
+
 ## Manage
 
 Run a command inside the mailserver container:
@@ -1307,6 +1401,25 @@ To setup DKIM:
 opencli email-setup config dkim [ ARGUMENTS... ]
 ```
 
+With `domain <domain>`, the key is made for that domain only. When this server hosts the domain's DNS zone and the zone has no `mail._domainkey` record yet, the record is added to the zone, the zone serial is raised so secondary DNS servers pick it up, and the zone is reloaded:
+
+```bash
+opencli email-setup config dkim domain example.com
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-setup config dkim domain example.com
+Creating DKIM private key '/tmp/docker-mailserver/opendkim/keys/example.com/mail.private'
+Creating DKIM KeyTable
+Creating DKIM SigningTable
+Creating DKIM TrustedHosts
+DKIM record mail._domainkey was added to the DNS zone of example.com
+```
+</details>
+
 <details>
   <summary>Example output</summary>
 
@@ -1316,6 +1429,41 @@ Creating DKIM private key '/tmp/docker-mailserver/opendkim/keys/example.com/mail
 Creating DKIM KeyTable
 Creating DKIM SigningTable
 Creating DKIM TrustedHosts
+```
+</details>
+
+### Generate missing DKIM keys
+
+To generate a DKIM key for every domain that has none:
+
+```bash
+opencli email-server dkim
+```
+
+Domains that already have a key are left alone. For a domain whose DNS zone is on this server, the `mail._domainkey` record is added to the zone the same way as above. The new keys are loaded with one restart of opendkim at the end. The mailserver has to be running.
+
+`opencli email-server install` runs this in the background, and so does the update to 2.0.34.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-server dkim
+DKIM key generated for example.com
+DKIM record mail._domainkey was added to the DNS zone of example.com
+DKIM key generated for example.net
+Done: 2 generated, 0 failed.
+```
+</details>
+
+When there is nothing to do:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-server dkim
+Every domain already has a DKIM key.
 ```
 </details>
 

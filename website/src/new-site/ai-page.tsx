@@ -8,6 +8,7 @@ import { LandingSectionCtaButton } from "@site/src/refine-theme/landing-section-
 import { ClosingCta } from "@site/src/refine-theme/solutions-page";
 import { AppWindow, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, useCopy, AskAiStrip } from "./ui";
 import { Crumbs } from "./mocks";
+import { AiHeroChat } from "./ai-hero-chat";
 import s from "./new-site.module.css";
 
 const features = [
@@ -191,35 +192,9 @@ const cardClass = clsx(
 
 const HeroMock = () => (
     <div className="relative max-w-[920px] mx-auto">
-        <AppWindow active={4}>
+        <AppWindow active={4} fade={false}>
             <Crumbs a="shop-eu" b="AI Assistant" />
-            <div className="flex flex-col gap-4 text-[14px]">
-                <div className="self-end max-w-[75%] rounded-lg bg-[color:var(--np-1c1c1c)] px-4 py-3 text-[color:var(--np-ededed)]">
-                    Create info@shop-eu.com with a 2 GB quota
-                </div>
-                <div className="max-w-[85%] text-[color:var(--np-a1a1a1)] leading-[22px]">
-                    Your plan allows 10 more email accounts. I'll create this one, please approve:
-                </div>
-                <div className="max-w-[460px] rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0f0f0f)] p-4">
-                    <div className="flex items-center gap-2 text-[13px] text-[color:var(--np-ededed)]">
-                        <Ico d={I.mail} size={15} className="text-[color:var(--np-8a8a8a)]" />
-                        Create email account
-                    </div>
-                    <div className="mt-3 grid grid-cols-[90px_1fr] gap-y-1.5 font-mono text-[12.5px]">
-                        <span className="text-[color:var(--np-6b6b6b)]">address</span>
-                        <span className="text-[color:var(--np-ededed)]">info@shop-eu.com</span>
-                        <span className="text-[color:var(--np-6b6b6b)]">quota</span>
-                        <span className="text-[color:var(--np-ededed)]">2048 MB</span>
-                    </div>
-                    <div className="mt-4 flex gap-2">
-                        <span className="rounded-full bg-[color:var(--np-ededed)] px-4 py-1.5 text-[12.5px] font-medium text-[color:var(--np-000)]">Approve</span>
-                        <span className="rounded-full bg-[color:var(--np-1c1c1c)] px-4 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">Cancel</span>
-                    </div>
-                </div>
-                <div className="flex items-center gap-2 text-[12.5px] text-[color:var(--np-6b6b6b)]">
-                    <Ico d={I.check} size={13} /> Logged in the activity log after approval
-                </div>
-            </div>
+            <AiHeroChat />
         </AppWindow>
         <div className="hidden landing-lg:block absolute -left-[170px] top-[200px] w-[240px] rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)]/95 backdrop-blur p-5 shadow-2xl">
             <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">MCP token</div>
@@ -342,9 +317,10 @@ export default function AiPage() {
         >
             <FaqSchema faq={faq} />
             <InnerHero
-                crumb={{ label: "OpenPanel", to: "/", current: "AI features" }}
+                crumb={{ label: "Features", to: "/features/", current: "AI features" }}
                 title="Web hosting you can manage by asking"
                 text="A built-in AI Assistant for your users, an MCP server for Claude, Cursor and Codex, and control over which AI crawlers reach your websites. Every change needs approval and lands in the activity log."
+                textClassName="max-w-[920px]"
             >
                 <PrimaryBtn to="/enterprise/" event="ai_hero_enterprise">
                     Get OpenPanel Enterprise

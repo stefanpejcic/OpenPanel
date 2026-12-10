@@ -45,7 +45,7 @@ const INCLUDED = [
         tag: "Multi-server",
         title: "One admin panel",
         body: "Manage users, settings and services of every server from one place, and move accounts between them.",
-        to: "/clustering/",
+        to: "/features/clustering/",
     },
     {
         tag: "Backups",
@@ -57,13 +57,13 @@ const INCLUDED = [
         tag: "Billing",
         title: "WHMCS & FOSSBilling",
         body: "Billing modules create, suspend and upgrade accounts automatically when your customers pay.",
-        to: "/billing/",
+        to: "/features/billing/",
     },
     {
         tag: "AI",
         title: "Built-in MCP server",
         body: "Let AI assistants manage the server through the MCP server, the REST API or 100+ opencli commands.",
-        to: "/ai",
+        to: "/features/ai",
     },
 ];
 

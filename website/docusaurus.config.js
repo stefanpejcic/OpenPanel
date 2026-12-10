@@ -40,7 +40,7 @@ const siteConfig = {
                               process.env.DISABLE_VERSIONING === "true",
                           versions: {
                               current: {
-                                  label: "2.0.32",
+                                  label: "2.0.33",
                               },
                           },
                           lastVersion: "current",
@@ -307,7 +307,7 @@ const siteConfig = {
                         },
                         {
                             label: "Mobile App",
-                            to: "/mobile",
+                            to: "/features/mobile",
                         },
                         {
                             label: "Roadmap",

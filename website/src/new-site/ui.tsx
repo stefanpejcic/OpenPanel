@@ -70,9 +70,8 @@ export const FOOTER = [
         title: "Product",
         links: [
             ["Features", "/features"],
+            ["Community Edition", "/community/"],
             ["Enterprise", "/enterprise"],
-            ["Multi-server", "/clustering"],
-            ["Security", "/security/"],
             ["Compare editions", "/pricing/#compare"],
             ["NOC pricing", "/licenses-for-partners"],
         ],
@@ -94,7 +93,6 @@ export const FOOTER = [
             ["OpenAdmin", "/docs/admin/intro/"],
             ["OpenCLI", "/docs/opencli/intro/"],
             ["REST API", "/docs/admin/api/"],
-            ["Install", "/install"],
             ["Changelog", "/changelog/"],
         ],
     },
@@ -103,7 +101,6 @@ export const FOOTER = [
         links: [
             ["About", "/about"],
             ["Blog", "/blog"],
-            ["Transparency", "/transparency/"],
             ["Partners", "/hosting-providers"],
             ["Support", "/support"],
             ["Contact", "https://my.openpanel.com/submitticket.php?step=2&deptid=1"],
@@ -112,8 +109,9 @@ export const FOOTER = [
     {
         title: "Tools",
         links: [
-            ["Savings calculator", "/calculator/"],
-            ["Mobile app", "/mobile"],
+            ["Install command generator", "/install"],
+            ["Resource calculator", "/calculator/"],
+            ["Mobile app", "/features/mobile"],
         ],
     },
 ];
@@ -219,8 +217,18 @@ export const useCopy = (text: string = INSTALL_CMD, event = "install_copy_landin
 
 /* --- icons (simple strokes, drawn for this page) -------------------- */
 
-export const Ico = ({ d, className, size = 18 }: { d: string; className?: string; size?: number }) => (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
+export const Ico = ({ d, className, size = 18, filled }: { d: string; className?: string; size?: number; filled?: boolean }) => (
+    <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill={filled ? "currentColor" : "none"}
+        stroke={filled ? "none" : "currentColor"}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+    >
         <path d={d} />
     </svg>
 );
@@ -253,6 +261,26 @@ export const Logo = ({ size, className }: { size: number; className?: string }) 
         <OpenPanelLogoIcon />
     </span>
 );
+
+const MARK_HOST = "M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z";
+
+const MARK_BOX = "M1195 1510 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z";
+
+// header logo: the box cut out of the hexagon is open on its left side; on hover of the
+// parent `s.brand` link that side swings shut like a lid, and opens again when the pointer leaves
+export const BrandLogo = ({ size }: { size: number }) => {
+    const id = React.useId().replace(/:/g, "");
+    return (
+        <svg width={size} height={size} viewBox="0 0 213 215" className="shrink-0" aria-hidden="true">
+            <mask id={`bm${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="213" height="215">
+                <path d={MARK_HOST} transform="translate(0,215) scale(0.1,-0.1)" fill="#fff" />
+                <path d={MARK_BOX} transform="translate(0,215) scale(0.1,-0.1)" fill="#000" />
+                <polygon className={s.brandLid} points="63.5,88 102.5,111 102.5,155.5 63.5,132.5" fill="#000" />
+            </mask>
+            <rect width="213" height="215" fill="currentColor" mask={`url(#bm${id})`} />
+        </svg>
+    );
+};
 
 export const SIDEBAR = [I.home, I.users, I.globe, I.db, I.mail, I.shield, I.term, I.gear];
 
@@ -354,7 +382,7 @@ export const AgentPromptButton = () => {
 /* header                                                              */
 /* ================================================================== */
 
-type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string };
+type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string };
 
 // line icons (24px grid, one path each) for the dropdown menu items
 const NI = {
@@ -375,27 +403,47 @@ const NI = {
     roadmap: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15",
     support: "M4 14v-2a8 8 0 0 1 16 0v2 M4 14h3v5H5a1 1 0 0 1-1-1z M20 14h-3v5h2a1 1 0 0 0 1-1z",
     security: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4",
+    // WordPress "W" logo (Simple Icons, CC0), drawn filled
+    wordpress: "M21.469 6.825c.84 1.537 1.318 3.3 1.318 5.175 0 3.979-2.156 7.456-5.363 9.325l3.295-9.527c.615-1.54.82-2.771.82-3.864 0-.405-.026-.78-.07-1.11m-7.981.105c.647-.03 1.232-.105 1.232-.105.582-.075.514-.93-.067-.899 0 0-1.755.135-2.88.135-1.064 0-2.85-.15-2.85-.15-.585-.03-.661.855-.075.885 0 0 .54.061 1.125.09l1.68 4.605-2.37 7.08L5.354 6.9c.649-.03 1.234-.1 1.234-.1.585-.075.516-.93-.065-.896 0 0-1.746.138-2.874.138-.2 0-.438-.008-.69-.015C4.911 3.15 8.235 1.215 12 1.215c2.809 0 5.365 1.072 7.286 2.833-.046-.003-.091-.009-.141-.009-1.06 0-1.812.923-1.812 1.914 0 .89.513 1.643 1.06 2.531.411.72.89 1.643.89 2.977 0 .915-.354 1.994-.821 3.479l-1.075 3.585-3.9-11.61.001.014zM12 22.784c-1.059 0-2.081-.153-3.048-.437l3.237-9.406 3.315 9.087c.024.053.05.101.078.149-1.12.393-2.325.609-3.582.609M1.211 12c0-1.564.336-3.05.935-4.39L7.29 21.709C3.694 19.96 1.212 16.271 1.211 12M12 0C5.385 0 0 5.385 0 12s5.385 12 12 12 12-5.385 12-12S18.615 0 12 0",
+    containers: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9",
+    mail: "M3 6h18v12H3z M3 7l9 6 9-6",
     transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
 };
 type NavItem =
     | { label: string; to: string }
-    | { label: string; items: NavLink[]; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; cta: NavLink };
+    | { label: string; items: NavLink[]; all?: { label: string; to: string }; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; ask?: NavAsk; cta: NavLink & { text?: string } };
+
+// "Just ask" card on the right of a dropdown: a prompt typed into a box, the result under it
+type NavAsk = { label: string; to: string; caption: string; prompts: { q: string; title: string; detail: string; done: string }[] };
 
 // Sales-first menu. Pricing before Enterprise (people look for the price first),
 // Resources groups the content pages; anchor texts use the terms people search for.
 export const NAV: NavItem[] = [
     {
         label: "Product",
+        all: { label: "View all features", to: "/features/" },
         items: [
-            { label: "Features", icon: NI.features, to: "/features/", desc: "Everything that's included, feature by feature." },
-            { label: "AI & MCP server", icon: NI.ai, to: "/ai/", desc: "MCP server, AI assistant and agent-ready docs." },
-            { label: "Security", icon: NI.security, to: "/security/", desc: "Ten layers of protection, built in." },
-            { label: "Multi-Server", icon: NI.servers, to: "/clustering/", badge: "Enterprise", desc: "Manage all your servers from one OpenAdmin." },
-            { label: "Community Edition", icon: NI.community, to: "/community/", desc: "The free hosting panel for your own VPS." },
-            { label: "Mobile App", icon: NI.mobile, to: "/mobile/", desc: "Manage your servers from your phone." },
-            { label: "Live Demo", icon: NI.demo, to: "/demo/", badge: "Free", desc: "Try OpenPanel and OpenAdmin in your browser." },
+            { group: "Features", label: "WordPress Manager", icon: NI.wordpress, to: "/features/wordpress/", desc: "All your sites, managed from one screen." },
+            { group: "Features", label: "Docker Containers", icon: NI.containers, to: "/features/containers/", badge: "Enterprise", desc: "Run any Docker image next to your websites." },
+            { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with live SPF, DKIM and DMARC checks." },
+            { group: "Features", label: "Security", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
+            { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
+            { group: "Get started", label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
+            { group: "Get started", label: "Live Demo", icon: NI.demo, to: "/demo/", badge: "Free", desc: "Try it in your browser." },
+            { group: "Get started", label: "Mobile App", icon: NI.mobile, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
-        cta: { label: "Try Enterprise free for 30 days", to: "/trial" },
+        // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
+        ask: {
+            label: "AI & MCP server",
+            to: "/features/ai/",
+            caption: "In the panel, or from Claude and Cursor.",
+            prompts: [
+                { q: "Create info@shop.com with a 2 GB quota", title: "Create email account", detail: "info@shop.com · 2048 MB", done: "Created · in the activity log" },
+                { q: "Add an A record for api.shop.com", title: "Add DNS record", detail: "A · api.shop.com · 203.0.113.10", done: "Record added · in the activity log" },
+                { q: "Block AI crawlers on my blog", title: "Change AI crawler policy", detail: "blog.shop.com · block (403)", done: "Policy changed · in the activity log" },
+            ],
+        },
+        cta: { label: "Try Enterprise free for 30 days", text: "Every feature in this menu, on your own server.", to: "/trial" },
     },
     {
         label: "Solutions",
@@ -420,14 +468,14 @@ export const NAV: NavItem[] = [
             },
             {
                 title: "Billing integrations",
-                to: "/billing/",
+                to: "/features/billing/",
                 cols: 2,
                 links: [
-                    { label: "WHMCS", to: "/billing/whmcs-module/" },
-                    { label: "FOSSBilling", to: "/billing/fossbilling-module/" },
-                    { label: "Blesta", to: "/billing/blesta-module/" },
-                    { label: "ClientExec", to: "/billing/clientexec-module/" },
-                    { label: "WISECP", to: "/billing/wisecp-module/" },
+                    { label: "WHMCS", to: "/features/billing/whmcs-module/" },
+                    { label: "FOSSBilling", to: "/features/billing/fossbilling-module/" },
+                    { label: "Blesta", to: "/features/billing/blesta-module/" },
+                    { label: "ClientExec", to: "/features/billing/clientexec-module/" },
+                    { label: "WISECP", to: "/features/billing/wisecp-module/" },
                 ],
             },
         ],
@@ -470,6 +518,111 @@ const NavBadge = ({ text }: { text?: string }) =>
 // hover accent per submenu item, cycling colors (same palette as golubmail.com's menu)
 const HOVER_COLORS = ["#00add8", "#34d399", "#a78bfa", "#f97316"];
 
+const NavAskCard = ({ ask, active, onClick }: { ask: NavAsk; active: boolean; onClick: () => void }) => {
+    // phases: 0 typing, 1 approval asked, 2 Approve pressed, 3 done
+    const [n, setN] = useState(0);
+    const [typed, setTyped] = useState(ask.prompts[0].q.length);
+    const [phase, setPhase] = useState(3);
+
+    // plays the prompts one after another while the menu is open
+    useEffect(() => {
+        if (!active || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let alive = true;
+        const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+        (async () => {
+            for (let i = 0; alive; i++) {
+                const k = i % ask.prompts.length;
+                const q = ask.prompts[k].q;
+                setN(k);
+                setPhase(0);
+                setTyped(0);
+                await wait(250);
+                for (let c = 1; c <= q.length && alive; c++) {
+                    setTyped(c);
+                    await wait(30);
+                }
+                await wait(400);
+                if (!alive) return;
+                setPhase(1);
+                await wait(1300);
+                if (!alive) return;
+                setPhase(2);
+                await wait(550);
+                if (!alive) return;
+                setPhase(3);
+                await wait(2000);
+            }
+        })();
+        return () => {
+            alive = false;
+        };
+    }, [active]);
+
+    const pr = ask.prompts[n];
+    return (
+        <Link
+            to={ask.to}
+            onClick={onClick}
+            className="group w-[290px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] p-5 flex flex-col !no-underline hover:bg-[color:var(--np-0d0d0d)] transition-colors"
+        >
+            <span className="flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] group-hover:text-[color:var(--np-ededed)] transition-colors">
+                <Ico d={NI.ai} size={13} />
+                Just ask
+            </span>
+            {/* the request */}
+            <span className="mt-3 flex items-start gap-2 rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-000)] px-3 py-2.5 min-h-[44px]">
+                <span className="flex-1 min-w-0 text-[13px] leading-[19px] text-[color:var(--np-ededed)]">
+                    {pr.q.slice(0, typed)}
+                    {phase === 0 && <span className="ml-px inline-block w-px h-[14px] align-[-2px] bg-[color:var(--np-ededed)] animate-pulse" />}
+                </span>
+                <span
+                    aria-hidden="true"
+                    className={clsx(
+                        "mt-0.5 w-6 h-6 shrink-0 rounded-full flex items-center justify-center transition-colors",
+                        phase === 0 && typed === pr.q.length ? "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]" : "bg-[color:var(--np-1c1c1c)] text-[color:var(--np-6b6b6b)]",
+                    )}
+                >
+                    <Ico d="M12 19V5M5 12l7-7 7 7" size={12} />
+                </span>
+            </span>
+            {/* the assistant asks before it changes anything */}
+            <span
+                className={clsx(
+                    "mt-2.5 block rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0f0f0f)] p-3 transition-[opacity,transform] duration-300",
+                    phase >= 1 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1",
+                )}
+            >
+                <span className="block text-[12.5px] text-[color:var(--np-ededed)]">{pr.title}</span>
+                <span className="mt-1 block font-mono text-[11.5px] text-[color:var(--np-8a8a8a)] truncate">{pr.detail}</span>
+                <span className="mt-2.5 flex items-center gap-1.5 h-[24px]">
+                    {phase === 3 ? (
+                        <span className="inline-flex items-center gap-1.5 text-[12px] text-[color:var(--np-3ecf72)]">
+                            <Ico d={I.check} size={12} />
+                            {pr.done}
+                        </span>
+                    ) : (
+                        <>
+                            <span
+                                className={clsx(
+                                    "rounded-full bg-[color:var(--np-ededed)] px-3 py-1 text-[11.5px] font-medium text-[color:var(--np-000)] transition-transform duration-150",
+                                    phase === 2 && "scale-95 ring-2 ring-[color:var(--np-3ecf72)] ring-offset-2 ring-offset-[color:var(--np-0f0f0f)]",
+                                )}
+                            >
+                                Approve
+                            </span>
+                            <span className="rounded-full bg-[color:var(--np-1c1c1c)] px-3 py-1 text-[11.5px] text-[color:var(--np-ededed)]">Cancel</span>
+                        </>
+                    )}
+                </span>
+            </span>
+            <span className="mt-auto pt-3 text-[14px] text-[color:var(--np-ededed)]">
+                {ask.label} <span className="inline-block text-[color:var(--np-8a8a8a)] group-hover:translate-x-0.5 transition-transform">&rarr;</span>
+            </span>
+            <span className="mt-0.5 text-[12.5px] leading-[18px] text-[color:var(--np-8a8a8a)]">{ask.caption}</span>
+        </Link>
+    );
+};
+
 const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> }) => {
     const [open, setOpen] = useState(false);
     const panelId = `nav-${item.label.toLowerCase()}`;
@@ -507,8 +660,9 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
             >
                 <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] shadow-2xl overflow-hidden">
                     <div className="flex">
-                        <div className={clsx("p-2", item.side ? "w-[380px]" : "w-[400px]")}>
-                            {item.items.map((it, i) => (
+                        {/* items with a group go in titled columns, long lists without one in two columns */}
+                        {(() => {
+                            const renderItem = (it: NavLink, i: number) => (
                                 <Link
                                     key={it.label}
                                     to={it.to}
@@ -520,7 +674,7 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                     {it.icon && (
                                         // icon takes the item's hover color
                                         <span aria-hidden="true" className="mt-0.5 w-8 h-8 shrink-0 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] flex items-center justify-center text-[color:var(--np-a1a1a1)] group-hover:text-[var(--hc)] group-hover:border-[color:var(--np-333)] transition-colors">
-                                            <Ico d={it.icon} size={16} />
+                                            <Ico d={it.icon} size={it.icon === NI.wordpress ? 15 : 16} filled={it.icon === NI.wordpress} />
                                         </span>
                                     )}
                                     <span className="block min-w-0">
@@ -532,8 +686,55 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                         <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[color:var(--np-8a8a8a)]">{it.desc}</span>
                                     </span>
                                 </Link>
-                            ))}
-                        </div>
+                            );
+                            const allLink = item.all && (
+                                <Link
+                                    to={item.all.to}
+                                    onClick={() => setOpen(false)}
+                                    className="group mt-2 mx-3 mb-1 self-start inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-1.5 text-[13px] !text-[color:var(--np-ededed)] !no-underline hover:border-[color:var(--np-444)] hover:bg-[color:var(--np-141414)] transition-colors"
+                                >
+                                    {item.all.label}
+                                    <span aria-hidden="true" className="text-[color:var(--np-8a8a8a)] transition-transform group-hover:translate-x-0.5">&rarr;</span>
+                                </Link>
+                            );
+                            const groups = [...new Set(item.items.map((it) => it.group).filter(Boolean))] as string[];
+                            if (groups.length) {
+                                return (
+                                    <div className="p-2 flex">
+                                        {groups.map((g, gi) => (
+                                            <div key={g} className={clsx("flex flex-col", gi === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
+                                                <div className="flex items-center justify-between px-3 pt-2.5 pb-1">
+                                                    <span className="text-[11px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{g}</span>
+                                                    {gi === 0 && item.all && (
+                                                        <Link
+                                                            to={item.all.to}
+                                                            onClick={() => setOpen(false)}
+                                                            className="group inline-flex items-center gap-1 text-[12px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] !no-underline transition-colors"
+                                                        >
+                                                            {item.all.label}
+                                                            <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
+                                                        </Link>
+                                                    )}
+                                                </div>
+                                                {item.items.map((it, i) => (it.group === g ? renderItem(it, i) : null))}
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            }
+                            const two = item.items.length > 6;
+                            return (
+                                <div className={clsx("p-2 flex flex-col", two ? "w-[720px]" : item.side ? "w-[380px]" : "w-[400px]")}>
+                                    <div
+                                        className={clsx(two && "grid grid-flow-col content-start")}
+                                        style={two ? { gridTemplateRows: `repeat(${Math.ceil(item.items.length / 2)}, auto)` } : undefined}
+                                    >
+                                        {item.items.map(renderItem)}
+                                    </div>
+                                    {allLink}
+                                </div>
+                            );
+                        })()}
                         {item.side && (
                             <div className="w-[220px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] p-5 flex flex-col gap-7">
                                 {item.side.map((g) => (
@@ -557,14 +758,18 @@ const NavDropdown = ({ item }: { item: Extract<NavItem, { items: NavLink[] }> })
                                 ))}
                             </div>
                         )}
+                        {item.ask && <NavAskCard ask={item.ask} active={open} onClick={() => setOpen(false)} />}
                     </div>
                     <Link
                         to={item.cta.to}
                         {...ext(item.cta.to)}
                         onClick={() => setOpen(false)}
-                        className="group flex items-center justify-between border-0 border-t border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0d0d0d)] px-5 py-3.5 text-[13px] !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-141414)]"
+                        className="group flex items-center justify-between border-0 border-t border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0d0d0d)] px-5 py-3.5 text-[14px] !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-141414)]"
                     >
-                        {item.cta.label}
+                        <span>
+                            <span className="font-medium">{item.cta.label}</span>
+                            {item.cta.text && <span className="text-[color:var(--np-8a8a8a)]"> &middot; {item.cta.text}</span>}
+                        </span>
                         {isExternal(item.cta.to) ? (
                             <ExtArrow to={item.cta.to} className="!text-[color:var(--np-8a8a8a)] group-hover:!text-[color:var(--np-fff)]" />
                         ) : (
@@ -592,6 +797,16 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                                     <ExtArrow to={it.to} />
                                 </Link>
                             ))}
+                            {item.ask && (
+                                <Link to={item.ask.to} onClick={onClose} className="text-[17px] !text-[color:var(--np-ededed)]">
+                                    {item.ask.label}
+                                </Link>
+                            )}
+                            {item.all && (
+                                <Link to={item.all.to} onClick={onClose} className="text-[14px] !text-[color:var(--np-8a8a8a)]">
+                                    {item.all.label} &rarr;
+                                </Link>
+                            )}
                             {item.side?.map((g) => (
                                 <React.Fragment key={g.title}>
                                     {g.to ? (
@@ -720,8 +935,8 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
             )}
         >
             <Container className="flex items-center h-[68px] gap-8">
-                <Link to="/" className="flex items-center gap-2 !text-[color:var(--np-ededed)] shrink-0 select-none [-webkit-touch-callout:none]" {...brandLinkHandlers}>
-                    <Logo size={28} />
+                <Link to="/" className={clsx(s.brand, "flex items-center gap-2 !text-[color:var(--np-ededed)] shrink-0 select-none [-webkit-touch-callout:none]")} {...brandLinkHandlers}>
+                    <BrandLogo size={28} />
                     <span className="text-[21px] font-semibold tracking-tight">OpenPanel</span>
                 </Link>
                 <nav aria-label="Main" className="hidden landing-md:flex items-center gap-7">
@@ -988,7 +1203,7 @@ const HERO_BLOCKS: { l: string; t: number; w: number; h: number; d: number; r?: 
 ];
 
 export const HeroLines = () => (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden hidden landing-md:block">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[420px] max-h-full overflow-hidden hidden landing-md:block">
         <div className={s.density}>
             {HERO_BLOCKS.map((b, i) => (
                 <div

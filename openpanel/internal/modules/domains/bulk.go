@@ -10,6 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/waf"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -40,6 +41,14 @@ func handleDomainsBulk(a *appctx.App, mux http.Handler, w http.ResponseWriter, r
 		return
 	}
 	actions := web.AllowedBulkActions(a, r, domainsBulkActions(web.RequestTranslator(a, r), php.InstalledVersionsSorted(r, a, userContext)))
+
+	// the firewall switch writes every conf first and reloads caddy once
+	if web.PeekBulkAction(r) == "waf" {
+		if act, ok := web.FindBulkAction(actions, "waf"); ok {
+			waf.ServeEngineBulk(a, w, r, act.Label, "")
+			return
+		}
+	}
 
 	var switcher *php.VersionSwitcher
 	web.ServeBulkDispatch(a, mux, w, r, actions, func(action, value, domain string) (*web.BulkCall, web.BulkResult) {
