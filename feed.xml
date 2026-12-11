@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-11T14:41:48+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-11T22:41:48+00:00</updated>
+<entry><id>urn:openpanel-vulnfeed:CVE-2024-38474|Apache httpd</id><title>[CRITICAL] Apache httpd: CVE-2024-38474</title>
+<updated>2026-12-11T22:41:48+00:00</updated><link href="https://nvd.nist.gov/vuln/detail/CVE-2024-38474"/><summary>version not pinned, check. Substitution encoding issue in mod_rewrite in Apache HTTP Server 2.4.59 and earlier allows attacker to execute scripts in
+directories permitted by the configuration but not directly reachable by any URL or source disclosure of scripts meant</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-120803|MongoDB</id><title>[HIGH] MongoDB: CVE-2026-120803</title>
+<updated>2026-12-11T22:41:48+00:00</updated><link href="https://nvd.nist.gov/vuln/detail/CVE-2026-120803"/><summary>version not pinned, check. A use-after-free issue exists in MongoDB’s SBE (Slot-Based Execution) implementation of a window function accumulator used by certain $setWindowFields aggregation pipelines. Under specific conditions, the accumulator can retain a dangling p</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2025-68121|postgres:17.12-alpine|stdlib</id><title>[CRITICAL] postgres:17.12-alpine: CVE-2025-68121</title>
 <updated>2026-12-11T10:29:14+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-68121"/><summary>Affects our version. stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3. crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-121885|Podman</id><title>[MEDIUM] Podman: CVE-2026-121885</title>
@@ -597,8 +602,4 @@
 <updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2022-23218"/><summary>Affects our version. libc6 2.28-10, fixed in 2.28-10+deb10u2. glibc: Stack-based buffer overflow in svcunix_create via long pathnames</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2022-23219|openpanel/php-fpm:7.1|libc6</id><title>[CRITICAL] openpanel/php-fpm:7.1: CVE-2022-23219</title>
 <updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2022-23219"/><summary>Affects our version. libc6 2.28-10, fixed in 2.28-10+deb10u2. glibc: Stack-based buffer overflow in sunrpc clnt_create via a long pathname</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2021-20231|openpanel/php-fpm:7.1|libgnutls30</id><title>[CRITICAL] openpanel/php-fpm:7.1: CVE-2021-20231</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2021-20231"/><summary>Affects our version. libgnutls30 3.6.7-4, fixed in 3.6.7-4+deb10u7. gnutls: Use after free in client key_share extension</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2021-20232|openpanel/php-fpm:7.1|libgnutls30</id><title>[CRITICAL] openpanel/php-fpm:7.1: CVE-2021-20232</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2021-20232"/><summary>Affects our version. libgnutls30 3.6.7-4, fixed in 3.6.7-4+deb10u7. gnutls: Use after free in client_send_params in lib/ext/pre_shared_key.c</summary></entry>
 </feed>

@@ -1,5 +1,56 @@
 [
 {
+"key": "CVE-2024-38474|Apache httpd",
+"id": "CVE-2024-38474",
+"component": "Apache httpd",
+"source": "nvd",
+"title": "Substitution encoding issue in mod_rewrite in Apache HTTP Server 2.4.59 and earlier allows attacker to execute scripts in\ndirectories permitted by the configuration but not directly reachable by any\u00a0URL or source disclosure of scripts meant",
+"severity": "CRITICAL",
+"score": 9.8,
+"ranges": [
+{
+"v": "*",
+"si": "2.4.0",
+"ee": "2.4.60"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2024-38474",
+"published": "2024-07-01T19:15:04.760",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T22:41:48+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-120803|MongoDB",
+"id": "CVE-2026-120803",
+"component": "MongoDB",
+"source": "nvd",
+"title": "A use-after-free issue exists in MongoDB\u2019s SBE (Slot-Based Execution) implementation of a window function accumulator used by certain $setWindowFields aggregation pipelines. Under specific conditions, the accumulator can retain a dangling p",
+"severity": "HIGH",
+"score": 7.1,
+"ranges": [
+{
+"v": "*",
+"si": "8.3.0",
+"ee": "8.3.16"
+},
+{
+"v": "*",
+"si": "9.0.0",
+"ee": "9.0.7"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120803",
+"published": "2026-11-10T20:18:50.420",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T22:41:48+00:00",
+"status": "open"
+},
+{
 "key": "CVE-2025-68121|postgres:17.12-alpine|stdlib",
 "id": "CVE-2025-68121",
 "component": "postgres:17.12-alpine",
@@ -5580,42 +5631,6 @@
 "detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
 "url": "https://avd.aquasec.com/nvd/cve-2022-23219",
 "published": "2022-01-14T07:15:08.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-20231|openpanel/php-fpm:7.1|libgnutls30",
-"id": "CVE-2021-20231",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "gnutls: Use after free in client key_share extension",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.6.7-4",
-"fixed": "3.6.7-4+deb10u7",
-"detail": "libgnutls30 3.6.7-4, fixed in 3.6.7-4+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2021-20231",
-"published": "2021-03-12T19:15:13.037Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-20232|openpanel/php-fpm:7.1|libgnutls30",
-"id": "CVE-2021-20232",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "gnutls: Use after free in client_send_params in lib/ext/pre_shared_key.c",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.6.7-4",
-"fixed": "3.6.7-4+deb10u7",
-"detail": "libgnutls30 3.6.7-4, fixed in 3.6.7-4+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2021-20232",
-"published": "2021-03-12T19:15:13.13Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"
