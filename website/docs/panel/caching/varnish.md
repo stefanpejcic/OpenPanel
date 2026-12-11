@@ -24,7 +24,7 @@ Enable or disable the Varnish service globally.
 
 ## Varnish Cache
 
-While the service is running, real-time cache performance and efficiency metrics are displayed, including Hit Ratio, Hits, Misses, Pass, Requests, Backend Requests, Backend Failures and an overall Efficiency Score.
+While the service is running, real-time cache performance and efficiency metrics are displayed, including Hit Ratio, Hits, Misses, Pass, Requests, Backend Requests, Backend Failures and an overall Efficiency score.
 
 ---
 
@@ -47,4 +47,4 @@ While the service is running, real-time resource usage (CPU, memory, network and
 
 Monitor Varnish activity and troubleshoot issues by viewing service logs.
 
-- Click **View service log** to open and follow the log output in real time.
+- Click **View container log** to see the latest output of the service.

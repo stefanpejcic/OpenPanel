@@ -26,11 +26,11 @@ Enable or disable the Elasticsearch service.
 
 ---
 
-## TCP
+## Connection
 
-Connection details for accessing the Elasticsearch API:
+The **Connection** section shows the details for accessing the Elasticsearch API:
 
-- **Server:** `elasticsearch`  
+- **Host:** `elasticsearch`  
 - **Port:** `9200`
 
 Use these settings in external tools like `curl`, Kibana, Grafana, or application SDKs to query or manage data.
