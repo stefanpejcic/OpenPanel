@@ -1053,10 +1053,14 @@ const brandLinkHandlers = {
     },
 };
 
-export const Header = ({ solid = false, trackProgress = false }: { solid?: boolean; trackProgress?: boolean }) => {
-    // counted at build time by plugins/github-stars.js; the saved count when that request failed
+// GitHub stars, counted at build time by plugins/github-stars.js; the saved count when that request failed
+export const useGithubStars = () => {
     const built = (usePluginData("github-stars") as { stars: number | null } | undefined)?.stars;
-    const stars = typeof built === "number" ? (built >= 1000 ? `${(built / 1000).toFixed(1)}k` : String(built)) : STARS_FALLBACK;
+    return typeof built === "number" ? (built >= 1000 ? `${(built / 1000).toFixed(1)}k` : String(built)) : STARS_FALLBACK;
+};
+
+export const Header = ({ solid = false, trackProgress = false }: { solid?: boolean; trackProgress?: boolean }) => {
+    const stars = useGithubStars();
 
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -1459,6 +1463,7 @@ export const InnerHero = ({
     titleClassName,
     textClassName,
     badge,
+    byline,
 }: {
     crumb?: { label: string; to: string; current?: string };
     title: React.ReactNode;
@@ -1469,6 +1474,7 @@ export const InnerHero = ({
     titleClassName?: string;
     textClassName?: string; // overrides the width set by `wide`
     badge?: React.ReactNode; // small pill above the title, e.g. the edition name
+    byline?: React.ReactNode; // line right under the title, e.g. who is quoted
 }) => (
     <section className="relative">
         <HeroLines />
@@ -1487,6 +1493,7 @@ export const InnerHero = ({
                 </span>
             )}
             <h1 className={clsx(s.display, titleClassName ?? "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
+            {byline && <div className="mt-6">{byline}</div>}
             <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[color:var(--np-a1a1a1)]", textClassName ?? (wide === "full" ? "max-w-none" : wide ? "max-w-[720px]" : "max-w-[560px]"))}>{text}</p>
             {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
             {note && <p className="mt-4 mb-0 text-[12px] text-[color:var(--np-8a8a8a)]">{note}</p>}

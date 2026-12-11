@@ -3,10 +3,9 @@ import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
 import { team } from "../assets/team";
+import { FooterDiscordIcon } from "../refine-theme/icons/footer-discord";
 import contributorsData from "../assets/contributors.json";
-import { inProgress, plannedFeatures } from "../assets/roadmap";
-import { CenterCta, Container, ExtArrow, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow, Split } from "./ui";
-import { UnderConsideration } from "./ideas";
+import { CenterCta, Container, ExtArrow, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow, Split, useGithubStars } from "./ui";
 import s from "./new-site.module.css";
 
 const GITHUB = "https://github.com/stefanpejcic/openpanel";
@@ -27,7 +26,7 @@ const timeline = [
             {
                 title: "Beta edition",
                 description:
-                    "Started as a side project, paid for out of our own pocket, because we were unhappy with the panels we used.",
+                    "Started as my side project, paid for out of my own pocket, because I was unhappy with the panels I used every day at work.",
             },
         ],
     },
@@ -86,13 +85,21 @@ const story = [
         icon: I.palette,
         title: "The idea",
         description:
-            'At our hosting company we ran shared hosting and managed VPS on commercial panels. The license price went up every year and the panels did not get any more flexible. During one bad migration a colleague said "we could build something better ourselves". Our co-founder and CEO, Stefan Pejčić, took that seriously.',
+            (
+                <>
+                    I&apos;m{" "}
+                    <a href="https://pejcic.rs" target="_blank" rel="noopener noreferrer">
+                        Stefan Pejčić
+                    </a>
+                    . As a Senior System Administrator at a hosting provider, I managed shared hosting and VPS servers on commercial panels. The license price went up every year and the panels did not get any more flexible. During one long, exhausting migration a colleague said &ldquo;we could build something better ourselves&rdquo;. I took that seriously.
+                </>
+            ),
     },
     {
         icon: I.home,
         title: "Early days",
         description:
-            "Work started in 2023 on a simple LAMP panel for 10 to 500 users per server. First we tried a Docker container per website. One WordPress site needed three containers (web, PHP, database), and that was too much overhead. So we moved to one container per user. It was less flexible but much more stable. Later we split that again into one container per service of each user, so a user's web server, database and mail are separated without the cost we had with the per-website setup.",
+            "I started in 2023, alone, on a simple LAMP panel for 10 to 500 users per server. First I tried a Docker container per website. One WordPress site needed three containers (web, PHP, database), and that was too much overhead. So I moved to one container per user. It was less flexible but much more stable. Later we split that again into one container per service of each user, so a user's web server, database and mail are separated without the cost we had with the per-website setup.",
     },
     {
         icon: I.box,
@@ -146,43 +153,81 @@ const getInitials = (name: string) =>
 const Arrow = () => <span className="text-[color:var(--np-8a8a8a)] group-hover:text-[color:var(--np-fff)] group-hover:translate-x-0.5 transition inline-block">&rarr;</span>;
 
 export default function AboutPage() {
+    const stars = useGithubStars();
     return (
         <PageShell
             title="About | OpenPanel Project"
-            description="OpenPanel is made by a small team that also runs a hosting company. Who we are, how the project started and what we're working on."
+            description="OpenPanel was started by Stefan Pejčić, a sysadmin from Serbia, and is now made by a small team. Who we are, how the project started and what we're working on."
             image="/img/og/about.png"
             activePage="about"
             tryIt={false}
         >
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/", current: "About" }}
-                title="We run a hosting company, and we built the panel we wanted to use"
-                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1240px]"
+                title={<>&ldquo;I built the hosting panel <br className="hidden landing-md:block" />I wanted to use&rdquo;</>}
+                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1240px] [text-wrap:balance]"
+                textClassName="max-w-none [text-wrap:balance]"
+                byline={
+                    <a href="https://www.linkedin.com/in/stefan-pejcic/" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 text-[15px] !text-[color:var(--np-ededed)] !no-underline">
+                        <img src="/img/team/sp.jpeg" alt="Stefan Pejčić" width={40} height={40} className="w-10 h-10 rounded-full object-cover" />
+                        <span>
+                            <span className="group-hover:underline">Stefan Pejčić</span>
+                            <span className="text-[color:var(--np-8a8a8a)]">, Founder &amp; CEO</span>
+                        </span>
+                    </a>
+                }
                 text={
                     <>
-                        We started OpenPanel in 2023 inside the hosting company we run in Serbia.
-                        <br className="hidden landing-md:block" /> The price per server stays the same whether you host 10 accounts or 1,000.
+                        I started OpenPanel on my own in 2023, after five years of running servers in web hosting. I was tired of paying
+                        expensive per-server and per-account licenses for basic features, on decade-old legacy panels full of bugs. So
+                        OpenPanel&apos;s code is open: anyone can see how it works and change it. ✌️
                     </>
                 }
                 wide
             >
-                <PrimaryBtn to={GITHUB} newTab event="about_github_hero">
+                <PrimaryBtn to={GITHUB} newTab event="about_github_hero" className="gap-2">
+                    <Ico d={I.github} size={16} />
                     Star on GitHub
-                    <ExtArrow to={GITHUB} className="!text-current opacity-60" />
+                    <span className="ml-1 inline-flex items-center gap-1">
+                        <span className="opacity-60">{stars}</span>
+                        <span className="text-[#f5c518]">★</span>
+                    </span>
                 </PrimaryBtn>
-                <SecondaryBtn to={DISCORD} newTab event="about_discord_hero">
+                <SecondaryBtn to={DISCORD} newTab event="about_discord_hero" className="gap-2">
+                    <FooterDiscordIcon width={16} height={16} />
                     Join Discord
                     <ExtArrow to={DISCORD} className="!text-current opacity-60" />
                 </SecondaryBtn>
             </InnerHero>
 
+            <Container>
+                <p className="m-0 pt-6 text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.01em]">
+                    Fun fact: &ldquo;open panel&rdquo; was only meant as a placeholder name. It stuck.
+                </p>
+            </Container>
             <StatRow items={stats} />
 
-            <Split title={<>Where we&apos;ve been</>} text="The main dates, from the first beta to today.">
+            <Split title="Our story" text="How the project started and why it runs on containers.">
+                <Faq
+                    defaultOpen={0}
+                    className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]"
+                    items={story.map((st, i) => ({
+                        question: (
+                            <span className="flex items-center gap-4">
+                                <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">0{i + 1}</span>
+                                <span className="text-[20px]">{st.title}</span>
+                            </span>
+                        ),
+                        answer: <span className="block pl-9">{st.description}</span>,
+                    }))}
+                />
+            </Split>
+
+            <Split title={<>Where we&apos;ve been</>} text={<>The main dates, from the first beta to today. What comes next is on the <Link to="/roadmap/">roadmap</Link>.</>}>
                 <ol className="list-none m-0 p-0">
                     {timeline.map((t) => (
                         <li key={t.year} className="grid grid-cols-[80px_1fr] landing-sm:grid-cols-[120px_1fr] gap-x-6 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-8 first:pt-0 first:border-t-0">
-                            <span className={clsx(s.display, "text-[32px] landing-sm:text-[40px] leading-none text-[color:var(--np-ededed)]")}>{t.year}</span>
+                            <span className={clsx(s.display, "sticky top-24 self-start text-[32px] landing-sm:text-[40px] leading-none text-[color:var(--np-ededed)]")}>{t.year}</span>
                             <div className="flex flex-col gap-6">
                                 {t.achievements.map((a) => (
                                     <div key={a.title}>
@@ -200,55 +245,6 @@ export default function AboutPage() {
                         </li>
                     ))}
                 </ol>
-            </Split>
-
-            {(inProgress.length > 0 || plannedFeatures.length > 0) && (
-                <section className="py-20 landing-lg:py-28">
-                    <Container>
-                        <div className="flex flex-wrap items-end justify-between gap-6">
-                            <div>
-                                <SectionTitle className="m-0">Where we&apos;re heading</SectionTitle>
-                                <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">What we&apos;re working on now and what comes after.</p>
-                            </div>
-                            <Link to="/roadmap/" className="group text-[14.5px] !text-[color:var(--np-ededed)] !no-underline">
-                                See the full roadmap <Arrow />
-                            </Link>
-                        </div>
-                        <div className="mt-12 grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
-                            {inProgress.map((f) => (
-                                <div key={f.title} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-6">
-                                    <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-3ecf72)]">In progress</div>
-                                    <div className="mt-3 text-[16px] text-[color:var(--np-ededed)]">{f.title}</div>
-                                    <p className="mt-2 mb-0 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{f.description}</p>
-                                </div>
-                            ))}
-                            {plannedFeatures.map((f) => (
-                                <div key={f.title} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-6">
-                                    <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Planned</div>
-                                    <div className="mt-3 text-[16px] text-[color:var(--np-ededed)]">{f.title}</div>
-                                </div>
-                            ))}
-                        </div>
-                    </Container>
-                </section>
-            )}
-
-            <UnderConsideration />
-
-            <Split title="Our story" text="How the project started and why it runs on containers.">
-                <Faq
-                    defaultOpen={0}
-                    className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]"
-                    items={story.map((st, i) => ({
-                        question: (
-                            <span className="flex items-center gap-4">
-                                <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">0{i + 1}</span>
-                                <span className="text-[20px]">{st.title}</span>
-                            </span>
-                        ),
-                        answer: <span className="block pl-9">{st.description}</span>,
-                    }))}
-                />
             </Split>
 
             <Split title="What we believe" text="A few rules we try to follow.">
@@ -274,14 +270,10 @@ export default function AboutPage() {
                         <p className={clsx(s.display, "mt-6 mb-0 max-w-none text-[30px] landing-sm:text-[44px]")}>
                             We will never charge per user or per website.
                         </p>
-                        <p className="mt-6 mb-0 max-w-[640px] text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+                        <p className="mt-6 mb-0 max-w-[1000px] [text-wrap:balance] text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                             We&apos;ve had offers from competitors and from investors. We said no, because every offer came with conditions we
                             didn&apos;t want for the product. We&apos;re still self-funded, and the promise stays.
                         </p>
-                        <div className="mt-9 flex flex-wrap justify-center gap-2">
-                            <PrimaryBtn to="/community/">Community Edition</PrimaryBtn>
-                            <SecondaryBtn to="/enterprise/">Enterprise Edition</SecondaryBtn>
-                        </div>
                     </div>
                 </Container>
             </section>
@@ -290,7 +282,7 @@ export default function AboutPage() {
                 <Container>
                     <SectionTitle className="m-0">Who&apos;s behind it</SectionTitle>
                     <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">OpenPanel is our full-time job.</p>
-                    <div className="mt-12 grid gap-4 grid-cols-2 landing-lg:grid-cols-4">
+                    <div className={clsx("mt-12 grid gap-4 grid-cols-2", team.length === 3 ? "landing-lg:grid-cols-3" : "landing-lg:grid-cols-4")}>
                         {team.map(({ name, avatar, role1, role2, linkedin }) => (
                             <a
                                 key={name}

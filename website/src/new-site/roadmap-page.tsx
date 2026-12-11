@@ -96,7 +96,7 @@ export default function RoadmapPage() {
                                 to={`/docs/changelog/${v}/`}
                                 className="group grid grid-cols-[72px_1fr] landing-sm:grid-cols-[96px_1fr] gap-x-6 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] py-7 !no-underline"
                             >
-                                <span className="font-mono text-[13px] text-[color:var(--np-6b6b6b)] pt-1">{v}</span>
+                                <span className="sticky top-24 self-start font-mono text-[13px] text-[color:var(--np-6b6b6b)] pt-1">{v}</span>
                                 <span>
                                     <span className="text-[18px] text-[color:var(--np-ededed)]">
                                         {title}{" "}
