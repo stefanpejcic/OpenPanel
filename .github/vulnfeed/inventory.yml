@@ -1,0 +1,79 @@
+# Everything OpenPanel ships or runs, and where vulnfeed reads its version from.
+# $ROOT is this repository, $SRC the folder where the workflow checks out the other repositories.
+# version: a literal, {file, var} / {file, regex} to read it, or {image, env} to read it from the image (after trivy).
+# With a known version, findings say whether our version is in the vulnerable range; without one they say "check".
+
+go_projects:
+  - {name: openadmin, path: $SRC/openadmin}
+  - {name: opencli, path: $SRC/opencli}
+  - {name: openpanel, path: $ROOT/openpanel}
+
+# Go modules built into openpanel/caddy-coraza, which are not in our go.mod files
+go_modules:
+  - {component: caddy-coraza, module: github.com/caddyserver/caddy/v2, version: {file: $ROOT/caddy/Dockerfile, var: CADDY_VERSION}}
+  - {component: caddy-coraza, module: github.com/corazawaf/coraza-caddy/v2, version: {file: $ROOT/caddy/Dockerfile, regex: 'coraza-caddy/v2@v([0-9.]+)'}}
+  - {component: caddy-coraza, module: golang.org/x/net, version: {file: $ROOT/caddy/Dockerfile, regex: 'golang.org/x/net@v([0-9.]+)'}}
+  - {component: caddy-coraza, module: github.com/klauspost/compress, version: {file: $ROOT/caddy/Dockerfile, regex: 'klauspost/compress@v([0-9.]+)'}}
+
+npm_lockfiles:
+  - {name: mobile-app, path: $SRC/openpanel-mobile-app/package-lock.json}
+
+# images: every image: line in these files, ${VAR:-default} resolved from env_files
+image_sources:
+  env_files: [$SRC/openpanel-configuration/docker/compose/.env, $SRC/openpanel-configuration/docker/compose/1.0/.env]
+  files:
+    system: [$SRC/openpanel-configuration/docker/compose/docker-compose.yml]
+    user: [$SRC/openpanel-configuration/docker/compose/1.0/docker-compose.yml, $SRC/openpanel-configuration/docker/compose/nodejs.yml,
+           $SRC/openpanel-configuration/docker/compose/python.yml, $SRC/openpanel-configuration/docker/compose/ruby.yml,
+           $SRC/openpanel-configuration/docker/compose/java.yml, $SRC/openpanel-configuration/docker/compose/dotnet.yml,
+           $SRC/openpanel-configuration/docker/compose/n8n.yml]
+    apps: [$SRC/openpanel-configuration/docker/templates/applications.yml]
+  # the compose file pins an older VERSION; scan what a fresh install pulls
+  override: {"openpanel/openpanel": "openpanel/openpanel:latest"}
+
+.core: &core $SRC/openpanel-configuration/docker/compose/.env
+.user: &user $SRC/openpanel-configuration/docker/compose/1.0/.env
+products:
+  # system services
+  - {name: Caddy, cpe: "caddyserver:caddy", ghsa: caddyserver/caddy, version: {file: $ROOT/caddy/Dockerfile, var: CADDY_VERSION}}
+  - {name: Coraza WAF, ghsa: corazawaf/coraza}
+  - {name: coraza-caddy, ghsa: corazawaf/coraza-caddy}
+  - {name: OWASP CRS, cpe: "owasp:owasp_modsecurity_core_rule_set", ghsa: coreruleset/coreruleset}
+  - {name: MariaDB, cpe: "mariadb:mariadb", version: {image: mariadb, env: MARIADB_VERSION, fallback: {file: *core, var: MARIADB_VERSION}}}
+  - {name: Redis, cpe: "redis:redis", ghsa: redis/redis, version: {image: redis, env: REDIS_VERSION, fallback: {file: *core, var: REDIS_VERSION}}}
+  - {name: ClamAV, cpe: "clamav:clamav"}
+  - {name: phpMyAdmin, cpe: "phpmyadmin:phpmyadmin", version: {image: phpmyadmin, env: VERSION}}
+  - {name: BIND 9, cpe: "isc:bind"}
+  - {name: vsftpd, cpe: "beasts:vsftpd"}
+  - {name: Docker Engine, cpe: "mobyproject:moby", ghsa: moby/moby}
+  - {name: runc, cpe: "linuxfoundation:runc", ghsa: opencontainers/runc}
+  - {name: containerd, cpe: "linuxfoundation:containerd", ghsa: containerd/containerd}
+  - {name: Docker Compose, ghsa: docker/compose}
+  - {name: Ofelia, ghsa: mcuadros/ofelia}
+  - {name: HAProxy (docker-socket-proxy), cpe: "haproxy:haproxy"}
+  # user services
+  - {name: Nginx, cpe: "f5:nginx", version: {image: nginx, env: NGINX_VERSION, fallback: {file: *user, var: NGINX_VERSION}}}
+  - {name: Apache httpd, cpe: "apache:http_server", version: {image: httpd, env: HTTPD_VERSION}}
+  - {name: OpenResty, cpe: "openresty:openresty", version: {image: openresty/openresty, env: RESTY_VERSION}}
+  - {name: OpenLiteSpeed, cpe: "litespeedtech:openlitespeed", ghsa: litespeedtech/openlitespeed}
+  - {name: LiteSpeed Enterprise, cpe: "litespeedtech:litespeed_web_server"}
+  - {name: Varnish, cpe: "varnish-software:varnish_cache", ghsa: varnishcache/varnish-cache, version: {image: varnish, env: VARNISH_VERSION}}
+  - {name: MySQL, cpe: "oracle:mysql", version: {image: mysql, env: MYSQL_VERSION}}
+  - {name: PostgreSQL, cpe: "postgresql:postgresql", version: {image: postgres, env: PG_VERSION, fallback: {file: *user, var: POSTGRES_VERSION}}}
+  - {name: Valkey, cpe: "lfprojects:valkey", ghsa: valkey-io/valkey, version: {image: valkey/valkey, env: VALKEY_VERSION, fallback: {file: *user, var: VALKEY_VERSION}}}
+  - {name: Memcached, cpe: "memcached:memcached", version: {image: memcached, env: MEMCACHED_VERSION, fallback: {file: *user, var: MEMCACHED_VERSION}}}
+  - {name: Elasticsearch, cpe: "elastic:elasticsearch", version: {file: *user, var: ELASTICSEARCH_VERSION}}
+  - {name: OpenSearch, cpe: "amazon:opensearch", ghsa: opensearch-project/OpenSearch, version: {file: *user, var: OPENSEARCH_VERSION}}
+  - {name: MongoDB, cpe: "mongodb:mongodb", version: {image: mongo, env: MONGO_VERSION, fallback: {file: *user, var: MONGODB_VERSION}}}
+  - {name: Tor, cpe: "torproject:tor"}
+  - {name: WordPress, cpe: "wordpress:wordpress"}
+  - {name: WP-CLI, ghsa: wp-cli/wp-cli}
+  - {name: GoAccess, ghsa: allinurl/goaccess}
+  - {name: PHP, cpe: "php:php", versions_from_php_status: $SRC/php-fpm/status.json}
+
+# draft security advisories in this repository, one per component, for findings that affect our version
+advisories:
+  repo: stefanpejcic/OpenPanel
+  min_severity: HIGH
+  # the mobile app has its own repository; its npm findings are listed on the page only
+  exclude_components: [mobile-app]

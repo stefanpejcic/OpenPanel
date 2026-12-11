@@ -1,0 +1,100 @@
+name: Vulnerability feed
+
+# Tracks vulnerabilities in everything OpenPanel ships or runs: our Go code, the caddy build, the mobile app,
+# upstream services (NVD and GitHub advisories) and every docker image (Trivy).
+# Results go to the vulnfeed-data branch and are shown on https://openpanel.com/security/vulnerabilities/
+# Findings that affect our version open draft security advisories when the VULNFEED_TOKEN secret is set
+# (fine-grained token, this repository, "Repository security advisories: read and write").
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+    inputs:
+      since_days:
+        description: "Look back this many days in NVD and GitHub advisories (empty: since the last run)"
+        required: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/vulnfeed/**"
+      - ".github/workflows/vulnfeed.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vulnfeed
+  cancel-in-progress: false
+
+env:
+  TRIVY_VERSION: "0.77.0"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the other repositories
+        run: |
+          mkdir -p "$RUNNER_TEMP/src"
+          for r in openadmin opencli openpanel-configuration php-fpm openpanel-mobile-app; do
+            git clone --depth 1 --quiet "https://github.com/stefanpejcic/$r.git" "$RUNNER_TEMP/src/$r"
+          done
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "stable"
+          cache: false
+
+      - name: Install govulncheck and trivy
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          cd "$RUNNER_TEMP"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl -fsSLO "$base/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl -fsSLO "$base/trivy_${TRIVY_VERSION}_checksums.txt"
+          grep " trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz$" "trivy_${TRIVY_VERSION}_checksums.txt" | sha256sum -c -
+          tar xzf "trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" trivy
+          sudo install -m 755 trivy /usr/local/bin/trivy
+          trivy --version
+          trivy image --download-db-only --quiet
+          trivy image --download-java-db-only --quiet
+          pip install --quiet pyyaml
+
+      - name: Check out the vulnfeed-data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin vulnfeed-data >/dev/null; then
+            git fetch --depth 1 origin vulnfeed-data
+            git worktree add --detach data FETCH_HEAD
+          else
+            git worktree add --detach data
+            git -C data checkout --orphan vulnfeed-data
+            git -C data rm -rfq .
+          fi
+
+      - name: Scan
+        env:
+          ROOT: ${{ github.workspace }}
+          SRC: ${{ runner.temp }}/src
+          GITHUB_TOKEN: ${{ github.token }}
+          VULNFEED_TOKEN: ${{ secrets.VULNFEED_TOKEN }}
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          TRIVY_SKIP_DB_UPDATE: "true"
+          TRIVY_SKIP_JAVA_DB_UPDATE: "true"
+          SINCE_DAYS: ${{ inputs.since_days }}
+        run: python3 .github/vulnfeed/vulnfeed.py run --out data ${SINCE_DAYS:+--since-days "$SINCE_DAYS"}
+
+      - name: Publish to vulnfeed-data
+        if: always()
+        run: |
+          cd data
+          [ -f vulnfeed.json ] || exit 0
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "vulnfeed $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin HEAD:refs/heads/vulnfeed-data
