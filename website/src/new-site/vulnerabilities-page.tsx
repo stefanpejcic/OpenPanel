@@ -353,7 +353,7 @@ export default function VulnerabilitiesPage() {
                 crumb={{ label: "Security", to: "/features/security/", current: "Vulnerabilities" }}
                 title="Vulnerability tracking, in public"
                 text="Every day we check our Go code, the services OpenPanel runs and every docker image it uses against NVD, GitHub advisories and the Go vulnerability database. What we find is listed here, along with what we did about it."
-                wide
+                textClassName="max-w-[940px]"
             />
 
             <Container className="pb-12">
