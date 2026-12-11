@@ -14,6 +14,7 @@ import { Toc } from "./page-toc";
 // most of the file's size, load from the same file after the page opens.
 
 const DATA = "/vulnfeed/vulnfeed.json";
+const BACKPORTS = "https://github.com/stefanpejcic/php-fpm#security-patches-for-eol-php";
 const FEED = "/vulnfeed/feed.xml"; // Atom feed of new findings, linked in the head and next to the findings
 const WORKFLOW = "https://github.com/stefanpejcic/OpenPanel/blob/main/.github/workflows/vulnfeed.yml";
 const INVENTORY = "https://github.com/stefanpejcic/OpenPanel/blob/main/.github/vulnfeed/inventory.yml";
@@ -32,6 +33,8 @@ type Finding = {
     first_seen: string;
     status: string;
     advisory?: string;
+    // a fix we backport into our own builds (EOL PHP), by the versions it covers
+    backport?: { versions: string[]; since: string; patch?: string };
 };
 type ImageVuln = { id: string; severity: string; pkg: string; installed: string; fixed: string; url: string };
 type Image = { tier: string; os?: string; eosl?: boolean; critical?: number; high?: number; error?: string; count?: number; vulns?: ImageVuln[] };
@@ -93,7 +96,7 @@ const STATUS: Record<string, [string, Tone]> = {
     open: ["Open", "warn"],
     "under review": ["Under review", "warn"],
     fixed: ["Fixed", "ok"],
-    patched: ["Fixed", "ok"],
+    patched: ["Patched", "ok"],
     dismissed: ["Not exploitable", "muted"],
     not_affected: ["Not affected", "muted"],
     "not affected": ["Not affected", "muted"],
@@ -313,6 +316,13 @@ const Findings = ({ data }: { data: Data }) => {
                                     <span className="font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">{f.detail}</span>
                                     {!closed(f) && <Guidance t={byName.get(f.component)} detail={f.detail} />}
                                 </div>
+                                {f.backport && (
+                                    <div className="mt-1 text-[12px] text-[color:var(--np-3ecf72)]">
+                                        Fix backported to our {f.component} {f.backport.versions.map((v) => v.split(".").slice(0, 2).join(".")).join(", ")}{" "}
+                                        {f.backport.versions.length === 1 ? "image" : "images"} since <span className="whitespace-nowrap">{day(f.backport.since)}</span> ·{" "}
+                                        <A href={BACKPORTS}>how</A>
+                                    </div>
+                                )}
                             </Td>
                             <Td>{f.affected === true ? <Pill tone="bad">affected</Pill> : f.affected === false ? <Pill tone="ok">not in range</Pill> : <Pill>check</Pill>}</Td>
                             <Td>

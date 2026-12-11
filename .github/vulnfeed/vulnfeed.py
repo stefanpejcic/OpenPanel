@@ -540,7 +540,10 @@ def resolve_versions(products, image_env):
         vs = []
         if p.get("versions_from_php_status"):
             try:
-                vs = sorted({v["php"] for v in json.load(open(path(p["versions_from_php_status"]))).values() if v.get("php")}, key=vtuple)
+                rows = json.load(open(path(p["versions_from_php_status"]))).values()
+                vs = sorted({v["php"] for v in rows if v.get("php")}, key=vtuple)
+                # security fixes backported into our source builds of EOL PHP, by full version
+                p["_backports"] = {v["php"]: v["backports"] for v in rows if v.get("php") and v.get("backports")}
             except OSError:
                 log("  ! no php-fpm status.json")
         else:
@@ -687,6 +690,23 @@ def cmd_run(args):
                 f["status"] = "fixed"
         else:
             f["status"] = "open" if f["affected"] is not False else "not affected"
+    # a CVE whose fix we backport into every affected version we ship is patched in our build
+    backports = {p["name"]: p["_backports"] for p in products if p.get("_backports")}
+    for f in findings:
+        bp = backports.get(f["component"])
+        if not bp or f["source"] not in ("nvd", "ghsa") or f["affected"] is not True or not f.get("detail", "").startswith("affects "):
+            f.pop("backport", None)
+            continue
+        ids = {f["id"], *(f.get("aliases") or [])}
+        hits = [v.strip() for v in f["detail"][len("affects "):].split(",")]
+        done = {v: b for v in hits for b in bp.get(v, []) if b["id"] in ids or b.get("cve") in ids}
+        if not done:
+            f.pop("backport", None)
+            continue
+        f["backport"] = {"versions": sorted(done, key=vtuple), "since": min(b["since"] for b in done.values()),
+                         "patch": next(iter(done.values()))["patch"]}
+        if len(done) == len(hits) and not (triage.get(f["key"]) or triage.get(f["id"]) or {}).get("status"):
+            f["status"] = "patched"
     step("advisories", lambda: advisories(inv.get("advisories", {}), findings, state))
     by_key = key_status(state)
     status_by_key = {f["key"]: f["status"] for f in findings}
@@ -724,7 +744,7 @@ def cmd_run(args):
 
     pub = lambda f, keys: {k: f.get(k) for k in keys if f.get(k) not in (None, "", [])}
     upstream = [pub(f, ("id", "aliases", "component", "source", "title", "severity", "score", "affected", "detail", "url", "published",
-                        "first_seen", "status", "advisory"))
+                        "first_seen", "status", "advisory", "backport"))
                 for f in sorted((f for f in findings if f["source"] != "trivy"),
                                 key=lambda f: ({True: 0, None: 1, False: 2}[f["affected"]], SEV.get(f["severity"], 9), f["component"]))]
     img_rows = {}

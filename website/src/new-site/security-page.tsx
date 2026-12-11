@@ -6,6 +6,7 @@ import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, Sec
 import { VulnfeedDots } from "./vulnfeed-summary";
 import s from "./new-site.module.css";
 import { layerMeta } from "./security-layers";
+import { CodeContext } from "./code-context";
 
 // /security: the layers of protection that come with OpenPanel, in the order a request meets them.
 // Editions follow openpanel-configuration/openadmin/config/features.json ("type").
@@ -1394,6 +1395,151 @@ const LayerStack = () => {
 /* editions table and FAQ                                              */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* the problem: what happens between a disclosure and the last update, */
+/* and which layer covers each step                                    */
+/* ------------------------------------------------------------------ */
+
+type WindowStep = { t: string; title: string; text: string; stat?: string; ours: string; layer: string };
+
+const EXPOSURE: WindowStep[] = [
+    {
+        t: "0h",
+        title: "A vulnerability goes public",
+        text: "The advisory names the plugin, theme or PHP version and the releases it affects. Working exploit code usually follows within hours.",
+        ours: "WordPress scans find every affected site on the server and email its owner.",
+        layer: "wordpress",
+    },
+    {
+        t: "~5h",
+        title: "Mass exploitation starts",
+        text: "Bots sweep the internet for every site that runs the vulnerable version, yours included.",
+        stat: "Median time to mass exploitation: 5 hours",
+        ours: "The WAF blocks the exploit requests, and CrowdSec bans addresses already attacking other servers.",
+        layer: "waf",
+    },
+    {
+        t: "Days, or never",
+        title: "A fix comes out, or doesn't",
+        text: "The developer has to release a patched version first. Some never do, and abandoned plugins stay vulnerable for good.",
+        stat: "46% of vulnerabilities go public with no fix",
+        ours: "Real-time scanning quarantines what an exploit drops, and isolation keeps a hacked site away from every other account.",
+        layer: "malware",
+    },
+    {
+        t: "Weeks",
+        title: "Every site is updated",
+        text: "One site at a time, whenever each owner logs in. Some sites still run a PHP version that stopped getting releases years ago.",
+        ours: "The layers above cover the gap until then, and our PHP 5.6 to 8.1 images get backported security fixes.",
+        layer: "images",
+    },
+];
+
+// the two bars fill in when the card scrolls into view
+const useInView = <T extends Element>() => {
+    const ref = useRef<T>(null);
+    const [on, setOn] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setOn(true);
+        const io = new IntersectionObserver(([e]) => e.isIntersecting && (setOn(true), io.disconnect()), { threshold: 0.3 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+    return [ref, on] as const;
+};
+
+const ExposureBar = ({ on, delay, className }: { on: boolean; delay: number; className: string }) => (
+    <div className="h-2 rounded-full bg-[color:var(--np-1c1c1c)] overflow-hidden">
+        <div
+            className={clsx("h-full rounded-full origin-left transition-transform duration-[1600ms] ease-out", className)}
+            style={{ transform: on ? "scaleX(1)" : "scaleX(0)", transitionDelay: `${delay}ms` }}
+        />
+    </div>
+);
+
+const ExposureWindow = () => {
+    const [ref, on] = useInView<HTMLDivElement>();
+    return (
+        <section aria-label="Your server runs code you didn't write" className="pb-20 landing-lg:pb-28 border-0 border-t border-solid border-[color:var(--np-111)]">
+            <CodeContext />
+            <Container>
+                <SectionTitle className="mt-0 mb-0">
+                    Attacks start in hours. <span className="text-[color:var(--np-8a8a8a)]">Fixes take weeks, if they come at all.</span>
+                </SectionTitle>
+                <p className="mt-6 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                    New vulnerabilities in that code are published every day, and attacks are automated faster than anyone can update. Between the advisory and the last
+                    site being updated, the server is open, unless something else covers it.
+                </p>
+
+                <div ref={ref} className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)] p-6 landing-sm:p-8">
+                    <span className="text-[14px] text-[color:var(--np-a1a1a1)]">The window between disclosure and update</span>
+                    <ol className="mt-6 m-0 p-0 list-none grid gap-8 landing-lg:gap-0 landing-lg:grid-cols-4">
+                        {EXPOSURE.map((st, i) => (
+                            <li key={st.t} className={clsx("min-w-0 landing-lg:pr-6", i > 0 && "landing-lg:pl-6 landing-lg:border-0 landing-lg:border-l landing-lg:border-solid landing-lg:border-[color:var(--np-1c1c1c)]")}>
+                                <span className={clsx(s.display, "block text-[30px] leading-[36px] text-[color:var(--np-ededed)]")}>{st.t}</span>
+                                <span className="mt-2 block text-[15.5px] text-[color:var(--np-ededed)]">{st.title}</span>
+                                <p className="mt-2 mb-0 text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)]">{st.text}</p>
+                                {st.stat && (
+                                    <span className="mt-3 flex items-start gap-2 text-[13px] leading-[19px] text-[#e5484d]">
+                                        <span className="mt-[5px] h-2 w-2 shrink-0 rounded-full bg-[#e5484d]" />
+                                        {st.stat}
+                                    </span>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+
+                    <div className="mt-10 grid gap-5">
+                        <div>
+                            <div className="mb-2 flex flex-wrap justify-between gap-x-4 text-[13px] text-[color:var(--np-8a8a8a)]">
+                                <span>On a typical server</span>
+                                <span className="text-[#e5484d]">exposed until every site is updated</span>
+                            </div>
+                            <ExposureBar on={on} delay={0} className="bg-[#e5484d]" />
+                        </div>
+                        <div>
+                            <div className="mb-2 flex flex-wrap justify-between gap-x-4 text-[13px] text-[color:var(--np-8a8a8a)]">
+                                <span className="text-[color:var(--np-ededed)]">On OpenPanel</span>
+                                <span>covered from the first hour</span>
+                            </div>
+                            <ExposureBar on={on} delay={350} className="bg-[color:var(--np-ededed)]" />
+                        </div>
+                    </div>
+
+                    <ul className="mt-8 m-0 p-0 list-none grid gap-6 landing-lg:gap-0 landing-lg:grid-cols-4 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] pt-6">
+                        {EXPOSURE.map((st, i) => {
+                            const meta = layerMeta(st.layer);
+                            return (
+                                <li key={st.t} className={clsx("min-w-0 flex flex-col landing-lg:pr-6", i > 0 && "landing-lg:pl-6 landing-lg:border-0 landing-lg:border-l landing-lg:border-solid landing-lg:border-[color:var(--np-1c1c1c)]")}>
+                                    <span className="text-[12px] text-[color:var(--np-6b6b6b)]">
+                                        <span className="landing-lg:hidden">{st.t} · </span>
+                                        {meta.short}
+                                        {meta.edition === "enterprise" && " · Enterprise"}
+                                    </span>
+                                    <p className="mt-1.5 mb-0 text-[14px] leading-[22px] text-[color:var(--np-d4d4d4)]">{st.ours}</p>
+                                    <a href={`#${st.layer}`} className="mt-2 inline-flex items-center gap-1 text-[13px] !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                                        How it works <Ico d={I.right} size={13} />
+                                    </a>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </div>
+
+                <p className="mt-6 mb-0 text-[12.5px] text-[color:var(--np-6b6b6b)]">
+                    Timings and figures:{" "}
+                    <a href="https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/" target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-8a8a8a)] underline">
+                        Patchstack, State of WordPress Security in 2026
+                    </a>
+                    .
+                </p>
+            </Container>
+        </section>
+    );
+};
+
 const PROCESS: [string, string][] = [
     ["Open code", "Every line is public on GitHub, so anyone can review what runs on your server."],
     ["Public builds", "Images and binaries are built by GitHub Actions with public logs, with SHA256 checksums for opencli."],
@@ -1517,6 +1663,8 @@ export default function SecurityPage() {
             </InnerHero>
 
             <LayerStack />
+
+            <ExposureWindow />
 
             {/* how the code itself is kept safe; the full story is on /transparency/ */}
             <section className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">

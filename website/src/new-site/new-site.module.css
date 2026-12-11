@@ -648,3 +648,57 @@
 .brandIn { animation: brandIn 0.5s ease; }
 @keyframes brandIn { from { opacity: 0; transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .brandIn { animation: none; } }
+
+/* /pricing/ "-17% yearly" coupon on the Enterprise plan: hover snips, a click tears the coupon off,
+   switches to yearly billing and the stub says what was saved; clicking again mends it */
+.coupon {
+    position: relative; display: inline-flex; align-items: stretch; height: 30px; margin: 0; padding: 0;
+    border: 0; background: none; cursor: pointer; vertical-align: middle;
+    transform: rotate(-5deg); transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+}
+.coupon:hover { transform: rotate(-2deg) scale(1.05); }
+.coupon:active { transform: rotate(-3deg) scale(0.97); }
+.coupon:focus-visible { outline: none; }
+.coupon:focus-visible .couponStub { box-shadow: 0 0 0 2px var(--np-3ecf72); }
+.couponStub, .couponBody {
+    display: flex; align-items: center; gap: 6px; background: var(--np-ededed); color: var(--np-000);
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+}
+.couponStub { position: relative; z-index: 1; padding: 0 8px; border-radius: 6px 0 0 6px; border-right: 2px dashed color-mix(in srgb, var(--np-000) 35%, transparent); }
+.couponBody {
+    padding: 0 10px; border-radius: 0 6px 6px 0; transform-origin: 0 0;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* two half-circle notches along the cut */
+    -webkit-mask: radial-gradient(circle 5px at 0 0, transparent 95%, #fff) top / 100% 51% no-repeat, radial-gradient(circle 5px at 0 100%, transparent 95%, #fff) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle 5px at 0 0, transparent 95%, #fff) top / 100% 51% no-repeat, radial-gradient(circle 5px at 0 100%, transparent 95%, #fff) bottom / 100% 51% no-repeat;
+}
+.couponIcon { display: block; transform-origin: 50% 60%; }
+.couponMsg { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.5s ease 0.24s, opacity 0.3s ease 0.3s; }
+.couponOn .couponMsg { max-width: 200px; opacity: 1; }
+.couponOff:hover .couponBody { transform: rotate(-7deg); }
+.couponOff:hover .couponIcon { animation: couponSnip 0.45s ease-in-out 2; }
+.couponOn .couponBody { pointer-events: none; animation: couponTear 0.78s forwards; }
+.couponMend .couponBody { animation: couponMend 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.couponBit { position: absolute; top: 12px; left: 38px; border-radius: 1px; pointer-events: none; animation: couponBit 0.64s ease 0.14s both; }
+.priceWas { color: var(--np-6b6b6b); text-decoration: line-through; text-decoration-color: var(--np-3ecf72); text-decoration-thickness: 2px; animation: priceWas 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes couponSnip { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
+@keyframes couponTear {
+    0% { transform: none; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+    22% { transform: rotate(-12deg); animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1); }
+    40% { opacity: 1; transform: translate(3px, 1px) rotate(9deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+    100% { opacity: 0; transform: translate(28px, 96px) rotate(58deg); }
+}
+@keyframes couponMend { 0% { opacity: 0; transform: translate(4px, -40px) rotate(-16deg); } 60% { opacity: 1; transform: translateY(2px) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes couponBit { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--r)); } }
+@keyframes priceWas { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+    .couponBody, .couponIcon, .couponBit, .priceWas { animation: none !important; }
+    .couponOn .couponBody { opacity: 0; }
+}
+
+/* /features/security/ "Your server runs code you didn't write": each step's caption slides in */
+.stepIn { animation: stepIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes stepIn { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .stepIn { animation: none; } }
