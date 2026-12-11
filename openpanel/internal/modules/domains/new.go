@@ -170,7 +170,8 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ipAddress := reqip.ClientIP(r)
 
 	args := []string{"domains-add", domainURL, currentUsername, "--docroot", docroot}
-	if skipContainers != "" {
+	// only the one flag the form has, anything else would be passed to domains-add as an option
+	if skipContainers == "--skip_containers" {
 		args = append(args, skipContainers)
 	}
 	args = append(args, onionFlags...)

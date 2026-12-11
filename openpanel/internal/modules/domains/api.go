@@ -309,7 +309,7 @@ func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	args := []string{"domains-add", domainURL, currentUsername, "--docroot", resolved}
-	if body.SkipContainers != "" {
+	if body.SkipContainers == "--skip_containers" {
 		args = append(args, body.SkipContainers)
 	}
 	if strings.HasSuffix(domainURL, ".onion") {

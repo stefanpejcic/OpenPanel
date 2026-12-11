@@ -339,6 +339,15 @@ On the Community edition the restore is refused before anything is created when 
 
 The backup holds the account's files, databases, configuration and Compose service definitions, but not container images. The containers are recreated with podman-compose, which pulls every image that isn't already in the account's rootless Podman image store, so the server needs internet access (or those images loaded into that user's image store first). After starting them, the restore checks that every container from the backup is running and reports each one that isn't, with the image it needs, as a warning. Once the image is available, start just that service with `cd /home/<USERNAME> && opencli podman <USERNAME> compose up -d <SERVICE>`.
 
+Backups are treated as untrusted input, so a restore only takes data from them, never instructions:
+
+- Panel database rows (`user.sql`, `plan.sql`, `sites.sql`, MCP tokens and passkeys) are read as plain values and inserted again with only the columns the table has. A file with any other SQL is refused. The username, server and plan always come from the restore, not from the archive.
+- Caddy files for the domains are generated again by `domains-add`. A custom SSL certificate is used only when its key matches, otherwise the domain goes back to AutoSSL. Suspended domains are suspended again with `domains-suspend`, and blocked IPs are rebuilt with `user-block_ip`.
+- DNS zones are restored without `$INCLUDE` and `$GENERATE` lines.
+- Email accounts, aliases, DKIM keys and FTP accounts are restored only for the domains the restore added. postfwd rate limits are recreated from the plan with `email-ratelimit`.
+- The system password from the archive is not restored, the account is locked like a new one. A subuid/subgid range that overlaps real users is not reused, the account keeps the range this server gave it.
+- Symlinks outside the home directory, device nodes, fifos and sockets are removed from the archive before anything is copied. Files owned by ids outside the account's ranges become the account's, setuid/setgid bits are removed from files, and file capabilities are not restored.
+
 `--reseller=<NAME>` restores the account for a reseller: it's refused when the reseller has reached their account or disk limit, when the plan from the backup doesn't exist or isn't assigned to the reseller, or together with `--force`. The restored account is owned by the reseller.
 
 <details>

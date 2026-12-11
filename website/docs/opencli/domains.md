@@ -572,7 +572,7 @@ Setup a custom SSL for a domain:
 opencli domains-ssl <DOMAIN_NAME> custom <CERT_PATH> <KEY_PATH>
 ```
 
-Both paths must be regular files inside `/var/www/html/` (symlinks and `..` are refused), the certificate must not be expired and the key must be a valid private key.
+Both paths must be regular files inside `/var/www/html/` (symlinks and `..` are refused), the certificate must not be expired, the key must be a valid private key and it has to belong to the certificate. The key is stored with `0600` permissions.
 
 <details>
   <summary>Example output</summary>
@@ -581,6 +581,18 @@ Both paths must be regular files inside `/var/www/html/` (symlinks and `..` are 
 # opencli domains-ssl example.com custom /var/www/html/fullchain.pem /var/www/html/key.pem
 Adding custom certificate..
 Updated example.com to use custom SSL.
+```
+</details>
+
+When the key belongs to a different certificate nothing is changed:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-ssl example.com custom /var/www/html/fullchain.pem /var/www/html/other.key
+Adding custom certificate..
+Error: /var/www/html/other.key does not match the certificate /var/www/html/fullchain.pem!
 ```
 </details>
 
