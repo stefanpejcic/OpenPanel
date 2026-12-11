@@ -21,8 +21,8 @@ No, and there are no plans to. Everything CloudLinux adds to a cPanel or Plesk s
 
 | CloudLinux | OpenPanel | Notes |
 |---|---|---|
-| **LVE: CPU (SPEED)** | Plan **CPU** limit | Applied to all of the user's containers together |
-| **LVE: memory (PMEM)** | Plan **RAM** limit | Hard limit, no swap |
+| **LVE: CPU (SPEED)** | Plan **CPU** limit | Applied to all of the user's containers together; if you allow it, users split it per service themselves |
+| **LVE: memory (PMEM)** | Plan **RAM** limit | Hard limit, no swap; users can split it per service if allowed |
 | **LVE: processes (NPROC)** | **TasksMax**, derived from plan RAM | Overridable per user, plus a PIDs limit per container |
 | **LVE: entry processes (EP)** | PIDs limit per container | No separate limit on concurrent requests |
 | **LVE: IO and IOPS** | **IO weight**, derived from plan CPU | A share of the disk, not a hard KB/s or IOPS cap |
@@ -48,7 +48,7 @@ The limits come from the user's [hosting plan](/docs/admin/plans/hosting_plans/)
 - **Memory**: the plan's RAM value is a hard limit for the whole account. Swap is turned off for users, so a container that reaches the limit is restarted instead of slowing down the disk for everyone.
 - **Unlimited plans** (`0`) still get a safety ceiling: CPU is capped at all cores but two (at least half of the cores), and memory at 90% of the server's RAM, so one account can't take the whole server.
 
-Inside those limits, users can give each of their services its own CPU and memory limit from [Containers](/docs/panel/containers/containers/#editing-resources).
+Inside those limits, users can give each of their services its own CPU, memory and PIDs limit from [Containers](/docs/panel/containers/containers/#editing-resources), for example more memory for MySQL and less for Redis. They can do this only if you allow it: the Containers page is an Enterprise feature that you turn on per plan in the [Feature Manager](/docs/admin/plans/feature-manager/). Without it, the services keep their default limits and the plan's limits still apply to the account as a whole.
 
 ### Processes (NPROC)
 
