@@ -143,9 +143,9 @@ Click an action, pick a value if it asks for one, confirm it, and it runs on the
 
 To add a new domain:
 
-1. Click the **"New Domain"** button.
-2. Enter the domain name.
-3. Click **"Add Domain"** to save.
+1. Click the **New domain** button.
+2. Enter the **Domain**. The **Document root (folder)** is filled in for you and can be changed only when the docroot feature is enabled on your plan.
+3. Click **Add domain** to save. The progress is shown while the domain is added, click **Show details** to see the log, or **Retry** if it fails.
 
 Unlike other panels, OpenPanel treats all domains equally. From this single interface, you can add **primary domains**, **addon domains**, or **subdomains**.
 
@@ -158,8 +158,8 @@ Once added, the system will automatically attempt to issue a free [Let’s Encry
 
 To delete a domain:
 
-1. Click the **"Delete"** option from the domain's dropdown menu.
-2. A confirmation page will appear. Click **"Delete Domain"** to proceed.
+1. Click the **Delete** option from the domain's dropdown menu.
+2. A confirmation page will appear. Click **Delete domain** to proceed.
 
 ![Delete domain confirmation page with the Delete Domain button](/img/openpanel-screenshots/domains/delete-form.png#gh-light-mode-only)
 ![Delete domain confirmation page with the Delete Domain button](/img/openpanel-screenshots/domains/delete-form_dark.png#gh-dark-mode-only)
@@ -171,11 +171,11 @@ Deleting a domain will **permanently remove** the following:
 
 1. Web server configuration for the domain, including its redirect, WAF and Cloudflare-only settings
 2. DNS zone with all its records
-3. SSL certificate
+3. SSL certificate, which is revoked
 4. Access logs and WAF logs
 5. Email accounts on the domain, the messages stay on disk
 
-Files in the domain's document root are kept.
+Files in the domain's document root are kept, and so are FTP accounts with a path under it.
 
 ## Redirects
 
@@ -183,17 +183,17 @@ Files in the domain's document root are kept.
 
 To create a redirect:
 
-1. Click the **"Create Redirect"** button next to the domain.
+1. Turn on the **Redirect** column from **Show columns** and click **Create redirect** next to the domain.
 2. Enter the full URL (must start with `http://` or `https://`).
-3. Click **"Save"** to apply or **"Cancel"** to discard.
+3. Click **Save** to apply or **Cancel** to discard.
 
 ### Edit Redirect
 
-Click the **pencil icon** next to an existing redirect URL to modify it.
+Click the pencil icon (**Edit**) next to an existing redirect URL to modify it.
 
 ### Delete Redirect
 
-Click the **cross icon** next to the redirect URL to remove it.
+Click the cross icon next to the redirect URL to remove it.
 
 ## Edit VirtualHosts File
 
@@ -207,8 +207,8 @@ The **VirtualHosts** file defines the configuration for the domain within Nginx 
 
 To edit this file:
 
-1. Click **"Edit VirtualHosts"** from the domain’s dropdown menu.
+1. Click **Edit VirtualHosts** from the domain’s dropdown menu.
 2. A new page will open with the Vhost file content.
-3. Make your changes and click **"Save Changes"**.
+3. Make your changes and click **Save changes**. If the editor spots unclosed tags, braces or quotes, it lists them under *Potential syntax issues were found:* and asks whether to save anyway.
 
-Once saved, OpenPanel will automatically restart the webserver to apply changes.
+Once saved, OpenPanel will automatically restart the webserver to apply changes. If the webserver reports an error, the change is rolled back.

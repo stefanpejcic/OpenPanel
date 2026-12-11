@@ -10,20 +10,20 @@ sidebar_position: 3
 
 The DNS Zone Editor enables you to manage and edit Domain Name System (DNS) zone files, which are essential for mapping domain names to IP addresses and handling various DNS records such as A, CNAME, MX, and TXT records.
 
-On the main _DNS Zone Editor_ page, you can choose a domain name to view and modify its records.
+On the main **DNS zone editor** page (**Domains > DNS zone editor**), a **DNS summary** shows your zones, records and record types and your nameservers with a copy button. Click **Edit zone** next to a domain to view and modify its records.
 
 ## Edit record
 
-To modify an existing record, click on the 'Edit' button next to it. This will make the row editable, allowing you to save changes by clicking the 'Save' button or discard them by selecting the 'Cancel' button.
+To modify an existing record, click on the **Edit** button next to it. This will make the row editable, allowing you to save changes by clicking the **Save** button or discard them by selecting the **Cancel** button.
 
-Records of a type your administrator hasn't [allowed](/docs/admin/settings/openpanel/#dns-record-types) have no 'Edit' button. They keep working and you can still delete them.
+Records of a type your administrator hasn't [allowed](/docs/admin/settings/openpanel/#dns-record-types) have no **Edit** button. They keep working and you can still delete them.
 
 ![A DNS record row in edit mode with editable fields and the Save and Cancel buttons](/img/openpanel-screenshots/domains/dns_sections-edit.png#gh-light-mode-only)
 ![A DNS record row in edit mode with editable fields and the Save and Cancel buttons](/img/openpanel-screenshots/domains/dns_sections-edit_dark.png#gh-dark-mode-only)
 
 ## Create record
 
-To create a new DNS record, click on the 'New Record' button.
+To create a new DNS record, click on the **New record** button.
 
 This will add a new row at the top of the table where you can enter the record.
 
@@ -41,11 +41,13 @@ The _Type_ list shows the record types your server administrator allows, set in 
 | `URI` | `10 1 https://example.com/` | |
 | `DMARC` | Filled in for you | Pick a policy and an optional email for reports. It's saved as a `TXT` record on `_dmarc`, and a name can only have one. |
 
+For a `TLSA` record, click **Generate from existing SSL cert** to fill in the hash of the domain's current certificate. Let's Encrypt certificates are renewed with a new key, so the record goes stale after the next renewal: click **Regenerate** then, or whenever you replace a custom certificate.
+
 A record the DNS server can't load is refused with the reason, and the zone stays as it was.
 
 ## Delete record
 
-To remove an existing DNS record, click the delete button next to it. The button text will change to 'Confirm', and on the second click, it will permanently delete the record.
+To remove an existing DNS record, click the **Delete** button next to it. The button text will change to **Confirm**, and on the second click, it will permanently delete the record.
 
 ![Delete button of a DNS record turned into a Confirm button after the first click](/img/openpanel-screenshots/domains/dns_sections-delete.png#gh-light-mode-only)
 ![Delete button of a DNS record turned into a Confirm button after the first click](/img/openpanel-screenshots/domains/dns_sections-delete_dark.png#gh-dark-mode-only)
@@ -67,21 +69,21 @@ All selected records are changed in one edit of the zone file, then the zone is 
 Click an action, confirm it, and it runs on the selected records one after another. When it's done the page reloads with a notice listing the records it worked for, or which ones failed and why.
 
 ## Export Zone
-To export a DNS zone, click on the 'Export Zone' button. The zone file will be downloaded immediately.
+To export a DNS zone, open the **More actions** menu (⋮) next to **New record** and click **Export zone**. The zone file will be downloaded immediately.
 
 ![DNS Zone Editor menu with the Edit DNS File, Export Zone and Reset options](/img/openpanel-screenshots/domains/dns_sections-toolbar.png#gh-light-mode-only)
 ![DNS Zone Editor menu with the Edit DNS File, Export Zone and Reset options](/img/openpanel-screenshots/domains/dns_sections-toolbar_dark.png#gh-dark-mode-only)
 
 ## Reset Zone
 
-Resetting the zone will delete all existing records and create a default DNS zone, as if the domain had just been added again.
+Click **Reset Zone** in the **More actions** menu and confirm with **Reset Zone**. Resetting the zone will delete all existing records and create a default DNS zone, as if the domain had just been added again.
 
 ![Reset Zone panel asking for confirmation before the DNS zone is restored to its default records](/img/openpanel-screenshots/domains/dns_sections-reset.png#gh-light-mode-only)
 ![Reset Zone panel asking for confirmation before the DNS zone is restored to its default records](/img/openpanel-screenshots/domains/dns_sections-reset_dark.png#gh-dark-mode-only)
 
 ## Advanced Editor
 
-The Advanced Editor allows direct editing of the DNS zone file, including adding custom records or comments. It can also be used to import a DNS zone by pasting content from another server.
+The Advanced Editor (**Edit DNS file** in the **More actions** menu) allows direct editing of the DNS zone file, including adding custom records or comments. It can also be used to import a DNS zone by pasting content from another server. **Edit as table** goes back to the records table, and **Download file** downloads the zone file.
 
 ![Advanced Editor showing the DNS zone file of the domain for direct editing](/img/openpanel-screenshots/domains/dns_editor-editor.png#gh-light-mode-only)
 ![Advanced Editor showing the DNS zone file of the domain for direct editing](/img/openpanel-screenshots/domains/dns_editor-editor_dark.png#gh-dark-mode-only)

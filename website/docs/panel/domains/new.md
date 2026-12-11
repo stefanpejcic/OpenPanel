@@ -9,7 +9,7 @@ To add a new domain, simply enter the domain name and click **Add domain**:
 ![New Domain form with the domain name and document root fields](/img/openpanel-screenshots/domains/new-form.png#gh-light-mode-only)
 ![New Domain form with the domain name and document root fields](/img/openpanel-screenshots/domains/new-form_dark.png#gh-dark-mode-only)
 
-Optionally, you can specify a custom **Document root** - folder where website files will be stored.
+Optionally, you can specify a custom **Document root (folder)** - the folder where website files will be stored. It can be changed only when the docroot feature is enabled on your plan.
 
 While the domain is being added, the **Add domain** button shows *Adding...* and a notice asks you to wait. When it's done you see *Domain name &lt;domain&gt; added successfully.* and the form is cleared for the next domain.
 
