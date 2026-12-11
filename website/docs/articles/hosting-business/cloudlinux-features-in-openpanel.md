@@ -42,7 +42,7 @@ No, and there are no plans to. Everything CloudLinux adds to a cPanel or Plesk s
 
 CloudLinux puts every account in a Lightweight Virtual Environment (LVE) with limits on CPU, memory, processes and IO. OpenPanel does the same with a systemd slice per user, `user-<uid>.slice`: every container the user runs (web server, PHP, database, cache) is inside it, so the limits apply to the account as a whole, not to each service.
 
-The limits come from the user's [hosting plan](/docs/admin/plans/hosting_plans/) and are applied when the plan is assigned or re-applied with `opencli plan-apply`.
+The limits come from the user's [hosting plan](/docs/admin/plans/hosting_plans/) and are applied when the plan is assigned to the user.
 
 ### CPU and memory
 
