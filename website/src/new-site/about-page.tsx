@@ -271,7 +271,7 @@ export default function AboutPage() {
                 <Container>
                     <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-14 text-center flex flex-col items-center">
                         <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">Independent by choice</div>
-                        <p className={clsx(s.display, "mt-6 mb-0 max-w-[860px] text-[30px] landing-sm:text-[44px]")}>
+                        <p className={clsx(s.display, "mt-6 mb-0 max-w-none text-[30px] landing-sm:text-[44px]")}>
                             We will never charge per user or per website.
                         </p>
                         <p className="mt-6 mb-0 max-w-[640px] text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
