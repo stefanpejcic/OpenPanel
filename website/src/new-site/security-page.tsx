@@ -1436,60 +1436,154 @@ const ExposureWindow = () => (
     </section>
 );
 
-// EOL PHP built from source with security backports: per-version counts from the php-fpm images' status.json (plugins/vulnfeed-data.js)
-type PhpVersion = { v: string; php: string; count: number; last: string };
-const PHP_HOW = "https://github.com/stefanpejcic/php-fpm#security-patches-for-eol-php";
-const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+// Every PHP branch we ship on a timeline: php.net's support (api.openpanel.com/php-versions) and, for the EOL ones, the security
+// fixes we backport (status.json of the php-fpm images). Both are read at build time by plugins/vulnfeed-data.js.
+type PhpBranch = { v: string; php: string; count: number; release: string; active: string; eol: string };
+type PhpData = { total: number; today: string; branches?: PhpBranch[] };
+const fmtMonth = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+const PHP_ROW = "grid grid-cols-[minmax(0,1fr)_auto] landing-md:grid-cols-[110px_minmax(0,1fr)_250px] gap-x-6 gap-y-2.5 items-center";
+const PHP_SWATCH: [string, string][] = [
+    ["bg-[color:var(--np-a1a1a1)]", "php.net: active support"],
+    ["bg-[color:var(--np-4a4a4a)]", "php.net: security fixes only"],
+    ["bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.45)_0_2px,transparent_2px_6px)]", "End of life, no fixes from php.net"],
+    ["bg-[color:var(--np-3ecf72)]", "Security fixes backported by OpenPanel"],
+];
+
+const PhpLegend = () => (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-[color:var(--np-8a8a8a)]">
+        {PHP_SWATCH.map(([c, t]) => (
+            <span key={t} className="inline-flex items-center gap-2">
+                <span className={clsx("inline-block h-[8px] w-5 rounded-full", c)} />
+                {t}
+            </span>
+        ))}
+        <span className="inline-flex items-center gap-2">
+            <span className="inline-block h-3 w-px bg-[color:var(--np-ededed)] opacity-60" />
+            Today
+        </span>
+    </div>
+);
 
 const HardenedPhp = () => {
-    const php = (usePluginData("vulnfeed-data", undefined, { failfast: false }) as { php?: { versions: PhpVersion[]; total: number } } | undefined)?.php;
-    if (!php?.versions.length) return null;
-    const first = php.versions[0].v;
-    const last = php.versions[php.versions.length - 1].v;
+    const php = (usePluginData("vulnfeed-data", undefined, { failfast: false }) as { php?: PhpData } | undefined)?.php;
+    const branches = php?.branches || [];
+    const legendRef = useRef<HTMLDivElement>(null);
+    const [legendH, setLegendH] = useState(52);
+    useEffect(() => {
+        const el = legendRef.current;
+        if (!el) return;
+        const ro = new ResizeObserver(() => setLegendH(el.offsetHeight));
+        ro.observe(el);
+        return () => ro.disconnect();
+    }, [branches.length]);
+    if (!php || !branches.length) return null;
+    const patched = branches.filter((b) => b.count > 0);
+    const today = php.today;
+    const y0 = Number(branches[0].release.slice(0, 4));
+    const y1 = Number(branches.reduce((a, b) => (b.eol > a ? b.eol : a), today).slice(0, 4)) + 1;
+    const t0 = Date.UTC(y0, 0, 1);
+    const t1 = Date.UTC(y1, 0, 1);
+    const pct = (iso: string) => Math.min(100, Math.max(0, ((Date.parse(iso) - t0) / (t1 - t0)) * 100));
+    const seg = (from: string, to: string) => ({ left: `${pct(from)}%`, width: `${Math.max(0, pct(to) - pct(from))}%` });
+    const years = Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i).filter((y) => (y - y0) % 2 === 0);
     return (
-        <section className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">
-            <Container className="landing-lg:grid landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] landing-lg:gap-16 landing-lg:items-start">
-                <div>
-                    <SectionTitle className="!text-[34px] landing-sm:!text-[44px] max-w-[560px]">Old PHP, still patched</SectionTitle>
-                    <p className="mt-5 mb-0 max-w-[560px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
-                        PHP {first} to {last} no longer get updates from php.net, but plenty of sites still need them. OpenPanel builds these versions from source on
-                        Debian 13, so OpenSSL, curl and libxml2 get security updates, and backports the fixes released for the supported PHP branches.
-                    </p>
-                    <ul className="mt-6 mb-0 pl-0 list-none grid gap-2.5 text-[14.5px] text-[color:var(--np-d4d4d4)]">
-                        {[
-                            `${php.total} PHP security advisories backported`,
-                            "Rebuilt every night, tested on amd64 and arm64",
-                            "Updated automatically, nothing to do on your server",
-                        ].map((t) => (
-                            <li key={t} className="flex items-start gap-2.5">
-                                <Ico d={I.check} size={16} className="mt-[3px] shrink-0 text-[color:var(--np-3ecf72)]" />
-                                {t}
-                            </li>
-                        ))}
-                    </ul>
-                    <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
-                        <Link to="/security/vulnerabilities/#php-backports" className="inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
-                            Every patched CVE <Ico d={I.right} size={14} />
-                        </Link>
-                        <a href={PHP_HOW} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-a1a1a1)] !no-underline hover:underline">
-                            How the images are built <Ico d={I.right} size={14} />
-                        </a>
-                    </div>
+        <section id="php" className="py-24 landing-lg:py-32 scroll-mt-[69px] border-0 border-t border-solid border-[color:var(--np-111)]">
+            <Container>
+                <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+                    <SectionTitle className="!text-[34px] landing-sm:!text-[44px] max-w-[820px]">
+                        {patched.length ? (
+                            <>
+                                PHP {patched[0].v} to {patched[patched.length - 1].v}, still getting security fixes
+                            </>
+                        ) : (
+                            "Every PHP version, kept up to date"
+                        )}
+                    </SectionTitle>
+                    <Link
+                        to="/security/vulnerabilities/#php-backports"
+                        className="inline-flex shrink-0 items-center gap-1 pb-1.5 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline"
+                    >
+                        Every patched CVE <Ico d={I.right} size={14} />
+                    </Link>
                 </div>
-                <div className="mt-10 landing-lg:mt-0 rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden">
-                    <div className="grid grid-cols-[minmax(0,1fr)_110px_120px] landing-sm:grid-cols-[minmax(0,1fr)_150px_150px] px-5 py-3 bg-[color:var(--np-0a0a0a)] text-[12px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">
-                        <span>PHP</span>
-                        <span className="text-right">Fixes backported</span>
-                        <span className="text-right">Latest fix</span>
-                    </div>
-                    {php.versions.map((v) => (
-                        <div key={v.v} className="grid grid-cols-[minmax(0,1fr)_110px_120px] landing-sm:grid-cols-[minmax(0,1fr)_150px_150px] items-center px-5 py-3 border-0 border-t border-solid border-[color:var(--np-161616)] text-[14px]">
-                            <span className="font-mono text-[13.5px] text-[color:var(--np-ededed)]">{v.php}</span>
-                            <span className="text-right text-[color:var(--np-3ecf72)]">{v.count}</span>
-                            <span className="text-right font-mono text-[12.5px] text-[color:var(--np-8a8a8a)]">{fmtDay(v.last)}</span>
+                <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                    When a PHP branch reaches end of life, php.net stops fixing it, and every vulnerability found later stays open on the sites that still run it.
+                    OpenPanel ships every branch from {branches[0].v} to {branches[branches.length - 1].v}: the supported ones get php.net's releases, the old ones are
+                    built from source on Debian 13 with {php.total} security fixes backported from the supported branches. All of them are rebuilt every night.
+                </p>
+
+                {/* the legend starts under the intro, follows the screen under the site header (68px + border) while the timeline
+                    scrolls by, and stops under the last row: it is sticky inside a track as tall as the timeline plus room for it
+                    above and below */}
+                <div className="relative mt-8">
+                    <div className="pointer-events-none absolute inset-0 z-10">
+                        <div ref={legendRef} className="pointer-events-auto sticky top-[69px] py-4 bg-[color:var(--np-000)] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                            <PhpLegend />
                         </div>
-                    ))}
+                    </div>
+                    <div style={{ paddingTop: legendH + 24, paddingBottom: legendH }}>
+                        {/* year axis, with today */}
+                        <div className={clsx(PHP_ROW, "hidden landing-md:grid pb-3")}>
+                            <span className="text-[12px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">Branch</span>
+                            <div className="relative h-5 text-[11.5px] font-mono text-[color:var(--np-6b6b6b)]">
+                                {years.map((y) => (
+                                    <span key={y} className="absolute top-0 -translate-x-1/2" style={{ left: `${pct(`${y}-01-01`)}%` }}>
+                                        {y}
+                                    </span>
+                                ))}
+                            </div>
+                            <span className="text-[12px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">Security fixes</span>
+                        </div>
+                        {branches.map((b) => {
+                            const eol = b.eol < today;
+                            return (
+                                <div key={b.v} className={clsx(PHP_ROW, "py-3.5 border-0 border-t border-solid border-[color:var(--np-161616)]")}>
+                                    <div>
+                                        <div className="text-[15px] text-[color:var(--np-ededed)]">PHP {b.v}</div>
+                                        <div className="mt-0.5 font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">{b.php}</div>
+                                    </div>
+                                    <div className="relative col-span-2 landing-md:col-span-1 order-last landing-md:order-none h-[10px]">
+                                        <span className="absolute inset-y-0 left-0 right-0 rounded-full bg-[color:var(--np-111)]" />
+                                        <span className="absolute inset-y-0 rounded-l-full bg-[color:var(--np-a1a1a1)]" style={seg(b.release, b.active)} />
+                                        <span className={clsx("absolute inset-y-0 bg-[color:var(--np-4a4a4a)]", !eol && "rounded-r-full")} style={seg(b.active, b.eol)} />
+                                        {eol && (
+                                            <span
+                                                className="absolute inset-y-0 bg-[repeating-linear-gradient(135deg,rgba(239,68,68,0.45)_0_2px,transparent_2px_6px)]"
+                                                style={seg(b.eol, today)}
+                                            />
+                                        )}
+                                        {eol && b.count > 0 && (
+                                            <span
+                                                className="absolute inset-y-0 rounded-r-full bg-[linear-gradient(to_right,var(--np-3ecf72),var(--np-3ecf72)_60%,transparent)]"
+                                                style={seg(today, `${y1}-01-01`)}
+                                            />
+                                        )}
+                                        <span aria-hidden="true" className="absolute -top-3 -bottom-3 w-px bg-[color:var(--np-ededed)] opacity-60" style={{ left: `${pct(today)}%` }} />
+                                    </div>
+                                    <div className="text-right landing-md:text-left">
+                                        {eol ? (
+                                            <>
+                                                <div className="inline-flex items-center gap-1.5 whitespace-nowrap text-[14px] text-[color:var(--np-d4d4d4)]">
+                                                    {b.count} backported by <Logo size={15} className="text-[color:var(--np-ededed)]" />
+                                                    <span className="text-[color:var(--np-ededed)]">OpenPanel</span>
+                                                </div>
+                                                <div className="mt-0.5 text-[12px] text-[color:var(--np-6b6b6b)]">php.net ended {fmtMonth(b.eol)}</div>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div className="text-[14px] text-[color:var(--np-d4d4d4)]">From php.net</div>
+                                                <div className="mt-0.5 text-[12px] text-[color:var(--np-6b6b6b)]">
+                                                    {b.active > today ? "active" : "security fixes"} until {fmtMonth(b.active > today ? b.active : b.eol)}
+                                                </div>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
+
             </Container>
         </section>
     );
@@ -1502,6 +1596,15 @@ const PROCESS: [string, string][] = [
     ["Tested before it ships", "The Playwright suites of both panels run against every beta and again against the release."],
     ["Private reports, public CVEs", "Vulnerabilities are reported privately on GitHub and CVEs are issued there."],
     ["Independent testing", "Freelance security researchers test OpenPanel all the time and report through the security policy."],
+];
+
+// how an update reaches the server; each line is what opencli update does (github.com/stefanpejcic/opencli, internal/commands/update)
+const UPDATE_STEPS: [string, string, string][] = [
+    [I.box, "Images from Docker Hub", "The panel and every service run from images on Docker Hub, built by public GitHub Actions workflows."],
+    [I.github, "Binaries from GitHub releases", "opencli and OpenAdmin are downloaded from public GitHub releases, built by the same public workflows."],
+    [I.lock, "Checked before install", "Each binary has to match the release's SHA256SUMS and start before it replaces the old one. If it doesn't, the previous version stays."],
+    [I.server, "Verified after the update", "The update checks that the panel is running the new version and notifies you if something is wrong."],
+    [I.gear, "Config changes tested first", "PHP configuration changes are validated after they're written, and the backup is restored if they don't pass."],
 ];
 
 const TABLE: [string, boolean, boolean][] = [
@@ -1606,7 +1709,7 @@ export default function SecurityPage() {
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
                 text={
                     <>
-                        Firewall, WAF, container isolation, real-time malware scanning, WordPress checks and login protection come with OpenPanel.
+                        Firewall, WAF, container isolation, real-time malware scanning, WordPress checks and security fixes for end-of-life PHP come with OpenPanel.
                         <br className="hidden landing-md:block" /> Nothing to buy separately, nothing to bolt on.
                     </>
                 }
@@ -1647,6 +1750,30 @@ export default function SecurityPage() {
                                 </Link>
                             }
                         />
+                    </div>
+                </Container>
+            </section>
+
+            {/* how updates reach the server */}
+            <section className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">
+                <Container>
+                    <SectionTitle className="!text-[34px] landing-sm:!text-[44px] max-w-[760px]">Secure by how it's updated, too</SectionTitle>
+                    <p className="mt-5 mb-12 max-w-[680px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        Every update comes from the same public places the code is built in, and is checked on your server before it replaces anything.
+                    </p>
+                    <div className="grid gap-3 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
+                        {/* the tiles of the homepage's "What a hosting business needs" grid, with an icon on top */}
+                        {UPDATE_STEPS.map(([icon, t, d]) => (
+                            <div key={t} className="flex flex-col justify-between gap-10 min-h-[240px] rounded-md bg-[color:var(--np-0a0a0a)] p-6">
+                                <span className="w-10 h-10 rounded-full border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-ededed)]">
+                                    <Ico d={icon} size={18} />
+                                </span>
+                                <div>
+                                    <h3 className={clsx(s.display, "m-0 font-normal text-[24px] leading-[1.15] text-[color:var(--np-ededed)]")}>{t}</h3>
+                                    <p className="mt-3 mb-0 text-[14px] leading-[22px] text-[color:var(--np-a1a1a1)]">{d}</p>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </Container>
             </section>

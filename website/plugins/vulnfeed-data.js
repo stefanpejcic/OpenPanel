@@ -11,8 +11,31 @@ const fs = require("fs");
 const path = require("path");
 
 const PHP_STATUS = "https://raw.githubusercontent.com/stefanpejcic/php-fpm/main/status.json";
+// release, end of active support and end of life of each PHP branch; api.openpanel.com doesn't list the oldest ones
+const PHP_VERSIONS_API = "https://api.openpanel.com/php-versions/";
+const PHP_DATES_FALLBACK = {
+    "5.6": ["2014-08-28", "2017-01-19", "2018-12-31"],
+    "7.0": ["2015-12-03", "2018-01-04", "2019-01-10"],
+    "7.1": ["2016-12-01", "2018-12-01", "2019-12-01"],
+};
 
-// { versions: [{ v, php, count, last }], advisories: [{ id, cve, versions, since }] }, null when status.json can't be read
+async function phpDates() {
+    const out = {};
+    for (const [v, [release, active, eol]] of Object.entries(PHP_DATES_FALLBACK)) out[v] = { release, active, eol };
+    try {
+        const res = await fetch(PHP_VERSIONS_API, { signal: AbortSignal.timeout(10000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        for (const r of Object.values((await res.json()).data || {})) {
+            if (r.releaseDate && r.eolDate) out[r.name] = { release: r.releaseDate, active: r.activeSupportEndDate || r.eolDate, eol: r.eolDate };
+        }
+    } catch (err) {
+        console.warn(`[vulnfeed-data] ${PHP_VERSIONS_API}: ${err.message}, PHP support dates only for the oldest branches`);
+    }
+    return out;
+}
+
+// { versions: [{ v, php, count, last }] (the patched ones), advisories: [{ id, cve, versions, since }],
+//   branches: [{ v, php, count, release, active, eol }] (every version we ship, with php.net's support dates) }, null when status.json can't be read
 async function phpBackports() {
     try {
         const res = await fetch(PHP_STATUS, { signal: AbortSignal.timeout(10000) });
@@ -39,7 +62,11 @@ async function phpBackports() {
         const advisories = [...byId.values()].sort(
             (a, b) => b.since.localeCompare(a.since) || Number(!!b.cve) - Number(!!a.cve) || cveKey(b.cve)[0] - cveKey(a.cve)[0] || cveKey(b.cve)[1] - cveKey(a.cve)[1] || a.id.localeCompare(b.id)
         );
-        return { versions, advisories };
+        const dates = await phpDates();
+        const branches = order
+            .filter((v) => dates[v])
+            .map((v) => ({ v, php: status[v].php || v, count: (status[v].backports || []).length, ...dates[v] }));
+        return { versions, advisories, branches };
     } catch (err) {
         console.warn(`[vulnfeed-data] ${PHP_STATUS}: ${err.message}, no PHP backports table`);
         return null;
@@ -90,7 +117,7 @@ module.exports = function vulnfeedData(context) {
                     critical: images.reduce((a, i) => a + (i.critical || 0), 0),
                 };
             }
-            if (php) global.php = { versions: php.versions, total: php.advisories.length };
+            if (php) global.php = { versions: php.versions, total: php.advisories.length, branches: php.branches, today: new Date().toISOString().slice(0, 10) };
             actions.setGlobalData(global);
 
             const data = await actions.createData("vulnfeed.json", JSON.stringify(content));
