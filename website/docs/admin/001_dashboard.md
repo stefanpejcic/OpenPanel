@@ -43,7 +43,7 @@ After logging in, OpenAdmin opens an onboarding guide (`/onboarding`) until it's
 2. **Server configuration** – recommended settings to review before going live: modules, a custom domain for panel access, SMTP and notifications, and update preferences. Each card opens its settings page.
 3. **Users and plans** – the default PHP version and web server, hosting plans and their features, and the first user account (or importing accounts from a backup on Enterprise).
 
-**Skip for now** opens the dashboard and shows the guide again at the next login. **Dismiss completely** hides it for good, and **Skip to dashboard** at the top leaves the guide right away.
+**Skip for now** opens the dashboard and shows the guide again at the next login. **Dismiss and don't show this again** on the first screen, or **Got it, take me to the dashboard** after the last step, hides it for good. **Skip to dashboard** at the top leaves the guide right away.
 
 ## Customize the dashboard
 
