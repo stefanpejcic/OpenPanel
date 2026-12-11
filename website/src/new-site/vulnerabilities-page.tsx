@@ -266,7 +266,7 @@ const Images = ({ data }: { data: Data }) => {
                     value={tier}
                     onChange={setTier}
                     options={[
-                        ["system", `OpenPanel services (${n("system")})`],
+                        ["system", `System services (${n("system")})`],
                         ["user", `User services (${n("user")})`],
                         ["mail", `Mail server (${n("mail")})`],
                         ["apps", `One-click apps (${n("apps")})`],
