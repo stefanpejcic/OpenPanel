@@ -1252,7 +1252,10 @@ setup_logrotate() { /usr/local/bin/opencli server-logrotate; }
 
 setup_log_dirs() {
     local log_dir="/var/log/openpanel"
-    install -d -m 755 "$log_dir" "$log_dir/user" "$log_dir/admin"
+    install -d -m 755 "$log_dir" "$log_dir/user"
+    # admin logs, domlogs/waf logs of every domain and accounts' activity logs are read only by root
+    install -d -m 750 "$log_dir/admin" /var/log/caddy
+    install -d -m 700 "${ETC_DIR}openpanel/core/users"
 }
 
 # zswap for accounts needs the kernel's per-cgroup writeback switch and systemd 256+ for MemoryZSwapWriteback, without them accounts stay on MemorySwapMax=0

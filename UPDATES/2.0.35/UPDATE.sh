@@ -208,3 +208,14 @@ PYEOF
 else
     echo "python3 not found, run opencli files-fix_permissions <USERNAME> for each account to close docker-data to other accounts."
 fi
+
+# servers installed before the installer set these to 600 had them readable by every local user: the panel database password, admin password hashes and TOTP secrets, the license key and mail password hashes
+for f in /etc/openpanel/mysql/host_my.cnf /etc/openpanel/mysql/container_my.cnf /etc/openpanel/openadmin/users.db /etc/openpanel/openpanel/conf/openpanel.config; do
+    [ -f "$f" ] && [ ! -L "$f" ] && chmod 600 "$f"
+done
+DMS_CFG=/usr/local/mail/openmail/docker-data/dms/config
+[ -d "$DMS_CFG" ] && find "$DMS_CFG" -maxdepth 1 -type f \( -name 'postfix-*.cf' -o -name 'dovecot-*.cf' \) -exec chmod 600 {} +
+# domlogs, waf logs and stats of every domain, the admin panel's access log and each account's activity log, only root reads them
+[ -d /var/log/caddy ] && chmod 750 /var/log/caddy
+[ -d /var/log/openpanel/admin ] && chmod 750 /var/log/openpanel/admin
+[ -d /etc/openpanel/openpanel/core/users ] && chmod 700 /etc/openpanel/openpanel/core/users
