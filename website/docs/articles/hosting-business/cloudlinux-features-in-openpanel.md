@@ -11,6 +11,12 @@ This page maps each CloudLinux feature to what OpenPanel does instead, and says 
 
 ---
 
+## Will OpenPanel support CloudLinux?
+
+No, and there are no plans to. Everything CloudLinux adds to a cPanel or Plesk server, per-account limits, isolation, PHP versions with security patches, database limits and malware protection, is already part of OpenPanel, on every server and at no extra cost. Running CloudLinux under it would mean paying for a second license to get what the panel already does.
+
+---
+
 ## Quick comparison
 
 | CloudLinux | OpenPanel | Notes |
