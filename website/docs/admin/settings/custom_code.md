@@ -4,7 +4,7 @@ sidebar_position: 10
 
 # Custom code
 
-The Custom Code section, accessible via OpenAdmin > Settings > Custom Code, allows you to inject and manage custom code that extends or modifies the behavior and appearance of the OpenPanel UI.
+The Custom Code section, accessible via **Settings > Custom code**, allows you to inject and manage custom code that extends or modifies the behavior and appearance of the OpenPanel UI.
 
 :::info
 Custom CSS, Custom JS, Code in Header, Code in Footer, Custom Section, and Welcome Email below require an active **Enterprise** license (and a non-reseller account) to edit. The remaining options on this page (After Update, Before Startup) are available on all license types.
@@ -149,7 +149,7 @@ Example:
 
 ## Welcome email
 
-HTML message that is placed straight into a new mailbox when the user ticks **Send a welcome email with instructions to set up a mail client** on *OpenPanel > Emails > New*. It is saved into the inbox on the server with `doveadm`, so it is never sent over the internet and doesn't go to any external address.
+HTML message that is placed straight into a new mailbox when the user ticks **Send a welcome email with instructions to set up a mail client** on the **Create an email** page in OpenPanel (**Email > Accounts > New email**). It is saved into the inbox on the server with `doveadm`, so it is never sent over the internet and doesn't go to any external address.
 
 Click **Restore default** to load the [default template](https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main/openpanel/custom_code/welcome.html) into the editor, then click Save.
 

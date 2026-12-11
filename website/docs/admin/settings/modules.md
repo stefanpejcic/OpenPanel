@@ -53,7 +53,7 @@ Customize email notifications:
 The **`account`** module is required for users to change their email, password or username.
 
 When enabled:
-* Users can change their email, password and username through the OpenPanel UI at: [**Account > Login Details**](/docs/panel/account/).
+* Users can change their email, password and username through the OpenPanel UI at: [**Account > Login details**](/docs/panel/account/).
 
 When disabled:
 * Users can not change their passwords from OpenPanel UI, only from 'Password Reset' on login form, if this option is enabled.
@@ -68,10 +68,10 @@ Customize password and username changes:
 The **`sessions`** module allows users to view and manage their active sessions.
 
 When enabled:
-* Users can view all their active sessions, logs and terminate any session through the OpenPanel UI at: [**Security > Active Sessions**](/docs/panel/security/active_sessions/).
+* Users can view all their active sessions, logs and terminate any session through the OpenPanel UI at: [**Security > Active sessions**](/docs/panel/security/active_sessions/).
 
 When disabled:
-* Users can not access the *Security > Active Sessions* page.
+* Users can not access the *Security > Active sessions* page.
 
 Customize sessions duration:
 * To **control session duration** edit 'Session duration' setting from [OpenAdmin > Settings > OpenPanel](/docs/admin/settings/openpanel/#login-sessions).
@@ -119,19 +119,19 @@ The **`varnish`** module allows users to control varnish caching for their domai
 
 When enabled:
 * Varnish server starts for user and proxies traffic back to their webserver. 
-* Users can access the [**Cache & Search > Varnish** page](/docs/panel/caching/varnish/).
+* Users can access the [**Cache & search > Varnish** page](/docs/panel/caching/varnish/).
 * Users can enable/disable Varnish service.
 * Users can enable/disable Varnish caching per domain.
 * Users can view logs for the Varnish service.
 
 When disabled:
-* Users do not have access to the *Cache & Search > Varnish* page.
+* Users do not have access to the *Cache & search > Varnish* page.
 * Varnish is used only if Administrator enabled it for user when creating the account. 
 
 Customize options:
-* To **enable/disable Varnish for all new users** use [*OpenAdmin > Settings > User Defaults* page and *Enable Varnish Proxy* option](/docs/admin/settings/defaults/).
+* To **enable/disable Varnish for all new users** use [*OpenAdmin > Settings > User defaults* page and *Enable Varnish Proxy* option](/docs/admin/settings/defaults/).
 * To **enable/disable Varnish for a single user** when creating their account use the [**Enable Varnish cache** option](/docs/articles/containers/how-to-set-nginx-apache-varnish-per-user-in-openpanel/).
-* To **change default CPU/RAM for service** use the [*OpenAdmin > Settings > User Defaults* page](/docs/admin/settings/defaults/).
+* To **change default CPU/RAM for service** use the [*OpenAdmin > Settings > User defaults* page](/docs/admin/settings/defaults/).
 * To **edit the default.vcl file for Varnish** use the [*OpenAdmin > Domains > VirtualHost Templates* page](/docs/admin/domains/vhost_templates/#varnish-template) or edit file: [`/etc/openpanel/varnish/default.vcl`](https://github.com/stefanpejcic/openpanel-configuration/blob/main/varnish/default.vcl).
 * To **purge Varnish cache** refer to [How-to Guides > Purging Varnish Cache](/docs/articles/websites/purge-varnish-cache-from-terminal/)
 
@@ -170,10 +170,10 @@ Customize options:
 The **`change_image`** module allows users to change the image tag used by a container.
 
 When enabled:
-* Users can access [**Containers > Software Versions**](/docs/panel/containers/change/) page to change images tag.
+* Users can access [**Containers > Software versions**](/docs/panel/containers/change/) page to change images tag.
 
 When disabled:
-* Users do not have access to the *Containers > Software Versions* page.
+* Users do not have access to the *Containers > Software versions* page.
 
 To choose which versions users run, see [How to Restrict Software Versions for Users](/docs/articles/containers/how-to-restrict-software-versions-for-users/).
 
@@ -183,10 +183,10 @@ To choose which versions users run, see [How to Restrict Software Versions for U
 The **`change_ws`** module allows users to switch the webserver used for their account.
 
 When enabled:
-* Users can access [**Web Server Config > Web Server Type**](/docs/panel/webserver/webserver_type/) page to switch webservers.
+* Users can access [**Web server config > Web server type**](/docs/panel/webserver/webserver_type/) page to switch webservers.
 
 When disabled:
-* Users do not have access to the *Web Server Config > Web Server Type* page.
+* Users do not have access to the *Web server config > Web server type* page.
 
 To keep the page but offer only some webservers, see [How to Disable Webservers for Users](/docs/articles/web-servers/how-to-disable-webservers-for-users/).
 
@@ -196,10 +196,10 @@ To keep the page but offer only some webservers, see [How to Disable Webservers 
 The **`change_db`** module allows users to switch between MySQL, MariaDB and Percona for their account.
 
 When enabled:
-* Users can access [**MySQL > Server Type**](/docs/panel/mysql/server_type/) page to switch between MySQL, MariaDB and Percona.
+* Users can access [**MySQL > Server type**](/docs/panel/mysql/server_type/) page to switch between MySQL, MariaDB and Percona.
 
 When disabled:
-* Users do not have access to the *MySQL > Server Type* page.
+* Users do not have access to the *MySQL > Server type* page.
 
 
 ## Fix permissions
@@ -207,10 +207,10 @@ When disabled:
 The **`fix_permissions`** module allows users to reset file/folder permissions.
 
 When enabled:
-* Users can access the [**Files > Fix Permissions** page](/docs/panel/files/fix_permissions/).
+* Users can access the [**Files > Fix permissions** page](/docs/panel/files/fix_permissions/).
 
 When disabled:
-* Users can not access the *Files > Fix Permissions* page.
+* Users can not access the *Files > Fix permissions* page.
 
 
 ## FTP
@@ -218,7 +218,7 @@ When disabled:
 The **`ftp`** module allows users to create and manage FTP sub-accounts.
 
 When enabled:
-* Users can access the [**Files > FTP Accounts** page](/docs/panel/files/FTP/) to manage FTP accounts.
+* Users can access the [**Files > FTP accounts** page](/docs/panel/files/FTP/) to manage FTP accounts.
 
 When disabled:
 * Users can not create and manage FTP accounts.
@@ -260,7 +260,7 @@ When disabled:
 * Users can not auto-login to webmail.
 
 Customize options:
-* To **set webmail domain or relay hosts** use the [*OpenAdmin > Emails > Email Settings* page](/docs/admin/emails/settings/).
+* To **set webmail domain or relay hosts** use the [*OpenAdmin > Emails > Settings* page](/docs/admin/emails/settings/).
 
 
 ## Email filters
@@ -325,10 +325,10 @@ When disabled:
 The **`email_default`** module allows users to create default (catch-all) email addresses.
 
 When enabled:
-* Users can access the [**Email > Catch-all Address** page](/docs/panel/emails/default_address/).
+* Users can access the [**Email > Catch-all address** page](/docs/panel/emails/default_address/).
 
 When disabled:
-* Users can not access the *Email > Catch-all Address* page.
+* Users can not access the *Email > Catch-all address* page.
 
 
 
@@ -350,21 +350,21 @@ The **`mysql`** module allows users to create and manage mysql databases.
 When enabled:
 * MySQL/MariaDB auto-starts when user accesses Databases section, opens phpMyAdmin or installs WordPress.
 * Users can access the [**MySQL > Databases** page](/docs/panel/mysql/databases/) to manage databases.
-* Users can access the [**MySQL > Databases > New Database** page](/docs/panel/mysql/new_db/) to create databases.
-* Users can access the [**MySQL > Databases > Database Wizard** page](/docs/panel/mysql/wizard/) to create database, user and assign privileges.
+* Users can access the [**MySQL > Databases > New database** page](/docs/panel/mysql/new_db/) to create databases.
+* Users can access the [**MySQL > Databases > Database wizard** page](/docs/panel/mysql/wizard/) to create database, user and assign privileges.
 * Users can access the [**MySQL > Users** page](/docs/panel/mysql/users/) to manage users.
-* Users can access the [**MySQL > Users > Create User** page](/docs/panel/mysql/new_user/) to create users.
-* Users can access the [**MySQL > Users > Change Password** page](/docs/panel/mysql/users/#change-user-password) to change password for a user.
-* Users can access the [**MySQL > Users > Assign User** page](/docs/panel/mysql/assign/) to assign all privileges to user over a database.
-* Users can access the [**MySQL > Users > Remove User** page](/docs/panel/mysql/remove/) to revoke all privileges to user over a database.
+* Users can access the [**MySQL > Users > Create user** page](/docs/panel/mysql/new_user/) to create users.
+* Users can access the [**MySQL > Users > Change password** page](/docs/panel/mysql/users/#change-user-password) to change password for a user.
+* Users can access the [**MySQL > Users > Assign user** page](/docs/panel/mysql/assign/) to assign all privileges to user over a database.
+* Users can access the [**MySQL > Users > Remove user** page](/docs/panel/mysql/remove/) to revoke all privileges to user over a database.
 
 When disabled:
 * Users do not have access to the *MySQL* section.
 
 Customize options:
-* To **set mysql or mariadb for all new users** use [*OpenAdmin > Settings > User Defaults* page and *MySQL type* option](/docs/admin/settings/defaults/).
+* To **set mysql or mariadb for all new users** use [*OpenAdmin > Settings > User defaults* page and *MySQL type* option](/docs/admin/settings/defaults/).
 * To **set mysql, percona or mariadb for a single user** when creating their account use the [**MySQL Type** option](/docs/articles/containers/how-to-set-mysql-mariadb-per-user-in-openpanel/).
-* To **change default CPU/RAM for service** use the [*OpenAdmin > Settings > User Defaults* page](/docs/admin/settings/defaults/).
+* To **change default CPU/RAM for service** use the [*OpenAdmin > Settings > User defaults* page](/docs/admin/settings/defaults/).
 * To **restrict access to system users** edit the [`mysql_restricted_usernames`](https://dev.openpanel.com/cli/config.html#mysql-restricted-usernames) setting.
 * To **restrict access to system databases** edit the [`mysql_restricted_databases`](https://dev.openpanel.com/cli/config.html#mysql-restricted-databases) setting.
 * To **increase the startup time allowed for waiting MySQL to initalize** increase [`mysql_startup_time`](https://dev.openpanel.com/cli/config.html#mysql-startup-time).
@@ -380,10 +380,10 @@ How-to guides:
 The **`mysql_root_password`** module allows users to change password for their MySQL root user from the user panel.
 
 When enabled:
-* Users can access the [**MySQL > Root Password** page](/docs/panel/mysql/root-password/) to change root user password.
+* Users can access the [**MySQL > Root password** page](/docs/panel/mysql/root-password/) to change root user password.
 
 When disabled:
-* Users do not have access to the *MySQL > Root Password* page.
+* Users do not have access to the *MySQL > Root password* page.
 
 
 
@@ -392,10 +392,10 @@ When disabled:
 The **`mysql_processlist`** module allows users to view the MySQL process list.
 
 When enabled:
-* Users can access the [**MySQL > Running Queries** page](/docs/panel/mysql/processlist/) to view all active processes.
+* Users can access the [**MySQL > Running queries** page](/docs/panel/mysql/processlist/) to view all active processes.
 
 When disabled:
-* Users do not have access to the *MySQL > Running Queries* page.
+* Users do not have access to the *MySQL > Running queries* page.
 
 
 ## Remote MySQL
@@ -405,7 +405,7 @@ The **`remote_mysql`** module allows users to enable/disable remote access to my
 When enabled:
 * Remote access is disabled by default.
 * Random port is allocated per user for their mysql instances.
-* Users can access the [**MySQL > Remote Access** page](/docs/panel/mysql/remote/) to enable/disable remote access.
+* Users can access the [**MySQL > Remote access** page](/docs/panel/mysql/remote/) to enable/disable remote access.
 * Users can connect to any database from remote location once the option is enabled.
 
 When disabled:
@@ -427,7 +427,7 @@ When disabled:
 * Users do not have access to the *phpMyAdmin* service.
 
 Customize options:
-* To **change CPU/RAM for phpMyAdmin service** or values: **php_max_execution_time, php_memory_limit, php_upload_limit** use [*OpenAdmin > Services > Service Limits](/docs/admin/services/limits/).
+* To **change CPU/RAM for phpMyAdmin service** or values: **php_max_execution_time, php_memory_limit, php_upload_limit** use [*OpenAdmin > Services > Service limits](/docs/admin/services/limits/).
 
 How-to guides:
 * To **import tables into a database** refer to [**the Documentation**](/docs/panel/mysql/phpmyadmin/#import-sql-files).
@@ -471,7 +471,7 @@ The **`mongodb`** module allows users to create and manage MongoDB databases.
 
 When enabled:
 * Users can access the [**MongoDB** section](/docs/panel/mongodb/databases/) to manage databases and users.
-* Users can view active queries on the [**MongoDB > Running Queries** page](/docs/panel/mongodb/processlist/).
+* Users can view active queries on the [**MongoDB > Running queries** page](/docs/panel/mongodb/processlist/).
 
 When disabled:
 * Users do not have access to the *MongoDB* section.
@@ -494,7 +494,7 @@ The **`postgresql`** module allows users to create and manage PostgreSQL databas
 
 When enabled:
 * Users can access the [**PostgreSQL** section](/docs/panel/postgresql/databases/) to manage databases and users.
-* Users can view active queries on the [**PostgreSQL > Running Queries** page](/docs/panel/postgresql/processlist/).
+* Users can view active queries on the [**PostgreSQL > Running queries** page](/docs/panel/postgresql/processlist/).
 
 When disabled:
 * Users do not have access to the *PostgreSQL* section.
@@ -506,7 +506,7 @@ The **`remote_postgresql`** module allows users to enable/disable remote access 
 When enabled:
 * Remote access is disabled by default.
 * Random port is allocated per user for their PostgreSQL instances.
-* Users can access the [**PostgreSQL > Remote Access** page](/docs/panel/postgresql/remote/) to enable/disable remote access.
+* Users can access the [**PostgreSQL > Remote access** page](/docs/panel/postgresql/remote/) to enable/disable remote access.
 * Users can connect to any database from remote location once the option is enabled.
 
 When disabled:
@@ -567,10 +567,10 @@ Customize options:
 The **`process_manager`** module allows users to view and terminate processes from all running services.
 
 When enabled:
-* Users can access the [**Processes & Services > Processes** page](/docs/panel/processes/process_manager/).
+* Users can access the [**Processes & services > Processes** page](/docs/panel/processes/process_manager/).
 
 When disabled:
-* Users can not access the *Processes & Services > Processes* page.
+* Users can not access the *Processes & services > Processes* page.
 
 Customize options:
 * None
@@ -610,10 +610,10 @@ Customize options:
 The **`login_history`** module allows users to view login history for their account.
 
 When enabled:
-* Users can access the [**Security > Login History** page](/docs/panel/security/login_history/).
+* Users can access the [**Security > Login history** page](/docs/panel/security/login_history/).
 
 When disabled:
-* Users can not access the *Security > Login History* page.
+* Users can not access the *Security > Login history* page.
 
 Customize options:
 * To **control number of logins stored per user** edit 'Login records to keep per user' setting from [OpenAdmin > Settings > OpenPanel](/docs/admin/settings/openpanel/#history).
@@ -624,11 +624,11 @@ Customize options:
 The **`twofa`** module allows users to enable 2 factor authentication for their account.
 
 When enabled:
-* Users can access the [**Security > Two-Factor Auth** page](/docs/panel/security/2fa).
+* Users can access the [**Security > Two-factor auth** page](/docs/panel/security/2fa).
 * 2FA is required on login page if account has enabled it.
 
 When disabled:
-* Users can not access the *Security > Two-Factor Auth* page nor manage 2FA.
+* Users can not access the *Security > Two-factor auth* page nor manage 2FA.
 
 Customize options:
 * To **enable 2FA widget** use [*OpenAdmin > Settings > OpenPanel* page and *Display 2FA widget* option](/docs/admin/settings/openpanel/).
@@ -652,10 +652,10 @@ When disabled:
 The **`activity`** module allows users to view their activity logs.
 
 When enabled:
-* Users can access the [**Security > Activity Log** page](/docs/panel/security/account_activity).
+* Users can access the [**Security > Activity log** page](/docs/panel/security/account_activity).
 
 When disabled:
-* Users can not access the *Security > Activity Log* page.
+* Users can not access the *Security > Activity log* page.
 
 Customize options:
 * To **edit activity log from terminal** open file: `/etc/openpanel/openpanel/core/users/{username}/activity.log`.
@@ -680,10 +680,10 @@ When disabled:
 The **`backup_wizard`** module allows users to generate and download a full account backup.
 
 When enabled:
-* Users can access the [**Backups > Backup Wizard** page](/docs/panel/backups/backup-wizard/) to generate and download a full backup of their account.
+* Users can access the [**Backups > Backup wizard** page](/docs/panel/backups/backup-wizard/) to generate and download a full backup of their account.
 
 When disabled:
-* Users can not access the *Backups > Backup Wizard* page.
+* Users can not access the *Backups > Backup wizard* page.
 
 
 
@@ -692,13 +692,13 @@ When disabled:
 The **`services`** module allows users to enable/disable services without the Docker module.
 
 When enabled:
-* Users can access the [**Processes & Services > Services** page](/docs/panel/processes/services/).
+* Users can access the [**Processes & services > Services** page](/docs/panel/processes/services/).
 * Users can enable/disable services.
 * Users can view current service status, resource usage (CPU%, Memory%, Disk I/O, PIDs..), container name (to be used to connect to service from other containers).
 * Users can view logs for services.
 
 When disabled:
-* Users do not have access to the *Processes & Services > Services* page.
+* Users do not have access to the *Processes & services > Services* page.
 
 To remove services from users' stacks, see [How to Limit Which Services Users Can Run](/docs/articles/containers/how-to-limit-services-for-users/).
 
@@ -708,39 +708,39 @@ To remove services from users' stacks, see [How to Limit Which Services Users Ca
 The **`memcached`** module allows users to enable/disable Memcached service.
 
 When enabled:
-* Users can access the [**Cache & Search > Memcached** page](/docs/panel/caching/Memcached/).
+* Users can access the [**Cache & search > Memcached** page](/docs/panel/caching/Memcached/).
 * Users can enable/disable Memcached service.
 * User can connect to the instance from other containers using: `memcached:11211`
 * Users can view logs for the Memcached service.
 
 When disabled:
-* Users do not have access to the *Cache & Search > Memcached* page.
+* Users do not have access to the *Cache & search > Memcached* page.
 
 ## Redis
 
 The **`redis`** module allows users to enable/disable Redis service.
 
 When enabled:
-* Users can access the [**Cache & Search > Redis** page](/docs/panel/caching/Redis/).
+* Users can access the [**Cache & search > Redis** page](/docs/panel/caching/Redis/).
 * Users can enable/disable Redis service.
 * User can connect to the instance from other containers using: `redis:6379`
 * Users can view logs for the Redis service.
 
 When disabled:
-* Users do not have access to the *Cache & Search > Redis* page.
+* Users do not have access to the *Cache & search > Redis* page.
 
 ## Valkey
 
 The **`valkey`** module allows users to enable/disable Valkey service.
 
 When enabled:
-* Users can access the [**Cache & Search > Valkey** page](/docs/panel/caching/valkey/).
+* Users can access the [**Cache & search > Valkey** page](/docs/panel/caching/valkey/).
 * Users can enable/disable Valkey service.
 * User can connect to the instance from other containers using: `valkey:6379`
 * Users can view logs for the Valkey service.
 
 When disabled:
-* Users do not have access to the *Cache & Search > Valkey* page.
+* Users do not have access to the *Cache & search > Valkey* page.
 
 
 ## ElasticSearch
@@ -748,13 +748,13 @@ When disabled:
 The **`elasticsearch`** module allows users to enable/disable ElasticSearch service.
 
 When enabled:
-* Users can access the [**Cache & Search > Elasticsearch** page](/docs/panel/caching/elasticsearch/).
+* Users can access the [**Cache & search > Elasticsearch** page](/docs/panel/caching/elasticsearch/).
 * Users can enable/disable ElasticSearch service.
 * User can connect to the instance from other containers using: `elasticsearch:9200`
 * Users can view logs for the ElasticSearch service.
 
 When disabled:
-* Users do not have access to the *Cache & Search > ElasticSearch* page.
+* Users do not have access to the *Cache & search > Elasticsearch* page.
 
 
 
@@ -763,13 +763,13 @@ When disabled:
 The **`opensearch`** module allows users to enable/disable OpenSearch service.
 
 When enabled:
-* Users can access the [**Cache & Search > OpenSearch** page](/docs/panel/caching/opensearch/).
+* Users can access the [**Cache & search > OpenSearch** page](/docs/panel/caching/opensearch/).
 * Users can enable/disable OpenSearch service.
 * User can connect to the instance from other containers using: `opensearch:9200`
 * Users can view logs for the OpenSearch service.
 
 When disabled:
-* Users do not have access to the *Cache & Search > OpenSearch* page.
+* Users do not have access to the *Cache & search > OpenSearch* page.
 
 
 ## Disk usage explorer
@@ -777,10 +777,10 @@ When disabled:
 The **`disk_usage`** module allows users to view disk usage per-directory.
 
 When enabled:
-* Users can access the [**Statistics > Disk Usage** page](/docs/panel/statistics/disk_usage/).
+* Users can access the [**Statistics > Disk usage** page](/docs/panel/statistics/disk_usage/).
 
 When disabled:
-* Users do not have access to the *Statistics > Disk Usage* page.
+* Users do not have access to the *Statistics > Disk usage* page.
 
 
 ## Inodes explorer
@@ -788,23 +788,23 @@ When disabled:
 The **`inodes`** module allows users to view inode usage per-directory.
 
 When enabled:
-* Users can access the [**Statistics > Inode Usage** page](/docs/panel/statistics/inodes_explorer/).
+* Users can access the [**Statistics > Inode usage** page](/docs/panel/statistics/inodes_explorer/).
 
 When disabled:
-* Users do not have access to the *Statistics > Inode Usage* page.
+* Users do not have access to the *Statistics > Inode usage* page.
 
 
 
 
 
 ## AutoInstaller
-The **`autoinstaller`** module allows users to open the *Install App* page. Each application on it (WordPress, Website Builder, Drupal, NodeJS, Python, etc.) is shown only when its own module is enabled.
+The **`autoinstaller`** module allows users to open the *Install app* page. Each application on it (WordPress, Website Builder, Drupal, NodeJS, Python, etc.) is shown only when its own module is enabled.
 
 When enabled:
-* Users can access the [**Websites > Install App** page](/docs/panel/applications/autoinstaller/).
+* Users can access the [**Websites > Install app** page](/docs/panel/applications/autoinstaller/).
 
 When disabled:
-* Users do not have access to the *Websites > Install App* page.
+* Users do not have access to the *Websites > Install app* page.
 
 
 ## Drupal
@@ -1063,13 +1063,13 @@ Customize options:
 The **`website_builder`** module allows users to create simple websites using the HTML Drag & Drop Website Builder.
 
 When enabled:
-* Users can access the [**Websites > Install App > Website Builder** page](/docs/panel/applications/builder/).
+* Users can access the [**Websites > Install app > Website Builder** page](/docs/panel/applications/builder/).
 * Users can [manage static websites using Site Manager](/docs/panel/applications/builder/#edit-website).
 * Website Builder is available on the Autoinstaller page.
 * Users can [create static websites using Auto Installer](/docs/panel/applications/builder/#create-a-website).
 
 When disabled:
-* Users can not access the *Websites > Website Builder* page.
+* Users can not access the *Websites > Install app > Website Builder* page.
 * Website Builder is not available in Autoinstaller.
 * Static websites can not be managed via Openpanel.
 
@@ -1090,15 +1090,15 @@ When disabled:
 The **`malware_scan`** module starts a ClamAV service and allows users to scan files.
 
 When enabled:
-* Users can access the [**Security > Malware Scanner** page](/docs/panel/security/malware-scanner/).
+* Users can access the [**Security > Malware scanner** page](/docs/panel/security/malware-scanner/).
 * ClamAV service is started on the server.
 
 When disabled:
-* Users can not access the *Security > Malware Scanner* page.
+* Users can not access the *Security > Malware scanner* page.
 * ClamAV service is not started on the server.
 
 Customize options:
-* To **customize the cpu/memory limits for the ClamAV service** refer to: [*OpenAdmin > Services > Service Limits*](/docs/admin/services/limits/).
+* To **customize the cpu/memory limits for the ClamAV service** refer to: [*OpenAdmin > Services > Service limits*](/docs/admin/services/limits/).
 
 ## ImunifyAV {#imunifyav}
 
@@ -1120,12 +1120,12 @@ The server's ImunifyAV license applies to every user, they can't add or manage a
 The **`filemanager`** module allows users to manage files and folders using the File Manager.
 
 When enabled:
-* Users can access the [**Files > File Manager** page](/docs/panel/files/).
+* Users can access the [**Files > File manager** page](/docs/panel/files/).
 * Users can access the [**Files > Download from URL** page](/docs/panel/files/wget/).
 * File Manager links are available on other pages: Domains, WP Manager, etc.
 
 When disabled:
-* Users can not access the *Files > File Manager* and *Files > Download from URL* pages.
+* Users can not access the *Files > File manager* and *Files > Download from URL* pages.
 * No links to manage files are shown on other pages.
 
 
@@ -1156,17 +1156,17 @@ When disabled:
 
 Customize options:
 * To **enable HSTS for a domain** refer to:  [*How-to Guides > How to Enable HSTS on a Domain in OpenPanel*](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/)
-* To **customize default pages** refer to: [*OpenAdmin > Domains > Domain Templates*](/docs/admin/domains/file_templates/)
+* To **customize default pages** refer to: [*OpenAdmin > Domains > Domain templates*](/docs/admin/domains/file_templates/)
 
 ## SSL
 
 The **`ssl`** module allows users to view SSL configuration for their domains and add custom certificates.
 
 When enabled:
-* Users can access the [**Domains > SSL Certificates** page](/docs/panel/domains/ssl/) to view SSL status and add custom certificates.
+* Users can access the [**Domains > SSL certificates** page](/docs/panel/domains/ssl/) to view SSL status and add custom certificates.
 
 When disabled:
-* Users can not access the *Domains > SSL* page.
+* Users can not access the *Domains > SSL certificates* page.
 
 
 ## Suspend domains
@@ -1182,17 +1182,17 @@ When disabled:
 * Users can not suspend/unsuspend domains.
 
 Customize options:
-* To **customize the suspended domain template** use:  [*OpenAdmin > Domains > Domain Templates*](/docs/admin/domains/file_templates/#suspended-website)
+* To **customize the suspended domain template** use:  [*OpenAdmin > Domains > Domain templates*](/docs/admin/domains/file_templates/#suspended-website)
 
 ## Raw access logs
 
 The **`domain_logs`** module allows users to view the raw access log for their domains.
 
 When enabled:
-* Users can access the [**Statistics > Access Logs** page](/docs/panel/statistics/logs/).
+* Users can access the [**Statistics > Access logs** page](/docs/panel/statistics/logs/).
 
 When disabled:
-* Users can not access the *Statistics > Access Logs* page.
+* Users can not access the *Statistics > Access logs* page.
 
 
 
@@ -1202,10 +1202,10 @@ The **`goaccess`** module runs GoAccess on a schedule to process raw domain logs
 
 When enabled:
 * The `domains-stats` cron job generates the reports every day at 02:30.
-* Users can access the [**Statistics > Visitor Statistics** page](/docs/panel/statistics/goaccess/).
+* Users can access the [**Statistics > Visitor statistics** page](/docs/panel/statistics/goaccess/).
 
 When disabled:
-* Users can not access the *Statistics > Visitor Statistics* page.
+* Users can not access the *Statistics > Visitor statistics* page.
 * The `domains-stats` cron job skips report generation.
 
 Customize options:
@@ -1220,13 +1220,13 @@ Customize options:
 The **`error_logs`** module lets users see PHP, web server, database, application and HTTP 5xx errors for all of their websites on a single page, without opening individual containers.
 
 When enabled:
-* Users can access the [**Statistics > Error Logs** page](/docs/panel/statistics/error_logs/).
+* Users can access the [**Statistics > Error logs** page](/docs/panel/statistics/error_logs/).
 * WordPress sites show their latest errors on the Debugging tab of the site manager.
 * Users can turn on the **Daily error report** email on the [Notifications](/docs/panel/account/notifications/#daily-error-report) page, sent by the `opencli user-error_report --all` cron job at 07:30.
 * The same data is available from the `/api/error-logs` API endpoint.
 
 When disabled:
-* Users can not access the *Statistics > Error Logs* page and get no error report emails.
+* Users can not access the *Statistics > Error logs* page and get no error report emails.
 
 Errors are read live from the user's PHP-FPM, web server, database and application containers (for OpenLiteSpeed and LiteSpeed, from `/usr/local/lsws/logs/error.log` inside the container) and from the Caddy domain access logs (5xx responses only), so nothing extra runs in the background.
 
@@ -1237,11 +1237,11 @@ The **`summary`** module saves a summary of each day for every user: what needs 
 
 When enabled:
 * The `opencli user-daily_summary --all` cron job saves the previous day's summary for each user at 06:15, kept for 90 days.
-* Users can access the [**Statistics > Daily Summary** page](/docs/panel/statistics/daily_summary/).
+* Users can access the [**Statistics > Daily summary** page](/docs/panel/statistics/daily_summary/).
 * Users can turn on the **Daily summary** email on the [Notifications](/docs/panel/account/notifications/#daily-summary) page.
 
 When disabled:
-* No summaries are saved, and users can not access the *Statistics > Daily Summary* page.
+* No summaries are saved, and users can not access the *Statistics > Daily summary* page.
 
 The checks in a summary follow the user's features, for example vulnerable plugins are only checked when the user has WordPress, and backups are left out when you [manage backups](/docs/admin/backups/user/) for the user.
 
@@ -1251,7 +1251,7 @@ The checks in a summary follow the user's features, for example vulnerable plugi
 The **`docroot`** module allows users to set a custom docroot (folder) when adding domains, and later change the path.
 
 When enabled:
-* Users can access the [**Domains > Change Docroot** page](/docs/panel/domains/docroot/).
+* Users can access the [**Change docroot** page](/docs/panel/domains/docroot/).
 * Users can set a custom docroot when adding a domain.
 
 When disabled:
@@ -1274,10 +1274,10 @@ When disabled:
 The **`capitalize_domains`** module allows users to set a capitalized version of the domain for display in OpenPanel.
 
 When enabled:
-* Users can access the [**Domains > Capitalize Domains** page](/docs/panel/domains/capitalize/).
+* Users can access the [**Capitalize** domains page](/docs/panel/domains/capitalize/).
 
 When disabled:
-* Users can not access the *Domains > Capitalize Domains* page.
+* Users can not access the *Capitalize* domains page.
 
 
 ## Edit VirtualHosts
@@ -1285,10 +1285,10 @@ When disabled:
 The **`edit_vhost`** module allows users to edit the VirtualHosts files for their domains.
 
 When enabled:
-* Users can access the [**Web Server Config > Domain VHosts** page](/docs/panel/webserver/vhosts/).
+* Users can access the [**Web server config > Domain VHosts** page](/docs/panel/webserver/vhosts/).
 
 When disabled:
-* Users can not access the *Web Server Config > Domain VHosts* page.
+* Users can not access the *Web server config > Domain VHosts* page.
 
 Customize options:
 * To **customize the vhost files for Apache/Nginx/OpenLiteSpeed** refer to: [*OpenAdmin > Domains > VirtualHost Templates*](/docs/admin/domains/vhost_templates/#apache-virtualhost)
@@ -1299,13 +1299,13 @@ Customize options:
 The **`webserver_conf`** module allows users to edit the main configuration files for their webservers.
 
 When enabled:
-* Users can access the [**Web Server Config > Server Settings** page](/docs/panel/webserver/webserver_settings/).
+* Users can access the [**Web server config > Server settings** page](/docs/panel/webserver/webserver_settings/).
 * Users can edit the `httpd.conf` file for Apache.
 * Users can edit the `nginx.conf` file for Nginx/OpenResty.
 * Users can edit the `openlitespeed.conf` file for OpenLiteSpeed.
 
 When disabled:
-* Users can not access the *Web Server Config > Server Settings* page.
+* Users can not access the *Web server config > Server settings* page.
 
 Customize options:
 * To **customize the default `httpd.conf` file for Apache** edit `/etc/openpanel/apache/httpd.conf` file.
@@ -1319,21 +1319,21 @@ The **`dns`** module runs a local BIND9 service, creates zone files for domains 
 
 When enabled:
 * BIND9 service is run on the server.
-* Users can access the [**Domains > DNS Zone Editor** page](/docs/panel/domains/dns/).
+* Users can access the [**Domains > DNS zone editor** page](/docs/panel/domains/dns/).
 * DNS zone files are created for new domains.
 * Users can manage DNS records.
 * 'Edit Zone' links are available for domains under the *OpenPanel > Domains* page.
 * Administrators can access the [**OpenAdmin > Domains > DNS Cluster** page](/docs/admin/domains/dns-cluster/).
 * Administrators can access the [**OpenAdmin > Domains > Zone templates** page](/docs/admin/domains/dns_templates/).
-* Administrators can access the [**OpenAdmin > Domains > DNS Zone Editor** page](/docs/admin/domains/dns/).
+* Administrators can access the [**OpenAdmin > Domains > DNS zone editor** page](/docs/admin/domains/dns/).
 
 When disabled:
-* Users can not access the *Domains > DNS Zone Editor* page.
+* Users can not access the *Domains > DNS zone editor* page.
 * Administrators can not access the *DNS Zone Editor*, *Edit Zone Templates*, and *DNS Cluster* pages in OpenAdmin.
 
 Customize options:
 * To **configure nameservers** refer to: [*How-to Guides > Configure Nameservers*](/docs/articles/domains/how-to-configure-nameservers-in-openpanel/)
-* To **customize DNS zone templates** refer to: [OpenAdmin > Domains > Zone Templates](/docs/admin/domains/dns_templates/)
+* To **customize DNS zone templates** refer to: [OpenAdmin > Domains > Zone templates](/docs/admin/domains/dns_templates/)
 * To **configure a DNS cluster** refer to:  [*How-to Guides > DNS Clustering*](/docs/articles/domains/how-to-setup-dns-cluster-in-openpanel/)
 
 
@@ -1353,10 +1353,10 @@ When disabled:
 The **`ip_blocker`** module allows users to block IP addresses from accessing their websites.
 
 When enabled:
-* Users can access the [**Security > IP Blocker** page](/docs/panel/security/ip-blocker/).
+* Users can access the [**Security > IP blocker** page](/docs/panel/security/ip-blocker/).
 
 When disabled:
-* Users can not access the *Security > IP Blocker* page.
+* Users can not access the *Security > IP blocker* page.
 
 ## WAF
 
@@ -1364,7 +1364,7 @@ The **`waf`** module runs a custom Caddy image with CorazaWAF and allows users t
 
 When enabled:
 * `SecRuleEngine On` is set for new domains.
-* Users can access the [**Security > Web Firewall** page](/docs/panel/security/waf/).
+* Users can access the [**Security > Web firewall** page](/docs/panel/security/waf/).
 * [OWASP CRS](https://github.com/coreruleset/coreruleset) is setup on installation.
 * Users can edit WAF rules and enable/disable protection per domain.
 * ['Firewall' widget is displayed in Site Manager](/docs/panel/applications/wordpress/#firewall).
@@ -1372,11 +1372,11 @@ When enabled:
 When disabled:
 * `SecRuleEngine Off` is set for new domains.
 * `SecRuleEngine On` is replaced with `SecRuleEngine Off` for all existing domains.
-* Users can not access the *Security > Web Firewall* page.
+* Users can not access the *Security > Web firewall* page.
 * 'Firewall' widget is not displayed in Site Manager.
 
 Customize options:
-* [**WAF commmands**](https://dev.openpanel.com/cli/waf.html#CorazaWAF)
+* [**WAF commands**](https://dev.openpanel.com/cli/waf.html#CorazaWAF)
 
 ## AI & Bot Control {#bot-control}
 
@@ -1384,7 +1384,7 @@ The **`bot_control`** module lets users allow, rate-limit or block known AI craw
 
 When enabled:
 * Users with the `bot_control` feature can access the [**AI & bot control** page](/docs/panel/security/bot-control/) and its API.
-* Resellers can access the [**Security > AI & Bot Control** page](/docs/admin/security/bot-control/#resellers) for their users' domains.
+* Resellers can access the [**Security > AI & bot control** page](/docs/admin/security/bot-control/#resellers) for their users' domains.
 * Administrators can set the [rate limit](/docs/admin/security/bot-control/#rate-limit) for AI crawlers, 10 requests per minute by default.
 
 When disabled:
@@ -1396,8 +1396,8 @@ When disabled:
 The **`php`** module allows users to manage PHP versions and settings.
 
 When enabled:
-* Users can access the [**PHP > Version per Domain** page](/docs/panel/php/domains/).
-* Users can access the [**PHP > Default Version** page](/docs/panel/php/default/).
+* Users can access the [**PHP > Version per domain** page](/docs/panel/php/domains/).
+* Users can access the [**PHP > Default version** page](/docs/panel/php/default/).
 * Users can set PHP version per domain and the default version for new domains.
 * The [PHP Options](#php-options), [PHP Extensions](#php-extensions), [PHP.INI Editor](#phpini-editor) and [phpMyAdmin](#phpmyadmin) modules can be used (each still needs to be enabled on its own).
 
@@ -1406,8 +1406,8 @@ When disabled:
 * Users can not set PHP version per domain or the default version for new domains.
 
 Customize options:
-* To **set the default PHP version to be used for new users** refer to: [*OpenAdmin > Settings > User Defaults > Default PHP version*](/docs/admin/settings/defaults/)
-* To **set default cpu/memory limits for PHP versions and additional PHP options** refer to: [*OpenAdmin > Settings > User Defaults > Services*](/docs/admin/settings/defaults/)
+* To **set the default PHP version to be used for new users** refer to: [*OpenAdmin > Settings > User defaults > Default PHP version*](/docs/admin/settings/defaults/)
+* To **set default cpu/memory limits for PHP versions and additional PHP options** refer to: [*OpenAdmin > Settings > User defaults > Services*](/docs/admin/settings/defaults/)
 * To **install a PHP extension** refer to: [*How-to Guides > How to install a PHP extension in OpenPanel*](/docs/articles/websites/how-to-install-php-extensions-in-openpanel/).
 * To **increase PHP INI memory_limit** refer to: [*How-to Guides > How to set or increase PHP INI memory_limit or other values?*](/docs/articles/websites/how-to-set-or-increase-PHP-INI-memory-limit-or-other-values/).
 * To **set PHP settings per website** refer to: [*How-to Guides > PHP settings per website (folder)*](/docs/articles/websites/php-user-ini-files/).
@@ -1539,10 +1539,10 @@ Customize options:
 The **`usage`** module allows users to view resource usage for their services.
 
 When enabled:
-* Users can access the [**Statistics > Resource Usage** page](/docs/panel/statistics/resource_usage/).
+* Users can access the [**Statistics > Resource usage** page](/docs/panel/statistics/resource_usage/).
 
 When disabled:
-* Users can not access the *Statistics > Resource Usage* page.
+* Users can not access the *Statistics > Resource usage* page.
 
 Customize options:
 * To **edit page settings** refer to: [**OpenAdmin > Settings > OpenPanel > History & logs** page](/docs/admin/settings/openpanel/#history).
@@ -1588,4 +1588,4 @@ When disabled:
 * The AI button is not shown and the assistant can not be used.
 
 Customize options:
-* To **set the provider, API key, model, limits and allowed actions** use [*OpenAdmin > Settings > OpenPanel > AI Assistant*](/docs/admin/settings/openpanel/#ai-assistant).
+* To **set the provider, API key, model, limits and allowed actions** use [*OpenAdmin > Settings > OpenPanel > AI assistant*](/docs/admin/settings/openpanel/#ai-assistant).

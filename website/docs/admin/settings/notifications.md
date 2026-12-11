@@ -9,7 +9,7 @@ Configure OpenAdmin notifications and Email alerts settings.
 <Tabs>
   <TabItem value="openadmin-notifications-view" label="With OpenAdmin" default>
 
-  To view or edit current notification settings, go to **OpenAdmin > Settings > Notifications** or click the 'Edit Settings' button on the Notification page.
+  To view or edit current notification settings, go to **Settings > Notifications** or click the 'Edit Settings' button on the Notification page.
   
   ![Email section with the address for notifications and daily usage reports](/img/openadmin-screenshots/settings/notifications-email.png#gh-light-mode-only)
   ![Email section with the address for notifications and daily usage reports](/img/openadmin-screenshots/settings/notifications-email_dark.png#gh-dark-mode-only)
