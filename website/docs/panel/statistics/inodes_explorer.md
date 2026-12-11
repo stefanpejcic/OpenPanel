@@ -15,17 +15,17 @@ The Inode Usage Chart provides a visual representation of inode usage across dir
 
 ## Browsing Inodes
 
-The "Browse Directories" section presents a table listing inodes, their associated files and directories, and their inode counts. This table allows you to navigate through inodes and assess their usage.
+The **Largest folders** table lists directories with their **Inodes** count and **Share** of the total. This includes everything on your account: emails, files, folders, and anything else you store on the server. Click **Reload data** to count them again, and **File manager** to open a directory in the [File Manager](/docs/panel/files/files/).
 
 To explore a inodes for a specific directory, click on the directory name in the table.
 
-To navigate to the parent directory, click on "Up One Level."
+To navigate to the parent directory, click on **Up one level**.
 
 ## Usage Example
 
 Suppose you need to check the inode usage of a specific directory. Here's a simple guide:
 
-1. Navigate to the "Browse Directories" section.
+1. Navigate to **Statistics > Inode usage** and scroll to **Largest folders**.
 2. Click on the file or directory you want to inspect.
 3. Review the inode count.
 

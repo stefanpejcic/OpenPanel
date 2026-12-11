@@ -16,17 +16,17 @@ The Disk Usage Chart provides a visual representation of disk usage per director
 
 ## Browsing Directories
 
-The "Browse Directories" section displays a table listing directories and their respective sizes. You can navigate through directories and view their sizes.
+The **Largest folders** table lists directories with their **Size** and **Share** of the total. You can navigate through directories and view their sizes. Click **Reload data** to calculate the sizes again, and **File manager** to open a directory in the [File Manager](/docs/panel/files/files/).
 
 To navigate to a specific directory, click on the directory name in the table.
 
-To return to the parent directory, click on "Up One Level."
+To return to the parent directory, click on **Up one level**.
 
 
 ## Usage Example
 Suppose you want to check the disk usage of a specific directory. Follow these steps:
 
-1. Navigate to the "Browse Directories" section.
+1. Navigate to **Statistics > Disk usage** and scroll to **Largest folders**.
 2. Click on the directory you want to explore.
 3. View the directory's size and content.
 
