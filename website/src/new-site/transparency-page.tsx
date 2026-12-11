@@ -126,7 +126,7 @@ const PIPELINE: { title: string; text: string; tag?: string }[] = [
     { title: "Go tests and lint", text: "OpenAdmin and opencli are written in Go. Every push runs the Go tests and the linter, and a change that breaks the build doesn't get in.", tag: "every push" },
     { title: "Public build", text: "Releases are built by GitHub Actions. The workflows and their logs are public, so anyone can see what goes into the image and the binary." },
     { title: "Scanned and checksummed", text: "Images are scanned for vulnerabilities with Trivy on GitHub and again on Docker Hub, and every day with the results in public. The opencli binary ships with SHA256 checksums, and every image has its digest on Docker Hub." },
-    { title: "Beta, tested by us", text: "A new version is first published with a -beta tag. We run the full Playwright suite against it: 683 tests for the user panel and 631 for OpenAdmin.", tag: "-beta" },
+    { title: "Beta, tested by us", text: "A new version is first published with a -beta tag. We run the full Playwright suites of both panels against it, the latest results are below.", tag: "-beta" },
     { title: "Release, tested again", text: "Publishing the release starts a GitHub workflow that installs it on a VPS and runs the Playwright suites against it once more." },
     { title: "Your server updates", text: "At 00:15 every night each server checks Docker Hub for a newer image and, if updates are on, updates itself in steps.", tag: "00:15" },
 ];
@@ -156,6 +156,96 @@ const Pipeline = () => (
         </li>
     </ol>
 );
+
+/* ------------------------------------------------------------------ */
+/* 2b. the latest Playwright run of each panel, from the e2e-results branch */
+/* ------------------------------------------------------------------ */
+
+type E2eRun = {
+    panel: string;
+    label: string;
+    started: string;
+    duration_s: number;
+    passed: number;
+    failed: number;
+    flaky: number;
+    skipped: number;
+    total: number;
+    commit: string;
+    run_url: string;
+};
+
+// snapshot for the first render and if GitHub can't be reached; .github/workflows/e2e-results.yml keeps the live file
+const E2E_SNAPSHOT: E2eRun[] = [
+    { panel: "openadmin", label: "Admin panel (OpenAdmin)", started: "2026-12-11T08:49:27.806Z", duration_s: 5090, passed: 560, failed: 22, flaky: 0, skipped: 49, total: 631, commit: "1e7cafe", run_url: "https://github.com/stefanpejcic/openadmin/actions/runs/48747869913" },
+    { panel: "openpanel", label: "User panel (OpenPanel)", started: "2026-12-10T15:34:43.440Z", duration_s: 3033, passed: 589, failed: 4, flaky: 0, skipped: 89, total: 682, commit: "806e00e", run_url: "https://github.com/stefanpejcic/OpenPanel/actions/runs/48581666728" },
+];
+
+const E2E_URL = "https://raw.githubusercontent.com/stefanpejcic/OpenPanel/e2e-results/e2e.json";
+
+const useE2e = () => {
+    const [runs, setRuns] = useState<E2eRun[]>(E2E_SNAPSHOT);
+    useEffect(() => {
+        fetch(E2E_URL)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                if (Array.isArray(d?.panels) && d.panels.length) setRuns(d.panels);
+            })
+            .catch(() => {});
+    }, []);
+    return runs;
+};
+
+const minutes = (sec: number) => (sec >= 3600 ? `${Math.floor(sec / 3600)}h ${Math.round((sec % 3600) / 60)}m` : `${Math.round(sec / 60)}m`);
+
+const E2eTable = () => {
+    const runs = useE2e();
+    return (
+        <div className="mt-10">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+                <span className="text-[15.5px] text-[color:var(--np-ededed)]">The latest e2e (end-to-end) run of each panel</span>
+                <ExtLink href={`${GH}/openpanel-tests`}>The tests</ExtLink>
+            </div>
+            <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-x-auto">
+                <table className="!table w-full border-collapse text-[14px] min-w-[640px]">
+                    <thead>
+                        <tr className="bg-[color:var(--np-0a0a0a)] text-left text-[12px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">
+                            {["Panel", "Last run", "Result", "Run time", ""].map((h) => (
+                                <th key={h} className="px-5 py-3 font-normal border-0">
+                                    {h}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {runs.map((r) => {
+                            const ran = r.passed + r.failed + r.flaky;
+                            return (
+                                <tr key={r.panel} className="border-0 border-t border-solid border-[color:var(--np-161616)]">
+                                    <td className="px-5 py-3 border-0 text-[color:var(--np-ededed)]">{r.label}</td>
+                                    <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-8a8a8a)]">{r.started.slice(0, 16).replace("T", " ")} UTC</td>
+                                    <td className="px-5 py-3 border-0">
+                                        <span className="inline-flex flex-wrap items-center gap-1.5">
+                                            <span className="inline-flex rounded-full px-2.5 py-[3px] text-[12px] bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]">
+                                                {r.passed + r.flaky} / {ran} passed
+                                            </span>
+                                            {r.failed > 0 && <span className="inline-flex rounded-full px-2.5 py-[3px] text-[12px] bg-[#e5484d1f] text-[#e5484d]">{r.failed} failed</span>}
+                                            {r.skipped > 0 && <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{r.skipped} skipped</span>}
+                                        </span>
+                                    </td>
+                                    <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-d4d4d4)]">{minutes(r.duration_s)}</td>
+                                    <td className="px-5 py-3 border-0">
+                                        <ExtLink href={r.run_url}>Run log</ExtLink>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+};
 
 /* ------------------------------------------------------------------ */
 /* 3. install tested every day: the table from the OpenPanel README    */
@@ -291,25 +381,124 @@ const Update = () => (
 /* page                                                                */
 /* ------------------------------------------------------------------ */
 
+// small pictures under the numbers
+
+// the latest runs as 25 cells: green for passed, red for failed, in proportion
+const TestRun = ({ runs }: { runs: E2eRun[] }) => {
+    const ran = runs.reduce((n, r) => n + r.passed + r.failed + r.flaky, 0) || 1;
+    const failed = runs.reduce((n, r) => n + r.failed, 0);
+    const red = failed ? Math.max(1, Math.round((failed / ran) * 25)) : 0;
+    return (
+        <div className="flex items-center gap-2">
+            <span className="shrink-0 rounded-[4px] border border-solid border-[color:var(--np-262626)] px-1.5 py-0.5 font-mono text-[10.5px] text-[color:var(--np-a1a1a1)]">e2e</span>
+            <div className="flex flex-1 gap-[3px]" aria-hidden="true">
+                {Array.from({ length: 25 }, (_, i) => (
+                    <span key={i} className={clsx("h-3 flex-1 rounded-[2px] opacity-80", i >= 25 - red ? "bg-[#e5484d]" : "bg-[color:var(--np-3ecf72)]")} />
+                ))}
+            </div>
+        </div>
+    );
+};
+
+// one logo per distribution
+const OsLogos = ({ rows }: { rows: OsRow[] }) => {
+    const names = Array.from(new Set(rows.map((r) => r.os)));
+    return (
+        <div className="flex items-center gap-3">
+        <div className="flex items-center pl-0.5">
+            {names.map((name, i) => {
+                const ok = rows.filter((r) => r.os === name).every((r) => /pass/i.test(r.status));
+                return (
+                    <span
+                        key={name}
+                        title={`${name}: ${ok ? "passed" : "failed"} today`}
+                        // an OS that failed today is faded
+                        className={clsx("w-8 h-8 rounded-full bg-white border border-solid border-[color:var(--np-262626)] ring-2 ring-[color:var(--np-000)] flex items-center justify-center", i > 0 && "-ml-1.5", !ok && "opacity-40 grayscale")}
+                        style={{ zIndex: names.length - i }}
+                    >
+                        <img src={`/img/os/${name.toLowerCase()}.png`} alt={name} width={18} height={18} loading="lazy" />
+                    </span>
+                );
+            })}
+        </div>
+        <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{names.length} distributions</span>
+        </div>
+    );
+};
+
+// a commit graph: main with the other repositories branching off it
+const RepoGraph = () => (
+    <div className="flex items-center gap-2 text-[color:var(--np-6b6b6b)]">
+        <Ico d={I.github} size={20} className="shrink-0 text-[color:var(--np-ededed)]" />
+        <svg viewBox="0 0 160 24" preserveAspectRatio="xMinYMid meet" className="h-6 min-w-0 flex-1" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="M0 12H160" />
+            <path d="M24 12c8 0 8-8 16-8h20c8 0 8 8 16 8M84 12c8 0 8 8 16 8h20c8 0 8-8 16-8" strokeOpacity="0.6" />
+            {[8, 24, 50, 76, 84, 110, 136, 152].map((x) => (
+                <circle key={x} cx={x} cy={12} r="3" fill="var(--np-fff)" />
+            ))}
+            <circle cx={50} cy={4} r="2.5" fill="currentColor" />
+            <circle cx={110} cy={20} r="2.5" fill="currentColor" />
+        </svg>
+    </div>
+);
+
+// where the feed reads advisories from, one mark each
+// their own logos; NVD's is white on black, so its circle is black
+const SOURCES: { name: string; mark: React.ReactNode; dark?: boolean }[] = [
+    { name: "NVD (NIST)", mark: <img src="/img/vuln-sources/nvd.png" alt="" width={22} height={22} />, dark: true },
+    { name: "GitHub advisories", mark: <Ico d={I.github} size={15} className="text-[#1f2328]" /> },
+    { name: "Go vulnerability database", mark: <img src="/img/vuln-sources/go.svg" alt="" width={20} height={20} /> },
+    { name: "OSV", mark: <img src="/img/vuln-sources/osv.svg" alt="" width={18} height={18} /> },
+    { name: "Trivy", mark: <img src="/img/vuln-sources/trivy.png" alt="" width={18} height={18} /> },
+];
+
+const CveSources = () => (
+    <div className="flex items-center gap-3">
+        <div className="flex items-center pl-0.5">
+            {SOURCES.map((x, i) => (
+                <span
+                    key={x.name}
+                    title={x.name}
+                    className={clsx(
+                        "w-8 h-8 overflow-hidden rounded-full border border-solid border-[color:var(--np-262626)] ring-2 ring-[color:var(--np-000)] flex items-center justify-center",
+                        x.dark ? "bg-black" : "bg-white",
+                        i > 0 && "-ml-1.5",
+                    )}
+                    style={{ zIndex: SOURCES.length - i }}
+                >
+                    {x.mark}
+                </span>
+            ))}
+        </div>
+        <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{SOURCES.length} sources</span>
+    </div>
+);
+
 // the numbers under the hero, each one opens the part of the page (or the feed) behind it
 const Stats = () => {
     const os = useOsRows();
+    const e2e = useE2e();
+    const e2eTotal = e2e.reduce((n, r) => n + r.total, 0);
     const passing = os.filter((r) => /pass/i.test(r.status)).length;
-    const feed = (usePluginData("vulnfeed-data", undefined, { failfast: false }) as { summary?: { total: number; fixed: number } } | undefined)?.summary;
-    const items: { n: string; l: string; to: string }[] = [
-        { n: "1,314", l: "Playwright tests run on every release", to: "#pipeline" },
-        { n: `${passing}/${os.length}`, l: "operating systems installed and passing today", to: "#install-tests" },
-        { n: String(REPOS.reduce((n, g) => n + g.items.length, 0)), l: "public repositories, one for each part", to: "#open-source" },
-        ...(feed ? [{ n: String(feed.total), l: `CVEs checked every day, ${feed.fixed} fixed`, to: "/security/vulnerabilities/" }] : []),
+    const feed = (
+        usePluginData("vulnfeed-data", undefined, { failfast: false }) as
+            | { summary?: { total: number; fixed: number } }
+            | undefined
+    )?.summary;
+    const items: { n: string; l: string; to: string; pic: React.ReactNode }[] = [
+        { n: e2eTotal.toLocaleString("en-US"), l: "Playwright tests on both panels", to: "#pipeline", pic: <TestRun runs={e2e} /> },
+        { n: `${passing}/${os.length}`, l: "supported OS pass today's install test", to: "#install-tests", pic: <OsLogos rows={os} /> },
+        { n: String(REPOS.reduce((n, g) => n + g.items.length, 0)), l: "public repositories, one for each part", to: "#open-source", pic: <RepoGraph /> },
+        ...(feed ? [{ n: String(feed.total), l: `CVEs checked every day, ${feed.fixed} fixed`, to: "/security/vulnerabilities/", pic: <CveSources /> }] : []),
     ];
     return (
         <div className={clsx("grid grid-cols-2 border-0 border-y border-solid border-[color:var(--np-1c1c1c)]", items.length === 4 ? "landing-lg:grid-cols-4" : "landing-lg:grid-cols-3")}>
-            {items.map(({ n, l, to }, i) => (
+            {items.map(({ n, l, to, pic }, i) => (
                 <Link
                     key={l}
                     to={to}
                     className={clsx(
-                        "group block py-8 px-2 landing-sm:px-6 !no-underline hover:bg-[color:var(--np-0a0a0a)] transition-colors",
+                        "group flex flex-col py-8 px-2 landing-sm:px-6 !no-underline hover:bg-[color:var(--np-0a0a0a)] transition-colors",
                         i > 0 && "landing-lg:border-0 landing-lg:border-l landing-lg:border-solid landing-lg:border-[color:var(--np-1c1c1c)]",
                     )}
                 >
@@ -318,6 +507,9 @@ const Stats = () => {
                         <Ico d={I.right} size={14} className="mt-3 text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
                     </div>
                     <div className="mt-2 text-[13.5px] text-[color:var(--np-8a8a8a)]">{l}</div>
+                    <div className="mt-auto pt-6 flex h-8 items-center">
+                        <div className="w-full">{pic}</div>
+                    </div>
                 </Link>
             ))}
         </div>
@@ -440,6 +632,7 @@ export default function TransparencyPage() {
                     text="Nothing is built on a laptop. Every step from the first commit to the update on your server runs in public, and each one has to pass before the next starts."
                 >
                     <Pipeline />
+                    <E2eTable />
                 </Section>
 
                 <Section
