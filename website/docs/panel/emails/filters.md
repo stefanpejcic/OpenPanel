@@ -20,6 +20,8 @@ Each email address can have its own set of filters. Filters are applied in order
 5. Add one or more **actions** to perform when conditions are met.
 6. Click **Save filters**.
 
+Use **Move up** and **Move down** to change the order of the filters, and **Remove filter** to delete one.
+
 ![An email filter that moves messages whose subject contains newsletter into the Newsletters folder](/img/openpanel-screenshots/emails/filters-rule.png#gh-light-mode-only)
 ![An email filter that moves messages whose subject contains newsletter into the Newsletters folder](/img/openpanel-screenshots/emails/filters-rule_dark.png#gh-dark-mode-only)
 
@@ -59,7 +61,7 @@ When conditions are met, one or more actions are executed:
 
 ## Edit the Sieve file
 
-To write the Sieve rules by hand, switch to **File editor** at the top of the page. It shows the account's Sieve file, edit it and click **Save file**.
+To write the Sieve rules by hand, switch from **Visual editor** to **File editor** at the top of the page. It shows the account's Sieve file, edit it and click **Save file**.
 
 :::tip Unsaved changes
 Unsaved edits in this editor are kept as a copy in your browser. If you leave the page, close the tab or the save fails, the next time you open the File editor for that email address a notice shows when that copy was made, with three options:

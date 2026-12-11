@@ -10,7 +10,7 @@ If the **Emails** module is enabled on the server and your user account has acce
 ![Email Accounts page listing mailboxes with their storage usage and the Webmail, Manage and Connect Devices buttons](/img/openpanel-screenshots/emails/emails-list_dark.png#gh-dark-mode-only)
 
 - The total number of email accounts is displayed at the top left.  
-- A search bar is available on the top right for quick filtering.
+- A search bar is available on the top right for quick filtering, next to a **Status** filter: **All**, **Suspended**, **Has filter** (accounts with an email filter) or **Near quota** (more than 80% of the mailbox quota used).
 
 From this interface, you can view all your email accounts and their details:
 
@@ -40,11 +40,14 @@ Clicking the **Webmail** link autologins you into an email address and opens the
 
 ## Manage
 
-Clicking **Manage** for an account opens the management screen where you can:
+Clicking **Manage** for an account opens the **Edit email account** screen where you can:
 
-- Change the account password  
-- Update storage quota  
-- Suspend incoming and/or outgoing emails
+- Change the account password (**Generate password** creates a strong one)  
+- Change the allocated storage space, in the unit you pick, up to the maximum your plan allows (`0` is unlimited)  
+- **Allow** or **Suspend** receiving incoming mail and sending outgoing mail
+- **Delete** the account
+
+Click **Update email settings** to save the changes.
 
 ![Edit Email account page with storage quota, incoming and outgoing mail toggles and a password field](/img/openpanel-screenshots/emails/edit-form.png#gh-light-mode-only)
 ![Edit Email account page with storage quota, incoming and outgoing mail toggles and a password field](/img/openpanel-screenshots/emails/edit-form_dark.png#gh-dark-mode-only)
@@ -69,6 +72,10 @@ Tick the checkbox of one or more accounts, or the checkbox in the table header t
 | **Delete** | Permanently deletes the selected accounts and all their emails. |
 
 Click an action, confirm it, and it runs on the selected accounts one after another. When it's done the page reloads with a notice listing the accounts it worked for, or which ones failed and why.
+
+## Export
+
+When the **Export** feature (`email_export`) is enabled on your plan, the **Export** tool in the Email section of the dashboard's [Tools](/docs/panel/dashboard/#tools) view downloads `mailboxes-<username>.csv` with the `email`, `password` (always empty) and `quota` columns of every email account, for example to import them on another server.
 
 ## Connect Devices
 

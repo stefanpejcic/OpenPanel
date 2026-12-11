@@ -14,7 +14,7 @@ The catch-all starts working once the domain has at least one email account or a
 
 1. Go to **OpenPanel > Email > Catch-all address**.
 2. Select the domain to configure.
-3. Enter the **Destination address**: an email account or alias on this server, or an outside address. A destination on a domain hosted here must be an existing email account or alias: until it is, the catch-all does nothing.
+3. Enter the **Destination address**: an email account or alias on this server, or an outside address. To deliver to several addresses, separate them with commas. A destination on a domain hosted here must be an existing email account or alias: until it is, the catch-all does nothing.
 4. Click **Save**.
 
 ![Default Email Address page with the current catch-all configuration and the destination address field](/img/openpanel-screenshots/emails/default-form.png#gh-light-mode-only)
@@ -26,6 +26,6 @@ Most mail sent to made-up addresses is spam. The best destination is an email ac
 
 ## Removing a Catch-all
 
-If a catch-all is already set, a **Remove catch-all** button appears in the danger zone. Clicking it deletes the rule and unmatched emails for that domain will be rejected.
+If a catch-all is already set, **Current configuration** shows where it delivers to, and a **Remove catch-all** button appears. Clicking it and confirming deletes the rule, and unmatched emails for that domain will be rejected.
 
 Alternatively, clear the destination field and click **Save** to achieve the same result.

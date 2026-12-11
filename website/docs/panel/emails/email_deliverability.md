@@ -21,7 +21,7 @@ Go to **OpenPanel > Email > Deliverability** to see a table of all your domains 
 ![Email Deliverability overview listing domains with the status of their email DNS records](/img/openpanel-screenshots/emails/deliverability_list-list.png#gh-light-mode-only)
 ![Email Deliverability overview listing domains with the status of their email DNS records](/img/openpanel-screenshots/emails/deliverability_list-list_dark.png#gh-dark-mode-only)
 
-Records are checked live via DNS lookup, so each row briefly shows "Checking..." before the status badge loads.
+Records are checked live via DNS lookup, so each row briefly shows "Checking..." before the status badge loads. Domains whose DNS is hosted elsewhere are marked **DNS at another provider**: the records have to be added at that provider.
 
 ### Status badges
 
@@ -42,6 +42,8 @@ Click **Details** next to a domain to see, for each of SPF, DKIM, and DMARC:
 
 - **Current**: the value currently published in DNS for that record (or "Not found" if none exists)
 - **Expected**: the value OpenPanel expects, based on this server's configuration
+
+The page also says whether this server hosts the domain's DNS and publishes the records from its DNS zone, or whether the DNS is hosted at another provider, where you have to add the records yourself.
 
 Below them, **Incoming mail (MX)** shows the domain's MX records and whether mail sent to the domain arrives on **This server** or **Another server**. It is only information, not a check: receiving mail at an outside provider is a normal setup and doesn't affect mail sent from this server.
 
