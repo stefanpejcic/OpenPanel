@@ -4,6 +4,10 @@ sidebar_position: 0
 
 # Security center
 
+:::info Coming soon
+The Security center isn't in OpenAdmin yet, it will be added in an upcoming update. Until then, run [`opencli security status`](/docs/opencli/security/) to get the same report in the terminal.
+:::
+
 **Security > Security center** shows every protection on the server on one page: what each one does, whether it's on, what it costs the server and a button to the page where you change it.
 
 ![Security center with the summary, filters and protection rows grouped by where they act](/img/openadmin-screenshots/security/security-center-page.png#gh-light-mode-only)

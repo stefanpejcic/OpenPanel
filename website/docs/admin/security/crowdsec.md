@@ -18,8 +18,8 @@ The top of the page shows whether detection and the firewall bouncer are running
 
 Two counters show how many IPs are blocked now:
 
-- **Found on this server:** IPs banned because of what they did here.
-- **From CrowdSec blocklists:** IPs from the community blocklist. There are usually around 15,000 and they aren't listed one by one. The list usually arrives within 15 minutes of install. To see the addresses themselves, run `cscli decisions list --origin CAPI` on the server.
+- **Blocked from this server:** IPs banned because of what they did here.
+- **Blocked from CrowdSec lists:** IPs from the community blocklist. There are usually around 15,000 and they aren't listed one by one. The list usually arrives within 15 minutes of install. To see the addresses themselves, run `cscli decisions list --origin CAPI` on the server.
 
 ## Sharing
 
