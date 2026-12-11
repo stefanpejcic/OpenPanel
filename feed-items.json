@@ -1,5 +1,803 @@
 [
 {
+"key": "CVE-2025-68121|postgres:17.12-alpine|stdlib",
+"id": "CVE-2025-68121",
+"component": "postgres:17.12-alpine",
+"source": "trivy",
+"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
+"severity": "CRITICAL",
+"affected": true,
+"pkg": "stdlib",
+"installed": "v1.24.6",
+"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
+"detail": "stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
+"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
+"published": "2026-02-05T18:16:10.857Z",
+"aliases": [],
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-121885|Podman",
+"id": "CVE-2026-121885",
+"aliases": [
+"GHSA-55rm-rwr7-q2wr"
+],
+"component": "Podman",
+"source": "ghsa",
+"title": "The `podman auto-update` may restart arbitrary systemd units based from the image labels",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= v1.8.2, <v6.2.0",
+"v6.2.0"
+],
+[
+">= v1.8.2, <v5.8.10",
+"v5.8.10"
+]
+],
+"url": "https://github.com/podman-container-tools/podman/security/advisories/GHSA-55rm-rwr7-q2wr",
+"published": "2026-11-10T19:56:52Z",
+"affected": null,
+"detail": "vulnerable >= v1.8.2, <v6.2.0, fixed in v6.2.0; vulnerable >= v1.8.2, <v5.8.10, fixed in v5.8.10",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-94603|Podman",
+"id": "CVE-2026-94603",
+"aliases": [
+"GHSA-2cvf-wqm6-wr9g"
+],
+"component": "Podman",
+"source": "ghsa",
+"title": "The `podman run` command can be instructed to disable almost all sandboxing - including user-requested sandboxing - by image annotation",
+"severity": "CRITICAL",
+"ranges": [
+[
+">= v4.4.0",
+"v5.8.8"
+],
+[
+">= v4.4.0",
+"v6.1.3"
+]
+],
+"url": "https://github.com/podman-container-tools/podman/security/advisories/GHSA-2cvf-wqm6-wr9g",
+"published": "2026-09-29T15:26:59Z",
+"affected": null,
+"detail": "vulnerable >= v4.4.0, fixed in v5.8.8; vulnerable >= v4.4.0, fixed in v6.1.3",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-19730|Podman",
+"id": "CVE-2026-19730",
+"aliases": [
+"GHSA-fx76-2j3w-2mx6"
+],
+"component": "Podman",
+"source": "ghsa",
+"title": "podman quadlet install --replace does not fully replace the old file",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 5.7.0",
+"v5.8.6"
+],
+[
+"None",
+"v6.0.0"
+]
+],
+"url": "https://github.com/podman-container-tools/podman/security/advisories/GHSA-fx76-2j3w-2mx6",
+"published": "2026-08-13T17:06:55Z",
+"affected": null,
+"detail": "vulnerable >= 5.7.0, fixed in v5.8.6; vulnerable None, fixed in v6.0.0",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-57231|Podman",
+"id": "CVE-2026-57231",
+"aliases": [
+"GHSA-4hq8-gpf5-8p68"
+],
+"component": "Podman",
+"source": "ghsa",
+"title": "Malformed Image can trick podman run into leaking host environment variables into the container",
+"severity": "HIGH",
+"ranges": [
+[
+">= v1.8.1, <= v5.8.3",
+"v5.8.4"
+],
+[
+"< v6.0.0",
+"v6.0.0"
+]
+],
+"url": "https://github.com/podman-container-tools/podman/security/advisories/GHSA-4hq8-gpf5-8p68",
+"published": "2026-06-24T18:17:15Z",
+"affected": null,
+"detail": "vulnerable >= v1.8.1, <= v5.8.3, fixed in v5.8.4; vulnerable < v6.0.0, fixed in v6.0.0",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-55686|Podman",
+"id": "CVE-2026-55686",
+"aliases": [
+"GHSA-q6r4-3wmg-fwcq"
+],
+"component": "Podman",
+"source": "ghsa",
+"title": "WORKDIR symlink traversal vulnerability",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= v3.0.0, <= v5.7.0",
+"v5.7.1"
+]
+],
+"url": "https://github.com/podman-container-tools/podman/security/advisories/GHSA-q6r4-3wmg-fwcq",
+"published": "2026-06-17T16:22:45Z",
+"affected": null,
+"detail": "vulnerable >= v3.0.0, <= v5.7.0, fixed in v5.7.1",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-33414|Podman",
+"id": "CVE-2026-33414",
+"aliases": [
+"GHSA-hc8w-h2mf-hp59"
+],
+"component": "Podman",
+"source": "ghsa",
+"title": "PowerShell Command Injection in Podman HyperV Machine",
+"severity": "LOW",
+"ranges": [
+[
+">= v4.8.0, <= v5.8.1",
+"v5.8.2"
+]
+],
+"url": "https://github.com/podman-container-tools/podman/security/advisories/GHSA-hc8w-h2mf-hp59",
+"published": "2026-04-14T13:27:34Z",
+"affected": null,
+"detail": "vulnerable >= v4.8.0, <= v5.8.1, fixed in v5.8.2",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-115521|crun",
+"id": "CVE-2026-115521",
+"aliases": [
+"GHSA-jj7h-4c3m-j6wf"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "container image can redirect the read-only remount of the rootfs through an image-controlled /proc",
+"severity": "MEDIUM",
+"ranges": [
+[
+"< 1.31",
+"1.31"
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-jj7h-4c3m-j6wf",
+"published": "2026-11-12T09:33:38Z",
+"affected": null,
+"detail": "vulnerable < 1.31, fixed in 1.31",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-115520|crun",
+"id": "CVE-2026-115520",
+"aliases": [
+"GHSA-2mxx-58qc-p466"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "malicious image can bind-mount an arbitrary host directory into a container across checkpoint/restore",
+"severity": "HIGH",
+"ranges": [
+[
+">= 1.22, < 1.31",
+"1.31"
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-2mxx-58qc-p466",
+"published": "2026-11-12T09:33:36Z",
+"affected": null,
+"detail": "vulnerable >= 1.22, < 1.31, fixed in 1.31",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-84042|crun",
+"id": "CVE-2026-84042",
+"aliases": [
+"GHSA-5f8q-v9f3-rhvj"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "rootful krun with passt executes payload from container with root permission",
+"severity": "HIGH",
+"ranges": [
+[
+">= 1.29",
+"1.30.1"
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-5f8q-v9f3-rhvj",
+"published": "2026-10-05T06:09:59Z",
+"affected": null,
+"detail": "vulnerable >= 1.29, fixed in 1.30.1",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-88265|crun",
+"id": "CVE-2026-88265",
+"aliases": [
+"GHSA-5j66-q287-fhqw"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "crun follows a rootfs-controlled `/dev/null` symlink during stdio reopening, allowing a non-root container process to write and chown a host bind-mounted file",
+"severity": "MEDIUM",
+"ranges": [
+[
+"0.12.2 <= VERSION <= 1.29.1",
+""
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-5j66-q287-fhqw",
+"published": "2026-09-24T09:49:13Z",
+"affected": null,
+"detail": "vulnerable 0.12.2 <= VERSION <= 1.29.1, fixed in ?",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-88264|crun",
+"id": "CVE-2026-88264",
+"aliases": [
+"GHSA-j87h-qqch-77vc"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "Symlink Following in /dev/console Allows Root-Owned File Creation Outside crun Rootfs",
+"severity": "LOW",
+"ranges": [
+[
+"<=1.29.1",
+""
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-j87h-qqch-77vc",
+"published": "2026-09-24T09:49:08Z",
+"affected": null,
+"detail": "vulnerable <=1.29.1, fixed in ?",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-47766|crun",
+"id": "CVE-2026-47766",
+"aliases": [
+"GHSA-7vwr-4279-7gq5"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "crun follows rootfs /dev symlink while creating default devices",
+"severity": "LOW",
+"ranges": [
+[
+"< 1.28",
+"1.28"
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-7vwr-4279-7gq5",
+"published": "2026-05-27T11:52:12Z",
+"affected": null,
+"detail": "vulnerable < 1.28, fixed in 1.28",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-30892|crun",
+"id": "CVE-2026-30892",
+"aliases": [
+"GHSA-4vg2-xjqj-7chj"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "Incorrectly parsed `crun exec` option `-u` leads to privilege escalation",
+"severity": "LOW",
+"ranges": [
+[
+">=1.19, <= 1.26",
+"1.27"
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-4vg2-xjqj-7chj",
+"published": "2026-03-25T21:11:51Z",
+"affected": null,
+"detail": "vulnerable >=1.19, <= 1.26, fixed in 1.27",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-35406|aardvark-dns",
+"id": "CVE-2026-35406",
+"aliases": [
+"GHSA-hfpq-x728-986j"
+],
+"component": "aardvark-dns",
+"source": "ghsa",
+"title": "incorrect error handling for malformed tcp packets",
+"severity": "MEDIUM",
+"ranges": [
+[
+"v1.16.0 to v1.17.0",
+"v1.17.1"
+]
+],
+"url": "https://github.com/containers/aardvark-dns/security/advisories/GHSA-hfpq-x728-986j",
+"published": "2026-04-07T17:00:24Z",
+"affected": null,
+"detail": "vulnerable v1.16.0 to v1.17.0, fixed in v1.17.1",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2020-14370|Podman",
+"id": "CVE-2020-14370",
+"component": "Podman",
+"source": "nvd",
+"title": "An information disclosure vulnerability was found in containers/podman in versions before 2.0.5. When using the deprecated Varlink API or the Docker-compatible REST API, if multiple containers are created in a short duration, the environmen",
+"severity": "MEDIUM",
+"score": 5.3,
+"ranges": [
+{
+"v": "*",
+"ee": "2.0.5"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2020-14370",
+"published": "2020-09-23T13:15:15.563",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2021-20199|Podman",
+"id": "CVE-2021-20199",
+"component": "Podman",
+"source": "nvd",
+"title": "Rootless containers run with Podman, receive all traffic with a source IP address of 127.0.0.1 (including from remote hosts). This impacts containerized applications that trust localhost (127.0.01) connections by default and do not require ",
+"severity": "MEDIUM",
+"score": 5.9,
+"ranges": [
+{
+"v": "*",
+"si": "1.8.0",
+"ee": "3.0.0"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2021-20199",
+"published": "2021-02-02T19:15:14.000",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2021-20188|Podman",
+"id": "CVE-2021-20188",
+"component": "Podman",
+"source": "nvd",
+"title": "A flaw was found in podman before 1.7.0. File permissions for non-root users running in a privileged container are not correctly checked. This flaw can be abused by a low-privileged user inside the container to access any other file in the ",
+"severity": "HIGH",
+"score": 7.0,
+"ranges": [
+{
+"v": "*",
+"ee": "1.7.0"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2021-20188",
+"published": "2021-02-11T18:15:16.177",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2021-4024|Podman",
+"id": "CVE-2021-4024",
+"component": "Podman",
+"source": "nvd",
+"title": "A flaw was found in podman. The `podman machine` function (used to create and manage Podman virtual machine containing a Podman process) spawns a `gvproxy` process on the host system. The `gvproxy` API is accessible on port 7777 on all IP a",
+"severity": "MEDIUM",
+"score": 6.5,
+"ranges": [
+{
+"v": "*",
+"si": "3.3.0",
+"ee": "3.4.3"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2021-4024",
+"published": "2021-12-23T20:15:12.210",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-27649|Podman",
+"id": "CVE-2022-27649",
+"component": "Podman",
+"source": "nvd",
+"title": "A flaw was found in Podman, where containers were started incorrectly with non-empty default permissions. A vulnerability was found in Moby (Docker Engine), where containers were started incorrectly with non-empty inheritable Linux process ",
+"severity": "HIGH",
+"score": 7.5,
+"ranges": [
+{
+"v": "*",
+"ee": "4.0.3"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-27649",
+"published": "2022-04-04T20:15:10.890",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-1227|Podman",
+"id": "CVE-2022-1227",
+"component": "Podman",
+"source": "nvd",
+"title": "A privilege escalation flaw was found in Podman. This flaw allows an attacker to publish a malicious image to a public registry. Once this image is downloaded by a potential victim, the vulnerability is triggered after a user runs the 'podm",
+"severity": "HIGH",
+"score": 8.8,
+"ranges": [
+{
+"v": "*",
+"ee": "4.0.0"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-1227",
+"published": "2022-04-29T16:15:08.753",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2019-25067|Podman",
+"id": "CVE-2019-25067",
+"component": "Podman",
+"source": "nvd",
+"title": "A vulnerability, which was classified as critical, was found in Podman and Varlink 1.5.1. This affects an unknown part of the component API. The manipulation leads to Remote Privilege Escalation. It is possible to initiate the attack remote",
+"severity": "MEDIUM",
+"score": 6.3,
+"ranges": [
+{
+"v": "1.5.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2019-25067",
+"published": "2022-06-09T17:15:08.313",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-2738|Podman",
+"id": "CVE-2022-2738",
+"component": "Podman",
+"source": "nvd",
+"title": "The version of podman as released for Red Hat Enterprise Linux 7 Extras via RHSA-2022:2190 advisory included an incorrect version of podman missing the fix for CVE-2020-8945, which was previously fixed via RHSA-2020:2117. This issue could p",
+"severity": "HIGH",
+"score": 7.5,
+"ranges": [
+{
+"v": "1.6.4-32.el7_9"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-2738",
+"published": "2022-09-01T21:15:09.703",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-2739|Podman",
+"id": "CVE-2022-2739",
+"component": "Podman",
+"source": "nvd",
+"title": "The version of podman as released for Red Hat Enterprise Linux 7 Extras via RHSA-2022:2190 advisory included an incorrect version of podman missing the fix for CVE-2020-14370, which was previously fixed via RHSA-2020:5056. This issue could ",
+"severity": "MEDIUM",
+"score": 5.3,
+"ranges": [
+{
+"v": "1.6.4-32.el7_9"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-2739",
+"published": "2022-09-01T21:15:09.753",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-2989|Podman",
+"id": "CVE-2022-2989",
+"component": "Podman",
+"source": "nvd",
+"title": "An incorrect handling of the supplementary groups in the Podman container engine might lead to the sensitive information disclosure or possible data modification if an attacker has direct access to the affected container where supplementary",
+"severity": "HIGH",
+"score": 7.1,
+"ranges": [
+{
+"v": "*"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-2989",
+"published": "2022-09-13T14:15:08.687",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-4122|Podman",
+"id": "CVE-2022-4122",
+"component": "Podman",
+"source": "nvd",
+"title": "A vulnerability was found in buildah. Incorrect following of symlinks while reading .containerignore and .dockerignore results in information disclosure.",
+"severity": "MEDIUM",
+"score": 5.3,
+"ranges": [
+{
+"v": "4.3.0"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-4122",
+"published": "2022-12-08T16:15:14.870",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-4123|Podman",
+"id": "CVE-2022-4123",
+"component": "Podman",
+"source": "nvd",
+"title": "A flaw was found in Buildah. The local path and the lowest subdirectory may be disclosed due to incorrect absolute path traversal, resulting in an impact to confidentiality.",
+"severity": "LOW",
+"score": 3.3,
+"ranges": [
+{
+"v": "4.1.0"
+},
+{
+"v": "4.1.0"
+},
+{
+"v": "4.1.0"
+},
+{
+"v": "4.1.1"
+},
+{
+"v": "4.2.0"
+},
+{
+"v": "4.2.0"
+},
+{
+"v": "4.2.0"
+},
+{
+"v": "4.2.0"
+},
+{
+"v": "4.2.1"
+},
+{
+"v": "4.3.0"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-4123",
+"published": "2022-12-08T16:15:14.937",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2023-0778|Podman",
+"id": "CVE-2023-0778",
+"component": "Podman",
+"source": "nvd",
+"title": "A Time-of-check Time-of-use (TOCTOU) flaw was found in podman. This issue may allow a malicious user to replace a normal file in a volume with a symlink while exporting the volume, allowing for access to arbitrary files on the host file sys",
+"severity": "MEDIUM",
+"score": 6.8,
+"ranges": [
+{
+"v": "-"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2023-0778",
+"published": "2023-03-27T21:15:10.240",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2024-3056|Podman",
+"id": "CVE-2024-3056",
+"component": "Podman",
+"source": "nvd",
+"title": "A flaw was found in Podman. This issue may allow an attacker to create a specially crafted container that, when configured to share the same IPC with at least one other container, can create a large number of IPC resources in /dev/shm. The ",
+"severity": "HIGH",
+"score": 7.7,
+"ranges": [
+{
+"v": "*",
+"ei": "5.2.0"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3056",
+"published": "2024-08-02T21:16:30.950",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2019-18837|crun",
+"id": "CVE-2019-18837",
+"component": "crun",
+"source": "nvd",
+"title": "An issue was discovered in crun before 0.10.5. With a crafted image, it doesn't correctly check whether a target is a symlink, resulting in access to files outside of the container. This occurs in libcrun/linux.c and libcrun/chroot_realpath",
+"severity": "HIGH",
+"score": 8.6,
+"ranges": [
+{
+"v": "*",
+"ee": "0.10.5"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2019-18837",
+"published": "2019-11-13T20:15:10.940",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-27650|crun",
+"id": "CVE-2022-27650",
+"component": "crun",
+"source": "nvd",
+"title": "A flaw was found in crun where containers were incorrectly started with non-empty default permissions. A vulnerability was found in Moby (Docker Engine) where containers were started incorrectly with non-empty inheritable Linux process capa",
+"severity": "HIGH",
+"score": 7.5,
+"ranges": [
+{
+"v": "*",
+"ee": "1.4.4"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-27650",
+"published": "2022-04-04T20:15:10.940",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2024-8418|aardvark-dns",
+"id": "CVE-2024-8418",
+"component": "aardvark-dns",
+"source": "nvd",
+"title": "A flaw was found in Aardvark-dns, which is vulnerable to a Denial of Service attack due to the serial processing of TCP DNS queries. An attacker can exploit this flaw by keeping a TCP connection open indefinitely, causing the server to beco",
+"severity": "HIGH",
+"score": 7.5,
+"ranges": [
+{
+"v": "1.12.0"
+},
+{
+"v": "1.12.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2024-8418",
+"published": "2024-09-04T15:15:15.773",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2021-21956|ImunifyAV",
+"id": "CVE-2021-21956",
+"component": "ImunifyAV",
+"source": "nvd",
+"title": "A php unserialize vulnerability exists in the Ai-Bolit functionality of CloudLinux Inc Imunify360 5.10.2. A specially-crafted malformed file can lead to potential arbitrary command execution. An attacker can provide a malicious file to trig",
+"severity": "HIGH",
+"score": 7.8,
+"ranges": [
+{
+"v": "5.8"
+},
+{
+"v": "5.9"
+},
+{
+"v": "5.10.2"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2021-21956",
+"published": "2022-04-14T20:15:08.607",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2025-26262|Linux Malware Detect",
+"id": "CVE-2025-26262",
+"component": "Linux Malware Detect",
+"source": "nvd",
+"title": "An issue in the component /internals/functions of R-fx Networks Linux Malware Detect v1.6.5 allows attackers to escalate privileges and execute arbitrary code via supplying a file that contains a crafted filename.",
+"severity": "MEDIUM",
+"score": 6.5,
+"ranges": [],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2025-26262",
+"published": "2025-05-06T17:15:56.867",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-11T10:29:14+00:00",
+"status": "open"
+},
+{
 "key": "CVE-2026-111497|flowiseai/flowise:latest|brotli",
 "id": "CVE-2026-111497",
 "component": "flowiseai/flowise:latest",
@@ -4818,618 +5616,6 @@
 "detail": "libgnutls30 3.6.7-4, fixed in 3.6.7-4+deb10u7",
 "url": "https://avd.aquasec.com/nvd/cve-2021-20232",
 "published": "2021-03-12T19:15:13.13Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-18224|openpanel/php-fpm:7.1|libidn2-0",
-"id": "CVE-2019-18224",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "libidn2: heap-based buffer overflow in idn2_to_ascii_4i in lib/lookup.c",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libidn2-0",
-"installed": "2.0.5-1",
-"fixed": "2.0.5-1+deb10u1",
-"detail": "libidn2-0 2.0.5-1, fixed in 2.0.5-1+deb10u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-18224",
-"published": "2019-10-21T17:15:09.93Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:7.1|libldap-2.4-2",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-2.4-2",
-"installed": "2.4.47+dfsg-3+deb10u1",
-"fixed": "2.4.47+dfsg-3+deb10u7",
-"detail": "libldap-2.4-2 2.4.47+dfsg-3+deb10u1, fixed in 2.4.47+dfsg-3+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:7.1|libldap-common",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-common",
-"installed": "2.4.47+dfsg-3+deb10u1",
-"fixed": "2.4.47+dfsg-3+deb10u7",
-"detail": "libldap-common 2.4.47+dfsg-3+deb10u1, fixed in 2.4.47+dfsg-3+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-3520|openpanel/php-fpm:7.1|liblz4-1",
-"id": "CVE-2021-3520",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "lz4: memory corruption due to an integer overflow bug caused by memmove argument",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "liblz4-1",
-"installed": "1.8.3-1",
-"fixed": "1.8.3-1+deb10u1",
-"detail": "liblz4-1 1.8.3-1, fixed in 1.8.3-1+deb10u1",
-"url": "https://avd.aquasec.com/nvd/cve-2021-3520",
-"published": "2021-06-02T13:15:13.17Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2020-35527|openpanel/php-fpm:7.1|libsqlite3-0",
-"id": "CVE-2020-35527",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "sqlite: Out of bounds access during table rename",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libsqlite3-0",
-"installed": "3.27.2-3",
-"fixed": "3.27.2-3+deb10u2",
-"detail": "libsqlite3-0 3.27.2-3, fixed in 3.27.2-3+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2020-35527",
-"published": "2022-09-01T18:15:08.637Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-46848|openpanel/php-fpm:7.1|libtasn1-6",
-"id": "CVE-2021-46848",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "libtasn1: Out-of-bound access in ETYPE_OK",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libtasn1-6",
-"installed": "4.13-3",
-"fixed": "4.13-3+deb10u1",
-"detail": "libtasn1-6 4.13-3, fixed in 4.13-3+deb10u1",
-"url": "https://avd.aquasec.com/nvd/cve-2021-46848",
-"published": "2022-10-24T14:15:49.973Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-3711|openpanel/php-fpm:7.1|openssl",
-"id": "CVE-2021-3711",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "openssl: SM2 Decryption Buffer Overflow",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "openssl",
-"installed": "1.1.1d-0+deb10u2",
-"fixed": "1.1.1d-0+deb10u7",
-"detail": "openssl 1.1.1d-0+deb10u2, fixed in 1.1.1d-0+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2021-3711",
-"published": "2021-08-24T15:15:09.133Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-1664|openpanel/php-fpm:7.2|dpkg",
-"id": "CVE-2022-1664",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "Dpkg::Source::Archive in dpkg, the Debian package management system, b ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "dpkg",
-"installed": "1.19.7",
-"fixed": "1.19.8",
-"detail": "dpkg 1.19.7, fixed in 1.19.8",
-"url": "https://avd.aquasec.com/nvd/cve-2022-1664",
-"published": "2022-05-26T14:15:08.01Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-20367|openpanel/php-fpm:7.2|libbsd0",
-"id": "CVE-2019-20367",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "nlist.c in libbsd before 0.10.0 has an out-of-bounds read during a com ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libbsd0",
-"installed": "0.9.1-2",
-"fixed": "0.9.1-2+deb10u1",
-"detail": "libbsd0 0.9.1-2, fixed in 0.9.1-2+deb10u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-20367",
-"published": "2020-01-08T17:15:11.757Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-33574|openpanel/php-fpm:7.2|libc-bin",
-"id": "CVE-2021-33574",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: mq_notify does not handle separately allocated thread attributes",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-33574",
-"published": "2021-05-25T22:15:10.41Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-35942|openpanel/php-fpm:7.2|libc-bin",
-"id": "CVE-2021-35942",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: Arbitrary read in wordexp()",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-35942",
-"published": "2021-07-22T18:15:23.287Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23218|openpanel/php-fpm:7.2|libc-bin",
-"id": "CVE-2022-23218",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in svcunix_create via long pathnames",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23218",
-"published": "2022-01-14T07:15:08.8Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23219|openpanel/php-fpm:7.2|libc-bin",
-"id": "CVE-2022-23219",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in sunrpc clnt_create via a long pathname",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23219",
-"published": "2022-01-14T07:15:08.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-33574|openpanel/php-fpm:7.2|libc6",
-"id": "CVE-2021-33574",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: mq_notify does not handle separately allocated thread attributes",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-33574",
-"published": "2021-05-25T22:15:10.41Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-35942|openpanel/php-fpm:7.2|libc6",
-"id": "CVE-2021-35942",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: Arbitrary read in wordexp()",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-35942",
-"published": "2021-07-22T18:15:23.287Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23218|openpanel/php-fpm:7.2|libc6",
-"id": "CVE-2022-23218",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in svcunix_create via long pathnames",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23218",
-"published": "2022-01-14T07:15:08.8Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23219|openpanel/php-fpm:7.2|libc6",
-"id": "CVE-2022-23219",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in sunrpc clnt_create via a long pathname",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23219",
-"published": "2022-01-14T07:15:08.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-20231|openpanel/php-fpm:7.2|libgnutls30",
-"id": "CVE-2021-20231",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "gnutls: Use after free in client key_share extension",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.6.7-4+deb10u5",
-"fixed": "3.6.7-4+deb10u7",
-"detail": "libgnutls30 3.6.7-4+deb10u5, fixed in 3.6.7-4+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2021-20231",
-"published": "2021-03-12T19:15:13.037Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-20232|openpanel/php-fpm:7.2|libgnutls30",
-"id": "CVE-2021-20232",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "gnutls: Use after free in client_send_params in lib/ext/pre_shared_key.c",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.6.7-4+deb10u5",
-"fixed": "3.6.7-4+deb10u7",
-"detail": "libgnutls30 3.6.7-4+deb10u5, fixed in 3.6.7-4+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2021-20232",
-"published": "2021-03-12T19:15:13.13Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:7.2|libldap-2.4-2",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-2.4-2",
-"installed": "2.4.47+dfsg-3+deb10u4",
-"fixed": "2.4.47+dfsg-3+deb10u7",
-"detail": "libldap-2.4-2 2.4.47+dfsg-3+deb10u4, fixed in 2.4.47+dfsg-3+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:7.2|libldap-common",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-common",
-"installed": "2.4.47+dfsg-3+deb10u4",
-"fixed": "2.4.47+dfsg-3+deb10u7",
-"detail": "libldap-common 2.4.47+dfsg-3+deb10u4, fixed in 2.4.47+dfsg-3+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2020-35527|openpanel/php-fpm:7.2|libsqlite3-0",
-"id": "CVE-2020-35527",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "sqlite: Out of bounds access during table rename",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libsqlite3-0",
-"installed": "3.27.2-3+deb10u1",
-"fixed": "3.27.2-3+deb10u2",
-"detail": "libsqlite3-0 3.27.2-3+deb10u1, fixed in 3.27.2-3+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2020-35527",
-"published": "2022-09-01T18:15:08.637Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-46848|openpanel/php-fpm:7.2|libtasn1-6",
-"id": "CVE-2021-46848",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "libtasn1: Out-of-bound access in ETYPE_OK",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libtasn1-6",
-"installed": "4.13-3",
-"fixed": "4.13-3+deb10u1",
-"detail": "libtasn1-6 4.13-3, fixed in 4.13-3+deb10u1",
-"url": "https://avd.aquasec.com/nvd/cve-2021-46848",
-"published": "2022-10-24T14:15:49.973Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-3711|openpanel/php-fpm:7.2|openssl",
-"id": "CVE-2021-3711",
-"component": "openpanel/php-fpm:7.2",
-"source": "trivy",
-"title": "openssl: SM2 Decryption Buffer Overflow",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "openssl",
-"installed": "1.1.1d-0+deb10u4",
-"fixed": "1.1.1d-0+deb10u7",
-"detail": "openssl 1.1.1d-0+deb10u4, fixed in 1.1.1d-0+deb10u7",
-"url": "https://avd.aquasec.com/nvd/cve-2021-3711",
-"published": "2021-08-24T15:15:09.133Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-1664|openpanel/php-fpm:7.3|dpkg",
-"id": "CVE-2022-1664",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "Dpkg::Source::Archive in dpkg, the Debian package management system, b ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "dpkg",
-"installed": "1.20.9",
-"fixed": "1.20.10",
-"detail": "dpkg 1.20.9, fixed in 1.20.10",
-"url": "https://avd.aquasec.com/nvd/cve-2022-1664",
-"published": "2022-05-26T14:15:08.01Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-33574|openpanel/php-fpm:7.3|libc-bin",
-"id": "CVE-2021-33574",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "glibc: mq_notify does not handle separately allocated thread attributes",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.31-13+deb11u2",
-"fixed": "2.31-13+deb11u3",
-"detail": "libc-bin 2.31-13+deb11u2, fixed in 2.31-13+deb11u3",
-"url": "https://avd.aquasec.com/nvd/cve-2021-33574",
-"published": "2021-05-25T22:15:10.41Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23218|openpanel/php-fpm:7.3|libc-bin",
-"id": "CVE-2022-23218",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in svcunix_create via long pathnames",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.31-13+deb11u2",
-"fixed": "2.31-13+deb11u3",
-"detail": "libc-bin 2.31-13+deb11u2, fixed in 2.31-13+deb11u3",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23218",
-"published": "2022-01-14T07:15:08.8Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23219|openpanel/php-fpm:7.3|libc-bin",
-"id": "CVE-2022-23219",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in sunrpc clnt_create via a long pathname",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.31-13+deb11u2",
-"fixed": "2.31-13+deb11u3",
-"detail": "libc-bin 2.31-13+deb11u2, fixed in 2.31-13+deb11u3",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23219",
-"published": "2022-01-14T07:15:08.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-33574|openpanel/php-fpm:7.3|libc6",
-"id": "CVE-2021-33574",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "glibc: mq_notify does not handle separately allocated thread attributes",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.31-13+deb11u2",
-"fixed": "2.31-13+deb11u3",
-"detail": "libc6 2.31-13+deb11u2, fixed in 2.31-13+deb11u3",
-"url": "https://avd.aquasec.com/nvd/cve-2021-33574",
-"published": "2021-05-25T22:15:10.41Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23218|openpanel/php-fpm:7.3|libc6",
-"id": "CVE-2022-23218",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in svcunix_create via long pathnames",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.31-13+deb11u2",
-"fixed": "2.31-13+deb11u3",
-"detail": "libc6 2.31-13+deb11u2, fixed in 2.31-13+deb11u3",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23218",
-"published": "2022-01-14T07:15:08.8Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23219|openpanel/php-fpm:7.3|libc6",
-"id": "CVE-2022-23219",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in sunrpc clnt_create via a long pathname",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.31-13+deb11u2",
-"fixed": "2.31-13+deb11u3",
-"detail": "libc6 2.31-13+deb11u2, fixed in 2.31-13+deb11u3",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23219",
-"published": "2022-01-14T07:15:08.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-33845|openpanel/php-fpm:7.3|libgnutls30",
-"id": "CVE-2026-33845",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "gnutls: GnuTLS: Denial of Service via DTLS zero-length fragment",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.7.1-5",
-"fixed": "3.7.1-5+deb11u10",
-"detail": "libgnutls30 3.7.1-5, fixed in 3.7.1-5+deb11u10",
-"url": "https://avd.aquasec.com/nvd/cve-2026-33845",
-"published": "2026-04-30T18:16:28.003Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-42010|openpanel/php-fpm:7.3|libgnutls30",
-"id": "CVE-2026-42010",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "gnutls: gnutls: Authentication Bypass via NUL Character in Username",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.7.1-5",
-"fixed": "3.7.1-5+deb11u10",
-"detail": "libgnutls30 3.7.1-5, fixed in 3.7.1-5+deb11u10",
-"url": "https://avd.aquasec.com/nvd/cve-2026-42010",
-"published": "2026-05-07T12:16:17.977Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2024-37371|openpanel/php-fpm:7.3|libgssapi-krb5-2",
-"id": "CVE-2024-37371",
-"component": "openpanel/php-fpm:7.3",
-"source": "trivy",
-"title": "krb5: GSS message token handling",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgssapi-krb5-2",
-"installed": "1.18.3-6+deb11u1",
-"fixed": "1.18.3-6+deb11u5",
-"detail": "libgssapi-krb5-2 1.18.3-6+deb11u1, fixed in 1.18.3-6+deb11u5",
-"url": "https://avd.aquasec.com/nvd/cve-2024-37371",
-"published": "2024-06-28T23:15:11.603Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"
