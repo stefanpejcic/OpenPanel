@@ -16,7 +16,7 @@ For more advanced users, the [**php.ini Editor**](/docs/panel/php/php_ini_editor
 ## How to Change PHP Options
 
 1. Open **OpenPanel** and navigate to **PHP > Options**.
-2. Select the desired **PHP version** from the dropdown.
+2. Select the desired PHP version from the **Select PHP version** dropdown, or click **Edit options** next to it.
 3. Modify the options you want to change.
 4. Click **Save changes** to apply changes. Unticking an On/Off option saves it as `Off` (or `0`).
 
