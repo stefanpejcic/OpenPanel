@@ -7,6 +7,7 @@ go_projects:
   - {name: openadmin, path: $SRC/openadmin}
   - {name: opencli, path: $SRC/opencli}
   - {name: openpanel, path: $ROOT/openpanel}
+  - {name: golub, path: $SRC/Golub}
 
 # Go modules built into openpanel/caddy-coraza, which are not in our go.mod files
 go_modules:
@@ -27,9 +28,10 @@ image_sources:
            $SRC/openpanel-configuration/docker/compose/python.yml, $SRC/openpanel-configuration/docker/compose/ruby.yml,
            $SRC/openpanel-configuration/docker/compose/java.yml, $SRC/openpanel-configuration/docker/compose/dotnet.yml,
            $SRC/openpanel-configuration/docker/compose/n8n.yml]
+    mail: [$SRC/OpenMail/compose.yml]
     apps: [$SRC/openpanel-configuration/docker/templates/applications.yml]
-  # the compose file pins an older VERSION; scan what a fresh install pulls
-  override: {"openpanel/openpanel": "openpanel/openpanel:latest"}
+  # the compose file pins an older VERSION; scan the newest release tag on Docker Hub
+  override: {"openpanel/openpanel": "openpanel/openpanel:@release"}
 
 .core: &core $SRC/openpanel-configuration/docker/compose/.env
 .user: &user $SRC/openpanel-configuration/docker/compose/1.0/.env
@@ -51,6 +53,15 @@ products:
   - {name: Docker Compose, ghsa: docker/compose}
   - {name: Ofelia, ghsa: mcuadros/ofelia}
   - {name: HAProxy (docker-socket-proxy), cpe: "haproxy:haproxy"}
+  # mail stack (OpenMail)
+  - {name: docker-mailserver, ghsa: docker-mailserver/docker-mailserver}
+  - {name: Postfix, cpe: "postfix:postfix"}
+  - {name: Dovecot, cpe: "dovecot:dovecot"}
+  - {name: Rspamd, ghsa: rspamd/rspamd}
+  - {name: SpamAssassin, cpe: "apache:spamassassin"}
+  - {name: OpenDKIM, cpe: "opendkim:opendkim"}
+  - {name: Fail2ban, cpe: "fail2ban:fail2ban", ghsa: fail2ban/fail2ban}
+  - {name: Roundcube, cpe: "roundcube:webmail", ghsa: roundcube/roundcubemail, version: {image: roundcube/roundcubemail, env: ROUNDCUBEMAIL_VERSION}}
   # user services
   - {name: Nginx, cpe: "f5:nginx", version: {image: nginx, env: NGINX_VERSION, fallback: {file: *user, var: NGINX_VERSION}}}
   - {name: Apache httpd, cpe: "apache:http_server", version: {image: httpd, env: HTTPD_VERSION}}

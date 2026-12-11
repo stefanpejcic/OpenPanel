@@ -40,8 +40,10 @@ jobs:
       - name: Check out the other repositories
         run: |
           mkdir -p "$RUNNER_TEMP/src"
-          for r in openadmin opencli openpanel-configuration php-fpm openpanel-mobile-app; do
-            git clone --depth 1 --quiet "https://github.com/stefanpejcic/$r.git" "$RUNNER_TEMP/src/$r"
+          # repository:branch; opencli's Go code is on the go branch
+          for r in openadmin opencli:go openpanel-configuration php-fpm openpanel-mobile-app OpenMail Golub; do
+            name="${r%%:*}"; branch="${r#*:}"; [ "$branch" = "$r" ] && branch=""
+            git clone --depth 1 --quiet ${branch:+--branch "$branch"} "https://github.com/stefanpejcic/$name.git" "$RUNNER_TEMP/src/$name"
           done
 
       - uses: actions/setup-go@v5

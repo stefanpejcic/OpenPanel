@@ -225,29 +225,74 @@ def nvd_get(params):
     return r
 
 
-def nvd_match(cve, cpe, versions):
-    if not versions:
-        return None
-    pref = f"cpe:2.3:a:{cpe}:"
-    found, hits = False, set()
+def nvd_ranges(cve, cpe):
+    """the vulnerable version ranges of this product in a CVE, kept in the state so verdicts follow version changes"""
+    pref, out = f"cpe:2.3:a:{cpe}:", []
     for conf in cve.get("configurations", []):
         for node in conf.get("nodes", []):
             for cm in node.get("cpeMatch", []):
-                if not cm.get("vulnerable") or not cm["criteria"].startswith(pref):
-                    continue
-                found = True
-                exact = cm["criteria"].split(":")[5]
-                for v in versions:
-                    if exact not in ("*", "-"):
-                        if vtuple(exact) and vtuple(v) and vcmp(vtuple(exact), vtuple(v)) == 0:
-                            hits.add(v)
-                    elif in_range(v, cm.get("versionStartIncluding") or cm.get("versionStartExcluding"), "versionStartExcluding" not in cm,
-                                  cm.get("versionEndIncluding") or cm.get("versionEndExcluding"), "versionEndIncluding" in cm):
+                if cm.get("vulnerable") and cm["criteria"].startswith(pref):
+                    r = {"v": cm["criteria"].split(":")[5]}
+                    for k, short in (("versionStartIncluding", "si"), ("versionStartExcluding", "se"),
+                                     ("versionEndIncluding", "ei"), ("versionEndExcluding", "ee")):
+                        if cm.get(k):
+                            r[short] = cm[k]
+                    out.append(r)
+    return out
+
+
+def verdict(rec, versions):
+    """(affected, detail) for an nvd or ghsa record against the versions we ship now"""
+    if rec["source"] == "nvd":
+        ranges = rec.get("ranges") or []
+        if not versions or not ranges:
+            return None, "version not pinned, check" if ranges or not versions else "no version data in NVD yet, check"
+        hits = set()
+        for r in ranges:
+            for v in versions:
+                if r["v"] not in ("*", "-"):
+                    if vtuple(r["v"]) and vtuple(v) and vcmp(vtuple(r["v"]), vtuple(v)) == 0:
                         hits.add(v)
-    return sorted(hits, key=vtuple) if found else None
+                elif in_range(v, r.get("si") or r.get("se"), "se" not in r, r.get("ei") or r.get("ee"), "ei" in r):
+                    hits.add(v)
+        hits = sorted(hits, key=vtuple)
+        return (True, f"affects {', '.join(hits)}") if hits else (False, f"{', '.join(versions)} not in the range")
+    rngs = rec.get("ranges") or []
+    detail = "; ".join(f"vulnerable {r or '?'}, fixed in {f or '?'}" for r, f in rngs)
+    if not versions or not rngs:
+        return None, detail
+    checks = [ghsa_range_hit(v, r) for v in versions for r, _ in rngs]
+    return (True if any(checks) else False if all(c is False for c in checks) else None), detail
 
 
-def src_nvd(products, since):
+def nvd_query(p, params):
+    out = []
+    idx = 0
+    while True:
+        r = nvd_get({**params, "startIndex": idx, "resultsPerPage": 2000})
+        for item in r.get("vulnerabilities", []):
+            c = item["cve"]
+            if c.get("vulnStatus") == "Rejected":
+                continue
+            sev, score = "UNKNOWN", None
+            for k in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
+                if c.get("metrics", {}).get(k):
+                    m = c["metrics"][k][0]
+                    sev, score = m["cvssData"].get("baseSeverity") or m.get("baseSeverity") or "UNKNOWN", m["cvssData"].get("baseScore")
+                    break
+            desc = next((d["value"] for d in c.get("descriptions", []) if d["lang"] == "en"), "")
+            f = finding(key=f"{c['id']}|{p['name']}", id=c["id"], component=p["name"], source="nvd", title=desc[:240], severity=sev, score=score,
+                        ranges=nvd_ranges(c, p["cpe"]), url=f"https://nvd.nist.gov/vuln/detail/{c['id']}", published=c.get("published", ""))
+            f["affected"], f["detail"] = verdict(f, p["_versions"])
+            out.append(f)
+        idx += r.get("resultsPerPage", 0)
+        if idx >= r.get("totalResults", 0) or not r.get("resultsPerPage"):
+            return out
+
+
+def src_nvd(products, since, changed):
+    """CVEs changed since the last run; for a product whose version changed, also every CVE of the
+    last two years that names the new version, so an upgrade or downgrade is judged on its own history"""
     out = []
     for p in products:
         if not p.get("cpe"):
@@ -256,31 +301,13 @@ def src_nvd(products, since):
         start = since
         while start < now:
             end = min(start + dt.timedelta(days=119), now)
-            idx = 0
-            while True:
-                r = nvd_get({"virtualMatchString": f"cpe:2.3:a:{p['cpe']}", "lastModStartDate": start.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
-                             "lastModEndDate": end.strftime("%Y-%m-%dT%H:%M:%S.000Z"), "startIndex": idx, "resultsPerPage": 2000})
-                for item in r.get("vulnerabilities", []):
-                    c = item["cve"]
-                    if c.get("vulnStatus") == "Rejected":
-                        continue
-                    sev, score = "UNKNOWN", None
-                    for k in ("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2"):
-                        if c.get("metrics", {}).get(k):
-                            m = c["metrics"][k][0]
-                            sev, score = m["cvssData"].get("baseSeverity") or m.get("baseSeverity") or "UNKNOWN", m["cvssData"].get("baseScore")
-                            break
-                    hit = nvd_match(c, p["cpe"], p["_versions"])
-                    desc = next((d["value"] for d in c.get("descriptions", []) if d["lang"] == "en"), "")
-                    out.append(finding(key=f"{c['id']}|{p['name']}", id=c["id"], component=p["name"], source="nvd", title=desc[:240], severity=sev,
-                                       affected=None if hit is None else bool(hit), score=score,
-                                       detail=(f"affects {', '.join(hit)}" if hit else "our version is not in the range" if hit is not None
-                                               else "version not pinned, check"),
-                                       url=f"https://nvd.nist.gov/vuln/detail/{c['id']}", published=c.get("published", "")))
-                idx += r.get("resultsPerPage", 0)
-                if idx >= r.get("totalResults", 0) or not r.get("resultsPerPage"):
-                    break
+            out += nvd_query(p, {"virtualMatchString": f"cpe:2.3:a:{p['cpe']}", "lastModStartDate": start.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                                 "lastModEndDate": end.strftime("%Y-%m-%dT%H:%M:%S.000Z")})
             start = end
+        for v in changed.get(p["name"], []):
+            log(f"  nvd {p['name']} {v}: version changed, looking back two years")
+            cutoff = (now - dt.timedelta(days=730)).isoformat()[:19]
+            out += [f for f in nvd_query(p, {"virtualMatchString": f"cpe:2.3:a:{p['cpe']}:{v}"}) if f["published"][:19] >= cutoff]
     return out
 
 
@@ -289,7 +316,7 @@ def gh_headers(token):
             **({"Authorization": f"Bearer {token}"} if token else {})}
 
 
-def src_ghsa(products, since):
+def src_ghsa(products, since, changed):
     out, hdr = [], gh_headers(os.environ.get("GITHUB_TOKEN"))
     for p in products:
         if not p.get("ghsa"):
@@ -300,19 +327,28 @@ def src_ghsa(products, since):
         except urllib.error.HTTPError as e:
             log(f"  ! {p['ghsa']}: HTTP {e.code}"); continue
         for a in advs:
-            if a.get("state") != "published" or (a.get("published_at") or "") < since.strftime("%Y-%m-%dT%H:%M:%SZ"):
+            start = now - dt.timedelta(days=730) if changed.get(p["name"]) else since
+            if a.get("state") != "published" or (a.get("published_at") or "") < start.strftime("%Y-%m-%dT%H:%M:%SZ"):
                 continue
             rngs = [(v.get("vulnerable_version_range"), v.get("patched_versions")) for v in a.get("vulnerabilities") or []]
-            hit = None
-            if p["_versions"] and rngs:
-                checks = [ghsa_range_hit(v, r) for v in p["_versions"] for r, _ in rngs]
-                hit = True if any(checks) else False if all(c is False for c in checks) else None
             vid = a.get("cve_id") or a["ghsa_id"]
-            out.append(finding(key=f"{vid}|{p['name']}", id=vid, aliases=[a["ghsa_id"]] if a.get("cve_id") else [], component=p["name"], source="ghsa",
-                               title=a.get("summary", ""), severity=a.get("severity"), affected=hit,
-                               detail="; ".join(f"vulnerable {r or '?'}, fixed in {f or '?'}" for r, f in rngs),
-                               url=a.get("html_url", ""), published=a.get("published_at", "")))
+            f = finding(key=f"{vid}|{p['name']}", id=vid, aliases=[a["ghsa_id"]] if a.get("cve_id") else [], component=p["name"], source="ghsa",
+                        title=a.get("summary", ""), severity=a.get("severity"), ranges=rngs,
+                        url=a.get("html_url", ""), published=a.get("published_at", ""))
+            f["affected"], f["detail"] = verdict(f, p["_versions"])
+            out.append(f)
     return out
+
+
+def latest_release(repo):
+    """newest x.y.z tag of a Docker Hub repository (no -beta), 'latest' if none"""
+    try:
+        r = http_json(f"https://hub.docker.com/v2/repositories/{repo}/tags?page_size=100&ordering=last_updated")
+        tags = [t["name"] for t in r.get("results", []) if re.fullmatch(r"\d+\.\d+\.\d+", t["name"])]
+        return max(tags, key=vtuple) if tags else "latest"
+    except Exception as ex:
+        log(f"  ! tags of {repo}: {ex!r}")
+        return "latest"
 
 
 def discover_images(cfg):
@@ -345,6 +381,8 @@ def discover_images(cfg):
                     img += ":latest"
                 repo = img.rsplit(":", 1)[0]
                 img = cfg.get("override", {}).get(repo, img)
+                if img.endswith(":@release"):
+                    img = img[:-len("@release")] + latest_release(repo)
                 images.setdefault(img, tier)
     return images
 
@@ -509,12 +547,21 @@ def cmd_run(args):
     tf, image_env, image_summary = step("trivy", lambda: src_trivy(images), ([], {}, {}))
     products = inv.get("products", [])
     resolve_versions(products, image_env)
+    old_versions = state.setdefault("versions", {})
+    changed = {p["name"]: [v for v in p["_versions"] if v not in old_versions[p["name"]]]
+               for p in products if p["name"] in old_versions and p["_versions"] and set(p["_versions"]) != set(old_versions[p["name"]])}
+    changed = {k: v for k, v in changed.items() if v}
+    if changed:
+        log(f"== versions changed: {changed}")
+    for p in products:
+        if p["_versions"]:
+            old_versions[p["name"]] = p["_versions"]
     findings += tf
     findings += step("govulncheck", lambda: src_govulncheck(inv.get("go_projects", [])))
     findings += step("go modules", lambda: src_go_modules(inv.get("go_modules", []), image_env))
     findings += step("npm", lambda: src_npm(inv.get("npm_lockfiles", [])))
-    findings += step("ghsa", lambda: src_ghsa(products, since))
-    findings += step("nvd", lambda: src_nvd(products, since))
+    findings += step("ghsa", lambda: src_ghsa(products, since, changed))
+    findings += step("nvd", lambda: src_nvd(products, since, changed))
 
     uniq = {}
     for f in findings:
@@ -523,6 +570,7 @@ def cmd_run(args):
             uniq[f["key"]] = f
     findings = list(uniq.values())
     current = {f["key"] for f in findings}
+    versions_by_name = {p["name"]: p["_versions"] for p in products}
 
     # NVD and GHSA only return what changed since the last run, so earlier findings come from the state.
     # Scanners (trivy, govulncheck, osv) report the full picture each run: what they no longer report is fixed.
@@ -538,6 +586,9 @@ def cmd_run(args):
         if k in current:
             continue
         if rec["source"] in ("nvd", "ghsa"):
+            # judged again against the versions we ship today
+            if "ranges" in rec and rec["component"] in versions_by_name:
+                rec["affected"], rec["detail"] = verdict(rec, versions_by_name[rec["component"]])
             findings.append(dict(rec))
         elif not rec.get("fixed_on"):
             rec["fixed_on"] = now.isoformat()

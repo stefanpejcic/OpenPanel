@@ -123,8 +123,8 @@ const Tabs = <T extends string>({ value, options, onChange }: { value: T; option
 );
 
 const Th = ({ children }: { children?: React.ReactNode }) => <th className="px-4 py-3 font-normal border-0 whitespace-nowrap">{children}</th>;
-const Td = ({ children, className }: { children?: React.ReactNode; className?: string }) => (
-    <td className={clsx("px-4 py-3 border-0 align-top", className)}>{children}</td>
+const Td = ({ children, className, span }: { children?: React.ReactNode; className?: string; span?: number }) => (
+    <td colSpan={span} className={clsx("px-4 py-3 border-0 align-top", className)}>{children}</td>
 );
 const Table = ({ head, children, min = 760 }: { head: string[]; children: React.ReactNode; min?: number }) => (
     <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-x-auto">
@@ -257,6 +257,7 @@ const Images = ({ data }: { data: Data }) => {
                     options={[
                         ["system", `OpenPanel services (${n("system")})`],
                         ["user", `User services (${n("user")})`],
+                        ["mail", `Mail server (${n("mail")})`],
                         ["apps", `One-click apps (${n("apps")})`],
                     ]}
                 />
@@ -270,7 +271,7 @@ const Images = ({ data }: { data: Data }) => {
                                 {i.os} {i.eosl && <Pill tone="bad">end of life</Pill>}
                             </Td>
                             {i.error ? (
-                                <Td className="text-[12px] text-[color:var(--np-6b6b6b)]">not scanned: {i.error}</Td>
+                                <Td span={2} className="text-[12px] text-[color:var(--np-6b6b6b)]">not scanned: {i.error}</Td>
                             ) : (
                                 <>
                                     <Td>{i.critical ? <Pill tone="bad">{i.critical}</Pill> : <span className="text-[color:var(--np-3ecf72)]">0</span>}</Td>
@@ -334,7 +335,9 @@ export default function VulnerabilitiesPage() {
     const [data, setData] = useState<Data | null>(null);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
-        fetch(DATA, { cache: "no-cache" })
+        // local preview only: npm start, then /security/vulnerabilities/?sample loads static/vulnfeed-sample.json
+        const sample = process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).has("sample");
+        fetch(sample ? "/vulnfeed-sample.json" : DATA, { cache: "no-cache" })
             .then((r) => (r.ok ? r.json() : Promise.reject()))
             .then(setData)
             .catch(() => setFailed(true));
@@ -391,7 +394,7 @@ export default function VulnerabilitiesPage() {
                         id="images"
                         eyebrow="02 · Docker images"
                         title="Every image, scanned every day"
-                        text="Trivy scans each image OpenPanel uses: the services every server runs, the services users can enable, and the one-click apps. Click an image for the list of packages and the version that fixes them."
+                        text="Trivy scans each image OpenPanel uses: the services every server runs, the services users can enable, the mail server and the one-click apps. Click an image for the list of packages and the version that fixes them."
                     >
                         <Images data={data} />
                     </Section>
