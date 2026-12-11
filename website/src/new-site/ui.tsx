@@ -450,7 +450,7 @@ export const NAV: NavItem[] = [
             { group: "Features", label: "WordPress Manager", icon: NI.wordpress, to: "/features/wordpress/", desc: "All your sites, managed from one screen." },
             { group: "Features", label: "Docker Containers", icon: NI.containers, to: "/features/containers/", badge: "Enterprise", desc: "Run any Docker image next to your websites." },
             { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with live SPF, DKIM and DMARC checks." },
-            { group: "Features", label: "Security", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
+            { group: "Features", label: "Security & PHP Patches", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
             { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
             { group: "Marketplace", label: "Plugins", icon: NI.plugins, to: "/plugins/", desc: "New pages for the user panel." },
             { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },

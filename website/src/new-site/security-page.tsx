@@ -1758,7 +1758,7 @@ export default function SecurityPage() {
             <section className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">
                 <Container>
                     <SectionTitle className="!text-[34px] landing-sm:!text-[44px] max-w-[760px]">Secure by how it's updated, too</SectionTitle>
-                    <p className="mt-5 mb-12 max-w-[680px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                    <p className="mt-5 mb-12 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
                         Every update comes from the same public places the code is built in, and is checked on your server before it replaces anything.
                     </p>
                     <div className="grid gap-3 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
