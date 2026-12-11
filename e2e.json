@@ -1,0 +1,138 @@
+{
+ "panels": [
+  {
+   "panel": "openadmin",
+   "label": "Admin panel (OpenAdmin)",
+   "started": "2026-12-11T08:49:27.806Z",
+   "duration_s": 5090,
+   "passed": 560,
+   "failed": 22,
+   "flaky": 0,
+   "skipped": 49,
+   "total": 631,
+   "commit": "1e7cafe",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/48747869913",
+   "failed_tests": [
+    {
+     "file": "backups_user_exclusions.spec.ts",
+     "title": "an excluded account is saved and put back"
+    },
+    {
+     "file": "backups_user_exclusions.spec.ts",
+     "title": "an unknown account in the list changes nothing"
+    },
+    {
+     "file": "domains_admin_add.spec.ts",
+     "title": "missing fields and someone else's user are refused"
+    },
+    {
+     "file": "emails_accounts_effect.spec.ts",
+     "title": "a receive restriction refuses mail and lifting it accepts it again"
+    },
+    {
+     "file": "emails_settings_effect.spec.ts",
+     "title": "POP3 on and off opens and closes port 110"
+    },
+    {
+     "file": "emails_settings_effect.spec.ts",
+     "title": "IMAP on and off opens and closes port 143"
+    },
+    {
+     "file": "features.spec.ts",
+     "title": "edit features"
+    },
+    {
+     "file": "features.spec.ts",
+     "title": "enable all features"
+    },
+    {
+     "file": "misc_endpoints.spec.ts",
+     "title": "user search finds a user by part of the name and caps the list at 10"
+    },
+    {
+     "file": "misc_endpoints.spec.ts",
+     "title": "the Disable OpenAdmin page loads without changing anything"
+    },
+    {
+     "file": "notifications_actions.spec.ts",
+     "title": "an alert is snoozed, unsnoozed and deleted from its row"
+    },
+    {
+     "file": "notifications_actions.spec.ts",
+     "title": "a bad snooze duration or line number is refused"
+    },
+    {
+     "file": "security_bot_control.spec.ts",
+     "title": "page loads with module switch, traffic report and per-site policies"
+    },
+    {
+     "file": "security_bot_control.spec.ts",
+     "title": "a lower rate limit set by the admin is what caddy enforces, then put back"
+    },
+    {
+     "file": "security_crowdsec.spec.ts",
+     "title": "blocks that would hurt the server are refused"
+    },
+    {
+     "file": "settings_db_client.spec.ts",
+     "title": "an unknown client is refused"
+    },
+    {
+     "file": "settings_modules_plugins.spec.ts",
+     "title": "unknown or unsafe plugin names are refused"
+    },
+    {
+     "file": "settings_notifications.spec.ts",
+     "title": "thresholds, connection limits, email and SMTP settings are saved"
+    },
+    {
+     "file": "settings_openpanel_logo_upload.spec.ts",
+     "title": "a png logo is uploaded and served sandboxed"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "a profile is offered on the WordPress install form"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "a profile is deleted"
+    },
+    {
+     "file": "users_containers.spec.ts",
+     "title": "a service limit saved from the page answers with json"
+    }
+   ]
+  },
+  {
+   "panel": "openpanel",
+   "label": "User panel (OpenPanel)",
+   "started": "2026-12-10T15:34:43.440Z",
+   "duration_s": 3033,
+   "passed": 589,
+   "failed": 4,
+   "flaky": 0,
+   "skipped": 89,
+   "total": 682,
+   "commit": "806e00e",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/48581666728",
+   "failed_tests": [
+    {
+     "file": "passkeys.spec.ts",
+     "title": "remove a passkey"
+    },
+    {
+     "file": "wordpress.spec.ts",
+     "title": "wp-admin - upgrade wordpress core"
+    },
+    {
+     "file": "serial/docker.spec.ts",
+     "title": "edit cpu, ram and toggle container state for all rows"
+    },
+    {
+     "file": "serial/mysql.spec.ts",
+     "title": "phpmyadmin auto-login"
+    }
+   ]
+  }
+ ]
+}
