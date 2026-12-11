@@ -12,6 +12,8 @@ As a result, administrators have fewer tasks to manage, and users gain greater c
 ![Backups page with the three setup steps: connect a destination, configure settings, and set limits](/img/openpanel-screenshots/files/backups-page.png#gh-light-mode-only)
 ![Backups page with the three setup steps: connect a destination, configure settings, and set limits](/img/openpanel-screenshots/files/backups-page_dark.png#gh-dark-mode-only)
 
+The **Backups > Overview** page walks you through the setup in three steps: **Connect a destination**, **Configure settings** (the destination credentials and what to back up) and **Set limits and enable service** (CPU and memory limits for the backup container, then turn it on from **Containers**). Once a destination is set, the page also shows a summary (stored size and number of archives, the latest backup, the retention and the destination) and the **Recent backups** with what each one contains. **List backups** and **Open Restore & Download** go to [Restore & Download](#restore--download), **Restore logs** opens your account activity filtered to backups.
+
 :::note Attribution
 User backups are powered by [offen/docker-volume-backup](https://github.com/offen/docker-volume-backup). Large parts of the configuration reference on this page (destinations, encryption, rotation, schedule, compression, names, exclude and notifications) are adapted from its [documentation](https://offen.github.io/docker-volume-backup/reference/), Copyright © offen.software and contributors, licensed under the [Mozilla Public License 2.0](https://github.com/offen/docker-volume-backup/blob/main/LICENSE). See [Credits & License](#credits--license) below.
 :::
@@ -24,18 +26,18 @@ If your administrator runs backups centrally for all users (**Admin Configured**
 
 OpenPanel supports the following destinations:
 
-- [**S3 storage**](#s3) - AWS S3, Filebase, MinIO, etc.
+- [**S3-compatible**](#s3) - AWS S3, Filebase, Google Cloud Storage, MinIO, etc.
 - [**WebDAV**](#webdav) - Remote backups using WebDAV.
-- [**SSH**](#azure) - Remote backups via SSH to another server.
+- [**SSH**](#sshsftp) - Remote backups to another server over SSH or SFTP.
 - [**Azure**](#azure) - Remote backups to Azure Blob Storage.
 - [**Dropbox**](#dropbox) - Remote backups to Dropbox cloud storage.
 
-User can select destination from **Backups > Destination** page.
+Choose the destination on the **Backups > Destination** page.
 
 ![Backup destination picker with S3-compatible, WebDAV, SSH, Azure and Dropbox options](/img/openpanel-screenshots/files/backups_destination-page.png#gh-light-mode-only)
 ![Backup destination picker with S3-compatible, WebDAV, SSH, Azure and Dropbox options](/img/openpanel-screenshots/files/backups_destination-page_dark.png#gh-dark-mode-only)
 
-Once backup is selected, it's options are available on **Backups > Configuration**.
+Its settings are then shown on **Backups > Configuration** under **Destination credentials**. To switch to another type of destination, go back to **Backups > Destination**.
 
 ### SSH/SFTP
 
@@ -426,7 +428,7 @@ By default, notifications would only be sent out when a backup run fails. To rec
 ## Triggering a Backup
 
 You can manually trigger a backup at any time, regardless of the scheduled settings.
-To do this, ensure the Docker feature is enabled. Then:
+This needs the **Terminal** feature on your account. Then:
 
 1. Navigate to **Containers > Terminal**.
 2. Select the **Backup** container.
@@ -494,7 +496,9 @@ These tabs list every database, email account and domain found in your backups, 
 ![Restore Summary dialog listing the selected databases and the Restore Selected Items button](/img/openpanel-screenshots/files/backups_list-summary.png#gh-light-mode-only)
 ![Restore Summary dialog listing the selected databases and the Restore Selected Items button](/img/openpanel-screenshots/files/backups_list-summary_dark.png#gh-dark-mode-only)
 
-Select a backup (or databases, email accounts, domains or files) and click **Restore**. The **Restore summary** lists the items that will be restored; click **Restore selected items** to add them to the queue. Restores run in the background, one at a time per account, so you can close the page while they run. Each database is dropped, recreated and its dump is piped into the `mysql`/`mariadb` or `psql` client inside your database container.
+Select a backup (or databases, email accounts, domains or files) and click **Restore**. The **Restore summary** lists the items that will be restored; click **Restore selected items** to add them to the queue.
+
+When the restore includes databases, the summary also offers **Keep a copy of the current database and put it back if the restore fails**. With it ticked, each database is copied before it is dropped, and if its restore fails (a broken dump, a dropped connection, a full disk) the copy is put back, so the database isn't left half restored. The restore takes longer and needs free disk space for the copy. Restores run in the background, one at a time per account, so you can close the page while they run. Each database is dropped, recreated and its dump is piped into the `mysql`/`mariadb` or `psql` client inside your database container.
 
 Restoring a single database or one part of a backup (website files, emails, domains, cron jobs, DNS zones) streams the archive from the destination and stops reading as soon as that part is restored, nothing is saved to disk first. **Everything** and all website files are downloaded first and then restored from the local copy, so a dropped connection can't leave the site half restored.
 
@@ -510,7 +514,7 @@ For each restore the queue shows what is restored, from which backup, when it wa
 
 The running restore shows what it is doing and how far it got:
 
-- **The current step**, for example *Reading the backup*, *Downloading the backup*, *Restoring database* with the database name, *Restoring files*, *Restoring domain* with the domain, or *Applying cron jobs, DNS and vhosts* at the end.
+- **The current step**, for example *Reading the backup*, *Downloading the backup*, *Keeping a copy of the current database*, *Restoring database* with the database name, *Putting the previous database back* when a restore with a kept copy failed, *Restoring files*, *Restoring domain* with the domain, or *Applying cron jobs, DNS and vhosts* at the end.
 - **A progress bar and percentage**, based on how much of the backup archive has been read. A restore of **Everything** reads the archive three times (download, files, databases) and **Website files** twice, so these show **Step 1/3**, **2/3**… and the percentage covers all steps.
 - **Size and speed**: how much has been read out of the archive size, for example *92.0 MB / 195.5 MB · 4.8 MB/s*, and how many files were restored so far.
 - **Time running and time left**: the estimate shows up after a few seconds and gets more accurate as the restore goes on.
@@ -568,7 +572,7 @@ On an account with **Admin Configured** backups, this means the account lost its
 
 ### Backups fail with *SSH hostname given without a public key or known_hosts*
 
-The backup service checks the SSH server's identity and needs its host key in **SSH_HOST_PUBLIC_KEY**. Open **Backups > Destinations** and save the SSH destination again: the panel reads the host key from the server and stores it. If your backups are configured by the administrator, ask them to add the key as described in [User backups](/docs/admin/backups/user/#ssh-host-key).
+The backup service checks the SSH server's identity and needs its host key in **SSH_HOST_PUBLIC_KEY**. Open **Backups > Configuration** and save the SSH destination again: the panel reads the host key from the server and stores it. If your backups are configured by the administrator, ask them to add the key as described in [User backups](/docs/admin/backups/user/#ssh-host-key).
 
 ### *ssh: handshake failed: ssh: host key mismatch*
 
