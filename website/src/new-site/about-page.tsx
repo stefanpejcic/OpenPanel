@@ -86,7 +86,7 @@ const story = [
         icon: I.palette,
         title: "The idea",
         description:
-            'At UNLIMITED.RS we ran shared hosting and managed VPS on commercial panels. The license price went up every year and the panels did not get any more flexible. During one bad migration a colleague said "we could build something better ourselves". Our co-founder and CEO, Stefan Pejčić, took that seriously.',
+            'At our hosting company we ran shared hosting and managed VPS on commercial panels. The license price went up every year and the panels did not get any more flexible. During one bad migration a colleague said "we could build something better ourselves". Our co-founder and CEO, Stefan Pejčić, took that seriously.',
     },
     {
         icon: I.home,
@@ -160,7 +160,7 @@ export default function AboutPage() {
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1240px]"
                 text={
                     <>
-                        We started OpenPanel in 2023 inside UNLIMITED.RS, the hosting company we run in Serbia.
+                        We started OpenPanel in 2023 inside the hosting company we run in Serbia.
                         <br className="hidden landing-md:block" /> The price per server stays the same whether you host 10 accounts or 1,000.
                     </>
                 }
