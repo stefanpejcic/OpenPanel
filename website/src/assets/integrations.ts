@@ -431,6 +431,20 @@ export const integrations: IntegrationsType = {
             status: "enterprise",
         },
         {
+            name: "Themes",
+            icon: Branding,
+            description: "Change the whole look of the user panel with a theme: Modern, Saturn or one you fork and make your own.",
+            url: "/themes/",
+            status: "stable",
+        },
+        {
+            name: "Plugins",
+            icon: Box,
+            description: "Add pages and actions to the user panel with plugins, installed from OpenAdmin. Fork the starter plugin to build your own.",
+            url: "/plugins/",
+            status: "stable",
+        },
+        {
             name: "Fully responsive",
             icon: Responsive,
             description:

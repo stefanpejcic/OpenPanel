@@ -17,6 +17,8 @@ module.exports = function vulnfeedData(context) {
                     img.count = (img.vulns || []).length;
                     delete img.vulns;
                 }
+                // the fixed table's CVE lists load with the package lists
+                for (const g of data.fixed || []) delete g.ids;
                 return data;
             } catch (err) {
                 console.warn(`[vulnfeed-data] ${file}: ${err.message}, the page loads the data in the browser`);
@@ -24,6 +26,27 @@ module.exports = function vulnfeedData(context) {
             }
         },
         async contentLoaded({ content, actions }) {
+            // a few numbers for /features/security/ and /transparency/, as global data: the full feed stays on its own page
+            if (content) {
+                const fixedStatus = ["fixed", "patched"];
+                const notAffected = (f) => !fixedStatus.includes(f.status) && (f.affected === false || ["not affected", "not_affected", "dismissed"].includes(f.status));
+                const findings = content.findings || [];
+                const images = Object.values(content.images || {}).filter((i) => !i.error);
+                actions.setGlobalData({
+                    summary: {
+                        generated: content.generated,
+                        total: findings.length,
+                        open: findings.filter((f) => f.affected === true && !notAffected(f) && ["open", "under review", "planned"].includes(f.status)).length,
+                        check: findings.filter((f) => f.affected == null && !notAffected(f) && ["open", "under review", "planned"].includes(f.status)).length,
+                        fixed: findings.filter((f) => fixedStatus.includes(f.status)).length,
+                        notAffected: findings.filter(notAffected).length,
+                        since: findings.reduce((a, f) => (f.first_seen && f.first_seen < a ? f.first_seen : a), content.generated),
+                        fixed30: (content.fixed || []).reduce((a, g) => a + g.count, 0),
+                        images: images.length,
+                        critical: images.reduce((a, i) => a + (i.critical || 0), 0),
+                    },
+                });
+            }
             const data = await actions.createData("vulnfeed.json", JSON.stringify(content));
             actions.addRoute({
                 path: "/security/vulnerabilities/",

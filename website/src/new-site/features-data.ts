@@ -175,6 +175,8 @@ export const CATEGORIES: Category[] = [
         dark: false,
         items: [
             "Branding",
+            "Themes",
+            "Plugins",
             "Fully responsive",
             "Dark Mode",
             "Server Info",

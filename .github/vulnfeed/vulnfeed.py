@@ -83,6 +83,18 @@ def read_version(spec, image_env):
         return None
     if isinstance(spec, (str, int, float)):
         return clean_version(spec)
+    if "github_release" in spec:  # installed from the project's packages, always the newest release
+        try:
+            tag = http_json(f"https://api.github.com/repos/{spec['github_release']}/releases/latest", headers=gh_headers(os.environ.get("GITHUB_TOKEN")))["tag_name"]
+            return clean_version(tag)
+        except Exception as ex:
+            log(f"  ! release of {spec['github_release']}: {ex!r}"); return None
+    if "url" in spec:  # a version file next to what the installer downloads
+        try:
+            m = re.search(spec["regex"], urllib.request.urlopen(urllib.request.Request(spec["url"], headers={"User-Agent": UA}), timeout=30).read().decode())
+            return clean_version(m.group(1)) if m else None
+        except Exception as ex:
+            log(f"  ! {spec['url']}: {ex!r}"); return None
     if "image" in spec:
         for img, env in image_env.items():
             repo = img.rsplit(":", 1)[0]
@@ -271,7 +283,12 @@ def ghsa_branch_hit(version, rng, patched):
     fixes = [p.strip() for p in (patched or "").split(",") if p.strip()]
     if len(fixes) > 1 and vtuple(version):
         same = [p for p in fixes if vtuple(p) and vtuple(p)[:2] == vtuple(version)[:2]]
-        return vcmp(vtuple(version), vtuple(same[0])) < 0 if same else None
+        if same:
+            return vcmp(vtuple(version), vtuple(same[0])) < 0
+        # no fix on our branch: a branch newer than every fixed one already carries the fix
+        if all(vtuple(p) and vcmp(vtuple(version), vtuple(p)) > 0 for p in fixes):
+            return False
+        return None
     return ghsa_range_hit(version, rng)
 
 
@@ -292,7 +309,7 @@ def nvd_query(p, params):
                     break
             desc = next((d["value"] for d in c.get("descriptions", []) if d["lang"] == "en"), "")
             f = finding(key=f"{c['id']}|{p['name']}", id=c["id"], component=p["name"], source="nvd", title=desc[:240], severity=sev, score=score,
-                        ranges=nvd_ranges(c, p["cpe"]), url=f"https://nvd.nist.gov/vuln/detail/{c['id']}", published=c.get("published", ""))
+                        ranges=nvd_ranges(c, p["cpe"]) if p.get("cpe") else [], url=f"https://nvd.nist.gov/vuln/detail/{c['id']}", published=c.get("published", ""))
             f["affected"], f["detail"] = verdict(f, p["_versions"])
             out.append(f)
         idx += r.get("resultsPerPage", 0)
@@ -300,21 +317,24 @@ def nvd_query(p, params):
             return out
 
 
-def src_nvd(products, since, changed):
+def src_nvd(products, since, changed, added=()):
     """CVEs changed since the last run; for a product whose version changed, also every CVE of the
-    last two years that names the new version, so an upgrade or downgrade is judged on its own history"""
+    last two years that names the new version, so an upgrade or downgrade is judged on its own history.
+    A product without a CPE in NVD yet is searched by an exact phrase (nvd_keyword).
+    A product new to the inventory looks back lookback_days once."""
     out = []
     for p in products:
-        if not p.get("cpe"):
+        if not p.get("cpe") and not p.get("nvd_keyword"):
             continue
         log(f"  nvd {p['name']} ({', '.join(p['_versions']) or 'version unknown'})")
-        start = since
+        query = {"virtualMatchString": f"cpe:2.3:a:{p['cpe']}"} if p.get("cpe") else {"keywordSearch": p["nvd_keyword"], "keywordExactMatch": ""}
+        start = now - dt.timedelta(days=p["lookback_days"]) if p["name"] in added and p.get("lookback_days") else since
         while start < now:
             end = min(start + dt.timedelta(days=119), now)
-            out += nvd_query(p, {"virtualMatchString": f"cpe:2.3:a:{p['cpe']}", "lastModStartDate": start.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            out += nvd_query(p, {**query, "lastModStartDate": start.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
                                  "lastModEndDate": end.strftime("%Y-%m-%dT%H:%M:%S.000Z")})
             start = end
-        for v in changed.get(p["name"], []):
+        for v in (changed.get(p["name"], []) if p.get("cpe") else []):
             log(f"  nvd {p['name']} {v}: version changed, looking back two years")
             cutoff = (now - dt.timedelta(days=730)).isoformat()[:19]
             out += [f for f in nvd_query(p, {"virtualMatchString": f"cpe:2.3:a:{p['cpe']}:{v}"}) if f["published"][:19] >= cutoff]
@@ -326,7 +346,7 @@ def gh_headers(token):
             **({"Authorization": f"Bearer {token}"} if token else {})}
 
 
-def src_ghsa(products, since, changed):
+def src_ghsa(products, since, changed, added=()):
     out, hdr = [], gh_headers(os.environ.get("GITHUB_TOKEN"))
     for p in products:
         if not p.get("ghsa"):
@@ -337,7 +357,8 @@ def src_ghsa(products, since, changed):
         except urllib.error.HTTPError as e:
             log(f"  ! {p['ghsa']}: HTTP {e.code}"); continue
         for a in advs:
-            start = now - dt.timedelta(days=730) if changed.get(p["name"]) else since
+            start = (now - dt.timedelta(days=730) if changed.get(p["name"])
+                     else now - dt.timedelta(days=p["lookback_days"]) if p["name"] in added and p.get("lookback_days") else since)
             if a.get("state") != "published" or (a.get("published_at") or "") < start.strftime("%Y-%m-%dT%H:%M:%SZ"):
                 continue
             rngs = [(v.get("vulnerable_version_range"), v.get("patched_versions")) for v in a.get("vulnerabilities") or []]
@@ -436,6 +457,19 @@ def src_trivy(images):
 
 
 # ---------- advisories ----------
+
+def fixed_how(rec, images):
+    """how a scanner finding went away: a newer image, a rebuilt one, or an updated dependency"""
+    if rec["source"] == "trivy":
+        img = rec["component"]
+        if img not in images:
+            repo = img.rsplit(":", 1)[0]
+            succ = sorted(i for i in images if i.rsplit(":", 1)[0] == repo)
+            return f"{img} → {', '.join(succ)}" if succ else f"{img} no longer used"
+        return f"newer build of {img}"
+    m = re.match(r"(\S+) \S+, fixed in ([^;]+)", rec.get("detail", ""))
+    return f"{m.group(1)} updated (fixed in {m.group(2).strip()})" if m else "dependency updated"
+
 
 def advisories(cfg, findings, state):
     """one draft advisory per component; returns {component: advisory state}"""
@@ -545,6 +579,7 @@ def cmd_run(args):
         triage = yaml.safe_load(open(os.path.join(HERE, "triage.yml"))) or {}
 
     findings = []
+    failed = set()
 
     def step(name, fn, default=None):
         log(f"== {name}")
@@ -552,6 +587,7 @@ def cmd_run(args):
             return fn()
         except Exception as ex:  # one source failing must not stop the others
             log(f"  ! {name} failed: {ex!r}")
+            failed.add(name)
             return default if default is not None else []
 
     images = discover_images(inv.get("image_sources", {}))
@@ -560,6 +596,7 @@ def cmd_run(args):
     products = inv.get("products", [])
     resolve_versions(products, image_env)
     old_versions = state.setdefault("versions", {})
+    prev_versions = {k: list(v) for k, v in old_versions.items()}
     changed = {p["name"]: [v for v in p["_versions"] if v not in old_versions[p["name"]]]
                for p in products if p["name"] in old_versions and p["_versions"] and set(p["_versions"]) != set(old_versions[p["name"]])}
     changed = {k: v for k, v in changed.items() if v}
@@ -568,12 +605,20 @@ def cmd_run(args):
     for p in products:
         if p["_versions"]:
             old_versions[p["name"]] = p["_versions"]
+    # products added to the inventory since the last run; the first run with this list counts everything known as old
+    known = state.get("products")
+    if known is None:
+        known = set(old_versions) | {r["component"] for r in seen.values()}
+    added = {p["name"] for p in products} - set(known)
+    if added:
+        log(f"== new in the inventory: {sorted(added)}")
+    state["products"] = sorted(set(known) | {p["name"] for p in products})
     findings += tf
     findings += step("govulncheck", lambda: src_govulncheck(inv.get("go_projects", [])))
     findings += step("go modules", lambda: src_go_modules(inv.get("go_modules", []), image_env))
     findings += step("npm", lambda: src_npm(inv.get("npm_lockfiles", [])))
-    findings += step("ghsa", lambda: src_ghsa(products, since, changed))
-    findings += step("nvd", lambda: src_nvd(products, since, changed))
+    findings += step("ghsa", lambda: src_ghsa(products, since, changed, added))
+    findings += step("nvd", lambda: src_nvd(products, since, changed, added))
 
     uniq = {}
     for f in findings:
@@ -585,7 +630,11 @@ def cmd_run(args):
     versions_by_name = {p["name"]: p["_versions"] for p in products}
 
     # NVD and GHSA only return what changed since the last run, so earlier findings come from the state.
-    # Scanners (trivy, govulncheck, osv) report the full picture each run: what they no longer report is fixed.
+    # Scanners (trivy, govulncheck, osv) report the full picture each run: what they no longer report is fixed,
+    # unless the scan itself failed this time. fixed_on and how feed the fixed table on the page.
+    prev = {k: (r.get("affected"), r.get("fixed_on"), r.get("how")) for k, r in seen.items()}
+    source_failed = {"trivy": "trivy" in failed, "govulncheck": "govulncheck" in failed,
+                     "osv": "npm" in failed or "go modules" in failed}
     new = []
     for f in findings:
         rec = seen.get(f["key"])
@@ -603,7 +652,28 @@ def cmd_run(args):
                 rec["affected"], rec["detail"] = verdict(rec, versions_by_name[rec["component"]])
             findings.append(dict(rec))
         elif not rec.get("fixed_on"):
-            rec["fixed_on"] = now.isoformat()
+            scan = image_summary.get(rec["component"]) if rec["source"] == "trivy" else {}
+            if source_failed.get(rec["source"]) or (rec["source"] == "trivy" and rec["component"] in images and (not scan or scan.get("error"))):
+                continue  # not scanned this time, so not known to be fixed
+            rec["fixed_on"], rec["how"] = now.isoformat(), fixed_how(rec, images)
+        elif not rec.get("how"):  # fixed before how was kept
+            rec["how"] = fixed_how(rec, images)
+    # a CVE in a service we pin is fixed when the default version leaves the vulnerable range
+    bumped = {k: a for a in state.get("advisories", {}).values() if a.get("resolved") == "version bump" for k in a["keys"]}
+    for f in findings:
+        if f["source"] not in ("nvd", "ghsa"):
+            continue
+        rec, (was, fixed_on, how) = seen[f["key"]], prev.get(f["key"], (None, None, None))
+        old, cur = prev_versions.get(f["component"]) or [], versions_by_name.get(f["component"]) or []
+        if f["affected"] is False and was is True and old and old != cur:  # a range NVD corrects is not a fix of ours
+            rec["fixed_on"], rec["how"] = now.isoformat(), f"{f['component']} {', '.join(old)} → {', '.join(cur)}"
+        elif f["affected"] is False and fixed_on:
+            rec["fixed_on"], rec["how"] = fixed_on, how
+        elif f["affected"] is False and f["key"] in bumped:  # closed before fixed_on was kept
+            rec["fixed_on"] = bumped[f["key"]].get("closed_on") or now.isoformat()
+            rec["how"] = f"{f['component']} {', '.join(versions_by_name.get(f['component']) or [])}".strip()
+        else:
+            rec.pop("fixed_on", None); rec.pop("how", None)
 
     by_key = key_status(state)
     for f in findings:
@@ -634,7 +704,7 @@ def cmd_run(args):
                     if os.environ.get("VULNFEED_TOKEN"):
                         http_json(f"https://api.github.com/repos/{inv['advisories']['repo']}/security-advisories/{a['ghsa_id']}",
                                   {"state": "closed"}, gh_headers(os.environ["VULNFEED_TOKEN"]), method="PATCH")
-                        a["state"], a["resolved"] = "closed", "version bump"
+                        a["state"], a["resolved"], a["closed_on"] = "closed", "version bump", now.isoformat()
                         msg += f", closed {a['ghsa_id']}"
                     else:
                         msg += f", close {a['url']} (no VULNFEED_TOKEN)"
@@ -663,13 +733,29 @@ def cmd_run(args):
             img_rows.setdefault(f["component"], []).append(pub(f, ("id", "severity", "pkg", "installed", "fixed", "url", "first_seen")))
     for img, s in image_summary.items():
         s["vulns"] = sorted(img_rows.get(img, []), key=lambda r: (SEV.get(r["severity"], 9), r["pkg"]))[:200]
-    fixed_recent = [pub(r, ("id", "component", "severity", "source", "url", "fixed_on")) for r in seen.values()
-                    if r.get("fixed_on") and r["fixed_on"] > (now - dt.timedelta(days=90)).isoformat()]
+    # fixed in the last 30 days (older ones stay in the vulnfeed-data history), one group per day and way it was fixed (one image swap fixes dozens of CVEs at once)
+    groups = {}
+    for r in seen.values():
+        if not r.get("fixed_on") or r["fixed_on"] <= (now - dt.timedelta(days=30)).isoformat():
+            continue
+        g = groups.setdefault((r["fixed_on"][:10], r["component"], r.get("how") or ""),
+                              {"day": r["fixed_on"][:10], "component": r["component"], "source": r["source"], "how": r.get("how") or "", "ids": {}})
+        if r["id"] not in g["ids"] or SEV.get(r["severity"], 9) < SEV.get(g["ids"][r["id"]]["severity"], 9):
+            g["ids"][r["id"]] = pub(r, ("id", "severity", "url"))
+    fixed = []
+    for g in groups.values():
+        ids = sorted(g.pop("ids").values(), key=lambda r: (SEV.get(r["severity"], 9), r["id"]))
+        sev = {k: sum(1 for r in ids if r["severity"] == k) for k in ("CRITICAL", "HIGH", "MEDIUM", "LOW")}
+        fixed.append({**g, "count": len(ids), **{k.lower(): v for k, v in sev.items() if v}, "ids": ids})
+    fixed.sort(key=lambda g: (-g.get("critical", 0), -g.get("high", 0), -g["count"]))
+    fixed.sort(key=lambda g: g["day"], reverse=True)  # stable: newest day first, the biggest fix first within a day
     data = {"generated": now.isoformat(), "since": since.isoformat(),
-            "tracked": [{"name": p["name"], "versions": p["_versions"], "nvd": bool(p.get("cpe")), "ghsa": p.get("ghsa", "")} for p in products]
-                       + [{"name": f"{g['name']} (Go code)", "versions": [], "govulncheck": True} for g in inv.get("go_projects", [])],
+            "tracked": [{"name": p["name"], "versions": p["_versions"], "nvd": bool(p.get("cpe") or p.get("nvd_keyword")), "ghsa": p.get("ghsa", ""),
+                         **{k: p[k] for k in ("group", "optional", "when", "check", "check_affected", "docs") if p.get(k)}} for p in products]
+                       + [{"name": g.get("label") or f"{g['name']} (Go code)", "versions": [], "govulncheck": True,
+                          **{k: g[k] for k in ("group", "when", "check", "docs") if g.get(k)}} for g in inv.get("go_projects", [])],
             "images": dict(sorted(image_summary.items(), key=lambda x: (x[1]["tier"], -x[1].get("critical", 0), -x[1].get("high", 0)))),
-            "findings": upstream, "fixed_recently": sorted(fixed_recent, key=lambda r: r["fixed_on"], reverse=True)[:300]}
+            "findings": upstream, "fixed": fixed}
     json.dump(data, open(os.path.join(out, "vulnfeed.json"), "w"), separators=(",", ":"))
     write_feed(out, [f for f in new if f["affected"] is not False and (f["source"] != "trivy" or f["severity"] == "CRITICAL")])
 

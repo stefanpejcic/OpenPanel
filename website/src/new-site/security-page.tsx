@@ -3,6 +3,7 @@ import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
 import { Container, Faq, I, Ico, InnerHero, Logo, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { VulnfeedDots } from "./vulnfeed-summary";
 import s from "./new-site.module.css";
 
 // /security: the layers of protection that come with OpenPanel, in the order a request meets them.
@@ -19,6 +20,7 @@ type Layer = {
     edition: Edition;
     note?: string; // edition detail when part of the layer is Enterprise only
     docs: { label: string; to: string };
+    more?: { label: string; to: string }; // a second link next to the docs
     Art: () => React.ReactElement;
 };
 
@@ -335,6 +337,7 @@ const LAYERS: Layer[] = [
         points: ["Official images by default, add any image you trust", "PHP 5.6 to 8.6 images rebuilt every night", "Trivy scan with fixable CVEs first, update in one click"],
         edition: "both",
         docs: { label: "Podman images docs", to: "/docs/admin/services/podman/" },
+        more: { label: "Today's scan of every image", to: "/security/vulnerabilities/#images" },
         Art: ImagesArt,
     },
     {
@@ -418,6 +421,11 @@ const EditionLine = ({ layer }: { layer: Layer }) => (
         <Link to={layer.docs.to} className="inline-flex items-center gap-1 text-[13.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
             {layer.docs.label} <Ico d={I.right} size={13} />
         </Link>
+        {layer.more && (
+            <Link to={layer.more.to} className="inline-flex items-center gap-1 text-[13.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                {layer.more.label} <Ico d={I.right} size={13} />
+            </Link>
+        )}
         {layer.note && <span className="basis-full text-[12.5px] text-[color:var(--np-6b6b6b)]">{layer.note}</span>}
     </div>
 );
@@ -597,7 +605,7 @@ const LayerStack = () => {
 const PROCESS: [string, string][] = [
     ["Open code", "Every line is public on GitHub, so anyone can review what runs on your server."],
     ["Public builds", "Images and binaries are built by GitHub Actions with public logs, with SHA256 checksums for opencli."],
-    ["Scanned images", "Every image is scanned for vulnerabilities with Trivy on GitHub and again on Docker Hub."],
+    ["Public vulnerability feed", "Every day the services OpenPanel uses, our Go code and every image are checked for new CVEs. What we find and what we fixed is public."],
     ["Tested before it ships", "1,314 Playwright tests run against every beta and again against the release."],
     ["Private reports, public CVEs", "Vulnerabilities are reported privately on GitHub and CVEs are issued there."],
     ["Independent testing", "Freelance security researchers test OpenPanel all the time and report through the security policy."],
@@ -646,6 +654,20 @@ const FAQ = [
     {
         question: "Will bot control block Google?",
         answer: "No. It only acts on known AI crawlers and scrapers. Normal visitors and search engines like Googlebot and Bingbot are never affected.",
+    },
+    {
+        question: "What happens when a CVE is found in PostgreSQL, PHP or another service OpenPanel uses?",
+        answer: (
+            <>
+                Every day each new CVE is checked against the exact version OpenPanel installs. Most are in older releases or in code OpenPanel doesn't use, and
+                are marked as not affected. The ones that do match are fixed, usually with a newer default version in the next update. Each finding also says when
+                it matters on your server, for example only for sites still on an old PHP version, and the command to check. Everything is on the{" "}
+                <Link to="/security/vulnerabilities/" className="!text-[color:var(--np-ededed)] underline">
+                    vulnerability feed
+                </Link>
+                .
+            </>
+        ),
     },
     {
         question: "How do I report a security issue in OpenPanel?",
@@ -717,9 +739,15 @@ export default function SecurityPage() {
                             </div>
                         ))}
                     </div>
-                    <Link to="/transparency/" className="mt-8 inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
-                        How we build, test and ship <Ico d={I.right} size={14} />
-                    </Link>
+                    <div className="mt-10">
+                        <VulnfeedDots
+                            aside={
+                                <Link to="/transparency/" className="inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                                    How we build, test and ship <Ico d={I.right} size={14} />
+                                </Link>
+                            }
+                        />
+                    </div>
                 </Container>
             </section>
 

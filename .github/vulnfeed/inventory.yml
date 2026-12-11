@@ -7,7 +7,7 @@ go_projects:
   - {name: openadmin, path: $SRC/openadmin}
   - {name: opencli, path: $SRC/opencli}
   - {name: openpanel, path: $ROOT/openpanel}
-  - {name: golub, path: $SRC/Golub}
+  - {name: golub, path: $SRC/Golub, group: mail, label: "Golub webmail", when: "Servers that use Golub as webmail (Roundcube is the other choice).", check: "opencli email-webmail client"}
 
 # Go modules built into openpanel/caddy-coraza, which are not in our go.mod files
 go_modules:
@@ -36,51 +36,83 @@ image_sources:
 .core: &core $SRC/openpanel-configuration/docker/compose/.env
 .user: &user $SRC/openpanel-configuration/docker/compose/1.0/.env
 products:
-  # system services
-  - {name: Caddy, cpe: "caddyserver:caddy", ghsa: caddyserver/caddy, version: {file: $ROOT/caddy/Dockerfile, var: CADDY_VERSION}}
-  - {name: Coraza WAF, ghsa: corazawaf/coraza}
-  - {name: coraza-caddy, ghsa: corazawaf/coraza-caddy}
-  - {name: OWASP CRS, cpe: "owasp:owasp_modsecurity_core_rule_set", ghsa: coreruleset/coreruleset}
-  - {name: MariaDB, cpe: "mariadb:mariadb", version: {image: mariadb, env: MARIADB_VERSION, fallback: {file: *core, var: MARIADB_VERSION}}}
-  - {name: Redis, cpe: "redis:redis", ghsa: redis/redis, version: {image: redis, env: REDIS_VERSION, fallback: {file: *core, var: REDIS_VERSION}}}
-  - {name: ClamAV, cpe: "clamav:clamav"}
-  - {name: phpMyAdmin, cpe: "phpmyadmin:phpmyadmin", version: {image: phpmyadmin, env: VERSION}}
-  - {name: BIND 9, cpe: "isc:bind"}
-  - {name: vsftpd, cpe: "beasts:vsftpd"}
-  - {name: Docker Engine, cpe: "mobyproject:moby", ghsa: moby/moby}
-  - {name: runc, cpe: "linuxfoundation:runc", ghsa: opencontainers/runc}
-  - {name: containerd, cpe: "linuxfoundation:containerd", ghsa: containerd/containerd}
-  - {name: Docker Compose, ghsa: docker/compose}
-  - {name: Ofelia, ghsa: mcuadros/ofelia}
-  - {name: HAProxy (docker-socket-proxy), cpe: "haproxy:haproxy"}
+  # Each product can say when it affects a server, how to check, and where the docs are; the page shows it with every finding.
+  # group: system, host, mail, user, optional, apps. optional: installed only when the admin or a user chooses it.
+  # check_affected: the check narrowed to one finding, {versions} becomes the affected major.minor versions as a regex.
+  # nvd_keyword: an exact phrase to search NVD by, for software that has no CPE in NVD yet.
+  # lookback_days: when the product is new to this list, read that much history once instead of only new CVEs.
+
+  # system services, on every server
+  - {name: Caddy, group: system, cpe: "caddyserver:caddy", ghsa: caddyserver/caddy, version: {file: $ROOT/caddy/Dockerfile, var: CADDY_VERSION}, when: "Every server: Caddy is the web proxy in front of all sites.", check: "podman exec caddy caddy version", docs: /docs/admin/settings/updates/}
+  - {name: Coraza WAF, group: system, ghsa: corazawaf/coraza, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
+  - {name: coraza-caddy, group: system, ghsa: corazawaf/coraza-caddy, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
+  - {name: OWASP CRS, group: system, cpe: "owasp:owasp_modsecurity_core_rule_set", ghsa: coreruleset/coreruleset, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
+  - {name: MariaDB, group: system, cpe: "mariadb:mariadb", version: {image: mariadb, env: MARIADB_VERSION, fallback: {file: *core, var: MARIADB_VERSION}}, when: "Every server: it holds the panel's own database.", check: "podman exec openpanel_mysql mariadb --version"}
+  - {name: Redis, group: system, cpe: "redis:redis", ghsa: redis/redis, version: {image: redis, env: REDIS_VERSION, fallback: {file: *core, var: REDIS_VERSION}}, when: "Every server: the panel's cache. Accounts that run their own Redis have a separate container.", check: "podman exec openpanel_redis redis-server --version"}
+  - {name: ClamAV, group: system, cpe: "clamav:clamav", when: "Servers with the ClamAV scanner enabled.", check: "opencli security", docs: /docs/opencli/malware-realtime/}
+  - {name: phpMyAdmin, group: system, cpe: "phpmyadmin:phpmyadmin", version: {image: phpmyadmin, env: VERSION}, when: "Every server where users open phpMyAdmin from the panel.", check: "podman exec phpmyadmin env | grep '^VERSION='", docs: /docs/panel/mysql/phpmyadmin/}
+  - {name: BIND 9, group: system, cpe: "isc:bind", when: "Servers that run their own DNS.", check: "podman exec openpanel_dns named -v"}
+  - {name: vsftpd, group: system, cpe: "beasts:vsftpd", when: "Servers with FTP enabled.", check: "opencli security"}
+  - {name: HAProxy (docker-socket-proxy), group: system, cpe: "haproxy:haproxy"}
+  - {name: Ofelia, group: system, ghsa: mcuadros/ofelia}
+
+  # the host: Podman and the firewall
+  - {name: Podman, group: host, cpe: "podman_project:podman", ghsa: containers/podman, lookback_days: 365, when: "Every server: each account runs in rootless Podman.", check: "podman --version"}
+  - {name: crun, group: host, cpe: "crun_project:crun", ghsa: containers/crun, lookback_days: 365, when: "Every server: crun starts every container.", check: "crun --version"}
+  - {name: netavark, group: host, ghsa: containers/netavark, lookback_days: 365, when: "Every server: container networking.", check: "/usr/libexec/podman/netavark --version"}
+  - {name: podman-compose, group: host, ghsa: containers/podman-compose, lookback_days: 365, when: "Every server: it starts the system services and each account's containers.", check: "podman-compose --version"}
+  - {name: aardvark-dns, group: host, cpe: "containers:aardvark-dns", ghsa: containers/aardvark-dns, lookback_days: 365, when: "Every server: DNS between containers.", check: "/usr/libexec/podman/aardvark-dns --version"}
+  - {name: CSF (Sentinel), group: host, nvd_keyword: "ConfigServer Security", lookback_days: 365, version: {url: "https://raw.githubusercontent.com/sentinelfirewall/sentinel/main/csf/version.txt", regex: '([0-9][0-9.]+)'}, when: "Every server with CSF, the default firewall. Most CSF CVEs need a feature OpenPanel leaves off (Messenger, UI, global allow/deny feeds).", check: "csf -v", docs: /docs/admin/security/firewall/}
+
+  # optional security tools, installed when the admin chooses
+  - {name: CrowdSec, group: optional, optional: true, ghsa: crowdsecurity/crowdsec, nvd_keyword: "CrowdSec", lookback_days: 365, version: {github_release: crowdsecurity/crowdsec}, when: "Only servers where the admin installed CrowdSec. It installs and updates from the CrowdSec packages, so it has the newest release.", check: "opencli crowdsec status", docs: /docs/admin/security/crowdsec/}
+  - {name: CrowdSec firewall bouncer, group: optional, optional: true, ghsa: crowdsecurity/cs-firewall-bouncer, lookback_days: 365, version: {github_release: crowdsecurity/cs-firewall-bouncer}, when: "Only servers where the admin installed CrowdSec.", check: "opencli crowdsec status", docs: /docs/admin/security/crowdsec/}
+  - {name: ImunifyAV, group: optional, optional: true, cpe: "cloudlinux:imunify360", nvd_keyword: "ImunifyAV", lookback_days: 730, when: "Only servers where the admin installed ImunifyAV. CloudLinux publishes few CVEs for it, so updating is the main protection.", check: "opencli imunify status", docs: /docs/admin/security/imunify/}
+  - {name: Linux Malware Detect, group: optional, optional: true, nvd_keyword: "Linux Malware Detect", lookback_days: 730, when: "Only servers where the admin installed maldet for the real-time scanner.", check: "maldet --help | head -2", docs: /docs/opencli/malware-realtime/}
+
   # mail stack (OpenMail)
-  - {name: docker-mailserver, ghsa: docker-mailserver/docker-mailserver}
-  - {name: Postfix, cpe: "postfix:postfix"}
-  - {name: Dovecot, cpe: "dovecot:dovecot"}
-  - {name: Rspamd, ghsa: rspamd/rspamd}
-  - {name: SpamAssassin, cpe: "apache:spamassassin"}
-  - {name: OpenDKIM, cpe: "opendkim:opendkim"}
-  - {name: Fail2ban, cpe: "fail2ban:fail2ban", ghsa: fail2ban/fail2ban}
-  - {name: Roundcube, cpe: "roundcube:webmail", ghsa: roundcube/roundcubemail, version: {image: roundcube/roundcubemail, env: ROUNDCUBEMAIL_VERSION}}
-  # user services
-  - {name: Nginx, cpe: "f5:nginx", version: {image: nginx, env: NGINX_VERSION, fallback: {file: *user, var: NGINX_VERSION}}}
-  - {name: Apache httpd, cpe: "apache:http_server", version: {image: httpd, env: HTTPD_VERSION}}
-  - {name: OpenResty, cpe: "openresty:openresty", version: {image: openresty/openresty, env: RESTY_VERSION}}
-  - {name: OpenLiteSpeed, cpe: "litespeedtech:openlitespeed", ghsa: litespeedtech/openlitespeed}
-  - {name: LiteSpeed Enterprise, cpe: "litespeedtech:litespeed_web_server"}
-  - {name: Varnish, cpe: "varnish-software:varnish_cache", ghsa: varnishcache/varnish-cache, version: {image: varnish, env: VARNISH_VERSION}}
-  - {name: MySQL, cpe: "oracle:mysql", version: {image: mysql, env: MYSQL_VERSION}}
-  - {name: PostgreSQL, cpe: "postgresql:postgresql", version: {image: postgres, env: PG_VERSION, fallback: {file: *user, var: POSTGRES_VERSION}}}
-  - {name: Valkey, cpe: "lfprojects:valkey", ghsa: valkey-io/valkey, version: {image: valkey/valkey, env: VALKEY_VERSION, fallback: {file: *user, var: VALKEY_VERSION}}}
-  - {name: Memcached, cpe: "memcached:memcached", version: {image: memcached, env: MEMCACHED_VERSION, fallback: {file: *user, var: MEMCACHED_VERSION}}}
-  - {name: Elasticsearch, cpe: "elastic:elasticsearch", version: {file: *user, var: ELASTICSEARCH_VERSION}}
-  - {name: OpenSearch, cpe: "amazon:opensearch", ghsa: opensearch-project/OpenSearch, version: {file: *user, var: OPENSEARCH_VERSION}}
-  - {name: MongoDB, cpe: "mongodb:mongodb", version: {image: mongo, env: MONGO_VERSION, fallback: {file: *user, var: MONGODB_VERSION}}}
-  - {name: Tor, cpe: "torproject:tor"}
-  - {name: WordPress, cpe: "wordpress:wordpress"}
-  - {name: WP-CLI, ghsa: wp-cli/wp-cli}
-  - {name: GoAccess, ghsa: allinurl/goaccess}
-  - {name: PHP, cpe: "php:php", versions_from_php_status: $SRC/php-fpm/status.json}
+  - {name: docker-mailserver, group: mail, ghsa: docker-mailserver/docker-mailserver, when: "Servers with the mail server enabled.", check: "opencli email-server versions"}
+  - {name: Postfix, group: mail, cpe: "postfix:postfix", when: "Servers with the mail server enabled.", check: "opencli email-server versions"}
+  - {name: Dovecot, group: mail, cpe: "dovecot:dovecot", when: "Servers with the mail server enabled.", check: "opencli email-server versions"}
+  - {name: Rspamd, group: mail, ghsa: rspamd/rspamd, when: "Servers with the mail server enabled.", check: "opencli email-server versions"}
+  - {name: SpamAssassin, group: mail, cpe: "apache:spamassassin", when: "Servers with the mail server enabled.", check: "opencli email-server versions"}
+  - {name: OpenDKIM, group: mail, cpe: "opendkim:opendkim", when: "Servers with the mail server enabled.", check: "opencli email-server versions"}
+  - {name: Fail2ban, group: mail, cpe: "fail2ban:fail2ban", ghsa: fail2ban/fail2ban, when: "Servers with the mail server enabled, it bans IPs that fail mail logins.", check: "opencli email-server versions"}
+  - {name: Roundcube, group: mail, cpe: "roundcube:webmail", ghsa: roundcube/roundcubemail, version: {image: roundcube/roundcubemail, env: ROUNDCUBEMAIL_VERSION}, when: "Servers that use Roundcube as webmail (Golub is the other choice).", check: "opencli email-webmail client", docs: /docs/opencli/email/}
+
+  # user services: the default version for new accounts
+  - {name: Nginx, group: user, cpe: "f5:nginx", version: {image: nginx, env: NGINX_VERSION, fallback: {file: *user, var: NGINX_VERSION}}, when: "Only accounts that run Nginx, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^NGINX_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: Apache httpd, group: user, cpe: "apache:http_server", version: {image: httpd, env: HTTPD_VERSION}, when: "Only accounts that run Apache, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^APACHE_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: OpenResty, group: user, cpe: "openresty:openresty", version: {image: openresty/openresty, env: RESTY_VERSION}, when: "Only accounts that run OpenResty, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^OPENRESTY_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: OpenLiteSpeed, group: user, cpe: "litespeedtech:openlitespeed", ghsa: litespeedtech/openlitespeed, when: "Only accounts that run OpenLiteSpeed, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^OPENLITESPEED_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: LiteSpeed Enterprise, group: user, cpe: "litespeedtech:litespeed_web_server", when: "Only accounts that run LiteSpeed, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^LITESPEED_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: Varnish, group: user, cpe: "varnish-software:varnish_cache", ghsa: varnishcache/varnish-cache, version: {image: varnish, env: VARNISH_VERSION}, when: "Only accounts that run Varnish, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^VARNISH_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: MySQL, group: user, cpe: "oracle:mysql", version: {image: mysql, env: MYSQL_VERSION}, when: "Only accounts that run MySQL, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^MYSQL_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: PostgreSQL, group: user, cpe: "postgresql:postgresql", version: {image: postgres, env: PG_VERSION, fallback: {file: *user, var: POSTGRES_VERSION}}, when: "Only accounts that run PostgreSQL, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^POSTGRES_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: Valkey, group: user, cpe: "lfprojects:valkey", ghsa: valkey-io/valkey, version: {image: valkey/valkey, env: VALKEY_VERSION, fallback: {file: *user, var: VALKEY_VERSION}}, when: "Only accounts that run Valkey, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^VALKEY_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: Memcached, group: user, cpe: "memcached:memcached", version: {image: memcached, env: MEMCACHED_VERSION, fallback: {file: *user, var: MEMCACHED_VERSION}}, when: "Only accounts that run Memcached, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^MEMCACHED_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: Elasticsearch, group: user, cpe: "elastic:elasticsearch", version: {file: *user, var: ELASTICSEARCH_VERSION}, when: "Only accounts that run Elasticsearch, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^ELASTICSEARCH_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: OpenSearch, group: user, cpe: "amazon:opensearch", ghsa: opensearch-project/OpenSearch, version: {file: *user, var: OPENSEARCH_VERSION}, when: "Only accounts that run OpenSearch, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^OPENSEARCH_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: MongoDB, group: user, cpe: "mongodb:mongodb", version: {image: mongo, env: MONGO_VERSION, fallback: {file: *user, var: MONGODB_VERSION}}, when: "Only accounts that run MongoDB, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^MONGODB_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: Tor, group: user, cpe: "torproject:tor", when: "Only accounts that run Tor, at an affected version. New accounts get the default version, existing ones keep theirs.", check: "grep -H '^TOR_VERSION=' /home/*/.env", docs: /docs/panel/containers/change/}
+  - {name: PHP, group: user, cpe: "php:php", versions_from_php_status: $SRC/php-fpm/status.json, when: "Only sites set to an affected PHP version: each domain picks its own, so an old version matters only where a site still uses it.", check: "opencli domains-all --php_version", check_affected: "opencli domains-all --php_version | grep -E '\\s({versions})$'", docs: /docs/panel/php/domains/}
+  - {name: GoAccess, group: user, ghsa: allinurl/goaccess, when: "Accounts that open the visitor statistics.", docs: /docs/panel/statistics/}
+
+  # auto-installer apps: installed at their newest release, then updated by the site owner
+  - {name: WordPress, group: apps, optional: true, cpe: "wordpress:wordpress", when: "Only WordPress sites, until they are updated past the fixed version.", check: "opencli websites-all wordpress", docs: /docs/panel/applications/wordpress/}
+  - {name: WP-CLI, group: apps, optional: true, ghsa: wp-cli/wp-cli, when: "WordPress sites, it runs updates and the WordPress manager.", docs: /docs/panel/applications/wordpress/}
+  - {name: Drupal, group: apps, optional: true, cpe: "drupal:drupal", when: "Only sites installed with Drupal, until the site is updated past the fixed version.", check: "opencli websites-all drupal", docs: /docs/panel/applications/drupal/}
+  - {name: Joomla, group: apps, optional: true, cpe: "joomla:joomla\\!", when: "Only sites installed with Joomla, until the site is updated past the fixed version.", check: "opencli websites-all joomla", docs: /docs/panel/applications/joomla/}
+  - {name: Nextcloud, group: apps, optional: true, cpe: "nextcloud:nextcloud_server", when: "Only sites installed with Nextcloud, until the site is updated past the fixed version.", check: "opencli websites-all nextcloud", docs: /docs/panel/applications/nextcloud/}
+  - {name: PrestaShop, group: apps, optional: true, cpe: "prestashop:prestashop", when: "Only sites installed with PrestaShop, until the site is updated past the fixed version.", check: "opencli websites-all prestashop", docs: /docs/panel/applications/prestashop/}
+  - {name: OpenCart, group: apps, optional: true, cpe: "opencart:opencart", when: "Only sites installed with OpenCart, until the site is updated past the fixed version.", check: "opencli websites-all opencart", docs: /docs/panel/applications/opencart/}
+  - {name: Matomo, group: apps, optional: true, cpe: "matomo:matomo", when: "Only sites installed with Matomo, until the site is updated past the fixed version.", check: "opencli websites-all matomo", docs: /docs/panel/applications/matomo/}
+  - {name: Moodle, group: apps, optional: true, cpe: "moodle:moodle", when: "Only sites installed with Moodle, until the site is updated past the fixed version.", check: "opencli websites-all moodle", docs: /docs/panel/applications/moodle/}
+  - {name: MediaWiki, group: apps, optional: true, cpe: "mediawiki:mediawiki", when: "Only sites installed with MediaWiki, until the site is updated past the fixed version.", check: "opencli websites-all mediawiki", docs: /docs/panel/applications/mediawiki/}
+  - {name: Flarum, group: apps, optional: true, cpe: "flarum:flarum", when: "Only sites installed with Flarum, until the site is updated past the fixed version.", check: "opencli websites-all flarum", docs: /docs/panel/applications/flarum/}
+  - {name: DokuWiki, group: apps, optional: true, cpe: "dokuwiki:dokuwiki", when: "Only sites installed with DokuWiki, until the site is updated past the fixed version.", check: "opencli websites-all dokuwiki", docs: /docs/panel/applications/dokuwiki/}
+  - {name: phpBB, group: apps, optional: true, cpe: "phpbb:phpbb", when: "Only sites installed with phpBB, until the site is updated past the fixed version.", check: "opencli websites-all phpbb", docs: /docs/panel/applications/phpbb/}
+  - {name: OJS, group: apps, optional: true, cpe: "public_knowledge_project:open_journal_systems", when: "Only sites installed with OJS, until the site is updated past the fixed version.", check: "opencli websites-all ojs", docs: /docs/panel/applications/ojs/}
 
 # draft security advisories in this repository, one per component, for findings that affect our version
 advisories:

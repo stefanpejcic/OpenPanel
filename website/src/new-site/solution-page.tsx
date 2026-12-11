@@ -12,6 +12,7 @@ import {
 } from "@site/src/refine-theme/solutions-page";
 import { CenterCta, Container, ExtArrow, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import s from "./new-site.module.css";
+import { MarketplaceShowcase } from "./marketplace-showcase";
 
 // second, grey half of a two-tone headline
 export const SolutionAccent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
@@ -94,6 +95,21 @@ const Challenge = ({ item, index }: { item: SolutionChallenge; index: number }) 
             </div>
         )}
     </div>
+);
+
+// Themes and plugins, used on the hosting providers page (passed as `extra`).
+export const SolutionMarketplaceStrip = () => (
+    <section className="py-20 landing-lg:py-28">
+        <Container>
+            <SectionTitle className="m-0">Make the panel yours, then share it</SectionTitle>
+            <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+                Put your brand on the user panel with a theme, add the tools your customers ask for with a plugin. Each one is its own repository, installed from OpenAdmin.
+            </p>
+            <div className="mt-12">
+                <MarketplaceShowcase />
+            </div>
+        </Container>
+    </section>
 );
 
 // Billing integrations row, used on the hosting providers page (passed as `extra`).
@@ -228,7 +244,7 @@ export const SolutionPage = (props: SolutionPageProps) => {
                 </PrimaryBtn>
                 <SecondaryBtn to="/demo/">Try the live demo</SecondaryBtn>
             </CenterCta>
-            <p className="-mt-16 mb-24 mx-auto max-w-[620px] px-4 text-center text-[15px] leading-[24px] text-[color:var(--np-8a8a8a)]">
+            <p className="-mt-16 mb-24 mx-auto max-w-[1240px] px-5 landing-sm:px-6 text-center text-[15px] leading-[24px] text-[color:var(--np-8a8a8a)]">
                 {p.ctaText}
                 <br />
                 <a href="mailto:info@openpanel.com" className="!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">

@@ -88,13 +88,13 @@ bump() { # file, old, new: replace one exact string if it is there
     OLD="$2" NEW="$3" perl -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g' "$1" && echo "  $1: $2 -> $3"
 }
 echo "Default service versions for new accounts:"
-for kv in POSTGRES_VERSION=17.4-alpine3.21:17.9-alpine VALKEY_VERSION=9.0-alpine:9.2-alpine \
+for kv in POSTGRES_VERSION=17.4-alpine3.21:17.12-alpine VALKEY_VERSION=9.0-alpine:9.2-alpine \
           ELASTICSEARCH_VERSION=9.3.2:9.5.7 OPENSEARCH_VERSION=2.11.0:2.19.8 \
           REDIS_VERSION=8.6.2-alpine:8.6.9-alpine MEMCACHED_VERSION=1.6.41-alpine:1.6.46-alpine; do
     var=${kv%%=*}; old=${kv#*=}; old=${old%%:*}; new=${kv##*:}
     bump "$TPL/1.0/.env" "$var=\"$old\"" "$var=\"$new\""
 done
-bump "$TPL/1.0/docker-compose.yml" 'postgres:${POSTGRES_VERSION:-latest}' 'postgres:${POSTGRES_VERSION:-17.9-alpine}'
+bump "$TPL/1.0/docker-compose.yml" 'postgres:${POSTGRES_VERSION:-latest}' 'postgres:${POSTGRES_VERSION:-17.12-alpine}'
 bump "$TPL/1.0/docker-compose.yml" 'valkey/valkey:${VALKEY_VERSION:-8.0-alpine}' 'valkey/valkey:${VALKEY_VERSION:-9.2-alpine}'
 bump "$TPL/1.0/docker-compose.yml" 'elasticsearch:${ELASTICSEARCH_VERSION:-9.3.2}' 'elasticsearch:${ELASTICSEARCH_VERSION:-9.5.7}'
 bump "$TPL/1.0/docker-compose.yml" 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.11.0}' 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.19.8}'

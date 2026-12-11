@@ -188,7 +188,7 @@ const FeatureRow = ({ f }: { f: Feature }) => {
                 <p className="mt-1.5 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{f.description}</p>
                 {f.url && (
                     <a href={f.url} className="mt-2 inline-block text-[12.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
-                        Docs &rarr;
+                        {/^\/(themes|plugins)\//.test(f.url) ? "Browse" : "Docs"} &rarr;
                     </a>
                 )}
             </div>

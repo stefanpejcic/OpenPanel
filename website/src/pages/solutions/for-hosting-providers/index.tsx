@@ -2,6 +2,7 @@ import React from "react";
 import {
     SolutionAccent,
     SolutionBillingStrip,
+    SolutionMarketplaceStrip,
     SolutionPage,
 } from "@site/src/new-site/solution-page";
 
@@ -197,7 +198,12 @@ export default function ForHostingProviders() {
                 { feature: "Reseller accounts", typical: "Higher tier" },
                 { feature: "White-label branding", typical: "Paid add-on" },
             ]}
-            extra={<SolutionBillingStrip />}
+            extra={
+                <>
+                    <SolutionBillingStrip />
+                    <SolutionMarketplaceStrip />
+                </>
+            }
             faqTitle="Questions hosting providers ask first"
             faq={[
                 {
