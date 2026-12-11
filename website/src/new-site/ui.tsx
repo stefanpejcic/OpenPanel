@@ -2,6 +2,7 @@ import { CommonThemeToggle } from "@site/src/refine-theme/common-theme-toggle";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
+import { usePluginData } from "@docusaurus/useGlobalData";
 import { useLocation } from "@docusaurus/router";
 import clsx from "clsx";
 
@@ -1033,20 +1034,9 @@ const brandLinkHandlers = {
 };
 
 export const Header = ({ solid = false, trackProgress = false }: { solid?: boolean; trackProgress?: boolean }) => {
-    // saved count shown right away; the live GitHub count replaces it when the API answers
-    // (it is rate-limited, so this fallback is what visitors see when it fails)
-    const [stars, setStars] = useState<string>(STARS_FALLBACK);
-    useEffect(() => {
-        fetch(`https://api.github.com/repos/${REPO}`)
-            .then((r) => r.json())
-            .then((d) => {
-                if (typeof d?.stargazers_count === "number") {
-                    const n = d.stargazers_count;
-                    setStars(n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
-                }
-            })
-            .catch(() => {});
-    }, []);
+    // counted at build time by plugins/github-stars.js; the saved count when that request failed
+    const built = (usePluginData("github-stars") as { stars: number | null } | undefined)?.stars;
+    const stars = typeof built === "number" ? (built >= 1000 ? `${(built / 1000).toFixed(1)}k` : String(built)) : STARS_FALLBACK;
 
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);

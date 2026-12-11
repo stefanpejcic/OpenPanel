@@ -47,6 +47,8 @@ jobs:
 
     - name: Build website
       working-directory: website
+      env:
+        GITHUB_TOKEN: ${{ github.token }} # star counts at build time, a higher API rate limit
       run: npm run build
 
     - name: Setup Pages

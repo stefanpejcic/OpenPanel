@@ -125,16 +125,8 @@ export default function MarketplaceItem({ entry }: { entry: Entry }) {
     const item = data[entry.list]?.find((i) => i.folder === entry.item.folder) ?? entry.item;
     const target = `${kind.dir}/${item.folder}`;
     const [zoom, setZoom] = useState<string | null>(null);
-    // count from the build, then the live one for this repo
-    const [starCount, setStarCount] = useState<number | undefined>(stars[item.uri]);
-    useEffect(() => {
-        const gh = githubRepo(item.uri);
-        if (!gh) return;
-        fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}`)
-            .then((r) => (r.ok ? r.json() : null))
-            .then((d) => typeof d?.stargazers_count === "number" && setStarCount(d.stargazers_count))
-            .catch(() => {});
-    }, [item.uri]);
+    // counted at build time, visitors don't call the rate-limited GitHub API
+    const starCount: number | undefined = stars[item.uri];
     const isGithub = !!githubRepo(item.uri);
     const close = useCallback(() => setZoom(null), []);
     // images in the README are thumbnails too

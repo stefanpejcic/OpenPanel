@@ -7,7 +7,6 @@ import { Container, InnerHero, PageShell, Reveal, SectionTitle } from "./ui";
 // /security/vulnerabilities: what .github/workflows/vulnfeed.yml finds every day in everything OpenPanel ships or runs.
 // The workflow writes its results to the vulnfeed-data branch and starts a website deploy, which copies them to static/vulnfeed/.
 // The page loads that file from the site itself; it is too large (every image's package list) to put into the page's JS.
-// Local preview: put a vulnfeed.json from the vulnfeed-data branch into website/static/vulnfeed/.
 
 const DATA = "/vulnfeed/vulnfeed.json";
 const FEED = "https://openpanel.com/vulnfeed/feed.xml";

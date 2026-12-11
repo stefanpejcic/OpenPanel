@@ -197,6 +197,7 @@ const siteConfig = {
         "./plugins/og-images.js",
         "./plugins/changelog-data.js",
         "./plugins/marketplace-data.js",
+        "./plugins/github-stars.js",
     ],
     themeConfig: {
         prism: {
