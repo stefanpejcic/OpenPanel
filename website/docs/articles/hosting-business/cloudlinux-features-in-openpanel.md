@@ -1,9 +1,9 @@
 ---
-sidebar_label: "CloudLinux vs OpenPanel: Features Mapped 1:1"
+sidebar_label: "CloudLinux Features Mapped to OpenPanel"
 description: "How OpenPanel covers what hosting providers use CloudLinux for: LVE limits for CPU, memory, processes and IO, inodes, CageFS isolation, PHP Selector, patched old PHP versions, MySQL Governor and Imunify. What works differently, and what has no equivalent."
 ---
 
-# CloudLinux vs OpenPanel: Every Feature Mapped 1:1
+# Every CloudLinux Feature, Mapped to OpenPanel
 
 On cPanel and Plesk servers, CloudLinux is the layer that keeps one account from slowing down or reaching the others: LVE limits, CageFS, PHP Selector, MySQL Governor. OpenPanel doesn't need CloudLinux, because every user already runs in their own rootless Podman environment with their own limits. It runs on the operating systems it supports, without an extra license per server.
 
