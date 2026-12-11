@@ -83,11 +83,11 @@ Use the search box to filter features by name or description, and **Enable all**
 | WordPress | `/wordpress` | Community | WordPress can be installed via the AutoInstaller and users can manage sites with the WP Manager. |
 | Drupal | `/drupal/install` | Enterprise | Drupal can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | Flarum | `/flarum/install` | Enterprise | Flarum can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| SofaWiki | `/sofawiki/install` | Enterprise | SofaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| SofaWiki | `/sofawiki/install` | Community | SofaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | TinyPhotoGallery | `/tinyphotogallery/install` | Community | TinyPhotoGallery can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | TinyFileManager | `/tinyfilemanager/install` | Community | TinyFileManager can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | OJS | `/ojs/install` | Enterprise | Open Journal Systems can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| MediaWiki | `/mediawiki/install` | Enterprise | MediaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| MediaWiki | `/mediawiki/install` | Community | MediaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | DokuWiki | `/dokuwiki/install` | Community | DokuWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | phpBB | `/phpbb/install` | Community | phpBB can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | OpenCart | `/opencart/install` | Enterprise | OpenCart can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |

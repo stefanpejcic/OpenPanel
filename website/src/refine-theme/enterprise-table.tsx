@@ -961,8 +961,8 @@ const tableData = [
             },
             {
                 description: "AutoInstaller Apps",
-                community: <TableText>NextCloud, Matomo, phpBB, DokuWiki, TinyFileManager, TinyPhotoGallery</TableText>,
-                enterprise: <TableText>All Community apps + Joomla, Drupal, Moodle, MediaWiki, OpenCart, PrestaShop, Flarum, SofaWiki, OJS</TableText>,
+                community: <TableText>NextCloud, Matomo, phpBB, DokuWiki, MediaWiki, SofaWiki, TinyFileManager, TinyPhotoGallery</TableText>,
+                enterprise: <TableText>All Community apps + Joomla, Drupal, Moodle, OpenCart, PrestaShop, Flarum, OJS</TableText>,
                 valueType: {
                     community: "text",
                     enterprise: "text",

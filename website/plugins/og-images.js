@@ -272,6 +272,12 @@ const SITE_PAGES = [
             "Themes for the OpenPanel user panel, built and shared by the community. Install them from OpenAdmin in one click, or build and submit your own.",
     },
     {
+        permalink: "/features/apps/",
+        title: "App Installers | OpenPanel",
+        description:
+            "Every app OpenPanel installs in one click: WordPress and 20+ CMS and language installers, ready-made Docker app templates, and any Docker image, with a compose to OpenPanel converter.",
+    },
+    {
         permalink: "/roadmap/",
         title: "Roadmap | OpenPanel",
         description:
