@@ -55,7 +55,7 @@ The **Clone** tab copies a Matomo instance's files and database to a new domain 
 
 ### Backups
 
-The **Backups** tab generates and restores full backups (database dump plus a files tarball) or either piece individually, stored under `backups/<domain>/<timestamp>/` in the account's html-data volume, the same layout every other CMS module uses.
+The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves the files and the database into `backups/<domain>/<timestamp>/` (`files.tar.gz` and `database.sql`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files**, **Download database** and **Delete**. Restoring extracts `files.tar.gz` over the docroot, and replaces the site's database tables with `database.sql`. There's no scheduled backup, each one is started manually.
 
 ### Remove
 

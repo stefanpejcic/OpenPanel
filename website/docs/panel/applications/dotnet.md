@@ -23,7 +23,7 @@ On the next page, you can configure the following settings:
 * **Custom startup command** – Use a custom startup command instead of the default `dotnet <startup file>`.
 * **Git repository URL** – Optional. The app's code is fetched from this repository every time the container starts, and the startup file is detected from the project file.
 * **Version** – Select a .NET version (8.0 and newer) from Microsoft's official `mcr.microsoft.com/dotnet/sdk` images.
-* **Run dotnet publish** – Run `dotnet publish -c Release -o out` in the app folder before starting the application, so the startup file is then `out/MyApp.dll`. Skip this if you upload an already published app.
+* **Run dotnet publish before starting the app** – Run `dotnet publish -c Release -o out` in the app folder before starting the application, so the startup file is then `out/MyApp.dll`. Skip this if you upload an already published app.
 * **Resource presets** – **Small** (0.25 CPU, 0.25 GB, 100 processes), **Medium** (0.5 CPU, 1 GB, 500 processes) or **Large** (1 CPU, 2 GB, 1000 processes) fill in the three limits below in one click. Medium is the default.
 * **CPU cores** – Number of CPU cores allocated to the application.
 * **Memory** – Amount of memory (in GB) allocated to the application.
@@ -88,8 +88,13 @@ On this page, you can view important details such as:
 
 You also have several management options:
 
-* **Actions** – Start, stop, or restart the container. A restart also pulls the image for the selected .NET version.
-* **Overview** – Modify startup file or command, working directory, the publish setting, version, and resource limits (CPU, Memory, PIDs).
+* **Actions** – Start, stop, or restart the container.
+* **Overview** – Status, version, CPU and memory limits, the start/stop/restart actions, **Quick tasks** shortcuts to the other tabs, and the app's folder and size.
+* **Options** – The container's service name and port, the start command read from `docker-compose.yml` (with a copy button) and the web server in front of it. Below that you change the startup file or command, the Git repository URL, the working directory and the publish setting, the version, and the resource limits (CPU, Memory, PIDs). A set Git repository is re-fetched and reset to its latest commit on every restart, overwriting local changes; clear the field and save to disconnect it.
 * **Install packages** – View the project file (`.csproj`) with its target framework and NuGet packages, and run `dotnet publish`.
-* **Logs** – View container logs for troubleshooting.
-* **Remove** – Delete the application.
+* **Env vars** – Custom environment variables passed to the container, one `KEY=VALUE` per line. Restart the application after saving so the changes take effect.
+* **Clone** – Copy the application's files and settings (version, requirements, resource limits) to another domain, useful for a quick staging copy.
+* **Backup** – Copies of the app's files together with its version, requirements, startup command, limits and environment variables, with **Back up now** and restore.
+* **Logs** – View container logs for troubleshooting, formatted or raw.
+* **Security** – Malware scan of the application's files, if your plan includes it.
+* **Remove** – Stops the application, deletes its container and removes it from Site Manager. Files and databases are kept.

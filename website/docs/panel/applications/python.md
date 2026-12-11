@@ -12,7 +12,7 @@ Step-by-step guides: [Deploy a Flask app](/docs/articles/websites/deploy-flask-a
 
 ## Create an Application
 
-To create a new Python application, navigate to **OpenPanel > Websites > Install app** and click **Setup Python Application**.
+To create a new Python application, navigate to **OpenPanel > Websites > Install app** and click **Set up Python application**.
 
 ![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page.png#gh-light-mode-only)
 ![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page_dark.png#gh-dark-mode-only)
@@ -24,9 +24,9 @@ On the next page, you can configure the following settings:
 * **Domain Name / Subfolder** – The domain (and optional subfolder) where the application will be publicly accessible.
 * **Startup file** – The file executed at startup with the `py` command. Defaults to `app.py`.
 * **Custom startup command** – Use a custom startup command instead of the default `py`.
-* **Type** – Fixed to Python.
+* **Git repository URL** – Optional, shown when your plan includes Git. The app's code is fetched from this public `https://` repository and reset to its latest commit every time the container starts, before install and startup run. For a private repository embed a personal access token in the URL.
 * **Version** – Select any available Python version from Docker Hub.
-* **Run Install** – Run `pip install -r requirements.txt` before starting the application.
+* **Run PIP install before starting the app** – Run `pip install -r requirements.txt` before starting the application.
 * **Resource presets** – **Small** (0.25 CPU, 0.25 GB, 100 processes), **Medium** (0.5 CPU, 1 GB, 500 processes) or **Large** (1 CPU, 2 GB, 1000 processes) fill in the three limits below in one click. Medium is the default.
 * **CPU cores** – Number of CPU cores allocated to the application.
 * **Memory** – Amount of memory (in GB) allocated to the application.
@@ -93,7 +93,12 @@ On this page, you can view important details such as:
 You also have several management options:
 
 * **Actions** – Start, stop, or restart the container.
-* **Overview** – Modify startup file or command, working directory, package installation settings (PIP), version, and resource limits (CPU, Memory, PIDs).
+* **Overview** – Status, version, CPU and memory limits, the start/stop/restart actions, **Quick tasks** shortcuts to the other tabs, and the app's folder and size.
+* **Options** – The container's service name and port, the start command read from `docker-compose.yml` (with a copy button) and the web server in front of it. Below that you change the startup file or command, the Git repository URL, the working directory and package installation settings (PIP), the version, and the resource limits (CPU, Memory, PIDs). A set Git repository is re-fetched and reset to its latest commit on every restart, overwriting local changes; clear the field and save to disconnect it.
 * **Install packages** – View and manage `requirements.txt`, and run PIP installations.
-* **Logs** – View container logs for troubleshooting.
-* **Remove** – Delete the application.
+* **Env vars** – Custom environment variables passed to the container, one `KEY=VALUE` per line. Restart the application after saving so the changes take effect.
+* **Clone** – Copy the application's files and settings (version, requirements, resource limits) to another domain, useful for a quick staging copy.
+* **Backup** – Copies of the app's files together with its version, requirements, startup command, limits and environment variables, with **Back up now** and restore.
+* **Logs** – View container logs for troubleshooting, formatted or raw.
+* **Security** – Malware scan of the application's files, if your plan includes it.
+* **Remove** – Stops the application, deletes its container and removes it from Site Manager. Files and databases are kept.

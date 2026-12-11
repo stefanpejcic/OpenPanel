@@ -46,10 +46,7 @@ The **Logs** tab tails the newest `*.log` file it can find under the app root's 
 
 ### Backups
 
-OJS sites get a dedicated backup system, separate from the account-level Backups feature. Real site content, submission uploads, etc., lives in a separate "files" directory outside the docroot (the docroot itself contains only the stock release code), so that's what's backed up:
-
-* Generate an on-demand backup of the database, files, or both. Since OJS has no per-site table prefix, a database backup dumps the whole database rather than a filtered subset. Backups are stored per-domain, per-timestamp (`backups/<domain>/<timestamp>/database.sql` and/or `files.tar.gz`) under your account's `html_data` volume.
-* Restore any previous backup date. Restoring the database imports `database.sql` directly; restoring files extracts `files.tar.gz` over the current files directory.
+Real site content, submission uploads and so on, lives in a separate files directory outside the docroot (which holds only the stock release code), so that's what's backed up. OJS has no per-site table prefix, so the database backup is a dump of the whole database. The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves the files directory and the database into `backups/<domain>/<timestamp>/` (`files.tar.gz` and `database.sql`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files**, **Download database** and **Delete**. Restoring extracts `files.tar.gz` over the files directory, and imports `database.sql`. There's no scheduled backup, each one is started manually.
 
 ### Clone
 

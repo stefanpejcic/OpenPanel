@@ -11,7 +11,9 @@ Auto Installer allows you to one-click install applications.
 
 ## Available Applications
 
-The Auto Installer page always lists every application. Applications you can't install are shown greyed out, and hovering over one tells you why:
+The Auto Installer page always lists every application, grouped into **CMS**, **E-commerce**, **Forums**, **Wikis**, **Education**, **Marketing & analytics**, **File management**, **Developer runtimes** and **Docker**. Use **Search apps** at the top to find one by name. Each card shows how many copies you already have (**2 installed**, or **Not installed**) with a link to manage them.
+
+Applications you can't install are shown greyed out, and hovering over one tells you why:
 
 - **This app is disabled on your plan. Contact your administrator to enable it.** - the application's [module](/docs/admin/settings/modules/) is disabled on the server, or it isn't in the [feature set](/docs/admin/plans/feature-manager/) of your hosting plan.
 - **This app is not included in your plan. Upgrade to &lt;plan&gt;** - your hosting provider has set an [upgrade plan](/docs/panel/dashboard/upgrade/) that includes the application. The link opens their upgrade page.
@@ -46,14 +48,9 @@ To make an application available, the administrator has to enable its module in 
 
 ## Docker Applications
 
-If your account has the **Docker** feature enabled, the Auto Installer also shows a **Docker applications** section with ready-made templates for popular self-hosted apps:
+If your account has the **Docker** feature enabled, the Auto Installer also shows a **Docker applications** section with ready-made templates for popular self-hosted apps.
 
-| Application | Image | Port |
-|---|---|---|
-| Uptime Kuma | `louislam/uptime-kuma:2` | 3001 |
-| Gitea | `gitea/gitea:latest` | 3000 |
-| Vaultwarden | `vaultwarden/server:latest` | 80 |
-| Memos | `neosmemo/memos:stable` | 5230 |
+Templates cover monitoring (Uptime Kuma), automation (n8n), Git hosting (Gitea), password managers (Vaultwarden), notes, analytics, AI tools and more. See the full list with images and ports on the [App Installers](/features/apps/#docker) page.
 
 Clicking **Install** opens the [Add a container](/docs/panel/containers/#adding-new-services) form already filled in with the image, limits, networks, a data volume and the environment variables the app needs. Pick a domain in the **Domain** step, change anything else you like, and click **Create container**. The app is then reachable on that domain and listed in [Site Manager](/docs/panel/applications/sites/).
 

@@ -37,9 +37,9 @@ For additional information on how the GrapeJS website builder works we recommend
 
 Open the website from **Site manager** and go to the **Backups** tab.
 
-To create a backup, click **Generate backup**. This archives the website files (`index.html`, `style.css` and any other files in the directory).
+To create a backup, click **Back up now**. This archives the website files (`index.html`, `style.css` and any other files in the directory).
 
-To restore a previous backup, click **Display backups**, pick a backup date, then click **Start restore** and confirm.
+The tab lists every backup, newest first. Open a backup's actions menu to **Restore** it (the current files are replaced), **Download files** or **Delete** it.
 
 ---
 

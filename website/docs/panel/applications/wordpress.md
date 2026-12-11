@@ -322,14 +322,15 @@ When your hosting plan includes [Error Logs](/docs/panel/statistics/error_logs/)
 Create and restore backups anytime, files, database, or both.
 
 Create a Backup:
-- Choose what to back up (files, database, or both).
-- Click **Generate backup**.
+- Click **Back up now** and choose **Files and database**, **Database only** or **Files only**. Each choice shows its current size.
 
 ![Backups tab with the Create a Backup and Restore from Backups sections](/img/openpanel-screenshots/applications/wordpress-backups.png#gh-light-mode-only)
 ![Backups tab with the Create a Backup and Restore from Backups sections](/img/openpanel-screenshots/applications/wordpress-backups_dark.png#gh-dark-mode-only)
 
+The list shows each backup's date, **Contents** and size, the newest marked **Latest**. Backups marked **Auto** were taken before an automatic update, only the last 3 of those are kept.
+
 Restore a Backup:
-To restore, click Restore, pick a backup date, and confirm.
+Open the backup's actions menu and click **Restore**, then confirm. The same menu has **Download files**, **Download database** and **Delete**.
 
 ### Clone
 

@@ -41,7 +41,7 @@ The **Clone** tab copies a wiki's files to another domain or subfolder, there's 
 
 ### Backups
 
-The **Backups** tab generates on-demand files-only backups (a `tar.gz` of the docroot) into a timestamped folder, and lists existing backups for one-click restore. There's no database backup option (DokuWiki has none) and no scheduled/automatic backup, each one is triggered manually.
+The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves the files into `backups/<domain>/<timestamp>/` (`files.tar.gz`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files** and **Delete**. Restoring extracts `files.tar.gz` over the docroot. There's no scheduled backup, each one is started manually. DokuWiki has no database, so there's nothing else to back up.
 
 ### Remove
 

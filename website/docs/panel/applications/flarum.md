@@ -51,7 +51,7 @@ The **Clone** tab copies a Flarum forum, files and database, to another domain o
 
 ### Backups
 
-The **Backups** tab generates on-demand backups (database, files, or both) into a timestamped folder, and lists existing backups for one-click restore. A files backup is a `tar.gz` of the docroot; a database backup is a plain SQL dump, resolved from `config.php`. There's no scheduled/automatic backup, each one is triggered manually.
+The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves the files and the database into `backups/<domain>/<timestamp>/` (`files.tar.gz` and `database.sql`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files**, **Download database** and **Delete**. Restoring extracts `files.tar.gz` over the docroot, and replaces the site's database tables with `database.sql`. There's no scheduled backup, each one is started manually.
 
 ### Remove
 
