@@ -222,8 +222,10 @@ def src_npm(lockfiles):
             lock = json.load(open(path(lf["path"])))
         except OSError:
             log(f"  ! no {lf['path']}"); continue
+        # prod_only: skip what npm marks dev (build tools), it never ships in the app
         pk = {(k.rsplit("node_modules/", 1)[1], v["version"]) for k, v in (lock.get("packages") or {}).items()
-              if "node_modules/" in k and v.get("version") and not v.get("link")}
+              if "node_modules/" in k and v.get("version") and not v.get("link")
+              and not (lf.get("prod_only") and v.get("dev"))}
         log(f"  npm {lf['name']}: {len(pk)} packages")
         q += [(n, "npm", v, lf["name"]) for n, v in sorted(pk)]
     return osv_batch(q) if q else []

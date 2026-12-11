@@ -17,7 +17,8 @@ go_modules:
   - {component: caddy-coraza, module: github.com/klauspost/compress, version: {file: $ROOT/caddy/Dockerfile, regex: 'klauspost/compress@v([0-9.]+)'}}
 
 npm_lockfiles:
-  - {name: mobile-app, path: $SRC/openpanel-mobile-app/package-lock.json}
+  # prod_only: dev packages (eas-cli and the other build tools) are left out, they never ship in the app
+  - {name: mobile-app, path: $SRC/openpanel-mobile-app/package-lock.json, prod_only: true}
 
 # images: every image: line in these files, ${VAR:-default} resolved from env_files
 image_sources:

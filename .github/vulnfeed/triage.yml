@@ -13,3 +13,19 @@ CVE-2024-3566|PHP:
   status: not_affected
   note: Windows-only (CreateProcess argument escaping); OpenPanel PHP runs on Linux
   date: 2026-12-11
+CVE-2026-119561|phpMyAdmin:
+  status: not_affected
+  note: the official phpmyadmin image ships web-auth/webauthn-lib, so phpMyAdmin uses WebauthnLibServer and not the vulnerable CustomServer; OpenPanel users also log in through the panel (signon), not phpMyAdmin 2FA
+  date: 2026-12-11
+CVE-2026-119427|phpMyAdmin:
+  status: not_affected
+  note: needs the phpMyAdmin configuration storage; OpenPanel's config.inc.php sets no pmadb or controluser, so a logged-in user can only run what their own MySQL account already can
+  date: 2026-12-11
+GHSA-c859-jr93-m5j4|mobile-app:
+  status: not_affected
+  note: minimatch 10 comes in through @expo/fingerprint, a build-time tool on the developer machine; escape() is not used and the patterns are the project's own, nothing of it ships in the app
+  date: 2026-12-11
+GHSA-g3hv-75wg-m249|mobile-app:
+  status: not_affected
+  note: minimatch 10 comes in through @expo/fingerprint, a build-time tool that only matches the project's own patterns, never input from users; nothing of it ships in the app
+  date: 2026-12-11
