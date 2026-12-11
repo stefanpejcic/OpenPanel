@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Import cPanel account
 
-Use **OpenAdmin > Backups > Import Account** to create an OpenPanel account from a cPanel, CyberPanel, DirectAdmin or OpenPanel backup. On the import page, select the backup file and choose the backup type (**OpenPanel**, **cPanel**, **CyberPanel** or **DirectAdmin**) before starting the import.
+Use **Backups > Import Account** (Enterprise) to create an OpenPanel account from a cPanel, CyberPanel, DirectAdmin or OpenPanel backup. On the import page, select the backup file and choose the backup type (**OpenPanel**, **cPanel**, **CyberPanel** or **DirectAdmin**) before starting the import.
 
 ![Account Imports page with the import logs and the Import Account button](/img/openadmin-screenshots/advanced/cpanel-page.png#gh-light-mode-only)
 ![Account Imports page with the import logs and the Import Account button](/img/openadmin-screenshots/advanced/cpanel-page_dark.png#gh-dark-mode-only)
