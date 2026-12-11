@@ -6,7 +6,7 @@ sidebar_position: 5
 
 Set how many emails each domain can send per hour.
 
-Use **OpenAdmin > Emails > Domain limits** to access it.
+Use **Emails > Domain limits** to access it.
 
 Every domain gets the hourly email limit of its owner's plan. The limits are enforced by Postfwd, so it has to be enabled in [Emails > Settings](/docs/admin/emails/settings). A domain without a rule can send any number of emails.
 

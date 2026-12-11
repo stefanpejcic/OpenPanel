@@ -6,12 +6,12 @@ sidebar_position: 6
 
 Email Deliverability shows which domains need DNS changes so their emails don't end up in spam.
 
-Use **OpenAdmin > Emails > Email deliverability** to access it.
+Use **Emails > Email deliverability** to access it.
 
 ![Email Deliverability page with the number of domains that need DNS changes and the DKIM, SPF, DMARC and overall status of every domain](/img/openadmin-screenshots/emails/deliverability-list.png#gh-light-mode-only)
 ![Email Deliverability page with the number of domains that need DNS changes and the DKIM, SPF, DMARC and overall status of every domain](/img/openadmin-screenshots/emails/deliverability-list_dark.png#gh-dark-mode-only)
 
-Every domain on the server is checked the same way as on the user's own **Emails > Deliverability** page in OpenPanel. The header shows how many domains need changes.
+Every domain on the server is checked the same way as on the user's own **Emails > Email deliverability** page in OpenPanel. The header shows how many domains need changes.
 
 | Record | OK when |
 |---|---|

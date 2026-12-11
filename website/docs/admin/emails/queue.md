@@ -6,7 +6,7 @@ sidebar_position: 2
 
 View and manage mail that's queued but not yet delivered by the mailserver (Postfix).
 
-Use **OpenAdmin > Emails > Queue** to access it.
+Use **Emails > Queue** to access it.
 
 ## Queue table
 
