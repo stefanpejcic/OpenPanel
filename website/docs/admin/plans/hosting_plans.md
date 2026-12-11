@@ -12,7 +12,7 @@ Hosting plans set limits for users.
   <TabItem value="openadmin-plan-list" label="With OpenAdmin" default>
 
 
-To list existing plans navigate to **OpenAdmin > Hosting plans > User packages**:
+To list existing plans navigate to **Hosting plans > User packages**:
 
 
 | Field              | Description                                                               |
@@ -93,7 +93,7 @@ Click an action, confirm it, and it runs on the selected plans one after another
 <Tabs>
   <TabItem value="openadmin-plan-new" label="With OpenAdmin" default>
 
-To create a new hosting package, click the **'Create New'** button and configure the desired limits:
+To create a new hosting package, click the **Create new** button and configure the desired limits:
 
 
 * **Name** – Plan name.
@@ -135,7 +135,7 @@ opencli plan-create name="New Plan" description="This is a new plan" emails=100 
 
 ## Modify plan
 
-To change plan limits, go to **OpenAdmin > Hosting plans > User packages**, click the **...** (kebab) menu at the end of the plan's row, choose **Edit**, and set the new limits.
+To change plan limits, go to **Hosting plans > User packages**, click the **...** (kebab) menu at the end of the plan's row, choose **Edit**, and set the new limits.
 
 ![Row menu of a hosting plan that is in use, with the Edit option](/img/openadmin-screenshots/plans/hosting_plans-menu.png#gh-light-mode-only)
 ![Row menu of a hosting plan that is in use, with the Edit option](/img/openadmin-screenshots/plans/hosting_plans-menu_dark.png#gh-dark-mode-only)

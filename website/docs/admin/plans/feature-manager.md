@@ -10,7 +10,7 @@ Enabled/disabled features are grouped into **Feature sets** - named collections 
 
 ## Navigating the feature manager
 
-Go to **OpenAdmin > Hosting plans > Feature manager**. The index page has two sections:
+Go to **Hosting plans > Feature manager**. The index page has two sections:
 
 * **Create** - type a name and click **Create** to create a new, empty feature set.
 * **Manage** - pick an existing feature set from the **Manage feature set** dropdown to open and edit it.
@@ -111,7 +111,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | Coraza WAF | `/waf` | Enterprise | Coraza WAF is automatically enabled for new domains, and users can enable/disable protection per domain. |
 | File Manager | `/files` | Community | Users have access to the File Manager to manage website files (`/var/www/html/`). Disable this feature for 'Email-only' or 'DNS-only' plans. |
 | Trash | `/files.trash` | Enterprise | Users can view and manage the Trash folder. |
-| ImunifyAV | `/imunifyav` | Community | Users get ImunifyAV's own interface for their account and a summary of infected files and scans. Needs ImunifyAV installed from **OpenAdmin > Security > ImunifyAV**. |
+| ImunifyAV | `/imunifyav` | Community | Users get ImunifyAV's own interface for their account and a summary of infected files and scans. Needs ImunifyAV installed from **Security > ImunifyAV**. |
 | ClamAV (Malware Scanner) | `/malware-scanner` | Enterprise | The ClamAV service is started and users can run scans against their files. |
 | Fix Permissions | `/fix-permissions` | Community | Users have access to the Fix Permissions tool to change owner and permissions for website files. |
 | Git | `/git` | Enterprise | Users can deploy websites from Git repositories: clone from GitHub, GitLab or Bitbucket, or push to repositories hosted on the server over HTTPS. |
@@ -225,7 +225,7 @@ To try a new feature before all your users get it, create a new feature set with
 
 Features are accessible to users [only if the corresponding **Module** is active](/docs/admin/settings/modules/). Modules control which OpenPanel features are available, while **Feature sets** determine access based on the user's hosting package.
 
-For example, adding the "Docker" feature to a feature set does **not** grant access to the Docker (Containers) page in the UI unless the **Docker module** is also activated under **OpenAdmin > Settings > Modules**. The **Module** column on the feature set's edit page shows the current status of each feature's module, and links straight to the Modules page when it's disabled.
+For example, adding the "Docker" feature to a feature set does **not** grant access to the Docker (Containers) page in the UI unless the **Docker module** is also activated under **Settings > Modules**. The **Module** column on the feature set's edit page shows the current status of each feature's module, and links straight to the Modules page when it's disabled.
 
 Also double check that the feature's **Type** isn't `Enterprise` while running on a Community license - Enterprise features cannot be toggled on without an active Enterprise license.
 
