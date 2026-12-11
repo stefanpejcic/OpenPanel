@@ -28,13 +28,13 @@ Next to the tiles, **New website** and **Add domain** open the forms to add them
 
 ### Websites
 
-Lists your newest websites with what they run on (for example WordPress or a Node.js app) and their status: **Active**, **Running**, **Stopped** or **Suspended**. Click a site's name to manage it, or open the **Actions** menu on its row for **Manage**, **Open site**, **File manager**, **DNS zone** and **SSL**. **View all** opens the [Sites](/docs/panel/applications/sites/) page.
+Lists up to six of your websites, the busiest first by the requests in the latest [Daily summary](/docs/panel/statistics/daily_summary/) (newest first when there is none yet), with what they run on (for example WordPress or a Node.js app) and their status: **Active**, **Running**, **Stopped** or **Suspended**. Click a site's name to manage it, or open the **Actions** menu on its row for **Manage**, **Open site**, **File manager**, **DNS zone** and **SSL**. **View all** opens the [Sites](/docs/panel/applications/sites/) page.
 
-If you have no websites yet, the section has a **New website** button instead.
+**Scan** finds sites that were installed by hand and adds them to Site manager. If you have no websites yet, the section has a **New website** button instead.
 
 ### Usage
 
-Shows your storage, inodes, CPU and memory usage against your plan's limits. CPU and memory are read live from the server. Click any row, or **View details**, for the [Resource usage](/docs/panel/statistics/resource_usage/) page.
+Shows your storage, inodes, CPU and memory usage against your plan's limits. CPU and memory are read live from the server, and are shown only when the Resource usage page is enabled on your plan (otherwise the section shows only disk and inodes). Click any row, or **View details**, for the [Resource usage](/docs/panel/statistics/resource_usage/) page.
 
 ![Usage section of the dashboard Overview with storage, inodes, CPU and memory against the plan limits](/img/openpanel-screenshots/dashboard/dashboard-usage.png#gh-light-mode-only)
 ![Usage section of the dashboard Overview with storage, inodes, CPU and memory against the plan limits](/img/openpanel-screenshots/dashboard/dashboard-usage_dark.png#gh-dark-mode-only)
@@ -47,6 +47,8 @@ Shortcuts to the tools you are most likely to need, such as File manager, phpMyA
 
 All features available on your plan, grouped in sections like Websites, Domains, Email, Files and Databases. Each tool is an icon with its name below it.
 
+When your hosting provider offers an upgrade plan, tools that are only in that plan are shown greyed out. Hovering over one says *Upgrade to &lt;plan&gt; to use this feature.*, and clicking it opens the [Upgrade now](/docs/panel/dashboard/upgrade/) tab.
+
 Type in **Find a tool** at the top to filter the icons, for example *DNS*, *PHP version* or *backups*. Press **/** anywhere on the Tools view to jump to it.
 
 ### Customize the layout
@@ -54,7 +56,7 @@ Type in **Find a tool** at the top to filter the icons, for example *DNS*, *PHP 
 You can rearrange the sections to suit how you work:
 
 - **Reorder**: drag a section by its title to move it.
-- **Collapse**: click the arrow on the right of a section's title to hide or show its icons.
+- **Collapse**: click **Hide icons** on the right of a section's title to hide its icons, and **Show icons** to show them again.
 
 Below the sections, next to **Layout**:
 
@@ -66,29 +68,33 @@ Below the sections, next to **Layout**:
 
 The section order, collapsed sections and lock are saved in your browser, so they apply only on that browser and are cleared if you clear its site data.
 
+### Daily summary notice
+
+Once a day, when yesterday's [Daily summary](/docs/panel/statistics/daily_summary/) found something to check, the dashboard shows the notice *Yesterday's summary found something to check.* with the number of items that **Needs your attention** and that are **Worth a look**, and a **View summary** link.
+
 ## Two-Factor Authentication
 
-This widget shows whether [Two-Factor Authentication](/docs/panel/security/2fa/) is enabled for your account. If it isn't, click **Enable 2FA** to set it up.
+This widget shows whether [Two-Factor Authentication](/docs/panel/security/2fa/) is enabled for your account. If it isn't, click **Enable 2FA** to set it up. If it is, the switch says **Click to disable 2FA**.
 
 ![Two-Factor Authentication widget showing 2FA as disabled with the Enable 2FA button](/img/openpanel-screenshots/dashboard/dashboard-twofa.png#gh-light-mode-only)
 ![Two-Factor Authentication widget showing 2FA as disabled with the Enable 2FA button](/img/openpanel-screenshots/dashboard/dashboard-twofa_dark.png#gh-dark-mode-only)
 
 ## Information
 
-This section displays general server information:
+The **General information** section shows your account, plan and the addresses you need to connect:
 
-- Username
-- Plan name
-- Shared or Dedicated IP address
-- Last login IP address
-- Nameservers (if configured)
+- Current user
+- Hosting plan
+- IP address (shared or dedicated), with a copy button
+- Last login IP address, with a link to your login history
+- Nameservers (if configured), with a copy button
 
 ![Information widget with the username, plan, IP address and last login IP address](/img/openpanel-screenshots/dashboard/dashboard-information.png#gh-light-mode-only)
 ![Information widget with the username, plan, IP address and last login IP address](/img/openpanel-screenshots/dashboard/dashboard-information_dark.png#gh-dark-mode-only)
 
 ## How-to Guides
 
-If enabled by the Administrator, the How-to guides section will display links to Knowledge Base articles configured by your hosting provider, or to the official OpenPanel documentation by default.
+If enabled by the Administrator, the **General how-to** section will display links to Knowledge Base articles configured by your hosting provider, or to the official OpenPanel documentation by default.
 
 ![General How-to widget with links to knowledge base articles](/img/openpanel-screenshots/dashboard/dashboard-howto.png#gh-light-mode-only)
 ![General How-to widget with links to knowledge base articles](/img/openpanel-screenshots/dashboard/dashboard-howto_dark.png#gh-dark-mode-only)
