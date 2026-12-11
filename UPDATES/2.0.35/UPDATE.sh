@@ -78,3 +78,79 @@ if [ -f "$COMPOSE" ] && grep -q '^  clamav:' "$COMPOSE"; then
     fi
     rm -f "$tmp"
 fi
+
+# newer default versions for services accounts create from now on, they fix CVEs the vulnerability feed reports
+# (https://openpanel.com/security/vulnerabilities/): a value moves only while it is still the old default,
+# a version the admin picked stays, and accounts that already exist keep the versions in their own files
+TPL=/etc/openpanel/docker/compose
+bump() { # file, old, new: replace one exact string if it is there
+    [ -f "$1" ] && grep -qF -- "$2" "$1" || return 1
+    OLD="$2" NEW="$3" perl -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g' "$1" && echo "  $1: $2 -> $3"
+}
+echo "Default service versions for new accounts:"
+for kv in POSTGRES_VERSION=17.4-alpine3.21:17.9-alpine VALKEY_VERSION=9.0-alpine:9.2-alpine \
+          ELASTICSEARCH_VERSION=9.3.2:9.5.7 OPENSEARCH_VERSION=2.11.0:2.19.8 \
+          REDIS_VERSION=8.6.2-alpine:8.6.9-alpine MEMCACHED_VERSION=1.6.41-alpine:1.6.46-alpine; do
+    var=${kv%%=*}; old=${kv#*=}; old=${old%%:*}; new=${kv##*:}
+    bump "$TPL/1.0/.env" "$var=\"$old\"" "$var=\"$new\""
+done
+bump "$TPL/1.0/docker-compose.yml" 'postgres:${POSTGRES_VERSION:-latest}' 'postgres:${POSTGRES_VERSION:-17.9-alpine}'
+bump "$TPL/1.0/docker-compose.yml" 'valkey/valkey:${VALKEY_VERSION:-8.0-alpine}' 'valkey/valkey:${VALKEY_VERSION:-9.2-alpine}'
+bump "$TPL/1.0/docker-compose.yml" 'elasticsearch:${ELASTICSEARCH_VERSION:-9.3.2}' 'elasticsearch:${ELASTICSEARCH_VERSION:-9.5.7}'
+bump "$TPL/1.0/docker-compose.yml" 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.11.0}' 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.19.8}'
+bump "$TPL/1.0/docker-compose.yml" 'redis:${REDIS_VERSION:-8.6.2-alpine}' 'redis:${REDIS_VERSION:-8.6.9-alpine}'
+bump "$TPL/1.0/docker-compose.yml" 'memcached:${MEMCACHED_VERSION:-1.6.41-alpine}' 'memcached:${MEMCACHED_VERSION:-1.6.46-alpine}'
+# node 18 and python 3.10 are past end of life
+bump "$TPL/nodejs.yml" 'node:${SERVICE_NAME_NODE_TAG:-18-slim}' 'node:${SERVICE_NAME_NODE_TAG:-24-slim}'
+bump "$TPL/python.yml" 'python:${SERVICE_NAME_PY_TAG:-3.10-slim}' 'python:${SERVICE_NAME_PY_TAG:-3.13-slim}'
+# the panel reads the app list from github, this copy is its fallback
+bump /etc/openpanel/docker/templates/applications.yml 'image: flowiseai/flowise:3.1.3' 'image: flowiseai/flowise:latest'
+bump /etc/openpanel/docker/templates/applications.yml 'image: ghost:6-alpine' 'image: ghost:alpine'
+
+# caddy-coraza 2.11.9-r2 (x/net 0.64.0) and redis 8.6.9 for the panel's own cache: the images are pulled now,
+# but caddy and redis are not restarted here, a restart drops connections, so the admin gets a notification
+# to recreate them when it suits them
+COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
+recreate=()
+if [ -f "$COMPOSE" ] && grep -q '^    image: redis:8.6.2-alpine' "$COMPOSE"; then
+    cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35-redis"
+    perl -pi -e 's/^    image: redis:8\.6\.2-alpine\s*$/    image: redis:8.6.9-alpine\n/' "$COMPOSE"
+    if timeout 300 podman pull -q docker.io/library/redis:8.6.9-alpine >/dev/null 2>&1; then
+        podman container exists openpanel_redis 2>/dev/null && recreate+=(openpanel_redis)
+    else
+        echo "Could not pull redis:8.6.9-alpine now, it is pulled when redis is recreated."
+    fi
+    echo "redis: $COMPOSE now uses redis:8.6.9-alpine (previous copy in $COMPOSE.bak-2.0.35-redis)."
+fi
+
+CADDY_IMAGE_REF="docker.io/openpanel/caddy-coraza:latest"
+if podman container exists caddy 2>/dev/null && [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
+    caddy_old=$(podman inspect --format '{{.Image}}' caddy 2>/dev/null)
+    if ! timeout 300 podman pull -q "$CADDY_IMAGE_REF" >/dev/null 2>&1; then
+        echo "Could not pull $CADDY_IMAGE_REF now, caddy keeps running its current image."
+    elif [ "$(podman image inspect --format '{{.Id}}' "$CADDY_IMAGE_REF" 2>/dev/null)" != "$caddy_old" ]; then
+        # the same mounts as the caddy service, so a Caddyfile the new caddy refuses is caught before anyone recreates it
+        if timeout 120 podman run --rm --network none \
+                -v /etc/openpanel/caddy/Caddyfile:/etc/caddy/Caddyfile:ro \
+                -v /etc/openpanel/caddy/:/etc/openpanel/caddy:ro \
+                -v /var/log/caddy/:/var/log/caddy/ \
+                "$CADDY_IMAGE_REF" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/tmp/caddy-validate-2.0.35.log 2>&1; then
+            rm -f /tmp/caddy-validate-2.0.35.log
+            recreate+=(caddy)
+        else
+            echo "The new caddy-coraza image does not accept /etc/openpanel/caddy/Caddyfile, caddy keeps its current image. Details: /tmp/caddy-validate-2.0.35.log"
+        fi
+    fi
+fi
+
+if [ ${#recreate[@]} -gt 0 ]; then
+    svc="${recreate[*]}"
+    cmd="cd /root && podman-compose up -d --no-deps --force-recreate $svc"
+    note=""
+    [[ " $svc " == *" openpanel_redis "* ]] && note=" Recreating openpanel_redis signs everyone out of OpenPanel, it holds the sessions."
+    echo "New images for $svc are pulled. Recreate them when it suits you: $cmd"
+    opencli sentinel --action=update \
+        --title="Recreate $svc to use the updated images" \
+        --message="OpenPanel 2.0.35 pulled updated images for $svc with security fixes (https://openpanel.com/security/vulnerabilities/). They were not restarted, to not drop connections during the update. When it suits you, run: $cmd.$note" \
+        --severity=warning >/dev/null 2>&1 || true
+fi
