@@ -19,7 +19,7 @@ RUN printf 'package main\n\nimport (\n\tcaddycmd "github.com/caddyserver/caddy/v
     -require=github.com/caddyserver/caddy/v2@v${CADDY_VERSION} \
     -require=github.com/corazawaf/coraza-caddy/v2@v2.6.2 \
     -require=github.com/mholt/caddy-ratelimit@v0.1.1-0.20260612195517-5625512f24f6 \
-    -require=golang.org/x/net@v0.62.0 \
+    -require=golang.org/x/net@v0.64.0 \
     -require=github.com/klauspost/compress@v1.20.2 \
     -require=golang.org/x/crypto@v0.58.1-0.20261009181718-2f1f834330b2 \
  && go mod tidy
