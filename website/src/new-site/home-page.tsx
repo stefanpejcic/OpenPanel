@@ -30,6 +30,7 @@ import {
     ogSrcSet,
 } from "./ui";
 import s from "./new-site.module.css";
+import { Stats as TransparencyStats } from "./transparency-page";
 
 const INCLUDED = [
     {
@@ -424,10 +425,35 @@ const OnYourTerms = () => (
     </section>
 );
 
+/* ================================================================== */
+/* built in the open: the live cards from /transparency/               */
+/* ================================================================== */
+
+const BuiltInTheOpen = () => (
+    <section className="pt-40 pb-16">
+        <Container>
+            <Reveal className="flex flex-wrap items-end justify-between gap-6">
+                <div>
+                    <h2 className={clsx(s.display, "m-0 text-[40px] landing-sm:text-[64px]")}>See how it&apos;s built, before you run it</h2>
+                    <p className="mt-5 mb-0 max-w-[640px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        Public code, public builds, tests on every release and a daily check for new CVEs. These numbers update on their own.
+                    </p>
+                </div>
+                <SecondaryBtn to="/transparency/" className="!text-[13.5px] !px-4 shrink-0 mb-3">
+                    How we build and ship
+                </SecondaryBtn>
+            </Reveal>
+            <Reveal className="mt-11">
+                <TransparencyStats />
+            </Reveal>
+        </Container>
+    </section>
+);
+
 // latest release above the hero title, from the docs `current` label in docusaurus.config.js
 // (bumped by the release commit), linked to its changelog
 const LatestVersion = () => {
-    const { label } = useLatestVersion();
+    const { label } = useLatestVersion(undefined);
     if (!/^\d+(\.\d+)+$/.test(label)) return null;
     return (
         <Link
@@ -516,6 +542,7 @@ export default function HomePage() {
             <FeatureSections />
             <Included />
             <OnYourTerms />
+            <BuiltInTheOpen />
             <Blog />
         </PageShell>
     );

@@ -60,7 +60,7 @@ export const DocRefineLogo = ({ className }: Props) => {
 // latest released version, read from the docs `current` label in docusaurus.config.js
 // (the release commit bumps it), linked to that version's changelog
 const VersionTag = () => {
-    const { label } = useLatestVersion();
+    const { label } = useLatestVersion(undefined);
     if (!/^\d+(\.\d+)+$/.test(label)) return null;
     return (
         <Link

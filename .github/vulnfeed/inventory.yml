@@ -23,12 +23,11 @@ npm_lockfiles:
 image_sources:
   env_files: [$SRC/openpanel-configuration/docker/compose/.env, $SRC/openpanel-configuration/docker/compose/1.0/.env]
   files:
-    system: [$SRC/openpanel-configuration/docker/compose/docker-compose.yml]
+    system: [$SRC/openpanel-configuration/docker/compose/docker-compose.yml, $SRC/OpenMail/compose.yml]
     user: [$SRC/openpanel-configuration/docker/compose/1.0/docker-compose.yml, $SRC/openpanel-configuration/docker/compose/nodejs.yml,
            $SRC/openpanel-configuration/docker/compose/python.yml, $SRC/openpanel-configuration/docker/compose/ruby.yml,
            $SRC/openpanel-configuration/docker/compose/java.yml, $SRC/openpanel-configuration/docker/compose/dotnet.yml,
            $SRC/openpanel-configuration/docker/compose/n8n.yml]
-    mail: [$SRC/OpenMail/compose.yml]
     apps: [$SRC/openpanel-configuration/docker/templates/applications.yml]
   # the compose file pins an older VERSION; scan the newest release tag on Docker Hub
   override: {"openpanel/openpanel": "openpanel/openpanel:@release"}

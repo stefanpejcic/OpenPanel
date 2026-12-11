@@ -5,6 +5,8 @@ import clsx from "clsx";
 
 import { Container, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle } from "./ui";
 import { VulnfeedDots } from "./vulnfeed-summary";
+import { AdvisoryTable } from "./advisories";
+import { Toc } from "./page-toc";
 import s from "./new-site.module.css";
 
 // /transparency: how OpenPanel is built, tested, released and updated, all of it in public.
@@ -338,74 +340,6 @@ const OsTable = () => {
     );
 };
 
-// every vulnerability reported in OpenPanel itself, newest first: GitHub advisories (website/docs/changelog links them)
-// and the three CVEs in NVD. Closed advisories aren't public on GitHub, so those link to the changelog of the fix instead.
-// [id, link or "", what it was, severity, affected, fixed in]
-const ADVISORIES: [string, string, string, "critical" | "high" | "medium" | "low", string, string][] = [
-    ["GHSA-mv84-pchp-qmxm", "", "Panel database password written to the update logs", "low", "2.0.31 and older", "2.0.32"],
-    ["GHSA-3mrp-68rg-c3fj", "", "XSS in OpenAdmin leading to root, and accounts reaching the panel's Redis", "critical", "2.0.29 and older", "2.0.30"],
-    ["GHSA-mfhh-p638-rmc6", `${GH}/OpenPanel/security/advisories/GHSA-mfhh-p638-rmc6`, "SSRF in the File Manager's Download from URL through IPv6 addresses", "medium", "2.0.22 and older", "2.0.23"],
-    ["GHSA-m8fv-5cx3-qxm2", `${GH}/OpenPanel/security/advisories/GHSA-m8fv-5cx3-qxm2`, "Hard-coded SSO token in the phpMyAdmin login", "high", "1.7.58 and older", "1.7.59"],
-    ["GHSA-328g-rjrj-4h73", "", "SSRF in the preview proxy", "critical", "1.7.58 and older", "1.7.59"],
-    ["GHSA-c47r-33rm-gg85", `${GH}/OpenPanel/security/advisories/GHSA-c47r-33rm-gg85`, "PHP code injection in the preview proxy", "low", "1.7.58 and older", "1.7.59"],
-    ["CVE-2024-53584", "https://nvd.nist.gov/vuln/detail/CVE-2024-53584", "Command injection through the time zone setting", "critical", "0.3.4", "0.3.5"],
-    ["CVE-2024-53537", "https://nvd.nist.gov/vuln/detail/CVE-2024-53537", "Path traversal in File Manager actions", "critical", "0.2.1 to 0.3.4", "0.3.5"],
-    ["CVE-2024-53582", "https://nvd.nist.gov/vuln/detail/CVE-2024-53582", "Path traversal in File Manager copy and view", "high", "0.3.4", "0.3.5"],
-];
-const SEV = { critical: "bg-[#e5484d1f] text-[#e5484d]", high: "bg-[#f76b151f] text-[#f76b15]", medium: "bg-[#f5a5241f] text-[#f5a524]", low: "bg-[color:var(--np-161616)] text-[color:var(--np-a1a1a1)]" };
-
-const AdvisoryTable = () => (
-    <div className="mt-10">
-        <div className="mb-1 text-[15.5px] text-[color:var(--np-ededed)]">Every vulnerability reported in OpenPanel</div>
-        <p className="mt-0 mb-4 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">Which versions it affected and the release that fixed it. All of them are fixed.</p>
-        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-x-auto">
-            <table className="!table w-full border-collapse text-[14px] min-w-[720px]">
-                <thead>
-                    <tr className="bg-[color:var(--np-0a0a0a)] text-left text-[12px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">
-                        {["Vulnerability", "Severity", "Affected", "Fixed in"].map((h) => (
-                            <th key={h} className="px-5 py-3 font-normal border-0">
-                                {h}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody>
-                    {ADVISORIES.map(([id, href, what, sev, affected, fixed]) => (
-                        <tr key={id} className="border-0 border-t border-solid border-[color:var(--np-161616)]">
-                            <td className="px-5 py-3 border-0">
-                                <div className="text-[color:var(--np-ededed)]">{what}</div>
-                                {href ? (
-                                    <a href={href} target="_blank" rel="noopener noreferrer" className="font-mono text-[12px] !text-[color:var(--np-8a8a8a)] underline decoration-[color:var(--np-333)] underline-offset-2">
-                                        {id}
-                                    </a>
-                                ) : (
-                                    <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{id}</span>
-                                )}
-                            </td>
-                            <td className="px-5 py-3 border-0">
-                                <span className={clsx("inline-flex rounded-full px-2.5 py-[3px] text-[12px] capitalize", SEV[sev])}>{sev}</span>
-                            </td>
-                            <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-a1a1a1)] whitespace-nowrap">{affected}</td>
-                            <td className="px-5 py-3 border-0 whitespace-nowrap">
-                                {fixed === "0.3.5" ? (
-                                    <span className="font-mono text-[12.5px] text-[color:var(--np-3ecf72)]">{fixed}</span>
-                                ) : (
-                                    <Link to={`/docs/changelog/${fixed}/`} className="font-mono text-[12.5px] !text-[color:var(--np-3ecf72)] underline decoration-[color:var(--np-0d2416)] underline-offset-2">
-                                        {fixed}
-                                    </Link>
-                                )}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
-        <p className="mt-4 mb-0 text-[13px] leading-[20px] text-[color:var(--np-6b6b6b)]">
-            Advisories closed after the fix stay private on GitHub, their release notes say what changed.
-        </p>
-    </div>
-);
-
 /* ------------------------------------------------------------------ */
 /* 4. how a server updates                                             */
 /* ------------------------------------------------------------------ */
@@ -550,7 +484,8 @@ const CveSources = () => (
 );
 
 // the numbers under the hero, each one opens the part of the page (or the feed) behind it
-const Stats = () => {
+// also at the bottom of the homepage
+export const Stats = () => {
     const os = useOsRows();
     const e2e = useE2e();
     const e2eTotal = e2e.reduce((n, r) => n + r.total, 0);
@@ -561,9 +496,9 @@ const Stats = () => {
             | undefined
     )?.summary;
     const items: { n: string; l: string; to: string; pic: React.ReactNode }[] = [
-        { n: e2eTotal.toLocaleString("en-US"), l: "Playwright tests on both panels", to: "#pipeline", pic: <TestRun runs={e2e} /> },
-        { n: `${passing}/${os.length}`, l: "supported OS pass today's install test", to: "#install-tests", pic: <OsLogos rows={os} /> },
-        { n: String(REPOS.reduce((n, g) => n + g.items.length, 0)), l: "public repositories, one for each part", to: "#open-source", pic: <RepoGraph /> },
+        { n: e2eTotal.toLocaleString("en-US"), l: "Playwright tests on both panels", to: "/transparency/#pipeline", pic: <TestRun runs={e2e} /> },
+        { n: `${passing}/${os.length}`, l: "supported OS pass today's install test", to: "/transparency/#install-tests", pic: <OsLogos rows={os} /> },
+        { n: String(REPOS.reduce((n, g) => n + g.items.length, 0)), l: "public repositories, one for each part", to: "/transparency/#open-source", pic: <RepoGraph /> },
         ...(feed ? [{ n: String(feed.total), l: `CVEs checked every day, ${feed.fixed} fixed`, to: "/security/vulnerabilities/", pic: <CveSources /> }] : []),
     ];
     return (
@@ -604,47 +539,6 @@ const SECTIONS: [string, string][] = [
     ["plans", "Plans"],
 ];
 
-// sticky list of the sections, the one in view is highlighted
-const Toc = () => {
-    const [active, setActive] = useState(SECTIONS[0][0]);
-    useEffect(() => {
-        const els = SECTIONS.map(([id]) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-        const onScroll = () => {
-            const y = window.innerHeight * 0.35;
-            let cur = SECTIONS[0][0];
-            for (const el of els) if (el.getBoundingClientRect().top <= y) cur = el.id;
-            setActive(cur);
-        };
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
-    return (
-        <aside className="hidden landing-lg:block landing-lg:sticky landing-lg:top-24 self-start pt-10">
-            <div className="text-[13.5px] text-[color:var(--np-8a8a8a)]">On this page</div>
-            <ul className="list-none m-0 mt-5 -ml-1.5 p-0 flex flex-col gap-1">
-                {SECTIONS.map(([id, label], i) => (
-                    <li key={id} className="m-0">
-                        <a
-                            href={`#${id}`}
-                            aria-current={active === id ? "location" : undefined}
-                            className={clsx(
-                                "flex items-center gap-3 h-10 rounded-md px-2 text-[14.5px] !no-underline transition-colors",
-                                active === id
-                                    ? "bg-[color:var(--np-141414)] !text-[color:var(--np-ededed)]"
-                                    : "!text-[color:var(--np-a1a1a1)] hover:bg-[color:var(--np-0d0d0d)] hover:!text-[color:var(--np-ededed)]",
-                            )}
-                        >
-                            <span className="w-5 shrink-0 font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">0{i + 1}</span>
-                            {label}
-                        </a>
-                    </li>
-                ))}
-            </ul>
-        </aside>
-    );
-};
-
 export default function TransparencyPage() {
     return (
         <PageShell
@@ -683,7 +577,7 @@ export default function TransparencyPage() {
             </section>
 
             <Container className="landing-lg:grid landing-lg:grid-cols-[207px_minmax(0,1fr)] landing-lg:gap-10">
-                <Toc />
+                <Toc sections={SECTIONS} />
                 <div className="min-w-0">
                 <Section
                     id="open-source"
@@ -758,7 +652,11 @@ export default function TransparencyPage() {
                             </Card>
                         ))}
                     </div>
-                    <AdvisoryTable />
+                    <div className="mt-10">
+                        <div className="mb-1 text-[15.5px] text-[color:var(--np-ededed)]">Every vulnerability reported in OpenPanel</div>
+                        <p className="mt-0 mb-4 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">Which versions it affected and the release that fixed it. All of them are fixed.</p>
+                        <AdvisoryTable limit={5} />
+                    </div>
                     <div className="mt-10">
                         <div className="mb-4 text-[15.5px] text-[color:var(--np-ededed)]">And what we find ourselves, every day</div>
                         <VulnfeedDots

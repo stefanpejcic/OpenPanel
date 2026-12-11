@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
+import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
 import { Container, InnerHero, PageShell, Reveal, SectionTitle } from "./ui";
 import { CveDots } from "./vulnfeed-summary";
+import { AdvisoryTable } from "./advisories";
+import { Toc } from "./page-toc";
 
 // /security/vulnerabilities: what .github/workflows/vulnfeed.yml finds every day in everything OpenPanel ships or runs.
 // The workflow writes its results to the vulnfeed-data branch and starts a website deploy, which copies them to static/vulnfeed/.
@@ -11,10 +14,9 @@ import { CveDots } from "./vulnfeed-summary";
 // most of the file's size, load from the same file after the page opens.
 
 const DATA = "/vulnfeed/vulnfeed.json";
-const FEED = "https://openpanel.com/vulnfeed/feed.xml";
+const FEED = "/vulnfeed/feed.xml"; // Atom feed of new findings, linked in the head and next to the findings
 const WORKFLOW = "https://github.com/stefanpejcic/OpenPanel/blob/main/.github/workflows/vulnfeed.yml";
 const INVENTORY = "https://github.com/stefanpejcic/OpenPanel/blob/main/.github/vulnfeed/inventory.yml";
-const REPORT = "https://github.com/stefanpejcic/OpenPanel/security/advisories/new";
 
 type Finding = {
     id: string;
@@ -53,16 +55,18 @@ const Eyebrow = ({ children }: { children: React.ReactNode }) => (
     <span className="font-mono text-[12.5px] tracking-[0.04em] text-[color:var(--np-6b6b6b)]">{children}</span>
 );
 
-const Section = ({ id, eyebrow, title, text, children }: { id: string; eyebrow: string; title: React.ReactNode; text: React.ReactNode; children: React.ReactNode }) => (
-    <section id={id} className="py-16 landing-lg:py-24 border-0 border-t border-solid border-[color:var(--np-111)] scroll-mt-20">
-        <Container>
-            <Reveal>
+// aside: shown on the right, on the eyebrow's line
+const Section = ({ id, eyebrow, title, text, children, aside }: { id: string; eyebrow: string; title: React.ReactNode; text: React.ReactNode; children: React.ReactNode; aside?: React.ReactNode }) => (
+    <section id={id} className="py-16 landing-lg:py-24 border-0 border-t border-solid border-[color:var(--np-111)] scroll-mt-20 first:border-t-0 landing-lg:first:pt-10">
+        <Reveal>
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 <Eyebrow>{eyebrow}</Eyebrow>
-                <SectionTitle className="mt-4 !text-[30px] landing-sm:!text-[42px] !leading-[1.05]">{title}</SectionTitle>
-                <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">{text}</p>
-            </Reveal>
-            <div className="mt-10">{children}</div>
-        </Container>
+                {aside}
+            </div>
+            <SectionTitle className="mt-4 !text-[30px] landing-sm:!text-[42px] !leading-[1.05]">{title}</SectionTitle>
+            <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">{text}</p>
+        </Reveal>
+        <div className="mt-10">{children}</div>
     </section>
 );
 
@@ -159,7 +163,7 @@ const Td = ({ children, className, span }: { children?: React.ReactNode; classNa
     <td colSpan={span} className={clsx("px-4 py-3 border-0 align-top", className)}>{children}</td>
 );
 const Table = ({ head, children, min = 760 }: { head: string[]; children: React.ReactNode; min?: number }) => (
-    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-x-auto">
+    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-x-auto landing-lg:overflow-visible">
         <table className="!table w-full border-collapse text-[13.5px]" style={{ minWidth: min }}>
             <thead>
                 <tr className="bg-[color:var(--np-0a0a0a)] text-left text-[11.5px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">
@@ -198,28 +202,44 @@ const affectedRe = (detail: string) => {
     return mm.map((v) => v.replace(/\./g, "\\.")).join("|");
 };
 
+// a small link that opens its text in a tooltip on hover, or on tap/focus on touch screens
+const Tip = ({ label, children }: { label: string; children: React.ReactNode }) => (
+    <span className="relative inline-flex group/tip">
+        <button
+            type="button"
+            className="p-0 bg-transparent border-0 cursor-help font-sans text-[12px] text-[color:var(--np-a1a1a1)] underline decoration-dotted decoration-[color:var(--np-444)] underline-offset-2 hover:text-[color:var(--np-ededed)]"
+        >
+            {label}
+        </button>
+        <span
+            role="tooltip"
+            className="invisible opacity-0 group-hover/tip:visible group-hover/tip:opacity-100 group-focus-within/tip:visible group-focus-within/tip:opacity-100 transition-opacity absolute left-0 top-full z-30 mt-1.5 w-[340px] max-w-[80vw] rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] px-3 py-2 font-sans text-[12px] leading-[18px] text-[color:var(--np-a1a1a1)] shadow-[0_12px_32px_rgba(0,0,0,0.35)] whitespace-normal"
+        >
+            {children}
+        </span>
+    </span>
+);
+
+// who is affected and how to check, as links next to the version line; the text opens in a tooltip
 const Guidance = ({ t, detail }: { t?: Tracked; detail?: string }) => {
     if (!t || !(t.when || t.check || t.docs)) return null;
     const re = t.check_affected && detail ? affectedRe(detail) : "";
     const check = re ? t.check_affected!.replace("{versions}", re) : t.check;
     return (
-        <div className="mt-2 rounded-md border border-solid border-[color:var(--np-1c1c1c)] px-3 py-2 text-[12px] leading-[18px] text-[color:var(--np-8a8a8a)]">
-            {t.when && <div>{t.when}</div>}
-            {(t.check || t.docs) && (
-                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    {check && (
-                        <span>
-                            Check: <code className="!bg-transparent !border-0 !p-0 text-[11.5px] text-[color:var(--np-ededed)]">{check}</code>
-                        </span>
-                    )}
-                    {t.docs && (
-                        <Link to={t.docs} className="!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-444)] underline-offset-2">
-                            How to update
-                        </Link>
-                    )}
-                </div>
+        <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+            {t.when && <Tip label="Who is affected">{t.when}</Tip>}
+            {check && (
+                <Tip label="How to check">
+                    Run on the server:
+                    <code className="mt-1 block !bg-transparent !border-0 !p-0 font-mono text-[11.5px] text-[color:var(--np-ededed)] break-all">{check}</code>
+                </Tip>
             )}
-        </div>
+            {t.docs && (
+                <Link to={t.docs} className="font-sans text-[12px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-444)] underline-offset-2">
+                    How to update
+                </Link>
+            )}
+        </span>
     );
 };
 
@@ -261,8 +281,8 @@ const Findings = ({ data }: { data: Data }) => {
                         setLimit(30);
                     }}
                     options={[
-                        ["affects", `Affects default versions (${count("affects")})`],
-                        ["check", `Version to check (${count("check")})`],
+                        ["affects", `Affected (${count("affects")})`],
+                        ["check", `Unconfirmed (${count("check")})`],
                         ["fixed", `Fixed (${count("fixed")})`],
                         ["notaffected", `Not affected (${count("notaffected")})`],
                         ["all", `All (${count("all")})`],
@@ -289,9 +309,10 @@ const Findings = ({ data }: { data: Data }) => {
                             <Td className="text-[color:var(--np-ededed)] whitespace-nowrap">{f.component}</Td>
                             <Td>
                                 <A href={f.url}>{f.id}</A>
-                                <div className="mt-1 text-[12.5px] leading-[19px] text-[color:var(--np-8a8a8a)]">{f.title}</div>
-                                <div className="mt-1 font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">{f.detail}</div>
-                                {!closed(f) && <Guidance t={byName.get(f.component)} detail={f.detail} />}
+                                <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                    <span className="font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">{f.detail}</span>
+                                    {!closed(f) && <Guidance t={byName.get(f.component)} detail={f.detail} />}
+                                </div>
                             </Td>
                             <Td>{f.affected === true ? <Pill tone="bad">affected</Pill> : f.affected === false ? <Pill tone="ok">not in range</Pill> : <Pill>check</Pill>}</Td>
                             <Td>
@@ -324,8 +345,12 @@ const Findings = ({ data }: { data: Data }) => {
 const Images = ({ data }: { data: Data }) => {
     const [tier, setTier] = useState("system");
     const [open, setOpen] = useState<string | null>(null);
-    const imgs = Object.entries(data.images).filter(([, i]) => i.tier === tier);
-    const n = (t: string) => Object.values(data.images).filter((i) => i.tier === t).length;
+    // the mail server's images count as system services (older feed data still says "mail")
+    const tierOf = (i: Image) => (i.tier === "mail" ? "system" : i.tier);
+    const imgs = Object.entries(data.images)
+        .filter(([, i]) => tierOf(i) === tier)
+        .sort(([, a], [, b]) => (b.critical || 0) - (a.critical || 0) || (b.high || 0) - (a.high || 0));
+    const n = (t: string) => Object.values(data.images).filter((i) => tierOf(i) === t).length;
     return (
         <>
             <div className="mb-4">
@@ -335,7 +360,6 @@ const Images = ({ data }: { data: Data }) => {
                     options={[
                         ["system", `System services (${n("system")})`],
                         ["user", `User services (${n("user")})`],
-                        ["mail", `Mail server (${n("mail")})`],
                         ["apps", `One-click apps (${n("apps")})`],
                     ]}
                 />
@@ -487,7 +511,7 @@ const groupByPackage = (vulns: ImageVuln[]) => {
         g.ids.push(v);
         groups.set(key, g);
     }
-    return [...groups.values()].sort((a, b) => (SEV_ORDER[a.severity] ?? 9) - (SEV_ORDER[b.severity] ?? 9) || b.ids.length - a.ids.length);
+    return Array.from(groups.values()).sort((a, b) => (SEV_ORDER[a.severity] ?? 9) - (SEV_ORDER[b.severity] ?? 9) || b.ids.length - a.ids.length);
 };
 
 const GROUPS: [string, string][] = [
@@ -597,6 +621,15 @@ const DayBars = ({ fixed, generated }: { fixed: Fixed[]; generated: string }) =>
     );
 };
 
+// the sections, for the "On this page" list
+const SECTIONS: [string, string][] = [
+    ["advisories", "OpenPanel itself"],
+    ["findings", "Services and code"],
+    ["images", "Container images"],
+    ["fixed", "Fixed"],
+    ["tracked", "Coverage"],
+];
+
 /* ------------------------------------------------------------------ */
 /* page                                                                */
 /* ------------------------------------------------------------------ */
@@ -623,6 +656,9 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
             activePage="security"
             closer="Still worried about security?"
         >
+            <Head>
+                <link rel="alternate" type="application/atom+xml" title="OpenPanel vulnerability findings" href={FEED} />
+            </Head>
             <InnerHero
                 crumb={{ label: "Security", to: "/features/security/", current: "Vulnerabilities" }}
                 title="Vulnerability tracking, in public"
@@ -640,7 +676,7 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
                             href="#findings-affects"
                             value={affects}
                             color={affects ? RED : GREEN}
-                            label="open CVEs in the default versions"
+                            label="open CVEs in the stack we use"
                         />
                         <Stat
                             href="#images"
@@ -663,13 +699,41 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
                 )}
             </Container>
 
+            {data && <Overview data={data} />}
+
+            <Container className="landing-lg:grid landing-lg:grid-cols-[207px_minmax(0,1fr)] landing-lg:gap-10 border-0 border-t border-solid border-[color:var(--np-111)]">
+            <Toc sections={SECTIONS} />
+            <div className="min-w-0">
+            {/* OpenPanel's own advisories don't come from the feed, so they show even when it fails to load */}
+            <Section
+                id="advisories"
+                eyebrow="01 · OpenPanel itself"
+                title="Vulnerabilities reported in OpenPanel"
+                text={
+                    <>
+                        Security researchers report vulnerabilities in OpenPanel's own code to us privately on GitHub. Each one is listed here with the versions
+                        it affected and the release that fixed it.{" "}
+                        <span className="text-[color:var(--np-ededed)]">Fixed by updating OpenPanel.</span>
+                    </>
+                }
+            >
+                <AdvisoryTable />
+            </Section>
+
             {data && (
                 <>
-                    <Overview data={data} />
-
                     <Section
                         id="findings"
-                        eyebrow="01 · Services and code"
+                        eyebrow="02 · Services and code"
+                        aside={
+                            <a href={FEED} className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] underline decoration-[color:var(--np-444)] underline-offset-2">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                                    <path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16" />
+                                    <circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none" />
+                                </svg>
+                                Follow new findings in a feed reader
+                            </a>
+                        }
                         title="New CVEs in the services we ship"
                         text={
                             <>
@@ -685,7 +749,7 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
 
                     <Section
                         id="images"
-                        eyebrow="02 · Container images"
+                        eyebrow="03 · Container images"
                         title="Packages inside the images"
                         text={
                             <>
@@ -700,7 +764,7 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
 
                     <Section
                         id="fixed"
-                        eyebrow="03 · Fixed"
+                        eyebrow="04 · Fixed"
                         title="What we fixed, and how"
                         text={
                             <>
@@ -714,7 +778,7 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
 
                     <Section
                         id="tracked"
-                        eyebrow="04 · Coverage"
+                        eyebrow="05 · Coverage"
                         title="What we track"
                         text={
                             <>
@@ -724,27 +788,11 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
                         }
                     >
                         <Tracked data={data} />
-                        <div className="mt-10 grid gap-3 landing-md:grid-cols-2">
-                            <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5">
-                                <div className="text-[15.5px] text-[color:var(--np-ededed)]">Follow new findings</div>
-                                <p className="mt-2 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">
-                                    Add the <A href={FEED}>Atom feed</A> to any feed reader to see new findings the day they appear.
-                                </p>
-                            </div>
-                            <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5">
-                                <div className="text-[15.5px] text-[color:var(--np-ededed)]">Found something in OpenPanel itself?</div>
-                                <p className="mt-2 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">
-                                    Report it privately through <A href={REPORT}>GitHub security advisories</A>. See also the{" "}
-                                    <Link to="/features/security/" className="!text-[color:var(--np-ededed)] underline">
-                                        layers of security
-                                    </Link>{" "}
-                                    that protect every server.
-                                </p>
-                            </div>
-                        </div>
                     </Section>
                 </>
             )}
+            </div>
+            </Container>
         </PageShell>
     );
 }
