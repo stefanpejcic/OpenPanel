@@ -16,17 +16,13 @@ To access this feature:
 
 ## Overview
 
-At the top of the page, you'll see:
+At the top of the page, **Running containers** shows how many of your containers are running out of the total, next to the **Software versions** button (see [Software versions](/docs/panel/containers/change/)) and the **New service** button (see [Adding New Services](#adding-new-services)).
 
-- **Running containers** – How many containers are running out of the total.
-- **Total CPU** – Number of CPU cores assigned to your hosting plan.
-- **Total memory** – Amount of RAM (in GB) assigned to your hosting plan.
-
-You can allocate portions of these total resources to individual services.
+Each service can be given a portion of the CPU and memory of your hosting plan.
 
 ## Container Table
 
-Use the **Show columns** dropdown above the table to show or hide columns. Name, CPU Usage, Memory Usage, PIDs, Status and Actions are shown by default, Block I/O and Net I/O are hidden.
+Use the **Show columns** dropdown above the table to show or hide columns. Name, CPU usage, Memory usage, Ports, PIDs, Status and Actions are shown by default, Block I/O and Net I/O are hidden.
 
 ![Containers page listing services with a checkbox, their image, CPU and memory usage, PIDs and status](/img/openpanel-screenshots/containers/containers-list.png#gh-light-mode-only)
 ![Containers page listing services with a checkbox, their image, CPU and memory usage, PIDs and status](/img/openpanel-screenshots/containers/containers-list_dark.png#gh-dark-mode-only)
@@ -43,11 +39,14 @@ Each row in the table represents a containerized service and displays:
   - **Graph** – Real-time usage as a percentage of the allocated memory.  
   - **Usage** – RAM used by the service from its allocated amount.  
   - **Allocated** – Memory (in GB) allocated to the service.
+- **Ports** – The ports the container listens on, with the published host ports in brackets.
+- **Block I/O** and **Net I/O** – Disk and network traffic of the container (hidden by default).
 - **PIDs** – Processes running in the container and the most it can run.
 - **Status** – A badge showing whether the service is currently **Enabled** (running) or **Disabled** (stopped).
 - **Actions** – The **⋮** menu of the service:
   - **Start** if the service is stopped, or **Stop** if it's running.
   - **Terminal** opens a web terminal (`podman exec`) for that container, and **Logs** jumps to its log output.
+  - **Change version** opens [Software versions](/docs/panel/containers/change/) for that service, when its image can be changed.
   - **Edit** and **Delete** are only shown for services you added yourself, core services (webserver, database, cache, etc.) can't be edited or deleted from this page.
 
 ## Editing Resources
