@@ -623,11 +623,13 @@
 .secArt .secScanX { animation: secScanX 6s ease-in-out infinite; }
 .secArt .secBlink { animation: secBlink 1s steps(1) infinite; }
 .secArt .secPulse { animation: secPulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.secArt .secSpin { animation: secSpin 0.9s linear infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes secDash { to { stroke-dashoffset: -24; } }
 @keyframes secScanX { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(516px); } }
 @keyframes secBlink { 50% { opacity: 0; } }
 @keyframes secPulse { 50% { opacity: 0.4; } }
+@keyframes secSpin { to { transform: rotate(360deg); } }
 @keyframes secScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(189px); } }
 @media (prefers-reduced-motion: reduce) {
-    .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse { animation: none; }
+    .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse, .secArt .secSpin { animation: none; }
 }

@@ -47,6 +47,7 @@ export type FeaturePageData = {
     faq: FeatureFaq[];
     related: { label: string; text: string; to: string }[];
     ctaTitle: React.ReactNode;
+    ctaTitleClassName?: string; // width of the closing title, 900px by default
 };
 
 /* ------------------------------------------------------------------ */
@@ -113,7 +114,7 @@ const wordpress: FeaturePageData = {
         {
             id: "security",
             title: "Hardened at the web server, not with one more plugin",
-            text: "Twelve rules are applied by the web server before a request reaches PHP, so they also stop requests WordPress plugins never see. Next to them: a vulnerability scan of core, plugins and themes, Google Safe Browsing, a core integrity check and a malware scan.",
+            text: "Twelve rules are applied by the web server before a request reaches PHP, so they also stop requests WordPress plugins never see. Next to them: a vulnerability scan of core, plugins and themes every two days that emails the owner about new findings, Google Safe Browsing, a core integrity check, a malware scan and a one-click salt shuffle that signs everyone out.",
             points: [
                 "No PHP in uploads, wp-includes or cache folders",
                 "xmlrpc.php, wp-config.php, .env and backup files blocked",
@@ -191,7 +192,7 @@ const wordpress: FeaturePageData = {
         },
         {
             question: "Do I still need a WordPress security plugin?",
-            answer: "Not for the basics. OpenPanel blocks common attacks at the web server, scans core, plugins and themes for known vulnerabilities, checks Google Safe Browsing, verifies core files and scans for malware. You can still use any security plugin if you want its extra features.",
+            answer: "Not for the basics. OpenPanel blocks common attacks at the web server, scans core, plugins and themes for known vulnerabilities every two days, checks Google Safe Browsing, verifies core files, scans for malware and shuffles the salts with one click. You can still use any security plugin if you want its extra features.",
         },
         {
             question: "Can I use WP-CLI?",
@@ -215,6 +216,7 @@ const wordpress: FeaturePageData = {
     ctaTitle: (
         <>WordPress hosting your customers can manage themselves</>
     ),
+    ctaTitleClassName: "max-w-[1000px]",
 };
 
 /* ------------------------------------------------------------------ */
@@ -223,7 +225,7 @@ const wordpress: FeaturePageData = {
 
 const containers: FeaturePageData = {
     slug: "containers",
-    short: "Docker containers",
+    short: "Containers",
     lead: "Run any Docker image next to your websites, every account isolated in its own containers.",
     metaTitle: "Docker Hosting Control Panel: Run Any Image Next to Your Sites | OpenPanel",
     metaDescription:

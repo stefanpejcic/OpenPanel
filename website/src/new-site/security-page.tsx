@@ -281,6 +281,7 @@ const WafArt = () => {
     );
 };
 
+// 05: three accounts in their own containers; john can't reach anna's database, and shop under load is held at its own limit
 const IsolationArt = () => {
     const users: [string, string[]][] = [
         ["john", ["nginx", "php 8.3", "mariadb"]],
@@ -288,7 +289,7 @@ const IsolationArt = () => {
         ["shop", ["openresty", "php 8.4", "redis"]],
     ];
     return (
-        <ArtFrame label="Container isolation: every account runs its own services in its own containers">
+        <ArtFrame label="Isolation and limits: every account runs its own services in its own containers, and an account under load is held at its own limits">
             <rect x="16" y="16" width="568" height="288" rx="12" fill="none" stroke={C.line} strokeDasharray="3 5" />
             <Txt x={300} y={292} c={C.dim} size={10} anchor="middle">
                 ONE SERVER · ROOTLESS PODMAN PER ACCOUNT
@@ -297,7 +298,7 @@ const IsolationArt = () => {
                 const x = 40 + i * 182;
                 return (
                     <g key={u}>
-                        <rect x={x} y="40" width="156" height="226" rx="10" fill={C.box} stroke={C.line} />
+                        <rect x={x} y="40" width="156" height="226" rx="10" fill={C.box} stroke={i === 2 ? C.bad : C.line} strokeOpacity={i === 2 ? 0.6 : 1} />
                         <circle cx={x + 20} cy="62" r="7" fill="none" stroke={C.text} />
                         <Txt x={x + 34} y={66} c={C.strong} size={12}>
                             {u}
@@ -314,10 +315,15 @@ const IsolationArt = () => {
                             </g>
                         ))}
                         <rect x={x + 14} y="228" width="128" height="5" rx="2.5" fill={C.soft} />
-                        <rect x={x + 14} y="228" width={[70, 40, 90][i]} height="5" rx="2.5" fill={C.text} />
+                        <rect x={x + 14} y="228" width={[70, 40, 128][i]} height="5" rx="2.5" fill={i === 2 ? C.bad : C.text} className={i === 2 ? s.secPulse : undefined} />
                         <Txt x={x + 14} y={250} c={C.dim} size={9.5}>
                             {["2 CPU · 4 GB", "1 CPU · 2 GB", "4 CPU · 8 GB"][i]}
                         </Txt>
+                        {i === 2 && (
+                            <Txt x={x + 142} y={221} c={C.bad} size={9.5} anchor="end">
+                                at its limit
+                            </Txt>
+                        )}
                     </g>
                 );
             })}
@@ -329,56 +335,7 @@ const IsolationArt = () => {
     );
 };
 
-// 06: two accounts on one server; the one under attack runs into its own ceiling, the other doesn't notice
-const LimitsArt = () => {
-    const meters: [string, number][] = [
-        ["CPU", 70],
-        ["RAM", 72],
-        ["Disk", 36],
-        ["Inodes", 42],
-        ["Procs", 64],
-    ];
-    const Group = ({ x, user, values, hot }: { x: number; user: string; values: number[]; hot?: boolean }) => (
-        <g>
-            <Txt x={x} y={40} c={C.strong} size={12}>
-                {user}
-            </Txt>
-            <Txt x={x} y={56} c={hot ? C.bad : C.dim} size={9.5}>
-                {hot ? "under attack" : "normal day"}
-            </Txt>
-            {meters.map(([m], i) => {
-                const bx = x + i * 50;
-                const h = (values[i] / 100) * 170;
-                const full = values[i] >= 100;
-                return (
-                    <g key={m}>
-                        <rect x={bx} y="80" width="30" height="170" rx="6" fill={C.box} stroke={C.line} />
-                        <rect x={bx + 3} y={250 - 3 - Math.min(h, 164)} width="24" height={Math.min(h, 164)} rx="4" fill={full ? C.bad : C.text} opacity={full ? 0.9 : 0.55} />
-                        <Txt x={bx + 15} y={272} c={C.dim} size={9.5} anchor="middle">
-                            {m}
-                        </Txt>
-                    </g>
-                );
-            })}
-            {/* the plan's ceiling */}
-            <path d={`M${x - 6} 83 H${x + 236}`} stroke={hot ? C.bad : C.line} strokeDasharray="4 4" />
-            <Txt x={x + 236} y={76} c={hot ? C.bad : C.dim} size={9} anchor="end">
-                plan limit
-            </Txt>
-        </g>
-    );
-    return (
-        <ArtFrame label="Resource limits: an account under attack is held at its own limits, other accounts are not affected">
-            <Group x={40} user="john" values={meters.map(([, v]) => v)} />
-            <path d="M300 30V290" stroke={C.line} strokeDasharray="3 5" />
-            <Group x={330} user="shop" values={[100, 100, 40, 38, 100]} hot />
-            <Txt x={300} y={304} c={C.dim} size={9.5} anchor="middle">
-                shop is held at its own limits, john's sites keep their speed
-            </Txt>
-        </ArtFrame>
-    );
-};
-
+// 06: a user's files with the scan line over them; the webshell goes to quarantine
 const MalwareArt = () => {
     const files: [number, string, boolean?][] = [
         [0, "public_html/"],
@@ -445,43 +402,218 @@ const MalwareArt = () => {
     );
 };
 
-// 08: a WordPress site in the middle, the four checks WP Manager runs around it
-const WpArt = () => {
-    // ten things WP Manager does for a site's security, left and right of the shield
-    const checks: [number, number, string, string, "ok" | "bad" | "info"][] = [
-        [24, 22, "Vulnerability scan", "Contact Form 7 5.8.1", "bad"],
-        [24, 80, "Security measures", "12 server rules on", "ok"],
-        [24, 138, "Malware scan", "no infected files", "ok"],
-        [24, 196, "Firewall (WAF)", "38 denied last hour", "ok"],
-        [24, 254, "Shuffle salts", "signs everyone out", "ok"],
-        [396, 22, "Google Safe Browsing", "no threats found", "ok"],
-        [396, 80, "Core checksums", "match wordpress.org", "ok"],
-        [396, 138, "Auto-updates", "core, plugins, themes", "ok"],
-        [396, 196, "Backups", "files and database", "ok"],
-        [396, 254, "PageSpeed Insights", "mobile 92 · desktop 99", "info"],
-    ];
+// 07: three emails arrive one after another. The mail server runs its checks one by one (orange while a check runs),
+// then the message flies into the Inbox or Junk folder, or is sent back with a 554. Loops; reduced motion shows the last step.
+type MailMsg = { from: string; subject: string; checks: [string, string, boolean][]; to: "inbox" | "junk" | "reject" };
+const MAILS: MailMsg[] = [
+    {
+        from: "billing@supplier.com",
+        subject: "Invoice #2041",
+        checks: [
+            ["SPF", "sender IP allowed", true],
+            ["DKIM", "signature valid", true],
+            ["DMARC", "aligned", true],
+            ["Rspamd", "score 0.3", true],
+            ["ClamAV", "invoice.pdf clean", true],
+        ],
+        to: "inbox",
+    },
+    {
+        from: "promo@w1nner.top",
+        subject: "You won an iPhone!!!",
+        checks: [
+            ["SPF", "sender IP allowed", true],
+            ["DKIM", "signature valid", true],
+            ["DMARC", "aligned", true],
+            ["Rspamd", "score 14.2", false],
+            ["ClamAV", "no attachments", true],
+        ],
+        to: "junk",
+    },
+    {
+        from: "billing@supp1ier.com",
+        subject: "Invoice #2041",
+        checks: [
+            ["SPF", "IP not allowed", false],
+            ["DKIM", "no signature", false],
+            ["DMARC", "not aligned", false],
+            ["Rspamd", "score 9.8", false],
+            ["ClamAV", "Win.Trojan in .zip", false],
+        ],
+        to: "reject",
+    },
+];
+const MAIL_TICKS = 12; // 0 arrives, 1 travels to the server, 2-6 one check each, 7 verdict, 8 moves, 9-11 rests
+
+const MailArt = () => {
+    const WARN = "#f5a524";
+    const [step, setStep] = useState({ m: 0, t: 0 });
+    const [count, setCount] = useState({ inbox: 12, junk: 3 });
+    useEffect(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setStep({ m: 2, t: 9 });
+            return;
+        }
+        const id = setInterval(() => setStep(({ m, t }) => (t + 1 >= MAIL_TICKS ? { m: (m + 1) % MAILS.length, t: 0 } : { m, t: t + 1 })), 480);
+        return () => clearInterval(id);
+    }, []);
+    const msg = MAILS[step.m];
+    const t = step.t;
+    // the folder count goes up when the message lands
+    useEffect(() => {
+        if (t === 8 && msg.to !== "reject") setCount((c) => ({ ...c, [msg.to]: c[msg.to as "inbox" | "junk"] + 1 }));
+    }, [t, msg]);
+    const end = msg.to === "inbox" ? C.ok : msg.to === "junk" ? WARN : C.bad;
+    const done = t >= 7;
+    const folderY = { inbox: 112, junk: 152 };
     return (
-        <ArtFrame h={320} label="WordPress security: vulnerability and malware scans, hardening rules, firewall, salts, Safe Browsing, core checksums, auto-updates, backups and PageSpeed">
-            {checks.map(([x, y, title, sub, t]) => (
-                <g key={title}>
-                    <path d={`M${x < 300 ? x + 180 : x} ${y + 21} L300 162`} stroke={t === "bad" ? C.bad : C.line} strokeDasharray="3 5" />
-                    <rect x={x} y={y} width="180" height="42" rx="10" fill={C.box} stroke={t === "bad" ? C.bad : C.line} strokeOpacity={t === "bad" ? 0.6 : 1} />
-                    <circle cx={x + 20} cy={y + 21} r="9" fill={t === "bad" ? "#e5484d1f" : t === "info" ? C.soft : "var(--np-0d2416)"} />
-                    {t === "ok" && <path d={`M${x + 15} ${y + 21} l3.5 3.5 l6 -7`} stroke={C.ok} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
-                    {t === "bad" && (
-                        <Txt x={x + 20} y={y + 25} c={C.bad} size={11} anchor="middle" w={700}>
-                            !
-                        </Txt>
-                    )}
-                    {t === "info" && <path d={`M${x + 14} ${y + 25} a6 6 0 0 1 12 0 M${x + 20} ${y + 25} l3 -4`} stroke={C.text} strokeWidth="1.5" fill="none" strokeLinecap="round" />}
-                    <Txt x={x + 38} y={y + 18} c={C.strong} size={11}>
-                        {title}
-                    </Txt>
-                    <Txt x={x + 38} y={y + 32} c={t === "bad" ? C.bad : C.dim} size={9.5}>
-                        {sub}
+        <ArtFrame h={292} label="Mail security: every incoming email is checked for SPF, DKIM, DMARC, spam and viruses, then delivered to the inbox, moved to junk or rejected">
+            <Txt x={24} y={30} c={C.dim} size={10}>
+                INCOMING EMAIL
+            </Txt>
+            {/* the email, sliding in */}
+            <g key={step.m} style={{ transform: `translateX(${t === 0 ? -30 : 0}px)`, opacity: t === 0 ? 0 : 1, transition: "transform .45s ease, opacity .45s ease" }}>
+                <rect x="24" y="96" width="140" height="92" rx="8" fill={C.box} stroke={done ? end : C.line} strokeOpacity={done ? 0.7 : 1} />
+                <path d="M24 104 l70 46 l70 -46" stroke={done ? end : C.line} strokeOpacity={done ? 0.7 : 1} fill="none" />
+                <Txt x={24} y={210} c={C.dim} size={9.5}>
+                    {msg.from}
+                </Txt>
+                <Txt x={24} y={226} c={C.strong} size={11}>
+                    {msg.subject}
+                </Txt>
+            </g>
+            {/* to the server */}
+            {t >= 1 && <path className={s.secFlow} d="M168 142 H200" stroke={done ? end : C.text} strokeWidth="2" strokeDasharray="4 8" fill="none" />}
+            {msg.to === "reject" && t >= 8 && (
+                <g>
+                    <path className={s.secHit} d="M200 250 C 186 250, 120 250, 100 238" stroke={C.bad} strokeWidth="2" strokeDasharray="4 6" fill="none" />
+                    <Txt x={100} y={268} c={C.bad} size={10} anchor="middle">
+                        sent back · 554
                     </Txt>
                 </g>
+            )}
+            {/* the mail server and its checks */}
+            <Txt x={200} y={30} c={C.dim} size={10}>
+                MAIL SERVER
+            </Txt>
+            <rect x="200" y="40" width="216" height="232" rx="10" fill={C.box} stroke={C.line} />
+            {msg.checks.map(([name, detail, ok], i) => {
+                const y = 70 + i * 34;
+                const state = t < 2 + i ? "wait" : t === 2 + i ? "run" : ok ? "ok" : "bad";
+                const c = state === "ok" ? C.ok : state === "bad" ? C.bad : state === "run" ? WARN : C.dim;
+                return (
+                    <g key={name}>
+                        <Txt x={216} y={y + 4} c={state === "wait" ? C.dim : C.strong} size={10.5}>
+                            {name}
+                        </Txt>
+                        <Txt x={272} y={y + 4} c={state === "bad" ? C.bad : state === "run" ? WARN : C.dim} size={9.5}>
+                            {state === "wait" ? "" : state === "run" ? "checking…" : detail}
+                        </Txt>
+                        <circle cx="398" cy={y} r="8" fill={state === "ok" ? "var(--np-0d2416)" : state === "bad" ? "#e5484d1f" : state === "run" ? "#f5a5241f" : "none"} stroke={state === "wait" ? C.line : "none"} />
+                        {state === "run" && <path className={s.secSpin} d={`M398 ${y - 5} a5 5 0 1 1 -5 5`} stroke={c} strokeWidth="2" fill="none" strokeLinecap="round" />}
+                        {state === "ok" && <path d={`M394 ${y} l3 3 l5 -6`} stroke={C.ok} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+                        {state === "bad" && <path d={`M395 ${y - 3} l6 6 M401 ${y - 3} l-6 6`} stroke={C.bad} strokeWidth="2" strokeLinecap="round" />}
+                    </g>
+                );
+            })}
+            <path d="M216 232 H400" stroke={C.soft} />
+            <Txt x={216} y={256} c={done ? end : C.dim} size={11} w={done ? 600 : 400}>
+                {!done ? "checking the email…" : msg.to === "inbox" ? "Deliver to Inbox" : msg.to === "junk" ? "Move to Junk" : "Reject"}
+            </Txt>
+            {/* the mailbox */}
+            <Txt x={436} y={30} c={C.dim} size={10}>
+                JOHN@EXAMPLE.COM
+            </Txt>
+            <rect x="436" y="40" width="148" height="232" rx="10" fill={C.box} stroke={C.line} />
+            <path d="M436 62 H584" stroke={C.line} />
+            {[444, 454, 464].map((x) => (
+                <circle key={x} cx={x + 4} cy="51" r="3" fill={C.soft} />
             ))}
+            {(["inbox", "junk"] as const).map((f) => {
+                const hit = done && t >= 8 && msg.to === f;
+                return (
+                    <g key={f}>
+                        <rect x="446" y={folderY[f] - 16} width="128" height="30" rx="6" fill={hit ? (f === "inbox" ? "var(--np-0d2416)" : "#f5a5241f") : "var(--np-0a0a0a)"} stroke={C.line} style={{ transition: "fill .3s" }} />
+                        <path d={`M458 ${folderY[f] - 5} h14 v10 h-14 z M458 ${folderY[f] - 5} l7 5 l7 -5`} stroke={hit ? end : C.dim} fill="none" />
+                        <Txt x={480} y={folderY[f] + 4} c={C.strong} size={11}>
+                            {f === "inbox" ? "Inbox" : "Junk"}
+                        </Txt>
+                        <Txt x={564} y={folderY[f] + 4} c={hit ? end : C.dim} size={10.5} anchor="end">
+                            {count[f]}
+                        </Txt>
+                    </g>
+                );
+            })}
+            {[196, 216, 236].map((y, i) => (
+                <rect key={y} x="452" y={y} width={[112, 90, 100][i]} height="6" rx="3" fill={C.soft} />
+            ))}
+            {/* the small envelope flying from the server to its folder */}
+            {msg.to !== "reject" && t >= 7 && t <= 9 && (
+                <g style={{ transform: t >= 8 ? `translate(${458 - 404}px, ${folderY[msg.to] - 250}px)` : "translate(0px, 0px)", opacity: t === 9 ? 0 : 1, transition: "transform .45s ease-in-out, opacity .3s" }}>
+                    <rect x="398" y="243" width="20" height="14" rx="2" fill={C.box} stroke={end} strokeWidth="1.5" />
+                    <path d="M398 245 l10 7 l10 -7" stroke={end} strokeWidth="1.5" fill="none" />
+                </g>
+            )}
+        </ArtFrame>
+    );
+};
+
+// 08: a WordPress site in the middle, ten things WP Manager does for its security around it.
+// Hovering (or tapping) a check runs it again: orange while it works, then the result after one to two and a half seconds.
+const WP_CHECKS: [number, number, string, string, string, "ok" | "bad", number][] = [
+    // x, y, title, result, what it shows while running, result tone, how long it runs (ms)
+    [24, 22, "Vulnerability scan", "Contact Form 7 5.8.1", "checking plugins…", "bad", 2200],
+    [24, 80, "Security measures", "12 server rules on", "checking rules…", "ok", 900],
+    [24, 138, "Malware scan", "no infected files", "scanning files…", "ok", 2500],
+    [24, 196, "Firewall (WAF)", "38 denied last hour", "reading the log…", "ok", 1000],
+    [24, 254, "Shuffle salts", "signs everyone out", "new salts…", "ok", 800],
+    [396, 22, "Google Safe Browsing", "no threats found", "asking Google…", "ok", 1500],
+    [396, 80, "Core checksums", "match wordpress.org", "comparing files…", "ok", 1900],
+    [396, 138, "Auto-updates", "core, plugins, themes", "checking updates…", "ok", 1200],
+    [396, 196, "Backups", "files and database", "checking backups…", "ok", 1100],
+    [396, 254, "PageSpeed Insights", "mobile 92 · desktop 99", "measuring…", "ok", 2400],
+];
+const WARN = "#f5a524";
+
+const WpArt = () => {
+    const [running, setRunning] = useState<Record<string, boolean>>({});
+    const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+    useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
+    // a check that is already running finishes on its own, leaving it doesn't stop it
+    const run = (title: string, ms: number) => {
+        if (timers.current[title]) return;
+        setRunning((r) => ({ ...r, [title]: true }));
+        timers.current[title] = setTimeout(() => {
+            delete timers.current[title];
+            setRunning((r) => ({ ...r, [title]: false }));
+        }, ms);
+    };
+    return (
+        <ArtFrame h={320} label="WordPress security: vulnerability and malware scans, hardening rules, firewall, salts, Safe Browsing, core checksums, auto-updates, backups and PageSpeed">
+            {WP_CHECKS.map(([x, y, title, sub, busy, result, ms]) => {
+                const t = running[title] ? "run" : result;
+                const col = t === "bad" ? C.bad : t === "run" ? WARN : C.line;
+                return (
+                    <g key={title} onMouseEnter={() => run(title, ms)} onClick={() => run(title, ms)} style={{ cursor: "pointer" }}>
+                        <path d={`M${x < 300 ? x + 180 : x} ${y + 21} L300 162`} stroke={col} strokeDasharray="3 5" className={t === "run" ? s.secFlowBad : undefined} />
+                        <rect x={x} y={y} width="180" height="42" rx="10" fill={C.box} stroke={col} strokeOpacity={t === "ok" ? 1 : 0.7} className="transition-[stroke] duration-300" />
+                        <circle cx={x + 20} cy={y + 21} r="9" fill={t === "bad" ? "#e5484d1f" : t === "run" ? "#f5a5241f" : "var(--np-0d2416)"} />
+                        {t === "ok" && <path d={`M${x + 15} ${y + 21} l3.5 3.5 l6 -7`} stroke={C.ok} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+                        {t === "bad" && (
+                            <Txt x={x + 20} y={y + 25} c={C.bad} size={11} anchor="middle" w={700}>
+                                !
+                            </Txt>
+                        )}
+                        {t === "run" && <path className={s.secSpin} d={`M${x + 20} ${y + 15.5} a5.5 5.5 0 1 1 -5.5 5.5`} stroke={WARN} strokeWidth="2" fill="none" strokeLinecap="round" />}
+                        <Txt x={x + 38} y={y + 18} c={C.strong} size={11}>
+                            {title}
+                        </Txt>
+                        <Txt x={x + 38} y={y + 32} c={t === "bad" ? C.bad : t === "run" ? WARN : C.dim} size={9.5}>
+                            {t === "run" ? busy : sub}
+                        </Txt>
+                    </g>
+                );
+            })}
             {/* WordPress in a shield */}
             <path d="M300 100 L350 118 V164 C350 196 326 218 300 230 C274 218 250 196 250 164 V118 Z" fill={C.box} stroke={C.line} strokeWidth="1.5" />
             {/* the WordPress logo from the menu icons (NI.wordpress in ui.tsx) */}
@@ -735,23 +867,14 @@ const LAYERS: Layer[] = [
     },
     {
         id: "isolation",
-        short: "Container isolation",
-        title: "Every account in its own containers",
-        text: "Each user's web server, PHP, database and cache run in their own rootless containers. A hacked site can't read another user's files or reach the server's, because it simply can't see them.",
-        points: ["Own web server, PHP versions and database per user", "Containers have no access to other users or server files", "OpenAdmin and OpenPanel run separately from user websites"],
+        short: "Isolation & limits",
+        title: "Every account walled off, with its own limits",
+        text: "Each user's web server, PHP, database and cache run in their own rootless containers, with their own limits for CPU, memory, disk, inodes, processes and port speed. A hacked or overloaded site can't see other users' files and can't use up their share of the server.",
+        points: ["Own web server, PHP versions and database per user", "Limits per hosting plan and per service", "OpenAdmin and OpenPanel run separately from user websites"],
         edition: "both",
         docs: { label: "How isolation works", to: "/features/containers/" },
+        more: { label: "Hosting plans docs", to: "/docs/admin/plans/hosting_plans/" },
         Art: IsolationArt,
-    },
-    {
-        id: "limits",
-        short: "Resource limits",
-        title: "One site can't take the server down",
-        text: "Set CPU, memory, disk, inodes, processes and port speed per plan and per service. A site under attack or a runaway script uses up its own limits, not the server.",
-        points: ["Limits per hosting plan and per service", "Disk, inodes, websites, databases and port speed", "Usage per account visible in OpenAdmin"],
-        edition: "both",
-        docs: { label: "Hosting plans docs", to: "/docs/admin/plans/hosting_plans/" },
-        Art: LimitsArt,
     },
     {
         id: "malware",
@@ -763,6 +886,22 @@ const LAYERS: Layer[] = [
         note: "Real-time scanning and ImunifyAV in both editions, the ClamAV Malware Scanner in OpenPanel is Enterprise.",
         docs: { label: "Real-time scanning docs", to: "/docs/opencli/malware-realtime/" },
         Art: MalwareArt,
+    },
+    {
+        id: "mail",
+        short: "Mail security",
+        title: "Spam and viruses stay out",
+        text: [
+            "Incoming mail is checked by Rspamd or SpamAssassin and scanned by ClamAV, with DNS block lists and fail2ban on the mail server. Spam lands in Junk and infected mail is rejected.",
+            "Outgoing mail is signed with DKIM, every domain's SPF, DKIM and DMARC records are checked, and an hourly sending limit per plan and per domain stops a hacked account from sending spam.",
+            "Block outgoing port 25 and malware can't skip the mail server to send spam straight to other mail servers.",
+        ],
+        points: ["Rspamd, SpamAssassin and ClamAV on incoming mail", "SPF, DKIM and DMARC checked for every domain", "Hourly sending limit and outgoing port 25 block"],
+        edition: "enterprise",
+        note: "The outgoing port 25 block is part of the firewall and works in both editions, also without the mail server.",
+        docs: { label: "Mail server docs", to: "/docs/admin/emails/settings/#enable-services" },
+        more: { label: "Email deliverability", to: "/docs/admin/emails/deliverability/" },
+        Art: MailArt,
     },
     {
         id: "wordpress",
@@ -892,7 +1031,7 @@ const Intro = () => (
     <div>
         <h2 className={clsx(s.display, "m-0 text-[36px] landing-sm:text-[52px] leading-[1.04]")}>From the network edge to the login screen</h2>
         <p className="mt-6 mb-0 max-w-[520px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
-            Every request passes the firewall and CrowdSec, bot control and the WAF before it reaches an isolated, limited account. After that, every file and every login is watched.
+            Every request passes the firewall and CrowdSec, bot control and the WAF before it reaches an isolated, limited account. After that, every file, every email and every login is watched.
         </p>
     </div>
 );
@@ -1015,10 +1154,10 @@ const PROCESS: [string, string][] = [
 const TABLE: [string, boolean, boolean][] = [
     ["Trivy vulnerability scan of every image", true, true],
     ["Nightly rebuilt PHP images", true, true],
-    ["Container isolation per account", true, true],
-    ["Resource limits per plan and service", true, true],
+    ["Container isolation and resource limits per account", true, true],
     ["Sentinel firewall (CSF)", true, true],
     ["CrowdSec IP reputation and community blocklist", true, true],
+    ["Outgoing port 25 block", true, true],
     ["ImunifyAV", true, true],
     ["Real-time malware scanning", true, true],
     ["Two-factor login and login history", true, true],
@@ -1028,6 +1167,8 @@ const TABLE: [string, boolean, boolean][] = [
     ["CorazaWAF with OWASP rules", false, true],
     ["AI & bot control", false, true],
     ["ClamAV Malware Scanner and quarantine in OpenPanel", false, true],
+    ["Spam and virus filtering for email", false, true],
+    ["SPF, DKIM and DMARC checks and hourly sending limits", false, true],
     ["Passkeys", false, true],
     ["IP Blocker", false, true],
 ];
@@ -1038,7 +1179,7 @@ const Mark = ({ on }: { on: boolean }) =>
 const FAQ = [
     {
         question: "Is security an add-on I have to buy?",
-        answer: "No. Everything on this page comes with OpenPanel: the Community Edition includes isolation, limits, the firewall, CrowdSec, ImunifyAV, real-time scanning, 2FA and the activity log, and Enterprise adds the WAF, AI & bot control, the ClamAV scanner, passkeys and IP Blocker for €14.95 per server per month. ImunifyAV+ and Imunify360 are licensed separately by CloudLinux if you want infected files cleaned instead of quarantined.",
+        answer: "No. Everything on this page comes with OpenPanel: the Community Edition includes isolation, limits, the firewall, CrowdSec, ImunifyAV, real-time scanning, 2FA and the activity log, and Enterprise adds the WAF, AI & bot control, the ClamAV scanner, email with spam and virus filtering, passkeys and IP Blocker for €14.95 per server per month. ImunifyAV+ and Imunify360 are licensed separately by CloudLinux if you want infected files cleaned instead of quarantined.",
     },
     {
         question: "Does real-time scanning slow the server down?",
@@ -1096,7 +1237,7 @@ export default function SecurityPage() {
     return (
         <PageShell
             title="Security | OpenPanel"
-            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log with active sessions."
+            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation and resource limits, real-time malware scanning, spam and virus filtering for email, WordPress vulnerability scans, 2FA and passkeys, and an activity log with active sessions."
             activePage="security"
             closer="Still worried about security?"
         >

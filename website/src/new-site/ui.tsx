@@ -1695,10 +1695,10 @@ export const VisualCard = ({ title, chips, text, children }: { title: string; ch
 );
 
 // Centered closing CTA.
-export const CenterCta = ({ title, children }: { title: React.ReactNode; children: React.ReactNode }) => (
+export const CenterCta = ({ title, children, titleClassName = "max-w-[900px]" }: { title: React.ReactNode; children: React.ReactNode; titleClassName?: string }) => (
     <section className="py-24 landing-lg:py-32">
         <Container className="text-center flex flex-col items-center">
-            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] max-w-[900px] [text-wrap:balance]")}>{title}</h2>
+            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] [text-wrap:balance]", titleClassName)}>{title}</h2>
             <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>
         </Container>
     </section>

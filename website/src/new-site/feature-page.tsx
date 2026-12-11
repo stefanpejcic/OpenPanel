@@ -183,7 +183,7 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
                 </Container>
             </section>
 
-            <CenterCta title={p.ctaTitle}>
+            <CenterCta title={p.ctaTitle} titleClassName={p.ctaTitleClassName}>
                 <PrimaryBtn to="/trial" event={`trial_click_cta_feature_${p.slug}`} conversion>
                     Start free 30-day trial
                 </PrimaryBtn>
