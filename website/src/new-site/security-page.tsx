@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "@docusaurus/Link";
+import { usePluginData } from "@docusaurus/useGlobalData";
 import clsx from "clsx";
 
 import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
@@ -1435,6 +1436,65 @@ const ExposureWindow = () => (
     </section>
 );
 
+// EOL PHP built from source with security backports: per-version counts from the php-fpm images' status.json (plugins/vulnfeed-data.js)
+type PhpVersion = { v: string; php: string; count: number; last: string };
+const PHP_HOW = "https://github.com/stefanpejcic/php-fpm#security-patches-for-eol-php";
+const fmtDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+const HardenedPhp = () => {
+    const php = (usePluginData("vulnfeed-data", undefined, { failfast: false }) as { php?: { versions: PhpVersion[]; total: number } } | undefined)?.php;
+    if (!php?.versions.length) return null;
+    const first = php.versions[0].v;
+    const last = php.versions[php.versions.length - 1].v;
+    return (
+        <section className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">
+            <Container className="landing-lg:grid landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] landing-lg:gap-16 landing-lg:items-start">
+                <div>
+                    <SectionTitle className="!text-[34px] landing-sm:!text-[44px] max-w-[560px]">Old PHP, still patched</SectionTitle>
+                    <p className="mt-5 mb-0 max-w-[560px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        PHP {first} to {last} no longer get updates from php.net, but plenty of sites still need them. OpenPanel builds these versions from source on
+                        Debian 13, so OpenSSL, curl and libxml2 get security updates, and backports the fixes released for the supported PHP branches.
+                    </p>
+                    <ul className="mt-6 mb-0 pl-0 list-none grid gap-2.5 text-[14.5px] text-[color:var(--np-d4d4d4)]">
+                        {[
+                            `${php.total} PHP security advisories backported`,
+                            "Rebuilt every night, tested on amd64 and arm64",
+                            "Updated automatically, nothing to do on your server",
+                        ].map((t) => (
+                            <li key={t} className="flex items-start gap-2.5">
+                                <Ico d={I.check} size={16} className="mt-[3px] shrink-0 text-[color:var(--np-3ecf72)]" />
+                                {t}
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+                        <Link to="/security/vulnerabilities/#php-backports" className="inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                            Every patched CVE <Ico d={I.right} size={14} />
+                        </Link>
+                        <a href={PHP_HOW} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-a1a1a1)] !no-underline hover:underline">
+                            How the images are built <Ico d={I.right} size={14} />
+                        </a>
+                    </div>
+                </div>
+                <div className="mt-10 landing-lg:mt-0 rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden">
+                    <div className="grid grid-cols-[minmax(0,1fr)_110px_120px] landing-sm:grid-cols-[minmax(0,1fr)_150px_150px] px-5 py-3 bg-[color:var(--np-0a0a0a)] text-[12px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">
+                        <span>PHP</span>
+                        <span className="text-right">Fixes backported</span>
+                        <span className="text-right">Latest fix</span>
+                    </div>
+                    {php.versions.map((v) => (
+                        <div key={v.v} className="grid grid-cols-[minmax(0,1fr)_110px_120px] landing-sm:grid-cols-[minmax(0,1fr)_150px_150px] items-center px-5 py-3 border-0 border-t border-solid border-[color:var(--np-161616)] text-[14px]">
+                            <span className="font-mono text-[13.5px] text-[color:var(--np-ededed)]">{v.php}</span>
+                            <span className="text-right text-[color:var(--np-3ecf72)]">{v.count}</span>
+                            <span className="text-right font-mono text-[12.5px] text-[color:var(--np-8a8a8a)]">{fmtDay(v.last)}</span>
+                        </div>
+                    ))}
+                </div>
+            </Container>
+        </section>
+    );
+};
+
 const PROCESS: [string, string][] = [
     ["Open code", "Every line is public on GitHub, so anyone can review what runs on your server."],
     ["Public builds", "Images and binaries are built by GitHub Actions with public logs, with SHA256 checksums for opencli."],
@@ -1447,6 +1507,7 @@ const PROCESS: [string, string][] = [
 const TABLE: [string, boolean, boolean][] = [
     ["Trivy vulnerability scan of every image", true, true],
     ["Nightly rebuilt PHP images", true, true],
+    ["Security backports for EOL PHP 5.6 – 8.1", true, true],
     ["Container isolation and resource limits per account", true, true],
     ["Sentinel firewall (CSF)", true, true],
     ["CrowdSec IP reputation and community blocklist", true, true],
@@ -1560,6 +1621,8 @@ export default function SecurityPage() {
             <LayerStack />
 
             <ExposureWindow />
+
+            <HardenedPhp />
 
             {/* how the code itself is kept safe; the full story is on /transparency/ */}
             <section className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">

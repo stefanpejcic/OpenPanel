@@ -47,6 +47,11 @@ type Data = {
     findings: Finding[];
     fixed?: Fixed[];
 };
+// security fixes backported into the EOL PHP versions we build from source, from status.json of the php-fpm images
+type PhpBackports = {
+    versions: { v: string; php: string; count: number; last: string }[];
+    advisories: { id: string; cve: string | null; versions: string[]; since: string }[];
+};
 // one group per day and way a set of CVEs was fixed; ids load with the full file
 type Fixed = { day: string; component: string; source: string; how: string; count: number; critical?: number; high?: number; medium?: number; low?: number; ids?: { id: string; severity: string; url?: string }[] };
 
@@ -449,7 +454,7 @@ const FixedTable = ({ fixed }: { fixed: Fixed[] }) => {
                     <summary className="cursor-pointer list-none px-5 py-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                         <span className="font-mono text-[13px] text-[color:var(--np-ededed)]">{d}</span>
                         <span className="text-[14px] text-[color:var(--np-a1a1a1)]">
-                            {sum(gs, "count")} CVEs fixed in {gs.length} {gs.length === 1 ? "change" : "changes"}
+                            {sum(gs, "count")} CVEs resolved by {gs.length} {gs.length === 1 ? "update" : "updates"}
                         </span>
                         <span className="flex flex-wrap gap-1">
                             {sum(gs, "critical") > 0 && <Pill tone="bad">{sum(gs, "critical")} critical</Pill>}
@@ -503,7 +508,7 @@ const FixedTable = ({ fixed }: { fixed: Fixed[] }) => {
                     </div>
                 </details>
             ))}
-            {!days.length && <p className="m-0 text-[14px] text-[color:var(--np-8a8a8a)]">Nothing fixed in the last 30 days.</p>}
+            {!days.length && <p className="m-0 text-[14px] text-[color:var(--np-8a8a8a)]">Nothing resolved in the last 30 days.</p>}
             <p className="mt-3 mb-0 text-[13px] text-[color:var(--np-8a8a8a)]">
                 Older fixes are in the <A href={HISTORY}>history of the vulnfeed-data branch</A>, one commit per daily check.
             </p>
@@ -636,15 +641,63 @@ const SECTIONS: [string, string][] = [
     ["advisories", "OpenPanel itself"],
     ["findings", "Services and code"],
     ["images", "Container images"],
-    ["fixed", "Fixed"],
+    ["fixed", "Resolved"],
+    ["php-backports", "EOL PHP"],
     ["tracked", "Coverage"],
 ];
+
+// ["7.0", "7.1", "7.2", "8.0"] -> "7.0 – 7.2, 8.0", runs taken from the order of all patched versions
+const versionRanges = (vs: string[], order: string[]) => {
+    const runs: number[][] = [];
+    for (const i of vs.map((v) => order.indexOf(v)).sort((a, b) => a - b)) {
+        const last = runs[runs.length - 1];
+        if (last && i === last[last.length - 1] + 1) last.push(i);
+        else runs.push([i]);
+    }
+    return runs.map((r) => (r.length === 1 ? order[r[0]] : r.length === 2 ? `${order[r[0]]}, ${order[r[1]]}` : `${order[r[0]]} – ${order[r[r.length - 1]]}`)).join(", ");
+};
+
+const PhpBackportsTable = ({ php }: { php: PhpBackports }) => {
+    const [limit, setLimit] = useState(25);
+    const order = php.versions.map((v) => v.v);
+    return (
+        <>
+            <div className="mb-6 grid grid-cols-2 landing-md:grid-cols-4 gap-2">
+                {php.versions.map((v) => (
+                    <span key={v.v} className="flex items-center justify-between gap-2 rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] px-3 py-1.5 text-[12.5px]">
+                        <span className="font-mono text-[color:var(--np-ededed)]">PHP {v.php}</span>{" "}
+                        <span className="text-[color:var(--np-8a8a8a)]">{v.count} fixes</span>
+                    </span>
+                ))}
+            </div>
+            <Table head={["CVE", "PHP advisory", "Fixed in our images", "Shipped since"]} min={680}>
+                {php.advisories.slice(0, limit).map((a) => (
+                    <Tr key={a.id}>
+                        <Td className="font-mono text-[12.5px] whitespace-nowrap">
+                            {a.cve ? <A href={`https://nvd.nist.gov/vuln/detail/${a.cve}`}>{a.cve}</A> : <span className="text-[color:var(--np-6b6b6b)]">no CVE</span>}
+                        </Td>
+                        <Td className="font-mono text-[12.5px] whitespace-nowrap">
+                            {a.id.startsWith("GHSA-") ? <A href={`https://github.com/php/php-src/security/advisories/${a.id}`}>{a.id}</A> : <span className="text-[color:var(--np-6b6b6b)]">–</span>}
+                        </Td>
+                        <Td className="text-[12.5px] text-[color:var(--np-d4d4d4)]">PHP {versionRanges(a.versions, order)}</Td>
+                        <Td className="font-mono text-[12px] text-[color:var(--np-8a8a8a)] whitespace-nowrap">{a.since}</Td>
+                    </Tr>
+                ))}
+            </Table>
+            {php.advisories.length > limit && (
+                <button type="button" onClick={() => setLimit(php.advisories.length)} className="mt-4 rounded-lg border border-solid border-[color:var(--np-262626)] bg-transparent px-4 py-2 text-[13px] text-[color:var(--np-ededed)] cursor-pointer">
+                    Show all ({php.advisories.length - limit} more)
+                </button>
+            )}
+        </>
+    );
+};
 
 /* ------------------------------------------------------------------ */
 /* page                                                                */
 /* ------------------------------------------------------------------ */
 
-export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | null }) {
+export default function VulnerabilitiesPage({ vulnfeed, phpBackports }: { vulnfeed?: Data | null; phpBackports?: PhpBackports | null }) {
     // built into the page; the full file adds each image's package list
     const built = vulnfeed ?? null;
     const [data, setData] = useState<Data | null>(built);
@@ -698,7 +751,7 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
                             href="#fixed"
                             value={(data.fixed || []).reduce((a, g) => a + g.count, 0)}
                             color={GREEN}
-                            label="CVEs fixed in the last 30 days"
+                            label="CVEs resolved in the last 30 days"
                             art={<DayBars fixed={data.fixed || []} generated={data.generated} />}
                         />
                         <Stat
@@ -712,7 +765,7 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
             {data && <Overview data={data} />}
 
             <Container className="landing-lg:grid landing-lg:grid-cols-[207px_minmax(0,1fr)] landing-lg:gap-10 border-0 border-t border-solid border-[color:var(--np-111)]">
-            <Toc sections={SECTIONS} />
+            <Toc sections={phpBackports ? SECTIONS : SECTIONS.filter(([id]) => id !== "php-backports")} />
             <div className="min-w-0">
             {/* OpenPanel's own advisories don't come from the feed, so they show even when it fails to load */}
             <Section
@@ -774,21 +827,46 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
 
                     <Section
                         id="fixed"
-                        eyebrow="04 · Fixed"
-                        title="What we fixed, and how"
+                        eyebrow="04 · Resolved"
+                        title="CVEs closed by our updates"
                         text={
                             <>
-                                Every CVE that went away in the last 30 days, by day and by the change that fixed it: a newer default version of a service, a newer or
-                                rebuilt image, or an updated dependency in our code. Click a row for the CVEs it fixed.
+                                Every CVE that no longer applies, from the last 30 days, by day and by the update that closed it: a newer version of a service, a newer
+                                or rebuilt image, or an updated dependency. The fixes come from upstream; we track them and ship them. Click a row for the CVEs it
+                                closed.
                             </>
                         }
                     >
                         <FixedTable fixed={data.fixed || []} />
                     </Section>
 
+                </>
+            )}
+
+            {/* from the php-fpm images' status.json, so it shows even when the feed fails to load */}
+            {phpBackports && phpBackports.advisories.length > 0 && (
+                <Section
+                    id="php-backports"
+                    eyebrow="05 · EOL PHP"
+                    title="Security fixes in old PHP versions"
+                    text={
+                        <>
+                            php.net no longer releases PHP {phpBackports.versions[0].v} to {phpBackports.versions[phpBackports.versions.length - 1].v}. We build those
+                            versions from source on current Debian and backport the security fixes released for the supported branches. Every fix in our images is
+                            listed here, with the day it first shipped in a nightly build.{" "}
+                            <span className="text-[color:var(--np-ededed)]">Fixed by the nightly rebuild, nothing to do on your server.</span>
+                        </>
+                    }
+                >
+                    <PhpBackportsTable php={phpBackports} />
+                </Section>
+            )}
+
+            {data && (
+                <>
                     <Section
                         id="tracked"
-                        eyebrow="05 · Coverage"
+                        eyebrow="06 · Coverage"
                         title="What we track"
                         text={
                             <>
