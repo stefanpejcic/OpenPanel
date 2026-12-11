@@ -9,7 +9,11 @@ sidebar_position: 2
 
 A *Virtual Host* (or *vhost*) is a domain-specific configuration file used by the web server.
 
-The **Edit VHosts File** feature is designed for advanced users and experienced administrators. It allows you to directly view and edit the configuration file for each domain.
+The **Web server config > Domain VHosts** page is designed for advanced users and experienced administrators. It allows you to directly view and edit the configuration file for each domain.
+
+The page lists your domains with their **Document root**, **Ports** and the number of **Lines** in their file. Click **Edit vhost** next to a domain to open its VirtualHosts file, make your changes and click **Save changes**.
+
+Before saving, the editor checks for unclosed tags, braces and quotes. If it finds potential syntax issues, it lists them by line and asks whether you want to save anyway.
 
 You can modify various settings such as:
 
