@@ -531,8 +531,8 @@ const OnYourTerms = () => (
 
 const SWITCH_FROM: [string, string, string][] = [
     // panel, comparison page, the difference (from the hero of that page)
-    ["cPanel", "/cpanel-alternative/", "€14.95 per server, no per-account billing."],
     ["Plesk", "/plesk-alternative/", "No paid extensions, no per-domain add-ons."],
+    ["cPanel", "/cpanel-alternative/", "€14.95 per server, no per-account billing."],
     ["DirectAdmin", "/directadmin-alternative/", "No account limit per license tier."],
     ["CyberPanel", "/cyberpanel-alternative/", "Every user and every service in its own container."],
     ["Enhance", "/enhance-alternative/", "One flat price per server, not a fee per website."],

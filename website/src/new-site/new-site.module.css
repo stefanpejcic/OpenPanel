@@ -702,3 +702,8 @@
 .stepIn { animation: stepIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes stepIn { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) { .stepIn { animation: none; } }
+
+/* /features/security/ hero: each number of the 1-10 count drops in */
+.countIn { animation: countIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes countIn { from { opacity: 0; transform: translateY(-0.35em); } }
+@media (prefers-reduced-motion: reduce) { .countIn { animation: none; } }

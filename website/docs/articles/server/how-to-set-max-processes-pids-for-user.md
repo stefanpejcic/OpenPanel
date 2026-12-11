@@ -8,9 +8,11 @@ Every user's `user-<uid>.slice` cgroup has a **TasksMax** ceiling, the maximum n
 
 ## How it's calculated
 
-By default the PID limit is **autocalculated from the user's plan RAM**, at a rate of **500 tasks per 1GB of RAM**, with a floor of **100 tasks** for any plan with less than 1GB assigned. This keeps the limit proportional automatically whenever a plan's RAM value changes.
+By default the PID limit is **autocalculated from the user's plan RAM**, at a rate of **1000 tasks per 1GB of RAM**, with a floor of **1000 tasks** for any plan with less than 1GB assigned. This keeps the limit proportional automatically whenever a plan's RAM value changes.
 
-For example, a plan with 4GB RAM gets a TasksMax ceiling of 2000. A plan with 0GB (unlimited) RAM gets an unlimited TasksMax as well.
+For example, a plan with 4GB RAM gets a TasksMax ceiling of 4000. A plan with 0GB (unlimited) RAM still gets a ceiling: unlimited plans are capped at 90% of the server's RAM, and the PID limit is derived from that, so on a server with 32GB of RAM it's about 28000 tasks.
+
+Each service container of the user (web server, PHP, database...) also has its own PIDs limit, 100 by default, that the user can change from [Containers](/docs/panel/containers/containers/#editing-resources). The `TasksMax` ceiling covers all of them together.
 
 ## Overriding the limit for a single user
 
