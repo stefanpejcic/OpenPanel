@@ -22,8 +22,14 @@ const DOTS: [DotKind, string, string][] = [
 
 // every CVE the feed has matched against what OpenPanel uses, one dot each, coloured by what it means for us;
 // the legend opens that tab of the findings table (on another page, through feed)
-export const CveDots = ({ counts, since, feed = "" }: { counts: Record<DotKind, number>; since: string; feed?: string }) => {
+export type DotItem = { kind: DotKind; id: string; component: string; severity?: string };
+
+// items (optional): one per CVE, for a tooltip naming it; without them the dots are counts only
+export const CveDots = ({ counts, since, feed = "", items }: { counts: Record<DotKind, number>; since: string; feed?: string; items?: DotItem[] }) => {
     const dots = DOTS.flatMap(([k, cls]) => Array.from({ length: counts[k] || 0 }, () => cls));
+    const named = items ? DOTS.flatMap(([k]) => items.filter((x) => x.kind === k)) : [];
+    const label = (k: DotKind) => DOTS.find((d) => d[0] === k)![2].split(":")[0];
+    const [tip, setTip] = useState<{ i: number; x: number } | null>(null);
     const ref = useRef<HTMLDivElement>(null);
     const [shown, setShown] = useState(0);
     useEffect(() => {
@@ -58,12 +64,26 @@ export const CveDots = ({ counts, since, feed = "" }: { counts: Record<DotKind, 
                 <span className="text-[14px] text-[color:var(--np-ededed)] font-mono">{shown} CVEs</span>
             </div>
             {/* always one row: a column per CVE, the dots shrink as the count grows */}
-            <div className="mt-6 grid items-center" style={{ gridTemplateColumns: `repeat(${dots.length || 1}, minmax(0, 1fr))`, gap: dots.length > 150 ? 1 : 3 }}>
+            <div className="relative mt-6 grid items-center" style={{ gridTemplateColumns: `repeat(${dots.length || 1}, minmax(0, 1fr))`, gap: dots.length > 150 ? 1 : 3 }} onMouseLeave={() => setTip(null)}>
+                {tip && named[tip.i] && (
+                    <div
+                        className="pointer-events-none absolute bottom-full z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] px-2.5 py-1.5 text-[12px] shadow-lg"
+                        style={{ left: Math.min(Math.max(tip.x, 90), (ref.current?.clientWidth || 0) - 120) }}
+                    >
+                        <div className="font-mono text-[color:var(--np-ededed)]">{named[tip.i].id}</div>
+                        <div className="text-[color:var(--np-8a8a8a)]">
+                            {named[tip.i].component}
+                            {named[tip.i].severity ? ` · ${named[tip.i].severity.toLowerCase()}` : ""} · {label(named[tip.i].kind)}
+                        </div>
+                    </div>
+                )}
                 {dots.map((cls, i) => (
                     <span
                         key={i}
                         aria-hidden="true"
+                        onMouseEnter={named.length ? (e) => setTip({ i, x: (e.currentTarget as HTMLElement).offsetLeft + (e.currentTarget as HTMLElement).offsetWidth / 2 }) : undefined}
                         className={clsx(
+                            named.length > 0 && "cursor-default hover:scale-125",
                             // a dot on wide screens, a thin bar on phones where a dot per CVE would be a pixel
                             "block w-full max-w-[14px] h-6 rounded-[1px] landing-sm:h-auto landing-sm:aspect-square landing-sm:rounded-full transition-[background-color,transform] duration-300",
                             i < shown ? cls : "bg-[color:var(--np-1c1c1c)] scale-75",

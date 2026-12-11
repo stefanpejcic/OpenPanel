@@ -389,7 +389,7 @@ export const AgentPromptButton = () => {
 type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string; stack?: boolean; highlight?: boolean };
 
 // line icons (24px grid, one path each) for the dropdown menu items
-const NI = {
+export const NI = {
     features: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
     ai: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z M18.5 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z",
     servers: "M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01",

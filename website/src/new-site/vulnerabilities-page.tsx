@@ -563,7 +563,14 @@ const Overview = ({ data }: { data: Data }) => {
                     install: most are in older releases or code paths we don't use. The ones that do match get a fix, usually a newer default version.
                 </p>
                 <div className="mt-10">
-                    <CveDots counts={{ affects: n("affects"), check: n("check"), fixed: n("fixed"), notaffected: n("notaffected") }} since={since} />
+                    <CveDots
+                        counts={{ affects: n("affects"), check: n("check"), fixed: n("fixed"), notaffected: n("notaffected") }}
+                        since={since}
+                        items={data.findings.flatMap((f) => {
+                            const k = kindOf(f);
+                            return k === "other" ? [] : [{ kind: k, id: f.id, component: f.component, severity: f.severity }];
+                        })}
+                    />
                 </div>
             </Container>
         </section>
@@ -614,6 +621,7 @@ export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | nu
             title="Vulnerability tracking | OpenPanel"
             description="Every day OpenPanel checks its own code, the services it runs and every container image it uses for known vulnerabilities. The results are public."
             activePage="security"
+            closer="Still worried about security?"
         >
             <InnerHero
                 crumb={{ label: "Security", to: "/features/security/", current: "Vulnerabilities" }}

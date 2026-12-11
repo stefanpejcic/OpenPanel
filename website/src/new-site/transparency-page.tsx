@@ -443,9 +443,10 @@ const RepoGraph = () => (
 );
 
 // where the feed reads advisories from, one mark each
-// their own logos; NVD's is white on black, so its circle is black
+// their own logos, NVD as text on a dark circle
 const SOURCES: { name: string; mark: React.ReactNode; dark?: boolean }[] = [
-    { name: "NVD (NIST)", mark: <img src="/img/vuln-sources/nvd.png" alt="" width={22} height={22} />, dark: true },
+    // NIST doesn't allow its or the NVD logo without permission, so NVD is plain text
+    { name: "NVD (NIST)", mark: <span className="font-sans text-[9px] font-semibold tracking-tight text-white">NVD</span>, dark: true },
     { name: "GitHub advisories", mark: <Ico d={I.github} size={15} className="text-[#1f2328]" /> },
     { name: "Go vulnerability database", mark: <img src="/img/vuln-sources/go.svg" alt="" width={20} height={20} /> },
     { name: "OSV", mark: <img src="/img/vuln-sources/osv.svg" alt="" width={18} height={18} /> },

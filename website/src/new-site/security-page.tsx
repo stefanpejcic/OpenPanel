@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
-import { Container, Faq, I, Ico, InnerHero, Logo, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
 import { VulnfeedDots } from "./vulnfeed-summary";
 import s from "./new-site.module.css";
 
@@ -15,7 +15,7 @@ type Layer = {
     id: string;
     title: string;
     short: string; // the name in the stack diagram
-    text: string;
+    text: string | string[]; // several strings: one paragraph each
     points: string[];
     edition: Edition;
     note?: string; // edition detail when part of the layer is Enterprise only
@@ -27,16 +27,6 @@ type Layer = {
 /* ------------------------------------------------------------------ */
 /* small illustration parts                                            */
 /* ------------------------------------------------------------------ */
-
-const Panel = ({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) => (
-    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 landing-sm:p-6">
-        <div className="flex items-center justify-between gap-3 pb-4 mb-4 border-0 border-b border-solid border-[color:var(--np-1a1a1a)]">
-            <span className="text-[13px] text-[color:var(--np-a1a1a1)]">{title}</span>
-            {right}
-        </div>
-        {children}
-    </div>
-);
 
 const Pill = ({ children, tone = "muted" }: { children: React.ReactNode; tone?: "muted" | "ok" | "bad" | "warn" | "strong" }) => (
     <span
@@ -53,245 +43,648 @@ const Pill = ({ children, tone = "muted" }: { children: React.ReactNode; tone?: 
     </span>
 );
 
-const Row = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <div className={clsx("flex items-center justify-between gap-3 py-2.5 border-0 border-b border-solid border-[color:var(--np-161616)] last:border-b-0 text-[13px]", className)}>{children}</div>
+/* drawn illustrations: one SVG per layer, the site's greys with green for allowed and red for blocked */
+const C = {
+    line: "var(--np-333)",
+    soft: "var(--np-1f1f1f)",
+    box: "var(--np-111)",
+    text: "var(--np-a1a1a1)",
+    dim: "var(--np-6b6b6b)",
+    strong: "var(--np-ededed)",
+    ok: "var(--np-3ecf72)",
+    bad: "#e5484d",
+};
+
+const ArtFrame = ({ label, children, h = 320 }: { label: string; children: React.ReactNode; h?: number }) => (
+    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
+        <svg viewBox={`0 0 600 ${h}`} className={clsx("block w-full h-auto", s.secArt)} role="img" aria-label={label} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
+            {children}
+        </svg>
+    </div>
 );
 
-const Mono = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-    <span className={clsx("font-mono text-[12.5px] text-[color:var(--np-d4d4d4)] truncate", className)}>{children}</span>
+const Txt = ({ x, y, children, c = C.text, size = 11, anchor = "start" as "start" | "middle" | "end", w = 400 }: { x: number; y: number; children: React.ReactNode; c?: string; size?: number; anchor?: "start" | "middle" | "end"; w?: number }) => (
+    <text x={x} y={y} fill={c} fontSize={size} textAnchor={anchor} fontWeight={w}>
+        {children}
+    </text>
+);
+
+const Cross = ({ x, y }: { x: number; y: number }) => (
+    <g stroke={C.bad} strokeWidth="2" strokeLinecap="round">
+        <circle cx={x} cy={y} r="9" fill="#e5484d1f" stroke="none" />
+        <path d={`M${x - 4} ${y - 4}l8 8M${x + 4} ${y - 4}l-8 8`} />
+    </g>
 );
 
 /* ------------------------------------------------------------------ */
 /* one illustration per layer                                          */
 /* ------------------------------------------------------------------ */
 
-const FirewallArt = () => (
-    <Panel title="Sentinel firewall" right={<Pill tone="ok">Active</Pill>}>
-        {[
-            ["22", "SSH", "Open", "ok"],
-            ["80, 443", "Websites", "Open", "ok"],
-            ["2083", "OpenPanel", "Open", "ok"],
-            ["3306", "MySQL", "Closed", "muted"],
-            ["185.220.101.4", "CrowdSec · ssh:bruteforce", "Banned", "bad"],
-            ["15,046 IPs", "CrowdSec blocklist", "Blocked", "bad"],
-        ].map(([a, b, c, t]) => (
-            <Row key={a}>
-                <Mono className="w-[118px] shrink-0">{a}</Mono>
-                <span className="flex-1 text-[color:var(--np-8a8a8a)] truncate">{b}</span>
-                <Pill tone={t as any}>{c}</Pill>
-            </Row>
-        ))}
-    </Panel>
-);
-
-const BotArt = () => (
-    <Panel title="AI & bot control · example.com" right={<span className="text-[12px] text-[color:var(--np-6b6b6b)]">last 24h</span>}>
-        {[
-            ["GPTBot", "OpenAI", "Block", "bad"],
-            ["ClaudeBot", "Anthropic", "Rate-limit", "warn"],
-            ["Bytespider", "ByteDance", "Block", "bad"],
-            ["Googlebot", "Search", "Never affected", "ok"],
-        ].map(([a, b, c, t]) => (
-            <Row key={a}>
-                <Mono className="w-[110px] shrink-0">{a}</Mono>
-                <span className="flex-1 text-[color:var(--np-8a8a8a)] truncate">{b}</span>
-                <Pill tone={t as any}>{c}</Pill>
-            </Row>
-        ))}
-    </Panel>
-);
-
-const WafArt = () => (
-    <Panel title="CorazaWAF · OWASP rules" right={<Pill tone="strong">Protection on</Pill>}>
-        {[
-            ["GET /?id=1' OR 1=1--", "SQL injection", "403"],
-            ["POST /contact <script>", "XSS", "403"],
-            ["GET /../../etc/passwd", "Path traversal", "403"],
-            ["GET /wp-admin/", "Allowed", "200"],
-        ].map(([a, b, c]) => (
-            <Row key={a}>
-                <Mono className="flex-1 min-w-0">{a}</Mono>
-                <span className="hidden landing-sm:block w-[110px] text-right text-[12px] text-[color:var(--np-8a8a8a)]">{b}</span>
-                <Pill tone={c === "200" ? "ok" : "bad"}>{c}</Pill>
-            </Row>
-        ))}
-    </Panel>
-);
-
-const IsolationArt = () => (
-    <div className="grid grid-cols-1 landing-sm:grid-cols-3 gap-3">
-        {[
-            ["john", ["nginx", "php 8.3", "mariadb"]],
-            ["anna", ["apache", "php 7.4", "mysql"]],
-            ["shop", ["openresty", "php 8.4", "redis"]],
-        ].map(([user, svc]) => (
-            <div key={user as string} className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-4">
-                <div className="flex items-center gap-2 text-[13px] text-[color:var(--np-ededed)]">
-                    <Ico d={I.users} size={14} className="text-[color:var(--np-8a8a8a)]" />
-                    {user}
-                </div>
-                <div className="mt-4 flex flex-col gap-2">
-                    {(svc as string[]).map((x) => (
-                        <div key={x} className="flex items-center gap-2 rounded-md border border-solid border-[color:var(--np-1f1f1f)] bg-[color:var(--np-111)] px-2.5 py-2">
-                            <Ico d={I.box} size={13} className="text-[color:var(--np-6b6b6b)]" />
-                            <Mono>{x}</Mono>
-                        </div>
-                    ))}
-                </div>
-            </div>
-        ))}
-    </div>
-);
-
-const LimitsArt = () => (
-    <Panel title="Plan limits · john" right={<span className="text-[12px] text-[color:var(--np-6b6b6b)]">Pro plan</span>}>
-        {[
-            ["CPU", "1.4 of 2 cores", 70],
-            ["Memory", "2.9 of 4 GB", 72],
-            ["Disk", "18 of 50 GB", 36],
-            ["Inodes", "210k of 500k", 42],
-            ["Processes", "64 of 100", 64],
-        ].map(([a, b, w]) => (
-            <div key={a as string} className="py-2">
-                <div className="flex justify-between text-[12.5px]">
-                    <span className="text-[color:var(--np-d4d4d4)]">{a}</span>
-                    <span className="text-[color:var(--np-8a8a8a)]">{b}</span>
-                </div>
-                <div className="mt-1.5 h-[5px] rounded-full bg-[color:var(--np-1f1f1f)] overflow-hidden">
-                    <div className="h-full rounded-full bg-[color:var(--np-a1a1a1)]" style={{ width: `${w}%` }} />
-                </div>
-            </div>
-        ))}
-    </Panel>
-);
-
-const MalwareArt = () => (
-    <Panel title="Real-time malware scanning" right={<Pill tone="ok">Watching all accounts</Pill>}>
-        {[
-            ["14:02:11", "wp-content/uploads/x.php", "Written", "muted"],
-            ["14:02:13", "wp-content/uploads/x.php", "Scanned", "strong"],
-            ["14:02:13", "Php.Webshell.Generic", "Quarantined", "bad"],
-            ["14:02:14", "john notified", "Done", "ok"],
-        ].map(([t, a, c, tone], i) => (
-            <Row key={i}>
-                <Mono className="w-[64px] shrink-0 !text-[color:var(--np-6b6b6b)]">{t}</Mono>
-                <Mono className="flex-1 min-w-0">{a}</Mono>
-                <Pill tone={tone as any}>{c}</Pill>
-            </Row>
-        ))}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-            <Pill>ImunifyAV</Pill>
-            <Pill>ClamAV</Pill>
-            <Pill>Linux Malware Detect</Pill>
-        </div>
-    </Panel>
-);
-
-const WpArt = () => (
-    <Panel title="WP Manager · Security · example.com" right={<Pill tone="strong">WordPress 6.8</Pill>}>
-        {[
-            ["Vulnerability scan", "Contact Form 7 5.8.1", "1 found", "bad"],
-            ["Google Safe Browsing", "No threats found", "Clean", "ok"],
-            ["Core integrity", "Checksums match wordpress.org", "Verified", "ok"],
-            ["Plugin integrity", "akismet, woocommerce, yoast", "Verified", "ok"],
-        ].map(([t, a, c, tone], i) => (
-            <Row key={i}>
-                <span className="w-[150px] shrink-0 text-[13px] text-[color:var(--np-d4d4d4)]">{t}</span>
-                <Mono className="flex-1 min-w-0 truncate">{a}</Mono>
-                <Pill tone={tone as any}>{c}</Pill>
-            </Row>
-        ))}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-            <Pill>Reinstall core</Pill>
-            <Pill>Reinstall all plugins</Pill>
-            <Pill>Shuffle salts</Pill>
-        </div>
-    </Panel>
-);
-
-const ImagesArt = () => (
-    <Panel title="OpenAdmin · Podman · Images" right={<Pill tone="strong">Scanned with Trivy</Pill>}>
-        {[
-            ["openpanel/php-fpm:8.4", "Nightly build", "0 fixable", "ok"],
-            ["nginx:latest", "Official", "0 fixable", "ok"],
-            ["mariadb:11", "Official", "2 no fix yet", "warn"],
-            ["custom/redis:7", "Added by admin", "1 critical, fixable", "bad"],
-        ].map(([n, src, v, tone], i) => (
-            <Row key={i}>
-                <Mono className="flex-1 min-w-0 truncate">{n}</Mono>
-                <span className="hidden landing-sm:inline w-[110px] shrink-0 text-[12.5px] text-[color:var(--np-8a8a8a)]">{src}</span>
-                <Pill tone={tone as any}>{v}</Pill>
-            </Row>
-        ))}
-        <div className="mt-4 flex flex-wrap gap-1.5">
-            <Pill>Check all for vulnerabilities</Pill>
-            <Pill>Check all for updates</Pill>
-        </div>
-    </Panel>
-);
-
-const LoginArt = () => (
-    <div className="grid gap-3 landing-sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)]">
-        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 flex flex-col items-center text-center">
-            <Logo size={22} className="text-[color:var(--np-ededed)]" />
-            <div className="mt-3 text-[13px] text-[color:var(--np-ededed)]">Two-factor authentication</div>
-            <div className="mt-4 flex gap-1.5">
-                {["4", "8", "1", "0", "", ""].map((d, i) => (
-                    <span
-                        key={i}
-                        className={clsx(
-                            "w-8 h-10 rounded-md border border-solid flex items-center justify-center font-mono text-[15px]",
-                            d ? "border-[color:var(--np-333)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-1f1f1f)]",
-                        )}
-                    >
-                        {d}
-                    </span>
+// 01: a brick wall with gates for the open ports; attacks stop at the wall, visitors go through the gates
+const FirewallArt = () => {
+    const gates: [number, string, boolean][] = [
+        [72, "22  SSH", true],
+        [122, "80, 443  Websites", true],
+        [172, "2083  OpenPanel", true],
+        [222, "3306  MySQL", false],
+    ];
+    return (
+        <ArtFrame label="Sentinel firewall: only the panel's ports are open, attacks are stopped at the wall">
+            <defs>
+                <pattern id="fw-bricks" width="24" height="20" patternUnits="userSpaceOnUse">
+                    <rect width="24" height="20" fill={C.box} />
+                    <path d="M0 0.5H24M0 10.5H24M12 0V10M0 10V20M24 10V20" stroke={C.line} />
+                </pattern>
+            </defs>
+            <Txt x={30} y={30} c={C.dim} size={10}>INTERNET</Txt>
+            <Txt x={430} y={30} c={C.dim} size={10}>YOUR SERVER</Txt>
+            {/* the wall, with a gap for every open port */}
+            <rect x="282" y="44" width="48" height="262" rx="3" fill="url(#fw-bricks)" stroke={C.line} />
+            {gates
+                .filter(([, , open]) => open)
+                .map(([y]) => (
+                    <g key={y}>
+                        <rect x="281" y={y - 9} width="50" height="18" fill="var(--np-0a0a0a)" />
+                        <path d={`M282 ${y - 9}H330M282 ${y + 9}H330`} stroke={C.ok} strokeOpacity="0.5" />
+                    </g>
                 ))}
-            </div>
-            <div className="mt-4 text-[12px] text-[color:var(--np-8a8a8a)]">or sign in with a passkey</div>
-        </div>
-        <Panel title="Login history">
-            {[
-                ["93.87.12.40", "Belgrade", "Now"],
-                ["93.87.12.40", "Belgrade", "2 days ago"],
-                ["31.13.71.36", "Vienna", "1 week ago"],
-            ].map(([ip, where, when], i) => (
-                <Row key={i}>
-                    <Mono className="w-[100px] shrink-0">{ip}</Mono>
-                    <span className="flex-1 text-[12px] text-[color:var(--np-8a8a8a)]">{where}</span>
-                    <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{when}</span>
-                </Row>
+            {/* visitors through the open gates */}
+            {gates
+                .filter(([, , open]) => open)
+                .map(([y], i) => (
+                    <path key={y} className={s.secFlow} style={{ animationDelay: `${i * 0.4}s` }} d={`M40 ${y} H420`} stroke={C.ok} strokeWidth="2" strokeDasharray="4 8" fill="none" />
+                ))}
+            {gates.map(([y, label, open]) => (
+                <g key={label}>
+                    <circle cx="40" cy={y} r="4" fill={open ? C.ok : C.dim} />
+                    <Txt x={52} y={y - 8} c={open ? C.text : C.dim} size={10.5}>
+                        {label}
+                    </Txt>
+                    {!open && <Cross x={268} y={y} />}
+                </g>
             ))}
-        </Panel>
-    </div>
+            {/* attackers bounce off the wall */}
+            {[
+                [262, "185.220.101.4  ssh brute force"],
+                [292, "15,046 IPs on the CrowdSec list"],
+            ].map(([y, label], i) => (
+                <g key={i}>
+                    <path className={s.secHit} style={{ animationDelay: `${i * 0.7}s` }} d={`M40 ${y} H262`} stroke={C.bad} strokeWidth="2" strokeDasharray="4 8" fill="none" />
+                    <circle cx="40" cy={y as number} r="4" fill={C.bad} />
+                    <Txt x={52} y={(y as number) - 8} c={C.bad} size={10.5}>
+                        {label}
+                    </Txt>
+                    <Cross x={272} y={y as number} />
+                </g>
+            ))}
+            {/* the server behind the wall */}
+            <rect x="430" y="60" width="140" height="180" rx="10" fill={C.box} stroke={C.line} />
+            {[90, 130, 170].map((y) => (
+                <g key={y}>
+                    <rect x="448" y={y} width="104" height="26" rx="5" fill="none" stroke={C.line} />
+                    <circle cx="462" cy={y + 13} r="3" fill={C.ok} />
+                    <rect x="474" y={y + 10} width="60" height="6" rx="3" fill={C.soft} />
+                </g>
+            ))}
+            <Txt x={500} y={226} c={C.dim} size={10} anchor="middle">
+                Sentinel · active
+            </Txt>
+        </ArtFrame>
+    );
+};
+
+// 02: visitors and crawlers on their way to a website; people and search engines pass, AI crawlers are slowed or stopped
+const BotArt = () => {
+    const rows: [string, string, "ok" | "warn" | "bad", string][] = [
+        ["Visitor", "people", "ok", "Allowed"],
+        ["Googlebot", "search", "ok", "Never affected"],
+        ["ClaudeBot", "Anthropic", "warn", "Rate-limited"],
+        ["GPTBot", "OpenAI", "bad", "Blocked"],
+        ["Bytespider", "ByteDance", "bad", "Blocked"],
+    ];
+    const col = { ok: C.ok, warn: "#f5a524", bad: C.bad };
+    return (
+        <ArtFrame label="AI and bot control: visitors and search engines pass, AI crawlers are rate-limited or blocked per website">
+            <Txt x={30} y={30} c={C.dim} size={10}>
+                WHO IS ASKING
+            </Txt>
+            <Txt x={470} y={30} c={C.dim} size={10}>
+                EXAMPLE.COM
+            </Txt>
+            {/* the rule in the middle */}
+            <rect x="300" y="44" width="16" height="250" rx="8" fill={C.box} stroke={C.line} />
+            {rows.map(([name, who, t, verdict], i) => {
+                const y = 66 + i * 52;
+                const through = t !== "bad";
+                return (
+                    <g key={name}>
+                        <rect x="30" y={y - 17} width="150" height="34" rx="17" fill={C.box} stroke={C.line} />
+                        {i === 0 ? (
+                            <g stroke={C.text} fill="none">
+                                <circle cx="50" cy={y - 4} r="4" />
+                                <path d={`M42 ${y + 9}a8 8 0 0 1 16 0`} />
+                            </g>
+                        ) : (
+                            <g stroke={C.text} fill="none">
+                                <rect x="42" y={y - 8} width="16" height="13" rx="3" />
+                                <path d={`M50 ${y - 8}v-4M46 ${y - 2}h.01M54 ${y - 2}h.01`} strokeLinecap="round" />
+                            </g>
+                        )}
+                        <Txt x={68} y={y - 1} c={C.strong} size={11.5}>
+                            {name}
+                        </Txt>
+                        <Txt x={68} y={y + 11} c={C.dim} size={9.5}>
+                            {who}
+                        </Txt>
+                        <path
+                            className={t === "ok" ? s.secFlow : t === "warn" ? s.secFlowBad : s.secHit}
+                            d={`M180 ${y} H${through ? 452 : 292}`}
+                            stroke={col[t]}
+                            strokeWidth="2"
+                            strokeDasharray={t === "warn" ? "2 12" : "4 8"}
+                            fill="none"
+                        />
+                        {t === "bad" && <Cross x={300} y={y} />}
+                        <Txt x={through ? 340 : 330} y={y - 6} c={col[t]} size={10}>
+                            {verdict}
+                        </Txt>
+                    </g>
+                );
+            })}
+            {/* the website */}
+            <rect x="452" y="44" width="120" height="250" rx="10" fill={C.box} stroke={C.line} />
+            <path d="M452 66H572" stroke={C.line} />
+            {[460, 470, 480].map((x) => (
+                <circle key={x} cx={x + 4} cy="55" r="3" fill={C.soft} />
+            ))}
+            {[84, 104, 124, 144].map((y, i) => (
+                <rect key={y} x="468" y={y} width={[88, 70, 80, 56][i]} height="8" rx="4" fill={C.soft} />
+            ))}
+            <rect x="468" y="170" width="88" height="60" rx="6" fill="none" stroke={C.line} />
+        </ArtFrame>
+    );
+};
+
+// 03: requests run into the WAF; the attacks get a 403 at the shield, a normal request reaches the site
+const WafArt = () => {
+    const reqs: [string, string, boolean][] = [
+        ["GET /?id=1' OR 1=1--", "SQL injection", false],
+        ["POST /contact <script>", "XSS", false],
+        ["GET /../../etc/passwd", "Path traversal", false],
+        ["GET /wp-admin/", "", true],
+    ];
+    return (
+        <ArtFrame label="Web application firewall: SQL injection, XSS and path traversal are blocked with 403, normal requests pass">
+            <Txt x={30} y={30} c={C.dim} size={10}>
+                REQUESTS
+            </Txt>
+            {/* the shield */}
+            <path d="M372 50 L430 70 V150 C430 205 400 240 372 258 C344 240 314 205 314 150 V70 Z" fill={C.box} stroke={C.line} strokeWidth="1.5" />
+            <path d="M352 150 l14 14 l26 -30" stroke={C.ok} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <Txt x={372} y={284} c={C.text} size={10.5} anchor="middle">
+                CorazaWAF · OWASP CRS
+            </Txt>
+            {reqs.map(([req, kind, ok], i) => {
+                const y = 70 + i * 52;
+                return (
+                    <g key={req}>
+                        <Txt x={30} y={y - 8} c={ok ? C.strong : C.text} size={11}>
+                            {req}
+                        </Txt>
+                        {kind && (
+                            <Txt x={30} y={y + 18} c={C.bad} size={9.5}>
+                                {kind}
+                            </Txt>
+                        )}
+                        <path className={ok ? s.secFlow : s.secHit} d={`M30 ${y} H${ok ? 520 : 312}`} stroke={ok ? C.ok : C.bad} strokeWidth="2" strokeDasharray="4 8" fill="none" />
+                        {!ok && (
+                            <g>
+                                <rect x="270" y={y - 10} width="34" height="20" rx="10" fill="var(--np-0a0a0a)" />
+                                <rect x="270" y={y - 10} width="34" height="20" rx="10" fill="#e5484d1f" />
+                                <Txt x={287} y={y + 4} c={C.bad} size={10.5} anchor="middle" w={600}>
+                                    403
+                                </Txt>
+                            </g>
+                        )}
+                    </g>
+                );
+            })}
+            {/* the website the clean request reaches */}
+            <rect x="520" y="200" width="56" height="64" rx="8" fill={C.box} stroke={C.line} />
+            <rect x="530" y="214" width="36" height="6" rx="3" fill={C.soft} />
+            <rect x="530" y="228" width="26" height="6" rx="3" fill={C.soft} />
+            <rect x="480" y="214" width="34" height="20" rx="10" fill="var(--np-0d2416)" />
+            <Txt x={497} y={228} c={C.ok} size={10.5} anchor="middle" w={600}>
+                200
+            </Txt>
+        </ArtFrame>
+    );
+};
+
+const IsolationArt = () => {
+    const users: [string, string[]][] = [
+        ["john", ["nginx", "php 8.3", "mariadb"]],
+        ["anna", ["apache", "php 7.4", "mysql"]],
+        ["shop", ["openresty", "php 8.4", "redis"]],
+    ];
+    return (
+        <ArtFrame label="Container isolation: every account runs its own services in its own containers">
+            <rect x="16" y="16" width="568" height="288" rx="12" fill="none" stroke={C.line} strokeDasharray="3 5" />
+            <Txt x={300} y={292} c={C.dim} size={10} anchor="middle">
+                ONE SERVER · ROOTLESS PODMAN PER ACCOUNT
+            </Txt>
+            {users.map(([u, svc], i) => {
+                const x = 40 + i * 182;
+                return (
+                    <g key={u}>
+                        <rect x={x} y="40" width="156" height="226" rx="10" fill={C.box} stroke={C.line} />
+                        <circle cx={x + 20} cy="62" r="7" fill="none" stroke={C.text} />
+                        <Txt x={x + 34} y={66} c={C.strong} size={12}>
+                            {u}
+                        </Txt>
+                        <path d={`M${x + 132} 58v-3a5 5 0 0 1 10 0v3`} stroke={C.dim} fill="none" />
+                        <rect x={x + 129} y="58" width="16" height="11" rx="2" fill={C.dim} />
+                        {svc.map((name, j) => (
+                            <g key={name}>
+                                <rect x={x + 14} y={88 + j * 44} width="128" height="34" rx="6" fill="var(--np-0a0a0a)" stroke={C.line} />
+                                <rect x={x + 24} y={99 + j * 44} width="12" height="12" rx="2" fill="none" stroke={C.dim} />
+                                <Txt x={x + 46} y={109 + j * 44} c={C.text} size={11}>
+                                    {name}
+                                </Txt>
+                            </g>
+                        ))}
+                        <rect x={x + 14} y="228" width="128" height="5" rx="2.5" fill={C.soft} />
+                        <rect x={x + 14} y="228" width={[70, 40, 90][i]} height="5" rx="2.5" fill={C.text} />
+                        <Txt x={x + 14} y={250} c={C.dim} size={9.5}>
+                            {["2 CPU · 4 GB", "1 CPU · 2 GB", "4 CPU · 8 GB"][i]}
+                        </Txt>
+                    </g>
+                );
+            })}
+            {/* john's PHP reaching for anna's database is stopped between the containers */}
+            <path className={s.secHit} d="M182 149 C 196 149, 196 193, 210 193" stroke={C.bad} strokeWidth="2" strokeDasharray="4 6" fill="none" />
+            <path d="M222 193 H236" stroke={C.bad} strokeOpacity="0.35" strokeWidth="2" strokeDasharray="2 4" />
+            <Cross x={209} y={193} />
+        </ArtFrame>
+    );
+};
+
+// 06: two accounts on one server; the one under attack runs into its own ceiling, the other doesn't notice
+const LimitsArt = () => {
+    const meters: [string, number][] = [
+        ["CPU", 70],
+        ["RAM", 72],
+        ["Disk", 36],
+        ["Inodes", 42],
+        ["Procs", 64],
+    ];
+    const Group = ({ x, user, values, hot }: { x: number; user: string; values: number[]; hot?: boolean }) => (
+        <g>
+            <Txt x={x} y={40} c={C.strong} size={12}>
+                {user}
+            </Txt>
+            <Txt x={x} y={56} c={hot ? C.bad : C.dim} size={9.5}>
+                {hot ? "under attack" : "normal day"}
+            </Txt>
+            {meters.map(([m], i) => {
+                const bx = x + i * 50;
+                const h = (values[i] / 100) * 170;
+                const full = values[i] >= 100;
+                return (
+                    <g key={m}>
+                        <rect x={bx} y="80" width="30" height="170" rx="6" fill={C.box} stroke={C.line} />
+                        <rect x={bx + 3} y={250 - 3 - Math.min(h, 164)} width="24" height={Math.min(h, 164)} rx="4" fill={full ? C.bad : C.text} opacity={full ? 0.9 : 0.55} />
+                        <Txt x={bx + 15} y={272} c={C.dim} size={9.5} anchor="middle">
+                            {m}
+                        </Txt>
+                    </g>
+                );
+            })}
+            {/* the plan's ceiling */}
+            <path d={`M${x - 6} 83 H${x + 236}`} stroke={hot ? C.bad : C.line} strokeDasharray="4 4" />
+            <Txt x={x + 236} y={76} c={hot ? C.bad : C.dim} size={9} anchor="end">
+                plan limit
+            </Txt>
+        </g>
+    );
+    return (
+        <ArtFrame label="Resource limits: an account under attack is held at its own limits, other accounts are not affected">
+            <Group x={40} user="john" values={meters.map(([, v]) => v)} />
+            <path d="M300 30V290" stroke={C.line} strokeDasharray="3 5" />
+            <Group x={330} user="shop" values={[100, 100, 40, 38, 100]} hot />
+            <Txt x={300} y={304} c={C.dim} size={9.5} anchor="middle">
+                shop is held at its own limits, john's sites keep their speed
+            </Txt>
+        </ArtFrame>
+    );
+};
+
+const MalwareArt = () => {
+    const files: [number, string, boolean?][] = [
+        [0, "public_html/"],
+        [1, "index.php"],
+        [1, "wp-config.php"],
+        [1, "wp-content/uploads/"],
+        [2, "photo.jpg"],
+        [2, "x.php", true],
+        [2, "report.pdf"],
+        [1, ".htaccess"],
+    ];
+    return (
+        <ArtFrame label="Real-time malware scanning: a file is scanned when it is written, malware goes to quarantine">
+            <rect x="24" y="24" width="300" height="272" rx="10" fill={C.box} stroke={C.line} />
+            <Txt x={40} y={48} c={C.dim} size={10}>
+                /home/john
+            </Txt>
+            {files.map(([depth, name, bad], i) => {
+                const y = 76 + i * 27;
+                const x = 44 + depth * 22;
+                return (
+                    <g key={name}>
+                        {bad && <rect x="32" y={y - 15} width="284" height="24" rx="5" fill="#e5484d1f" />}
+                        {name.endsWith("/") ? (
+                            <path d={`M${x} ${y - 9}h7l3 3h8v9h-18z`} fill="none" stroke={C.dim} />
+                        ) : (
+                            <path d={`M${x + 2} ${y - 10}h9l4 4v11h-13z`} fill="none" stroke={bad ? C.bad : C.dim} />
+                        )}
+                        <Txt x={x + 26} y={y} c={bad ? C.bad : C.text} size={11.5}>
+                            {name}
+                        </Txt>
+                        {bad && (
+                            <Txt x={304} y={y} c={C.bad} size={10} anchor="end">
+                                Php.Webshell
+                            </Txt>
+                        )}
+                    </g>
+                );
+            })}
+            {/* the scan line */}
+            <g className={s.secScan}>
+                <rect x="28" y="58" width="292" height="22" fill={C.ok} opacity="0.08" />
+                <path d="M28 80H320" stroke={C.ok} strokeOpacity="0.6" />
+            </g>
+            {/* to quarantine */}
+            <path className={s.secFlowBad} d="M324 207 C 370 207, 370 150, 410 150" stroke={C.bad} strokeWidth="2" strokeDasharray="4 6" fill="none" />
+            <rect x="410" y="96" width="166" height="118" rx="10" fill={C.box} stroke={C.bad} strokeOpacity="0.6" />
+            <path d="M485 124v-6a8 8 0 0 1 16 0v6" stroke={C.bad} strokeWidth="2" fill="none" />
+            <rect x="480" y="124" width="26" height="20" rx="3" fill={C.bad} />
+            <Txt x={493} y={170} c={C.strong} size={12} anchor="middle">
+                Quarantine
+            </Txt>
+            <Txt x={493} y={190} c={C.dim} size={10} anchor="middle">
+                x.php · 14:02:13
+            </Txt>
+            <circle cx="424" cy="252" r="4" fill={C.ok} />
+            <Txt x={436} y={256} c={C.text} size={10.5}>
+                john notified
+            </Txt>
+            <Txt x={410} y={284} c={C.dim} size={9.5}>
+                ClamAV · ImunifyAV · LMD
+            </Txt>
+        </ArtFrame>
+    );
+};
+
+// 08: a WordPress site in the middle, the four checks WP Manager runs around it
+const WpArt = () => {
+    // ten things WP Manager does for a site's security, left and right of the shield
+    const checks: [number, number, string, string, "ok" | "bad" | "info"][] = [
+        [24, 22, "Vulnerability scan", "Contact Form 7 5.8.1", "bad"],
+        [24, 80, "Security measures", "12 server rules on", "ok"],
+        [24, 138, "Malware scan", "no infected files", "ok"],
+        [24, 196, "Firewall (WAF)", "38 denied last hour", "ok"],
+        [24, 254, "Shuffle salts", "signs everyone out", "ok"],
+        [396, 22, "Google Safe Browsing", "no threats found", "ok"],
+        [396, 80, "Core checksums", "match wordpress.org", "ok"],
+        [396, 138, "Auto-updates", "core, plugins, themes", "ok"],
+        [396, 196, "Backups", "files and database", "ok"],
+        [396, 254, "PageSpeed Insights", "mobile 92 · desktop 99", "info"],
+    ];
+    return (
+        <ArtFrame h={320} label="WordPress security: vulnerability and malware scans, hardening rules, firewall, salts, Safe Browsing, core checksums, auto-updates, backups and PageSpeed">
+            {checks.map(([x, y, title, sub, t]) => (
+                <g key={title}>
+                    <path d={`M${x < 300 ? x + 180 : x} ${y + 21} L300 162`} stroke={t === "bad" ? C.bad : C.line} strokeDasharray="3 5" />
+                    <rect x={x} y={y} width="180" height="42" rx="10" fill={C.box} stroke={t === "bad" ? C.bad : C.line} strokeOpacity={t === "bad" ? 0.6 : 1} />
+                    <circle cx={x + 20} cy={y + 21} r="9" fill={t === "bad" ? "#e5484d1f" : t === "info" ? C.soft : "var(--np-0d2416)"} />
+                    {t === "ok" && <path d={`M${x + 15} ${y + 21} l3.5 3.5 l6 -7`} stroke={C.ok} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />}
+                    {t === "bad" && (
+                        <Txt x={x + 20} y={y + 25} c={C.bad} size={11} anchor="middle" w={700}>
+                            !
+                        </Txt>
+                    )}
+                    {t === "info" && <path d={`M${x + 14} ${y + 25} a6 6 0 0 1 12 0 M${x + 20} ${y + 25} l3 -4`} stroke={C.text} strokeWidth="1.5" fill="none" strokeLinecap="round" />}
+                    <Txt x={x + 38} y={y + 18} c={C.strong} size={11}>
+                        {title}
+                    </Txt>
+                    <Txt x={x + 38} y={y + 32} c={t === "bad" ? C.bad : C.dim} size={9.5}>
+                        {sub}
+                    </Txt>
+                </g>
+            ))}
+            {/* WordPress in a shield */}
+            <path d="M300 100 L350 118 V164 C350 196 326 218 300 230 C274 218 250 196 250 164 V118 Z" fill={C.box} stroke={C.line} strokeWidth="1.5" />
+            {/* the WordPress logo from the menu icons (NI.wordpress in ui.tsx) */}
+            <svg x="272" y="134" width="56" height="56" viewBox="0 0 24 24">
+                <path d={NI.wordpress} fill={C.strong} />
+            </svg>
+        </ArtFrame>
+    );
+};
+
+const ImagesArt = () => {
+    const imgs: [string, string, string, "ok" | "warn" | "bad", boolean?][] = [
+        ["php-fpm:8.4", "our nightly build", "0 fixable", "ok", true],
+        ["nginx", "official", "0 fixable", "ok"],
+        ["mariadb:11", "official", "2 no fix yet", "warn"],
+        ["custom/redis", "added by admin", "1 critical", "bad"],
+    ];
+    const col = { ok: C.ok, warn: "#f5a524", bad: C.bad };
+    const bg = { ok: "var(--np-0d2416)", warn: "var(--np-2a1a08)", bad: "#e5484d1f" };
+    return (
+        <ArtFrame label="Trusted images: every image on the server is scanned with Trivy for high and critical CVEs">
+            {imgs.map(([name, src, verdict, t, nightly], i) => {
+                const x = 34 + i * 138;
+                return (
+                    <g key={name}>
+                        {/* three layers of the image */}
+                        {[2, 1, 0].map((l) => (
+                            <rect key={l} x={x + l * 8} y={70 - l * 10} width="104" height="110" rx="8" fill={C.box} stroke={C.line} opacity={l ? 0.6 : 1} />
+                        ))}
+                        <rect x={x + 14} y="88" width="40" height="7" rx="3.5" fill={C.soft} />
+                        <rect x={x + 14} y="102" width="70" height="7" rx="3.5" fill={C.soft} />
+                        <rect x={x + 14} y="116" width="56" height="7" rx="3.5" fill={C.soft} />
+                        {nightly && (
+                            <g stroke={C.ok} fill="none" strokeWidth="1.5" strokeLinecap="round">
+                                <path d={`M${x + 88} 150 a10 10 0 1 1 -3 -7`} />
+                                <path d={`M${x + 86} 138 l0 6 l-6 0`} />
+                            </g>
+                        )}
+                        <Txt x={x + 4} y={212} c={C.strong} size={11.5}>
+                            {name}
+                        </Txt>
+                        <Txt x={x + 4} y={228} c={C.dim} size={9.5}>
+                            {src}
+                        </Txt>
+                        <rect x={x + 2} y="242" width={verdict.length * 6.6 + 16} height="22" rx="11" fill={bg[t]} />
+                        <Txt x={x + 10} y={257} c={col[t]} size={10.5}>
+                            {verdict}
+                        </Txt>
+                    </g>
+                );
+            })}
+            {/* the scan */}
+            <g className={s.secScanX}>
+                <rect x="24" y="44" width="30" height="146" fill={C.ok} opacity="0.08" />
+                <path d="M54 44V190" stroke={C.ok} strokeOpacity="0.6" />
+            </g>
+            <Txt x={30} y={296} c={C.dim} size={9.5}>
+                Trivy · high and critical CVEs · every image, yours included
+            </Txt>
+        </ArtFrame>
+    );
+};
+
+// 09: the sign-in: a 2FA code or a passkey, then the history of where logins came from, one address blocked
+const LoginArt = () => (
+    <ArtFrame label="Login security: two-factor codes, passkeys, login history and blocked addresses">
+        {/* sign-in card */}
+        <rect x="30" y="30" width="250" height="260" rx="12" fill={C.box} stroke={C.line} />
+        <Txt x={155} y={64} c={C.strong} size={12.5} anchor="middle">
+            Two-factor authentication
+        </Txt>
+        {["4", "8", "1", "0", "", ""].map((d, i) => (
+            <g key={i}>
+                <rect x={52 + i * 35} y="86" width="28" height="38" rx="6" fill="var(--np-0a0a0a)" stroke={d ? C.text : C.line} />
+                <Txt x={66 + i * 35} y={110} c={C.strong} size={15} anchor="middle">
+                    {d}
+                </Txt>
+            </g>
+        ))}
+        <path d={`M${52 + 4 * 35 + 14} 96 v18`} stroke={C.ok} strokeWidth="1.5" className={s.secBlink} />
+        <path d="M60 156H250" stroke={C.line} />
+        <rect x="150" y="146" width="10" height="20" fill={C.box} />
+        <Txt x={155} y={160} c={C.dim} size={9.5} anchor="middle">
+            or
+        </Txt>
+        {/* passkey */}
+        <rect x="48" y="184" width="214" height="40" rx="20" fill="none" stroke={C.line} />
+        {/* the homepage's passkey fingerprint (refine-theme/icons/landing-hero/passkeys.tsx) */}
+        <svg x="64" y="194" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={C.text} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18.9 7a8 8 0 0 1 1.1 5v1a6 6 0 0 0 .8 3" />
+            <path d="M8 11a4 4 0 0 1 8 0v1a10 10 0 0 0 2 6" />
+            <path d="M12 11v2a14 14 0 0 0 2.5 8" />
+            <path d="M8 15a18 18 0 0 0 1.8 6" />
+            <path d="M4.9 19a22 22 0 0 1 -.9 -7v-1a8 8 0 0 1 12 -6.95" />
+        </svg>
+        <Txt x={94} y={208} c={C.text} size={10.5}>
+            Sign in with a passkey
+        </Txt>
+        <Txt x={155} y={262} c={C.dim} size={9.5} anchor="middle">
+            admins can require 2FA for anyone
+        </Txt>
+        {/* login history */}
+        <Txt x={318} y={46} c={C.dim} size={10}>
+            LOGIN HISTORY
+        </Txt>
+        {[
+            ["93.87.12.40", "Belgrade · now", "ok"],
+            ["93.87.12.40", "Belgrade · 2 days ago", "ok"],
+            ["31.13.71.36", "Vienna · 1 week ago", "ok"],
+            ["203.0.113.9", "blocked from the websites", "bad"],
+        ].map(([ip, where, t], i) => {
+            const y = 74 + i * 52;
+            return (
+                <g key={i}>
+                    <rect x="318" y={y - 18} width="252" height="40" rx="8" fill={C.box} stroke={t === "bad" ? C.bad : C.line} strokeOpacity={t === "bad" ? 0.6 : 1} />
+                    <circle cx="336" cy={y + 2} r="4" fill={t === "bad" ? C.bad : C.ok} />
+                    <Txt x={350} y={y} c={t === "bad" ? C.bad : C.strong} size={11}>
+                        {ip}
+                    </Txt>
+                    <Txt x={350} y={y + 13} c={C.dim} size={9.5}>
+                        {where}
+                    </Txt>
+                    {t === "bad" && <Cross x={548} y={y + 2} />}
+                </g>
+            );
+        })}
+    </ArtFrame>
 );
 
+// 10: a timeline of who changed what, and the account's active sessions with one being ended
 const AuditArt = () => (
-    <Panel
-        title="Activity log"
-        right={
-            <span className="flex items-center gap-2 text-[12px] text-[color:var(--np-8a8a8a)]">
-                OpenAdmin
-                <span className="relative inline-block w-7 h-4 rounded-full bg-[color:var(--np-333)]">
-                    <span className="absolute left-0.5 top-0.5 w-3 h-3 rounded-full bg-[color:var(--np-8a8a8a)]" />
-                </span>
-                Off
-            </span>
-        }
-    >
+    <ArtFrame label="Activity log and sessions: every action is logged, and users can see and end the sessions signed in to their account">
+        <Txt x={30} y={36} c={C.dim} size={10}>
+            ACTIVITY LOG
+        </Txt>
+        <path d="M44 58V280" stroke={C.line} />
         {[
-            ["john", "Changed PHP version of example.com to 8.3", "09:41"],
-            ["john", "Created database shop_db", "09:38"],
-            ["admin", "Suspended user spam42", "08:15"],
-            ["anna", "Turned on two-factor login", "Yesterday"],
-        ].map(([who, what, when], i) => (
-            <Row key={i}>
-                <span className="w-[52px] shrink-0 text-[color:var(--np-ededed)]">{who}</span>
-                <span className="flex-1 min-w-0 truncate text-[color:var(--np-a1a1a1)]">{what}</span>
-                <span className="text-[12px] text-[color:var(--np-6b6b6b)] whitespace-nowrap">{when}</span>
-            </Row>
-        ))}
-    </Panel>
+            // actions as the panel records them, from docs/panel/security/account_activity.md
+            ["09:41", "john", "Logged in with a passkey"],
+            ["09:38", "john", "Switched webserver type"],
+            ["09:12", "anna", "Terminated active session"],
+            ["yesterday", "anna", "Logged in using 2FA code"],
+        ].map(([when, who, what], i) => {
+            const y = 70 + i * 58;
+            return (
+                <g key={i}>
+                    <circle cx="44" cy={y} r="6" fill="var(--np-0a0a0a)" stroke={C.text} strokeWidth="1.5" />
+                    <Txt x={62} y={y - 4} c={C.strong} size={11}>
+                        {who}
+                    </Txt>
+                    <Txt x={62 + who.length * 7 + 8} y={y - 4} c={C.dim} size={10}>
+                        {when}
+                    </Txt>
+                    <Txt x={62} y={y + 12} c={C.text} size={10.5}>
+                        {what}
+                    </Txt>
+                </g>
+            );
+        })}
+        {/* active sessions, the way the Active Sessions page lists them */}
+        <Txt x={330} y={36} c={C.dim} size={10}>
+            ACTIVE SESSIONS
+        </Txt>
+        {[
+            ["93.87.12.40", "started 09:40", "This session", "ok"],
+            ["93.87.12.40", "started yesterday", "Online", "ok"],
+            ["31.13.71.36", "started 3 days ago", "Terminate", "bad"],
+        ].map(([ip, when, state, t], i) => {
+            const y = 70 + i * 62;
+            const end = t === "bad";
+            return (
+                <g key={i}>
+                    <rect x="330" y={y - 20} width="244" height="48" rx="8" fill={C.box} stroke={end ? C.bad : C.line} strokeOpacity={end ? 0.6 : 1} />
+                    <rect x="344" y={y - 9} width="18" height="13" rx="2" fill="none" stroke={C.dim} />
+                    <path d={`M341 ${y + 8}h24`} stroke={C.dim} strokeLinecap="round" />
+                    <Txt x={376} y={y} c={C.strong} size={11}>
+                        {ip}
+                    </Txt>
+                    <Txt x={376} y={y + 15} c={C.dim} size={9.5}>
+                        {when}
+                    </Txt>
+                    {end ? (
+                        <g>
+                            <rect x="490" y={y - 7} width="72" height="22" rx="11" fill="#e5484d1f" />
+                            <Txt x={526} y={y + 8} c={C.bad} size={10} anchor="middle">
+                                {state}
+                            </Txt>
+                        </g>
+                    ) : (
+                        <g>
+                            <circle cx={state === "Online" ? 514 : 474} cy={y + 4} r="4" fill={C.ok} className={s.secPulse} />
+                            <Txt x={562} y={y + 8} c={C.text} size={10} anchor="end">
+                                {state}
+                            </Txt>
+                        </g>
+                    )}
+                </g>
+            );
+        })}
+        <Txt x={330} y={276} c={C.dim} size={9.5}>
+            ending a session logs it out at once
+        </Txt>
+    </ArtFrame>
 );
 
 /* ------------------------------------------------------------------ */
@@ -375,8 +768,12 @@ const LAYERS: Layer[] = [
         id: "wordpress",
         short: "WordPress security",
         title: "WordPress sites, checked for you",
-        text: "WP Manager scans each site's core, themes and plugins for known vulnerabilities, checks the domain against Google Safe Browsing, and verifies core and plugin files against their checksums. If something was changed, reinstall the core or every plugin at its current version in one click.",
-        points: ["Vulnerability scan every two days, owners get an email", "Google Safe Browsing check for every site", "Core and plugin checksums, reinstall in one click"],
+        text: [
+            "WP Manager scans each site's core, themes and plugins for known vulnerabilities and its files for malware, checks the domain against Google Safe Browsing and verifies the core files against their checksums.",
+            "Twelve rules applied by the web server, like no PHP in uploads and no xmlrpc.php, stop attacks before they reach WordPress, and Google PageSpeed Insights measures every site daily.",
+            "The site's firewall, auto-updates, backups and a one-click salt shuffle are on the same screen.",
+        ],
+        points: ["Vulnerability scan every two days, owners get an email", "12 hardening rules, on or off per site", "Malware scan, Safe Browsing, core checksums and daily PageSpeed"],
         edition: "both",
         docs: { label: "WP Manager security docs", to: "/docs/panel/applications/wordpress/#security" },
         Art: WpArt,
@@ -394,10 +791,10 @@ const LAYERS: Layer[] = [
     },
     {
         id: "audit",
-        short: "Activity log & lockdown",
-        title: "See who changed what",
-        text: "Every action in the panel is logged, so users and admins can see who changed what and when. When you don't need it, turn OpenAdmin off with one click: OpenPanel and the websites keep running.",
-        points: ["Activity log for every user action", "Suspend an account and its websites at once", "Turn OpenAdmin off, and back on from the terminal"],
+        short: "Activity log & sessions",
+        title: "Every change and every session",
+        text: "Every action in the panel is logged, so users and admins can see who changed what and when. Users see every session signed in to their account, with its IP address and when it started, and can end any of them with one click.",
+        points: ["Activity log for every user action", "Active sessions with IP address and start time", "Terminate one session or several at once"],
         edition: "both",
         docs: { label: "Activity log docs", to: "/docs/panel/security/account_activity/" },
         Art: AuditArt,
@@ -436,7 +833,11 @@ const LayerDetails = ({ layer, index }: { layer: Layer; index: number }) => (
             {String(index + 1).padStart(2, "0")} · {layer.short}
         </span>
         <h3 className={clsx(s.display, "mt-3 mb-0 text-[30px] landing-sm:text-[38px] leading-[1.08]")}>{layer.title}</h3>
-        <p className="mt-4 mb-0 text-[15px] leading-[25px] text-[color:var(--np-a1a1a1)]">{layer.text}</p>
+        {(Array.isArray(layer.text) ? layer.text : [layer.text]).map((t, i) => (
+            <p key={i} className={clsx(i ? "mt-3" : "mt-4", "mb-0 text-[15px] leading-[25px] text-[color:var(--np-a1a1a1)]")}>
+                {t}
+            </p>
+        ))}
         <div className="mt-6">
             <layer.Art />
         </div>
@@ -695,7 +1096,7 @@ export default function SecurityPage() {
     return (
         <PageShell
             title="Security | OpenPanel"
-            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log."
+            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log with active sessions."
             activePage="security"
             closer="Still worried about security?"
         >

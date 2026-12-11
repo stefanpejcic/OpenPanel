@@ -614,3 +614,20 @@
     .closerCard1,
     .closerCard2 { opacity: 1; transform: none; }
 }
+
+/* security page layer drawings: traffic moving along the lines, a scan line over the files */
+.secArt .secFlow { animation: secDash 1.6s linear infinite; }
+.secArt .secFlowBad { animation: secDash 1.2s linear infinite; }
+.secArt .secHit { animation: secDash 0.9s linear infinite; }
+.secArt .secScan { animation: secScan 4.5s ease-in-out infinite; }
+.secArt .secScanX { animation: secScanX 6s ease-in-out infinite; }
+.secArt .secBlink { animation: secBlink 1s steps(1) infinite; }
+.secArt .secPulse { animation: secPulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes secDash { to { stroke-dashoffset: -24; } }
+@keyframes secScanX { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(516px); } }
+@keyframes secBlink { 50% { opacity: 0; } }
+@keyframes secPulse { 50% { opacity: 0.4; } }
+@keyframes secScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(189px); } }
+@media (prefers-reduced-motion: reduce) {
+    .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse { animation: none; }
+}
