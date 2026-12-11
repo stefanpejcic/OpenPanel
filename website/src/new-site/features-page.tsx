@@ -1,166 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
 
 import { CATEGORIES, FEATURES, type Edition, type Feature } from "./features-data";
-import { AppWindow, Chip, Container, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, StatRow } from "./ui";
-import { Crumbs } from "./mocks";
+import { Container, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn } from "./ui";
 import s from "./new-site.module.css";
-
-/* ------------------------------------------------------------------ */
-/* hero mockup: one account, its own containers                        */
-/* ------------------------------------------------------------------ */
-
-const CONTAINERS = [
-    ["nginx", "Web server", "0.12", "64 MB", "green"],
-    ["php-fpm-8.4", "PHP", "0.31", "212 MB", "green"],
-    ["mysql", "Database", "0.08", "390 MB", "green"],
-    ["redis", "Cache", "0.01", "18 MB", "green"],
-    ["php-fpm-8.2", "PHP", "0.00", "0 MB", "neutral"],
-];
-
-const HeroMock = () => (
-    <div className="relative max-w-[920px] mx-auto">
-        <AppWindow active={6}>
-            <Crumbs a="shop-eu" b="Containers" />
-            <div className="grid grid-cols-[1.4fr_1fr_0.6fr_0.7fr_auto] gap-x-4 px-4 pb-2 text-[12px] text-[color:var(--np-6b6b6b)]">
-                <span>Service</span>
-                <span>Type</span>
-                <span>CPU</span>
-                <span>RAM</span>
-                <span>Status</span>
-            </div>
-            <div className="flex flex-col gap-2">
-                {CONTAINERS.map(([n, t, cpu, ram, tone], i) => (
-                    <div
-                        key={n}
-                        className={clsx(
-                            "grid grid-cols-[1.4fr_1fr_0.6fr_0.7fr_auto] gap-x-4 items-center rounded-md border border-solid px-4 py-3 text-[13.5px]",
-                            i === 0 ? "border-[color:var(--np-3a3a3a)] bg-[color:var(--np-161616)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-1c1c1c)] text-[color:var(--np-a1a1a1)]",
-                        )}
-                    >
-                        <span className="flex items-center gap-2.5 font-mono text-[13px]">
-                            <Ico d={I.box} size={15} className="text-[color:var(--np-6b6b6b)]" />
-                            {n}
-                        </span>
-                        <span>{t}</span>
-                        <span className="font-mono text-[12.5px]">{cpu}</span>
-                        <span className="font-mono text-[12.5px]">{ram}</span>
-                        <Chip tone={tone as "green" | "neutral"}>{tone === "green" ? "Running" : "Stopped"}</Chip>
-                    </div>
-                ))}
-            </div>
-        </AppWindow>
-
-        {/* floating card over the hero */}
-        <div className="hidden landing-lg:block absolute -left-[170px] top-[190px] w-[250px] rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)]/95 backdrop-blur p-5 shadow-2xl">
-            <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-md bg-[color:var(--np-161616)] flex items-center justify-center text-[color:var(--np-ededed)]">
-                    <Ico d={I.users} size={18} />
-                </span>
-                <div>
-                    <div className="text-[14px] text-[color:var(--np-ededed)]">shop-eu</div>
-                    <div className="text-[12.5px] text-[color:var(--np-3ecf72)]">Business plan</div>
-                </div>
-            </div>
-            <div className="mt-5 flex flex-col gap-3 text-[13px]">
-                {[
-                    ["CPU", "2 cores", 0.25],
-                    ["Memory", "4 GB", 0.17],
-                    ["Disk", "50 GB", 0.48],
-                ].map(([k, v, p]) => (
-                    <div key={k as string}>
-                        <div className="flex justify-between mb-1.5">
-                            <span className="text-[color:var(--np-8a8a8a)]">{k}</span>
-                            <span className="text-[color:var(--np-ededed)]">{v}</span>
-                        </div>
-                        <div className="h-1 rounded-full bg-[color:var(--np-1c1c1c)]">
-                            <div className="h-1 rounded-full bg-[color:var(--np-ededed)]" style={{ width: `${(p as number) * 100}%` }} />
-                        </div>
-                    </div>
-                ))}
-            </div>
-            <div className="mt-5 text-[12px] text-[color:var(--np-6b6b6b)]">Limits enforced per account, per service</div>
-        </div>
-    </div>
-);
-
-/* ------------------------------------------------------------------ */
-/* "every layer" overview: 4 areas | mockup | 4 areas                  */
-/* ------------------------------------------------------------------ */
-
-const AREA_ICON: Record<string, string> = {
-    isolation: I.shield,
-    websites: I.globe,
-    "email-databases": I.mail,
-    files: I.archive,
-    users: I.users,
-    server: I.server,
-    interface: I.palette,
-    billing: I.gear,
-};
-
-const Area = ({ id }: { id: string }) => {
-    const c = CATEGORIES.find((x) => x.id === id)!;
-    return (
-        <a href={`#${c.id}`} className="group block !no-underline">
-            <span className="w-9 h-9 rounded-md border border-solid border-[color:var(--np-2a2a2a)] flex items-center justify-center text-[color:var(--np-ededed)] group-hover:border-[color:var(--np-4a4a4a)] transition-colors">
-                <Ico d={AREA_ICON[c.id]} size={17} />
-            </span>
-            <span className="mt-4 block text-[16px] text-[color:var(--np-ededed)]">{c.title}</span>
-            <span className="mt-2 block text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{c.lead}</span>
-        </a>
-    );
-};
-
-const OverviewMock = () => (
-    <AppWindow active={1}>
-        <Crumbs a="OpenAdmin" b="Users" />
-        <div className="text-[13px] text-[color:var(--np-6b6b6b)] mb-1">Accounts on this server</div>
-        <div className={clsx(s.display, "text-[44px] mb-5")}>248</div>
-        <div className="flex flex-col">
-            {[
-                ["shop-eu", "Business", "Active"],
-                ["acme-agency", "Reseller", "Active"],
-                ["myblog", "Starter", "Active"],
-                ["old-client", "Starter", "Suspended"],
-            ].map(([u, plan, st]) => (
-                <div key={u} className="flex items-center justify-between border-0 border-b border-solid border-[color:var(--np-1c1c1c)] py-3 text-[13.5px]">
-                    <span className="text-[color:var(--np-ededed)]">{u}</span>
-                    <span className="flex items-center gap-4">
-                        <span className="text-[color:var(--np-6b6b6b)] text-[12.5px]">{plan}</span>
-                        <Chip tone={st === "Active" ? "green" : "amber"}>{st}</Chip>
-                    </span>
-                </div>
-            ))}
-        </div>
-    </AppWindow>
-);
-
-const EveryLayer = () => (
-    <section className="py-20 landing-lg:py-28">
-        <Container>
-            <Reveal>
-                <SectionTitle>Every part of hosting, built in</SectionTitle>
-            </Reveal>
-            <div className="mt-14 grid gap-12 landing-lg:grid-cols-[1fr_minmax(0,1.5fr)_1fr] landing-lg:gap-10 items-center">
-                <div className="grid gap-10 landing-sm:grid-cols-2 landing-lg:grid-cols-1">
-                    {["isolation", "websites", "email-databases", "files"].map((id) => (
-                        <Area key={id} id={id} />
-                    ))}
-                </div>
-                <div className="min-w-0 overflow-hidden landing-lg:overflow-visible">
-                    <OverviewMock />
-                </div>
-                <div className="grid gap-10 landing-sm:grid-cols-2 landing-lg:grid-cols-1">
-                    {["users", "server", "interface", "billing"].map((id) => (
-                        <Area key={id} id={id} />
-                    ))}
-                </div>
-            </div>
-        </Container>
-    </section>
-);
 
 /* ------------------------------------------------------------------ */
 /* full catalogue with filter + search                                 */
@@ -204,6 +48,11 @@ const EDITIONS: { id: Edition; label: string }[] = [
 
 const Catalogue = () => {
     const [query, setQuery] = useState("");
+    // the search is the first thing to use on this page: focus it, but not on touch screens where it would open the keyboard
+    const search = useRef<HTMLInputElement>(null);
+    useEffect(() => {
+        if (window.matchMedia("(pointer: fine)").matches) search.current?.focus({ preventScroll: true });
+    }, []);
     const [edition, setEdition] = useState<Edition>("all");
 
     const shown = useMemo(() => {
@@ -249,6 +98,7 @@ const Catalogue = () => {
                     <label className="ml-auto flex items-center gap-2 rounded-full border border-solid border-[color:var(--np-262626)] px-4 py-2 w-full landing-sm:w-[240px]">
                         <Ico d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3" size={14} className="text-[color:var(--np-6b6b6b)]" />
                         <input
+                            ref={search}
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
                             placeholder={`Search ${FEATURES.length} features`}
@@ -332,22 +182,6 @@ export default function FeaturesPage() {
                 </PrimaryBtn>
                 <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
             </InnerHero>
-
-            <section className="pb-8">
-                <Container>
-                    <HeroMock />
-                </Container>
-            </section>
-
-            <StatRow
-                items={[
-                    { value: "Isolated", label: "Containers for every account" },
-                    { value: "~53 MB", label: "RAM for OpenPanel at idle" },
-                    { value: `${FEATURES.length}`, label: "Features, each on or off per plan", to: "#all-features" },
-                ]}
-            />
-
-            <EveryLayer />
 
             <Catalogue />
         </PageShell>

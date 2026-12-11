@@ -23,12 +23,12 @@ export interface Category {
 export const CATEGORIES: Category[] = [
     {
         id: "isolation",
-        pages: [{ label: "Docker containers", to: "/features/containers/" }, { label: "Security", to: "/features/security/" }],
+        pages: [{ label: "Containers", to: "/features/containers/" }, { label: "Security", to: "/features/security/" }],
         title: "Isolation & security",
         lead: "Every account runs in its own containers, so one site can't see, slow down or break another.",
         points: [
             "Own web server, database and PHP per account",
-            "CPU, RAM, I/O and process limits per plan and per service",
+            "CPU, RAM, I/O and process limits per plan or service",
             "Firewall, WAF and malware scanning built in",
         ],
         screenshot: "/img/openpanel-screenshots/containers/containers-list.png",
@@ -93,7 +93,7 @@ export const CATEGORIES: Category[] = [
         lead: "Mailboxes, webmail and spam filtering next to MySQL, PostgreSQL and MongoDB, all managed from the same panel.",
         points: [
             "Email accounts, aliases, forwarders and filters",
-            "MySQL, MariaDB or Percona with phpMyAdmin auto-login",
+            "MySQL, MariaDB or Percona with phpMyAdmin",
             "PostgreSQL and MongoDB when users need them",
         ],
         screenshot: "/img/openpanel-screenshots/emails/emails-list.png",
@@ -106,7 +106,7 @@ export const CATEGORIES: Category[] = [
         lead: "Users manage their own files and backups, and accounts move over from cPanel in one step.",
         points: [
             "File manager without upload limits, FTP sub-users",
-            "Backup schedules and restores users run themselves",
+            "Scheduled backups and self-service restores",
             "Import full cPanel account backups",
         ],
         screenshot: "/img/openpanel-screenshots/files/backups_list-everything.png",
