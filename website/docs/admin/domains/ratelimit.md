@@ -6,7 +6,7 @@ sidebar_position: 4
 
 Limit how many requests per minute a single visitor and a whole domain can make, so one busy site or bot can't slow down the server.
 
-Use **OpenAdmin > Domains > Rate limiting** to access it.
+Use **Domains > Rate limiting** to access it.
 
 Requests above a limit get HTTP `429 Too Many Requests` until the minute passes. There are two limits:
 

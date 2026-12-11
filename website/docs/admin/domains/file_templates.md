@@ -104,7 +104,7 @@ Click a reason to open it, then change its **Name** or HTML and click **Save fil
 
 To add a reason:
 
-1. Click **+ Add suspension reason**.
+1. Click **Add suspension reason**.
 2. Enter a **Name**, for example *Spam / Abuse Complaint*. The file name is made from it, so this one is saved as `spam-abuse-complaint.html`.
 3. Paste the HTML of the page, or leave it empty to start from a copy of the Suspended Website page.
 4. Click **Save files**.

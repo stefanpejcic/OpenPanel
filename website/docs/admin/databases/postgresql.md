@@ -6,7 +6,7 @@ sidebar_position: 2
 
 The PostgreSQL tab lists the PostgreSQL databases of every user on the server.
 
-Use **OpenAdmin > Databases > PostgreSQL** to access it.
+Use **Databases > PostgreSQL** to access it.
 
 ![Databases page on the PostgreSQL tab with the Refresh button and the table of PostgreSQL databases from running services](/img/openadmin-screenshots/databases/postgresql-list.png#gh-light-mode-only)
 ![Databases page on the PostgreSQL tab with the Refresh button and the table of PostgreSQL databases from running services](/img/openadmin-screenshots/databases/postgresql-list_dark.png#gh-dark-mode-only)

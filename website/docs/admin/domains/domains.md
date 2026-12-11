@@ -42,7 +42,7 @@ Click **Show columns** to show or hide columns. These optional columns are hidde
 
 Any default column except Actions can be hidden the same way. Column visibility is remembered for your browser.
 
-Use the search box (**Search by user/domain...**) to filter the list by domain name or owning username.
+Use the search box (**Search by user or domain…**) to filter the list by domain name or owning username.
 
   </TabItem>
   <TabItem value="CLI-domains-list" label="With OpenCLI">
@@ -181,7 +181,7 @@ Each row in the Domains table has an actions menu (the `⋮` button) with the fo
 - **Suspend domain** / **Unsuspend domain**, suspends the domain with a reason, see [Suspend a domain](#suspend-a-domain) below, or unsuspends it.
 - **Manage SSL**: opens the SSL page for the domain. Not shown for suspended domains. When Caddy failed to get a certificate for the domain, the page shows the **Last certificate error** with the reason in plain words and the full error under **Error details**, next to the **View SSL logs** button.
 - **Edit virtual host**: opens the VirtualHost config editor for the domain.
-- **Edit Apache config**: opens the webserver configuration file of the domain owner (the label follows the owner's webserver).
+- **Edit &lt;webserver&gt; config** (for example *Edit apache config*): opens the webserver configuration file of the domain owner, the label follows the owner's webserver.
 - **Edit Caddyfile**: opens the Caddy config editor for the domain.
 - **Restrict to Cloudflare** / **Unrestrict from Cloudflare**, only lets visitors in through Cloudflare's proxy, other requests get a 403. Same as the **Cloudflare** bulk action.
 - **Delete domain**: permanently deletes the domain, see [Delete domain](#delete-domain) below.
@@ -206,7 +206,7 @@ The Status column then shows **Suspended by admin** with the reason below it:
 ![Domains list with one domain marked Suspended by admin and its reason Copyright / DMCA Violation below the badge](/img/openadmin-screenshots/domains/domains-suspended.png#gh-light-mode-only)
 ![Domains list with one domain marked Suspended by admin and its reason Copyright / DMCA Violation below the badge](/img/openadmin-screenshots/domains/domains-suspended_dark.png#gh-dark-mode-only)
 
-A domain suspended by an Administrator is locked for the user. In OpenPanel the user sees **Suspended by Admin** and the reason, and can't unsuspend, delete or edit the domain: changing its docroot, VirtualHost, redirect, SSL, Cloudflare setting or DNS zone is refused, from the panel and from the API, until an Administrator unsuspends it. Users can still suspend and unsuspend their own domains, these show as **Suspended by user**. Suspending a domain the user already suspended turns it into an admin suspension.
+A domain suspended by an Administrator is locked for the user. In OpenPanel the user sees **Suspended by admin** and the reason, and can't unsuspend, delete or edit the domain: changing its docroot, VirtualHost, redirect, SSL, Cloudflare setting or DNS zone is refused, from the panel and from the API, until an Administrator unsuspends it. Users can still suspend and unsuspend their own domains, these show as **Suspended by user**. Suspending a domain the user already suspended turns it into an admin suspension.
 
 To unsuspend, open the actions menu and click **Unsuspend domain**. The domain's original configuration is put back.
 
@@ -222,7 +222,7 @@ Domains can be deleted directly from OpenAdmin:
 
 1. Open the domain's actions menu (`⋮`) in the Domains table and click **Delete domain**.
 2. A confirmation dialog lists what will be removed: VHost configuration files, Caddyfile entries, SSL certificates, and email accounts & redirects. Website files and the docroot directory are **not** deleted.
-3. Type the domain name to confirm, then click **Delete Permanently**.
+3. Type the domain name to confirm, then click **Delete domain**.
 
 ![Delete domain confirmation asking to type the domain name before deleting it permanently](/img/openadmin-screenshots/domains/domains-delete.png#gh-light-mode-only)
 ![Delete domain confirmation asking to type the domain name before deleting it permanently](/img/openadmin-screenshots/domains/domains-delete_dark.png#gh-dark-mode-only)

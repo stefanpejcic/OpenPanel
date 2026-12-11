@@ -14,7 +14,7 @@ The DNS zone editor in OpenAdmin is only shown in the **Domains** sidebar group 
 <Tabs>
   <TabItem value="openadmin-domains-list" label="With OpenAdmin" default>
 
-1. Navigate to **OpenAdmin > Domains > DNS zone editor**.
+1. Navigate to **Domains > DNS zone editor**.
 2. The page lists every domain on the server with its owner, whether it has a zone file, the number of records in it and when the zone was last changed. Type in the search box to filter by domain or owner, then click **Edit zone** next to the domain. Domains marked **No zone file** have no file in the BIND zones directory, so they aren't served by the local DNS server.
    ![DNS zone editor listing the domains with their owner, zone file, record count and last change](/img/openadmin-screenshots/domains/dns-list.png#gh-light-mode-only)
    ![DNS zone editor listing the domains with their owner, zone file, record count and last change](/img/openadmin-screenshots/domains/dns-list_dark.png#gh-dark-mode-only)

@@ -6,7 +6,7 @@ sidebar_position: 3
 
 The MongoDB tab lists the MongoDB databases of every user on the server.
 
-Use **OpenAdmin > Databases > MongoDB** to access it.
+Use **Databases > MongoDB** to access it.
 
 ![Databases page on the MongoDB tab with the Refresh button and the table of MongoDB databases from running services](/img/openadmin-screenshots/databases/mongodb-list.png#gh-light-mode-only)
 ![Databases page on the MongoDB tab with the Refresh button and the table of MongoDB databases from running services](/img/openadmin-screenshots/databases/mongodb-list_dark.png#gh-dark-mode-only)
