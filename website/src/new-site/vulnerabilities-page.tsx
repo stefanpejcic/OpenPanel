@@ -97,12 +97,22 @@ const ago = (iso: string) => {
     return h < 1 ? "just now" : h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 };
 
-const Stat = ({ value, label }: { value: React.ReactNode; label: string }) => (
-    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5">
-        <div className="text-[30px] leading-[36px] text-[color:var(--np-ededed)] font-mono">{value}</div>
-        <div className="mt-1 text-[13px] text-[color:var(--np-8a8a8a)]">{label}</div>
-    </div>
-);
+const Stat = ({ value, label, href }: { value: React.ReactNode; label: string; href?: string }) => {
+    const inner = (
+        <>
+            <div className="text-[30px] leading-[36px] text-[color:var(--np-ededed)] font-mono">{value}</div>
+            <div className="mt-1 text-[13px] text-[color:var(--np-8a8a8a)]">{label}</div>
+        </>
+    );
+    const cls = "block rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-5 !no-underline";
+    return href ? (
+        <a href={href} className={clsx(cls, "hover:border-[color:var(--np-333)] transition-colors")}>
+            {inner}
+        </a>
+    ) : (
+        <div className={cls}>{inner}</div>
+    );
+};
 
 const Tabs = <T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) => (
     <div className="inline-flex rounded-lg border border-solid border-[color:var(--np-1c1c1c)] p-1 gap-1">
@@ -300,9 +310,6 @@ const Images = ({ data }: { data: Data }) => {
                     </React.Fragment>
                 ))}
             </Table>
-            <p className="mt-4 mb-0 text-[13px] text-[color:var(--np-8a8a8a)]">
-                Only vulnerabilities that already have a fixed package are counted: those go away when the image is rebuilt or updated.
-            </p>
         </>
     );
 };
@@ -365,10 +372,10 @@ export default function VulnerabilitiesPage() {
                 {!data && !failed && <p className="text-center text-[14px] text-[color:var(--np-8a8a8a)]">Loading…</p>}
                 {data && (
                     <div className="grid gap-3 grid-cols-2 landing-md:grid-cols-4">
-                        <Stat value={affects} label="open, affect the version we ship" />
+                        <Stat href="#findings" value={affects} label="open CVEs in a version we ship" />
+                        <Stat href="#images" value={crit} label={`fixable critical packages in ${Object.values(data.images).filter((i) => !i.error).length} images`} />
                         <Stat value={data.fixed_recently.length} label="fixed in the last 90 days" />
-                        <Stat value={`${Object.values(data.images).filter((i) => !i.error).length}/${Object.keys(data.images).length}`} label={`images scanned, ${crit} fixable critical`} />
-                        <Stat value={ago(data.generated)} label="last check" />
+                        <Stat value={ago(data.generated)} label="last check, runs every day" />
                     </div>
                 )}
             </Container>
@@ -378,12 +385,13 @@ export default function VulnerabilitiesPage() {
                     <Section
                         id="findings"
                         eyebrow="01 · Services and code"
-                        title="Vulnerabilities in what OpenPanel runs"
+                        title="New CVEs in the services we ship"
                         text={
                             <>
-                                When a new CVE or advisory names a service we ship, we compare it to the version we pin. "Affected" means our version is in the vulnerable
-                                range; that is where we start testing. A vulnerable library is not always reachable from OpenPanel, so a finding can be closed as not
-                                exploitable. For our own Go code, govulncheck tells whether the vulnerable function is actually called.
+                                When NVD, a project's GitHub advisories or the Go vulnerability database publish a vulnerability in something OpenPanel ships, we check it
+                                against the exact version we pin. "Affected" means our version is in the vulnerable range, and that is where testing starts: vulnerable code
+                                is not always reachable from OpenPanel, so a finding can be closed as not exploitable.{" "}
+                                <span className="text-[color:var(--np-ededed)]">Fixed by updating the service or patching our code.</span>
                             </>
                         }
                     >
@@ -393,8 +401,14 @@ export default function VulnerabilitiesPage() {
                     <Section
                         id="images"
                         eyebrow="02 · Docker images"
-                        title="Every image, scanned every day"
-                        text="Trivy scans each image OpenPanel uses: the services every server runs, the services users can enable, the mail server and the one-click apps. Click an image for the list of packages and the version that fixes them."
+                        title="Packages inside the images"
+                        text={
+                            <>
+                                Trivy looks inside every image OpenPanel uses, at the system packages and libraries it was built with, like openssl, curl or glibc. Only
+                                vulnerabilities that already have a fixed package are counted. Click an image to see which packages and the version that fixes them.{" "}
+                                <span className="text-[color:var(--np-ededed)]">Fixed by rebuilding or pulling a newer image.</span>
+                            </>
+                        }
                     >
                         <Images data={data} />
                     </Section>
