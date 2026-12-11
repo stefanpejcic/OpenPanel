@@ -1,5 +1,13 @@
 #!/bin/bash
 
+# account templates move from docker/compose/1.0 to 2.0, 1.0 stays as a symlink so older scripts and admins' own ones keep working
+CT=/etc/openpanel/docker/compose
+if [ -d "$CT/1.0" ] && [ ! -L "$CT/1.0" ] && [ ! -e "$CT/2.0" ]; then
+    mv "$CT/1.0" "$CT/2.0" && ln -s 2.0 "$CT/1.0" && echo "Moved $CT/1.0 to $CT/2.0, $CT/1.0 is now a symlink to it"
+elif [ -d "$CT/2.0" ] && [ ! -e "$CT/1.0" ]; then
+    ln -s 2.0 "$CT/1.0"
+fi
+
 # Use-After-Rebirth (CVE-2026-143204, CVE-2026-143466): 2.0.34 added a temporary sysctl mitigation until the OSes shipped fixed kernels, this takes it out
 # only lines that 2.0.34 actually wrote go back, to the running kernel's defaults, then sysctl --system so values an admin set in other files still win
 UAR_CONF=/etc/sysctl.d/90-openpanel-cve-2026-143204.conf
@@ -92,14 +100,14 @@ for kv in POSTGRES_VERSION=17.4-alpine3.21:17.12-alpine VALKEY_VERSION=9.0-alpin
           ELASTICSEARCH_VERSION=9.3.2:9.5.7 OPENSEARCH_VERSION=2.11.0:2.19.8 \
           REDIS_VERSION=8.6.2-alpine:8.6.9-alpine MEMCACHED_VERSION=1.6.41-alpine:1.6.46-alpine; do
     var=${kv%%=*}; old=${kv#*=}; old=${old%%:*}; new=${kv##*:}
-    bump "$TPL/1.0/.env" "$var=\"$old\"" "$var=\"$new\""
+    bump "$TPL/2.0/.env" "$var=\"$old\"" "$var=\"$new\""
 done
-bump "$TPL/1.0/docker-compose.yml" 'postgres:${POSTGRES_VERSION:-latest}' 'postgres:${POSTGRES_VERSION:-17.12-alpine}'
-bump "$TPL/1.0/docker-compose.yml" 'valkey/valkey:${VALKEY_VERSION:-8.0-alpine}' 'valkey/valkey:${VALKEY_VERSION:-9.2-alpine}'
-bump "$TPL/1.0/docker-compose.yml" 'elasticsearch:${ELASTICSEARCH_VERSION:-9.3.2}' 'elasticsearch:${ELASTICSEARCH_VERSION:-9.5.7}'
-bump "$TPL/1.0/docker-compose.yml" 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.11.0}' 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.19.8}'
-bump "$TPL/1.0/docker-compose.yml" 'redis:${REDIS_VERSION:-8.6.2-alpine}' 'redis:${REDIS_VERSION:-8.6.9-alpine}'
-bump "$TPL/1.0/docker-compose.yml" 'memcached:${MEMCACHED_VERSION:-1.6.41-alpine}' 'memcached:${MEMCACHED_VERSION:-1.6.46-alpine}'
+bump "$TPL/2.0/docker-compose.yml" 'postgres:${POSTGRES_VERSION:-latest}' 'postgres:${POSTGRES_VERSION:-17.12-alpine}'
+bump "$TPL/2.0/docker-compose.yml" 'valkey/valkey:${VALKEY_VERSION:-8.0-alpine}' 'valkey/valkey:${VALKEY_VERSION:-9.2-alpine}'
+bump "$TPL/2.0/docker-compose.yml" 'elasticsearch:${ELASTICSEARCH_VERSION:-9.3.2}' 'elasticsearch:${ELASTICSEARCH_VERSION:-9.5.7}'
+bump "$TPL/2.0/docker-compose.yml" 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.11.0}' 'opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.19.8}'
+bump "$TPL/2.0/docker-compose.yml" 'redis:${REDIS_VERSION:-8.6.2-alpine}' 'redis:${REDIS_VERSION:-8.6.9-alpine}'
+bump "$TPL/2.0/docker-compose.yml" 'memcached:${MEMCACHED_VERSION:-1.6.41-alpine}' 'memcached:${MEMCACHED_VERSION:-1.6.46-alpine}'
 # node 18 and python 3.10 are past end of life
 bump "$TPL/nodejs.yml" 'node:${SERVICE_NAME_NODE_TAG:-18-slim}' 'node:${SERVICE_NAME_NODE_TAG:-24-slim}'
 bump "$TPL/python.yml" 'python:${SERVICE_NAME_PY_TAG:-3.10-slim}' 'python:${SERVICE_NAME_PY_TAG:-3.13-slim}'

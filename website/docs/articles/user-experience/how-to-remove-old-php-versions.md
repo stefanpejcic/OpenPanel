@@ -8,7 +8,7 @@ By default, every OpenPanel user gets all PHP versions from 5.6 to the latest re
 
 ## How OpenPanel lists PHP versions
 
-There is no hardcoded list of PHP versions. OpenPanel reads them from the `php-fpm-X.Y` services in each user's `/home/<USERNAME>/docker-compose.yml` file. When a new user is created, that file is copied from the template at `/etc/openpanel/docker/compose/1.0/docker-compose.yml`.
+There is no hardcoded list of PHP versions. OpenPanel reads them from the `php-fpm-X.Y` services in each user's `/home/<USERNAME>/docker-compose.yml` file. When a new user is created, that file is copied from the template at `/etc/openpanel/docker/compose/2.0/docker-compose.yml`.
 
 The same list is used for every PHP selector in OpenPanel: **PHP > Domains**, **PHP > Default Version**, **PHP > Options** and the application installers. Versions that aren't in the list are also rejected when a domain's PHP version is changed through the API. Once you remove a `php-fpm-X.Y` service, users can't select that version anymore.
 
@@ -22,7 +22,7 @@ The `docker` module lets users add their own services on the **Containers** page
 
 ## For new users
 
-Edit the template from **OpenAdmin > Settings > [User Defaults](/docs/admin/settings/defaults/) > Advanced**, or in the file `/etc/openpanel/docker/compose/1.0/docker-compose.yml`, and delete the service blocks of the versions you want to remove. Each block starts at a `  php-fpm-X.Y:` line and ends right before the next service:
+Edit the template from **OpenAdmin > Settings > [User Defaults](/docs/admin/settings/defaults/) > Advanced**, or in the file `/etc/openpanel/docker/compose/2.0/docker-compose.yml`, and delete the service blocks of the versions you want to remove. Each block starts at a `  php-fpm-X.Y:` line and ends right before the next service:
 
 ```yaml
   php-fpm-5.6:
@@ -38,7 +38,7 @@ Or remove them with a script. Set `VERSIONS` to the versions you want to remove:
 
 ```bash
 VERSIONS="5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1"
-f=/etc/openpanel/docker/compose/1.0/docker-compose.yml
+f=/etc/openpanel/docker/compose/2.0/docker-compose.yml
 cp -p "$f" "$f.bak"
 for v in $VERSIONS; do
   awk -v svc="php-fpm-$v" '
@@ -50,7 +50,7 @@ done
 grep -E '^  php-fpm-' "$f"
 ```
 
-Then make sure `DEFAULT_PHP_VERSION` in `/etc/openpanel/docker/compose/1.0/.env` is set to a version you are keeping. You can also change it from the [Edit User Defaults](/docs/admin/settings/defaults/) page. The `PHP_FPM_X_Y_RAM` and `PHP_FPM_X_Y_CPU` lines of the removed versions in that `.env` file can stay. They aren't used without the service.
+Then make sure `DEFAULT_PHP_VERSION` in `/etc/openpanel/docker/compose/2.0/.env` is set to a version you are keeping. You can also change it from the [Edit User Defaults](/docs/admin/settings/defaults/) page. The `PHP_FPM_X_Y_RAM` and `PHP_FPM_X_Y_CPU` lines of the removed versions in that `.env` file can stay. They aren't used without the service.
 
 ## For existing users
 
@@ -123,8 +123,8 @@ podman restart openpanel
 
 [`opencli update --php`](/docs/opencli/update/#php) adds every PHP version from the upstream template that is missing on your server. It adds them to the template and to all users, so it would bring the removed versions back. It only runs when you start it manually. It doesn't run with automatic updates.
 
-[`opencli update --compose`](/docs/opencli/update/#templates) replaces the whole template with the latest upstream version, so the removed versions come back for new users. Existing users aren't affected. If you run it, remove the versions from the template again. The previous template is saved at `/etc/openpanel/docker/compose/1.0/docker-compose.yml.bak`.
+[`opencli update --compose`](/docs/opencli/update/#templates) replaces the whole template with the latest upstream version, so the removed versions come back for new users. Existing users aren't affected. If you run it, remove the versions from the template again. The previous template is saved at `/etc/openpanel/docker/compose/2.0/docker-compose.yml.bak`.
 
 The [PHP Settings](/docs/admin/settings/php/) page in OpenAdmin may show a recommendation to install supported PHP versions that are missing. You can ignore it for the versions you removed on purpose.
 
-To add a removed version back later, copy its service block from the [upstream template](https://github.com/stefanpejcic/openpanel-configuration/blob/main/docker/compose/1.0/docker-compose.yml) into the user's `docker-compose.yml`.
+To add a removed version back later, copy its service block from the [upstream template](https://github.com/stefanpejcic/openpanel-configuration/blob/main/docker/compose/2.0/docker-compose.yml) into the user's `docker-compose.yml`.

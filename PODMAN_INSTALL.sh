@@ -500,6 +500,17 @@ download_files() {
     # cp -a drags the user_tmp_t label from /tmp along, put the normal /etc labels back
     command -v restorecon &>/dev/null && restorecon -R "$ETC_DIR" >/dev/null 2>&1 || true
     rm -rf /tmp/main.tar.gz "$tmp_extract"
+    # TEMPORARY until 2.0.35 is out, then remove: works with openpanel-configuration before (compose/1.0) and after (compose/2.0) the rename,
+    # and 1.0 stays as a link so opencli/openadmin releases that still read compose/1.0 find the templates
+    local compose_tpl="${ETC_DIR}docker/compose"
+    if [[ -d "${compose_tpl}/1.0" && ! -L "${compose_tpl}/1.0" ]]; then
+        if [[ -d "${compose_tpl}/2.0" ]]; then
+            rm -rf "${compose_tpl}/1.0"
+        else
+            mv "${compose_tpl}/1.0" "${compose_tpl}/2.0"
+        fi
+    fi
+    [[ -e "${compose_tpl}/1.0" ]] || ln -s 2.0 "${compose_tpl}/1.0"
     [[ -f "$CONFIG_FILE" ]] || die 1 "Config file ${CONFIG_FILE} is missing after downloading configuration from Github."
 
     # openadmin, checked against the release's SHA256SUMS and that it runs
@@ -709,7 +720,7 @@ pull_sytem_images() {
 }
 
 prefetch_shared_images() {
-    local compose_dir="${ETC_DIR}docker/compose/1.0"
+    local compose_dir="${ETC_DIR}docker/compose/2.0"
     local compose_file="${compose_dir}/docker-compose.yml"
     [[ -f "$compose_file" ]] || { warn "Prefetch skipped — compose file not found: $compose_file"; return; }
     [[ -n "${SKIP_REQUIREMENTS:-}" ]] && return

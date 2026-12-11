@@ -8,7 +8,7 @@ By default, OpenPanel users can choose between Apache, Nginx, OpenResty and Open
 
 ## How OpenPanel lists webservers
 
-There is no hardcoded list of webservers. OpenPanel reads them from the services in each user's `/home/<USERNAME>/docker-compose.yml` file. A service counts as a webserver if it mounts the `webserver_data` volume and publishes ports. When a new user is created, that file is copied from the template at `/etc/openpanel/docker/compose/1.0/docker-compose.yml`.
+There is no hardcoded list of webservers. OpenPanel reads them from the services in each user's `/home/<USERNAME>/docker-compose.yml` file. A service counts as a webserver if it mounts the `webserver_data` volume and publishes ports. When a new user is created, that file is copied from the template at `/etc/openpanel/docker/compose/2.0/docker-compose.yml`.
 
 The webservers in the template are offered on:
 
@@ -40,13 +40,13 @@ Users then don't have access to the **Web Server Type** page, and the onboarding
 
 ## Option 2: Remove a webserver for new users
 
-Remove the webserver's service block from the template. You can edit it from **OpenAdmin > Settings > User defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. The block starts at the service name, for example `  openresty:`, and ends right before the next service.
+Remove the webserver's service block from the template. You can edit it from **OpenAdmin > Settings > User defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/2.0/docker-compose.yml`. The block starts at the service name, for example `  openresty:`, and ends right before the next service.
 
 Or remove it with a script. Set `WS` to the webserver you want to remove:
 
 ```bash
 WS=openresty
-f=/etc/openpanel/docker/compose/1.0/docker-compose.yml
+f=/etc/openpanel/docker/compose/2.0/docker-compose.yml
 cp -p "$f" "$f.bak"
 awk -v svc="$WS" '
   $0 ~ "^  " svc ":[ \t]*$" { skip=1; next }
@@ -55,7 +55,7 @@ awk -v svc="$WS" '
 ' "$f" > "$f.tmp" && cat "$f.tmp" > "$f" && rm -f "$f.tmp"
 ```
 
-Then make sure the default webserver isn't the one you removed. Check the **Webserver** option on the [User Defaults](/docs/admin/settings/defaults/) page, or `WEB_SERVER` in `/etc/openpanel/docker/compose/1.0/.env`.
+Then make sure the default webserver isn't the one you removed. Check the **Webserver** option on the [User Defaults](/docs/admin/settings/defaults/) page, or `WEB_SERVER` in `/etc/openpanel/docker/compose/2.0/.env`.
 
 :::warning
 Don't remove a webserver that another service depends on in the template. If Varnish is enabled by default, it proxies to the default webserver.
@@ -96,9 +96,9 @@ done
 
 ## Don't run `opencli update --compose`
 
-[`opencli update --compose`](/docs/opencli/update/#templates) replaces the whole `docker-compose.yml` template with the latest upstream version, which brings back every removed webserver. Existing users aren't affected. If you run it, compare the new template with the backup it saves at `/etc/openpanel/docker/compose/1.0/docker-compose.yml.bak`, and remove the webservers again.
+[`opencli update --compose`](/docs/opencli/update/#templates) replaces the whole `docker-compose.yml` template with the latest upstream version, which brings back every removed webserver. Existing users aren't affected. If you run it, compare the new template with the backup it saves at `/etc/openpanel/docker/compose/2.0/docker-compose.yml.bak`, and remove the webservers again.
 
-To add a removed webserver back later, copy its service block from the [upstream template](https://github.com/stefanpejcic/openpanel-configuration/blob/main/docker/compose/1.0/docker-compose.yml).
+To add a removed webserver back later, copy its service block from the [upstream template](https://github.com/stefanpejcic/openpanel-configuration/blob/main/docker/compose/2.0/docker-compose.yml).
 
 ## Related
 

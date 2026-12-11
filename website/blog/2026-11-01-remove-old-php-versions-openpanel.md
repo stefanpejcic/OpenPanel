@@ -23,7 +23,7 @@ But a version that *is* used is a risk. PHP 8.1 and older get no security fixes 
 
 ## The list of PHP versions comes from the user's stack
 
-There is no hardcoded list of PHP versions in OpenPanel. Every PHP selector, from **PHP > Domains** and **PHP > Default Version** to the PHP Options page and the application installers, shows the `php-fpm-X.Y` services in the user's `docker-compose.yml` file. New users get that file from the template in `/etc/openpanel/docker/compose/1.0/`.
+There is no hardcoded list of PHP versions in OpenPanel. Every PHP selector, from **PHP > Domains** and **PHP > Default Version** to the PHP Options page and the application installers, shows the `php-fpm-X.Y` services in the user's `docker-compose.yml` file. New users get that file from the template in `/etc/openpanel/docker/compose/2.0/`.
 
 Remove a version from the file, and it's gone from the whole panel. A version that isn't in the list is also rejected when someone calls the API directly.
 

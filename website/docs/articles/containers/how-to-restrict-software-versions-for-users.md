@@ -29,7 +29,7 @@ Disable the [Change Container Image Tag (`change_image`)](/docs/admin/settings/m
 
 Users keep the versions they have now, and you decide which versions are used:
 
-- **New users** get the tags from `/etc/openpanel/docker/compose/1.0/.env`. You can edit it from **OpenAdmin > Settings > [User Defaults](/docs/admin/settings/defaults/) > Advanced**.
+- **New users** get the tags from `/etc/openpanel/docker/compose/2.0/.env`. You can edit it from **OpenAdmin > Settings > [User Defaults](/docs/admin/settings/defaults/) > Advanced**.
 - **Existing users:** change the variable in their `/home/<USERNAME>/.env` file, then recreate the service. For example, to move a user to Redis 8.6:
 
 ```bash
@@ -44,7 +44,7 @@ The `docker` module lets users add their own services on the **Containers** page
 
 ## Option 2: Pin the version of one service
 
-To keep the Software Versions page for most services, but fix the version of one of them, replace the variable in the `image:` line with a fixed tag. For example, in `/etc/openpanel/docker/compose/1.0/docker-compose.yml` for new users, or in `/home/<USERNAME>/docker-compose.yml` for an existing user:
+To keep the Software Versions page for most services, but fix the version of one of them, replace the variable in the `image:` line with a fixed tag. For example, in `/etc/openpanel/docker/compose/2.0/docker-compose.yml` for new users, or in `/home/<USERNAME>/docker-compose.yml` for an existing user:
 
 ```yaml
   redis:

@@ -284,7 +284,7 @@ If the file can't be downloaded or isn't valid JSON, the current `features.json`
 
 ## Templates
 
-Update only the `docker-compose.yml` template used for new users *(`/etc/openpanel/docker/compose/1.0/docker-compose.yml`)*:
+Update only the `docker-compose.yml` template used for new users *(`/etc/openpanel/docker/compose/2.0/docker-compose.yml`)*:
 ```bash
 opencli update --compose
 ```
@@ -294,13 +294,13 @@ opencli update --compose
 
 ```bash
 # opencli update --compose
-[INFO] Updating /etc/openpanel/docker/compose/1.0/docker-compose.yml
-[INFO] Previous file saved as /etc/openpanel/docker/compose/1.0/docker-compose.yml.bak
+[INFO] Updating /etc/openpanel/docker/compose/2.0/docker-compose.yml
+[INFO] Previous file saved as /etc/openpanel/docker/compose/2.0/docker-compose.yml.bak
 [INFO] [✔] docker-compose.yml updated
 ```
 </details>
 
-Update only the `.env` template used for new users *(`/etc/openpanel/docker/compose/1.0/.env`)*:
+Update only the `.env` template used for new users *(`/etc/openpanel/docker/compose/2.0/.env`)*:
 ```bash
 opencli update --env
 ```
@@ -310,8 +310,8 @@ opencli update --env
 
 ```bash
 # opencli update --env
-[INFO] Updating /etc/openpanel/docker/compose/1.0/.env
-[INFO] Previous file saved as /etc/openpanel/docker/compose/1.0/.env.bak
+[INFO] Updating /etc/openpanel/docker/compose/2.0/.env
+[INFO] Previous file saved as /etc/openpanel/docker/compose/2.0/.env.bak
 [INFO] [✔] .env updated
 ```
 </details>
@@ -335,7 +335,7 @@ opencli update --php
 [INFO] PHP versions on github: 5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5
 [INFO] Overwriting /etc/openpanel/php/
 [INFO] [✔] /etc/openpanel/php/ updated
-[INFO] Checking template in /etc/openpanel/docker/compose/1.0
+[INFO] Checking template in /etc/openpanel/docker/compose/2.0
 [INFO] [template] up to date
 [INFO] Checking user stefan (1)
 [INFO] [stefan] mounts added: php-fpm-8.5:/etc/openpanel/php/ioncube/ioncube_loader_lin_8.5.so php-fpm-8.5:/etc/openpanel/php/ioncube_extension.ini
@@ -589,11 +589,11 @@ opencli update --compose --env
 
 ```bash
 # opencli update --compose --env
-[INFO] Updating /etc/openpanel/docker/compose/1.0/docker-compose.yml
-[INFO] Previous file saved as /etc/openpanel/docker/compose/1.0/docker-compose.yml.bak
+[INFO] Updating /etc/openpanel/docker/compose/2.0/docker-compose.yml
+[INFO] Previous file saved as /etc/openpanel/docker/compose/2.0/docker-compose.yml.bak
 [INFO] [✔] docker-compose.yml updated
-[INFO] Updating /etc/openpanel/docker/compose/1.0/.env
-[INFO] Previous file saved as /etc/openpanel/docker/compose/1.0/.env.bak
+[INFO] Updating /etc/openpanel/docker/compose/2.0/.env
+[INFO] Previous file saved as /etc/openpanel/docker/compose/2.0/.env.bak
 [INFO] [✔] .env updated
 ```
 </details>

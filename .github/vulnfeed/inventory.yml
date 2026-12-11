@@ -22,10 +22,10 @@ npm_lockfiles:
 
 # images: every image: line in these files, ${VAR:-default} resolved from env_files
 image_sources:
-  env_files: [$SRC/openpanel-configuration/docker/compose/.env, $SRC/openpanel-configuration/docker/compose/1.0/.env]
+  env_files: [$SRC/openpanel-configuration/docker/compose/.env, $SRC/openpanel-configuration/docker/compose/2.0/.env]
   files:
     system: [$SRC/openpanel-configuration/docker/compose/docker-compose.yml, $SRC/OpenMail/compose.yml]
-    user: [$SRC/openpanel-configuration/docker/compose/1.0/docker-compose.yml, $SRC/openpanel-configuration/docker/compose/nodejs.yml,
+    user: [$SRC/openpanel-configuration/docker/compose/2.0/docker-compose.yml, $SRC/openpanel-configuration/docker/compose/nodejs.yml,
            $SRC/openpanel-configuration/docker/compose/python.yml, $SRC/openpanel-configuration/docker/compose/ruby.yml,
            $SRC/openpanel-configuration/docker/compose/java.yml, $SRC/openpanel-configuration/docker/compose/dotnet.yml,
            $SRC/openpanel-configuration/docker/compose/n8n.yml]
@@ -34,7 +34,7 @@ image_sources:
   override: {"openpanel/openpanel": "openpanel/openpanel:@release"}
 
 .core: &core $SRC/openpanel-configuration/docker/compose/.env
-.user: &user $SRC/openpanel-configuration/docker/compose/1.0/.env
+.user: &user $SRC/openpanel-configuration/docker/compose/2.0/.env
 products:
   # Each product can say when it affects a server, how to check, and where the docs are; the page shows it with every finding.
   # group: system, host, mail, user, optional, apps. optional: installed only when the admin or a user chooses it.

@@ -26,7 +26,7 @@ Lists every image in the shared image store, the same store every hosting user's
 ![Podman Images tab listing container images with their tag, size and actions](/img/openadmin-screenshots/services/podman-images.png#gh-light-mode-only)
 ![Podman Images tab listing container images with their tag, size and actions](/img/openadmin-screenshots/services/podman-images_dark.png#gh-dark-mode-only)
 
-The table also cross-references the compose stack used to provision new users (`/etc/openpanel/docker/compose/1.0/docker-compose.yml`). Any image that stack references but that isn't in the shared store yet shows as **Not downloaded**, with a one-click **Pull**.
+The table also cross-references the compose stack used to provision new users (`/etc/openpanel/docker/compose/2.0/docker-compose.yml`). Any image that stack references but that isn't in the shared store yet shows as **Not downloaded**, with a one-click **Pull**.
 
 Four bulk actions sit above the table:
 

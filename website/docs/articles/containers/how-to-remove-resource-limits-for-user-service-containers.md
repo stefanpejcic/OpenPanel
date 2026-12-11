@@ -60,7 +60,7 @@ sed -i '/deploy:/,/^[^[:space:]]/{
   /cpus:/d
   /memory:/d
   /pids:/d
-}' /etc/openpanel/docker/compose/1.0/docker-compose.yml
+}' /etc/openpanel/docker/compose/2.0/docker-compose.yml
 ```
 
 ---

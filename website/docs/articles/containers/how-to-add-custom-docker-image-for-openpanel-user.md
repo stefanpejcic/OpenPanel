@@ -13,8 +13,8 @@ For each user you can edit their `/home/USER/docker-compose.yml` file to specify
 
 To edit services for all new users that you create, edit the template files:
 
-- `/etc/openpanel/docker/compose/1.0/docker-compose.yml` - services for users, volumes and networks.
-- `/etc/openpanel/docker/compose/1.0/.env` - limits for services.
+- `/etc/openpanel/docker/compose/2.0/docker-compose.yml` - services for users, volumes and networks.
+- `/etc/openpanel/docker/compose/2.0/.env` - limits for services.
 
 ## Guidelines
 

@@ -80,7 +80,7 @@ Manually editing these files can break the panel or be overwritten during update
 |---|---|---|
 | `/etc/openpanel/docker/compose/docker-compose.yml`, `.env` | YAML/env | Main podman/docker-compose stack (mysql, redis, openpanel, caddy, bind9, ftp, phpMyAdmin, clamav) |
 | `/etc/openpanel/docker/compose/nodejs.yml`, `python.yml` | YAML | Compose overlays for Node.js/Python app hosting (`java.yml`, `ruby.yml` and `dotnet.yml` for Java, Ruby and .NET) |
-| `/etc/openpanel/docker/compose/1.0/docker-compose.yml`, `.env`, `autostart.services` | YAML/env/text | Per-account container stack template (legacy "1.0" webserver stack) |
+| `/etc/openpanel/docker/compose/2.0/docker-compose.yml`, `.env`, `autostart.services` | YAML/env/text | Per-account container stack template for new accounts, servers installed before 2.0.35 keep `compose/1.0` as a symlink to it |
 | `/etc/openpanel/docker/templates/docker_*.conf` | conf | Per-website nginx-vhost snippets matching the container backend |
 | `/etc/openpanel/docker/daemon/rootless.json` | JSON | Legacy rootless Docker daemon config template, not used by the Podman stack |
 | `/etc/openpanel/docker/overlay2/*.json` | JSON | Legacy `/etc/docker/daemon.json` templates per filesystem/distro, not used by the Podman stack |
