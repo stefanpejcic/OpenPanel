@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Cron jobs
 
-**OpenAdmin > Server > Scheduled actions** lets Administrators view the scheduled cron tasks used by OpenPanel, modify their schedules, or enable/disable logging to the file `/var/log/openpanel-cron.log`.
+**Server > Scheduled actions** lets Administrators view the scheduled cron tasks used by OpenPanel, modify their schedules, or enable/disable logging to the file `/var/log/openpanel-cron.log`.
 
 Each job shows a one-line description of what that command does and a **Learn more** link to its [OpenCLI](/docs/opencli/intro/) docs page.
 
