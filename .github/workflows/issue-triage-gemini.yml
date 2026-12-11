@@ -3,8 +3,8 @@ name: Gemini issue triage
 # When a new issue is opened (or the "ai-verify" label is added to re-run it),
 # Gemini reads the OpenPanel, OpenAdmin and OpenCLI source, tries to confirm the
 # report from the code, and a second job posts its answer as one comment.
-# If the verdict is "Confirmed in code" the issue gets the "confirmed" label and, if it has
-# no milestone yet, the next open version milestone (lowest 2.x or newer version number).
+# If the verdict is "Confirmed in code" the issue gets the "confirmed" label, is assigned by
+# component (opencli: radovanjecmenica, frontend: p3t4rc, else the repo owner) and, if it has no milestone yet, gets the next open version milestone (lowest 2.x or newer version number).
 # Gemini gets read-only file tools and no GitHub token: the issue text is untrusted.
 # Needs the free secret GEMINI_API_KEY (https://aistudio.google.com/apikey).
 # Optional repo variable GEMINI_MODEL (e.g. gemini-2.5-flash) to pin the model.
@@ -105,13 +105,20 @@ jobs:
             3. If confirmed or plausible, name the exact files and lines (path:line) that cause it
                and suggest a fix in a few lines. Check the commit lists for a recent commit that
                already fixed it, and say so if there is one.
-            4. If information is missing (version, OS, steps, logs), list exactly what to ask for.
+            4. If information needed to check the report is missing, list exactly what to ask for.
+               Our bug report forms ask for: OpenPanel version, OS (Ubuntu, Debian, AlmaLinux, ...),
+               whether it also happens on the demo site https://demo.openpanel.com:2083/, a
+               description, steps to reproduce, and any error output or logs. Treat
+               "_No response_" as missing.
 
             Your final answer is posted verbatim as the issue comment, so output ONLY the comment,
             in English Markdown, short, in this format:
 
             **Verdict:** Confirmed in code / Plausible / Not reproducible from code / Needs more info
-            **Component:** ...
+            **Component:** `opencli` / `frontend` / `other` - then a few words on the exact part
+            (`opencli` = the opencli command line tool; `frontend` = how the OpenPanel or OpenAdmin
+            web interface looks or behaves in the browser: templates, HTML, CSS, JavaScript;
+            `other` = everything else, e.g. Go backend handlers, services, install, docs)
             **Where:** file:line list
             **Analysis:** a few sentences
             **Suggested fix:** (if any)
@@ -172,13 +179,20 @@ jobs:
             3. If confirmed or plausible, name the exact files and lines (path:line) that cause it
                and suggest a fix in a few lines. Check the commit lists for a recent commit that
                already fixed it, and say so if there is one.
-            4. If information is missing (version, OS, steps, logs), list exactly what to ask for.
+            4. If information needed to check the report is missing, list exactly what to ask for.
+               Our bug report forms ask for: OpenPanel version, OS (Ubuntu, Debian, AlmaLinux, ...),
+               whether it also happens on the demo site https://demo.openpanel.com:2083/, a
+               description, steps to reproduce, and any error output or logs. Treat
+               "_No response_" as missing.
 
             Your final answer is posted verbatim as the issue comment, so output ONLY the comment,
             in English Markdown, short, in this format:
 
             **Verdict:** Confirmed in code / Plausible / Not reproducible from code / Needs more info
-            **Component:** ...
+            **Component:** `opencli` / `frontend` / `other` - then a few words on the exact part
+            (`opencli` = the opencli command line tool; `frontend` = how the OpenPanel or OpenAdmin
+            web interface looks or behaves in the browser: templates, HTML, CSS, JavaScript;
+            `other` = everything else, e.g. Go backend handlers, services, install, docs)
             **Where:** file:line list
             **Analysis:** a few sentences
             **Suggested fix:** (if any)
@@ -200,43 +214,60 @@ jobs:
           SUMMARY: ${{ needs.analyze.outputs.summary }}
         with:
           script: |
+            const repo = { owner: context.repo.owner, repo: context.repo.repo };
+            const issue_number = context.issue.number;
             let body = (process.env.SUMMARY || '').trim()
               .replace(/@(?=[A-Za-z0-9-])/g, '@​'); // never ping anyone
             if (body.length > 60000) body = body.slice(0, 60000) + '\n\n…(truncated)';
-            const header = '🤖 **Automated code review** (AI, not verified on a server; a maintainer will follow up)\n\n';
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: header + body,
-            });
+            const confirmed = /Verdict:\**\s*Confirmed in code/i.test(body);
 
-            // confirmed bugs go to the next release: the open 2.x+ milestone with the lowest version number
-            if (!/Verdict:\**\s*Confirmed in code/i.test(body)) return;
-            await github.rest.issues.addLabels({
-              owner: context.repo.owner, repo: context.repo.repo,
-              issue_number: context.issue.number, labels: ['confirmed'],
-            });
-            const { data: issue } = await github.rest.issues.get({
-              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
-            });
-            if (issue.milestone) return;
-            const milestones = await github.paginate(github.rest.issues.listMilestones, {
-              owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100,
-            });
-            const ver = t => t.split('.').map(Number);
-            const next = milestones
-              .filter(m => /^\d+(\.\d+)*$/.test(m.title) && ver(m.title)[0] >= 2) // never old 1.x milestones
-              .sort((a, b) => {
-                const x = ver(a.title), y = ver(b.title);
-                for (let i = 0; i < Math.max(x.length, y.length); i++) {
-                  if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+            // confirmed bugs get a label and go to the next release: the open 2.x+ milestone with the lowest version number
+            let milestone = null;
+            if (confirmed) {
+              await github.rest.issues.addLabels({ ...repo, issue_number, labels: ['confirmed'] });
+              // opencli bugs to radovanjecmenica, web interface bugs to p3t4rc, everything else to the repo owner
+              const comp = (body.match(/Component:\**\s*`?(opencli|frontend|other)\b/i) || [])[1]?.toLowerCase();
+              const assignee = comp === 'opencli' ? 'radovanjecmenica' : comp === 'frontend' ? 'p3t4rc' : context.repo.owner;
+              await github.rest.issues.addAssignees({ ...repo, issue_number, assignees: [assignee] });
+              const { data: issue } = await github.rest.issues.get({ ...repo, issue_number });
+              milestone = issue.milestone ? issue.milestone.title : null;
+              if (!milestone) {
+                const milestones = await github.paginate(github.rest.issues.listMilestones, { ...repo, state: 'open', per_page: 100 });
+                const ver = t => t.split('.').map(Number);
+                const next = milestones
+                  .filter(m => /^\d+(\.\d+)*$/.test(m.title) && ver(m.title)[0] >= 2) // never old 1.x milestones
+                  .sort((a, b) => {
+                    const x = ver(a.title), y = ver(b.title);
+                    for (let k = 0; k < Math.max(x.length, y.length); k++) {
+                      if ((x[k] || 0) !== (y[k] || 0)) return (x[k] || 0) - (y[k] || 0);
+                    }
+                    return 0;
+                  })[0];
+                if (next) {
+                  await github.rest.issues.update({ ...repo, issue_number, milestone: next.number });
+                  milestone = next.title;
                 }
-                return 0;
-              })[0];
-            if (!next) { core.info('No open version milestone'); return; }
-            await github.rest.issues.update({
-              owner: context.repo.owner, repo: context.repo.repo,
-              issue_number: context.issue.number, milestone: next.number,
-            });
-            core.info(`Added to milestone ${next.title}`);
+              }
+            }
+
+            // issue not written through one of our forms (blank issue): ask for what the forms ask for
+            const issueBody = context.payload.issue.body || '';
+            const formHeadings = ['### OpenPanel version(s) affected', '### What OS are you using?', '### How to reproduce', '### Description'];
+            const usedForm = formHeadings.some(h => issueBody.includes(h));
+            const missingInfo = usedForm ? '' :
+              '\n\n---\n📋 **Please add more details.** This issue was not opened with one of our bug report templates, so some information we need is missing. Please edit the issue or reply with:\n'
+              + '- **OpenPanel version** (`opencli version`)\n'
+              + '- **OS** and version (e.g. Ubuntu 24.04, AlmaLinux 9)\n'
+              + '- **Can you reproduce it on the demo** https://demo.openpanel.com:2083/ ?\n'
+              + '- **Description** of the problem and what you expected to happen\n'
+              + '- **Steps to reproduce**\n'
+              + '- **Error output or logs**, if any\n\n'
+              + 'Next time you can use the templates at https://github.com/' + repo.owner + '/' + repo.repo + '/issues/new/choose';
+
+            const header = '👋 **Thank you for reporting this!** Below is an automated code review (AI) of your report. A maintainer will check it and follow up.\n\n';
+            const footer = confirmed
+              ? '\n\n---\n✅ **We verified this issue in the code.** It has been added to our to-do list for the next update'
+                + (milestone ? ` (**${milestone}**)` : '')
+                + '. A team member will reproduce it on a server and test the fix before release.'
+              : '';
+            await github.rest.issues.createComment({ ...repo, issue_number, body: header + body + footer + missingInfo });
