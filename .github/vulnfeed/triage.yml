@@ -9,3 +9,7 @@ CVE-2025-3891|Apache httpd:
   status: not_affected
   note: the flaw is in mod_auth_openidc, a third-party module the httpd image does not ship
   date: 2026-12-11
+CVE-2024-3566|PHP:
+  status: not_affected
+  note: Windows-only (CreateProcess argument escaping); OpenPanel PHP runs on Linux
+  date: 2026-12-11
