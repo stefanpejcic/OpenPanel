@@ -38,7 +38,7 @@ OpenPanel sets `TZ` on the cron service in your `docker-compose.yml` and restart
 
 ## Enable / Disable
 
-The **Status** column has a switch for each job: on means the job runs on its schedule, off means it's disabled. Click the switch to turn the job off or on.
+The **Enabled** column has a switch for each job: on means the job runs on its schedule, off means it's disabled. Click the switch to turn the job off or on.
 
 ![Status column of the cron jobs table with the switch on for active jobs and off for a job that is disabled](/img/openpanel-screenshots/advanced/cronjobs-toggle.png#gh-light-mode-only)
 ![Status column of the cron jobs table with the switch on for active jobs and off for a job that is disabled](/img/openpanel-screenshots/advanced/cronjobs-toggle_dark.png#gh-dark-mode-only)
@@ -62,11 +62,13 @@ To create a new cron job click the **Create new** button and fill in the form:
 ![Create Cron Job form with a PHP command, the container of the default PHP version picked for it, the schedule options from 1 min to Custom, comment and No overlap fields](/img/openpanel-screenshots/advanced/cronjobs_new-form.png#gh-light-mode-only)
 ![Create Cron Job form with a PHP command, the container of the default PHP version picked for it, the schedule options from 1 min to Custom, comment and No overlap fields](/img/openpanel-screenshots/advanced/cronjobs_new-form_dark.png#gh-dark-mode-only)
 
-1. **Command**: the script or command to run, for example `php /var/www/html/blog.example.com/wp-cron.php`.
-2. **Select container**: the container the command runs in. Only the web server and database type you currently use are listed. When the command starts with `php`, `wp`, `composer` or `artisan`, the container of your default PHP version is picked for you, and for `mysql`, `mysqldump` or `mariadb-dump` your database container. You can still pick another one.
-3. **Schedule**: pick how often it runs: **1 min**, **5 min**, **30 min**, **Hourly**, **Daily** (the default), **Weekly** or **Monthly**. Pick **Custom** to enter your own cron expression.
-4. **Comment**: an optional name for the job, shown in the table and used to filter its logs.
-5. **No overlap**: skip a run while the previous run of this job is still going.
+1. **Command**: the script or command to run, for example `php /var/www/html/blog.example.com/wp-cron.php`. Paths are inside the container, your sites are under `/var/www/html/`.
+2. **Container**: the container the command runs in. Only the web server and database type you currently use are listed. When the command starts with `php`, `wp`, `composer` or `artisan`, the container of your default PHP version is picked for you, and for `mysql`, `mysqldump`, `mysqlcheck`, `mariadb`, `mariadb-dump` or `mariadb-check` your database container. You can still pick another one.
+3. **Schedule**: pick how often it runs: **Every minute**, **Every 5 minutes**, **Every 30 minutes**, **Hourly**, **Daily** (the default), **Weekly** or **Monthly**. Pick **Custom** to enter your own cron expression. Under the options, the schedule is described in words with its **Next runs**, in the cron time zone.
+4. **Name** (optional): how the job shows up in the table and in the logs, up to 30 characters, without double quotes or backslashes. It has to be unique.
+5. **Overlap**: tick **No overlap** to skip a run while the previous run of this job is still going.
+
+The **Added to crons.ini** box on the right shows the block that will be saved. Click **Schedule CronJob** to add the job, cron reloads right away so it's live immediately.
 
 ![Schedule options with Custom picked and the cron expression field below them](/img/openpanel-screenshots/advanced/cronjobs_new-custom.png#gh-light-mode-only)
 ![Schedule options with Custom picked and the cron expression field below them](/img/openpanel-screenshots/advanced/cronjobs_new-custom_dark.png#gh-dark-mode-only)
