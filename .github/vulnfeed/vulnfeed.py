@@ -491,6 +491,8 @@ def key_status(state):
     m = {}
     for a in state.get("advisories_done", []) + list(state.get("advisories", {}).values()):
         st = {"published": "fixed", "closed": "dismissed", "withdrawn": "dismissed"}.get(a.get("state"), "under review")
+        if a.get("state") == "closed" and a.get("resolved") == "version bump":
+            st = "fixed"
         url = a["url"] if a.get("state") == "published" else ""
         for k in a.get("keys", []):
             m[k] = (st, url)
@@ -618,12 +620,29 @@ def cmd_run(args):
     step("advisories", lambda: advisories(inv.get("advisories", {}), findings, state))
     by_key = key_status(state)
     status_by_key = {f["key"]: f["status"] for f in findings}
+    own_code = {g["name"] for g in inv.get("go_projects", [])} | {"caddy-coraza"}
     for comp, a in state.get("advisories", {}).items():
         if a.get("state") in ("draft", "triage") and all(status_by_key.get(k, "fixed") in ("fixed", "not_affected", "not affected", "dismissed", "patched")
                                                          for k in a["keys"]):
-            log(f"  advisory {a['ghsa_id']} ({comp}): every finding is resolved now, publish it with the fixed version or close it")
+            if comp in own_code:
+                # a fix in our own code: publishing the advisory is the announcement, so it waits for the release
+                msg = f"{comp}: every finding is fixed in the code, publish {a['url']} once the release with the fix is out"
+            else:
+                # an upstream service fixed by a newer default version: nothing to announce, close it as fixed
+                msg = f"{comp}: every finding is fixed by a newer default version"
+                try:
+                    if os.environ.get("VULNFEED_TOKEN"):
+                        http_json(f"https://api.github.com/repos/{inv['advisories']['repo']}/security-advisories/{a['ghsa_id']}",
+                                  {"state": "closed"}, gh_headers(os.environ["VULNFEED_TOKEN"]), method="PATCH")
+                        a["state"], a["resolved"] = "closed", "version bump"
+                        msg += f", closed {a['ghsa_id']}"
+                    else:
+                        msg += f", close {a['url']} (no VULNFEED_TOKEN)"
+                except urllib.error.HTTPError as e:
+                    msg += f", closing {a['ghsa_id']} failed: HTTP {e.code}"
+            log(f"  advisory {msg}")
             if os.environ.get("GITHUB_STEP_SUMMARY"):
-                open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(f"- {comp}: all findings resolved, publish or close {a['url']}\n")
+                open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(f"- {msg}\n")
     for f in findings:
         if f["key"] in by_key and f["status"] == "open":
             f["status"], f["advisory"] = by_key[f["key"]]
