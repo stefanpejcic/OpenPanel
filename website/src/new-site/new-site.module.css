@@ -624,6 +624,16 @@
 .secArt .secBlink { animation: secBlink 1s steps(1) infinite; }
 .secArt .secPulse { animation: secPulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .secArt .secSpin { animation: secSpin 0.9s linear infinite; transform-box: fill-box; transform-origin: center; }
+.secArt .secDraw { animation: secDraw 7s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes secDraw { 0% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
+.secArt .secFill { animation: secFill 6s ease-in-out infinite; }
+.secArt .secFillBar { animation: secFillBar 6s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+.secArt .secFillShow { animation: secFillShow 6s ease-in-out infinite; }
+.secArt .secFillEdge { animation: secFillEdge 6s ease-in-out infinite; }
+@keyframes secFill { 0%, 100% { transform: translateY(196px); } 55%, 85% { transform: translateY(0); } }
+@keyframes secFillBar { 0%, 100% { transform: scaleX(0.25); fill: var(--np-a1a1a1); } 48% { fill: var(--np-a1a1a1); } 55%, 85% { transform: scaleX(1); fill: #e5484d; } }
+@keyframes secFillShow { 0%, 50%, 92%, 100% { opacity: 0; } 56%, 85% { opacity: 1; } }
+@keyframes secFillEdge { 0%, 48%, 95%, 100% { stroke: var(--np-333); stroke-opacity: 1; } 55%, 85% { stroke: #e5484d; stroke-opacity: 0.7; } }
 @keyframes secDash { to { stroke-dashoffset: -24; } }
 @keyframes secScanX { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(516px); } }
 @keyframes secBlink { 50% { opacity: 0; } }
@@ -631,5 +641,5 @@
 @keyframes secSpin { to { transform: rotate(360deg); } }
 @keyframes secScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(189px); } }
 @media (prefers-reduced-motion: reduce) {
-    .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse, .secArt .secSpin { animation: none; }
+    .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse, .secArt .secSpin, .secArt .secDraw, .secArt .secFill, .secArt .secFillBar, .secArt .secFillShow, .secArt .secFillEdge { animation: none; }
 }

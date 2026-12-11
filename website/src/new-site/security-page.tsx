@@ -80,208 +80,442 @@ const Cross = ({ x, y }: { x: number; y: number }) => (
 /* one illustration per layer                                          */
 /* ------------------------------------------------------------------ */
 
-// 01: a brick wall with gates for the open ports; attacks stop at the wall, visitors go through the gates
+// 01: requests from all over the world head for the server. Visitors pass the firewall through the open ports,
+// attacks and IPs from the CrowdSec community blocklist stop at the wall. Hovering (or tapping) starts an attack:
+// many more requests, the counter races, and it calms down again when the pointer leaves.
+// World map: land from Natural Earth 1:110m (world-atlas), 84 x 30 dots, equirectangular, 76°N to 56°S.
+const WORLD = [
+    ".............##.....#........########........................#######................",
+    "....##########.###.##.#.##...#######..........####......#.#######################.##",
+    "#.###########################################..#..#.................................",
+    "...####.############....##.....#...........###.###############################..##..",
+    "...........###########..####................##.###########################....##....",
+    "............###########.#####............#.################################...#.....",
+    ".............##############..#...........#################################..........",
+    ".............#############..............###.#.###...#.###################..#........",
+    ".............###########................##......#####..##############..#............",
+    "..............##########................####......####################..............",
+    "................#####.#.................#############.################..............",
+    ".................##....................###########.###..##############..............",
+    ".................##..#................##################..####..###.................",
+    "...................##.................#############.##.....##...###...#.............",
+    "......................................##############........#.....#.................",
+    "........................####...........###############.................#............",
+    "........................######..............#########...............#...............",
+    ".......................########.............########.............#..#.#.#...........",
+    ".......................###########...........######...............#.......##........",
+    "........................##########...........######.........................#..#....",
+    "........................#########............######..#.................###.#........",
+    "..........................#######............#####..#.................######........",
+    "..........................######.............#####..#................########.......",
+    ".........................######...............####...................#########......",
+    ".........................#####................###....................###.#####......",
+    ".........................####..............................................##.......",
+    ".........................##.........................................................",
+    ".........................##......................................................#..",
+    "........................##..........................................................",
+    ".........................#..........................................................",
+];
+const MAP = { x: 16, y: 54, step: 5 };
+const geo = (lon: number, lat: number): [number, number] => [MAP.x + ((lon + 180) / 360) * 84 * MAP.step, MAP.y + ((76 - lat) / 132) * 30 * MAP.step];
+const WALL = 446;
+
 const FirewallArt = () => {
-    const gates: [number, string, boolean][] = [
-        [72, "22  SSH", true],
-        [122, "80, 443  Websites", true],
-        [172, "2083  OpenPanel", true],
-        [222, "3306  MySQL", false],
+    // where the requests come from, which open port they go for, and whether they get in
+    const reqs: [number, number, number, boolean][] = [
+        [-74, 40.7, 118, true], // New York
+        [-0.1, 51.5, 118, true], // London
+        [-46.6, -23.5, 158, true], // São Paulo
+        [20.5, 44.8, 198, true], // Belgrade, the admin over SSH
+        [151.2, -33.9, 118, true], // Sydney
+        // attacks go for the wall between the gates
+        [-99.1, 19.4, 216, false],
+        [37.6, 55.8, 138, false],
+        [116.4, 39.9, 178, false],
+        [106.8, -6.2, 216, false],
+        [77.2, 28.6, 138, false],
+    ];
+    const [motion, setMotion] = useState(false);
+    const [attack, setAttack] = useState(false);
+    const [blocked, setBlocked] = useState(1284);
+    useEffect(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        setMotion(true);
+    }, []);
+    useEffect(() => {
+        if (!motion) return;
+        const id = setInterval(() => setBlocked((n) => n + (attack ? 7 + Math.floor(Math.random() * 30) : 1)), attack ? 90 : 700);
+        return () => clearInterval(id);
+    }, [motion, attack]);
+    // a tap on a touch screen runs the attack for a few seconds
+    const tap = useRef<ReturnType<typeof setTimeout>>();
+    useEffect(() => () => clearTimeout(tap.current), []);
+    // the extra attackers during an attack
+    const swarm: [number, number][] = [
+        [126, 37], [139, 35], [121, 31], [100, 13], [72, 19], [44, 41], [30, 30], [3, 6], [-58, -34], [-70, -33],
+        [28, 50], [24, 44], [55, 25], [113, 23], [-43, -22], [36, -1], [31, 30], [69, 41], [90, 23], [104, 1],
+    ];
+    const gates: [number, string][] = [
+        [118, "80 · 443"],
+        [158, "2083"],
+        [198, "22 SSH"],
     ];
     return (
-        <ArtFrame label="Sentinel firewall: only the panel's ports are open, attacks are stopped at the wall">
+        <ArtFrame label="Server firewall: visitors from around the world reach the server through the open ports, attacks and IPs on the CrowdSec blocklist are stopped at the firewall">
+            <g
+                onMouseEnter={() => setAttack(true)}
+                onMouseLeave={() => setAttack(false)}
+                onClick={() => {
+                    setAttack(true);
+                    clearTimeout(tap.current);
+                    tap.current = setTimeout(() => setAttack(false), 3500);
+                }}
+            >
+            <rect width="600" height="320" fill="transparent" />
             <defs>
                 <pattern id="fw-bricks" width="24" height="20" patternUnits="userSpaceOnUse">
                     <rect width="24" height="20" fill={C.box} />
                     <path d="M0 0.5H24M0 10.5H24M12 0V10M0 10V20M24 10V20" stroke={C.line} />
                 </pattern>
             </defs>
-            <Txt x={30} y={30} c={C.dim} size={10}>INTERNET</Txt>
-            <Txt x={430} y={30} c={C.dim} size={10}>YOUR SERVER</Txt>
-            {/* the wall, with a gap for every open port */}
-            <rect x="282" y="44" width="48" height="262" rx="3" fill="url(#fw-bricks)" stroke={C.line} />
-            {gates
-                .filter(([, , open]) => open)
-                .map(([y]) => (
-                    <g key={y}>
-                        <rect x="281" y={y - 9} width="50" height="18" fill="var(--np-0a0a0a)" />
-                        <path d={`M282 ${y - 9}H330M282 ${y + 9}H330`} stroke={C.ok} strokeOpacity="0.5" />
+            <Txt x={16} y={30} c={C.dim} size={10}>
+                INTERNET
+            </Txt>
+            <Txt x={584} y={30} c={C.dim} size={10} anchor="end">
+                YOUR SERVER
+            </Txt>
+            {/* the world */}
+            {WORLD.map((row, r) =>
+                row.split("").map((ch, c) =>
+                    ch === "#" ? <circle key={`${r}-${c}`} cx={MAP.x + (c + 0.5) * MAP.step} cy={MAP.y + (r + 0.5) * MAP.step} r="1.5" fill={C.line} /> : null,
+                ),
+            )}
+            {/* requests flying to the server */}
+            {reqs.map(([lon, lat, gy, ok], i) => {
+                const [ox, oy] = geo(lon, lat);
+                const end = ok ? WALL : WALL - 12;
+                const d = `M${ox} ${oy} Q${(ox + end) / 2} ${Math.min(oy, gy) - 50} ${end} ${gy}`;
+                const c = ok ? C.ok : C.bad;
+                const dur = 2.2 + (i % 3) * 0.4;
+                return (
+                    <g key={i}>
+                        <path d={d} stroke={c} strokeOpacity="0.25" fill="none" strokeDasharray="2 4" />
+                        <circle cx={ox} cy={oy} r="3" fill={c} />
+                        <circle cx={ox} cy={oy} r="6" fill="none" stroke={c} strokeOpacity="0.5" className={s.secPulse} />
+                        {motion && (
+                            <circle r="2.5" fill={c}>
+                                <animateMotion dur={`${dur}s`} begin={`${(i * 0.37) % 2}s`} repeatCount="indefinite" path={d} />
+                            </circle>
+                        )}
                     </g>
-                ))}
-            {/* visitors through the open gates */}
-            {gates
-                .filter(([, , open]) => open)
-                .map(([y], i) => (
-                    <path key={y} className={s.secFlow} style={{ animationDelay: `${i * 0.4}s` }} d={`M40 ${y} H420`} stroke={C.ok} strokeWidth="2" strokeDasharray="4 8" fill="none" />
-                ))}
-            {gates.map(([y, label, open]) => (
-                <g key={label}>
-                    <circle cx="40" cy={y} r="4" fill={open ? C.ok : C.dim} />
-                    <Txt x={52} y={y - 8} c={open ? C.text : C.dim} size={10.5}>
-                        {label}
+                );
+            })}
+            {/* the attack: a swarm of fast requests, all stopped at the wall */}
+            {motion &&
+                attack &&
+                swarm.map(([lon, lat], i) => {
+                    const [ox, oy] = geo(lon, lat);
+                    const gy = [138, 178, 216][i % 3];
+                    const d = `M${ox} ${oy} Q${(ox + WALL) / 2} ${Math.min(oy, gy) - 40} ${WALL - 12} ${gy}`;
+                    return (
+                        <g key={`a${i}`}>
+                            <circle cx={ox} cy={oy} r="2.5" fill={C.bad} />
+                            <circle r="2" fill={C.bad}>
+                                <animateMotion dur={`${0.7 + (i % 4) * 0.15}s`} begin={`${(i * 0.13) % 0.8}s`} repeatCount="indefinite" path={d} />
+                            </circle>
+                        </g>
+                    );
+                })}
+            {/* the wall, with a gate for every open port; attacks stop in front of it */}
+            <rect x={WALL} y="44" width="22" height="196" rx="3" fill="url(#fw-bricks)" stroke={C.line} />
+            {gates.map(([y, port]) => (
+                <g key={port}>
+                    <rect x={WALL - 1} y={y - 7} width="24" height="14" fill="var(--np-0a0a0a)" />
+                    <path d={`M${WALL} ${y - 7}H${WALL + 22}M${WALL} ${y + 7}H${WALL + 22}`} stroke={C.ok} strokeOpacity="0.5" />
+                    <path className={s.secFlow} d={`M${WALL + 22} ${y} H528`} stroke={C.ok} strokeWidth="2" strokeDasharray="4 8" fill="none" />
+                    <Txt x={WALL + 25} y={y - 6} c={C.text} size={8.5}>
+                        {port}
                     </Txt>
-                    {!open && <Cross x={268} y={y} />}
                 </g>
             ))}
-            {/* attackers bounce off the wall */}
-            {[
-                [262, "185.220.101.4  ssh brute force"],
-                [292, "15,046 IPs on the CrowdSec list"],
-            ].map(([y, label], i) => (
-                <g key={i}>
-                    <path className={s.secHit} style={{ animationDelay: `${i * 0.7}s` }} d={`M40 ${y} H262`} stroke={C.bad} strokeWidth="2" strokeDasharray="4 8" fill="none" />
-                    <circle cx="40" cy={y as number} r="4" fill={C.bad} />
-                    <Txt x={52} y={(y as number) - 8} c={C.bad} size={10.5}>
-                        {label}
-                    </Txt>
-                    <Cross x={272} y={y as number} />
+            {[138, 178, 216].map((y) => (
+                <g key={y} className={attack ? s.secBlink : undefined}>
+                    <Cross x={WALL - 4} y={y} />
                 </g>
             ))}
             {/* the server behind the wall */}
-            <rect x="430" y="60" width="140" height="180" rx="10" fill={C.box} stroke={C.line} />
-            {[90, 130, 170].map((y) => (
+            <rect x="528" y="84" width="56" height="132" rx="10" fill={C.box} stroke={C.line} />
+            {[104, 138, 172].map((y) => (
                 <g key={y}>
-                    <rect x="448" y={y} width="104" height="26" rx="5" fill="none" stroke={C.line} />
-                    <circle cx="462" cy={y + 13} r="3" fill={C.ok} />
-                    <rect x="474" y={y + 10} width="60" height="6" rx="3" fill={C.soft} />
+                    <rect x="536" y={y} width="40" height="24" rx="5" fill="none" stroke={C.line} />
+                    <circle cx="546" cy={y + 12} r="3" fill={C.ok} />
+                    <rect x="554" y={y + 9} width="16" height="6" rx="3" fill={C.soft} />
                 </g>
             ))}
-            <Txt x={500} y={226} c={C.dim} size={10} anchor="middle">
-                Sentinel · active
+            {/* legend */}
+            <path d="M16 252H584" stroke={C.soft} />
+            <circle cx="22" cy="275" r="4" fill={C.ok} />
+            <Txt x={34} y={279} c={C.text} size={10.5}>
+                Visitors through the open ports
             </Txt>
+            <circle cx="22" cy="299" r="4" fill={C.bad} />
+            <Txt x={34} y={303} c={C.text} size={10.5}>
+                Attacks banned by Sentinel and CrowdSec
+            </Txt>
+            <Txt x={584} y={279} c={attack ? C.bad : C.strong} size={attack ? 18 : 16} anchor="end" w={600}>
+                {blocked.toLocaleString("en-US")}
+            </Txt>
+            <Txt x={584} y={303} c={attack ? C.bad : C.dim} size={9.5} anchor="end">
+                {attack ? "attackers banned · visitors still get in" : "blocked today · 15,046 IPs on the list"}
+            </Txt>
+            </g>
         </ArtFrame>
     );
 };
 
-// 02: visitors and crawlers on their way to a website; people and search engines pass, AI crawlers are slowed or stopped
+// 02: the website's bot report. The chart of the last hour stacks people, search engines and AI crawlers; the AI layer is
+// most of the traffic until the rules go on, then it drops while people and Google stay the same. The chart draws itself
+// from left to right on a loop; the table lists each bot with its rule and what it got.
+const BOT_N = 48;
+const BOT_RULE_AT = 27; // the point where the rules go on
+const botSeries = () => {
+    const wave = (i: number, a: number, b: number) => Math.sin(i * a + b) * 0.5 + Math.sin(i * a * 2.7 + b * 1.3) * 0.5;
+    const people = Array.from({ length: BOT_N }, (_, i) => 34 + wave(i, 0.35, 1) * 6);
+    const search = Array.from({ length: BOT_N }, (_, i) => 10 + wave(i, 0.5, 2) * 3);
+    const ai = Array.from({ length: BOT_N }, (_, i) => (i < BOT_RULE_AT ? 52 + wave(i, 0.6, 3) * 10 : i === BOT_RULE_AT ? 26 : 6 + wave(i, 0.7, 4) * 2));
+    return { people, search, ai };
+};
 const BotArt = () => {
-    const rows: [string, string, "ok" | "warn" | "bad", string][] = [
-        ["Visitor", "people", "ok", "Allowed"],
-        ["Googlebot", "search", "ok", "Never affected"],
-        ["ClaudeBot", "Anthropic", "warn", "Rate-limited"],
-        ["GPTBot", "OpenAI", "bad", "Blocked"],
-        ["Bytespider", "ByteDance", "bad", "Blocked"],
+    const { people, search, ai } = botSeries();
+    const X0 = 40,
+        X1 = 584,
+        Y0 = 168,
+        H = 118,
+        MAX = 112;
+    const px = (i: number) => X0 + (i / (BOT_N - 1)) * (X1 - X0);
+    const py = (v: number) => Y0 - (v / MAX) * H;
+    // a stacked area between two running totals
+    const area = (lo: number[], hi: number[]) =>
+        `M${px(0)} ${py(hi[0])} ` + hi.map((v, i) => `L${px(i)} ${py(v)}`).join(" ") + " " + lo.map((v, i) => `L${px(BOT_N - 1 - i)} ${py(lo[BOT_N - 1 - i])}`).join(" ") + " Z";
+    const zero = people.map(() => 0);
+    const s1 = people;
+    const s2 = people.map((v, i) => v + search[i]);
+    const s3 = s2.map((v, i) => v + ai[i]);
+    const xr = px(BOT_RULE_AT);
+    const rows: [string, string, "ok" | "warn" | "bad", string, string, string][] = [
+        // bot, who, tone, rule, requests last hour, response
+        ["GPTBot", "OpenAI", "bad", "Block", "4,212", "403"],
+        ["Bytespider", "ByteDance", "bad", "Block", "2,980", "403"],
+        ["ClaudeBot", "Anthropic", "warn", "Rate-limit", "1,104", "429"],
+        ["Googlebot", "search", "ok", "Never affected", "820", "200"],
     ];
     const col = { ok: C.ok, warn: "#f5a524", bad: C.bad };
+    const tint = { ok: "var(--np-0d2416)", warn: "#f5a5241f", bad: "#e5484d1f" };
     return (
-        <ArtFrame label="AI and bot control: visitors and search engines pass, AI crawlers are rate-limited or blocked per website">
-            <Txt x={30} y={30} c={C.dim} size={10}>
-                WHO IS ASKING
+        <ArtFrame label="AI and bot control: the bot report shows AI crawlers taking most of a website's traffic until they are blocked or rate-limited, while people and search engines are not affected">
+            <defs>
+                <clipPath id="bot-draw">
+                    <rect className={s.secDraw} x={X0} y="30" width={X1 - X0} height="150" />
+                </clipPath>
+            </defs>
+            <Txt x={16} y={28} c={C.dim} size={10}>
+                SHOP.EXAMPLE.COM · REQUESTS, LAST HOUR
             </Txt>
-            <Txt x={470} y={30} c={C.dim} size={10}>
-                EXAMPLE.COM
-            </Txt>
-            {/* the rule in the middle */}
-            <rect x="300" y="44" width="16" height="250" rx="8" fill={C.box} stroke={C.line} />
-            {rows.map(([name, who, t, verdict], i) => {
-                const y = 66 + i * 52;
-                const through = t !== "bad";
+            {/* grid */}
+            {[0, 0.5, 1].map((f) => (
+                <path key={f} d={`M${X0} ${Y0 - f * H} H${X1}`} stroke={C.soft} />
+            ))}
+            <g clipPath="url(#bot-draw)">
+                <path d={area(s2, s3)} fill={C.bad} opacity="0.55" />
+                <path d={area(s1, s2)} fill={C.ok} opacity="0.55" />
+                <path d={area(zero, s1)} fill={C.text} opacity="0.35" />
+                {/* the moment the rules go on */}
+                <path d={`M${xr} 44 V${Y0}`} stroke={C.strong} strokeDasharray="3 3" />
+                <rect x={xr + 6} y="42" width="196" height="20" rx="10" fill="var(--np-0a0a0a)" stroke={C.line} />
+                <Txt x={xr + 16} y={56} c={C.strong} size={9.5}>
+                    GPTBot blocked · ClaudeBot limited
+                </Txt>
+            </g>
+            {/* legend under the chart */}
+            {[
+                [C.text, "People"],
+                [C.ok, "Search engines"],
+                [C.bad, "AI crawlers"],
+            ].map(([c, name], i) => (
+                <g key={name}>
+                    <rect x={X0 + i * 130} y="178" width="10" height="10" rx="2" fill={c} opacity="0.7" />
+                    <Txt x={X0 + 16 + i * 130} y={187} c={C.text} size={10}>
+                        {name}
+                    </Txt>
+                </g>
+            ))}
+            {/* the bots and their rules */}
+            <path d="M16 202H584" stroke={C.soft} />
+            {rows.map(([bot, who, t, rule, n, code], i) => {
+                const y = 226 + i * 24;
                 return (
-                    <g key={name}>
-                        <rect x="30" y={y - 17} width="150" height="34" rx="17" fill={C.box} stroke={C.line} />
-                        {i === 0 ? (
-                            <g stroke={C.text} fill="none">
-                                <circle cx="50" cy={y - 4} r="4" />
-                                <path d={`M42 ${y + 9}a8 8 0 0 1 16 0`} />
-                            </g>
-                        ) : (
-                            <g stroke={C.text} fill="none">
-                                <rect x="42" y={y - 8} width="16" height="13" rx="3" />
-                                <path d={`M50 ${y - 8}v-4M46 ${y - 2}h.01M54 ${y - 2}h.01`} strokeLinecap="round" />
-                            </g>
-                        )}
-                        <Txt x={68} y={y - 1} c={C.strong} size={11.5}>
-                            {name}
+                    <g key={bot}>
+                        <Txt x={16} y={y} c={C.strong} size={11}>
+                            {bot}
                         </Txt>
-                        <Txt x={68} y={y + 11} c={C.dim} size={9.5}>
+                        <Txt x={112} y={y} c={C.dim} size={9.5}>
                             {who}
                         </Txt>
-                        <path
-                            className={t === "ok" ? s.secFlow : t === "warn" ? s.secFlowBad : s.secHit}
-                            d={`M180 ${y} H${through ? 452 : 292}`}
-                            stroke={col[t]}
-                            strokeWidth="2"
-                            strokeDasharray={t === "warn" ? "2 12" : "4 8"}
-                            fill="none"
-                        />
-                        {t === "bad" && <Cross x={300} y={y} />}
-                        <Txt x={through ? 340 : 330} y={y - 6} c={col[t]} size={10}>
-                            {verdict}
+                        <rect x="210" y={y - 13} width={rule.length * 6 + 18} height="18" rx="9" fill={tint[t]} />
+                        <Txt x={219} y={y} c={col[t]} size={9.5} w={600}>
+                            {rule}
+                        </Txt>
+                        <Txt x={500} y={y} c={C.text} size={10.5} anchor="end">
+                            {n}
+                        </Txt>
+                        <Txt x={584} y={y} c={col[t]} size={10.5} anchor="end" w={600}>
+                            {code}
                         </Txt>
                     </g>
                 );
             })}
-            {/* the website */}
-            <rect x="452" y="44" width="120" height="250" rx="10" fill={C.box} stroke={C.line} />
-            <path d="M452 66H572" stroke={C.line} />
-            {[460, 470, 480].map((x) => (
-                <circle key={x} cx={x + 4} cy="55" r="3" fill={C.soft} />
-            ))}
-            {[84, 104, 124, 144].map((y, i) => (
-                <rect key={y} x="468" y={y} width={[88, 70, 80, 56][i]} height="8" rx="4" fill={C.soft} />
-            ))}
-            <rect x="468" y="170" width="88" height="60" rx="6" fill="none" stroke={C.line} />
         </ArtFrame>
     );
 };
 
-// 03: requests run into the WAF; the attacks get a 403 at the shield, a normal request reaches the site
+// 03: the WAF inspects one request at a time: the scan runs over the request, then the part that matched an OWASP CRS rule
+// is marked and the request gets a 403, or it passes with a 200. Every decision goes to the top of the website's log.
+type WafReq = { lines: [string, string, string][]; rule?: string; name?: string };
+const WAF_REQS: WafReq[] = [
+    { lines: [["GET /products?id=42 HTTP/1.1", "", ""], ["Host: shop.example.com", "", ""], ["User-Agent: Mozilla/5.0 (Macintosh)", "", ""]] },
+    {
+        lines: [["GET /products?id=", "1' OR 1=1--", " HTTP/1.1"], ["Host: shop.example.com", "", ""], ["User-Agent: python-requests/2.31", "", ""]],
+        rule: "942100",
+        name: "SQL injection",
+    },
+    {
+        lines: [["POST /contact HTTP/1.1", "", ""], ["Host: shop.example.com", "", ""], ["message=Hi", "<script>alert(1)</script>", ""]],
+        rule: "941100",
+        name: "XSS",
+    },
+    { lines: [["GET /cart HTTP/1.1", "", ""], ["Host: shop.example.com", "", ""], ["Cookie: session=8f3a…", "", ""]] },
+    {
+        lines: [["GET /static/", "../../etc/passwd", " HTTP/1.1"], ["Host: shop.example.com", "", ""], ["User-Agent: curl/8.4.0", "", ""]],
+        rule: "930100",
+        name: "Path traversal",
+    },
+];
+const WAF_TICKS = 9; // 0 arrives, 1-3 inspected, 4 verdict, 5-8 rests
+const CH = 6.6; // width of one character at 11px monospace
+
 const WafArt = () => {
-    const reqs: [string, string, boolean][] = [
-        ["GET /?id=1' OR 1=1--", "SQL injection", false],
-        ["POST /contact <script>", "XSS", false],
-        ["GET /../../etc/passwd", "Path traversal", false],
-        ["GET /wp-admin/", "", true],
-    ];
+    const WARN = "#f5a524";
+    const [step, setStep] = useState({ r: 1, t: 6 });
+    const [log, setLog] = useState<[string, string, string][]>([
+        ["14:02:09", "GET /wp-login.php", "200"],
+        ["14:02:07", "GET /?s=<svg onload=…", "941100"],
+        ["14:02:04", "GET /products?id=7", "200"],
+        ["14:02:01", "GET /.env", "930130"],
+    ]);
+    useEffect(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const id = setInterval(() => setStep(({ r, t }) => (t + 1 >= WAF_TICKS ? { r: (r + 1) % WAF_REQS.length, t: 0 } : { r, t: t + 1 })), 480);
+        return () => clearInterval(id);
+    }, []);
+    const req = WAF_REQS[step.r];
+    const t = step.t;
+    const done = t >= 4;
+    const bad = !!req.rule;
+    // the decision goes into the log once
+    useEffect(() => {
+        if (t !== 4) return;
+        const first = req.lines[0];
+        const path = (first[0] + first[1]).replace(/ HTTP\/1\.1$/, "");
+        setLog((l) => [[`14:02:${String(10 + step.r * 3).padStart(2, "0")}`, path, req.rule ?? "200"] as [string, string, string], ...l].slice(0, 4));
+    }, [t, req, step.r]);
+    const c = !done ? WARN : bad ? C.bad : C.ok;
     return (
-        <ArtFrame label="Web application firewall: SQL injection, XSS and path traversal are blocked with 403, normal requests pass">
-            <Txt x={30} y={30} c={C.dim} size={10}>
-                REQUESTS
+        <ArtFrame label="Web application firewall: each request is inspected with the OWASP Core Rule Set, SQL injection, XSS and path traversal get a 403, normal requests pass with 200">
+            <Txt x={16} y={28} c={C.dim} size={10}>
+                REQUEST
             </Txt>
-            {/* the shield */}
-            <path d="M372 50 L430 70 V150 C430 205 400 240 372 258 C344 240 314 205 314 150 V70 Z" fill={C.box} stroke={C.line} strokeWidth="1.5" />
-            <path d="M352 150 l14 14 l26 -30" stroke={C.ok} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <Txt x={372} y={284} c={C.text} size={10.5} anchor="middle">
-                CorazaWAF · OWASP CRS
+            <Txt x={584} y={28} c={C.dim} size={10} anchor="end">
+                CORAZAWAF · OWASP CRS
             </Txt>
-            {reqs.map(([req, kind, ok], i) => {
-                const y = 70 + i * 52;
-                return (
-                    <g key={req}>
-                        <Txt x={30} y={y - 8} c={ok ? C.strong : C.text} size={11}>
-                            {req}
+            {/* the request being inspected */}
+            <g key={step.r} style={{ opacity: t === 0 ? 0 : 1, transform: `translateY(${t === 0 ? 8 : 0}px)`, transition: "opacity .35s, transform .35s" }}>
+                <rect x="16" y="40" width="568" height="128" rx="10" fill={C.box} stroke={done ? c : C.line} strokeOpacity={done ? 0.7 : 1} />
+                {req.lines.map(([pre, hit, post], i) => {
+                    const y = 70 + i * 22;
+                    return (
+                        <g key={i}>
+                            {hit && done && <rect x={32 + pre.length * CH - 2} y={y - 13} width={hit.length * CH + 4} height="18" rx="3" fill="#e5484d2e" />}
+                            <text x={32} y={y} fontSize={11} fill={i ? C.text : C.strong}>
+                                {pre}
+                                <tspan fill={hit && done ? C.bad : undefined} fontWeight={hit && done ? 700 : undefined}>
+                                    {hit}
+                                </tspan>
+                                {post}
+                            </text>
+                        </g>
+                    );
+                })}
+                {/* the scan running over the request */}
+                {t >= 1 && t <= 3 && (
+                    <g style={{ transform: `translateX(${(t - 1) * 250}px)`, transition: "transform .48s linear" }}>
+                        <rect x="24" y="48" width="40" height="88" fill={WARN} opacity="0.08" />
+                        <path d="M64 48V136" stroke={WARN} strokeOpacity="0.7" />
+                    </g>
+                )}
+                <path d="M32 140H568" stroke={C.soft} />
+                {!done ? (
+                    <g>
+                        <path className={s.secSpin} d="M38 150 a5 5 0 1 1 -5 5" stroke={WARN} strokeWidth="2" fill="none" strokeLinecap="round" />
+                        <Txt x={50} y={159} c={WARN} size={10}>
+                            {t === 0 ? "incoming…" : "checking against the OWASP Core Rule Set…"}
                         </Txt>
-                        {kind && (
-                            <Txt x={30} y={y + 18} c={C.bad} size={9.5}>
-                                {kind}
-                            </Txt>
-                        )}
-                        <path className={ok ? s.secFlow : s.secHit} d={`M30 ${y} H${ok ? 520 : 312}`} stroke={ok ? C.ok : C.bad} strokeWidth="2" strokeDasharray="4 8" fill="none" />
-                        {!ok && (
-                            <g>
-                                <rect x="270" y={y - 10} width="34" height="20" rx="10" fill="var(--np-0a0a0a)" />
-                                <rect x="270" y={y - 10} width="34" height="20" rx="10" fill="#e5484d1f" />
-                                <Txt x={287} y={y + 4} c={C.bad} size={10.5} anchor="middle" w={600}>
-                                    403
-                                </Txt>
-                            </g>
-                        )}
+                    </g>
+                ) : (
+                    <Txt x={32} y={159} c={bad ? C.bad : C.dim} size={10}>
+                        {bad ? `Rule ${req.rule} · ${req.name} detected` : "No rule matched"}
+                    </Txt>
+                )}
+                {done && (
+                    <g>
+                        <rect x={bad ? 474 : 504} y="146" width={bad ? 96 : 66} height="20" rx="10" fill={bad ? "#e5484d1f" : "var(--np-0d2416)"} />
+                        <Txt x={bad ? 522 : 537} y={160} c={bad ? C.bad : C.ok} size={10.5} anchor="middle" w={600}>
+                            {bad ? "403 Forbidden" : "200 OK"}
+                        </Txt>
+                    </g>
+                )}
+            </g>
+            {/* the website's log of decisions, newest on top */}
+            <Txt x={16} y={194} c={C.dim} size={10}>
+                SHOP.EXAMPLE.COM · LAST REQUESTS
+            </Txt>
+            {log.map(([time, path, res], i) => {
+                const ok = res === "200";
+                const y = 218 + i * 24;
+                return (
+                    <g key={time + path} style={{ opacity: 1 - i * 0.18 }}>
+                        <Txt x={16} y={y} c={C.dim} size={10}>
+                            {time}
+                        </Txt>
+                        <rect x="84" y={y - 12} width="40" height="17" rx="8.5" fill={ok ? "var(--np-0d2416)" : "#e5484d1f"} />
+                        <Txt x={104} y={y} c={ok ? C.ok : C.bad} size={9.5} anchor="middle" w={600}>
+                            {ok ? "200" : "403"}
+                        </Txt>
+                        <Txt x={136} y={y} c={C.text} size={10.5}>
+                            {path.length > 40 ? path.slice(0, 39) + "…" : path}
+                        </Txt>
+                        <Txt x={584} y={y} c={ok ? C.dim : C.bad} size={10} anchor="end">
+                            {ok ? "passed" : `rule ${res}`}
+                        </Txt>
                     </g>
                 );
             })}
-            {/* the website the clean request reaches */}
-            <rect x="520" y="200" width="56" height="64" rx="8" fill={C.box} stroke={C.line} />
-            <rect x="530" y="214" width="36" height="6" rx="3" fill={C.soft} />
-            <rect x="530" y="228" width="26" height="6" rx="3" fill={C.soft} />
-            <rect x="480" y="214" width="34" height="20" rx="10" fill="var(--np-0d2416)" />
-            <Txt x={497} y={228} c={C.ok} size={10.5} anchor="middle" w={600}>
-                200
-            </Txt>
         </ArtFrame>
     );
 };
 
-// 05: three accounts in their own containers; john can't reach anna's database, and shop under load is held at its own limit
+
+// 05: three accounts in their own containers; john can't reach anna's database, and shop under load fills up its own
+// container to the top and stops there, while john and anna don't notice. Reduced motion shows shop full.
 const IsolationArt = () => {
     const users: [string, string[]][] = [
         ["john", ["nginx", "php 8.3", "mariadb"]],
@@ -290,6 +524,11 @@ const IsolationArt = () => {
     ];
     return (
         <ArtFrame label="Isolation and limits: every account runs its own services in its own containers, and an account under load is held at its own limits">
+            <defs>
+                <clipPath id="iso-shop">
+                    <rect x="404" y="40" width="156" height="226" rx="10" />
+                </clipPath>
+            </defs>
             <rect x="16" y="16" width="568" height="288" rx="12" fill="none" stroke={C.line} strokeDasharray="3 5" />
             <Txt x={300} y={292} c={C.dim} size={10} anchor="middle">
                 ONE SERVER · ROOTLESS PODMAN PER ACCOUNT
@@ -298,7 +537,13 @@ const IsolationArt = () => {
                 const x = 40 + i * 182;
                 return (
                     <g key={u}>
-                        <rect x={x} y="40" width="156" height="226" rx="10" fill={C.box} stroke={i === 2 ? C.bad : C.line} strokeOpacity={i === 2 ? 0.6 : 1} />
+                        <rect x={x} y="40" width="156" height="226" rx="10" fill={C.box} stroke={i === 2 ? C.bad : C.line} strokeOpacity={i === 2 ? 0.7 : 1} className={i === 2 ? s.secFillEdge : undefined} />
+                        {i === 2 && (
+                            <g clipPath="url(#iso-shop)">
+                                <rect className={s.secFill} x={x} y="40" width="156" height="226" fill="#e5484d" opacity="0.14" />
+                                <path className={s.secFill} d={`M${x} 40 H${x + 156}`} stroke={C.bad} strokeOpacity="0.6" strokeWidth="1.5" />
+                            </g>
+                        )}
                         <circle cx={x + 20} cy="62" r="7" fill="none" stroke={C.text} />
                         <Txt x={x + 34} y={66} c={C.strong} size={12}>
                             {u}
@@ -315,14 +560,16 @@ const IsolationArt = () => {
                             </g>
                         ))}
                         <rect x={x + 14} y="228" width="128" height="5" rx="2.5" fill={C.soft} />
-                        <rect x={x + 14} y="228" width={[70, 40, 128][i]} height="5" rx="2.5" fill={i === 2 ? C.bad : C.text} className={i === 2 ? s.secPulse : undefined} />
+                        <rect x={x + 14} y="228" width={[70, 40, 128][i]} height="5" rx="2.5" fill={i === 2 ? C.bad : C.text} className={i === 2 ? s.secFillBar : undefined} />
                         <Txt x={x + 14} y={250} c={C.dim} size={9.5}>
                             {["2 CPU · 4 GB", "1 CPU · 2 GB", "4 CPU · 8 GB"][i]}
                         </Txt>
                         {i === 2 && (
-                            <Txt x={x + 142} y={221} c={C.bad} size={9.5} anchor="end">
-                                at its limit
-                            </Txt>
+                            <g className={s.secFillShow}>
+                                <Txt x={x + 142} y={221} c={C.bad} size={9.5} anchor="end">
+                                    at its limit
+                                </Txt>
+                            </g>
                         )}
                     </g>
                 );

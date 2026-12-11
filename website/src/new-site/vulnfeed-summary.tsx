@@ -17,7 +17,7 @@ const DOTS: [DotKind, string, string][] = [
     ["affects", "bg-[#e5484d]", "Affects a default version, open"],
     ["check", "bg-[#f5a524]", "Version to check"],
     ["fixed", "bg-[color:var(--np-3ecf72)]", "Fixed"],
-    ["notaffected", "bg-[color:var(--np-444)]", "Not affected: our version is outside the range, or the code is not reachable"],
+    ["notaffected", "bg-[color:var(--np-444)]", "Not affected"],
 ];
 
 // every CVE the feed has matched against what OpenPanel uses, one dot each, coloured by what it means for us;
@@ -93,7 +93,7 @@ export const CveDots = ({ counts, since, feed = "", items }: { counts: Record<Do
             </div>
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] text-[color:var(--np-8a8a8a)]">
                 {DOTS.map(([k, cls, label]) => (
-                    <a key={k} href={`${feed}#findings-${k}`} className="flex items-center gap-2 !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                    <a key={k} href={`${feed}#findings-${k}`} title={k === "notaffected" ? "Our version is outside the range, or the code is not reachable" : undefined} className="flex items-center gap-2 !text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
                         <span className={clsx("h-2.5 w-2.5 shrink-0 rounded-full", cls)} />
                         <span className="underline decoration-[color:var(--np-333)] underline-offset-2">
                             {label} ({counts[k] || 0})
