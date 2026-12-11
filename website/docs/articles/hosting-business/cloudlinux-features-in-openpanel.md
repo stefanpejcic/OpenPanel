@@ -1,9 +1,9 @@
 ---
-sidebar_label: "CloudLinux Features in OpenPanel"
+sidebar_label: "CloudLinux vs OpenPanel: Features Mapped 1:1"
 description: "How OpenPanel covers what hosting providers use CloudLinux for: LVE limits for CPU, memory, processes and IO, inodes, CageFS isolation, PHP Selector, patched old PHP versions, MySQL Governor and Imunify. What works differently, and what has no equivalent."
 ---
 
-# CloudLinux Features in OpenPanel
+# CloudLinux vs OpenPanel: Every Feature Mapped 1:1
 
 On cPanel and Plesk servers, CloudLinux is the layer that keeps one account from slowing down or reaching the others: LVE limits, CageFS, PHP Selector, MySQL Governor. OpenPanel doesn't need CloudLinux, because every user already runs in their own rootless Podman environment with their own limits. It runs on the operating systems it supports, without an extra license per server.
 
@@ -34,6 +34,7 @@ No, and there are no plans to. Everything CloudLinux adds to a cPanel or Plesk s
 | **PHP Selector** | ✅ PHP version per domain | PHP 5.6 to 8.6, extensions and php.ini per user |
 | **alt-php (patched old PHP)** | ✅ Our PHP 5.6–8.1 images | Security fixes backported into end-of-life versions |
 | **MySQL Governor** | ✅ The user's own MySQL or MariaDB container | Its own CPU and memory limits inside the user's limits |
+| **LVE Manager statistics** | ✅ Resource Usage page | CPU, memory, processes and bandwidth against the plan's limits, with 30 days of history |
 | **Imunify360 / ImunifyAV** | ✅ Firewall, CrowdSec, WAF, real-time malware scanner | ImunifyAV can be installed as well |
 
 ---
@@ -69,6 +70,10 @@ CloudLinux can cap an account's disk throughput (KB/s) and IOPS. OpenPanel sets 
 ### Inodes and disk space
 
 The plan's **disk** and **inodes** limits are set as disk quotas on the user's files. When the filesystem supports project quotas, the limit also counts the files the user's containers create. Users can see what uses their inodes on the Inodes Explorer page (Enterprise).
+
+### Usage statistics
+
+Like the LVE Manager statistics, the [Resource Usage](/docs/panel/statistics/resource_usage/) page in OpenPanel shows each user their CPU, memory, processes and bandwidth against their plan's limits, with a chart of the last 30 days and a warning on the samples where memory or CPU was at 85% of the limit or bandwidth at 90%. It's included in every edition.
 
 ### Bandwidth
 
@@ -109,8 +114,7 @@ If you prefer Imunify's scanner, ImunifyAV can still be installed, see [Setting 
 
 ---
 
-## What has no equivalent
+## What works differently
 
 - **Hard IO and IOPS caps**: OpenPanel uses a proportional IO weight, see [IO](#io).
 - **Entry processes limit**: there's no limit on concurrent requests by itself, see [Entry processes](#entry-processes-ep).
-- **LVE Manager statistics with history per limit**: users see their current CPU, memory and processes per container on the [Containers](/docs/panel/containers/containers/) page.
