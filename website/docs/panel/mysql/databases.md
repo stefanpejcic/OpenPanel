@@ -11,7 +11,7 @@ MySQL databases are used to store and manage your website's data, such as conten
 
 On the Databases page, you can view and manage your MySQL databases.
 
-The page provides a table containing your Databases, along with options related to them. By default, internal/system databases are hidden, enable **Show system databases** to display them. Sizes are not loaded by default either; enable **Show database sizes** to fetch and display each database's size, and pick the unit (B, KB, MB, or GB) from the dropdown next to it.
+The top of the page shows the total number of databases and the server's **Version** and **Uptime**. The table lists your databases with the **Assigned users** of each (click **Manage privileges** to change them), along with options related to them. By default, internal/system databases are hidden, enable **Show system databases** to display them. Sizes are not loaded by default either; enable **Show database sizes** to fetch and display each database's size, and pick the unit (B, KB, MB, or GB) from the dropdown next to it.
 
 ![Databases table with Show database sizes enabled and the size unit dropdown set to MB](/img/openpanel-screenshots/mysql/databases-sizes.png#gh-light-mode-only)
 ![Databases table with Show database sizes enabled and the size unit dropdown set to MB](/img/openpanel-screenshots/mysql/databases-sizes_dark.png#gh-dark-mode-only)
@@ -38,7 +38,7 @@ Never use `127.0.0.1`. More examples: [Connecting to MySQL from applications](/d
 
 ## Create a MySQL Database
 
-To create a new MySQL database, click on the "New Database" button and fill in the name of the new database:
+To create a new MySQL database, click on the **New database** button and fill in the name of the new database, or click **Generate** for a random one. The page also shows the server and port to connect to, and how many databases your plan allows:
 
 ![Create Database form with the database name field and the Create Database button](/img/openpanel-screenshots/mysql/new_db-form.png#gh-light-mode-only)
 ![Create Database form with the database name field and the Create Database button](/img/openpanel-screenshots/mysql/new_db-form_dark.png#gh-dark-mode-only)

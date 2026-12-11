@@ -4,7 +4,7 @@ sidebar_position: 4
 
 # MySQL Users
 
-This section lists all your MySQL users and offers options to reset a user's password or delete a user.
+This section lists all your MySQL users with the **Databases and privileges** of each, and offers options to edit privileges, reset a user's password or delete a user.
 
 ![MySQL Users page listing database users with Change Password and Delete buttons](/img/openpanel-screenshots/mysql/users-list.png#gh-light-mode-only)
 ![MySQL Users page listing database users with Change Password and Delete buttons](/img/openpanel-screenshots/mysql/users-list_dark.png#gh-dark-mode-only)
@@ -20,28 +20,28 @@ Available options on the Users page are:
 - **Delete a user**
 
 :::info
-The **Create user**, **Assign user to database**, and **Remove user from database** buttons are disabled while the database service is not running.
+The **Create user**, **Assign user** and **Remove user** buttons are disabled while the database service is not running.
 :::
 
 ## Create a New Database User
 
 MySQL users are essential for controlling who can access and interact with your databases, ensuring data security and controlled access to your website's information. 
 
-To create a new database user, click on the "Create User" button and fill in the name and password for the new user.
+To create a new database user, click on the **Create user** button and fill in the name and password for the new user.
 
 ![Create MySQL User form with username and password fields and a password strength bar](/img/openpanel-screenshots/mysql/new_user-form.png#gh-light-mode-only)
 ![Create MySQL User form with username and password fields and a password strength bar](/img/openpanel-screenshots/mysql/new_user-form_dark.png#gh-dark-mode-only)
 
 ## Assign a User to a Database
 
-For a MySQL user to be allowed to connect to a database, they need to be added (assigned) to that database. To assign a user to a specific database, click on the "Assign User to Database" button, select a username and database, and choose which privileges to grant.
+For a MySQL user to be allowed to connect to a database, they need to be added (assigned) to that database. To assign a user to a specific database, click on the **Assign user** button (or **Edit privileges** next to a database in the user's row), select a username and database, and choose which privileges to grant.
 
 ![Assign User to Database form with user and database dropdowns and a grid of privilege checkboxes](/img/openpanel-screenshots/mysql/assign-form.png#gh-light-mode-only)
 ![Assign User to Database form with user and database dropdowns and a grid of privilege checkboxes](/img/openpanel-screenshots/mysql/assign-form_dark.png#gh-dark-mode-only)
 
 ## Remove a User from a Database
 
-To remove a user from a database, simply click on the "Remove User from Database" button, and on that page select a username and database to revoke access from.
+To remove a user from a database, simply click on the **Remove user** button, and on that page select a username and database to revoke access from.
 
 ![Remove User from Database form with user and database dropdowns](/img/openpanel-screenshots/mysql/remove-form.png#gh-light-mode-only)
 ![Remove User from Database form with user and database dropdowns](/img/openpanel-screenshots/mysql/remove-form_dark.png#gh-dark-mode-only)
@@ -50,7 +50,7 @@ Removing a user will immediately remove all permissions for that user to the dat
 
 ## Change User Password
 
-If you need to change a user's password, simply click on the "Change Password" button next to that user. On that page, enter the new password (or generate a random one), then click the "Change Password" button to save it.
+If you need to change a user's password, simply click on the **Change password** button next to that user. On that page, enter the new password (or click **Generate password**), then click the **Change password** button to save it.
 
 ![Change User Password form with the username prefilled and a new password field](/img/openpanel-screenshots/mysql/password-form.png#gh-light-mode-only)
 ![Change User Password form with the username prefilled and a new password field](/img/openpanel-screenshots/mysql/password-form_dark.png#gh-dark-mode-only)

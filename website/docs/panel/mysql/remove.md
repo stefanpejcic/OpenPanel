@@ -8,7 +8,7 @@ Remove a MySQL user from an existing database to revoke their permissions and pr
 
 This step is essential for managing access control and ensuring that only authorized users can interact with sensitive or production data.
 
-To remove user access from a database, navigate to **OpenPanel > MySQL > Users > Remove user**:
+To remove user access from a database, navigate to **MySQL > Users > Remove user**:
 
 1. **Select a user**  
    Choose the MySQL user whose access you want to revoke.
@@ -16,7 +16,7 @@ To remove user access from a database, navigate to **OpenPanel > MySQL > Users >
 2. **Select a database**  
    Choose the database from which the user should be removed.
 
-3. **Click 'Remove User from Database'**  
+3. **Click Remove user from database**  
    After selecting both the user and the database, click the **Remove user from database** button.  
    The user will immediately lose **all privileges** on the selected database.
 

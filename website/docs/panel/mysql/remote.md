@@ -24,12 +24,18 @@ If you're unsure about the security implications or need assistance, consult wit
 
 Remote MySQL access is disabled by default.
 
-To enable remote access to your databases, click on the "Enable Remote Database Access" button in the "MySQL > Remote Access" page.
+To enable remote access to your databases, go to **MySQL > Remote access** and click **Click to enable** under **Status**.
 
 Once enabled, the page shows two sets of connection details:
 
-- **Remote** - the server IP and port to use when connecting **from a remote server** over the internet.
-- **Local** - the internal hostname and default port (`3306`) to use when connecting **from a local server** inside the same account.
+- **Remote** - the server IP and port to use when connecting from another server over the internet.
+- **Local** - the internal hostname and default port (`3306`) to use when connecting from a site or app on this server.
+
+### Per-user access
+
+The **Per-user access** section controls which hosts each MySQL user is allowed to connect from. Click **Edit** next to a user to change its **Allowed from** host, or **Delete** to remove that access.
+
+To allow a user from a new host, click **Add access**, enter the **Username** (an existing user, or a new one that gets your account's prefix), the **Allowed host** (an IP address such as `192.168.1.10`, `localhost`, or `%` for any host) and a **Password** of at least 8 characters, then click **Grant access**. If the username already exists, the new host inherits its existing database privileges.
 
 ![Remote and Local connection details with the server address and port for each](/img/openpanel-screenshots/mysql/remote-connection.png#gh-light-mode-only)
 ![Remote and Local connection details with the server address and port for each](/img/openpanel-screenshots/mysql/remote-connection_dark.png#gh-dark-mode-only)
