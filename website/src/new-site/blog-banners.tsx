@@ -50,7 +50,7 @@ const anim = "motion-reduce:!transition-none motion-reduce:!delay-0";
 
 // per-account pricing climbs with every account, OpenPanel stays flat:
 // the bars grow one by one, then the flat €14.95 line draws across
-const PriceArt = ({ play }: { play: boolean }) => {
+export const PriceArt = ({ play }: { play: boolean }) => {
     const bars = [16, 26, 38, 52, 68, 86];
     const lineAt = bars.length * 140 + 200;
     return (
@@ -80,7 +80,10 @@ const PriceArt = ({ play }: { play: boolean }) => {
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
                 <MiniChip>Per-account panels</MiniChip>
-                <MiniChip strong>OpenPanel</MiniChip>
+                <MiniChip strong>
+                    <Logo size={10} className="mr-1.5" />
+                    OpenPanel
+                </MiniChip>
             </div>
         </div>
     );

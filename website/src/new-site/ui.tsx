@@ -420,6 +420,16 @@ export const NI = {
 const dashRate = (el: HTMLElement, rate: number) =>
     el.querySelector(".np-nav-dash rect")?.getAnimations().forEach((a) => (a.playbackRate = rate));
 
+// brand color of each panel we compare to (sampled from their logos), a left edge on hover in the menu and on the homepage
+export const PANEL_COLORS: Record<string, string> = {
+    "/cpanel-alternative/": "#ff6c2c",
+    "/plesk-alternative/": "#53bce6",
+    "/directadmin-alternative/": "#30b0e0",
+    "/cyberpanel-alternative/": "#f05a1e",
+    "/enhance-alternative/": "#00b4d8",
+};
+export const panelEdge = (to: string): React.CSSProperties | undefined => (PANEL_COLORS[to] ? ({ "--pc": PANEL_COLORS[to] } as React.CSSProperties) : undefined);
+
 // icon value that draws the OpenPanel logo instead of a path from NI
 const NAV_LOGO = "openpanel-logo";
 
@@ -697,7 +707,7 @@ const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close:
                                     <span aria-hidden="true" className="text-[color:var(--np-8a8a8a)] transition-transform group-hover:translate-x-0.5">&rarr;</span>
                                 </Link>
                             );
-                            const groups = [...new Set(item.items.map((it) => it.group).filter(Boolean))] as string[];
+                            const groups = Array.from(new Set(item.items.map((it) => it.group).filter(Boolean))) as string[];
                             // a group marked stack shares the column of the group before it
                             const columns: string[][] = [];
                             for (const g of groups) {
@@ -758,7 +768,17 @@ const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close:
                                         )}
                                         <div className={g.cols === 2 ? "grid grid-cols-2 gap-x-4 gap-y-2.5" : "flex flex-col gap-2.5"}>
                                             {g.links.map((l) => (
-                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => close()} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
+                                                <Link
+                                                    key={l.to}
+                                                    to={l.to}
+                                                    {...ext(l.to)}
+                                                    onClick={() => close()}
+                                                    style={panelEdge(l.to)}
+                                                    className={clsx(
+                                                        "text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]",
+                                                        PANEL_COLORS[l.to] && "-ml-2.5 pl-2.5 transition-shadow hover:shadow-[inset_2px_0_0_var(--pc)]",
+                                                    )}
+                                                >
                                                     {l.label}
                                                     <ExtArrow to={l.to} />
                                                 </Link>
@@ -1644,7 +1664,7 @@ export const FeatureAccordion = ({
                                                         style={{ animationDuration: `${interval}ms` }}
                                                     />
                                                 ))}
-                                            <span className={clsx("block text-[17px] transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
+                                            <span role="heading" aria-level={3} className={clsx("block text-[17px] transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
                                                 {it.title}
                                                 <NavBadge text={it.badge} />
                                             </span>

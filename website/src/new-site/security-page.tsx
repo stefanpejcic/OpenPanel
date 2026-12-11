@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
 import { VulnfeedDots } from "./vulnfeed-summary";
 import s from "./new-site.module.css";
+import { layerMeta } from "./security-layers";
 
 // /security: the layers of protection that come with OpenPanel, in the order a request meets them.
 // Editions follow openpanel-configuration/openadmin/config/features.json ("type").
@@ -1073,70 +1074,64 @@ const AuditArt = () => (
 const LAYERS: Layer[] = [
     {
         id: "firewall",
-        short: "Server firewall",
+        ...layerMeta("firewall"),
         title: "A firewall in front of the whole server",
         text: "Sentinel, a fork of ConfigServer Security & Firewall (CSF), is preinstalled and managed from OpenAdmin. Only the ports the panel and your users need are open, everything else is closed. CrowdSec can be installed with one click from OpenAdmin: it then reads the SSH and website access logs, bans IPs that attack the server, and blocks around 15,000 IPs already known for attacking other servers.",
         points: ["Open and close ports, block or allow IPs and ranges", "Optional CrowdSec, installed with one click from OpenAdmin", "Community blocklist, with your CSF allow list never banned"],
-        edition: "both",
         docs: { label: "Firewall docs", to: "/docs/admin/security/firewall/" },
         Art: FirewallArt,
     },
     {
         id: "bots",
-        short: "AI & bot control",
+        ...layerMeta("bots"),
         title: "Decide what AI crawlers can do",
         text: "Allow, rate-limit or block known AI crawlers on each website, and see which bots, networks and URLs hit it. Visitors and search engines like Googlebot and Bingbot are never affected.",
         points: ["GPTBot, ClaudeBot, PerplexityBot, Bytespider and more", "Allow, rate-limit (HTTP 429) or block (HTTP 403)", "Report of top bots for the last hour, day or week"],
-        edition: "enterprise",
         docs: { label: "AI & bot control docs", to: "/docs/panel/security/bot-control/" },
         Art: BotArt,
     },
     {
         id: "waf",
-        short: "Web application firewall",
+        ...layerMeta("waf"),
         title: "Attacks stopped at the door",
         text: "CorazaWAF with the OWASP Core Rule Set checks every request to your users' websites and blocks SQL injection, cross-site scripting and malicious bots. Users can switch it off per domain or turn off a single rule.",
         points: ["OWASP Core Rule Set, turned on from OpenAdmin", "Protection level and app profiles per domain", "Blocked requests listed for every website"],
-        edition: "enterprise",
         docs: { label: "WAF docs", to: "/docs/panel/security/waf/" },
         Art: WafArt,
     },
     {
         id: "images",
-        short: "Trusted images",
+        ...layerMeta("images"),
         title: "Know what every container runs",
         text: "Web servers and databases run on official images by default. PHP runs on our own openpanel/php-fpm images, rebuilt every night with the latest PHP patch release and Debian security updates, and scanned with Trivy. OpenAdmin scans every image on the server for high and critical CVEs, including any image you add yourself.",
         points: ["Official images by default, add any image you trust", "PHP 5.6 to 8.6 images rebuilt every night", "Trivy scan with fixable CVEs first, update in one click"],
-        edition: "both",
         docs: { label: "Podman images docs", to: "/docs/admin/services/podman/" },
         more: { label: "Today's scan of every image", to: "/security/vulnerabilities/#images" },
         Art: ImagesArt,
     },
     {
         id: "isolation",
-        short: "Isolation & limits",
+        ...layerMeta("isolation"),
         title: "Every account walled off, with its own limits",
         text: "Each user's web server, PHP, database and cache run in their own rootless containers, with their own limits for CPU, memory, disk, inodes, processes and port speed. A hacked or overloaded site can't see other users' files and can't use up their share of the server.",
         points: ["Own web server, PHP versions and database per user", "Limits per hosting plan and per service", "OpenAdmin and OpenPanel run separately from user websites"],
-        edition: "both",
         docs: { label: "How isolation works", to: "/features/containers/" },
         more: { label: "Hosting plans docs", to: "/docs/admin/plans/hosting_plans/" },
         Art: IsolationArt,
     },
     {
         id: "malware",
-        short: "Real-time malware scanning",
+        ...layerMeta("malware"),
         title: "Malware caught within seconds",
         text: "Real-time scanning watches every account's files and scans a file a few seconds after it's uploaded or changed, whether it came through PHP, FTP, the file manager or SSH. Malware goes straight to the account's quarantine, with scheduled scans on top.",
         points: ["ImunifyAV, ClamAV or Linux Malware Detect", "Detected files moved to quarantine, the user is notified", "Restore, mark as safe or delete from the quarantine page"],
-        edition: "both",
         note: "Real-time scanning and ImunifyAV in both editions, the ClamAV Malware Scanner in OpenPanel is Enterprise.",
         docs: { label: "Real-time scanning docs", to: "/docs/opencli/malware-realtime/" },
         Art: MalwareArt,
     },
     {
         id: "mail",
-        short: "Mail security",
+        ...layerMeta("mail"),
         title: "Spam and viruses stay out",
         text: [
             "Incoming mail is checked by Rspamd or SpamAssassin and scanned by ClamAV, with DNS block lists and fail2ban on the mail server. Spam lands in Junk and infected mail is rejected.",
@@ -1144,7 +1139,6 @@ const LAYERS: Layer[] = [
             "Block outgoing port 25 and malware can't skip the mail server to send spam straight to other mail servers.",
         ],
         points: ["Rspamd, SpamAssassin and ClamAV on incoming mail", "SPF, DKIM and DMARC checked for every domain", "Hourly sending limit and outgoing port 25 block"],
-        edition: "enterprise",
         note: "The outgoing port 25 block is part of the firewall and works in both editions, also without the mail server.",
         docs: { label: "Mail server docs", to: "/docs/admin/emails/settings/#enable-services" },
         more: { label: "Email deliverability", to: "/docs/admin/emails/deliverability/" },
@@ -1152,7 +1146,7 @@ const LAYERS: Layer[] = [
     },
     {
         id: "wordpress",
-        short: "WordPress security",
+        ...layerMeta("wordpress"),
         title: "WordPress sites, checked for you",
         text: [
             "WP Manager scans each site's core, themes and plugins for known vulnerabilities and its files for malware, checks the domain against Google Safe Browsing and verifies the core files against their checksums.",
@@ -1160,28 +1154,25 @@ const LAYERS: Layer[] = [
             "The site's firewall, auto-updates, backups and a one-click salt shuffle are on the same screen.",
         ],
         points: ["Vulnerability scan every two days, owners get an email", "12 hardening rules, on or off per site", "Malware scan, Safe Browsing, core checksums and daily PageSpeed"],
-        edition: "both",
         docs: { label: "WP Manager security docs", to: "/docs/panel/applications/wordpress/#security" },
         Art: WpArt,
     },
     {
         id: "login",
-        short: "Login security",
+        ...layerMeta("login"),
         title: "Stolen passwords aren't enough",
         text: "Users turn on two-factor login or sign in with a passkey, and admins can require 2FA for anyone. Login history shows the last addresses that signed in, and users can block IP addresses from their websites.",
         points: ["Two-factor login, admins can require it", "Passkeys with device biometrics or a security key", "Login history, active sessions and IP Blocker"],
-        edition: "both",
         note: "2FA and login history in both editions, passkeys and IP Blocker are Enterprise.",
         docs: { label: "2FA docs", to: "/docs/panel/security/2fa/" },
         Art: LoginArt,
     },
     {
         id: "audit",
-        short: "Activity log & sessions",
+        ...layerMeta("audit"),
         title: "Every change and every session",
         text: "Every action in the panel is logged, so users and admins can see who changed what and when. Users see every session signed in to their account, with its IP address and when it started, and can end any of them with one click.",
         points: ["Activity log for every user action", "Active sessions with IP address and start time", "Terminate one session or several at once"],
-        edition: "both",
         docs: { label: "Activity log docs", to: "/docs/panel/security/account_activity/" },
         Art: AuditArt,
     },
@@ -1328,11 +1319,25 @@ const LayerStack = () => {
     }, [pinned]);
 
     // clicking a layer scrolls to where it opens
-    const pick = (i: number) => {
+    const pick = (i: number, behavior: ScrollBehavior = "smooth") => {
         if (!pinned || !outer.current) return;
         const top = outer.current.getBoundingClientRect().top + window.scrollY - PIN_TOP;
-        window.scrollTo({ top: top + EXPLODE + i * STEP + 2, behavior: "smooth" });
+        window.scrollTo({ top: top + EXPLODE + i * STEP + 2, behavior });
     };
+    // /features/security/#waf and the like (the homepage links to them): open that layer. Unpinned, the ids are on the page.
+    useEffect(() => {
+        if (!pinned) return;
+        const go = () => {
+            const i = LAYERS.findIndex((l) => `#${l.id}` === window.location.hash);
+            if (i >= 0) pick(i, "auto");
+        };
+        const t = setTimeout(go, 50);
+        window.addEventListener("hashchange", go);
+        return () => {
+            clearTimeout(t);
+            window.removeEventListener("hashchange", go);
+        };
+    }, [pinned]);
 
     if (!pinned) {
         return (

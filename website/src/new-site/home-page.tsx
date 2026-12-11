@@ -1,5 +1,5 @@
 import { LandingHeroAnimation } from "@site/src/refine-theme/landing-hero-animation";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "@docusaurus/Link";
 import { useLatestVersion } from "@docusaurus/plugin-content-docs/client";
 import { usePluginData } from "@docusaurus/useGlobalData";
@@ -19,7 +19,6 @@ import {
     IconTile,
     Logo,
     Logos,
-    OutlineChip,
     PrimaryBtn,
     Reveal,
     SecondaryBtn,
@@ -28,9 +27,11 @@ import {
     NavBadge,
     ogThumbFor,
     ogSrcSet,
+    panelEdge,
 } from "./ui";
 import s from "./new-site.module.css";
 import { Stats as TransparencyStats } from "./transparency-page";
+import { PriceArt } from "./blog-banners";
 
 const INCLUDED = [
     {
@@ -108,7 +109,10 @@ const Hero = () => {
                         Every hosting account runs in its own containers, with its own MySQL server, PHP versions and the limits you set.
                     </p>
 
-                    <div className="mt-16 flex items-center max-w-[560px] rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-7 pr-1.5 py-1.5">
+                    <p className="mt-14 mb-3 text-[14px] leading-[20px] text-[color:var(--np-8a8a8a)]">
+                        Install it on your own server. Run as root on a fresh Linux server:
+                    </p>
+                    <div className="flex items-center max-w-[560px] rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-7 pr-1.5 py-1.5">
                         <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-[15px] text-[color:var(--np-8a8a8a)] font-mono">
                             {INSTALL_CMD}
                         </code>
@@ -123,13 +127,13 @@ const Hero = () => {
 
                     <div className="mt-3 flex flex-wrap items-center gap-8">
                         <AgentPromptButton />
-                        <Link to="/demo" className="text-[15px] font-medium !text-[color:var(--np-ededed)]">
-                            Live Demo
+                        <Link to="/install/" className="text-[15px] font-medium !text-[color:var(--np-ededed)]">
+                            Install instructions &rarr;
                         </Link>
                     </div>
 
                     <p className="mt-4 mb-0 text-[12px] leading-[17px] text-[color:var(--np-8a8a8a)]">
-                        Self-hosted on your own server. Upgrade to Enterprise when you need more, for €14.95 per server.
+                        Upgrade to Enterprise when you need more, for €14.95 per server.
                     </p>
                 </div>
 
@@ -340,7 +344,7 @@ const Included = () => (
                             </span>
                         </div>
                         <div>
-                            <div className={clsx(s.display, "text-[32px]")}>{c.title}</div>
+                            <h3 className={clsx(s.display, "m-0 font-normal text-[32px]")}>{c.title}</h3>
                             <p className="mt-4 mb-0 text-[14px] leading-[22px] text-[color:var(--np-a1a1a1)]">{c.body}</p>
                         </div>
                     </Link>
@@ -354,6 +358,140 @@ const Included = () => (
 /* on your terms                                                       */
 /* ================================================================== */
 
+// true once the element has been on screen (and right away with reduced motion)
+const useSeen = <T extends HTMLElement>() => {
+    const ref = useRef<T>(null);
+    const [seen, setSeen] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setSeen(true);
+        const io = new IntersectionObserver(([e]) => e.isIntersecting && (setSeen(true), io.disconnect()), { threshold: 0.4 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+    return [ref, seen] as const;
+};
+
+// the five systems the installer is tested on every day (the table on /transparency/), checked one by one
+const OS_LIST = ["Ubuntu", "Debian", "AlmaLinux", "RockyLinux", "CentOS"];
+const OsArt = () => {
+    const [ref, seen] = useSeen<HTMLDivElement>();
+    return (
+        <div ref={ref} className="flex flex-col items-center gap-7">
+            {/* your server: three units with live lights, locked, the data stays inside */}
+            <div className="relative w-[200px]">
+                <span className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap flex items-center gap-1.5 text-[11px] tracking-[0.12em] uppercase text-[color:var(--np-6b6b6b)]">
+                    <Ico d={I.lock} size={12} /> your server
+                </span>
+                <div className="rounded-lg border border-solid border-[color:var(--np-2a2a2a)] p-2 flex flex-col gap-1.5">
+                    {["websites", "mailboxes", "backups"].map((u, i) => (
+                        <div key={u} className="flex items-center gap-2 rounded-md bg-[color:var(--np-141414)] px-3 py-2">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--np-3ecf72)] animate-pulse" style={{ animationDelay: `${i * 400}ms` }} />
+                            <span className="flex-1 font-mono text-[11.5px] text-[color:var(--np-a1a1a1)]">{u}</span>
+                            <span className="flex gap-[3px]">
+                                {[0, 1, 2, 3].map((k) => (
+                                    <span key={k} className="h-3 w-[3px] rounded-sm bg-[color:var(--np-2a2a2a)]" />
+                                ))}
+                            </span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+            <div className="flex gap-3">
+                {OS_LIST.map((os, i) => (
+                    <span key={os} className="relative" title={os}>
+                        <span
+                            className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-solid border-[color:var(--np-232323)] transition-[opacity,transform] duration-500 motion-reduce:transition-none"
+                            style={{ opacity: seen ? 1 : 0.15, transform: seen ? "none" : "scale(0.85)", transitionDelay: `${i * 160}ms` }}
+                        >
+                            <img src={`/img/os/${os.toLowerCase()}.png`} alt={os} width={22} height={22} loading="lazy" />
+                        </span>
+                        <span
+                            className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[color:var(--np-3ecf72)] text-black transition-opacity duration-300 motion-reduce:transition-none"
+                            style={{ opacity: seen ? 1 : 0, transitionDelay: `${300 + i * 160}ms` }}
+                        >
+                            <Ico d={I.check} size={10} />
+                        </span>
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+// the same panel under different hosting brands: name, logo, color and domains change every few seconds
+const BRANDS: [string, string, string][] = [
+    ["OpenPanel", "", "openpanel.example"],
+    ["Hostly", "#3b82f6", "hostly.com"],
+    ["Nimbus Web", "#22c55e", "nimbusweb.net"],
+    ["Arc Hosting", "#f97316", "archosting.io"],
+];
+const BrandArt = () => {
+    const [ref, seen] = useSeen<HTMLDivElement>();
+    const [i, setI] = useState(0);
+    useEffect(() => {
+        if (!seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const t = setInterval(() => setI((n) => (n + 1) % BRANDS.length), 2400);
+        return () => clearInterval(t);
+    }, [seen]);
+    const [name, color, domain] = BRANDS[i];
+    const accent = color || "var(--np-ededed)";
+    return (
+        <div ref={ref} className="w-[250px] rounded-lg border border-solid border-[color:var(--np-232323)] bg-[color:var(--np-0d0d0d)] overflow-hidden">
+            <div className="flex items-center gap-2.5 px-3.5 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                <span
+                    className="flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-semibold transition-colors duration-500"
+                    style={{ background: color || "var(--np-000)", color: color ? "#fff" : "var(--np-fff)" }}
+                >
+                    {color ? name[0] : <Logo size={16} />}
+                </span>
+                <span key={name} className={clsx("text-[14px] text-[color:var(--np-ededed)]", s.brandIn)}>
+                    {name}
+                </span>
+            </div>
+            <div className="p-3.5 flex flex-col gap-2">
+                {[
+                    ["Panel", `panel.${domain}`],
+                    ["Nameservers", `ns1.${domain}`],
+                ].map(([k, v]) => (
+                    <div key={k} className="flex items-center justify-between rounded-md bg-[color:var(--np-161616)] px-3 py-2 text-[12px]">
+                        <span className="text-[color:var(--np-6b6b6b)]">{k}</span>
+                        <span className="text-[color:var(--np-a1a1a1)] truncate pl-3">{v}</span>
+                    </div>
+                ))}
+                <div className="mt-1 h-7 rounded-md transition-colors duration-500 flex items-center justify-center text-[12px] font-medium" style={{ background: accent, color: color ? "#fff" : "var(--np-000)" }}>
+                    Log in
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const FairPriceArt = () => {
+    const [ref, seen] = useSeen<HTMLDivElement>();
+    return (
+        <div ref={ref} className="w-full max-w-[280px]">
+            <PriceArt play={seen} />
+        </div>
+    );
+};
+
+const TERMS: [string, React.ReactNode, string, [string, string][]?][] = [
+    ["Your server, your data", <OsArt key="os" />, "Install on your own server, AMD64 or ARM.\n\nNo telemetry: the server only asks us for updates, the license and vulnerability lists, your customers' information and data never leave your server.", [
+        ["System requirements", "/docs/articles/install-update/system-requirements/"],
+        ["Daily install tests", "/transparency/#install-tests"],
+    ]],
+    ["Your brand, not ours", <BrandArt key="brand" />, "Apply your colors and logo, rename the panel, set your own nameservers and hide any feature you don't want users to see.", [
+        ["White-label guide", "/docs/articles/hosting-business/white-label-openpanel/"],
+        ["Themes", "/themes/"],
+    ]],
+    ["Fixed pricing, guaranteed", <FairPriceArt key="price" />, "One flat price per server, no matter how many accounts you host. On annual Enterprise, today's price is locked for life.", [
+        ["Enterprise", "/enterprise/"],
+        ["NOC pricing", "/licenses-for-partners/"],
+    ]],
+];
+
 const OnYourTerms = () => (
     <section className="pt-48 pb-16">
         <Container>
@@ -362,64 +500,93 @@ const OnYourTerms = () => (
                 <PrimaryBtn to="/demo" className="!text-[13.5px] !px-4 shrink-0 mb-3">Live Demo</PrimaryBtn>
             </Reveal>
             <Reveal className="mt-11 grid grid-cols-1 landing-md:grid-cols-3 gap-3">
-                {/* 1 */}
-                <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
-                    <div className="text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">Runs on your servers</div>
-                    <div className="flex-1 flex flex-col items-center justify-center gap-6 py-10">
-                        <IconTile label={<Ico d={I.lock} size={14} />}>
-                            <div className="w-[52px] h-[52px] rounded-lg bg-[color:var(--np-000)] flex items-center justify-center">
-                                <Logo size={32} className="text-[color:var(--np-fff)]" />
+                {TERMS.map(([title, art, text, links]) => (
+                    <div key={title} className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
+                        <h3 className="m-0 font-normal text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">{title}</h3>
+                        <div className="flex-1 flex items-center justify-center py-10">{art}</div>
+                        {text.split("\n\n").map((t, i) => (
+                            <p key={i} className={clsx("mb-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[320px]", i ? "mt-3" : "mt-0")}>
+                                {t}
+                            </p>
+                        ))}
+                        {links && (
+                            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+                                {links.map(([l, to]) => (
+                                    <Link key={to} to={to} className="font-medium !text-[color:var(--np-ededed)] hover:underline">
+                                        {l} &rarr;
+                                    </Link>
+                                ))}
                             </div>
-                        </IconTile>
-                        <div className="flex flex-wrap justify-center gap-2">
-                            <OutlineChip>VPS</OutlineChip>
-                            <OutlineChip>Dedicated</OutlineChip>
-                            <OutlineChip>Cluster</OutlineChip>
-                        </div>
+                        )}
                     </div>
-                    <p className="m-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[260px]">
-                        Install on any Debian-based or RHEL-based server you own. Your customers' data never leaves it.
+                ))}
+            </Reveal>
+        </Container>
+    </section>
+);
+
+/* ================================================================== */
+/* switching: one card per panel, each opens its comparison page        */
+/* ================================================================== */
+
+const SWITCH_FROM: [string, string, string][] = [
+    // panel, comparison page, the difference (from the hero of that page)
+    ["cPanel", "/cpanel-alternative/", "€14.95 per server, no per-account billing."],
+    ["Plesk", "/plesk-alternative/", "No paid extensions, no per-domain add-ons."],
+    ["DirectAdmin", "/directadmin-alternative/", "No account limit per license tier."],
+    ["CyberPanel", "/cyberpanel-alternative/", "Every user and every service in its own container."],
+    ["Enhance", "/enhance-alternative/", "One flat price per server, not a fee per website."],
+];
+
+const Switching = () => (
+    <section className="pt-40 pb-16">
+        <Container>
+            <Reveal className="flex flex-wrap items-end justify-between gap-6">
+                <div>
+                    <h2 className={clsx(s.display, "m-0 text-[40px] landing-sm:text-[64px]")}>Switching from another panel?</h2>
+                    <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        Import cPanel, DirectAdmin and CyberPanel backups as OpenPanel accounts, or let us move your server for you.
                     </p>
                 </div>
-                {/* 2 */}
-                <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
-                    <div className="text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">Your brand, not ours</div>
-                    <div className="flex-1 flex flex-col items-center justify-center gap-6 py-10">
-                        <div className="w-[232px] flex flex-col gap-2.5">
-                            <div className="flex items-center justify-between rounded-md bg-[color:var(--np-161616)] px-3.5 py-3 text-[13px]">
-                                <span className="text-[color:var(--np-ededed)] flex items-center gap-2"><Logo size={14} /> MyHost Panel</span>
-                                <span className="text-[color:var(--np-6b6b6b)]">Name</span>
-                            </div>
-                            <div className="flex items-center justify-between rounded-md bg-[color:var(--np-161616)] px-3.5 py-3 text-[13px]">
-                                <span className="text-[color:var(--np-a1a1a1)]">ns1.myhost.com</span>
-                                <span className="text-[color:var(--np-6b6b6b)]">Nameserver</span>
-                            </div>
-                        </div>
-                        <div className="flex flex-wrap justify-center gap-2">
-                            <OutlineChip>White-label</OutlineChip>
-                            <OutlineChip>Custom themes</OutlineChip>
-                        </div>
-                    </div>
-                    <p className="m-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[270px]">
-                        Apply your colors and logo, rename the panel, set your own nameservers and hide any feature you don't want users to see.
+                <PrimaryBtn to="/migrations/" className="!text-[13.5px] !px-4 shrink-0 mb-3">
+                    Free migration
+                </PrimaryBtn>
+            </Reveal>
+            <Reveal className="mt-11 grid gap-3 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
+                {SWITCH_FROM.map(([name, to, diff]) => (
+                    <Link
+                        key={name}
+                        to={to}
+                        style={panelEdge(to)}
+                        className="group relative overflow-hidden rounded-md bg-[color:var(--np-0a0a0a)] border border-solid border-[color:var(--np-1c1c1c)] p-6 flex flex-col min-h-[170px] !no-underline"
+                    >
+                        {/* the panel's color sweeps in on a slant and covers the card */}
+                        <span
+                            aria-hidden="true"
+                            className="absolute inset-y-0 -left-[20%] w-[140%] bg-[color:var(--pc)] -skew-x-12 -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out motion-reduce:transition-none"
+                        />
+                        <div className="relative text-[13px] text-[color:var(--np-8a8a8a)] group-hover:text-white/80 transition-colors duration-300">From</div>
+                        <h3 className="relative m-0 mt-1 font-normal flex items-center justify-between text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)] group-hover:text-white transition-colors duration-300">
+                            {name}
+                            <Ico d={I.right} size={16} className="text-[color:var(--np-4a4a4a)] group-hover:text-white transition-colors duration-300" />
+                        </h3>
+                        <p className="relative mt-auto mb-0 pt-6 text-[13.5px] leading-[21px] text-[color:var(--np-a1a1a1)] group-hover:text-white transition-colors duration-300">{diff}</p>
+                    </Link>
+                ))}
+                {/* the migration offer, as the sixth card */}
+                <Link
+                    to="/migrations/"
+                    className="group rounded-md bg-[color:var(--np-111)] border border-solid border-[color:var(--np-262626)] hover:border-[color:var(--np-444)] p-6 flex flex-col min-h-[170px] !no-underline transition-colors"
+                >
+                    <div className="text-[13px] text-[color:var(--np-8a8a8a)]">We do it for you</div>
+                    <h3 className="m-0 mt-1 font-normal flex items-center justify-between text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">
+                        Free migration
+                        <Ico d={I.right} size={16} className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)]" />
+                    </h3>
+                    <p className="mt-auto mb-0 pt-6 text-[13.5px] leading-[21px] text-[color:var(--np-a1a1a1)]">
+                        Up to 20 accounts and 500 GB with an annual Enterprise license, your old server stays online until the final sync.
                     </p>
-                </div>
-                {/* 3 */}
-                <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
-                    <div className="text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">Open code, fair price</div>
-                    <div className="flex-1 flex flex-col items-center justify-center gap-6 py-10">
-                        <IconTile label="PUBLIC">
-                            <Ico d={I.github} size={44} className="text-[color:var(--np-fff)]" />
-                        </IconTile>
-                        <div className="flex flex-wrap justify-center gap-2">
-                            <OutlineChip>Open source</OutlineChip>
-                            <OutlineChip>€14.95 / server</OutlineChip>
-                        </div>
-                    </div>
-                    <p className="m-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[280px]">
-                        Read the code you run. Enterprise is one flat price per server, no matter how many accounts you host.
-                    </p>
-                </div>
+                </Link>
             </Reveal>
         </Container>
     </section>
@@ -526,6 +693,7 @@ const Blog = () => {
 /* ================================================================== */
 
 export default function HomePage() {
+    const { label: version } = useLatestVersion(undefined);
     return (
         <PageShell
             closer="Still paying per account?"
@@ -534,8 +702,22 @@ export default function HomePage() {
         >
             <SoftwareApplicationSchema
                 name="OpenPanel"
-                description="A highly customizable web hosting control panel built around containers."
+                description="Self-hosted web hosting control panel where every account runs in its own rootless Podman containers, with its own web server, MySQL, PHP versions and resource limits. Free Community Edition, Enterprise for a fixed €14.95 per server per month."
                 url="https://openpanel.com"
+                offers={{ price: "14.95", priceCurrency: "EUR", priceUnit: "per server per month" }}
+                freeEdition
+                softwareVersion={/^\d+(\.\d+)+$/.test(version) ? version : undefined}
+                featureList={[
+                    "Container isolation per hosting account",
+                    "WordPress Manager with vulnerability scans",
+                    "Firewall, WAF and real-time malware scanning",
+                    "Email server with spam and virus filtering",
+                    "Multi-server management from one admin panel",
+                    "White-label branding and custom themes",
+                    "WHMCS, FOSSBilling, Blesta, ClientExec and WISECP modules",
+                    "REST API, opencli and a built-in MCP server",
+                    "Import from cPanel, DirectAdmin and CyberPanel",
+                ]}
             />
             <Hero />
             <Logos />
@@ -543,6 +725,7 @@ export default function HomePage() {
             <Included />
             <OnYourTerms />
             <BuiltInTheOpen />
+            <Switching />
             <Blog />
         </PageShell>
     );

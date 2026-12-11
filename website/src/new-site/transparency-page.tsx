@@ -496,10 +496,10 @@ export const Stats = () => {
             | undefined
     )?.summary;
     const items: { n: string; l: string; to: string; pic: React.ReactNode }[] = [
-        { n: e2eTotal.toLocaleString("en-US"), l: "Playwright tests on both panels", to: "/transparency/#pipeline", pic: <TestRun runs={e2e} /> },
-        { n: `${passing}/${os.length}`, l: "supported OS pass today's install test", to: "/transparency/#install-tests", pic: <OsLogos rows={os} /> },
-        { n: String(REPOS.reduce((n, g) => n + g.items.length, 0)), l: "public repositories, one for each part", to: "/transparency/#open-source", pic: <RepoGraph /> },
-        ...(feed ? [{ n: String(feed.total), l: `CVEs checked every day, ${feed.fixed} fixed`, to: "/security/vulnerabilities/", pic: <CveSources /> }] : []),
+        { n: e2eTotal.toLocaleString("en-US"), l: "end-to-end tests on the control panel", to: "/transparency/#pipeline", pic: <TestRun runs={e2e} /> },
+        { n: `${passing}/${os.length}`, l: "install tests passed today", to: "/transparency/#install-tests", pic: <OsLogos rows={os} /> },
+        { n: String(REPOS.reduce((n, g) => n + g.items.length, 0)), l: "public repositories on GitHub", to: "/transparency/#open-source", pic: <RepoGraph /> },
+        ...(feed ? [{ n: String(feed.total), l: `CVEs in the stack we ship, ${feed.fixed} fixed`, to: "/security/vulnerabilities/", pic: <CveSources /> }] : []),
     ];
     return (
         <div className={clsx("grid grid-cols-2 border-0 border-y border-solid border-[color:var(--np-1c1c1c)]", items.length === 4 ? "landing-lg:grid-cols-4" : "landing-lg:grid-cols-3")}>
