@@ -20,7 +20,7 @@ On the master, lists show the rows of every server:
 - Tables like users, domains, websites, plans, email accounts, FTP accounts and notifications get a **Server** column and a filter next to the search box. Click the column header to sort by server.
 - Counts above tables, like "8 plans across 3 servers", count all servers.
 - The dashboard totals, the daily summary and the **Servers** widget cover all servers.
-- **Services** shows the status of each service on every server, with **RESTART NEEDED** in the column of the server that needs it. When several servers need the same restart, **Restart on all servers** under the service name restarts it everywhere at once.
+- **Services** shows the status of each service on every server, with **RESTART NEEDED** in the column of the server that needs it. When several servers need the same restart, **Restart on all &lt;number&gt; servers** under the service name restarts it everywhere at once.
 - The resource usage in the header shows the highest value of all servers, and the tooltip lists each server.
 - Search finds pages and accounts on every server. Accounts from another server are shown with its name, like `john (server2)`.
 - Notifications from all servers are listed together, and **Acknowledge all** applies to every server.
@@ -62,5 +62,5 @@ The timezone, root password, SSH and cron pages start with the box cleared, sinc
 
 These changes always go to every server:
 
-- WAF profiles and rules under **Security > WAF**.
+- WAF profiles and rules under **Security > Web firewall (Coraza)**.
 - Updating or rolling back from **Settings > Updates**.

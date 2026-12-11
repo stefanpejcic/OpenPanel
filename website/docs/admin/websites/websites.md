@@ -30,7 +30,7 @@ The table shows these columns:
 
 Click **Show columns** to show or hide any column except Site and Actions. All columns are shown by default and your choice is remembered for your browser.
 
-Use the search box (**Search sites, owners, domains...**) to filter the list by site address, owner, domain, admin email or type. When more than one type of website exists, buttons above the table (**All**, **WordPress**, **Website Builder**...) filter the list by type.
+Use the search box (**Search sites, owners, domains…**) to filter the list by site address, owner, domain, admin email or type. When more than one type of website exists, buttons above the table (**All**, **WordPress**, **Website Builder**...) filter the list by type.
 
 Click a column header to sort by it.
 
@@ -145,7 +145,7 @@ opencli websites-vulnerability --all
 
 ## Scan with ImunifyAV
 
-When [ImunifyAV](/docs/admin/security/imunify/) is installed, the ImunifyAV column shows the result of the last malware scan of the owner's files: **Clean**, the number of infected files, or **Scanning...** while a scan is running. Click the number of infected files to open ImunifyAV and handle them.
+When [ImunifyAV](/docs/admin/security/imunify/) is installed, the ImunifyAV column shows the result of the last malware scan of the owner's files: **Clean**, the number of infected files, or **Scanning…** while a scan is running. Click the number of infected files to open ImunifyAV and handle them.
 
 ImunifyAV scans the whole home directory of a user, so the result is the same for every website of that user.
 
