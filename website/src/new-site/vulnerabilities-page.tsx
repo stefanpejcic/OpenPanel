@@ -352,6 +352,7 @@ export default function VulnerabilitiesPage() {
             <InnerHero
                 crumb={{ label: "Security", to: "/features/security/", current: "Vulnerabilities" }}
                 title="Vulnerability tracking, in public"
+                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1100px]"
                 text="Every day we check our Go code, the services OpenPanel runs and every docker image it uses against NVD, GitHub advisories and the Go vulnerability database. What we find is listed here, along with what we did about it."
                 textClassName="max-w-[940px]"
             />
