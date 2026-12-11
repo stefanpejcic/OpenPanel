@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-11T13:46:33+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-11T14:11:07+00:00</updated>
 <entry><id>urn:openpanel-vulnfeed:CVE-2025-68121|postgres:17.12-alpine|stdlib</id><title>[CRITICAL] postgres:17.12-alpine: CVE-2025-68121</title>
 <updated>2026-12-11T10:29:14+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-68121"/><summary>Affects our version. stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3. crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-121885|Podman</id><title>[MEDIUM] Podman: CVE-2026-121885</title>
