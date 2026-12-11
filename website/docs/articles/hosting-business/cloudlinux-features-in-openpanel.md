@@ -19,20 +19,22 @@ No, and there are no plans to. Everything CloudLinux adds to a cPanel or Plesk s
 
 ## Quick comparison
 
+✅ included in OpenPanel · 🟡 included, but works differently
+
 | CloudLinux | OpenPanel | Notes |
 |---|---|---|
-| **LVE: CPU (SPEED)** | Plan **CPU** limit | Applied to all of the user's containers together; if you allow it, users split it per service themselves |
-| **LVE: memory (PMEM)** | Plan **RAM** limit | Hard limit, no swap; users can split it per service if allowed |
-| **LVE: processes (NPROC)** | **TasksMax**, derived from plan RAM | Overridable per user, plus a PIDs limit per container |
-| **LVE: entry processes (EP)** | PIDs limit per container | No separate limit on concurrent requests |
-| **LVE: IO and IOPS** | **IO weight**, derived from plan CPU | A share of the disk, not a hard KB/s or IOPS cap |
-| **Inodes** | Plan **inodes** limit | Disk quota, like disk space |
-| **Bandwidth** | Plan **port speed** (Mbit/s) | Shaped per account, traffic is counted |
-| **CageFS** | Rootless Podman per user | Each user has their own uid, containers and filesystem view |
-| **PHP Selector** | PHP version per domain | PHP 5.6 to 8.6, extensions and php.ini per user |
-| **alt-php (patched old PHP)** | Our PHP 5.6–8.1 images | Security fixes backported into end-of-life versions |
-| **MySQL Governor** | The user's own MySQL or MariaDB container | Its own CPU and memory limits inside the user's limits |
-| **Imunify360 / ImunifyAV** | Firewall, CrowdSec, WAF, real-time malware scanner | ImunifyAV can be installed as well |
+| **LVE: CPU (SPEED)** | ✅ Plan **CPU** limit | Applied to all of the user's containers together; if you allow it, users split it per service themselves |
+| **LVE: memory (PMEM)** | ✅ Plan **RAM** limit | Hard limit, cold memory compressed in RAM with zswap, never swapped to disk; users can split it per service if allowed |
+| **LVE: processes (NPROC)** | ✅ **TasksMax**, derived from plan RAM | Overridable per user, plus a PIDs limit per container |
+| **LVE: entry processes (EP)** | 🟡 PIDs limit per container | No separate limit on concurrent requests |
+| **LVE: IO and IOPS** | 🟡 **IO weight**, derived from plan CPU | A share of the disk, not a hard KB/s or IOPS cap |
+| **Inodes** | ✅ Plan **inodes** limit | Disk quota, like disk space |
+| **Bandwidth** | ✅ Plan **port speed** (Mbit/s) | Shaped per account, traffic is counted |
+| **CageFS** | ✅ Rootless Podman per user | Each user has their own uid, containers and filesystem view |
+| **PHP Selector** | ✅ PHP version per domain | PHP 5.6 to 8.6, extensions and php.ini per user |
+| **alt-php (patched old PHP)** | ✅ Our PHP 5.6–8.1 images | Security fixes backported into end-of-life versions |
+| **MySQL Governor** | ✅ The user's own MySQL or MariaDB container | Its own CPU and memory limits inside the user's limits |
+| **Imunify360 / ImunifyAV** | ✅ Firewall, CrowdSec, WAF, real-time malware scanner | ImunifyAV can be installed as well |
 
 ---
 
@@ -45,7 +47,7 @@ The limits come from the user's [hosting plan](/docs/admin/plans/hosting_plans/)
 ### CPU and memory
 
 - **CPU**: the plan's CPU value (in cores) becomes the slice's CPU quota. A plan with 2 CPU can use at most 200% of one core, spread over all its containers.
-- **Memory**: the plan's RAM value is a hard limit for the whole account. Swap is turned off for users, so a container that reaches the limit is restarted instead of slowing down the disk for everyone.
+- **Memory**: the plan's RAM value is a hard limit for the whole account. An account's memory is never swapped to disk, so one full account can't slow down the disk for everyone. On servers that support zswap (Ubuntu 26.04, Debian 13, AlmaLinux and Rocky Linux 10, new installs from 2.0.35) the account's cold memory is compressed in RAM instead, up to its RAM limit and at most a quarter of the swap, which leaves more real memory for the busy sites. On other systems accounts have no swap, and a container that reaches the limit is restarted.
 - **Unlimited plans** (`0`) still get a safety ceiling: CPU is capped at all cores but two (at least half of the cores), and memory at 90% of the server's RAM, so one account can't take the whole server.
 
 Inside those limits, users can give each of their services its own CPU, memory and PIDs limit from [Containers](/docs/panel/containers/containers/#editing-resources), for example more memory for MySQL and less for Redis. They can do this only if you allow it: the Containers page is an Enterprise feature that you turn on per plan in the [Feature Manager](/docs/admin/plans/feature-manager/). Without it, the services keep their default limits and the plan's limits still apply to the account as a whole.
