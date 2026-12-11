@@ -157,6 +157,7 @@ export default function AboutPage() {
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/", current: "About" }}
                 title="We run a hosting company, and we built the panel we wanted to use"
+                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1240px]"
                 text={
                     <>
                         We started OpenPanel in 2023 inside UNLIMITED.RS, the hosting company we run in Serbia.
