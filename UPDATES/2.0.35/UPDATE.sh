@@ -181,3 +181,30 @@ if opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
 else
     echo "opencli docker-update has no --no-php-move, PHP images not updated - run opencli update --cli first, then this update again."
 fi
+
+# vsftpd enters an FTP folder as the FTP user and follows symlinks, so an account could point its FTP folder at another account's docker-data
+# docker-data goes 0750 with the account's group (its FTP users' group), the home stays open since phpmyadmin (uid 33) reads pma.token, .env and the mysql socket from it
+if command -v python3 >/dev/null 2>&1; then
+    # fchmod on a handle opened without following links, the account could swap docker-data for a symlink meanwhile
+    python3 -I - <<'PYEOF'
+import os, stat, glob
+for dd in glob.glob('/home/*/docker-data'):
+    home = os.path.dirname(dd)
+    try:
+        hfd = os.open(home, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            fd = os.open('docker-data', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=hfd)
+            try:
+                st, hst = os.fstat(fd), os.fstat(hfd)
+                if st.st_gid == hst.st_gid:
+                    os.fchmod(fd, (stat.S_IMODE(st.st_mode) | 0o050) & ~0o007)
+            finally:
+                os.close(fd)
+        finally:
+            os.close(hfd)
+    except OSError:
+        pass
+PYEOF
+else
+    echo "python3 not found, run opencli files-fix_permissions <USERNAME> for each account to close docker-data to other accounts."
+fi
