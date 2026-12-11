@@ -6,7 +6,8 @@
 "CVE-2025-3891|Apache httpd"
 ],
 "opened": "2026-12-11T08:20:22+00:00",
-"state": "draft",
+"resolved": "version bump",
+"state": "closed",
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-fcjg-pc5v-f283"
 },
 "PHP": {
@@ -54,7 +55,8 @@
 "CVE-2026-125947|Valkey"
 ],
 "opened": "2026-12-11T08:20:22+00:00",
-"state": "draft",
+"resolved": "version bump",
+"state": "closed",
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-2v7r-hqwj-hp7x"
 },
 "golub": {
@@ -85,7 +87,7 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-rmc5-m4r2-f92c"
 }
 },
-"last_run": "2026-12-11T08:55:57+00:00",
+"last_run": "2026-12-11T09:09:43+00:00",
 "seen": {
 "CVE-2000-1199|PostgreSQL": {
 "affected": false,
@@ -111449,7 +111451,7 @@ null
 "CVE-2026-140009"
 ],
 "component": "mobile-app",
-"detail": "ws 7.5.13, fixed in 5.2.8, 6.2.7, 7.5.14, 8.23.0",
+"detail": "ws 8.21.1, fixed in 5.2.8, 6.2.7, 7.5.14, 8.23.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "id": "GHSA-37g9-w4hg-h9qr",
 "key": "GHSA-37g9-w4hg-h9qr|mobile-app|ws",
@@ -111793,6 +111795,7 @@ null
 "component": "mobile-app",
 "detail": "terser 5.51.2, fixed in 4.8.2, 5.51.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
+"fixed_on": "2026-12-11T09:09:43+00:00",
 "id": "GHSA-6jpm-p5cq-9q44",
 "key": "GHSA-6jpm-p5cq-9q44|mobile-app|terser",
 "published": "2026-12-01T18:35:11Z",
@@ -112346,6 +112349,7 @@ null
 "component": "mobile-app",
 "detail": "cross-spawn 7.0.6, fixed in 6.0.7, 7.1.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
+"fixed_on": "2026-12-11T09:09:43+00:00",
 "id": "GHSA-ghv9-86vm-4v8m",
 "key": "GHSA-ghv9-86vm-4v8m|mobile-app|cross-spawn",
 "published": "2026-12-01T02:58:48Z",
@@ -112547,6 +112551,7 @@ null
 "component": "mobile-app",
 "detail": "cross-spawn 7.0.6, fixed in 6.0.7, 7.1.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
+"fixed_on": "2026-12-11T09:09:43+00:00",
 "id": "GHSA-m6qr-m48x-3xhh",
 "key": "GHSA-m6qr-m48x-3xhh|mobile-app|cross-spawn",
 "published": "2026-12-04T00:14:09Z",
@@ -112630,6 +112635,7 @@ null
 "component": "mobile-app",
 "detail": "zod 3.25.76, fixed in 4.6.6",
 "first_seen": "2026-12-11T08:20:22+00:00",
+"fixed_on": "2026-12-11T09:09:43+00:00",
 "id": "GHSA-mrhx-c7xc-m3w5",
 "key": "GHSA-mrhx-c7xc-m3w5|mobile-app|zod",
 "published": "2026-10-01T18:32:46Z",
@@ -112743,7 +112749,7 @@ null
 "CVE-2026-137196"
 ],
 "component": "mobile-app",
-"detail": "glob 13.0.6, fixed in 14.0.6",
+"detail": "glob 13.0.7, fixed in 14.0.6",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "id": "GHSA-qxr8-q827-836c",
 "key": "GHSA-qxr8-q827-836c|mobile-app|glob",
@@ -113108,6 +113114,7 @@ null
 "component": "mobile-app",
 "detail": "cross-spawn 7.0.6, fixed in 6.0.8, 7.1.1",
 "first_seen": "2026-12-11T08:20:22+00:00",
+"fixed_on": "2026-12-11T09:09:43+00:00",
 "id": "GHSA-w3gc-668g-rf8f",
 "key": "GHSA-w3gc-668g-rf8f|mobile-app|cross-spawn",
 "published": "2026-12-04T19:52:52Z",
