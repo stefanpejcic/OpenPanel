@@ -25,7 +25,7 @@ To change a limit, click the pencil next to **Allocated**, enter the new value a
 
 Click a service name to open its other settings, like the timezone or the version. A `*_VERSION` setting whose image tag comes from `/root/.env` is a select of that image's tags on Docker Hub, cached for a day. A new version or another setting only applies after a restart, the page offers it right after saving.
 
-**Available Services** (by default):
+Services listed by default:
 
 - openpanel
 - caddy

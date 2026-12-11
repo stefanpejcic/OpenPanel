@@ -32,7 +32,7 @@ To change many accounts at once, tick their checkboxes (or the one in the table 
 
 The quota is the size of the account's folder, checked by the FTP service every 60 seconds. Once the folder is over the quota, uploads and new folders are refused and the account's open sessions are closed, downloads and deletes still work. Quotas can also be set with [`opencli ftp-quota`](/docs/opencli/ftp/#quota).
 
-Accounts themselves are created and removed from the OpenPanel user interface, not from here. The data shown is populated by the `opencli ftp-users` command; if no accounts are shown yet, click **Click to refresh data** to run it manually, or wait for its periodic cronjob run.
+Accounts themselves are created and removed from the OpenPanel user interface, not from here. The data shown is populated by the `opencli ftp-users` command; if no accounts are shown yet, click **Refresh data** to run it manually, or wait for its periodic cronjob run.
 
 The **Configuration** tab exposes the raw FTP server configuration file in an editable text area. Edit the file contents and click **Save configuration** to apply changes.
 
