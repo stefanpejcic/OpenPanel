@@ -2,7 +2,8 @@ name: Vulnerability feed
 
 # Tracks vulnerabilities in everything OpenPanel ships or runs: our Go code, the caddy build, the mobile app,
 # upstream services (NVD and GitHub advisories) and every docker image (Trivy).
-# Results go to the vulnfeed-data branch and are shown on https://openpanel.com/security/vulnerabilities/
+# Results go to the vulnfeed-data branch; the website deploy started at the end bundles them into
+# https://openpanel.com/security/vulnerabilities/
 # Findings that affect our version open draft security advisories when the VULNFEED_TOKEN secret is set
 # (fine-grained token, this repository, "Repository security advisories: read and write").
 
@@ -22,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # to start the website deploy, which bundles the results
 
 concurrency:
   group: vulnfeed
@@ -100,3 +102,9 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -qm "vulnfeed $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q origin HEAD:refs/heads/vulnfeed-data
+
+      - name: Rebuild the website with the new results
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-website.yml --ref main

@@ -5,10 +5,12 @@ import clsx from "clsx";
 import { Container, InnerHero, PageShell, Reveal, SectionTitle } from "./ui";
 
 // /security/vulnerabilities: what .github/workflows/vulnfeed.yml finds every day in everything OpenPanel ships or runs.
-// The data lives on the vulnfeed-data branch and is read in the browser, so the page is current without a site rebuild.
+// The workflow writes its results to the vulnfeed-data branch and starts a website deploy, which copies them to static/vulnfeed/.
+// The page loads that file from the site itself; it is too large (every image's package list) to put into the page's JS.
+// Local preview: put a vulnfeed.json from the vulnfeed-data branch into website/static/vulnfeed/.
 
-const DATA = "https://raw.githubusercontent.com/stefanpejcic/OpenPanel/vulnfeed-data/vulnfeed.json";
-const FEED = "https://raw.githubusercontent.com/stefanpejcic/OpenPanel/vulnfeed-data/feed.xml";
+const DATA = "/vulnfeed/vulnfeed.json";
+const FEED = "https://openpanel.com/vulnfeed/feed.xml";
 const WORKFLOW = "https://github.com/stefanpejcic/OpenPanel/blob/main/.github/workflows/vulnfeed.yml";
 const INVENTORY = "https://github.com/stefanpejcic/OpenPanel/blob/main/.github/vulnfeed/inventory.yml";
 const REPORT = "https://github.com/stefanpejcic/OpenPanel/security/advisories/new";
@@ -342,9 +344,7 @@ export default function VulnerabilitiesPage() {
     const [data, setData] = useState<Data | null>(null);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
-        // local preview only: npm start, then /security/vulnerabilities/?sample loads static/vulnfeed-sample.json
-        const sample = process.env.NODE_ENV !== "production" && new URLSearchParams(window.location.search).has("sample");
-        fetch(sample ? "/vulnfeed-sample.json" : DATA, { cache: "no-cache" })
+        fetch(DATA)
             .then((r) => (r.ok ? r.json() : Promise.reject()))
             .then(setData)
             .catch(() => setFailed(true));

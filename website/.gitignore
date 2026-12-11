@@ -23,3 +23,6 @@ yarn-error.log*
 # generated on every build by docusaurus-plugin-generate-llms-txt and plugins/llms-pages-plugin.js
 /static/llms.txt
 /static/llms-full.txt
+
+# bundled at deploy time from the vulnfeed-data branch
+/static/vulnfeed/

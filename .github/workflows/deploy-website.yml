@@ -36,6 +36,15 @@ jobs:
       working-directory: website
       run: npm ci --legacy-peer-deps
 
+    - name: Vulnerability data for /security/vulnerabilities/
+      working-directory: website
+      run: |
+        # written by .github/workflows/vulnfeed.yml, which starts this deploy after every run
+        mkdir -p static/vulnfeed
+        base="https://raw.githubusercontent.com/${{ github.repository }}/vulnfeed-data"
+        curl -fsSL "$base/vulnfeed.json" -o static/vulnfeed/vulnfeed.json || echo "no vulnfeed data yet"
+        curl -fsSL "$base/feed.xml" -o static/vulnfeed/feed.xml || true
+
     - name: Build website
       working-directory: website
       run: npm run build
