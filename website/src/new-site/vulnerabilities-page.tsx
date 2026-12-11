@@ -6,7 +6,8 @@ import { Container, InnerHero, PageShell, Reveal, SectionTitle } from "./ui";
 
 // /security/vulnerabilities: what .github/workflows/vulnfeed.yml finds every day in everything OpenPanel ships or runs.
 // The workflow writes its results to the vulnfeed-data branch and starts a website deploy, which copies them to static/vulnfeed/.
-// The page loads that file from the site itself; it is too large (every image's package list) to put into the page's JS.
+// plugins/vulnfeed-data.js adds this route and puts all of it except the package lists into the page at build time; the package lists,
+// most of the file's size, load from the same file after the page opens.
 
 const DATA = "/vulnfeed/vulnfeed.json";
 const FEED = "https://openpanel.com/vulnfeed/feed.xml";
@@ -30,7 +31,7 @@ type Finding = {
     advisory?: string;
 };
 type ImageVuln = { id: string; severity: string; pkg: string; installed: string; fixed: string; url: string };
-type Image = { tier: string; os?: string; eosl?: boolean; critical?: number; high?: number; error?: string; vulns?: ImageVuln[] };
+type Image = { tier: string; os?: string; eosl?: boolean; critical?: number; high?: number; error?: string; count?: number; vulns?: ImageVuln[] };
 type Data = {
     generated: string;
     tracked: { name: string; versions: string[]; nvd?: boolean; ghsa?: string; govulncheck?: boolean }[];
@@ -276,7 +277,7 @@ const Images = ({ data }: { data: Data }) => {
             <Table head={["Image", "Base OS", "Critical", "High", ""]} min={640}>
                 {imgs.map(([name, i]) => (
                     <React.Fragment key={name}>
-                        <Tr onClick={i.vulns?.length ? () => setOpen(open === name ? null : name) : undefined}>
+                        <Tr onClick={i.count || i.vulns?.length ? () => setOpen(open === name ? null : name) : undefined}>
                             <Td className="font-mono text-[12.5px] text-[color:var(--np-ededed)]">{name}</Td>
                             <Td className="text-[12.5px] text-[color:var(--np-8a8a8a)]">
                                 {i.os} {i.eosl && <Pill tone="bad">end of life</Pill>}
@@ -289,18 +290,28 @@ const Images = ({ data }: { data: Data }) => {
                                     <Td>{i.high ? <Pill tone="warn">{i.high}</Pill> : <span className="text-[color:var(--np-3ecf72)]">0</span>}</Td>
                                 </>
                             )}
-                            <Td className="text-[12px] text-[color:var(--np-6b6b6b)]">{i.vulns?.length ? (open === name ? "hide" : "details") : ""}</Td>
+                            <Td className="text-[12px] text-[color:var(--np-6b6b6b)]">{i.count || i.vulns?.length ? (open === name ? "hide" : "details") : ""}</Td>
                         </Tr>
                         {open === name && (
                             <tr>
                                 <td colSpan={5} className="border-0 bg-[color:var(--np-0a0a0a)] px-4 py-3">
                                     <div className="grid gap-1">
-                                        {i.vulns!.map((v) => (
-                                            <div key={v.id + v.pkg} className="flex flex-wrap items-center gap-3 text-[12.5px]">
-                                                <Pill tone={sevTone(v.severity)}>{v.severity.toLowerCase()}</Pill>
-                                                <A href={v.url || `https://nvd.nist.gov/vuln/detail/${v.id}`}>{v.id}</A>
-                                                <span className="font-mono text-[12px] text-[color:var(--np-a1a1a1)]">
-                                                    {v.pkg} {v.installed} → {v.fixed}
+                                        {!i.vulns && <span className="text-[12.5px] text-[color:var(--np-8a8a8a)]">Loading the package list…</span>}
+                                        {groupByPackage(i.vulns || []).map((g) => (
+                                            <div key={g.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] py-0.5">
+                                                <Pill tone={sevTone(g.severity)}>{g.severity.toLowerCase()}</Pill>
+                                                <span className="font-mono text-[12px] text-[color:var(--np-ededed)]">{g.pkg}</span>
+                                                <span className="font-mono text-[12px] text-[color:var(--np-8a8a8a)]">
+                                                    {g.installed} → {g.fixed}
+                                                </span>
+                                                <span className="text-[12px] text-[color:var(--np-8a8a8a)]">
+                                                    {g.ids.slice(0, 3).map((v, n) => (
+                                                        <React.Fragment key={v.id}>
+                                                            {n > 0 && ", "}
+                                                            <A href={v.url || `https://nvd.nist.gov/vuln/detail/${v.id}`}>{v.id}</A>
+                                                        </React.Fragment>
+                                                    ))}
+                                                    {g.ids.length > 3 && ` and ${g.ids.length - 3} more`}
                                                 </span>
                                             </div>
                                         ))}
@@ -313,6 +324,19 @@ const Images = ({ data }: { data: Data }) => {
             </Table>
         </>
     );
+};
+
+// one row per package and fix, most severe first: an old kernel header package alone can carry a hundred CVEs
+const groupByPackage = (vulns: ImageVuln[]) => {
+    const groups = new Map<string, { key: string; pkg: string; installed: string; fixed: string; severity: string; ids: ImageVuln[] }>();
+    for (const v of vulns) {
+        const key = `${v.pkg}|${v.installed}|${v.fixed}`;
+        const g = groups.get(key) ?? { key, pkg: v.pkg, installed: v.installed, fixed: v.fixed, severity: v.severity, ids: [] };
+        if ((SEV_ORDER[v.severity] ?? 9) < (SEV_ORDER[g.severity] ?? 9)) g.severity = v.severity;
+        g.ids.push(v);
+        groups.set(key, g);
+    }
+    return [...groups.values()].sort((a, b) => (SEV_ORDER[a.severity] ?? 9) - (SEV_ORDER[b.severity] ?? 9) || b.ids.length - a.ids.length);
 };
 
 const Tracked = ({ data }: { data: Data }) => (
@@ -339,15 +363,21 @@ const Tracked = ({ data }: { data: Data }) => (
 /* page                                                                */
 /* ------------------------------------------------------------------ */
 
-export default function VulnerabilitiesPage() {
-    const [data, setData] = useState<Data | null>(null);
+export default function VulnerabilitiesPage({ vulnfeed }: { vulnfeed?: Data | null }) {
+    // built into the page; the full file adds each image's package list
+    const built = vulnfeed ?? null;
+    const [data, setData] = useState<Data | null>(built);
     const [failed, setFailed] = useState(false);
     useEffect(() => {
         fetch(DATA)
             .then((r) => (r.ok ? r.json() : Promise.reject()))
             .then(setData)
-            .catch(() => setFailed(true));
+            .catch(() => !built && setFailed(true));
     }, []);
+
+    // "hours ago" only after hydration: the page is rendered at build time
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
 
     const affects = data?.findings.filter((f) => f.affected === true && ["open", "under review", "planned"].includes(f.status)).length ?? 0;
     const crit = data ? Object.values(data.images).reduce((a, i) => a + (i.critical || 0), 0) : 0;
@@ -374,7 +404,7 @@ export default function VulnerabilitiesPage() {
                         <Stat href="#findings" value={affects} label="open CVEs in the default versions" />
                         <Stat href="#images" value={crit} label={`fixable critical packages in ${Object.values(data.images).filter((i) => !i.error).length} images`} />
                         <Stat value={data.fixed_recently.length} label="fixed in the last 90 days" />
-                        <Stat value={ago(data.generated)} label="last check, runs every day" />
+                        <Stat value={mounted ? ago(data.generated) : day(data.generated)} label="last check, runs every day" />
                     </div>
                 )}
             </Container>

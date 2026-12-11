@@ -198,6 +198,7 @@ const siteConfig = {
         "./plugins/changelog-data.js",
         "./plugins/marketplace-data.js",
         "./plugins/github-stars.js",
+        "./plugins/vulnfeed-data.js",
     ],
     themeConfig: {
         prism: {
