@@ -82,7 +82,7 @@ How strict the firewall is with requests:
 | **Standard** (default) | Balanced protection that suits most websites. |
 | **Strict** | Extra checks for sites that need more security. Can block some normal requests, so check the logs after turning it on. |
 
-The change applies immediately. Behind the scenes Compatibility raises the OWASP CRS anomaly score threshold to 10, and Strict sets the paranoia level to 2.
+If your hosting provider set a custom protection level for the domain, the page says so, and picking a level replaces it. The change applies immediately. Behind the scenes Compatibility raises the OWASP CRS anomaly score threshold to 10, and Strict sets the paranoia level to 2.
 
 ### Recent blocked requests
 
@@ -105,7 +105,7 @@ Some apps send data that looks like an attack, for example HTML when you save a 
 
 Available profiles: WordPress, Drupal, Nextcloud, DokuWiki, phpBB, XenForo and phpMyAdmin. Each one is an official [OWASP CRS rule exclusion plugin](https://github.com/coreruleset/plugin-registry).
 
-OpenPanel checks which apps are installed on the domain (including subfolders) and recommends the matching profile, for example the WordPress profile when WordPress is installed. Click **Turn on** in the recommendation, or use the switch on any profile card. Changes apply immediately, and the confirmation has an **Undo** button. Changing the protection level can be undone the same way.
+OpenPanel checks which apps are installed on the domain (including subfolders) and recommends the matching profile, for example the WordPress profile when WordPress is installed. Click **Turn on recommended** (or **Turn on** with the app's name) in the recommendation, or use the switch on any profile card. Changes apply immediately, and the confirmation has an **Undo** button. Changing the protection level can be undone the same way.
 
 When you install WordPress, Drupal, Nextcloud, phpBB or DokuWiki from OpenPanel (or import an existing install with **Scan** on the Sites page), its profile is turned on for the domain automatically, as long as the firewall is available on your plan.
 
@@ -132,7 +132,7 @@ The OWASP Core Rule Set is enabled by default for all newly added domains.
 
 ## WAF Logs
 
-WAF logs can be viewed by clicking the **View logs** button for domain.
+WAF logs can be viewed by clicking the **View logs** button for domain. Use **Show columns** to pick the columns, and **Disable rule** on a row to stop checking requests against that rule on the whole domain. A disabled rule can be enabled again on the domain's WAF page.
 
 ![WAF Logs page with the dropdown to choose the domain whose firewall log to view](/img/openpanel-screenshots/advanced/waf_logs-page.png#gh-light-mode-only)
 ![WAF Logs page with the dropdown to choose the domain whose firewall log to view](/img/openpanel-screenshots/advanced/waf_logs-page_dark.png#gh-dark-mode-only)
