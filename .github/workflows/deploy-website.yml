@@ -69,3 +69,6 @@ jobs:
     - name: Deploy to GitHub Pages
       id: deployment
       uses: actions/deploy-pages@v4
+      with:
+        # the site is ~575 MB, Pages can take longer than the default 10 minutes to sync it
+        timeout: 1800000
