@@ -11,11 +11,10 @@ The **Download from URL** feature allows you to fetch files directly from the in
 
 To use:
 
-1. Navigate to the desired directory.
-2. Click the **Upload** button.
-3. Select **Download from URL instead**.
-4. Enter the direct download link (URL) to the file.
-5. Click **Download** to begin.
+1. Go to **Files > Download from URL**, or click **Download from URL instead** on the upload page.
+2. Navigate to the desired directory.
+3. Under **Download a file**, enter the direct download link (**URL**) to the file.
+4. Click **Download** to begin. The download runs on the server, and the page keeps showing its status if you reload it.
 
 The file will be downloaded using `wget` and saved with the same name as on the remote server. If the URL does not end with a recognizable filename, the filename is taken from a `filename` query parameter if present, otherwise a random name is generated.
 

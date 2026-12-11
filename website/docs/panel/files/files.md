@@ -14,9 +14,9 @@ In the table, you can see the following information:
 * **Name**
 * **Size** – Displays the size for files. For folders, click **Calculate** to fetch their size.
 * **Last modified** – Shows the timestamp of the last modification.
-* **Permissions** – Displays symbolic file permissions (e.g., `drwxr-xr-x`). Hover over them to view the octal (numeric) equivalent (e.g., `0755`).
+* **Permissions** – Displays the octal (numeric) permissions (e.g., `755`), in red when everyone can write to the item. Hover over them to view the symbolic equivalent (e.g., `drwxr-xr-x`), and click them to open the [permissions dialog](#change-permissions).
 
-Clicking the **Toggle** icon reveals additional details:
+The **Columns** menu shows or hides the columns, including these hidden by default:
 
 * **Owner** – The UID of the file or folder owner.
 * **Group** – The GID of the group that owns the file or folder.
@@ -24,12 +24,14 @@ Clicking the **Toggle** icon reveals additional details:
 * **Link target** – If it’s a symlink, this shows the target it points to.
 * **Type** – Indicates whether it's a directory, file, or symbolic link.
 
+The same menu has a **Folder tree** switch that shows or hides the folder tree on the left of the table. **Collapse all** at the top of the tree closes every open folder in it. The column choice is kept until you close the browser tab.
+
 
 ## Create File
 
 To create a new file, navigate to the desired directory and click the **New file** button. A new row appears at the top of the table where you type the file name, including its extension (for example `robots.txt`), and click **Create**. Press `Esc`, click **Cancel** or click anywhere outside the row to cancel.
 
-Optionally, if you want to open the file in the Editor immediately after creation, check the **Open in File Editor after creation** option.
+Optionally, if you want to open the file in the Editor immediately after creation, check the **Open in the file editor after creation** option.
 
 ![New file row at the top of the table with the file name typed in, the Open in File Editor checkbox, and the Create and Cancel buttons](/img/openpanel-screenshots/files/files-new-file.png#gh-light-mode-only)
 ![New file row at the top of the table with the file name typed in, the Open in File Editor checkbox, and the Create and Cancel buttons](/img/openpanel-screenshots/files/files-new-file_dark.png#gh-dark-mode-only)
@@ -98,7 +100,7 @@ Use your mouse cursor to select multiple files and folders. Click and drag, then
 
 To select multiple files, one by one, click and hold `Ctrl` key while clicking on the rows.
 
-To select all files in the directory at once, click on the 'Select All' button. To deselect all files, click on the 'Deselect' button.
+To select all files in the directory at once, click on the **Select all** button. To deselect all files, click on the **Deselect** button.
 
 The name of a file or folder can be selected as text (for example to copy it) only while that is the only selected row, so selecting multiple rows never highlights their names.
 
@@ -141,7 +143,9 @@ To edit the content of a file that can be edited in a text editor, click on the 
 
 Click **Save** or press `Ctrl+S` to save. The page doesn't reload, so undo and redo history and the cursor position are kept. After a save the File Manager tab refreshes its list.
 
-Using the button in top-right corner you can switch between one of the 4 available editors: Monaco (defualt), Ace, CodeMirror, Plain Text.
+Using the button in top-right corner you can switch between one of the 4 available editors: Monaco (default), Ace, CodeMirror, Plain Text. **Editor tools** has **Undo**, **Redo**, the **Syntax** highlighting and the **Text size**.
+
+A file that isn't UTF-8 opens byte for byte as ISO-8859-1, and saving keeps its bytes. If letters look wrong, pick the file's **Encoding** and click **Reopen**.
 
 ![File editor with syntax highlighting and the Save button](/img/openpanel-screenshots/files/edit-editor.png#gh-light-mode-only)
 ![File editor with syntax highlighting and the Save button](/img/openpanel-screenshots/files/edit-editor_dark.png#gh-dark-mode-only)
@@ -197,22 +201,24 @@ To change permissions, select the files or folders and click on the **Permission
 
 If at least one selected item is a folder, a **Recursive** checkbox is shown next to the buttons. Check it to apply the permission value to the folder and everything inside it, instead of just the folder itself.
 
+Clicking the permissions of an item in the table opens the **Change permissions** dialog instead. Type the **Mode**, tick **Read**, **Write** and **Execute** for **You**, **Your group** and **Others**, or pick one of the **Common modes** (for example `644` for files, `755` for folders and scripts, `600` for private files). For a folder, **Apply to everything inside** gives every file and folder inside the same mode. To reset the usual permissions of a whole folder, use [Fix permissions](/docs/panel/files/fix_permissions/).
+
 ## Quarantine Folder
 
 If the Malware Scanner is enabled for your account, files it detects are moved to the `.quarantine` folder. Opening that folder in the File Manager takes you to the [Quarantine](/docs/panel/security/malware-scanner#quarantine) page instead, where you can restore, mark as safe or delete them. The folder is also left out of the folder browser in the Copy, Move, Compress and Extract dialogs.
 
 ## Empty Folder
 
-If a folder is empty, you will see the 'No items found.' message and the menu with file options will be hidden. Only the options to create a new file, folder, or upload files will be available.
+If a folder is empty, you will see the *This folder is empty* message and the menu with file options will be hidden. Only the options to create a new file, folder, or upload files will be available.
 
 ![File Manager showing an empty folder with the No items found message](/img/openpanel-screenshots/files/files_empty-empty.png#gh-light-mode-only)
 ![File Manager showing an empty folder with the No items found message](/img/openpanel-screenshots/files/files_empty-empty_dark.png#gh-dark-mode-only)
 
 ## Search Files and Folders
 
-To activate the search field, click the magnifying glass icon in the File Manager toolbar (not the one in the page header). Clicking on the Toggle icon will display options to search only files or only folders, and path to search in.
+To activate the search field, click the magnifying glass icon in the File Manager toolbar (not the one in the page header). The search filters next to it let you set the folder to search **in:** (all folders by default), turn **Files** or **Folders** off, and search for a **Specific extension**.
 
 ![File Manager search box opened from its magnifying glass icon, with results for wp-config](/img/openpanel-screenshots/files/files_more-search.png#gh-light-mode-only)
 ![File Manager search box opened from its magnifying glass icon, with results for wp-config](/img/openpanel-screenshots/files/files_more-search_dark.png#gh-dark-mode-only)
 
-For performance reasons, search results are limited to a maximum of 10 results for files and 10 results for folders.
+For performance reasons, search results are limited to a maximum of 10 results for files and 10 results for folders, and the search goes at most 5 folders deep.

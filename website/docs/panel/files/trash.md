@@ -19,9 +19,10 @@ In the table, you can see the following information:
 * **Deletion date** – Shows the timestamp when the file was deleted.
 * **Original path** – Displays where the file was located before delete.
 
-Clicking the **Toggle** icon reveals additional details:
+The **Columns** menu shows or hides the columns, including these hidden by default:
 
-* **Permissions** – Displays symbolic file permissions (e.g., `drwxr-xr-x`). Hover over them to view the octal (numeric) equivalent (e.g., `0755`).
+* **Date** – The last modification date.
+* **Permissions** – The octal (numeric) permissions (e.g., `755`). Hover over them to view the symbolic equivalent (e.g., `drwxr-xr-x`).
 * **Owner** – The UID of the file or folder owner.
 * **Group** – The GID of the group that owns the file or folder.
 * **Links** – The number of hard links to the file or directory.
