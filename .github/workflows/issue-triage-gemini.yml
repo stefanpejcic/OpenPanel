@@ -86,7 +86,7 @@ jobs:
             </issue>
 
             Source code in the working directory:
-            - openpanel/  - user panel (port 2083), Python/Flask
+            - openpanel/  - user panel (port 2083), Go
             - openadmin/  - admin panel (port 2087), Go
             - opencli/    - opencli command line tool, Go
             - website/    - documentation
