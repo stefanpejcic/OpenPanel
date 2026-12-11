@@ -21,21 +21,21 @@ Available options on the Users page are:
 
 MongoDB users are essential for controlling who can access and interact with your databases, ensuring data security and controlled access to your application's information.
 
-To create a new database user, click on the "Create User" button and fill in the username and password for the new user. New users are created with no roles - they can't access any database until they're assigned to one.
+To create a new database user, click on the **Create user** button and fill in the username and password for the new user. New users are created with no roles - they can't access any database until they're assigned to one.
 
 ![Create MongoDB User form with the username and password fields](/img/openpanel-screenshots/mongodb/new_user-form.png#gh-light-mode-only)
 ![Create MongoDB User form with the username and password fields](/img/openpanel-screenshots/mongodb/new_user-form_dark.png#gh-dark-mode-only)
 
 ## Assign a User to a Database
 
-For a MongoDB user to be allowed to connect to a database, they need to be granted a role on that database. To assign a user to a specific database, click on the "Assign User" button and select a username, database, and role.
+For a MongoDB user to be allowed to connect to a database, they need to be granted a role on that database. To assign a user to a specific database, click on the **Assign user** button and select a username, database, and role.
 
 ![Assign User to Database form with the user, database and role dropdowns](/img/openpanel-screenshots/mongodb/assign-form.png#gh-light-mode-only)
 ![Assign User to Database form with the user, database and role dropdowns](/img/openpanel-screenshots/mongodb/assign-form_dark.png#gh-dark-mode-only)
 
 ## Remove a User from a Database
 
-To remove a user's access from a database, click on the "Remove User" button, and in the new page, select a username, database, and role to revoke.
+To remove a user's access from a database, click on the **Remove user** button, and in the new page, select a username, database, and role to revoke.
 
 ![Remove User access from Database form with the user, database and role dropdowns](/img/openpanel-screenshots/mongodb/remove-form.png#gh-light-mode-only)
 ![Remove User access from Database form with the user, database and role dropdowns](/img/openpanel-screenshots/mongodb/remove-form_dark.png#gh-dark-mode-only)
@@ -44,7 +44,7 @@ Removing a user's role will immediately remove that permission on the database a
 
 ## Change User Password
 
-If you need to change a user's password, click on the "Change Password" button next to that user. A page will open where you can insert the new password, then click on the "Change Password" button to save it.
+If you need to change a user's password, click on the **Change password** button next to that user. A page will open where you can insert the new password or click **Generate password**, then click on the **Change password** button to save it.
 
 ![Change MongoDB user password form with the new password field](/img/openpanel-screenshots/mongodb/password-form.png#gh-light-mode-only)
 ![Change MongoDB user password form with the new password field](/img/openpanel-screenshots/mongodb/password-form_dark.png#gh-dark-mode-only)

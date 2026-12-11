@@ -19,12 +19,12 @@ To assign an existing user to a database, navigate to **MongoDB > Users > Assign
 2. **Select a database**
    Choose the existing database the user should be assigned to.
 
-3. **Select a Role**
+3. **Select a role**
    Choose the role to grant on the database:
    - `read` - read-only access
    - `readWrite` - read and write access (default)
    - `dbAdmin` - administrative tasks on the database (indexes, stats, schema)
    - `dbOwner` - full control over the database, combining `readWrite` and `dbAdmin`
 
-4. **Click 'Assign User to Database'**
+4. **Click Assign user to database**
    After selecting the user, database, and role, click the **Assign user to database** button.

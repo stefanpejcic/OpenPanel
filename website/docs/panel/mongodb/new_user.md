@@ -12,13 +12,15 @@ Navigate to **MongoDB > Users > Create user**:
 ![Create MongoDB User form with the username and password fields](/img/openpanel-screenshots/mongodb/new_user-form_dark.png#gh-dark-mode-only)
 
 1. **Enter a Username**
-   Type your desired username into the input field. Only letters, numbers, and underscores are allowed, and the username must be between 1 and 31 characters long.
+   Type your desired username into the input field, or click **Generate a random name**. Only letters, numbers, and underscores are allowed, and the username must be between 1 and 31 characters long.
 
-2. **Enter a Password**
-   Type your desired password in the second input field. To generate a strong random password, click the button next to the input field.
+2. **Enter a password**
+   Type your desired password, at least 8 characters, in the second input field. To generate a strong random password, click **Generate password**.
 
-3. **Click 'Create User'**
+3. **Click Create user**
    Once you enter or generate the username and password, click the **Create user** button to create your new MongoDB user.
+
+The **Database user created** page shows the username, password, server and port with copy buttons. Save the password now, it is not shown again. From there you can **Assign to a database**, **Create a database**, **Change password** or **Create another** user.
 
 A new user is created with no roles - use [Assign User to DB](/docs/panel/mongodb/assign) to grant them access to a database.
 

@@ -9,7 +9,7 @@ sidebar_position: 1
 
 MongoDB databases are used to store and manage your application's document-based data, making it accessible and organized for your applications and services.
 
-On the Databases page, you can view and manage your MongoDB databases.
+On the Databases page, you can view and manage your MongoDB databases. The top of the page shows the total number and size of your databases, and the **Host** to connect to: use it instead of `localhost` or `127.0.0.1`. The **Database wizard** button creates a database, a user and its role in one go, see [Database Wizard](/docs/panel/mongodb/wizard/).
 
 The page provides a table containing the user's databases, along with options related to them:
 
@@ -26,7 +26,7 @@ System databases (`admin`, `local`, `config`) are never shown in the table and c
 
 ## Create a MongoDB Database
 
-To create a new MongoDB database, click on the "New Database" button and fill in the name of the new database.
+To create a new MongoDB database, click on the **New database** button and fill in the name of the new database.
 
 ![Create a MongoDB Database form with the database name field](/img/openpanel-screenshots/mongodb/new_db-form.png#gh-light-mode-only)
 ![Create a MongoDB Database form with the database name field](/img/openpanel-screenshots/mongodb/new_db-form_dark.png#gh-dark-mode-only)
@@ -61,7 +61,7 @@ Click an action, confirm it, and it runs on the selected databases one after ano
 
 ## Delete a MongoDB Database
 
-To delete an existing MongoDB database, click on the "Delete" button next to the database name in the table.
+To delete an existing MongoDB database, click on the **Delete** button next to the database name in the table.
 
 The button turns into **Confirm** with a 5-second countdown. Click it again before the countdown ends to delete the database; otherwise it reverts to **Delete**.
 
