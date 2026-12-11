@@ -261,8 +261,18 @@ def verdict(rec, versions):
     detail = "; ".join(f"vulnerable {r or '?'}, fixed in {f or '?'}" for r, f in rngs)
     if not versions or not rngs:
         return None, detail
-    checks = [ghsa_range_hit(v, r) for v in versions for r, _ in rngs]
+    checks = [ghsa_branch_hit(v, r, f) for v in versions for r, f in rngs]
     return (True if any(checks) else False if all(c is False for c in checks) else None), detail
+
+
+def ghsa_branch_hit(version, rng, patched):
+    """'<= 9.2.0-rc2, <= 9.1.3, <= 9.0.7' with patched '9.2.0, 9.1.4, 9.0.8' gives one bound per release
+    branch: judge a version by its own branch's fix instead of requiring every bound at once"""
+    fixes = [p.strip() for p in (patched or "").split(",") if p.strip()]
+    if len(fixes) > 1 and vtuple(version):
+        same = [p for p in fixes if vtuple(p) and vtuple(p)[:2] == vtuple(version)[:2]]
+        return vcmp(vtuple(version), vtuple(same[0])) < 0 if same else None
+    return ghsa_range_hit(version, rng)
 
 
 def nvd_query(p, params):
@@ -452,7 +462,7 @@ def advisories(cfg, findings, state):
             continue
         worst = min((f["severity"] for f in fs), key=lambda s: SEV.get(s, 9)).lower()
         lines = [f"- [{f['id']}]({f['url']}) ({f['severity']}): {f['detail']}. {f['title'][:200]}" for f in sorted(fs, key=lambda f: SEV.get(f['severity'], 9))]
-        body = {"summary": f"{comp}: {len(fs)} upstream {'vulnerability affects' if len(fs) == 1 else 'vulnerabilities affect'} the version we ship",
+        body = {"summary": f"{comp}: {len(fs)} upstream {'vulnerability affects' if len(fs) == 1 else 'vulnerabilities affect'} the default version",
                 "description": "Opened by vulnfeed. Test whether OpenPanel is exploitable, then publish this advisory once the fix "
                                "is released, or close it if OpenPanel is not affected.\n\n" + "\n".join(lines),
                 "severity": worst if worst in ("critical", "high", "medium", "low") else "high",
@@ -600,10 +610,20 @@ def cmd_run(args):
             f["status"] = t["status"]
         elif f["key"] in by_key:
             f["status"] = by_key[f["key"]][0]
+            # a draft advisory whose finding no longer matches the default version: fixed by a version bump
+            if f["status"] == "under review" and f["affected"] is False:
+                f["status"] = "fixed"
         else:
             f["status"] = "open" if f["affected"] is not False else "not affected"
     step("advisories", lambda: advisories(inv.get("advisories", {}), findings, state))
     by_key = key_status(state)
+    status_by_key = {f["key"]: f["status"] for f in findings}
+    for comp, a in state.get("advisories", {}).items():
+        if a.get("state") in ("draft", "triage") and all(status_by_key.get(k, "fixed") in ("fixed", "not_affected", "not affected", "dismissed", "patched")
+                                                         for k in a["keys"]):
+            log(f"  advisory {a['ghsa_id']} ({comp}): every finding is resolved now, publish it with the fixed version or close it")
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(f"- {comp}: all findings resolved, publish or close {a['url']}\n")
     for f in findings:
         if f["key"] in by_key and f["status"] == "open":
             f["status"], f["advisory"] = by_key[f["key"]]

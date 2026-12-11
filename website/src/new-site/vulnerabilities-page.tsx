@@ -196,7 +196,7 @@ const Findings = ({ data }: { data: Data }) => {
                         setLimit(30);
                     }}
                     options={[
-                        ["affects", `Affects our version (${count("affects")})`],
+                        ["affects", `Affects default versions (${count("affects")})`],
                         ["check", `Version to check (${count("check")})`],
                         ["closed", `Closed (${count("closed")})`],
                         ["all", `All (${count("all")})`],
@@ -371,7 +371,7 @@ export default function VulnerabilitiesPage() {
                 {!data && !failed && <p className="text-center text-[14px] text-[color:var(--np-8a8a8a)]">Loading…</p>}
                 {data && (
                     <div className="grid gap-3 grid-cols-2 landing-md:grid-cols-4">
-                        <Stat href="#findings" value={affects} label="open CVEs in a version we ship" />
+                        <Stat href="#findings" value={affects} label="open CVEs in the default versions" />
                         <Stat href="#images" value={crit} label={`fixable critical packages in ${Object.values(data.images).filter((i) => !i.error).length} images`} />
                         <Stat value={data.fixed_recently.length} label="fixed in the last 90 days" />
                         <Stat value={ago(data.generated)} label="last check, runs every day" />

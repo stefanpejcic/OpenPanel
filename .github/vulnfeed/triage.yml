@@ -1,0 +1,11 @@
+# Decisions about findings, by vulnerability ID (all components) or "ID|component".
+# status: not_affected, planned, ignored, patched; note says why. The page shows the status, not the note.
+
+GO-2025-3884:
+  status: not_affected
+  note: gorilla/csrf TrustedOrigins is not used in openpanel or openadmin
+  date: 2026-12-11
+CVE-2025-3891|Apache httpd:
+  status: not_affected
+  note: the flaw is in mod_auth_openidc, a third-party module the httpd image does not ship
+  date: 2026-12-11
