@@ -18,9 +18,15 @@ The table lists each **Service** with its **Status** and **Uptime**. Use the sea
 - **Start**, **Stop** and **Restart** – stopping a service asks you to confirm first.
 - **View logs** – shows the service's container log.
 
+![Services page with the list of services, their status and uptime](/img/openpanel-screenshots/advanced/services_list-page.png#gh-light-mode-only)
+![Services page with the list of services, their status and uptime](/img/openpanel-screenshots/advanced/services_list-page_dark.png#gh-dark-mode-only)
+
 On the single service page you can view:
 
 - current service status, with a button to start or stop the service
 - the **Name** for accessing the service from other containers
 - resource usage (CPU usage, Memory usage, Memory %, Network I/O, Block I/O, PIDs), with **Edit limits** to change the service's limits on the [Containers](/docs/panel/containers/) page
 - container logs, with **View container log**
+
+![Service page for redis with its status, container resource usage and logs](/img/openpanel-screenshots/advanced/services-page.png#gh-light-mode-only)
+![Service page for redis with its status, container resource usage and logs](/img/openpanel-screenshots/advanced/services-page_dark.png#gh-dark-mode-only)
