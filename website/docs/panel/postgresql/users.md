@@ -21,21 +21,21 @@ Available options on the Users page are:
 
 PostgreSQL users (roles) are essential for controlling who can access and interact with your databases, ensuring data security and controlled access to your application's information.
 
-To create a new database user, click on the "Create User" button and fill in the username and password for the new user.
+To create a new database user, click on the **Create user** button and fill in the username and password for the new user.
 
 ![Create PostgreSQL User form with username and password fields and a password strength bar](/img/openpanel-screenshots/postgresql/new_user-form.png#gh-light-mode-only)
 ![Create PostgreSQL User form with username and password fields and a password strength bar](/img/openpanel-screenshots/postgresql/new_user-form_dark.png#gh-dark-mode-only)
 
 ## Assign a User to a Database
 
-For a PostgreSQL user to be allowed to connect to a database, they need to be added (assigned) to that database. Assigning a user will grant them all privileges over the database. To assign a user to a specific database, click on the "Assign User" button and select a username and database.
+For a PostgreSQL user to be allowed to connect to a database, they need to be added (assigned) to that database. Assigning a user will grant them all privileges over the database. To assign a user to a specific database, click on the **Assign user** button and select a username and database.
 
 ![Assign User to Database form with user and database dropdowns](/img/openpanel-screenshots/postgresql/assign-form.png#gh-light-mode-only)
 ![Assign User to Database form with user and database dropdowns](/img/openpanel-screenshots/postgresql/assign-form_dark.png#gh-dark-mode-only)
 
 ## Remove a User from a Database
 
-To remove a user from a database, click on the "Remove User" button, and in the new page, select a username to be removed from a database.
+To remove a user from a database, click on the **Remove user** button, and in the new page, select a username to be removed from a database.
 
 ![Remove User from Database form with user and database dropdowns](/img/openpanel-screenshots/postgresql/remove-form.png#gh-light-mode-only)
 ![Remove User from Database form with user and database dropdowns](/img/openpanel-screenshots/postgresql/remove-form_dark.png#gh-dark-mode-only)
@@ -44,7 +44,7 @@ Removing a user will immediately remove all permissions for that user to the dat
 
 ## Change User Password
 
-If you need to change a user's password, click on the "Change Password" button next to that user. A page will open where you can insert the new password, then click on the "Change Password" button to save it.
+If you need to change a user's password, click on the **Change password** button next to that user. A page will open where you can insert the new password or click **Generate password**, then click on the **Change password** button to save it.
 
 ![Change User Password form with the username prefilled and a new password field](/img/openpanel-screenshots/postgresql/password-form.png#gh-light-mode-only)
 ![Change User Password form with the username prefilled and a new password field](/img/openpanel-screenshots/postgresql/password-form_dark.png#gh-dark-mode-only)

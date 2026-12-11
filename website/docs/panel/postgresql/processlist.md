@@ -15,7 +15,7 @@ Use the search box to filter by database, user or query. Click **Refresh process
 
 ## Kill a query
 
-To stop a long-running query, click **Kill** next to it. The button changes to **Confirm** with a 5 second countdown. Click it again before the countdown ends to kill the query.
+To stop a long-running query, click **Kill** next to it and confirm *Kill this query?*.
 
 This runs `pg_cancel_backend`, so only the running query is cancelled and the connection stays open. The application that sent the query gets an error for that query.
 

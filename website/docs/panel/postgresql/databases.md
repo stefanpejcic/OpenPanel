@@ -11,7 +11,7 @@ PostgreSQL databases are used to store and manage your application's data, makin
 
 On the Databases page, you can view and manage your PostgreSQL databases.
 
-The page provides a table containing the users databases, along with options related to them:
+The top of the page shows the total number of databases, the server's **Version** and **Connections**, and the **Host** to connect to: use it instead of `localhost` or `127.0.0.1`. The table lists your databases with their size (pick the unit under **Size in:**) and **Assigned users**, along with options related to them:
 
 - **Databases:** Here, you can view database sizes and all users assigned to each database.
 
@@ -26,7 +26,7 @@ System databases (`postgres`, `template0`, `template1`) are always listed separa
 
 ## Create a PostgreSQL Database
 
-To create a new PostgreSQL database, click on the "New Database" button and fill in the name of the new database.
+To create a new PostgreSQL database, click on the **New database** button and fill in the name of the new database, or click **Generate** for a random one.
 
 ![Create PostgreSQL Database form with the database name field](/img/openpanel-screenshots/postgresql/new_db-form.png#gh-light-mode-only)
 ![Create PostgreSQL Database form with the database name field](/img/openpanel-screenshots/postgresql/new_db-form_dark.png#gh-dark-mode-only)
@@ -59,7 +59,7 @@ Click an action, confirm it, and it runs on the selected databases one after ano
 
 ## Delete a PostgreSQL Database
 
-To delete an existing PostgreSQL database, click on the "Delete" button next to the database name in the table.
+To delete an existing PostgreSQL database, click on the **Delete** button next to the database name in the table.
 
 The button turns into **Confirm** with a 5-second countdown. Click it again before the countdown ends to delete the database; otherwise it reverts to **Delete**.
 

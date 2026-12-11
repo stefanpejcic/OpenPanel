@@ -16,7 +16,7 @@ To remove user access from a database, navigate to **PostgreSQL > Users > Remove
 2. **Select a database**
    Choose the database from which the user should be removed.
 
-3. **Click 'Remove User from Database'**
+3. **Click Remove user from database**
    After selecting both the user and the database, click the **Remove user from database** button.
    The user will immediately lose **all privileges** on the selected database.
 

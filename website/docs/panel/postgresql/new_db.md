@@ -12,9 +12,9 @@ Navigate to **PostgreSQL > Databases > New database**:
    Type your desired name into the input field. Only letters, numbers, and underscores are allowed, and the name must be between 1 and 63 characters long.
 
 2. **Generate a random name** *(Optional)*
-   If you're unsure about a name, click the button next to the input field to automatically generate a secure and unique database name.
+   If you're unsure about a name, click **Generate** next to the input field to automatically generate a secure and unique database name.
 
-3. **Click 'Create Database'**
+3. **Click Create database**
    Once the name is entered or generated, click the **Create database** button to initialize your new PostgreSQL database.
 
 ![Create PostgreSQL Database form with the database name field](/img/openpanel-screenshots/postgresql/new_db-form.png#gh-light-mode-only)
