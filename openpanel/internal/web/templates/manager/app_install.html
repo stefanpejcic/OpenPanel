@@ -114,6 +114,89 @@ document.addEventListener('DOMContentLoaded', function() {
 <div class="max-w-3xl px-4 pb-8 sm:px-6 lg:px-8" id="toAddActive">
     <form class="space-y-4" id="installForm" action="/{{.Kind.AppType}}/install">
     <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+    {{if eq .Kind.AppType "nodejs"}}
+    <div id="foundAppNotice" class="hidden rounded-md bg-gray-100 p-4 text-sm text-gray-900 dark:bg-gray-800/70 dark:text-gray-400">
+        <p id="foundAppNoticeText" class="font-medium"></p>
+        <ul id="foundAppNoticeNotes" class="mt-2 space-y-1 text-xs"></ul>
+    </div>
+    <script>
+    // ?found=<site> only names the app, the values come from the server reading the folder again
+    (function() {
+        const site = new URLSearchParams(window.location.search).get('found');
+        if (!site) return;
+        const MSG_FILLED = {{toJSON (.T.Get "Filled in from the app found on disk. Check the values, then start the installation.")}};
+        const MSG_GONE = {{toJSON (.T.Get "No app waiting to be set up was found there. Fill in the form by hand.")}};
+
+        function showNotice(text, notes) {
+            document.getElementById('foundAppNoticeText').textContent = text;
+            const list = document.getElementById('foundAppNoticeNotes');
+            list.replaceChildren();
+            (notes || []).forEach(function(note) {
+                const li = document.createElement('li');
+                li.textContent = note;
+                list.appendChild(li);
+            });
+            document.getElementById('foundAppNotice').classList.remove('hidden');
+        }
+
+        function pickVersion(wanted, triesLeft) {
+            const select = document.getElementById('version');
+            const option = Array.from(select.options).find(function(o) { return o.value === wanted || o.value.split('.')[0] === wanted; });
+            if (option) {
+                select.value = option.value;
+            } else if (triesLeft > 0) {
+                setTimeout(function() { pickVersion(wanted, triesLeft - 1); }, 300);
+            }
+        }
+
+        function openCustomCommand(triesLeft) {
+            const field = document.getElementById('custom_command_field');
+            if (field.offsetParent !== null) return;
+            document.getElementById('open_custom_command_field').click();
+            // the click does nothing until Alpine has started, so look again
+            if (triesLeft > 0) setTimeout(function() { openCustomCommand(triesLeft - 1); }, 200);
+        }
+
+        function fill(app) {
+            document.getElementById('service_name').value = app.service_name || '';
+            document.getElementById('port').value = app.port || '';
+            document.getElementById('domain_id').value = String(app.domain_id);
+            updateDocroot();
+            document.getElementById('subdirectory').value = app.subdirectory || '';
+            syncSubdirectory();
+            document.getElementById('requirements').checked = !!app.install_dependencies;
+
+            const startup = document.getElementById('startup_file');
+            if (app.startup_file) {
+                startup.value = app.startup_file;
+                startup.dispatchEvent(new Event('input'));
+            } else {
+                // frameworks start through npm, so there is no single file to name
+                startup.value = '';
+                startup.required = false;
+            }
+            if (app.start_cmd) {
+                document.getElementById('custom_cmd').value = app.start_cmd;
+                openCustomCommand(10);
+            }
+            if (app.version && app.version !== 'latest') pickVersion(app.version, 20);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/json/found-apps?site=' + encodeURIComponent(site))
+                .then(function(res) { return res.ok ? res.json() : null; })
+                .then(function(data) {
+                    const app = data && data.apps && data.apps[0];
+                    if (!app) { showNotice(MSG_GONE); return; }
+                    if (app.blocked) { showNotice(app.blocked); return; }
+                    fill(app);
+                    showNotice(MSG_FILLED, [app.path].concat(app.notes || []));
+                })
+                .catch(function() { showNotice(MSG_GONE); });
+        });
+    })();
+    </script>
+    {{end}}
 
     <div class="divide-y divide-gray-200 rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
     <div class="p-4 sm:p-6">

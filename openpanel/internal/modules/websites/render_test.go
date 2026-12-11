@@ -59,6 +59,27 @@ func TestRenderSitesPage(t *testing.T) {
 	})
 }
 
+func TestSitesPageFoundAppsBox(t *testing.T) {
+	mgr := i18n.NewManager(t.TempDir(), nil)
+	render := func(nodejs bool) string {
+		layout := baseLayout(mgr, "/sites")
+		layout.UserAllowed["nodejs"] = nodejs
+		w := httptest.NewRecorder()
+		if err := sitesPage.Render(w, 200, SitesPageData{LayoutData: layout, ViewMode: "table"}); err != nil {
+			t.Fatalf("Render: %v", err)
+		}
+		return w.Body.String()
+	}
+	on := render(true)
+	if n := strings.Count(on, `id="scanForNodeApps"`); n != 1 || !strings.Contains(on, `"/json/found-apps"`) {
+		t.Errorf("Node apps section appears %d times with nodejs allowed, want 1", n)
+	}
+	// the list is fed by a nodejs-only endpoint, so the section stays out when the plan has no Node.js
+	if strings.Contains(render(false), `id="scanForNodeApps"`) {
+		t.Error("Node apps section rendered without nodejs")
+	}
+}
+
 func assertScanControls(t *testing.T, body string) {
 	t.Helper()
 	for _, id := range []string{`id="scanForSitesButton"`, `id="scanForSitesExplain"`, `id="scanForSitesConfirm"`, `id="scanForSitesAdd"`, `id="scanForSitesList"`, `"/sites/scan"`, `"/sites/scan/add"`} {
@@ -112,6 +133,25 @@ func TestRenderPythonNodeAppsPage(t *testing.T) {
 		// apps started by a custom command have no startup file, the edit form must still save them
 		if strings.Contains(w.Body.String(), `required id="startup_file"`) {
 			t.Error("startup file is required on the edit form")
+		}
+		if strings.Contains(w.Body.String(), `id="rebuildButton"`) {
+			t.Error("Rebuild shown for an app without a build step")
+		}
+		if strings.Contains(w.Body.String(), `id="buildFailedNotice"`) {
+			t.Error("build failed notice shown for a healthy app")
+		}
+		data.CanRebuild = true
+		data.BuildFailed = true
+		w = httptest.NewRecorder()
+		if err := pythonNodeAppsPage.Render(w, 200, data); err != nil {
+			t.Fatalf("Render: %v", err)
+		}
+		if body := w.Body.String(); !strings.Contains(body, `id="rebuildButton"`) || !strings.Contains(body, "/pm2/rebuild/") {
+			t.Error("Rebuild button missing")
+		}
+		// a failed build leaves the container running, the page must not call that Active
+		if body := w.Body.String(); !strings.Contains(body, `id="buildFailedNotice"`) || !strings.Contains(body, "Build failed") {
+			t.Error("build failed state not shown")
 		}
 	}
 

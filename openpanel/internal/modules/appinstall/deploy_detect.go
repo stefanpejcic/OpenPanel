@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/go-git/go-git/v5"
@@ -25,6 +27,8 @@ type StackPlan struct {
 	Port        int      `json:"port"`
 	Version     string   `json:"version"`
 	Notes       []string `json:"notes,omitempty"`
+	// BuildMarker is what a finished npm run build leaves behind, relative to the app folder
+	BuildMarker string `json:"-"`
 }
 
 // ErrUnsupportedStack means the repo has nothing a runtime installer can run
@@ -45,8 +49,44 @@ var nodeMajorRE = regexp.MustCompile(`(\d{2})`)
 // commits starts in seconds; no $ or quotes since it lands inside sh -c "..." in compose and in .env, and a repo without
 // git (or a failed rev-parse) simply builds every time like before
 func buildOnce(build string) string {
-	return "((git rev-parse HEAD 2>/dev/null > .git/op-head && cmp -s .git/op-head .git/op-built) || (" + build +
-		" && (cp .git/op-head .git/op-built 2>/dev/null || true)))"
+	return "((git rev-parse HEAD 2>/dev/null > .git/op-head && cmp -s .git/op-head .git/op-built) || (rm -f " + buildFailedFile + " && " + build +
+		" && (cp .git/op-head .git/op-built 2>/dev/null || true)) || " + buildFailedHold + ")"
+}
+
+// gitBuiltMarker is what buildOnce compares the checked-out commit against, Rebuild removes it
+const gitBuiltMarker = ".git/op-built"
+
+// buildFailedFile is left in the app folder by a failed build so the panel can say so, the container itself still looks running
+const buildFailedFile = ".op-build-failed"
+
+// buildFailedHold keeps the container up after a failed build, exiting would make it restart and build again forever
+const buildFailedHold = "(touch " + buildFailedFile + "; echo The build failed, fix the code then use Rebuild or Restart.; sleep 2147483647)"
+
+// rebuildFlag in the app folder means a build is owed: Rebuild drops it, and a build that starts keeps it until it finishes
+const rebuildFlag = ".op-rebuild"
+
+// buildUnlessBuilt is buildOnce for folders without git, it skips the build while the framework's output is there and nobody asked for a rebuild
+func buildUnlessBuilt(build, marker string) string {
+	if marker == "" {
+		return build
+	}
+	// the flag goes down before the build, so one that fails or is killed halfway can't pass for finished next time
+	return "(([ -e " + marker + " ] && [ ! -e " + rebuildFlag + " ]) || (touch " + rebuildFlag + " && rm -f " + buildFailedFile + " && " + build + " && rm -f " + rebuildFlag + ") || " + buildFailedHold + ")"
+}
+
+// nodeBuildMarker falls back to dist, where most bundlers put their output
+func nodeBuildMarker(framework string) string {
+	switch framework {
+	case "next":
+		return ".next/BUILD_ID"
+	case "nuxt":
+		return ".output/server/index.mjs"
+	case "create-react-app":
+		return "build/index.html"
+	case "sveltekit", "remix":
+		return "build"
+	}
+	return "dist"
 }
 
 // cloneForDetect shallow-clones a public https repo into a temp dir the caller removes
@@ -77,18 +117,36 @@ func DetectStack(ctx context.Context, gitURL string) (*StackPlan, error) {
 	return detectStackInDir(dir)
 }
 
+const readSmallLimit = 256 * 1024
+
+// has and readSmall go through tenantfs so a scan of an account folder can't be led out of its volume by a symlink
 func has(dir, name string) bool {
-	_, err := os.Stat(filepath.Join(dir, name))
+	_, err := tenantfs.Stat(filepath.Join(dir, name))
 	return err == nil
 }
 
 func readSmall(dir, name string) string {
-	f, err := os.Open(filepath.Join(dir, name))
+	p := filepath.Join(dir, name)
+	if tenantfs.IsVolumePath(p) {
+		// the account owns this file and can swap or grow it, so check and read the same handle and never read past the limit
+		f, err := tenantfs.OpenFile(p, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+		if err != nil {
+			return ""
+		}
+		defer f.Close()
+		info, err := f.Stat()
+		if err != nil || !info.Mode().IsRegular() || info.Size() > readSmallLimit {
+			return ""
+		}
+		data, _ := io.ReadAll(io.LimitReader(f, readSmallLimit))
+		return string(data)
+	}
+	f, err := os.Open(p)
 	if err != nil {
 		return ""
 	}
 	defer f.Close()
-	buf := make([]byte, 256*1024)
+	buf := make([]byte, readSmallLimit)
 	n, _ := f.Read(buf)
 	return string(buf[:n])
 }
@@ -119,6 +177,11 @@ func detectStackInDir(dir string) (*StackPlan, error) {
 }
 
 func detectNode(dir string) (*StackPlan, error) {
+	return detectNodeWith(dir, func(build, _ string) string { return buildOnce(build) })
+}
+
+// detectNodeWith takes the build wrapper so a folder without git can run a plain build
+func detectNodeWith(dir string, wrapBuild func(build, marker string) string) (*StackPlan, error) {
 	var pkg struct {
 		Main            string            `json:"main"`
 		Scripts         map[string]string `json:"scripts"`
@@ -167,11 +230,14 @@ func detectNode(dir string) (*StackPlan, error) {
 
 	_, hasBuild := pkg.Scripts["build"]
 	_, hasStart := pkg.Scripts["start"]
+	if hasBuild {
+		plan.BuildMarker = nodeBuildMarker(plan.Framework)
+	}
 	// most node servers and frameworks read HOST and PORT, so set both instead of guessing per framework
 	env := "HOST=0.0.0.0 PORT=3000 "
 	switch {
 	case hasBuild && hasStart:
-		plan.StartCmd = buildOnce("npm run build") + " && " + env + "npm start"
+		plan.StartCmd = wrapBuild("npm run build", plan.BuildMarker) + " && " + env + "npm start"
 	case hasStart:
 		plan.StartCmd = env + "npm start"
 	case hasBuild:
@@ -180,7 +246,7 @@ func detectNode(dir string) (*StackPlan, error) {
 		if plan.Framework == "create-react-app" {
 			out = "build"
 		}
-		plan.StartCmd = buildOnce("npm run build") + " && npx -y serve -s " + out + " -l 3000"
+		plan.StartCmd = wrapBuild("npm run build", plan.BuildMarker) + " && npx -y serve -s " + out + " -l 3000"
 		plan.Notes = append(plan.Notes, "Static build, serving ./"+out+" after npm run build.")
 	default:
 		entry := pkg.Main

@@ -213,12 +213,14 @@ func runInstaller(mux http.Handler, r *http.Request, appType string, form url.Va
 
 // appHealth is what deploy and deploy status report about a running app
 type appHealth struct {
-	Container  string   `json:"container_state"`
-	Listening  bool     `json:"listening"`
-	HTTPStatus int      `json:"http_status,omitempty"`
-	Problem    string   `json:"problem,omitempty"`
-	ProbeError string   `json:"probe_error,omitempty"`
-	Logs       []string `json:"logs,omitempty"`
+	Container  string `json:"container_state"`
+	Listening  bool   `json:"listening"`
+	HTTPStatus int    `json:"http_status,omitempty"`
+	Problem    string `json:"problem,omitempty"`
+	ProbeError string `json:"probe_error,omitempty"`
+	// BuildFailed is set when the build step failed, the container then idles as running so its state alone can't tell
+	BuildFailed bool     `json:"build_failed,omitempty"`
+	Logs        []string `json:"logs,omitempty"`
 }
 
 // probeCommand asks the app's own runtime to fetch it and print "<status> <body bytes>", so no extra tools are needed in the image
@@ -327,10 +329,18 @@ func recentLogs(ctx context.Context, userContext, container string, lines int) [
 }
 
 // waitForApp probes until the app answers, the container stops, or wait runs out
+var buildFailedFn = buildFailed
+
 func waitForApp(ctx context.Context, userContext, container, appType string, port int, wait time.Duration) appHealth {
 	deadline := time.Now().Add(wait)
+	kind, hasKind := kindsByAppType[appType]
 	for {
 		h := probeApp(ctx, userContext, container, appType, port)
+		// a failed build never starts listening, so there is nothing left to wait for
+		if !h.Listening && hasKind && buildFailedFn(userContext, container, kind) {
+			h.BuildFailed = true
+			return h
+		}
 		if h.Listening || h.Container == "exited" || h.Container == "not_found" || time.Now().After(deadline) || ctx.Err() != nil {
 			return h
 		}
@@ -448,6 +458,8 @@ func deployVerdict(site string, health appHealth) (int, string) {
 		return http.StatusOK, "The app is answering. Open https://" + site + "/ to check it."
 	case health.Listening:
 		return http.StatusAccepted, "Installed and something answers on the port, but " + health.Problem + ". Read the logs and open https://" + site + "/ to see what it serves. " + fix
+	case health.BuildFailed:
+		return http.StatusAccepted, "Installed, but the build failed. Read the logs, fix the repo and push, then POST /api/pm2/" + site + "/rebuild."
 	case health.Container == "running":
 		return http.StatusAccepted, "Installed, but the app isn't answering yet (it may still be installing dependencies or building). Poll GET /api/deploy/status?site=" + site + " and read the logs."
 	}
@@ -492,6 +504,7 @@ func apiDeployStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if v, err := strconv.Atoi(r.URL.Query().Get("lines")); err == nil && v > 0 && v <= 500 {
 		lines = v
 	}
+	h.BuildFailed = !h.Listening && buildFailedFn(userContext, container, kind)
 	h.Logs = recentLogs(ctx, userContext, container, lines)
 	writeDeployJSON(w, http.StatusOK, map[string]any{"site": site, "service": container, "app_type": kind.AppType, "port": port, "health": h})
 }
