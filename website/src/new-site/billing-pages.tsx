@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
@@ -16,7 +16,18 @@ export const MODULES: { key: Key; name: string; variant: keyof typeof moduleData
     { key: "wisecp", name: "WISECP", variant: "wisecp", to: "/features/billing/wisecp-module/", docs: "/docs/articles/extensions/openpanel-and-wisecp/", text: "Hosting automation and billing platform." },
 ];
 
-const CLIENTFENCE = { name: "ClientFence", to: "https://clientfence.com/", text: "Free, open-source billing with built-in OpenPanel support." };
+// the vendors' own logomarks, from their websites; ClientExec's logo is only its white script wordmark, which takes the name's place
+const LOGOS: Partial<Record<Key, string>> = {
+    whmcs: "/img/billing/whmcs.png",
+    fossbilling: "/img/billing/fossbilling.svg",
+    blesta: "/img/billing/blesta.svg",
+    wisecp: "/img/billing/wisecp.png",
+};
+const WORDMARKS: Partial<Record<Key, string>> = {
+    clientexec: "/img/billing/clientexec.png",
+};
+
+const CLIENTFENCE = { name: "ClientFence", logo: "/img/billing/clientfence.png", to: "https://clientfence.com/", text: "Free, open-source billing with built-in OpenPanel support." };
 
 // what each module can do, from the module's own code / README
 const OPS: Record<Key, string[]> = {
@@ -46,12 +57,62 @@ const OpsMarquee = ({ ops }: { ops: string[] }) => (
 );
 
 // billing app -> OpenAdmin API -> OpenPanel account
-const FlowMock = ({ name, ops, note = "Runs automatically when an order is paid, overdue or cancelled." }: { name: string; ops: string[]; note?: string }) => (
+// one billing app's logo and name, as in the flow box and the cards
+const BillName = ({ name, logo, wordmark, h = 22 }: { name: string; logo?: string; wordmark?: string; h?: number }) =>
+    wordmark ? (
+        <img src={wordmark} alt={name} width={Math.round(h * 4.1)} height={h + 4} className={clsx(s.wordmarkLight, "w-auto")} style={{ height: h + 4 }} />
+    ) : (
+        <>
+            {logo && <img src={logo} alt="" width={h} height={h} className="w-auto shrink-0" style={{ height: h }} />}
+            {name}
+        </>
+    );
+
+// "Your billing" on /features/billing/, then every supported app in turn, each sliding in from the top while the last one slides out below
+const BillingCycle = () => {
+    // starts on "Your billing", then each app, then back to it
+    const apps: { name: string; logo?: string; wordmark?: string }[] = [{ name: "Your billing" }, ...MODULES.map((m) => ({ name: m.name, logo: LOGOS[m.key], wordmark: WORDMARKS[m.key] })), { name: CLIENTFENCE.name, logo: CLIENTFENCE.logo, wordmark: undefined }];
+    const [i, setI] = useState(0);
+    const [prev, setPrev] = useState<number | null>(null);
+    useEffect(() => {
+        const t = setInterval(() => {
+            setI((cur) => {
+                setPrev(cur);
+                return (cur + 1) % apps.length;
+            });
+        }, 2200);
+        return () => clearInterval(t);
+    }, [apps.length]);
+    return (
+        <span className="relative block w-full h-[30px] overflow-hidden">
+            <span className="sr-only">Your billing app</span>
+            {prev !== null && (
+                <span key={`out-${prev}-${i}`} aria-hidden="true" className={clsx(s.billOut, "absolute inset-0 flex items-center justify-center gap-2")}>
+                    <BillName {...apps[prev]} />
+                </span>
+            )}
+            <span key={`in-${i}`} aria-hidden="true" className={clsx(prev !== null && s.billIn, "absolute inset-0 flex items-center justify-center gap-2")}>
+                <BillName {...apps[i]} />
+            </span>
+        </span>
+    );
+};
+
+const FlowMock = ({ name, logo, wordmark, ops, note = "Runs automatically when an order is paid, overdue or cancelled." }: { name: React.ReactNode; logo?: string; wordmark?: string; ops: string[]; note?: string }) => (
     <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-6 landing-sm:p-10">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 landing-sm:gap-6">
             <div className="rounded-md border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-111)] px-4 py-5 text-center">
                 <div className="text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">Billing</div>
-                <div className="mt-2 text-[18px] landing-sm:text-[22px] text-[color:var(--np-ededed)]">{name}</div>
+                <div className="mt-2 flex items-center justify-center gap-2 text-[18px] landing-sm:text-[22px] text-[color:var(--np-ededed)]">
+                    {wordmark ? (
+                        <img src={wordmark} alt={typeof name === "string" ? name : ""} width={115} height={28} className={clsx(s.wordmarkLight, "h-[24px] landing-sm:h-[28px] w-auto")} />
+                    ) : (
+                        <>
+                            {logo && <img src={logo} alt="" width={22} height={22} className="h-[22px] w-auto shrink-0" />}
+                            {name}
+                        </>
+                    )}
+                </div>
             </div>
             <div className="flex flex-col items-center gap-1.5 text-[color:var(--np-6b6b6b)]">
                 <span className="font-mono text-[11px] landing-sm:text-[12px]">API :2087</span>
@@ -73,14 +134,21 @@ const FlowMock = ({ name, ops, note = "Runs automatically when an order is paid,
     </div>
 );
 
-const Card = ({ name, text, to, external }: { name: string; text: string; to: string; external?: boolean }) => (
+const Card = ({ name, text, to, external, logo, wordmark }: { name: string; text: string; to: string; external?: boolean; logo?: string; wordmark?: string }) => (
     <Link
         to={to}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         className="group rounded-lg bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[170px] hover:bg-[color:var(--np-111)] transition-colors !no-underline"
     >
-        <span className="text-[20px] text-[color:var(--np-ededed)]">
-            {name}
+        <span className="flex items-center gap-2 min-h-[30px] text-[20px] text-[color:var(--np-ededed)]">
+            {wordmark ? (
+                <img src={wordmark} alt={name} width={107} height={26} className={clsx(s.wordmarkLight, "h-[26px] w-auto")} />
+            ) : (
+                <>
+                    {logo && <img src={logo} alt="" width={22} height={22} className="h-[22px] w-auto shrink-0" />}
+                    {name}
+                </>
+            )}
             <ExtArrow to={external ? to : ""} />
         </span>
         <span className="mt-2 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">{text}</span>
@@ -113,7 +181,7 @@ export const BillingPage = () => (
 
         <section className="pb-20">
             <Container className="max-w-[820px]">
-                <FlowMock name="Your billing" ops={ALL_OPS} note="Not every module supports every action, each module page lists its own." />
+                <FlowMock name={<BillingCycle />} ops={ALL_OPS} note="Not every module supports every action, each module page lists its own." />
             </Container>
         </section>
 
@@ -125,9 +193,9 @@ export const BillingPage = () => (
                 </p>
                 <div className="mt-12 grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
                     {MODULES.map((m) => (
-                        <Card key={m.key} name={m.name} text={m.text} to={m.to} />
+                        <Card key={m.key} name={m.name} text={m.text} to={m.to} logo={LOGOS[m.key]} wordmark={WORDMARKS[m.key]} />
                     ))}
-                    <Card name={CLIENTFENCE.name} text={CLIENTFENCE.text} to={CLIENTFENCE.to} external />
+                    <Card name={CLIENTFENCE.name} text={CLIENTFENCE.text} to={CLIENTFENCE.to} logo={CLIENTFENCE.logo} external />
                 </div>
             </Container>
         </section>
@@ -141,13 +209,19 @@ export const BillingPage = () => (
 export const BillingModulePage = ({ module: key, description }: { module: Key; description: string }) => {
     const m = MODULES.find((x) => x.key === key)!;
     const d = moduleData[m.variant];
-    const title = `${m.name} module for OpenPanel | OpenPanel`;
+    const title = `${m.name} module for OpenPanel Enterprise Edition | OpenPanel`;
     return (
         <PageShell title={title} description={description} image={`/img/og/features/billing/${key}-module.png`} activePage="billing" closer="Still provisioning accounts by hand?">
             <InnerHero
                 crumb={{ label: "Billing", to: "/features/billing/", current: m.name }}
-                title={`${m.name} module for OpenPanel`}
+                title={
+                    <>
+                        {m.name} module for <span className="landing-lg:whitespace-nowrap">OpenPanel Enterprise Edition</span>
+                    </>
+                }
+                titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-none"
                 text={`Set up ${m.name} and OpenPanel account provisioning in about 5 minutes.`}
+                textClassName="max-w-none"
             >
                 <PrimaryBtn to={m.docs} event={`billing_docs_${key}`}>
                     Read the setup guide
@@ -159,7 +233,7 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
 
             <section className="pb-20">
                 <Container className="max-w-[820px]">
-                    <FlowMock name={m.name} ops={OPS[key]} />
+                    <FlowMock name={m.name} logo={LOGOS[key]} wordmark={WORDMARKS[key]} ops={OPS[key]} />
                 </Container>
             </section>
 
@@ -198,9 +272,9 @@ export const BillingModulePage = ({ module: key, description }: { module: Key; d
                     <SectionTitle className="m-0">Other billing integrations</SectionTitle>
                     <div className="mt-12 grid gap-4 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-5">
                         {MODULES.filter((x) => x.key !== key).map((x) => (
-                            <Card key={x.key} name={x.name} text={x.text} to={x.to} />
+                            <Card key={x.key} name={x.name} text={x.text} to={x.to} logo={LOGOS[x.key]} wordmark={WORDMARKS[x.key]} />
                         ))}
-                        <Card name={CLIENTFENCE.name} text={CLIENTFENCE.text} to={CLIENTFENCE.to} external />
+                        <Card name={CLIENTFENCE.name} text={CLIENTFENCE.text} to={CLIENTFENCE.to} logo={CLIENTFENCE.logo} external />
                     </div>
                 </Container>
             </section>

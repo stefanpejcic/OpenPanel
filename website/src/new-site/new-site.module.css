@@ -707,3 +707,13 @@
 .countIn { animation: countIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes countIn { from { opacity: 0; transform: translateY(-0.35em); } }
 @media (prefers-reduced-motion: reduce) { .countIn { animation: none; } }
+
+/* a white vendor wordmark (ClientExec on /features/billing/), turned dark on the light theme with its colored dots kept */
+:global(html[data-theme="light"]) .wordmarkLight { filter: invert(1) hue-rotate(180deg); }
+
+/* /features/billing/: the billing apps take turns in the flow's "Billing" box, each one comes in from the top */
+@keyframes billIn { from { transform: translateY(-110%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes billOut { from { transform: translateY(0); opacity: 1; } to { transform: translateY(110%); opacity: 0; } }
+.billIn { animation: billIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.billOut { animation: billOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .billIn, .billOut { animation: none; } .billOut { display: none; } }
