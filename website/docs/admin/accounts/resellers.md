@@ -101,7 +101,7 @@ Besides their users, [User Packages](/docs/admin/plans/hosting_plans), the Featu
 | Page | What resellers can do |
 |---|---|
 | **Domains > Domains** | List, add, suspend, unsuspend and delete their users' domains, change PHP version, WAF, HSTS, Cloudflare and DNS for them, and use the bulk actions. The SSL, VirtualHost, Caddy and config file editors stay with administrators. |
-| **Domains > DNS Zone Editor** | Edit the DNS zones of their users' domains. |
+| **Domains > DNS zone editor** | Edit the DNS zones of their users' domains. |
 | **Domains > Rate limiting** | Set default, custom or no rate limits for their users' domains. The server default can only be changed by administrators. |
 | **Databases** | See the MySQL, MariaDB, PostgreSQL and MongoDB databases of their users, and export, import or open them in phpMyAdmin. See [MySQL Databases](/docs/admin/databases/mysql). |
 | **Emails > Accounts** | Add email accounts on their users' domains, change their password, quota and send/receive restrictions, delete them and open webmail. |
