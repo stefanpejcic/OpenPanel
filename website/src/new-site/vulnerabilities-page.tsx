@@ -94,7 +94,7 @@ const day = (iso?: string) => (iso ? iso.slice(0, 10) : "");
 
 const ago = (iso: string) => {
     const h = Math.round((Date.now() - new Date(iso).getTime()) / 36e5);
-    return h < 1 ? "less than an hour ago" : h < 48 ? `${h} hours ago` : `${Math.round(h / 24)} days ago`;
+    return h < 1 ? "just now" : h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
 };
 
 const Stat = ({ value, label }: { value: React.ReactNode; label: string }) => (
@@ -161,7 +161,7 @@ type View = "affects" | "check" | "closed" | "all";
 const Findings = ({ data }: { data: Data }) => {
     const [view, setView] = useState<View>("affects");
     const [q, setQ] = useState("");
-    const [limit, setLimit] = useState(100);
+    const [limit, setLimit] = useState(30);
     const closed = (f: Finding) => !["open", "under review", "planned"].includes(f.status);
     const rows = useMemo(() => {
         const t = q.trim().toLowerCase();
@@ -182,7 +182,7 @@ const Findings = ({ data }: { data: Data }) => {
                     value={view}
                     onChange={(v) => {
                         setView(v);
-                        setLimit(100);
+                        setLimit(30);
                     }}
                     options={[
                         ["affects", `Affects our version (${count("affects")})`],
