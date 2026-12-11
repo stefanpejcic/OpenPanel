@@ -3,6 +3,8 @@ name: Gemini issue triage
 # When a new issue is opened (or the "ai-verify" label is added to re-run it),
 # Gemini reads the OpenPanel, OpenAdmin and OpenCLI source, tries to confirm the
 # report from the code, and a second job posts its answer as one comment.
+# If the verdict is "Confirmed in code" the issue gets the "confirmed" label and, if it has
+# no milestone yet, the next open version milestone (lowest 2.x or newer version number).
 # Gemini gets read-only file tools and no GitHub token: the issue text is untrusted.
 # Needs the free secret GEMINI_API_KEY (https://aistudio.google.com/apikey).
 # Optional repo variable GEMINI_MODEL (e.g. gemini-2.5-flash) to pin the model.
@@ -208,3 +210,33 @@ jobs:
               issue_number: context.issue.number,
               body: header + body,
             });
+
+            // confirmed bugs go to the next release: the open 2.x+ milestone with the lowest version number
+            if (!/Verdict:\**\s*Confirmed in code/i.test(body)) return;
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number, labels: ['confirmed'],
+            });
+            const { data: issue } = await github.rest.issues.get({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number,
+            });
+            if (issue.milestone) return;
+            const milestones = await github.paginate(github.rest.issues.listMilestones, {
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100,
+            });
+            const ver = t => t.split('.').map(Number);
+            const next = milestones
+              .filter(m => /^\d+(\.\d+)*$/.test(m.title) && ver(m.title)[0] >= 2) // never old 1.x milestones
+              .sort((a, b) => {
+                const x = ver(a.title), y = ver(b.title);
+                for (let i = 0; i < Math.max(x.length, y.length); i++) {
+                  if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+                }
+                return 0;
+              })[0];
+            if (!next) { core.info('No open version milestone'); return; }
+            await github.rest.issues.update({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number, milestone: next.number,
+            });
+            core.info(`Added to milestone ${next.title}`);
