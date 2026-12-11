@@ -172,11 +172,13 @@ ClamAV version can be set by changing the `latest` tag to any version from [hub.
 CLAMAV_VERSION="latest"
 ```
 
-ClamAV will daily update the singatures database and keep it in RAM. To enable this feature set:
+ClamAV updates its signature database daily and keeps it in RAM. The update needs internet access, which the container gets on the default `bridge` network (new installs use this):
 
 ```
-CLAMAV_DB_AUTOUPDATE="host"
+CLAMAV_DB_AUTOUPDATE="bridge"
 ```
+
+Servers installed earlier have `"host"`, which also works but puts clamd on the server's own network. Change it to `"bridge"` and recreate the container with `cd /root && podman-compose up -d --no-deps --force-recreate clamav`. Set `"none"` to turn the updates off.
 
 Admins can specify the delay in seconds to wait for the signature database to load before starting the deamon:
 
