@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-11T22:41:48+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-12T20:46:33+00:00</updated>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-132092|ghcr.io/paperless-ngx/paperless-ngx:latest|Django</id><title>[CRITICAL] ghcr.io/paperless-ngx/paperless-ngx:latest: CVE-2026-132092</title>
+<updated>2026-12-12T20:46:33+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-132092"/><summary>Affects our version. Django 5.2.19, fixed in 5.2.20, 6.0.11, 6.1.4. An issue was discovered in Django 6.1 before 6.1.4, 6.0 before 6.0.11, ...</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2024-38474|Apache httpd</id><title>[CRITICAL] Apache httpd: CVE-2024-38474</title>
 <updated>2026-12-11T22:41:48+00:00</updated><link href="https://nvd.nist.gov/vuln/detail/CVE-2024-38474"/><summary>version not pinned, check. Substitution encoding issue in mod_rewrite in Apache HTTP Server 2.4.59 and earlier allows attacker to execute scripts in
 directories permitted by the configuration but not directly reachable by any URL or source disclosure of scripts meant</summary></entry>
@@ -600,6 +602,4 @@ directories permitted by the configuration but not directly reachable by any UR
 <updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2021-35942"/><summary>Affects our version. libc6 2.28-10, fixed in 2.28-10+deb10u2. glibc: Arbitrary read in wordexp()</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2022-23218|openpanel/php-fpm:7.1|libc6</id><title>[CRITICAL] openpanel/php-fpm:7.1: CVE-2022-23218</title>
 <updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2022-23218"/><summary>Affects our version. libc6 2.28-10, fixed in 2.28-10+deb10u2. glibc: Stack-based buffer overflow in svcunix_create via long pathnames</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2022-23219|openpanel/php-fpm:7.1|libc6</id><title>[CRITICAL] openpanel/php-fpm:7.1: CVE-2022-23219</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2022-23219"/><summary>Affects our version. libc6 2.28-10, fixed in 2.28-10+deb10u2. glibc: Stack-based buffer overflow in sunrpc clnt_create via a long pathname</summary></entry>
 </feed>
