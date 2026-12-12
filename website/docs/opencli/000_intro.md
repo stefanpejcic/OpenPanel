@@ -331,7 +331,7 @@ Description: Generate a system report and send it to OpenPanel support team.
 Usage: opencli report [--public|--link|--upload] [--non-interactive] [--user <USERNAME>]
 ------------------------
 opencli security
-Description: One status report for every security layer on the server, read by the OpenAdmin Security center.
+Description: One status report for every security layer on the server.
 Usage: opencli security status [--json]
 ------------------------
 opencli sentinel

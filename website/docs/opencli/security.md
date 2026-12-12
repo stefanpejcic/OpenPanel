@@ -4,7 +4,7 @@ sidebar_position: 34
 
 # Security status
 
-`opencli security status` checks every security layer on the server in one go and says which ones are on, off or set up unsafely. OpenAdmin > Security > [Security center](/docs/admin/security/security-center/) shows the same report in plain words.
+`opencli security status` checks every security layer on the server in one go and says which ones are on, off or set up unsafely.
 
 The checks run side by side and take 5 to 20 seconds, most of it for the list of waiting OS updates. Nothing is changed on the server.
 
