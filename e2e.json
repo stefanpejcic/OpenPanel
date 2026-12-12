@@ -3,15 +3,15 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-11T08:49:27.806Z",
-   "duration_s": 5090,
-   "passed": 560,
-   "failed": 22,
+   "started": "2026-12-11T22:43:33.482Z",
+   "duration_s": 5139,
+   "passed": 558,
+   "failed": 23,
    "flaky": 0,
-   "skipped": 49,
+   "skipped": 50,
    "total": 631,
-   "commit": "1e7cafe",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/48747869913",
+   "commit": "2a53d73",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/48891239748",
    "failed_tests": [
     {
      "file": "backups_user_exclusions.spec.ts",
@@ -27,7 +27,7 @@
     },
     {
      "file": "emails_accounts_effect.spec.ts",
-     "title": "a receive restriction refuses mail and lifting it accepts it again"
+     "title": "a quota set by the admin is what IMAP reports"
     },
     {
      "file": "emails_settings_effect.spec.ts",
@@ -44,6 +44,10 @@
     {
      "file": "features.spec.ts",
      "title": "enable all features"
+    },
+    {
+     "file": "features.spec.ts",
+     "title": "disable all features"
     },
     {
      "file": "misc_endpoints.spec.ts",
