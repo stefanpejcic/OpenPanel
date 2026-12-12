@@ -3,15 +3,15 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-11T22:43:33.482Z",
-   "duration_s": 5139,
+   "started": "2026-12-12T08:41:39.125Z",
+   "duration_s": 5829,
    "passed": 558,
    "failed": 23,
    "flaky": 0,
    "skipped": 50,
    "total": 631,
-   "commit": "2a53d73",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/48891239748",
+   "commit": "bf46520",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/48953399794",
    "failed_tests": [
     {
      "file": "backups_user_exclusions.spec.ts",
@@ -46,10 +46,6 @@
      "title": "enable all features"
     },
     {
-     "file": "features.spec.ts",
-     "title": "disable all features"
-    },
-    {
      "file": "misc_endpoints.spec.ts",
      "title": "user search finds a user by part of the name and caps the list at 10"
     },
@@ -80,6 +76,10 @@
     {
      "file": "settings_db_client.spec.ts",
      "title": "an unknown client is refused"
+    },
+    {
+     "file": "settings_db_client.spec.ts",
+     "title": "switching the client moves sentinel's watch and switching back restores it"
     },
     {
      "file": "settings_modules_plugins.spec.ts",
