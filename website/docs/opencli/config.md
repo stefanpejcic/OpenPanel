@@ -1877,6 +1877,38 @@ Updated template to
 ```
 </details>
 
+### `allow_user_theme`
+
+Lets users pick their own theme. `yes` shows a theme picker in the account menu of the user panel with every installed theme, `no` (the default) keeps everyone on the [`template`](#template) set by the Administrator. OpenPanel restarts after the change. The same setting is **Users can switch theme** under OpenAdmin > Settings > OpenPanel.
+
+**Check current value**:
+```bash
+opencli config get allow_user_theme
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get allow_user_theme
+no
+```
+</details>
+
+**Change value**:
+```bash
+opencli config update allow_user_theme yes
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update allow_user_theme yes
+Updated allow_user_theme to yes
+```
+</details>
+
 ### `applications_dashboard_items`
 
 Items shown in the **Websites** section of the OpenPanel dashboard, in this order, separated by spaces or commas. Available: `websites`, `wordpress`, `autoinstaller`, `git`, and the apps `joomla`, `drupal`, `website_builder`, `prestashop`, `opencart`, `phpbb`, `flarum`, `mediawiki`, `dokuwiki`, `sofawiki`, `matomo`, `nextcloud`, `tinyphotogallery`, `tinyfilemanager`, `moodle`, `ojs`, `nodejs`, `python`, `ruby`, `java`, `dotnet`, `php`, `docker`. Unknown items are ignored and users still only see items for features on their plan. Empty shows the default items. Default is `websites wordpress autoinstaller`.
@@ -1938,6 +1970,38 @@ opencli config update hidden_docker_apps 'grafana jellyfin'
 ```bash
 # opencli config update hidden_docker_apps 'grafana jellyfin'
 Updated hidden_docker_apps to grafana jellyfin
+```
+</details>
+
+### `docker_socket`
+
+Lets users give a container their podman socket, for tools like Portainer or Watchtower. That container controls every container of the account and can mount any of its files, so it's `no` by default. With `no`, the option is refused when a user adds or edits a container. OpenPanel restarts after the change. The same setting is **Allow the Docker socket in containers** under OpenAdmin > Settings > OpenPanel.
+
+**Check current value**:
+```bash
+opencli config get docker_socket
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get docker_socket
+no
+```
+</details>
+
+**Change value**:
+```bash
+opencli config update docker_socket yes
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update docker_socket yes
+Updated docker_socket to yes
 ```
 </details>
 

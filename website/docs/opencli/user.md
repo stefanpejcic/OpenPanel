@@ -732,6 +732,25 @@ opencli user-quota --update <username|--all>
 
 After an update the report is regenerated and the UI cache is cleared.
 
+To turn on project quotas, so an account's limit counts every file in its home (also files owned by its containers' users), run:
+
+```bash
+opencli user-quota --enable-project
+```
+
+It works on ext4 and XFS when the homes are on `/`. On ext4 the quota features are turned on from the initramfs on the next boot, on XFS the `rootflags` are added to the kernel command line, so project quotas are on after the next reboot. The first boot takes longer since every file is counted once. Until then limits stay as they are, after the reboot accounts are tagged and limited on their own. If project quotas are already on, the command applies them to all users with `opencli user-quota --update --all`.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli user-quota --enable-project
+[2026-12-12 10:15:02] Rebuilding the initramfs (dracut -f --regenerate-all)...
+[2026-12-12 10:15:31] Project quotas will be turned on for /dev/sda1 on the next reboot (the first boot takes longer, every file is counted once).
+[2026-12-12 10:15:31] Until then limits stay user quotas. After the reboot accounts are tagged and limited on their own, or run: opencli user-quota --update --all
+```
+</details>
+
 ### Check / Disable 2FA
 
 To disable **Two-Factor Authentication** for a user, run the following command:

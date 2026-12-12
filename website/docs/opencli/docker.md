@@ -321,7 +321,7 @@ opencli docker-hosts --show
 ```
 </details>
 
-Existing users don't get `base_hosts_file` on their own. To set it for all of them (or one user) and apply it right away, use `--apply`, it does a stop and start of their running `php-fpm-*` containers first and then the webserver from `WEB_SERVER` in their `.env`. Other containers pick the file up the next time they start.
+Existing users don't get `base_hosts_file` on their own. To set it for all of them (or one user) and apply it right away, use `--apply`. It rewrites `/etc/hosts` inside each of their running containers, so nothing is restarted. Other containers pick the file up the next time they start.
 ```bash
 opencli docker-hosts --apply [USERNAME]
 ```
@@ -333,7 +333,24 @@ opencli docker-hosts --apply [USERNAME]
 # opencli docker-hosts --apply stefan
 Updated /etc/openpanel/docker/container_hosts, new containers will use it.
 stefan:
-  restarted php-fpm-8.5
+  updated php-fpm-8.3
+  updated apache
+  cron already up to date
+```
+</details>
+
+If `/etc/hosts` can't be updated in a container, add `--restart` to stop and start the user's running `php-fpm-*` containers and then the webserver from `WEB_SERVER` in their `.env` instead:
+```bash
+opencli docker-hosts --apply [USERNAME] --restart
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli docker-hosts --apply stefan --restart
+Updated /etc/openpanel/docker/container_hosts, new containers will use it.
+stefan:
   restarted php-fpm-8.3
   restarted apache
 ```

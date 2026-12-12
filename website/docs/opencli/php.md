@@ -123,3 +123,45 @@ grep php-fpm- /home/<USERNAME>/docker-compose.yml
 To add PHP versions that are newer than the user's `docker-compose.yml` file, run [`opencli update --php`](/docs/opencli/update/#php).
 
 These are also the versions users can select in OpenPanel. To stop offering old versions, see [How to Remove Old PHP Versions](/docs/articles/user-experience/how-to-remove-old-php-versions/).
+
+### PHP-FPM connection
+
+To see how a user's websites reach php-fpm:
+
+```bash
+opencli php-listen <USERNAME>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli php-listen stefan
+User 'stefan' reaches php-fpm over: socket (webserver: nginx)
+```
+</details>
+
+To change it, add the mode:
+
+- `port`: the webserver reaches `php-fpm-X.Y:9000` (the default).
+- `socket`: the webserver reaches php-fpm over `/run/php/php-fpm-X.Y/www.sock`.
+- `caddy`: no webserver container, Caddy serves the files and talks to the php-fpm socket itself. The webserver is stopped and its vhosts are kept for switching back. It doesn't work while Varnish is enabled for the user.
+
+```bash
+opencli php-listen <USERNAME> [port|socket|caddy] [--webserver nginx|apache|openresty]
+```
+
+`--webserver` sets the webserver to start again when leaving `caddy` mode, by default the one used before, or `nginx`. Only containers that are running are recreated, stopped ones use the new setting when they start next time. OpenLiteSpeed and LiteSpeed run LSPHP themselves, so they can't be switched.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli php-listen stefan port
+Switching stefan from socket to port
+- docker-compose.yml: ...
+  example.com: nginx -> php-fpm over port
+- Recreating php-fpm-8.3 nginx
+Done, nginx now reaches php-fpm over port for stefan
+```
+</details>

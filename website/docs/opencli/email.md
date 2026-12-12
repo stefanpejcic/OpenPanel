@@ -1231,6 +1231,12 @@ To create new email account:
 opencli email-setup email add <EMAIL ADDRESS> [<PASSWORD>]
 ```
 
+Add `--send-welcome` to also put a setup guide straight into the new mailbox. It's made from the [welcome email template](/docs/admin/settings/custom_code/#welcome-email) `/etc/openpanel/openpanel/custom_code/welcome.html` and saved with `doveadm` in the background, so nothing is sent over SMTP. If the template doesn't exist, no message is added.
+
+```bash
+opencli email-setup email add <EMAIL ADDRESS> [<PASSWORD>] --send-welcome
+```
+
 ### Change password
 
 To change password for email account:
