@@ -678,7 +678,7 @@ opencli user-change_plan <username> "<new_plan_name>" [--debug]
 [✔] Tasks ceiling set to 300 (derived from RAM; /home/stefan/TasksMax overrides).
 [✔] Total RAM limit (6G) set successfully.
 [✔] Disk limit (10) and inodes (1000000) applied successfully.
-Changing port speed to 100 is not possible at the moment.
+[✔] Port speed (100 Mbit/s) applied successfully.
 Plan changed successfully for user stefan from Standard plan to Developer Plus
 ```
 </details>
@@ -849,24 +849,17 @@ opencli user-check <USERNAME>
   <summary>Example output</summary>
 
 ```bash
-# opencli user-check mozda
-===== Checking user: mozda =====
----- Docker Daemon Security ----
-[INFO] Running for user: mozda
-[WARN] Inter-container communication on default bridge is allowed
-[WARN] Docker logging level is not set to 'info' ('default')
-[PASS] Docker is not allowed to modify iptables
-[PASS] Not using deprecated aufs storage driver
-[WARN] TLS authentication for Docker daemon is NOT configured
-[PASS] Docker daemon is NOT listening on TCP socket
-[PASS] Experimental features are NOT enabled
-[PASS] Rootless context is configured
+# opencli user-check stefan
+===== Checking user: stefan =====
+---- Podman Rootless Security ----
+[INFO] Running for user: stefan
+[PASS] Podman is reachable for 'stefan'
+[PASS] Rootless podman is configured
 [PASS] Containers can not get new privileges
-[PASS] Google DNS resolvers are configured
+[PASS] Custom DNS resolvers are configured
 
 ---- System and User Files ----
-[PASS] /home/mozda/docker-data is configured for docker data.
-[PASS] home.mozda.bin.rootlesskit file exists.
+[PASS] /home/stefan/docker-data is configured for podman storage.
 [PASS] .env file exists.
 [PASS] docker-compose.yml file exists.
 [PASS] backup.env file exists.
@@ -874,66 +867,67 @@ opencli user-check <USERNAME>
 [PASS] custom.cnf file exists.
 [PASS] default.vcl file exists.
 [PASS] httpd.conf file exists.
+[FAIL] openlitespeed.conf missing - OpenLitespeed web server can not be configured via UI.
+[PASS] litespeed.conf file exists.
 [PASS] nginx.conf file exists.
 [PASS] openresty.conf file exists.
-[PASS] pma.php file exists.
-[PASS] Disk usage is below quota (3.80 GB used of 4.88 GB).
+[PASS] Disk usage is below quota (3.80 GB used of 9.76 GB).
 [PASS] Inode usage is below quota (113350 used of 1000000).
-[INFO] Checking files ownership for user: mozda (UID: 1004, GID: 1004)
-[WARN] File '/home/mozda/docker-data/overlay2/25af867389efa6af7eb6120dceef0bb601796ab469af0c9c4c798671594be432/diff/var/www/html' is owned by UID:100032 instead of UID:1004
-[FAIL] Some docker files in /home/mozda/docker-data/ are not owned by UID:1004
+[INFO] Checking files ownership for user: stefan (UID: 1004, GID: 1004)
+[PASS] All docker files are owned by UID:1004
 
 ---- Container Security Checks ----
 [INFO] Found 2 running container(s)
----- Container: openresty ----
-[PASS] openresty: Container running from OpenPanel
-[PASS] openresty: Container name matches compose service name: openresty
-[PASS] openresty: Container is running
-[PASS] openresty: Container is running as root
-[PASS] openresty: Using specific tag for image: openresty/openresty:bullseye-fat
-[WARN] openresty: No HEALTHCHECK configured
-[WARN] openresty: SELinux options not set
-[WARN] openresty: --no-new-privileges restriction not set
-[PASS] openresty: No extra Linux capabilities added
-[PASS] openresty: Privileged mode is disabled
-[WARN] openresty: Bind mounts under /home/ or /etc/openpanel/
-[PASS] openresty: Docker socket is NOT mounted
-[PASS] openresty: sshd is NOT running inside container
-[PASS] openresty: Using OpenPanel network (mozda_www)
-[PASS] openresty: All ports are bound to 127.0.0.1
-[PASS] openresty: Memory usage is limited to .50 GB
-[PASS] openresty: CPU usage is limited to .50 CPUs
-[PASS] openresty: PID cgroup limit is set (100)
-[WARN] openresty: Root filesystem is NOT read-only
-[PASS] openresty: Host devices are NOT exposed
-[WARN] openresty: Default ulimit is used
----- Container: php-fpm-8.2 ----
-[PASS] php-fpm-8.2: Container running from OpenPanel
-[PASS] php-fpm-8.2: Container name matches compose service name: php-fpm-8.2
-[PASS] php-fpm-8.2: Container is running
-[PASS] php-fpm-8.2: Container is running as root
-[WARN] php-fpm-8.2: No HEALTHCHECK configured
-[WARN] php-fpm-8.2: SELinux options not set
-[WARN] php-fpm-8.2: --no-new-privileges restriction not set
-[PASS] php-fpm-8.2: No extra Linux capabilities added
-[PASS] php-fpm-8.2: Privileged mode is disabled
-[WARN] php-fpm-8.2: Bind mounts under /home/ or /etc/openpanel/
-[PASS] php-fpm-8.2: Docker socket is NOT mounted
-[PASS] php-fpm-8.2: sshd is NOT running inside container
-[PASS] php-fpm-8.2: Using OpenPanel network (mozda_db)
-[PASS] php-fpm-8.2: No exposed ports
-[PASS] php-fpm-8.2: Memory usage is limited to .25 GB
-[PASS] php-fpm-8.2: CPU usage is limited to .12 CPUs
-[PASS] php-fpm-8.2: PID cgroup limit is set (100)
-[WARN] php-fpm-8.2: Root filesystem is NOT read-only
-[PASS] php-fpm-8.2: Host devices are NOT exposed
-[WARN] php-fpm-8.2: Default ulimit is used
+---- Container: nginx ----
+[PASS] nginx: Container running from OpenPanel
+[PASS] nginx: Container name matches compose service name: nginx
+[PASS] nginx: Container is running
+[PASS] nginx: Container is running as root
+[PASS] nginx: Using specific tag for image: docker.io/library/nginx:1.29-alpine
+[WARN] nginx: No healthcheck configured
+[WARN] nginx: SELinux options not set
+[PASS] nginx: Container cannot acquire additional privileges
+[PASS] nginx: No extra Linux capabilities added
+[PASS] nginx: Privileged mode is disabled
+[WARN] nginx: Bind mounts under /home/ or /etc/openpanel/
+[PASS] nginx: Container engine socket is NOT mounted
+[PASS] nginx: sshd is NOT running inside container
+[PASS] nginx: Using OpenPanel network (stefan_www)
+[PASS] nginx: All ports are bound to 127.0.0.1
+[PASS] nginx: Memory usage is limited to .50 GB
+[PASS] nginx: CPU usage is limited to .50 CPUs
+[PASS] nginx: PID cgroup limit is set (100)
+[WARN] nginx: Root filesystem is NOT read-only
+[PASS] nginx: Host devices are NOT exposed
+[WARN] nginx: Default ulimit is used
+---- Container: php-fpm-8.3 ----
+[PASS] php-fpm-8.3: Container running from OpenPanel
+[PASS] php-fpm-8.3: Container name matches compose service name: php-fpm-8.3
+[PASS] php-fpm-8.3: Container is running
+[PASS] php-fpm-8.3: Container is running as root
+[PASS] php-fpm-8.3: Using specific tag for image: docker.io/openpanel/php-fpm:8.3
+[PASS] php-fpm-8.3: Healthcheck status is healthy
+[WARN] php-fpm-8.3: SELinux options not set
+[PASS] php-fpm-8.3: Container cannot acquire additional privileges
+[PASS] php-fpm-8.3: No extra Linux capabilities added
+[PASS] php-fpm-8.3: Privileged mode is disabled
+[WARN] php-fpm-8.3: Bind mounts under /home/ or /etc/openpanel/
+[PASS] php-fpm-8.3: Container engine socket is NOT mounted
+[PASS] php-fpm-8.3: sshd is NOT running inside container
+[PASS] php-fpm-8.3: Using OpenPanel network (stefan_db)
+[PASS] php-fpm-8.3: No exposed ports
+[PASS] php-fpm-8.3: Memory usage is limited to .25 GB
+[PASS] php-fpm-8.3: CPU usage is limited to .12 CPUs
+[PASS] php-fpm-8.3: PID cgroup limit is set (100)
+[WARN] php-fpm-8.3: Root filesystem is NOT read-only
+[PASS] php-fpm-8.3: Host devices are NOT exposed
+[WARN] php-fpm-8.3: Default ulimit is used
 
 ===== Audit Summary =====
-Total checks performed: 70
-✅ Passed: 50
+Total checks performed: 64
+✅ Passed: 51
 ❌ Failed: 1
-⚠️  Warnings: 16
+⚠️  Warnings: 9
 ℹ️  Info: 3
 
 ⚠️  Critical issues found! Please review and address failed checks.
