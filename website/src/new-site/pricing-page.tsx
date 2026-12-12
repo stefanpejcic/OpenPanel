@@ -182,6 +182,16 @@ export default function PricingPage() {
                         <p className="mt-5 mb-0 max-w-[330px] text-[16px] leading-[22px] text-[color:var(--np-a1a1a1)]">
                             One price per server. No per-account fees, however many websites you host.
                         </p>
+                        <p className="mt-8 mb-0 flex max-w-[330px] items-start gap-2.5 text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">
+                            <Ico d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6" size={16} className="mt-0.5 shrink-0 text-[color:var(--np-3ecf72)]" />
+                            <span>
+                                1% of your subscription goes towards removing carbon from the atmosphere through{" "}
+                                <a href="https://stripe.com/climate" target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-ededed)] underline">
+                                    Stripe Climate
+                                </a>
+                                .
+                            </span>
+                        </p>
                     </div>
 
                     <div className="grid gap-14 landing-md:grid-cols-2 landing-md:gap-x-10">

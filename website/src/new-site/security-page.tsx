@@ -276,107 +276,89 @@ const FirewallArt = () => {
     );
 };
 
-// 02: the website's bot report. The chart of the last hour stacks people, search engines and AI crawlers; the AI layer is
-// most of the traffic until the rules go on, then it drops while people and Google stay the same. The chart draws itself
-// from left to right on a loop; the table lists each bot with its rule and what it got.
-const BOT_N = 48;
-const BOT_RULE_AT = 27; // the point where the rules go on
-const botSeries = () => {
-    const wave = (i: number, a: number, b: number) => Math.sin(i * a + b) * 0.5 + Math.sin(i * a * 2.7 + b * 1.3) * 0.5;
-    const people = Array.from({ length: BOT_N }, (_, i) => 34 + wave(i, 0.35, 1) * 6);
-    const search = Array.from({ length: BOT_N }, (_, i) => 10 + wave(i, 0.5, 2) * 3);
-    const ai = Array.from({ length: BOT_N }, (_, i) => (i < BOT_RULE_AT ? 52 + wave(i, 0.6, 3) * 10 : i === BOT_RULE_AT ? 26 : 6 + wave(i, 0.7, 4) * 2));
-    return { people, search, ai };
-};
+// 02: over half the traffic is bots. A website's requests per month for two years: people stay about the same while bots
+// and AI crawlers keep growing and pass them, until the bot rules go on and the bot line drops. The lines draw themselves
+// from left to right on a loop.
+const BOT_N = 24; // months, January 2025 to December 2026
+const BOT_RULE_AT = 19; // the month the rules go on
+const BOT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const BotArt = () => {
-    const { people, search, ai } = botSeries();
+    const wave = (i: number, a: number, b: number) => Math.sin(i * a + b) * 0.6 + Math.sin(i * a * 2.3 + b) * 0.4;
+    const people = Array.from({ length: BOT_N }, (_, i) => 40 + i * 0.15 + wave(i, 0.7, 1) * 2.5);
+    const bots = Array.from({ length: BOT_N }, (_, i) => (i < BOT_RULE_AT ? 24 + i * 2.6 + wave(i, 0.9, 2) * 3 : 13 + wave(i, 1.1, 3) * 1.5));
     const X0 = 40,
         X1 = 584,
-        Y0 = 168,
-        H = 118,
-        MAX = 112;
+        Y0 = 262,
+        H = 150,
+        MAX = 90;
     const px = (i: number) => X0 + (i / (BOT_N - 1)) * (X1 - X0);
     const py = (v: number) => Y0 - (v / MAX) * H;
-    // a stacked area between two running totals
-    const area = (lo: number[], hi: number[]) =>
-        `M${px(0)} ${py(hi[0])} ` + hi.map((v, i) => `L${px(i)} ${py(v)}`).join(" ") + " " + lo.map((v, i) => `L${px(BOT_N - 1 - i)} ${py(lo[BOT_N - 1 - i])}`).join(" ") + " Z";
-    const zero = people.map(() => 0);
-    const s1 = people;
-    const s2 = people.map((v, i) => v + search[i]);
-    const s3 = s2.map((v, i) => v + ai[i]);
-    const xr = px(BOT_RULE_AT);
-    const rows: [string, string, "ok" | "warn" | "bad", string, string, string][] = [
-        // bot, who, tone, rule, requests last hour, response
-        ["GPTBot", "OpenAI", "bad", "Block", "4,212", "403"],
-        ["Bytespider", "ByteDance", "bad", "Block", "2,980", "403"],
-        ["ClaudeBot", "Anthropic", "warn", "Rate-limit", "1,104", "429"],
-        ["Googlebot", "search", "ok", "Never affected", "820", "200"],
-    ];
-    const col = { ok: C.ok, warn: "#f5a524", bad: C.bad };
-    const tint = { ok: "var(--np-0d2416)", warn: "#f5a5241f", bad: "#e5484d1f" };
+    const line = (v: number[]) => v.map((y, i) => `${i ? "L" : "M"}${px(i).toFixed(1)} ${py(y).toFixed(1)}`).join(" ");
+    const under = (v: number[]) => `${line(v)} L${px(BOT_N - 1)} ${Y0} L${px(0)} ${Y0} Z`;
+    // the first month bots pass people
+    const cross = bots.findIndex((b, i) => b > people[i]);
+    const xr = px(BOT_RULE_AT) - (px(1) - px(0)) / 2;
     return (
-        <ArtFrame label="AI and bot control: the bot report shows AI crawlers taking most of a website's traffic until they are blocked or rate-limited, while people and search engines are not affected">
+        <ArtFrame label="Over half of web traffic is bots: on an example website, bots and AI crawlers grow past people month after month, until the bot rules block or rate-limit them and the bot traffic drops while people are not affected">
             <defs>
                 <clipPath id="bot-draw">
-                    <rect className={s.secDraw} x={X0} y="30" width={X1 - X0} height="150" />
+                    <rect className={s.secDraw} x={X0 - 6} y="80" width={X1 - X0 + 12} height={Y0 - 74} />
                 </clipPath>
             </defs>
-            <Txt x={16} y={28} c={C.dim} size={10}>
-                SHOP.EXAMPLE.COM · REQUESTS, LAST HOUR
+            {/* the number */}
+            <Txt x={16} y={58} c={C.strong} size={44} w={600}>
+                51%
+            </Txt>
+            <Txt x={118} y={38} c={C.strong} size={11}>
+                of all web traffic is bots
+            </Txt>
+            <Txt x={118} y={56} c={C.dim} size={9.5}>
+                Imperva Bad Bot Report 2025
+            </Txt>
+            {/* legend */}
+            {[
+                [C.text, "People"],
+                [C.bad, "Bots & AI crawlers"],
+            ].map(([c, name], i) => (
+                <g key={name}>
+                    <path d={`M414 ${34 + i * 20}h14`} stroke={c} strokeWidth="2.5" strokeLinecap="round" />
+                    <Txt x={436} y={38 + i * 20} c={C.text} size={10}>
+                        {name}
+                    </Txt>
+                </g>
+            ))}
+            <Txt x={16} y={96} c={C.dim} size={10}>
+                SHOP.EXAMPLE.COM · REQUESTS PER MONTH
             </Txt>
             {/* grid */}
             {[0, 0.5, 1].map((f) => (
                 <path key={f} d={`M${X0} ${Y0 - f * H} H${X1}`} stroke={C.soft} />
             ))}
             <g clipPath="url(#bot-draw)">
-                <path d={area(s2, s3)} fill={C.bad} opacity="0.55" />
-                <path d={area(s1, s2)} fill={C.ok} opacity="0.55" />
-                <path d={area(zero, s1)} fill={C.text} opacity="0.35" />
+                <path d={under(bots)} fill={C.bad} opacity="0.12" />
+                <path d={line(people)} fill="none" stroke={C.text} strokeWidth="2" strokeLinejoin="round" />
+                <path d={line(bots)} fill="none" stroke={C.bad} strokeWidth="2" strokeLinejoin="round" />
+                {/* bots pass people */}
+                <circle cx={px(cross)} cy={py(bots[cross])} r="4" fill={C.bad} />
+                <Txt x={px(cross) + 10} y={py(bots[cross]) + 22} c={C.text} size={9.5}>
+                    bots pass people
+                </Txt>
                 {/* the moment the rules go on */}
-                <path d={`M${xr} 44 V${Y0}`} stroke={C.strong} strokeDasharray="3 3" />
-                <rect x={xr + 6} y="42" width="196" height="20" rx="10" fill="var(--np-0a0a0a)" stroke={C.line} />
-                <Txt x={xr + 16} y={56} c={C.strong} size={9.5}>
+                <path d={`M${xr} ${Y0 - H - 6} V${Y0}`} stroke={C.strong} strokeDasharray="3 3" />
+                <rect x={xr - 202} y={Y0 - H - 8} width="196" height="20" rx="10" fill="var(--np-0a0a0a)" stroke={C.line} />
+                <Txt x={xr - 192} y={Y0 - H + 6} c={C.strong} size={9.5}>
                     GPTBot blocked · ClaudeBot limited
                 </Txt>
             </g>
-            {/* legend under the chart */}
-            {[
-                [C.text, "People"],
-                [C.ok, "Search engines"],
-                [C.bad, "AI crawlers"],
-            ].map(([c, name], i) => (
-                <g key={name}>
-                    <rect x={X0 + i * 130} y="178" width="10" height="10" rx="2" fill={c} opacity="0.7" />
-                    <Txt x={X0 + 16 + i * 130} y={187} c={C.text} size={10}>
-                        {name}
-                    </Txt>
-                </g>
+            {/* months */}
+            {[0, 3, 6, 9, 12, 15, 18, 21].map((i) => (
+                <Txt key={i} x={px(i)} y={Y0 + 20} c={C.dim} size={9.5} anchor="middle">
+                    {BOT_MONTHS[i % 12] + (i % 12 === 0 ? ` ${2025 + i / 12}` : "")}
+                </Txt>
             ))}
-            {/* the bots and their rules */}
-            <path d="M16 202H584" stroke={C.soft} />
-            {rows.map(([bot, who, t, rule, n, code], i) => {
-                const y = 226 + i * 24;
-                return (
-                    <g key={bot}>
-                        <Txt x={16} y={y} c={C.strong} size={11}>
-                            {bot}
-                        </Txt>
-                        <Txt x={112} y={y} c={C.dim} size={9.5}>
-                            {who}
-                        </Txt>
-                        <rect x="210" y={y - 13} width={rule.length * 6 + 18} height="18" rx="9" fill={tint[t]} />
-                        <Txt x={219} y={y} c={col[t]} size={9.5} w={600}>
-                            {rule}
-                        </Txt>
-                        <Txt x={500} y={y} c={C.text} size={10.5} anchor="end">
-                            {n}
-                        </Txt>
-                        <Txt x={584} y={y} c={col[t]} size={10.5} anchor="end" w={600}>
-                            {code}
-                        </Txt>
-                    </g>
-                );
-            })}
+            <Txt x={584} y={Y0 + 44} c={C.ok} size={9.5} anchor="end">
+                people and Googlebot never affected
+            </Txt>
         </ArtFrame>
     );
 };
@@ -1086,8 +1068,11 @@ const LAYERS: Layer[] = [
     {
         id: "bots",
         ...layerMeta("bots"),
-        title: "Decide what AI crawlers can do",
-        text: "Allow, rate-limit or block known AI crawlers on each website, and see which bots, networks and URLs hit it. Visitors and search engines like Googlebot and Bingbot are never affected.",
+        title: "Over half your traffic is bots",
+        text: [
+            "More than half of all web traffic is now automated, and a growing share of it is AI crawlers reading your users' websites to train models. They use bandwidth and CPU, and send almost no visitors back.",
+            "Allow, rate-limit or block known AI crawlers on each website, and see which bots, networks and URLs hit it. Visitors and search engines like Googlebot and Bingbot are never affected.",
+        ],
         points: ["GPTBot, ClaudeBot, PerplexityBot, Bytespider and more", "Allow, rate-limit (HTTP 429) or block (HTTP 403)", "Report of top bots for the last hour, day or week"],
         docs: { label: "AI & bot control docs", to: "/docs/panel/security/bot-control/" },
         Art: BotArt,
