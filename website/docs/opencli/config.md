@@ -2847,7 +2847,3 @@ Updated ai_actions to all
 </details>
 
 Two optional keys aren't in the default config but are read when added to the `[AI]` section by hand: `ai_docs_url`, the documentation the assistant answers from (default `https://openpanel.com/llms-full.txt`), and `ai_docs_chars`, how many characters of it are sent with each question (default `14000`). `opencli config update` only changes keys that already exist in the file.
-
-### Unused keys
-
-`admin_template` in `[PANEL]` and `wp_autodownload` in `[APPS]` are still in the default config, but current OpenPanel and OpenAdmin versions don't read them, so changing them has no effect.
