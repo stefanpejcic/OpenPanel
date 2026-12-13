@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
 import { CenterCta, Container, InnerHero, PageShell, PrimaryBtn, SecondaryBtn } from "@site/src/new-site/ui";
@@ -18,7 +18,7 @@ type Finding = {
     detail: string;
     source: string;
     how_checked: string;
-    openpanel?: { title: string; description: string };
+    openpanel?: { title: string; description: string; docs?: string };
     vulns?: Vuln[];
     evidence?: { columns?: string[]; rows: string[][] };
     report_mailto: string;
@@ -35,6 +35,7 @@ type ServerInfo = {
     web_server: string | null;
     php: string | null;
     panel: string | null;
+    openpanel?: boolean;
 };
 type Category = { label: string; score: number; checked: boolean } & Record<Severity, number>;
 type Result = {
@@ -83,6 +84,7 @@ const CHECKS = [
     ["Exposed files", ".git, .env, wp-config backups, phpinfo, backup.zip, xmlrpc.php, directory listing."],
     ["WordPress", "Core, plugins and themes with known vulnerabilities or newer versions, username enumeration."],
     ["Server & network", "Open database and panel ports, the real server IP leaking behind Cloudflare."],
+    ["DNS & email", "Nameservers, MX, SPF, DKIM, DMARC, mail server reverse DNS (PTR), CAA and DNSSEC."],
 ];
 
 const Gauge = ({ score, size = 120, stroke = 9, label = true }: { score: number; size?: number; stroke?: number; label?: boolean }) => {
@@ -113,6 +115,20 @@ const Gauge = ({ score, size = 120, stroke = 9, label = true }: { score: number;
         </div>
     );
 };
+
+// true when the scanned server already runs OpenPanel: show which of its options to use, not "install OpenPanel"
+const RunsOpenPanel = createContext(false);
+
+const DocsLink = ({ to, children = "How to turn it on →" }: { to: string; children?: React.ReactNode }) => (
+    <a
+        href={to}
+        target={to.startsWith("http") ? "_blank" : undefined}
+        rel={to.startsWith("http") ? "noopener noreferrer" : undefined}
+        className="inline-block mt-2 text-[13px] !text-[color:var(--np-3ecf72)] underline"
+    >
+        {children}
+    </a>
+);
 
 const SevPill = ({ sev }: { sev: Severity }) => (
     <span
@@ -213,6 +229,7 @@ const Evidence = ({ ev }: { ev: NonNullable<Finding["evidence"]> }) => {
 };
 
 const FindingRow = ({ f }: { f: Finding }) => {
+    const runsOP = useContext(RunsOpenPanel);
     const [open, setOpen] = useState(false);
     const [flash, setFlash] = useState(false);
     useEffect(() => {
@@ -247,7 +264,7 @@ const FindingRow = ({ f }: { f: Finding }) => {
                     {f.title}
                     {f.openpanel && f.severity !== "good" && (
                         <span className="ml-2 inline-flex rounded-full px-2 py-[1px] text-[11px] align-middle" style={{ color: "var(--np-3ecf72)", background: "var(--np-0d2416)" }}>
-                            Solved by OpenPanel
+                            {runsOP ? "Fixable in OpenPanel" : "Solved by OpenPanel"}
                         </span>
                     )}
                 </span>
@@ -264,6 +281,7 @@ const FindingRow = ({ f }: { f: Finding }) => {
                         <div className="mt-4 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] p-4">
                             <div className="text-[color:var(--np-ededed)] font-medium">{f.openpanel.title}</div>
                             <p className="m-0 mt-1">{f.openpanel.description}</p>
+                            {f.openpanel.docs && <DocsLink to={f.openpanel.docs} />}
                         </div>
                     )}
                     <dl className="mt-4 mb-0 grid gap-x-4 gap-y-1 grid-cols-1 landing-sm:grid-cols-[120px_1fr] text-[13px]">
@@ -299,7 +317,8 @@ const jump = (id: string) => {
 };
 
 // which categories were really tested: WordPress only on WordPress sites, the rest always
-const categoryTested = (key: string, r: Result) => (key === "wordpress" ? !!r.meta.wordpress : true);
+const categoryTested = (key: string, r: Result) =>
+    key === "wordpress" ? !!r.meta.wordpress : key === "dns" ? r.findings.some((f) => f.category === "dns") : true;
 
 const ServerCard = ({ sv }: { sv: ServerInfo }) => {
     const hiddenText = sv.hidden ? "Hidden behind " + (sv.cdn || "a proxy") : "Not detected";
@@ -333,15 +352,17 @@ const Report = ({ r }: { r: Result }) => {
     const solved = issues.filter((f) => f.openpanel);
     // one card per OpenPanel solution, listing every finding it solves
     const solutions = Object.values(
-        solved.reduce<Record<string, { title: string; description: string; findings: Finding[] }>>((acc, f) => {
+        solved.reduce<Record<string, { title: string; description: string; docs?: string; findings: Finding[] }>>((acc, f) => {
             const k = f.openpanel!.title;
-            (acc[k] ??= { title: k, description: f.openpanel!.description, findings: [] }).findings.push(f);
+            (acc[k] ??= { title: k, description: f.openpanel!.description, docs: f.openpanel!.docs, findings: [] }).findings.push(f);
             return acc;
         }, {}),
     ).sort((a, b) => b.findings.length - a.findings.length);
     const cats = Object.entries(r.categories).filter(([k]) => categoryTested(k, r));
+    const runsOP = !!r.meta.server?.openpanel;
 
     return (
+        <RunsOpenPanel.Provider value={runsOP}>
         <div className="grid gap-4">
             {/* score + what we found */}
             <div className="grid gap-4 grid-cols-1 landing-md:grid-cols-[minmax(0,320px)_1fr]">
@@ -400,10 +421,14 @@ const Report = ({ r }: { r: Result }) => {
             <Card className="border-[color:var(--np-0d2416)]">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <CardTitle>What OpenPanel solves</CardTitle>
+                        <CardTitle>{runsOP ? "Your server already runs OpenPanel" : "What OpenPanel solves"}</CardTitle>
                         <div className="mt-3 text-[22px] leading-[30px] text-[color:var(--np-ededed)]">
                             {solved.length === 0 ? (
                                 "Nothing here needs a fix from the hosting panel"
+                            ) : runsOP ? (
+                                <>
+                                    <span style={{ color: "var(--np-3ecf72)" }}>{solved.length}</span> of {issues.length} issues can be fixed with options it already has
+                                </>
                             ) : (
                                 <>
                                     <span style={{ color: "var(--np-3ecf72)" }}>{solved.length}</span> of {issues.length} issues are handled by OpenPanel
@@ -411,7 +436,7 @@ const Report = ({ r }: { r: Result }) => {
                             )}
                         </div>
                     </div>
-                    {solved.length > 0 && (
+                    {solved.length > 0 && !runsOP && (
                         <div className="no-print flex gap-2">
                             <PrimaryBtn to="/install/">Install OpenPanel</PrimaryBtn>
                         </div>
@@ -426,6 +451,7 @@ const Report = ({ r }: { r: Result }) => {
                                     {sol.findings.length > 1 && <span className="ml-2 font-mono text-[12px] text-[color:var(--np-6b6b6b)]">×{sol.findings.length}</span>}
                                 </div>
                                 <p className="m-0 mt-1 text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{sol.description}</p>
+                                {sol.docs && <DocsLink to={sol.docs} />}
                                 <ul className="mt-3 mb-0 p-0 list-none grid gap-1">
                                     {sol.findings.map((f) => (
                                         <li key={f.id} className="flex items-start gap-2 text-[13px] leading-[19px]">
@@ -494,6 +520,7 @@ const Report = ({ r }: { r: Result }) => {
                 );
             })}
         </div>
+        </RunsOpenPanel.Provider>
     );
 };
 
@@ -670,10 +697,17 @@ export default function SecurityAudit() {
                 </Container>
             </section>
 
-            <CenterCta title="Host it on a server that patches for you">
-                <PrimaryBtn to="/install/">Install OpenPanel</PrimaryBtn>
-                <SecondaryBtn to="/features/security/">How OpenPanel secures sites</SecondaryBtn>
-            </CenterCta>
+            {result?.meta.server?.openpanel ? (
+                <CenterCta title="Turn on what your OpenPanel already has">
+                    <PrimaryBtn to="/docs/panel/intro/">OpenPanel docs</PrimaryBtn>
+                    <SecondaryBtn to="/features/security/">All security features</SecondaryBtn>
+                </CenterCta>
+            ) : (
+                <CenterCta title="Host it on a server that patches for you">
+                    <PrimaryBtn to="/install/">Install OpenPanel</PrimaryBtn>
+                    <SecondaryBtn to="/features/security/">How OpenPanel secures sites</SecondaryBtn>
+                </CenterCta>
+            )}
         </PageShell>
     );
 }
