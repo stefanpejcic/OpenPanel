@@ -172,14 +172,14 @@ const Gauge = ({ score, size = 120, stroke = 9, label = true }: { score: number;
 // true when the scanned server already runs OpenPanel: show which of its options to use, not "install OpenPanel"
 const RunsOpenPanel = createContext(false);
 
-const DocsLink = ({ to, children = "How to turn it on →" }: { to: string; children?: React.ReactNode }) => (
+const DocsLink = ({ to, children }: { to: string; children?: React.ReactNode }) => (
     <a
         href={to}
         target={to.startsWith("http") ? "_blank" : undefined}
         rel={to.startsWith("http") ? "noopener noreferrer" : undefined}
         className="inline-block mt-2 text-[13px] !text-[color:var(--np-3ecf72)] underline"
     >
-        {children}
+        {children ?? (to.startsWith("/docs/") ? "How to turn it on →" : "See how it works →")}
     </a>
 );
 
