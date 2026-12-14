@@ -3147,6 +3147,114 @@
         "method": "GET",
         "path": "/api/waf/ids/tags",
         "description": "List all WAF rule tags."
+      },
+      {
+        "method": "POST",
+        "path": "/api/waf/<domain>/profiles",
+        "description": "Set the WAF protection level and the app profiles (rule exclusions for an app, so it isn't blocked by false positives) of a domain. profiles replaces the domain's whole list, leave it out to change only the level; level left out keeps the current one. Only profiles installed on the server are accepted.",
+        "body": {
+          "profiles": [
+            "wordpress"
+          ],
+          "level": "standard"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "profiles": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "wordpress",
+                  "drupal",
+                  "nextcloud",
+                  "dokuwiki",
+                  "phpbb",
+                  "xenforo",
+                  "phpmyadmin"
+                ]
+              },
+              "description": "Every profile the domain should have, an empty list removes them all."
+            },
+            "level": {
+              "type": "string",
+              "enum": [
+                "compatibility",
+                "standard",
+                "strict"
+              ],
+              "description": "Protection level."
+            }
+          }
+        },
+        "response": {
+          "domain": "example.com",
+          "profiles": [
+            "wordpress"
+          ],
+          "level": "standard"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/waf/<domain>/rules/disable",
+        "description": "Turn off one WAF rule for a domain, for a request it blocks by mistake. Scoring rules (949110, 959100, 980130 and the like) can't be turned off. Answers 207 with a warning when the rule was saved but Caddy did not reload.",
+        "body": {
+          "rule_id": "942100"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "CRS rule id, as shown in GET /api/waf/log/<domain>."
+            }
+          },
+          "required": [
+            "rule_id"
+          ]
+        },
+        "response": {
+          "rule_id": "942100",
+          "domain": "example.com",
+          "already_disabled": false
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/waf/<domain>/rules/enable",
+        "description": "Turn a WAF rule that was turned off for a domain back on.",
+        "body": {
+          "rule_id": "942100"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "type": "string",
+              "pattern": "^[0-9]+$",
+              "description": "CRS rule id, as shown in GET /api/waf/log/<domain>."
+            }
+          },
+          "required": [
+            "rule_id"
+          ]
+        },
+        "response": {
+          "rule_id": "942100",
+          "domain": "example.com"
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/waf/log/<domain>",
+        "description": "Clear the WAF log of a domain.",
+        "response": {
+          "domain": "example.com",
+          "purged": true
+        }
       }
     ]
   },

@@ -5927,7 +5927,7 @@ paths:
   /api/waf/log/{domain}:
     get:
       summary: Paginated WAF log entries.
-      operationId: waf_log_domain
+      operationId: get_waf_log_domain
       tags:
       - WAF
       parameters:
@@ -5944,6 +5944,29 @@ paths:
       - name: per_page
         in: query
         required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Clear the WAF log of a domain.
+      operationId: delete_waf_log_domain
+      tags:
+      - WAF
+      parameters:
+      - name: domain
+        in: path
+        required: true
         schema:
           type: string
       responses:
@@ -6011,6 +6034,144 @@ paths:
       operationId: waf_ids_tags
       tags:
       - WAF
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/waf/{domain}/profiles:
+    post:
+      summary: Set the WAF protection level and the app profiles (rule exclusions for an app, so it isn't
+        blocked by false positives) of a domain. profiles replaces the domain's whole list, leave it out
+        to change only the level; level left out keeps the current one. Only profiles installed on the
+        server are accepted.
+      operationId: waf_domain_profiles
+      tags:
+      - WAF
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                profiles:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - wordpress
+                    - drupal
+                    - nextcloud
+                    - dokuwiki
+                    - phpbb
+                    - xenforo
+                    - phpmyadmin
+                  description: Every profile the domain should have, an empty list removes them all.
+                level:
+                  type: string
+                  enum:
+                  - compatibility
+                  - standard
+                  - strict
+                  description: Protection level.
+              example:
+                profiles:
+                - wordpress
+                level: standard
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/waf/{domain}/rules/disable:
+    post:
+      summary: Turn off one WAF rule for a domain, for a request it blocks by mistake. Scoring rules (949110,
+        959100, 980130 and the like) can't be turned off. Answers 207 with a warning when the rule was
+        saved but Caddy did not reload.
+      operationId: waf_domain_rules_disable
+      tags:
+      - WAF
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rule_id:
+                  type: string
+                  pattern: ^[0-9]+$
+                  description: CRS rule id, as shown in GET /api/waf/log/<domain>.
+              required:
+              - rule_id
+              example:
+                rule_id: '942100'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/waf/{domain}/rules/enable:
+    post:
+      summary: Turn a WAF rule that was turned off for a domain back on.
+      operationId: waf_domain_rules_enable
+      tags:
+      - WAF
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rule_id:
+                  type: string
+                  pattern: ^[0-9]+$
+                  description: CRS rule id, as shown in GET /api/waf/log/<domain>.
+              required:
+              - rule_id
+              example:
+                rule_id: '942100'
       responses:
         '200':
           description: Success.
