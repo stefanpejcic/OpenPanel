@@ -119,6 +119,7 @@ const CHECKS: [string, string[]][] = [
         "Open database ports (MySQL, PostgreSQL, Redis, Memcached, MongoDB)",
         "Control panel logins on the internet, panels over plain http",
         "The real server IP leaking behind Cloudflare",
+        "What the bare server IP shows: nothing, a default page, this site or another site",
         "A web application firewall (Cloudflare, Sucuri, AWS WAF, ModSecurity/Coraza...) stopping a harmless test attack",
     ]],
     ["DNS & email", [
