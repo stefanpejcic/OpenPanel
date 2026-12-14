@@ -212,6 +212,34 @@ if [ ${#recreate[@]} -gt 0 ]; then
         --severity=warning >/dev/null 2>&1 || true
 fi
 
+# expose_php = Off: PHP no longer sends "X-Powered-By: PHP/x.y" with its exact version, in the template in /etc/openpanel/php/ini and every
+# account's php.ini/<version>.ini (mounted into php-fpm-<version> and into openlitespeed's lsphp). Only the shipped "expose_php = On" line is changed,
+# it is the template's default so it can't be told apart from one set on purpose.
+# running containers aren't reloaded, PHP reads it on its next start
+# changes $1, exit 1 when there's nothing to change
+expose_php_off() {
+    local f="$1" tmp
+    [ -f "$f" ] || return 1
+    grep -qE '^[[:space:]]*expose_php[[:space:]]*=[[:space:]]*On[[:space:]]*$' "$f" || return 1
+    tmp=$(mktemp)
+    sed -E 's/^([[:space:]]*expose_php[[:space:]]*=[[:space:]]*)On[[:space:]]*$/\1Off/' "$f" > "$tmp"
+    # in place: the file is a single-file bind mount into the running containers
+    cat "$tmp" > "$f"
+    rm -f "$tmp"
+}
+for f in /etc/openpanel/php/ini/*.ini; do
+    expose_php_off "$f" && echo "expose_php = Off in $f"
+done
+for dir in /home/*; do
+    [ -d "$dir/php.ini" ] || continue
+    changed=""
+    for f in "$dir"/php.ini/*.ini; do
+        expose_php_off "$f" && changed="$changed $(basename "$f" .ini)"
+    done
+    [ -n "$changed" ] || continue
+    echo "expose_php = Off for $(basename "$dir"):$changed"
+done
+
 # PHP images: openpanel/php-fpm 5.6 - 8.1 are built from source with security backports now (https://openpanel.com/security/vulnerabilities/#php-backports)
 # and 8.2+ have new php.net releases, so every PHP version the accounts use, and phpMyAdmin, go through docker-update like in 2.0.27:
 # only the new build of the same image is pulled (--no-php-move), running containers are recreated and the user's webserver reloaded.
