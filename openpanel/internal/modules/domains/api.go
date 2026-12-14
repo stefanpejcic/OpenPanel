@@ -32,6 +32,8 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Add("POST /api/domains/{domain}/dns/records")
 	apiregistry.Add("POST /api/domains/{domain}/dns/restart")
 	apiregistry.Add("POST /api/domains/{domain}/purge-cache")
+	apiregistry.Add("POST /api/domains/{domain}/cloudflare")
+	apiregistry.Add("POST /api/domains/{domain}/ssl/check")
 	mux.Handle("POST /api/domains/{rest...}", auth.RequireAPI(a, "domains")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsPostDispatch(a, w, r) }))))
 
 	apiregistry.Add("GET /api/domains/{domain}/status")
@@ -146,9 +148,15 @@ func apiDomainsPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	case strings.HasSuffix(rest, "/unsuspend"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/unsuspend"))
 		apiDomainsUnsuspend(a, w, r)
+	case strings.HasSuffix(rest, "/ssl/check"):
+		r.SetPathValue("domain", strings.TrimSuffix(rest, "/ssl/check"))
+		apiDomainsSSLCheck(a, w, r)
 	case strings.HasSuffix(rest, "/ssl"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/ssl"))
 		apiDomainsConfigureSSL(a, w, r)
+	case strings.HasSuffix(rest, "/cloudflare"):
+		r.SetPathValue("domain", strings.TrimSuffix(rest, "/cloudflare"))
+		apiDomainsCloudflare(a, w, r)
 	case strings.HasSuffix(rest, "/dns/records"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/dns/records"))
 		apiDomainsAddDNSRecord(a, w, r)

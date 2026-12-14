@@ -2129,6 +2129,70 @@
         "method": "GET",
         "path": "/api/domains/<domain>/tlsa-hash",
         "description": "Get the TLSA record hash for the domain's SSL certificate."
+      },
+      {
+        "method": "POST",
+        "path": "/api/domains/<domain>/cloudflare",
+        "description": "Let only Cloudflare reach the domain (enabled true), or lift that restriction (enabled false).",
+        "body": {
+          "enabled": true
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "true allows only Cloudflare IPs, false allows everyone again."
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "response": {
+          "domain": "example.com",
+          "cloudflare_only": true,
+          "message": "example.com is now reachable only through Cloudflare."
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/domains/<domain>/ssl/check",
+        "description": "Check a custom certificate and private key (PEM) before installing them: chain, expiry, names it covers and whether the key matches. problem is empty when it can be installed.",
+        "body": {
+          "certificate": "-----BEGIN CERTIFICATE-----\n...",
+          "private_key": "-----BEGIN PRIVATE KEY-----\n..."
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "certificate": {
+              "type": "string",
+              "description": "Certificate in PEM, the chain can follow it."
+            },
+            "private_key": {
+              "type": "string",
+              "description": "Private key in PEM."
+            }
+          },
+          "required": [
+            "certificate"
+          ]
+        },
+        "response": {
+          "subject": "example.com",
+          "issuer": "R11",
+          "names": [
+            "example.com",
+            "www.example.com"
+          ],
+          "expires": "2027-03-01",
+          "days_left": 77,
+          "chain": 2,
+          "key_type": "RSA 2048",
+          "key_match": true,
+          "covers": true
+        }
       }
     ]
   },

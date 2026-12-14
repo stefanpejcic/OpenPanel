@@ -3475,6 +3475,92 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/domains/{domain}/cloudflare:
+    post:
+      summary: Let only Cloudflare reach the domain (enabled true), or lift that restriction (enabled
+        false).
+      operationId: domains_domain_cloudflare
+      tags:
+      - Domains
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  description: true allows only Cloudflare IPs, false allows everyone again.
+              required:
+              - enabled
+              example:
+                enabled: true
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/ssl/check:
+    post:
+      summary: 'Check a custom certificate and private key (PEM) before installing them: chain, expiry,
+        names it covers and whether the key matches. problem is empty when it can be installed.'
+      operationId: domains_domain_ssl_check
+      tags:
+      - Domains
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                certificate:
+                  type: string
+                  description: Certificate in PEM, the chain can follow it.
+                private_key:
+                  type: string
+                  description: Private key in PEM.
+              required:
+              - certificate
+              example:
+                certificate: |-
+                  -----BEGIN CERTIFICATE-----
+                  ...
+                private_key: |-
+                  -----BEGIN PRIVATE KEY-----
+                  ...
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/emails:
     get:
       summary: List all mailboxes.
