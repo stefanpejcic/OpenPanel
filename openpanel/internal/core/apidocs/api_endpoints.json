@@ -5251,6 +5251,38 @@
         "method": "POST",
         "path": "/api/flarum/sites/<id>/cache",
         "description": "Clear the Flarum cache. Returns {\"message\":\"Cache cleared successfully.\"}."
+      },
+      {
+        "method": "GET",
+        "path": "/api/flarum/sites/<site_id>/scheduler",
+        "description": "Whether the Flarum scheduler cron job (php flarum schedule:run every minute) is set for the site.",
+        "response": {
+          "enabled": true
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/flarum/sites/<site_id>/scheduler",
+        "description": "Add or remove the Flarum scheduler cron job of the site.",
+        "body": {
+          "enabled": true
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "true adds the cron job, false removes it."
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "response": {
+          "enabled": true,
+          "message": "Scheduler enabled."
+        }
       }
     ]
   },
@@ -6951,6 +6983,73 @@
         "response": {
           "theme": "default",
           "message": "Theme changed."
+        }
+      }
+    ]
+  },
+  {
+    "group": "Daily Summary",
+    "feature": "summary",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/summary",
+        "description": "Days that have a daily summary, newest first, and whether it is also emailed. email_available is false when the account has no notifications feature.",
+        "response": {
+          "dates": [
+            "2026-12-13",
+            "2026-12-12"
+          ],
+          "email": false,
+          "email_available": true
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/summary/<date>",
+        "description": "The summary of one day (YYYY-MM-DD), or latest for the newest one. 404 when that day has none.",
+        "response": {
+          "username": "stefan",
+          "date": "2026-12-13",
+          "from": "2026-12-13T00:00:00Z",
+          "to": "2026-12-14T00:00:00Z",
+          "generated_at": "2026-12-14T06:00:12Z",
+          "headline": "All good, nothing needs your attention.",
+          "prev_requests": 10412,
+          "attention": [],
+          "look": [],
+          "good": [
+            "All websites answered."
+          ],
+          "websites": [],
+          "databases": [],
+          "logins": [],
+          "changes": [],
+          "usage": [],
+          "facts": []
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/summary/email",
+        "description": "Turn the daily summary email on or off. Needs the notifications feature too, 403 without it.",
+        "body": {
+          "enabled": true
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "true sends the summary by email every morning."
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "response": {
+          "on": true
         }
       }
     ]

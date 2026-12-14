@@ -170,7 +170,7 @@ var configured = map[string]Registrar{
 	"mediawiki":  func(mux *http.ServeMux, a *appctx.App) { mediawiki.Register(mux, a); mediawiki.RegisterAPI(mux, a) },
 	"goaccess":   func(mux *http.ServeMux, a *appctx.App) { goaccess.Register(mux, a); goaccess.RegisterAPI(mux, a) },
 	"error_logs": func(mux *http.ServeMux, a *appctx.App) { errorlogs.Register(mux, a); errorlogs.RegisterAPI(mux, a) },
-	"summary":    summary.Register,
+	"summary":    func(mux *http.ServeMux, a *appctx.App) { summary.Register(mux, a); summary.RegisterAPI(mux, a) },
 	"php": func(mux *http.ServeMux, a *appctx.App) {
 		php.Register(mux, a)
 		php.RegisterOptionsAPI(mux, a)

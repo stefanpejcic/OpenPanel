@@ -165,6 +165,8 @@ tags:
   description: Requires the `website_builder` feature to be enabled on the account's plan.
 - name: Dashboard
   description: Requires the `dashboard` feature to be enabled on the account's plan.
+- name: Daily Summary
+  description: Requires the `summary` feature to be enabled on the account's plan.
 - name: Search
   description: Requires the `search` feature to be enabled on the account's plan.
 - name: Activity Log
@@ -10999,6 +11001,68 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/flarum/sites/{site_id}/scheduler:
+    get:
+      summary: Whether the Flarum scheduler cron job (php flarum schedule:run every minute) is set for
+        the site.
+      operationId: get_flarum_sites_site_id_scheduler
+      tags:
+      - Flarum
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Add or remove the Flarum scheduler cron job of the site.
+      operationId: put_flarum_sites_site_id_scheduler
+      tags:
+      - Flarum
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  description: true adds the cron job, false removes it.
+              required:
+              - enabled
+              example:
+                enabled: true
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/matomo/install:
     post:
       summary: Install Matomo on a domain. Streams newline-delimited JSON progress events as the install
@@ -14532,6 +14596,83 @@ paths:
               - theme
               example:
                 theme: default
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/summary:
+    get:
+      summary: Days that have a daily summary, newest first, and whether it is also emailed. email_available
+        is false when the account has no notifications feature.
+      operationId: summary
+      tags:
+      - Daily Summary
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/summary/{date}:
+    get:
+      summary: The summary of one day (YYYY-MM-DD), or latest for the newest one. 404 when that day has
+        none.
+      operationId: summary_date
+      tags:
+      - Daily Summary
+      parameters:
+      - name: date
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/summary/email:
+    put:
+      summary: Turn the daily summary email on or off. Needs the notifications feature too, 403 without
+        it.
+      operationId: summary_email
+      tags:
+      - Daily Summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  description: true sends the summary by email every morning.
+              required:
+              - enabled
+              example:
+                enabled: true
       responses:
         '200':
           description: Success.

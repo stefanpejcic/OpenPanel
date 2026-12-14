@@ -3,6 +3,7 @@ package flarum
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"path/filepath"
 	"regexp"
@@ -10,9 +11,11 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/crons"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 var cms = cmsapp.New(cmsapp.App{
@@ -74,4 +77,26 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /flarum/scheduler", scheduler)
 }
 
-func RegisterAPI(mux *http.ServeMux, a *appctx.App) { cms.RegisterAPI(mux, a) }
+func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
+	cms.RegisterAPI(mux, a)
+	scheduler := cmsapp.SiteQuery("flarum", handleFlarumScheduler)
+	apiregistry.Handle(mux, a, "flarum", "GET /api/flarum/sites/{site_id}/scheduler", func(w http.ResponseWriter, r *http.Request) { scheduler(a, w, r) })
+	apiregistry.Handle(mux, a, "flarum", "PUT /api/flarum/sites/{site_id}/scheduler", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Enabled *bool `json:"enabled"`
+		}
+		if json.NewDecoder(r.Body).Decode(&body) != nil || body.Enabled == nil {
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "enabled (true or false) is required."})
+			return
+		}
+		// the page's handler takes the state from the query and acts on any non-GET
+		state := "off"
+		if *body.Enabled {
+			state = "on"
+		}
+		q := r.URL.Query()
+		q.Set("state", state)
+		r.URL.RawQuery = q.Encode()
+		scheduler(a, w, r)
+	})
+}
