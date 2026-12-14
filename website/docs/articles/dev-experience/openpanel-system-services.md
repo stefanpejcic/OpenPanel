@@ -172,13 +172,9 @@ ClamAV version can be set by changing the `latest` tag to any version from [hub.
 CLAMAV_VERSION="latest"
 ```
 
-ClamAV updates its signature database daily and keeps it in RAM. The update needs internet access, which the container gets on the default `bridge` network (new installs use this):
+ClamAV updates its signature database daily and keeps it in RAM. The container runs on `openpanel_network` with the fixed IP `172.20.0.8`, which has internet access for the update. The `CLAMAV_DB_AUTOUPDATE` setting from `/root/.env` is no longer used, except on servers that had it set to `"none"` before 2.0.35: those keep running ClamAV without a network and without updates.
 
-```
-CLAMAV_DB_AUTOUPDATE="bridge"
-```
-
-Servers installed earlier have `"host"`, which also works but puts clamd on the server's own network. Change it to `"bridge"` and recreate the container with `cd /root && podman-compose up -d --no-deps --force-recreate clamav`. Set `"none"` to turn the updates off.
+Before this change ClamAV used `network_mode: ${CLAMAV_DB_AUTOUPDATE}` without a fixed IP. If it started before the DNS container, it could take `172.20.0.2` from bind9. The 2.0.35 update moves ClamAV to the fixed IP on existing servers, and recreates `openpanel_dns` if it lost its IP.
 
 Admins can specify the delay in seconds to wait for the signature database to load before starting the deamon:
 

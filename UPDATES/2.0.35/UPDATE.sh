@@ -87,6 +87,55 @@ if [ -f "$COMPOSE" ] && grep -q '^  clamav:' "$COMPOSE"; then
     rm -f "$tmp"
 fi
 
+# clamav had no fixed IP (network_mode: ${CLAMAV_DB_AUTOUPDATE}), so when it started before bind9 it could take 172.20.0.2 and openpanel_dns didn't start
+# it goes on openpanel_network with 172.20.0.8, which has internet for freshclam; CLAMAV_DB_AUTOUPDATE="none" stays as it is, there's no conflict without a network
+COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
+clamav_mode=$(grep -m1 '^CLAMAV_DB_AUTOUPDATE=' /root/.env 2>/dev/null | cut -d= -f2 | tr -d '"'"'"' ')
+if [ -f "$COMPOSE" ] && [ "$clamav_mode" != "none" ] && grep -q '^  clamav:' "$COMPOSE" \
+        && awk '/^  [^ #]/ { f = ($1 == "clamav:") } f && /^    network_mode:/ { m = 1 } f && /^    networks:/ { n = 1 } END { exit !(m && !n) }' "$COMPOSE"; then
+    # 172.20.0.8 must be free, in the compose and on the running containers
+    ip_user=""
+    grep -q 'ipv4_address: 172\.20\.0\.8[[:space:]]*$' "$COMPOSE" && ip_user="$COMPOSE"
+    for c in $(podman ps -a --format '{{.Names}}' 2>/dev/null); do
+        [ "$c" = clamav ] && continue
+        podman inspect -f '{{range .NetworkSettings.Networks}} {{.IPAddress}}{{end}} ' "$c" 2>/dev/null | grep -q ' 172\.20\.0\.8 ' && ip_user="$c"
+    done
+    if [ -n "$ip_user" ]; then
+        echo "ClamAV: 172.20.0.8 is already used by $ip_user, clamav keeps its network_mode. Give it a free fixed IP on openpanel_network in $COMPOSE."
+    else
+        tmp=$(mktemp)
+        awk '
+            /^  [^ #]/ { f = ($1 == "clamav:") }
+            f && /^    network_mode:/ {
+                print "    # fixed IP, a dynamic one could take 172.20.0.2 from bind9 if clamav starts first"
+                print "    networks:"
+                print "      openpanel_network:"
+                print "        ipv4_address: 172.20.0.8"
+                next
+            }
+            { print }' "$COMPOSE" > "$tmp"
+        if [ -s "$tmp" ] && ! cmp -s "$tmp" "$COMPOSE"; then
+            cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35-clamav-ip"
+            cat "$tmp" > "$COMPOSE"
+            echo "ClamAV: fixed IP 172.20.0.8 on openpanel_network ($COMPOSE, previous copy in $COMPOSE.bak-2.0.35-clamav-ip)."
+            if podman container exists clamav 2>/dev/null; then
+                (cd "$(dirname "$COMPOSE")" && timeout 300 podman-compose up -d --no-deps --force-recreate clamav >/dev/null 2>&1) \
+                    || echo "Could not recreate clamav, run: cd /root && podman-compose up -d --no-deps --force-recreate clamav"
+            fi
+            # bind9 is recreated only when clamav had taken its IP: not running, or running without 172.20.0.2
+            if podman container exists openpanel_dns 2>/dev/null; then
+                dns_ips=$(podman inspect -f '{{.State.Status}}{{range .NetworkSettings.Networks}} {{.IPAddress}}{{end}} ' openpanel_dns 2>/dev/null)
+                if [[ "$dns_ips" != running* || "$dns_ips" != *" 172.20.0.2 "* ]]; then
+                    (cd "$(dirname "$COMPOSE")" && timeout 300 podman-compose up -d --no-deps --force-recreate bind9 >/dev/null 2>&1) \
+                        && echo "DNS: openpanel_dns recreated with 172.20.0.2." \
+                        || echo "Could not recreate openpanel_dns, run: cd /root && podman-compose up -d --no-deps --force-recreate bind9"
+                fi
+            fi
+        fi
+        rm -f "$tmp"
+    fi
+fi
+
 # newer default versions for services accounts create from now on, they fix CVEs the vulnerability feed reports
 # (https://openpanel.com/security/vulnerabilities/): a value moves only while it is still the old default,
 # a version the admin picked stays, and accounts that already exist keep the versions in their own files
