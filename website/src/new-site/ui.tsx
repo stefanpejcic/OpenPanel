@@ -113,9 +113,8 @@ export const FOOTER = [
             ["Install command generator", "/install"],
             ["Resource calculator", "/calculator/"],
             ["Mobile app", "/features/mobile"],
-            ["Plugins", "/plugins/"],
-            ["Themes", "/themes/"],
             ["Compose converter", "/features/apps/#convert"],
+            ["Website security check", "/security/audit/"],
         ],
     },
 ];

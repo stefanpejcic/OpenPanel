@@ -57,6 +57,7 @@ This is the main OpenPanel website. Technical documentation is at https://openpa
 
 - [Transparency](https://openpanel.com/transparency/): How OpenPanel is built and shipped: repositories, builds, install tests, security reports.
 - [Vulnerabilities](https://openpanel.com/security/vulnerabilities/): OpenPanel's own advisories and a daily scan of every service and image it uses.
+- [Website security check](https://openpanel.com/security/audit/): Free tool, no sign-up: a passive scan of any site for SSL/TLS, security headers, WordPress and JavaScript vulnerabilities, exposed files, open ports, SPF/DKIM/DMARC and mail TLS, Google Safe Browsing and spam blocklists, subdomain takeover, domain expiry and speed, with a 0-100 score and shareable reports.
 - [Usage statistics](https://openpanel.com/statistics/): Active installs and the latest version.
 - [Changelog](https://openpanel.com/changelog/): Release notes for every version.
 - [Roadmap](https://openpanel.com/roadmap/): What is planned next.

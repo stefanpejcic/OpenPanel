@@ -1704,6 +1704,7 @@ export default function SecurityPage() {
                     Start free trial
                 </PrimaryBtn>
                 <SecondaryBtn to="/demo/">Live Demo</SecondaryBtn>
+                <SecondaryBtn to="/security/audit/">Check your site, free</SecondaryBtn>
             </InnerHero>
 
             <LayerStack />
