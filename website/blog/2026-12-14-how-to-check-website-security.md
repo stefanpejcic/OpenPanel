@@ -7,7 +7,7 @@ tags: [Security, Website security, Vulnerability scanner, SSL, WordPress, DMARC,
 hide_table_of_contents: false
 ---
 
-**Short answer:** to check your website's security, enter its address in a free outside-in scanner like the [OpenPanel Website Security Check](/security/audit/). In 5 to 20 seconds it looks at everything an attacker can see: the SSL certificate and TLS versions, security headers, outdated software and JavaScript libraries, exposed files like `.git` and `.env`, WordPress plugins with known vulnerabilities, open database ports, SPF, DKIM and DMARC, Google Safe Browsing and spam blocklists, and subdomains that can be taken over. You get a score from 0 to 100 and a list of findings, each with what was seen and how to fix it.
+**Short answer:** to check your website's security, enter its address in a free outside-in scanner like the [OpenPanel Website Security Check](/security/audit/). In 5 to 20 seconds it looks at everything an attacker can see: the SSL certificate and TLS versions, security headers, outdated software and JavaScript libraries, exposed files like `.git` and `.env`, WordPress plugins with known vulnerabilities, malware and hidden spam links, a web application firewall, open database ports, SPF, DKIM and DMARC, Google Safe Browsing and spam blocklists, and subdomains that can be taken over. You get a score from 0 to 100 and a list of findings, each with what was seen and how to fix it.
 
 This guide walks through a real report, explains each check, and shows how to fix what it finds, in OpenPanel and on any other server.
 
@@ -71,11 +71,13 @@ wp plugin update --all
 
 The WordPress category also flags `xmlrpc.php` being reachable and usernames that can be discovered with `?author=1`. Both are one toggle in the WordPress Manager's [Security Measures](/docs/panel/applications/wordpress/#security-measures): **Block access to xmlrpc.php** and **Block Author Enumeration**.
 
+It also opens `wp-login.php`. A login page that anyone can reach is normal, but together with an open `xmlrpc.php` and a public username, everything a password-guessing bot needs is there, and over plain http the password travels unencrypted. In the same Security Measures, **Mitigate Spam Logins and Comments** drops login attempts that don't come from your own site, and **Disable wp-admin** closes the dashboard while you don't need it.
+
 ### Outdated software and JavaScript libraries
 
-The **Software** category compares the versions of the web server, PHP, Joomla and Drupal that the site reveals with their end-of-life dates, and checks the JavaScript libraries the page loads (jQuery, Bootstrap, Lodash, Moment.js and more) against the [Retire.js](https://github.com/RetireJS/retire.js) database of known vulnerabilities.
+The **Software** category compares the versions of the web server, PHP, Joomla, Drupal, Roundcube webmail and a public phpMyAdmin that the site reveals with their end-of-life dates, and checks the JavaScript libraries the page loads (jQuery, Bootstrap, Lodash, Moment.js and more) against the [Retire.js](https://github.com/RetireJS/retire.js) database of known vulnerabilities.
 
-**How to fix it:** update the library, or the theme or plugin that bundles it. For PHP, move to a supported version. If you can't upgrade an old site yet, OpenPanel ships [security fixes for end-of-life PHP versions](/features/security/), so older sites keep getting patched while you work on the upgrade.
+**How to fix it:** update the library, or the theme or plugin that bundles it. For PHP, move to a supported version. If you can't upgrade an old site yet, OpenPanel ships [security fixes for end-of-life PHP versions](/security/vulnerabilities/#php-backports), PHP 5.6 to 8.1 built from source with the fixes from the supported branches, so older sites keep getting patched while you work on the upgrade.
 
 ### SSL certificate and TLS versions
 
@@ -210,6 +212,26 @@ The **subdomain takeover** check looks at subdomains found in public certificate
 dig +short CNAME blog.example.com
 ```
 
+### Malware and SEO spam
+
+Hacked sites rarely look hacked to their owners. The **Reputation** category reads the home page for obfuscated scripts (`eval(atob(...))`, long `String.fromCharCode` chains), crypto miners, code added after the closing `</html>` tag and hidden links with casino, pharma or loan keywords. It also loads the home page a second time as Googlebot: when Google gets a redirect or spam that visitors never see, the site is **cloaking**, a classic sign of a SEO spam infection that ends with the site removed from search results.
+
+**How to fix it:** a finding here means the site's files or database are infected, so removing the visible script isn't enough. The OpenPanel [Malware Scanner](/docs/panel/security/malware-scanner/) scans the files of the account on demand, on a schedule or in real time a few seconds after a file changes, and moves what it finds to quarantine. After cleaning, change all passwords and update everything.
+
+### Web application firewall
+
+The scanner sends one harmless request with a typical SQL injection and XSS string in the URL, as the last request of the check. A firewall answers it with a block page or a challenge (Cloudflare, Sucuri, Imperva, AWS WAF and ModSecurity or Coraza are recognized), a site without one returns the normal page.
+
+**How to fix it:** in OpenPanel, turn on the [Web Firewall](/docs/panel/security/waf/) for each domain or for all of them with one switch, pick how strict it is, and turn on the app profiles (WordPress and others) so the app isn't blocked by mistake.
+
+### www, the bare server IP and AI crawlers
+
+A few checks look at how the site answers under other names:
+
+- **www and non-www:** the other name should exist, have a valid certificate and send visitors to the address the site uses with a 301 redirect. A certificate error on `www` is common when `www` points somewhere else, and visitors who type it get a browser warning. Every domain in OpenPanel answers on `www` with a certificate for both names, and one [redirect rule](/docs/articles/domains/redirect-http-https-www-domain/#www-to-non-www-or-non-www-to-www) picks the address.
+- **The bare server IP:** opening the IP address without a domain should show an error or redirect to your site, not the web server's default page or another site on the same server.
+- **robots.txt and AI crawlers:** a `Disallow: /` left over from a staging copy hides the site from Google and Bing. The report also lists which AI crawlers may read the site, the ones that train models (GPTBot, ClaudeBot, CCBot) and the ones that cite pages in AI answers (OAI-SearchBot, PerplexityBot). That part is your choice, not a problem: in OpenPanel [AI & bot control](/docs/panel/security/bot-control/) allows, rate-limits or blocks them per domain in the web server, which works even for bots that ignore `robots.txt`.
+
 ### Performance
 
 Speed isn't security, but a slow site is often the first sign of a problem. The **Performance** category measures the time to first byte, whether HTML, CSS and JavaScript are compressed, HTTP/2 and HTTP/3, cache headers on static files and the weight of the home page. A slow time to first byte on WordPress is usually missing page caching, and in OpenPanel that is the [Cache](/docs/panel/applications/wordpress/#cache) tab of the WordPress Manager or [Varnish](/docs/panel/caching/varnish/).
@@ -218,6 +240,8 @@ Speed isn't security, but a slow site is often the first sign of a problem. The 
 
 The **Share** menu saves the report as a PDF, or creates a permanent link that anyone can open without running the scan again, handy for sending to your developer or hosting provider. Nothing is saved unless you create a link.
 
+If the site's firewall bans the scanner partway through the check, the report says so and some results are missing. Look for the User-Agent `OpenPanel-SiteCheck` in the firewall log, lift the ban and check again; a report like that can't be shared.
+
 ![Share menu next to the address bar with Create share link and Save as PDF](/img/blog/website-security-check/share-menu.png#gh-light-mode-only)
 ![Share menu next to the address bar with Create share link and Save as PDF](/img/blog/website-security-check/share-menu_dark.png#gh-dark-mode-only)
 
@@ -225,7 +249,7 @@ Results are cached for an hour. After you fix the findings, check the site again
 
 ## What an outside scan can't find
 
-A passive check only sees what's visible from the internet. It doesn't log in, fill forms, guess passwords or read the code, so it won't find a SQL injection in your own plugin, a weak admin password or malware that hides from visitors. Use it as a regular health check, and keep the other layers in place: updates, a [web application firewall](/docs/admin/security/waf/), malware scanning and backups.
+A passive check only sees what's visible from the internet. It doesn't log in, fill forms, guess passwords or read the code, so it won't find a SQL injection in your own plugin, a weak admin password or malware that only shows up on pages other than the home page. Use it as a regular health check, and keep the other layers in place: updates, a [web application firewall](/docs/admin/security/waf/), malware scanning and backups.
 
 ## Frequently asked questions
 
