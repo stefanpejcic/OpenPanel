@@ -276,3 +276,13 @@ DMS_CFG=/usr/local/mail/openmail/docker-data/dms/config
 [ -d /var/log/caddy ] && chmod 750 /var/log/caddy
 [ -d /var/log/openpanel/admin ] && chmod 750 /var/log/openpanel/admin
 [ -d /etc/openpanel/openpanel/core/users ] && chmod 700 /etc/openpanel/openpanel/core/users
+
+# webmail logs in to dovecot through the public IP, so the mailserver sees every webmail login as the podman gateway, a couple of failed ones (a deleted mailbox still open in Roundcube) and fail2ban banned it, which locked webmail for all users
+# opencli puts the mailserver network in fail2ban's ignoreip and lifts a ban already on the gateway, email-server start does the same from now on
+if podman container exists openadmin_mailserver 2>/dev/null; then
+    if opencli email-server 2>/dev/null | grep -q fail2ban-ignore; then
+        timeout 120 opencli email-server fail2ban-ignore || echo "Could not update fail2ban for the mailserver, run: opencli email-server fail2ban-ignore"
+    else
+        echo "opencli has no email-server fail2ban-ignore, run opencli update --cli first, then: opencli email-server fail2ban-ignore"
+    fi
+fi
