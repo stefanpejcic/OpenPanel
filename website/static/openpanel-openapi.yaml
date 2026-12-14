@@ -8887,9 +8887,10 @@ paths:
       - bearerAuth: []
     post:
       summary: 'Run a repository action: create (source remote or local, name, remote_url, remote_user,
-        remote_pass, branch, domain, target_dir, deploy_mode automatic|manual|none, actions), pull, deploy,
-        settings, reset_password or delete (repo = repository name). create and reset_password return
-        push_password once.'
+        remote_pass, branch, domain, target_dir, deploy_mode automatic|manual|none, actions, or account
+        + github_repo for a connected GitHub account), pull, deploy, settings, reset_password or delete
+        (repo = repository name), account_add (token, label) or account_remove (account). create and reset_password
+        return push_password once. Same actions as the Git page.'
       operationId: post_git
       tags:
       - Git
@@ -8912,6 +8913,8 @@ paths:
                   - settings
                   - reset_password
                   - delete
+                  - account_add
+                  - account_remove
                   description: What to do. Anything else returns 400 Invalid action.
                 repo:
                   type: string
@@ -8982,11 +8985,115 @@ paths:
                   type: boolean
                   description: 'settings only: must be true for actions_enabled/actions/actions_container
                     to be applied; otherwise the saved deploy actions are left alone.'
+                account:
+                  type: string
+                  description: 'id of a connected GitHub account: create/settings to clone through it,
+                    account_remove to disconnect it.'
+                github_repo:
+                  type: string
+                  description: 'create with account: owner/repository on GitHub, instead of remote_url
+                    and credentials.'
+                token:
+                  type: string
+                  description: 'account_add only: GitHub access token.'
+                label:
+                  type: string
+                  description: 'account_add only: optional name for the account.'
               required:
               - action
               example:
                 action: deploy
                 repo: mysite
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/git/site:
+    get:
+      summary: 'What the Git tab of a site shows: the domain''s repositories, connected GitHub accounts,
+        containers deploy actions can run in and the account''s SSH public key (add it as a deploy key
+        for SSH remotes).'
+      operationId: git_site
+      tags:
+      - Git
+      parameters:
+      - name: domain
+        in: query
+        required: true
+        description: Domain the repositories deploy to.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/git/github/repos:
+    get:
+      summary: Repositories a connected GitHub account can see, to pick one for create. refresh=1 skips
+        the short cache. truncated is true when there were more than could be listed.
+      operationId: git_github_repos
+      tags:
+      - Git
+      parameters:
+      - name: account
+        in: query
+        required: true
+        description: id of the connected account, from GET /api/git.
+        schema:
+          type: string
+      - name: refresh
+        in: query
+        required: false
+        description: Any value skips the cache.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/git/github/branches:
+    get:
+      summary: Branches of a GitHub repository through a connected account.
+      operationId: git_github_branches
+      tags:
+      - Git
+      parameters:
+      - name: account
+        in: query
+        required: true
+        description: id of the connected account.
+        schema:
+          type: string
+      - name: repo
+        in: query
+        required: true
+        description: owner/repository.
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
