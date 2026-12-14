@@ -144,6 +144,7 @@ func main() {
 	root.HandleFunc("GET /brand/{file}", web.ServeBrandFile(envOrDefault("BRAND_DIR", defaultBrandDir)))
 	root.Handle("/", handler)
 	handler = web.Gzip(root)
+	handler = secureCookies(handler)
 	handler = frameGuard(handler)
 	// outermost, a blocked bot gets nothing else, not even the login page
 	handler = auth.BlockUseragents()(handler)
