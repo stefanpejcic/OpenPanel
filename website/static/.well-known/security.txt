@@ -1,6 +1,5 @@
 # Security contact for openpanel.com and OpenPanel (RFC 9116)
 Contact: https://github.com/stefanpejcic/OpenPanel/security/advisories/new
-Contact: mailto:info@openpanel.com
 Policy: https://github.com/stefanpejcic/OpenPanel/security/policy
 Expires: 2027-12-14T00:00:00.000Z
 Preferred-Languages: en
