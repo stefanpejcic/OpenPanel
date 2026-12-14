@@ -3901,6 +3901,31 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/emails/deliverability/{domain}/dkim:
+    post:
+      summary: Generate a DKIM key for a domain that doesn't have one yet. Returns 409 when the domain
+        already has a key or the mail server is not running. Check the DNS record to add with GET /api/emails/deliverability/<domain>.
+      operationId: emails_deliverability_domain_dkim
+      tags:
+      - Email
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/emails/filters/{email}:
     get:
       summary: Get Sieve mail filters (raw script + parsed rules).
@@ -3926,7 +3951,13 @@ paths:
       security:
       - bearerAuth: []
     put:
-      summary: Update Sieve filters.
+      summary: Update Sieve filters. Send content (the raw Sieve script) or filters (the rules the GUI
+        editor works with, the same shape GET returns as parsed; the script is written the same way the
+        editor does it). field is from, to, subject, spam_status, spam_score, list_id, body, any_recipient,
+        any_header or a header name; match is contains, is, begins, ends or matches, with not_ in front
+        to negate; action type is deliver_folder, redirect, forward, reject, discard, stop, mark_read,
+        add_flag or autoresponder (value {subject, message, days}). The response has the saved script
+        and its parsed rules.
       operationId: put_emails_filters_email
       tags:
       - Email
@@ -3943,11 +3974,95 @@ paths:
             schema:
               type: object
               properties:
-                content:
-                  type: string
-                  example: '...sieve script...'
+                filters:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                        example: Invoices
+                      logic:
+                        type: string
+                        example: allof
+                      rules:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                              example: subject
+                            match:
+                              type: string
+                              example: contains
+                            value:
+                              type: string
+                              example: invoice
+                          example:
+                            field: subject
+                            match: contains
+                            value: invoice
+                        example:
+                        - field: subject
+                          match: contains
+                          value: invoice
+                      actions:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              example: deliver_folder
+                            value:
+                              type: string
+                              example: Invoices
+                          example:
+                            type: deliver_folder
+                            value: Invoices
+                        example:
+                        - type: deliver_folder
+                          value: Invoices
+                        - type: mark_read
+                          value: ''
+                    example:
+                      name: Invoices
+                      logic: allof
+                      rules:
+                      - field: subject
+                        match: contains
+                        value: invoice
+                      actions:
+                      - type: deliver_folder
+                        value: Invoices
+                      - type: mark_read
+                        value: ''
+                  example:
+                  - name: Invoices
+                    logic: allof
+                    rules:
+                    - field: subject
+                      match: contains
+                      value: invoice
+                    actions:
+                    - type: deliver_folder
+                      value: Invoices
+                    - type: mark_read
+                      value: ''
               example:
-                content: '...sieve script...'
+                filters:
+                - name: Invoices
+                  logic: allof
+                  rules:
+                  - field: subject
+                    match: contains
+                    value: invoice
+                  actions:
+                  - type: deliver_folder
+                    value: Invoices
+                  - type: mark_read
+                    value: ''
       responses:
         '200':
           description: Success.

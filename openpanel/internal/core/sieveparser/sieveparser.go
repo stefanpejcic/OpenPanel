@@ -1,5 +1,5 @@
 // Package sieveparser tokenizes and parses a .dovecot.sieve file into the structured filter list the emails/filter.html GUI editor expects.
-// Read-only - the GUI regenerates Sieve client-side in JS and posts the raw text back, so there's no writer side here.
+// The GUI regenerates Sieve client-side in JS, Generate in generate.go writes the same for the API.
 //
 // Supported subset (covers ~95% of real-world Dovecot personal filters):
 //   - require [...]

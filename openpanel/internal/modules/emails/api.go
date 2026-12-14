@@ -35,6 +35,7 @@ func RegisterEmailsAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "emails", "PUT /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultPut(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/deliverability", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityAll(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/deliverability/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityDomain(a, w, r) })
+	apiregistry.Handle(mux, a, "emails", "POST /api/emails/deliverability/{domain}/dkim", func(w http.ResponseWriter, r *http.Request) { handleGenerateDKIM(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterGet(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "PUT /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterPut(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailDetailGet(a, w, r) })
@@ -802,7 +803,8 @@ func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	var body struct {
-		Content *string `json:"content"`
+		Content *string               `json:"content"`
+		Filters *[]sieveparser.Filter `json:"filters"`
 	}
 	if jsonErr := json.NewDecoder(r.Body).Decode(&body); jsonErr != nil {
 		_ = r.ParseForm()
@@ -811,8 +813,21 @@ func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			body.Content = &v
 		}
 	}
+	// filters is what the GUI editor works with, the script is written the same way the page does it
+	if body.Filters != nil {
+		if body.Content != nil {
+			writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "Send content or filters, not both."})
+			return
+		}
+		if vErr := sieveparser.Validate(*body.Filters); vErr != nil {
+			writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": vErr.Error()})
+			return
+		}
+		generated := sieveparser.Generate(*body.Filters)
+		body.Content = &generated
+	}
 	if body.Content == nil {
-		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "content is required"})
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "content or filters is required"})
 		return
 	}
 
@@ -822,5 +837,5 @@ func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "edited sieve filter for "+email, reqip.ClientIP(r))
-	writeAPIEmailsJSON(w, http.StatusOK, map[string]string{"message": "Filter saved"})
+	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"message": "Filter saved", "raw": *body.Content, "parsed": sieveparser.Parse(*body.Content)})
 }
