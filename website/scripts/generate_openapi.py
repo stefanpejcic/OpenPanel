@@ -99,6 +99,7 @@ def to_openapi_30(schema):
 QUERY_PARAMS = {
     ("GET", "/api/mysql/databases/{db_name}/export"): ["format"],
     ("GET", "/api/mongodb/databases/{db_name}/export"): ["format"],
+    ("GET", "/api/postgresql/databases/{db_name}/export"): ["format"],
     ("GET", "/api/mysql/size"): ["unit", "show_all"],
     ("DELETE", "/api/mysql/users/{db_user}"): ["host"],
     ("GET", "/api/mysql/users/{db_user}/privileges/{db_name}"): ["host"],

@@ -1287,6 +1287,86 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/mysql/wizard:
+    post:
+      summary: Create a database and a user and grant the user privileges on it, in one call (the API
+        twin of the database wizard). The account prefix is added to both names when the server enforces
+        it. Respects the plan's database limit.
+      operationId: mysql_wizard
+      tags:
+      - MySQL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                database:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New database name, the account prefix is added when the server enforces
+                    it.
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New user name, the account prefix is added when the server enforces it.
+                password:
+                  type: string
+                  minLength: 8
+                  description: Has to meet the server's password strength setting.
+                host:
+                  type: string
+                  default: '%'
+                  description: Host the user may connect from, % for any.
+                privileges:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - ALL PRIVILEGES
+                    - ALTER
+                    - ALTER ROUTINE
+                    - CREATE
+                    - CREATE ROUTINE
+                    - CREATE TEMPORARY TABLES
+                    - CREATE VIEW
+                    - DELETE
+                    - DROP
+                    - EVENT
+                    - EXECUTE
+                    - INDEX
+                    - INSERT
+                    - LOCK TABLES
+                    - REFERENCES
+                    - SELECT
+                    - SHOW VIEW
+                    - TRIGGER
+                    - UPDATE
+                  description: Privileges on the new database, ALL PRIVILEGES when left out.
+              required:
+              - database
+              - username
+              - password
+              example:
+                database: shop
+                username: shopuser
+                password: Str0ng-Passw0rd!
+                host: '%'
+                privileges:
+                - ALL PRIVILEGES
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/mysql/root-password:
     put:
       summary: Set the MySQL root password.
@@ -1412,7 +1492,7 @@ paths:
       - bearerAuth: []
   /api/postgresql/databases/{db_name}/export:
     get:
-      summary: Download a database dump (sql).
+      summary: Download a database dump made with pg_dump --no-owner --no-privileges (sql or gzip).
       operationId: postgresql_databases_db_name_export
       tags:
       - PostgreSQL
@@ -1422,6 +1502,16 @@ paths:
         required: true
         schema:
           type: string
+      - name: format
+        in: query
+        required: false
+        description: Dump format, sql for a plain .sql file or gzip for a gzip-compressed one.
+        schema:
+          type: string
+          enum:
+          - sql
+          - gzip
+          default: sql
       responses:
         '200':
           description: File download.
@@ -1982,6 +2072,52 @@ paths:
                 additionalProperties: true
         '503':
           description: The database service could not be reached.
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/postgresql/wizard:
+    post:
+      summary: Create a database and a user and grant the user all privileges on it (plus USAGE and CREATE
+        on its public schema), in one call. Respects the plan's database limit.
+      operationId: postgresql_wizard
+      tags:
+      - PostgreSQL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                database:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New database name.
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New user name.
+                password:
+                  type: string
+                  minLength: 8
+                  description: Has to meet the server's password strength setting.
+              required:
+              - database
+              - username
+              - password
+              example:
+                database: app
+                username: appuser
+                password: Str0ng-Passw0rd!
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
         default:
           $ref: '#/components/responses/Error'
       security:

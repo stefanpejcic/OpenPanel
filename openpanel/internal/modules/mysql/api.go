@@ -52,6 +52,7 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/grants", func(w http.ResponseWriter, r *http.Request) { apiMySQLRevoke(a, w, r) })
 
 	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/info", func(w http.ResponseWriter, r *http.Request) { apiMySQLInfo(a, w, r) })
+	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/wizard", func(w http.ResponseWriter, r *http.Request) { apiMySQLWizard(a, w, r) })
 
 	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessStatus(a, w, r) })
 	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessToggle(a, w, r) })
@@ -1259,4 +1260,40 @@ func apiMySQLUpdateConfig(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 	writeAPIMySQLJSON(w, http.StatusOK, map[string]any{"updated": true, "restarted": !res.Live, "configuration": newConfig})
+}
+
+// apiMySQLWizard creates a database and a user with privileges on it in one call, like the wizard page
+func apiMySQLWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	_, currentUsername, userContext, err := auth.Injected(a, r)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	var body struct {
+		Database   string   `json:"database"`
+		Username   string   `json:"username"`
+		Host       string   `json:"host"`
+		Password   string   `json:"password"`
+		Privileges []string `json:"privileges"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON body."})
+		return
+	}
+	if len(body.Privileges) == 0 {
+		body.Privileges = []string{"ALL PRIVILEGES"}
+	}
+	res, msg := runWizard(r, a, userContext, currentUsername, wizardInput{
+		Database: strings.TrimSpace(body.Database), User: strings.TrimSpace(body.Username), Host: strings.TrimSpace(body.Host),
+		Password: body.Password, Privileges: body.Privileges,
+	})
+	if msg != "" {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": msg})
+		return
+	}
+	_ = logger.RecordUserAction(a.Config, currentUsername, "used wizard to create MySQL database "+res.Database+", user "+res.User+", privileges "+res.Privileges+" via API", reqip.ClientIP(r))
+	writeAPIMySQLJSON(w, http.StatusCreated, map[string]any{
+		"message":  "Database '" + res.Database + "' and user '" + res.User + "' created.",
+		"database": res.Database, "username": res.User, "host": res.Host, "privileges": res.Privileges,
+	})
 }

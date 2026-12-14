@@ -17,7 +17,6 @@ import (
 // handleDatabasesWizard creates a database and a user for it in one step - unlike most other handlers in this package, validation/creation failures here re-render the same form (preserving the typed database/user names) rather than redirecting, so the admin doesn't have to retype everything
 func handleDatabasesWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	userID, _ := auth.UserID(r)
 	_, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -43,73 +42,87 @@ func handleDatabasesWizard(a *appctx.App, w http.ResponseWriter, r *http.Request
 		selectedPrivs := r.Form["privileges"]
 
 		// the form gets back what was typed, the prefix is shown next to the field anyway
-		typedDB, typedUser := databaseName, dbUser
-		databaseName = mysqlmanager.WithPrefix(a.Config, userContext, databaseName)
-		dbUser = mysqlmanager.WithPrefix(a.Config, userContext, dbUser)
-
-		flashAndRerender := func(category, message string) {
-			web.Flash(a, w, r, category, message)
-			renderWizardForm(a, w, r, mysqlVersion, typedDB, typedUser)
-		}
-
-		// taken names are refused here, CREATE USER would otherwise fail halfway through
-		names := loadNames(ctx, userContext)
-		threshold := validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)
-		if msg := checkNewDatabase(databaseName, names); msg != "" {
-			flashAndRerender("error", web.Tr(a, r, msg))
+		res, msg := runWizard(r, a, userContext, currentUsername, wizardInput{Database: databaseName, User: dbUser, Host: dbHost, Password: password, Privileges: selectedPrivs})
+		if msg != "" {
+			web.Flash(a, w, r, "error", msg)
+			renderWizardForm(a, w, r, mysqlVersion, databaseName, dbUser)
 			return
 		}
-		if msg := checkNewUser(dbUser, dbHost, password, threshold, names); msg != "" {
-			flashAndRerender("error", web.Tr(a, r, msg))
-			return
-		}
-		if len(selectedPrivs) == 0 {
-			flashAndRerender("error", "At least one privilege must be selected.")
-			return
-		}
-		privilegesSQL, ok := buildPrivilegesSQL(selectedPrivs)
-		if !ok {
-			flashAndRerender("error", "Invalid privilege selected.")
-			return
-		}
-
-		injectedData, _ := a.InjectData(ctx, userID)
-		planID, _ := injectedData["hosting_plan"].(int)
-		plan, _ := a.QueryPlanDetailsByID(ctx, planID)
-		dbLimit := web.AtoiDefault(plan.DBLimit, 0)
-		invalidateDatabaseCount(ctx, a, currentUsername)
-		dbUsage := getDatabaseCount(ctx, a, currentUsername, userContext)
-		if dbLimit != 0 && dbUsage >= dbLimit {
-			flashAndRerender("error", web.Tr(a, r, "Error creating database: '%(database_name)s' - You have reached the maximum number of databases allowed.%(upgrade_message)s", "database_name", databaseName, "upgrade_message", plan.UpgradeMessage()))
-			return
-		}
-
-		escapedPassword := escapeMySQLString(password)
-
-		docker.StartComposeServiceIfNotRunning(ctx, userContext, "sql")
-
-		queries := []string{
-			"CREATE DATABASE `" + databaseName + "`",
-			"CREATE USER '" + dbUser + "'@'" + dbHost + "' IDENTIFIED BY '" + escapedPassword + "'",
-			"GRANT " + privilegesSQL + " ON `" + databaseName + "`.* TO '" + dbUser + "'@'" + dbHost + "'",
-			"FLUSH PRIVILEGES",
-		}
-		for _, q := range queries {
-			if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
-				flashAndRerender("error", execErr.Error())
-				return
-			}
-		}
-		invalidateDatabasesInfo(ctx, a, userContext)
-		invalidateDatabaseCount(ctx, a, currentUsername)
-
-		ipAddress := reqip.ClientIP(r)
+		databaseName, dbUser, privilegesSQL := res.Database, res.User, res.Privileges
 		_ = logger.RecordUserAction(a.Config, currentUsername,
-			"used wizard to create MySQL database "+databaseName+", user "+dbUser+", privileges "+privilegesSQL, ipAddress)
+			"used wizard to create MySQL database "+databaseName+", user "+dbUser+", privileges "+privilegesSQL, reqip.ClientIP(r))
 
 		renderWizardSuccess(a, w, r, mysqlVersion, databaseName, dbUser, password, dbHost, privilegesSQL)
 		return
 	}
 
 	renderWizardForm(a, w, r, mysqlVersion, "", "")
+}
+
+type wizardInput struct {
+	Database, User, Host, Password string
+	Privileges                     []string
+}
+
+type wizardResult struct {
+	Database   string `json:"database"`
+	User       string `json:"username"`
+	Host       string `json:"host"`
+	Privileges string `json:"privileges"`
+}
+
+// runWizard creates the database and the user and grants the privileges, shared by the wizard page and the API, msg is the error to show
+func runWizard(r *http.Request, a *appctx.App, userContext, currentUsername string, in wizardInput) (wizardResult, string) {
+	ctx := r.Context()
+	userID, _ := auth.UserID(r)
+	if in.Host == "" {
+		in.Host = "%"
+	}
+	databaseName := mysqlmanager.WithPrefix(a.Config, userContext, in.Database)
+	dbUser := mysqlmanager.WithPrefix(a.Config, userContext, in.User)
+
+	names := loadNames(ctx, userContext)
+	threshold := validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)
+	if msg := checkNewDatabase(databaseName, names); msg != "" {
+		return wizardResult{}, web.Tr(a, r, msg)
+	}
+	if msg := checkNewUser(dbUser, in.Host, in.Password, threshold, names); msg != "" {
+		return wizardResult{}, web.Tr(a, r, msg)
+	}
+	if len(in.Privileges) == 0 {
+		return wizardResult{}, "At least one privilege must be selected."
+	}
+	privilegesSQL, ok := buildPrivilegesSQL(in.Privileges)
+	if !ok {
+		return wizardResult{}, "Invalid privilege selected."
+	}
+
+	injectedData, _ := a.InjectData(ctx, userID)
+	planID, _ := injectedData["hosting_plan"].(int)
+	plan, _ := a.QueryPlanDetailsByID(ctx, planID)
+	dbLimit := web.AtoiDefault(plan.DBLimit, 0)
+	invalidateDatabaseCount(ctx, a, currentUsername)
+	dbUsage := getDatabaseCount(ctx, a, currentUsername, userContext)
+	if dbLimit != 0 && dbUsage >= dbLimit {
+		return wizardResult{}, web.Tr(a, r, "Error creating database: '%(database_name)s' - You have reached the maximum number of databases allowed.%(upgrade_message)s", "database_name", databaseName, "upgrade_message", plan.UpgradeMessage())
+	}
+
+	escapedPassword := escapeMySQLString(in.Password)
+
+	docker.StartComposeServiceIfNotRunning(ctx, userContext, "sql")
+
+	queries := []string{
+		"CREATE DATABASE `" + databaseName + "`",
+		"CREATE USER '" + dbUser + "'@'" + in.Host + "' IDENTIFIED BY '" + escapedPassword + "'",
+		"GRANT " + privilegesSQL + " ON `" + databaseName + "`.* TO '" + dbUser + "'@'" + in.Host + "'",
+		"FLUSH PRIVILEGES",
+	}
+	for _, q := range queries {
+		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
+			return wizardResult{}, execErr.Error()
+		}
+	}
+	invalidateDatabasesInfo(ctx, a, userContext)
+	invalidateDatabaseCount(ctx, a, currentUsername)
+	return wizardResult{Database: databaseName, User: dbUser, Host: in.Host, Privileges: privilegesSQL}, ""
 }
