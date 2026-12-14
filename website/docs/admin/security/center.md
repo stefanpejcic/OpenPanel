@@ -27,14 +27,62 @@ Click a row to see why the feature matters, what we recommend, with links to the
 
 ## What is checked
 
-The list is grouped by where each feature works:
+The list is grouped by where each feature works, in the same order as on the page.
 
-- **Network:** firewall (CSF), brute-force blocking (lfd), IP blocklists, [CrowdSec](/docs/admin/security/crowdsec/) and traffic flood protection.
-- **Websites:** the [default PHP version](/docs/admin/settings/defaults/) for new accounts, domains on end-of-life PHP versions (optional), the phpMyAdmin image, [hidden files protection](/docs/admin/domains/vhost_templates/) in the VirtualHost templates, [rate limiting](/docs/admin/domains/ratelimit/), [Cloudflare-only access](/docs/admin/domains/domains/) for domains proxied through Cloudflare, [web application firewall](/docs/admin/security/waf/), WAF rule updates, SSL certificates, [AI & bot control](/docs/admin/security/bot-control/) and WordPress vulnerabilities from the scans on the **Websites** page.
-- **Malware:** real-time file scanning and the scheduled malware scanner ([ImunifyAV](/docs/admin/security/imunify/) or ClamAV).
-- **Email:** [SMTP restrictions](/docs/admin/security/smtp-restrictions/), sending limits for every domain with email accounts ([Domain limits](/docs/admin/emails/domain-limits/)), the mail server and Roundcube images (whether a newer image is available, and the last vulnerability check from [Podman](/docs/admin/services/podman/)), spam and virus filtering, Fail2ban for mail logins, DKIM and DMARC, [mail queue monitoring](/docs/admin/settings/notifications/), reverse DNS (a PTR record for the server IP that matches the mail server hostname), and the daily check of the server IP against spam blacklists.
-- **Server:** [OpenPanel updates](/docs/admin/settings/updates/) (version, automatic updates and whether the last update completed), login notifications, the FTP server configuration while FTP is running (anonymous logins, chroot and TLS), operating system support, the kernel (security updates and whether a newer kernel waits for a reboot), package security updates, [admin two-factor authentication](/docs/admin/security/2fa/) and [passkeys](/docs/admin/security/passkeys/), SSH login, [multi-server](/docs/admin/system/multi-server/) state (servers with problems on a master, follow mode and pending changes on a slave), [admin panel access](/docs/admin/security/basic_auth/) and API access.
-- **Users:** OpenPanel user logins (OpenPanel users must not have a password or SSH key for the server), sudo access (no OpenPanel user may have sudo, and no account sudo without a password), user password rules ([minimum strength and Weakpass.com check](/docs/admin/settings/openpanel/)), [user resource limits](/docs/admin/plans/hosting_plans/) on plans shared by several users and [blocked user agents](/docs/admin/security/blacklist-useragents/) for the OpenPanel user panel.
+**Network**
+- **Firewall:** ConfigServer Firewall (CSF) is installed and running. Not required when the server is behind an external firewall.
+- **Traffic flood protection:** Sentinel blocks IP addresses that open too many connections and enables SYN cookies during a SYN flood.
+- **Brute-force blocking:** failed logins are blocked in the firewall (lfd).
+- **[CrowdSec](/docs/admin/security/crowdsec/):** installed, running and blocking detected IP addresses (optional).
+- **IP blocklists:** CSF blocklists (optional).
+
+**Websites**
+- **SSL certificates:** domains without a valid certificate or close to expiry.
+- **[Web application firewall](/docs/admin/security/waf/):** enabled, detection only or disabled per domain.
+- **WAF rule updates:** the rule set is up to date.
+- **[Hidden files protection](/docs/admin/domains/vhost_templates/):** every server block in the Nginx, OpenResty and Apache VirtualHost templates blocks hidden files such as `.git` and `.env`, except `.well-known`.
+- **Website rate limits:** domains with [rate limiting](/docs/admin/domains/ratelimit/) turned off.
+- **[Cloudflare-only access](/docs/admin/domains/domains/):** domains proxied through Cloudflare (their DNS points to Cloudflare IP addresses) without Cloudflare-only access, and domains with Cloudflare-only access that are not proxied, whose visitors get a 403 error.
+- **Bot control:** [AI & bot control](/docs/admin/security/bot-control/) (optional).
+- **Default PHP version:** the [default PHP version](/docs/admin/settings/defaults/) for new accounts compared with the latest one, and whether it reached its end of life.
+- **End-of-life PHP versions:** domains that still use an end-of-life PHP version (optional).
+- **WordPress vulnerabilities:** results of the scans on the **Websites** page.
+- **phpMyAdmin image:** whether a newer image is available and the last vulnerability check from [Podman](/docs/admin/services/podman/).
+
+**Malware**
+- **Real-time file scanning:** [ImunifyAV](/docs/admin/security/imunify/) real-time scanning.
+- **Malware scanner:** scheduled scans with ImunifyAV or ClamAV and their results.
+
+**Email**
+- **Mail server image** and **Roundcube image:** whether a newer image is available and the last vulnerability check from [Podman](/docs/admin/services/podman/).
+- **Spam and virus filtering:** Rspamd, or Amavis with SpamAssassin, and ClamAV (optional).
+- **Mail login protection:** Fail2ban for IMAP, POP3 and SMTP logins.
+- **DKIM and DMARC:** the OpenDKIM and OpenDMARC services.
+- **Reverse DNS (PTR):** the server IP has a PTR record that matches the mail server hostname.
+- **Server IP blacklist check:** the daily check of the server IP against spam blacklists and its result.
+- **[SMTP restrictions](/docs/admin/security/smtp-restrictions/):** user accounts can't connect to remote mail servers on port 25.
+- **Email rate limits:** Postfwd is enabled and every domain with email accounts has a sending limit in [Domain limits](/docs/admin/emails/domain-limits/).
+- **Mail queue monitoring:** the [mail queue](/docs/admin/settings/notifications/) alert, automatic hold of spam and mail that is currently on hold.
+
+**Server**
+- **Operating system:** how long the release receives security updates.
+- **Kernel:** a kernel security update that is not installed, or a newer kernel that waits for a reboot.
+- **Security updates:** pending security updates for the other packages.
+- **[OpenPanel updates](/docs/admin/settings/updates/):** the installed version, automatic updates and whether the last update completed.
+- **Cluster:** on a [multi-server](/docs/admin/system/multi-server/) master, servers that are offline, have a service down or run an older version. On a slave, the follow mode and changes not applied yet.
+- **Admin panel access:** whether the OpenAdmin login page is public, restricted in the firewall or behind [Basic Auth](/docs/admin/security/basic_auth/).
+- **Admin two-factor authentication:** [2FA](/docs/admin/security/2fa/) or a [passkey](/docs/admin/security/passkeys/) for every administrator.
+- **API access:** the API is enabled while the OpenAdmin port is public.
+- **SSH login:** root login and password login over SSH.
+- **Login notifications:** alerts for OpenAdmin and SSH logins.
+- **FTP server:** while FTP is running, anonymous logins, chroot and TLS in its configuration.
+
+**Users**
+- **OpenPanel user logins:** OpenPanel users must not have a password or SSH key for the server itself.
+- **Sudo access:** no OpenPanel user may have sudo, and no account may use sudo without a password.
+- **User passwords:** [minimum password strength and the Weakpass.com check](/docs/admin/settings/openpanel/), enforcing 2FA is optional.
+- **User resource limits:** [plans](/docs/admin/plans/hosting_plans/) with unlimited CPU, memory, disk, inodes or port speed that are used by several users.
+- **Blocked user agents:** [blocked user agents](/docs/admin/security/blacklist-useragents/) for the OpenPanel user panel (optional).
 
 ## Servers without email
 
