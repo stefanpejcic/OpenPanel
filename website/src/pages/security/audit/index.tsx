@@ -102,6 +102,7 @@ const CHECKS: [string, string[]][] = [
         "Web server and PHP versions without security updates (endoflife.date)",
         "Joomla and Drupal versions",
         "Roundcube webmail version (webmail.domain, /webmail, /roundcube)",
+        "phpMyAdmin version, when its login page is public",
         "jQuery, Bootstrap, Lodash and other JavaScript libraries with known vulnerabilities (Retire.js)",
     ]],
     ["Exposed files", [
