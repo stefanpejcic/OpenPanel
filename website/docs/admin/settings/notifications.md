@@ -143,7 +143,7 @@ Receive notifications when specific server-level actions are detected:
 * **OpenAdmin login from new IP:** Triggered when the OpenAdmin panel is accessed from an unrecognized IP address.
 * **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. The IP can be whitelisted in the SSH Allowlist section below.
 * **New update available:** Triggered when a new version of OpenPanel is available for update.
-* **Blocked outgoing mail on port 25:** Only checked while **Security > Firewall > Block outgoing mail on port 25** is on. Fires when an account tried to connect straight to other mail servers, which is how malware on a hacked website sends spam. The notification lists each account with the number of blocked attempts, and every detection is also written to `/var/log/openpanel/admin/smtp_block.log`. See [Blocked outgoing mail](/docs/opencli/sentinel/#blocked-outgoing-mail).
+* **Blocked outgoing mail on port 25:** Only checked while [SMTP restrictions](/docs/admin/security/smtp-restrictions/) are enabled. Fires when an account tried to connect straight to other mail servers, which is how malware on a hacked website sends spam. The notification lists each account with the number of blocked attempts, and every detection is also written to `/var/log/openpanel/admin/smtp_block.log`. See [Blocked outgoing mail](/docs/opencli/sentinel/#blocked-outgoing-mail).
 
 ![Server actions section with toggles for reboot, OOM, DNS and other server events](/img/openadmin-screenshots/settings/notifications-server.png#gh-light-mode-only)
 ![Server actions section with toggles for reboot, OOM, DNS and other server events](/img/openadmin-screenshots/settings/notifications-server_dark.png#gh-dark-mode-only)
