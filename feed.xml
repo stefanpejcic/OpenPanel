@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-13T19:58:36+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-14T22:44:01+00:00</updated>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-132092|ghcr.io/paperless-ngx/paperless-ngx:latest|Django</id><title>[CRITICAL] ghcr.io/paperless-ngx/paperless-ngx:latest: CVE-2026-132092</title>
 <updated>2026-12-12T20:46:33+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-132092"/><summary>Affects our version. Django 5.2.19, fixed in 5.2.20, 6.0.11, 6.1.4. An issue was discovered in Django 6.1 before 6.1.4, 6.0 before 6.0.11, ...</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2024-38474|Apache httpd</id><title>[CRITICAL] Apache httpd: CVE-2024-38474</title>
