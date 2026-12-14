@@ -132,6 +132,7 @@ const CHECKS: [string, string[]][] = [
         "Google Safe Browsing (malware and phishing warnings in browsers)",
         "Web and mail server IPs on spam blocklists",
         "Domain expiry date and transfer lock, security.txt",
+        "robots.txt blocking search engines, and which AI crawlers (training and AI search) may use the site",
     ]],
     ["Performance", [
         "Time to first byte, compression (gzip, Brotli, zstd)",
