@@ -936,17 +936,30 @@ const ShareMenu = ({ r, onSaved, hidden }: { r: Result | null; onSaved: (id: str
             </button>
             {open && r && (
                 <div role="menu" className="absolute right-0 top-full mt-2 z-40 w-[340px] max-w-[calc(100vw-40px)] rounded-lg border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-000)] p-2 shadow-2xl">
-                    <button type="button" role="menuitem" onClick={createLink} disabled={busy} className={item}>
-                        <span className="mt-[1px] text-[color:var(--np-a1a1a1)]" aria-hidden="true">🔗</span>
-                        <span>
-                            <span className="block text-[14px] text-[color:var(--np-ededed)]">
-                                {busy ? "Creating link…" : copied ? "Link copied" : id ? "Copy share link" : "Create share link"}
+                    {r.meta.blocked ? (
+                        /* a blocked scan is not cached, so the API has nothing to keep under a link */
+                        <div className="flex items-start gap-3 px-3 py-2.5">
+                            <span className="mt-[1px] text-[color:var(--np-6b6b6b)]" aria-hidden="true">🔗</span>
+                            <span>
+                                <span className="block text-[14px] text-[color:var(--np-6b6b6b)]">No share link for this report</span>
+                                <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[color:var(--np-6b6b6b)]">
+                                    The firewall blocked part of the check, so the report is incomplete. Lift the ban and check again to share it.
+                                </span>
                             </span>
-                            <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[color:var(--np-6b6b6b)]">
-                                Keeps this report under a permanent link. Anyone with the link can see it.
+                        </div>
+                    ) : (
+                        <button type="button" role="menuitem" onClick={createLink} disabled={busy} className={item}>
+                            <span className="mt-[1px] text-[color:var(--np-a1a1a1)]" aria-hidden="true">🔗</span>
+                            <span>
+                                <span className="block text-[14px] text-[color:var(--np-ededed)]">
+                                    {busy ? "Creating link…" : copied ? "Link copied" : id ? "Copy share link" : "Create share link"}
+                                </span>
+                                <span className="block mt-0.5 text-[12.5px] leading-[18px] text-[color:var(--np-6b6b6b)]">
+                                    Keeps this report under a permanent link. Anyone with the link can see it.
+                                </span>
                             </span>
-                        </span>
-                    </button>
+                        </button>
+                    )}
                     {id && (
                         <div className="px-3 pb-2">
                             <input
