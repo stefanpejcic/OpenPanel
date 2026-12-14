@@ -1123,10 +1123,10 @@ const LAYERS: Layer[] = [
         text: [
             "Incoming mail is checked by Rspamd or SpamAssassin and scanned by ClamAV, with DNS block lists and fail2ban on the mail server. Spam lands in Junk and infected mail is rejected.",
             "Outgoing mail is signed with DKIM, every domain's SPF, DKIM and DMARC records are checked, and an hourly sending limit per plan and per domain stops a hacked account from sending spam.",
-            "Block outgoing port 25 and malware can't skip the mail server to send spam straight to other mail servers.",
+            "Turn on SMTP restrictions and malware can't skip the mail server to send spam straight to other mail servers on port 25.",
         ],
-        points: ["Rspamd, SpamAssassin and ClamAV on incoming mail", "SPF, DKIM and DMARC checked for every domain", "Hourly sending limit and outgoing port 25 block"],
-        note: "The outgoing port 25 block is part of the firewall and works in both editions, also without the mail server.",
+        points: ["Rspamd, SpamAssassin and ClamAV on incoming mail", "SPF, DKIM and DMARC checked for every domain", "Hourly sending limit and SMTP restrictions"],
+        note: "SMTP restrictions has its own page under Security in OpenAdmin, is applied by the firewall and works in both editions, also without the mail server.",
         docs: { label: "Mail server docs", to: "/docs/admin/emails/settings/#enable-services" },
         more: { label: "Email deliverability", to: "/docs/admin/emails/deliverability/" },
         Art: MailArt,
@@ -1415,6 +1415,55 @@ const LayerCount = () => {
 };
 
 // "Your server runs code you didn't write": the scroll illustration from a site's files out to the internet
+// OpenAdmin's Security center: the layers above, each with its status on one screen
+const CENTER_POINTS = [
+    "Firewall, WAF, malware scanning, email, updates, SSH and user accounts",
+    "OK, Review or At risk, with what to change and a link to the setting",
+    "Kernel and package security updates, outdated images and EOL PHP",
+];
+
+const SecurityCenter = () => (
+    <section id="security-center" className="py-24 landing-lg:py-32 scroll-mt-[69px] border-0 border-t border-solid border-[color:var(--np-111)]">
+        <Container>
+            <div className="grid gap-12 landing-lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] items-start">
+                <div>
+                    <SectionTitle className="!text-[34px] landing-sm:!text-[44px]">Every layer, checked on one screen</SectionTitle>
+                    <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        The Security center in OpenAdmin checks each of these protections on your server and shows which are on, which need a look and which are optional for how the server is used.
+                    </p>
+                    <p className="mt-4 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        Open a row to see why it matters, what we recommend and what happened recently, like blocked IP addresses or the last SSH logins.
+                    </p>
+                    <ul className="mt-8 mb-0 p-0 list-none flex flex-col gap-3">
+                        {CENTER_POINTS.map((p) => (
+                            <li key={p} className="flex items-start gap-2.5 text-[14.5px] leading-[22px] text-[color:var(--np-ededed)]">
+                                <Ico d={I.check} size={14} className="mt-1 shrink-0 text-[color:var(--np-3ecf72)]" />
+                                {p}
+                            </li>
+                        ))}
+                    </ul>
+                    <Link to="/docs/admin/security/center/" className="mt-8 inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                        Security center docs <Ico d={I.right} size={14} />
+                    </Link>
+                </div>
+                <div className="flex flex-col gap-4">
+                    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
+                        <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
+                            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
+                            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
+                        </div>
+                        <img src="/img/openadmin-screenshots/security/center-top_dark.png" alt="Security center in OpenAdmin with the filters and the network protections, each with its status and current state" loading="lazy" className="block w-full" />
+                    </div>
+                    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden">
+                        <img src="/img/openadmin-screenshots/security/center-row_dark.png" alt="Security updates row opened, with why it matters, what we recommend and the pending packages" loading="lazy" className="block w-full" />
+                    </div>
+                </div>
+            </div>
+        </Container>
+    </section>
+);
+
 const ExposureWindow = () => (
     <section aria-label="Your server runs code you didn't write" className="border-0 border-t border-solid border-[color:var(--np-111)]">
         <CodeContext />
@@ -1599,13 +1648,14 @@ const TABLE: [string, boolean, boolean][] = [
     ["Container isolation and resource limits per account", true, true],
     ["Sentinel firewall (CSF)", true, true],
     ["CrowdSec IP reputation and community blocklist", true, true],
-    ["Outgoing port 25 block", true, true],
+    ["SMTP restrictions (outgoing port 25 block)", true, true],
     ["ImunifyAV", true, true],
     ["Real-time malware scanning", true, true],
     ["Two-factor login and login history", true, true],
     ["WordPress vulnerability scan, Safe Browsing and integrity check", true, true],
     ["Activity log", true, true],
     ["Turn off OpenAdmin", true, true],
+    ["Security center with the status of every protection", true, true],
     ["CorazaWAF with OWASP rules", false, true],
     ["AI & bot control", false, true],
     ["ClamAV Malware Scanner and quarantine in OpenPanel", false, true],
@@ -1619,6 +1669,10 @@ const Mark = ({ on }: { on: boolean }) =>
     on ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <span className="text-[color:var(--np-4a4a4a)]">–</span>;
 
 const FAQ = [
+    {
+        question: "How do I know everything is set up correctly?",
+        answer: "Open Security > Security center in OpenAdmin. It checks every protection on this page, plus updates, SSH, admin access and user accounts, and lists what needs attention with a link to the setting that fixes it. It's in both editions.",
+    },
     {
         question: "Is security an add-on I have to buy?",
         answer: "No. Everything on this page comes with OpenPanel: the Community Edition includes isolation, limits, the firewall, CrowdSec, ImunifyAV, real-time scanning, 2FA and the activity log, and Enterprise adds the WAF, AI & bot control, the ClamAV scanner, email with spam and virus filtering, passkeys and IP Blocker for €14.95 per server per month. ImunifyAV+ and Imunify360 are licensed separately by CloudLinux if you want infected files cleaned instead of quarantined.",
@@ -1708,6 +1762,8 @@ export default function SecurityPage() {
             </InnerHero>
 
             <LayerStack />
+
+            <SecurityCenter />
 
             <ExposureWindow />
 
