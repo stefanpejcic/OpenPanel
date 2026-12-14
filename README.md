@@ -273,7 +273,7 @@ The install script is automatically tested against each distribution below:
 <!-- OS_TEST_RESULTS_START -->
 | Operating System | Version | Last Tested | Status | Average install time[^2] | Notes |
 |---|---|---|---|---|---|
-| Ubuntu | 24 | 2026-12-13 15:10 UTC | ✅ Pass | 2m19s | **recommended for AMD CPU** |
+| Ubuntu | 24 | 2026-12-14 16:27 UTC | ✅ Pass | 2m30s | **recommended for AMD CPU** |
 | Ubuntu | 26 | 2026-12-14 16:05 UTC | ✅ Pass | 14m25s |  |
 | Debian | 12 | 2026-12-13 15:18 UTC | ✅ Pass | 2m45s |  |
 | Debian | 13 | 2026-12-13 15:28 UTC | ✅ Pass | 2m29s |  |
