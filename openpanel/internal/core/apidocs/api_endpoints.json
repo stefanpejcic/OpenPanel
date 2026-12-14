@@ -3312,9 +3312,13 @@
         }
       },
       {
-        "method": "DELETE",
-        "path": "/api/waf/log/<domain>",
+        "method": "POST",
+        "path": "/api/waf/<domain>/purge-log",
         "description": "Clear the WAF log of a domain.",
+        "body_schema": {
+          "type": "object",
+          "properties": {}
+        },
         "response": {
           "domain": "example.com",
           "purged": true
@@ -6905,6 +6909,49 @@
         "method": "POST",
         "path": "/api/dashboard/tour/complete",
         "description": "Mark the onboarding tour as completed so it doesn't reappear."
+      },
+      {
+        "method": "GET",
+        "path": "/api/account/theme",
+        "description": "The panel theme the user sees and the installed themes they can pick from. allowed is false when the admin turned theme switching off (allow_user_theme), theme is then always default.",
+        "response": {
+          "allowed": true,
+          "theme": "default",
+          "themes": [
+            {
+              "folder": "default",
+              "name": "Default"
+            },
+            {
+              "folder": "dark",
+              "name": "Dark"
+            }
+          ]
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/account/theme",
+        "description": "Switch the panel theme, theme is a folder from GET /api/account/theme. 403 when theme switching is turned off.",
+        "body": {
+          "theme": "default"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "theme": {
+              "type": "string",
+              "description": "Theme folder, default for the built-in one."
+            }
+          },
+          "required": [
+            "theme"
+          ]
+        },
+        "response": {
+          "theme": "default",
+          "message": "Theme changed."
+        }
       }
     ]
   },

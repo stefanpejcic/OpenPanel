@@ -6013,7 +6013,7 @@ paths:
   /api/waf/log/{domain}:
     get:
       summary: Paginated WAF log entries.
-      operationId: get_waf_log_domain
+      operationId: waf_log_domain
       tags:
       - WAF
       parameters:
@@ -6030,29 +6030,6 @@ paths:
       - name: per_page
         in: query
         required: false
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    delete:
-      summary: Clear the WAF log of a domain.
-      operationId: delete_waf_log_domain
-      tags:
-      - WAF
-      parameters:
-      - name: domain
-        in: path
-        required: true
         schema:
           type: string
       responses:
@@ -6258,6 +6235,30 @@ paths:
               - rule_id
               example:
                 rule_id: '942100'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/waf/{domain}/purge-log:
+    post:
+      summary: Clear the WAF log of a domain.
+      operationId: waf_domain_purge_log
+      tags:
+      - WAF
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
@@ -14480,6 +14481,57 @@ paths:
       operationId: dashboard_tour_complete
       tags:
       - Dashboard
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/account/theme:
+    get:
+      summary: The panel theme the user sees and the installed themes they can pick from. allowed is false
+        when the admin turned theme switching off (allow_user_theme), theme is then always default.
+      operationId: get_account_theme
+      tags:
+      - Dashboard
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Switch the panel theme, theme is a folder from GET /api/account/theme. 403 when theme switching
+        is turned off.
+      operationId: put_account_theme
+      tags:
+      - Dashboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                theme:
+                  type: string
+                  description: Theme folder, default for the built-in one.
+              required:
+              - theme
+              example:
+                theme: default
       responses:
         '200':
           description: Success.

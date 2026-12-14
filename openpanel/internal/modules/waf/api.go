@@ -40,7 +40,7 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	}))
 	apiregistry.Handle(mux, a, "waf", "POST /api/waf/{domain}/rules/disable", jsonAsForm(func(w http.ResponseWriter, r *http.Request) { handleWAFDisableRule(a, w, r) }))
 	apiregistry.Handle(mux, a, "waf", "POST /api/waf/{domain}/rules/enable", jsonAsForm(func(w http.ResponseWriter, r *http.Request) { handleWAFEnableRule(a, w, r) }))
-	apiregistry.Handle(mux, a, "waf", "DELETE /api/waf/log/{domain}", func(w http.ResponseWriter, r *http.Request) { handleWAFPurgeLog(a, w, r) })
+	apiregistry.Handle(mux, a, "waf", "POST /api/waf/{domain}/purge-log", func(w http.ResponseWriter, r *http.Request) { handleWAFPurgeLog(a, w, r) })
 }
 
 func apiOwnOr403(a *appctx.App, w http.ResponseWriter, r *http.Request, userID int, domain string) bool {

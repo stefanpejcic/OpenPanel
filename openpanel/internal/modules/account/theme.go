@@ -1,12 +1,14 @@
 package account
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/url"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -70,4 +72,43 @@ func RegisterTheme(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /account/theme", auth.RequireLogin(a, "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handleAccountTheme(a, w, r)
 	})))
+}
+
+// RegisterThemeAPI wires GET/PUT /api/account/theme, same dashboard gate as the picker
+func RegisterThemeAPI(mux *http.ServeMux, a *appctx.App) {
+	apiregistry.Handle(mux, a, "dashboard", "GET /api/account/theme", func(w http.ResponseWriter, r *http.Request) { apiThemeGet(w, r) })
+	apiregistry.Handle(mux, a, "dashboard", "PUT /api/account/theme", func(w http.ResponseWriter, r *http.Request) { apiThemeSet(a, w, r) })
+}
+
+func apiThemeGet(w http.ResponseWriter, r *http.Request) {
+	current := web.UserThemeChoice(auth.UserContext(r))
+	if current == "" || !web.AllowUserTheme {
+		current = "default"
+	}
+	themes := []map[string]string{}
+	for _, t := range web.InstalledThemes() {
+		themes = append(themes, map[string]string{"folder": t.Folder, "name": t.Name})
+	}
+	web.WriteJSON(w, http.StatusOK, map[string]any{"allowed": web.AllowUserTheme, "theme": current, "themes": themes})
+}
+
+func apiThemeSet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	if !web.AllowUserTheme {
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Switching themes is turned off on this server."})
+		return
+	}
+	var body struct {
+		Theme string `json:"theme"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&body)
+	folder := strings.TrimSpace(body.Theme)
+	if !web.SaveUserTheme(auth.UserContext(r), folder) {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Unknown theme, pick a folder from GET /api/account/theme."})
+		return
+	}
+	userID, _ := auth.UserID(r)
+	data, _ := a.InjectData(r.Context(), userID)
+	username, _ := data["current_username"].(string)
+	_ = logger.RecordUserAction(a.Config, username, "changed theme to "+folder+" via API", reqip.ClientIP(r))
+	web.WriteJSON(w, http.StatusOK, map[string]string{"theme": folder, "message": "Theme changed."})
 }
