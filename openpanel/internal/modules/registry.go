@@ -207,8 +207,11 @@ var configured = map[string]Registrar{
 	"mysql_processlist":   mysql.RegisterProcesslist,
 	"mysql_root_password": mysql.RegisterRootPassword,
 	"remote_mysql":        mysql.RegisterRemote,
-	"mongodb":             mongodb.Register,
-	"mongodb_import":      mongodb.RegisterImport,
+	"mongodb":             func(mux *http.ServeMux, a *appctx.App) { mongodb.Register(mux, a); mongodb.RegisterAPI(mux, a) },
+	"mongodb_import": func(mux *http.ServeMux, a *appctx.App) {
+		mongodb.RegisterImport(mux, a)
+		mongodb.RegisterImportAPI(mux, a)
+	},
 	"emails": func(mux *http.ServeMux, a *appctx.App) {
 		emails.RegisterAccounts(mux, a)
 		emails.RegisterEmailsAPI(mux, a)

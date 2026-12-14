@@ -98,6 +98,7 @@ def to_openapi_30(schema):
 # Query params documented via curl examples in docs/panel/999_api.md, keyed by (method, openapi_path)
 QUERY_PARAMS = {
     ("GET", "/api/mysql/databases/{db_name}/export"): ["format"],
+    ("GET", "/api/mongodb/databases/{db_name}/export"): ["format"],
     ("GET", "/api/mysql/size"): ["unit", "show_all"],
     ("DELETE", "/api/mysql/users/{db_user}"): ["host"],
     ("GET", "/api/mysql/users/{db_user}/privileges/{db_name}"): ["host"],
@@ -136,6 +137,7 @@ FILE_RESPONSES = {
     ("GET", "/api/mysql/databases/{db_name}/export"): "application/octet-stream",
     ("GET", "/api/domains/{domain}/dns/export"): "text/plain",
     ("GET", "/api/postgresql/databases/{db_name}/export"): "application/sql",
+    ("GET", "/api/mongodb/databases/{db_name}/export"): "application/octet-stream",
     ("GET", "/api/ftp/configuration/{config_type}/{account}"): "application/xml",
     ("GET", "/api/file-manager/view-file/{filename}"): "text/plain",
     ("POST", "/api/backups/download"): "application/gzip",
@@ -165,6 +167,8 @@ MULTIPART_SCHEMAS = {
     "/api/mysql/databases/{db_name}/import": ("multipart/form-data", {
         "type": "object", "properties": {"file": {"type": "string", "format": "binary"}}, "required": ["file"]}),
     "/api/postgresql/databases/{db_name}/import": ("multipart/form-data", {
+        "type": "object", "properties": {"file": {"type": "string", "format": "binary"}}, "required": ["file"]}),
+    "/api/mongodb/databases/{db_name}/import": ("multipart/form-data", {
         "type": "object", "properties": {"file": {"type": "string", "format": "binary"}}, "required": ["file"]}),
     "/api/emails/import": ("multipart/form-data", {
         "type": "object", "properties": {"file": {"type": "string", "format": "binary"}}, "required": ["file"]}),

@@ -30,6 +30,8 @@ tags:
   description: Requires the `phpmyadmin` feature to be enabled on the account's plan.
 - name: PostgreSQL
   description: Requires the `postgresql` feature to be enabled on the account's plan.
+- name: MongoDB
+  description: Requires the `mongodb` feature to be enabled on the account's plan.
 - name: Domains
   description: Requires the `domains` feature to be enabled on the account's plan.
 - name: Email
@@ -1984,6 +1986,486 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/mongodb/databases:
+    get:
+      summary: List all MongoDB databases with their size and the users that have a role on them. Starts
+        MongoDB if it is stopped, answers 503 while it is still starting.
+      operationId: get_mongodb_databases
+      tags:
+      - MongoDB
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    post:
+      summary: Create a new MongoDB database (it gets an empty _init collection, MongoDB only keeps databases
+        that hold one). Respects the plan's database limit.
+      operationId: post_mongodb_databases
+      tags:
+      - MongoDB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  maxLength: 63
+                  description: Database name, letters, digits and underscore only; system databases (admin,
+                    local, config) are rejected.
+              required:
+              - name
+              example:
+                name: app
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/databases/{db_name}:
+    delete:
+      summary: Delete a MongoDB database and all its collections.
+      operationId: mongodb_databases_db_name
+      tags:
+      - MongoDB
+      parameters:
+      - name: db_name
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/databases/{db_name}/export:
+    get:
+      summary: Download a mongodump archive of a database. ?format=gzip gives a compressed .archive.gz,
+        the default is a plain .archive.
+      operationId: mongodb_databases_db_name_export
+      tags:
+      - MongoDB
+      parameters:
+      - name: db_name
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: format
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: File download.
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/databases/{db_name}/import:
+    post:
+      summary: Restore a mongodump .archive or .archive.gz into a database (multipart/form-data, field
+        name 'file'). Collections that exist in the archive are replaced. Needs the mongodb_import feature.
+      operationId: mongodb_databases_db_name_import
+      tags:
+      - MongoDB
+      parameters:
+      - name: db_name
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/users:
+    get:
+      summary: List MongoDB users (without the system admin and root users) with their roles.
+      operationId: get_mongodb_users
+      tags:
+      - MongoDB
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    post:
+      summary: Create a MongoDB user. The password has to meet the server's password strength setting.
+      operationId: post_mongodb_users
+      tags:
+      - MongoDB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  maxLength: 63
+                  description: New user name; admin and root are rejected.
+                password:
+                  type: string
+                  minLength: 8
+                  description: Has to meet the server's password strength setting.
+              required:
+              - username
+              - password
+              example:
+                username: appuser
+                password: Str0ng-Passw0rd!
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/users/{db_user}:
+    delete:
+      summary: Delete a MongoDB user.
+      operationId: mongodb_users_db_user
+      tags:
+      - MongoDB
+      parameters:
+      - name: db_user
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/users/{db_user}/password:
+    patch:
+      summary: Change a MongoDB user's password.
+      operationId: mongodb_users_db_user_password
+      tags:
+      - MongoDB
+      parameters:
+      - name: db_user
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                password:
+                  type: string
+                  minLength: 8
+                  description: New password, has to meet the server's password strength setting.
+              required:
+              - password
+              example:
+                password: N3w-Str0ng-Pass!
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/grants:
+    post:
+      summary: Give a user a role on a database.
+      operationId: post_mongodb_grants
+      tags:
+      - MongoDB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: Existing user that gets the role.
+                database:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: Database the role applies to; system databases are rejected.
+                role:
+                  type: string
+                  enum:
+                  - read
+                  - readWrite
+                  - dbAdmin
+                  - dbOwner
+                  default: readWrite
+                  description: Role on the database, readWrite when left out.
+              required:
+              - username
+              - database
+              example:
+                username: appuser
+                database: app
+                role: readWrite
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Take a role on a database away from a user.
+      operationId: delete_mongodb_grants
+      tags:
+      - MongoDB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: User to revoke the role from.
+                database:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: Database the role applies to.
+                role:
+                  type: string
+                  enum:
+                  - read
+                  - readWrite
+                  - dbAdmin
+                  - dbOwner
+                  default: readWrite
+                  description: Role on the database, readWrite when left out.
+              required:
+              - username
+              - database
+              example:
+                username: appuser
+                database: app
+                role: readWrite
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/info:
+    get:
+      summary: Database and user names, and which users are assigned to each database.
+      operationId: mongodb_info
+      tags:
+      - MongoDB
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/wizard:
+    post:
+      summary: Create a database and a user and give the user a role on it, in one call.
+      operationId: mongodb_wizard
+      tags:
+      - MongoDB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                database:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  maxLength: 63
+                  description: New database name.
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  maxLength: 63
+                  description: New user name.
+                password:
+                  type: string
+                  minLength: 8
+                  description: Has to meet the server's password strength setting.
+                role:
+                  type: string
+                  enum:
+                  - read
+                  - readWrite
+                  - dbAdmin
+                  - dbOwner
+                  default: readWrite
+                  description: Role on the database, readWrite when left out.
+              required:
+              - database
+              - username
+              - password
+              example:
+                database: app
+                username: appuser
+                password: Str0ng-Passw0rd!
+                role: readWrite
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/processlist:
+    get:
+      summary: Operations currently running on MongoDB. killable says whether an operation can be killed
+        (client operations only).
+      operationId: mongodb_processlist
+      tags:
+      - MongoDB
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mongodb/processlist/{opid}/kill:
+    post:
+      summary: Kill a running client operation by its opid.
+      operationId: mongodb_processlist_opid_kill
+      tags:
+      - MongoDB
+      parameters:
+      - name: opid
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/domains:
     get:
       summary: List all domains.
@@ -2662,6 +3144,32 @@ paths:
     post:
       summary: Reset the domain's DNS zone to the default template.
       operationId: domains_domain_dns_restart
+      tags:
+      - Domains
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/purge-cache:
+    post:
+      summary: 'Purge the server-side caches for the domain: its Varnish objects, its scripts in OPcache
+        and the object cache of WordPress sites on it. Returns {"domain":..., "purged":true, "layers":[{"name":"varnish","state":"purged"}]},
+        each layer is purged, skipped or failed.'
+      operationId: domains_domain_purge_cache
       tags:
       - Domains
       parameters:
@@ -11795,7 +12303,7 @@ paths:
       security:
       - bearerAuth: []
     delete:
-      summary: Delete app and remove from compose.
+      summary: Delete app and remove from compose. Files in the app folder are kept.
       operationId: delete_pm2_domain
       tags:
       - Node.js / Python Apps
@@ -12076,8 +12584,11 @@ paths:
     post:
       summary: 'Deploy a git repository to a domain in one call: detect the stack, install it as a Node.js,
         Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when
-        the app answers, 202 when it is installed but not answering yet (poll /api/deploy/status), 422
-        when the install failed.'
+        the app answers / with a non-empty 2xx page or a redirect, 202 when it is installed but not answering
+        yet or answers with an error or an empty page (poll /api/deploy/status, health.problem says which),
+        422 when the install failed. The account, and an MCP token if one is used, need the feature of
+        the detected runtime (nodejs, python, ruby, java or dotnet), otherwise the answer is 403 with
+        a hint.'
       operationId: deploy
       tags:
       - App Deploy
@@ -12165,7 +12676,7 @@ paths:
   /api/deploy/status:
     get:
       summary: 'Health of a deployed app: container state, whether it answers HTTP on its port, the status
-        code, and the newest log lines.'
+        code, a problem line when / answers with an error or an empty page, and the newest log lines.'
       operationId: deploy_status
       tags:
       - App Deploy
@@ -13456,7 +13967,8 @@ paths:
     post:
       summary: 'Restore from a backup archive. restore_target is all, database (set database), files,
         one part: html, mail, vhosts, dns, crons, or single items in items: paths, mailboxes, domains,
-        dns_zones.'
+        dns_zones. keep_db_copy true keeps a copy of each database it replaces and puts it back if the
+        restore fails, which takes longer and needs disk space for the copy.'
       operationId: backups_restore
       tags:
       - Backups
