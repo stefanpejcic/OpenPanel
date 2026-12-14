@@ -3611,6 +3611,69 @@
         "body": {
           "directory": "/var/www/html"
         }
+      },
+      {
+        "method": "POST",
+        "path": "/api/malware-scanner/quarantine/restore",
+        "params": "?file=example.com/wp-content/uploads/shell.php",
+        "description": "Put a quarantined file back where it was. Later scans can quarantine it again, use mark-safe for a false positive.",
+        "query_schema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "RelPath of the file from GET /api/malware-scanner/quarantine, its path under /var/www/html."
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "response": {
+          "success": true
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/malware-scanner/quarantine/mark-safe",
+        "params": "?file=example.com/wp-content/uploads/shell.php",
+        "description": "Put a quarantined file back and exclude it from later scans, for a false positive.",
+        "query_schema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "RelPath of the file from GET /api/malware-scanner/quarantine, its path under /var/www/html."
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "response": {
+          "success": true
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/malware-scanner/quarantine",
+        "params": "?file=example.com/wp-content/uploads/shell.php",
+        "description": "Delete a quarantined file for good.",
+        "query_schema": {
+          "type": "object",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "RelPath of the file from GET /api/malware-scanner/quarantine, its path under /var/www/html."
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "response": {
+          "success": true
+        }
       }
     ]
   },

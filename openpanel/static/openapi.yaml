@@ -7444,9 +7444,33 @@ paths:
   /api/malware-scanner/quarantine:
     get:
       summary: List quarantined files.
-      operationId: malware_scanner_quarantine
+      operationId: get_malware_scanner_quarantine
       tags:
       - Malware Scanner
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Delete a quarantined file for good.
+      operationId: delete_malware_scanner_quarantine
+      tags:
+      - Malware Scanner
+      parameters:
+      - name: file
+        in: query
+        required: true
+        description: RelPath of the file from GET /api/malware-scanner/quarantine, its path under /var/www/html.
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
@@ -7496,6 +7520,57 @@ paths:
                   example: /var/www/html
               example:
                 directory: /var/www/html
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/malware-scanner/quarantine/restore:
+    post:
+      summary: Put a quarantined file back where it was. Later scans can quarantine it again, use mark-safe
+        for a false positive.
+      operationId: malware_scanner_quarantine_restore
+      tags:
+      - Malware Scanner
+      parameters:
+      - name: file
+        in: query
+        required: true
+        description: RelPath of the file from GET /api/malware-scanner/quarantine, its path under /var/www/html.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/malware-scanner/quarantine/mark-safe:
+    post:
+      summary: Put a quarantined file back and exclude it from later scans, for a false positive.
+      operationId: malware_scanner_quarantine_mark_safe
+      tags:
+      - Malware Scanner
+      parameters:
+      - name: file
+        in: query
+        required: true
+        description: RelPath of the file from GET /api/malware-scanner/quarantine, its path under /var/www/html.
+        schema:
+          type: string
       responses:
         '200':
           description: Success.
