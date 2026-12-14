@@ -138,8 +138,8 @@ tags:
   description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
     account's plan.
 - name: App Installer
-  description: Requires the `nodejs or python or java or ruby` feature to be enabled on the account's
-    plan.
+  description: Requires the `nodejs or python or java or ruby or dotnet` feature to be enabled on the
+    account's plan.
 - name: App Deploy
   description: Requires the `nodejs or python or ruby or java or dotnet` feature to be enabled on the
     account's plan.
@@ -13363,6 +13363,97 @@ paths:
                 git_repo_url:
                   type: string
                   format: uri
+              required:
+              - domain_id
+              - service_name
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/dotnet/install:
+    post:
+      summary: Install a new .NET app (form-encoded body; response streams newline-delimited JSON progress
+        events).
+      operationId: dotnet_install
+      tags:
+      - App Installer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              description: 'Read with r.FormValue, so urlencoded, multipart and query-string keys all
+                work; JSON is not read. Validation errors come back as an {"error": ...} line in the application/x-ndjson
+                stream, not as an HTTP error status.'
+              properties:
+                domain_id:
+                  type: integer
+                  description: ID of one of the account's domains (domains.domain_id) to install the app
+                    on.
+                service_name:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_-]+$
+                  description: Compose service name for the app; lowercased before use. Must not already
+                    exist.
+                subdirectory:
+                  type: string
+                  pattern: ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*/?$
+                  description: Optional path under the domain to serve the app from (lowercased, no ".."
+                    or "." segments). Omit for the domain root. A root install is refused if the domain
+                    already has subdirectory sites, and a subdirectory install is refused if a root app
+                    exists.
+                version:
+                  type: string
+                  default: latest
+                  description: 'dotnet/sdk image tag: "latest" or a channel like 8.0.'
+                startup_file:
+                  type: string
+                  description: Optional absolute path under /var/www/html/ of the .dll to run, like /var/www/html/example.com/out/App.dll
+                    after publishing (no ".." segments or newlines). Defaults to App.dll.
+                custom_cmd:
+                  type: string
+                  description: Optional command that replaces the default run command; must not contain
+                    ".." or newlines.
+                requirements:
+                  type: string
+                  description: 1/on/true runs dotnet publish -c Release -o out on the project first, then
+                    point startup_file at out/YourApp.dll.
+                git_repo_url:
+                  type: string
+                  maxLength: 500
+                  pattern: ^https://[^'\n\r \t]*$
+                  description: Optional https:// repository to fetch into the app folder on every container
+                    start. Silently ignored when the git module is not enabled for the user.
+                port:
+                  type: integer
+                  minimum: 1
+                  maximum: 65535
+                  description: Port the app listens on inside the container, used for the reverse proxy.
+                    If omitted, the proxy targets the service without an explicit port.
+                cpu_limit:
+                  type: number
+                  default: 0.5
+                  description: CPU cores for the container. Values that are not a positive number fall
+                    back to 0.5 instead of being rejected.
+                mem_limit:
+                  type: number
+                  default: 1.0
+                  description: Memory in gigabytes. Values that are not a positive number fall back to
+                    1.0 instead of being rejected.
+                pids_limit:
+                  type: integer
+                  default: 500
+                  description: Maximum number of processes. Values that are not a positive integer fall
+                    back to 500 instead of being rejected.
               required:
               - domain_id
               - service_name
