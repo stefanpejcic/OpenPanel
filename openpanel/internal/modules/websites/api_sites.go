@@ -2,7 +2,9 @@ package websites
 
 import (
 	"database/sql"
+	"encoding/json"
 	"net/http"
+	"net/url"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -40,6 +42,9 @@ func RegisterSitesAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Add("POST /api/sites/{domain}/wp-vulnerability")
 	apiregistry.Add("POST /api/sites/{domain}/screenshot")
 	apiregistry.Add("POST /api/sites/bulk")
+	apiregistry.Add("POST /api/sites/scan")
+	apiregistry.Add("POST /api/sites/scan/add")
+	apiregistry.Add("POST /api/sites/detach")
 	mux.Handle("POST /api/sites/{rest...}", auth.RequireAPI(a, "websites")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiSitesPostDispatch(a, w, r) })))
 
 	// install_type is a fixed small enum (pip/npm/pnpm), so it's a plain path segment rather than folded into the domain-suffix dispatch above - mirrors the UI's own POST /pm2/install/{install_type}/{selected_domain}
@@ -86,6 +91,13 @@ func apiSitesPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	switch {
 	case rest == "bulk":
 		handleSitesBulkAPI(a, w, r)
+	case rest == "scan":
+		r.Header.Set("Accept", "application/json")
+		handleSitesScan(a, w, r)
+	case rest == "scan/add":
+		apiSitesScanAdd(a, w, r)
+	case rest == "detach":
+		apiSitesDetach(a, w, r)
 	case strings.HasSuffix(rest, "/pagespeed"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/pagespeed"))
 		apiPagespeedRefresh(a, w, r)
@@ -355,4 +367,35 @@ func writeRawJSON(w http.ResponseWriter, status int, raw []byte) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_, _ = w.Write(raw)
+}
+
+// apiSitesScanAdd lists sites the scan found but couldn't identify, {"sites": ["example.com", ...]} from the scan's candidates
+func apiSitesScanAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Sites []string `json:"sites"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil || len(body.Sites) == 0 {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "sites is required, a list of candidates from POST /api/sites/scan."})
+		return
+	}
+	r.Form = url.Values{"site": body.Sites}
+	r.PostForm = r.Form
+	handleSitesScanAdd(a, w, r)
+}
+
+// apiSitesDetach takes {"id": 12} and removes the site from Site Manager, files and database stay
+func apiSitesDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		ID json.Number `json:"id"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil || body.ID == "" {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "id is required."})
+		return
+	}
+	status, msg := detachSite(a, r, body.ID.String(), " via API")
+	if status != http.StatusOK {
+		web.WriteJSON(w, status, map[string]string{"error": msg})
+		return
+	}
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": msg + " detached from Site Manager, its files and database are kept."})
 }

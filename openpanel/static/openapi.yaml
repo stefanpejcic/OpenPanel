@@ -9650,6 +9650,94 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/sites/scan:
+    post:
+      summary: Scan the account's files for existing installations (WordPress, Joomla, Drupal, Matomo,
+        Moodle, MediaWiki), add the ones found to Site Manager and remove listed sites whose files are
+        gone. candidates are PHP or HTML sites it could not identify, add them with POST /api/sites/scan/add.
+      operationId: sites_scan
+      tags:
+      - Sites & Websites
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/sites/scan/add:
+    post:
+      summary: Add candidates from POST /api/sites/scan to Site Manager, by their site name.
+      operationId: sites_scan_add
+      tags:
+      - Sites & Websites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sites:
+                  type: array
+                  items:
+                    type: string
+                  description: site values from the scan's candidates.
+              required:
+              - sites
+              example:
+                sites:
+                - shop.example.com
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/sites/detach:
+    post:
+      summary: Remove a site from Site Manager without deleting it, its files and database stay. id is
+        the site id from GET /api/sites.
+      operationId: sites_detach
+      tags:
+      - Sites & Websites
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: integer
+                  description: Site id.
+              required:
+              - id
+              example:
+                id: 12
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/drupal/install:
     post:
       summary: Install Drupal on a domain via `composer create-project drupal/recommended-project` + `drush

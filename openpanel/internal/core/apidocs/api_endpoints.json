@@ -4769,6 +4769,77 @@
             }
           ]
         }
+      },
+      {
+        "method": "POST",
+        "path": "/api/sites/scan",
+        "description": "Scan the account's files for existing installations (WordPress, Joomla, Drupal, Matomo, Moodle, MediaWiki), add the ones found to Site Manager and remove listed sites whose files are gone. candidates are PHP or HTML sites it could not identify, add them with POST /api/sites/scan/add.",
+        "response": {
+          "summary": "Scan completed. Found installations:\n\nWordpress installation: example.com\nWordpress Version: 6.7\n\n",
+          "imported": 1,
+          "skipped": 0,
+          "removed": 0,
+          "candidates": [
+            {
+              "site": "shop.example.com",
+              "type": "php"
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/sites/scan/add",
+        "description": "Add candidates from POST /api/sites/scan to Site Manager, by their site name.",
+        "body": {
+          "sites": [
+            "shop.example.com"
+          ]
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "sites": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "site values from the scan's candidates."
+            }
+          },
+          "required": [
+            "sites"
+          ]
+        },
+        "response": {
+          "added": [
+            "shop.example.com"
+          ],
+          "failed": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/sites/detach",
+        "description": "Remove a site from Site Manager without deleting it, its files and database stay. id is the site id from GET /api/sites.",
+        "body": {
+          "id": 12
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "description": "Site id."
+            }
+          },
+          "required": [
+            "id"
+          ]
+        },
+        "response": {
+          "message": "example.com detached from Site Manager, its files and database are kept."
+        }
       }
     ]
   },

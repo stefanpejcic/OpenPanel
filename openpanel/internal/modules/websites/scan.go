@@ -83,16 +83,26 @@ func (o *scanOutcome) summary(candidates []scanCandidate) string {
 
 // handleSitesDetach is the universal counterpart to every per-CMS handleRemoveX: removes only the sites row, no file/DB deletion, so a scan can later re-import the still-live installation - works identically regardless of the site's type.
 func handleSitesDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	status, msg := detachSite(a, r, r.FormValue("id"), "")
+	switch {
+	case status == http.StatusForbidden:
+		http.Error(w, msg, status)
+	case status != http.StatusOK:
+		web.WriteJSON(w, status, map[string]string{"error": msg})
+	default:
+		_, _ = w.Write([]byte("Detached successfully!"))
+	}
+}
+
+// detachSite removes a site from Site Manager and keeps its files, shared by the page and the API
+func detachSite(a *appctx.App, r *http.Request, id, logSuffix string) (int, string) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
+		return http.StatusInternalServerError, "internal error"
 	}
-	id := r.FormValue("id")
 	if id == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing site ID."})
-		return
+		return http.StatusBadRequest, "Missing site ID."
 	}
 
 	var siteName string
@@ -103,24 +113,21 @@ func handleSitesDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		WHERE sites.id = ?
 		LIMIT 1`, id)
 	if scanErr := row.Scan(&siteName); scanErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No data found for the provided site ID"})
-		return
+		return http.StatusNotFound, "No data found for the provided site ID"
 	}
 
 	domainName := strings.Split(siteName, "/")[0]
 	if !a.CheckDomainBelongsToUser(ctx, userID, domainName) {
-		http.Error(w, "You do not own this domain.", http.StatusForbidden)
-		return
+		return http.StatusForbidden, "You do not own this domain."
 	}
 
 	if _, delErr := a.DB.ExecContext(ctx, "DELETE FROM sites WHERE id = ?", id); delErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "An error occurred during detachment. Please try again."})
-		return
+		return http.StatusInternalServerError, "An error occurred during detachment. Please try again."
 	}
 
-	_ = logger.RecordUserAction(a.Config, currentUsername, "detached website "+siteName, reqip.ClientIP(r))
+	_ = logger.RecordUserAction(a.Config, currentUsername, "detached website "+siteName+logSuffix, reqip.ClientIP(r))
 	_ = a.Cache.Delete(ctx, fmt.Sprintf("get_user_websites:%d", userID))
-	_, _ = w.Write([]byte("Detached successfully!"))
+	return http.StatusOK, siteName
 }
 
 // ---------------------- SCAN ---------------------- //
