@@ -112,7 +112,7 @@
     "react-docgen-typescript": "^2.2.2",
     "satori": "^0.33.5",
     "sucrase": "^3.35.1",
-    "typescript": "^4.4.2"
+    "typescript": "^5.9.3"
   },
   "resolutions": {
     "brace-expansion": "1.1.21",
