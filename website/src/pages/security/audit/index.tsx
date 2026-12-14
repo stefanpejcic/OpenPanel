@@ -82,7 +82,7 @@ const STEPS = [
     "Checking WordPress plugins",
     "Scanning open ports",
     "Checking DNS, email and subdomains",
-    "Checking blocklists and the domain",
+    "Looking for malware and checking blocklists",
     "Measuring performance",
 ];
 
@@ -124,6 +124,8 @@ const CHECKS: [string, string[]][] = [
         "Subdomains that can be taken over (dangling CNAMEs to GitHub Pages, S3, Azure, Heroku...)",
     ]],
     ["Reputation & domain", [
+        "Malware on the home page: injected or obfuscated scripts, crypto miners, hidden spam links",
+        "Cloaking: a different page or a redirect shown only to Googlebot",
         "Google Safe Browsing (malware and phishing warnings in browsers)",
         "Web and mail server IPs on spam blocklists",
         "Domain expiry date and transfer lock, security.txt",
