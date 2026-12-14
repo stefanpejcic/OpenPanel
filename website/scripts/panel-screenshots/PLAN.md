@@ -236,6 +236,8 @@ Only the notifications daily report example (an email) is left as an old image.
 | domains/dns-cluster | `/domains/dns-cluster` | page |
 | security/2fa | `/security/2fa` | page |
 | security/basic_auth | `/security/basic_auth` | page |
+| security/center | `/security/center` | page, row (on a server with opencli security status) |
+| security/smtp-restrictions | `/security/smtp-restrictions` | page (needs CSF) |
 | security/firewall | `/security/firewall` | csf |
 | security/imunify | `/security/imunify/` | not-running |
 | security/passkeys | `/security/passkeys` | page |

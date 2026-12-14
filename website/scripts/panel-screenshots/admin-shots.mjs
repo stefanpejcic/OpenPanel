@@ -616,29 +616,32 @@ export const pages = {
       { name: 'policies', alt: 'Per-site AI crawler policies table with the hits, AI hits and blocked requests of each domain, its policy and the Change policy dropdown', crop: { from: 'main section:has(h2:text-is("Per-site AI crawler policies"))', to: 'main section:has(h2:text-is("Per-site AI crawler policies"))', pad: 8 } },
     ],
   },
-  // ADMIN_URL=https://panel.localhost:2087 node shoot.mjs --admin security/security-center (a server with opencli security status)
+  // ADMIN_URL=https://185.7.32.112:2087 node shoot.mjs --admin security/security-center security/smtp-restrictions (a server with opencli security status and CSF)
   'security/security-center': {
     url: '/security/center',
-    // the first visit starts the check in the background, wait for it and load the page again
+    as: 'security/center',
+    // the first visit starts the check in the background, the page reloads itself until it's done
     before: async page => {
-      for (let i = 0; i < 12 && (await page.getByText('Checking every layer').count()); i++) {
-        await page.waitForTimeout(5000);
-        await page.reload();
-      }
+      for (let i = 0; i < 24 && (await page.getByRole('heading', { name: 'Checking security features' }).count()); i++) await page.waitForTimeout(5000);
+      await page.waitForSelector('main li[id^="sc-"]', { timeout: 60000 });
     },
     shots: [
-      { name: 'page', alt: 'Security center with the summary, filters and protection rows grouped by where they act', viewportHeight: 1800, crop: 'content' },
+      { name: 'page', alt: 'Security center with the filters, the Check again link and the security features grouped into Network, Websites, Malware, Email, Server and Users, each with its status and current state', crop: 'content' },
       {
         name: 'row',
-        alt: 'SSH sessions row opened, with why it matters, the recommendation and the recent logins',
+        alt: 'Security updates row opened, with why it matters, what we recommend and the pending packages',
         prepare: page => page.evaluate(() => {
-          const row = [...document.querySelectorAll('main li [role=button]')].find(b => b.textContent.includes('SSH sessions'));
-          row.click();
-          row.closest('li').id = 'shot-row';
+          const li = document.getElementById('sc-os_updates') || document.querySelector('main li[id^="sc-"]');
+          li.querySelector('[role=button]').click();
+          li.id = 'shot-row';
         }).then(() => page.waitForTimeout(400)),
         crop: { from: '#shot-row', to: '#shot-row', pad: 0 },
       },
     ],
+  },
+  'security/smtp-restrictions': {
+    url: '/security/smtp-restrictions',
+    shots: [{ name: 'page', alt: 'SMTP restrictions page with the Restrict outgoing SMTP switch, how it works and the allowed accounts with the Allow account form', crop: 'content' }],
   },
   'security/waf': {
     url: '/security/waf',

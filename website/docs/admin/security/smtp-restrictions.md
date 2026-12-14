@@ -8,6 +8,9 @@ sidebar_position: 1.5
 
 Only administrators see this page. It requires [ConfigServer Firewall](/docs/admin/security/firewall/), which applies the restriction with its `SMTP_BLOCK` setting. The same settings are available on the command line with [`opencli email-smtp-block`](/docs/opencli/email/).
 
+![SMTP restrictions page with the Restrict outgoing SMTP switch, how it works and the allowed accounts with the Allow account form](/img/openadmin-screenshots/security/smtp-restrictions-page.png#gh-light-mode-only)
+![SMTP restrictions page with the Restrict outgoing SMTP switch, how it works and the allowed accounts with the Allow account form](/img/openadmin-screenshots/security/smtp-restrictions-page_dark.png#gh-dark-mode-only)
+
 ## Why use it
 
 Malware on a compromised website usually sends spam by connecting straight to other mail servers on port 25. That damages the reputation of the server's IP address and can get it blacklisted. With SMTP restrictions enabled, those connections are blocked.

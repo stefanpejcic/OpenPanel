@@ -8,6 +8,9 @@ sidebar_position: 0.5
 
 Only administrators see this page.
 
+![Security center with the filters, the Check again link and the security features grouped into Network, Websites, Malware, Email, Server and Users, each with its status and current state](/img/openadmin-screenshots/security/center-page.png#gh-light-mode-only)
+![Security center with the filters, the Check again link and the security features grouped into Network, Websites, Malware, Email, Server and Users, each with its status and current state](/img/openadmin-screenshots/security/center-page_dark.png#gh-dark-mode-only)
+
 ## Status
 
 Each feature has one of these statuses:
@@ -24,6 +27,9 @@ Each feature has one of these statuses:
 Features marked **Disabled**, **Not installed**, **Review** or **At risk** are counted under **Needs attention**. Use the filters at the top of the page (**All**, **Needs attention**, **OK**, **Optional**) to narrow the list.
 
 Click a row to see why the feature matters, what we recommend, with links to the page where it is configured, and recent activity such as blocked requests or logins.
+
+![Security updates row opened, with why it matters, what we recommend and the pending packages](/img/openadmin-screenshots/security/center-row.png#gh-light-mode-only)
+![Security updates row opened, with why it matters, what we recommend and the pending packages](/img/openadmin-screenshots/security/center-row_dark.png#gh-dark-mode-only)
 
 ## What is checked
 
