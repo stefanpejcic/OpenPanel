@@ -291,11 +291,11 @@ func handleGenerateDKIM(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domain := r.PathValue("domain")
 	if !a.CheckExactDomainBelongsToUser(ctx, userID, domain) || !safeDomainPath(domain) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]any{"success": false, "error": "You do not own this domain."})
+		web.WriteJSON(w, http.StatusForbidden, map[string]any{"success": false, "error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 	if !canGenerateDKIM(ctx, domain) {
-		web.WriteJSON(w, http.StatusConflict, map[string]any{"success": false, "error": "This domain already has a DKIM key, or the mail server is not running."})
+		web.WriteJSON(w, http.StatusConflict, map[string]any{"success": false, "error": web.Tr(a, r, "This domain already has a DKIM key, or the mail server is not running.")})
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
@@ -303,11 +303,11 @@ func handleGenerateDKIM(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	out, err := runGenerateDKIM(cctx, domain)
 	if err != nil {
 		log.Printf("EMAILS - DKIM generation for %s failed: %v: %s", domain, err, strings.TrimSpace(string(out)))
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": "Could not generate a DKIM key."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": web.Tr(a, r, "Could not generate a DKIM key.")})
 		return
 	}
 	if _, ok, _ := readDKIMExpectedRecord(ctx, domain); !ok {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": "Could not generate a DKIM key."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": web.Tr(a, r, "Could not generate a DKIM key.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{"success": true})

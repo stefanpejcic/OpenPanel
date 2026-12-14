@@ -430,7 +430,7 @@ func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		// wp_options), so it must not run on a cross-site top-level GET - require POST, which
 		// SameSite=Lax plus the CSRF token then protect, same as the other write actions below.
 		if r.Method != http.MethodPost {
-			web.WriteJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "This action requires POST."})
+			web.WriteJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": web.Tr(a, r, "This action requires POST.")})
 			return
 		}
 		handleWPCLILogin(a, w, r, currentUsername, userContext, domainParam, realPath, adminUsername)
@@ -496,14 +496,14 @@ func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			_ = tenantfs.Remove(fullPath)
 		}
 		_ = logger.RecordUserAction(a.Config, currentUsername, act+"d maintenance mode", reqip.ClientIP(r))
-		web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + act + "d successfully."})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, act)})
 		return
 
 	case "cache":
 		if r.Method == http.MethodPost {
 			_, _ = safeRunWPCLI(ctx, userContext, append(append([]string{}, baseDocker...), subActions["flush"]...))
 			_ = logger.RecordUserAction(a.Config, currentUsername, "flushed cache", reqip.ClientIP(r))
-			web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache flushed successfully."})
+			web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache flushed successfully.")})
 			return
 		}
 		out, _ := safeRunWPCLI(ctx, userContext, append(append([]string{}, baseDocker...), subActions["type"]...))
@@ -542,7 +542,7 @@ func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	cmd = append(cmd, "--skip-themes", "--skip-plugins")
 	out, _ := safeRunWPCLI(ctx, userContext, cmd)
 	_ = logger.RecordUserAction(a.Config, currentUsername, "Executed command: wp "+strings.Join(subcmd, " ")+" for website "+domainParam+" using WP Manager", reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Success", "output": strings.TrimSpace(out)})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Success"), "output": strings.TrimSpace(out)})
 }
 
 type wpPlugin struct {
@@ -584,7 +584,7 @@ func handleReinstallPlugins(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	listOut, listErr := podmanmanager.Command(listCtx, userContext, listArgv).Output()
 	plugins, parseErr := pluginsToReinstall(listOut)
 	if listErr != nil || parseErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not list the site's plugins.", "output": strings.TrimSpace(string(listOut))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not list the site's plugins."), "output": strings.TrimSpace(string(listOut))})
 		return
 	}
 
@@ -626,11 +626,11 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 
 	admins, usersErr := getWPUsers(ctx, userContext, realPath, "administrator")
 	if usersErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Admin username could not be obtained", "details": "Please try login manually to wp-admin."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Admin username could not be obtained"), "details": "Please try login manually to wp-admin."})
 		return
 	}
 	if len(admins) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No administrator users found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No administrator users found")})
 		return
 	}
 
@@ -659,24 +659,24 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 	muFilePath := filepath.Join(realPath, "wp-content", "mu-plugins", "openpanel-login.php")
 	muPluginDir := filepath.Dir(muFilePath)
 	if mkErr := tenantfs.MkdirAll(muPluginDir, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed deploying login handler", "details": mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed deploying login handler"), "details": mkErr.Error()})
 		return
 	}
 	if uid, uidErr := podmanmanager.GetUID(userContext); uidErr == nil {
 		_ = tenantfs.Lchown(muPluginDir, uid, uid)
 		if writeErr := tenantfs.WriteFile(muFilePath, []byte(openpanelMuPluginPHP), 0o644); writeErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed deploying login handler", "details": writeErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed deploying login handler"), "details": writeErr.Error()})
 			return
 		}
 		_ = tenantfs.Lchown(muFilePath, uid, uid)
 	} else if writeErr := tenantfs.WriteFile(muFilePath, []byte(openpanelMuPluginPHP), 0o644); writeErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed deploying login handler", "details": writeErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed deploying login handler"), "details": writeErr.Error()})
 		return
 	}
 
 	dbName, tablePrefix, dbErr := getWPConfigDBInfo(wpHTMLVolume(userContext), realPath)
 	if dbErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": dbErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": dbErr.Error()})
 		return
 	}
 
@@ -690,7 +690,7 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 
 	siteURLRows, rowsErr := mysqlmanager.Exec(ctx, userContext, "SELECT option_value FROM `"+optionsTable+"` WHERE option_name = 'siteurl' LIMIT 1", dbName)
 	if rowsErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": rowsErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": rowsErr.Error()})
 		return
 	}
 	storedSiteURL := ""
@@ -701,7 +701,7 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 
 	insertQuery := "INSERT INTO `" + optionsTable + "` (option_name, option_value, autoload) VALUES ('" + optionName + "', '" + optionValue + "', 'no') ON DUPLICATE KEY UPDATE option_value = '" + optionValue + "'"
 	if _, execErr := mysqlmanager.Exec(ctx, userContext, insertQuery, dbName); execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": execErr.Error()})
 		return
 	}
 

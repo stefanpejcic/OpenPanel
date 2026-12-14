@@ -256,7 +256,7 @@ func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	databaseNames, userList, namesErr := listDatabasesAndUsers(ctx, userContext)
 	if namesErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error executing MongoDB query: " + namesErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error executing MongoDB query: %(error)s", "error", namesErr.Error())})
 		return
 	}
 	// empty lists, not null: the import and remove pages call forEach on them

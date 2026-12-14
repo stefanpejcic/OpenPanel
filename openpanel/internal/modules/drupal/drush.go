@@ -111,7 +111,7 @@ func handleDrupalCacheRebuild(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "rebuilt Drupal cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache rebuilt successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache rebuilt successfully.")})
 }
 
 // handleDrupalLogs returns the last N watchdog (dblog) entries via `drush watchdog:show` as plain text, same shape python/node's /pm2/logs/ endpoint returns so the Logs tab can reuse that page's rendering JS

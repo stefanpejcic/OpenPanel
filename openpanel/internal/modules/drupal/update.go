@@ -32,7 +32,7 @@ func handleDrupalUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	selectedDomain := r.URL.Query().Get("domain")
 	docroot := r.URL.Query().Get("docroot")
 	if selectedDomain == "" || docroot == "" {
-		emit(map[string]any{"error": "Missing required domain/docroot."})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required domain/docroot.")})
 		return
 	}
 	domain := selectedDomain
@@ -40,13 +40,13 @@ func handleDrupalUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		domain = selectedDomain[:idx]
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, domain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
 	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
 	defer appkit.RemoveLockFile(currentUsername)
@@ -61,7 +61,7 @@ func handleDrupalUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -95,7 +95,7 @@ func handleDrupalUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if newVersion != "" {
 		if _, execErr := a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ? AND type = 'drupal'", newVersion, selectedDomain); execErr != nil {
-			emit(map[string]any{"error": "Update completed, but failed to record new version: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Update completed, but failed to record new version: %(error)s", "error", execErr.Error())})
 			return
 		}
 	}

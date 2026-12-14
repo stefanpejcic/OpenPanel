@@ -77,7 +77,7 @@ func handleVarnishStats(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !docker.IsServiceRunning(ctx, userContext, "varnish") {
-		web.WriteJSON(w, http.StatusOK, map[string]any{"status": "stopped", "message": "Varnish is not running"})
+		web.WriteJSON(w, http.StatusOK, map[string]any{"status": "stopped", "message": web.Tr(a, r, "Varnish is not running")})
 		return
 	}
 

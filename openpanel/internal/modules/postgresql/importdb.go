@@ -93,7 +93,7 @@ func handlePostgresImportDB(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 
 	if r.URL.Query().Get("output") == "json" {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Import feature is enabled for PostgreSQL."})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Import feature is enabled for PostgreSQL.")})
 		return
 	}
 	renderImportPage(a, w, r, urlDBName, http.StatusOK)

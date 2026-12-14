@@ -259,13 +259,13 @@ func handleListBackupsFromDestination(a *appctx.App, w http.ResponseWriter, r *h
 			return
 		}
 		if !took {
-			web.WriteJSON(w, http.StatusConflict, map[string]string{"message": "Reindex already in progress."})
+			web.WriteJSON(w, http.StatusConflict, map[string]string{"message": web.Tr(a, r, "Reindex already in progress.")})
 			return
 		}
 		go doReindex(userHome, config, backupNamePrefix(config, userContext), jsonFile, lockFile)
 
 		if r.URL.Query().Get("output") == "json" {
-			web.WriteJSON(w, http.StatusAccepted, map[string]string{"message": "Reindex started."})
+			web.WriteJSON(w, http.StatusAccepted, map[string]string{"message": web.Tr(a, r, "Reindex started.")})
 			return
 		}
 		http.Redirect(w, r, "/backups/list", http.StatusFound)
@@ -487,18 +487,18 @@ func handleDownloadBackup(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	_ = r.ParseMultipartForm(1 << 20)
 	backupFile := strings.TrimSpace(r.Form.Get("backup_file"))
 	if backupFile == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "No backup file specified."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "No backup file specified.")})
 		return
 	}
 	safeName := filepath.Base(backupFile)
 	if safeName != backupFile {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup filename."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup filename.")})
 		return
 	}
 
 	config, _ := readBackupEnv(userContext)
 	if !mayAccessBackup(userContext, config, safeName) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "This backup does not belong to your account."})
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "This backup does not belong to your account.")})
 		return
 	}
 	store, storeErr := newRemoteStore(config)

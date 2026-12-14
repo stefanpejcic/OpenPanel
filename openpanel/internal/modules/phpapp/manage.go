@@ -96,7 +96,7 @@ func handleComposerAction(a *appctx.App, w http.ResponseWriter, r *http.Request,
 	}
 
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "PHP container is not running."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "PHP container is not running.")})
 		return
 	}
 
@@ -178,5 +178,5 @@ func handleDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = docker.SaveEnvFile(userContext, env)
 
 	_ = logger.RecordUserAction(a.Config, username, "deleted PHP application "+siteName, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "PHP application removed."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "PHP application removed.")})
 }

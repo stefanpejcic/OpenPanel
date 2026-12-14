@@ -39,7 +39,7 @@ func handleFlarumCacheClear(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared Flarum cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
 // handleFlarumLogs returns the tail of storage/logs/flarum.log as plain text - Flarum has no `watchdog:show`-style console command like Drupal, so this reads its Laravel-style daily log file directly off the host filesystem instead of exec-ing into the container, same live-read-from-disk approach internal/modules/websites uses for every other CMS's version/DB info

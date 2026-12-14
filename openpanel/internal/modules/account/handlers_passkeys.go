@@ -16,6 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 func writeJSONPasskeys(w http.ResponseWriter, status int, v any) {
@@ -121,12 +122,12 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	_ = a.Sessions.Save(r, w, sess)
 
 	if rawSession == "" {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Registration session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Registration session expired. Please try again."))
 		return
 	}
 	var sessionData webauthn.SessionData
 	if err := json.Unmarshal([]byte(rawSession), &sessionData); err != nil {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Registration session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Registration session expired. Please try again."))
 		return
 	}
 
@@ -168,7 +169,7 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	if _, execErr := a.DB.ExecContext(ctx,
 		"INSERT INTO user_passkeys (user_id, credential_id, public_key, sign_count, name, backup_eligible) VALUES (?, ?, ?, ?, ?, ?)",
 		userID, credentialID, publicKey, credential.Authenticator.SignCount, name, credential.Flags.BackupEligible); execErr != nil {
-		writeJSONErrorPasskeys(w, http.StatusInternalServerError, "Could not save passkey.")
+		writeJSONErrorPasskeys(w, http.StatusInternalServerError, web.Tr(a, r, "Could not save passkey."))
 		return
 	}
 
@@ -259,12 +260,12 @@ func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.R
 	rawSession := takePasskeyCeremony(ctx, a, "auth", ceremonyID)
 
 	if rawSession == "" {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Login session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Login session expired. Please try again."))
 		return
 	}
 	var sessionData webauthn.SessionData
 	if err := json.Unmarshal([]byte(rawSession), &sessionData); err != nil {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Login session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Login session expired. Please try again."))
 		return
 	}
 

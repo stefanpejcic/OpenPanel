@@ -119,7 +119,7 @@ func handlePgConfigRecommendations(a *appctx.App, w http.ResponseWriter, r *http
 	docker.StartComposeServiceIfNotRunning(r.Context(), userContext, "postgres")
 	stats, err := gatherPgTuningStats(r.Context(), a, userContext)
 	if err != nil {
-		web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "Could not read the database status: " + err.Error()})
+		web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": web.Tr(a, r, "Could not read the database status: %(error)s", "error", err.Error())})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, BuildPgRecommendations(stats))

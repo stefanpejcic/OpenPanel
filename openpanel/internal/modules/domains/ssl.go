@@ -212,7 +212,7 @@ func handleGetTLSAHash(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	} else if _, err := tenantfs.Stat(leCert); err == nil {
 		certPath, certType = leCert, "letsencrypt"
 	} else {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No SSL certificate found for this domain."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No SSL certificate found for this domain.")})
 		return
 	}
 

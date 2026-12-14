@@ -54,7 +54,7 @@ func handleMediaWikiLogin(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT ug_user FROM `"+prefix+"user_groups` WHERE ug_group = 'sysop' LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No active administrator (sysop) account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No active administrator (sysop) account found")})
 		return
 	}
 	userIDStr := mysqlmanager.ToString(rows[0][0])
@@ -66,7 +66,7 @@ func handleMediaWikiLogin(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		"INSERT INTO `"+prefix+"openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', "+userIDStr+", UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 

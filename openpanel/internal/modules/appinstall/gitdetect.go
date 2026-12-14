@@ -197,21 +197,21 @@ func HandleDetectGitStartupFile(a *appctx.App, w http.ResponseWriter, r *http.Re
 	appType := r.FormValue("app_type")
 
 	if !isValidGitURL(gitURL) || gitURL == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid or missing git repository URL."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid or missing git repository URL.")})
 		return
 	}
 	if !isDetectableAppType(appType) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid app type."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid app type.")})
 		return
 	}
 
 	startupFile, err := detectStartupFile(r.Context(), gitURL, appType)
 	if err != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Could not read repository: " + err.Error()})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Could not read repository: %(error)s", "error", err.Error())})
 		return
 	}
 	if startupFile == "" {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Could not detect a startup file, please set it manually."})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Could not detect a startup file, please set it manually.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]string{"startup_file": startupFile})

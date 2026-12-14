@@ -63,5 +63,5 @@ func handleNextcloudMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Re
 		status = "enabled"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, action+"d Nextcloud maintenance mode for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + action + "d successfully.", "status": status})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, action), "status": status})
 }

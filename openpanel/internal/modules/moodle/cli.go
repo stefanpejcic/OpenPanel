@@ -38,12 +38,12 @@ func handleMoodleCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", approot+"/admin/cli/purge_caches.php")
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared Moodle caches for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Caches purged successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Caches purged successfully.")})
 }
 
 // handleMoodleLogs tails Moodle's PHP error log if one exists under moodledata (Moodle itself logs most events to its DB, readable only through its own admin UI - there's no simple flat application log file the way Joomla/PrestaShop have, so this surfaces PHP-level errors instead, consistent in spirit with every other module's Logs tab)

@@ -71,7 +71,7 @@ func handleSitesBulk(a *appctx.App, mux *http.ServeMux, w http.ResponseWriter, r
 		return
 	}
 	if len(req.Sites) == 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "No sites selected"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "No sites selected")})
 		return
 	}
 
@@ -253,7 +253,7 @@ func handleSitesBulkAPI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(req.Sites) == 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "No sites selected"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "No sites selected")})
 		return
 	}
 

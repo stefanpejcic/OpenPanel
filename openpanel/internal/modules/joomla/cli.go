@@ -40,7 +40,7 @@ func handleJoomlaCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared Joomla cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
 // handleJoomlaLogin generates a one-time admin login link - unlike Drupal's drush user:login, Joomla core ships no CLI command for this, so this mirrors WordPress's approach instead: a small token table (created here lazily, isolated from Joomla's own schema) plus a login helper PHP file deployed into the docroot at install time (see openpanel-login.php below) that verifies the token then binds an admin User to the Joomla session through the CMS's own Session/User APIs
@@ -84,7 +84,7 @@ func handleJoomlaLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			"JOIN `"+prefix+"user_usergroup_map` m ON m.user_id = u.id "+
 			"WHERE u.block = 0 AND m.group_id = 8 LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No active Super User account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No active Super User account found")})
 		return
 	}
 	userIDStr := mysqlmanager.ToString(rows[0][0])
@@ -96,7 +96,7 @@ func handleJoomlaLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		"INSERT INTO `"+prefix+"openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', "+userIDStr+", UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 

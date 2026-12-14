@@ -66,7 +66,7 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	domainID := r.FormValue("domain_id")
 	if domainID == "" {
-		emit(map[string]any{"error": "Missing required field: domain"})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required field: domain")})
 		return
 	}
 
@@ -87,13 +87,13 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var docrootNull, phpVersionNull sql.NullString
 	row := a.DB.QueryRowContext(ctx, "SELECT domain_url, docroot, php_version FROM domains WHERE domain_id = ?", domainID)
 	if scanErr := row.Scan(&topDomain, &docrootNull, &phpVersionNull); scanErr != nil {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 	docroot := docrootNull.String
 
 	if !a.CheckDomainBelongsToUser(ctx, userID, topDomain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
@@ -104,17 +104,17 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	composerOptimizeAutoloader := normalizeCheckbox(r.FormValue("composer_optimize_autoloader"))
 
 	if !cmsapp.IsValidSubdirectory(subdirectory) {
-		emit(map[string]any{"error": "Invalid subdirectory."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid subdirectory.")})
 		return
 	}
 	if !isValidInitialProject(initialProject) {
-		emit(map[string]any{"error": "Initial project must be empty, an https:// archive URL ending in .zip/.tar.gz/.tgz/.tar, or a Composer package name (vendor/package)."})
+		emit(map[string]any{"error": web.Tr(a, r, "Initial project must be empty, an https:// archive URL ending in .zip/.tar.gz/.tgz/.tar, or a Composer package name (vendor/package).")})
 		return
 	}
 
 	phpVersion := php.GetPHPVForDomain(ctx, a, userContext, topDomain)
 	if phpVersion == "" || phpVersion == "/" {
-		emit(map[string]any{"error": "This domain has no PHP version assigned. Set one from PHP Selector first."})
+		emit(map[string]any{"error": web.Tr(a, r, "This domain has no PHP version assigned. Set one from PHP Selector first.")})
 		return
 	}
 	_ = phpVersionNull // php_version snapshot is looked up live above instead; column kept for future use
@@ -130,11 +130,11 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	// has to stop here, past this point composer and the .env writes would already touch the existing site
 	var existingSites int
 	if countErr := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM sites WHERE site_name = ?", selectedDomain).Scan(&existingSites); countErr != nil {
-		emit(map[string]any{"error": "Could not check existing sites. Please try again."})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not check existing sites. Please try again.")})
 		return
 	}
 	if existingSites > 0 {
-		emit(map[string]any{"error": "A site already exists at " + selectedDomain + ". Pick another subfolder or remove that site first."})
+		emit(map[string]any{"error": web.Tr(a, r, "A site already exists at %(domain)s. Pick another subfolder or remove that site first.", "domain", selectedDomain)})
 		return
 	}
 
@@ -147,7 +147,7 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -163,7 +163,7 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			// unlike composer create-project (which creates its own target directory), extraction needs somewhere to extract into
 			chownFrom := firstMissingDir(hostOSPath)
 			if mkErr := tenantfs.MkdirAll(hostOSPath, 0o755); mkErr != nil {
-				emit(map[string]any{"error": "Error creating document root: " + mkErr.Error()})
+				emit(map[string]any{"error": web.Tr(a, r, "Error creating document root: %(error)s", "error", mkErr.Error())})
 				return
 			}
 			emit(map[string]any{"status": "Downloading and extracting " + initialProject})
@@ -174,11 +174,11 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				uidErr = tenantfs.ChownR(chownFrom, uid, uid)
 			}
 			if extractErr != nil {
-				emit(map[string]any{"error": "Error extracting initial project: " + extractErr.Error()})
+				emit(map[string]any{"error": web.Tr(a, r, "Error extracting initial project: %(error)s", "error", extractErr.Error())})
 				return
 			}
 			if uidErr != nil {
-				emit(map[string]any{"error": "Error setting file ownership: " + uidErr.Error()})
+				emit(map[string]any{"error": web.Tr(a, r, "Error setting file ownership: %(error)s", "error", uidErr.Error())})
 				return
 			}
 		} else {
@@ -196,7 +196,7 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	} else if autorunComposerInstall {
 		// no initial_project means the directory (with its own composer.json) is expected to already exist - composer install can't materialize one from nothing
 		if _, statErr := tenantfs.Stat(hostOSPath); statErr != nil {
-			emit(map[string]any{"error": "Directory " + installPath + " does not exist. Set an initial project, or create the directory (with a composer.json) first."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s does not exist. Set an initial project, or create the directory (with a composer.json) first.", "install_path", installPath)})
 			return
 		}
 	}
@@ -227,7 +227,7 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, version, type, path) VALUES (?, ?, ?, 'PHP', ?)",
 		selectedDomain, domainID, phpVersion, subdirectory); insertErr != nil {
-		emit(map[string]any{"error": "An error occurred: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

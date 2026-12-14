@@ -92,11 +92,11 @@ func HandleSearch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	required, known := gateFor(what)
 	if !known {
-		writeJSONError(w, http.StatusNotFound, "Unknown search type")
+		writeJSONError(w, http.StatusNotFound, web.Tr(a, r, "Unknown search type"))
 		return
 	}
 	if enterpriseSearchTypes[what] && !isEnterprise(a) {
-		writeJSONError(w, http.StatusForbidden, "Feature not available")
+		writeJSONError(w, http.StatusForbidden, web.Tr(a, r, "Feature not available"))
 		return
 	}
 	if len(required) > 0 {
@@ -108,7 +108,7 @@ func HandleSearch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if !allowed {
-			writeJSONError(w, http.StatusForbidden, "Feature not available")
+			writeJSONError(w, http.StatusForbidden, web.Tr(a, r, "Feature not available"))
 			return
 		}
 	}
@@ -394,7 +394,7 @@ func searchFiles(a *appctx.App, w http.ResponseWriter, r *http.Request, userCont
 	requestedDirectory, _ := filepath.Abs(filepath.Join(userHomeDirectory, folder))
 
 	if !strings.HasPrefix(requestedDirectory, userHomeDirectory) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid file path")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid file path"))
 		return
 	}
 

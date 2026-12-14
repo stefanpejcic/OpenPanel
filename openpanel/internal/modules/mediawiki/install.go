@@ -81,7 +81,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -91,31 +91,31 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
 	if mkErr := tenantfs.MkdirAll(hostOSPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating document root: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating document root: %(error)s", "error", mkErr.Error())})
 		return
 	}
 
 	version := strings.TrimSpace(r.FormValue("mediawiki_version"))
 	if version != "" && !cmsapp.ValidVersion(version) {
-		emit(map[string]any{"error": "Invalid MediaWiki version."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid MediaWiki version.")})
 		return
 	}
 	if version == "" {
 		var latestErr error
 		version, latestErr = latestMediaWikiVersion(ctx)
 		if latestErr != nil {
-			emit(map[string]any{"error": "Could not determine latest MediaWiki version: " + latestErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest MediaWiki version: %(error)s", "error", latestErr.Error())})
 			return
 		}
 	}
 	branch := mediawikiBranchForVersion(version)
 	if branch == "" {
-		emit(map[string]any{"error": "Could not determine MediaWiki release branch for version " + version})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine MediaWiki release branch for version %(version)s", "version", version)})
 		return
 	}
 
@@ -128,7 +128,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-O", archivePath, downloadURL).Run(); runErr != nil {
 			_ = tenantfs.Remove(archivePath)
-			emit(map[string]any{"error": "Error downloading MediaWiki " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading MediaWiki %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -137,14 +137,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Extracting files to " + installPath})
 	if runErr := tenantfs.ExtractTar(ctx, archivePath, hostOSPath, 1); runErr != nil {
-		emit(map[string]any{"error": "Error extracting MediaWiki archive: " + runErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting MediaWiki archive: %(error)s", "error", runErr.Error())})
 		emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 
 	// MediaWiki's minimum required PHP version climbs across branches (1.39 LTS wants 7.4.3+, 1.46 wants 8.3+) - without this check an incompatible domain PHP version fails deep inside install.php with an opaque parse error instead of a clear message
 	if minPHP := minPHPVersionFromComposerJSON(hostOSPath); minPHP != "" && cmsapp.CompareVersions(phpVersion, minPHP) < 0 {
-		emit(map[string]any{"error": "MediaWiki " + version + " requires PHP " + minPHP + " or newer, but this domain is set to PHP " + phpVersion + ". Change the domain's PHP version (PHP Settings) or pick an older MediaWiki version, then try again."})
+		emit(map[string]any{"error": web.Tr(a, r, "MediaWiki %(version)s requires PHP %(min_php)s or newer, but this domain is set to PHP %(php_version)s. Change the domain's PHP version (PHP Settings) or pick an older MediaWiki version, then try again.", "version", version, "min_php", minPHP, "php_version", phpVersion)})
 		emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -153,12 +153,12 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
-		emit(map[string]any{"error": "Could not determine file owner: " + uidErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine file owner: %(error)s", "error", uidErr.Error())})
 		emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 	if chownErr := tenantfs.ChownR(hostOSPath, uid, uid); chownErr != nil {
-		emit(map[string]any{"error": "Could not set file ownership: " + chownErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not set file ownership: %(error)s", "error", chownErr.Error())})
 		emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -172,14 +172,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -195,7 +195,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -225,7 +225,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		adminUsername)
 	out, runErr := podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	if runErr != nil {
-		emit(map[string]any{"error": "MediaWiki CLI installer failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "MediaWiki CLI installer failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 		return
@@ -251,7 +251,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, version, "mediawiki"); insertErr != nil {
-		emit(map[string]any{"error": "MediaWiki installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "MediaWiki installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

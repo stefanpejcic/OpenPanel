@@ -75,7 +75,7 @@ func handleWAFAccountToggle(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		}
 		enabled := action == "enable"
 		if err := SetAccountWAFEnabled(userContext, enabled); err != nil {
-			writeJSONError(w, http.StatusInternalServerError, "Failed to update WAF: "+err.Error())
+			writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Failed to update WAF: %(error)s", "error", err.Error()))
 			return
 		}
 		verb := "disabled"

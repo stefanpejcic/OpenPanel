@@ -117,11 +117,11 @@ func handleContainersList(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	dockerData, dataErr := podmanmanager.LoadComposeConfig(ctx, userContext)
 	if dataErr != nil {
 		log.Printf("DOCKER - user %s: failed to load compose config, showing 0 containers: %v", userContext, dataErr)
-		dockerData = map[string]any{"error": "Failed to fetch container data", "details": dataErr.Error()}
+		dockerData = map[string]any{"error": web.Tr(a, r, "Failed to fetch container data"), "details": dataErr.Error()}
 	} else if services, ok := dockerData["services"].(map[string]any); ok {
 		dockerData["services"] = filterContainerServices(services, webserver, mysqlType)
 	} else {
-		dockerData = map[string]any{"error": "Invalid data format", "details": "docker_data does not contain 'services'."}
+		dockerData = map[string]any{"error": web.Tr(a, r, "Invalid data format"), "details": "docker_data does not contain 'services'."}
 	}
 
 	if r.URL.Query().Get("output") == "json" {
@@ -345,19 +345,19 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	emit(map[string]any{"step": "pull", "status": "Downloading image " + image})
 	out, err := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "pull", image)).CombinedOutput()
 	if err != nil {
-		emit(map[string]any{"error": "Container saved, but the image could not be downloaded: " + lastLines(string(out), 5), "saved": true})
+		emit(map[string]any{"error": web.Tr(a, r, "Container saved, but the image could not be downloaded: %(output)s", "output", lastLines(string(out), 5)), "saved": true})
 		return
 	}
 
 	if domain != "" {
 		emit(map[string]any{"step": "start", "status": "Starting container " + serviceName})
 		if res := StartOrStopContainer(ctx, userContext, serviceName, "activate", ""); !res.Success {
-			emit(map[string]any{"error": "Container saved, but it failed to start: " + res.Message, "saved": true})
+			emit(map[string]any{"error": web.Tr(a, r, "Container saved, but it failed to start: %(message)s", "message", res.Message), "saved": true})
 			return
 		}
 		emit(map[string]any{"step": "proxy", "status": "Pointing " + domain + " to the container"})
 		if err := AttachDomainProxy(ctx, userContext, domain, serviceName, port); err != nil {
-			emit(map[string]any{"error": "Container is running, but " + domain + " could not be pointed to it: " + err.Error(), "saved": true})
+			emit(map[string]any{"error": web.Tr(a, r, "Container is running, but %(domain)s could not be pointed to it: %(error)s", "domain", domain, "error", err.Error()), "saved": true})
 			return
 		}
 		registerContainerSite(ctx, a, userID, domain, serviceName, image, port)

@@ -387,7 +387,7 @@ func resolveOrSelf(p string) string {
 func handleTrashSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	itemName := filepath.Base(r.URL.Query().Get("name"))
 	if itemName == "" || itemName == "." || itemName == "/" || itemName == ".." {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid folder name."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid folder name.")})
 		return
 	}
 
@@ -399,13 +399,13 @@ func handleTrashSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	target := filepath.Join("/home/"+userContext+"/.local/share/Trash", itemName)
 	if info, statErr := tenantfs.Lstat(target); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Folder does not exist in Trash."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Folder does not exist in Trash.")})
 		return
 	}
 
 	out, runErr := exec.CommandContext(r.Context(), "du", "-sh", target).Output()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not calculate the folder size."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not calculate the folder size.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]string{"size": strings.SplitN(string(out), "\t", 2)[0]})

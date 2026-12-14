@@ -35,12 +35,12 @@ func handleOpenCartCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		`find "$1/system/storage/cache" -maxdepth 1 -name 'cache.*' -delete`, "sh", docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared OpenCart cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
 // handleOpenCartLogin generates a one-time admin login link, mirrors joomla's approach with a lazily-created token table plus the login helper PHP deployed at install time
@@ -81,7 +81,7 @@ func handleOpenCartLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT user_id FROM `oc_user` WHERE status = 1 ORDER BY user_id ASC LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No active admin account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No active admin account found")})
 		return
 	}
 	userIDStr := mysqlmanager.ToString(rows[0][0])
@@ -93,7 +93,7 @@ func handleOpenCartLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"INSERT INTO `oc_openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', "+userIDStr+", UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 

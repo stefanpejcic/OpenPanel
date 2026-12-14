@@ -42,7 +42,7 @@ func (app *App) HandleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.
 		if r.Method == http.MethodPost {
 			w.Header().Set("Content-Type", "application/x-ndjson")
 			flusher, canFlush := w.(http.Flusher)
-			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": "You have reached the maximum number of sites allowed." + plan.UpgradeMessage()})
+			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed.") + plan.UpgradeMessage()})
 			return
 		}
 		web.Flash(a, w, r, "warning", web.Tr(a, r, "You have reached the maximum number of sites allowed.%(upgrade_message)s", "upgrade_message", plan.UpgradeMessage()))
@@ -141,7 +141,7 @@ func SiteQuery(slug string, h Handler) Handler {
 	return func(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		domain, docroot, ok := ResolveSite(r.Context(), a, slug, r.PathValue("site_id"))
 		if !ok {
-			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Site not found"})
+			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Site not found")})
 			return
 		}
 		q := r.URL.Query()
@@ -157,7 +157,7 @@ func SiteQueryPost(slug string, h Handler) Handler {
 	return func(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		siteName, docroot, ok := ResolveSiteDomainDocroot(r.Context(), a, slug, r.PathValue("site_id"))
 		if !ok {
-			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Site not found"})
+			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Site not found")})
 			return
 		}
 		cloned := r.Clone(r.Context())
@@ -199,7 +199,7 @@ func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Insta
 	in := &Install{Ctx: ctx, UserID: userID, Username: currentUsername, UserContext: userContext, IP: reqip.ClientIP(r), Emit: emit}
 	domainID := r.FormValue("domain_id")
 	if domainID == "" {
-		emit(map[string]any{"error": "Missing required field: domain"})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required field: domain")})
 		return nil, false
 	}
 	in.DomainID = domainID
@@ -228,15 +228,15 @@ func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Insta
 
 	dom, found, dbErr := appkit.LookupDomainByID(ctx, a, domainID)
 	if dbErr != nil {
-		emit(map[string]any{"error": "An error occurred fetching docroot for domain from database."})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred fetching docroot for domain from database.")})
 		return nil, false
 	}
 	if !found {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found")})
 		return nil, false
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, dom.DomainURL) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return nil, false
 	}
 	in.Domain = dom
@@ -244,7 +244,7 @@ func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Insta
 	emit(map[string]any{"status": "Validating provided data"})
 	in.Subdirectory = strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", ""))
 	if !IsValidSubdirectory(in.Subdirectory) {
-		emit(map[string]any{"error": "Invalid subdirectory."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid subdirectory.")})
 		return nil, false
 	}
 	if msg := ValidateInstallForm(r.FormValue, PasswordStrength(a)); msg != "" {

@@ -56,7 +56,7 @@ func handleFolders(a *appctx.App, w http.ResponseWriter, r *http.Request, pathPa
 	root, safeDir, perr := openUserPath(user, pathParam, true)
 	if perr != nil {
 		if pe, ok := perr.(*paths.Error); ok && pe.Code == http.StatusNotFound {
-			web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": "The specified directory does not exist."})
+			web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": web.Tr(a, r, "The specified directory does not exist.")})
 			return
 		}
 		status, msg := pathErrorStatus(perr)
@@ -68,7 +68,7 @@ func handleFolders(a *appctx.App, w http.ResponseWriter, r *http.Request, pathPa
 
 	entries, err := fs.ReadDir(root.FS(), safeDir)
 	if err != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": "The specified directory does not exist."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": web.Tr(a, r, "The specified directory does not exist.")})
 		return
 	}
 

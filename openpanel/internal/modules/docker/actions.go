@@ -269,13 +269,13 @@ func handleContainersStatus(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 	username, _ := data["current_username"].(string)
 	if username == "" {
-		writeJSONError(w, http.StatusUnauthorized, "User not authenticated")
+		writeJSONError(w, http.StatusUnauthorized, web.Tr(a, r, "User not authenticated"))
 		return
 	}
 
 	running, err := GetRunningContainers(r.Context(), username)
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Could not retrieve container status")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not retrieve container status"))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -300,7 +300,7 @@ func handleManageContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 	username, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
 	if username == "" {
-		writeJSONError(w, http.StatusUnauthorized, "User not authenticated")
+		writeJSONError(w, http.StatusUnauthorized, web.Tr(a, r, "User not authenticated"))
 		return
 	}
 

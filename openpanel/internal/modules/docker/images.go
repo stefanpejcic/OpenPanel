@@ -72,7 +72,7 @@ func handleContainersChangeImage(a *appctx.App, w http.ResponseWriter, r *http.R
 	if r.URL.Query().Get("output") == "json" {
 		composeData, err := podmanmanager.LoadComposeConfig(ctx, userContext)
 		if err != nil {
-			composeData = map[string]any{"error": "Failed to fetch container data", "details": err.Error()}
+			composeData = map[string]any{"error": web.Tr(a, r, "Failed to fetch container data"), "details": err.Error()}
 		}
 		writeJSON(w, composeData)
 		return

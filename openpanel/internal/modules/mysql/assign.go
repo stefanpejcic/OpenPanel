@@ -124,13 +124,13 @@ func handleMySQLUserPrivileges(a *appctx.App, w http.ResponseWriter, r *http.Req
 	const dbHost = "%"
 
 	if !validators.IsValidIdentifier(dbUser) || !validators.IsValidIdentifier(databaseName) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid database or username"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid database or username")})
 		return
 	}
 
 	rows, execErr := mysqlmanager.Exec(ctx, userContext, "SHOW GRANTS FOR '"+dbUser+"'@'"+dbHost+"'", "")
 	if execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to fetch privileges", "details": execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to fetch privileges"), "details": execErr.Error()})
 		return
 	}
 

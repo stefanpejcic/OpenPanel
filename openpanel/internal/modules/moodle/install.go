@@ -104,7 +104,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -115,11 +115,11 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if info, statErr := tenantfs.Lstat(hostOSPath); statErr == nil {
 		if info.Mode()&os.ModeSymlink == 0 {
 			if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-				emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+				emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 				return
 			}
 		} else {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists.", "install_path", installPath)})
 			return
 		}
 	}
@@ -132,14 +132,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	version := strings.TrimSpace(r.FormValue("moodle_version"))
 	if version != "" && !cmsapp.ValidVersion(version) {
-		emit(map[string]any{"error": "Invalid Moodle version."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid Moodle version.")})
 		return
 	}
 	if version == "" {
 		var latestErr error
 		version, latestErr = latestMoodleVersion(ctx)
 		if latestErr != nil {
-			emit(map[string]any{"error": "Could not determine latest Moodle version: " + latestErr.Error() + githubapi.PickVersionHint(latestErr)})
+			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest Moodle version: %(error)s", "error", latestErr.Error()) + githubapi.PickVersionHint(latestErr)})
 			return
 		}
 	}
@@ -152,7 +152,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-O", archivePath, downloadURL).Run(); runErr != nil {
 			_ = tenantfs.Remove(archivePath)
-			emit(map[string]any{"error": "Error downloading Moodle " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading Moodle %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -161,13 +161,13 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Extracting files to " + approotContainerPath})
 	if unpackErr := unpackMoodleArchive(ctx, archivePath, approotHostPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting Moodle archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting Moodle archive: %(error)s", "error", unpackErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		return
 	}
 
 	if mkErr := tenantfs.MkdirAll(datarootHostPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating moodledata directory: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating moodledata directory: %(error)s", "error", mkErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		return
 	}
@@ -176,7 +176,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
-		emit(map[string]any{"error": "Could not determine file owner: " + uidErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine file owner: %(error)s", "error", uidErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		_ = tenantfs.RemoveAll(datarootHostPath)
 		return
@@ -188,7 +188,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	_ = tenantfs.Remove(hostOSPath)
 	// the symlink target must be the container-visible path (/var/www/html/...), not approotHostPath's host filesystem path - the symlink is created host-side but read by the php-fpm container, which only sees its own /var/www/html/ bind mount, not the host's /home/<user>/docker-data/... tree, so a host-path symlink resolves fine via `ls` but is broken (ENOENT) from inside the container, causing a 403 on every request
 	if symErr := cmsapp.SymlinkDocroot(userContext, approotContainerPath+"/public", hostOSPath); symErr != nil {
-		emit(map[string]any{"error": "Error creating web root symlink: " + symErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating web root symlink: %(error)s", "error", symErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		_ = tenantfs.RemoveAll(datarootHostPath)
 		return
@@ -203,14 +203,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 		return
 	}
@@ -226,7 +226,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -261,7 +261,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"--agree-license")
 	out, runErr := podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	if runErr != nil {
-		emit(map[string]any{"error": "Moodle CLI installer failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Moodle CLI installer failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 		return
@@ -282,7 +282,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, version, "moodle"); insertErr != nil {
-		emit(map[string]any{"error": "Moodle installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Moodle installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

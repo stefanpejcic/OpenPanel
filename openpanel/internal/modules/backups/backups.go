@@ -304,7 +304,7 @@ func handleBackupTarget(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		target := r.Form.Get("target")
 
 		if _, ok := sectionKeys[target]; !ok {
-			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup target: " + target})
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup target: %(target)s", "target", target)})
 			return
 		}
 		content, readErr := tenantfs.ReadFile(path)

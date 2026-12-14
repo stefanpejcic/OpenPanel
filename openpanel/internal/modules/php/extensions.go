@@ -626,7 +626,7 @@ func handlePHPExtensions(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	}
 	service, isLitespeed := phpExtensionsService(userContext, version)
 	if ok, errMsg := ensurePHPServiceRunning(ctx, userContext, service); !ok {
-		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Failed to start PHP %(version)s: %(err_msg)s", "version", version, "err_msg", errMsg), "/php/extensions")
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Failed to start PHP %(version)s: %(error)s", "version", version, "error", errMsg), "/php/extensions")
 		return
 	}
 
@@ -665,7 +665,7 @@ func handlePHPExtensions(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 			_ = logger.RecordUserAction(a.Config, currentUsername, fmt.Sprintf("%s PHP extension %s for PHP %s", actionWord, extension, version), ipAddress)
 			web.Flash(a, w, r, "success", web.Tr(a, r, "Extension %(extension)s %(action_word)s, PHP %(version)s reloaded to apply changes.", "extension", extension, "action_word", actionWord, "version", version))
 		} else {
-			web.Flash(a, w, r, "error", web.Tr(a, r, "Could not change extension %(extension)s: %(err_msg)s", "extension", extension, "err_msg", errMsg))
+			web.Flash(a, w, r, "error", web.Tr(a, r, "Could not change extension %(extension)s: %(error)s", "extension", extension, "error", errMsg))
 		}
 		http.Redirect(w, r, "/php/php"+version+"/extensions", http.StatusFound)
 		return
@@ -733,7 +733,7 @@ func handlePHPAvailableExtensions(a *appctx.App, w http.ResponseWriter, r *http.
 
 	version := phpVersionFromSegment(versionSeg)
 	if !usableVersion(ctx, a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 	service, isLitespeed := phpExtensionsService(userContext, version)
@@ -784,7 +784,7 @@ func handlePHPExtensionsHistory(a *appctx.App, w http.ResponseWriter, r *http.Re
 	version := phpVersionFromSegment(versionSeg)
 	// the history lives under a folder named after the version
 	if !usableVersion(r.Context(), a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 
@@ -802,7 +802,7 @@ func handlePHPExtensionsHistory(a *appctx.App, w http.ResponseWriter, r *http.Re
 			}
 		}
 		if len(names) == 0 {
-			writeJSONError(w, http.StatusBadRequest, "No valid extensions given.")
+			writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "No valid extensions given."))
 			return
 		}
 		web.WriteJSON(w, http.StatusOK, map[string]any{"extensions": saveExtensionsHistory(userContext, version, names)})
@@ -822,7 +822,7 @@ func handlePHPInstallExtensions(a *appctx.App, w http.ResponseWriter, r *http.Re
 	}
 	version := phpVersionFromSegment(versionSeg)
 	if !usableVersion(ctx, a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 
@@ -839,13 +839,13 @@ func handlePHPInstallExtensions(a *appctx.App, w http.ResponseWriter, r *http.Re
 		}
 	}
 	if len(extensions) == 0 {
-		writeJSONError(w, http.StatusBadRequest, "No valid extensions selected.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "No valid extensions selected."))
 		return
 	}
 
 	service, _ := phpExtensionsService(userContext, version)
 	if ok, errMsg := ensurePHPServiceRunning(ctx, userContext, service); !ok {
-		writeJSONError(w, http.StatusInternalServerError, "Failed to start PHP "+version+": "+errMsg)
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Failed to start PHP %(version)s: %(error)s", "version", version, "error", errMsg))
 		return
 	}
 
@@ -855,7 +855,7 @@ func handlePHPInstallExtensions(a *appctx.App, w http.ResponseWriter, r *http.Re
 		Version: version, Context: userContext, CurrentUsername: currentUsername, Service: service,
 	}
 	if err := saveInstallState(installID, info); err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Internal server error.")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Internal server error."))
 		return
 	}
 
@@ -874,7 +874,7 @@ func handlePHPInstallExtensionsStatus(a *appctx.App, w http.ResponseWriter, r *h
 	}
 	version := phpVersionFromSegment(versionSeg)
 	if !usableVersion(ctx, a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 	service, _ := phpExtensionsService(userContext, version)

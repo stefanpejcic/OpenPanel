@@ -35,13 +35,13 @@ func handleOpenCartMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Req
 	catArgv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "cat", docroot+"/config.php")
 	content, catErr := podmanmanager.Command(ctx, userContext, catArgv).CombinedOutput()
 	if catErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to read config.php"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to read config.php")})
 		return
 	}
 	nameMatch := removeDBNameRE.FindStringSubmatch(string(content))
 	prefixMatch := maintenancePrefixRE.FindStringSubmatch(string(content))
 	if nameMatch == nil || prefixMatch == nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Database name or prefix not found in config.php"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Database name or prefix not found in config.php")})
 		return
 	}
 	dbName, prefix := nameMatch[1], prefixMatch[1]
@@ -77,7 +77,7 @@ func handleOpenCartMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Req
 			"INSERT INTO `"+prefix+"setting` (store_id, code, `key`, `value`, serialized) VALUES (0, 'config', 'config_maintenance', '"+value+"', 0)", dbName)
 	}
 	if execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Updating config_maintenance failed", "details": execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Updating config_maintenance failed"), "details": execErr.Error()})
 		return
 	}
 
@@ -86,5 +86,5 @@ func handleOpenCartMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Req
 		status = "enabled"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, action+"d OpenCart maintenance mode for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + action + "d successfully.", "status": status})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, action), "status": status})
 }

@@ -110,12 +110,12 @@ func handlePM2CreateBackup(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	lookup, kind, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
 	_, installHostPath, ok := pm2InstallPaths(a, userContext, lookup.SiteName)
 	if !ok {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Domain not found"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 
@@ -127,7 +127,7 @@ func handlePM2CreateBackup(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 
 	if runErr := tenantfs.WriteTarGz(ctx, installHostPath, backupDir+"/files.tar.gz"); runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to archive files: " + runErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to archive files: %(error)s", "error", runErr.Error())})
 		return
 	}
 
@@ -171,7 +171,7 @@ func handlePM2ListBackups(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 	lookup, _, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
 
@@ -202,35 +202,35 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 
 	backupDate := r.URL.Query().Get("backup_date")
 	if !pm2BackupDateRE.MatchString(backupDate) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup date."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup date.")})
 		return
 	}
 
 	lookup, kind, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
 	_, installHostPath, ok := pm2InstallPaths(a, userContext, lookup.SiteName)
 	if !ok {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Domain not found"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 	backupDir := pm2BackupsDir(userContext, lookup.SiteName) + "/" + backupDate
 
 	manifestBytes, readErr := tenantfs.ReadFile(backupDir + "/settings.json")
 	if readErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Backup settings not found."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Backup settings not found.")})
 		return
 	}
 	var manifest pm2BackupManifest
 	if jsonErr := json.Unmarshal(manifestBytes, &manifest); jsonErr != nil {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Backup settings.json is not valid JSON: " + jsonErr.Error()})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Backup settings.json is not valid JSON: %(error)s", "error", jsonErr.Error())})
 		return
 	}
 
 	if errs := validatePM2Settings(manifest.pm2Settings); len(errs) > 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": "Backup settings failed validation, refusing to restore.", "details": errs})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": web.Tr(a, r, "Backup settings failed validation, refusing to restore."), "details": errs})
 		return
 	}
 	var envLines []string
@@ -240,7 +240,7 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		if !envVarLineRE.MatchString(line) {
-			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Backup env_vars contains an invalid line: " + line})
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Backup env_vars contains an invalid line: %(line)s", "line", line)})
 			return
 		}
 		envLines = append(envLines, line)
@@ -254,7 +254,7 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 			return
 		}
 		if runErr := tenantfs.ExtractTar(ctx, backupDir+"/files.tar.gz", installHostPath, 0); runErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to extract files: " + runErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to extract files: %(error)s", "error", runErr.Error())})
 			return
 		}
 		if uid, uidErr := podmanmanager.GetUID(userContext); uidErr == nil {
@@ -263,7 +263,7 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 
 	if applyErr := applyPM2Settings(a, ctx, userContext, containerName, kind, manifest.pm2Settings); applyErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to apply settings: " + applyErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to apply settings: %(error)s", "error", applyErr.Error())})
 		return
 	}
 

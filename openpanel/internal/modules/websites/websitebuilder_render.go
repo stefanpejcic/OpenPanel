@@ -88,7 +88,7 @@ func handleWebsiteBuilderInstall(a *appctx.App, w http.ResponseWriter, r *http.R
 		if r.Method == http.MethodPost {
 			w.Header().Set("Content-Type", "application/x-ndjson")
 			flusher, canFlush := w.(http.Flusher)
-			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": "You have reached the maximum number of sites allowed." + plan.UpgradeMessage()})
+			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed.") + plan.UpgradeMessage()})
 			return
 		}
 		web.Flash(a, w, r, "warning", "You have reached the maximum number of sites allowed.")
@@ -133,12 +133,12 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	var selectedDomain, docroot, phpVersion string
 	row := a.DB.QueryRowContext(ctx, "SELECT domain_url, docroot, php_version FROM domains WHERE domain_id = ?", domainID)
 	if scanErr := row.Scan(&selectedDomain, &docroot, &phpVersion); scanErr != nil {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found.")})
 		return
 	}
 
 	if !a.CheckDomainBelongsToUser(ctx, userID, selectedDomain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
@@ -147,7 +147,7 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	if subdirectory != "" {
 		subdirectory = strings.ReplaceAll(subdirectory, " ", "")
 		if strings.Contains(subdirectory, "..") || strings.HasPrefix(subdirectory, "/") || !builderSubdirRE.MatchString(subdirectory) {
-			emit(map[string]any{"error": "Invalid subdirectory."})
+			emit(map[string]any{"error": web.Tr(a, r, "Invalid subdirectory.")})
 			return
 		}
 		installPath = docroot + "/" + subdirectory
@@ -208,7 +208,7 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 	emit(map[string]any{"status": "Saving website information to SiteManager"})
 	if _, insertErr := a.DB.ExecContext(ctx, "INSERT INTO sites (site_name, domain_id, type) VALUES (?, ?, ?)", selectedDomain, domainID, "websitebuilder"); insertErr != nil {
-		emit(map[string]any{"error": "An error occurred while saving data: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred while saving data: %(error)s", "error", insertErr.Error())})
 		return
 	}
 

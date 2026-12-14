@@ -32,12 +32,12 @@ func handleMatomoCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", docroot+"/console", "core:clear-caches", "--no-interaction")
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared Matomo cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
 // handleMatomoLogin returns a one-time login link pointing at the openpanel-login.php helper deployed at install time (see login_php.go) - unlike the other CMS modules, no per-request DB token is minted here, since the helper's own baked-in secret token (generated once at install, see login_support.go's saveMatomoCredentials) already gates it
@@ -65,7 +65,7 @@ func handleMatomoLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	creds, credErr := loadMatomoCredentials(domain)
 	if credErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "No stored admin credentials found for this install"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "No stored admin credentials found for this install")})
 		return
 	}
 

@@ -39,7 +39,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	websiteCount, _ := appkit.CountUserWebsites(a, userID)
 	if !cmsclone.WithinSiteLimit(ctx, a, userID, websiteCount) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "You have reached the maximum number of sites allowed" + a.UpgradeMessageForUser(ctx, userID)})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed") + a.UpgradeMessageForUser(ctx, userID)})
 		return
 	}
 
@@ -53,13 +53,13 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	dstDBUserPassword := web.FormOr(r, "target_db_user_password", appkit.RandomString(16))
 
 	if providedDomain == "" || dstDomain == "" || srcDB == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing required form fields"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Missing required form fields")})
 		return
 	}
 
 	domainID, docroot, phpVersion, dstDomainWithSubdir, ok := cmsclone.ResolveDestination(ctx, a, dstDomain, dstFolder)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Destination domain not found in database"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Destination domain not found in database")})
 		return
 	}
 
@@ -67,7 +67,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	// subdirectory is joined onto the destination docroot in ResolveDestination, so a "../.." in it can climb out of /var/www/html entirely - validate the resolved docroot the same way the shared cmsapp clone does
 	if !cmsclone.ValidDomain(srcDomain) || !cmsclone.ValidDomain(dstDomain) || !cmsclone.ValidDB(srcDB) || !cmsclone.ValidDB(dstDB) || !cmsclone.ValidDB(dstDBUser) || !cmsclone.ValidDocroot(docroot) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid input or unsafe docroot"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid input or unsafe docroot")})
 		return
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, srcDomain) || !a.CheckDomainBelongsToUser(ctx, userID, dstDomain) {
@@ -93,24 +93,24 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	dstDatarootContainerPath := "/var/www/html/" + dstSlug + "_moodledata"
 
 	if info, statErr := tenantfs.Stat(srcApprootHostPath); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Source Moodle app directory not found: " + srcApprootHostPath})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Source Moodle app directory not found: %(path)s", "path", srcApprootHostPath)})
 		return
 	}
 
 	if mkErr := tenantfs.MkdirAll(dstApprootHostPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy Moodle files: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy Moodle files: %(error)s", "error", mkErr.Error())})
 		return
 	}
 	if cpErr := tenantfs.CopyDir(srcApprootHostPath, dstApprootHostPath); cpErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy Moodle app files: " + cpErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy Moodle app files: %(error)s", "error", cpErr.Error())})
 		return
 	}
 	if mkErr := tenantfs.MkdirAll(dstDatarootHostPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to create Moodle data directory: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to create Moodle data directory: %(error)s", "error", mkErr.Error())})
 		return
 	}
 	if cpErr := tenantfs.CopyDir(srcDatarootHostPath, dstDatarootHostPath); cpErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy Moodle data files: " + cpErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy Moodle data files: %(error)s", "error", cpErr.Error())})
 		return
 	}
 	cmsclone.ChownRecursive(ctx, userContext, dstApprootHostPath, dstDatarootHostPath)
@@ -120,13 +120,13 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	const wwwBaseDirectory = "/var/www/html/"
 	dstHostOSPath := strings.Replace(filepath.Clean(docroot), wwwBaseDirectory, htmlVolume, 1)
 	if _, statErr := tenantfs.Lstat(dstHostOSPath); statErr == nil {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Destination path " + docroot + " already exists."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Destination path %(docroot)s already exists.", "docroot", docroot)})
 		_ = tenantfs.RemoveAll(dstApprootHostPath)
 		_ = tenantfs.RemoveAll(dstDatarootHostPath)
 		return
 	}
 	if symErr := cmsapp.SymlinkDocroot(userContext, dstApprootContainerPath+"/public", dstHostOSPath); symErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error creating web root symlink: " + symErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error creating web root symlink: %(error)s", "error", symErr.Error())})
 		_ = tenantfs.RemoveAll(dstApprootHostPath)
 		_ = tenantfs.RemoveAll(dstDatarootHostPath)
 		return

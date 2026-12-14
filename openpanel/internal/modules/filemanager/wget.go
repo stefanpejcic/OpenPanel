@@ -186,7 +186,7 @@ func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	pathParam := strings.TrimSpace(r.Form.Get("path_param"))
 
 	if rawURL == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": "No URL provided"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": web.Tr(a, r, "No URL provided")})
 		return
 	}
 	if verr := validateWgetURL(rawURL); verr != nil {
@@ -212,7 +212,7 @@ func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	filename := filenameFromURL(rawURL)
 	if _, statErr := root.Lstat(path.Join(parentRel, filename)); statErr == nil {
-		web.WriteJSON(w, http.StatusConflict, map[string]any{"error": "File already exists: " + filename})
+		web.WriteJSON(w, http.StatusConflict, map[string]any{"error": web.Tr(a, r, "File already exists: %(filename)s", "filename", filename)})
 		return
 	}
 
@@ -224,7 +224,7 @@ func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	pruneDownloadStates(wgetStateMaxAge)
 	downloadID := uuid.NewString()
 	if err := saveDownloadState(downloadID, info); err != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": "Internal server error during download."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": web.Tr(a, r, "Internal server error during download.")})
 		return
 	}
 
@@ -317,7 +317,7 @@ func handleWgetStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	info, ok := loadDownloadStateFor(downloadID, user.Context)
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": "Download not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": web.Tr(a, r, "Download not found")})
 		return
 	}
 

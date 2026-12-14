@@ -7,6 +7,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // containerStatEntry is the shape containers.html's JS and base.html's per-service status widget both expect from /json/services (see RegisterServicesJSON in docker.go for how that route gets wired up)
@@ -60,13 +61,13 @@ func handleServicesStats(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			writeJSON(w, map[string]any{"container_stat": nil})
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, "Could not retrieve container stats")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not retrieve container stats"))
 		return
 	}
 
 	var rows []podmanStatsRow
 	if json.Unmarshal(out, &rows) != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Could not retrieve container stats")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not retrieve container stats"))
 		return
 	}
 

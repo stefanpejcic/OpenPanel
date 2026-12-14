@@ -316,7 +316,7 @@ func handleDatabasesSizeInfo(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	divisors := map[string]int64{"bytes": 1, "kb": 1024, "mb": 1024 * 1024, "gb": 1024 * 1024 * 1024}
 	divisor, ok := divisors[unit]
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": `Invalid unit parameter. Use "bytes", "kb", "mb", or "gb".`})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid unit parameter. Use \"bytes\", \"kb\", \"mb\", or \"gb\".")})
 		return
 	}
 	showAll := r.URL.Query().Get("show_all") != ""

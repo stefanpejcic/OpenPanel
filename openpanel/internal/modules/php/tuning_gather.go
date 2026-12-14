@@ -146,11 +146,11 @@ func handlePHPOptionsRecommendations(a *appctx.App, w http.ResponseWriter, r *ht
 	}
 	version := phpVersionFromSegment(r.PathValue("phpversion"))
 	if !phpVersionFormRE.MatchString(version) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid PHP version."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid PHP version.")})
 		return
 	}
 	if _, err := tenantfs.Stat("/home/" + userContext + "/php.ini/" + version + ".ini"); err != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "PHP " + version + " is not installed."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "PHP %(version)s is not installed.", "version", version)})
 		return
 	}
 	userID, _ := auth.UserID(r)

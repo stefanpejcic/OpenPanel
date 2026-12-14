@@ -35,13 +35,13 @@ func handlePrestashopMaintenance(a *appctx.App, w http.ResponseWriter, r *http.R
 	catArgv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "cat", docroot+"/app/config/parameters.php")
 	content, catErr := podmanmanager.Command(ctx, userContext, catArgv).CombinedOutput()
 	if catErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to read app/config/parameters.php"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to read app/config/parameters.php")})
 		return
 	}
 	nameMatch := removeDBNameRE.FindStringSubmatch(string(content))
 	prefixMatch := maintenancePrefixRE.FindStringSubmatch(string(content))
 	if nameMatch == nil || prefixMatch == nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Database name or prefix not found in app/config/parameters.php"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Database name or prefix not found in app/config/parameters.php")})
 		return
 	}
 	dbName, prefix := nameMatch[1], prefixMatch[1]
@@ -69,7 +69,7 @@ func handlePrestashopMaintenance(a *appctx.App, w http.ResponseWriter, r *http.R
 	_, execErr := mysqlmanager.Exec(ctx, userContext,
 		"UPDATE `"+prefix+"configuration` SET value = '"+value+"' WHERE name = 'PS_SHOP_ENABLE'", dbName)
 	if execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Updating PS_SHOP_ENABLE failed", "details": execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Updating PS_SHOP_ENABLE failed"), "details": execErr.Error()})
 		return
 	}
 
@@ -78,5 +78,5 @@ func handlePrestashopMaintenance(a *appctx.App, w http.ResponseWriter, r *http.R
 		status = "enabled"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, action+"d PrestaShop maintenance mode for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + action + "d successfully.", "status": status})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, action), "status": status})
 }

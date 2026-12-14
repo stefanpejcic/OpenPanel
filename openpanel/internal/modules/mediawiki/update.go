@@ -49,7 +49,7 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 	selectedDomain := r.URL.Query().Get("domain")
 	docroot := r.URL.Query().Get("docroot")
 	if selectedDomain == "" || docroot == "" {
-		emit(map[string]any{"error": "Missing required domain/docroot."})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required domain/docroot.")})
 		return
 	}
 	domain := selectedDomain
@@ -57,7 +57,7 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 		domain = selectedDomain[:idx]
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, domain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 	// docroot becomes a host path (hostOSPath below) that ReplaceContents and ChownR write to, so a "../.." in it could climb out of the account volume - reject anything that isn't a plain path under /var/www/html
@@ -68,7 +68,7 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
 	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
 	defer appkit.RemoveLockFile(currentUsername)
@@ -83,18 +83,18 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
 	version, latestErr := latestMediaWikiVersion(ctx)
 	if latestErr != nil {
-		emit(map[string]any{"error": "Could not determine latest MediaWiki version: " + latestErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest MediaWiki version: %(error)s", "error", latestErr.Error())})
 		return
 	}
 	branch := mediawikiBranchForVersion(version)
 	if branch == "" {
-		emit(map[string]any{"error": "Could not determine MediaWiki release branch for version " + version})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine MediaWiki release branch for version %(version)s", "version", version)})
 		return
 	}
 
@@ -110,7 +110,7 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-O", archivePath, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": "Error downloading MediaWiki " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading MediaWiki %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -119,7 +119,7 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	emit(map[string]any{"status": "Replacing core files (preserving LocalSettings.php and images/)"})
 	if unpackErr := unpackMediaWikiUpdateArchive(ctx, archivePath, hostOSPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting MediaWiki archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting MediaWiki archive: %(error)s", "error", unpackErr.Error())})
 		return
 	}
 
@@ -137,7 +137,7 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 
 	if _, execErr := a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ? AND type = 'mediawiki'", version, selectedDomain); execErr != nil {
-		emit(map[string]any{"error": "Update completed, but failed to record new version: " + execErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Update completed, but failed to record new version: %(error)s", "error", execErr.Error())})
 		return
 	}
 

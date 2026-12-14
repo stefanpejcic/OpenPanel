@@ -260,7 +260,7 @@ func handleContainersWebserver(a *appctx.App, w http.ResponseWriter, r *http.Req
 		}
 
 		if outputJSON {
-			writeJSONError(w, http.StatusBadRequest, "Invalid web server selected")
+			writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid web server selected"))
 			return
 		}
 		web.FlashRedirect(a, w, r, "error", "Invalid web server selected", "/containers/webserver")

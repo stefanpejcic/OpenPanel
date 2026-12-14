@@ -21,6 +21,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // one call from repo to a running site, built on the per-language installers, so the compose entry, proxy and Sites row are the same as a panel install
@@ -467,7 +468,7 @@ func apiDeployStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var ports sql.NullInt64
 	err := a.DB.QueryRowContext(ctx, "SELECT container, type, ports FROM sites WHERE site_name = ?", site).Scan(&container, &siteType, &ports)
 	if err != nil {
-		writeDeployJSON(w, http.StatusNotFound, map[string]string{"error": "No app is installed on " + site + "."})
+		writeDeployJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No app is installed on %(site)s.", "site", site)})
 		return
 	}
 	kind, ok := kindsByAppType[strings.ToLower(siteType)]

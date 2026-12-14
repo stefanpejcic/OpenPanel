@@ -122,7 +122,7 @@ func handleVisitors(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	domain := r.PathValue("domain")
 	domainRoot, _ := splitDomainAndFolder(domain)
 	if !a.CheckDomainBelongsToUser(ctx, userID, domainRoot) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "You do not own this domain"})
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "You do not own this domain")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, visitorsForDomain(domain, visitorsSeconds(r)))

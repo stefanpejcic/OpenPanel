@@ -61,7 +61,7 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 
 	websiteCount, _ := appkit.CountUserWebsites(a, userID)
 	if !cmsclone.WithinSiteLimit(ctx, a, userID, websiteCount) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "You have reached the maximum number of sites allowed" + a.UpgradeMessageForUser(ctx, userID)})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed") + a.UpgradeMessageForUser(ctx, userID)})
 		return
 	}
 
@@ -81,13 +81,13 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 
 	if providedDomain == "" || dstDomain == "" || (hasDB && srcDB == "") || srcFolder == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing required form fields"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Missing required form fields")})
 		return
 	}
 
 	domainID, docroot, phpVersion, dstDomainWithSubdir, ok := cmsclone.ResolveDestination(ctx, a, dstDomain, dstFolder)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Destination domain not found in database"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Destination domain not found in database")})
 		return
 	}
 	c.Docroot, c.PHPVersion, c.DstDomainWithSubdir = docroot, phpVersion, dstDomainWithSubdir
@@ -99,7 +99,7 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		valid = valid && cmsclone.ValidDB(srcDB) && cmsclone.ValidDB(c.DstDB) && cmsclone.ValidDB(c.DstDBUser)
 	}
 	if !valid {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid input or unsafe docroot"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid input or unsafe docroot")})
 		return
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, srcDomain) || !a.CheckDomainBelongsToUser(ctx, userID, dstDomain) {
@@ -123,15 +123,15 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	c.DstPath = strings.Replace(filepath.Clean(docroot), wwwBaseDirectory, baseDirectory, 1)
 
 	if info, statErr := tenantfs.Stat(srcPath); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Source folder not found: " + srcFolder})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Source folder not found: %(folder)s", "folder", srcFolder)})
 		return
 	}
 	if mkErr := tenantfs.MkdirAll(c.DstPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy " + app.Name + " files: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy %(name)s files: %(error)s", "name", app.Name, "error", mkErr.Error())})
 		return
 	}
 	if cpErr := tenantfs.CopyDir(srcPath, c.DstPath); cpErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy " + app.Name + " files: " + cpErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy %(name)s files: %(error)s", "name", app.Name, "error", cpErr.Error())})
 		return
 	}
 	cmsclone.ChownRecursive(ctx, userContext, c.DstPath)

@@ -215,7 +215,7 @@ func handleSitesScanAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		wanted[s] = true
 	}
 	if len(wanted) == 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "No sites selected."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "No sites selected.")})
 		return
 	}
 

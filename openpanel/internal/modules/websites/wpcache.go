@@ -976,14 +976,14 @@ func handleWPCacheAction(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	switch action {
 	case "varnish":
 		if !userAllowed(ctx, a, s, "varnish") {
-			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Varnish is not available on your plan."})
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Varnish is not available on your plan.")})
 			return
 		}
 		msg, err = setVarnishForSite(ctx, a, s, on)
 		_ = logger.RecordUserAction(a.Config, s.Username, onOff+" Varnish page cache for WordPress site "+s.Site, ip)
 	case "varnish-ttl":
 		if !userAllowed(ctx, a, s, "varnish") {
-			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Varnish is not available on your plan."})
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Varnish is not available on your plan.")})
 			return
 		}
 		ttl, _ := strconv.Atoi(r.Form.Get("ttl"))
@@ -991,7 +991,7 @@ func handleWPCacheAction(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		_ = logger.RecordUserAction(a.Config, s.Username, "set Varnish cache lifetime to "+strconv.Itoa(ttl)+"s for domain "+s.Domain, ip)
 	case "redis":
 		if !userAllowed(ctx, a, s, "redis") {
-			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Redis is not available on your plan."})
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Redis is not available on your plan.")})
 			return
 		}
 		msg, err = setRedisForSite(ctx, s, on)

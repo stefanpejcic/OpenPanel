@@ -94,7 +94,7 @@ func apiThemeGet(w http.ResponseWriter, r *http.Request) {
 
 func apiThemeSet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if !web.AllowUserTheme {
-		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Switching themes is turned off on this server."})
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Switching themes is turned off on this server.")})
 		return
 	}
 	var body struct {
@@ -103,12 +103,12 @@ func apiThemeSet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = json.NewDecoder(r.Body).Decode(&body)
 	folder := strings.TrimSpace(body.Theme)
 	if !web.SaveUserTheme(auth.UserContext(r), folder) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Unknown theme, pick a folder from GET /api/account/theme."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Unknown theme, pick a folder from GET /api/account/theme.")})
 		return
 	}
 	userID, _ := auth.UserID(r)
 	data, _ := a.InjectData(r.Context(), userID)
 	username, _ := data["current_username"].(string)
 	_ = logger.RecordUserAction(a.Config, username, "changed theme to "+folder+" via API", reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"theme": folder, "message": "Theme changed."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"theme": folder, "message": web.Tr(a, r, "Theme changed.")})
 }

@@ -85,7 +85,7 @@ func handlePM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if containerID == "" {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Container " + containerName + " is not running."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Container %(container_name)s is not running.", "container_name", containerName)})
 		return
 	}
 
@@ -136,13 +136,13 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		JOIN domains ON domains.domain_url = SUBSTRING_INDEX(sites.site_name, '/', 1)
 		WHERE sites.container LIKE ? AND domains.user_id = ?`, "%"+siteName+"%", userID)
 	if scanErr := row.Scan(&lookup.Type, &lookup.SiteName); scanErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Unable to detect container type for the application."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Unable to detect container type for the application.")})
 		return
 	}
 
 	kind, ok := kindByAppType(lookup.Type)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be edited."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be edited.")})
 		return
 	}
 
@@ -495,13 +495,13 @@ func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var serviceName, appType string
 	row := a.DB.QueryRowContext(ctx, "SELECT container, type FROM sites WHERE site_name = ?", siteName)
 	if scanErr := row.Scan(&serviceName, &appType); scanErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Unable to detect service name for the application."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Unable to detect service name for the application.")})
 		return
 	}
 
 	kind, ok := kindByAppType(appType)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be removed."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be removed.")})
 		return
 	}
 
@@ -559,7 +559,7 @@ func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			filtered = append(filtered, line)
 		}
 		_ = tenantfs.WriteFile(envFile, []byte(strings.Join(filtered, "\n")), 0o644)
-		web.Flash(a, w, r, "success", web.Tr(a, r, "Environment variables for '%(service_name)s' removed from .env", "service_name", serviceName))
+		web.Flash(a, w, r, "success", web.Tr(a, r, "Environment variables for '%(name)s' removed from .env", "name", serviceName))
 	} else {
 		web.Flash(a, w, r, "warning", web.Tr(a, r, ".env file not found at %(env_file)s", "env_file", envFile))
 	}

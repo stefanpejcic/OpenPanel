@@ -149,7 +149,7 @@ func handleDatabaseSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 		if len(lines) < 2 {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to retrieve size"})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to retrieve size")})
 			return
 		}
 		size, ok := wpDBSizeFromOutput(lines[1])
@@ -161,7 +161,7 @@ func handleDatabaseSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	case database != "":
 		if !dbNameSafeRE.MatchString(database) {
-			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid database name."})
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid database name.")})
 			return
 		}
 		rows, execErr := mysqlmanager.Exec(ctx, userContext,
@@ -171,13 +171,13 @@ func handleDatabaseSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if len(rows) == 0 || rows[0][0] == nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to retrieve size"})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to retrieve size")})
 			return
 		}
 		web.WriteJSON(w, http.StatusOK, map[string]string{"size": toStringCell(rows[0][0]) + " MB"})
 
 	default:
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid request. Please specify a domain or database name."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid request. Please specify a domain or database name.")})
 	}
 }
 
@@ -301,7 +301,7 @@ func handlePageSpeed(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	// the page polls every 15s while it gets this message, the run itself takes ~20s
 	startPageSpeedJob(websiteParam, filePath)
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "No data yet, please allow a few minutes for data gathering.."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "No data yet, please allow a few minutes for data gathering.")})
 }
 
 func pageSpeedFilePath(websiteParam string) string {
@@ -492,7 +492,7 @@ func handleInstallPackages(a *appctx.App, w http.ResponseWriter, r *http.Request
 	installType := strings.ToLower(r.PathValue("install_type"))
 
 	if installType != "pip" && installType != "npm" && installType != "pnpm" && installType != "bundle" && installType != "mvn" && installType != "dotnet" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"message": "Invalid install type. Use 'pip' for Python apps, 'npm' or 'pnpm' for NodeJS, 'bundle' for Ruby, 'mvn' for Java, or 'dotnet' for .NET."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"message": web.Tr(a, r, "Invalid install type. Use 'pip' for Python apps, 'npm' or 'pnpm' for NodeJS, 'bundle' for Ruby, 'mvn' for Java, or 'dotnet' for .NET.")})
 		return
 	}
 
@@ -1174,7 +1174,7 @@ func handleWordPressWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	docroot := r.FormValue("docroot")
 
 	if website == "" || docroot == "" {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Missing required parameters"})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Missing required parameters")})
 		return
 	}
 
@@ -1319,7 +1319,7 @@ func handleWPCLIUpdateDebug(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		reloadPHPFPMIn(r.Context(), userContext, phpContainer)
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated debug options for WordPress website "+website, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Debugging options updated successfully"})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Debugging options updated successfully.")})
 }
 
 func onOff(v string) string {
@@ -1356,7 +1356,7 @@ func handleWPCLIUpdateSiteInfo(a *appctx.App, w http.ResponseWriter, r *http.Req
 		_ = podmanmanager.Command(r.Context(), userContext, argv).Run()
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated site information for WordPress website "+website, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "General options edited successfully"})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "General options saved successfully.")})
 }
 
 func handleWPCLIUpdateNow(a *appctx.App, w http.ResponseWriter, r *http.Request, currentUsername, userContext, docroot string, wpBase []string) {
@@ -1366,7 +1366,7 @@ func handleWPCLIUpdateNow(a *appctx.App, w http.ResponseWriter, r *http.Request,
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": runErr.Error()})
 		return
 	}
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "WordPress updated successfully"})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "WordPress updated successfully")})
 }
 
 // updatePrefsFrom reads the Updates form's radio buttons, defaulting to off when one isn't picked
@@ -1397,7 +1397,7 @@ func handleWPCLIUpdatePreferences(a *appctx.App, w http.ResponseWriter, r *http.
 	}
 	for opt, value := range updateOpts {
 		if !allowedValues[opt][value] {
-			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid value for " + opt})
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid value for %(option)s", "option", opt)})
 			return
 		}
 	}
@@ -1422,7 +1422,7 @@ func handleWPCLIUpdatePreferences(a *appctx.App, w http.ResponseWriter, r *http.
 		reloadPHPFPMIn(r.Context(), userContext, phpContainer)
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "edited auto-update preferences for WordPress website in "+docroot, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Update preferences saved successfully"})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Update preferences saved successfully.")})
 }
 
 var defineBoolOrStringRE = regexp.MustCompile(`(?i)define\(\s*['"](?P<name>[^'"]+)['"]\s*,\s*(?P<value>true|false|['"][^'"]+['"])\s*\)\s*;`)

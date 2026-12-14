@@ -137,13 +137,13 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	domainID := r.FormValue("domain_id")
 	serviceName := r.FormValue("service_name")
 	if serviceName == "" || domainID == "" {
-		emit(map[string]any{"error": "Missing required fields domain or service_name"})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required fields domain or service_name")})
 		return
 	}
 	serviceName = strings.ToLower(serviceName)
 
 	if !isValidServiceName(serviceName) {
-		emit(map[string]any{"error": "Invalid service name. Use only letters, numbers, '_' and '-'."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid service name. Use only letters, numbers, '_' and '-'.")})
 		return
 	}
 	serviceNameUp := strings.ToUpper(serviceName)
@@ -157,7 +157,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	if portStr := strings.TrimSpace(r.FormValue("port")); portStr != "" && kind.AppType != "n8n" {
 		p, perr := strconv.Atoi(portStr)
 		if perr != nil || p < 1 || p > 65535 {
-			emit(map[string]any{"error": "Invalid port, use a number from 1 to 65535."})
+			emit(map[string]any{"error": web.Tr(a, r, "Invalid port, use a number from 1 to 65535.")})
 			return
 		}
 		appPort = p
@@ -183,13 +183,13 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	var docrootNull sql.NullString
 	row := a.DB.QueryRowContext(ctx, "SELECT domain_url, docroot FROM domains WHERE domain_id = ?", domainID)
 	if scanErr := row.Scan(&topDomain, &docrootNull); scanErr != nil {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 	docroot := docrootNull.String
 
 	if !a.CheckDomainBelongsToUser(ctx, userID, topDomain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
@@ -207,23 +207,23 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 
 	if !cmsapp.IsValidSubdirectory(subdirectory) {
-		emit(map[string]any{"error": "Invalid subdirectory."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid subdirectory.")})
 		return
 	}
 	if version != "latest" && !isValidVersion(version) {
-		emit(map[string]any{"error": "Invalid version."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid version.")})
 		return
 	}
 	if startupFile != "" && !isValidStartupFile(startupFile) {
-		emit(map[string]any{"error": "Invalid startup file."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid startup file.")})
 		return
 	}
 	if customCmd != "" && !isValidCustomCommand(customCmd) {
-		emit(map[string]any{"error": "Invalid custom command."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid custom command.")})
 		return
 	}
 	if !isValidGitURL(gitRepoURL) {
-		emit(map[string]any{"error": "Invalid git repository URL. Only https:// URLs are supported."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid git repository URL. Only https:// URLs are supported.")})
 		return
 	}
 
@@ -234,15 +234,15 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		ownerLastName = strings.TrimSpace(r.FormValue("owner_last_name"))
 		ownerPassword = r.FormValue("owner_password")
 		if ownerEmail == "" || ownerFirstName == "" || ownerLastName == "" || ownerPassword == "" {
-			emit(map[string]any{"error": "Owner account first name, last name, email and password are all required."})
+			emit(map[string]any{"error": web.Tr(a, r, "Owner account first name, last name, email and password are all required.")})
 			return
 		}
 		if len(ownerPassword) < 8 || len(ownerPassword) > 64 {
-			emit(map[string]any{"error": "Owner password must be 8 to 64 characters long."})
+			emit(map[string]any{"error": web.Tr(a, r, "Owner password must be 8 to 64 characters long.")})
 			return
 		}
 		if !cmsapp.ValidEmail(ownerEmail) {
-			emit(map[string]any{"error": "Invalid owner email address."})
+			emit(map[string]any{"error": web.Tr(a, r, "Invalid owner email address.")})
 			return
 		}
 	}
@@ -251,13 +251,13 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	if subdirectory == "" {
 		var otherSitesCount int
 		if countErr := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM sites WHERE site_name LIKE ?", topDomain+"/%").Scan(&otherSitesCount); countErr == nil && otherSitesCount > 0 {
-			emit(map[string]any{"error": "This domain already has " + strconv.Itoa(otherSitesCount) + " other site(s) installed in a subdirectory. Installing " + kind.label() + " at the domain root would make those unreachable (a root app's reverse proxy catches every request on the domain, including existing subdirectories) - install into a subdirectory instead, or remove the other site(s) first."})
+			emit(map[string]any{"error": web.Tr(a, r, "This domain already has %(count)s other site(s) installed in a subdirectory. Installing %(label)s at the domain root would make those unreachable (a root app's reverse proxy catches every request on the domain, including existing subdirectories) - install into a subdirectory instead, or remove the other site(s) first.", "count", strconv.Itoa(otherSitesCount), "label", kind.label())})
 			return
 		}
 	} else {
 		var rootAppType string
 		if scanErr := a.DB.QueryRowContext(ctx, "SELECT type FROM sites WHERE site_name = ? AND type IN ('NodeJS','Python','Ruby','Java','DotNet','Docker')", topDomain).Scan(&rootAppType); scanErr == nil {
-			emit(map[string]any{"error": "This domain already has a " + rootAppType + " application installed at its root. That root app's reverse proxy catches every request on the domain, so a new site in a subdirectory would never actually be reachable - remove the root application first, or choose a different domain."})
+			emit(map[string]any{"error": web.Tr(a, r, "This domain already has a %(app_type)s application installed at its root. That root app's reverse proxy catches every request on the domain, so a new site in a subdirectory would never actually be reachable - remove the root application first, or choose a different domain.", "app_type", rootAppType)})
 			return
 		}
 	}
@@ -276,7 +276,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	templatePath := "/etc/openpanel/docker/compose/" + kind.AppType + ".yml"
 	templateBytes, tmplErr := tenantfs.ReadFile(templatePath)
 	if tmplErr != nil {
-		emit(map[string]any{"error": "Error reading/parsing template: " + tmplErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error reading/parsing template: %(error)s", "error", tmplErr.Error())})
 		return
 	}
 	templateStr := string(templateBytes)
@@ -303,11 +303,11 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if backupErr := copyFile(composeFile, composeBackup); backupErr != nil {
-		emit(map[string]any{"error": "Failed to create backup files: " + backupErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Failed to create backup files: %(error)s", "error", backupErr.Error())})
 		return
 	}
 	if backupErr := copyFile(envFile, envBackup); backupErr != nil {
-		emit(map[string]any{"error": "Failed to create backup files: " + backupErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Failed to create backup files: %(error)s", "error", backupErr.Error())})
 		return
 	}
 
@@ -325,7 +325,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 	for _, line := range composeLines {
 		if strings.Contains(line, serviceName+":") {
-			emit(map[string]any{"error": "Service '" + serviceName + "' already exists, please use a different name."})
+			emit(map[string]any{"error": web.Tr(a, r, "Service '%(name)s' already exists, please use a different name.", "name", serviceName)})
 			return
 		}
 	}
@@ -362,7 +362,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 
 	if writeErr := tenantfs.WriteFile(composeFile, []byte(strings.Join(newLines, "")), 0o644); writeErr != nil {
-		emit(map[string]any{"error": "Error updating compose file: " + writeErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error updating compose file: %(error)s", "error", writeErr.Error())})
 		return
 	}
 	emit(map[string]any{"status": "Added '" + serviceName + "' to docker-compose.yml"})
@@ -386,7 +386,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		_, _ = envF.WriteString(envVariables)
 		_ = envF.Close()
 	} else {
-		emit(map[string]any{"error": "Failed to update .env: " + openErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Failed to update .env: %(error)s", "error", openErr.Error())})
 	}
 	emit(map[string]any{"status": "Service added successfully", "success": true})
 
@@ -396,7 +396,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		// `podman-compose up` itself failed - no container was ever created, so containerFailureDetail below has nothing to inspect. Report the real reason now rather than falling through to the poll loop, which would just time out.
 		_ = copyFile(composeBackup, composeFile)
 		_ = copyFile(envBackup, envFile)
-		emit(map[string]any{"error": "Container failed to start. " + startResult.Message})
+		emit(map[string]any{"error": web.Tr(a, r, "Container failed to start. %(message)s", "message", startResult.Message)})
 		return
 	}
 
@@ -481,7 +481,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 			selectedDomain, domainID, version, kind.DisplayAppType, startupFile, serviceNameUp)
 	}
 	if insertErr != nil {
-		emit(map[string]any{"error": "An error occurred: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

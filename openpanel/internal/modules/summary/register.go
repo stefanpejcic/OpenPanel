@@ -62,7 +62,7 @@ func setEmail(a *appctx.App, r *http.Request, on string) (int, any) {
 	username, _ := data["current_username"].(string)
 	allowed, _ := data["user_allowed"].([]string)
 	if username == "" || !slices.Contains(allowed, "notifications") {
-		return http.StatusForbidden, map[string]string{"error": "Email notifications are not available on this account."}
+		return http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Email notifications are not available on this account.")}
 	}
 	if on != "0" && on != "1" {
 		return http.StatusBadRequest, map[string]string{"error": "on must be 0 or 1"}
@@ -70,10 +70,10 @@ func setEmail(a *appctx.App, r *http.Request, on string) (int, any) {
 	path := notificationsPath(username)
 	content, _ := tenantfs.ReadFile(path)
 	if err := tenantfs.MkdirAll(usersDir+username, 0o755); err != nil {
-		return http.StatusInternalServerError, map[string]string{"error": "Could not save the setting."}
+		return http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not save the setting.")}
 	}
 	if err := tenantfs.WriteFile(path, []byte(setPref(string(content), emailKey, on)), 0o644); err != nil {
-		return http.StatusInternalServerError, map[string]string{"error": "Could not save the setting."}
+		return http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not save the setting.")}
 	}
 	// the notifier caches each key for 5 minutes
 	_ = a.Cache.Delete(r.Context(), "get_from_file_value:"+username+":"+emailKey)

@@ -10,6 +10,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // ImageSummary is the containers page's Images tile
@@ -103,7 +104,7 @@ func handleContainerImages(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 	summary, err := listImages(r.Context(), userContext)
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Could not list images")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not list images"))
 		return
 	}
 	writeJSON(w, summary)

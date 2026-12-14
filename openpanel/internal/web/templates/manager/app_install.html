@@ -52,7 +52,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 const resultDiv = document.querySelector("#file-check-result");
                 resultDiv.innerHTML = '';
-                if (data.message.includes("exists")) {
+                if (data.exists) {
                     resultDiv.innerHTML = '<i class="ri-check-line text-emerald-600 dark:text-emerald-500" aria-hidden="true"></i> ' + {{toJSON (.T.Get "file exists")}};
                 } else {
                     resultDiv.innerHTML = '<i class="ri-close-line text-red-600 dark:text-red-500" aria-hidden="true"></i> ' + {{toJSON (.T.Get "file does not exist!")}};

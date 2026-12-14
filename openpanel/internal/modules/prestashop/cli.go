@@ -34,12 +34,12 @@ func handlePrestashopCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Re
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", docroot+"/bin/console", "cache:clear", "--env=prod", "--no-interaction")
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared PrestaShop cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
 // handlePrestashopLogin generates a one-time admin login link, mirrors joomla/opencart's approach with a lazily-created token table plus the login helper PHP deployed into the randomly-named admin directory at install time (see login_php.go)
@@ -79,7 +79,7 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	adminDir, dirErr := findAdminDir(mappedDocroot(userContext, docroot))
 	if dirErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not locate the admin directory"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not locate the admin directory")})
 		return
 	}
 
@@ -91,7 +91,7 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 	rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT id_employee FROM `"+prefix+"employee` WHERE id_profile = 1 AND active = 1 ORDER BY id_employee ASC LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No admin account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No admin account found")})
 		return
 	}
 	employeeIDStr := mysqlmanager.ToString(rows[0][0])
@@ -103,7 +103,7 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 		"INSERT INTO `"+prefix+"openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', '"+employeeIDStr+"', UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 

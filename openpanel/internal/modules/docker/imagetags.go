@@ -14,6 +14,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // imageVarRE splits a compose image like "redis:${REDIS_VERSION:-8.6.2-alpine}" into repo, env var and default tag
@@ -190,25 +191,25 @@ func handleContainerImageTags(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 	if !imageChangeable(service) {
-		writeJSON(w, map[string]any{"tags": []string{}, "error": "The image of this service can't be changed."})
+		writeJSON(w, map[string]any{"tags": []string{}, "error": web.Tr(a, r, "The image of this service can't be changed.")})
 		return
 	}
 
 	img, ok := parseServiceImage(userContext, service)
 	if !ok {
-		writeJSON(w, map[string]any{"tags": []string{}, "error": "This service's image tag isn't set through a variable."})
+		writeJSON(w, map[string]any{"tags": []string{}, "error": web.Tr(a, r, "This service's image tag isn't set through a variable.")})
 		return
 	}
 	hubRepo, ok := dockerHubRepo(img.Repo)
 	if !ok {
-		writeJSON(w, map[string]any{"tags": []string{}, "repo": img.Repo, "error": "Tags can only be listed for Docker Hub images."})
+		writeJSON(w, map[string]any{"tags": []string{}, "repo": img.Repo, "error": web.Tr(a, r, "Tags can only be listed for Docker Hub images.")})
 		return
 	}
 	tags, err := cache.Memoize(r.Context(), a.Cache, "dockerhub_tags:"+hubRepo, 12*time.Hour, func() ([]string, error) {
 		return fetchDockerHubTags(r.Context(), hubRepo, 300)
 	})
 	if err != nil {
-		writeJSON(w, map[string]any{"tags": []string{}, "repo": img.Repo, "error": "Could not load tags from Docker Hub."})
+		writeJSON(w, map[string]any{"tags": []string{}, "repo": img.Repo, "error": web.Tr(a, r, "Could not load tags from Docker Hub.")})
 		return
 	}
 	writeJSON(w, map[string]any{"tags": tags, "repo": img.Repo, "default": img.DefaultTag})

@@ -265,7 +265,7 @@ func deleteAlias(a *appctx.App, w http.ResponseWriter, r *http.Request, email st
 	}
 
 	if target == "" || !isValidEmail(target) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": "A valid target email address is required."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": web.Tr(a, r, "A valid target email address is required.")})
 		return
 	}
 

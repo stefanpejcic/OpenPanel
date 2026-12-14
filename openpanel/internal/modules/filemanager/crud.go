@@ -248,7 +248,7 @@ func handleDeleteFile(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		mode = "permanent"
 	}
 	if len(names) == 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"success": false, "error": "File name is empty"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"success": false, "error": web.Tr(a, r, "File name is empty")})
 		return
 	}
 
@@ -556,7 +556,7 @@ func handleTransfer(a *appctx.App, w http.ResponseWriter, r *http.Request, actio
 	destinationPath = strings.TrimPrefix(destinationPath, "/")
 
 	if len(names) == 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"success": false, "error": "File name is empty"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"success": false, "error": web.Tr(a, r, "File name is empty")})
 		return
 	}
 

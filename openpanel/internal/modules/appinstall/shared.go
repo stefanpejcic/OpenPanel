@@ -24,7 +24,7 @@ import (
 func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	appType := r.PathValue("type")
 	if appType != "nodejs" && appType != "python" && appType != "ruby" && appType != "java" && appType != "dotnet" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid type. Use 'nodejs', 'python', 'ruby', 'java' or 'dotnet'."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid type. Use 'nodejs', 'python', 'ruby', 'java' or 'dotnet'.")})
 		return
 	}
 
@@ -43,7 +43,7 @@ func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			return fetch(ctx)
 		})
 		if err != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to fetch " + appType + " versions."})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to fetch %(app_type)s versions.", "app_type", appType)})
 			return
 		}
 		type tagEntry struct {
@@ -61,7 +61,7 @@ func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return fetchEndOfLife(appType)
 	})
 	if err != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to fetch " + appType + " versions."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to fetch %(app_type)s versions.", "app_type", appType)})
 		return
 	}
 
@@ -283,7 +283,7 @@ func HandleCheckFileExists(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	file := r.FormValue("file")
 	if file == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "File path is missing"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "File path is missing")})
 		return
 	}
 
@@ -296,15 +296,15 @@ func HandleCheckFileExists(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	ext := stdpath.Ext(file)
 	if ext != ".py" && ext != ".js" && ext != ".rb" && ext != ".java" && ext != ".dll" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid file extension. Only .py, .js, .rb, .java or .dll are allowed."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid file extension. Only .py, .js, .rb, .java or .dll are allowed.")})
 		return
 	}
 
 	if info, statErr := tenantfs.Stat(realFilePath); statErr != nil || !info.Mode().IsRegular() {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"message": file + " does not exist."})
+		web.WriteJSON(w, http.StatusOK, map[string]any{"message": file + " does not exist.", "exists": false})
 		return
 	}
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": file + " exists."})
+	web.WriteJSON(w, http.StatusOK, map[string]any{"message": file + " exists.", "exists": true})
 }
 
 // RegisterShared wires the always-on routes only the Python/NodeJS install forms use. Gated on "helpers", not "python"/"nodejs" - "helpers" is unconditionally granted (see baselineFeatures), so in practice this is login-only.

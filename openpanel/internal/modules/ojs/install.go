@@ -142,7 +142,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -153,11 +153,11 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if info, statErr := tenantfs.Lstat(hostOSPath); statErr == nil {
 		if info.Mode()&os.ModeSymlink == 0 {
 			if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-				emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+				emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 				return
 			}
 		} else {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists.", "install_path", installPath)})
 			return
 		}
 	}
@@ -173,7 +173,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if version == "" {
 		latest, latestErr := latestOJSVersion(ctx)
 		if latestErr != nil {
-			emit(map[string]any{"error": "Could not determine latest OJS version: " + latestErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest OJS version: %(error)s", "error", latestErr.Error())})
 			return
 		}
 		dotted = latest.Dotted
@@ -195,7 +195,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-O", archivePath, downloadURL).Run(); runErr != nil {
 			_ = tenantfs.Remove(archivePath)
-			emit(map[string]any{"error": "Error downloading OJS " + dotted + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading OJS %(version)s: %(error)s", "version", dotted, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -204,13 +204,13 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Extracting files to " + approotContainerPath})
 	if unpackErr := unpackOJSArchive(ctx, archivePath, approotHostPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting OJS archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting OJS archive: %(error)s", "error", unpackErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		return
 	}
 
 	if mkErr := tenantfs.MkdirAll(filesHostPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating OJS files directory: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating OJS files directory: %(error)s", "error", mkErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		return
 	}
@@ -219,7 +219,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
-		emit(map[string]any{"error": "Could not determine file owner: " + uidErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine file owner: %(error)s", "error", uidErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		_ = tenantfs.RemoveAll(filesHostPath)
 		return
@@ -231,7 +231,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	_ = tenantfs.Remove(hostOSPath)
 	// the domain docroot can be missing (deleted from the file manager), the link needs its parent dir
 	if mkErr := tenantfs.MkdirAll(filepath.Dir(hostOSPath), 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating web root parent directory: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating web root parent directory: %(error)s", "error", mkErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		_ = tenantfs.RemoveAll(filesHostPath)
 		return
@@ -239,7 +239,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	_ = tenantfs.Lchown(filepath.Dir(hostOSPath), uid, uid)
 	// the symlink target must be the container-visible path, not the host filesystem path, since php-fpm only sees its own /var/www/html/ bind mount - same gotcha as moodle/install.go
 	if symErr := cmsapp.SymlinkDocroot(userContext, approotContainerPath, hostOSPath); symErr != nil {
-		emit(map[string]any{"error": "Error creating web root symlink: " + symErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating web root symlink: %(error)s", "error", symErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		_ = tenantfs.RemoveAll(filesHostPath)
 		return
@@ -254,14 +254,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			emitCleanupFiles(hostOSPath, approotHostPath, filesHostPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		emitCleanupFiles(hostOSPath, approotHostPath, filesHostPath, emit)
 		return
 	}
@@ -277,7 +277,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			emitCleanupFiles(hostOSPath, approotHostPath, filesHostPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHostGrant, emit)
 			return
@@ -288,7 +288,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	// OJS's Composer platform check fails hard if the "ftp" PHP extension isn't present, so install it here rather than adding a precheck/error path to the form
 	emit(map[string]any{"status": "Ensuring PHP 'ftp' extension is installed"})
 	if extErr := php.EnsureExtensionInstalled(ctx, userContext, phpContainer, "ftp"); extErr != nil {
-		emit(map[string]any{"error": "Could not install required PHP extension 'ftp': " + extErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not install required PHP extension 'ftp': %(error)s", "error", extErr.Error())})
 		emitCleanupFiles(hostOSPath, approotHostPath, filesHostPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHostGrant, emit)
 		return
@@ -298,7 +298,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	answers := buildOJSInstallAnswers(filesContainerPath, adminUser, adminPassword, adminEmail, mysql.AppDBHost(userContext, mysqlVersion), dbUser, dbPassword, dbName, "oai:"+selectedDomain)
 	out, runErr := runOJSInstaller(ctx, userContext, phpContainer, approotContainerPath, answers)
 	if runErr != nil {
-		emit(map[string]any{"error": "OJS CLI installer failed: " + strings.TrimSpace(out)})
+		emit(map[string]any{"error": web.Tr(a, r, "OJS CLI installer failed: %(output)s", "output", strings.TrimSpace(out))})
 		emitCleanupFiles(hostOSPath, approotHostPath, filesHostPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHostGrant, emit)
 		return
@@ -329,7 +329,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, dotted, "ojs"); insertErr != nil {
-		emit(map[string]any{"error": "OJS installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "OJS installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

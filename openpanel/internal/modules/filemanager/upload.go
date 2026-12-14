@@ -108,7 +108,7 @@ func handleUploadFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				}
 				return
 			}
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": "Error uploading files: " + readErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": web.Tr(a, r, "Error uploading files: %(error)s", "error", readErr.Error())})
 			return
 		}
 		pathParam = r.Form.Get("path_param")

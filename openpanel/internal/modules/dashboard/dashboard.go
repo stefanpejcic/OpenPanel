@@ -354,13 +354,13 @@ func handleDiskInodes(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	// quota_report.json is keyed by the system user, which is the context and stays the same after a rename
 	userContext, _ := data["context"].(string)
 	if userContext == "" {
-		writeJSONError(w, http.StatusNotFound, "User ID not found.")
+		writeJSONError(w, http.StatusNotFound, web.Tr(a, r, "User ID not found."))
 		return
 	}
 
 	disk, err := getDiskAndInodesForUser(a, r.Context(), userContext)
 	if err != nil || disk == nil {
-		writeJSONError(w, http.StatusInternalServerError, "Failed to retrieve disk usage information.")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Failed to retrieve disk usage information."))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -379,7 +379,7 @@ func handleTourComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if _, err := tenantfs.Stat(tourSkipFile); os.IsNotExist(err) {
 		if err := tenantfs.WriteFile(tourSkipFile, nil, 0o644); err != nil {
-			writeJSONError(w, http.StatusInternalServerError, "Could not save tour state.")
+			writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not save tour state."))
 			return
 		}
 	}
@@ -400,7 +400,7 @@ func handleOnboardingComplete(a *appctx.App, w http.ResponseWriter, r *http.Requ
 
 	if _, err := tenantfs.Stat(markerFile); os.IsNotExist(err) {
 		if err := tenantfs.WriteFile(markerFile, nil, 0o644); err != nil {
-			writeJSONError(w, http.StatusInternalServerError, "Could not save onboarding state.")
+			writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not save onboarding state."))
 			return
 		}
 	}

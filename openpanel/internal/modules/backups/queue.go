@@ -331,7 +331,7 @@ func handleQueueRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseMultipartForm(1 << 20)
 	backup := strings.TrimSpace(r.Form.Get("backup_file"))
 	if backup == "" || filepath.Base(backup) != backup {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup filename."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup filename.")})
 		return
 	}
 	form := r.Form
@@ -349,7 +349,7 @@ func handleCancelRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	id := strings.TrimSpace(r.FormValue("id"))
 	if id == "" || !queueFor(userContext).cancelJob(restoreRequest{UserID: userID, Username: username, UserContext: userContext}, id) {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "This restore isn't in the queue anymore."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "This restore isn't in the queue anymore.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{"cancelled": true})

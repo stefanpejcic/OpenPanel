@@ -246,13 +246,13 @@ func handleBackupFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseForm()
 	backup, dir, ok := backupFileParams(r, "backup")
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup or path."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup or path.")})
 		return
 	}
 	dirs, files, err := listBackupDir(listPath("/home/"+userContext, backup, "files"), dir)
 	if err != nil {
 		if os.IsNotExist(err) {
-			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No file list for this backup, it was made before file browsing was available."})
+			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No file list for this backup, it was made before file browsing was available.")})
 			return
 		}
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
@@ -271,7 +271,7 @@ func handleDownloadBackupFile(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	_ = r.ParseMultipartForm(1 << 20)
 	backup, rel, ok := backupFileParams(r, "backup_file")
 	if !ok || rel == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup or path."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup or path.")})
 		return
 	}
 	if !targetAllowed(loadAllowed(r.Context(), a, currentUsername, userContext), "paths", "") {
@@ -280,7 +280,7 @@ func handleDownloadBackupFile(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 	config, _ := readBackupEnv(userContext)
 	if !mayAccessBackup(userContext, config, backup) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "This backup does not belong to your account."})
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "This backup does not belong to your account.")})
 		return
 	}
 	store, err := newRemoteStore(config)
@@ -298,7 +298,7 @@ func handleDownloadBackupFile(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	})
 	switch {
 	case errors.Is(err, errFileNotInBackup):
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "File not found in this backup."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "File not found in this backup.")})
 	case err != nil && w.Header().Get("Content-Length") == "":
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 	case err == nil:

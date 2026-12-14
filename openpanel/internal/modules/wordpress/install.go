@@ -46,7 +46,7 @@ func handleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
 			w.Header().Set("Content-Type", "application/x-ndjson")
 			flusher, canFlush := w.(http.Flusher)
-			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": "You have reached the maximum number of sites allowed." + plan.UpgradeMessage()})
+			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed.") + plan.UpgradeMessage()})
 			return
 		}
 		web.Flash(a, w, r, "warning", web.Tr(a, r, "You have reached the maximum number of sites allowed.%(upgrade_message)s", "upgrade_message", plan.UpgradeMessage()))
@@ -85,7 +85,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 
 	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
 	// every early return used to leave the lock behind and block scan/clone for minutes
@@ -99,11 +99,11 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	dom, found, dbErr := appkit.LookupDomainByID(ctx, a, domainID)
 	if dbErr != nil {
-		emit(map[string]any{"error": "An error occurred fetching docroot for domain from database."})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred fetching docroot for domain from database.")})
 		return
 	}
 	if !found {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 	selectedDomain := dom.DomainURL
@@ -111,7 +111,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	phpVersion := dom.PHPVersion.String
 
 	if !a.CheckDomainBelongsToUser(ctx, userID, selectedDomain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
@@ -139,7 +139,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	// wp core install needs both, the wizard always sends them
 	if strings.TrimSpace(adminUsername) == "" || adminPassword == "" {
-		emit(map[string]any{"error": "Admin username and password are required."})
+		emit(map[string]any{"error": web.Tr(a, r, "Admin username and password are required.")})
 		return
 	}
 	if msg := cmsapp.ValidateInstallForm(r.FormValue, cmsapp.PasswordStrength(a)); msg != "" {
@@ -177,7 +177,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if wpSet != "" && wpSet != wpSetNone {
 		var ok bool
 		if wpProfile, ok = loadWPProfile(wpSet); !ok {
-			emit(map[string]any{"error": "The selected plugins and themes set no longer exists."})
+			emit(map[string]any{"error": web.Tr(a, r, "The selected plugins and themes set no longer exists.")})
 			return
 		}
 	}
@@ -194,13 +194,13 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	for _, fileName := range []string{".htaccess", "wp-config.php", "index.php"} {
 		if _, statErr := tenantfs.Stat(filepath.Join(hostOSPath, fileName)); statErr == nil {
-			emit(map[string]any{"error": "File " + fileName + " already exists in document root: " + installPath})
+			emit(map[string]any{"error": web.Tr(a, r, "File %(file_name)s already exists in document root: %(install_path)s", "file_name", fileName, "install_path", installPath)})
 			return
 		}
 	}
 
 	if mkErr := tenantfs.MkdirAll(hostOSPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating document root: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating document root: %(error)s", "error", mkErr.Error())})
 		return
 	}
 
@@ -212,7 +212,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-P", archiveDir, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": "Error downloading WordPress: " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading WordPress: %(error)s", "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -221,7 +221,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Extracting files to " + installPath})
 	if runErr := tenantfs.ExtractTar(ctx, archivePath, hostOSPath, 1); runErr != nil {
-		emit(map[string]any{"error": "Error extracting WordPress archive: " + runErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting WordPress archive: %(error)s", "error", runErr.Error())})
 		emitCleanupFiles(hostOSPath, emit)
 		return
 	}
@@ -239,7 +239,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	wpConfigFile := filepath.Join(hostOSPath, "wp-config.php")
 	wpConfigSampleFile := filepath.Join(hostOSPath, "wp-config-sample.php")
 	if copyErr := copyFile(wpConfigSampleFile, wpConfigFile); copyErr != nil {
-		emit(map[string]any{"error": "Error creating wp-config.php: " + copyErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating wp-config.php: %(error)s", "error", copyErr.Error())})
 		emitCleanupFiles(hostOSPath, emit)
 		return
 	}
@@ -306,7 +306,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		emitCleanupFiles(hostOSPath, emit)
 		return
 	}
@@ -328,7 +328,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	if dbCreateErr != nil {
 		appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-		emit(map[string]any{"error": "Error creating MySQL database and user: " + dbCreateErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", dbCreateErr.Error())})
 		emitCleanupFiles(hostOSPath, emit)
 		emitCleanupDatabase(ctx, userContext, mysqlVersion, dbName, dbUser, dbHost, emit)
 		return
@@ -348,7 +348,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		runErr = podmanmanager.Command(ctx, userContext, installArgv).Run()
 	}
 	if runErr != nil {
-		emit(map[string]any{"error": "Error running wp core install: " + runErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error running wp core install: %(error)s", "error", runErr.Error())})
 		emitCleanupFiles(hostOSPath, emit)
 		emitCleanupDatabase(ctx, userContext, mysqlVersion, dbName, dbUser, dbHost, emit)
 		return
@@ -405,7 +405,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, installedWordPressVersion(hostOSPath, wordpressVersion), "wordpress"); insertErr != nil {
-		emit(map[string]any{"error": "WordPress installed, but error occurred while saving data to WP Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "WordPress installed, but error occurred while saving data to WP Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

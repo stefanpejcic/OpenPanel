@@ -249,7 +249,7 @@ func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	userDatabaseNames, users, namesErr := ComputeDatabaseAndUserNames(ctx, userContext)
 	if namesErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error executing PostgreSQL query: " + namesErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error executing PostgreSQL query: %(error)s", "error", namesErr.Error())})
 		return
 	}
 	var userDatabases []map[string]string
@@ -269,7 +269,7 @@ func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		ORDER BY d.datname
 	`, "postgres")
 	if execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error executing PostgreSQL query: " + execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error executing PostgreSQL query: %(error)s", "error", execErr.Error())})
 		return
 	}
 	var assignedDatabases []map[string]string
@@ -298,7 +298,7 @@ func handleDatabasesSizeInfo(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	divisors := map[string]int64{"bytes": 1, "kb": 1024, "mb": 1024 * 1024, "gb": 1024 * 1024 * 1024}
 	divisor, ok := divisors[unit]
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": `Invalid unit parameter. Use "bytes", "kb", "mb", or "gb".`})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid unit parameter. Use \"bytes\", \"kb\", \"mb\", or \"gb\".")})
 		return
 	}
 	status := docker.GetContainerStatus(ctx, userContext, "postgres")

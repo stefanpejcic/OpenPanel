@@ -608,7 +608,7 @@ func handleWPToolAutoUpdateSet(a *appctx.App, w http.ResponseWriter, r *http.Req
 		}
 	})
 	if err != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Couldn't save the setting: " + err.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Couldn't save the setting: %(error)s", "error", err.Error())})
 		return
 	}
 	if on {
@@ -622,11 +622,11 @@ func handleWPToolAutoUpdateSet(a *appctx.App, w http.ResponseWriter, r *http.Req
 func handleWPToolAutoUpdateRun(a *appctx.App, w http.ResponseWriter, r *http.Request, s *wpToolSite) {
 	st, err := readAutoUpdateState(wpBackupsRoot(s.UserContext, s.Site))
 	if err != nil || !st.Enabled {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": "Turn on \"Back up before automatic updates\" first."})
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "Turn on \"Back up before automatic updates\" first.")})
 		return
 	}
 	if !claimAutoUpdate(s) {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": "An automatic update is already running for this site."})
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "An automatic update is already running for this site.")})
 		return
 	}
 	s.record(a, r, "started an automatic update run")

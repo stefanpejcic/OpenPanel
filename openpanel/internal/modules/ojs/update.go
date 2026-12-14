@@ -35,7 +35,7 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	selectedDomain := r.URL.Query().Get("domain")
 	if selectedDomain == "" {
-		emit(map[string]any{"error": "Missing required domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required domain.")})
 		return
 	}
 	domain := selectedDomain
@@ -43,18 +43,18 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		domain = selectedDomain[:idx]
 		// only the domain part is ownership-checked, so the rest must stay a plain subfolder
 		if !cmsapp.IsValidSubdirectory(selectedDomain[idx+1:]) {
-			emit(map[string]any{"error": "Invalid domain."})
+			emit(map[string]any{"error": web.Tr(a, r, "Invalid domain.")})
 			return
 		}
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, domain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
 	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
 	defer appkit.RemoveLockFile(currentUsername)
@@ -69,7 +69,7 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -78,7 +78,7 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if requestedVersion == "" {
 		latest, latestErr := latestOJSVersion(ctx)
 		if latestErr != nil {
-			emit(map[string]any{"error": "Could not determine latest OJS version: " + latestErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest OJS version: %(error)s", "error", latestErr.Error())})
 			return
 		}
 		dotted = latest.Dotted
@@ -105,7 +105,7 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-O", archivePath, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": "Error downloading OJS " + dotted + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading OJS %(version)s: %(error)s", "version", dotted, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -115,7 +115,7 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	emit(map[string]any{"status": "Extracting new version to a fresh directory"})
 	_ = tenantfs.RemoveAll(newApprootHostPath)
 	if unpackErr := unpackOJSArchive(ctx, archivePath, newApprootHostPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting OJS archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting OJS archive: %(error)s", "error", unpackErr.Error())})
 		_ = tenantfs.RemoveAll(newApprootHostPath)
 		return
 	}
@@ -125,12 +125,12 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	newConfigPath := filepath.Join(newApprootHostPath, "config.inc.php")
 	configContent, readErr := tenantfs.ReadFile(oldConfigPath)
 	if readErr != nil {
-		emit(map[string]any{"error": "Could not read existing config.inc.php: " + readErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not read existing config.inc.php: %(error)s", "error", readErr.Error())})
 		_ = tenantfs.RemoveAll(newApprootHostPath)
 		return
 	}
 	if writeErr := tenantfs.WriteFile(newConfigPath, configContent, 0o644); writeErr != nil {
-		emit(map[string]any{"error": "Could not write config.inc.php into new version: " + writeErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not write config.inc.php into new version: %(error)s", "error", writeErr.Error())})
 		_ = tenantfs.RemoveAll(newApprootHostPath)
 		return
 	}
@@ -148,12 +148,12 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if rmErr := tenantfs.Remove(docrootSymlinkHostPath); rmErr != nil {
-		emit(map[string]any{"error": "Could not remove existing web root symlink: " + rmErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not remove existing web root symlink: %(error)s", "error", rmErr.Error())})
 		_ = tenantfs.RemoveAll(newApprootHostPath)
 		return
 	}
 	if symErr := cmsapp.SymlinkDocroot(userContext, newApprootContainerPath, docrootSymlinkHostPath); symErr != nil {
-		emit(map[string]any{"error": "Could not point web root at the new version: " + symErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not point web root at the new version: %(error)s", "error", symErr.Error())})
 		// Best-effort roll back the symlink to the old (untouched) tree.
 		_ = cmsapp.SymlinkDocroot(userContext, "/var/www/html/"+slug+"_ojsapp", docrootSymlinkHostPath)
 		_ = tenantfs.RemoveAll(newApprootHostPath)
@@ -185,7 +185,7 @@ func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if _, execErr := a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ? AND type = 'ojs'", dotted, selectedDomain); execErr != nil {
-		emit(map[string]any{"error": "Update completed, but failed to record new version: " + execErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Update completed, but failed to record new version: %(error)s", "error", execErr.Error())})
 		return
 	}
 

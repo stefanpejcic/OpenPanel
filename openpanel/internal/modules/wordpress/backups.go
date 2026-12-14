@@ -59,7 +59,7 @@ func handleGetBackupDates(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if !validSiteName(selectedDomain) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid domain."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid domain.")})
 		return
 	}
 
@@ -137,7 +137,7 @@ func handleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if !validSiteName(selectedDomain) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid domain."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid domain.")})
 		return
 	}
 	// a caller-supplied docroot is only used together with php_version, it gets joined into host paths so it must stay inside the html volume
@@ -152,11 +152,11 @@ func handleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if phpVersion == "" || docroot == "" {
 		dom, found, dbErr := lookupDomainByURL(ctx, a, domain)
 		if dbErr != nil {
-			web.WriteJSON(w, http.StatusOK, map[string]string{"error": "An error occurred: " + dbErr.Error()})
+			web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "An error occurred: %(error)s", "error", dbErr.Error())})
 			return
 		}
 		if !found {
-			web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Domain not found."})
+			web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Domain not found.")})
 			return
 		}
 		domain = dom.DomainURL
@@ -177,7 +177,7 @@ func handleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 
 	if !backupDateRE.MatchString(backupDate) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup date."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup date.")})
 		return
 	}
 
@@ -269,7 +269,7 @@ func handleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			runErr := cmd.Run()
 			f.Close()
 			if runErr != nil {
-				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Database import failed: " + runErr.Error()})
+				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Database import failed: %(error)s", "error", runErr.Error())})
 				return
 			}
 			_ = logger.RecordUserAction(a.Config, currentUsername, "restored WordPress database backup from "+databaseSQLPathInContainer+" on "+selectedDomain, ipAddress)

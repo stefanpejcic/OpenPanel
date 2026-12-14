@@ -38,7 +38,7 @@ func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	jobName := r.URL.Query().Get("job")
 
 	if len(jobName) > 50 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": "Job name too long"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": web.Tr(a, r, "Job name too long")})
 		return
 	}
 
@@ -49,7 +49,7 @@ func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			web.WriteJSON(w, http.StatusOK, []map[string]string{})
 			return
 		}
-		web.WriteJSON(w, status, map[string]any{"error": "Failed to fetch container log"})
+		web.WriteJSON(w, status, map[string]any{"error": web.Tr(a, r, "Failed to fetch container log")})
 		return
 	}
 
@@ -99,7 +99,7 @@ func handleCronjobsView(a *appctx.App, w http.ResponseWriter, r *http.Request, v
 	path := cronFilePath(userContext)
 	if info, statErr := tenantfs.Stat(path); statErr == nil && info.Size() > int64(cronMaxFileSizeBytes(a)) {
 		web.WriteJSON(w, http.StatusBadRequest, map[string]any{
-			"error": "Cron file exceeds the " + cronMaxFileSizeKB(a) + " KB limit. Please contact the administrator.",
+			"error": web.Tr(a, r, "Cron file exceeds the %(size)s KB limit. Please contact the administrator.", "size", cronMaxFileSizeKB(a)),
 		})
 		return
 	}
@@ -333,7 +333,7 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if errMsg := ValidateCronFileFormat(crontabContent); errMsg != "" {
-		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Invalid crons file format: %(err_msg)s", "err_msg", errMsg), "/cronjobs/editor")
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Invalid crons file format: %(error)s", "error", errMsg), "/cronjobs/editor")
 		return
 	}
 	if msg := checkCronContainersAllowed(crontabContent, cronContainers(ctx, userContext)); msg != "" {
