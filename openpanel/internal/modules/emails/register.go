@@ -7,6 +7,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -53,6 +54,13 @@ func RegisterAliases(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /emails/aliases/bulk", requireLogin(func(w http.ResponseWriter, r *http.Request) {
 		web.ServeBulkDispatch(a, mux, w, r, aliasesBulkActions(web.RequestTranslator(a, r)), aliasesBulkRoute)
 	}))
+
+	// API gets the same email_aliases gate as the page
+	apiregistry.Handle(mux, a, "email_aliases", "GET /api/emails/aliases", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasesList(a, w, r) })
+	apiregistry.Handle(mux, a, "email_aliases", "POST /api/emails/aliases", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasesCreate(a, w, r) })
+	apiregistry.Handle(mux, a, "email_aliases", "GET /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailGet(a, w, r) })
+	apiregistry.Handle(mux, a, "email_aliases", "POST /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailPost(a, w, r) })
+	apiregistry.Handle(mux, a, "email_aliases", "DELETE /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailDelete(a, w, r) })
 }
 
 // RegisterDefault wires the default (catch-all) alias routes onto mux.
@@ -65,6 +73,10 @@ func RegisterDefault(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /emails/default/", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleDefaultAlias(a, w, r) }))
 	mux.Handle("GET /emails/default/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleDefaultAlias(a, w, r) }))
 	mux.Handle("POST /emails/default/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleDefaultAlias(a, w, r) }))
+
+	// API gets the same email_default gate as the page
+	apiregistry.Handle(mux, a, "email_default", "GET /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultGet(a, w, r) })
+	apiregistry.Handle(mux, a, "email_default", "PUT /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultPut(a, w, r) })
 }
 
 // RegisterDeliverability wires the email deliverability routes onto mux.
@@ -76,6 +88,11 @@ func RegisterDeliverability(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /emails/deliverability", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailsDeliverability(a, w, r) }))
 	mux.Handle("GET /emails/deliverability/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailDeliverabilityDomain(a, w, r) }))
 	mux.Handle("POST /emails/deliverability/{domain}/dkim", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleGenerateDKIM(a, w, r) }))
+
+	// API gets the same email_deliverability gate as the page
+	apiregistry.Handle(mux, a, "email_deliverability", "GET /api/emails/deliverability", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityAll(a, w, r) })
+	apiregistry.Handle(mux, a, "email_deliverability", "GET /api/emails/deliverability/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityDomain(a, w, r) })
+	apiregistry.Handle(mux, a, "email_deliverability", "POST /api/emails/deliverability/{domain}/dkim", func(w http.ResponseWriter, r *http.Request) { handleGenerateDKIM(a, w, r) })
 }
 
 // RegisterExport wires the email export route onto mux.
@@ -99,6 +116,10 @@ func RegisterFilters(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /emails/filter/{email}/gui", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleFilterGUI(a, w, r) }))
 	mux.Handle("GET /emails/filter/{email}/raw", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleFilterRaw(a, w, r) }))
 	mux.Handle("POST /emails/filter/{email}/raw", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleFilterRaw(a, w, r) }))
+
+	// API gets the same email_filters gate as the page
+	apiregistry.Handle(mux, a, "email_filters", "GET /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterGet(a, w, r) })
+	apiregistry.Handle(mux, a, "email_filters", "PUT /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterPut(a, w, r) })
 }
 
 // RegisterImport wires the email import routes onto mux.

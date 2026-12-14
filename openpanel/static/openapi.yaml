@@ -24,18 +24,60 @@ tags:
   description: Requires the `api` feature to be enabled on the account's plan.
 - name: MySQL
   description: Requires the `mysql` feature to be enabled on the account's plan.
+- name: MySQL Processlist
+  description: Requires the `mysql_processlist` feature to be enabled on the account's plan.
+- name: Remote MySQL
+  description: Requires the `remote_mysql` feature to be enabled on the account's plan.
+- name: MySQL Configuration
+  description: Requires the `mysql_conf` feature to be enabled on the account's plan.
+- name: MySQL Import
+  description: Requires the `mysql_import` feature to be enabled on the account's plan.
 - name: MySQL Root Password
   description: Requires the `mysql_root_password` feature to be enabled on the account's plan.
 - name: phpMyAdmin
   description: Requires the `phpmyadmin` feature to be enabled on the account's plan.
 - name: PostgreSQL
   description: Requires the `postgresql` feature to be enabled on the account's plan.
+- name: PostgreSQL Import
+  description: Requires the `postgresql_import` feature to be enabled on the account's plan.
+- name: Remote PostgreSQL
+  description: Requires the `remote_postgresql` feature to be enabled on the account's plan.
+- name: PostgreSQL Configuration
+  description: Requires the `postgresql_conf` feature to be enabled on the account's plan.
 - name: MongoDB
   description: Requires the `mongodb` feature to be enabled on the account's plan.
+- name: MongoDB Import
+  description: Requires the `mongodb_import` feature to be enabled on the account's plan.
 - name: Domains
   description: Requires the `domains` feature to be enabled on the account's plan.
+- name: Domain Suspension
+  description: Requires the `domain_suspend` feature to be enabled on the account's plan.
+- name: Document Root
+  description: Requires the `docroot` feature to be enabled on the account's plan.
+- name: Redirects
+  description: Requires the `redirects` feature to be enabled on the account's plan.
+- name: SSL
+  description: Requires the `ssl` feature to be enabled on the account's plan.
+- name: VirtualHost Editor
+  description: Requires the `edit_vhost` feature to be enabled on the account's plan.
+- name: Domain Logs
+  description: Requires the `domain_logs` feature to be enabled on the account's plan.
+- name: Capitalize Domains
+  description: Requires the `capitalize_domains` feature to be enabled on the account's plan.
 - name: Email
   description: Requires the `emails` feature to be enabled on the account's plan.
+- name: Email Aliases
+  description: Requires the `email_aliases` feature to be enabled on the account's plan.
+- name: Default Email Address
+  description: Requires the `email_default` feature to be enabled on the account's plan.
+- name: Email Deliverability
+  description: Requires the `email_deliverability` feature to be enabled on the account's plan.
+- name: Email Filters
+  description: Requires the `email_filters` feature to be enabled on the account's plan.
+- name: Email Export
+  description: Requires the `email_export` feature to be enabled on the account's plan.
+- name: Email Import
+  description: Requires the `email_import` feature to be enabled on the account's plan.
 - name: Email Migration
   description: Requires the `email_migrate` feature to be enabled on the account's plan.
 - name: FTP
@@ -44,6 +86,16 @@ tags:
   description: Requires the `crons` feature to be enabled on the account's plan.
 - name: Cache Services
   description: Requires the `redis` feature to be enabled on the account's plan.
+- name: Valkey
+  description: Requires the `valkey` feature to be enabled on the account's plan.
+- name: Memcached
+  description: Requires the `memcached` feature to be enabled on the account's plan.
+- name: Elasticsearch
+  description: Requires the `elasticsearch` feature to be enabled on the account's plan.
+- name: OpenSearch
+  description: Requires the `opensearch` feature to be enabled on the account's plan.
+- name: Varnish
+  description: Requires the `varnish` feature to be enabled on the account's plan.
 - name: Docker / Containers
   description: Requires the `docker` feature to be enabled on the account's plan.
 - name: Switch MySQL Type
@@ -60,10 +112,16 @@ tags:
   description: Requires the `ip_blocker` feature to be enabled on the account's plan.
 - name: PHP
   description: Requires the `php_ini` feature to be enabled on the account's plan.
+- name: PHP Options
+  description: Requires the `php_options` feature to be enabled on the account's plan.
+- name: PHP Extensions
+  description: Requires the `php_extensions` feature to be enabled on the account's plan.
 - name: PHP App Manager
   description: Requires the `php` feature to be enabled on the account's plan.
 - name: Account
   description: Requires the `account` feature to be enabled on the account's plan.
+- name: Sessions
+  description: Requires the `sessions` feature to be enabled on the account's plan.
 - name: Passkeys
   description: Requires the `passkeys` feature to be enabled on the account's plan.
 - name: Two-Factor Authentication
@@ -84,6 +142,8 @@ tags:
   description: Requires the `info` feature to be enabled on the account's plan.
 - name: Disk & Inodes
   description: Requires the `disk_usage` feature to be enabled on the account's plan.
+- name: Inodes
+  description: Requires the `inodes` feature to be enabled on the account's plan.
 - name: Malware Scanner
   description: Requires the `malware_scan` feature to be enabled on the account's plan.
 - name: Backup Wizard
@@ -708,12 +768,129 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/mysql/size:
+    get:
+      summary: Get per-database disk usage.
+      operationId: mysql_size
+      tags:
+      - MySQL
+      parameters:
+      - name: unit
+        in: query
+        required: false
+        description: Unit for the reported sizes, matched case-insensitively.
+        schema:
+          type: string
+          enum:
+          - bytes
+          - kb
+          - mb
+          - gb
+          default: mb
+      - name: show_all
+        in: query
+        required: false
+        description: Any non-empty value includes system databases in the result.
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/mysql/wizard:
+    post:
+      summary: Create a database and a user and grant the user privileges on it, in one call (the API
+        twin of the database wizard). The account prefix is added to both names when the server enforces
+        it. Respects the plan's database limit.
+      operationId: mysql_wizard
+      tags:
+      - MySQL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                database:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New database name, the account prefix is added when the server enforces
+                    it.
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New user name, the account prefix is added when the server enforces it.
+                password:
+                  type: string
+                  minLength: 8
+                  description: Has to meet the server's password strength setting.
+                host:
+                  type: string
+                  default: '%'
+                  description: Host the user may connect from, % for any.
+                privileges:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - ALL PRIVILEGES
+                    - ALTER
+                    - ALTER ROUTINE
+                    - CREATE
+                    - CREATE ROUTINE
+                    - CREATE TEMPORARY TABLES
+                    - CREATE VIEW
+                    - DELETE
+                    - DROP
+                    - EVENT
+                    - EXECUTE
+                    - INDEX
+                    - INSERT
+                    - LOCK TABLES
+                    - REFERENCES
+                    - SELECT
+                    - SHOW VIEW
+                    - TRIGGER
+                    - UPDATE
+                  description: Privileges on the new database, ALL PRIVILEGES when left out.
+              required:
+              - database
+              - username
+              - password
+              example:
+                database: shop
+                username: shopuser
+                password: Str0ng-Passw0rd!
+                host: '%'
+                privileges:
+                - ALL PRIVILEGES
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/mysql/processlist:
     get:
       summary: Show full MySQL processlist.
       operationId: mysql_processlist
       tags:
-      - MySQL
+      - MySQL Processlist
       responses:
         '200':
           description: Success.
@@ -732,7 +909,7 @@ paths:
       description: Only entries whose command is Query can be killed. System threads are refused.
       operationId: mysql_kill_query
       tags:
-      - MySQL
+      - MySQL Processlist
       parameters:
       - name: id
         in: path
@@ -762,7 +939,7 @@ paths:
       summary: Get remote access status, port, and per-user hosts.
       operationId: get_mysql_remote_access
       tags:
-      - MySQL
+      - Remote MySQL
       responses:
         '200':
           description: Success.
@@ -779,7 +956,7 @@ paths:
       summary: Enable/disable remote access.
       operationId: post_mysql_remote_access
       tags:
-      - MySQL
+      - Remote MySQL
       requestBody:
         required: true
         content:
@@ -815,7 +992,7 @@ paths:
       summary: Grant a user remote access from a host.
       operationId: post_mysql_remote_access_entries
       tags:
-      - MySQL
+      - Remote MySQL
       requestBody:
         required: true
         content:
@@ -862,7 +1039,7 @@ paths:
       summary: Change the host a remote access entry is valid from.
       operationId: patch_mysql_remote_access_entries
       tags:
-      - MySQL
+      - Remote MySQL
       requestBody:
         required: true
         content:
@@ -906,7 +1083,7 @@ paths:
       summary: Remove a remote access entry.
       operationId: delete_mysql_remote_access_entries
       tags:
-      - MySQL
+      - Remote MySQL
       requestBody:
         required: true
         content:
@@ -945,7 +1122,7 @@ paths:
       summary: Get MySQL server configuration.
       operationId: get_mysql_configuration
       tags:
-      - MySQL
+      - MySQL Configuration
       responses:
         '200':
           description: Success.
@@ -963,7 +1140,7 @@ paths:
         the service had to restart.
       operationId: put_mysql_configuration
       tags:
-      - MySQL
+      - MySQL Configuration
       requestBody:
         required: false
         content:
@@ -1201,7 +1378,7 @@ paths:
         and the facts they are based on.
       operationId: get_mysql_configuration_recommendations
       tags:
-      - MySQL
+      - MySQL Configuration
       responses:
         '200':
           description: Success.
@@ -1221,7 +1398,7 @@ paths:
       summary: Import a SQL dump into the database (multipart/form-data, field name 'file').
       operationId: mysql_databases_db_name_import
       tags:
-      - MySQL
+      - MySQL Import
       parameters:
       - name: db_name
         in: path
@@ -1240,123 +1417,6 @@ paths:
                   format: binary
               required:
               - file
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/mysql/size:
-    get:
-      summary: Get per-database disk usage.
-      operationId: mysql_size
-      tags:
-      - MySQL
-      parameters:
-      - name: unit
-        in: query
-        required: false
-        description: Unit for the reported sizes, matched case-insensitively.
-        schema:
-          type: string
-          enum:
-          - bytes
-          - kb
-          - mb
-          - gb
-          default: mb
-      - name: show_all
-        in: query
-        required: false
-        description: Any non-empty value includes system databases in the result.
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/mysql/wizard:
-    post:
-      summary: Create a database and a user and grant the user privileges on it, in one call (the API
-        twin of the database wizard). The account prefix is added to both names when the server enforces
-        it. Respects the plan's database limit.
-      operationId: mysql_wizard
-      tags:
-      - MySQL
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                database:
-                  type: string
-                  pattern: ^[a-zA-Z0-9_]+$
-                  description: New database name, the account prefix is added when the server enforces
-                    it.
-                username:
-                  type: string
-                  pattern: ^[a-zA-Z0-9_]+$
-                  description: New user name, the account prefix is added when the server enforces it.
-                password:
-                  type: string
-                  minLength: 8
-                  description: Has to meet the server's password strength setting.
-                host:
-                  type: string
-                  default: '%'
-                  description: Host the user may connect from, % for any.
-                privileges:
-                  type: array
-                  items:
-                    type: string
-                    enum:
-                    - ALL PRIVILEGES
-                    - ALTER
-                    - ALTER ROUTINE
-                    - CREATE
-                    - CREATE ROUTINE
-                    - CREATE TEMPORARY TABLES
-                    - CREATE VIEW
-                    - DELETE
-                    - DROP
-                    - EVENT
-                    - EXECUTE
-                    - INDEX
-                    - INSERT
-                    - LOCK TABLES
-                    - REFERENCES
-                    - SELECT
-                    - SHOW VIEW
-                    - TRIGGER
-                    - UPDATE
-                  description: Privileges on the new database, ALL PRIVILEGES when left out.
-              required:
-              - database
-              - username
-              - password
-              example:
-                database: shop
-                username: shopuser
-                password: Str0ng-Passw0rd!
-                host: '%'
-                privileges:
-                - ALL PRIVILEGES
       responses:
         '200':
           description: Success.
@@ -1522,42 +1582,6 @@ paths:
               schema:
                 type: string
                 format: binary
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/postgresql/databases/{db_name}/import:
-    post:
-      summary: Import a SQL dump into the database (multipart/form-data, field name 'file').
-      operationId: postgresql_databases_db_name_import
-      tags:
-      - PostgreSQL
-      parameters:
-      - name: db_name
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
-              required:
-              - file
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
         default:
           $ref: '#/components/responses/Error'
       security:
@@ -1827,12 +1851,94 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/postgresql/wizard:
+    post:
+      summary: Create a database and a user and grant the user all privileges on it (plus USAGE and CREATE
+        on its public schema), in one call. Respects the plan's database limit.
+      operationId: postgresql_wizard
+      tags:
+      - PostgreSQL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                database:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New database name.
+                username:
+                  type: string
+                  pattern: ^[a-zA-Z0-9_]+$
+                  description: New user name.
+                password:
+                  type: string
+                  minLength: 8
+                  description: Has to meet the server's password strength setting.
+              required:
+              - database
+              - username
+              - password
+              example:
+                database: app
+                username: appuser
+                password: Str0ng-Passw0rd!
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/postgresql/databases/{db_name}/import:
+    post:
+      summary: Import a SQL dump into the database (multipart/form-data, field name 'file').
+      operationId: postgresql_databases_db_name_import
+      tags:
+      - PostgreSQL Import
+      parameters:
+      - name: db_name
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/postgresql/remote-access:
     get:
       summary: Get remote access status and port.
       operationId: get_postgresql_remote_access
       tags:
-      - PostgreSQL
+      - Remote PostgreSQL
       responses:
         '200':
           description: Success.
@@ -1849,7 +1955,7 @@ paths:
       summary: Enable/disable remote access.
       operationId: post_postgresql_remote_access
       tags:
-      - PostgreSQL
+      - Remote PostgreSQL
       requestBody:
         required: true
         content:
@@ -1885,7 +1991,7 @@ paths:
       summary: Get PostgreSQL server configuration.
       operationId: get_postgresql_configuration
       tags:
-      - PostgreSQL
+      - PostgreSQL Configuration
       responses:
         '200':
           description: Success.
@@ -1903,7 +2009,7 @@ paths:
         whether the service had to restart.
       operationId: put_postgresql_configuration
       tags:
-      - PostgreSQL
+      - PostgreSQL Configuration
       requestBody:
         required: false
         content:
@@ -2063,7 +2169,7 @@ paths:
         facts they are based on.
       operationId: get_postgresql_configuration_recommendations
       tags:
-      - PostgreSQL
+      - PostgreSQL Configuration
       responses:
         '200':
           description: Success.
@@ -2074,52 +2180,6 @@ paths:
                 additionalProperties: true
         '503':
           description: The database service could not be reached.
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/postgresql/wizard:
-    post:
-      summary: Create a database and a user and grant the user all privileges on it (plus USAGE and CREATE
-        on its public schema), in one call. Respects the plan's database limit.
-      operationId: postgresql_wizard
-      tags:
-      - PostgreSQL
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                database:
-                  type: string
-                  pattern: ^[a-zA-Z0-9_]+$
-                  description: New database name.
-                username:
-                  type: string
-                  pattern: ^[a-zA-Z0-9_]+$
-                  description: New user name.
-                password:
-                  type: string
-                  minLength: 8
-                  description: Has to meet the server's password strength setting.
-              required:
-              - database
-              - username
-              - password
-              example:
-                database: app
-                username: appuser
-                password: Str0ng-Passw0rd!
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
         default:
           $ref: '#/components/responses/Error'
       security:
@@ -2228,43 +2288,6 @@ paths:
               schema:
                 type: string
                 format: binary
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/mongodb/databases/{db_name}/import:
-    post:
-      summary: Restore a mongodump .archive or .archive.gz into a database (multipart/form-data, field
-        name 'file'). Collections that exist in the archive are replaced. Needs the mongodb_import feature.
-      operationId: mongodb_databases_db_name_import
-      tags:
-      - MongoDB
-      parameters:
-      - name: db_name
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                file:
-                  type: string
-                  format: binary
-              required:
-              - file
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
         default:
           $ref: '#/components/responses/Error'
       security:
@@ -2604,6 +2627,43 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/mongodb/databases/{db_name}/import:
+    post:
+      summary: Restore a mongodump .archive or .archive.gz into a database (multipart/form-data, field
+        name 'file'). Collections that exist in the archive are replaced. Needs the mongodb_import feature.
+      operationId: mongodb_databases_db_name_import
+      tags:
+      - MongoDB Import
+      parameters:
+      - name: db_name
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/domains:
     get:
       summary: List all domains.
@@ -2723,740 +2783,12 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
-  /api/domains/{domain}/suspend:
-    post:
-      summary: Suspend a domain.
-      operationId: domains_domain_suspend
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/unsuspend:
-    post:
-      summary: Unsuspend a domain.
-      operationId: domains_domain_unsuspend
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/docroot:
-    get:
-      summary: Get the domain's document root.
-      operationId: get_domains_domain_docroot
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    put:
-      summary: Change the domain's document root (must be inside /var/www/html/).
-      operationId: put_domains_domain_docroot
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                docroot:
-                  type: string
-                  pattern: ^[a-zA-Z0-9._/-]+$
-                  description: New document root; must resolve to a path inside /var/www/html/ and not
-                    inside /var/www/html/backups.
-              required:
-              - docroot
-              example:
-                docroot: /var/www/html/example.com
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/redirect:
-    get:
-      summary: Get the domain's redirect URL, if any.
-      operationId: get_domains_domain_redirect
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    put:
-      summary: Set a redirect for the domain.
-      operationId: put_domains_domain_redirect
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                redirect_url:
-                  type: string
-                  pattern: ^https?://[!#-&(-\[\]-_a-z|~]+$
-                  description: Full http:// or https:// URL to redirect visitors to; no spaces or { }
-                    " ` \ characters, and it must not point back at this domain or form a redirect loop
-                    with another of your domains.
-              required:
-              - redirect_url
-              example:
-                redirect_url: https://example.com
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    delete:
-      summary: Remove the domain's redirect.
-      operationId: delete_domains_domain_redirect
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/ssl:
-    get:
-      summary: Get SSL status.
-      operationId: get_domains_domain_ssl
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    post:
-      summary: 'Issue/renew SSL cert (action: autossl, generate, switch_and_generate, or custom; custom
-        also requires public_path and private_path).'
-      operationId: post_domains_domain_ssl
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                action:
-                  type: string
-                  enum:
-                  - autossl
-                  - generate
-                  - switch_and_generate
-                  - custom
-                  description: autossl switches the domain to AutoSSL, generate requests a certificate,
-                    switch_and_generate does both, custom installs certificate files you supply.
-                public_path:
-                  type: string
-                  pattern: ^[a-zA-Z0-9._/-]+$
-                  description: Path inside /var/www/html/ to the certificate file; required when action
-                    is custom.
-                private_path:
-                  type: string
-                  pattern: ^[a-zA-Z0-9._/-]+$
-                  description: Path inside /var/www/html/ to the private key file; required when action
-                    is custom.
-              required:
-              - action
-              example:
-                action: autossl
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/vhost:
-    get:
-      summary: Get the domain's VHost config content.
-      operationId: get_domains_domain_vhost
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    put:
-      summary: Save the domain's VHost config content.
-      operationId: put_domains_domain_vhost
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                vhost:
-                  type: string
-                  minLength: 1
-                  description: Full VHost config content that replaces the current file.
-              required:
-              - vhost
-              example:
-                vhost: '...vhost content...'
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/dns:
-    get:
-      summary: Get parsed DNS records + serial for the domain's zone.
-      operationId: get_domains_domain_dns
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    put:
-      summary: Save raw DNS zone content.
-      operationId: put_domains_domain_dns
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                zone_content:
-                  type: string
-                  description: Full BIND zone file content; no carriage returns, only $TTL and $ORIGIN
-                    directives allowed, and it must pass named-checkzone.
-              required:
-              - zone_content
-              example:
-                zone_content: |-
-                  $ORIGIN example.com.
-                  ...
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/dns/records:
-    post:
-      summary: Add a DNS record.
-      operationId: domains_domain_dns_records
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                name:
-                  type: string
-                  description: Record owner name, e.g. www; a name ending in the domain gets a trailing
-                    dot added.
-                ttl:
-                  oneOf:
-                  - type: integer
-                  - type: string
-                  default: '3600'
-                  description: Time to live in seconds, as a number or string; defaults to 3600 when empty.
-                type:
-                  type: string
-                  description: Record type such as A, AAAA, CNAME, MX or TXT; uppercased before use.
-                value:
-                  type: string
-                  description: Record data; TXT values are wrapped in double quotes if not already quoted.
-                priority:
-                  type: string
-                  description: Priority written between the type and the value, for MX and SRV records.
-              required:
-              - name
-              - type
-              - value
-              example:
-                name: www
-                ttl: '3600'
-                type: A
-                value: 1.2.3.4
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/dns/records/{row_id}:
-    put:
-      summary: Update a DNS record by line number.
-      operationId: put_domains_domain_dns_records_row_id
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: row_id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                content:
-                  type: string
-                  description: Replacement zone line(s) written in place of rows row_id through end_row_id.
-                end_row_id:
-                  type: integer
-                  description: Last line number (1-based, inclusive) of the record being replaced, for
-                    multi-line records; defaults to row_id and must be a JSON number.
-                serial:
-                  type: string
-                  description: Zone serial you last read; if given and it differs from the current serial
-                    the update is refused with 409.
-              required:
-              - content
-              example:
-                content: www 3600 IN A 5.6.7.8
-                end_row_id: 5
-                serial: '2025010101'
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    delete:
-      summary: Delete a DNS record by line number.
-      operationId: delete_domains_domain_dns_records_row_id
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: row_id
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                end_row_id:
-                  type: integer
-                  description: Last line number (1-based, inclusive) to delete for a multi-line record;
-                    when omitted or not greater than row_id only that one line is removed.
-              example:
-                end_row_id: 5
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/dns/restart:
-    post:
-      summary: Reset the domain's DNS zone to the default template.
-      operationId: domains_domain_dns_restart
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
   /api/domains/{domain}/purge-cache:
     post:
       summary: 'Purge the server-side caches for the domain: its Varnish objects, its scripts in OPcache
         and the object cache of WordPress sites on it. Returns {"domain":..., "purged":true, "layers":[{"name":"varnish","state":"purged"}]},
         each layer is purged, skipped or failed.'
       operationId: domains_domain_purge_cache
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/dns/export:
-    get:
-      summary: Export the domain's zone file.
-      operationId: domains_domain_dns_export
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: File download.
-          content:
-            text/plain:
-              schema:
-                type: string
-                format: binary
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/logs:
-    get:
-      summary: Get access logs for the domain.
-      operationId: domains_domain_logs
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: page
-        in: query
-        required: false
-        description: Page number, 1-based; values below 1 or non-numbers are treated as 1. Page size is
-          the server's domain_log_per_page setting (default 1000).
-        schema:
-          type: integer
-          default: 1
-      - name: show_all
-        in: query
-        required: false
-        description: Only the literal value true returns every entry without paging.
-        schema:
-          type: boolean
-          default: false
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/capitalize:
-    get:
-      summary: Get the domain's display-case override.
-      operationId: get_domains_domain_capitalize
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    put:
-      summary: Set the domain's display-case override.
-      operationId: put_domains_domain_capitalize
-      tags:
-      - Domains
-      parameters:
-      - name: domain
-        in: path
-        required: true
-        schema:
-          type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                capitalized_domain:
-                  type: string
-                  minLength: 1
-                  description: How the domain name should be displayed, e.g. Example.com.
-              required:
-              - capitalized_domain
-              example:
-                capitalized_domain: Example.com
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/domains/{domain}/tlsa-hash:
-    get:
-      summary: Get the TLSA record hash for the domain's SSL certificate.
-      operationId: domains_domain_tlsa_hash
       tags:
       - Domains
       parameters:
@@ -3516,13 +2848,313 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/domains/{domain}/suspend:
+    post:
+      summary: Suspend a domain.
+      operationId: domains_domain_suspend
+      tags:
+      - Domain Suspension
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/unsuspend:
+    post:
+      summary: Unsuspend a domain.
+      operationId: domains_domain_unsuspend
+      tags:
+      - Domain Suspension
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/docroot:
+    get:
+      summary: Get the domain's document root.
+      operationId: get_domains_domain_docroot
+      tags:
+      - Document Root
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Change the domain's document root (must be inside /var/www/html/).
+      operationId: put_domains_domain_docroot
+      tags:
+      - Document Root
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                docroot:
+                  type: string
+                  pattern: ^[a-zA-Z0-9._/-]+$
+                  description: New document root; must resolve to a path inside /var/www/html/ and not
+                    inside /var/www/html/backups.
+              required:
+              - docroot
+              example:
+                docroot: /var/www/html/example.com
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/redirect:
+    get:
+      summary: Get the domain's redirect URL, if any.
+      operationId: get_domains_domain_redirect
+      tags:
+      - Redirects
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Set a redirect for the domain.
+      operationId: put_domains_domain_redirect
+      tags:
+      - Redirects
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                redirect_url:
+                  type: string
+                  pattern: ^https?://[!#-&(-\[\]-_a-z|~]+$
+                  description: Full http:// or https:// URL to redirect visitors to; no spaces or { }
+                    " ` \ characters, and it must not point back at this domain or form a redirect loop
+                    with another of your domains.
+              required:
+              - redirect_url
+              example:
+                redirect_url: https://example.com
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Remove the domain's redirect.
+      operationId: delete_domains_domain_redirect
+      tags:
+      - Redirects
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/ssl:
+    get:
+      summary: Get SSL status.
+      operationId: get_domains_domain_ssl
+      tags:
+      - SSL
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    post:
+      summary: 'Issue/renew SSL cert (action: autossl, generate, switch_and_generate, or custom; custom
+        also requires public_path and private_path).'
+      operationId: post_domains_domain_ssl
+      tags:
+      - SSL
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum:
+                  - autossl
+                  - generate
+                  - switch_and_generate
+                  - custom
+                  description: autossl switches the domain to AutoSSL, generate requests a certificate,
+                    switch_and_generate does both, custom installs certificate files you supply.
+                public_path:
+                  type: string
+                  pattern: ^[a-zA-Z0-9._/-]+$
+                  description: Path inside /var/www/html/ to the certificate file; required when action
+                    is custom.
+                private_path:
+                  type: string
+                  pattern: ^[a-zA-Z0-9._/-]+$
+                  description: Path inside /var/www/html/ to the private key file; required when action
+                    is custom.
+              required:
+              - action
+              example:
+                action: autossl
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/tlsa-hash:
+    get:
+      summary: Get the TLSA record hash for the domain's SSL certificate.
+      operationId: domains_domain_tlsa_hash
+      tags:
+      - SSL
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/domains/{domain}/ssl/check:
     post:
       summary: 'Check a custom certificate and private key (PEM) before installing them: chain, expiry,
         names it covers and whether the key matches. problem is empty when it can be installed.'
       operationId: domains_domain_ssl_check
       tags:
-      - Domains
+      - SSL
       parameters:
       - name: domain
         in: path
@@ -3551,6 +3183,169 @@ paths:
                 private_key: |-
                   -----BEGIN PRIVATE KEY-----
                   ...
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/vhost:
+    get:
+      summary: Get the domain's VHost config content.
+      operationId: get_domains_domain_vhost
+      tags:
+      - VirtualHost Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Save the domain's VHost config content.
+      operationId: put_domains_domain_vhost
+      tags:
+      - VirtualHost Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vhost:
+                  type: string
+                  minLength: 1
+                  description: Full VHost config content that replaces the current file.
+              required:
+              - vhost
+              example:
+                vhost: '...vhost content...'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/logs:
+    get:
+      summary: Get access logs for the domain.
+      operationId: domains_domain_logs
+      tags:
+      - Domain Logs
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: Page number, 1-based; values below 1 or non-numbers are treated as 1. Page size is
+          the server's domain_log_per_page setting (default 1000).
+        schema:
+          type: integer
+          default: 1
+      - name: show_all
+        in: query
+        required: false
+        description: Only the literal value true returns every entry without paging.
+        schema:
+          type: boolean
+          default: false
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/capitalize:
+    get:
+      summary: Get the domain's display-case override.
+      operationId: get_domains_domain_capitalize
+      tags:
+      - Capitalize Domains
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Set the domain's display-case override.
+      operationId: put_domains_domain_capitalize
+      tags:
+      - Capitalize Domains
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                capitalized_domain:
+                  type: string
+                  minLength: 1
+                  description: How the domain name should be displayed, e.g. Example.com.
+              required:
+              - capitalized_domain
+              example:
+                capitalized_domain: Example.com
       responses:
         '200':
           description: Success.
@@ -3744,7 +3539,7 @@ paths:
       summary: List email aliases.
       operationId: get_emails_aliases
       tags:
-      - Email
+      - Email Aliases
       responses:
         '200':
           description: Success.
@@ -3761,7 +3556,7 @@ paths:
       summary: Create alias.
       operationId: post_emails_aliases
       tags:
-      - Email
+      - Email Aliases
       requestBody:
         required: true
         content:
@@ -3799,7 +3594,7 @@ paths:
       summary: Get targets for one alias.
       operationId: get_emails_aliases_email
       tags:
-      - Email
+      - Email Aliases
       parameters:
       - name: email
         in: path
@@ -3822,7 +3617,7 @@ paths:
       summary: Add a target to an existing alias.
       operationId: post_emails_aliases_email
       tags:
-      - Email
+      - Email Aliases
       parameters:
       - name: email
         in: path
@@ -3857,7 +3652,7 @@ paths:
       summary: Delete one target ({"target":...}), or the whole alias ({"delete_all":true}).
       operationId: delete_emails_aliases_email
       tags:
-      - Email
+      - Email Aliases
       parameters:
       - name: email
         in: path
@@ -3893,7 +3688,7 @@ paths:
       summary: Get catch-all address.
       operationId: get_emails_default_domain
       tags:
-      - Email
+      - Default Email Address
       parameters:
       - name: domain
         in: path
@@ -3916,7 +3711,7 @@ paths:
       summary: Set catch-all address (omit/empty destination to remove it).
       operationId: put_emails_default_domain
       tags:
-      - Email
+      - Default Email Address
       parameters:
       - name: domain
         in: path
@@ -3952,7 +3747,7 @@ paths:
       summary: Check SPF/DKIM/DMARC for all domains.
       operationId: emails_deliverability
       tags:
-      - Email
+      - Email Deliverability
       responses:
         '200':
           description: Success.
@@ -3970,7 +3765,7 @@ paths:
       summary: Check deliverability for a domain.
       operationId: emails_deliverability_domain
       tags:
-      - Email
+      - Email Deliverability
       parameters:
       - name: domain
         in: path
@@ -3995,7 +3790,7 @@ paths:
         already has a key or the mail server is not running. Check the DNS record to add with GET /api/emails/deliverability/<domain>.
       operationId: emails_deliverability_domain_dkim
       tags:
-      - Email
+      - Email Deliverability
       parameters:
       - name: domain
         in: path
@@ -4019,7 +3814,7 @@ paths:
       summary: Get Sieve mail filters (raw script + parsed rules).
       operationId: get_emails_filters_email
       tags:
-      - Email
+      - Email Filters
       parameters:
       - name: email
         in: path
@@ -4048,7 +3843,7 @@ paths:
         and its parsed rules.
       operationId: put_emails_filters_email
       tags:
-      - Email
+      - Email Filters
       parameters:
       - name: email
         in: path
@@ -4168,7 +3963,7 @@ paths:
       summary: Export mailboxes as CSV.
       operationId: emails_export
       tags:
-      - Email
+      - Email Export
       responses:
         '200':
           description: File download.
@@ -4186,7 +3981,7 @@ paths:
       summary: Validate a CSV upload and preview the import (multipart/form-data, field name 'file').
       operationId: emails_import
       tags:
-      - Email
+      - Email Import
       requestBody:
         required: true
         content:
@@ -4216,7 +4011,7 @@ paths:
       summary: Confirm a previewed import and create the mailboxes.
       operationId: emails_import_confirm
       tags:
-      - Email
+      - Email Import
       requestBody:
         required: true
         content:
@@ -5048,7 +4843,7 @@ paths:
       summary: Valkey status.
       operationId: get_cache_valkey
       tags:
-      - Cache Services
+      - Valkey
       responses:
         '200':
           description: Success.
@@ -5065,7 +4860,7 @@ paths:
       summary: Enable/disable/restart Valkey.
       operationId: post_cache_valkey
       tags:
-      - Cache Services
+      - Valkey
       requestBody:
         required: true
         content:
@@ -5095,7 +4890,7 @@ paths:
       summary: Memcached status.
       operationId: get_cache_memcached
       tags:
-      - Cache Services
+      - Memcached
       responses:
         '200':
           description: Success.
@@ -5112,7 +4907,7 @@ paths:
       summary: Enable/disable/restart Memcached.
       operationId: post_cache_memcached
       tags:
-      - Cache Services
+      - Memcached
       requestBody:
         required: true
         content:
@@ -5142,7 +4937,7 @@ paths:
       summary: Elasticsearch status.
       operationId: get_cache_elasticsearch
       tags:
-      - Cache Services
+      - Elasticsearch
       responses:
         '200':
           description: Success.
@@ -5159,7 +4954,7 @@ paths:
       summary: Enable/disable/restart Elasticsearch.
       operationId: post_cache_elasticsearch
       tags:
-      - Cache Services
+      - Elasticsearch
       requestBody:
         required: true
         content:
@@ -5189,7 +4984,7 @@ paths:
       summary: OpenSearch status.
       operationId: get_cache_opensearch
       tags:
-      - Cache Services
+      - OpenSearch
       responses:
         '200':
           description: Success.
@@ -5206,7 +5001,7 @@ paths:
       summary: Enable/disable/restart OpenSearch.
       operationId: post_cache_opensearch
       tags:
-      - Cache Services
+      - OpenSearch
       requestBody:
         required: true
         content:
@@ -5236,7 +5031,7 @@ paths:
       summary: Varnish status + domain list.
       operationId: get_cache_varnish
       tags:
-      - Cache Services
+      - Varnish
       responses:
         '200':
           description: Success.
@@ -5253,7 +5048,7 @@ paths:
       summary: Enable/disable Varnish.
       operationId: post_cache_varnish
       tags:
-      - Cache Services
+      - Varnish
       requestBody:
         required: true
         content:
@@ -5283,7 +5078,7 @@ paths:
       summary: Varnish hit ratio and traffic stats.
       operationId: cache_varnish_stats
       tags:
-      - Cache Services
+      - Varnish
       responses:
         '200':
           description: Success.
@@ -5301,7 +5096,7 @@ paths:
       summary: Per-domain Varnish status.
       operationId: cache_varnish_domains
       tags:
-      - Cache Services
+      - Varnish
       responses:
         '200':
           description: Success.
@@ -5319,7 +5114,7 @@ paths:
       summary: Toggle Varnish for domain.
       operationId: cache_varnish_domains_domain
       tags:
-      - Cache Services
+      - Varnish
       parameters:
       - name: domain
         in: path
@@ -6513,7 +6308,7 @@ paths:
       summary: Get PHP option keys + values.
       operationId: get_php_version_options
       tags:
-      - PHP
+      - PHP Options
       parameters:
       - name: version
         in: path
@@ -6536,7 +6331,7 @@ paths:
       summary: Update specific PHP options.
       operationId: put_php_version_options
       tags:
-      - PHP
+      - PHP Options
       parameters:
       - name: version
         in: path
@@ -6578,7 +6373,7 @@ paths:
         using this version and the current options, and returns suggested values with the reason for each.
       operationId: get_php_options_recommendations
       tags:
-      - PHP
+      - PHP Options
       parameters:
       - name: version
         in: path
@@ -6606,7 +6401,7 @@ paths:
       summary: List extensions with state.
       operationId: get_php_version_extensions
       tags:
-      - PHP
+      - PHP Extensions
       parameters:
       - name: version
         in: path
@@ -6629,7 +6424,7 @@ paths:
       summary: Enable/disable an extension (restarts PHP-FPM).
       operationId: post_php_version_extensions
       tags:
-      - PHP
+      - PHP Extensions
       parameters:
       - name: version
         in: path
@@ -6669,7 +6464,7 @@ paths:
       summary: List all supported extensions.
       operationId: php_version_extensions_available
       tags:
-      - PHP
+      - PHP Extensions
       parameters:
       - name: version
         in: path
@@ -6693,7 +6488,7 @@ paths:
       summary: Install one or more extensions (async — poll the status endpoint).
       operationId: php_version_extensions_install
       tags:
-      - PHP
+      - PHP Extensions
       parameters:
       - name: version
         in: path
@@ -6734,7 +6529,7 @@ paths:
       summary: Poll install progress.
       operationId: php_version_extensions_install_status
       tags:
-      - PHP
+      - PHP Extensions
       parameters:
       - name: version
         in: path
@@ -6746,104 +6541,6 @@ paths:
         required: false
         schema:
           type: string
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/php/default:
-    get:
-      summary: Get the server-wide default PHP version.
-      operationId: get_php_default
-      tags:
-      - PHP
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    put:
-      summary: Set the server-wide default PHP version.
-      operationId: put_php_default
-      tags:
-      - PHP
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                version:
-                  type: string
-                  example: '8.2'
-              example:
-                version: '8.2'
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/php/domains:
-    get:
-      summary: List every domain with its assigned PHP version.
-      operationId: get_php_domains
-      tags:
-      - PHP
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-    put:
-      summary: Change a domain's PHP version.
-      operationId: put_php_domains
-      tags:
-      - PHP
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                domain:
-                  type: string
-                  example: example.com
-                version:
-                  type: string
-                  example: '8.2'
-              example:
-                domain: example.com
-                version: '8.2'
       responses:
         '200':
           description: Success.
@@ -6984,6 +6681,104 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
+  /api/php/default:
+    get:
+      summary: Get the server-wide default PHP version.
+      operationId: get_php_default
+      tags:
+      - PHP App Manager
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Set the server-wide default PHP version.
+      operationId: put_php_default
+      tags:
+      - PHP App Manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                version:
+                  type: string
+                  example: '8.2'
+              example:
+                version: '8.2'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/php/domains:
+    get:
+      summary: List every domain with its assigned PHP version.
+      operationId: get_php_domains
+      tags:
+      - PHP App Manager
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Change a domain's PHP version.
+      operationId: put_php_domains
+      tags:
+      - PHP App Manager
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                domain:
+                  type: string
+                  example: example.com
+                version:
+                  type: string
+                  example: '8.2'
+              example:
+                domain: example.com
+                version: '8.2'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
   /api/account:
     get:
       summary: Get account info.
@@ -7036,7 +6831,7 @@ paths:
       summary: List active sessions.
       operationId: account_sessions
       tags:
-      - Account
+      - Sessions
       responses:
         '200':
           description: Success.
@@ -7054,7 +6849,7 @@ paths:
       summary: Terminate a session.
       operationId: account_sessions_token
       tags:
-      - Account
+      - Sessions
       parameters:
       - name: token
         in: path
@@ -7654,7 +7449,7 @@ paths:
       summary: Inode count per top-level subdirectory.
       operationId: inodes
       tags:
-      - Disk & Inodes
+      - Inodes
       responses:
         '200':
           description: Success.
@@ -7672,7 +7467,7 @@ paths:
       summary: Inode counts for a specific path.
       operationId: inodes_path
       tags:
-      - Disk & Inodes
+      - Inodes
       parameters:
       - name: path
         in: path
@@ -9097,6 +8892,42 @@ paths:
         description: owner/repository.
         schema:
           type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/helpers/detect-git-startup-file:
+    post:
+      summary: Detect a Git repository's startup file.
+      operationId: helpers_detect_git_startup_file
+      tags:
+      - Git
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                git_repo_url:
+                  type: string
+                  description: Public https:// URL of the repository.
+                app_type:
+                  type: string
+                  description: Runtime the app is for, like nodejs or python.
+              required:
+              - git_repo_url
+              example:
+                git_repo_url: https://github.com/user/repo.git
+                app_type: nodejs
       responses:
         '200':
           description: Success.
@@ -13686,40 +13517,6 @@ paths:
           $ref: '#/components/responses/Error'
       security:
       - bearerAuth: []
-  /api/helpers/detect-git-startup-file:
-    post:
-      summary: Detect a Git repository's startup file.
-      operationId: helpers_detect_git_startup_file
-      tags:
-      - Helpers
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                git_repo_url:
-                  type: string
-                  example: https://github.com/user/repo.git
-                app_type:
-                  type: string
-                  example: nodejs
-              example:
-                git_repo_url: https://github.com/user/repo.git
-                app_type: nodejs
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: true
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
   /api/endpoints:
     get:
       summary: List every API route registered on this panel.
@@ -14210,6 +14007,271 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/dns:
+    get:
+      summary: Get parsed DNS records + serial for the domain's zone.
+      operationId: get_domains_domain_dns
+      tags:
+      - DNS Zone Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    put:
+      summary: Save raw DNS zone content.
+      operationId: put_domains_domain_dns
+      tags:
+      - DNS Zone Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                zone_content:
+                  type: string
+                  description: Full BIND zone file content; no carriage returns, only $TTL and $ORIGIN
+                    directives allowed, and it must pass named-checkzone.
+              required:
+              - zone_content
+              example:
+                zone_content: |-
+                  $ORIGIN example.com.
+                  ...
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/dns/records:
+    post:
+      summary: Add a DNS record.
+      operationId: domains_domain_dns_records
+      tags:
+      - DNS Zone Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Record owner name, e.g. www; a name ending in the domain gets a trailing
+                    dot added.
+                ttl:
+                  oneOf:
+                  - type: integer
+                  - type: string
+                  default: '3600'
+                  description: Time to live in seconds, as a number or string; defaults to 3600 when empty.
+                type:
+                  type: string
+                  description: Record type such as A, AAAA, CNAME, MX or TXT; uppercased before use.
+                value:
+                  type: string
+                  description: Record data; TXT values are wrapped in double quotes if not already quoted.
+                priority:
+                  type: string
+                  description: Priority written between the type and the value, for MX and SRV records.
+              required:
+              - name
+              - type
+              - value
+              example:
+                name: www
+                ttl: '3600'
+                type: A
+                value: 1.2.3.4
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/dns/records/{row_id}:
+    put:
+      summary: Update a DNS record by line number.
+      operationId: put_domains_domain_dns_records_row_id
+      tags:
+      - DNS Zone Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                  description: Replacement zone line(s) written in place of rows row_id through end_row_id.
+                end_row_id:
+                  type: integer
+                  description: Last line number (1-based, inclusive) of the record being replaced, for
+                    multi-line records; defaults to row_id and must be a JSON number.
+                serial:
+                  type: string
+                  description: Zone serial you last read; if given and it differs from the current serial
+                    the update is refused with 409.
+              required:
+              - content
+              example:
+                content: www 3600 IN A 5.6.7.8
+                end_row_id: 5
+                serial: '2025010101'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    delete:
+      summary: Delete a DNS record by line number.
+      operationId: delete_domains_domain_dns_records_row_id
+      tags:
+      - DNS Zone Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: row_id
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                end_row_id:
+                  type: integer
+                  description: Last line number (1-based, inclusive) to delete for a multi-line record;
+                    when omitted or not greater than row_id only that one line is removed.
+              example:
+                end_row_id: 5
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/dns/restart:
+    post:
+      summary: Reset the domain's DNS zone to the default template.
+      operationId: domains_domain_dns_restart
+      tags:
+      - DNS Zone Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/dns/export:
+    get:
+      summary: Export the domain's zone file.
+      operationId: domains_domain_dns_export
+      tags:
+      - DNS Zone Editor
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: File download.
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: binary
         default:
           $ref: '#/components/responses/Error'
       security:

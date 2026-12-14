@@ -87,10 +87,7 @@
           "properties": {
             "format": {
               "type": "string",
-              "enum": [
-                "sql",
-                "gzip"
-              ],
+              "enum": ["sql", "gzip"],
               "default": "sql",
               "description": "Dump format, sql for a plain .sql file or gzip for a gzip-compressed one."
             }
@@ -312,6 +309,118 @@
       },
       {
         "method": "GET",
+        "path": "/api/mysql/size",
+        "description": "Get per-database disk usage.",
+        "query_schema": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "enum": [
+                "bytes",
+                "kb",
+                "mb",
+                "gb"
+              ],
+              "default": "mb",
+              "description": "Unit for the reported sizes, matched case-insensitively."
+            },
+            "show_all": {
+              "type": "string",
+              "description": "Any non-empty value includes system databases in the result."
+            }
+          },
+          "required": []
+        },
+        "params": "?unit=mb"
+      },
+      {
+        "method": "POST",
+        "path": "/api/mysql/wizard",
+        "description": "Create a database and a user and grant the user privileges on it, in one call (the API twin of the database wizard). The account prefix is added to both names when the server enforces it. Respects the plan's database limit.",
+        "body": {
+          "database": "shop",
+          "username": "shopuser",
+          "password": "Str0ng-Passw0rd!",
+          "host": "%",
+          "privileges": [
+            "ALL PRIVILEGES"
+          ]
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_]+$",
+              "description": "New database name, the account prefix is added when the server enforces it."
+            },
+            "username": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_]+$",
+              "description": "New user name, the account prefix is added when the server enforces it."
+            },
+            "password": {
+              "type": "string",
+              "minLength": 8,
+              "description": "Has to meet the server's password strength setting."
+            },
+            "host": {
+              "type": "string",
+              "default": "%",
+              "description": "Host the user may connect from, % for any."
+            },
+            "privileges": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "ALL PRIVILEGES",
+                  "ALTER",
+                  "ALTER ROUTINE",
+                  "CREATE",
+                  "CREATE ROUTINE",
+                  "CREATE TEMPORARY TABLES",
+                  "CREATE VIEW",
+                  "DELETE",
+                  "DROP",
+                  "EVENT",
+                  "EXECUTE",
+                  "INDEX",
+                  "INSERT",
+                  "LOCK TABLES",
+                  "REFERENCES",
+                  "SELECT",
+                  "SHOW VIEW",
+                  "TRIGGER",
+                  "UPDATE"
+                ]
+              },
+              "description": "Privileges on the new database, ALL PRIVILEGES when left out."
+            }
+          },
+          "required": [
+            "database",
+            "username",
+            "password"
+          ]
+        },
+        "response": {
+          "message": "Database 'bob_shop' and user 'bob_shopuser' created.",
+          "database": "bob_shop",
+          "username": "bob_shopuser",
+          "host": "%",
+          "privileges": "ALL PRIVILEGES"
+        }
+      }
+    ]
+  },
+  {
+    "group": "MySQL Processlist",
+    "feature": "mysql_processlist",
+    "endpoints": [
+      {
+        "method": "GET",
         "path": "/api/mysql/processlist",
         "description": "Show full MySQL processlist."
       },
@@ -323,7 +432,13 @@
           "type": "object",
           "properties": {}
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Remote MySQL",
+    "feature": "remote_mysql",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/mysql/remote-access",
@@ -451,7 +566,13 @@
             "host"
           ]
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "MySQL Configuration",
+    "feature": "mysql_conf",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/mysql/configuration",
@@ -747,7 +868,13 @@
         "method": "GET",
         "path": "/api/mysql/configuration/recommendations",
         "description": "Get tuning recommendations for the MySQL server configuration."
-      },
+      }
+    ]
+  },
+  {
+    "group": "MySQL Import",
+    "feature": "mysql_import",
+    "endpoints": [
       {
         "method": "POST",
         "path": "/api/mysql/databases/<db_name>/import",
@@ -765,112 +892,6 @@
           "required": [
             "file"
           ]
-        }
-      },
-      {
-        "method": "GET",
-        "path": "/api/mysql/size",
-        "description": "Get per-database disk usage.",
-        "query_schema": {
-          "type": "object",
-          "properties": {
-            "unit": {
-              "type": "string",
-              "enum": [
-                "bytes",
-                "kb",
-                "mb",
-                "gb"
-              ],
-              "default": "mb",
-              "description": "Unit for the reported sizes, matched case-insensitively."
-            },
-            "show_all": {
-              "type": "string",
-              "description": "Any non-empty value includes system databases in the result."
-            }
-          },
-          "required": []
-        },
-        "params": "?unit=mb"
-      },
-      {
-        "method": "POST",
-        "path": "/api/mysql/wizard",
-        "description": "Create a database and a user and grant the user privileges on it, in one call (the API twin of the database wizard). The account prefix is added to both names when the server enforces it. Respects the plan's database limit.",
-        "body": {
-          "database": "shop",
-          "username": "shopuser",
-          "password": "Str0ng-Passw0rd!",
-          "host": "%",
-          "privileges": [
-            "ALL PRIVILEGES"
-          ]
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "database": {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9_]+$",
-              "description": "New database name, the account prefix is added when the server enforces it."
-            },
-            "username": {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9_]+$",
-              "description": "New user name, the account prefix is added when the server enforces it."
-            },
-            "password": {
-              "type": "string",
-              "minLength": 8,
-              "description": "Has to meet the server's password strength setting."
-            },
-            "host": {
-              "type": "string",
-              "default": "%",
-              "description": "Host the user may connect from, % for any."
-            },
-            "privileges": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "ALL PRIVILEGES",
-                  "ALTER",
-                  "ALTER ROUTINE",
-                  "CREATE",
-                  "CREATE ROUTINE",
-                  "CREATE TEMPORARY TABLES",
-                  "CREATE VIEW",
-                  "DELETE",
-                  "DROP",
-                  "EVENT",
-                  "EXECUTE",
-                  "INDEX",
-                  "INSERT",
-                  "LOCK TABLES",
-                  "REFERENCES",
-                  "SELECT",
-                  "SHOW VIEW",
-                  "TRIGGER",
-                  "UPDATE"
-                ]
-              },
-              "description": "Privileges on the new database, ALL PRIVILEGES when left out."
-            }
-          },
-          "required": [
-            "database",
-            "username",
-            "password"
-          ]
-        },
-        "response": {
-          "message": "Database 'bob_shop' and user 'bob_shopuser' created.",
-          "database": "bob_shop",
-          "username": "bob_shopuser",
-          "host": "%",
-          "privileges": "ALL PRIVILEGES"
         }
       }
     ]
@@ -956,25 +977,6 @@
             }
           },
           "required": []
-        }
-      },
-      {
-        "method": "POST",
-        "path": "/api/postgresql/databases/<db_name>/import",
-        "description": "Import a SQL dump into the database (multipart/form-data, field name 'file').",
-        "body_schema": {
-          "type": "object",
-          "x-content-type": "multipart/form-data",
-          "properties": {
-            "file": {
-              "type": "string",
-              "format": "binary",
-              "description": "Plain SQL dump to run with psql against the database."
-            }
-          },
-          "required": [
-            "file"
-          ]
         }
       },
       {
@@ -1112,6 +1114,77 @@
         }
       },
       {
+        "method": "POST",
+        "path": "/api/postgresql/wizard",
+        "description": "Create a database and a user and grant the user all privileges on it (plus USAGE and CREATE on its public schema), in one call. Respects the plan's database limit.",
+        "body": {
+          "database": "app",
+          "username": "appuser",
+          "password": "Str0ng-Passw0rd!"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_]+$",
+              "description": "New database name."
+            },
+            "username": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_]+$",
+              "description": "New user name."
+            },
+            "password": {
+              "type": "string",
+              "minLength": 8,
+              "description": "Has to meet the server's password strength setting."
+            }
+          },
+          "required": [
+            "database",
+            "username",
+            "password"
+          ]
+        },
+        "response": {
+          "message": "Database 'app' and user 'appuser' created.",
+          "database": "app",
+          "username": "appuser"
+        }
+      }
+    ]
+  },
+  {
+    "group": "PostgreSQL Import",
+    "feature": "postgresql_import",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/postgresql/databases/<db_name>/import",
+        "description": "Import a SQL dump into the database (multipart/form-data, field name 'file').",
+        "body_schema": {
+          "type": "object",
+          "x-content-type": "multipart/form-data",
+          "properties": {
+            "file": {
+              "type": "string",
+              "format": "binary",
+              "description": "Plain SQL dump to run with psql against the database."
+            }
+          },
+          "required": [
+            "file"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "group": "Remote PostgreSQL",
+    "feature": "remote_postgresql",
+    "endpoints": [
+      {
         "method": "GET",
         "path": "/api/postgresql/remote-access",
         "description": "Get remote access status and port."
@@ -1139,7 +1212,13 @@
             "action"
           ]
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "PostgreSQL Configuration",
+    "feature": "postgresql_conf",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/postgresql/configuration",
@@ -1331,46 +1410,6 @@
         "method": "GET",
         "path": "/api/postgresql/configuration/recommendations",
         "description": "Get tuning recommendations for the PostgreSQL server configuration."
-      },
-      {
-        "method": "POST",
-        "path": "/api/postgresql/wizard",
-        "description": "Create a database and a user and grant the user all privileges on it (plus USAGE and CREATE on its public schema), in one call. Respects the plan's database limit.",
-        "body": {
-          "database": "app",
-          "username": "appuser",
-          "password": "Str0ng-Passw0rd!"
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "database": {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9_]+$",
-              "description": "New database name."
-            },
-            "username": {
-              "type": "string",
-              "pattern": "^[a-zA-Z0-9_]+$",
-              "description": "New user name."
-            },
-            "password": {
-              "type": "string",
-              "minLength": 8,
-              "description": "Has to meet the server's password strength setting."
-            }
-          },
-          "required": [
-            "database",
-            "username",
-            "password"
-          ]
-        },
-        "response": {
-          "message": "Database 'app' and user 'appuser' created.",
-          "database": "app",
-          "username": "appuser"
-        }
       }
     ]
   },
@@ -1433,28 +1472,6 @@
         "path": "/api/mongodb/databases/<db_name>/export",
         "description": "Download a mongodump archive of a database. ?format=gzip gives a compressed .archive.gz, the default is a plain .archive.",
         "params": "?format=gzip"
-      },
-      {
-        "method": "POST",
-        "path": "/api/mongodb/databases/<db_name>/import",
-        "description": "Restore a mongodump .archive or .archive.gz into a database (multipart/form-data, field name 'file'). Collections that exist in the archive are replaced. Needs the mongodb_import feature.",
-        "body_schema": {
-          "type": "object",
-          "x-content-type": "multipart/form-data",
-          "properties": {
-            "file": {
-              "type": "string",
-              "format": "binary",
-              "description": "Archive made with mongodump --archive, optionally gzipped (.archive.gz)."
-            }
-          },
-          "required": [
-            "file"
-          ]
-        },
-        "response": {
-          "message": "Imported app.archive.gz into database 'app'."
-        }
       },
       {
         "method": "GET",
@@ -1738,6 +1755,34 @@
     ]
   },
   {
+    "group": "MongoDB Import",
+    "feature": "mongodb_import",
+    "endpoints": [
+      {
+        "method": "POST",
+        "path": "/api/mongodb/databases/<db_name>/import",
+        "description": "Restore a mongodump .archive or .archive.gz into a database (multipart/form-data, field name 'file'). Collections that exist in the archive are replaced. Needs the mongodb_import feature.",
+        "body_schema": {
+          "type": "object",
+          "x-content-type": "multipart/form-data",
+          "properties": {
+            "file": {
+              "type": "string",
+              "format": "binary",
+              "description": "Archive made with mongodump --archive, optionally gzipped (.archive.gz)."
+            }
+          },
+          "required": [
+            "file"
+          ]
+        },
+        "response": {
+          "message": "Imported app.archive.gz into database 'app'."
+        }
+      }
+    ]
+  },
+  {
     "group": "Domains",
     "feature": "domains",
     "endpoints": [
@@ -1798,6 +1843,46 @@
       },
       {
         "method": "POST",
+        "path": "/api/domains/<domain>/purge-cache",
+        "description": "Purge the server-side caches for the domain: its Varnish objects, its scripts in OPcache and the object cache of WordPress sites on it. Returns {\"domain\":..., \"purged\":true, \"layers\":[{\"name\":\"varnish\",\"state\":\"purged\"}]}, each layer is purged, skipped or failed.",
+        "body_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/domains/<domain>/cloudflare",
+        "description": "Let only Cloudflare reach the domain (enabled true), or lift that restriction (enabled false).",
+        "body": {
+          "enabled": true
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "true allows only Cloudflare IPs, false allows everyone again."
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "response": {
+          "domain": "example.com",
+          "cloudflare_only": true,
+          "message": "example.com is now reachable only through Cloudflare."
+        }
+      }
+    ]
+  },
+  {
+    "group": "Domain Suspension",
+    "feature": "domain_suspend",
+    "endpoints": [
+      {
+        "method": "POST",
         "path": "/api/domains/<domain>/suspend",
         "description": "Suspend a domain.",
         "body_schema": {
@@ -1813,7 +1898,13 @@
           "type": "object",
           "properties": {}
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Document Root",
+    "feature": "docroot",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/domains/<domain>/docroot",
@@ -1839,7 +1930,13 @@
             "docroot"
           ]
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Redirects",
+    "feature": "redirects",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/domains/<domain>/redirect",
@@ -1870,7 +1967,13 @@
         "method": "DELETE",
         "path": "/api/domains/<domain>/redirect",
         "description": "Remove the domain's redirect."
-      },
+      }
+    ]
+  },
+  {
+    "group": "SSL",
+    "feature": "ssl",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/domains/<domain>/ssl",
@@ -1914,246 +2017,8 @@
       },
       {
         "method": "GET",
-        "path": "/api/domains/<domain>/vhost",
-        "description": "Get the domain's VHost config content."
-      },
-      {
-        "method": "PUT",
-        "path": "/api/domains/<domain>/vhost",
-        "description": "Save the domain's VHost config content.",
-        "body": {
-          "vhost": "...vhost content..."
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "vhost": {
-              "type": "string",
-              "minLength": 1,
-              "description": "Full VHost config content that replaces the current file."
-            }
-          },
-          "required": [
-            "vhost"
-          ]
-        }
-      },
-      {
-        "method": "GET",
-        "path": "/api/domains/<domain>/dns",
-        "description": "Get parsed DNS records + serial for the domain's zone."
-      },
-      {
-        "method": "PUT",
-        "path": "/api/domains/<domain>/dns",
-        "description": "Save raw DNS zone content.",
-        "body": {
-          "zone_content": "$ORIGIN example.com.\n..."
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "zone_content": {
-              "type": "string",
-              "description": "Full BIND zone file content; no carriage returns, only $TTL and $ORIGIN directives allowed, and it must pass named-checkzone."
-            }
-          },
-          "required": [
-            "zone_content"
-          ]
-        }
-      },
-      {
-        "method": "POST",
-        "path": "/api/domains/<domain>/dns/records",
-        "description": "Add a DNS record.",
-        "body": {
-          "name": "www",
-          "ttl": "3600",
-          "type": "A",
-          "value": "1.2.3.4"
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "name": {
-              "type": "string",
-              "description": "Record owner name, e.g. www; a name ending in the domain gets a trailing dot added."
-            },
-            "ttl": {
-              "type": [
-                "integer",
-                "string"
-              ],
-              "default": "3600",
-              "description": "Time to live in seconds, as a number or string; defaults to 3600 when empty."
-            },
-            "type": {
-              "type": "string",
-              "description": "Record type such as A, AAAA, CNAME, MX or TXT; uppercased before use."
-            },
-            "value": {
-              "type": "string",
-              "description": "Record data; TXT values are wrapped in double quotes if not already quoted."
-            },
-            "priority": {
-              "type": "string",
-              "description": "Priority written between the type and the value, for MX and SRV records."
-            }
-          },
-          "required": [
-            "name",
-            "type",
-            "value"
-          ]
-        }
-      },
-      {
-        "method": "PUT",
-        "path": "/api/domains/<domain>/dns/records/<row_id>",
-        "description": "Update a DNS record by line number.",
-        "body": {
-          "content": "www 3600 IN A 5.6.7.8",
-          "end_row_id": 5,
-          "serial": "2025010101"
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "content": {
-              "type": "string",
-              "description": "Replacement zone line(s) written in place of rows row_id through end_row_id."
-            },
-            "end_row_id": {
-              "type": "integer",
-              "description": "Last line number (1-based, inclusive) of the record being replaced, for multi-line records; defaults to row_id and must be a JSON number."
-            },
-            "serial": {
-              "type": "string",
-              "description": "Zone serial you last read; if given and it differs from the current serial the update is refused with 409."
-            }
-          },
-          "required": [
-            "content"
-          ]
-        }
-      },
-      {
-        "method": "DELETE",
-        "path": "/api/domains/<domain>/dns/records/<row_id>",
-        "description": "Delete a DNS record by line number.",
-        "body": {
-          "end_row_id": 5
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "end_row_id": {
-              "type": "integer",
-              "description": "Last line number (1-based, inclusive) to delete for a multi-line record; when omitted or not greater than row_id only that one line is removed."
-            }
-          }
-        }
-      },
-      {
-        "method": "POST",
-        "path": "/api/domains/<domain>/dns/restart",
-        "description": "Reset the domain's DNS zone to the default template.",
-        "body_schema": {
-          "type": "object",
-          "properties": {}
-        }
-      },
-      {
-        "method": "POST",
-        "path": "/api/domains/<domain>/purge-cache",
-        "description": "Purge the server-side caches for the domain: its Varnish objects, its scripts in OPcache and the object cache of WordPress sites on it. Returns {\"domain\":..., \"purged\":true, \"layers\":[{\"name\":\"varnish\",\"state\":\"purged\"}]}, each layer is purged, skipped or failed.",
-        "body_schema": {
-          "type": "object",
-          "properties": {}
-        }
-      },
-      {
-        "method": "GET",
-        "path": "/api/domains/<domain>/dns/export",
-        "description": "Export the domain's zone file."
-      },
-      {
-        "method": "GET",
-        "path": "/api/domains/<domain>/logs",
-        "description": "Get access logs for the domain.",
-        "params": "?page=1&show_all=false",
-        "query_schema": {
-          "type": "object",
-          "properties": {
-            "page": {
-              "type": "integer",
-              "default": 1,
-              "description": "Page number, 1-based; values below 1 or non-numbers are treated as 1. Page size is the server's domain_log_per_page setting (default 1000)."
-            },
-            "show_all": {
-              "type": "boolean",
-              "default": false,
-              "description": "Only the literal value true returns every entry without paging."
-            }
-          }
-        }
-      },
-      {
-        "method": "GET",
-        "path": "/api/domains/<domain>/capitalize",
-        "description": "Get the domain's display-case override."
-      },
-      {
-        "method": "PUT",
-        "path": "/api/domains/<domain>/capitalize",
-        "description": "Set the domain's display-case override.",
-        "body": {
-          "capitalized_domain": "Example.com"
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "capitalized_domain": {
-              "type": "string",
-              "minLength": 1,
-              "description": "How the domain name should be displayed, e.g. Example.com."
-            }
-          },
-          "required": [
-            "capitalized_domain"
-          ]
-        }
-      },
-      {
-        "method": "GET",
         "path": "/api/domains/<domain>/tlsa-hash",
         "description": "Get the TLSA record hash for the domain's SSL certificate."
-      },
-      {
-        "method": "POST",
-        "path": "/api/domains/<domain>/cloudflare",
-        "description": "Let only Cloudflare reach the domain (enabled true), or lift that restriction (enabled false).",
-        "body": {
-          "enabled": true
-        },
-        "body_schema": {
-          "type": "object",
-          "properties": {
-            "enabled": {
-              "type": "boolean",
-              "description": "true allows only Cloudflare IPs, false allows everyone again."
-            }
-          },
-          "required": [
-            "enabled"
-          ]
-        },
-        "response": {
-          "domain": "example.com",
-          "cloudflare_only": true,
-          "message": "example.com is now reachable only through Cloudflare."
-        }
       },
       {
         "method": "POST",
@@ -2192,6 +2057,97 @@
           "key_type": "RSA 2048",
           "key_match": true,
           "covers": true
+        }
+      }
+    ]
+  },
+  {
+    "group": "VirtualHost Editor",
+    "feature": "edit_vhost",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/domains/<domain>/vhost",
+        "description": "Get the domain's VHost config content."
+      },
+      {
+        "method": "PUT",
+        "path": "/api/domains/<domain>/vhost",
+        "description": "Save the domain's VHost config content.",
+        "body": {
+          "vhost": "...vhost content..."
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "vhost": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Full VHost config content that replaces the current file."
+            }
+          },
+          "required": [
+            "vhost"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "group": "Domain Logs",
+    "feature": "domain_logs",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/domains/<domain>/logs",
+        "description": "Get access logs for the domain.",
+        "params": "?page=1&show_all=false",
+        "query_schema": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "default": 1,
+              "description": "Page number, 1-based; values below 1 or non-numbers are treated as 1. Page size is the server's domain_log_per_page setting (default 1000)."
+            },
+            "show_all": {
+              "type": "boolean",
+              "default": false,
+              "description": "Only the literal value true returns every entry without paging."
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "group": "Capitalize Domains",
+    "feature": "capitalize_domains",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/domains/<domain>/capitalize",
+        "description": "Get the domain's display-case override."
+      },
+      {
+        "method": "PUT",
+        "path": "/api/domains/<domain>/capitalize",
+        "description": "Set the domain's display-case override.",
+        "body": {
+          "capitalized_domain": "Example.com"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "capitalized_domain": {
+              "type": "string",
+              "minLength": 1,
+              "description": "How the domain name should be displayed, e.g. Example.com."
+            }
+          },
+          "required": [
+            "capitalized_domain"
+          ]
         }
       }
     ]
@@ -2238,7 +2194,13 @@
         "method": "GET",
         "path": "/api/emails/configuration/<config_type>/<account>",
         "description": "Download mail client config (config_type: thunderbird, outlook, apple)."
-      },
+      }
+    ]
+  },
+  {
+    "group": "Email Aliases",
+    "feature": "email_aliases",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/emails/aliases",
@@ -2274,7 +2236,13 @@
         "body": {
           "target": "c@d.com"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Default Email Address",
+    "feature": "email_default",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/emails/default/<domain>",
@@ -2287,7 +2255,13 @@
         "body": {
           "destination": "catch@example.com"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Email Deliverability",
+    "feature": "email_deliverability",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/emails/deliverability",
@@ -2305,7 +2279,13 @@
         "response": {
           "success": true
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Email Filters",
+    "feature": "email_filters",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/emails/filters/<email>",
@@ -2367,12 +2347,24 @@
             }
           ]
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Email Export",
+    "feature": "email_export",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/emails/export",
         "description": "Export mailboxes as CSV."
-      },
+      }
+    ]
+  },
+  {
+    "group": "Email Import",
+    "feature": "email_import",
+    "endpoints": [
       {
         "method": "POST",
         "path": "/api/emails/import",
@@ -2748,7 +2740,13 @@
         "body": {
           "action": "enable"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Valkey",
+    "feature": "valkey",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/cache/valkey",
@@ -2761,7 +2759,13 @@
         "body": {
           "action": "disable"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Memcached",
+    "feature": "memcached",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/cache/memcached",
@@ -2774,7 +2778,13 @@
         "body": {
           "action": "enable"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Elasticsearch",
+    "feature": "elasticsearch",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/cache/elasticsearch",
@@ -2787,7 +2797,13 @@
         "body": {
           "action": "enable"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "OpenSearch",
+    "feature": "opensearch",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/cache/opensearch",
@@ -2800,7 +2816,13 @@
         "body": {
           "action": "enable"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Varnish",
+    "feature": "varnish",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/cache/varnish",
@@ -3399,7 +3421,13 @@
         "body": {
           "content": "...ini content..."
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "PHP Options",
+    "feature": "php_options",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/php/<version>/options",
@@ -3418,7 +3446,13 @@
           "memory_limit": "256M",
           "upload_max_filesize": "64M"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "PHP Extensions",
+    "feature": "php_extensions",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/php/<version>/extensions",
@@ -3453,33 +3487,6 @@
         "path": "/api/php/<version>/extensions/install/status",
         "description": "Poll install progress.",
         "params": "?install_id=<id>"
-      },
-      {
-        "method": "GET",
-        "path": "/api/php/default",
-        "description": "Get the server-wide default PHP version."
-      },
-      {
-        "method": "PUT",
-        "path": "/api/php/default",
-        "description": "Set the server-wide default PHP version.",
-        "body": {
-          "version": "8.2"
-        }
-      },
-      {
-        "method": "GET",
-        "path": "/api/php/domains",
-        "description": "List every domain with its assigned PHP version."
-      },
-      {
-        "method": "PUT",
-        "path": "/api/php/domains",
-        "description": "Change a domain's PHP version.",
-        "body": {
-          "domain": "example.com",
-          "version": "8.2"
-        }
       }
     ]
   },
@@ -3514,6 +3521,33 @@
         "method": "DELETE",
         "path": "/api/php/apps/<site_name>",
         "description": "Remove a PHP app's tracking entry and .env settings. Docroot files and the database, if any, are left untouched."
+      },
+      {
+        "method": "GET",
+        "path": "/api/php/default",
+        "description": "Get the server-wide default PHP version."
+      },
+      {
+        "method": "PUT",
+        "path": "/api/php/default",
+        "description": "Set the server-wide default PHP version.",
+        "body": {
+          "version": "8.2"
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/php/domains",
+        "description": "List every domain with its assigned PHP version."
+      },
+      {
+        "method": "PUT",
+        "path": "/api/php/domains",
+        "description": "Change a domain's PHP version.",
+        "body": {
+          "domain": "example.com",
+          "version": "8.2"
+        }
       }
     ]
   },
@@ -3533,7 +3567,13 @@
         "body": {
           "email": "new@example.com"
         }
-      },
+      }
+    ]
+  },
+  {
+    "group": "Sessions",
+    "feature": "sessions",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/account/sessions",
@@ -3753,7 +3793,13 @@
         "method": "GET",
         "path": "/api/disk-usage/<path>",
         "description": "Disk usage for a specific path."
-      },
+      }
+    ]
+  },
+  {
+    "group": "Inodes",
+    "feature": "inodes",
+    "endpoints": [
       {
         "method": "GET",
         "path": "/api/inodes",
@@ -4628,6 +4674,31 @@
             "staging"
           ],
           "default_branch": "main"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/helpers/detect-git-startup-file",
+        "description": "Detect a Git repository's startup file.",
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "git_repo_url": {
+              "type": "string",
+              "description": "Public https:// URL of the repository."
+            },
+            "app_type": {
+              "type": "string",
+              "description": "Runtime the app is for, like nodejs or python."
+            }
+          },
+          "required": [
+            "git_repo_url"
+          ]
+        },
+        "body": {
+          "git_repo_url": "https://github.com/user/repo.git",
+          "app_type": "nodejs"
         }
       }
     ]
@@ -6656,15 +6727,6 @@
         "body": {
           "file": "app.py"
         }
-      },
-      {
-        "method": "POST",
-        "path": "/api/helpers/detect-git-startup-file",
-        "description": "Detect a Git repository's startup file.",
-        "body": {
-          "git_repo_url": "https://github.com/user/repo.git",
-          "app_type": "nodejs"
-        }
       }
     ]
   },
@@ -6889,6 +6951,137 @@
         "method": "GET",
         "path": "/api/dns/<domain>/export",
         "description": "Export zone file content."
+      },
+      {
+        "method": "GET",
+        "path": "/api/domains/<domain>/dns",
+        "description": "Get parsed DNS records + serial for the domain's zone."
+      },
+      {
+        "method": "PUT",
+        "path": "/api/domains/<domain>/dns",
+        "description": "Save raw DNS zone content.",
+        "body": {
+          "zone_content": "$ORIGIN example.com.\n..."
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "zone_content": {
+              "type": "string",
+              "description": "Full BIND zone file content; no carriage returns, only $TTL and $ORIGIN directives allowed, and it must pass named-checkzone."
+            }
+          },
+          "required": [
+            "zone_content"
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/domains/<domain>/dns/records",
+        "description": "Add a DNS record.",
+        "body": {
+          "name": "www",
+          "ttl": "3600",
+          "type": "A",
+          "value": "1.2.3.4"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Record owner name, e.g. www; a name ending in the domain gets a trailing dot added."
+            },
+            "ttl": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "default": "3600",
+              "description": "Time to live in seconds, as a number or string; defaults to 3600 when empty."
+            },
+            "type": {
+              "type": "string",
+              "description": "Record type such as A, AAAA, CNAME, MX or TXT; uppercased before use."
+            },
+            "value": {
+              "type": "string",
+              "description": "Record data; TXT values are wrapped in double quotes if not already quoted."
+            },
+            "priority": {
+              "type": "string",
+              "description": "Priority written between the type and the value, for MX and SRV records."
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "value"
+          ]
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/domains/<domain>/dns/records/<row_id>",
+        "description": "Update a DNS record by line number.",
+        "body": {
+          "content": "www 3600 IN A 5.6.7.8",
+          "end_row_id": 5,
+          "serial": "2025010101"
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "content": {
+              "type": "string",
+              "description": "Replacement zone line(s) written in place of rows row_id through end_row_id."
+            },
+            "end_row_id": {
+              "type": "integer",
+              "description": "Last line number (1-based, inclusive) of the record being replaced, for multi-line records; defaults to row_id and must be a JSON number."
+            },
+            "serial": {
+              "type": "string",
+              "description": "Zone serial you last read; if given and it differs from the current serial the update is refused with 409."
+            }
+          },
+          "required": [
+            "content"
+          ]
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/domains/<domain>/dns/records/<row_id>",
+        "description": "Delete a DNS record by line number.",
+        "body": {
+          "end_row_id": 5
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "end_row_id": {
+              "type": "integer",
+              "description": "Last line number (1-based, inclusive) to delete for a multi-line record; when omitted or not greater than row_id only that one line is removed."
+            }
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/domains/<domain>/dns/restart",
+        "description": "Reset the domain's DNS zone to the default template.",
+        "body_schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/domains/<domain>/dns/export",
+        "description": "Export the domain's zone file."
       }
     ]
   },

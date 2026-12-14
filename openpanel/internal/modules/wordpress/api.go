@@ -34,15 +34,15 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "wordpress", "GET /api/wordpress", func(w http.ResponseWriter, r *http.Request) { apiWordPressList(a, w, r) })
 	apiregistry.Handle(mux, a, "wordpress", "GET /api/wordpress/secure", func(w http.ResponseWriter, r *http.Request) { apiWordPressSecureRules(a, w, r) })
 
-	apiregistry.Add("GET /api/wordpress/{domain}/backups")
-	apiregistry.Add("GET /api/wordpress/{domain}/secure")
+	apiregistry.AddGated("GET /api/wordpress/{domain}/backups", "wordpress")
+	apiregistry.AddGated("GET /api/wordpress/{domain}/secure", "wordpress")
 	mux.Handle("GET /api/wordpress/{rest...}", auth.RequireAPI(a, "wordpress")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiWordPressGetDispatch(a, w, r) })))
 
-	apiregistry.Add("POST /api/wordpress/{domain}/backups")
-	apiregistry.Add("POST /api/wordpress/{domain}/restore")
+	apiregistry.AddGated("POST /api/wordpress/{domain}/backups", "wordpress")
+	apiregistry.AddGated("POST /api/wordpress/{domain}/restore", "wordpress")
 	mux.Handle("POST /api/wordpress/{rest...}", auth.RequireAPI(a, "wordpress")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiWordPressPostDispatch(a, w, r) })))
 
-	apiregistry.Add("PUT /api/wordpress/{domain}/secure")
+	apiregistry.AddGated("PUT /api/wordpress/{domain}/secure", "wordpress")
 	mux.Handle("PUT /api/wordpress/{rest...}", auth.RequireAPI(a, "wordpress")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiWordPressPutDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "wordpress", "DELETE /api/wordpress/sites/{site_id}", func(w http.ResponseWriter, r *http.Request) { apiWordPressRemove(a, w, r) })

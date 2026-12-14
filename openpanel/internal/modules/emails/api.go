@@ -21,23 +21,11 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
 
-// RegisterEmailsAPI wires the emails API routes onto mux - literal sub-paths (aliases, configuration, default, deliverability, filters) are registered as their own patterns alongside the generic "{email...}"/"{...}" catch-alls, since Go's ServeMux picks the pattern with more literal segments over the wildcard
+// RegisterEmailsAPI wires the emails API routes onto mux, aliases/default/deliverability/filters live with their own modules in register.go and win over "{email...}" by being more specific
 func RegisterEmailsAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails", func(w http.ResponseWriter, r *http.Request) { apiEmailsList(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "POST /api/emails", func(w http.ResponseWriter, r *http.Request) { apiEmailsCreate(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/configuration/{config_type}/{account...}", func(w http.ResponseWriter, r *http.Request) { apiEmailConfiguration(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/aliases", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasesList(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "POST /api/emails/aliases", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasesCreate(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailGet(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "POST /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailPost(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "DELETE /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailDelete(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultGet(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "PUT /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultPut(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/deliverability", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityAll(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/deliverability/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityDomain(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "POST /api/emails/deliverability/{domain}/dkim", func(w http.ResponseWriter, r *http.Request) { handleGenerateDKIM(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterGet(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "PUT /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterPut(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailDetailGet(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "PATCH /api/emails/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailDetailPatch(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "DELETE /api/emails/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailDetailDelete(a, w, r) })

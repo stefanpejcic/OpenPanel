@@ -23,16 +23,16 @@ import (
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "dns", "GET /api/dns", func(w http.ResponseWriter, r *http.Request) { apiDNSList(a, w, r) })
 
-	apiregistry.Add("GET /api/dns/{domain}")
-	apiregistry.Add("GET /api/dns/{domain}/raw")
-	apiregistry.Add("GET /api/dns/{domain}/export")
+	apiregistry.AddGated("GET /api/dns/{domain}", "dns")
+	apiregistry.AddGated("GET /api/dns/{domain}/raw", "dns")
+	apiregistry.AddGated("GET /api/dns/{domain}/export", "dns")
 	mux.Handle("GET /api/dns/{rest...}", auth.RequireAPI(a, "dns")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDNSGetDispatch(a, w, r) })))
 
-	apiregistry.Add("PUT /api/dns/{domain}/raw")
+	apiregistry.AddGated("PUT /api/dns/{domain}/raw", "dns")
 	mux.Handle("PUT /api/dns/{rest...}", auth.RequireAPI(a, "dns")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDNSPutDispatch(a, w, r) }))))
 
-	apiregistry.Add("POST /api/dns/{domain}/records")
-	apiregistry.Add("POST /api/dns/{domain}/reset")
+	apiregistry.AddGated("POST /api/dns/{domain}/records", "dns")
+	apiregistry.AddGated("POST /api/dns/{domain}/reset", "dns")
 	mux.Handle("POST /api/dns/{rest...}", auth.RequireAPI(a, "dns")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDNSPostDispatch(a, w, r) }))))
 
 	apiregistry.Handle(mux, a, "dns", "PATCH /api/dns/{domain}/records/{row_id}", func(w http.ResponseWriter, r *http.Request) { apiDNSUpdateRecord(a, w, r) })

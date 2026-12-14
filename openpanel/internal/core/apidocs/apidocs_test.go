@@ -12,7 +12,9 @@ import (
 
 // typedGroups must have a body_schema on every write route, new routes in them fail this test until they get one
 var typedGroups = map[string]bool{
-	"MySQL": true, "PostgreSQL": true, "MongoDB": true, "Domains": true, "DNS Zone Editor": true, "Cron Jobs": true,
+	"MySQL": true, "PostgreSQL": true, "MongoDB": true, "Domains": true,
+	"MySQL Processlist": true, "Remote MySQL": true, "MySQL Configuration": true, "MySQL Import": true, "PostgreSQL Import": true, "Remote PostgreSQL": true, "PostgreSQL Configuration": true, "MongoDB Import": true,
+	"Domain Suspension": true, "Document Root": true, "Redirects": true, "SSL": true, "VirtualHost Editor": true, "Domain Logs": true, "Capitalize Domains": true, "DNS Zone Editor": true, "Cron Jobs": true,
 	"Docker / Containers": true, "Git": true, "Node.js / Python Apps": true, "App Installer": true, "File Manager": true, "App Deploy": true, "WordPress": true,
 }
 

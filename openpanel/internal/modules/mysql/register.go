@@ -71,6 +71,11 @@ func RegisterConf(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /mysql/configuration", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEditMySQLConfig(a, w, r) }))
 	mux.Handle("POST /mysql/configuration", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEditMySQLConfig(a, w, r) }))
 	mux.Handle("GET /mysql/configuration/recommendations", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleMySQLConfigRecommendations(a, w, r) }))
+
+	// API gets the same mysql_conf gate as the page
+	apiregistry.Handle(mux, a, "mysql_conf", "GET /api/mysql/configuration", func(w http.ResponseWriter, r *http.Request) { apiMySQLGetConfig(a, w, r) })
+	apiregistry.Handle(mux, a, "mysql_conf", "PUT /api/mysql/configuration", func(w http.ResponseWriter, r *http.Request) { apiMySQLUpdateConfig(a, w, r) })
+	apiregistry.Handle(mux, a, "mysql_conf", "GET /api/mysql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handleMySQLConfigRecommendations(a, w, r) })
 }
 
 // RegisterImport wires the database-import routes onto mux.
@@ -83,6 +88,9 @@ func RegisterImport(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /mysql/import", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleMySQLImportDB(a, w, r) }))
 	mux.Handle("GET /mysql/import/{dbname}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleMySQLImportDB(a, w, r) }))
 	mux.Handle("POST /mysql/import/{dbname}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleMySQLImportDB(a, w, r) }))
+
+	// more specific than RegisterAPI's databases catch-all, which has no import case so it 404s when this module is off
+	apiregistry.Handle(mux, a, "mysql_import", "POST /api/mysql/databases/{db_name}/import", func(w http.ResponseWriter, r *http.Request) { apiMySQLImportDatabase(a, w, r) })
 }
 
 // RegisterProcesslist wires the MySQL processlist route onto mux.
@@ -113,7 +121,7 @@ func RegisterRootPassword(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /mysql/root-password", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleRootPasswordMySQL(a, w, r) }))
 	mux.Handle("POST /mysql/root-password", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleRootPasswordMySQL(a, w, r) }))
 
-	// API equivalent, gated by the same "mysql_root_password" feature as the web route above - unlike the import API route, this path doesn't collide with any wildcard registered elsewhere, so it can carry its own feature gate instead of borrowing RegisterAPI's "mysql" one
+	// API gets the same mysql_root_password gate as the page
 	apiregistry.Handle(mux, a, "mysql_root_password", "PUT /api/mysql/root-password", func(w http.ResponseWriter, r *http.Request) { apiMySQLSetRootPassword(a, w, r) })
 }
 
@@ -138,6 +146,13 @@ func RegisterRemote(mux *http.ServeMux, a *appctx.App) {
 			return web.Call(web.BulkCall{Method: http.MethodPost, Path: "/mysql/remote-mysql/access/delete", Form: url.Values{"db_user": {user}, "db_host": {host}}})
 		})
 	}))
+
+	// API gets the same remote_mysql gate as the page
+	apiregistry.Handle(mux, a, "remote_mysql", "GET /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessStatus(a, w, r) })
+	apiregistry.Handle(mux, a, "remote_mysql", "POST /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessToggle(a, w, r) })
+	apiregistry.Handle(mux, a, "remote_mysql", "POST /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessAdd(a, w, r) })
+	apiregistry.Handle(mux, a, "remote_mysql", "PATCH /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessEdit(a, w, r) })
+	apiregistry.Handle(mux, a, "remote_mysql", "DELETE /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessDelete(a, w, r) })
 }
 
 func processlistBulkActions(t i18n.Translator) []web.BulkAction {

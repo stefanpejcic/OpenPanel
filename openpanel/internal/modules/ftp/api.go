@@ -20,9 +20,9 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "ftp", "POST /api/ftp", func(w http.ResponseWriter, r *http.Request) { apiFTPCreate(a, w, r) })
 	apiregistry.Handle(mux, a, "ftp", "DELETE /api/ftp/{username...}", func(w http.ResponseWriter, r *http.Request) { apiFTPDelete(a, w, r) })
 
-	apiregistry.Add("PATCH /api/ftp/{username}/password")
-	apiregistry.Add("PATCH /api/ftp/{username}/path")
-	apiregistry.Add("PATCH /api/ftp/{username}/quota")
+	apiregistry.AddGated("PATCH /api/ftp/{username}/password", "ftp")
+	apiregistry.AddGated("PATCH /api/ftp/{username}/path", "ftp")
+	apiregistry.AddGated("PATCH /api/ftp/{username}/quota", "ftp")
 	mux.Handle("PATCH /api/ftp/{rest...}", auth.RequireAPI(a, "ftp")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiFTPPatchDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "ftp", "GET /api/ftp/connections", func(w http.ResponseWriter, r *http.Request) { apiFTPConnections(a, w, r) })

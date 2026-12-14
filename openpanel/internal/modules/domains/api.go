@@ -26,40 +26,40 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "domains", "GET /api/domains", func(w http.ResponseWriter, r *http.Request) { apiDomainsList(a, w, r) })
 	apiregistry.Handle(mux, a, "domains", "POST /api/domains", func(w http.ResponseWriter, r *http.Request) { apiDomainsCreate(a, w, r) })
 
-	apiregistry.Add("POST /api/domains/{domain}/suspend")
-	apiregistry.Add("POST /api/domains/{domain}/unsuspend")
-	apiregistry.Add("POST /api/domains/{domain}/ssl")
-	apiregistry.Add("POST /api/domains/{domain}/dns/records")
-	apiregistry.Add("POST /api/domains/{domain}/dns/restart")
-	apiregistry.Add("POST /api/domains/{domain}/purge-cache")
-	apiregistry.Add("POST /api/domains/{domain}/cloudflare")
-	apiregistry.Add("POST /api/domains/{domain}/ssl/check")
-	mux.Handle("POST /api/domains/{rest...}", auth.RequireAPI(a, "domains")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsPostDispatch(a, w, r) }))))
+	apiregistry.AddGated("POST /api/domains/{domain}/suspend", "domain_suspend")
+	apiregistry.AddGated("POST /api/domains/{domain}/unsuspend", "domain_suspend")
+	apiregistry.AddGated("POST /api/domains/{domain}/ssl", "ssl")
+	apiregistry.AddGated("POST /api/domains/{domain}/dns/records", "dns")
+	apiregistry.AddGated("POST /api/domains/{domain}/dns/restart", "dns")
+	apiregistry.AddGated("POST /api/domains/{domain}/purge-cache", "domains")
+	apiregistry.AddGated("POST /api/domains/{domain}/cloudflare", "domains")
+	apiregistry.AddGated("POST /api/domains/{domain}/ssl/check", "ssl")
+	mux.Handle("POST /api/domains/{rest...}", apiDomainsGate(a, true, apiDomainsPostDispatch))
 
-	apiregistry.Add("GET /api/domains/{domain}/status")
-	apiregistry.Add("GET /api/domains/{domain}/docroot")
-	apiregistry.Add("GET /api/domains/{domain}/redirect")
-	apiregistry.Add("GET /api/domains/{domain}/ssl")
-	apiregistry.Add("GET /api/domains/{domain}/vhost")
-	apiregistry.Add("GET /api/domains/{domain}/dns")
-	apiregistry.Add("GET /api/domains/{domain}/dns/export")
-	apiregistry.Add("GET /api/domains/{domain}/logs")
-	apiregistry.Add("GET /api/domains/{domain}/capitalize")
-	apiregistry.Add("GET /api/domains/{domain}/tlsa-hash")
-	mux.Handle("GET /api/domains/{rest...}", auth.RequireAPI(a, "domains")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsGetDispatch(a, w, r) })))
+	apiregistry.AddGated("GET /api/domains/{domain}/status", "domains")
+	apiregistry.AddGated("GET /api/domains/{domain}/docroot", "docroot")
+	apiregistry.AddGated("GET /api/domains/{domain}/redirect", "redirects")
+	apiregistry.AddGated("GET /api/domains/{domain}/ssl", "ssl")
+	apiregistry.AddGated("GET /api/domains/{domain}/vhost", "edit_vhost")
+	apiregistry.AddGated("GET /api/domains/{domain}/dns", "dns")
+	apiregistry.AddGated("GET /api/domains/{domain}/dns/export", "dns")
+	apiregistry.AddGated("GET /api/domains/{domain}/logs", "domain_logs")
+	apiregistry.AddGated("GET /api/domains/{domain}/capitalize", "capitalize_domains")
+	apiregistry.AddGated("GET /api/domains/{domain}/tlsa-hash", "ssl")
+	mux.Handle("GET /api/domains/{rest...}", apiDomainsGate(a, false, apiDomainsGetDispatch))
 
-	apiregistry.Add("PUT /api/domains/{domain}/docroot")
-	apiregistry.Add("PUT /api/domains/{domain}/redirect")
-	apiregistry.Add("PUT /api/domains/{domain}/vhost")
-	apiregistry.Add("PUT /api/domains/{domain}/dns")
-	apiregistry.Add("PUT /api/domains/{domain}/dns/records/{row_id}")
-	apiregistry.Add("PUT /api/domains/{domain}/capitalize")
-	mux.Handle("PUT /api/domains/{rest...}", auth.RequireAPI(a, "domains")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsPutDispatch(a, w, r) }))))
+	apiregistry.AddGated("PUT /api/domains/{domain}/docroot", "docroot")
+	apiregistry.AddGated("PUT /api/domains/{domain}/redirect", "redirects")
+	apiregistry.AddGated("PUT /api/domains/{domain}/vhost", "edit_vhost")
+	apiregistry.AddGated("PUT /api/domains/{domain}/dns", "dns")
+	apiregistry.AddGated("PUT /api/domains/{domain}/dns/records/{row_id}", "dns")
+	apiregistry.AddGated("PUT /api/domains/{domain}/capitalize", "capitalize_domains")
+	mux.Handle("PUT /api/domains/{rest...}", apiDomainsGate(a, true, apiDomainsPutDispatch))
 
-	apiregistry.Add("DELETE /api/domains/{domain}")
-	apiregistry.Add("DELETE /api/domains/{domain}/redirect")
-	apiregistry.Add("DELETE /api/domains/{domain}/dns/records/{row_id}")
-	mux.Handle("DELETE /api/domains/{rest...}", auth.RequireAPI(a, "domains")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsDeleteDispatch(a, w, r) }))))
+	apiregistry.AddGated("DELETE /api/domains/{domain}", "domains")
+	apiregistry.AddGated("DELETE /api/domains/{domain}/redirect", "redirects")
+	apiregistry.AddGated("DELETE /api/domains/{domain}/dns/records/{row_id}", "dns")
+	mux.Handle("DELETE /api/domains/{rest...}", apiDomainsGate(a, true, apiDomainsDeleteDispatch))
 }
 
 func writeAPIDomainsJSON(w http.ResponseWriter, status int, v any) {
@@ -136,6 +136,41 @@ func apiDomainsGetDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 	default:
 		http.NotFound(w, r)
 	}
+}
+
+// domainsAPIFeature is the feature the matching page checks for a /api/domains/{rest...} route, so a plan without it can't do it over the API either
+func domainsAPIFeature(rest string) string {
+	if strings.Contains(rest, "/dns/records/") {
+		return "dns"
+	}
+	for _, f := range []struct{ suffix, feature string }{
+		{"/dns/records", "dns"}, {"/dns/restart", "dns"}, {"/dns/export", "dns"}, {"/dns", "dns"},
+		{"/unsuspend", "domain_suspend"}, {"/suspend", "domain_suspend"},
+		{"/ssl/check", "ssl"}, {"/ssl", "ssl"}, {"/tlsa-hash", "ssl"},
+		{"/docroot", "docroot"}, {"/redirect", "redirects"}, {"/vhost", "edit_vhost"},
+		{"/logs", "domain_logs"}, {"/capitalize", "capitalize_domains"},
+	} {
+		if strings.HasSuffix(rest, f.suffix) {
+			return f.feature
+		}
+	}
+	return "domains"
+}
+
+// apiDomainsGate checks the route's own feature before dispatching, dns is its own module so it 404s like the page when that's off
+func apiDomainsGate(a *appctx.App, blockSuspended bool, dispatch func(*appctx.App, http.ResponseWriter, *http.Request)) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		feature := domainsAPIFeature(r.PathValue("rest"))
+		if feature == "dns" && !a.ModuleEnabled("dns") {
+			http.NotFound(w, r)
+			return
+		}
+		var h http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { dispatch(a, w, r) })
+		if blockSuspended {
+			h = web.BlockAdminSuspended(a)(h)
+		}
+		auth.RequireAPI(a, feature)(h).ServeHTTP(w, r)
+	})
 }
 
 // apiDomainsPostDispatch dispatches POST /api/domains/{domain}[/suspend|/unsuspend|/ssl|/dns/records|/dns/restart].

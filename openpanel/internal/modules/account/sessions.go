@@ -12,6 +12,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
@@ -156,6 +157,10 @@ func RegisterSessions(mux *http.ServeMux, a *appctx.App) {
 			return web.Call(web.BulkCall{Method: http.MethodPost, Path: "/account/sessions/terminate/" + url.PathEscape(token)})
 		})
 	}))
+
+	// API gets the same sessions gate as the page
+	apiregistry.Handle(mux, a, "sessions", "GET /api/account/sessions", func(w http.ResponseWriter, r *http.Request) { apiAccountSessions(a, w, r) })
+	apiregistry.Handle(mux, a, "sessions", "DELETE /api/account/sessions/{session_token}", func(w http.ResponseWriter, r *http.Request) { apiAccountSessionTerminate(a, w, r) })
 }
 
 func sessionsBulkActions(t i18n.Translator) []web.BulkAction {

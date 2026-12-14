@@ -7,6 +7,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -70,6 +71,11 @@ func RegisterConf(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /postgresql/configuration", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEditPostgresConfig(a, w, r) }))
 	mux.Handle("POST /postgresql/configuration", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEditPostgresConfig(a, w, r) }))
 	mux.Handle("GET /postgresql/configuration/recommendations", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePgConfigRecommendations(a, w, r) }))
+
+	// API gets the same postgresql_conf gate as the page
+	apiregistry.Handle(mux, a, "postgresql_conf", "GET /api/postgresql/configuration", func(w http.ResponseWriter, r *http.Request) { apiPsqlGetConfig(a, w, r) })
+	apiregistry.Handle(mux, a, "postgresql_conf", "PUT /api/postgresql/configuration", func(w http.ResponseWriter, r *http.Request) { apiPsqlUpdateConfig(a, w, r) })
+	apiregistry.Handle(mux, a, "postgresql_conf", "GET /api/postgresql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handlePgConfigRecommendations(a, w, r) })
 }
 
 // RegisterImport wires the postgresql_import module's routes onto mux.
@@ -82,6 +88,9 @@ func RegisterImport(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /postgresql/import", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePostgresImportDB(a, w, r) }))
 	mux.Handle("GET /postgresql/import/{dbname}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePostgresImportDB(a, w, r) }))
 	mux.Handle("POST /postgresql/import/{dbname}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePostgresImportDB(a, w, r) }))
+
+	// API gets the same postgresql_import gate as the page
+	apiregistry.Handle(mux, a, "postgresql_import", "POST /api/postgresql/databases/{db_name}/import", func(w http.ResponseWriter, r *http.Request) { apiPsqlImportDatabase(a, w, r) })
 }
 
 // RegisterRemote wires the remote_postgresql module's route onto mux.
@@ -92,6 +101,10 @@ func RegisterRemote(mux *http.ServeMux, a *appctx.App) {
 	}
 	mux.Handle("GET /postgresql/remote-postgresql", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleRemotePostgres(a, w, r) }))
 	mux.Handle("POST /postgresql/remote-postgresql", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleRemotePostgres(a, w, r) }))
+
+	// API gets the same remote_postgresql gate as the page
+	apiregistry.Handle(mux, a, "remote_postgresql", "GET /api/postgresql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiPsqlRemoteAccessStatus(a, w, r) })
+	apiregistry.Handle(mux, a, "remote_postgresql", "POST /api/postgresql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiPsqlRemoteAccessToggle(a, w, r) })
 }
 
 func processlistBulkActions(t i18n.Translator) []web.BulkAction {

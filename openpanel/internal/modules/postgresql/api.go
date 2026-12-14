@@ -29,11 +29,8 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/databases", func(w http.ResponseWriter, r *http.Request) { apiPsqlCreateDatabase(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "DELETE /api/postgresql/databases/{db_name}", func(w http.ResponseWriter, r *http.Request) { apiPsqlDeleteDatabase(a, w, r) })
 
-	apiregistry.Add("GET /api/postgresql/databases/{db_name}/export")
+	apiregistry.AddGated("GET /api/postgresql/databases/{db_name}/export", "postgresql")
 	mux.Handle("GET /api/postgresql/databases/{rest...}", auth.RequireAPI(a, "postgresql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPsqlDatabasesGetDispatch(a, w, r) })))
-
-	apiregistry.Add("POST /api/postgresql/databases/{db_name}/import")
-	mux.Handle("POST /api/postgresql/databases/{rest...}", auth.RequireAPI(a, "postgresql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPsqlDatabasesPostDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/users", func(w http.ResponseWriter, r *http.Request) { apiPsqlListUsers(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/users", func(w http.ResponseWriter, r *http.Request) { apiPsqlCreateUser(a, w, r) })
@@ -48,12 +45,6 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/processlist", func(w http.ResponseWriter, r *http.Request) { apiPsqlProcesslist(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/processlist/{pid}/kill", func(w http.ResponseWriter, r *http.Request) { apiPsqlKillQuery(a, w, r) })
 
-	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiPsqlRemoteAccessStatus(a, w, r) })
-	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiPsqlRemoteAccessToggle(a, w, r) })
-
-	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/configuration", func(w http.ResponseWriter, r *http.Request) { apiPsqlGetConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "postgresql", "PUT /api/postgresql/configuration", func(w http.ResponseWriter, r *http.Request) { apiPsqlUpdateConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handlePgConfigRecommendations(a, w, r) })
 }
 
 func writeAPIPsqlJSON(w http.ResponseWriter, status int, v any) {
@@ -67,16 +58,6 @@ func apiPsqlDatabasesGetDispatch(a *appctx.App, w http.ResponseWriter, r *http.R
 	if strings.HasSuffix(rest, "/export") {
 		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/export"))
 		apiPsqlExportDatabase(a, w, r)
-		return
-	}
-	http.NotFound(w, r)
-}
-
-func apiPsqlDatabasesPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
-	rest := r.PathValue("rest")
-	if strings.HasSuffix(rest, "/import") {
-		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/import"))
-		apiPsqlImportDatabase(a, w, r)
 		return
 	}
 	http.NotFound(w, r)

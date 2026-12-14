@@ -26,13 +26,12 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/databases", func(w http.ResponseWriter, r *http.Request) { apiMySQLListDatabases(a, w, r) })
 	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/databases", func(w http.ResponseWriter, r *http.Request) { apiMySQLCreateDatabase(a, w, r) })
 
-	apiregistry.Add("GET /api/mysql/databases/{db_name}/tables")
-	apiregistry.Add("GET /api/mysql/databases/{db_name}/export")
+	apiregistry.AddGated("GET /api/mysql/databases/{db_name}/tables", "mysql")
+	apiregistry.AddGated("GET /api/mysql/databases/{db_name}/export", "mysql")
 	mux.Handle("GET /api/mysql/databases/{rest...}", auth.RequireAPI(a, "mysql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiMySQLDatabasesGetDispatch(a, w, r) })))
 
-	apiregistry.Add("POST /api/mysql/databases/{db_name}/optimize")
-	apiregistry.Add("POST /api/mysql/databases/{db_name}/repair")
-	apiregistry.Add("POST /api/mysql/databases/{db_name}/import")
+	apiregistry.AddGated("POST /api/mysql/databases/{db_name}/optimize", "mysql")
+	apiregistry.AddGated("POST /api/mysql/databases/{db_name}/repair", "mysql")
 	mux.Handle("POST /api/mysql/databases/{rest...}", auth.RequireAPI(a, "mysql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiMySQLDatabasesPostDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/databases/{db_name}", func(w http.ResponseWriter, r *http.Request) { apiMySQLDeleteDatabase(a, w, r) })
@@ -43,7 +42,7 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/users", func(w http.ResponseWriter, r *http.Request) { apiMySQLCreateUser(a, w, r) })
 	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/users/{db_user}", func(w http.ResponseWriter, r *http.Request) { apiMySQLDeleteUser(a, w, r) })
 
-	apiregistry.Add("GET /api/mysql/users/{db_user}/privileges/{db_name}")
+	apiregistry.AddGated("GET /api/mysql/users/{db_user}/privileges/{db_name}", "mysql")
 	mux.Handle("GET /api/mysql/users/{rest...}", auth.RequireAPI(a, "mysql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiMySQLUsersGetDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "mysql", "PATCH /api/mysql/users/{db_user}/password", func(w http.ResponseWriter, r *http.Request) { apiMySQLChangeUserPassword(a, w, r) })
@@ -53,16 +52,6 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 
 	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/info", func(w http.ResponseWriter, r *http.Request) { apiMySQLInfo(a, w, r) })
 	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/wizard", func(w http.ResponseWriter, r *http.Request) { apiMySQLWizard(a, w, r) })
-
-	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessStatus(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessToggle(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessAdd(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "PATCH /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessEdit(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessDelete(a, w, r) })
-
-	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/configuration", func(w http.ResponseWriter, r *http.Request) { apiMySQLGetConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "PUT /api/mysql/configuration", func(w http.ResponseWriter, r *http.Request) { apiMySQLUpdateConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handleMySQLConfigRecommendations(a, w, r) })
 }
 
 func writeAPIMySQLJSON(w http.ResponseWriter, status int, v any) {
@@ -94,9 +83,6 @@ func apiMySQLDatabasesPostDispatch(a *appctx.App, w http.ResponseWriter, r *http
 	case strings.HasSuffix(rest, "/repair"):
 		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/repair"))
 		apiMySQLDBMaintenance(a, w, r, "repair")
-	case strings.HasSuffix(rest, "/import"):
-		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/import"))
-		apiMySQLImportDatabase(a, w, r)
 	default:
 		http.NotFound(w, r)
 	}

@@ -20,7 +20,28 @@ type Endpoint struct {
 var (
 	mu        sync.Mutex
 	endpoints []Endpoint
+	// features is what each "METHOD /path" route checks, for routes registered with one
+	features = map[string][]string{}
 )
+
+// AddGated is Add for a route behind a catch-all that checks featureNames itself, so tests can match it against the docs
+func AddGated(pattern string, featureNames ...string) {
+	Add(pattern)
+	mu.Lock()
+	features[pattern] = featureNames
+	mu.Unlock()
+}
+
+// Features returns the features each gated "METHOD /path" route checks
+func Features() map[string][]string {
+	mu.Lock()
+	defer mu.Unlock()
+	out := make(map[string][]string, len(features))
+	for k, v := range features {
+		out[k] = v
+	}
+	return out
+}
 
 // Add records one route. pattern is the net/http mux syntax ("GET /api/mysql/databases" or just the path for all methods); defaults to GET if no verb is given.
 func Add(pattern string) {
@@ -58,12 +79,12 @@ func All() []Endpoint {
 
 // Handle registers pattern on mux behind auth.RequireAPI(a, featureName) and records it for /api/endpoints in one call
 func Handle(mux *http.ServeMux, a *appctx.App, featureName, pattern string, h http.HandlerFunc) {
-	Add(pattern)
+	AddGated(pattern, featureName)
 	mux.Handle(pattern, auth.RequireAPI(a, featureName)(h))
 }
 
 // HandleAny is Handle for a route that any one of featureNames opens
 func HandleAny(mux *http.ServeMux, a *appctx.App, featureNames []string, pattern string, h http.HandlerFunc) {
-	Add(pattern)
+	AddGated(pattern, featureNames...)
 	mux.Handle(pattern, auth.RequireAPIAny(a, featureNames...)(h))
 }

@@ -22,15 +22,15 @@ import (
 func RegisterSitesAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites", func(w http.ResponseWriter, r *http.Request) { apiSitesList(a, w, r) })
 
-	apiregistry.Add("GET /api/sites/{domain}")
-	apiregistry.Add("GET /api/sites/{domain}/safebrowsing")
-	apiregistry.Add("GET /api/sites/{domain}/pagespeed")
-	apiregistry.Add("GET /api/sites/{domain}/wp-vulnerability")
-	apiregistry.Add("GET /api/sites/{domain}/temporary-link")
-	apiregistry.Add("GET /api/sites/{domain}/visitors")
-	apiregistry.Add("GET /api/sites/{domain}/wp-info")
-	apiregistry.Add("GET /api/sites/{domain}/favicon")
-	apiregistry.Add("GET /api/sites/{domain}/screenshot")
+	apiregistry.AddGated("GET /api/sites/{domain}", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/safebrowsing", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/pagespeed", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/wp-vulnerability", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/temporary-link", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/visitors", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/wp-info", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/favicon", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/screenshot", "websites")
 	// more specific than the "{rest...}" catch-all below, so it wins for this literal prefix - the site-manager's own scoped wp-cli passthrough (distinct from the global POST /api/wp-cli/{action}), reusing handleWordPressWPCLI as-is since it already reads everything from the query string/PathValue and writes JSON directly
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites/wp-cli/{action}", func(w http.ResponseWriter, r *http.Request) { handleWordPressWPCLI(a, w, r) })
 	// database-size takes domain/docroot/database as query params, not a path segment - a more specific literal match than "{rest...}", so it wins for this exact path
@@ -38,13 +38,13 @@ func RegisterSitesAPI(mux *http.ServeMux, a *appctx.App) {
 
 	mux.Handle("GET /api/sites/{rest...}", auth.RequireAPI(a, "websites")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiSitesGetDispatch(a, w, r) })))
 
-	apiregistry.Add("POST /api/sites/{domain}/pagespeed")
-	apiregistry.Add("POST /api/sites/{domain}/wp-vulnerability")
-	apiregistry.Add("POST /api/sites/{domain}/screenshot")
-	apiregistry.Add("POST /api/sites/bulk")
-	apiregistry.Add("POST /api/sites/scan")
-	apiregistry.Add("POST /api/sites/scan/add")
-	apiregistry.Add("POST /api/sites/detach")
+	apiregistry.AddGated("POST /api/sites/{domain}/pagespeed", "websites")
+	apiregistry.AddGated("POST /api/sites/{domain}/wp-vulnerability", "websites")
+	apiregistry.AddGated("POST /api/sites/{domain}/screenshot", "websites")
+	apiregistry.AddGated("POST /api/sites/bulk", "websites")
+	apiregistry.AddGated("POST /api/sites/scan", "websites")
+	apiregistry.AddGated("POST /api/sites/scan/add", "websites")
+	apiregistry.AddGated("POST /api/sites/detach", "websites")
 	mux.Handle("POST /api/sites/{rest...}", auth.RequireAPI(a, "websites")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiSitesPostDispatch(a, w, r) })))
 
 	// install_type is a fixed small enum (pip/npm/pnpm), so it's a plain path segment rather than folded into the domain-suffix dispatch above - mirrors the UI's own POST /pm2/install/{install_type}/{selected_domain}
