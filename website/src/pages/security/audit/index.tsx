@@ -54,6 +54,7 @@ type Result = {
         cached?: boolean;
         server?: ServerInfo;
         report_id?: string; // set on a saved report (?report=<id>)
+        blocked?: { requests: number; no_answer: number }; // the site's firewall banned the scanner mid-scan (not cached)
         shared_at?: string;
     };
     summary: Record<Severity | "openpanel_helps" | "score" | "issues", number>;
@@ -109,6 +110,7 @@ const CHECKS: [string, string[]][] = [
     ]],
     ["WordPress", [
         "Core, plugins and themes with known vulnerabilities or newer versions",
+        "Login page open to everyone, over http, or with xmlrpc.php and a username",
         "xmlrpc.php, username enumeration, slow site search",
     ]],
     ["Server & network", [
@@ -1031,7 +1033,7 @@ export default function SecurityAudit() {
 
     // the site on screen can't be checked again until its cached result expires: it would only return the same report
     const cachedUntil = result ? new Date(result.meta.scanned_at).getTime() + CACHE_MS : 0;
-    const sameSite = !!result && !loading && !fromLink && hostOf(input) !== "" && hostOf(input) === hostOf(result.meta.host) && Date.now() < cachedUntil;
+    const sameSite = !!result && !loading && !fromLink && hostOf(input) !== "" && hostOf(input) === hostOf(result.meta.host) && Date.now() < cachedUntil && !result.meta.blocked;
 
     const scan = async (value: string) => {
         const target = value.trim();
@@ -1151,6 +1153,15 @@ export default function SecurityAudit() {
                     {error && (
                         <div className="mt-8 rounded-md p-4 text-[14px]" style={{ color: "#e5484d", background: "#e5484d1f" }} role="alert">
                             {error}
+                        </div>
+                    )}
+
+                    {result?.meta.blocked && !loading && (
+                        <div className="no-print mt-8 rounded-md p-4 text-[14px] leading-[22px]" style={{ color: "#f5a524", background: "#f5a5241f" }} role="alert">
+                            <strong>The site's firewall blocked our scanner during the check, so some results are missing.</strong>{" "}
+                            {result.meta.blocked.no_answer} of {result.meta.blocked.requests} requests got no answer after the home page loaded. Firewalls like CrowdSec, CSF and
+                            Fail2ban ban an address that asks for many missing files. Exposed files, plugin versions and TLS versions could not be checked. If this is your
+                            server, look for our User-Agent “OpenPanel-SiteCheck” in the firewall log, lift the ban and check again. This result is not cached.
                         </div>
                     )}
 
