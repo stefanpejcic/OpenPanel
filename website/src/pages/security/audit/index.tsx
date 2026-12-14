@@ -120,6 +120,7 @@ const CHECKS: [string, string[]][] = [
         "Control panel logins on the internet, panels over plain http",
         "The real server IP leaking behind Cloudflare",
         "What the bare server IP shows: nothing, a default page, this site or another site",
+        "www and non-www: both names exist, have a valid certificate and redirect to one address",
         "A web application firewall (Cloudflare, Sucuri, AWS WAF, ModSecurity/Coraza...) stopping a harmless test attack",
     ]],
     ["DNS & email", [
