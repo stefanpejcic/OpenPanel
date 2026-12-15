@@ -196,20 +196,34 @@ function showToast(message, type, isPermanent = false, link = false) {
     // add to active toasts
     activeToasts.push({ type, element: toastElement });
 
-     // Automatically remove the toast after 5 seconds if not permanent
-    if (!isPermanent) {
-        const autoRemove = setTimeout(() => {
-            removeToast(toastElement);
-        }, 5000);
+    const closeBtn = toastElement.querySelector('button[aria-label="Close"]');
 
-        // Add click event to the close button to manually dismiss the toast
-        toastElement.querySelector('button[aria-label="Close"]').addEventListener('click', () => {
-            clearTimeout(autoRemove); // TODO
-            removeToast(toastElement); 
+    // auto dismiss after 5s, hovering pauses the timer and leaving resumes what was left
+    if (!isPermanent) {
+        let remaining = 5000;
+        let startedAt = 0;
+        let autoRemove = null;
+        const startTimer = () => {
+            if (autoRemove) return;
+            startedAt = Date.now();
+            autoRemove = setTimeout(() => removeToast(toastElement), remaining);
+        };
+        const pauseTimer = () => {
+            if (!autoRemove) return;
+            clearTimeout(autoRemove);
+            autoRemove = null;
+            remaining = Math.max(1000, remaining - (Date.now() - startedAt));
+        };
+        toastElement.addEventListener('mouseenter', pauseTimer);
+        toastElement.addEventListener('mouseleave', startTimer);
+        startTimer();
+
+        closeBtn.addEventListener('click', () => {
+            clearTimeout(autoRemove);
+            removeToast(toastElement);
         });
     } else {
-        // Add click event to the close button for permanent toast
-        toastElement.querySelector('button[aria-label="Close"]').addEventListener('click', () => {
+        closeBtn.addEventListener('click', () => {
             removeToast(toastElement);
         });
     }
