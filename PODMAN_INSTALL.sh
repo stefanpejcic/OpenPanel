@@ -500,17 +500,6 @@ download_files() {
     # cp -a drags the user_tmp_t label from /tmp along, put the normal /etc labels back
     command -v restorecon &>/dev/null && restorecon -R "$ETC_DIR" >/dev/null 2>&1 || true
     rm -rf /tmp/main.tar.gz "$tmp_extract"
-    # TEMPORARY until 2.0.35 is out, then remove: works with openpanel-configuration before (compose/1.0) and after (compose/2.0) the rename,
-    # and 1.0 stays as a link so opencli/openadmin releases that still read compose/1.0 find the templates
-    local compose_tpl="${ETC_DIR}docker/compose"
-    if [[ -d "${compose_tpl}/1.0" && ! -L "${compose_tpl}/1.0" ]]; then
-        if [[ -d "${compose_tpl}/2.0" ]]; then
-            rm -rf "${compose_tpl}/1.0"
-        else
-            mv "${compose_tpl}/1.0" "${compose_tpl}/2.0"
-        fi
-    fi
-    [[ -e "${compose_tpl}/1.0" ]] || ln -s 2.0 "${compose_tpl}/1.0"
     [[ -f "$CONFIG_FILE" ]] || die 1 "Config file ${CONFIG_FILE} is missing after downloading configuration from Github."
 
     # openadmin, checked against the release's SHA256SUMS and that it runs
@@ -592,23 +581,6 @@ install_openadmin() {
         sleep 1; (( waited++ ))
     done
     ss -tuln | grep -q ":$ADMIN_PORT" && ok "OpenAdmin is running on port $ADMIN_PORT." || die 1 "OpenAdmin is not listening on port $ADMIN_PORT."
-}
-
-# TEMPORARY, added in 2.0.34 for Use-After-Rebirth (CVE-2026-143204, CVE-2026-143466), remove in 2.0.35 together with the UPDATES/2.0.35 cleanup
-# same file as UPDATES/2.0.34/UPDATE.sh writes, see /blog/linux-kernel-use-after-rebirth-openpanel; user.max_user_namespaces stays on, rootless podman needs it
-setup_kernel_cve_mitigation() {
-    local conf=/etc/sysctl.d/90-openpanel-cve-2026-143204.conf
-    [[ -f "$conf" ]] && return 0
-    echo "Applying temporary kernel mitigation for CVE-2026-143204 and CVE-2026-143466..."
-    {
-        echo "# OpenPanel 2.0.34: CVE-2026-143204 and CVE-2026-143466 mitigation, can be removed once the server runs a fixed kernel"
-        echo "kernel.panic_on_oops = 1"
-        [[ "$(sysctl -n kernel.panic 2>/dev/null)" == "0" ]] && echo "kernel.panic = 10"
-        local optmem
-        optmem=$(sysctl -n net.core.optmem_max 2>/dev/null)
-        [[ -n "$optmem" && "$optmem" -gt 81920 ]] && echo "net.core.optmem_max = 81920"
-    } > "$conf"
-    sysctl -p "$conf" >/dev/null 2>&1 || warn "Could not apply $conf, run: sysctl -p $conf"
 }
 
 setup_modprobe() {
@@ -1386,7 +1358,6 @@ run_housekeeping_parallel() {
     _run_bg "oomd"       setup_oomd
     _run_bg "iocost"     setup_iocost
     _run_bg "modprobe"   setup_modprobe
-    _run_bg "kernel_cve" setup_kernel_cve_mitigation
 
     local failed=0
     for name in "${!_jobs[@]}"; do
