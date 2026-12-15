@@ -59,7 +59,7 @@ Add these A records in your domain's DNS provider for `yourdomain.com`.
 ### Step 4: Register Nameservers in OpenPanel
 
 On **master** server, open the OpenAdmin panel:
-* Navigate to **Settings > OpenPanel > Nameservers**
+* Navigate to **Settings > OpenPanel > Domains & DNS**
 * Add both `dns1.yourdomain.com` and `dns2.yourdomain.com`
 
 [![2025-07-09-17-30.png](/img/docs-content/kXnvzCwW-2025-07-09-17-30.png)](pathname:///img/docs-content/kXnvzCwW-2025-07-09-17-30.png)

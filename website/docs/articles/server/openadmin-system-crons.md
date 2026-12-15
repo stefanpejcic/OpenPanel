@@ -25,6 +25,34 @@ Command `opencli user-quota` generates the disk and inodes usage report for all 
 - **Documentation:** [opencli user-quota](/docs/opencli/user/#quota)
 
 
+## email-usage --all
+Command `opencli email-usage --all` refreshes the cached list of every user's email accounts with their disk usage and quota, which OpenPanel reads.
+
+- **Default schedule:** every 12 hours (`0 */12 * * *`)
+- **Documentation:** [opencli email-usage](/docs/opencli/email/#usage)
+
+
+## domains-ssl --notify
+Command `opencli domains-ssl --notify` emails users about SSL certificates of their domains that fail to renew or expire soon, if they turned on that notification.
+
+- **Default schedule:** daily at 06:15 (`15 6 * * *`)
+- **Documentation:** [opencli domains-ssl](/docs/opencli/domains/#notify)
+
+
+## email-sni sync
+Command `opencli email-sni sync --quiet` gives `mail.<domain>` and `webmail.<domain>` of every domain that points to the server their own certificate, so mail apps don't get a certificate name mismatch.
+
+- **Default schedule:** every 4 hours at minute 45 (`45 */4 * * *`)
+- **Documentation:** [opencli email-sni](/docs/opencli/email/#email-sni)
+
+
+## email-ratelimit --notify
+Command `opencli email-ratelimit --notify` checks the mailserver log for emails rejected by the hourly sending limit and notifies the owners of those accounts, at most once a day.
+
+- **Default schedule:** every 30 minutes (`*/30 * * * *`)
+- **Documentation:** [opencli email-ratelimit](/docs/opencli/email/)
+
+
 ## domains-stats
 Command `opencli domains-stats` parses (Caddy) access logs for all active users and their domains.
 
@@ -48,6 +76,26 @@ Command `opencli websites-vulnerability --all` scans all WordPress websites on t
 - **Documentation:** [opencli websites-vulnerability](/docs/opencli/websites/#vulnerability)
 
 
+## user-daily_summary --all
+Command `opencli user-daily_summary --all` saves the previous day's summary for every user with the Daily Summary module, and emails it to users who turned it on.
+
+- **Default schedule:** daily at 06:15 (`15 6 * * *`)
+- **Documentation:** [opencli user-daily_summary](/docs/opencli/user/#daily-summary)
+
+
+## openadmin daily-summary
+Command `openadmin daily-summary` saves the [Administrator's daily summary](/docs/admin/daily-summary/) of the previous day to `/etc/openpanel/openadmin/summaries/<date>.json`.
+
+- **Default schedule:** daily at 06:45 (`45 6 * * *`)
+
+
+## user-error_report --all
+Command `opencli user-error_report --all` emails users the errors found in their websites' logs in the last 24 hours, if they turned on the daily error report.
+
+- **Default schedule:** daily at 07:30 (`30 7 * * *`)
+- **Documentation:** [opencli user-error_report](/docs/opencli/user/#error-report)
+
+
 ## files-calculate_resellers_storage
 Command `opencli files-calculate_resellers_storage` calculates the total disk usage of each reseller's users and saves it to the reseller's limits file `/etc/openpanel/openadmin/resellers/<reseller>.json`.
 
@@ -60,6 +108,13 @@ Command `opencli update` checks for OpenPanel updates and performs them if `auto
 
 - **Default schedule:** daily at 00:15 (`15 0 * * *`)
 - **Documentation:** [opencli update](/docs/opencli/update/)
+
+
+## domains-ratelimit trusted sync
+Command `opencli domains-ratelimit trusted sync --quiet` copies the IPs from `/etc/csf/csf.allow` and `/etc/csf/csf.ignore` to the list of visitor IPs that skip the website rate limits.
+
+- **Default schedule:** every 5 minutes (`*/5 * * * *`)
+- **Documentation:** [opencli domains-ratelimit](/docs/opencli/domains/#trusted-ips)
 
 
 ## ftp-users
@@ -102,6 +157,20 @@ Command `opencli files-malware_scan --all` scans website files of all users with
 
 - **Default schedule:** weekly on Sunday at 00:00 (`0 0 * * 0`)
 - **Documentation:** [opencli files-malware_scan](/docs/opencli/files/#malware-scan)
+
+
+## update --wp
+Command `opencli update --wp` updates WP-CLI (`/etc/openpanel/wordpress/wp-cli.phar`) used in all PHP containers.
+
+- **Default schedule:** monthly on the 1st at 05:55 (`55 5 1 * *`)
+- **Documentation:** [opencli update](/docs/opencli/update/#wp-cli)
+
+
+## domains-cloudflare
+Command `opencli domains-cloudflare` updates the list of Cloudflare IP ranges used for domains that only allow traffic from Cloudflare.
+
+- **Default schedule:** weekly on Sunday at 00:00 (`0 0 * * 0`)
+- **Documentation:** [opencli domains-cloudflare](/docs/opencli/domains/#cloudflare)
 
 
 ## docker-backup

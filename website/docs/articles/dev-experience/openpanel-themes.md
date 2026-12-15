@@ -39,7 +39,7 @@ If the value doesn't match a folder that has a `readme.txt`, OpenPanel also uses
 
 ## Pick a theme from OpenAdmin
 
-Go to **OpenAdmin > Settings > OpenPanel > Display > Theme**. The cards show:
+Go to **OpenAdmin > Settings > OpenPanel > Theme & layout > Theme**. The cards show:
 
 - **Default**: the built-in templates.
 - **Installed themes**: every folder in `/etc/openpanel/openpanel/templates/` with a `readme.txt`, with its `screenshot.png` and details from `readme.txt`.

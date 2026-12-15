@@ -78,7 +78,7 @@ For each domain from the list, run [`opencli php-domain`](/docs/opencli/php/#cha
 opencli php-domain example.com --update 8.3
 ```
 
-Users can also do this themselves from **OpenPanel > PHP > Domains**.
+Users can also do this themselves from **OpenPanel > PHP > Version per domain**.
 
 ### 3. Change the default version
 

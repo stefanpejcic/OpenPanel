@@ -8,6 +8,7 @@ This section describes the best practices and settings that can increase the sec
 
 For Server Administrators (OpenAdmin):
 
+- [Review the Security center](/docs/admin/security/center/): every security feature on the server with its status and what to fix
 - [Enable Basic Access Authentication for OpenAdmin](/docs/admin/security/basic_auth/)
 - [Configure CorazaWAF rules](/docs/admin/security/waf/)
 - [Change OpenPanel or OpenAdmin ports](/docs/admin/settings/general/#ports)
@@ -26,6 +27,9 @@ For Server Administrators (OpenAdmin):
 - [Control AI crawlers and bots](/docs/admin/security/bot-control/)
 - [Block bad user agents](/docs/admin/security/blacklist-useragents/)
 - [Configure the Firewall](/docs/admin/security/firewall/)
+- [Block outgoing SMTP for user accounts](/docs/admin/security/smtp-restrictions/)
+- [Block attacking IPs with CrowdSec](/docs/admin/security/crowdsec/)
+- [Set server-wide PHP Snuffleupagus rules](/docs/admin/settings/php/#snuffleupagus-rules)
 - [Enable CSF Blocklists](/docs/articles/security/csf-blocklists/)
 - [Limiting Connections with CSF](/docs/articles/security/how-to-limit-connections-csf/)
 - [Rate-limiting failed Openpanel logins](/docs/articles/dev-experience/rate_limiting_for_openpanel/)
@@ -42,6 +46,7 @@ For Website Administrators (OpenPanel):
 - [Configure Automatic Backups](/docs/panel/backups/)
 - [Fix Files Permissions](/docs/panel/files/fix_permissions/)
 - [Scan website files for Malware with ClamAV](/docs/panel/security/malware-scanner/)
+- [Stop PHP shells and disable_functions bypasses with Snuffleupagus](/docs/panel/php/snuffleupagus/)
 - [Suspend a Compromised Website](/docs/panel/domains/suspend/)
 - [Setting up Multi-Factor Authentication in OpenPanel](/docs/panel/security/2fa/)
 - [Log in with Passkeys](/docs/panel/security/passkeys/)

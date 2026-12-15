@@ -9,7 +9,7 @@ sidebar_label: "How to Install WordPress® With OpenPanel"
 Before installing WordPress, make sure you've added a domain where the WordPress site will be hosted.
 
 To add a domain:
-**OpenPanel > Domains > Add New Domain**
+**OpenPanel > Domains > Add domain**
 
 ![newDomain.png](/img/panel/v2/wpgDomain.png)
 

@@ -51,12 +51,12 @@ With a relay (also called *smarthost*), the OpenPanel mail server hands all outg
 Popular relay services: Amazon SES, Brevo (Sendinblue), Mailgun, SendGrid, Postmark, SMTP2GO, or your own mail server elsewhere.
 
 1. Create an account with the relay service and **verify your sending domains** there (they give you SPF and DKIM records to add).
-2. In OpenAdmin, go to **Emails → Settings → Relay Hosts**.
+2. In OpenAdmin, go to **Emails → Settings → Relay hosts**.
 3. Fill in:
-   - **DEFAULT_RELAY_HOST** and **RELAY_HOST**: the relay's SMTP server, e.g. `smtp-relay.brevo.com`
-   - **RELAY_PORT**: `587`
-   - **RELAY_USER** / **RELAY_PASSWORD**: the SMTP credentials from the relay service
-4. Click **Save Relay**.
+   - **Default relay host** and **Relay host**: the relay's SMTP server, e.g. `smtp-relay.brevo.com`
+   - **Relay port**: `587`
+   - **Relay user** / **Relay password**: the SMTP credentials from the relay service
+4. Click **Save relay**. The settings are saved to the mail server's `mailserver.env` (as `DEFAULT_RELAY_HOST`, `RELAY_HOST`, `RELAY_PORT`, `RELAY_USER` and `RELAY_PASSWORD`).
 
 See [Email Settings - Relay Hosts](/docs/admin/emails/settings/#relay-hosts).
 

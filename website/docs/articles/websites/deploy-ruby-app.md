@@ -45,7 +45,7 @@ gem 'puma'
 gem 'rackup'
 ```
 
-Create the app in **OpenPanel → Websites → Install App → Setup Ruby Application**:
+Create the app in **OpenPanel → Websites → Install app → Set up Ruby application**:
 
 | Field | Value |
 |---|---|

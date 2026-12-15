@@ -14,7 +14,7 @@ Laravel runs like any PHP site: the domain's web server and **PHP-FPM** containe
 ## Step 1: Add the Domain and Choose a PHP Version
 
 1. Add the domain in **OpenPanel → Domains** (see [Add a new domain](/docs/panel/domains/new/)).
-2. Set a PHP version supported by your Laravel release (e.g. PHP 8.3 for Laravel 11/12) in **OpenPanel → PHP → Select PHP Version** - see [changing the PHP version per domain](/docs/articles/websites/change-php-version-per-domain/).
+2. Set a PHP version supported by your Laravel release (e.g. PHP 8.3 for Laravel 11/12) in **OpenPanel → PHP → Version per domain** - see [changing the PHP version per domain](/docs/articles/websites/change-php-version-per-domain/).
 
 ---
 
@@ -22,7 +22,7 @@ Laravel runs like any PHP site: the domain's web server and **PHP-FPM** containe
 
 ### Option A: New Laravel project
 
-1. Go to **OpenPanel → Websites → Install App → Install PHP Application**.
+1. Go to **OpenPanel → Websites → Install app → Set up PHP application**.
 2. Select the domain and leave the subfolder empty.
 3. In **Initial project**, enter `laravel/laravel`.
 4. Enable **Run composer install** and **Optimize autoloader**.
@@ -117,7 +117,7 @@ If you see `The stream or file "storage/logs/laravel.log" could not be opened`, 
 
 ## Step 6: Scheduler (`schedule:run`)
 
-Laravel's scheduler needs a cron job that runs every minute. Go to **OpenPanel → Cron Jobs → Create New**:
+Laravel's scheduler needs a cron job that runs every minute. Go to **OpenPanel → Cron jobs → Create new**:
 
 - **Container**: the domain's PHP container, e.g. `php-fpm-8.3`
 - **Schedule**: **Every Minute**

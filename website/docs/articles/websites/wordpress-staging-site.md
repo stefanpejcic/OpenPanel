@@ -11,7 +11,7 @@ A **staging site** is a private copy of your live WordPress site where you can t
 
 ## Step 1: Add a Staging Subdomain
 
-1. Go to **OpenPanel → Domains → Add Domain**.
+1. Go to **OpenPanel → Domains → Add domain**.
 2. Enter a subdomain such as `staging.example.com` and click **Add Domain**.
 
 ![New Domain form with the domain name and document root fields](/img/openpanel-screenshots/domains/new-form.png#gh-light-mode-only)

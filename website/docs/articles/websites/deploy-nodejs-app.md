@@ -33,7 +33,7 @@ Your app must listen on `0.0.0.0` (all interfaces), not `127.0.0.1`.
 
 ## Step 2: Create the Application
 
-Go to **OpenPanel → Websites → Install App → Setup Node.js Application** and fill in:
+Go to **OpenPanel → Websites → Install app → Set up Node.js application** and fill in:
 
 | Field | Express example | Next.js example |
 |---|---|---|

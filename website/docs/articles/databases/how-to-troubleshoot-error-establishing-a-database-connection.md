@@ -28,35 +28,35 @@ After saving this change the new configuration is applied and our WordPress inst
 
 ## Make sure the database service (container) is running
 
-The easiest way to make sure the database service is running is by accessing the Openpanel > MySQL/Databases page, if your databases are listed on that page that means the container is healthy and running.
+The easiest way to make sure the database service is running is by accessing the **OpenPanel > MySQL > Databases** page, if your databases are listed on that page that means the container is healthy and running.
 
 If you get a blank page or an empty table instead it means that the database container is inactive, simply accessing this page will send a trigger to start the container automatically.
 
 However if data doesn't appear on the page in a couple of minutes there's an issue with the database container.
 
-If the Docker feature is enabled for your plan you can check the database container's logs on OpenPanel > Containers/Logs , you can also stop and start the container on OpenPanel > Containers .
+If the Docker feature is enabled for your plan you can check the database container's logs on **OpenPanel > Containers > Logs**, you can also stop and start the container on **OpenPanel > Containers**.
 
 ![containers.png](/img/docs-content/imgur-GGvHfXb.png)
 
-If the Docker feature is not enabled for your plan and data doesn't appear on the Openpanel > MySQL/Databases page contact your server administrator so that they can check further.
+If the Docker feature is not enabled for your plan and data doesn't appear on the **OpenPanel > MySQL > Databases** page contact your server administrator so that they can check further.
 
 ## Make sure that the website's database user is properly assigned to the database
 
-You can reassign a user to a database at any time on OpenPanel > MySQL/Assign User to DB:
+You can reassign a user to a database at any time on **OpenPanel > MySQL > Users**, with the **Assign user** button:
 
 ![assign user to database](/img/docs-content/prsWZfTz-assignuser.png)
 
-Simply select your user and database from the dropdown menus and click the "Assign User to Database" button.
+Simply select your user and database from the dropdown menus and click the "Assign user" button.
 
 ## Try Resetting the password of your database user
 
-You can change your database user's password on OpenPanel > MySQL/Users:
+You can change your database user's password on **OpenPanel > MySQL > Users**:
 
 ![password1.png](/img/docs-content/1tQPpC9F-password1.png)
 
-Click on the "Change Password" button next to your database user, you will be taken to the password reset page.
+Click on the "Change password" button next to your database user, you will be taken to the password reset page.
 
-On this page make sure to copy the new password before clicking the "Change Password" button to confirm the change.
+On this page make sure to copy the new password before clicking the "Change password" button to confirm the change.
 
 ![password2.png](/img/docs-content/PqGkj3vM-password2.png)
 
@@ -66,11 +66,11 @@ Edit your website's configuration file using File Manager and switch the existin
 
 ## Test the connection manually
 
-In order to connect to your database from a remote location you'll first need to open the following page: OpenPanel > MySQL/Remote MySQL .
+In order to connect to your database from a remote location you'll first need to open the following page: **OpenPanel > MySQL > Remote access**.
 
 ![remotemysql.png](/img/docs-content/43vjTJg9-remotemysql.png)
 
-To enable remote database access click on the "Click to Enable" button and wait for confirmation that the remote access feature has been enabled.
+To enable remote database access click on the "Click to enable" button and wait for confirmation that the remote access feature has been enabled.
 
 Next open your database client, in our example we'll be using DBeaver for Windows.
 

@@ -62,12 +62,10 @@ Manually editing these files can break the panel or be overwritten during update
 | `/etc/openpanel/openadmin/config/forbidden_usernames.txt` | text list | Blacklisted usernames for new accounts |
 | `/etc/openpanel/openadmin/config/reseller_template.json` | JSON | Default template applied to new resellers |
 | `/etc/openpanel/openadmin/config/shortcuts.json` | JSON | UI shortcut/menu definitions |
-| `/etc/openpanel/openadmin/config/terms.md` | Markdown | Terms of Service text shown at signup |
-| `/etc/openpanel/openadmin/config/quick_start.dismissed`, `tour.skip` | flag file | Onboarding/tour dismissal flags |
+| `/etc/openpanel/openadmin/config/quick_start.dismissed`, `/etc/openpanel/openadmin/tour.skip` | flag file | Onboarding/tour dismissal flags |
 | `/etc/openpanel/openadmin/ssh_whitelist.conf` | text | SSH login IP whitelist |
 | `/etc/openpanel/openadmin/resellers/<name>.json` | JSON | Per-reseller configuration (allowed plans, etc.) |
 | `/etc/openpanel/openadmin/reseller_plans/<name>.json` | JSON | [Reseller Packages](/docs/admin/plans/reseller_packages) |
-| `/etc/openpanel/openadmin/usage_stats.json` | JSON | Usage/telemetry state |
 | `/etc/openpanel/openadmin/service/openadmin.service` | systemd unit | Installed as the `admin` systemd service |
 | `/usr/local/admin/custom.css` | CSS | Custom OpenAdmin UI override |
 | `/usr/local/admin/modules/security/csf.pl` | script | ConfigServer Firewall control script |
@@ -81,9 +79,7 @@ Manually editing these files can break the panel or be overwritten during update
 | `/etc/openpanel/docker/compose/docker-compose.yml`, `.env` | YAML/env | Main podman/docker-compose stack (mysql, redis, openpanel, caddy, bind9, ftp, phpMyAdmin, clamav) |
 | `/etc/openpanel/docker/compose/nodejs.yml`, `python.yml` | YAML | Compose overlays for Node.js/Python app hosting (`java.yml`, `ruby.yml` and `dotnet.yml` for Java, Ruby and .NET) |
 | `/etc/openpanel/docker/compose/2.0/docker-compose.yml`, `.env`, `autostart.services` | YAML/env/text | Per-account container stack template for new accounts, servers installed before 2.0.35 keep `compose/1.0` as a symlink to it |
-| `/etc/openpanel/docker/templates/docker_*.conf` | conf | Per-website nginx-vhost snippets matching the container backend |
-| `/etc/openpanel/docker/daemon/rootless.json` | JSON | Legacy rootless Docker daemon config template, not used by the Podman stack |
-| `/etc/openpanel/docker/overlay2/*.json` | JSON | Legacy `/etc/docker/daemon.json` templates per filesystem/distro, not used by the Podman stack |
+| `/etc/openpanel/docker/templates/applications.yml` | YAML | One-click Docker apps offered in the OpenPanel Auto Installer |
 | `/etc/openpanel/docker/modprobe.txt` | text | Kernel modules loaded at boot (symlinked to `/etc/modules-load.d/podman.conf`) |
 | `/etc/openpanel/docker/selinux/pasta_local.pp` | SELinux policy | Rootless podman networking policy |
 | `/root/.env` | env | Root-level docker-compose environment (e.g. `CADDY_IMAGE`) |
@@ -108,13 +104,10 @@ Manually editing these files can break the panel or be overwritten during update
 | `/etc/openpanel/nginx/nginx.conf` | conf | Default Nginx template |
 | `/etc/openpanel/nginx/user-nginx.conf` | conf | Per-user Nginx include, copied to `/home/<user>/nginx.conf` |
 | `/etc/openpanel/nginx/vhosts/openpanel_proxy.conf` | conf | Reverse-proxy vhost for the panel itself |
-| `/etc/openpanel/nginx/vhosts/1.1/docker_*.conf`, `nginx_proxy_headers.txt` | conf | Per-website nginx-vhost templates (current stack) |
-| `/etc/openpanel/nginx/vhosts/1.1/docker_*.conf` | conf | Per-website nginx-vhost templates (legacy "1.0" stack) |
+| `/etc/openpanel/nginx/vhosts/1.1/docker_*.conf`, `nginx_proxy_headers.txt` | conf | Per-website vhost templates for each webserver (nginx, apache, openresty, openlitespeed, litespeed) |
 | `/etc/openpanel/nginx/certs/cert.crt`, `cert.key` | PEM | Default/self-signed TLS cert used before a real cert is issued |
-| `/etc/openpanel/nginx/default_page.html`, `suspended_user.html`, `suspended_website.html` | HTML | Placeholder/suspension pages |
+| `/etc/openpanel/nginx/default_page.html` | HTML | Placeholder page for new websites |
 | `/etc/openpanel/nginx/cloudflare.inc` | conf | Cloudflare real-IP restore config |
-| `/etc/openpanel/nginx/options-ssl-nginx.conf` | conf | Recommended TLS options |
-| `/etc/openpanel/nginx/modsecurity/*.conf` | ModSecurity rules | WAF rules for the nginx engine |
 | `/etc/openpanel/apache/httpd.conf` | conf | Apache template, copied to `/home/<user>/httpd.conf` |
 | `/etc/openpanel/openlitespeed/httpd_config.conf` | conf | OpenLiteSpeed template, copied to `/home/<user>/openlitespeed.conf` |
 | `/etc/openpanel/openlitespeed/start.sh` | script | Container entrypoint |
@@ -124,7 +117,6 @@ Manually editing these files can break the panel or be overwritten during update
 | `/var/log/caddy/domlogs/` | dir | Per-domain access logs |
 | `/var/log/caddy/stats/` | dir | GoAccess stats data |
 | `/var/log/caddy/coraza_waf/<domain>.log` | JSON-lines | Coraza WAF access log |
-| `/etc/openpanel/goaccess/goaccess.conf` | conf | GoAccess web-log analytics config |
 | `/etc/openpanel/goaccess/GeoLite2-*.tar.gz` | MaxMind DB | GeoIP data for GoAccess |
 
 ## DNS (BIND9)
@@ -169,7 +161,6 @@ Manually editing these files can break the panel or be overwritten during update
 |---|---|---|
 | `/etc/openpanel/php/ini/<version>.ini` | php.ini | Default php.ini per PHP version (5.6–8.6), mounted into containers |
 | `/etc/openpanel/php/options.txt` | text | Default PHP option definitions shown in the panel |
-| `/etc/openpanel/php/ini.txt`, `extensions.txt` | text | Selectable php.ini directives / extensions |
 | `/etc/openpanel/php/extensions_table.json` | JSON | Table of installable PHP extensions |
 | `/etc/openpanel/openpanel/php/api_versions.json` | JSON | Cached list of available PHP versions |
 | `/etc/openpanel/php/composer/*.phar` | binary | Composer versions installed into user containers |
@@ -183,7 +174,7 @@ Manually editing these files can break the panel or be overwritten during update
 |---|---|---|
 | `/etc/my.cnf` | my.cnf (INI) | Panel's own MySQL client credentials (`[client]` section) |
 | `/etc/openpanel/mysql/host_my.cnf`, `container_my.cnf` | my.cnf | Host- and container-level MySQL client auth |
-| `/etc/openpanel/mysql/mysqld.cnf`, `user.cnf` | conf | Server/user database config |
+| `/etc/openpanel/mysql/user.cnf` | conf | Default MySQL/MariaDB server config for user containers |
 | `/etc/openpanel/mysql/keys.txt` | text | Allow-list of editable `my.cnf` keys for users |
 | `/etc/openpanel/mysql/initialize/1.1/plans.sql` | SQL | Seeds the panel database with default hosting plans |
 | `/etc/openpanel/mysql/scripts/dump.sh` | script | DB dump/backup helper mounted into containers |
@@ -220,7 +211,7 @@ Manually editing these files can break the panel or be overwritten during update
 | `/etc/sysconfig/imunify360/integration.conf` | conf | Imunify360 panel integration config |
 | `/etc/sysconfig/imunify360/malware-filters-admin-conf/ignored.txt` | text | Files ignored by malware scanning |
 | `/etc/pam.d/imunify360-deny` | PAM conf | Deny rule for blocked SSH logins |
-| `/etc/openpanel/clamav/domains.list`, `extensions.txt` | text | ClamAV scan target lists |
+| `/etc/openpanel/clamav/domains.list` | text | Domain folders watched by ClamAV real-time scanning |
 | `/etc/openpanel/wordpress/vulnerability/` | dir | Cached WordPress vulnerability database |
 | `/etc/ssh/sshd_config` | conf | SSH daemon config (port, root login) |
 | `~/.ssh/authorized_keys` | OpenSSH | Per-user SSH keys |

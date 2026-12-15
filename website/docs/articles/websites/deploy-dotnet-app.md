@@ -24,7 +24,7 @@ The .NET 8+ container images make Kestrel listen on port **8080** (`ASPNETCORE_H
 ### Upload and create the app
 
 1. Add the domain in **OpenPanel → Domains** and upload the project (the `.csproj`, `Program.cs` and the rest of the source) to the domain folder, e.g. `/var/www/html/example.com/`, with the [File Manager](/docs/panel/files/files/) or [FTP](/docs/panel/files/FTP/). Leave out `bin/` and `obj/`.
-2. Go to **OpenPanel → Websites → Install App → Set up .NET application**:
+2. Go to **OpenPanel → Websites → Install app → Set up .NET application**:
 
 | Field | Value |
 |---|---|
