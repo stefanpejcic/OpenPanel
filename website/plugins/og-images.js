@@ -329,6 +329,12 @@ SITE_PAGES.push(
             "Public code in separate repositories, public builds on GitHub Actions, Trivy scans, daily install tests on every OS and Playwright tests on every release.",
     },
     {
+        permalink: "/security/vulnerabilities/",
+        title: "Vulnerability tracking | OpenPanel",
+        description:
+            "Every day OpenPanel checks its own code, the services it runs and every container image it uses for known vulnerabilities. The results are public.",
+    },
+    {
         permalink: "/pricing/",
         title: "OpenPanel Pricing | Community free, Enterprise €14.95 per server",
         description:
@@ -545,6 +551,24 @@ async function readCache(cacheFile) {
     }
 }
 
+// Removes every .png under dir that isn't in wanted, then any folder left empty.
+// static/img/og is gitignored and holds only what this plugin draws.
+async function pruneOgDir(dir, wanted) {
+    if (!(await fs.pathExists(dir))) return 0;
+    let removed = 0;
+    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            removed += await pruneOgDir(full, wanted);
+            if ((await fs.readdir(full)).length === 0) await fs.remove(full);
+        } else if (entry.name.endsWith(".png") && !wanted.has(full)) {
+            await fs.remove(full);
+            removed++;
+        }
+    }
+    return removed;
+}
+
 function pluginOgImages(context) {
     return {
         name: "openpanel-plugin-og-images",
@@ -594,6 +618,7 @@ function pluginOgImages(context) {
             const cacheFile = path.join(context.siteDir, "node_modules", ".cache", "og-images.json");
             const cache = await readCache(cacheFile);
             const nextCache = {};
+            const wanted = new Set();
 
             for (const job of jobs) {
                 const imagePath = permalinkToOgImagePath(job.permalink);
@@ -609,12 +634,24 @@ function pluginOgImages(context) {
                         sizes.push([w, path.join(context.siteDir, "static", permalinkToOgImagePath(job.permalink, w))]);
                     }
                 }
+                for (const [, f] of sizes) wanted.add(f);
                 const present = await Promise.all(sizes.map(([, f]) => fs.pathExists(f)));
                 if (cache[imagePath] === hash && present.every(Boolean)) continue;
 
                 const svg = await renderOgSvg(job);
                 await fs.ensureDir(path.dirname(outputFile));
                 for (const [w, f] of sizes) await fs.writeFile(f, svgToPng(svg, w));
+            }
+
+            // Delete images of pages that were removed or moved, so they don't stay in the
+            // CI cache and get deployed. Only in a full build: the lean dev modes leave out
+            // docs or the blog, and their images would be deleted too.
+            const fullBuild =
+                process.env.NODE_ENV === "production" &&
+                !process.env.DISABLE_DOCS &&
+                !process.env.DISABLE_BLOG;
+            if (fullBuild) {
+                await pruneOgDir(path.join(context.siteDir, "static", "img", "og"), wanted);
             }
 
             await fs.ensureDir(path.dirname(cacheFile));
