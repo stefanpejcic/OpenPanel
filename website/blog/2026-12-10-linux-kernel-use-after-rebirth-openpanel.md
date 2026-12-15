@@ -79,7 +79,7 @@ A few things to know:
 
 ### It's temporary
 
-These settings are only needed until your server runs a fixed kernel. **OpenPanel 2.0.35 will remove the file** and put the defaults back. Make sure the fixed kernel is installed and the server rebooted by then.
+These settings are only needed until your server runs a fixed kernel. **OpenPanel 2.0.35 removes the file** and puts the defaults back, but only on a kernel built after the fix. On an older kernel the file stays and OpenAdmin asks you to install the kernel update, remove the file and reboot.
 
 ## What you should do
 

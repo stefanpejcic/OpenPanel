@@ -11,7 +11,15 @@ fi
 # Use-After-Rebirth (CVE-2026-143204, CVE-2026-143466): 2.0.34 added a temporary sysctl mitigation until the OSes shipped fixed kernels, this takes it out
 # only lines that 2.0.34 actually wrote go back, to the running kernel's defaults, then sysctl --system so values an admin set in other files still win
 UAR_CONF=/etc/sysctl.d/90-openpanel-cve-2026-143204.conf
-if [ -f "$UAR_CONF" ] && head -1 "$UAR_CONF" | grep -q '^# OpenPanel 2.0.34: CVE-2026-143204'; then
+# only on a kernel built after the fix: the build date from uname -v, Debian puts it in parentheses, Ubuntu and RHEL at the end.
+# A kernel built before 2026-12-01, or one whose date can't be read, keeps the mitigation, it still needs the new kernel and a reboot
+uar_built=$(uname -v | grep -oE '\([0-9]{4}-[0-9]{2}-[0-9]{2}\)' | tail -1 | tr -d '()')
+[ -n "$uar_built" ] || uar_built=$(uname -v | grep -oE '[A-Z][a-z]{2} +[0-9]{1,2} [0-9:]{8} [A-Z]+ [0-9]{4}$' | xargs -r -I{} date -u -d {} +%F 2>/dev/null)
+if [ -f "$UAR_CONF" ] && head -1 "$UAR_CONF" | grep -q '^# OpenPanel 2.0.34: CVE-2026-143204' && [[ -z "$uar_built" || "$uar_built" < 2026-12-01 ]]; then
+    uar_msg="The running kernel $(uname -r) (built ${uar_built:-on an unknown date}) is older than the fix for CVE-2026-143204 and CVE-2026-143466, so the temporary mitigation in $UAR_CONF stays. Install the kernel update, remove the file (rm $UAR_CONF) and reboot. More: https://openpanel.com/blog/linux-kernel-use-after-rebirth-openpanel"
+    echo "$uar_msg"
+    opencli sentinel --action=update --title="Kernel update needed for CVE-2026-143204" --message="$uar_msg" --severity=warning >/dev/null 2>&1 || true
+elif [ -f "$UAR_CONF" ] && head -1 "$UAR_CONF" | grep -q '^# OpenPanel 2.0.34: CVE-2026-143204'; then
     uar_kcfg=/boot/config-$(uname -r)
     uar_cfg() { grep -m1 "^$1=" "$uar_kcfg" 2>/dev/null | cut -d= -f2; }
     uar_lines=$(grep -E '^[a-z._]+ = ' "$UAR_CONF")
