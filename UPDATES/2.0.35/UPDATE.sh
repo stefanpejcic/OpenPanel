@@ -202,10 +202,11 @@ if podman container exists caddy 2>/dev/null && [[ "$(podman inspect --format '{
     if ! timeout 300 podman pull -q "$CADDY_IMAGE_REF" >/dev/null 2>&1; then
         echo "Could not pull $CADDY_IMAGE_REF now, caddy keeps running its current image."
     elif [ "$(podman image inspect --format '{{.Id}}' "$CADDY_IMAGE_REF" 2>/dev/null)" != "$caddy_old" ]; then
-        # the same mounts as the caddy service, so a Caddyfile the new caddy refuses is caught before anyone recreates it
+        # the same mounts as the caddy service (custom SSL certificates in /data/caddy/certificates too), so a Caddyfile the new caddy refuses is caught before anyone recreates it
         if timeout 120 podman run --rm --network none \
                 -v /etc/openpanel/caddy/Caddyfile:/etc/caddy/Caddyfile:ro \
                 -v /etc/openpanel/caddy/:/etc/openpanel/caddy:ro \
+                -v /etc/openpanel/caddy/ssl:/data/caddy/certificates:ro \
                 -v /var/log/caddy/:/var/log/caddy/ \
                 "$CADDY_IMAGE_REF" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/tmp/caddy-validate-2.0.35.log 2>&1; then
             rm -f /tmp/caddy-validate-2.0.35.log
