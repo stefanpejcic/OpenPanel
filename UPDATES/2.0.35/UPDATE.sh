@@ -88,36 +88,40 @@ if [ -f "$COMPOSE" ] && grep -q '^  clamav:' "$COMPOSE"; then
 fi
 
 # clamav had no fixed IP (network_mode: ${CLAMAV_DB_AUTOUPDATE}), so when it started before bind9 it could take 172.20.0.2 and openpanel_dns didn't start
-# it goes on openpanel_network with 172.20.0.8, which has internet for freshclam; CLAMAV_DB_AUTOUPDATE="none" stays as it is, there's no conflict without a network
+# it goes on openpanel_network with 172.20.0.8 (or the next free one), which has internet for freshclam; CLAMAV_DB_AUTOUPDATE="none" stays as it is, there's no conflict without a network
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
 clamav_mode=$(grep -m1 '^CLAMAV_DB_AUTOUPDATE=' /root/.env 2>/dev/null | cut -d= -f2 | tr -d '"'"'"' ')
 if [ -f "$COMPOSE" ] && [ "$clamav_mode" != "none" ] && grep -q '^  clamav:' "$COMPOSE" \
         && awk '/^  [^ #]/ { f = ($1 == "clamav:") } f && /^    network_mode:/ { m = 1 } f && /^    networks:/ { n = 1 } END { exit !(m && !n) }' "$COMPOSE"; then
-    # 172.20.0.8 must be free, in the compose and on the running containers
-    ip_user=""
-    grep -q 'ipv4_address: 172\.20\.0\.8[[:space:]]*$' "$COMPOSE" && ip_user="$COMPOSE"
+    # 172.20.0.8 like on new installs, or the first free address after it when an admin's own service already has it:
+    # free in the compose and on the running containers
+    used=" $(grep -oE 'ipv4_address:[[:space:]]*172\.20\.0\.[0-9]+' "$COMPOSE" | grep -oE '[0-9]+$' | tr '\n' ' ') "
     for c in $(podman ps -a --format '{{.Names}}' 2>/dev/null); do
         [ "$c" = clamav ] && continue
-        podman inspect -f '{{range .NetworkSettings.Networks}} {{.IPAddress}}{{end}} ' "$c" 2>/dev/null | grep -q ' 172\.20\.0\.8 ' && ip_user="$c"
+        used="$used$(podman inspect -f '{{range .NetworkSettings.Networks}} {{.IPAddress}}{{end}} ' "$c" 2>/dev/null | grep -oE ' 172\.20\.0\.[0-9]+' | cut -d. -f4 | tr '\n' ' ') "
     done
-    if [ -n "$ip_user" ]; then
-        echo "ClamAV: 172.20.0.8 is already used by $ip_user, clamav keeps its network_mode. Give it a free fixed IP on openpanel_network in $COMPOSE."
+    clamav_ip=""
+    for i in $(seq 8 254); do
+        [[ "$used" == *" $i "* ]] || { clamav_ip="172.20.0.$i"; break; }
+    done
+    if [ -z "$clamav_ip" ]; then
+        echo "ClamAV: no free IP on openpanel_network, clamav keeps its network_mode. Give it a free fixed IP on openpanel_network in $COMPOSE."
     else
         tmp=$(mktemp)
-        awk '
+        awk -v ip="$clamav_ip" '
             /^  [^ #]/ { f = ($1 == "clamav:") }
             f && /^    network_mode:/ {
                 print "    # fixed IP, a dynamic one could take 172.20.0.2 from bind9 if clamav starts first"
                 print "    networks:"
                 print "      openpanel_network:"
-                print "        ipv4_address: 172.20.0.8"
+                print "        ipv4_address: " ip
                 next
             }
             { print }' "$COMPOSE" > "$tmp"
         if [ -s "$tmp" ] && ! cmp -s "$tmp" "$COMPOSE"; then
             cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35-clamav-ip"
             cat "$tmp" > "$COMPOSE"
-            echo "ClamAV: fixed IP 172.20.0.8 on openpanel_network ($COMPOSE, previous copy in $COMPOSE.bak-2.0.35-clamav-ip)."
+            echo "ClamAV: fixed IP $clamav_ip on openpanel_network ($COMPOSE, previous copy in $COMPOSE.bak-2.0.35-clamav-ip)."
             if podman container exists clamav 2>/dev/null; then
                 (cd "$(dirname "$COMPOSE")" && timeout 300 podman-compose up -d --no-deps --force-recreate clamav >/dev/null 2>&1) \
                     || echo "Could not recreate clamav, run: cd /root && podman-compose up -d --no-deps --force-recreate clamav"
@@ -142,9 +146,13 @@ fi
 TPL=/etc/openpanel/docker/compose
 bump() { # file, old, new: replace one exact string if it is there
     [ -f "$1" ] && grep -qF -- "$2" "$1" || return 1
-    OLD="$2" NEW="$3" perl -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g' "$1" && echo "  $1: $2 -> $3"
+    LC_ALL=C OLD="$2" NEW="$3" perl -pi -e 's/\Q$ENV{OLD}\E/$ENV{NEW}/g' "$1" || return 1
+    # the heading only once, before the first change, so a second run prints nothing here
+    [ -n "$bumped" ] || echo "Default service versions for new accounts:"
+    bumped=1
+    echo "  $1: $2 -> $3"
 }
-echo "Default service versions for new accounts:"
+bumped=""
 for kv in POSTGRES_VERSION=17.4-alpine3.21:17.12-alpine VALKEY_VERSION=9.0-alpine:9.2-alpine \
           ELASTICSEARCH_VERSION=9.3.2:9.5.7 OPENSEARCH_VERSION=2.11.0:2.19.8 \
           REDIS_VERSION=8.6.2-alpine:8.6.9-alpine MEMCACHED_VERSION=1.6.41-alpine:1.6.46-alpine; do
@@ -171,7 +179,7 @@ COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
 recreate=()
 if [ -f "$COMPOSE" ] && grep -q '^    image: redis:8.6.2-alpine' "$COMPOSE"; then
     cp -p "$COMPOSE" "$COMPOSE.bak-2.0.35-redis"
-    perl -pi -e 's/^    image: redis:8\.6\.2-alpine\s*$/    image: redis:8.6.9-alpine\n/' "$COMPOSE"
+    LC_ALL=C perl -pi -e 's/^    image: redis:8\.6\.2-alpine\s*$/    image: redis:8.6.9-alpine\n/' "$COMPOSE"
     if timeout 300 podman pull -q docker.io/library/redis:8.6.9-alpine >/dev/null 2>&1; then
         podman container exists openpanel_redis 2>/dev/null && recreate+=(openpanel_redis)
     else
