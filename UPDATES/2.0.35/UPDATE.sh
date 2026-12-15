@@ -333,3 +333,13 @@ if podman container exists openadmin_mailserver 2>/dev/null; then
         echo "opencli has no email-server fail2ban-ignore, run opencli update --cli first, then: opencli email-server fail2ban-ignore"
     fi
 fi
+
+# 2.0.35 added 358 strings that had no translation yet, they are translated now, so the installed locales are downloaded again
+# opencli update --translations fetches every installed locale from openpanel-translations and restarts the panel so it loads them
+if [ -d /etc/openpanel/openpanel/translations ]; then
+    if opencli update --help 2>/dev/null | grep -q -- '--translations'; then
+        timeout 300 opencli update --translations || echo "Could not update translations, run: opencli update --translations"
+    else
+        echo "opencli has no update --translations, run opencli update --cli first, then: opencli update --translations"
+    fi
+fi
