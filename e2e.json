@@ -3,15 +3,15 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-12T08:41:39.125Z",
-   "duration_s": 5829,
-   "passed": 558,
-   "failed": 23,
+   "started": "2026-12-14T16:28:12.103Z",
+   "duration_s": 5673,
+   "passed": 554,
+   "failed": 25,
    "flaky": 0,
-   "skipped": 50,
+   "skipped": 52,
    "total": 631,
-   "commit": "bf46520",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/48953399794",
+   "commit": "a7d4e35",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/49334524637",
    "failed_tests": [
     {
      "file": "backups_user_exclusions.spec.ts",
@@ -27,7 +27,7 @@
     },
     {
      "file": "emails_accounts_effect.spec.ts",
-     "title": "a quota set by the admin is what IMAP reports"
+     "title": "a mailbox made in the user panel logs in over IMAP"
     },
     {
      "file": "emails_settings_effect.spec.ts",
@@ -44,6 +44,10 @@
     {
      "file": "features.spec.ts",
      "title": "enable all features"
+    },
+    {
+     "file": "features.spec.ts",
+     "title": "disable all features"
     },
     {
      "file": "misc_endpoints.spec.ts",
@@ -72,6 +76,10 @@
     {
      "file": "security_crowdsec.spec.ts",
      "title": "blocks that would hurt the server are refused"
+    },
+    {
+     "file": "settings_db_client.spec.ts",
+     "title": "the option has both clients and a tooltip"
     },
     {
      "file": "settings_db_client.spec.ts",
