@@ -5,7 +5,9 @@ import (
 	"context"
 	cryptorand "crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"os/exec"
@@ -160,6 +162,7 @@ func InvalidateEmailCache(ctx context.Context, a *appctx.App, userID int, userna
 	ImportUserEmails(ctx, username, domainSet(domains))
 	// drop the cache only after the file is rewritten, otherwise a request in between caches the old list for an hour
 	_ = a.Cache.Delete(ctx, emailsCacheKey(username))
+	_ = a.Cache.Delete(ctx, mailboxesCacheKey(username))
 }
 
 // ImportUserEmails mirrors import_user_emails(): (re)writes the per-user on-disk email cache file from `opencli email-setup email list`
@@ -785,7 +788,9 @@ func handleEmails(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if created.Address != "" {
 		created.Conn = mailConnectionForAddress(ctx, a, currentUsername, created.Address)
 	}
-	renderAccountsPage(a, w, r, currentEmailsList, domains, emailLimit, maxEmailQuota, aliases, connect, created)
+	userContext, _ := injectedData["context"].(string)
+	orphans := orphanRows(UserMailboxes(ctx, a, userID, currentUsername, userContext))
+	renderAccountsPage(a, w, r, currentEmailsList, domains, emailLimit, maxEmailQuota, aliases, connect, created, orphans)
 }
 
 // createdMailboxFromRequest reads ?created=&welcome=, ignoring addresses on domains this account doesn't own
@@ -939,13 +944,56 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 	web.FlashRedirect(a, w, r, "success", web.Tr(a, r, "Settings saved for email %(email)s", "email", email), r.URL.Path)
 }
 
+// deleteEmailsRequested is the "also delete stored emails" checkbox: delete_emails in the JSON body, the form or the query, off when it's missing,
+// so deleting an account keeps its mailbox data unless the user asks for it
+func deleteEmailsRequested(r *http.Request) bool {
+	on := func(v string) bool {
+		v = strings.ToLower(strings.TrimSpace(v))
+		return v == "1" || v == "true" || v == "on" || v == "yes"
+	}
+	if on(r.URL.Query().Get("delete_emails")) {
+		return true
+	}
+	if strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") && r.Body != nil {
+		var body struct {
+			DeleteEmails any `json:"delete_emails"`
+		}
+		if json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body) == nil {
+			switch v := body.DeleteEmails.(type) {
+			case bool:
+				return v
+			case string:
+				return on(v)
+			case float64:
+				return v == 1
+			}
+		}
+		return false
+	}
+	return on(r.PostFormValue("delete_emails"))
+}
+
+// emailDelArgs is the opencli call for one account: -y also removes the mailbox data, -n keeps it
+func emailDelArgs(email string, deleteEmails bool) []string {
+	flag := "-n"
+	if deleteEmails {
+		flag = "-y"
+	}
+	return []string{"email-setup", "email", "del", flag, email}
+}
+
 func deleteSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, email string, userID int, currentUsername string) {
 	ctx := r.Context()
 
-	out, err := exec.CommandContext(ctx, "opencli", "email-setup", "email", "del", "-y", email).CombinedOutput()
+	deleteEmails := deleteEmailsRequested(r)
+	out, err := exec.CommandContext(ctx, "opencli", emailDelArgs(email, deleteEmails)...).CombinedOutput()
 	if err == nil {
 		ipAddress := reqip.ClientIP(r)
-		_ = logger.RecordUserAction(a.Config, currentUsername, "deleted email "+email, ipAddress)
+		action := "deleted email " + email + ", kept its stored emails"
+		if deleteEmails {
+			action = "deleted email " + email + " and its stored emails"
+		}
+		_ = logger.RecordUserAction(a.Config, currentUsername, action, ipAddress)
 		InvalidateEmailCache(ctx, a, userID, currentUsername)
 		web.FlashRedirect(a, w, r, "success", web.Tr(a, r, "Email %(email)s deleted successfully.", "email", email), "/emails")
 		return

@@ -328,12 +328,17 @@ func apiEmailDetailDelete(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	out, runErr := exec.CommandContext(ctx, "opencli", "email-setup", "email", "del", "-y", email).CombinedOutput()
+	deleteEmails := deleteEmailsRequested(r)
+	out, runErr := exec.CommandContext(ctx, "opencli", emailDelArgs(email, deleteEmails)...).CombinedOutput()
 	if runErr != nil {
 		writeAPIEmailsJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to delete " + email + ": " + strings.TrimSpace(string(out))})
 		return
 	}
-	_ = logger.RecordUserAction(a.Config, currentUsername, "deleted email "+email, reqip.ClientIP(r))
+	action := "deleted email " + email + ", kept its stored emails"
+	if deleteEmails {
+		action = "deleted email " + email + " and its stored emails"
+	}
+	_ = logger.RecordUserAction(a.Config, currentUsername, action, reqip.ClientIP(r))
 	InvalidateEmailCache(ctx, a, userID, currentUsername)
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]string{"message": "Email " + email + " deleted"})
 }

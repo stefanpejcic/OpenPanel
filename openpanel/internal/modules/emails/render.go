@@ -61,6 +61,7 @@ type AccountsPageData struct {
 	Full           bool
 	Connect        AccountsConnect
 	Created        CreatedMailbox // classic's connect block, Modern uses Connect
+	Orphans        []OrphanRow
 }
 
 // AccountsConnect drives the "Connect a mail app" card, Created is the mailbox the create form just made
@@ -178,7 +179,7 @@ func emailQuotaToast(rows []EmailListRow) (id, message string) {
 	}
 }
 
-func renderAccountsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, currentEmailsList []string, domains []appctx.Domain, emailLimit int, maxEmailQuota string, aliases func() []AliasEntry, connect AccountsConnect, created CreatedMailbox) {
+func renderAccountsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, currentEmailsList []string, domains []appctx.Domain, emailLimit int, maxEmailQuota string, aliases func() []AliasEntry, connect AccountsConnect, created CreatedMailbox, orphans []OrphanRow) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Emails")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -199,7 +200,7 @@ func renderAccountsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, c
 	}
 	toastID, toastMsg := emailQuotaToast(rows)
 	layout.BulkActions = accountsBulkActions(layout.T, maxEmailQuota)
-	data := AccountsPageData{LayoutData: layout, Rows: rows, TotalCount: len(currentEmailsList), QuotaToastID: toastID, QuotaToastMsg: toastMsg, Connect: connect, Created: created}
+	data := AccountsPageData{LayoutData: layout, Rows: rows, TotalCount: len(currentEmailsList), QuotaToastID: toastID, QuotaToastMsg: toastMsg, Connect: connect, Created: created, Orphans: orphans}
 	var aliasList []AliasEntry
 	if layout.UserAllowed["email_aliases"] {
 		aliasList = aliases()

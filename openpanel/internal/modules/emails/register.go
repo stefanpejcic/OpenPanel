@@ -30,6 +30,7 @@ func RegisterAccounts(mux *http.ServeMux, a *appctx.App) {
 		web.ServeBulkDispatch(a, mux, w, r, accountsBulkActions(web.RequestTranslator(a, r), ""), accountsBulkRoute)
 	}))
 
+	mux.Handle("POST /emails/orphans/delete", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleOrphansDelete(a, w, r) }))
 	mux.Handle("GET /emails/delete", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailsDelete(a, w, r) }))
 	mux.Handle("GET /emails/delete/{address}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailsDelete(a, w, r) }))
 

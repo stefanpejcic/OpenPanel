@@ -69,7 +69,7 @@ Tick the checkbox of one or more accounts, or the checkbox in the table header t
 | **Unsuspend outgoing** | Lets them send emails again. |
 | **Change quota** | Sets the mailbox size in GB, `0` is unlimited. It can't be more than your plan allows. |
 | **Change password** | Sets the same new password on the selected accounts. |
-| **Delete** | Permanently deletes the selected accounts and all their emails. |
+| **Delete** | Deletes the selected accounts. Check **Also permanently delete all stored emails** to delete their emails too, otherwise the emails are kept. |
 
 Click an action, confirm it, and it runs on the selected accounts one after another. When it's done the page reloads with a notice listing the accounts it worked for, or which ones failed and why.
 

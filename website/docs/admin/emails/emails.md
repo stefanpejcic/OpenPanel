@@ -20,12 +20,18 @@ The table includes the following information:
   - **Change password** – set a new password for the mailbox.
   - **Set quota** – set or remove the mailbox storage quota.
   - **Restrictions** – restrict the account from sending and/or receiving mail.
-  - **Delete account** – permanently remove the mailbox.
+  - **Delete account** – remove the mailbox. The stored emails stay on the server unless **Also permanently delete all stored emails** is checked in the confirmation.
 
 ![Actions menu of an email account with Change password, Set quota, Restrictions and Delete account](/img/openadmin-screenshots/emails/emails-menu.png#gh-light-mode-only)
 ![Actions menu of an email account with Change password, Set quota, Restrictions and Delete account](/img/openadmin-screenshots/emails/emails-menu_dark.png#gh-dark-mode-only)
 
 A search box is also available to filter the list by email address.
+
+## Mailboxes without an account
+
+When an email account is deleted without its emails, the emails stay on the server and come back if the same address is created again. The page header shows how many such mailboxes there are next to the number of email accounts, for example *2 emails hosted on this server. 5 mailboxes without an account*.
+
+Click the link to open the list with each mailbox's user, size and last change. Select the mailboxes and click **Delete stored emails**, then confirm, to delete their emails permanently and free the space. Only administrators see this list, resellers don't.
 
 ## Add an email account
 
@@ -57,7 +63,7 @@ Tick the checkbox of one or more email accounts, or the checkbox in the table he
 | **Restrict receiving** | Blocks the selected accounts from receiving mail. |
 | **Allow sending** | Removes the sending restriction. |
 | **Allow receiving** | Removes the receiving restriction. |
-| **Delete** | Permanently deletes the selected accounts and their mail. |
+| **Delete** | Deletes the selected accounts. Check **Also permanently delete all stored emails** to delete their emails too, otherwise the emails are kept. |
 
 Click an action, confirm it, and it runs on the selected email accounts one after another. When it's done the page reloads with a notice listing the email accounts it worked for, or which ones failed and why.
 

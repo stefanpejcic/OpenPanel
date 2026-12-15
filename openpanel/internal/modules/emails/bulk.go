@@ -25,7 +25,8 @@ func accountsBulkActions(t i18n.Translator, maxQuota string) []web.BulkAction {
 		{Key: "quota", Label: t.Get("Change quota"), Confirm: t.Get("New mailbox size (GB) for the selected accounts:"),
 			Input: &web.BulkInput{Type: "number", Min: "0", Step: "any", Placeholder: "GB", Hint: quotaHint}},
 		{Key: "password", Label: t.Get("Change password"), Confirm: t.Get("Set this password for the selected accounts:"), Input: &web.BulkInput{Type: "password", Placeholder: t.Get("New password")}},
-		{Key: "delete", Label: t.Get("Delete"), Confirm: t.Get("Permanently delete the selected email accounts and all their emails? This cannot be undone."), Danger: true},
+		{Key: "delete", Label: t.Get("Delete"), Confirm: t.Get("Delete the selected email accounts?"), Danger: true,
+			Input: &web.BulkInput{Type: "checkbox", Default: "0", Placeholder: t.Get("Also permanently delete their stored emails")}},
 	}
 }
 
@@ -60,7 +61,7 @@ func accountsBulkRoute(action, value, email string) (*web.BulkCall, web.BulkResu
 	case "password":
 		form.Set("email_password", value)
 	case "delete":
-		return web.Call(web.BulkCall{Method: http.MethodDelete, Path: path})
+		return web.Call(web.BulkCall{Method: http.MethodDelete, Path: path, JSON: map[string]any{"delete_emails": value == "1"}})
 	default:
 		return web.Skip("Unknown bulk action.")
 	}

@@ -7,7 +7,7 @@
     <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-4 dark:border-gray-800">
         <div>
             <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Emails"}}</h1>
-            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Total emails:"}} <span class="tabular-nums font-medium text-gray-900 dark:text-gray-50">{{.TotalCount}}</span></p>
+            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Total emails:"}} <span class="tabular-nums font-medium text-gray-900 dark:text-gray-50">{{.TotalCount}}</span>{{if .Orphans}}{{template "email_orphans" .}}{{end}}</p>
         </div>
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
             {{if and .UserAllowed.email_export .TotalCount}}<a href="/emails/export" id="export_emails_csv" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60"><i class="ri-file-download-line text-base text-gray-500" aria-hidden="true"></i> {{.T.Get "Export"}}</a>{{end}}
@@ -163,8 +163,88 @@ if (window.registerShortcut) registerShortcut(['N'], {{toJSON (.T.Get "Add new e
 <script src="{{static "js/table-sort.js"}}"></script>
 
 <!-- END templates/emails/accounts.html -->
+
 {{end}}
 
 {{define "sort_header"}}
 <button type="button" data-sort-key="{{.Key}}" data-sort-type="{{.Type}}" onclick="sortTableColumn(event, this);" class="group -mx-1.5 inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded px-1.5 py-1 text-xs font-semibold text-gray-900 transition hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2">{{.Label}}<i class="ri-arrow-up-down-line text-sm leading-none text-gray-400 group-hover:text-gray-600 dark:text-gray-600 dark:group-hover:text-gray-400" aria-hidden="true"></i></button>
+{{end}}
+
+{{define "email_orphans"}}
+<span x-data="emailOrphans({{toJSON .Orphans}})" x-show="list.length">
+    <span class="px-1 text-gray-300 dark:text-gray-700" aria-hidden="true">·</span>
+    <button type="button" @click="openList()" class="font-medium text-blue-600 hover:underline hover:underline-offset-4 dark:text-blue-500"><span class="tabular-nums" x-text="list.length"></span> <span x-text="list.length === 1 ? i18n.one : i18n.many"></span></button>
+    <template x-teleport="body">
+    <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @keydown.escape.window="if (!busy) open = false">
+        <div class="flex w-full max-w-xl flex-col rounded-md border border-gray-200 bg-white text-left shadow-lg dark:border-gray-900 dark:bg-raised" style="max-height: 80vh;" role="dialog" aria-modal="true" aria-labelledby="email-orphans-title" @click.outside="if (!busy) open = false">
+            <div class="flex items-start justify-between gap-4 px-5 py-4">
+                <div>
+                    <h2 id="email-orphans-title" class="text-base font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Mailboxes without an account"}}</h2>
+                    <p class="mt-1 text-sm text-wrap text-gray-500">{{.T.Get "These email accounts were deleted but their emails were kept. Creating the same address again brings the emails back. Deleting them frees the space and can't be undone."}}</p>
+                </div>
+                <button type="button" @click="open = false" :disabled="busy" title="{{.T.Get "Close"}}" aria-label="{{.T.Get "Close"}}" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50"><i class="ri-close-line" aria-hidden="true"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto border-t border-gray-200 px-5 py-3 dark:border-gray-800">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-xs text-gray-500">
+                            <th class="w-8 py-2 text-left"><input type="checkbox" class="h-4 w-4" :checked="list.length && selected.length === list.length" @change="selected = $event.target.checked ? list.map(o => o.address) : []" aria-label="{{.T.Get "Select all"}}"></th>
+                            <th class="py-2 text-left font-semibold">{{.T.Get "Mailbox"}}</th>
+                            <th class="py-2 text-right font-semibold">{{.T.Get "Size"}}</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
+                        <template x-for="o in list" :key="o.address">
+                            <tr>
+                                <td class="py-2"><input type="checkbox" class="h-4 w-4" :value="o.address" x-model="selected" :aria-label="o.address"></td>
+                                <td class="py-2 font-medium text-gray-900 dark:text-gray-50" x-text="o.address"></td>
+                                <td class="py-2 text-right tabular-nums text-gray-600 dark:text-gray-400" x-text="o.size"></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+            <p x-show="msg" role="alert" class="px-5 pt-3 text-sm text-red-600 dark:text-red-500" x-text="msg"></p>
+            <div class="flex flex-col-reverse gap-2 border-t border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
+                <span class="text-sm text-gray-500" x-text="selected.length ? selected.length + ' ' + i18n.selected + ', ' + size(true) : i18n.total + ' ' + size(false)"></span>
+                <div class="flex flex-col-reverse gap-2 sm:flex-row">
+                    <button type="button" @click="open = false" :disabled="busy" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60">{{.T.Get "Cancel"}}</button>
+                    <button type="button" @click="remove()" :disabled="busy || !selected.length" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent px-3 py-2 text-center text-sm font-medium text-white shadow-xs bg-red-600 hover:bg-red-700 disabled:opacity-50 dark:bg-red-700 dark:hover:bg-red-600"><i class="ri-delete-bin-line" aria-hidden="true"></i> <span x-text="busy ? i18n.deleting : (armed ? i18n.confirm : i18n.del)"></span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    </template>
+</span>
+<script>
+function emailOrphans(list) {
+    const fmt = b => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; } return (i ? b.toFixed(1) : b) + ' ' + u[i]; };
+    return {
+        list: list || [], selected: [], open: false, busy: false, armed: false, msg: '',
+        i18n: {
+            one: {{toJSON (.T.Get "mailbox without an account")}}, many: {{toJSON (.T.Get "mailboxes without an account")}},
+            selected: {{toJSON (.T.Get "selected")}}, total: {{toJSON (.T.Get "Total")}},
+            del: {{toJSON (.T.Get "Delete emails")}}, confirm: {{toJSON (.T.Get "Click again to delete permanently")}}, deleting: {{toJSON (.T.Get "Deleting...")}},
+            failed: {{toJSON (.T.Get "Request failed.")}},
+        },
+        openList() { this.selected = []; this.armed = false; this.msg = ''; this.open = true; },
+        size(onlySelected) { return fmt(this.list.filter(o => !onlySelected || this.selected.includes(o.address)).reduce((n, o) => n + (o.bytes || 0), 0)); },
+        async remove() {
+            if (!this.selected.length || this.busy) return;
+            if (!this.armed) { this.armed = true; return; }
+            this.busy = true; this.msg = '';
+            try {
+                const r = await fetch('/emails/orphans/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf_token }, body: JSON.stringify({ emails: this.selected }) });
+                const d = await r.json().catch(() => ({}));
+                if (Array.isArray(d.orphans)) this.list = d.orphans;
+                if (!r.ok) this.msg = d.message || this.i18n.failed;
+                else if (typeof showToast === 'function') showToast(d.message, 'success');
+                this.selected = []; this.armed = false;
+                if (!this.list.length) this.open = false;
+            } catch (e) { this.msg = this.i18n.failed; }
+            this.busy = false;
+        },
+    };
+}
+</script>
 {{end}}
