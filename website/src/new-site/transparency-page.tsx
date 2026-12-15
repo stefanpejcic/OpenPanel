@@ -179,8 +179,8 @@ type E2eRun = {
 
 // snapshot for the first render and if GitHub can't be reached; .github/workflows/e2e-results.yml keeps the live file
 const E2E_SNAPSHOT: E2eRun[] = [
-    { panel: "openadmin", label: "Admin panel (OpenAdmin)", started: "2026-12-11T08:49:27.806Z", duration_s: 5090, passed: 560, failed: 22, flaky: 0, skipped: 49, total: 631, commit: "1e7cafe", run_url: "https://github.com/stefanpejcic/openadmin/actions/runs/48747869913" },
-    { panel: "openpanel", label: "User panel (OpenPanel)", started: "2026-12-10T15:34:43.440Z", duration_s: 3033, passed: 589, failed: 4, flaky: 0, skipped: 89, total: 682, commit: "806e00e", run_url: "https://github.com/stefanpejcic/OpenPanel/actions/runs/48581666728" },
+    { panel: "openadmin", label: "Admin panel (OpenAdmin)", started: "2026-12-14T16:28:12.103Z", duration_s: 5673, passed: 554, failed: 25, flaky: 0, skipped: 52, total: 631, commit: "a7d4e35", run_url: "https://github.com/stefanpejcic/openadmin/actions/runs/49334524637" },
+    { panel: "openpanel", label: "User panel (OpenPanel)", started: "2026-12-15T10:54:32.208Z", duration_s: 3677, passed: 580, failed: 12, flaky: 0, skipped: 90, total: 682, commit: "5707913", run_url: "https://github.com/stefanpejcic/OpenPanel/actions/runs/49523274986" },
 ];
 
 const E2E_URL = "https://raw.githubusercontent.com/stefanpejcic/OpenPanel/e2e-results/e2e.json";
