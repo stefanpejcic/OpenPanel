@@ -139,8 +139,7 @@ func accessLogPath(domain string) (string, bool) {
 	return filepath.ToSlash(p), true
 }
 
-// logDay is the ?day= value: "" for the current access.log, "previous" for access.log.1,
-// logrotate moves the log aside every night (copytruncate + delaycompress, so .1 stays plain text)
+// logDay is "" for access.log or "previous" for access.log.1, logrotate copytruncates nightly with delaycompress so .1 stays plain
 func logDay(q url.Values) string {
 	if q.Get("day") == "previous" {
 		return "previous"

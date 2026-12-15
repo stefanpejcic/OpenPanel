@@ -70,8 +70,7 @@ func volumeOf(p string) (dir, rel string, ok bool, err error) {
 	return dir, rel, true, nil
 }
 
-// open resolves p, root is nil when p is outside every volume
-// hasDotDotUnderHome catches a path like /home/alice/x/../../bob/y, cleaning it first would pick bob's home as the trusted base
+// hasDotDotUnderHome catches /home/alice/x/../../bob/y, cleaning first would trust bob's home as the base
 func hasDotDotUnderHome(p string) bool {
 	if !strings.HasPrefix(p, homeRoot) && !strings.HasPrefix(path.Clean(p), homeRoot) {
 		return false
@@ -84,6 +83,7 @@ func hasDotDotUnderHome(p string) bool {
 	return false
 }
 
+// open resolves p, root is nil when p is outside every volume
 func open(p string) (*os.Root, string, error) {
 	if hasDotDotUnderHome(p) {
 		return nil, "", &fs.PathError{Op: "open", Path: p, Err: ErrEscape}
@@ -107,8 +107,7 @@ func IsVolumePath(p string) bool {
 	return ok || err != nil
 }
 
-// do routes an op three ways: through the volume's os.Root, through the strict home resolver for a
-// path under an account home, or straight to os for everything else (system paths like /etc/openpanel).
+// do sends an op through the volume's os.Root, the strict home resolver, or plain os for system paths like /etc/openpanel
 func do(p string, inRoot func(*os.Root, string) error, inHome func(base, rel string) error, plain func() error) error {
 	root, rel, err := open(p)
 	if err != nil {
@@ -292,8 +291,7 @@ func isVolumeOrHome(p string) bool {
 	return ok
 }
 
-// renameEnd opens the parent dir of p for a renameat, going through the volume root, the strict home
-// resolver, or plain os. name is the final component. The caller closes the returned dir.
+// renameEnd opens p's parent for renameat the same three ways as do, caller closes the dir
 func renameEnd(p string) (dir *os.File, name string, err error) {
 	root, rel, err := open(p)
 	if err != nil {

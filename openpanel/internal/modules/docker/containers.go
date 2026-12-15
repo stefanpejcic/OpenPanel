@@ -538,8 +538,7 @@ func handleEditContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// GET: populate the form from the existing service definition.
-	// values live in .env behind ${SERVICE_KEY} placeholders, resolve them so saving the edit doesn't wipe them
+	// values live in .env behind ${SERVICE_KEY}, resolve them so saving doesn't wipe them
 	env := LoadEnvFile(userContext)
 	var envLines []string
 	if envRaw, ok := svc["environment"].(map[string]any); ok {
@@ -731,8 +730,7 @@ func lastLines(out string, n int) string {
 	return strings.Join(lines, "\n")
 }
 
-// keepUneditedKeys carries over service keys the edit form doesn't show, so saving the form doesn't drop them:
-// the domain labels (or delete won't know to remove the proxy) and extra_hosts (e.g. mail.example.com:169.254.1.2 so an app can reach the server's mail over TLS)
+// keepUneditedKeys keeps keys the form doesn't show, domain labels so delete removes the proxy and extra_hosts like mail.example.com:169.254.1.2
 func keepUneditedKeys(old, updated map[string]any) {
 	for _, k := range []string{"labels", "extra_hosts"} {
 		if v, ok := old[k]; ok && v != nil {

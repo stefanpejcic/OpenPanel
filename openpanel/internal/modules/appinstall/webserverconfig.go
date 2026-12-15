@@ -93,8 +93,7 @@ func editApacheConfig(userContext, domainURL, subdirectory, serviceName string, 
 	if wsUpgrade {
 		proxyPassSuffix = " upgrade=websocket"
 	}
-	// apps get the visitor's Host (not "service:port"), otherwise Django/Rails style host and CSRF origin checks fail and apps build links to the container name
-	// stripServiceProxies removes this line together with the ProxyPass right after it
+	// apps need the visitor's Host for host and CSRF checks and links, stripServiceProxies removes this with the ProxyPass after it
 	preserveHost := "\tProxyPreserveHost On\n"
 	if subdirectory != "" {
 		marker = "</VirtualHost>"

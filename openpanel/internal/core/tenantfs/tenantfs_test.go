@@ -227,8 +227,7 @@ func TestHomeRootRegularFileRoundTrips(t *testing.T) {
 	}
 }
 
-// the home-root escape: the account swaps a config file (or a dir above it) for a symlink and the
-// panel reads or writes it as root
+// the account swaps a config file or a dir above it for a symlink and the panel reads or writes it as root
 func TestHomeRootSymlinkRefused(t *testing.T) {
 	volume, _ := fakeHome(t)
 	home := homeDirOf(volume)

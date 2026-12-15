@@ -14,9 +14,7 @@
 // reload doesn't lose the sort.
 
 (function () {
-    // Converts an elapsed-time string ("7s", "23m13s", "1h2m3s") or a
-    // classic "HH:MM:SS" string into total seconds, so "duration" columns
-    // sort numerically instead of alphabetically.
+    // "7s", "23m13s", "1h2m3s" or HH:MM:SS to seconds so duration columns sort as numbers
     function parseDurationSeconds(value) {
         if (!value) return 0;
 

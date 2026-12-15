@@ -21,9 +21,7 @@ var highPerformanceKeys = []struct{ table, alter string }{
 	{"users", "ADD KEY display_name (display_name)"},
 }
 
-// allowZeroDates drops NO_ZERO_DATE and NO_ZERO_IN_DATE for this connection only: WordPress declares its datetime
-// columns DEFAULT '0000-00-00 00:00:00', and MySQL's default sql_mode rejects every ALTER on those tables with
-// "Invalid default value" (the Index WP MySQL For Speed plugin does the same before its ALTERs)
+// drop NO_ZERO_DATE for this connection only, WP's 0000-00-00 defaults make every ALTER fail with Invalid default value, Index WP MySQL For Speed does the same
 const allowZeroDates = "SET SESSION sql_mode = TRIM(BOTH ',' FROM REPLACE(REPLACE(CONCAT(',', @@SESSION.sql_mode, ','), ',NO_ZERO_DATE,', ','), ',NO_ZERO_IN_DATE,', ','))"
 
 var tablePrefixSafeRE = regexp.MustCompile(`^[A-Za-z0-9_]+$`)

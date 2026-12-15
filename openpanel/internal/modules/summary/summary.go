@@ -169,8 +169,7 @@ func Allowed(ctx context.Context, a *appctx.App, username, userContext string) (
 // ErrModuleOff is returned by Build when the Summary module is off server-wide
 var ErrModuleOff = errors.New("the Summary module is not enabled")
 
-// Build collects the account's summary for the local day that starts at day, for every account while the module is on
-// (OpenAdmin's daily summary adds them all up), visible reports whether the account may see it in the panel and by email
+// Build is the account's summary for the day starting at day, for every account while the module is on since OpenAdmin adds them up, visible says if the account may see it
 func Build(ctx context.Context, a *appctx.App, username string, day time.Time) (Summary, bool, error) {
 	if !a.ModuleEnabled("summary") {
 		return Summary{}, false, ErrModuleOff

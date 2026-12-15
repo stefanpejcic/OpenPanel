@@ -142,18 +142,11 @@
                 align: step.align || 'start',
                 showButtons: ['next', 'close'],
                 nextBtnText: isFinalStep ? tr('Finish') : tr('Next')
-                // onNextClick/onCloseClick must be omitted entirely (not set to undefined)
-                // when not overridden - driver.js spreads the original popover config over
-                // its own computed defaults, so an explicit `undefined` here would wipe out
-                // its built-in "advance"/"close" handlers and the buttons would do nothing.
-                // Leaving them unset lets driver.js fall back to its defaults, which already
-                // call destroy() on Finish/close/Escape/overlay-click - all of which trigger
-                // the top-level onDestroyed cleanup below.
+                // leave onNextClick/onCloseClick unset, not undefined, driver.js spreads our config over its defaults and undefined kills the built-in handlers
             };
 
             if (crossesToNextPage) {
-                // moving to a different page: persist progress and navigate, without
-                // destroying the current driver instance (the page unload does that for us)
+                // going to another page, save progress and navigate, the unload tears the driver down
                 popover.onNextClick = function () {
                     setState(true, nextIndexAfterPage);
                     window.location.href = normalizePath(steps[nextIndexAfterPage].path);
@@ -169,9 +162,7 @@
                 };
             }
 
-            // _tourStep keeps a reference back to our own step config (for beforeHide) -
-            // driver.js only reads `element`/`popover` off this object, so this extra key
-            // is harmless to it.
+            // _tourStep points back to our step config for beforeHide, driver.js ignores extra keys
             return { element: step.element, popover: popover, _tourStep: step };
         });
 
@@ -183,12 +174,7 @@
             smoothScroll: true,
             steps: driverSteps,
             onPopoverRender: addKeyboardHint,
-            // unlike onDeselected (which fires on every step-to-step transition, since
-            // driver.js uses it to deselect the outgoing element before highlighting the
-            // next one), onDestroyed only fires when the tour is actually torn down: Finish,
-            // the X button, Escape, or clicking the overlay. That makes it the one reliable
-            // place to clear our state - clearing it on every transition would make a page
-            // refresh mid-tour forget where the user was.
+            // onDestroyed only fires when the tour really ends, unlike onDeselected on every step, so clear state here or a refresh mid tour loses the place
             onDestroyed: function (activeElement, activeStep) {
                 setState(false);
                 markComplete();

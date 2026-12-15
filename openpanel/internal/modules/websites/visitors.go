@@ -113,9 +113,7 @@ func visitorsSeconds(r *http.Request) int {
 	return seconds
 }
 
-// handleVisitors returns the recent unique-visitor-IP count/list for a domain. The visitor
-// IPs are another tenant's data, so ownership is enforced here just as apiVisitors does -
-// without it any logged-in user could read any domain's recent visitor IPs.
+// visitor IPs are someone's data, check ownership like apiVisitors or anyone could read any domain's visitors
 func handleVisitors(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

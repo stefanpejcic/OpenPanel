@@ -117,8 +117,7 @@ func GetPHPVForDomain(ctx context.Context, a *appctx.App, userContext, domainURL
 // litespeedRelease is a release and the lowest php it publishes an lsphpXX image for
 type litespeedRelease struct{ release, minPHP string }
 
-// newest first: a php version change pins the account to <release>-lsphpXX with the first release that builds that php, so add a row when litespeed ships a new release
-// (the old 1.8.5/6.3.5 pins kept accounts on a php without security fixes); 1.9.5 has lsphp82-85 only, 1.9.3 is the newest with lsphp74-81
+// newest first, a php change pins <release>-lsphpXX to the first release that builds that php, add a row per new litespeed release or accounts stay on unpatched php, 1.9.5 has lsphp82-85, 1.9.3 is newest with 74-81
 var (
 	openLiteSpeedReleases = []litespeedRelease{{"1.9.5", "8.2"}, {"1.9.3", "7.4"}}
 	liteSpeedReleases     = []litespeedRelease{{"6.3.7", "7.4"}}
@@ -126,8 +125,7 @@ var (
 
 var litespeedTagRE = regexp.MustCompile(`^(\d+(?:\.\d+)*)-lsphp\d+$`)
 
-// litespeedTag is the image tag for php under the account's current tag: the newest known release that builds php,
-// or the account's own release when it is newer than every known one and php is in the newest release's range (a pin to a later release isn't moved back)
+// litespeedTag is the newest known release that builds php, or the account's own tag when it's newer than all known and php is in range, a later pin is never moved back
 func litespeedTag(releases []litespeedRelease, currentTag, php string) string {
 	release := releases[len(releases)-1].release
 	for _, r := range releases {

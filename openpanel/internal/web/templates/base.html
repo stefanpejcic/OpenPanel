@@ -127,13 +127,7 @@
         }
     </script>
     <script>
-        // Global store for the filemanager's button style ("classic" vs
-        // "modern") - initialized from the server-resolved value (see
-        // web.ReadFilemanagerView) so the account menu's style toggle (only
-        // shown on /files, see _footer.html) can highlight the active
-        // choice. Switching style needs a full reload since classic/modern
-        // render entirely different button partials server-side, so the
-        // setter also navigates instead of just flipping the store value.
+        // filemanager button style store seeded from web.ReadFilemanagerView so the account menu toggle on /files can mark it, switching reloads since classic and modern render different partials
         document.addEventListener('alpine:init', () => {
             Alpine.store('filemanagerView', { value: {{toJSON .FilemanagerView}} });
         });
@@ -182,16 +176,10 @@
         });
     </script>
     <script defer>
-        // The page's title as the server rendered it ("{{.Title}} - Brand"),
-        // captured before any tab-switching JS below touches document.title -
-        // every tab activation prefixes the tab's own label onto this same
-        // pristine base rather than onto whatever the title currently is, so
-        // switching tabs repeatedly doesn't pile up prefixes.
+        // the title as rendered, grabbed before tab JS changes it so tab labels prefix this base and don't pile up
         var baseTitle = document.title;
 
-        // tabLabelFor reads the tab trigger's visible label text (skipping
-        // its icon) to prefix onto the page title, e.g. "Clone example.com -
-        // OpenPanel" instead of just "example.com - OpenPanel".
+        // tabLabelFor is the tab's visible label without its icon, for titles like "Clone example.com - OpenPanel"
         function tabLabelFor(trigger) {
             var span = trigger.querySelector('span');
             var text = (span || trigger).textContent.trim();
@@ -204,25 +192,7 @@
             document.title = label + ' ' + baseTitle;
         }
 
-        // Flowbite's data-tabs-toggle/data-tabs-target tabs only react to
-        // clicks - they never look at the URL, so a "?tab=backups"-style
-        // deep link (used by /sites' Actions-column icons) left the tab
-        // BUTTON highlighted correctly (that part is Alpine's activeTab,
-        // bound separately) while the actual panel content stayed on
-        // Dashboard until the user clicked again. Two things make this
-        // fragile to time precisely (confirmed live): the tab trigger
-        // isn't reliably queryable yet at plain defer-script time (likely
-        // still mid Alpine x-data init on that subtree), and even once
-        // found, a one-shot fix gets clobbered a moment later by
-        // Flowbite's own late init resetting every panel back to its
-        // Dashboard-only default. So this polls for the elements AND
-        // keeps re-asserting the desired state for a bounded window after
-        // load, however long either of those two other systems take -
-        // BUT stops the instant the user actually clicks a tab (a real
-        // click is a stronger signal than "keep enforcing the deep link,"
-        // and without this the observer kept reverting every click made
-        // within its window right back to the deep-linked tab, making
-        // every other tab look permanently stuck/unclickable).
+        // Flowbite tabs ignore the URL, so ?tab= deep links highlighted the button but kept showing Dashboard, the trigger isn't reliably there at defer time so this retries
         (function () {
             var tab = new URLSearchParams(window.location.search).get('tab');
             if (!tab) return;
@@ -254,19 +224,7 @@
                 }
                 apply();
 
-                // Several tabs (Update/Logs/Maintenance, ...) only run
-                // their version-check/log-fetch/status-check on a real
-                // click on their own tab trigger (gated that way so they
-                // don't all fire at once on page load) - a deep link
-                // straight onto one of those tabs never produces that
-                // click, so the check silently never ran and the tab sat
-                // showing whatever the server originally rendered (e.g.
-                // Update tab's button staying in its default hidden state
-                // forever instead of the check ever running to decide).
-                // Dispatching a real click at the trigger itself (once,
-                // not on every later re-apply) satisfies every such
-                // listener uniformly, without each tab's template needing
-                // its own "did we arrive via deep link" handling.
+                // some tabs only load their checks on a real click so they don't all fire on load, a deep link never clicks so dispatch one once
                 trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 
                 tablist.addEventListener('click', function (e) {
@@ -282,12 +240,7 @@
             tryApply();
         })();
 
-        // Keep the URL's ?tab= in sync as the user clicks between tabs, so
-        // the current tab survives a reload/copy-paste/back-button the
-        // same way a deep link into a specific tab already works - every
-        // manager page's tablist follows the same data-tabs-toggle/
-        // data-tabs-target/role="tab" convention, so one delegated
-        // listener covers all of them without each page wiring its own.
+        // keep ?tab= in sync on clicks so reload and back keep the tab, all manager tablists use the same data-tabs convention so one listener covers them
         document.addEventListener('click', function (e) {
             var trigger = e.target.closest('[role="tab"][data-tabs-target]');
             if (!trigger) return;
@@ -378,9 +331,7 @@ window.fetchServiceData = async function(serviceName) {
   window.XMLHttpRequest = CustomXHR;
 })();
 
-// any form inside a #toAddActive .CrawlerStatusCard gets a spin indicator + disabled
-// submit button while it's in flight, so it's visible something's happening and the
-// user can't double-submit by clicking again
+// forms in a #toAddActive .CrawlerStatusCard get a spinner and a disabled submit while in flight so nobody double-submits
 document.addEventListener('submit', (e) => {
   if (e.defaultPrevented) return;
   const card = document.getElementById('toAddActive');

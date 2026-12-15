@@ -138,8 +138,7 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	docroot, docrootOK := resolveUnderVarWWWHTML(providedDocroot)
 	if !docrootOK {
-		// reject rather than silently pointing the domain at the shared webroot root
-		// (/var/www/html/, which would expose backups/ and wp-config copies over HTTP)
+		// refuse instead of pointing the domain at /var/www/html/ itself, it'd expose backups/ and wp-config copies
 		web.FlashRedirect(a, w, r, "error", "Invalid document root. It must be a path inside /var/www/html/.", "/domains/new")
 		return
 	}

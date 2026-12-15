@@ -215,8 +215,7 @@ func handleDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	http.Redirect(w, r, "/postgresql", http.StatusFound)
 }
 
-// handleDatabasesInfo serves the JSON payload the assign/remove/import pages' client-side <select> population fetches from
-// ComputeDatabaseAndUserNames returns the plain database/user name lists, reused by both /postgresql/info and the global entity search
+// ComputeDatabaseAndUserNames returns the database and user name lists for /postgresql/info and global search
 func ComputeDatabaseAndUserNames(ctx context.Context, userContext string) (databases, users []string, err error) {
 	userDatabaseRows, execErr := postgresmanager.Exec(ctx, userContext,
 		"SELECT datname FROM pg_database WHERE datname NOT IN ('postgres','template0','template1') ORDER BY datname", "postgres")
@@ -238,6 +237,7 @@ func ComputeDatabaseAndUserNames(ctx context.Context, userContext string) (datab
 	return databases, users, nil
 }
 
+// handleDatabasesInfo is the JSON the assign/remove/import pages fill their selects from
 func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)

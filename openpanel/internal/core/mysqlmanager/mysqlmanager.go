@@ -28,8 +28,7 @@ var (
 	poolsMu sync.Mutex
 	pools   = map[string]*sql.DB{}
 
-	// openLocks serializes pool creation per userContext instead of one global lock, so one user's mysqld
-	// socket taking up to socketWaitTimeout to appear doesn't stall every other user's queries behind it.
+	// per userContext so one user's slow mysqld socket doesn't stall everyone else's queries
 	openLocksMu sync.Mutex
 	openLocks   = map[string]*sync.Mutex{}
 )

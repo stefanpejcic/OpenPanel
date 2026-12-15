@@ -612,10 +612,7 @@ function onboardingWizard(opts) {
 
         currentWebserver: null,
 
-        // customSteps holds step definitions registered at runtime via
-        // window.OPOnboardingSteps (see init()) - keyed by step key, so
-        // deployments can bolt on their own step (e.g. Redis) from
-        // static/js/custom.js without forking this template.
+        // steps registered at runtime through window.OPOnboardingSteps by key, so custom.js can add one like Redis without forking this
         customSteps: {},
 
         // set by pickTheme before the reload, read once here since init() runs twice (Alpine and x-init)
@@ -636,10 +633,7 @@ function onboardingWizard(opts) {
             return this.stepTitles[step] || step;
         },
 
-        // mountCustomStep re-renders the active custom step's host div
-        // whenever the current step changes (x-effect on the wizard root
-        // tracks stepIndex/stepList reactively, so this needs no manual
-        // wiring from moveNext()/skip()/the tab clicks).
+        // mountCustomStep re-renders the active custom step when the step changes, x-effect tracks stepIndex so nothing else has to call it
         mountCustomStep() {
             const step = this.currentStep();
             const def = this.customSteps[step];
@@ -651,9 +645,7 @@ function onboardingWizard(opts) {
             });
         },
 
-        // soloSecurityOption returns the one available security option
-        // (waf/twofa/passkeys) when exactly one is allowed, so its detail
-        // view can show directly without a choice screen nobody needs.
+        // soloSecurityOption is the only allowed option of waf/twofa/passkeys, so its detail shows without a choice screen
         soloSecurityOption() {
             const avail = [];
             if (this.opts.waf) avail.push('waf');
@@ -663,18 +655,11 @@ function onboardingWizard(opts) {
             return avail.length === 1 ? avail[0] : null;
         },
 
-        // phpDescription is derived from the version_status the server
-        // already computes for /php/domains (level + is_latest), not
-        // hardcoded per PHP version - so it never needs updating as new
-        // versions ship or older ones age out of support.
+        // phpDescription comes from the version_status /php/domains computes, so it never needs updating per release
         phpDescription(v) {
             const info = this.phpVersionStatus[v];
             if (!info) return '';
-            // The "good"/"secure"/"unsupported" level alone doesn't cleanly
-            // separate "Supported" from "Security-Fixes Only" (both come
-            // back as "secure"), so match on the label text itself, which
-            // is the actual distinguishing signal the remote PHP-versions
-            // API provides - most-specific check first.
+            // level alone doesn't split Supported from Security-Fixes Only, both are secure, so match the label text, most specific first
             const label = (info.label || '').toLowerCase();
             // "Unsupported" contains "supported", so end of life has to be checked first
             if (info.level === 'unsupported' || label.indexOf('unsupported') !== -1) {
@@ -703,13 +688,7 @@ function onboardingWizard(opts) {
             if (this.opts.backups) s.push('backups');
             if (this.opts.waf || this.opts.ipBlocker || this.opts.twofa || this.opts.passkeys) s.push('security');
 
-            // Runtime-registered steps (window.OPOnboardingSteps) - pushed
-            // by custom.js before this script runs, since custom.js loads
-            // as a plain (non-deferred) <script> near the end of <body>
-            // while Alpine's own init only fires later, once the whole
-            // page has finished parsing. Each entry needs a unique `key`
-            // and a `render(host, wizard)` function; `title`, `enabled(opts)`
-            // and async `init(wizard)`/`submit(wizard)` are optional.
+            // steps custom.js pushed before Alpine init, each needs key and render(host, wizard), title, enabled(opts), init and submit are optional
             (window.OPOnboardingSteps || []).forEach((def) => {
                 if (!def || !def.key || typeof def.render !== 'function') return;
                 if (typeof def.enabled === 'function' ? !def.enabled(this.opts) : def.enabled === false) return;
@@ -800,12 +779,7 @@ function onboardingWizard(opts) {
             return '{{.T.Get "Step"}} ' + (this.stepIndex + 1) + ' ' + '{{.T.Get "of"}}' + ' ' + this.stepList.length;
         },
 
-        // formPost/getJSON talk to this same session's own page handlers
-        // (not the Bearer-token-gated /api/* routes, which a logged-in
-        // browser session can't call) - each one honours ?output=json for
-        // a JSON response instead of its normal flash+redirect, and reads
-        // its body the same way its <form> counterpart would
-        // (application/x-www-form-urlencoded), not a JSON body.
+        // formPost/getJSON use this session's page handlers with ?output=json, the /api routes need a Bearer token, bodies are urlencoded like the forms
         async formPost(url, params) {
             const resp = await fetch(url, {
                 method: 'POST',
@@ -838,8 +812,7 @@ function onboardingWizard(opts) {
             this.backupTestResult = null;
         },
 
-        // advance() runs the current step's action, then moves on only if
-        // it succeeds - each step function returns true/false.
+        // advance() runs the step's action and moves on only when it returns true
         async advance() {
             this.error = '';
             this.loading = true;
@@ -996,14 +969,7 @@ function onboardingWizard(opts) {
             }
         },
 
-        // submitSecurity dispatches to whichever option is active. A
-        // choice reached via the choice screen (securityChoice explicitly
-        // set, meaning more than one option was available) bounces back to
-        // that choice screen on success instead of advancing, so the user
-        // can also configure the others - only Continue from the bare
-        // choice screen itself (nothing newly picked) moves on to the next
-        // step. A solo option (the only one available, no choice screen to
-        // return to) advances immediately like every other step.
+        // submitSecurity runs the active option, from the choice screen it goes back there to set up others, Continue on the bare choice screen or a solo option moves on
         async submitSecurity() {
             const cameFromChoice = !!this.securityChoice;
             const choice = this.securityChoice || this.soloSecurityOption();

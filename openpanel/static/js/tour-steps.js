@@ -370,8 +370,7 @@ window.TOUR_STEPS = [
 ];
 
 (function () {
-    // Redis, Valkey, Memcached, Varnish, OpenSearch and ElasticSearch all share the
-    // same cache/service.html template, so the same step set applies to every path.
+    // Redis, Valkey, Memcached, Varnish, OpenSearch and ElasticSearch share cache/service.html so one step set covers all
     var cachePaths = ['/cache/redis', '/cache/valkey', '/cache/memcached', '/cache/varnish', '/cache/opensearch', '/cache/elasticsearch'];
     cachePaths.forEach(function (path) {
         window.TOUR_STEPS.push(

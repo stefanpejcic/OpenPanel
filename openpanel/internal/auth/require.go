@@ -21,8 +21,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 )
 
-// isoLayout is the timestamp format for "created_at"/"last_active" in the Redis session hash - must match what internal/modules/account/login.go writes
-// Always write these in UTC: time.Parse reads a zone-less string as UTC, so local time made sessions look hours old on hosts west of UTC (CST -6h > 5h max lifetime = instant logout)
+// same format account/login.go writes for created_at/last_active, always UTC since time.Parse reads zone-less as UTC and local time logged people out west of UTC
 const isoLayout = "2006-01-02T15:04:05.999999"
 
 // RequireLogin is middleware that enforces an authenticated session (existence, max lifetime, IP binding, 2FA, demo-mode writes) and gates access by feature - granted if the caller has any one of featureNames, so a route shared by two modules passes both

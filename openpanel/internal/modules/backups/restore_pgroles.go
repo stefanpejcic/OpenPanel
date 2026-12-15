@@ -46,8 +46,7 @@ const (
 	pgDollar
 )
 
-// pgRoleFilter passes a pg_dump through minus the owner and privilege statements for roles this server doesn't have, a dump moved from another server would otherwise stop at the first of them
-// it follows strings, dollar quotes, comments and COPY data so only real statements are ever dropped
+// pgRoleFilter drops owner and grant statements for roles we don't have so a dump from another server doesn't stop on them, tracks strings, dollar quotes, comments and COPY data
 type pgRoleFilter struct {
 	src     *bufio.Reader
 	has     func(role string) bool

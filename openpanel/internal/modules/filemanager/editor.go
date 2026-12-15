@@ -24,11 +24,7 @@ import (
 
 var allowedEditors = map[string]bool{"monaco": true, "ace": true, "codemirror": true, "text": true}
 
-// serveImageInline serves an image file for viewing in the browser. SVG is the exception:
-// it is an XML document that can carry <script>, and served inline from the panel's own
-// origin that script runs with the viewer's panel session. A tenant can drop an SVG into
-// its own webroot (upload form, cloned repo, extracted archive), so SVG is sent as a
-// sandboxed, non-sniffed attachment instead of rendered inline.
+// SVG can carry <script> that'd run with the viewer's panel session, and tenants control their webroot, so SVG goes out as a sandboxed attachment
 func serveImageInline(w http.ResponseWriter, r *http.Request, name string, modTime time.Time, content io.ReadSeeker, mimeType string) {
 	if strings.Contains(mimeType, "svg") {
 		w.Header().Set("Content-Disposition", "attachment; filename="+strconv.Quote(name))

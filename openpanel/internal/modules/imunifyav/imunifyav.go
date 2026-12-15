@@ -41,8 +41,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("/imav/", requireLogin(proxy.ServeHTTP))
 }
 
-// timestamps are floats while a scan runs and ints after, so they all decode as float64
-// userStatus is the user's row from malware user list, user is the system user which is the panel user's context
+// timestamps are floats while a scan runs and ints after so all decode as float64, user is the system user which is the panel user's context
 type userStatus struct {
 	Infected   int      `json:"infected"`
 	InfectedDB int      `json:"infected_db"`
@@ -132,8 +131,7 @@ var fetchScans = func(userContext string) ([]scan, error) {
 	return mine, nil
 }
 
-// queueScan puts the user's home on imunify's on-demand queue, the same scan OpenAdmin starts per user
-// scanAllowed is imunify's "users can start scans" setting, the root socket doesn't check it for us
+// scanAllowed is imunify's users-can-start-scans setting, the root socket doesn't check it for us
 var scanAllowed = func() (bool, error) {
 	data, err := call([]string{"config", "show"}, map[string]any{})
 	if err != nil {
@@ -150,6 +148,7 @@ var scanAllowed = func() (bool, error) {
 	return cfg.Permissions.AllowMalwareScan, nil
 }
 
+// queueScan puts the user's home on imunify's on-demand queue, the same scan OpenAdmin starts per user
 var queueScan = func(userContext string) error {
 	_, err := call([]string{"malware", "on-demand", "queue", "put"}, map[string]any{"paths": []string{home(userContext)}})
 	return err

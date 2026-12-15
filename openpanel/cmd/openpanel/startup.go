@@ -165,8 +165,7 @@ func flushRedisCache(c *cache.Cache) {
 // caddySSLDir is where Caddy keeps certificates, a var so tests can point it elsewhere
 var caddySSLDir = "/etc/openpanel/caddy/ssl"
 
-// certCandidates lists the cert/key pairs for domain in lookup order: a custom cert (OpenAdmin's SSL page and
-// `opencli domains-ssl custom` write fullchain.pem/key.pem, older guides <domain>.crt/.key) wins over Let's Encrypt
+// certCandidates lists cert/key pairs for domain in lookup order, custom fullchain.pem/key.pem or older <domain>.crt/.key wins over Let's Encrypt
 func certCandidates(domain string) [][2]string {
 	custom := filepath.Join(caddySSLDir, "custom", domain)
 	le := filepath.Join(caddySSLDir, "acme-v02.api.letsencrypt.org-directory", domain)

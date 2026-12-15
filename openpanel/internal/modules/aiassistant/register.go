@@ -248,9 +248,7 @@ func cleanMessages(in []message) ([]message, error) {
 	return out, nil
 }
 
-// withDocs puts each question's documentation excerpts in front of it. Earlier questions get the same excerpts again
-// (the search is deterministic), so the conversation stays the prefix the provider already processed and its prompt
-// cache is reused, and an excerpt already sent earlier in the chat isn't repeated.
+// each question gets its doc excerpts in front again, the search is deterministic so the chat stays the cached prefix, excerpts already sent aren't repeated
 const followUpChunks = 2
 
 func withDocs(msgs []message, idx *docIndex, budget int, pagePath, pageTitle string) []turnMsg {

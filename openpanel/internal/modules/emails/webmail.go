@@ -303,8 +303,7 @@ func createWebmailToken(ctx context.Context, email string) (string, error) {
 	}
 	tokenFile := "/tmp/wmt_" + token
 
-	// autologin.php only reads the file, so tokens nobody used are swept here
-	// the payload holds the dovecot master password, so it goes in on stdin instead of the command line where ps would show it
+	// sweep unused tokens since autologin.php only reads, the payload holds the master password so it goes on stdin where ps can't see it
 	script := "find /tmp -maxdepth 1 -name 'wmt_*' -mmin +2 -delete 2>/dev/null; umask 077 && cat > \"$1\" && chown www-data:www-data \"$1\""
 	c := exec.CommandContext(ctx, "podman", "exec", "-i", roundcubeContainerName, "sh", "-c", script, "sh", tokenFile)
 	c.Stdin = bytes.NewReader(payloadBytes)

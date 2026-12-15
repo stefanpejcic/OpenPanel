@@ -64,11 +64,7 @@
     pendingSites: [],
     excludedCount: 0,
     bulkEligibleTypes(action) {
-        // Mirrors the backend's cmsUpdateTypes/cmsBackupTypes in
-        // internal/modules/websites/bulk.go - kept here too so ineligible
-        // sites (e.g. Ruby/SofaWiki for Update) are excluded before the
-        // request is even sent, instead of coming back as a per-item
-        // not-supported result every time.
+        // same as cmsUpdateTypes/cmsBackupTypes in websites/bulk.go, so unsupported sites are left out before the request instead of failing per item
         if (action === 'update') return ['wordpress', 'drupal', 'nextcloud', 'matomo', 'moodle', 'mediawiki', 'flarum', 'dokuwiki', 'ojs'];
         if (action === 'backup') return ['wordpress', 'joomla', 'opencart', 'nextcloud', 'prestashop', 'drupal', 'matomo', 'moodle', 'mediawiki', 'flarum', 'sofawiki', 'dokuwiki', 'phpbb', 'tinyphotogallery', 'tinyfilemanager', 'ojs'];
         return null; // detach/delete: no type restriction
@@ -103,10 +99,7 @@
         })
             .then(response => response.json())
             .then(() => {
-                // The server already recorded a dismissible flash notice
-                // summarizing the per-site results - it renders after
-                // reload and stays on screen until the user closes it,
-                // instead of a toast that fades before they can read it.
+                // the server already saved a dismissible flash with the results, it shows after reload and stays until closed
                 window.location.reload();
             })
             .catch(error => {
@@ -509,11 +502,7 @@ document.addEventListener("DOMContentLoaded", function () {
             btn.disabled = true;
             btn.innerHTML = '<svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg>';
 
-            // WordPress's autologin lives at /wp-cli/login (no docroot
-            // needed - wp-cli itself resolves the site from wp-config.php
-            // it finds via the domain). Every other CMS module's own
-            // /<type>/login needs domain+docroot, same as each manager
-            // page's own "Login as admin" button already sends.
+            // WordPress autologin is /wp-cli/login and finds the site itself, other CMSes' /<type>/login need domain and docroot like their Login as admin button
             const url = siteType === "wordpress"
                 ? `/wp-cli/login?domain=${encodeURIComponent(siteName)}`
                 : `/${siteType}/login?domain=${encodeURIComponent(siteName)}&docroot=${encodeURIComponent(docroot)}`;
@@ -694,11 +683,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return 0;
         }
 
-        // Sorts within each type-group block (bounded by [data-group-header]
-        // rows) rather than the whole table, so column sorting doesn't
-        // destroy the existing group-by-CMS-type layout - unlike /mysql's
-        // flat table, this table is grouped, so the shared table-sort.js
-        // (which sorts the whole tbody as one list) isn't reused here.
+        // can't reuse table-sort.js since it sorts the whole tbody and this table is grouped by type
         window.sortSitesTable = function(event, link) {
             event.preventDefault();
             const key = link.dataset.sortKey;
@@ -707,17 +692,7 @@ document.addEventListener("DOMContentLoaded", function () {
             const table = document.getElementById('sites-table');
             const tbody = table.tBodies[0];
 
-            // Sorting flattens the type-grouping (same flat-list behavior
-            // as /mysql) instead of sorting within each group - most
-            // groups here only have one site, so a per-group sort was a
-            // silent no-op for almost every row. Each type's header row
-            // isn't hidden - it's kept in the DOM and re-inserted directly
-            // above the first row of its type as encountered in the new
-            // sort order, so a manual style.display toggle never fights
-            // Alpine's own x-show reactivity on that same element (that
-            // fight was the earlier bug: after a sort, typing in the
-            // search box made Alpine reassert x-show and pop every header
-            // back to its stale original position at the top).
+            // sorting flattens the groups like /mysql, header rows stay in the DOM and move above their type's first row so we don't fight Alpine's x-show on them
             const headersByType = {};
             tbody.querySelectorAll('[data-group-header]').forEach(header => {
                 headersByType[header.dataset.groupType] = header;

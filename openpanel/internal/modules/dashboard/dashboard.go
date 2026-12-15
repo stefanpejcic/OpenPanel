@@ -48,10 +48,10 @@ var dashboardPage = web.MustLoadPage(
 	"dashboard/onboarding.html",
 )
 
-// Register wires the dashboard routes onto mux. "dashboard" is always in EnabledModules (mainModules forces it), so this registers unconditionally like the always-on account routes, not through the enabled_modules dispatch table.
-// dashboardAppKeys is read once at startup, openadmin flags a restart after the setting changes
+// read once at startup, openadmin flags a restart after the setting changes
 var dashboardAppKeys []string
 
+// Register always runs since mainModules forces dashboard on, not through the enabled_modules table
 func Register(mux *http.ServeMux, a *appctx.App) {
 	dashboardAppKeys = parseAppKeys(a.Config.Get("applications_dashboard_items", ""))
 	mux.Handle("/json/resource_usage", auth.RequireLogin(a, "usage")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

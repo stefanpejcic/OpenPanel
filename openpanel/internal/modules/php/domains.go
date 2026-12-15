@@ -82,10 +82,10 @@ func versionPicks(ctx context.Context, installed []string) []PHPVersionPick {
 	return picks
 }
 
-// handlePHPDomains renders the per-domain PHP version table and handles the version-switch POST from it
-// DomainSwitchHooks run after a domain moved to another PHP version, crons uses it to move that domain's jobs to the new php-fpm container
+// DomainSwitchHooks run after a domain changes PHP version, crons uses it to move that domain's jobs to the new php-fpm container
 var DomainSwitchHooks []func(ctx context.Context, userContext, domain, docroot, from, to string)
 
+// handlePHPDomains renders the per-domain PHP table and handles its version switch POST
 func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

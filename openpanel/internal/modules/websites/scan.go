@@ -17,9 +17,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// this file adds a universal "scan for existing installations" + "detach" feature covering every CMS type this panel can install, living in the websites package (which already owns /sites) rather than as per-CMS routes since scan/detach just need filesystem detection + a DB row
-// mirrors wordpress/manage.go's handleScanWordPress/handleDetachWordPress pattern as a parallel, more general implementation (that file stays as-is for the WP-only /wordpress list page) - unlike WordPress's wp-cli-mediated version this also needs a DB-host repair+connectivity-check step, since a config file found on disk may have its DB host set to 'localhost'/'127.0.0.1', so each detector rewrites it to localhost (unix socket) or the mysql/mariadb container name, whichever the user's PHP can reach and verifies connectivity via information_schema before importing
-// every extractX/getXVersion helper below duplicates the equivalent function elsewhere in websites.go (or is freshly written) rather than calling into the joomla/opencart/etc packages, since those packages don't import websites and vice versa, to avoid import cycles
+// scan for existing installs and detach for every CMS type, lives here since it's just file detection plus a DB row, a general version of wordpress's scan/detach
 
 var scanSkipDirs = map[string]bool{"node_modules": true, ".git": true, "backups": true, "cache": true, "tmp": true, "var": true, "storage": true, "data": true}
 

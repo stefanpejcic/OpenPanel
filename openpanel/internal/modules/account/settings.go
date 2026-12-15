@@ -24,8 +24,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// validContactEmail reports whether s is a usable single email address. The contact email is where
-// password-reset links go, so an empty or malformed value must be rejected rather than stored.
+// the contact email gets password reset links, so empty or malformed is refused
 func validContactEmail(s string) bool {
 	addr, err := mail.ParseAddress(s)
 	return err == nil && addr.Address == s

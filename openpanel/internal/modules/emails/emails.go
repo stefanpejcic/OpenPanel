@@ -40,9 +40,7 @@ func isValidEmail(s string) bool {
 	if !emailRegex.MatchString(s) {
 		return false
 	}
-	// the regex permits a local part of "." or "..", which resolveSievePath joins into a mail path
-	// (".."@owned.tld -> <baseMailPath>/home/.dovecot.sieve, escaping the mailbox dir). Reject the
-	// leading/trailing/consecutive dots that allow it; such local parts are invalid anyway.
+	// the regex allows "." or ".." as local part, which resolveSievePath turns into a path outside the mailbox, refuse leading, trailing and double dots
 	local, _, _ := strings.Cut(s, "@")
 	if strings.HasPrefix(local, ".") || strings.HasSuffix(local, ".") || strings.Contains(local, "..") {
 		return false
@@ -944,8 +942,7 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 	web.FlashRedirect(a, w, r, "success", web.Tr(a, r, "Settings saved for email %(email)s", "email", email), r.URL.Path)
 }
 
-// deleteEmailsRequested is the "also delete stored emails" checkbox: delete_emails in the JSON body, the form or the query, off when it's missing,
-// so deleting an account keeps its mailbox data unless the user asks for it
+// delete_emails from JSON, form or query, off when missing so stored mail is kept unless asked
 func deleteEmailsRequested(r *http.Request) bool {
 	on := func(v string) bool {
 		v = strings.ToLower(strings.TrimSpace(v))

@@ -41,9 +41,7 @@ const (
 
 var nodeMajorRE = regexp.MustCompile(`(\d{2})`)
 
-// buildOnce runs build only when the checked-out commit differs from the last one that built, so a restart without new
-// commits starts in seconds; no $ or quotes since it lands inside sh -c "..." in compose and in .env, and a repo without
-// git (or a failed rev-parse) simply builds every time like before
+// buildOnce only builds when the commit changed so restarts are quick, no $ or quotes since it lands in sh -c in compose and .env, without git it builds every time
 func buildOnce(build string) string {
 	return "((git rev-parse HEAD 2>/dev/null > .git/op-head && cmp -s .git/op-head .git/op-built) || (" + build +
 		" && (cp .git/op-head .git/op-built 2>/dev/null || true)))"

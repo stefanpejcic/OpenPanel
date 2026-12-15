@@ -46,11 +46,7 @@
                                 // read from a data attribute, interpolating the path into x-data made any URL with a quote run as JS
                                 const currentPath = document.querySelector('[data-nav-path]')?.dataset.navPath || window.location.pathname;
                                 return {
-                                    // True when the visible section item's own link IS the
-                                    // current page (e.g. on /sites itself, not a sub-page
-                                    // like /website?domain=...) - the page's own .Title
-                                    // breadcrumb leaf is suppressed in that case so the bar
-                                    // doesn't show the same page twice ("Sites" then "Websites").
+                                    // true when the section item's link is this page, then the .Title leaf is hidden so it doesn't show Sites then Websites
                                     isSectionRoot() {
                                         return this.items.some(i => i.show && i.href === currentPath);
                                     },

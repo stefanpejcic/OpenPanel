@@ -175,8 +175,7 @@ func apiWAFDomainRules(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusBadRequest, "removed_rules must contain only numeric IDs")
 			return
 		}
-		// mirror disableRuleForDomain: refuse the CRS anomaly-scoring rules, otherwise the WAF
-		// still shows enabled while blocking is off for the whole domain.
+		// refuse the CRS scoring rules like disableRuleForDomain, or blocking is off while the WAF still shows on
 		if isScoringRule(ruleID) {
 			writeJSONError(w, http.StatusBadRequest, errScoringRule.Error())
 			return

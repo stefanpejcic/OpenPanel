@@ -38,8 +38,7 @@
 
 <script>
 function searchComponent() {
-    // entity search (databases, domains, emails, ftp, containers, services, crons) is Enterprise-only,
-    // and further limited to modules this user actually has access to
+    // entity search is Enterprise only and limited to modules this user has
     const isEnterprise = {{if .IsEnterprise}}true{{else}}false{{end}};
     const entityTypes = [];
     {{if .IsEnterprise}}
@@ -119,11 +118,7 @@ function searchComponent() {
 
             this.debounceTimer = setTimeout(() => this.performSearch(searchLower), 250);
         },
-        // Renders each search type as soon as it resolves, instead of waiting on every
-        // request (Promise.all) before showing anything. Enterprise entity lookups
-        // (databases, domains, emails, etc.) can be slow, so they're fired independently
-        // and merged in as they land. Features/pages are local + fast, so they resolve
-        // first anyway, but are also kept in their own bucket to always render on top.
+        // render each search type as it resolves instead of Promise.all, entity lookups can be slow, features/pages are local and always on top
         renderDropdown() {
             this.dropdownItems = [...this.moduleItems, ...this.entityItems];
         },
@@ -186,10 +181,7 @@ function searchComponent() {
                 }).catch(() => {});
             }
 
-            // ENTERPRISE ENTITIES (databases, users, domains, emails, ftp, containers,
-            // services, crons) — each type is fetched independently and merged into the
-            // results the moment it resolves, so a slow lookup no longer blocks the ones
-            // that already came back.
+            // enterprise entities, each fetched on its own and merged in as it lands so a slow one doesn't block the rest
             entityTypes.forEach(et => {
                 fetch('/json/search/' + et.type)
                     .then(r => r.ok ? r.json() : [])

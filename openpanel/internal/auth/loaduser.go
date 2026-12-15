@@ -146,8 +146,7 @@ func enforceAccessDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	case a.ForcePort != "":
 		portSuffix = ":" + a.ForcePort
 	case isNumericPort(requestedPort):
-		// only a real numeric port: net.SplitHostPort("x:@evil") yields port "@evil", which would make
-		// the redirect target "scheme://desiredDomain:@evil/..." - userinfo desiredDomain on host evil
+		// numeric ports only, SplitHostPort("x:@evil") gives port "@evil" and the redirect would go to host evil
 		portSuffix = ":" + requestedPort
 	}
 
@@ -157,9 +156,7 @@ func enforceAccessDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	return true
 }
 
-// isNumericPort reports whether s is a decimal TCP port in 1..65535. net.SplitHostPort accepts a
-// non-numeric "port" (e.g. the "@evil.example" from a "host:@evil.example" Host header), so a port
-// taken from the request is only trusted when it passes this.
+// isNumericPort is a decimal port 1..65535, SplitHostPort happily returns "@evil.example" as a port from a crafted Host
 func isNumericPort(s string) bool {
 	if s == "" || len(s) > 5 {
 		return false

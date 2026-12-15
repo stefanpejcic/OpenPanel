@@ -395,7 +395,6 @@ window.wpMaintPage = function () {
         const dark = f.style === 'dark';
         const fields = JSON.stringify({ heading: f.heading, message: f.message, back: f.back, style: f.style }).replace(/\?>/g, '?\\u003e');
         return `<?php
-// made in the OpenPanel maintenance editor: ${fields}
 // shown while maintenance mode is on, 503 tells search engines to come back later
 http_response_code(503);
 header('Retry-After: 3600');

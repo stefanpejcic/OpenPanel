@@ -33,9 +33,7 @@ func isValidRole(role string) bool {
 	return false
 }
 
-// mongoContainerStatusDetail builds the explanatory text shown in the databases table's
-// empty-state row while the service isn't running/healthy - mirrors postgresContainerStatusDetail
-// so both templates give the same guidance, returns "" for the running+healthy case
+// empty-state text while mongo isn't up and healthy, same wording as postgresContainerStatusDetail, "" when fine
 func mongoContainerStatusDetail(containerState, healthStatus string) string {
 	switch containerState {
 	case "not_found":

@@ -22,10 +22,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// go-git is used only here (the git module shells out to the real git binary instead), so it is
-// safe to pin its HTTP(S) transport process-wide to safenet: that dials only public addresses and
-// re-checks the IP on every connection, so a user-supplied repo URL can't reach an internal
-// service via a redirect or DNS rebinding between the pre-check and the clone's own lookup.
+// only go-git uses this transport so pin it to safenet process-wide, it dials public IPs only and rechecks per connection, no SSRF via redirect or DNS rebinding
 func init() {
 	safe := githttp.NewClient(&http.Client{
 		Transport: safenet.Transport(false),
@@ -88,9 +85,7 @@ func detectStartupFile(ctx context.Context, gitURL string, appType string) (stri
 	return "/var/www/html/" + file, nil
 }
 
-// resolvePublicGitHost rejects a clone URL whose host resolves to a private, loopback, link-local, CGNAT
-// or otherwise non-public address, so a user-supplied repo URL can't make the panel (running as root)
-// clone from an internal service or the cloud metadata endpoint (SSRF).
+// resolvePublicGitHost refuses repo hosts on private, loopback, link-local or CGNAT addresses, we clone as root so no SSRF to internal services or metadata
 func resolvePublicGitHost(rawURL string) error {
 	parsed, err := url.Parse(rawURL)
 	if err != nil {

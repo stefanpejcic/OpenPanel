@@ -101,8 +101,7 @@ var alwaysOn = []Registrar{
 	websites.RegisterSitesAPI,         // gated internally via apiregistry.Handle
 }
 
-// configured maps openpanel.config's enabled_modules entries to their Go package's Register function - every module that exists at all is already compiled in, so this is just a name-to-function lookup.
-// Only modules that have been ported so far appear here - a name present in enabled_modules but missing from this map is silently skipped, the expected state during an incremental port, not a broken install.
+// enabled_modules name to Register func, every module is compiled in, a name missing here is skipped quietly while the port is incomplete
 var configured = map[string]Registrar{
 	// mysql and the rest land here as their phases are ported.
 	"docker": func(mux *http.ServeMux, a *appctx.App) {

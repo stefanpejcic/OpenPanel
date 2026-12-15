@@ -212,8 +212,7 @@ func TestPerRequestStripLeavesOtherServiceAlone(t *testing.T) {
 }
 
 func TestStripApachePreserveHost(t *testing.T) {
-	// what editApacheConfig inserts for a root install, ProxyPreserveHost goes with the app's ProxyPass
-	// the insert goes right before the marker text, so its first line keeps the marker's indent
+	// what editApacheConfig adds for a root install, inserted right before the marker so the first line keeps its indent
 	in := "<VirtualHost *:80>\n    \tProxyPreserveHost On\n\tProxyPass / http://kuma:3001/ upgrade=websocket\n\tProxyPassReverse / http://kuma:3001/\nDirectoryIndex index.php index.html default_page.html\n</VirtualHost>\n"
 	got, changed := stripServiceProxies(in, "kuma")
 	if !changed || strings.Contains(got, "ProxyPreserveHost") || strings.Contains(got, "kuma") {

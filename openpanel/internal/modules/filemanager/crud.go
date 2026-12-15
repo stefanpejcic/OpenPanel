@@ -386,8 +386,7 @@ func chmodAction(permissions, folderPermissions string, recursive bool) string {
 	return "changed permissions to " + permissions + " recursively"
 }
 
-// handleChangePermissions applies an octal permissions string to one or more selected files, recursing into
-// selected directories when the "recursive" checkbox is set
+// handleChangePermissions applies an octal mode to the selected files, into dirs when recursive is checked
 func handleChangePermissions(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseForm()
 	filenames := r.Form["filename"]

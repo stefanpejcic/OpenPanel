@@ -12,10 +12,7 @@ import (
 // ErrAccountSymlink is returned when a dir under an account home is reached through a symlink the account made
 var ErrAccountSymlink = errors.New("path goes through a symlink the account owns")
 
-// OpenAccountDir opens dir, which sits under the account home base, without following any symlink the
-// account could have made on the way. The account owns every component below base, so a link it swapped
-// in would otherwise point the root panel at another account or a host dir. Links owned by root, like
-// an admin moving docker-data to another disk, are still followed.
+// OpenAccountDir opens dir under base without following the account's symlinks, root-owned links like an admin moving docker-data are still followed
 func OpenAccountDir(base, dir string) (*os.Root, error) {
 	rest, ok := strings.CutPrefix(dir, strings.TrimSuffix(base, "/")+"/")
 	if !ok {

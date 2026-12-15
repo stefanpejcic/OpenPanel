@@ -11,19 +11,13 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// ErrSymlink is returned when a home-root path resolves through a symlink. The account owns its own
-// home dir, so a root-run op that followed one could be redirected onto another account's files, the
-// panel's config, or the host - see volumeDir for the stricter volume case.
+// the account owns its home, a root op following a link there could land on another account, the panel config or the host
 var ErrSymlink = errors.New("path goes through a symlink in an account home")
 
-// ErrNotRegular is returned when a home-root file we're about to read or write isn't a regular file,
-// e.g. the account swapped it for a fifo or device to stall or trick a root-run read.
+// a fifo or device swapped in for a file we read or write as root
 var ErrNotRegular = errors.New("not a regular file")
 
-// homeSplit reports whether p sits directly under an account home (/home/<ctx>/...) rather than in a
-// volume (volumeOf handles those and never reaches here). base is the account home, rel the path
-// under it ("" for the home dir itself). The account owns everything under base, so these ops never
-// follow a symlink on the way down.
+// homeSplit is true for a path directly under /home/<ctx>/ and not in a volume, rel "" is the home itself, never follow symlinks under it
 func homeSplit(p string) (base, rel string, ok bool) {
 	rest, found := strings.CutPrefix(path.Clean(p), homeRoot)
 	if !found {
@@ -36,10 +30,7 @@ func homeSplit(p string) (base, rel string, ok bool) {
 	return homeRoot + ctx, sub, true
 }
 
-// resolveHomeParent opens the parent directory of rel under base, opening each component with
-// O_NOFOLLOW so a symlink anywhere on the way fails instead of redirecting us. name is the final
-// component the caller then operates on (". " means rel was the home dir itself). The returned fd is
-// the caller's to close.
+// resolveHomeParent opens each component of rel's parent with O_NOFOLLOW, name "." means rel was the home itself, caller closes the fd
 func resolveHomeParent(base, rel string) (parentFd int, name string, err error) {
 	bfd, err := unix.Open(base, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC, 0)
 	if err != nil {
@@ -68,8 +59,7 @@ func resolveHomeParent(base, rel string) (parentFd int, name string, err error) 
 	return cur, name, nil
 }
 
-// mapHomeErr turns the raw errno from a refused traversal into our own sentinels so callers and
-// messages can tell a planted symlink apart from an ordinary failure.
+// mapHomeErr turns errnos from a refused walk into our errors so a planted symlink reads differently from a normal failure
 func mapHomeErr(err error) error {
 	switch err {
 	case unix.ELOOP:
@@ -80,8 +70,7 @@ func mapHomeErr(err error) error {
 	return err
 }
 
-// openHomeFile opens name under base/rel for real IO, O_NOFOLLOW on the final component so a symlink
-// left in its place is refused rather than followed. O_NONBLOCK keeps a fifo from stalling the open.
+// openHomeFile opens with O_NOFOLLOW on the last part and O_NONBLOCK so a fifo can't stall it
 func openHomeFile(base, rel string, flag int, perm os.FileMode) (*os.File, error) {
 	pfd, name, err := resolveHomeParent(base, rel)
 	if err != nil {
@@ -99,8 +88,7 @@ func openHomeFile(base, rel string, flag int, perm os.FileMode) (*os.File, error
 	return os.NewFile(uintptr(fd), base+"/"+rel), nil
 }
 
-// requireRegular rejects anything that isn't a plain file, so a fifo/device/dir planted at a config
-// path can't stall a root-run read or be written through.
+// requireRegular refuses anything but a plain file, so a planted fifo, device or dir can't stall or be written through
 func requireRegular(f *os.File) error {
 	fi, err := f.Stat()
 	if err != nil {
@@ -188,8 +176,7 @@ func homeChmod(base, rel string, mode os.FileMode) error {
 	return f.Chmod(mode)
 }
 
-// homeChown chowns the entry itself without following a symlink, so a planted link can't retarget the
-// chown onto someone else's file. This is stricter than the volume Chown, which may follow in-volume.
+// homeChown chowns without following a link, stricter than the volume Chown which may follow inside the volume
 func homeChown(base, rel string, uid, gid int) error {
 	pfd, name, err := resolveHomeParent(base, rel)
 	if err != nil {
@@ -223,8 +210,7 @@ func unlinkatAny(dirfd int, name, full string) error {
 	return nil
 }
 
-// homeRemoveAll is RemoveAll for a home path: it resolves the parent without following symlinks, then
-// deletes name and everything under it, never descending through a symlink.
+// homeRemoveAll is RemoveAll that never goes through a symlink
 func homeRemoveAll(base, rel string) error {
 	if rel == "" || rel == "." {
 		return &fs.PathError{Op: "removeall", Path: base, Err: ErrEscape}
@@ -291,8 +277,7 @@ func homeMkdir(base, rel string, perm os.FileMode) error {
 	return nil
 }
 
-// homeMkdirAll is MkdirAll for a home path, creating each missing component while opening every
-// existing one with O_NOFOLLOW so a symlink in the chain is refused.
+// homeMkdirAll is MkdirAll that refuses a symlink anywhere in the chain
 func homeMkdirAll(base, rel string, perm os.FileMode) error {
 	if rel == "" || rel == "." {
 		return nil // the home dir already exists

@@ -24,10 +24,7 @@ type DatabaseRow struct {
 	IsSystem    bool
 }
 
-// normalizeHealth treats "no healthcheck configured" (podman reports "none") as healthy for a
-// running container - unlike postgres/mysql, the mongodb compose service has no HEALTHCHECK
-// defined, so its health would otherwise sit at "none" forever and never satisfy the "healthy"
-// gate that unlocks the databases table.
+// mongodb has no healthcheck so podman says none, count that as healthy when running or the databases table never unlocks
 func normalizeHealth(status docker.ContainerStatus) docker.ContainerStatus {
 	if status.State == "running" && status.Health == "none" {
 		status.Health = "healthy"

@@ -46,8 +46,7 @@ var cmsRemoveTypes = map[string]bool{
 // cmsBackupTypes covers every type with a working POST /<type>/backup/run route - same set as cmsRemoveTypes, all 11 modules have backups.go.
 var cmsBackupTypes = cmsRemoveTypes
 
-// cmsUpdateTypes covers every type with a real one-click "Update now" CLI flow - Joomla/OpenCart/PrestaShop are browser-link-only by design, and PM2 apps (nodejs/python/ruby/java/dotnet) require a version/requirements form, not a simple bulk update.
-// Every type here except wordpress uses the generic POST /<type>/update?domain=&docroot= route; wordpress instead has its own POST /wordpress/wp-cli/update_now?website=&docroot=, handled as a special case in dispatchBulk.
+// types with a real one-click CLI update, Joomla/OpenCart/PrestaShop are link only and PM2 apps need a form, all use POST /<type>/update except wordpress's /wordpress/wp-cli/update_now
 var cmsUpdateTypes = map[string]bool{
 	"wordpress": true, "drupal": true, "nextcloud": true, "matomo": true, "moodle": true, "mediawiki": true, "flarum": true, "dokuwiki": true, "ojs": true,
 }

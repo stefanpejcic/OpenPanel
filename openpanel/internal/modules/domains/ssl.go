@@ -168,9 +168,7 @@ func handleCustomSSLUpload(a *appctx.App, w http.ResponseWriter, r *http.Request
 	displayCertPath := "/var/www/html/" + domainName + "_tmp.crt"
 	displayKeyPath := "/var/www/html/" + domainName + "_tmp.key"
 
-	// the key is staged inside the account's webroot volume for opencli to read, so keep it
-	// owner-only (0o600) rather than world-readable, and make sure it's removed even if we bail
-	// out before the explicit Remove below.
+	// the key sits in the webroot volume for opencli to read, keep it 0600 and remove it even if we bail early
 	if err := tenantfs.WriteFile(certPath, []byte(certificate), 0o644); err != nil {
 		web.FlashRedirect(a, w, r, "error", "Could not stage the certificate: "+err.Error(), back)
 		return

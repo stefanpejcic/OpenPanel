@@ -43,11 +43,7 @@ func htmlVolume(userContext string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/"
 }
 
-// ownsSelectedDomain checks the domain part of "domain.tld/sub" belongs to the user and that the
-// optional subdirectory part is a plain path. The whole selected_domain gets interpolated into
-// shell commands and filesystem paths (e.g. the tar step's bash -c in HandleRunBackup), so the
-// prefix being an owned domain isn't enough - the suffix must carry no shell metacharacters or ".."
-// either, otherwise "owned.tld/x$(...)" would inject into that command.
+// ownsSelectedDomain checks domain.tld/sub's domain is the user's and sub is a plain path, it goes into shell and paths so no metacharacters or ..
 func ownsSelectedDomain(a *appctx.App, r *http.Request, userID int, selectedDomain string) bool {
 	domain, sub := selectedDomain, ""
 	if idx := strings.Index(selectedDomain, "/"); idx != -1 {

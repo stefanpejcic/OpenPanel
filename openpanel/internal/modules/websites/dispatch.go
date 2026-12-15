@@ -66,8 +66,7 @@ func checkBackupFilesExist(a *appctx.App, r *http.Request, selectedDomain string
 	return result
 }
 
-// explorerHref builds a disk-usage/inodes-explorer link (base "/disk-usage/" or "/inodes-explorer/") for a site's docroot - both explorers browse the account's home directory, not the docroot's container-side path, so the bind-mounted docker-data/volumes/<userContext>_html_data/_data/ prefix translates one into the other.
-// dirHasEntries reports whether the given container-facing path (e.g. docroot+"/photos") exists and is non-empty on the host, translating it via the same html_data volume prefix explorerHref uses.
+// dirHasEntries reports whether the container path like docroot+"/photos" exists and has something in it
 func dirHasEntries(userContext, containerPath string) bool {
 	rel := strings.TrimPrefix(containerPath, "/var/www/html/")
 	hostPath := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + rel
@@ -78,6 +77,7 @@ func dirHasEntries(userContext, containerPath string) bool {
 	return len(entries) > 0
 }
 
+// explorerHref links a docroot to the disk usage or inodes explorer, they browse the home so the docker-data/volumes/<ctx>_html_data/_data/ prefix maps one to the other
 func explorerHref(base, userContext, docroot string) string {
 	rel := strings.TrimPrefix(docroot, "/var/www/html/")
 	full := "docker-data/volumes/" + userContext + "_html_data/_data/" + rel

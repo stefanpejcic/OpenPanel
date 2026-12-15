@@ -18,8 +18,7 @@ const (
 	excludedTag    = "example"
 )
 
-// parseWAFRemovals extracts the currently-removed rule IDs and tags from a domain conf's Coraza directives block, stripping the hidden excludedRuleID/excludedTag sentinel that's always written first
-// SecRuleRemoveById accepts multiple space-separated IDs on one line, so that line is parsed as-is; SecRuleRemoveByTag only accepts one tag per directive, so this collects every consecutive SecRuleRemoveByTag line (also tolerating legacy files where multiple tags were joined onto one line)
+// parseWAFRemovals reads removed rule ids and tags without our hidden sentinel, RemoveById takes several ids per line, RemoveByTag one per line so collect every consecutive one
 func parseWAFRemovals(contentStr string) (removedRules, removedTags []string) {
 	foundRule := false
 	tagBlockStarted, tagBlockEnded := false, false

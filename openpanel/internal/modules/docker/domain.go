@@ -178,9 +178,7 @@ func relBindPath(n string) string {
 	return c
 }
 
-// bindSourceEscapes reports whether the relative bind source rel, resolved under the account home, leaves
-// the home through a symlink. checkHostPaths only validates the path string, but podman follows a symlink
-// at mount time, so a "./data" that is really a link to / would still escape without this.
+// bindSourceEscapes is true when rel leaves the home through a symlink, podman follows links at mount time so ./data -> / would escape
 func bindSourceEscapes(homeDir, rel string) bool {
 	cur := homeDir
 	for _, part := range strings.Split(rel, "/") {

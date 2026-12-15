@@ -17,7 +17,7 @@ import (
 	"unicode"
 )
 
-// all: is required, not just stylistic - Go's embed skips files/dirs whose name starts with "_" or "." by default, and partials in this tree follow exactly that convention (e.g. user/_login.html).
+// all: is needed since embed skips _ and . names and partials like user/_login.html use _
 //
 //go:embed all:templates
 var templateFS embed.FS

@@ -175,10 +175,7 @@ func (p *restorePlan) extractEntry(tr io.Reader, name string, uid int) (string, 
 		tr = bytes.NewReader(data)
 	}
 	if strings.HasPrefix(name, "backup/dns/") && strings.HasSuffix(name, ".zone") {
-		// the zone file lands in the shared openpanel_dns container's /etc/bind/zones as root.
-		// Normal edits go through dns.WriteZoneFile, which refuses directives like $INCLUDE
-		// (reads files inside the shared container) and $GENERATE (can exhaust the shared named);
-		// the restore path wrote the archive bytes straight through, so apply the same check here.
+		// restore wrote zone bytes straight into the shared DNS container, check for $INCLUDE and $GENERATE like dns.WriteZoneFile does
 		data, err := io.ReadAll(io.LimitReader(tr, 1<<20+1))
 		if err != nil {
 			return "", err

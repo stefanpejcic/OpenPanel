@@ -3,9 +3,7 @@ package prestashop
 // openpanelLoginFileName is the login helper's filename inside PrestaShop's randomly-named admin directory (see findAdminDir), deployed at install time (install.go) and read by handlePrestashopLogin (cli.go)
 const openpanelLoginFileName = "openpanel-login.php"
 
-// openpanelLoginPHP mirrors joomla/opencart/nextcloud's one-time-token approach - PrestaShop's employee auth is a self-contained encrypted cookie (classes/Cookie.php) rather than a server-side session, so this replicates AdminLoginController::processLogin()'s post-password-check sequence: load the Employee, populate the cookie's fields, registerSession(), then write() - it never touches password verification, just binds an already-known-good employee id to a session
-// remote_addr must be built from Tools::getRemoteAddr(), not $_SERVER['REMOTE_ADDR'] directly, since Employee::isLoggedBack() compares against ip2long(Tools::getRemoteAddr()) which prefers X-Forwarded-For behind a proxy like Caddy - raw REMOTE_ADDR silently fails isLoggedBack() on later requests
-// the redirect builds its own absolute URL from $_SERVER instead of Context::getContext()->link->getAdminLink(), which doubles the subdirectory on a subdirectory install (404) - the admin token is still generated for real via Tools::getAdminTokenLite('AdminDashboard'), which only needs $context->employee->id
+// PrestaShop employee auth is an encrypted cookie, so do what processLogin does after the password check: load Employee, fill the cookie, registerSession, write, no password check involved
 const openpanelLoginPHP = `<?php
 /**
  * OpenPanel one-time admin login handler.

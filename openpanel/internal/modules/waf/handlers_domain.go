@@ -77,9 +77,7 @@ func handleWAFDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				web.FlashRedirect(a, w, r, "error", "Error: IDs should only contain numbers separated by spaces.", "/server/waf/"+domainName)
 				return
 			}
-			// the single-rule path (disableRuleForDomain) refuses these; enforce it here too, or a
-			// tenant could remove the CRS anomaly-scoring rules and turn off blocking for the domain
-			// while the WAF still shows as enabled.
+			// refuse the CRS scoring rules here too or a tenant turns off blocking while the WAF still shows on
 			if isScoringRule(rule) {
 				web.FlashRedirect(a, w, r, "error", errScoringRule.Error(), "/server/waf/"+domainName)
 				return

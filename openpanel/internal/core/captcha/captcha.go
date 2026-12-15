@@ -89,11 +89,7 @@ func verifySiteverify(ctx context.Context, endpoint, secret, token, ip string) b
 	return result.Success
 }
 
-// verifyCustom checks a token against an operator-supplied siteverify-style endpoint
-// (custom_captcha_verify_url, with optional custom_captcha_secret_key). It MUST fail closed:
-// with no endpoint configured there is nothing verifying the token, so returning true would
-// let any non-empty "custom-captcha" value through and disable the CAPTCHA on public endpoints
-// like /reset_password. Configure a verify URL that returns {"success": true/false} to use it.
+// verifyCustom checks the token against the configured siteverify-style URL and fails closed without one, otherwise any non-empty custom-captcha value would pass on /reset_password and such
 func verifyCustom(ctx context.Context, cfg config.Config, token, ip string) bool {
 	endpoint := strings.TrimSpace(cfg.Get("custom_captcha_verify_url", ""))
 	if endpoint == "" {

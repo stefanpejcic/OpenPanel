@@ -281,8 +281,7 @@ func TestOnlyFullTokensReadCredentials(t *testing.T) {
 	}
 }
 
-// Once an old token is frozen to the account's features, gaining a feature later must not be added to it:
-// that's the whole point of freezing, a token can't quietly grow with the plan.
+// a frozen token must not gain features the account gets later, that's the point of freezing
 func TestFrozenTokenStopsGrowing(t *testing.T) {
 	h, store, a := scopedMuxApp(t)
 	store.addScopedToken(7, fullToken, "old", "full", "") // "" = NULL, an old no-list token

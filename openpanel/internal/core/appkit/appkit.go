@@ -73,8 +73,7 @@ func RemoveLockFile(username string) {
 
 const backupsHtaccess = "# added by OpenPanel: backups hold database dumps and copies of wp-config.php, never serve them\nRequire all denied\n"
 
-// ProtectBackupsDir puts a deny-all .htaccess in htmlVolume/backups unless one is already there, so apache and litespeed won't serve dumps even if a docroot ends up pointing at that folder.
-// The folder and the file get the volume's owner, made as root the user couldn't delete them and the file manager showed them as root
+// ProtectBackupsDir drops a deny-all .htaccess in backups/ so apache and litespeed won't serve dumps, folder and file get the volume's owner so the user can delete them
 func ProtectBackupsDir(htmlVolume string) {
 	dir := filepath.Join(htmlVolume, "backups")
 	path := filepath.Join(dir, ".htaccess")

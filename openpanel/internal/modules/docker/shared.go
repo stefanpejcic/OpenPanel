@@ -69,9 +69,7 @@ func StartComposeServiceIfNotRunning(ctx context.Context, userContext, serviceNa
 // serviceReadyTimeout bounds how long a caller waits for a just-started service, a cold mariadb/postgres needs ~20-40s
 var serviceReadyTimeout = 90 * time.Second
 
-// waitUntilReady waits for a started container to pass its healthcheck, right after start mariadb answers
-// "Access denied" from its init server and postgres has no socket yet, so querying it at once fails.
-// A container without a healthcheck counts as ready once it's running; on timeout the caller's query reports the error.
+// waitUntilReady waits for the healthcheck, right after start mariadb says Access denied and postgres has no socket, no healthcheck means running is enough
 func waitUntilReady(ctx context.Context, userContext, serviceName string, timeout time.Duration) {
 	deadline := time.Now().Add(timeout)
 	for {

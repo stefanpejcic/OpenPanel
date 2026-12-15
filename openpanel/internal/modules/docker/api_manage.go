@@ -110,9 +110,7 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIDockerJSON(w, http.StatusConflict, map[string]string{"error": fmt.Sprintf("Service '%s' already exists in docker-compose.yml.", serviceName)})
 		return
 	}
-	// validate image and network the same way handleAddContainer does - the API skipped both,
-	// so an empty/malformed/flag-like image or a non-existent network could be written straight
-	// into the compose file (an empty network breaks parsing of the whole file for the account).
+	// check image and network like handleAddContainer, the API used to write empty or flag-like images and unknown networks into compose
 	if !imageRefRE.MatchString(image) {
 		writeAPIDockerJSON(w, http.StatusBadRequest, map[string]string{"error": "Enter a valid image, for example nginx:latest or ghcr.io/owner/app:1.0."})
 		return
@@ -228,8 +226,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIDockerJSON(w, http.StatusBadRequest, map[string]string{"error": "Service name cannot be changed."})
 		return
 	}
-	// validate image and network like handleEditContainer; an existing service may keep a
-	// ${VAR}-templated tag, so imageVarRE is accepted here as well as a plain ref.
+	// same checks as handleEditContainer, an existing service may keep a ${VAR} tag
 	if !imageRefRE.MatchString(image) && !imageVarRE.MatchString(image) {
 		writeAPIDockerJSON(w, http.StatusBadRequest, map[string]string{"error": "Enter a valid image, for example nginx:latest or ghcr.io/owner/app:1.0."})
 		return
@@ -294,8 +291,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if len(environmentVars) > 0 {
 		updatedService["environment"] = environmentVars
 	}
-	// carry over compose keys the edit form doesn't surface (labels like openpanel.domain/port,
-	// extra_hosts, etc.) so an API edit doesn't silently drop them, matching handleEditContainer.
+	// keep compose keys the form doesn't show, like openpanel.domain/port labels and extra_hosts, same as handleEditContainer
 	if oldSvc, ok := services[service].(map[string]any); ok {
 		keepUneditedKeys(oldSvc, updatedService)
 	}

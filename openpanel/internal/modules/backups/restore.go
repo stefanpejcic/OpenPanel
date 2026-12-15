@@ -106,8 +106,7 @@ func keepDBCopy(form url.Values) bool {
 	return v == "1" || v == "true" || v == "on"
 }
 
-// restoreDatabasesFromTar restores every dump in the archive (or only the one named only) straight off the stream, returns the restored database names
-// with only set it stops right after that dump or once the dump dirs are past, on archives with 01- dump dirs that's before html/
+// restoreDatabasesFromTar restores every dump or just only straight off the stream, with only set it stops after that dump, before html/ on archives with 01- dump dirs
 func restoreDatabasesFromTar(ctx context.Context, userContext string, archive io.Reader, only, onlyEngine string, keepCopy bool) ([]string, error) {
 	gz, err := gzip.NewReader(archive)
 	if err != nil {
@@ -199,8 +198,7 @@ var restoreSections = map[string]struct {
 // selectiveRestoreTargets restore single items picked from the lists saved at reindex
 var selectiveRestoreTargets = map[string]bool{"paths": true, "mailboxes": true, "domains": true, "dns_zones": true}
 
-// restoreFilesFromTar writes every file of the archive (or only those under the "only" prefixes) to where the plan says, chowned to the account's uid so its rootless containers can read them
-// with only set it stops reading once it's past those prefixes
+// restoreFilesFromTar writes files where the plan says chowned to the account, with only set it stops once past those prefixes
 func restoreFilesFromTar(archive io.Reader, plan *restorePlan, uid int, only []string) ([]string, error) {
 	gz, err := gzip.NewReader(archive)
 	if err != nil {
@@ -294,8 +292,7 @@ func handleListBackupsFromDestination(a *appctx.App, w http.ResponseWriter, r *h
 	renderBackupRestorePage(a, w, r, backups, reindexing, reindexErr, ActiveBackupTarget(userContext) == "", AdminManagedBackups(userContext))
 }
 
-// handleRestoreFromBackup restores from a remote backup archive per restore_target: everything, a single database, all files, one section (html/vhosts/mail/crons/dns), or single items (paths/mailboxes/domains/dns_zones) streamed without downloading the whole archive
-// restoreRequest is one restore, from the panel's queue or the API, with the form values the restore page posts
+// restoreRequest is one restore from the queue or the API, with the restore page's form values
 type restoreRequest struct {
 	UserID      int        `json:"user_id"`
 	Username    string     `json:"username"`
@@ -304,6 +301,7 @@ type restoreRequest struct {
 	Form        url.Values `json:"form"`
 }
 
+// handleRestoreFromBackup restores everything, one database, all files, one section or single items per restore_target, streamed without downloading the whole archive
 func handleRestoreFromBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -459,15 +457,12 @@ func withWriteFailures(message string, failures *writeFailures) string {
 	return message + " " + failures.Error()
 }
 
-// mayAccessBackup reports whether safeName belongs to this account. With an own (per-account) destination
-// every archive there is the account's own; with an admin-managed shared destination accounts are told
-// apart only by their filename prefix, so require it and fail closed when the prefix can't be worked out.
+// mayAccessBackup: an own destination is all the account's, a shared admin one goes by filename prefix and fails closed without one
 func mayAccessBackup(userContext string, config map[string]string, safeName string) bool {
 	return backupNameAllowed(AdminManagedBackups(userContext), config, userContext, safeName)
 }
 
-// backupNameAllowed is the testable core of mayAccessBackup: an own destination allows any name, a
-// shared (admin-managed) one requires this account's prefix and fails closed when it can't be worked out.
+// testable core of mayAccessBackup
 func backupNameAllowed(adminManaged bool, config map[string]string, userContext, safeName string) bool {
 	if !adminManaged {
 		return true

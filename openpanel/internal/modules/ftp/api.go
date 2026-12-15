@@ -125,8 +125,7 @@ func apiFTPList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// apiFTPCreate creates a new FTP account scoped to a domain the caller owns
-// no service check: sentinel stops the FTP server while no account exists and ftp-add starts it again for the first one
+// no service check, sentinel stops FTP while there are no accounts and ftp-add starts it for the first one
 func apiFTPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -298,8 +297,7 @@ func apiFTPPath(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIFTPJSON(w, http.StatusOK, map[string]string{"message": "Path changed to " + newPath, "path": newPath})
 }
 
-// apiFTPConnections returns the current user's active FTP connections.
-// a stopped FTP server (sentinel stops it while no account exists) has no connections, not an error
+// a stopped FTP server, sentinel stops it with no accounts, just means no connections
 func apiFTPConnections(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, currentUsername, _, err := auth.Injected(a, r)
 	if err != nil {

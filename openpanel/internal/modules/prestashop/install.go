@@ -52,8 +52,7 @@ type execError struct {
 func (e *execError) Error() string { return e.msg }
 func (e *execError) Unwrap() error { return e.err }
 
-// handleInstallStream drives a PrestaShop install end to end over NDJSON: download the release asset, extract inner prestashop.zip into the docroot, create the DB, run install/index_cli.php install (its argv parser only recognizes "--flag=value", the opposite of OpenCart's space-separated form)
-// immediately after a successful install, admin/ is renamed to a random name and install/ is removed - PrestaShop's own AdminLoginController does the rename automatically on first browser load, but doing it here closes the window where admin/ sits at its guessable default name
+// downloads, unzips the inner prestashop.zip, creates the DB and runs index_cli.php with --flag=value args, then renames admin/ and removes install/ like PrestaShop wants
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {

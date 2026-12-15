@@ -122,8 +122,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("SofaWiki installation completed! Visit the site to finish setup (folder rights, then the SofaWiki setup wizard).", selectedDomain, appkit.InstallInfo{}))
 }
 
-// runSofawikiExtract downloads the master branch archive and extracts it into installPath - GitHub wraps everything in "sofawiki-master/", so this extracts to a scratch location first then cp -a's the contents into installPath, which works whether installPath already exists (root install) or not (subdirectory install)
-// index.php also hardcodes ini_set('display_errors', 1), so legacy warnings like inc/async.php's fsockopen self-check get printed into the response body and the WAF blocks it as PHP error disclosure - patched to 0 after extraction
+// GitHub wraps the archive in sofawiki-master/, so extract to scratch and cp -a into installPath which works for root and subdir installs
 func runSofawikiExtract(ctx context.Context, userContext, phpContainer, installPath string) ([]byte, error) {
 	scratch := "/tmp/openpanel-sofawiki-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	script := `set -e

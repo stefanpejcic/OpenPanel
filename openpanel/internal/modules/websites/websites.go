@@ -376,12 +376,12 @@ func (c *pageSpeedFailureCache) forget(site string) {
 
 // ---------------------- WP VULNERABILITY ---------------------- //
 
-// handleWPVulnerability serves the cached WordPress vulnerability report on GET (running a scan first if none exists yet), or triggers a fresh scan on POST.
-// isLocalRedirect only lets redirect_to point back into the panel, browsers read /\host like //host
+// isLocalRedirect keeps redirect_to inside the panel, browsers read /\host as //host
 func isLocalRedirect(p string) bool {
 	return strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "//") && !strings.Contains(p, `\`) && !strings.Contains(p, "://")
 }
 
+// handleWPVulnerability serves the cached WP vulnerability report on GET, scanning first if there is none, and rescans on POST
 func handleWPVulnerability(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -1132,8 +1132,7 @@ func handleWebsiteWPInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	web.WriteJSON(w, http.StatusOK, info)
 }
 
-// ---------------------- DISTINCT WP-CLI PASSTHROUGH ---------------------- //
-// distinct from the WordPress module's own /wp-cli/<action>: this one is scoped to the site-manager single-page's general/debug/update-preferences UI
+// distinct from the WordPress module's /wp-cli/<action>, this one is for the site manager's general/debug/update-preferences UI
 
 var wsAllowedWPCLIActions = map[string]bool{
 	"site_info": true, "update_debug": true, "update_site_information": true,

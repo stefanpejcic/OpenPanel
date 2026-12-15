@@ -134,9 +134,7 @@
       '1.3.101.112': 'Ed25519'
     };
     const sigId = cert.signatureAlgorithm.algorithmId;
-    // issuer/subject/sigId come from the certificate itself (attacker-controlled for an uploaded cert),
-    // so escape them before they go into innerHTML. The status cell passes a trusted icon span, so it
-    // stays raw.
+    // issuer, subject and sigId come from the cert which can be uploaded by anyone, escape them for innerHTML, the status cell passes our own icon so it stays raw
     const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const row = (label, value, mono) => `<div class="flex flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><dt class="shrink-0 text-gray-500">${label}</dt><dd class="min-w-0 text-gray-900 sm:text-right dark:text-gray-50${mono ? ' font-mono text-xs' : ''}">${value || '—'}</dd></div>`;
     const html = `<dl class="divide-y divide-gray-200 rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">

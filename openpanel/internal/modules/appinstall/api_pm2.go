@@ -32,8 +32,7 @@ func RegisterPM2API(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.HandleAny(mux, a, runtimeFeatures, "DELETE /api/pm2/{site_name...}", func(w http.ResponseWriter, r *http.Request) { apiPM2Delete(a, w, r) })
 }
 
-// appService finds the compose service behind a site the caller owns; the API takes site names like example.com/blog,
-// which can't be service names themselves since those have no dots
+// appService finds the compose service behind a site the caller owns, site names like example.com/blog have dots so they can't be service names
 func appService(ctx context.Context, a *appctx.App, siteName string) (service, appType string, ok bool) {
 	var container, kind sql.NullString
 	err := a.DB.QueryRowContext(ctx, "SELECT container, type FROM sites WHERE site_name = ?", siteName).Scan(&container, &kind)

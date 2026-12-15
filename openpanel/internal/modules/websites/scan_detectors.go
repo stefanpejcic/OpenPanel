@@ -607,9 +607,7 @@ func scanReadVersionSimple(path string, re *regexp.Regexp) string {
 	return m[1]
 }
 
-// scanRepairHostInFile rewrites the DB-host field matched by hostRE to replacement in place, only if the currently-matched value is empty/localhost/127.0.0.1 - returns (didRewrite, ok), ok is false only on a write error so callers can distinguish "nothing needed fixing" from "tried to fix and failed"
-// CAUTION for callers: replacement goes through regexp.ReplaceAllString, where a literal "$" is NOT literal - Go's regexp treats $name as a capture-group reference and $$ as an escaped literal "$", see the note below the MediaWiki section for two live bugs this caused
-// ---------------------- MediaWiki ---------------------- //
+// scanRepairHostInFile rewrites the DB host only when it's empty/localhost/127.0.0.1, ok is false only on a write error, a $ in replacement isn't literal in ReplaceAllString
 
 var (
 	scanMediaWikiHostRE   = regexp.MustCompile(`\$wgDBserver\s*=\s*"([^"]*)"`)

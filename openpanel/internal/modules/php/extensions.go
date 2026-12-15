@@ -25,9 +25,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// ----------------------------
-// Extensions catalog (from docker-php-extension-installer), cached 24h.
-// ----------------------------
+// extensions catalog from docker-php-extension-installer, cached 24h
 
 const (
 	extensionsTableFile = "/etc/openpanel/php/extensions_table.json"
@@ -160,9 +158,7 @@ func extensionsSupportedForVersion(ctx context.Context, version string) []string
 	return names
 }
 
-// ----------------------------
-// Inspecting/toggling extensions inside the container
-// ----------------------------
+// inspecting and toggling extensions inside the container
 
 const confDPath = "/usr/local/etc/php/conf.d"
 
@@ -292,8 +288,7 @@ func ensureXZ(ctx context.Context, userContext, service string) {
 	_ = podmanmanager.Command(cctx, userContext, argv).Run()
 }
 
-// EnsureExtensionInstalled makes sure a PHP extension is present and enabled before some other module's installer runs (e.g. OJS requires "ftp"), reusing this file's own phpaddmod install machinery so results match the browser-driven Extensions flow
-// three cases cheapest first: already active is a no-op, installed-but-disabled just gets re-enabled, not-installed runs phpaddmod - all restart cases block until the service reports running again
+// EnsureExtensionInstalled makes sure an extension is on before another installer needs it like OJS and ftp, active is a no-op, disabled gets enabled, missing runs phpaddmod, restarts block
 func EnsureExtensionInstalled(ctx context.Context, userContext, service, extension string) error {
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	if strings.Contains(strings.ToLower(webServer), "litespeed") {
@@ -339,9 +334,7 @@ func EnsureExtensionInstalled(ctx context.Context, userContext, service, extensi
 	return fmt.Errorf("PHP-FPM service %q did not come back up after installing %q", service, extension)
 }
 
-// ----------------------------
-// Per-version install history: which extensions this user has installed at least once.
-// ----------------------------
+// per version history of extensions the user installed at least once
 
 const extensionsHistoryFilename = "installed.json"
 
@@ -414,9 +407,7 @@ func isInstallRunningInContainer(ctx context.Context, userContext, service strin
 	return strings.TrimSpace(out) != ""
 }
 
-// ----------------------------
-// Background installs (phpaddmod) + persistent state, following the same pattern as the file-manager wget download flow (internal/modules/filemanager/wget.go).
-// ----------------------------
+// background phpaddmod installs with saved state, same pattern as filemanager/wget.go
 
 const installStateDir = "/tmp/php_extension_installs"
 
@@ -531,9 +522,7 @@ func runExtensionInstall(installID string) {
 	_ = saveInstallState(installID, cur)
 }
 
-// ----------------------------
-// Routes
-// ----------------------------
+// routes
 
 var extensionNameRE = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
 

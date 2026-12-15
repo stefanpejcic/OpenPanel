@@ -73,8 +73,7 @@ func handleDatabases(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case "not_found":
 		docker.StartOrStopContainer(ctx, userContext, mysqlVersion, "activate", "detached")
 	case "exited", "created":
-		// sentinel stops the database of an account that has none after a while, opening this page brings it back; not asked
-		// whether it's up yet, that waits on the socket for up to 15s while the page can list from disk and refresh
+		// sentinel stops an account's unused database, this page starts it again without waiting since the socket can take 15s and the page lists from disk meanwhile
 		startContainerInBackground(userContext, mysqlVersion)
 		status = docker.ContainerStatus{State: "running", Health: "starting"}
 	default:

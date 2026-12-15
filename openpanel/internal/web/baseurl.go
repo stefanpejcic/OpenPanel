@@ -33,16 +33,14 @@ func PublicBaseURL(ctx context.Context, a *appctx.App, r *http.Request) string {
 	case a.ForcePort != "":
 		portSuffix = ":" + a.ForcePort
 	case isNumericPort(requestPort):
-		// only a real numeric port: net.SplitHostPort("x:@evil") yields port "@evil", which would put
-		// attacker-controlled authority into the dynamic-DNS / git URLs built from this base
+		// numeric ports only, SplitHostPort("x:@evil") gives "@evil" which would put attacker authority into the DDNS and git URLs
 		portSuffix = ":" + requestPort
 	}
 
 	return scheme + "://" + host + portSuffix + "/"
 }
 
-// isNumericPort reports whether s is a decimal TCP port in 1..65535 - net.SplitHostPort accepts a
-// non-numeric "port" such as the "@evil.example" from a "host:@evil.example" Host header.
+// isNumericPort is a decimal port 1..65535, SplitHostPort returns "@evil.example" as a port from a crafted Host
 func isNumericPort(s string) bool {
 	if s == "" || len(s) > 5 {
 		return false

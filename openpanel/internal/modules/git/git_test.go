@@ -92,7 +92,6 @@ func TestRedact(t *testing.T) {
 	}
 }
 
-// gitIn runs a plain git command in a work dir for test setup
 // init -b needs git 2.28+, symbolic-ref names the branch on any version
 func initMain(t *testing.T, dir string) {
 	t.Helper()
@@ -100,6 +99,7 @@ func initMain(t *testing.T, dir string) {
 	gitIn(t, dir, "symbolic-ref", "HEAD", "refs/heads/main")
 }
 
+// gitIn runs a plain git command in dir for test setup
 func gitIn(t *testing.T, dir string, args ...string) string {
 	t.Helper()
 	cmd := exec.Command("git", args...)

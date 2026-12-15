@@ -125,8 +125,7 @@ func SaveEnvFile(userContext string, env map[string]string) error {
 	existing, _ := tenantfs.ReadFile(path)
 	line := func(k string) string {
 		v := strings.NewReplacer("\r", "", "\n", "").Replace(env[k])
-		// escape backslashes before quotes, or a value ending in "\" would escape the closing quote
-		// (KEY="...\" ) and run into the next line; NewReplacer applies both in one non-overlapping pass
+		// backslashes before quotes or a trailing \ escapes the closing quote, NewReplacer does both in one pass
 		v = strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(v)
 		return k + `="` + v + `"`
 	}

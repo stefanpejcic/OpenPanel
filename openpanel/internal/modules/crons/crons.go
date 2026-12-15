@@ -290,15 +290,7 @@ func uniqueCronComment(existing []CronJob, base string) string {
 	}
 }
 
-// ValidateCronFileFormat enforces the format required by the table/GUI view for content saved from the raw file editor (?view=code):
-//
-//	[job-exec "name"]
-//	schedule = ...
-//	container = ...
-//	command = ...
-//	no-overlap   (optional, or no-overlap = true/false like ofelia accepts)
-//
-// with exactly one blank line separating each block. Returns "" if well-formed (or empty), otherwise a message describing the first problem found.
+// ValidateCronFileFormat wants [job-exec "name"] blocks with schedule, container, command and optional no-overlap, one blank line between, "" if fine
 func ValidateCronFileFormat(content string) string {
 	for i, block := range splitCronBlocks(content) {
 		// a disabled job is checked like an enabled one
@@ -388,18 +380,12 @@ func cronContainers(ctx context.Context, userContext string) []string {
 	return names
 }
 
-// containerAllowed reports whether container is one of the user's own compose services.
-// The create form enforces this through newJobProblem, but every other write and run path
-// has to as well: FilterUserServices excludes internal containers like cron and docker-proxy,
-// and docker-proxy bind-mounts the account's podman socket, so "exec" into it is a
-// container-escape primitive. A job that targets an excluded container must never run.
+// containerAllowed is true only for the user's own compose services, docker-proxy has the account's podman socket so exec into it would be an escape
 func containerAllowed(ctx context.Context, userContext, container string) bool {
 	return containsString(cronContainers(ctx, userContext), container)
 }
 
-// checkCronContainersAllowed verifies every [job-exec] block in content targets one of the
-// user's own containers. "" means fine. Used by the raw-file writers, which otherwise only
-// check the name's syntax (cronContainerRE), not that the container is the account's own.
+// checkCronContainersAllowed makes every [job-exec] target the user's own container, "" means fine, for the raw file writers
 func checkCronContainersAllowed(content string, allowed []string) string {
 	for _, j := range ParseCronFile(content) {
 		if !containsString(allowed, j.Container) {

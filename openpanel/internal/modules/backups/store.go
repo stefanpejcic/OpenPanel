@@ -47,8 +47,7 @@ func detectActiveTarget(config map[string]string) string {
 	return ""
 }
 
-// newRemoteStore builds the remoteStore implementation matching whichever destination is currently active in config
-// allowPrivateKey marks a config read from an admin-managed backup.env, readBackupEnv always sets or clears it so backup.env itself can't
+// marks a config read from an admin-managed backup.env, readBackupEnv always sets or clears it so backup.env can't
 const allowPrivateKey = "\x00allow_private"
 
 // remoteTransport is what backup stores dial with, only public addresses unless the admin manages the destination
@@ -71,6 +70,7 @@ func dialRemote(config map[string]string, addr string) (net.Conn, error) {
 	return safenet.Dialer.Dial("tcp", addr)
 }
 
+// newRemoteStore builds the store for whichever destination is active in config
 func newRemoteStore(config map[string]string) (remoteStore, error) {
 	switch detectActiveTarget(config) {
 	case "ssh":

@@ -48,8 +48,7 @@ func ReadFilemanagerView(a *appctx.App, r *http.Request) string {
 // MenuStyleCookie is the browser cookie storing the user's own navigation style ("classic" or "modern"), set client-side by the user menu's toggle and read server-side by ReadMenuStyle.
 const MenuStyleCookie = "menu_style"
 
-// ReadMenuStyle resolves the navigation style: a theme whose readme.txt sets Menu Style always gets that, else the user's menu_style cookie wins, then the admin-configured menu_style, falling back to "classic" for a missing or unknown value.
-// classic is the collapsible-group sidebar, modern the one-link-per-area sidebar with page tabs, area breadcrumbs and the matching dashboard sections.
+// theme's Menu Style wins, then the menu_style cookie, then the admin setting, else classic, classic is grouped sidebar and modern is one link per area with tabs and breadcrumbs
 func ReadMenuStyle(a *appctx.App, r *http.Request) string {
 	if ms := RequestTheme(r).menuStyle; ms != "" {
 		return ms

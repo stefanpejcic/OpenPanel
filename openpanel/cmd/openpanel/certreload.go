@@ -8,8 +8,7 @@ import (
 	"time"
 )
 
-// certReloader serves the panel's TLS cert and picks up a renewed or replaced one without a restart:
-// a Let's Encrypt renewal in place, or a custom cert set or removed from OpenAdmin's SSL page
+// certReloader serves the panel cert and picks up a renewed or replaced one without a restart, Let's Encrypt renewal or a custom cert set/removed from OpenAdmin's SSL page
 type certReloader struct {
 	certFile, keyFile string
 	// source finds the panel domain's current cert/key pair, nil keeps the files given at start
