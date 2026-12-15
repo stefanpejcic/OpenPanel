@@ -57,3 +57,27 @@ Select a PHP version to open its php.ini file for editing. After making changes,
 ![Default PHP.INI Files section with the PHP 8.5 INI file expanded in an editable text area](/img/openadmin-screenshots/settings/php-ini-open_dark.png#gh-dark-mode-only)
 
 To revert to the original PHP.INI settings, click **Restore default**, then click **Save**.
+
+### Snuffleupagus rules
+
+Users turn on [Snuffleupagus](/docs/panel/php/snuffleupagus/) for their PHP versions when the [PHP Snuffleupagus module](/docs/admin/settings/modules/#php-snuffleupagus) is enabled. This section shows the rules it uses and lets you add rules for the whole server.
+
+**Server rules** are your own rules, in the [Snuffleupagus syntax](https://snuffleupagus.readthedocs.io/config.html). Click **Check and save**: the rules are checked by PHP before they're saved, and a mistake is shown with its file and line instead of being saved. After saving, PHP is reloaded for every account that uses Snuffleupagus in Block mode. To remove all of them, empty the field and save.
+
+Your rules load before the users' rules and before the OpenPanel rules, and the first rule that matches a call wins:
+
+```
+# add a rule for every user, users see the alias on their page
+sp.disable_function.function("phpinfo").drop().alias("phpinfo() is disabled on this server");
+
+# turn off one OpenPanel rule for every user, here file:// in curl_init
+sp.disable_function.function("curl_init").allow();
+```
+
+- A `.drop()` here can't be allowed away by users. Users see your rules on their page with the *From your hosting provider* tag.
+- Server rules apply only to accounts in **Block** mode. Log only must not block anything, so it doesn't load them.
+- They're saved in `/etc/openpanel/php/snuffleupagus/rules.d/50-server.rules`. Any other `*.rules` file in that folder is loaded too, and `opencli update` keeps them.
+
+**OpenPanel rules** shows `/etc/openpanel/php/snuffleupagus/enforce.rules`, read only. `opencli update` replaces that file, so edits to it would be lost, add an `.allow()` in Server rules instead.
+
+From the terminal, check the rules with `opencli php-snuffleupagus --check` and apply them with `opencli php-snuffleupagus --reload`, see [OpenCLI > PHP > Snuffleupagus](/docs/opencli/php/#snuffleupagus).

@@ -165,3 +165,64 @@ Switching stefan from socket to port
 Done, nginx now reaches php-fpm over port for stefan
 ```
 </details>
+
+### Snuffleupagus
+
+To see on which PHP versions a user runs [Snuffleupagus](/docs/panel/php/snuffleupagus/):
+
+```bash
+opencli php-snuffleupagus <USERNAME>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli php-snuffleupagus john
+PHP      MODE       RUNNING
+8.5      block      yes
+8.4      off        no
+8.3      log        yes
+7.4      -          no       no Snuffleupagus build for this version
+```
+</details>
+
+To change it for one PHP version, add the version and `off`, `log` or `block`:
+
+```bash
+opencli php-snuffleupagus <USERNAME> <PHP_VERSION> off|log|block
+```
+
+Only a running PHP container is recreated, a stopped one uses the change when it starts. OpenLiteSpeed and LiteSpeed accounts and PHP versions older than 8.0 are refused.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli php-snuffleupagus john 8.5 log
+Snuffleupagus for PHP 8.5 of user 'john' set to: log
+php-fpm-8.5 recreated.
+```
+</details>
+
+To check the [server rules](/docs/admin/settings/php/#snuffleupagus-rules) in `/etc/openpanel/php/snuffleupagus/rules.d/` together with the OpenPanel rules, or only one file:
+
+```bash
+opencli php-snuffleupagus --check [FILE]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli php-snuffleupagus --check
+ERROR: the rules have a mistake, Snuffleupagus would turn itself off for every user in block mode:
+  Fatal error: [snuffleupagus][0.0.0.0][config][log] Unexpected keyword 'oops' in /etc/openpanel/php/snuffleupagus/rules.d/60-test.rules:1
+```
+</details>
+
+To apply changed server rules, check them and reload every PHP container that runs Snuffleupagus in Block mode:
+
+```bash
+opencli php-snuffleupagus --reload
+```

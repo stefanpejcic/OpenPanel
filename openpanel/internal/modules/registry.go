@@ -51,6 +51,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpbb"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpsnuffleupagus"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/plugins"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/postgresql"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/prestashop"
@@ -180,6 +181,10 @@ var configured = map[string]Registrar{
 		php.RegisterPHPMyAdminAPI(mux, a)
 		phpapp.Register(mux, a)
 		phpapp.RegisterAPI(mux, a)
+	},
+	"php_snuffleupagus": func(mux *http.ServeMux, a *appctx.App) {
+		phpsnuffleupagus.Register(mux, a)
+		phpsnuffleupagus.RegisterAPI(mux, a)
 	},
 	"dns":         func(mux *http.ServeMux, a *appctx.App) { dns.Register(mux, a); dns.RegisterAPI(mux, a) },
 	"dynamic_dns": func(mux *http.ServeMux, a *appctx.App) { dynamicdns.Register(mux, a); dynamicdns.RegisterAPI(mux, a) },

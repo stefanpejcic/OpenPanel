@@ -1110,10 +1110,14 @@ const LAYERS: Layer[] = [
         id: "malware",
         ...layerMeta("malware"),
         title: "Malware caught within seconds",
-        text: "Real-time scanning watches every account's files and scans a file a few seconds after it's uploaded or changed, whether it came through PHP, FTP, the file manager or SSH. Malware goes straight to the account's quarantine, with scheduled scans on top.",
-        points: ["ImunifyAV, ClamAV or Linux Malware Detect", "Detected files moved to quarantine, the user is notified", "Restore, mark as safe or delete from the quarantine page"],
-        note: "Real-time scanning and ImunifyAV in both editions, the ClamAV Malware Scanner in OpenPanel is Enterprise.",
+        text: [
+            "Real-time scanning watches every account's files and scans a file a few seconds after it's uploaded or changed, whether it came through PHP, FTP, the file manager or SSH. Malware goes straight to the account's quarantine, with scheduled scans on top.",
+            "A web shell no scanner knows yet can still be stopped while it runs: users turn on Snuffleupagus for their PHP 8 versions, and PHP itself refuses system(), exec() and the other shell calls from files in upload folders and from eval()'d code. Log only shows what would be blocked first.",
+        ],
+        points: ["ImunifyAV, ClamAV or Linux Malware Detect", "Detected files moved to quarantine, the user is notified", "Snuffleupagus blocks shell calls inside PHP, per PHP version"],
+        note: "Real-time scanning, ImunifyAV and Snuffleupagus in both editions, the ClamAV Malware Scanner in OpenPanel is Enterprise.",
         docs: { label: "Real-time scanning docs", to: "/docs/opencli/malware-realtime/" },
+        more: { label: "Snuffleupagus docs", to: "/docs/panel/php/snuffleupagus/" },
         Art: MalwareArt,
     },
     {
@@ -1498,6 +1502,22 @@ const PhpLegend = () => (
     </div>
 );
 
+// the php_snuffleupagus module ships a build for PHP 8.0 and up (openpanel-configuration php/snuffleupagus)
+const hasSnuffleupagus = (v: string) => Number(v.split(".")[0]) >= 8;
+
+const SnuffleupagusTag = ({ className }: { className?: string }) => (
+    <span
+        title="Snuffleupagus available"
+        className={clsx(
+            "inline-flex items-center gap-1 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-1.5 py-px align-middle text-[10.5px] leading-[16px] text-[color:var(--np-a1a1a1)]",
+            className,
+        )}
+    >
+        <Ico d={I.shield} size={10} className="text-[color:var(--np-3ecf72)]" />
+        Snuffleupagus
+    </span>
+);
+
 const HardenedPhp = () => {
     const php = (usePluginData("vulnfeed-data", undefined, { failfast: false }) as { php?: PhpData } | undefined)?.php;
     const branches = php?.branches || [];
@@ -1545,6 +1565,14 @@ const HardenedPhp = () => {
                     OpenPanel ships every branch from {branches[0].v} to {branches[branches.length - 1].v}: the supported ones get php.net's releases, the old ones are
                     built from source on Debian 13 with {php.total} security fixes backported from the supported branches. All of them are rebuilt every night.
                 </p>
+                <p className="mt-4 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                    Branches marked <SnuffleupagusTag /> can also run{" "}
+                    <Link to="/docs/panel/php/snuffleupagus/" className="!text-[color:var(--np-ededed)] underline underline-offset-2">
+                        Snuffleupagus
+                    </Link>
+                    , a PHP extension each user turns on per version. It works as a virtual patch: when a hole is found in a plugin and there is no update yet,
+                    the web shell it lets in still can't run system(), exec() or the other shell calls from an upload folder or from eval()'d code.
+                </p>
 
                 {/* the legend starts under the intro, follows the screen under the site header (68px + border) while the timeline
                     scrolls by, and stops under the last row: it is sticky inside a track as tall as the timeline plus room for it
@@ -1575,6 +1603,7 @@ const HardenedPhp = () => {
                                     <div>
                                         <div className="text-[15px] text-[color:var(--np-ededed)]">PHP {b.v}</div>
                                         <div className="mt-0.5 font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">{b.php}</div>
+                                        {hasSnuffleupagus(b.v) && <SnuffleupagusTag className="mt-1.5" />}
                                     </div>
                                     <div className="relative col-span-2 landing-md:col-span-1 order-last landing-md:order-none h-[10px]">
                                         <span className="absolute inset-y-0 left-0 right-0 rounded-full bg-[color:var(--np-111)]" />
@@ -1645,6 +1674,7 @@ const TABLE: [string, boolean, boolean][] = [
     ["Trivy vulnerability scan of every image", true, true],
     ["Nightly rebuilt PHP images", true, true],
     ["Security backports for EOL PHP 5.6 – 8.1", true, true],
+    ["Snuffleupagus for PHP 8.0 and up, per PHP version", true, true],
     ["Container isolation and resource limits per account", true, true],
     ["Sentinel firewall (CSF)", true, true],
     ["CrowdSec IP reputation and community blocklist", true, true],

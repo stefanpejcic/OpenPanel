@@ -199,6 +199,11 @@ func usableVersion(ctx context.Context, a *appctx.App, userContext, version stri
 	return containsString(FetchPHPVersions(ctx, a, userContext), version)
 }
 
+// UsableVersion is usableVersion for other packages
+func UsableVersion(ctx context.Context, a *appctx.App, userContext, version string) bool {
+	return usableVersion(ctx, a, userContext, version)
+}
+
 // FetchPHPVersions is memoized for 1h.
 func FetchPHPVersions(ctx context.Context, a *appctx.App, userContext string) []string {
 	versions, _ := cache.Memoize(ctx, a.Cache, "fetch_php_versions:"+userContext, time.Hour, func() ([]string, error) {

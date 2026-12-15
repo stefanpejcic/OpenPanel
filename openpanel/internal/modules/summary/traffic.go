@@ -114,6 +114,8 @@ func (b *builder) collectTraffic() {
 				case l.Status == 429:
 					w.RateLimited++
 					w.limitedIPs[l.Request.ClientIP]++
+				case l.Status >= 500 && b.blockedBySnuffleupagus(d.DomainURL, ts):
+					// Snuffleupagus stopped a dangerous call, it's reported on its own
 				case l.Status >= 500:
 					w.ServerErrors++
 					w.errStatus[l.Status]++
@@ -236,7 +238,7 @@ func (b *builder) checkErrors(ctx context.Context) {
 		res := errorlogs.Collect(ctx, b.a, b.userContext, b.domains, b.sites, q)
 		for _, e := range res.Entries {
 			// 5xx lines are already counted from the access log, the cause is in the PHP, web server or app errors
-			if e.Domain == "" || e.Source == "http" {
+			if e.Domain == "" || e.Source == "http" || strings.Contains(e.Message, "[snuffleupagus]") {
 				continue
 			}
 			w := b.website(e.Domain)

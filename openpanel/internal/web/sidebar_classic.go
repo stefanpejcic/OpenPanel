@@ -230,7 +230,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// PHP group
-	if has("php", "php_options", "php_ini", "php_extensions") {
+	if has("php", "php_options", "php_ini", "php_extensions", "php_snuffleupagus") {
 		links := []NavLink{
 			{Href: "/php/domains", Label: "Select PHP version", Active: path == "/php/domains"},
 			{Href: "/php/default", Label: "Default version", Active: path == "/php/default"},
@@ -238,6 +238,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 		links = add(links, "php_options", "/php/options", "PHP options", strings.HasPrefix(path, "/php") && strings.Contains(path, "/options"), "")
 		links = add(links, "php_extensions", "/php/extensions", "PHP extensions", strings.HasPrefix(path, "/php") && strings.Contains(path, "/extensions"), "")
 		links = add(links, "php_ini", "/php/php_ini_editor", "PHP INI editor", strings.HasPrefix(path, "/php") && strings.Contains(path, "/php_ini_editor"), "")
+		links = add(links, "php_snuffleupagus", "/php/snuffleupagus", "Snuffleupagus", strings.HasPrefix(path, "/php") && strings.Contains(path, "/snuffleupagus"), "")
 		open := strings.HasPrefix(path, "/php")
 		groups = append(groups, NavGroup{"PHP", phpIcon, "php-menu", links, open, open})
 	}

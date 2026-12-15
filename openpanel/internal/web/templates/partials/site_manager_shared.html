@@ -437,6 +437,65 @@ document.addEventListener("DOMContentLoaded", async () => {
 </script>
 <!-- END templates/partials/waf.html -->
 {{end}}
+{{template "snuffleupagus_panel" .}}
+{{end}}
+
+{{define "snuffleupagus_panel"}}
+{{if .UserAllowed.php_snuffleupagus}}
+<!-- START snuffleupagus_panel -->
+<div id="partials_snuffleupagus" x-data="{ open: (function () { try { return localStorage.getItem('site_widget_snuffleupagus') !== 'closed' } catch (e) { return true } })(), toggle() { this.open = !this.open; try { localStorage.setItem('site_widget_snuffleupagus', this.open ? 'open' : 'closed') } catch (e) {} } }" class="flex flex-col overflow-hidden rounded-md border border-gray-200 bg-white p-4 dark:border-gray-900 dark:bg-raised xl:col-span-1">
+    <div data-panel-head :class="open ? '' : '!border-b-0 !-mb-5'" class="mb-1 flex items-start justify-between gap-3 relative">
+        <div class="min-w-0">
+            <h2 class="inline text-sm font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "PHP protection"}}</h2><a id="sp_manage" href="/php/snuffleupagus" class="ml-2 text-sm font-normal text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Manage"}} &rarr;</a>
+            <p class="text-sm/6 text-gray-500" x-show="open">{{.T.Get "Snuffleupagus stops dangerous calls inside PHP, like a web shell in an upload folder."}}</p>
+        </div>
+        <button type="button" @click="toggle()" :aria-expanded="open.toString()" :aria-label="open ? {{toJSON (.T.Get "Collapse")}} : {{toJSON (.T.Get "Expand")}}" class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 cursor-pointer"><i class="ri-arrow-up-s-line text-lg leading-none transition-transform" :class="open || 'rotate-180'" aria-hidden="true"></i></button>
+    </div>
+    <div x-show="open" class="mt-2 text-sm">
+        <p id="sp_status" class="text-gray-600 dark:text-gray-400">{{.T.Get "Loading..."}}</p>
+        <ul id="sp_hits" class="mt-2 space-y-1 font-mono text-xs break-all text-gray-600 empty:hidden dark:text-gray-400"></ul>
+    </div>
+</div>
+<script>
+(function () {
+    const domain = {{toJSON .CurrentDomain}};
+    const t = {
+        notAvailable: {{toJSON (.T.Get "Not available for this site's PHP version.")}},
+        litespeed: {{toJSON (.T.Get "Only available with PHP-FPM.")}},
+        off: {{toJSON (.T.Get "Off for PHP %(version)s, which this site uses.")}},
+        block: {{toJSON (.T.Get "Blocking on PHP %(version)s.")}},
+        log: {{toJSON (.T.Get "Log only on PHP %(version)s, nothing is blocked.")}},
+        none: {{toJSON (.T.Get "Nothing caught in this site's files in the last 7 days.")}},
+        some: {{toJSON (.T.Get "Caught in this site's files in the last 7 days: %(count)s")}},
+        blocked: {{toJSON (.T.Get "Blocked")}},
+        logged: {{toJSON (.T.Get "Logged")}},
+        error: {{toJSON (.T.Get "Could not load the PHP protection state.")}}
+    };
+    const fill = (s, kv) => s.replace(/%\((\w+)\)s/g, (m, k) => (k in kv ? kv[k] : m));
+    const status = document.getElementById("sp_status");
+    const list = document.getElementById("sp_hits");
+    fetch("/php/snuffleupagus/site?domain=" + encodeURIComponent(domain))
+        .then(r => r.json())
+        .then(d => {
+            if (!d.available) { status.textContent = t.litespeed; return; }
+            const st = d.state;
+            if (!st || !st.supported) { status.textContent = t.notAvailable; return; }
+            document.getElementById("sp_manage").href = "/php/php" + st.version + "/snuffleupagus";
+            if (!st.enabled) { status.textContent = fill(t.off, {version: st.version}); return; }
+            status.textContent = fill(st.mode === "enforce" ? t.block : t.log, {version: st.version}) + " " +
+                (d.total ? fill(t.some, {count: d.total}) : t.none);
+            (d.hits || []).forEach(h => {
+                const li = document.createElement("li");
+                li.textContent = (h.action === "blocked" ? t.blocked : t.logged) + ": " + (h.function ? h.function + "() " : "") + h.file.replace("/var/www/html/" + domain + "/", "") + ":" + h.line;
+                li.title = h.rule;
+                list.appendChild(li);
+            });
+        })
+        .catch(() => { status.textContent = t.error; });
+})();
+</script>
+<!-- END snuffleupagus_panel -->
+{{end}}
 {{end}}
 
 {{define "pagespeed_panel"}}

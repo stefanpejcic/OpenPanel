@@ -152,6 +152,7 @@ func allSections() []Section {
 			{"php", "/php/default", "bi-filetype-php", "Default Version", "", false},
 			{"php_options", "/php/options", "bi-toggles", "Options", "", false},
 			{"php_extensions", "/php/extensions", "bi-puzzle", "Extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "bi-shield-check", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "bi-filetype-php", "php.ini Editor", "", false},
 		}},
 		{Key: "cache", Title: "Cache & Search", Icon: "bi-lightning-charge", Items: []SectionItem{
@@ -302,6 +303,7 @@ func classicSections() []Section {
 			{"php", "/php/default", "bi-filetype-php", "Default Version", "", false},
 			{"php_options", "/php/options", "bi-toggles", "PHP Options", "", false},
 			{"php_extensions", "/php/extensions", "bi-puzzle", "PHP Extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "bi-shield-check", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "bi-filetype-php", "PHP.INI Editor", "", false},
 		}},
 		{Key: "docker", Title: "Containers", Items: []SectionItem{
@@ -507,6 +509,7 @@ func plannerSections() []Section {
 			{"php", "/php/default", "ri-code-s-slash-line", "Default version", "", false},
 			{"php_options", "/php/options", "ri-toggle-line", "Options", "", false},
 			{"php_extensions", "/php/extensions", "ri-puzzle-line", "Extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "ri-shield-check-line", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "ri-code-s-slash-line", "php.ini Editor", "", false},
 		}},
 		{Key: "cache", Title: "Cache & search", Icon: "ri-flashlight-line", Items: []SectionItem{
@@ -659,6 +662,7 @@ func plannerClassicSections() []Section {
 			{"php", "/php/default", "ri-code-s-slash-line", "Default version", "", false},
 			{"php_options", "/php/options", "ri-toggle-line", "PHP options", "", false},
 			{"php_extensions", "/php/extensions", "ri-puzzle-line", "PHP extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "ri-shield-check-line", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "ri-code-s-slash-line", "PHP INI editor", "", false},
 		}},
 		{Key: "docker", Title: "Containers", Items: []SectionItem{

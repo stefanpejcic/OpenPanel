@@ -136,6 +136,7 @@ type builder struct {
 	s           *Summary
 	buckets     map[string]*Website
 	prevTotal   int
+	spBlocked   map[string][]time.Time // calls Snuffleupagus blocked per domain, their 500s aren't site errors
 }
 
 func (b *builder) can(feature string) bool { return b.allowed[feature] }
@@ -196,6 +197,7 @@ func Build(ctx context.Context, a *appctx.App, username string, day time.Time) (
 	// order here is the order things show up in each section
 	b.checkVulnerabilities()
 	b.checkMalware()
+	b.checkSnuffleupagus(ctx)
 	b.collectTraffic()
 	b.collectWAF()
 	b.checkErrors(ctx)

@@ -3491,6 +3491,95 @@
     ]
   },
   {
+    "group": "PHP Snuffleupagus",
+    "feature": "php_snuffleupagus",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/php/snuffleupagus",
+        "description": "Snuffleupagus state for every PHP version (on/off, mode) and what it caught in the last 7 days.",
+        "response": {
+          "available": true,
+          "versions": [
+            {
+              "version": "8.4",
+              "supported": true,
+              "enabled": true,
+              "mode": "simulation",
+              "running": false,
+              "loaded": false,
+              "broken": false,
+              "pending": false
+            }
+          ],
+          "hits": [
+            {
+              "time": "2026-12-15T14:45:44Z",
+              "php_version": "8.4",
+              "action": "logged",
+              "feature": "disabled_function",
+              "function": "shell_exec",
+              "rule": "Shell command from a file in an upload folder",
+              "file": "/var/www/html/example.com/wp-content/uploads/s.php",
+              "line": 1,
+              "in_eval": false,
+              "domain": "example.com",
+              "allowable": true
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/php/<version>/snuffleupagus",
+        "description": "State of one PHP version, checked in the running container, the OpenPanel rules, your own rules and the calls caught in the last 7 days.",
+        "response": {
+          "state": {
+            "version": "8.4",
+            "supported": true,
+            "enabled": true,
+            "mode": "enforce",
+            "running": true,
+            "loaded": true,
+            "broken": false,
+            "pending": false
+          },
+          "rules": [
+            {
+              "name": "Shell command from a file in an upload folder",
+              "raw": "sp.disable_function.function_r(...)..."
+            }
+          ],
+          "user_rules": "# Your own Snuffleupagus rules for PHP 8.4 ...",
+          "hits": []
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/php/<version>/snuffleupagus",
+        "description": "Change Snuffleupagus for one PHP version. action: mode (with mode simulation = Log only or enforce = Block, turns it on and restarts PHP), disable (restarts PHP), rules (checks and saves your own rules, reloads PHP), allow (adds an exception for one file and function from a caught call).",
+        "body": {
+          "action": "mode",
+          "mode": "simulation"
+        },
+        "response": {
+          "success": true,
+          "message": "Snuffleupagus is logging dangerous calls on PHP 8.4, nothing is blocked.",
+          "state": {
+            "version": "8.4",
+            "supported": true,
+            "enabled": true,
+            "mode": "simulation",
+            "running": true,
+            "loaded": true,
+            "broken": false,
+            "pending": false
+          }
+        }
+      }
+    ]
+  },
+  {
     "group": "PHP App Manager",
     "feature": "php",
     "endpoints": [

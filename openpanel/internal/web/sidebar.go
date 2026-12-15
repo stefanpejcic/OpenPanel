@@ -299,6 +299,7 @@ var sidebarAreas = []navArea{
 			tabs = g.add(tabs, "php_options", "/php/options", "Options", strings.Contains(path, "/options"), "")
 			tabs = g.add(tabs, "php_extensions", "/php/extensions", "Extensions", strings.Contains(path, "/extensions"), "")
 			tabs = g.add(tabs, "php_ini", "/php/php_ini_editor", "php.ini Editor", strings.Contains(path, "/php_ini_editor"), "")
+			tabs = g.add(tabs, "php_snuffleupagus", "/php/snuffleupagus", "Snuffleupagus", strings.Contains(path, "/snuffleupagus"), "")
 			return tabs
 		}},
 

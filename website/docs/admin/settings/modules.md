@@ -1436,7 +1436,26 @@ When enabled:
 When disabled:
 * Users can not access the *PHP > Extensions* page.
 
+## PHP Snuffleupagus
 
+The **`php_snuffleupagus`** module allows users to turn on [Snuffleupagus](https://snuffleupagus.readthedocs.io) for their PHP versions, a PHP extension that stops dangerous calls like a web shell running `system()` from an upload folder.
+
+It's off by default: the module is not in the enabled modules of existing servers, and on new installs it's only in the `default` feature set. To offer it, enable the module here and add `php_snuffleupagus` to the [feature sets](/docs/admin/plans/feature-manager/) of your plans.
+
+When enabled:
+* Users can access the [**PHP > Snuffleupagus** page](/docs/panel/php/snuffleupagus/) and turn it on per PHP version, in *Log only* or *Block* mode.
+* Users can see what was caught, allow a single file and add their own rules.
+* Site Manager shows a *PHP protection* card, and the daily summary lists blocked and logged calls.
+
+When disabled:
+* Users can not access the *PHP > Snuffleupagus* page.
+* Accounts that already turned it on keep it on, their PHP containers are not changed.
+
+Customize options:
+* To **add or turn off rules for every user** refer to: [*OpenAdmin > Settings > PHP > Snuffleupagus rules*](/docs/admin/settings/php/#snuffleupagus-rules)
+* To **turn it on or off for a user from the terminal** refer to: [*OpenCLI > PHP > Snuffleupagus*](/docs/opencli/php/#snuffleupagus)
+
+Snuffleupagus is available for PHP 8.0 and newer with PHP-FPM, not on OpenLiteSpeed or LiteSpeed.
 
 ## NodeJS
 
