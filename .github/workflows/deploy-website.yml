@@ -45,6 +45,16 @@ jobs:
         curl -fsSL "$base/vulnfeed.json" -o static/vulnfeed/vulnfeed.json || echo "no vulnfeed data yet"
         curl -fsSL "$base/feed.xml" -o static/vulnfeed/feed.xml || true
 
+    # after npm ci, which wipes node_modules; og-images.js only draws images whose hash changed
+    - name: Restore og:image cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          website/static/img/og
+          website/node_modules/.cache/og-images.json
+        key: og-images-${{ github.run_id }}
+        restore-keys: og-images-
+
     - name: Build website
       working-directory: website
       env:
