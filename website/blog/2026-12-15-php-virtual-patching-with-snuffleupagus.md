@@ -33,9 +33,17 @@ Snuffleupagus closes that gap. It doesn't need to know the plugin, the bug or th
 2. Click **Manage** next to the PHP version your sites use.
 3. Choose **Log only** and click **Switch**.
 
+![PHP > Snuffleupagus page listing PHP 8.0 to 8.6 with their status, PHP 8.5 Blocking with 6 calls caught in the last 7 days, and PHP 7.4 not available](/img/blog/snuffleupagus_php_versions.png)
+
+![Off, Log only and Block cards for PHP 8.5, with Block as the current mode](/img/blog/snuffleupagus_modes.png)
+
 In *Log only* mode nothing is blocked. Each dangerous call still runs and is listed on the page with the file, the line, the domain and the rule. Leave it like that for a few days. If the list stays empty, or only shows files you don't recognize, switch to **Block**.
 
 The page also shows **What is checked**: every rule with its name and the rule as written, so it's clear what runs on your sites. The same caught calls show up on a *PHP protection* card in Site Manager for each website, and in the daily summary email: blocked calls under *Needs your attention*, logged ones under *Take a look*.
+
+![What is checked table with every OpenPanel rule by name and as written, from Shell command from a file in an upload folder to Upload saved as a PHP or .ht file](/img/blog/snuffleupagus_rules.png)
+
+![PHP protection card in Site Manager: blocking on PHP 8.5, six calls caught in this site's files with the function and file of each](/img/blog/snuffleupagus_site_manager.png)
 
 If a caught call is something your site really needs, click **Allow this file**. Only that file is allowed to call that function, everything else is still checked.
 
@@ -139,6 +147,10 @@ The quickest test is a harmless shell call from an upload folder:
 4. Switch to **Block** and open the URL again. You get an error page, and the call is listed as *Blocked*.
 5. Delete the file. The real-time malware scanner may quarantine it before you do, which is fine.
 
+This is what the attacks from this post look like on the page after we ran them against a test WordPress site in Block mode: each one blocked, with the rule, the file and the line, and *Allow this file* where an exception makes sense (a shell call inside `eval()` has none).
+
+![Caught in the last 7 days list with six blocked calls: curl_init with a file:// URL, shell_exec from uploads, system inside eval, putenv LD_PRELOAD, move_uploaded_file to a .php name and ini_set of open_basedir](/img/blog/snuffleupagus_caught_calls.png)
+
 Administrators can check the same from the terminal. `opencli php-snuffleupagus` shows the mode of every PHP version of a user:
 
 ```bash
@@ -174,6 +186,8 @@ sp.disable_function.function("curl_init").allow();
 ```
 
 They're kept in `/etc/openpanel/php/snuffleupagus/rules.d/`, so updates don't overwrite them. Users see them on their page as *From your hosting provider*.
+
+![OpenAdmin Settings > PHP, Snuffleupagus rules section with the Server rules editor holding a phpinfo drop rule and a curl_init allow rule, and the Check and save button](/img/blog/snuffleupagus_admin_rules.png)
 
 ## What happens when something goes wrong
 
