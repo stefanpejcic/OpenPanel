@@ -7,8 +7,6 @@ import clsx from "clsx";
 import React from "react";
 import { useLocation } from "@docusaurus/router";
 import { DocBreadcrumbs } from "./doc-breadcrumbs";
-import { SourceCodeBadge } from "./doc-sourcecode-badge";
-import { SwizzleBadge } from "./doc-swizzle-badge";
 import { DocTOC } from "./doc-toc";
 import { DocTOCMobile } from "./doc-toc-mobile";
 import { DocVersionBadge } from "./doc-version-badge";
@@ -16,9 +14,8 @@ import { DocSurveyWidget } from "./doc-survey-widget";
 import { FULL_WIDTH_TABLE_VARIABLE_NAME } from "./common-table";
 
 export const DocItemLayout = ({ children }) => {
-    const {
-        frontMatter: { swizzle, source, breadcrumb_label },
-    } = useDoc();
+    // breadcrumb_label is our own front matter key, it renames the last breadcrumb
+    const { breadcrumb_label } = useDoc().frontMatter as { breadcrumb_label?: string };
     // the latest version is shown next to the logo in the header, so the badge is only for older versions
     const { badge, label, isLast } = useDocsVersion();
     // a changelog page is about one release already, the docs version badge would only confuse
@@ -79,8 +76,6 @@ export const DocItemLayout = ({ children }) => {
                             {badge && !isLast && !isChangelog && (
                                 <DocVersionBadge version={label} />
                             )}
-                            {swizzle && <SwizzleBadge />}
-                            {source && <SourceCodeBadge path={source} />}
                         </div>
                     </div>
                     <DocTOCMobile />

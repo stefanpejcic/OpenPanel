@@ -6,10 +6,8 @@ import { CommonGithubStarButton } from "./common-github-star-button";
 import { RefineLogo } from "./common-refine-logo";
 import { CommonHamburgerIcon } from "./common-hamburger-icon";
 import { useSidebarItems } from "./doc-sidebar";
-import { DocVersionTabs } from "./doc-version-tabs";
 import { DocRefineLogo } from "./doc-refine-logo";
 import { DocAudienceSwitch } from "./doc-audience-switch";
-import { DocVersionDropdown, SHOW_VERSIONS } from "./doc-version-dropdown";
 import { CommonThemeToggleAlt } from "./common-theme-toggle";
 
 type Props = {
@@ -94,31 +92,6 @@ export const DocSidebarModal = ({ isOpen, onClose }: Props) => {
                                         "border border-gray-300 dark:border-gray-600",
                                     )}
                                 >
-                                    {SHOW_VERSIONS && (
-                                    <div
-                                        className={clsx(
-                                            "h-12",
-                                            "rounded-tl-lg rounded-tr-lg",
-                                            "bg-gray-100 dark:bg-gray-700",
-                                            "border-b border-gray-300 dark:border-gray-600",
-                                            "flex items-center gap-2",
-                                            "px-4 py-2",
-                                            "justify-end",
-                                        )}
-                                    >
-                                        <span
-                                            className={clsx(
-                                                "text-sm",
-                                                "text-gray-500 dark:text-gray-400",
-                                            )}
-                                        >
-                                            Version
-                                        </span>
-                                        <DocVersionDropdown />
-                                        {/* <DocVersionTabs /> */}
-                                    </div>
-                                    )}
-
                                     <div
                                         className={clsx(
                                             "flex-1",

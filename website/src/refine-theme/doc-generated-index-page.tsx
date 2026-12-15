@@ -1,15 +1,12 @@
 import React from "react";
-import {
-    PageMetadata,
-    useCurrentSidebarCategory,
-} from "@docusaurus/theme-common";
+import { PageMetadata } from "@docusaurus/theme-common";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import DocCardList from "@theme/DocCardList";
 import DocPaginator from "@theme/DocPaginator";
 import DocVersionBanner from "@theme/DocVersionBanner";
 import { DocVersionBadge } from "./doc-version-badge";
 import { DocBreadcrumbs } from "./doc-breadcrumbs";
-import { useDocsVersion } from "@docusaurus/plugin-content-docs/client";
+import { useCurrentSidebarCategory, useDocsVersion } from "@docusaurus/plugin-content-docs/client";
 import clsx from "clsx";
 
 function DocCategoryGeneratedIndexPageMetadata({ categoryGeneratedIndex }) {

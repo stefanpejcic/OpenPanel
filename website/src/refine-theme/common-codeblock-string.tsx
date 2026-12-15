@@ -69,6 +69,15 @@ export const CodeBlockString = ({
     language: languageProp,
     icon,
     style,
+}: {
+    children?: any;
+    className?: string;
+    metastring?: string;
+    title?: React.ReactNode;
+    showLineNumbers?: boolean;
+    language?: string;
+    icon?: React.ReactNode;
+    style?: React.CSSProperties;
 }) => {
     const {
         prism: { defaultLanguage, magicComments },
@@ -146,11 +155,13 @@ export const CodeBlockString = ({
                                         line={line}
                                         getLineProps={getLineProps}
                                         getTokenProps={getTokenProps}
-                                        classNames={clsx(
-                                            lineClassNames[i],
-                                            "px-4",
-                                            "text-xs sm:text-sm 2xl:text-sm",
-                                        )}
+                                        classNames={[
+                                            clsx(
+                                                lineClassNames[i],
+                                                "px-4",
+                                                "text-xs sm:text-sm 2xl:text-sm",
+                                            ),
+                                        ]}
                                         showLineNumbers={showLineNumbers}
                                     />
                                 ))}

@@ -21,4 +21,4 @@ const SvgPythonico = (props: SVGProps<SVGSVGElement>) => (
 </svg>
 );
 
-export default svgPythonico;
+export default SvgPythonico;

@@ -735,7 +735,7 @@ const CrossIcon = () => {
     );
 };
 
-const TableText = ({ children }) => {
+const TableText = ({ children }: { children?: React.ReactNode }) => {
     return (
         <div
             className={clsx(

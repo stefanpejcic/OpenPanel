@@ -2,7 +2,7 @@ import React from "react";
 import {
     useCurrentSidebarCategory,
     filterDocCardListItems,
-} from "@docusaurus/theme-common";
+} from "@docusaurus/plugin-content-docs/client";
 
 import DocCard from "@theme/DocCard";
 

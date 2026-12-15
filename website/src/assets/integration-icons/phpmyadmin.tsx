@@ -2,8 +2,8 @@ import * as React from "react";
 import { SVGProps } from "react";
 
 const SvgPhpmyadmin = (props: SVGProps<SVGSVGElement>) => (
-<svg fill="#000000" height="24px" width="24px" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
-	 viewBox="0 0 58.201 58.201" stroke="currentColor" xml:space="preserve">
+<svg fill="#000000" height="24px" width="24px" version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" 
+	 viewBox="0 0 58.201 58.201" stroke="currentColor" xmlSpace="preserve">
 <g>
 	<path d="M52.524,45.537c-0.429-4.107-3.852-7.332-7.953-7.332c-2.564,0-4.984,1.286-6.48,3.402
 		c-0.291-0.051-0.586-0.076-0.883-0.076c-2.32,0-4.381,1.577-5.066,3.813c-1.907,1.131-3.116,3.241-3.116,5.502
