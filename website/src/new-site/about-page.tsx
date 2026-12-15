@@ -361,6 +361,12 @@ export default function AboutPage() {
                     info@openpanel.com
                 </a>
                 .
+                <br />
+                Writing about OpenPanel? Logos, colors and screenshots are in our{" "}
+                <Link to="/assets/" className="!text-[color:var(--np-ededed)] underline">
+                    brand assets
+                </Link>
+                .
             </p>
         </PageShell>
     );

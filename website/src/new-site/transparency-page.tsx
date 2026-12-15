@@ -631,6 +631,12 @@ export default function TransparencyPage() {
                     text="Your server updates itself from the same public images and scripts everyone can inspect, in small steps that each report back."
                 >
                     <Update />
+                    <p className="mt-4 mb-0 text-[13px] text-[color:var(--np-6b6b6b)]">
+                        How many servers run OpenPanel and how many updated recently, live:{" "}
+                        <Link to="/statistics/" className="!text-[color:var(--np-a1a1a1)] underline">
+                            usage statistics
+                        </Link>
+                    </p>
                 </Section>
 
                 <Section
