@@ -271,7 +271,9 @@ if opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
     if [ -n "${php_images// /}" ]; then
         PHP_LOG=/var/log/openpanel/updates/2.0.35-php.log
         mkdir -p "$(dirname "$PHP_LOG")"
-        PHP_RUN='while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -v "^openpanel-php-update-'"$$"'" | grep -q " active "; do echo "Waiting for an earlier image update to finish..."; sleep 30; done; for image in '"$php_images"'; do echo "Updating $image..."; opencli docker-update "$image" -y --no-php-move || echo "Not all containers on $image were updated, run again later: opencli docker-update $image -y --no-php-move"; done; echo "PHP update finished."'
+        # without INVOCATION_ID (and NOTIFY_SOCKET, like OpenAdmin unsets them) podman puts conmon of the containers docker-update recreates (phpmyadmin, openpanel) in their own scope,
+        # with it they stay in this unit's cgroup and systemd kills them when the unit ends
+        PHP_RUN='unset INVOCATION_ID NOTIFY_SOCKET; while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -v "^openpanel-php-update-'"$$"'" | grep -q " active "; do echo "Waiting for an earlier image update to finish..."; sleep 30; done; for image in '"$php_images"'; do echo "Updating $image..."; opencli docker-update "$image" -y --no-php-move || echo "Not all containers on $image were updated, run again later: opencli docker-update $image -y --no-php-move"; done; echo "PHP update finished."'
         echo "Updating phpMyAdmin and PHP images in the background ($php_images), follow it with: tail -f $PHP_LOG"
         if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
                 -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
