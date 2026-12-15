@@ -50,8 +50,19 @@ func renderWebsiteBuilderInstallPage(a *appctx.App, w http.ResponseWriter, r *ht
 	}
 }
 
+// panel languages GrapesJS ships a translation for, sr uses its Bosnian one since both are latin
+var grapesJSLocales = map[string]bool{"de": true, "es": true, "fr": true, "nl": true, "pl": true, "pt": true, "ru": true, "tr": true, "zh": true, "sv": true, "sr": true}
+
+func grapesJSLocale(locale string) string {
+	lang, _, _ := strings.Cut(strings.ToLower(locale), "-")
+	if !grapesJSLocales[lang] {
+		return ""
+	}
+	return "vendor/grapesjs/locale/" + lang + ".js"
+}
+
 // renderGrapesJSEditor renders a standalone page (no base.html layout) embedding the GrapesJS builder with the site's current HTML/CSS.
-func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request, currentDomain, html, css string) {
+func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request, currentDomain, html, css string, meta builderMeta, form builderForm) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "GrapesJS Website Editor")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -59,7 +70,8 @@ func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request,
 	}
 	data := map[string]any{
 		"Favicon": layout.Favicon, "BrandName": layout.BrandName, "CSRFToken": layout.CSRFToken,
-		"HTML": html, "CSS": css, "T": layout.T,
+		"HTML": html, "CSS": css, "T": layout.T, "SEO": meta, "Form": form,
+		"Lang": layout.T.Locale(), "GJSLocale": grapesJSLocale(layout.T.Locale()),
 		"BackHref": "/website?domain=" + url.QueryEscape(currentDomain),
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -175,27 +187,17 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	const htmlContent = `<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-</head>
-<body>
-<body></body>
-<style>* { box-sizing: border-box; } body {margin: 0;}</style>
-</body>
-</html>`
-	if wErr := tenantfs.WriteFile(path.Join(volume, "index.html"), []byte(htmlContent), 0o644); wErr != nil {
-		emit(map[string]any{"error": wErr.Error()})
-		return
-	}
-
 	const cssContent = `* { box-sizing: border-box; } body {margin: 0;}`
-	if wErr := tenantfs.WriteFile(path.Join(volume, "style.css"), []byte(cssContent), 0o644); wErr != nil {
-		emit(map[string]any{"error": wErr.Error()})
-		return
+	starter := []struct{ name, content string }{
+		{"index.html", builderDocument("", builderMeta{Title: selectedDomain, Lang: "en"})},
+		{"style.css", cssContent},
+		{"tailwind.css", ""},
+	}
+	for _, f := range starter {
+		if wErr := tenantfs.WriteFile(path.Join(volume, f.name), []byte(f.content), 0o644); wErr != nil {
+			emit(map[string]any{"error": wErr.Error()})
+			return
+		}
 	}
 
 	emit(map[string]any{"status": "Setting files permissions to '755'"})
