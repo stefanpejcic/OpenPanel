@@ -9,7 +9,7 @@ This guide covers the three most common redirects and how each one works in Open
 
 | Redirect | How |
 |---|---|
-| **HTTP → HTTPS** | Automatic once the domain has an SSL certificate |
+| **HTTP → HTTPS** | Set in the website (WordPress does it by itself), or for all domains by the server admin |
 | **www ↔ non-www** | `www` works automatically - choose one version with a redirect rule |
 | **Domain → another domain** | The **Redirects** feature on the Domains page |
 
@@ -17,19 +17,23 @@ This guide covers the three most common redirects and how each one works in Open
 
 ## HTTP to HTTPS
 
-When you add a domain, OpenPanel requests a free **Let's Encrypt** SSL certificate for it automatically. Once the certificate is issued, visitors are sent to the `https://` version of your site - you don't need to add any rules.
+When you add a domain, OpenPanel requests a free **Let's Encrypt** SSL certificate for it automatically, so the site works on both `http://` and `https://`.
 
-For this to work:
+OpenPanel does **not** redirect HTTP to HTTPS by default. Each domain has both an `http://` and an `https://` site in the proxy, and the website decides where visitors go.
 
-- The domain (and `www`) must point to the server's IP, so the certificate can be issued.
-- Ports `80` and `443` must be open.
+:::info Why it's not forced
+If the certificate can't be issued, a forced redirect sends visitors to an HTTPS page that doesn't load, where they'd otherwise still see the site over HTTP. This can happen when DNS doesn't point to the server yet, a CAA record blocks Let's Encrypt, or the [rate limit](/docs/articles/domains/lets-encrypt-rate-limits-renewal-failures/) is hit.
+:::
 
-If the site still loads over `http://`, check the SSL status in **OpenPanel → Domains → SSL certificates** and see [SSL troubleshooting](/docs/articles/domains/ssl-troubleshooting-guide/).
+Before adding a redirect, open `https://example.com` and check that the certificate works. If it doesn't, see [SSL troubleshooting](/docs/articles/domains/ssl-troubleshooting-guide/).
 
-To tell browsers to *always* use HTTPS, even before the first redirect, enable [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/).
+### In the website
 
-:::tip Fallback rule
-If you want an explicit HTTP→HTTPS rule in the site itself (for example for an app that checks the scheme), add this to `.htaccess` on Apache / OpenLiteSpeed:
+Most applications already redirect to HTTPS. **WordPress** installed on an `https://` URL redirects HTTP to HTTPS by itself, using the address in **Settings → General → Site Address (URL)**. Joomla, Drupal, PrestaShop and others have a similar setting.
+
+For other sites, add a rule for your web server.
+
+**Apache / OpenLiteSpeed** (`.htaccess` in the website's folder):
 
 ```apache
 RewriteEngine On
@@ -37,8 +41,50 @@ RewriteCond %{HTTP:X-Forwarded-Proto} =http
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 ```
 
-Check `X-Forwarded-Proto`, not `%{HTTPS}` - SSL is handled by the proxy in front of your web server, so `%{HTTPS}` is always off and would cause a redirect loop.
-:::
+Check `X-Forwarded-Proto` rather than `%{HTTPS}`. Requests reach your web server through the proxy, so depending on your setup (for example with Varnish), `%{HTTPS}` can be off for HTTPS visitors too and cause a redirect loop.
+
+**Nginx / OpenResty:** `.htaccess` files are ignored. Add the rule to the domain's `server` block in **Domains → Edit VHosts File** ([Edit VHosts](/docs/panel/webserver/vhosts/), Enterprise):
+
+```nginx
+if ($http_x_forwarded_proto = "http") {
+    return 301 https://$host$request_uri;
+}
+```
+
+### For all domains on the server (admin)
+
+To redirect every domain to HTTPS at the proxy, remove the `http://` block from the domain template. Without that block, Caddy redirects HTTP to HTTPS automatically, and certificates are still issued and renewed as before.
+
+1. **New domains:** edit `/etc/openpanel/caddy/templates/domain.conf` and delete the whole block that starts with:
+
+   ```
+   http://<DOMAIN_NAME>, http://www.<DOMAIN_NAME> {
+   ```
+
+   down to its closing `}`, just above the `# HTTPS block` comment.
+
+2. **Existing domains:** the template is only used when a domain is added. Remove the same block from each domain's `/etc/openpanel/caddy/domains/<domain>.conf`. For all domains at once:
+
+   ```bash
+   cd /etc/openpanel/caddy/domains
+   for f in *.conf; do
+     [ -L "$f" ] && continue
+     cp "$f" "/root/$f.bak"
+     awk '/^http:\/\//{skip=1} skip{if(/^}/)skip=0; next} 1' "/root/$f.bak" > "$f"
+   done
+   ```
+
+   This keeps a copy of each file in `/root/` first.
+
+3. Reload Caddy:
+
+   ```bash
+   podman exec caddy caddy reload --config /etc/caddy/Caddyfile
+   ```
+
+To undo it, put the block back (or restore the `.bak` copies) and reload Caddy again.
+
+To tell browsers to *always* use HTTPS, even before the first redirect, enable [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/).
 
 ---
 
@@ -100,9 +146,10 @@ Use the **Redirects** feature to send all traffic for a domain somewhere else - 
 
 1. Go to **OpenPanel → Domains**.
 2. Click **Redirect** next to the domain.
-3. Enter the destination URL, starting with `http://` or `https://`, and save.
+3. Enter the destination URL, starting with `http://` or `https://`.
+4. Choose the **Type** and **Options** (see below), and save.
 
-The redirect is applied by the proxy **before** the request reaches your web server, so it works even if the domain has no website files. It applies to both `example.net` and `www.example.net`.
+The redirect is applied by the proxy **before** the request reaches your web server, so it works even if the domain has no website files. While the redirect is on, the website on that domain isn't reachable, but email and other services keep working.
 
 :::info
 The **Domain Redirects** feature is part of **OpenPanel Enterprise** and must be enabled for your plan. See [Redirects](/docs/panel/domains/redirects/).
@@ -110,30 +157,20 @@ The **Domain Redirects** feature is part of **OpenPanel Enterprise** and must be
 
 ### Keep the page path
 
-By default every page redirects to the exact URL you entered - `old.com/blog/post` goes to `https://new.com`. To keep the path, add `{uri}` to the end of the destination:
+By default every page redirects to the exact URL you entered - `old.com/blog/post` goes to `https://new.com`. To send each page to the same path on the new address, turn on **Keep the path**. Now `old.com/blog/post?id=1` redirects to `https://new.com/blog/post?id=1`.
 
-```
-https://new.com{uri}
-```
+### Only the bare domain
 
-Now `old.com/blog/post?id=1` redirects to `https://new.com/blog/post?id=1`.
+**Also redirect www** is on by default, so both `example.net` and `www.example.net` redirect. Turn it off to redirect only `example.net` while `www.example.net` keeps serving the website.
 
 ### 301 vs 302
 
-Domain redirects created from the Domains page are **temporary (302)** redirects. That's fine for parked and extra domains. When you **move a site permanently** and want search engines to transfer rankings to the new domain, use a **301** instead - keep the old domain's website active with a rule like this in its `.htaccess`:
+Under **Type**, choose:
 
-```apache
-RewriteEngine On
-RewriteRule ^ https://new.com%{REQUEST_URI} [L,R=301]
-```
+- **Temporary (302)** - nothing is remembered, so you can change or remove the redirect any time. Good for parked and extra domains.
+- **Permanent (301)** - browsers and search engines remember it. Use it when you **move a site for good** and want search engines to transfer rankings to the new domain.
 
-or in its Nginx vhost:
-
-```nginx
-return 301 https://new.com$request_uri;
-```
-
-Then add the new domain in Google Search Console and use its **Change of address** tool.
+After a permanent move, add the new domain in Google Search Console and use its **Change of address** tool.
 
 ### Remove a redirect
 
