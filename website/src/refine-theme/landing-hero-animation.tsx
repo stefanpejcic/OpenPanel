@@ -563,6 +563,7 @@ export const LandingHeroAnimation = React.memo(function HeroAnimation() {
                     )}
                 />
                 <LandingHeroCenterSvg
+                    pulse={`${set}-${active1}-${active2}-${active3}-${active4}`}
                     className={clsx(
                         "absolute",
                         "left-1/2 top-1/2",
