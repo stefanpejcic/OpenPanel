@@ -29,6 +29,8 @@ You can open the website builder at any time from the **Site manager** page: cli
 
 Open the **Blocks** panel (the grid icon in the top-right corner) and drag sections such as headers, heroes, features, pricing, contact forms and footers onto the page. Click any element to change its text, or use the panels on the right to style it, edit its settings and see the page layers.
 
+Blocks come with placeholder text and pictures. Double-click a text to replace it, and double-click a picture to choose your own image. The map in the **Contact** blocks is a picture too: replace it with a screenshot of your location, or use **Edit code** to paste a map embed.
+
 The toolbar on top has:
 
 | Button | What it does |

@@ -138,6 +138,7 @@
 
         <script src="{{static "vendor/grapesjs/grapes.min.js"}}"></script>
         <script src="{{static "vendor/grapesjs/grapesjs-tailwind.min.js"}}"></script>
+        <script src="{{static "vendor/grapesjs/openpanel-blocks.js"}}"></script>
         {{if .GJSLocale}}<script src="{{static .GJSLocale}}"></script>{{end}}
 
         <script>
@@ -209,6 +210,9 @@
             let seo = {{.SEO}};
             // contact form mail settings, the saved password never comes back to the browser
             let mailForm = {{.Form}};
+
+            // plugin blocks with neutral copy and local images instead of Tailblocks' demo content
+            window.opRefreshBlocks(editor);
 
             const icon = (name) => '<i class="ri-' + name + '" aria-hidden="true"></i>';
             const um = editor.UndoManager;
