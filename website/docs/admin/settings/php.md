@@ -74,6 +74,7 @@ sp.disable_function.function("phpinfo").drop().alias("phpinfo() is disabled on t
 sp.disable_function.function("curl_init").allow();
 ```
 
+- Name functions with `.function("name")`, not `.function_r("regex")`: a regular expression on the function name makes Snuffleupagus check every PHP function call, which made WordPress about twice as slow in our tests.
 - A `.drop()` here can't be allowed away by users. Users see your rules on their page with the *From your hosting provider* tag.
 - Server rules apply only to accounts in **Block** mode. Log only must not block anything, so it doesn't load them.
 - They're saved in `/etc/openpanel/php/snuffleupagus/rules.d/50-server.rules`. Any other `*.rules` file in that folder is loaded too, and `opencli update` keeps them.

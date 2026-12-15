@@ -226,6 +226,7 @@ func SetMode(ctx context.Context, userContext, version, mode string) error {
 
 const userRulesHeader = `# Your own Snuffleupagus rules for PHP %s, loaded before the OpenPanel rules.
 # The first rule that matches a call wins, so an .allow() here beats an OpenPanel .drop().
+# Use .function("name"), not .function_r(): a regex on the name checks every PHP call and slows your sites down.
 # Syntax: https://snuffleupagus.readthedocs.io/config.html
 `
 

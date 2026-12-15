@@ -205,7 +205,17 @@ The default rules only target calls WordPress doesn't make, and we tested the on
 
 ### Does it slow PHP down?
 
-The rules are checked only when one of the listed functions is called, and a normal page load doesn't call them. We didn't see a difference on the test sites, but we haven't benchmarked it.
+Barely. We measured a WordPress 7.2 homepage (Twenty Twenty-Five, 20 posts) on PHP 8.5 with Apache, 3 rounds of 200 requests in each mode:
+
+| | Off | Log only | Block |
+|---|---|---|---|
+| Median response time | 110 ms | 115 ms | 115 ms |
+| 95th percentile | 158 ms | 164 ms | 166 ms |
+| Rendering the page in PHP, without HTTP | 652 ms | 637 ms | 633 ms |
+
+About 5 ms per request, close to the difference between two rounds of the same mode, and no difference at all when PHP renders the page on its own.
+
+Our first version of the rules doubled the response time to 240 ms. The upload folder rule picked the functions with one regular expression, `function_r("^(system|exec|...)$")`, and a regular expression on the function name makes Snuffleupagus check **every** function call PHP makes. A loop of 5 million function calls went from 226 ms to 1,840 ms. The same rule written once per function, `function("system")`, `function("exec")` and so on, blocks exactly the same calls and costs nothing measurable. If you write your own rules, avoid `function_r()`.
 
 ### Do I still need a malware scanner?
 
