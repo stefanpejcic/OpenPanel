@@ -118,31 +118,63 @@
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-10T15:34:43.440Z",
-   "duration_s": 3033,
-   "passed": 589,
-   "failed": 4,
+   "started": "2026-12-15T10:54:32.208Z",
+   "duration_s": 3677,
+   "passed": 580,
+   "failed": 12,
    "flaky": 0,
-   "skipped": 89,
+   "skipped": 90,
    "total": 682,
-   "commit": "806e00e",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/48581666728",
+   "commit": "5707913",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/49523274986",
    "failed_tests": [
     {
-     "file": "passkeys.spec.ts",
-     "title": "remove a passkey"
+     "file": "api_all_endpoints.spec.ts",
+     "title": "every GET answers without a server error"
+    },
+    {
+     "file": "filemanager.spec.ts",
+     "title": "/disk-usage"
+    },
+    {
+     "file": "last_login.spec.ts",
+     "title": "table, clipboard, activity link, search filter and dashboard IP"
+    },
+    {
+     "file": "drupal.spec.ts",
+     "title": "1. install app"
     },
     {
      "file": "wordpress.spec.ts",
-     "title": "wp-admin - upgrade wordpress core"
+     "title": "wp-admin autologin"
+    },
+    {
+     "file": "wordpress.spec.ts",
+     "title": "general options"
+    },
+    {
+     "file": "wordpress.spec.ts",
+     "title": "maintenance mode"
     },
     {
      "file": "serial/docker.spec.ts",
      "title": "edit cpu, ram and toggle container state for all rows"
     },
     {
-     "file": "serial/mysql.spec.ts",
-     "title": "phpmyadmin auto-login"
+     "file": "serial/varnish_cache.spec.ts",
+     "title": "enable varnish"
+    },
+    {
+     "file": "serial/varnish_cache.spec.ts",
+     "title": "should show domains table and enable Varnish"
+    },
+    {
+     "file": "serial/varnish_cache.spec.ts",
+     "title": "should display container log and show Varnish Cache & Container stats"
+    },
+    {
+     "file": "serial/varnish_cache.spec.ts",
+     "title": "disable varnish"
     }
    ]
   }
