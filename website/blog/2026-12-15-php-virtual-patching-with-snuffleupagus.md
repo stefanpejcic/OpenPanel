@@ -205,7 +205,7 @@ The default rules only target calls WordPress doesn't make, and we tested the on
 
 ### Does it slow PHP down?
 
-Barely. We measured a WordPress 7.2 homepage (Twenty Twenty-Five, 20 posts) on PHP 8.5 with Apache, 3 rounds of 200 requests in each mode:
+Barely. We measured a WordPress 7.2 homepage (Twenty Twenty-Five, 21 posts) on PHP 8.5 with Apache, 3 rounds of 200 requests in each mode:
 
 | | Off | Log only | Block |
 |---|---|---|---|
