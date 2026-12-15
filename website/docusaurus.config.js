@@ -40,7 +40,7 @@ const siteConfig = {
                               process.env.DISABLE_VERSIONING === "true",
                           versions: {
                               current: {
-                                  label: "2.0.34",
+                                  label: "2.0.35",
                               },
                           },
                           lastVersion: "current",
