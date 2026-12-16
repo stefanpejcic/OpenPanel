@@ -63,7 +63,7 @@ func withFakeGitHub(t *testing.T) *fakeGitHub {
 			_, _ = w.Write([]byte(`[]`))
 			return
 		}
-		_, _ = w.Write([]byte(`[{"full_name":"acme/site","private":true,"default_branch":"trunk"},{"full_name":"octo/blog"},{"full_name":"bad name/../x"}]`))
+		_, _ = w.Write([]byte(`[{"full_name":"acme/site","private":true,"default_branch":"trunk","description":"Company site","pushed_at":"2026-12-01T10:00:00Z"},{"full_name":"octo/blog"},{"full_name":"bad name/../x"}]`))
 	}))
 	mux.HandleFunc("GET /repos/acme/site", authed(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"full_name":"acme/site","private":true,"default_branch":"trunk"}`))
@@ -163,7 +163,8 @@ func TestHostedListing(t *testing.T) {
 	}
 
 	repos, truncated, err := listHostedRepos(ctx, userContext, acct, false)
-	if err != nil || truncated || len(repos) != 2 || repos[0].FullName != "acme/site" || !repos[0].Private {
+	if err != nil || truncated || len(repos) != 2 || repos[0].FullName != "acme/site" || !repos[0].Private ||
+		repos[0].Description != "Company site" || repos[0].PushedAt != "2026-12-01T10:00:00Z" {
 		t.Fatalf("repos = %+v truncated=%v err=%v", repos, truncated, err)
 	}
 	if _, _, err := listHostedRepos(ctx, userContext, acct, false); err != nil || gh.count("GET /user/repos") != 1 {
@@ -173,11 +174,11 @@ func TestHostedListing(t *testing.T) {
 		t.Fatal("refresh should ask GitHub again")
 	}
 
-	branches, err := listHostedBranches(ctx, acct, "acme/site")
-	if err != nil || strings.Join(branches, ",") != "trunk,dev" {
-		t.Fatalf("branches = %v err=%v", branches, err)
+	branches, more, err := listHostedBranches(ctx, acct, "acme/site")
+	if err != nil || more || strings.Join(branches, ",") != "trunk,dev" {
+		t.Fatalf("branches = %v truncated=%v err=%v", branches, more, err)
 	}
-	if _, err := listHostedBranches(ctx, acct, "../etc/passwd"); err == nil {
+	if _, _, err := listHostedBranches(ctx, acct, "../etc/passwd"); err == nil {
 		t.Fatal("a made up repository name should not reach the API")
 	}
 	if _, err := hostedRepo(ctx, acct, "octo/missing"); err == nil || !strings.Contains(err.Error(), "could not find") {
@@ -387,7 +388,7 @@ func TestRenderGitPageAccounts(t *testing.T) {
 	body := w.Body.String()
 	for _, want := range []string{
 		`id="github-accounts"`, `id="git-accounts"`, `id="account-acct00000001"`, `name="action" value="account_add"`, `name="action" value="account_remove"`,
-		`id="via-github"`, `id="github_repo"`, `id="remote_url"`, "Token expires soon", "Account disconnected", "Disconnected, pick an account",
+		`id="via-github"`, `id="github-repo-list"`, `name="github_repo"`, `id="gh_branch"`, `id="remote_url"`, "Token expires soon", "Account disconnected", "Disconnected, pick an account",
 		"This webhook was added to the repository on GitHub for you", "Add this URL as a push webhook",
 	} {
 		if !strings.Contains(body, want) {

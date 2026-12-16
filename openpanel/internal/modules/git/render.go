@@ -11,7 +11,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-var gitPage = web.LoadPage("manager/git.html")
+var gitPage = web.LoadPage("manager/git.html", "partials/git_repo_list.html")
 
 // RepoView is a Repo plus what the UI shows next to it, credentials left out
 type RepoView struct {

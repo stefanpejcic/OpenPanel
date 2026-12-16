@@ -1001,7 +1001,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     </template>
 
     <!-- add -->
-    <form x-show="adding" x-cloak @submit.prevent="create($event.target)" class="mb-4 space-y-4 rounded-md border border-gray-200 p-4 dark:border-gray-800">
+    <form x-show="adding" x-cloak @submit.prevent="(source !== 'remote' || !account || ghCheck($event)) && create($event.target)" class="mb-4 space-y-4 rounded-md border border-gray-200 p-4 dark:border-gray-800">
         <input type="hidden" name="action" value="create">
         <input type="hidden" name="domain" :value="domain">
         <input type="hidden" name="source" :value="source">
@@ -1018,17 +1018,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         <div x-show="source === 'remote'" class="space-y-4">
             <div x-show="accounts.length" x-cloak>
                 <label for="git-account" class="{{$lbl}}">{{.T.Get "Pick the repository from"}}</label>
-                <select name="account" id="git-account" x-model="account" @change="loadHosted()" :disabled="source !== 'remote'" class="{{$in}}">
+                <select name="account" id="git-account" x-model="account" @change="loadRepos(false)" :disabled="source !== 'remote'" class="{{$in}}">
                     <option value="">{{.T.Get "Repository URL"}}</option>
                     <template x-for="a in accounts" :key="a.id"><option :value="a.id" x-text="'GitHub: ' + a.title"></option></template>
                 </select>
             </div>
-            <div x-show="account !== ''" x-cloak>
-                <label for="git-github_repo" class="{{$lbl}}">{{.T.Get "Repository"}}</label>
-                <input type="text" name="github_repo" id="git-github_repo" list="git-github-repos" x-model="hostedRepo" :disabled="source !== 'remote' || account === ''" autocomplete="off" spellcheck="false" :placeholder="hostedLoading ? {{toJSON (.T.Get "Loading repositories...")}} : {{toJSON (.T.Get "type to search, owner/repository")}}" class="{{$in}}">
-                <datalist id="git-github-repos"><template x-for="r in hosted" :key="r.full_name"><option :value="r.full_name"></option></template></datalist>
-                <p x-show="hostedError" x-cloak class="mt-1.5 text-xs text-red-600 dark:text-red-500" x-text="hostedError"></p>
-            </div>
+            <div x-show="account !== ''" x-cloak>{{template "git_repo_list" .}}</div>
             <div x-show="account === ''">
                 <label for="git-remote_url" class="{{$lbl}}">{{.T.Get "Repository URL"}}</label>
                 <input type="text" name="remote_url" id="git-remote_url" x-model="url" placeholder="https://github.com/user/repo.git" class="{{$in}}">
@@ -1050,8 +1045,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             </template>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div><label for="git-name" class="{{$lbl}}">{{.T.Get "Repository name"}}</label><input type="text" name="name" id="git-name" :placeholder="source === 'remote' ? {{toJSON (.T.Get "taken from the URL")}} : domain" class="{{$in}}"></div>
-            <div><label for="git-branch" class="{{$lbl}}">{{.T.Get "Branch"}}</label><input type="text" name="branch" id="git-branch" :placeholder="source === 'remote' ? {{toJSON (.T.Get "default branch")}} : 'main'" class="{{$in}}"></div>
+            <div><label for="git-name" class="{{$lbl}}">{{.T.Get "Repository name"}}</label><input type="text" name="name" id="git-name" :placeholder="source !== 'remote' ? domain : via === 'github' ? (ghRepo.split('/')[1] || {{toJSON (.T.Get "taken from the repository")}}) : {{toJSON (.T.Get "taken from the URL")}}" class="{{$in}}"></div>
+            <div><label :for="source === 'remote' && via === 'github' ? 'gh_branch' : 'git-branch'" class="{{$lbl}}">{{.T.Get "Branch"}}</label><input type="text" name="branch" id="git-branch" x-show="!(source === 'remote' && via === 'github')" :disabled="source === 'remote' && via === 'github'" :placeholder="source === 'remote' ? {{toJSON (.T.Get "default branch")}} : 'main'" class="{{$in}}"><div x-show="source === 'remote' && via === 'github'" x-cloak>{{template "git_branch_pick" .}}</div></div>
             <div><label for="git-target_dir" class="{{$lbl}}">{{.T.Get "Deploy to directory"}}</label><input type="text" name="target_dir" id="git-target_dir" :value="docroot" class="{{$in}}"></div>
             <div><label for="git-deploy_mode" class="{{$lbl}}">{{.T.Get "Deployment mode"}}</label>
                 <select name="deploy_mode" id="git-deploy_mode" class="{{$in}} pl-3 hover:bg-gray-50 dark:hover:bg-gray-950/50 dark:[color-scheme:dark]">
@@ -1121,24 +1116,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         </template>
     </div>
 </div>
+<script src="{{static "js/git-repo-picker.js"}}"></script>
 <script>
 function siteGit(domain, docroot) {
     const modes = { automatic: {{toJSON (.T.Get "Automatic")}}, manual: {{toJSON (.T.Get "Manual")}}, none: {{toJSON (.T.Get "No deployment")}} };
     return {
+        ...gitRepoPicker({ noRepo: {{toJSON (.T.Get "Select a repository from the list.")}} }),
         domain, docroot, repos: [], containers: [], publicKey: '', loaded: false, adding: false, busy: false,
         source: 'remote', url: '', message: '', error: '', password: '',
-        accounts: [], account: '', hosted: [], hostedRepo: '', hostedLoading: false, hostedError: '',
-        async loadHosted() {
-            this.hosted = []; this.hostedRepo = ''; this.hostedError = '';
-            if (!this.account) return;
-            this.hostedLoading = true;
-            try {
-                const res = await fetch('/git/github/repos.json?account=' + encodeURIComponent(this.account));
-                const data = await res.json();
-                if (data.error) { this.hostedError = data.error; return; }
-                this.hosted = data.repos || [];
-            } catch (e) { this.hostedError = String(e); } finally { this.hostedLoading = false; }
-        },
+        accounts: [], account: '',
+        // the shared picker reads via, here an account picked means GitHub
+        get via() { return this.account ? 'github' : 'url'; },
         isSSH(u) { return /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:/.test(u) || u.startsWith('ssh://'); },
         modeLabel(m) { return modes[m] || m; },
         modeIcon(m) { return { automatic: 'ri-flashlight-line', manual: 'ri-cursor-line', none: 'ri-forbid-line' }[m] || ''; },
@@ -1165,7 +1153,7 @@ function siteGit(domain, docroot) {
             } catch (e) { this.error = String(e); return false; } finally { this.busy = false; await this.load(); }
         },
         async create(form) {
-            if (await this.post(new FormData(form))) { this.adding = false; form.reset(); this.url = ''; this.account = ''; this.hostedRepo = ''; }
+            if (await this.post(new FormData(form))) { this.adding = false; form.reset(); this.url = ''; this.account = ''; this.ghTried = false; this.ghReset(); }
         },
         act(action, name) {
             const body = new FormData();
