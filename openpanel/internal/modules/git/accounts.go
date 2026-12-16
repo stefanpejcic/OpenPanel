@@ -62,6 +62,7 @@ type HostedRepo struct {
 	Private       bool   `json:"private"`
 	DefaultBranch string `json:"default_branch"`
 	Description   string `json:"description"`
+	PushedAt      string `json:"pushed_at"`
 }
 
 var (
@@ -335,21 +336,22 @@ func hostedRepo(ctx context.Context, acct Account, fullName string) (HostedRepo,
 	return r, nil
 }
 
-func listHostedBranches(ctx context.Context, acct Account, fullName string) ([]string, error) {
+// listHostedBranches returns the repository's branches, truncated when it has more than the pages read
+func listHostedBranches(ctx context.Context, acct Account, fullName string) ([]string, bool, error) {
 	if !isValidFullName(fullName) {
-		return nil, errors.New("invalid repository name")
+		return nil, false, errors.New("invalid repository name")
 	}
 	branches := []string{}
 	for page := 1; page <= maxBranchPages; page++ {
 		resp, err := githubapi.Do(ctx, http.MethodGet, "/repos/"+fullName+"/branches?per_page=100&page="+strconv.Itoa(page), acct.Token, nil, apiTimeout)
 		if err != nil {
-			return nil, apiError(err)
+			return nil, false, apiError(err)
 		}
 		var batch []struct {
 			Name string `json:"name"`
 		}
 		if err := json.Unmarshal(resp.Body, &batch); err != nil {
-			return nil, errors.New("GitHub sent an answer the panel could not read.")
+			return nil, false, errors.New("GitHub sent an answer the panel could not read.")
 		}
 		for _, b := range batch {
 			if isValidBranch(b.Name) {
@@ -357,10 +359,10 @@ func listHostedBranches(ctx context.Context, acct Account, fullName string) ([]s
 			}
 		}
 		if len(batch) < 100 {
-			break
+			return branches, false, nil
 		}
 	}
-	return branches, nil
+	return branches, true, nil
 }
 
 // hookURLFor is the repo's webhook address when GitHub can deliver to it
@@ -494,12 +496,12 @@ func handleHostedBranches(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		web.WriteJSON(w, http.StatusBadGateway, map[string]string{"error": web.Tr(a, r, err.Error())})
 		return
 	}
-	branches, err := listHostedBranches(r.Context(), acct, hosted.FullName)
+	branches, truncated, err := listHostedBranches(r.Context(), acct, hosted.FullName)
 	if err != nil {
 		web.WriteJSON(w, http.StatusBadGateway, map[string]string{"error": web.Tr(a, r, err.Error())})
 		return
 	}
-	web.WriteJSON(w, http.StatusOK, map[string]any{"branches": branches, "default_branch": hosted.DefaultBranch})
+	web.WriteJSON(w, http.StatusOK, map[string]any{"branches": branches, "default_branch": hosted.DefaultBranch, "truncated": truncated})
 }
 
 // shortDate keeps just the day of a stored timestamp

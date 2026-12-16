@@ -59,7 +59,7 @@ Instead of typing a URL for every repository, connect a GitHub account once and 
    - **Metadata**: Read-only
    - **Webhooks**: Read and write
 2. In OpenPanel, click **GitHub accounts** on the Git page, paste the token into **Access token** and click **Connect**. The name is optional and only helps you tell accounts apart.
-3. Click **Add repository**, choose **Remote Git hosting**, switch from **Repository URL** to **GitHub account**, and pick the account and the repository. The **Branch** field then suggests the repository's branches.
+3. Click **Add repository**, choose **Remote Git hosting**, switch from **Repository URL** to **GitHub account**, and pick the account and the repository. The list shows each repository's owner, description, whether it is public or private, its default branch and when it was last pushed. Search it by name or description, or narrow it to public or private ones. A repository the token can read but the list doesn't show, for example in an account with more than 1000 repositories, can be typed as `owner/repository`. The **Branch** list then shows the repository's branches with the default one picked, and **Other branch...** lets you type one.
 
 A classic token with the `repo` scope works as well. A fine-grained token covers a single user or organization, so connect one token for each owner you deploy from. You can connect several accounts.
 
