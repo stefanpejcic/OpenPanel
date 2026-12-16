@@ -41,6 +41,20 @@ Control Varnish caching on a per-domain basis.
 
 While the service is running, real-time resource usage (CPU, memory, network and block I/O) is displayed. Click **Edit limits** to adjust the container's resource limits from the Containers page.
 
+### Cache size
+
+The cache gets 60% of the container's RAM limit, the rest is for Varnish itself:
+
+| RAM limit | Cache size |
+|---|---|
+| 0.5 GB (default) | 307 MB |
+| 1 GB | 614 MB |
+| 2 GB | 1228 MB |
+
+To get a bigger cache, raise the RAM limit with **Edit limits**. Varnish is restarted with the new size, which also empties the cache.
+
+Before OpenPanel 2.0.36 the size was a fixed `VARNISH_SIZE` value in the `.env` file and didn't follow the RAM limit. That value is no longer used.
+
 ---
 
 ## Logs

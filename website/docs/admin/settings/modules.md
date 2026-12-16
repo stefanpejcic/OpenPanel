@@ -132,6 +132,7 @@ Customize options:
 * To **enable/disable Varnish for all new users** use [*OpenAdmin > Settings > User defaults* page and *Enable Varnish Proxy* option](/docs/admin/settings/defaults/).
 * To **enable/disable Varnish for a single user** when creating their account use the [**Enable Varnish cache** option](/docs/articles/containers/how-to-set-nginx-apache-varnish-per-user-in-openpanel/).
 * To **change default CPU/RAM for service** use the [*OpenAdmin > Settings > User defaults* page](/docs/admin/settings/defaults/).
+* The **cache size** is 60% of the container's RAM limit and follows it, so set `VARNISH_RAM` in the `.env` file or the RAM limit of the container. Since 2.0.36 `VARNISH_SIZE` is not used, the variable is set by the container itself when it starts. Existing accounts switch to this when Varnish is turned off and on after the update, accounts whose Varnish service was edited by hand in `docker-compose.yml` keep using `VARNISH_SIZE` from `.env`.
 * To **edit the default.vcl file for Varnish** use the [*OpenAdmin > Domains > VirtualHost Templates* page](/docs/admin/domains/vhost_templates/#varnish-template) or edit file: [`/etc/openpanel/varnish/default.vcl`](https://github.com/stefanpejcic/openpanel-configuration/blob/main/varnish/default.vcl).
 * To **purge Varnish cache** refer to [How-to Guides > Purging Varnish Cache](/docs/articles/websites/purge-varnish-cache-from-terminal/)
 
