@@ -641,7 +641,7 @@ http://<DOMAIN_NAME>, http://www.<DOMAIN_NAME> {
             SecAuditEngine RelevantOnly
             SecRuleRemoveById 007
             SecRuleRemoveByTag example
-            SecAuditLog /var/log/caddy/coraza_waf/<DOMAIN_NAME>.log
+            SecAuditLog /var/log/caddy/coraza_waf/all.log
             SecAuditLogParts AHFZ
             SecAuditLogFormat json
         `
@@ -680,7 +680,7 @@ https://<DOMAIN_NAME>, https://www.<DOMAIN_NAME> {
             SecAuditEngine RelevantOnly
             SecRuleRemoveById 007
             SecRuleRemoveByTag example
-            SecAuditLog /var/log/caddy/coraza_waf/<DOMAIN_NAME>.log
+            SecAuditLog /var/log/caddy/coraza_waf/all.log
             SecAuditLogParts AHFZ
             SecAuditLogFormat json
         `

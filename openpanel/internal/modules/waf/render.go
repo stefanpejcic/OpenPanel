@@ -252,16 +252,20 @@ func renderWAFLogPage(a *appctx.App, w http.ResponseWriter, r *http.Request, dom
 // wafLogPicks lists the domains with their firewall log size, the ones without entries can't be opened
 func wafLogPicks(domains []appctx.Domain) []web.DomainPick {
 	picks := make([]web.DomainPick, 0, len(domains))
+	names := make([]string, 0, len(domains))
+	for _, d := range domains {
+		names = append(names, d.DomainURL)
+	}
+	sizes, seen := wafLogSizes(names)
 	for _, d := range domains {
 		p := web.DomainPick{Domain: d.DomainURL}
-		info, err := tenantfs.Stat(wafLogPath(d.DomainURL))
-		switch {
-		case err != nil:
+		switch size := sizes[d.DomainURL]; {
+		case !seen:
 			p.Disabled, p.Note = true, "No log yet"
-		case info.Size() == 0:
+		case size == 0:
 			p.Disabled, p.Note = true, "Log is empty"
 		default:
-			p.Detail = web.FormatBytes(info.Size())
+			p.Detail = web.FormatBytes(size)
 		}
 		picks = append(picks, p)
 	}

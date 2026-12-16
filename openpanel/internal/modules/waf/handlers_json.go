@@ -26,7 +26,7 @@ func handleWAFJSONForDomain(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		}
 	}
 
-	stats := readWAFLogs(wafLogPath(domain), seconds)
+	stats := domainWAFStats(domain, seconds)
 	web.WriteJSON(w, http.StatusOK, map[string]any{
 		"domain": domain, "seconds": seconds, "checks": stats.Checks, "blocks": stats.Blocks,
 	})

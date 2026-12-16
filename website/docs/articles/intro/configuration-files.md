@@ -116,7 +116,7 @@ Manually editing these files can break the panel or be overwritten during update
 | `/home/<user>/nginx.conf`, `openresty.conf`, `openlitespeed.conf`, `httpd.conf`, `default.vcl` | - | Per-user generated webserver configs |
 | `/var/log/caddy/domlogs/` | dir | Per-domain access logs |
 | `/var/log/caddy/stats/` | dir | GoAccess stats data |
-| `/var/log/caddy/coraza_waf/<domain>.log` | JSON-lines | Coraza WAF access log |
+| `/var/log/caddy/coraza_waf/all.log` | JSON-lines | Coraza WAF audit log of all domains, `transaction.server_id` is the domain (older versions wrote one `<domain>.log` per domain) |
 | `/etc/openpanel/goaccess/GeoLite2-*.tar.gz` | MaxMind DB | GeoIP data for GoAccess |
 
 ## DNS (BIND9)

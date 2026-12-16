@@ -47,7 +47,7 @@ func domainWAFRow(domain string, detected map[string][]string) DomainWAFRow {
 			row.Profiles = append(row.Profiles, p.Name)
 		}
 	}
-	row.Blocks = readWAFLogs(wafLogPath(domain), 86400).Blocks
+	row.Blocks = domainWAFStats(domain, 86400).Blocks
 	return row
 }
 

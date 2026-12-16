@@ -135,7 +135,7 @@ func handleWAFDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	profiles, suggested := buildProfileViews(activeProfiles, detected)
 	renderWAFDomainPage(a, w, r, WAFDomainPageData{
 		Domain: domainName, Status: status, RemovedRules: removedRules, RemovedTags: removedTags,
-		Profiles: profiles, Suggested: suggested, Stats: readWAFLogs(wafLogPath(domainName), 86400), Level: level,
+		Profiles: profiles, Suggested: suggested, Stats: domainWAFStats(domainName, 86400), Level: level,
 		Summary: recentSummary(domainName),
 	})
 }
@@ -157,6 +157,24 @@ func readLinesKeepEnds(content string) []string {
 		lines = append(lines, content[start:])
 	}
 	return lines
+}
+
+// withSentinelFirst keeps our hidden 007 in front and the rest sorted, the same list always gives the same line
+func withSentinelFirst(ids []string) []string {
+	rest := make([]string, 0, len(ids))
+	sentinel := false
+	for _, id := range ids {
+		if id == excludedRuleID {
+			sentinel = true
+			continue
+		}
+		rest = append(rest, id)
+	}
+	rest = sortRuleIDs(rest)
+	if sentinel {
+		return append([]string{excludedRuleID}, rest...)
+	}
+	return rest
 }
 
 // rewriteDirectivesBlock mirrors the line-buffering loop in server_settings_waf_for_domain(): finds the directives block in a Caddy per-domain conf, strips existing SecRuleRemoveById/SecRuleRemoveByTag lines, and appends fresh ones built from removedRules/removedTags
@@ -185,7 +203,7 @@ func rewriteDirectivesBlock(content string, removedRules, removedTags []string) 
 					}
 					filtered = append(filtered, l)
 				}
-				filtered = append(filtered, "            SecRuleRemoveById "+strings.Join(removedRules, " ")+"\n")
+				filtered = append(filtered, "            SecRuleRemoveById "+strings.Join(withSentinelFirst(removedRules), " ")+"\n")
 				for _, tag := range removedTags {
 					if !tagRE.MatchString(tag) {
 						continue

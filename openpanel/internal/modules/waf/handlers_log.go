@@ -2,15 +2,14 @@ package waf
 
 import (
 	"encoding/json"
+	"math"
 	"net/http"
 	"strconv"
-	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -45,32 +44,11 @@ func handleWAFLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	logFilePath := wafLogPath(domainName)
-	info, statErr := tenantfs.Stat(logFilePath)
-	if statErr != nil {
-		flashAndRedirectLog(a, w, r, "error", web.Tr(a, r, "Log file not found for domain %(domain_name)s.", "domain_name", domainName))
-		return
-	}
-	if info.Size() == 0 {
+	// newest first, all.log holds every domain's entries so only this one's are taken
+	jsonLogs := domainLogTail(domainName, math.MaxInt)
+	if len(jsonLogs) == 0 {
 		flashAndRedirectLog(a, w, r, "info", web.Tr(a, r, "Log file for domain %(domain_name)s is empty.", "domain_name", domainName))
 		return
-	}
-
-	content, readErr := tenantfs.ReadFile(logFilePath)
-	if readErr != nil {
-		flashAndRedirectLog(a, w, r, "danger", web.Tr(a, r, "Error reading log file: %(error)s", "error", readErr.Error()))
-		return
-	}
-
-	var jsonLogs []json.RawMessage
-	for _, line := range strings.Split(string(content), "\n") {
-		if strings.TrimSpace(line) == "" {
-			continue
-		}
-		jsonLogs = append(jsonLogs, json.RawMessage(line))
-	}
-	for i, j := 0, len(jsonLogs)-1; i < j; i, j = i+1, j-1 {
-		jsonLogs[i], jsonLogs[j] = jsonLogs[j], jsonLogs[i]
 	}
 
 	totalLogs := len(jsonLogs)

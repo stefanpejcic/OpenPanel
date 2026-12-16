@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -232,22 +233,11 @@ func apiWAFLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	logPath := wafLogPath(domain)
-	content, readErr := tenantfs.ReadFile(logPath)
-	if readErr != nil {
+	// newest first, all.log holds every domain's entries so only this one's are taken
+	allLogs := domainLogTail(domain, math.MaxInt)
+	if len(allLogs) == 0 {
 		web.WriteJSON(w, http.StatusOK, map[string]any{"domain": domain, "entries": []json.RawMessage{}, "total": 0})
 		return
-	}
-
-	var allLogs []json.RawMessage
-	for _, line := range strings.Split(string(content), "\n") {
-		if strings.TrimSpace(line) == "" {
-			continue
-		}
-		allLogs = append(allLogs, json.RawMessage(line))
-	}
-	for i, j := 0, len(allLogs)-1; i < j; i, j = i+1, j-1 {
-		allLogs[i], allLogs[j] = allLogs[j], allLogs[i]
 	}
 
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
@@ -292,7 +282,7 @@ func apiWAFStats(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if seconds <= 0 {
 		seconds = 60
 	}
-	stats := readWAFLogs(wafLogPath(domain), seconds)
+	stats := domainWAFStats(domain, seconds)
 	web.WriteJSON(w, http.StatusOK, map[string]any{
 		"domain": domain, "seconds": seconds, "checks": stats.Checks, "blocks": stats.Blocks,
 	})

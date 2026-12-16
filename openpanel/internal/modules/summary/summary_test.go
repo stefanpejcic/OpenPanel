@@ -473,3 +473,25 @@ func TestCollectWAFReadsRotatedLogs(t *testing.T) {
 		t.Fatalf("the subfolder site keeps its own count: %+v", w)
 	}
 }
+
+func TestCollectWAFSharedLog(t *testing.T) {
+	b := testBuilder(t, "waf")
+	blocked := func(host string, ts time.Time, uri string) string {
+		return fmt.Sprintf(`{"transaction":{"unix_timestamp":%d,"server_id":"%s","client_ip":"5.5.5.5","request":{"uri":"%s"},"is_interrupted":true}}`+"\n", ts.UnixNano(), host, uri)
+	}
+	at := b.from.Add(15 * time.Hour)
+	write(t, wafLogDir+"a.com.log.1", blocked("a.com", at, "/legacy"))
+	write(t, wafLogDir+"all.log.1", blocked("a.com", at, "/x")+blocked("www.a.com", at, "/blog/wp-login.php")+blocked("other.com", at, "/")+blocked("WWW.A.COM", at, "/y"))
+	write(t, wafLogDir+"all.log", blocked("a.com", b.to.Add(time.Hour), "/next-day"))
+
+	b.collectWAF()
+	if w := b.buckets["a.com"]; w == nil || w.WAFBlocked != 3 {
+		t.Fatalf("a.com should have 3 blocks (legacy + 2 shared): %+v", w)
+	}
+	if w := b.buckets["a.com/blog"]; w == nil || w.WAFBlocked != 1 {
+		t.Fatalf("the subfolder site keeps its own count: %+v", w)
+	}
+	if b.buckets["other.com"] != nil {
+		t.Fatal("another account's entry was counted")
+	}
+}

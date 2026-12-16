@@ -1,14 +1,11 @@
 package waf
 
 import (
-	"bytes"
 	"encoding/json"
 	"os"
 	"regexp"
 	"sort"
 	"strings"
-
-	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 // LogRule is one rule that matched a request, in plain words for the Basic log view
@@ -229,45 +226,13 @@ func containsString(list []string, s string) bool {
 // recentLogLines is how many of the newest log entries the domain page summarizes
 const recentLogLines = 500
 
-// readLogTail returns up to max of the newest lines of a Coraza JSON log, newest first, reading backwards so big logs stay cheap
+// readLogTail returns up to max of the newest lines of a Coraza JSON log, newest first
 func readLogTail(path string, max int) []json.RawMessage {
-	f, err := tenantfs.Open(path)
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-	info, err := f.Stat()
-	if err != nil {
-		return nil
-	}
-	const blockSize = 64 * 1024
 	var out []json.RawMessage
-	var rest []byte
-	for pos := info.Size(); pos > 0 && len(out) < max; {
-		size := int64(blockSize)
-		if size > pos {
-			size = pos
-		}
-		pos -= size
-		buf := make([]byte, size)
-		if _, err := f.ReadAt(buf, pos); err != nil {
-			return out
-		}
-		buf = append(buf, rest...)
-		lines := bytes.Split(buf, []byte("\n"))
-		// the first piece may be cut in half, keep it for the next block unless we're at the start of the file
-		rest = lines[0]
-		if pos == 0 {
-			rest = nil
-		} else {
-			lines = lines[1:]
-		}
-		for i := len(lines) - 1; i >= 0 && len(out) < max; i-- {
-			if l := bytes.TrimSpace(lines[i]); len(l) > 0 {
-				out = append(out, json.RawMessage(append([]byte(nil), l...)))
-			}
-		}
-	}
+	scanBackward(path, func(l []byte) bool {
+		out = append(out, json.RawMessage(append([]byte(nil), l...)))
+		return len(out) >= max
+	})
 	return out
 }
 
@@ -276,7 +241,7 @@ const latestEventsShown = 10
 
 // recentSummary is the domain page's summary: groups count every recent entry, only the newest events are sent to the page
 func recentSummary(domain string) LogSummary {
-	s := summarizeLogs(readLogTail(wafLogPath(domain), recentLogLines))
+	s := summarizeLogs(domainLogTail(domain, recentLogLines))
 	if len(s.Events) > latestEventsShown {
 		s.Events = s.Events[:latestEventsShown]
 	}
@@ -290,11 +255,10 @@ func recentSummary(domain string) LogSummary {
 	return s
 }
 
-// purgeDomainLog empties the domain's WAF log in place, Coraza keeps its file open and appends, so new entries start at the top again
+// purgeDomainLog empties the domain's own log and drops its entries from all.log, both in place since Coraza keeps them open and appends
 func purgeDomainLog(domain string) error {
-	err := os.Truncate(wafLogPath(domain), 0)
-	if os.IsNotExist(err) {
-		return nil
+	if err := os.Truncate(wafLogPath(domain), 0); err != nil && !os.IsNotExist(err) {
+		return err
 	}
-	return err
+	return purgeSharedEntries(domain)
 }

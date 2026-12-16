@@ -2,13 +2,12 @@
 package waf
 
 import (
-	"bytes"
 	"encoding/json"
 	"net/http"
+	"sort"
 	"strings"
 	"time"
 
-	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -27,11 +26,6 @@ func parseWAFRemovals(contentStr string) (removedRules, removedTags []string) {
 		line = strings.TrimSpace(line)
 		switch {
 		case !foundRule && strings.HasPrefix(line, "SecRuleRemoveById"):
-			ids := strings.Fields(line)[1:]
-			if len(ids) > 0 && ids[0] == excludedRuleID {
-				ids = ids[1:]
-			}
-			removedRules = append(removedRules, ids...)
 			foundRule = true
 		case !tagBlockEnded && strings.HasPrefix(line, "SecRuleRemoveByTag"):
 			tagBlockStarted = true
@@ -48,7 +42,36 @@ func parseWAFRemovals(contentStr string) (removedRules, removedTags []string) {
 			break
 		}
 	}
-	return removedRules, removedTags
+	// every SecRuleRemoveById line counts, hand edits and older versions put one id per line and those used to vanish on the next save
+	for _, line := range strings.Split(contentStr, "\n") {
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "SecRuleRemoveById") {
+			for _, id := range strings.Fields(line)[1:] {
+				if id != excludedRuleID {
+					removedRules = append(removedRules, id)
+				}
+			}
+		}
+	}
+	return sortRuleIDs(removedRules), removedTags
+}
+
+// sortRuleIDs orders ids numerically without duplicates, so domains with the same exclusions get the same directives and share one WAF instance in caddy
+func sortRuleIDs(ids []string) []string {
+	seen := map[string]bool{}
+	var out []string
+	for _, id := range ids {
+		if !seen[id] {
+			seen[id] = true
+			out = append(out, id)
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if len(out[i]) != len(out[j]) {
+			return len(out[i]) < len(out[j])
+		}
+		return out[i] < out[j]
+	})
+	return out
 }
 
 func writeJSONError(w http.ResponseWriter, status int, msg string) {
@@ -90,67 +113,40 @@ type wafLogEntry struct {
 	} `json:"transaction"`
 }
 
-// readWAFLogs scans a Coraza JSON-lines log file backwards in 1KB blocks, counting checks/blocks within the last `seconds`, and stops as soon as it reaches a line older than the window
+// countWAFEntry adds one entry to the stats, stop is true once entries are older than the window
+func countWAFEntry(stats *wafLogStats, line []byte, timeWindow int64) (stop bool) {
+	var entry wafLogEntry
+	if json.Unmarshal(line, &entry) != nil {
+		return false
+	}
+	var ts int64
+	if entry.Transaction.Timestamp != "" {
+		if t, err := time.ParseInLocation("2006/01/02 15:04:05", entry.Transaction.Timestamp, time.Local); err == nil {
+			ts = t.Unix()
+		}
+	}
+	if ts < timeWindow {
+		return true
+	}
+	stats.Checks++
+	if entry.Transaction.IsInterrupted {
+		stats.Blocks++
+	}
+	return false
+}
+
+// readWAFLogs counts checks/blocks of one log file within the last `seconds`, reading backwards and stopping at the first older line
 func readWAFLogs(path string, seconds int) wafLogStats {
 	stats := wafLogStats{}
-
-	f, err := tenantfs.Open(path)
-	if err != nil {
-		return stats
-	}
-	defer f.Close()
-
-	info, err := f.Stat()
-	if err != nil {
-		return stats
-	}
-
 	timeWindow := time.Now().Unix() - int64(seconds)
+	scanBackward(path, func(l []byte) bool { return countWAFEntry(&stats, l, timeWindow) })
+	return stats
+}
 
-	const blockSize = 1024
-	pos := info.Size()
-	var data []byte
-
-	for pos > 0 {
-		readSize := int64(blockSize)
-		if readSize > pos {
-			readSize = pos
-		}
-		pos -= readSize
-		buf := make([]byte, readSize)
-		if _, readErr := f.ReadAt(buf, pos); readErr != nil {
-			break
-		}
-		data = append(buf, data...)
-
-		lines := bytes.Split(data, []byte("\n"))
-		data = lines[0]
-		lines = lines[1:]
-
-		for i := len(lines) - 1; i >= 0; i-- {
-			line := bytes.TrimSpace(lines[i])
-			if len(line) == 0 {
-				continue
-			}
-			var entry wafLogEntry
-			if unmarshalErr := json.Unmarshal(line, &entry); unmarshalErr != nil {
-				continue
-			}
-			var ts int64
-			if entry.Transaction.Timestamp != "" {
-				if t, parseErr := time.ParseInLocation("2006/01/02 15:04:05", entry.Transaction.Timestamp, time.Local); parseErr == nil {
-					ts = t.Unix()
-				}
-			}
-			if ts < timeWindow {
-				return stats
-			}
-			stats.Checks++
-			if entry.Transaction.IsInterrupted {
-				stats.Blocks++
-			}
-		}
-	}
-
+// domainWAFStats is readWAFLogs over the domain's entries in all.log and its older per-domain log
+func domainWAFStats(domain string, seconds int) wafLogStats {
+	stats := wafLogStats{}
+	timeWindow := time.Now().Unix() - int64(seconds)
+	eachDomainEntry(domain, func(l []byte) bool { return countWAFEntry(&stats, l, timeWindow) })
 	return stats
 }

@@ -25,6 +25,32 @@ var (
 	wafLogDir   = "/var/log/caddy/coraza_waf/"
 )
 
+// wafSharedLogName is the audit log every domain writes to, older versions wrote one per domain
+const wafSharedLogName = "all.log"
+
+// wafHostOwner finds which of the account's domains (keys lowercase) served an all.log entry, the exact name wins over the www. the template also serves
+func wafHostOwner(want map[string]string, raw []byte) (string, bool) {
+	key := []byte(`"server_id":"`)
+	i := bytes.Index(raw, key)
+	if i < 0 {
+		return "", false
+	}
+	rest := raw[i+len(key):]
+	j := bytes.IndexByte(rest, '"')
+	if j < 0 {
+		return "", false
+	}
+	h := strings.ToLower(string(rest[:j]))
+	if d, ok := want[h]; ok {
+		return d, true
+	}
+	if strings.HasPrefix(h, "www.") {
+		d, ok := want[h[4:]]
+		return d, ok
+	}
+	return "", false
+}
+
 // accessLine is the subset of a Caddy JSON access-log line the summary counts
 type accessLine struct {
 	TS      float64 `json:"ts"`
@@ -195,32 +221,44 @@ func (b *builder) collectWAF() {
 		return
 	}
 	total := 0
+	// one blocked entry of domain, from its own log or from all.log
+	count := func(domain string, raw []byte) {
+		// most lines are flagged, not blocked, skip those before decoding
+		if !bytes.Contains(raw, []byte(`"is_interrupted":true`)) {
+			return
+		}
+		var e wafEntry
+		if json.Unmarshal(raw, &e) != nil || !e.Transaction.IsInterrupted {
+			return
+		}
+		ts := time.Unix(0, e.Transaction.UnixTimestamp)
+		if ts.Before(b.from) || !ts.Before(b.to) {
+			return
+		}
+		name := domain
+		if sub := errorlogs.SubsiteFor(domain, e.Transaction.Request.URI, b.sites); sub != "" {
+			name = sub
+		}
+		w := b.website(name)
+		w.WAFBlocked++
+		w.wafIPs[e.Transaction.ClientIP]++
+		total++
+	}
+	want := map[string]string{}
 	for _, d := range b.domains {
+		want[strings.ToLower(d.DomainURL)] = d.DomainURL
 		// the audit logs rotate at midnight, yesterday is in .log.1 (or an older .gz) by the time the summary runs
 		for _, path := range logFilesMatching(wafLogDir+d.DomainURL+".log*", b.from) {
-			eachLine(path, func(raw []byte) {
-				// most lines are flagged, not blocked, skip those before decoding
-				if !bytes.Contains(raw, []byte(`"is_interrupted":true`)) {
-					return
-				}
-				var e wafEntry
-				if json.Unmarshal(raw, &e) != nil || !e.Transaction.IsInterrupted {
-					return
-				}
-				ts := time.Unix(0, e.Transaction.UnixTimestamp)
-				if ts.Before(b.from) || !ts.Before(b.to) {
-					return
-				}
-				name := d.DomainURL
-				if sub := errorlogs.SubsiteFor(d.DomainURL, e.Transaction.Request.URI, b.sites); sub != "" {
-					name = sub
-				}
-				w := b.website(name)
-				w.WAFBlocked++
-				w.wafIPs[e.Transaction.ClientIP]++
-				total++
-			})
+			eachLine(path, func(raw []byte) { count(d.DomainURL, raw) })
 		}
+	}
+	// every domain writes to all.log, it's read once and each entry goes to the domain that served it
+	for _, path := range logFilesMatching(wafLogDir+wafSharedLogName+"*", b.from) {
+		eachLine(path, func(raw []byte) {
+			if d, ok := wafHostOwner(want, raw); ok {
+				count(d, raw)
+			}
+		})
 	}
 	if total > 0 {
 		b.good(fmt.Sprintf("The web firewall stopped %s on your websites.", plural(total, "attack", "attacks")))
