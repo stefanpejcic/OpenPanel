@@ -22,7 +22,12 @@ func open(userContext, rel string) (int, error) {
 	if userContext == "" || strings.ContainsAny(userContext, "/\x00") || userContext == "." || userContext == ".." {
 		return -1, fmt.Errorf("bad account context %q", userContext)
 	}
-	cur, err := unix.Open(HomeRoot+userContext, unix.O_PATH|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
+	return openUnder(HomeRoot+userContext, rel)
+}
+
+// openUnder is open for any trusted root dir, nothing under it is followed
+func openUnder(root, rel string) (int, error) {
+	cur, err := unix.Open(root, unix.O_PATH|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
 	if err != nil {
 		return -1, err
 	}
@@ -67,6 +72,19 @@ func Dial(ctx context.Context, userContext, rel string) (net.Conn, error) {
 	if err != nil {
 		return nil, err
 	}
+	return dialFd(ctx, fd)
+}
+
+// DialUnder is Dial for a socket below some other trusted dir, like an account's /run/user/<uid>
+func DialUnder(ctx context.Context, root, rel string) (net.Conn, error) {
+	fd, err := openUnder(root, rel)
+	if err != nil {
+		return nil, err
+	}
+	return dialFd(ctx, fd)
+}
+
+func dialFd(ctx context.Context, fd int) (net.Conn, error) {
 	defer unix.Close(fd)
 	var d net.Dialer
 	return d.DialContext(ctx, "unix", "/proc/self/fd/"+strconv.Itoa(fd))

@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os/exec"
-	"strconv"
 	"strings"
 	"time"
 
@@ -23,47 +22,29 @@ type ContainerStatus struct {
 
 // GetContainerStatus inspects a container and returns its state and health.
 func GetContainerStatus(ctx context.Context, userContext, serviceName string) ContainerStatus {
-	argv := podmanmanager.PodmanArgv(userContext, "inspect",
-		"--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} {{.State.StartedAt.Unix}}",
-		serviceName)
-
-	cmd := podmanmanager.Command(ctx, userContext, argv)
-	out, err := cmd.Output()
-	if err != nil {
+	in, err := podmanmanager.InspectContainer(ctx, userContext, serviceName)
+	if err != nil || in.State.Status == "" {
 		return ContainerStatus{State: "not_found", Health: "none"}
 	}
-
-	parts := strings.Fields(string(out))
-	if len(parts) == 0 {
-		return ContainerStatus{State: "not_found", Health: "none"}
-	}
-	health := "none"
+	st := ContainerStatus{State: in.State.Status, Health: "none"}
 	// a stopped container keeps its last health result, "healthy" there would send callers off to query a dead socket
-	if len(parts) > 1 && parts[0] == "running" {
-		health = parts[1]
-	}
-	st := ContainerStatus{State: parts[0], Health: health}
-	if len(parts) > 2 && parts[0] == "running" {
-		if sec, err := strconv.ParseInt(parts[2], 10, 64); err == nil && sec > 0 {
-			st.Started = time.Unix(sec, 0)
+	if st.State == "running" {
+		st.Health = in.HealthStatus()
+		if !in.State.StartedAt.IsZero() && in.State.StartedAt.Unix() > 0 {
+			st.Started = time.Unix(in.State.StartedAt.Unix(), 0)
 		}
 	}
 	return st
 }
 
-// IsServiceRunning reports whether a container by that name is currently running
+// IsServiceRunning reports whether a running container's name matches serviceName, same as `podman ps --filter name=`
 func IsServiceRunning(ctx context.Context, userContext, serviceName string) bool {
-	argv := podmanmanager.PodmanArgv(userContext, "ps",
-		"--filter", "name="+serviceName,
-		"--filter", "status=running",
-		"--format", "{{.Names}}")
+	return len(podmanmanager.MatchNames(listRunning(ctx, userContext), serviceName)) > 0
+}
 
-	cmd := podmanmanager.Command(ctx, userContext, argv)
-	out, err := cmd.Output()
-	if err != nil {
-		return false
-	}
-	return strings.TrimSpace(string(out)) != ""
+func listRunning(ctx context.Context, userContext string) []string {
+	names, _ := podmanmanager.ContainerNames(ctx, userContext, false)
+	return names
 }
 
 // waitForServiceRunningAttempts/waitForServiceRunningInterval bound how long WaitForServiceRunning polls before giving up

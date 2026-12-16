@@ -9,6 +9,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -95,6 +96,9 @@ func listImages(ctx context.Context, userContext string) (ImageSummary, error) {
 	return parseImageList(out)
 }
 
+// imageSummaryTTL is how long the Images tile can lag behind a pull or remove
+const imageSummaryTTL = 5 * time.Minute
+
 // handleContainerImages serves GET /json/containers/images for the Images tile
 func handleContainerImages(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, _, userContext, err := auth.Injected(a, r)
@@ -102,7 +106,15 @@ func handleContainerImages(a *appctx.App, w http.ResponseWriter, r *http.Request
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	summary, err := listImages(r.Context(), userContext)
+	var summary ImageSummary
+	if a.Cache != nil {
+		// system df also sizes every volume, so the whole account's data gets walked on each call
+		summary, err = cache.Memoize(r.Context(), a.Cache, "container_images:"+userContext, imageSummaryTTL, func() (ImageSummary, error) {
+			return listImages(r.Context(), userContext)
+		})
+	} else {
+		summary, err = listImages(r.Context(), userContext)
+	}
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not list images"))
 		return

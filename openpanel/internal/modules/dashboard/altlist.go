@@ -266,12 +266,15 @@ func containerRows(ctx context.Context, a *appctx.App, userContext string) []Das
 	rows, _ := cache.Memoize(ctx, a.Cache, "dashboard_container_rows:"+userContext, 30*time.Second, func() ([]DashboardListRow, error) {
 		pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
-		argv := podmanmanager.PodmanArgv(userContext, "ps", "-a", "--format", "{{.Names}}|{{.State}}|{{.Image}}")
-		out, err := podmanmanager.Command(pctx, userContext, argv).Output()
+		cs, err := podmanmanager.ListContainers(pctx, userContext, true)
 		if err != nil {
 			return nil, nil //nolint:nilerr // no list is shown as the empty card
 		}
-		return parseContainerRows(string(out)), nil
+		var b strings.Builder
+		for _, c := range cs {
+			b.WriteString(c.Name() + "|" + c.State + "|" + c.Image + "\n")
+		}
+		return parseContainerRows(b.String()), nil
 	})
 	return rows
 }

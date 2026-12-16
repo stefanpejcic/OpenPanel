@@ -128,8 +128,7 @@ func Hits(ctx context.Context, a *appctx.App, userID int, userContext string, ve
 func versionHits(ctx context.Context, userContext, version string, since time.Time) []Hit {
 	cctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	argv := podmanmanager.PodmanArgv(userContext, "logs", "--timestamps", "--since", since.UTC().Format(time.RFC3339), service(version))
-	out, err := podmanmanager.Command(cctx, userContext, argv).CombinedOutput()
+	out, err := podmanmanager.ContainerLogs(cctx, userContext, service(version), podmanmanager.LogOptions{Since: since, Timestamps: true})
 	if err != nil && len(out) == 0 {
 		return nil
 	}

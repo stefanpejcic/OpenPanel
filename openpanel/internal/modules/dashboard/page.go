@@ -230,12 +230,15 @@ func containerStates(ctx context.Context, a *appctx.App, userContext string) map
 	states, _ := cache.Memoize(ctx, a.Cache, "dashboard_container_states:"+userContext, 30*time.Second, func() (map[string]string, error) {
 		pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
-		argv := podmanmanager.PodmanArgv(userContext, "ps", "-a", "--format", "{{.Names}} {{.State}}")
-		out, err := podmanmanager.Command(pctx, userContext, argv).Output()
+		cs, err := podmanmanager.ListContainers(pctx, userContext, true)
 		if err != nil {
 			return map[string]string{}, nil //nolint:nilerr // no state is shown as plain Active
 		}
-		return parseContainerStates(string(out)), nil
+		var b strings.Builder
+		for _, c := range cs {
+			b.WriteString(c.Name() + " " + c.State + "\n")
+		}
+		return parseContainerStates(b.String()), nil
 	})
 	if states == nil {
 		states = map[string]string{}

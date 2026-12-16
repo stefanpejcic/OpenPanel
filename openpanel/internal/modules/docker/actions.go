@@ -48,17 +48,7 @@ func atoiDefault(s string, def int) int {
 
 // GetRunningContainers lists the names of currently running containers.
 func GetRunningContainers(ctx context.Context, userContext string) ([]string, error) {
-	argv := podmanmanager.PodmanArgv(userContext, "ps", "--format", "{{.Names}}")
-	cmd := podmanmanager.Command(ctx, userContext, argv)
-	out, err := cmd.Output()
-	if err != nil {
-		return nil, err
-	}
-	trimmed := strings.TrimSpace(string(out))
-	if trimmed == "" {
-		return []string{}, nil
-	}
-	return strings.Split(trimmed, "\n"), nil
+	return podmanmanager.ContainerNames(ctx, userContext, false)
 }
 
 // plain numbers only, these values go into .env as KEY="value" and straight to podman update

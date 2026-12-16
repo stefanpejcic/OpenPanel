@@ -284,7 +284,7 @@ func restartAndWait(ctx context.Context, userContext, service string) bool {
 func startupErrors(ctx context.Context, userContext, service string) string {
 	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	out, _ := podmanmanager.Command(cctx, userContext, podmanmanager.PodmanArgv(userContext, "logs", "--tail", "50", service)).CombinedOutput()
+	out, _ := podmanmanager.ContainerLogs(cctx, userContext, service, podmanmanager.LogOptions{Tail: 50})
 	var errs []string
 	for _, line := range strings.Split(string(out), "\n") {
 		if strings.Contains(line, "[ERROR]") {

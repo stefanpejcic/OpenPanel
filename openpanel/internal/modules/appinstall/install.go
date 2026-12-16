@@ -403,12 +403,10 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	emit(map[string]any{"status": "Checking if container started..."})
 	// a single fixed sleep-then-check would false-negative here: the entrypoint typically runs npm/pip install first, plus an image pull on first use, both easily exceeding a few seconds, and State.Running stays false the whole time it's mid-install/mid-pull, not true-with-a-delay. Poll generously instead.
 	isRunning := false
-	inspectArgv := podmanmanager.PodmanArgv(userContext, "inspect", "-f", "{{.State.Running}}", serviceName)
 	for attempt := 0; attempt < containerStartPollAttempts; attempt++ {
 		time.Sleep(containerStartPollInterval)
-		// podmanmanager.Command, not a bare exec.CommandContext - a per-user context needs CONTAINER_HOST pointed at that user's podman.sock, which only podmanmanager.Command's env sets. Without it this was silently inspecting root's default podman instance instead, so it could never observe State.Running=true even though the container was actually fine.
-		inspectOut, inspectErr := podmanmanager.Command(ctx, userContext, inspectArgv).Output()
-		if inspectErr == nil && strings.TrimSpace(string(inspectOut)) == "true" {
+		// has to ask the user's own podman, root's instance never sees the container running
+		if in, err := podmanmanager.InspectContainer(ctx, userContext, serviceName); err == nil && in.State.Running {
 			isRunning = true
 			break
 		}

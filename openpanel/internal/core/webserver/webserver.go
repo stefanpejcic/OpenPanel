@@ -146,8 +146,8 @@ func runConfigTest(ctx context.Context, userContext string, argv []string, test 
 }
 
 func isRunning(ctx context.Context, userContext, container string) bool {
-	out, err := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "inspect", "-f", "{{.State.Running}}", container)).Output()
-	return err == nil && strings.TrimSpace(string(out)) == "true"
+	in, err := podmanmanager.InspectContainer(ctx, userContext, container)
+	return err == nil && in.State.Running
 }
 
 // reloadSignals is the graceful reload signal each image's pid 1 (the server's master process) takes

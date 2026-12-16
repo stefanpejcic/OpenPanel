@@ -128,22 +128,17 @@ func InspectContainer(ctx context.Context, userContext, service string) Containe
 	var c Container
 	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	argv := podmanmanager.PodmanArgv(userContext, "inspect", service, "--format", "{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.State.OOMKilled}} {{.State.StartedAt.Unix}}")
-	if out, err := podmanmanager.Command(cctx, userContext, argv).Output(); err == nil {
-		if f := strings.Fields(string(out)); len(f) >= 3 {
-			c.MemLimit, _ = strconv.ParseInt(f[0], 10, 64)
-			if nano, _ := strconv.ParseInt(f[1], 10, 64); nano > 0 {
-				c.CPUs = float64(nano) / 1e9
-			}
-			c.OOMKilled = f[2] == "true"
-			if len(f) == 4 {
-				if secs, _ := strconv.ParseInt(f[3], 10, 64); secs > 0 {
-					c.StartedAt = time.Unix(secs, 0)
-				}
-			}
+	if in, err := podmanmanager.InspectContainer(cctx, userContext, service); err == nil {
+		c.MemLimit = in.HostConfig.Memory
+		if in.HostConfig.NanoCpus > 0 {
+			c.CPUs = float64(in.HostConfig.NanoCpus) / 1e9
+		}
+		c.OOMKilled = in.State.OOMKilled
+		if secs := in.State.StartedAt.Unix(); !in.State.StartedAt.IsZero() && secs > 0 {
+			c.StartedAt = time.Unix(secs, 0)
 		}
 	}
-	argv = podmanmanager.PodmanArgv(userContext, "stats", "--no-stream", "--format", "{{.MemUsage}}", service)
+	argv := podmanmanager.PodmanArgv(userContext, "stats", "--no-stream", "--format", "{{.MemUsage}}", service)
 	if out, err := podmanmanager.Command(cctx, userContext, argv).Output(); err == nil {
 		if used, _, ok := strings.Cut(string(out), "/"); ok {
 			c.MemUsage = parseMemUsage(used)
@@ -187,13 +182,12 @@ func FPMMaxChildren(ctx context.Context, userContext, container string) int {
 func PHPWorkers(ctx context.Context, userContext string) int {
 	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	argv := podmanmanager.PodmanArgv(userContext, "ps", "--format", "{{.Names}}")
-	out, err := podmanmanager.Command(cctx, userContext, argv).Output()
+	names, err := podmanmanager.ContainerNames(cctx, userContext, false)
 	if err != nil {
 		return 0
 	}
 	var fpm []string
-	for _, name := range strings.Fields(string(out)) {
+	for _, name := range names {
 		if strings.HasPrefix(name, "php-fpm-") {
 			fpm = append(fpm, name)
 		}

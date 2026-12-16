@@ -4,7 +4,6 @@ package backups
 import (
 	"context"
 	"os/exec"
-	"strings"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 )
@@ -53,12 +52,6 @@ func isBackupInProgress(ctx context.Context, userContext string) bool {
 
 // isBackupContainerRunning reports whether the user's "backup" container is currently up
 func isBackupContainerRunning(ctx context.Context, userContext string) bool {
-	argv := podmanmanager.PodmanArgv(userContext, "ps", "--filter", "name=backup", "--format", "{{.Names}}")
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
-	cmd.Env = podmanmanager.PodmanEnv(userContext)
-	out, err := cmd.Output()
-	if err != nil {
-		return false
-	}
-	return strings.Contains(string(out), "backup")
+	names, _ := podmanmanager.ContainerNames(ctx, userContext, false)
+	return len(podmanmanager.MatchNames(names, "backup")) > 0
 }

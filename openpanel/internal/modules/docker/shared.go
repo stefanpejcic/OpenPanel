@@ -38,9 +38,7 @@ func ComposeContainer(ctx context.Context, userContext, name, action string) boo
 		cmd := podmanmanager.Command(ctx, userContext, argv)
 		return cmd.Run() == nil
 	case "status":
-		argv := podmanmanager.PodmanArgv(userContext, "ps", "-q", "-f", "name="+name)
-		out, err := podmanmanager.Command(ctx, userContext, argv).Output()
-		return err == nil && len(out) > 0
+		return IsServiceRunning(ctx, userContext, name)
 	default:
 		return false
 	}

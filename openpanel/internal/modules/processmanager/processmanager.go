@@ -156,12 +156,8 @@ func topProcesses(ctx context.Context, userContext, name string) []Process {
 
 // runningContainerNames lists the user's running containers in one podman call
 func runningContainerNames(ctx context.Context, userContext string) []string {
-	argv := podmanmanager.PodmanArgv(userContext, "ps", "--filter", "status=running", "--format", "{{.Names}}")
-	out, err := podmanmanager.Command(ctx, userContext, argv).Output()
-	if err != nil {
-		return nil
-	}
-	return strings.Fields(string(out))
+	names, _ := podmanmanager.ContainerNames(ctx, userContext, false)
+	return names
 }
 
 func containsAny(names []string, sub string) bool {
