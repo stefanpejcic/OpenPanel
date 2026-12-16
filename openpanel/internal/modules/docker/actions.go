@@ -133,6 +133,14 @@ func updateContainerRAMOrCPU(a *appctx.App, ctx context.Context, userContext str
 				return "Unexpected error. Contact Administrator.", false
 			}
 		}
+		// varnish sizes its cache from the container's RAM only when it starts
+		if action == "ram" && containerName == "varnish" {
+			cmd := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "restart", "-t", "5", containerName))
+			cmd.Dir = homePath(userContext)
+			if err := cmd.Run(); err != nil {
+				return "The RAM limit is saved, but Varnish could not be restarted to resize its cache. Restart it.", false
+			}
+		}
 	}
 
 	if providedValue == "0" || providedValue == "0G" {

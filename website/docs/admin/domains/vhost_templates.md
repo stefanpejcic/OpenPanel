@@ -370,16 +370,22 @@ The placeholder `VARNISH_BACKEND_HOST` is automatically replaced with the user's
 ```bash
 vcl 4.1;
 
+import std;
+
 backend default {
     .host = "VARNISH_BACKEND_HOST";
     .port = "80";
     .max_connections = 2048;
+    # long PHP requests (imports, exports) got a 503 after the default 60s
+    .first_byte_timeout = 300s;
+    .between_bytes_timeout = 300s;
 }
 
 # Define an access control list to restrict cache purging.
 acl purge {
     "localhost";
     "172.16.0.0/12";
+    "10.0.0.0/8"; # podman networks of the account
 }
 
 sub vcl_hit {
@@ -396,7 +402,8 @@ sub vcl_hit {
         return (deliver);
     }
 
-    return (miss);  # Use "miss" instead of "fetch"
+    # past ttl and grace, fetch from the backend, current Varnish has no "miss" action in vcl_hit
+    return (pass);
 }
 
 sub vcl_recv {
@@ -418,7 +425,8 @@ sub vcl_recv {
     # Tailored to the Proxy Cache Purge WordPress plugin
     # See https://wordpress.org/plugins/varnish-http-purge/
     if(req.method == "PURGE") {
-        if(!client.ip ~ purge) {
+        # visitors come from the same network, but Caddy always adds X-Forwarded-Host
+        if(client.ip !~ purge || req.http.X-Forwarded-Host) {
             return(synth(405,"PURGE not allowed for this IP address"));
         }
         if (req.http.X-Purge-Method == "regex") {
@@ -445,8 +453,11 @@ sub vcl_recv {
 
     # Remove tracking query string parameters used by analytics tools
     if (req.url ~ "(\?|&)(_branch_match_id|_bta_[a-z]+|_bta_c|_bta_tid|_ga|_gl|_ke|_kx|campid|cof|customid|cx|dclid|dm_i|ef_id|epik|fbclid|gad_source|gbraid|gclid|gclsrc|gdffi|gdfms|gdftrk|hsa_acc|hsa_ad|hsa_cam|hsa_grp|hsa_kw|hsa_mt|hsa_net|hsa_src|hsa_tgt|hsa_ver|ie|igshid|irclickid|matomo_campaign|matomo_cid|matomo_content|matomo_group|matomo_keyword|matomo_medium|matomo_placement|matomo_source|mc_[a-z]+|mc_cid|mc_eid|mkcid|mkevt|mkrid|mkwid|msclkid|mtm_campaign|mtm_cid|mtm_content|mtm_group|mtm_keyword|mtm_medium|mtm_placement|mtm_source|nb_klid|ndclid|origin|pcrid|piwik_campaign|piwik_keyword|piwik_kwd|pk_campaign|pk_keyword|pk_kwd|redirect_log_mongo_id|redirect_mongo_id|rtid|s_kwcid|sb_referer_host|sccid|si|siteurl|sms_click|sms_source|sms_uph|srsltid|toolid|trk_contact|trk_module|trk_msg|trk_sid|ttclid|twclid|utm_[a-z]+|utm_campaign|utm_content|utm_creative_format|utm_id|utm_marketing_tactic|utm_medium|utm_source|utm_source_platform|utm_term|vmcid|wbraid|yclid|zanpid)=") {
-        set req.url = regsuball(req.url, "(_branch_match_id|_bta_[a-z]+|_bta_c|_bta_tid|_ga|_gl|_ke|_kx|campid|cof|customid|cx|dclid|dm_i|ef_id|epik|fbclid|gad_source|gbraid|gclid|gclsrc|gdffi|gdfms|gdftrk|hsa_acc|hsa_ad|hsa_cam|hsa_grp|hsa_kw|hsa_mt|hsa_net|hsa_src|hsa_tgt|hsa_ver|ie|igshid|irclickid|matomo_campaign|matomo_cid|matomo_content|matomo_group|matomo_keyword|matomo_medium|matomo_placement|matomo_source|mc_[a-z]+|mc_cid|mc_eid|mkcid|mkevt|mkrid|mkwid|msclkid|mtm_campaign|mtm_cid|mtm_content|mtm_group|mtm_keyword|mtm_medium|mtm_placement|mtm_source|nb_klid|ndclid|origin|pcrid|piwik_campaign|piwik_keyword|piwik_kwd|pk_campaign|pk_keyword|pk_kwd|redirect_log_mongo_id|redirect_mongo_id|rtid|s_kwcid|sb_referer_host|sccid|si|siteurl|sms_click|sms_source|sms_uph|srsltid|toolid|trk_contact|trk_module|trk_msg|trk_sid|ttclid|twclid|utm_[a-z]+|utm_campaign|utm_content|utm_creative_format|utm_id|utm_marketing_tactic|utm_medium|utm_source|utm_source_platform|utm_term|vmcid|wbraid|yclid|zanpid)=[-_A-z0-9+(){}%.*]+&?", "");
-        set req.url = regsub(req.url, "[?|&]+$", "");
+        # only whole parameter names, "ie" must not match in "movie"
+        set req.url = regsuball(req.url, "([?&])(_branch_match_id|_bta_[a-z]+|_bta_c|_bta_tid|_ga|_gl|_ke|_kx|campid|cof|customid|cx|dclid|dm_i|ef_id|epik|fbclid|gad_source|gbraid|gclid|gclsrc|gdffi|gdfms|gdftrk|hsa_acc|hsa_ad|hsa_cam|hsa_grp|hsa_kw|hsa_mt|hsa_net|hsa_src|hsa_tgt|hsa_ver|ie|igshid|irclickid|matomo_campaign|matomo_cid|matomo_content|matomo_group|matomo_keyword|matomo_medium|matomo_placement|matomo_source|mc_[a-z]+|mc_cid|mc_eid|mkcid|mkevt|mkrid|mkwid|msclkid|mtm_campaign|mtm_cid|mtm_content|mtm_group|mtm_keyword|mtm_medium|mtm_placement|mtm_source|nb_klid|ndclid|origin|pcrid|piwik_campaign|piwik_keyword|piwik_kwd|pk_campaign|pk_keyword|pk_kwd|redirect_log_mongo_id|redirect_mongo_id|rtid|s_kwcid|sb_referer_host|sccid|si|siteurl|sms_click|sms_source|sms_uph|srsltid|toolid|trk_contact|trk_module|trk_msg|trk_sid|ttclid|twclid|utm_[a-z]+|utm_campaign|utm_content|utm_creative_format|utm_id|utm_marketing_tactic|utm_medium|utm_source|utm_source_platform|utm_term|vmcid|wbraid|yclid|zanpid)=[^&]*", "\1");
+        set req.url = regsuball(req.url, "&&+", "&");
+        set req.url = regsub(req.url, "\?&", "?");
+        set req.url = regsub(req.url, "[?&]+$", "");
     }
 
     # Only cache GET and HEAD requests
@@ -496,9 +507,9 @@ sub vcl_recv {
         req.url ~ "^/wp-activate.php" ||
         req.url ~ "^/wp-mail.php" ||
         req.url ~ "^/wp-login.php" ||
-        req.url ~ "^\?add-to-cart=" ||
-        req.url ~ "^\?wc-api=" ||
-        req.url ~ "^/preview=" ||
+        req.url ~ "[?&]add-to-cart=" ||
+        req.url ~ "[?&]wc-api=" ||
+        req.url ~ "[?&]preview=" ||
         req.url ~ "^/\.well-known/acme-challenge/"
     ) {
 	     set req.http.X-Cacheable = "NO:Logged in/Got Sessions";
@@ -529,6 +540,17 @@ sub vcl_pipe {
 }
 
 sub vcl_backend_response {
+    # Never cache 5xx (e.g. nginx 502 while php-fpm is still starting after a reboot).
+    # On a background refresh keep serving the old good object instead.
+    if (beresp.status >= 500) {
+        if (bereq.is_bgfetch) {
+            return (abandon);
+        }
+        set beresp.uncacheable = true;
+        set beresp.ttl = 10s;
+        return (deliver);
+    }
+
     # Inject URL & Host header into the object for asynchronous banning purposes
     set beresp.http.x-url = bereq.url;
     set beresp.http.x-host = bereq.http.host;
@@ -537,8 +559,8 @@ sub vcl_backend_response {
     set beresp.http.Onion-Location = beresp.http.Onion-Location;
 
     # If we dont get a Cache-Control header from the backend
-    # we default to 1h cache for all objects
-    if (!beresp.http.Cache-Control) {
+    # we default to 1h cache, except for temporary redirects
+    if (!beresp.http.Cache-Control && beresp.status != 302 && beresp.status != 303 && beresp.status != 307) {
         set beresp.ttl = 1h;
         set beresp.http.X-Cacheable = "YES:Forced";
     }
@@ -553,6 +575,26 @@ sub vcl_backend_response {
     set beresp.grace = 6h;
     set beresp.keep = 24h;
 
+    # a missing file is asked for again after a minute, other errors are never cached
+    if (beresp.status >= 400) {
+        if (beresp.status != 404 && beresp.status != 410) {
+            set beresp.uncacheable = true;
+        }
+        set beresp.ttl = 60s;
+        set beresp.grace = 0s;
+        set beresp.keep = 0s;
+        set beresp.http.X-Cacheable = "NO:Error";
+    }
+
+    # big downloads go straight through, one zip or video would push everything else out of the cache
+    if (std.integer(beresp.http.Content-Length, 0) > 10485760) {
+        set beresp.uncacheable = true;
+        set beresp.ttl = 1h;
+        set beresp.transit_buffer = 1M;
+        set beresp.http.X-Cacheable = "NO:Too big";
+        return (deliver);
+    }
+
     # Compress cacheable dynamic responses the backend didn't already gzip
     if (beresp.http.content-type ~ "text|application/javascript|application/json|application/xml|image/svg") {
         set beresp.do_gzip = true;
@@ -560,7 +602,7 @@ sub vcl_backend_response {
 
     # Remove the Set-Cookie header when a specific Wordfence cookie is set
     if (beresp.http.Set-Cookie ~ "wfvt_|wordfence_verifiedHuman") {
-        unset beresp.http.Set-Cookie;
+	    unset beresp.http.Set-Cookie;
     }
 
     if (beresp.http.Set-Cookie) {
