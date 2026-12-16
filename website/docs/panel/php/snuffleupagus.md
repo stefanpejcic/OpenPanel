@@ -77,7 +77,7 @@ The rules are saved in `~/snuffleupagus/<PHP version>/user.rules`. If you edit t
 
 On a WordPress 7.2 homepage with PHP 8.5, the median response time was 110 ms with Snuffleupagus off and 115 ms in both Log only and Block mode. The rules are only checked when one of the listed functions is called.
 
-When you write your own rules, use `.function("name")` and not `.function_r("regex")`. A rule with a regular expression on the function name makes Snuffleupagus check every function call, which made the same WordPress page about twice as slow in our tests.
+When you write your own rules, use `.function("name")` and not `.function_r("regex")`. A rule with a regular expression on the function name makes Snuffleupagus check every function call, which made the same WordPress page about twice as slow in our tests. The same happens with a rule on a class method (`PDO::query`), on a function from your site's code (`wp_mail`), on a function your PHP version doesn't have, or on a name with capital letters (`System` instead of `system`): Snuffleupagus can only hook built-in functions directly, so it checks every call to find those. Use such rules only for as long as you need them.
 
 ## Test that it works
 

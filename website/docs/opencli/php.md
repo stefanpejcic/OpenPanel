@@ -211,13 +211,37 @@ To check the [server rules](/docs/admin/settings/php/#snuffleupagus-rules) in `/
 opencli php-snuffleupagus --check [FILE]
 ```
 
+The rules are loaded the way php-fpm loads them, with the image's extensions and ionCube, in a throwaway container for every PHP version whose `openpanel/php-fpm` image the server already has, all at once. When it has none, the newest version is pulled and used. A rule that crashes PHP is reported too: on PHP 8.5 a `.ret()` rule crashes php-fpm when ionCube is loaded.
+
+The rules are valid but slow when Snuffleupagus can't hook a rule's function directly: `.function_r()`, class methods (`PDO::query`), functions of the site's own code, functions the PHP version doesn't have, and names with capital letters. One such rule makes Snuffleupagus check every PHP function call, so `--check` lists them as a warning and still exits with 0.
+
 <details>
   <summary>Example output</summary>
 
 ```bash
 # opencli php-snuffleupagus --check
-ERROR: the rules have a mistake, Snuffleupagus would turn itself off for every user in block mode:
-  Fatal error: [snuffleupagus][0.0.0.0][config][log] Unexpected keyword 'oops' in /etc/openpanel/php/snuffleupagus/rules.d/60-test.rules:1
+Rules are valid (checked with PHP 8.6, 8.5).
+```
+
+```bash
+# opencli php-snuffleupagus --check
+ERROR: the rules have a mistake in PHP 8.6, 8.5, Snuffleupagus would turn itself off for every user in block mode:
+  Fatal error: [snuffleupagus][0.0.0.0][config][log] Unexpected keyword 'oops' in /etc/openpanel/php/snuffleupagus/rules.d/60-test.rules:1 in /etc/openpanel/php/snuffleupagus/rules.d/60-test.rules on line 1
+  Fatal error: [snuffleupagus][0.0.0.0][config][log] Invalid configuration file in /etc/openpanel/php/snuffleupagus/rules.d/60-test.rules on line 1
+```
+
+```bash
+# opencli php-snuffleupagus --check /root/draft.rules
+ERROR: PHP 8.5 crashed with these rules (exit code 139), php-fpm would not start for any user in block mode.
+```
+
+```bash
+# opencli php-snuffleupagus --check /root/draft.rules
+Rules are valid (checked with PHP 8.6, 8.5).
+WARNING: because of these rules Snuffleupagus checks every PHP function call, which made WordPress about 2x slower in our tests:
+  function_r(): a regex on the function name, use one .function() rule per function
+  PDO::query: a class method
+  wp_mail: not a built-in PHP function
 ```
 </details>
 
