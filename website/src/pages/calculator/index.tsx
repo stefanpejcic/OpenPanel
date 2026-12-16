@@ -65,9 +65,10 @@ const COMMUNITY_ADDONS: Record<string, AddonCost> = {
         label: "OpenAdmin UI",
         description: "Interface for admin users and resellers.",
     },
+    // 2.0.36: 110-300 MB with the WAF on 40-60 domains, one WAF per distinct rule set
     caddy: {
         cpu: 0.5,
-        ramGb: 0.5,
+        ramGb: 0.3,
         diskGb: 0.125,
         label: "Caddy",
         description:

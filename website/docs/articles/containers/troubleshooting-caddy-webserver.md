@@ -64,7 +64,15 @@ Main configuration file for Caddy is: `/etc/openpanel/caddy/Caddyfile` and per-d
 
 ## 4. Increase resource limits
 
-By default, Caddy is limited to 1 CPU core and 1GB RAM. To increase the limits:
+By default, Caddy is limited to 1 CPU core and 1GB RAM. Since 2.0.36 that is enough for most servers: Caddy with the Web Firewall on every domain uses about 110-300 MB of RAM for 40-60 domains. OpenAdmin suggests at least 1 GB per 100 domains.
+
+If Caddy's memory keeps growing until a restart, check that the rate limit metrics are off. This should print `0`:
+
+```bash
+podman exec caddy wget -qO- http://127.0.0.1:2019/metrics | grep -c '^caddy_rate_limit_process_time_seconds_count'
+```
+
+To increase the limits:
 
 1. Edit the `.env` file:
 
