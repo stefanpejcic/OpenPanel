@@ -17,7 +17,10 @@ fi
 CONFIG_RAW="https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/refs/heads/main"
 for script in mysql/scripts/dump.sh postgres/scripts/dump.sh backups/scripts/files-list.sh php/fpm-tuning.sh systemd/iocost.sh; do
     tmp=$(mktemp)
-    if wget --timeout=15 --tries=2 -q -O "$tmp" "$CONFIG_RAW/$script" && [ -s "$tmp" ]; then
+    src="$CONFIG_RAW"
+    # no longer on main, new accounts use pm=ondemand
+    [ "$script" = php/fpm-tuning.sh ] && src="https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/b849f06dbb1475057bc4444a6c65a512f15864ec"
+    if wget --timeout=15 --tries=2 -q -O "$tmp" "$src/$script" && [ -s "$tmp" ]; then
         echo "Updating /etc/openpanel/$script..."
         mkdir -p "$(dirname "/etc/openpanel/$script")"
         # written in place, running db containers bind-mount this file and would keep the old copy after a mv
@@ -26,7 +29,7 @@ for script in mysql/scripts/dump.sh postgres/scripts/dump.sh backups/scripts/fil
         chmod 755 "/etc/openpanel/$script"
     else
         rm -f "$tmp"
-        echo "Failed to download $CONFIG_RAW/$script"
+        echo "Failed to download $src/$script"
     fi
 done
 
