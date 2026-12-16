@@ -105,7 +105,7 @@ Manually editing these files can break the panel or be overwritten during update
 | `/etc/openpanel/nginx/user-nginx.conf` | conf | Per-user Nginx include, copied to `/home/<user>/nginx.conf` |
 | `/etc/openpanel/nginx/vhosts/openpanel_proxy.conf` | conf | Reverse-proxy vhost for the panel itself |
 | `/etc/openpanel/nginx/vhosts/1.1/docker_*.conf`, `nginx_proxy_headers.txt` | conf | Per-website vhost templates for each webserver (nginx, apache, openresty, openlitespeed, litespeed) |
-| `/etc/openpanel/nginx/certs/cert.crt`, `cert.key` | PEM | Default/self-signed TLS cert used before a real cert is issued |
+| `/etc/openpanel/nginx/certs/cert.crt`, `cert.key` | PEM | Self-signed certificate for the connection between Caddy and the users' webservers on the server itself, generated for each server on installation |
 | `/etc/openpanel/nginx/default_page.html` | HTML | Placeholder page for new websites |
 | `/etc/openpanel/nginx/cloudflare.inc` | conf | Cloudflare real-IP restore config |
 | `/etc/openpanel/apache/httpd.conf` | conf | Apache template, copied to `/home/<user>/httpd.conf` |

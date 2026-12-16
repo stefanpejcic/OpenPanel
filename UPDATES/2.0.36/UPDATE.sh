@@ -239,3 +239,24 @@ if a or v or c:
     print("Previous copies are in %s." % BACKUP)
 PY
 rm -f "$new_vcl"
+
+# every server had the same certificate between caddy and the accounts' webservers, with its key in the public openpanel-configuration repo, now each one gets its own
+# ECDSA P-256 instead of RSA 4096 also takes a new connection from ~12 ms of CPU to ~2 ms, visitors never see this certificate and caddy doesn't verify it
+# only replaced when both files are ones we shipped, webservers load it on their next reload or restart
+CERT_DIR="${CERT_DIR:-/etc/openpanel/nginx/certs}"
+shipped_cert() { # sha256 of cert.crt, of cert.key
+    printf '%s  %s\n%s  %s\n' "$1" "$CERT_DIR/cert.crt" "$2" "$CERT_DIR/cert.key" | sha256sum -c --status 2>/dev/null
+}
+if shipped_cert 0deff9b8f96e40e9ad65c992a4fc02629fe81b522473da7bbf3432658b19a3d1 511ced3ca9fb42e6df4d345601332c89342f0983f5cda301328d83ee1acf8583 \
+    || shipped_cert d628f45f7929cebbd7b4a027355d204b6ed1e8963583486422a73517202ae585 c6a28a0a9a12211d1f7dd10b208105b1bad775efdc7072ce372c27bceafa014d; then
+    tmp=$(mktemp -d)
+    if openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/O=OpenPanel/CN=localhost" \
+        -addext "basicConstraints=critical,CA:FALSE" -keyout "$tmp/cert.key" -out "$tmp/cert.crt" >/dev/null 2>&1 \
+        && [ -s "$tmp/cert.crt" ] && [ "$(openssl x509 -in "$tmp/cert.crt" -pubkey -noout)" = "$(openssl pkey -in "$tmp/cert.key" -pubout)" ]; then
+        cat "$tmp/cert.crt" > "$CERT_DIR/cert.crt" && cat "$tmp/cert.key" > "$CERT_DIR/cert.key" \
+            && echo "The internal webserver certificate is now this server's own, webservers use it after their next reload or restart."
+    else
+        echo "Could not generate a new internal webserver certificate, the old one stays in $CERT_DIR."
+    fi
+    rm -rf "$tmp"
+fi

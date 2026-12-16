@@ -502,6 +502,14 @@ download_files() {
     rm -rf /tmp/main.tar.gz "$tmp_extract"
     [[ -f "$CONFIG_FILE" ]] || die 1 "Config file ${CONFIG_FILE} is missing after downloading configuration from Github."
 
+    # certificate between caddy and the accounts' webservers, own one per server, 644 because the accounts' rootless containers read it
+    local certs_dir="${ETC_DIR}nginx/certs"
+    mkdir -p "$certs_dir"
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/O=OpenPanel/CN=localhost" \
+        -addext "basicConstraints=critical,CA:FALSE" -keyout "$certs_dir/cert.key" -out "$certs_dir/cert.crt" >/dev/null 2>&1 \
+        || die 1 "Failed to generate the webserver certificate in $certs_dir."
+    chmod 644 "$certs_dir/cert.key" "$certs_dir/cert.crt"
+
     # openadmin, checked against the release's SHA256SUMS and that it runs
     local admin_binary="openadmin-amd64"
     [[ "$architecture" == "aarch64" ]] && admin_binary="openadmin-arm64"
