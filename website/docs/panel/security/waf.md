@@ -109,6 +109,8 @@ OpenPanel checks which apps are installed on the domain (including subfolders) a
 
 When you install WordPress, Drupal, Nextcloud, phpBB or DokuWiki from OpenPanel (or import an existing install with **Scan** on the Sites page), its profile is turned on for the domain automatically, as long as the firewall is available on your plan.
 
+The WordPress profile also turns on the [OpenPanel Rule Set](https://openpanel.com/security/ruleset/), unless your hosting provider disabled it: rules that block attacks on known vulnerabilities in plugins until you update them. These requests show as *Known plugin vulnerability* in the [recent blocked requests](#recent-blocked-requests). They are temporary protection, so still update your plugins.
+
 Only turn on profiles for apps you actually run on the domain. Each profile relaxes a few checks on that app's own pages.
 
 ### Advanced: rule exceptions

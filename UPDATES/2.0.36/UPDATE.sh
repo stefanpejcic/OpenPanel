@@ -282,3 +282,16 @@ if [ -f "$BIND_CONF" ] && grep -qE '^[[:space:]]*172\.0\.0\.0/8;' "$BIND_CONF"; 
         echo "DNS: named did not accept the new $BIND_CONF, it is back as it was."
     fi
 fi
+
+# OpenPanel Rule Set for WordPress plugins: domains with the WordPress profile also load rules for single plugin CVEs the OWASP rules miss
+# opencli checks the download and has Caddy validate it first, if anything fails the domains stay as they were
+CRON_FILE="${CRON_FILE:-/etc/cron.d/openpanel}"
+if [ -f "$CRON_FILE" ] && ! grep -q "opencli waf ruleset" "$CRON_FILE"; then
+    # in place, the file keeps its mode (cron ignores a group or world writable one)
+    [ -z "$(tail -c1 "$CRON_FILE")" ] || echo >> "$CRON_FILE"
+    printf '%s\n' '20 3 * * * root /usr/local/bin/opencli waf ruleset update && echo "$(date) Checked for new rules in the OpenPanel Rule Set" >> /var/log/openpanel/admin/cron.log' >> "$CRON_FILE"
+    echo "Added the opencli waf ruleset cron job to $CRON_FILE"
+fi
+if opencli waf ruleset status >/dev/null 2>&1; then
+    opencli waf ruleset update </dev/null || echo "The OpenPanel Rule Set was not downloaded, the daily cron job tries again."
+fi

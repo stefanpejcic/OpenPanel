@@ -425,3 +425,46 @@ func TestCurrentProfilesForBulkModes(t *testing.T) {
 		t.Fatalf("add mode should keep existing profiles, got %s", got)
 	}
 }
+
+func TestWordPressProfileAddsVirtualPatches(t *testing.T) {
+	withTestPlugins(t)
+	on, err := rewriteProfiles(testProfilesConf, []string{"wordpress", "phpmyadmin"}, "strict")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, block := range strings.Split(on, "https://example.com") {
+		lines := strings.Split(block, "\n")
+		for i, l := range lines {
+			if strings.Contains(l, "/coreruleset/rules/") && strings.TrimSpace(lines[i-1]) != patchesInclude {
+				t.Fatalf("patches not right above the CRS rules:\n%s", block)
+			}
+		}
+	}
+	if n := strings.Count(on, patchesInclude); n != 2 {
+		t.Fatalf("expected patches in both blocks, got %d", n)
+	}
+	if again, _ := rewriteProfiles(on, []string{"wordpress", "phpmyadmin"}, ""); again != on {
+		t.Fatal("saving the same profiles changed the conf")
+	}
+	off, _ := rewriteProfiles(on, []string{"phpmyadmin"}, "")
+	if strings.Contains(off, patchesInclude) {
+		t.Fatal("patches stayed after the WordPress profile was turned off")
+	}
+}
+
+func TestProfileViewPatchesOnlyWhenInstalled(t *testing.T) {
+	withTestPlugins(t)
+	orig := patchesFile
+	t.Cleanup(func() { patchesFile = orig })
+	patchesFile = filepath.Join(t.TempDir(), "wordpress.conf")
+	if all, _ := buildProfileViews(nil, nil); all[0].Patches {
+		t.Fatal("patches shown while they are off")
+	}
+	if err := os.WriteFile(patchesFile, []byte("#"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	all, _ := buildProfileViews(nil, nil)
+	if !all[0].Patches || all[1].Patches {
+		t.Fatalf("patches should show on WordPress only: %+v", all)
+	}
+}

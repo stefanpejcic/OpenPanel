@@ -200,6 +200,7 @@ const siteConfig = {
         "./plugins/apps-data.js",
         "./plugins/github-stars.js",
         "./plugins/vulnfeed-data.js",
+        "./plugins/ruleset-data.js",
     ],
     themeConfig: {
         prism: {

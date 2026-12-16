@@ -74,6 +74,7 @@ var attackCategories = map[string]string{
 	"attack-multipart-header":     "Malformed upload",
 	"attack-ssrf":                 "Server-side request forgery",
 	"attack-deserialization":      "Unsafe data deserialization",
+	"virtual-patching":            "Known plugin vulnerability",
 }
 
 func ruleCategory(tags []string) string {

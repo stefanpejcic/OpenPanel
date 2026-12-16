@@ -45,6 +45,17 @@ Shows the installed CRS version. OpenAdmin checks GitHub for new rules in the ba
 
 When the rules are up to date, only the installed version and the time of the last check are shown. When updates are available, the section lists the incoming changes and shows an **Update rules** button. It runs `opencli waf update`, which pulls the new CRS rules and app profiles and reloads the web server. Rule sets you [disabled](#rule-sets) stay disabled after an update.
 
+### OpenPanel Rule Set
+
+The [OpenPanel Rule Set](https://openpanel.com/security/ruleset/) has our own rules (virtual patches) that block attacks on known vulnerabilities in WordPress plugins until the site is updated. Each rule covers one CVE that the OWASP rules miss, and is tested against the real exploit before it's published. Every domain with the WordPress [app profile](#app-profiles) uses it.
+
+The section shows if it is on, the installed version, how many domains use it, and the covered CVEs with the plugin and rule IDs. It is on by default and new rules are downloaded once a day.
+
+- **Check for updates** – downloads new rules right away. If the web server doesn't accept them, the previous ones stay.
+- **Turn off** / **Turn on** – stops or starts using the rules on all domains. Updates don't turn them back on.
+
+If one rule blocks normal use of a plugin, disable only that rule ID [for the domain](#settings-of-a-domain) or [on all domains](#disabled-on-all-domains). The same actions are available with [`opencli waf ruleset`](/docs/opencli/waf/#openpanel-rule-set).
+
 ### App profiles
 
 App profiles are the official CRS rule exclusion plugins for popular apps. Users turn them on per domain in OpenPanel, to stop false blocks when they edit posts, upload files or save settings in that app.

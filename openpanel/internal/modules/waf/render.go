@@ -117,7 +117,9 @@ type LevelView struct {
 type ProfileView struct {
 	Key, Name, Initials, Color, Description string
 	Active, Recommended                     bool
-	Sites                                   []string
+	// the OpenPanel Rule Set comes with this profile
+	Patches bool
+	Sites   []string
 }
 
 func buildProfileViews(active []string, detected map[string][]string) (all, suggested []ProfileView) {
@@ -129,6 +131,7 @@ func buildProfileViews(active []string, detected map[string][]string) (all, sugg
 		v := ProfileView{
 			Key: p.Key, Name: p.Name, Initials: p.Initials, Color: p.Color, Description: p.Description,
 			Active: on[p.Key], Recommended: len(detected[p.Key]) > 0, Sites: detected[p.Key],
+			Patches: p.Key == "wordpress" && fileExists(patchesFile),
 		}
 		all = append(all, v)
 		if v.Recommended && !v.Active {

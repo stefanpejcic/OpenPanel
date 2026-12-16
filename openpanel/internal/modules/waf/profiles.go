@@ -20,6 +20,12 @@ import (
 // crsPluginsDir is where `opencli waf enable` clones the official CRS rule exclusion plugins, swapped in tests
 var crsPluginsDir = "/etc/openpanel/caddy/coreruleset-plugins/"
 
+// patchesInclude loads the OpenPanel Rule Set for WordPress plugins (opencli waf ruleset), the glob matches nothing while the admin has them off
+const patchesInclude = "Include /etc/openpanel/caddy/virtual-patching/wordpress/*.conf"
+
+// patchesFile exists while the rules are downloaded and on, swapped in tests
+var patchesFile = "/etc/openpanel/caddy/virtual-patching/wordpress/wordpress.conf"
+
 // wafProfile is one app profile, backed by the official coreruleset/<Key>-rule-exclusions-plugin
 type wafProfile struct {
 	Key         string
@@ -128,6 +134,10 @@ func rewriteProfiles(content string, keys []string, level string) (string, error
 			after = append(after, "Include "+f)
 		}
 	}
+	// last one above the CRS rules, opencli puts it in the same place so domains keep sharing one WAF instance
+	if containsString(keys, "wordpress") {
+		before = append(before, patchesInclude)
+	}
 
 	lines := readLinesKeepEnds(content)
 	var out []string
@@ -142,7 +152,7 @@ func rewriteProfiles(content string, keys []string, level string) (string, error
 		case insideDirectives && stripped == "`":
 			insideDirectives = false
 			out = append(out, line)
-		case insideDirectives && (isLevelLine(stripped) || strings.HasPrefix(stripped, "Include") && pluginIncludeRE.MatchString(stripped)):
+		case insideDirectives && (isLevelLine(stripped) || stripped == patchesInclude || strings.HasPrefix(stripped, "Include") && pluginIncludeRE.MatchString(stripped)):
 			// dropped, re-added below around the rules include
 		case insideDirectives && strings.HasPrefix(stripped, "Include") && strings.Contains(stripped, "/coreruleset/rules/"):
 			foundRules = true

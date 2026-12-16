@@ -288,6 +288,9 @@ function wafRecent(summary, disabled) {
                         <div class="min-w-0">
                             <p class="text-sm font-medium text-gray-900 dark:text-gray-50" :id="'waf-profile-' + p.Key" x-text="p.Name"></p>
                             <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-400" x-text="p.Description"></p>
+                            <template x-if="p.Patches">
+                                <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-400">{{.T.Get "Also blocks attacks on known plugin vulnerabilities until you update the plugin."}}</p>
+                            </template>
                             <template x-if="p.Recommended">
                                 <p class="mt-1 inline-flex flex-wrap items-center gap-1 text-xs text-emerald-700 dark:text-emerald-500">
                                     <i class="ri-check-line text-sm leading-none" aria-hidden="true"></i>

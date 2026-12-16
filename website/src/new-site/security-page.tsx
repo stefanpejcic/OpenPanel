@@ -5,6 +5,8 @@ import clsx from "clsx";
 
 import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
 import { VulnfeedDots } from "./vulnfeed-summary";
+import { A, Table, Td, Tr } from "./feed-parts";
+import { className, cveUrl, scoreTone, severity, type Counts, type Entry } from "./ruleset-page";
 import s from "./new-site.module.css";
 import { layerMeta } from "./security-layers";
 import { CodeContext } from "./code-context";
@@ -1082,8 +1084,9 @@ const LAYERS: Layer[] = [
         ...layerMeta("waf"),
         title: "Attacks stopped at the door",
         text: "CorazaWAF with the OWASP Core Rule Set checks every request to your users' websites and blocks SQL injection, cross-site scripting and malicious bots. Users can switch it off per domain or turn off a single rule.",
-        points: ["OWASP Core Rule Set, turned on from OpenAdmin", "Protection level and app profiles per domain", "Blocked requests listed for every website"],
+        points: ["OWASP Core Rule Set, turned on from OpenAdmin", "Protection level and app profiles per domain", "OpenPanel Rule Set for WordPress plugins", "Blocked requests listed for every website"],
         docs: { label: "WAF docs", to: "/docs/panel/security/waf/" },
+        more: { label: "OpenPanel Rule Set", to: "/security/ruleset/" },
         Art: WafArt,
     },
     {
@@ -1652,6 +1655,41 @@ const HardenedPhp = () => {
     );
 };
 
+// the published rules of github.com/stefanpejcic/virtual-patching, read at build time by plugins/ruleset-data.js
+const Ruleset = () => {
+    const vp = usePluginData("ruleset-data") as { counts: Counts; patches: Entry[] } | undefined;
+    return (
+        <section id="ruleset" className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">
+            <Container>
+                <SectionTitle className="!text-[34px] landing-sm:!text-[44px] max-w-[760px]">Vulnerable plugin, blocked attack</SectionTitle>
+                <p className="mt-5 mb-10 max-w-[680px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                    Users don't update WordPress plugins the day a vulnerability is published. The OpenPanel Rule Set blocks the exploit until they do. We write a rule only
+                    when the OWASP rules miss the attack, and publish it only after it stopped the real exploit in a test. Domains with the WordPress profile get new ones daily.
+                </p>
+                {!!vp?.patches?.length && (
+                    <Table head={["Severity", "Plugin", "Vulnerability", "Affected"]} min={620}>
+                        {vp.patches.slice(0, 6).map((e) => (
+                            <Tr key={e.cve}>
+                                <Td>
+                                    <Pill tone={scoreTone(e.score)}>{severity(e.score)}</Pill>
+                                </Td>
+                                <Td className="text-[color:var(--np-ededed)]">{e.slug}</Td>
+                                <Td>
+                                    <A href={cveUrl(e.cve)}>{e.cve}</A> <span className="text-[color:var(--np-8a8a8a)]">{className(e.class)}</span>
+                                </Td>
+                                <Td className="font-mono text-[12px] text-[color:var(--np-a1a1a1)] whitespace-nowrap">{e.affected}</Td>
+                            </Tr>
+                        ))}
+                    </Table>
+                )}
+                <div className="mt-8 flex flex-wrap gap-3">
+                    <SecondaryBtn to="/security/ruleset/">All rules and tested CVEs</SecondaryBtn>
+                </div>
+            </Container>
+        </section>
+    );
+};
+
 const PROCESS: [string, string][] = [
     ["Open code", "Every line is public on GitHub, so anyone can review what runs on your server."],
     ["Public builds", "Images and binaries are built by GitHub Actions with public logs, with SHA256 checksums for opencli."],
@@ -1687,6 +1725,7 @@ const TABLE: [string, boolean, boolean][] = [
     ["Turn off OpenAdmin", true, true],
     ["Security center with the status of every protection", true, true],
     ["CorazaWAF with OWASP rules", false, true],
+    ["OpenPanel Rule Set for WordPress plugins", false, true],
     ["AI & bot control", false, true],
     ["ClamAV Malware Scanner and quarantine in OpenPanel", false, true],
     ["Spam and virus filtering for email", false, true],
@@ -1798,6 +1837,8 @@ export default function SecurityPage() {
             <ExposureWindow />
 
             <HardenedPhp />
+
+            <Ruleset />
 
             {/* how the code itself is kept safe; the full story is on /transparency/ */}
             <section className="py-24 landing-lg:py-32 border-0 border-t border-solid border-[color:var(--np-111)]">

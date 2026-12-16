@@ -15052,6 +15052,10 @@ msgid "Detected on"
 msgstr ""
 
 #: internal/web/templates/system/waf_domain.html
+msgid "Also blocks attacks on known plugin vulnerabilities until you update the plugin."
+msgstr ""
+
+#: internal/web/templates/system/waf_domain.html
 msgid "Only turn on profiles for apps you actually run on this domain. Each profile relaxes a few checks on that app's own pages."
 msgstr ""
 
@@ -15325,6 +15329,10 @@ msgstr ""
 
 #: internal/modules/waf/log_summary.go
 msgid "Unsafe data deserialization"
+msgstr ""
+
+#: internal/modules/waf/log_summary.go
+msgid "Known plugin vulnerability"
 msgstr ""
 
 #: internal/modules/waf/log_summary.go

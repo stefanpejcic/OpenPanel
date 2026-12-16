@@ -329,6 +329,12 @@ SITE_PAGES.push(
             "Public code in separate repositories, public builds on GitHub Actions, Trivy scans, daily install tests on every OS and Playwright tests on every release.",
     },
     {
+        permalink: "/security/ruleset/",
+        title: "OpenPanel Rule Set: WAF rules for WordPress",
+        description:
+            "Open WAF rules that block known WordPress plugin vulnerabilities until the site is updated. Every rule is tested against the real exploit.",
+    },
+    {
         permalink: "/security/vulnerabilities/",
         title: "Vulnerability tracking | OpenPanel",
         description:
