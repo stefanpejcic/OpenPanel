@@ -295,3 +295,39 @@ fi
 if opencli waf ruleset status >/dev/null 2>&1; then
     opencli waf ruleset update </dev/null || echo "The OpenPanel Rule Set was not downloaded, the daily cron job tries again."
 fi
+
+# CVE-2026-145930 "Dirty Wrap": a flaw in the kernel's TLS (kTLS) module lets a local user overwrite the page cache of a file
+# it can only read, e.g. /bin/su, and become root. On an OpenPanel server every account runs rootless containers, and a user
+# namespace (unshare -Urn) inside one gives NET_ADMIN in that namespace, enough to make the host load the module - so a single
+# hacked site is enough, no matter that the container has no capabilities. Block the module from loading until a fixed kernel is in.
+# kTLS offload is rare (some nginx/HAProxy setups) and OpenPanel doesn't use it; servers that rely on it should update the kernel instead.
+DW_CONF=/etc/modprobe.d/90-openpanel-cve-2026-145930.conf
+dw_bonding_in_use() {
+    # bonding depends on tls, so blocking tls would break a bonded interface on the next boot - leave such servers alone
+    [ -n "$(ls -A /proc/net/bonding 2>/dev/null)" ] && return 0
+    for n in /sys/class/net/*/bonding; do [ -d "$n" ] && return 0; done
+    grep -rqsiE '^[[:space:]]*bonds:|bond[-_](slaves|master|mode|miimon|primary)|^[[:space:]]*type[[:space:]]*=[[:space:]]*bond\b|^[[:space:]]*Kind[[:space:]]*=[[:space:]]*bond\b|^[[:space:]]*Bond[[:space:]]*=' \
+        /etc/netplan /etc/network/interfaces /etc/network/interfaces.d /etc/NetworkManager/system-connections /etc/systemd/network 2>/dev/null && return 0
+    return 1
+}
+if [ ! -e "$DW_CONF" ]; then
+    if dw_bonding_in_use; then
+        echo "CVE-2026-145930 (Dirty Wrap): this server uses network bonding, which needs the kTLS module, so the module was left enabled. Update the kernel as soon as your OS ships the fix and reboot."
+    else
+        cat > "$DW_CONF" <<'EOF'
+# OpenPanel: CVE-2026-145930 (Dirty Wrap) mitigation, stops the vulnerable kTLS module from loading.
+# Remove this file and reboot once the server runs a kernel with the fix.
+install tls /bin/false
+EOF
+        chmod 644 "$DW_CONF"
+        if lsmod | grep -qw '^tls'; then
+            if modprobe -r bonding tls 2>/dev/null && ! lsmod | grep -qw '^tls'; then
+                echo "CVE-2026-145930 (Dirty Wrap): the kTLS module is now blocked from loading ($DW_CONF) and was unloaded. Update the kernel once your OS ships the fix, then remove that file."
+            else
+                echo "CVE-2026-145930 (Dirty Wrap): the kTLS module is now blocked from loading ($DW_CONF), but it is in use and could not be unloaded. Reboot to clear it; it stays blocked after that."
+            fi
+        else
+            echo "CVE-2026-145930 (Dirty Wrap): the kTLS module is now blocked from loading ($DW_CONF), closing the local-root path from accounts. Update the kernel once your OS ships the fix, then remove that file and reboot."
+        fi
+    fi
+fi

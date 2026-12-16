@@ -6,6 +6,7 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
+    ["2.0.36", "PHP virtual patching", "Snuffleupagus stops exploits in PHP per version, the Web Firewall loads our own rules for plugin CVEs, and the update blocks the Dirty Wrap kernel bug."],
     ["2.0.35", "Plugins", "Add pages and actions to the OpenPanel user panel with folder plugins, installed from OpenAdmin and run only in the user's own containers."],
     ["2.0.34", "CrowdSec", "IPs that attack the server over SSH or HTTP are banned in the firewall, together with CrowdSec's community blocklist."],
     ["2.0.33", "Real-time malware scanning", "Uploaded and changed website files are scanned within seconds by ImunifyAV, ClamAV or maldet, and infected ones are quarantined."],

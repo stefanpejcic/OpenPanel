@@ -42,7 +42,7 @@ custom_username=""
 custom_password=""
 license_key=""
 
-readonly DEFAULT_PANEL_VERSION="2.0.35"
+readonly DEFAULT_PANEL_VERSION="2.0.36"
 readonly CONTAINER_ENGINE="podman"
 readonly SHARED_STORE="/var/lib/containers/shared-storage"
 readonly ETC_DIR="/etc/openpanel/"
@@ -598,6 +598,24 @@ setup_modprobe() {
     modprobe iptable_filter
     modprobe iptable_nat
     modprobe br_netfilter
+
+    # CVE-2026-145930 "Dirty Wrap": a local user can load the kernel TLS (kTLS) module through a user namespace
+    # (rootless containers included) and overwrite the page cache of a file it can only read, e.g. /bin/su, to get root.
+    # Block the module until the server runs a fixed kernel. Servers that use network bonding need it, so they are left alone.
+    local dw_conf=/etc/modprobe.d/90-openpanel-cve-2026-145930.conf
+    local dw_bonding=0
+    [[ -n "$(ls -A /proc/net/bonding 2>/dev/null)" ]] && dw_bonding=1
+    for n in /sys/class/net/*/bonding; do [[ -d "$n" ]] && dw_bonding=1; done
+    grep -rqsiE '^[[:space:]]*bonds:|bond[-_](slaves|master|mode|miimon|primary)|^[[:space:]]*type[[:space:]]*=[[:space:]]*bond\b|^[[:space:]]*Kind[[:space:]]*=[[:space:]]*bond\b|^[[:space:]]*Bond[[:space:]]*=' \
+        /etc/netplan /etc/network/interfaces /etc/network/interfaces.d /etc/NetworkManager/system-connections /etc/systemd/network 2>/dev/null && dw_bonding=1
+    if [[ ! -e "$dw_conf" && "$dw_bonding" -eq 0 ]]; then
+        printf '%s\n' \
+            '# OpenPanel: CVE-2026-145930 (Dirty Wrap) mitigation, stops the vulnerable kTLS module from loading.' \
+            '# Remove this file and reboot once the server runs a kernel with the fix.' \
+            'install tls /bin/false' > "$dw_conf"
+        chmod 644 "$dw_conf"
+        modprobe -r bonding tls 2>/dev/null
+    fi
 }
 
 fix_selinux_storage_labels() {
