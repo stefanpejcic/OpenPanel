@@ -1,5 +1,2084 @@
 [
 {
+"key": "GHSA-x956-5g5f-3c6r|Coraza WAF",
+"id": "GHSA-x956-5g5f-3c6r",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "XML body that ends before its root element closes is accepted without REQBODY_ERROR",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-x956-5g5f-3c6r",
+"published": "2026-12-16T15:24:26Z",
+"affected": null,
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-xr5r-w5hm-xvh5|Coraza WAF",
+"id": "GHSA-xr5r-w5hm-xvh5",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "XML encoding declaration with spaces around '=' is not detected",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-xr5r-w5hm-xvh5",
+"published": "2026-12-16T15:24:25Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-wxqm-h544-5x9f|Coraza WAF",
+"id": "GHSA-wxqm-h544-5x9f",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Line continuation before a blank line or end of input drops a directive",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wxqm-h544-5x9f",
+"published": "2026-12-16T15:24:24Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-wqrv-943h-j5c6|Coraza WAF",
+"id": "GHSA-wqrv-943h-j5c6",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "FULL_REQUEST_LENGTH is always 0, so size rules on it never match",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wqrv-943h-j5c6",
+"published": "2026-12-16T15:24:23Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-wfr5-mhjf-78rv|Coraza WAF",
+"id": "GHSA-wfr5-mhjf-78rv",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "MatchedRule.ErrorLog writes the rule message without escaping",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wfr5-mhjf-78rv",
+"published": "2026-12-16T15:24:22Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-wfgm-rqhm-7g2r|Coraza WAF",
+"id": "GHSA-wfgm-rqhm-7g2r",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Argument names that PHP folds to another name are not matched by named ARGS selectors",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wfgm-rqhm-7g2r",
+"published": "2026-12-16T15:24:22Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-v873-m98r-x44r|Coraza WAF",
+"id": "GHSA-v873-m98r-x44r",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation reads ARGS_COMBINED_SIZE and ENV only in phase 1",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-v873-m98r-x44r",
+"published": "2026-12-16T15:24:22Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-w2wg-wch9-gm79|Coraza WAF",
+"id": "GHSA-w2wg-wch9-gm79",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "setenv with a request value leaks C-heap memory on every match",
+"severity": "HIGH",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-w2wg-wch9-gm79",
+"published": "2026-12-16T15:24:22Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-v8r9-2qm7-5prq|Coraza WAF",
+"id": "GHSA-v8r9-2qm7-5prq",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "skipAfter with a rule id target never resumes evaluation",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-v8r9-2qm7-5prq",
+"published": "2026-12-16T15:24:22Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-w545-p4p4-58r5|Coraza WAF",
+"id": "GHSA-w545-p4p4-58r5",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase double-evaluation check has unbounded cost for chained rules",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-w545-p4p4-58r5",
+"published": "2026-12-16T15:24:22Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-rw83-ff5q-hfqg|Coraza WAF",
+"id": "GHSA-rw83-ff5q-hfqg",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "WrapHandler can send the response body after a phase 3 deny in an implicit WriteHeader",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-rw83-ff5q-hfqg",
+"published": "2026-12-16T15:24:20Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-rxjg-vxh2-gw26|Coraza WAF",
+"id": "GHSA-rxjg-vxh2-gw26",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@restpath reads regular expression metacharacters in the template",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-rxjg-vxh2-gw26",
+"published": "2026-12-16T15:24:20Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-r9vm-gpmh-3366|Coraza WAF",
+"id": "GHSA-r9vm-gpmh-3366",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@restpath keeps only the last value when several targets fill the same ARGS_PATH name",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r9vm-gpmh-3366",
+"published": "2026-12-16T15:24:19Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-r77c-m3hp-c874|Coraza WAF",
+"id": "GHSA-r77c-m3hp-c874",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase chain deduplication ignores the key and drops matches",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r77c-m3hp-c874",
+"published": "2026-12-16T15:24:19Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-r9cg-63p5-63x3|Coraza WAF",
+"id": "GHSA-r9cg-63p5-63x3",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "SecLang parser stops at a configuration line of 64 KiB or more without an error",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r9cg-63p5-63x3",
+"published": "2026-12-16T15:24:19Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-r8gj-8pmq-7c8v|Coraza WAF",
+"id": "GHSA-r8gj-8pmq-7c8v",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "normalizePathWin drops a leading blank and slash from the path",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r8gj-8pmq-7c8v",
+"published": "2026-12-16T15:24:18Z",
+"affected": null,
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-r64r-wccr-rx49|Coraza WAF",
+"id": "GHSA-r64r-wccr-rx49",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart filename* parameter with a non-ASCII-compatible charset is not flagged",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r64r-wccr-rx49",
+"published": "2026-12-16T15:24:18Z",
+"affected": null,
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-r67q-cf5h-r4j9|Coraza WAF",
+"id": "GHSA-r67q-cf5h-r4j9",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "skipAfter stays active after the phase ends when its marker is not reached",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r67q-cf5h-r4j9",
+"published": "2026-12-16T15:24:18Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-pj62-v432-f9q3|Coraza WAF",
+"id": "GHSA-pj62-v432-f9q3",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Macro keys are lower-cased under case_sensitive_args_keys and miss mixed-case arguments",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-pj62-v432-f9q3",
+"published": "2026-12-16T15:24:16Z",
+"affected": null,
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-q2jg-g3f5-w2fg|Coraza WAF",
+"id": "GHSA-q2jg-g3f5-w2fg",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "t:removeWhitespace keeps a raw 0xA0 byte and rewrites it as U+FFFD",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-q2jg-g3f5-w2fg",
+"published": "2026-12-16T15:24:16Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-mx2h-372h-vvhr|Coraza WAF",
+"id": "GHSA-mx2h-372h-vvhr",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@restpath on REQUEST_FILENAME cuts a path parameter at an encoded question mark",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.3.1, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-mx2h-372h-vvhr",
+"published": "2026-12-16T15:24:15Z",
+"affected": null,
+"detail": "vulnerable >= 3.3.1, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-jw4w-cm73-8xmp|Coraza WAF",
+"id": "GHSA-jw4w-cm73-8xmp",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "multipart/mixed request bodies are not parsed as multipart",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jw4w-cm73-8xmp",
+"published": "2026-12-16T15:24:15Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-m45q-9cg6-r8j8|Coraza WAF",
+"id": "GHSA-m45q-9cg6-r8j8",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Regex keys on ARGS with capitals never match, and upper-case escapes in other regex keys are inverted",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-m45q-9cg6-r8j8",
+"published": "2026-12-16T15:24:15Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-p5vx-cfhh-3x39|Coraza WAF",
+"id": "GHSA-p5vx-cfhh-3x39",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Syslog audit writer over TCP lets request content form a separate syslog message",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-p5vx-cfhh-3x39",
+"published": "2026-12-16T15:24:15Z",
+"affected": null,
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-jpfr-2qr5-gw54|Coraza WAF",
+"id": "GHSA-jpfr-2qr5-gw54",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation ignores targets added by SecRuleUpdateTargetById",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jpfr-2qr5-gw54",
+"published": "2026-12-16T15:24:15Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-m6g7-h3h5-f8m9|Coraza WAF",
+"id": "GHSA-m6g7-h3h5-f8m9",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Run-time target exclusions leak between concurrent transactions",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-m6g7-h3h5-f8m9",
+"published": "2026-12-16T15:24:15Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-jm7g-xc3j-9mh6|Coraza WAF",
+"id": "GHSA-jm7g-xc3j-9mh6",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Request header values keep leading and trailing white space",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jm7g-xc3j-9mh6",
+"published": "2026-12-16T15:24:13Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-jmf7-m387-vqrx|Coraza WAF",
+"id": "GHSA-jmf7-m387-vqrx",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "t:normalizePath drops the trailing slash after a final dot segment",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jmf7-m387-vqrx",
+"published": "2026-12-16T15:24:12Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-j6rf-42cg-5962|Coraza WAF",
+"id": "GHSA-j6rf-42cg-5962",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Long multipart part-header line is not flagged",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j6rf-42cg-5962",
+"published": "2026-12-16T15:24:12Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-j7x2-x46f-qhcq|Coraza WAF",
+"id": "GHSA-j7x2-x46f-qhcq",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "The @rx operator never sets the ninth capture group TX:9",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j7x2-x46f-qhcq",
+"published": "2026-12-16T15:24:12Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-j2rx-6h9q-w52p|Coraza WAF",
+"id": "GHSA-j2rx-6h9q-w52p",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "http middleware copies the buffered response body again on every write after a failed copy",
+"severity": "LOW",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j2rx-6h9q-w52p",
+"published": "2026-12-16T15:24:11Z",
+"affected": null,
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-hr3f-35xh-wv3h|Coraza WAF",
+"id": "GHSA-hr3f-35xh-wv3h",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "XML body processor removes leading line breaks from text values",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hr3f-35xh-wv3h",
+"published": "2026-12-16T15:24:11Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-hc98-vpwq-5cjf|Coraza WAF",
+"id": "GHSA-hc98-vpwq-5cjf",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation applies ARGS_NAMES exclusions to ARGS and the reverse",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hc98-vpwq-5cjf",
+"published": "2026-12-16T15:24:11Z",
+"affected": null,
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-hxv9-gx4h-hpw4|Coraza WAF",
+"id": "GHSA-hxv9-gx4h-hpw4",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "String operators expand a multi-token macro argument once per inspected value",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hxv9-gx4h-hpw4",
+"published": "2026-12-16T15:24:11Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-hc79-f2w8-647r|Coraza WAF",
+"id": "GHSA-hc79-f2w8-647r",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "t:utf8toUnicode replaces invalid UTF-8 bytes with a substitute instead of keeping them",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hc79-f2w8-647r",
+"published": "2026-12-16T15:24:09Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-h7vp-j6r6-8762|Coraza WAF",
+"id": "GHSA-h7vp-j6r6-8762",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation reports the split ARGS halves as the matched variable name",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h7vp-j6r6-8762",
+"published": "2026-12-16T15:24:09Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-g7hv-f99m-66cc|Coraza WAF",
+"id": "GHSA-g7hv-f99m-66cc",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "A solo allow also skips the rules of the logging phase",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g7hv-f99m-66cc",
+"published": "2026-12-16T15:24:08Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-h6jr-ffqg-x3gx|Coraza WAF",
+"id": "GHSA-h6jr-ffqg-x3gx",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "JSON body processor copies key paths with quadratic cost",
+"severity": "HIGH",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h6jr-ffqg-x3gx",
+"published": "2026-12-16T15:24:08Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-gvqj-wf68-gqjj|Coraza WAF",
+"id": "GHSA-gvqj-wf68-gqjj",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart part with filename* is filed as a file while Go net/http reads it as a form field",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gvqj-wf68-gqjj",
+"published": "2026-12-16T15:24:08Z",
+"affected": null,
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-h3h6-2x2h-533p|Coraza WAF",
+"id": "GHSA-h3h6-2x2h-533p",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "skip shifts to the next rule when a rule in its window was removed at run time",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h3h6-2x2h-533p",
+"published": "2026-12-16T15:24:08Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-gf8v-w523-3m8g|Coraza WAF",
+"id": "GHSA-gf8v-w523-3m8g",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "JSON body processor rescans nested values once per enclosing level",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gf8v-w523-3m8g",
+"published": "2026-12-16T15:24:07Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-gj8p-9j3j-m438|Coraza WAF",
+"id": "GHSA-gj8p-9j3j-m438",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@rx patterns with non-UTF-8 byte escapes are compiled without the dotall and multiline flags",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gj8p-9j3j-m438",
+"published": "2026-12-16T15:24:07Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-g553-2pgc-rw6v|Coraza WAF",
+"id": "GHSA-g553-2pgc-rw6v",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Opaque request target leaves REQUEST_FILENAME empty and sets no parse error",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g553-2pgc-rw6v",
+"published": "2026-12-16T15:24:06Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-f93x-hc58-5f9r|Coraza WAF",
+"id": "GHSA-f93x-hc58-5f9r",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "REQUEST_URI keeps the scheme and host of an absolute-form request target",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f93x-hc58-5f9r",
+"published": "2026-12-16T15:24:05Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-g26p-w5j7-2g8j|Coraza WAF",
+"id": "GHSA-g26p-w5j7-2g8j",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase build counts &ARGS and &ARGS_NAMES per source instead of in total",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g26p-w5j7-2g8j",
+"published": "2026-12-16T15:24:05Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-f668-j86x-788r|Coraza WAF",
+"id": "GHSA-f668-j86x-788r",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@rx sends patterns with braced code-point escapes to the byte matcher",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.7.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f668-j86x-788r",
+"published": "2026-12-16T15:24:04Z",
+"affected": null,
+"detail": "vulnerable >= 3.7.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-f765-73xr-67p8|Coraza WAF",
+"id": "GHSA-f765-73xr-67p8",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Rule parser drops a trailing blank from operator arguments",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f765-73xr-67p8",
+"published": "2026-12-16T15:24:04Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-f4pr-472q-gvj5|Coraza WAF",
+"id": "GHSA-f4pr-472q-gvj5",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart boundary parameter read differently by other parsers is not flagged",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f4pr-472q-gvj5",
+"published": "2026-12-16T15:24:04Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-f4rm-534x-hp48|Coraza WAF",
+"id": "GHSA-f4rm-534x-hp48",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "utf8toUnicode replaces invalid and overlong UTF-8 bytes with U+FFFD",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f4rm-534x-hp48",
+"published": "2026-12-16T15:24:04Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-crm5-pjpw-px82|Coraza WAF",
+"id": "GHSA-crm5-pjpw-px82",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "t:removeComments does not remove a comment that starts right after another one",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-crm5-pjpw-px82",
+"published": "2026-12-16T15:24:03Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-cg77-q7qh-7w58|Coraza WAF",
+"id": "GHSA-cg77-q7qh-7w58",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart boundary text inside a line is not flagged",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cg77-q7qh-7w58",
+"published": "2026-12-16T15:24:02Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-cj6x-9248-qp4j|Coraza WAF",
+"id": "GHSA-cj6x-9248-qp4j",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "XML body processor accepts undeclared entity references without a parse error",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cj6x-9248-qp4j",
+"published": "2026-12-16T15:24:02Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-99wj-4rm8-hm5q|Coraza WAF",
+"id": "GHSA-99wj-4rm8-hm5q",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Collection keys that are not valid UTF-8 fold to the same lowercase key",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-99wj-4rm8-hm5q",
+"published": "2026-12-16T15:24:01Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-cg23-cv27-838v|Coraza WAF",
+"id": "GHSA-cg23-cv27-838v",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "t:lowercase and t:uppercase rewrite non-ASCII and invalid UTF-8 bytes",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cg23-cv27-838v",
+"published": "2026-12-16T15:24:01Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-c7fr-6q72-h2xw|Coraza WAF",
+"id": "GHSA-c7fr-6q72-h2xw",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@rx does not expand macros in its pattern",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-c7fr-6q72-h2xw",
+"published": "2026-12-16T15:24:01Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-9833-hx75-8r3x|Coraza WAF",
+"id": "GHSA-9833-hx75-8r3x",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart part name is lower-cased once per part header, giving quadratic CPU cost",
+"severity": "HIGH",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9833-hx75-8r3x",
+"published": "2026-12-16T15:24:00Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-9qv4-x33h-8gwq|Coraza WAF",
+"id": "GHSA-9qv4-x33h-8gwq",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "A raw # in the request target hides the query string from rules",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9qv4-x33h-8gwq",
+"published": "2026-12-16T15:24:00Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-94qx-v882-xgh3|Coraza WAF",
+"id": "GHSA-94qx-v882-xgh3",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "OCSF audit log formatter dereferences missing match data",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-94qx-v882-xgh3",
+"published": "2026-12-16T15:24:00Z",
+"affected": null,
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-92h4-p5g8-m828|Coraza WAF",
+"id": "GHSA-92h4-p5g8-m828",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "A backslash at the end of a quoted action value hides the actions after it",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-92h4-p5g8-m828",
+"published": "2026-12-16T15:23:59Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-9275-h9m8-p6rh|Coraza WAF",
+"id": "GHSA-9275-h9m8-p6rh",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "HTTP middleware passes uninspected request trailers to the handler",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9275-h9m8-p6rh",
+"published": "2026-12-16T15:23:58Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-8r4w-h428-g8g3|Coraza WAF",
+"id": "GHSA-8r4w-h428-g8g3",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "XML text split by comments or CDATA is not joined for inspection",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8r4w-h428-g8g3",
+"published": "2026-12-16T15:23:58Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-8j8m-6h6g-rfcc|Coraza WAF",
+"id": "GHSA-8j8m-6h6g-rfcc",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart filename parameter with non-standard spacing is not flagged",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8j8m-6h6g-rfcc",
+"published": "2026-12-16T15:23:57Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-8f8p-rc9h-jxfx|Coraza WAF",
+"id": "GHSA-8f8p-rc9h-jxfx",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@validateSchema shares a compiled schema across transactions without locking",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8f8p-rc9h-jxfx",
+"published": "2026-12-16T15:23:57Z",
+"affected": null,
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-8xm8-jx8h-fq66|Coraza WAF",
+"id": "GHSA-8xm8-jx8h-fq66",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "HTTP middleware leaves SERVER_ADDR and SERVER_PORT empty",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8xm8-jx8h-fq66",
+"published": "2026-12-16T15:23:57Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-8cw8-7vc3-56pv|Coraza WAF",
+"id": "GHSA-8cw8-7vc3-56pv",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Single quotes in multipart Content-Disposition make Coraza and PHP disagree on field or file",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8cw8-7vc3-56pv",
+"published": "2026-12-16T15:23:57Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-7xrh-q7wf-g6rf|Coraza WAF",
+"id": "GHSA-7xrh-q7wf-g6rf",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart FILES_SIZES overwrite lets a same-name file bypass per-file size rules",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7xrh-q7wf-g6rf",
+"published": "2026-12-16T15:23:57Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-7325-r9vj-cgpp|Coraza WAF",
+"id": "GHSA-7325-r9vj-cgpp",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "HTTP middleware leaves Host out of REQUEST_HEADERS when its value is empty",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7325-r9vj-cgpp",
+"published": "2026-12-16T15:23:55Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-79xr-gp55-gvjv|Coraza WAF",
+"id": "GHSA-79xr-gp55-gvjv",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "FULL_REQUEST, AUTH_TYPE and PATH_INFO are never populated",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-79xr-gp55-gvjv",
+"published": "2026-12-16T15:23:55Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-77r9-6fg8-qc32|Coraza WAF",
+"id": "GHSA-77r9-6fg8-qc32",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "t:removeComments ends a C-style comment at an HTML comment terminator",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-77r9-6fg8-qc32",
+"published": "2026-12-16T15:23:54Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-77g8-6c73-226c|Coraza WAF",
+"id": "GHSA-77g8-6c73-226c",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "TX:0 to TX:10 exist before any capture, so a rule counting a missing capture never matches",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-77g8-6c73-226c",
+"published": "2026-12-16T15:23:54Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-6qxq-vj9m-fwjv|Coraza WAF",
+"id": "GHSA-6qxq-vj9m-fwjv",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart part header name containing a space raises no MULTIPART_STRICT_ERROR",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6qxq-vj9m-fwjv",
+"published": "2026-12-16T15:23:53Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-6vgf-w5jm-c73f|Coraza WAF",
+"id": "GHSA-6vgf-w5jm-c73f",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "t:normalizePathWin drops the parent reference of a drive-relative path",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6vgf-w5jm-c73f",
+"published": "2026-12-16T15:23:53Z",
+"affected": null,
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-6x9j-3xrj-6429|Coraza WAF",
+"id": "GHSA-6x9j-3xrj-6429",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart processor misreads Content-Disposition parameter names and types",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6x9j-3xrj-6429",
+"published": "2026-12-16T15:23:53Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-7734-j387-57m9|Coraza WAF",
+"id": "GHSA-7734-j387-57m9",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Body processor selection rules miss a Content-Type with leading Unicode white space",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7734-j387-57m9",
+"published": "2026-12-16T15:23:53Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-6mcm-5v9h-vh74|Coraza WAF",
+"id": "GHSA-6mcm-5v9h-vh74",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart part-header lines ended by a bare LF are not flagged",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6mcm-5v9h-vh74",
+"published": "2026-12-16T15:23:51Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-6qr9-75qr-2cxg|Coraza WAF",
+"id": "GHSA-6qr9-75qr-2cxg",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Folded multipart part header lines do not set MULTIPART_STRICT_ERROR",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6qr9-75qr-2cxg",
+"published": "2026-12-16T15:23:51Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-5cfh-hv76-qvwv|Coraza WAF",
+"id": "GHSA-5cfh-hv76-qvwv",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "HTTP middleware rebuilds a request-target that starts with // as an absolute URI",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-5cfh-hv76-qvwv",
+"published": "2026-12-16T15:23:51Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-476w-rjr7-28gj|Coraza WAF",
+"id": "GHSA-476w-rjr7-28gj",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "http middleware leaves response headers with non-canonical keys in place after an interruption",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-476w-rjr7-28gj",
+"published": "2026-12-16T15:23:50Z",
+"affected": null,
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-4hh9-mcr9-r7qf|Coraza WAF",
+"id": "GHSA-4hh9-mcr9-r7qf",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "HTTP middleware sends response headers that phase 3 did not inspect",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.1.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-4hh9-mcr9-r7qf",
+"published": "2026-12-16T15:23:50Z",
+"affected": null,
+"detail": "vulnerable >= 3.1.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-46hp-fr95-c3w9|Coraza WAF",
+"id": "GHSA-46hp-fr95-c3w9",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Relative setvar wraps a TX counter on integer overflow",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-46hp-fr95-c3w9",
+"published": "2026-12-16T15:23:50Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-5jrw-38v3-xj72|Coraza WAF",
+"id": "GHSA-5jrw-38v3-xj72",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation skips chained targets that are filled after the chain's first phase",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-5jrw-38v3-xj72",
+"published": "2026-12-16T15:23:50Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-5jw3-qm44-qcxx|Coraza WAF",
+"id": "GHSA-5jw3-qm44-qcxx",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "urlencoded body processor drops an argument whose name differs from another only in letter case",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-5jw3-qm44-qcxx",
+"published": "2026-12-16T15:23:50Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3vxq-gfx4-w82x|Coraza WAF",
+"id": "GHSA-3vxq-gfx4-w82x",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Cookie parser trims a leading space that net/http keeps in the cookie value",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3vxq-gfx4-w82x",
+"published": "2026-12-16T15:23:47Z",
+"affected": null,
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3pmc-j95f-gx8g|Coraza WAF",
+"id": "GHSA-3pmc-j95f-gx8g",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multipart body that ends inside a part header block is not flagged",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3pmc-j95f-gx8g",
+"published": "2026-12-16T15:23:47Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3hrg-2gr4-m5mx|Coraza WAF",
+"id": "GHSA-3hrg-2gr4-m5mx",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation drops ARGS_PATH from rules that target ARGS",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3hrg-2gr4-m5mx",
+"published": "2026-12-16T15:23:47Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3mq2-3vv7-mcf8|Coraza WAF",
+"id": "GHSA-3mq2-3vv7-mcf8",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "setenv does not expand macros in the variable name",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3mq2-3vv7-mcf8",
+"published": "2026-12-16T15:23:47Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3jc2-52pg-prmc|Coraza WAF",
+"id": "GHSA-3jc2-52pg-prmc",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@validateSchema validates the parsed request body instead of the rule's variable",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3jc2-52pg-prmc",
+"published": "2026-12-16T15:23:46Z",
+"affected": null,
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3mv2-px53-9pfm|Coraza WAF",
+"id": "GHSA-3mv2-px53-9pfm",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@validateNid stops after ten candidates and numbers its capture by candidate",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3mv2-px53-9pfm",
+"published": "2026-12-16T15:23:46Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-4346-9327-m44c|Coraza WAF",
+"id": "GHSA-4346-9327-m44c",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Target exclusions ignore case in builds with case-sensitive argument keys",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-4346-9327-m44c",
+"published": "2026-12-16T15:23:46Z",
+"affected": null,
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-44c3-hgxx-vp28|Coraza WAF",
+"id": "GHSA-44c3-hgxx-vp28",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@validateSchema validates JSON documents of unbounded width",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-44c3-hgxx-vp28",
+"published": "2026-12-16T15:23:46Z",
+"affected": null,
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-27h8-q3p9-wx4g|Coraza WAF",
+"id": "GHSA-27h8-q3p9-wx4g",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "MATCHED_VAR_NAME reports REQUEST_XML for a match through XML",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-27h8-q3p9-wx4g",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-2ch7-3w32-hp44|Coraza WAF",
+"id": "GHSA-2ch7-3w32-hp44",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "XML body processor does not normalise whitespace in attribute values",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2ch7-3w32-hp44",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-2vq9-cx49-g4gr|Coraza WAF",
+"id": "GHSA-2vq9-cx49-g4gr",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@restpath matches its path template anywhere in the value, not from the start",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2vq9-cx49-g4gr",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3h53-cwpg-pcm8|Coraza WAF",
+"id": "GHSA-3h53-cwpg-pcm8",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "@inspectFile treats a non-zero exit status as no match",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.3.3, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3h53-cwpg-pcm8",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.3.3, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-2pff-7gg5-xxqp|Coraza WAF",
+"id": "GHSA-2pff-7gg5-xxqp",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation skips the last chain rule's actions when a chain is re-evaluated",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2pff-7gg5-xxqp",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3gxj-xf5g-hxv4|Coraza WAF",
+"id": "GHSA-3gxj-xf5g-hxv4",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "Multiphase evaluation runs rules before the variables in their macros are set",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3gxj-xf5g-hxv4",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-3c8f-9qqq-84pv|Coraza WAF",
+"id": "GHSA-3c8f-9qqq-84pv",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "ARGS_COMBINED_SIZE does not count the values in ARGS_PATH",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3c8f-9qqq-84pv",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-269p-8pf3-v476|Coraza WAF",
+"id": "GHSA-269p-8pf3-v476",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "matchVariable keeps one copy of a long variable key per matched value",
+"severity": "HIGH",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-269p-8pf3-v476",
+"published": "2026-12-16T15:23:43Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-vxff-vvgh-c3c4|Coraza WAF",
+"id": "GHSA-vxff-vvgh-c3c4",
+"aliases": [],
+"component": "Coraza WAF",
+"source": "ghsa",
+"title": "MATCHED_VAR_NAME has no colon for a collection element with an empty key",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-vxff-vvgh-c3c4",
+"published": "2026-12-16T15:23:29Z",
+"affected": null,
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"status": "open"
+},
+{
 "key": "GHSA-rfgr-cjwv-66j6|mobile-app|semver",
 "id": "GHSA-rfgr-cjwv-66j6",
 "aliases": [
@@ -3848,1788 +5927,6 @@
 "detail": "basic-ftp 5.0.5, fixed in 5.2.0",
 "url": "https://avd.aquasec.com/nvd/cve-2026-27699",
 "published": "2026-02-25T15:20:53.523Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137199|mintplexlabs/anythingllm:latest|cross-spawn",
-"id": "CVE-2026-137199",
-"component": "mintplexlabs/anythingllm:latest",
-"source": "trivy",
-"title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "cross-spawn",
-"installed": "7.0.6",
-"fixed": "7.1.0, 6.0.7",
-"detail": "cross-spawn 7.0.6, fixed in 7.1.0, 6.0.7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137199",
-"published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-25896|mintplexlabs/anythingllm:latest|fast-xml-parser",
-"id": "CVE-2026-25896",
-"component": "mintplexlabs/anythingllm:latest",
-"source": "trivy",
-"title": "fast-xml-parser: fast-xml-parser: Cross-Site Scripting (XSS) due to improper DOCTYPE entity handling",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "fast-xml-parser",
-"installed": "4.5.0",
-"fixed": "5.3.5, 4.5.4",
-"detail": "fast-xml-parser 4.5.0, fixed in 5.3.5, 4.5.4",
-"url": "https://avd.aquasec.com/nvd/cve-2026-25896",
-"published": "2026-02-20T21:19:27.47Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-41242|mintplexlabs/anythingllm:latest|protobufjs",
-"id": "CVE-2026-41242",
-"component": "mintplexlabs/anythingllm:latest",
-"source": "trivy",
-"title": "protobufjs: protobufjs: Arbitrary code execution via injected protobuf definition type fields",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "protobufjs",
-"installed": "6.11.4",
-"fixed": "8.0.1, 7.5.5, 6.11.6",
-"detail": "protobufjs 6.11.4, fixed in 8.0.1, 7.5.5, 6.11.6",
-"url": "https://avd.aquasec.com/nvd/cve-2026-41242",
-"published": "2026-04-18T17:16:13.983Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2023-36665|mintplexlabs/anythingllm:latest|protobufjs",
-"id": "CVE-2023-36665",
-"component": "mintplexlabs/anythingllm:latest",
-"source": "trivy",
-"title": "protobufjs: prototype pollution using user-controlled protobuf message",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "protobufjs",
-"installed": "7.2.4",
-"fixed": "7.2.5, 6.11.4",
-"detail": "protobufjs 7.2.4, fixed in 7.2.5, 6.11.4",
-"url": "https://avd.aquasec.com/nvd/cve-2023-36665",
-"published": "2023-07-05T14:15:09.41Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-90711|mintplexlabs/anythingllm:latest|proxy-addr",
-"id": "CVE-2026-90711",
-"component": "mintplexlabs/anythingllm:latest",
-"source": "trivy",
-"title": "proxy-addr: proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "proxy-addr",
-"installed": "2.0.7",
-"fixed": "2.0.8",
-"detail": "proxy-addr 2.0.7, fixed in 2.0.8",
-"url": "https://avd.aquasec.com/nvd/cve-2026-90711",
-"published": "2026-09-15T07:16:33.683Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137199|nocodb/nocodb:latest|cross-spawn",
-"id": "CVE-2026-137199",
-"component": "nocodb/nocodb:latest",
-"source": "trivy",
-"title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "cross-spawn",
-"installed": "7.0.6",
-"fixed": "7.1.0, 6.0.7",
-"detail": "cross-spawn 7.0.6, fixed in 7.1.0, 6.0.7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137199",
-"published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-44172|vaultwarden/server:latest|libmariadb3",
-"id": "CVE-2026-44172",
-"component": "vaultwarden/server:latest",
-"source": "trivy",
-"title": "mariadb: MariaDB server: SQL injection vulnerability via improper handling of big5 character set with mysql_real_escape_string()",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libmariadb3",
-"installed": "1:11.8.6-0+deb13u1",
-"fixed": "1:11.8.8-0+deb13u1",
-"detail": "libmariadb3 1:11.8.6-0+deb13u1, fixed in 1:11.8.8-0+deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-44172",
-"published": "2026-06-12T18:16:34.123Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-49261|vaultwarden/server:latest|libmariadb3",
-"id": "CVE-2026-49261",
-"component": "vaultwarden/server:latest",
-"source": "trivy",
-"title": "mariadb: MariaDB Server: Arbitrary code execution via wsrep_notify_cmd",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libmariadb3",
-"installed": "1:11.8.6-0+deb13u1",
-"fixed": "1:11.8.8-1",
-"detail": "libmariadb3 1:11.8.6-0+deb13u1, fixed in 1:11.8.8-1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-49261",
-"published": "2026-06-11T18:16:26.553Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-44172|vaultwarden/server:latest|mariadb-common",
-"id": "CVE-2026-44172",
-"component": "vaultwarden/server:latest",
-"source": "trivy",
-"title": "mariadb: MariaDB server: SQL injection vulnerability via improper handling of big5 character set with mysql_real_escape_string()",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "mariadb-common",
-"installed": "1:11.8.6-0+deb13u1",
-"fixed": "1:11.8.8-0+deb13u1",
-"detail": "mariadb-common 1:11.8.6-0+deb13u1, fixed in 1:11.8.8-0+deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-44172",
-"published": "2026-06-12T18:16:34.123Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-49261|vaultwarden/server:latest|mariadb-common",
-"id": "CVE-2026-49261",
-"component": "vaultwarden/server:latest",
-"source": "trivy",
-"title": "mariadb: MariaDB Server: Arbitrary code execution via wsrep_notify_cmd",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "mariadb-common",
-"installed": "1:11.8.6-0+deb13u1",
-"fixed": "1:11.8.8-1",
-"detail": "mariadb-common 1:11.8.6-0+deb13u1, fixed in 1:11.8.8-1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-49261",
-"published": "2026-06-11T18:16:26.553Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-31789|yidadaa/chatgpt-next-web:latest|libcrypto3",
-"id": "CVE-2026-31789",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "openssl: OpenSSL: Heap buffer overflow on 32-bit systems from large X.509 certificate processing",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libcrypto3",
-"installed": "3.3.3-r0",
-"fixed": "3.3.7-r0",
-"detail": "libcrypto3 3.3.3-r0, fixed in 3.3.7-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-31789",
-"published": "2026-04-07T22:16:21.617Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-31789|yidadaa/chatgpt-next-web:latest|libssl3",
-"id": "CVE-2026-31789",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "openssl: OpenSSL: Heap buffer overflow on 32-bit systems from large X.509 certificate processing",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssl3",
-"installed": "3.3.3-r0",
-"fixed": "3.3.7-r0",
-"detail": "libssl3 3.3.3-r0, fixed in 3.3.7-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-31789",
-"published": "2026-04-07T22:16:21.617Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137199|yidadaa/chatgpt-next-web:latest|cross-spawn",
-"id": "CVE-2026-137199",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "cross-spawn",
-"installed": "7.0.3",
-"fixed": "7.1.0, 6.0.7",
-"detail": "cross-spawn 7.0.3, fixed in 7.1.0, 6.0.7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137199",
-"published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-29927|yidadaa/chatgpt-next-web:latest|next",
-"id": "CVE-2025-29927",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "nextjs: Authorization Bypass in Next.js Middleware",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "next",
-"installed": "14.1.1",
-"fixed": "13.5.9, 14.2.25, 15.2.3, 12.3.5",
-"detail": "next 14.1.1, fixed in 13.5.9, 14.2.25, 15.2.3, 12.3.5",
-"url": "https://avd.aquasec.com/nvd/cve-2025-29927",
-"published": "2025-03-21T15:15:42.66Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-75604|yidadaa/chatgpt-next-web:latest|next",
-"id": "CVE-2026-75604",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "next: Next.js: Unauthenticated Remote Code Execution on windows-hosted servers",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "next",
-"installed": "14.1.1",
-"fixed": "15.5.24, 16.3.3",
-"detail": "next 14.1.1, fixed in 15.5.24, 16.3.3",
-"url": "https://avd.aquasec.com/nvd/cve-2026-75604",
-"published": "2026-09-01T22:17:12.697Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "GHSA-2464-fhr4-w9xw|yidadaa/chatgpt-next-web:latest|next",
-"id": "GHSA-2464-fhr4-w9xw",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "Next.js: Unauthenticated Remote Code Execution in Image Optimization API when SVG files are used",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "next",
-"installed": "14.1.1",
-"fixed": "15.5.28, 16.4.1",
-"detail": "next 14.1.1, fixed in 15.5.28, 16.4.1",
-"url": "https://github.com/advisories/GHSA-2464-fhr4-w9xw",
-"published": "2026-10-22T15:52:53Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "GHSA-2xp9-vwfh-vxw4|yidadaa/chatgpt-next-web:latest|next",
-"id": "GHSA-2xp9-vwfh-vxw4",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "Next.js: Unauthenticated Remote Code Execution in Image Optimization API when AVIF files are used",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "next",
-"installed": "14.1.1",
-"fixed": "15.5.24, 16.3.3",
-"detail": "next 14.1.1, fixed in 15.5.24, 16.3.3",
-"url": "https://github.com/advisories/GHSA-2xp9-vwfh-vxw4",
-"published": "2026-09-08T21:21:12Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-59873|yidadaa/chatgpt-next-web:latest|tar",
-"id": "CVE-2026-59873",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "tar: node-tar: Denial of Service via crafted gzip bomb",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "tar",
-"installed": "6.2.1",
-"fixed": "7.5.19",
-"detail": "tar 6.2.1, fixed in 7.5.19",
-"url": "https://avd.aquasec.com/nvd/cve-2026-59873",
-"published": "2026-07-08T16:16:33.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2024-24790|yidadaa/chatgpt-next-web:latest|stdlib",
-"id": "CVE-2024-24790",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "golang: net/netip: Unexpected behavior from Is methods for IPv4-mapped IPv6 addresses",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.20.12",
-"fixed": "1.21.11, 1.22.4",
-"detail": "stdlib v1.20.12, fixed in 1.21.11, 1.22.4",
-"url": "https://avd.aquasec.com/nvd/cve-2024-24790",
-"published": "2024-06-05T16:15:10.56Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-68121|yidadaa/chatgpt-next-web:latest|stdlib",
-"id": "CVE-2025-68121",
-"component": "yidadaa/chatgpt-next-web:latest",
-"source": "trivy",
-"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.20.12",
-"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
-"detail": "stdlib v1.20.12, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
-"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
-"published": "2026-02-05T18:16:10.857Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-36159|postfwd/postfwd:stable|apk-tools",
-"id": "CVE-2021-36159",
-"component": "postfwd/postfwd:stable",
-"source": "trivy",
-"title": "libfetch: an out of boundary read while libfetch uses strtol to parse the relevant numbers into address bytes leads to information leak or crash",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apk-tools",
-"installed": "2.10.5-r1",
-"fixed": "2.10.7-r0",
-"detail": "apk-tools 2.10.5-r1, fixed in 2.10.7-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2021-36159",
-"published": "2021-08-03T14:15:08.233Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-3711|postfwd/postfwd:stable|libcrypto1.1",
-"id": "CVE-2021-3711",
-"component": "postfwd/postfwd:stable",
-"source": "trivy",
-"title": "openssl: SM2 Decryption Buffer Overflow",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libcrypto1.1",
-"installed": "1.1.1g-r0",
-"fixed": "1.1.1l-r0",
-"detail": "libcrypto1.1 1.1.1g-r0, fixed in 1.1.1l-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2021-3711",
-"published": "2021-08-24T15:15:09.133Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-3711|postfwd/postfwd:stable|libssl1.1",
-"id": "CVE-2021-3711",
-"component": "postfwd/postfwd:stable",
-"source": "trivy",
-"title": "openssl: SM2 Decryption Buffer Overflow",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssl1.1",
-"installed": "1.1.1g-r0",
-"fixed": "1.1.1l-r0",
-"detail": "libssl1.1 1.1.1g-r0, fixed in 1.1.1l-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2021-3711",
-"published": "2021-08-24T15:15:09.133Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-37434|postfwd/postfwd:stable|zlib",
-"id": "CVE-2022-37434",
-"component": "postfwd/postfwd:stable",
-"source": "trivy",
-"title": "zlib: heap-based buffer over-read and overflow in inflate() in inflate.c via a large gzip header extra field",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "zlib",
-"installed": "1.2.11-r3",
-"fixed": "1.2.12-r2",
-"detail": "zlib 1.2.11-r3, fixed in 1.2.12-r2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-37434",
-"published": "2022-08-05T07:15:07.24Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|roundcube/roundcubemail:latest|apache2",
-"id": "CVE-2026-137827",
-"component": "roundcube/roundcubemail:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|roundcube/roundcubemail:latest|apache2-bin",
-"id": "CVE-2026-137827",
-"component": "roundcube/roundcubemail:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2-bin",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2-bin 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|roundcube/roundcubemail:latest|apache2-data",
-"id": "CVE-2026-137827",
-"component": "roundcube/roundcubemail:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2-data",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2-data 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|roundcube/roundcubemail:latest|apache2-utils",
-"id": "CVE-2026-137827",
-"component": "roundcube/roundcubemail:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2-utils",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2-utils 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-139281|roundcube/roundcubemail:latest|linux-libc-dev",
-"id": "CVE-2026-139281",
-"component": "roundcube/roundcubemail:latest",
-"source": "trivy",
-"title": "kernel: kernel: Firewall bypass via IPv6 fragment header offset truncation",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "linux-libc-dev",
-"installed": "6.12.118-1",
-"fixed": "6.12.121-1",
-"detail": "linux-libc-dev 6.12.118-1, fixed in 6.12.121-1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-139281",
-"published": "2026-11-30T14:18:51.293Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-68121|mariadb:11.4|stdlib",
-"id": "CVE-2025-68121",
-"component": "mariadb:11.4",
-"source": "trivy",
-"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.24.6",
-"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
-"detail": "stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
-"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
-"published": "2026-02-05T18:16:10.857Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|phpmyadmin:latest|apache2",
-"id": "CVE-2026-137827",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|phpmyadmin:latest|apache2-bin",
-"id": "CVE-2026-137827",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2-bin",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2-bin 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|phpmyadmin:latest|apache2-data",
-"id": "CVE-2026-137827",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2-data",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2-data 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137827|phpmyadmin:latest|apache2-utils",
-"id": "CVE-2026-137827",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "mod_http2: mod_http2: race condition in host name lookups can lead to heap corruption and possible RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "apache2-utils",
-"installed": "2.4.71-1~deb13u1",
-"fixed": "2.4.72-1~deb13u1",
-"detail": "apache2-utils 2.4.71-1~deb13u1, fixed in 2.4.72-1~deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137827",
-"published": "2026-12-10T13:17:46.313Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-139281|phpmyadmin:latest|linux-libc-dev",
-"id": "CVE-2026-139281",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "kernel: kernel: Firewall bypass via IPv6 fragment header offset truncation",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "linux-libc-dev",
-"installed": "6.12.118-1",
-"fixed": "6.12.121-1",
-"detail": "linux-libc-dev 6.12.118-1, fixed in 6.12.121-1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-139281",
-"published": "2026-11-30T14:18:51.293Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-24425|phpmyadmin:latest|twig/twig",
-"id": "CVE-2026-24425",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "Twig versions 2.16.x and 3.9.0 through 3.25.x contain a sandbox bypass ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "twig/twig",
-"installed": "v3.11.3",
-"fixed": "3.0.0, 3.26.0",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.26.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-24425",
-"published": "2026-05-20T14:16:38.917Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-46633|phpmyadmin:latest|twig/twig",
-"id": "CVE-2026-46633",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "Twig is a template language for PHP. Starting in 1.15.1 and prior to 3 ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "twig/twig",
-"installed": "v3.11.3",
-"fixed": "2.0.0, 3.0.0, 3.26.0",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.26.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-46633",
-"published": "2026-07-14T22:16:55.997Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-46634|phpmyadmin:latest|twig/twig",
-"id": "CVE-2026-46634",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "Twig is a template language for PHP. From 3.9.0 until 3.26.0, template ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "twig/twig",
-"installed": "v3.11.3",
-"fixed": "3.26.0",
-"detail": "twig/twig v3.11.3, fixed in 3.26.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-46634",
-"published": "2026-07-14T22:16:56.13Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-48805|phpmyadmin:latest|twig/twig",
-"id": "CVE-2026-48805",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "Twig is a template language for PHP. Prior to 3.27.0, deprecated inter ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "twig/twig",
-"installed": "v3.11.3",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-48805",
-"published": "2026-07-14T22:17:04.773Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-48806|phpmyadmin:latest|twig/twig",
-"id": "CVE-2026-48806",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "Twig is a template language for PHP. Prior to 3.27.0, ArrayExpression  ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "twig/twig",
-"installed": "v3.11.3",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-48806",
-"published": "2026-07-14T22:17:04.943Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-48807|phpmyadmin:latest|twig/twig",
-"id": "CVE-2026-48807",
-"component": "phpmyadmin:latest",
-"source": "trivy",
-"title": "Twig is a template language for PHP. Prior to 3.27.0, the sandbox __to ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "twig/twig",
-"installed": "v3.11.3",
-"fixed": "3.27.0, 2.0.0, 3.0.0",
-"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-48807",
-"published": "2026-07-14T22:17:05.09Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-114406|elasticsearch:9.3.2|ca-certificates",
-"id": "CVE-2026-114406",
-"component": "elasticsearch:9.3.2",
-"source": "trivy",
-"title": "ca-certificates: Distrust eMudhra intermediate CA certificates due to security concerns",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "ca-certificates",
-"installed": "2024.2.69_v8.0.303-91.4.el9_4",
-"fixed": "2026.2.92_v9.0.319-90.3.el9_8",
-"detail": "ca-certificates 2024.2.69_v8.0.303-91.4.el9_4, fixed in 2026.2.92_v9.0.319-90.3.el9_8",
-"url": "https://avd.aquasec.com/nvd/cve-2026-114406",
-"published": "2026-10-21T21:17:58.547Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-75595|elasticsearch:9.3.2|io.netty:netty-handler",
-"id": "CVE-2026-75595",
-"component": "elasticsearch:9.3.2",
-"source": "trivy",
-"title": "io.netty/netty-handler: Netty: SNI Routing Bypass via Fragmented TLS ClientHello Causing Fallback to Default SslContext",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "io.netty:netty-handler",
-"installed": "4.1.130.Final",
-"fixed": "4.2.17.Final, 4.1.137.Final",
-"detail": "io.netty:netty-handler 4.1.130.Final, fixed in 4.2.17.Final, 4.1.137.Final",
-"url": "https://avd.aquasec.com/nvd/cve-2026-75595",
-"published": "2026-08-19T21:17:37.563Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-8763|elasticsearch:9.3.2|org.bouncycastle:bc-fips",
-"id": "CVE-2026-8763",
-"component": "elasticsearch:9.3.2",
-"source": "trivy",
-"title": "org.bouncycastle/bcprov-jdk15on: org.bouncycastle/bcpkix-jdk15on: Bouncy Castle for Java: Name Constraints bypass via trailing dot in rfc822Name and URI",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "org.bouncycastle:bc-fips",
-"installed": "1.0.2.6",
-"fixed": "1.0.2.7, 2.0.2, 2.1.3",
-"detail": "org.bouncycastle:bc-fips 1.0.2.6, fixed in 1.0.2.7, 2.0.2, 2.1.3",
-"url": "https://avd.aquasec.com/nvd/cve-2026-8763",
-"published": "2026-08-03T01:16:45.807Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-14813|elasticsearch:9.3.2|org.bouncycastle:bcprov-jdk18on",
-"id": "CVE-2025-14813",
-"component": "elasticsearch:9.3.2",
-"source": "trivy",
-"title": "bouncycastle: BC-JAVA: GOSTCTR implementation unable to process more than 255 blocks correctly",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "org.bouncycastle:bcprov-jdk18on",
-"installed": "1.79",
-"fixed": "1.80.2, 1.81.1, 1.84",
-"detail": "org.bouncycastle:bcprov-jdk18on 1.79, fixed in 1.80.2, 1.81.1, 1.84",
-"url": "https://avd.aquasec.com/nvd/cve-2025-14813",
-"published": "2026-04-15T10:16:38.243Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-8763|elasticsearch:9.3.2|org.bouncycastle:bcprov-jdk18on",
-"id": "CVE-2026-8763",
-"component": "elasticsearch:9.3.2",
-"source": "trivy",
-"title": "org.bouncycastle/bcprov-jdk15on: org.bouncycastle/bcpkix-jdk15on: Bouncy Castle for Java: Name Constraints bypass via trailing dot in rfc822Name and URI",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "org.bouncycastle:bcprov-jdk18on",
-"installed": "1.79",
-"fixed": "1.85",
-"detail": "org.bouncycastle:bcprov-jdk18on 1.79, fixed in 1.85",
-"url": "https://avd.aquasec.com/nvd/cve-2026-8763",
-"published": "2026-08-03T01:16:45.807Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-68121|mariadb:latest|stdlib",
-"id": "CVE-2025-68121",
-"component": "mariadb:latest",
-"source": "trivy",
-"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.24.6",
-"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
-"detail": "stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
-"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
-"published": "2026-02-05T18:16:10.857Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-68121|mongo:7.0|stdlib",
-"id": "CVE-2025-68121",
-"component": "mongo:7.0",
-"source": "trivy",
-"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.24.6",
-"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
-"detail": "stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
-"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
-"published": "2026-02-05T18:16:10.857Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-68121|mysql:latest|stdlib",
-"id": "CVE-2025-68121",
-"component": "mysql:latest",
-"source": "trivy",
-"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.24.6",
-"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
-"detail": "stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
-"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
-"published": "2026-02-05T18:16:10.857Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-126837|n8nio/n8n:latest|mongodb",
-"id": "CVE-2026-126837",
-"component": "n8nio/n8n:latest",
-"source": "trivy",
-"title": "MongoDB Node.js driver SRV validation can redirect database traffic outside the expected domain",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "mongodb",
-"installed": "6.11.0",
-"fixed": "7.8.0",
-"detail": "mongodb 6.11.0, fixed in 7.8.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-126837",
-"published": "2026-11-12T17:17:33.32Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-33845|node:18-slim|libgnutls30",
-"id": "CVE-2026-33845",
-"component": "node:18-slim",
-"source": "trivy",
-"title": "gnutls: GnuTLS: Denial of Service via DTLS zero-length fragment",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.7.9-2+deb12u4",
-"fixed": "3.7.9-2+deb12u7",
-"detail": "libgnutls30 3.7.9-2+deb12u4, fixed in 3.7.9-2+deb12u7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-33845",
-"published": "2026-04-30T18:16:28.003Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-42010|node:18-slim|libgnutls30",
-"id": "CVE-2026-42010",
-"component": "node:18-slim",
-"source": "trivy",
-"title": "gnutls: gnutls: Authentication Bypass via NUL Character in Username",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libgnutls30",
-"installed": "3.7.9-2+deb12u4",
-"fixed": "3.7.9-2+deb12u7",
-"detail": "libgnutls30 3.7.9-2+deb12u4, fixed in 3.7.9-2+deb12u7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-42010",
-"published": "2026-05-07T12:16:17.977Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-13221|node:18-slim|perl-base",
-"id": "CVE-2026-13221",
-"component": "node:18-slim",
-"source": "trivy",
-"title": "perl: Perl: Incorrect regular expression processing via large regular expressions",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "perl-base",
-"installed": "5.36.0-7+deb12u2",
-"fixed": "5.36.0-7+deb12u4",
-"detail": "perl-base 5.36.0-7+deb12u2, fixed in 5.36.0-7+deb12u4",
-"url": "https://avd.aquasec.com/nvd/cve-2026-13221",
-"published": "2026-07-13T17:16:48.923Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-42496|node:18-slim|perl-base",
-"id": "CVE-2026-42496",
-"component": "node:18-slim",
-"source": "trivy",
-"title": "perl-archive-tar: perl-archive-tar: Path traversal via crafted symlinks allows arbitrary file access",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "perl-base",
-"installed": "5.36.0-7+deb12u2",
-"fixed": "5.36.0-7+deb12u4",
-"detail": "perl-base 5.36.0-7+deb12u2, fixed in 5.36.0-7+deb12u4",
-"url": "https://avd.aquasec.com/nvd/cve-2026-42496",
-"published": "2026-05-26T02:16:40.13Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-8376|node:18-slim|perl-base",
-"id": "CVE-2026-8376",
-"component": "node:18-slim",
-"source": "trivy",
-"title": "perl: Perl: Heap buffer overflow when compiling regular expressions on 32-bit builds",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "perl-base",
-"installed": "5.36.0-7+deb12u2",
-"fixed": "5.36.0-7+deb12u4",
-"detail": "perl-base 5.36.0-7+deb12u2, fixed in 5.36.0-7+deb12u4",
-"url": "https://avd.aquasec.com/nvd/cve-2026-8376",
-"published": "2026-05-26T00:16:57.15Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137199|node:18-slim|cross-spawn",
-"id": "CVE-2026-137199",
-"component": "node:18-slim",
-"source": "trivy",
-"title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "cross-spawn",
-"installed": "7.0.3",
-"fixed": "7.1.0, 6.0.7",
-"detail": "cross-spawn 7.0.3, fixed in 7.1.0, 6.0.7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137199",
-"published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-59873|node:18-slim|tar",
-"id": "CVE-2026-59873",
-"component": "node:18-slim",
-"source": "trivy",
-"title": "tar: node-tar: Denial of Service via crafted gzip bomb",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "tar",
-"installed": "6.2.1",
-"fixed": "7.5.19",
-"detail": "tar 6.2.1, fixed in 7.5.19",
-"url": "https://avd.aquasec.com/nvd/cve-2026-59873",
-"published": "2026-07-08T16:16:33.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-1664|openpanel/php-fpm:5.6|dpkg",
-"id": "CVE-2022-1664",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "Dpkg::Source::Archive in dpkg, the Debian package management system, b ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "dpkg",
-"installed": "1.18.25",
-"fixed": "1.18.26",
-"detail": "dpkg 1.18.25, fixed in 1.18.26",
-"url": "https://avd.aquasec.com/nvd/cve-2022-1664",
-"published": "2022-05-26T14:15:08.01Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-20367|openpanel/php-fpm:5.6|libbsd0",
-"id": "CVE-2019-20367",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "nlist.c in libbsd before 0.10.0 has an out-of-bounds read during a com ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libbsd0",
-"installed": "0.8.3-1",
-"fixed": "0.8.3-1+deb9u1",
-"detail": "libbsd0 0.8.3-1, fixed in 0.8.3-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-20367",
-"published": "2020-01-08T17:15:11.757Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-18269|openpanel/php-fpm:5.6|libc-bin",
-"id": "CVE-2017-18269",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "glibc: memory corruption in memcpy-sse2-unaligned.S",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.24-11+deb9u3",
-"fixed": "2.24-11+deb9u4",
-"detail": "libc-bin 2.24-11+deb9u3, fixed in 2.24-11+deb9u4",
-"url": "https://avd.aquasec.com/nvd/cve-2017-18269",
-"published": "2018-05-18T16:29:00.227Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-18269|openpanel/php-fpm:5.6|libc6",
-"id": "CVE-2017-18269",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "glibc: memory corruption in memcpy-sse2-unaligned.S",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.24-11+deb9u3",
-"fixed": "2.24-11+deb9u4",
-"detail": "libc6 2.24-11+deb9u3, fixed in 2.24-11+deb9u4",
-"url": "https://avd.aquasec.com/nvd/cve-2017-18269",
-"published": "2018-05-18T16:29:00.227Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-14062|openpanel/php-fpm:5.6|libidn11",
-"id": "CVE-2017-14062",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "libidn2: Integer overflow in puny_decode.c/decode_digit",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libidn11",
-"installed": "1.33-1",
-"fixed": "1.33-1+deb9u1",
-"detail": "libidn11 1.33-1, fixed in 1.33-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2017-14062",
-"published": "2017-08-31T16:29:00.27Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:5.6|libldap-2.4-2",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-2.4-2",
-"installed": "2.4.44+dfsg-5+deb9u2",
-"fixed": "2.4.44+dfsg-5+deb9u9",
-"detail": "libldap-2.4-2 2.4.44+dfsg-5+deb9u2, fixed in 2.4.44+dfsg-5+deb9u9",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:5.6|libldap-common",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-common",
-"installed": "2.4.44+dfsg-5+deb9u2",
-"fixed": "2.4.44+dfsg-5+deb9u9",
-"detail": "libldap-common 2.4.44+dfsg-5+deb9u2, fixed in 2.4.44+dfsg-5+deb9u9",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-3520|openpanel/php-fpm:5.6|liblz4-1",
-"id": "CVE-2021-3520",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "lz4: memory corruption due to an integer overflow bug caused by memmove argument",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "liblz4-1",
-"installed": "0.0~r131-2+b1",
-"fixed": "0.0~r131-2+deb9u1",
-"detail": "liblz4-1 0.0~r131-2+b1, fixed in 0.0~r131-2+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2021-3520",
-"published": "2021-06-02T13:15:13.17Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3858|openpanel/php-fpm:5.6|libssh2-1",
-"id": "CVE-2019-3858",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "libssh2: Zero-byte allocation with a specially crafted SFTP packed leading to an out-of-bounds read",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3858",
-"published": "2019-03-21T21:29:00.573Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3859|openpanel/php-fpm:5.6|libssh2-1",
-"id": "CVE-2019-3859",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "libssh2: Unchecked use of _libssh2_packet_require and _libssh2_packet_requirev resulting in out-of-bounds read",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3859",
-"published": "2019-03-21T16:01:04.843Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3860|openpanel/php-fpm:5.6|libssh2-1",
-"id": "CVE-2019-3860",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "libssh2: Out-of-bounds reads with specially crafted SFTP packets",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3860",
-"published": "2019-03-25T19:29:01.883Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3861|openpanel/php-fpm:5.6|libssh2-1",
-"id": "CVE-2019-3861",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "libssh2: Out-of-bounds reads with specially crafted SSH packets",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3861",
-"published": "2019-03-25T19:29:01.93Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3862|openpanel/php-fpm:5.6|libssh2-1",
-"id": "CVE-2019-3862",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "libssh2: Out-of-bounds memory comparison with specially crafted message channel request",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3862",
-"published": "2019-03-21T16:01:04.967Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-8872|openpanel/php-fpm:5.6|libxml2",
-"id": "CVE-2017-8872",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "libxml2: Out-of-bounds read in htmlParseTryOrFinish",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libxml2",
-"installed": "2.9.4+dfsg1-2.2+deb9u2",
-"fixed": "2.9.4+dfsg1-2.2+deb9u3",
-"detail": "libxml2 2.9.4+dfsg1-2.2+deb9u2, fixed in 2.9.4+dfsg1-2.2+deb9u3",
-"url": "https://avd.aquasec.com/nvd/cve-2017-8872",
-"published": "2017-05-10T05:29:00.283Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-12424|openpanel/php-fpm:5.6|login",
-"id": "CVE-2017-12424",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "shadow-utils: Buffer overflow via newusers tool",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "login",
-"installed": "1:4.4-4.1",
-"fixed": "1:4.4-4.1+deb9u1",
-"detail": "login 1:4.4-4.1, fixed in 1:4.4-4.1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2017-12424",
-"published": "2017-08-04T09:29:00.187Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-18269|openpanel/php-fpm:5.6|multiarch-support",
-"id": "CVE-2017-18269",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "glibc: memory corruption in memcpy-sse2-unaligned.S",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "multiarch-support",
-"installed": "2.24-11+deb9u3",
-"fixed": "2.24-11+deb9u4",
-"detail": "multiarch-support 2.24-11+deb9u3, fixed in 2.24-11+deb9u4",
-"url": "https://avd.aquasec.com/nvd/cve-2017-18269",
-"published": "2018-05-18T16:29:00.227Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-12424|openpanel/php-fpm:5.6|passwd",
-"id": "CVE-2017-12424",
-"component": "openpanel/php-fpm:5.6",
-"source": "trivy",
-"title": "shadow-utils: Buffer overflow via newusers tool",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "passwd",
-"installed": "1:4.4-4.1",
-"fixed": "1:4.4-4.1+deb9u1",
-"detail": "passwd 1:4.4-4.1, fixed in 1:4.4-4.1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2017-12424",
-"published": "2017-08-04T09:29:00.187Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-1664|openpanel/php-fpm:7.0|dpkg",
-"id": "CVE-2022-1664",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "Dpkg::Source::Archive in dpkg, the Debian package management system, b ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "dpkg",
-"installed": "1.18.25",
-"fixed": "1.18.26",
-"detail": "dpkg 1.18.25, fixed in 1.18.26",
-"url": "https://avd.aquasec.com/nvd/cve-2022-1664",
-"published": "2022-05-26T14:15:08.01Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-20367|openpanel/php-fpm:7.0|libbsd0",
-"id": "CVE-2019-20367",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "nlist.c in libbsd before 0.10.0 has an out-of-bounds read during a com ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libbsd0",
-"installed": "0.8.3-1",
-"fixed": "0.8.3-1+deb9u1",
-"detail": "libbsd0 0.8.3-1, fixed in 0.8.3-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-20367",
-"published": "2020-01-08T17:15:11.757Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-18269|openpanel/php-fpm:7.0|libc-bin",
-"id": "CVE-2017-18269",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "glibc: memory corruption in memcpy-sse2-unaligned.S",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.24-11+deb9u3",
-"fixed": "2.24-11+deb9u4",
-"detail": "libc-bin 2.24-11+deb9u3, fixed in 2.24-11+deb9u4",
-"url": "https://avd.aquasec.com/nvd/cve-2017-18269",
-"published": "2018-05-18T16:29:00.227Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-18269|openpanel/php-fpm:7.0|libc6",
-"id": "CVE-2017-18269",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "glibc: memory corruption in memcpy-sse2-unaligned.S",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.24-11+deb9u3",
-"fixed": "2.24-11+deb9u4",
-"detail": "libc6 2.24-11+deb9u3, fixed in 2.24-11+deb9u4",
-"url": "https://avd.aquasec.com/nvd/cve-2017-18269",
-"published": "2018-05-18T16:29:00.227Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-14062|openpanel/php-fpm:7.0|libidn11",
-"id": "CVE-2017-14062",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "libidn2: Integer overflow in puny_decode.c/decode_digit",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libidn11",
-"installed": "1.33-1",
-"fixed": "1.33-1+deb9u1",
-"detail": "libidn11 1.33-1, fixed in 1.33-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2017-14062",
-"published": "2017-08-31T16:29:00.27Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:7.0|libldap-2.4-2",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-2.4-2",
-"installed": "2.4.44+dfsg-5+deb9u2",
-"fixed": "2.4.44+dfsg-5+deb9u9",
-"detail": "libldap-2.4-2 2.4.44+dfsg-5+deb9u2, fixed in 2.4.44+dfsg-5+deb9u9",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-29155|openpanel/php-fpm:7.0|libldap-common",
-"id": "CVE-2022-29155",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "openldap: OpenLDAP SQL injection",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libldap-common",
-"installed": "2.4.44+dfsg-5+deb9u2",
-"fixed": "2.4.44+dfsg-5+deb9u9",
-"detail": "libldap-common 2.4.44+dfsg-5+deb9u2, fixed in 2.4.44+dfsg-5+deb9u9",
-"url": "https://avd.aquasec.com/nvd/cve-2022-29155",
-"published": "2022-05-04T20:15:07.69Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-3520|openpanel/php-fpm:7.0|liblz4-1",
-"id": "CVE-2021-3520",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "lz4: memory corruption due to an integer overflow bug caused by memmove argument",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "liblz4-1",
-"installed": "0.0~r131-2+b1",
-"fixed": "0.0~r131-2+deb9u1",
-"detail": "liblz4-1 0.0~r131-2+b1, fixed in 0.0~r131-2+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2021-3520",
-"published": "2021-06-02T13:15:13.17Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3858|openpanel/php-fpm:7.0|libssh2-1",
-"id": "CVE-2019-3858",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "libssh2: Zero-byte allocation with a specially crafted SFTP packed leading to an out-of-bounds read",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3858",
-"published": "2019-03-21T21:29:00.573Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3859|openpanel/php-fpm:7.0|libssh2-1",
-"id": "CVE-2019-3859",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "libssh2: Unchecked use of _libssh2_packet_require and _libssh2_packet_requirev resulting in out-of-bounds read",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3859",
-"published": "2019-03-21T16:01:04.843Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3860|openpanel/php-fpm:7.0|libssh2-1",
-"id": "CVE-2019-3860",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "libssh2: Out-of-bounds reads with specially crafted SFTP packets",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3860",
-"published": "2019-03-25T19:29:01.883Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3861|openpanel/php-fpm:7.0|libssh2-1",
-"id": "CVE-2019-3861",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "libssh2: Out-of-bounds reads with specially crafted SSH packets",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3861",
-"published": "2019-03-25T19:29:01.93Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-3862|openpanel/php-fpm:7.0|libssh2-1",
-"id": "CVE-2019-3862",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "libssh2: Out-of-bounds memory comparison with specially crafted message channel request",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssh2-1",
-"installed": "1.7.0-1",
-"fixed": "1.7.0-1+deb9u1",
-"detail": "libssh2-1 1.7.0-1, fixed in 1.7.0-1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-3862",
-"published": "2019-03-21T16:01:04.967Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-8872|openpanel/php-fpm:7.0|libxml2",
-"id": "CVE-2017-8872",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "libxml2: Out-of-bounds read in htmlParseTryOrFinish",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libxml2",
-"installed": "2.9.4+dfsg1-2.2+deb9u2",
-"fixed": "2.9.4+dfsg1-2.2+deb9u3",
-"detail": "libxml2 2.9.4+dfsg1-2.2+deb9u2, fixed in 2.9.4+dfsg1-2.2+deb9u3",
-"url": "https://avd.aquasec.com/nvd/cve-2017-8872",
-"published": "2017-05-10T05:29:00.283Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-12424|openpanel/php-fpm:7.0|login",
-"id": "CVE-2017-12424",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "shadow-utils: Buffer overflow via newusers tool",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "login",
-"installed": "1:4.4-4.1",
-"fixed": "1:4.4-4.1+deb9u1",
-"detail": "login 1:4.4-4.1, fixed in 1:4.4-4.1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2017-12424",
-"published": "2017-08-04T09:29:00.187Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-18269|openpanel/php-fpm:7.0|multiarch-support",
-"id": "CVE-2017-18269",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "glibc: memory corruption in memcpy-sse2-unaligned.S",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "multiarch-support",
-"installed": "2.24-11+deb9u3",
-"fixed": "2.24-11+deb9u4",
-"detail": "multiarch-support 2.24-11+deb9u3, fixed in 2.24-11+deb9u4",
-"url": "https://avd.aquasec.com/nvd/cve-2017-18269",
-"published": "2018-05-18T16:29:00.227Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2017-12424|openpanel/php-fpm:7.0|passwd",
-"id": "CVE-2017-12424",
-"component": "openpanel/php-fpm:7.0",
-"source": "trivy",
-"title": "shadow-utils: Buffer overflow via newusers tool",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "passwd",
-"installed": "1:4.4-4.1",
-"fixed": "1:4.4-4.1+deb9u1",
-"detail": "passwd 1:4.4-4.1, fixed in 1:4.4-4.1+deb9u1",
-"url": "https://avd.aquasec.com/nvd/cve-2017-12424",
-"published": "2017-08-04T09:29:00.187Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-1664|openpanel/php-fpm:7.1|dpkg",
-"id": "CVE-2022-1664",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "Dpkg::Source::Archive in dpkg, the Debian package management system, b ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "dpkg",
-"installed": "1.19.7",
-"fixed": "1.19.8",
-"detail": "dpkg 1.19.7, fixed in 1.19.8",
-"url": "https://avd.aquasec.com/nvd/cve-2022-1664",
-"published": "2022-05-26T14:15:08.01Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2019-20367|openpanel/php-fpm:7.1|libbsd0",
-"id": "CVE-2019-20367",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "nlist.c in libbsd before 0.10.0 has an out-of-bounds read during a com ...",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libbsd0",
-"installed": "0.9.1-2",
-"fixed": "0.9.1-2+deb10u1",
-"detail": "libbsd0 0.9.1-2, fixed in 0.9.1-2+deb10u1",
-"url": "https://avd.aquasec.com/nvd/cve-2019-20367",
-"published": "2020-01-08T17:15:11.757Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-33574|openpanel/php-fpm:7.1|libc-bin",
-"id": "CVE-2021-33574",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "glibc: mq_notify does not handle separately allocated thread attributes",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-33574",
-"published": "2021-05-25T22:15:10.41Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-35942|openpanel/php-fpm:7.1|libc-bin",
-"id": "CVE-2021-35942",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "glibc: Arbitrary read in wordexp()",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-35942",
-"published": "2021-07-22T18:15:23.287Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23218|openpanel/php-fpm:7.1|libc-bin",
-"id": "CVE-2022-23218",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in svcunix_create via long pathnames",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23218",
-"published": "2022-01-14T07:15:08.8Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23219|openpanel/php-fpm:7.1|libc-bin",
-"id": "CVE-2022-23219",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in sunrpc clnt_create via a long pathname",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc-bin",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc-bin 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23219",
-"published": "2022-01-14T07:15:08.867Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-33574|openpanel/php-fpm:7.1|libc6",
-"id": "CVE-2021-33574",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "glibc: mq_notify does not handle separately allocated thread attributes",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-33574",
-"published": "2021-05-25T22:15:10.41Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2021-35942|openpanel/php-fpm:7.1|libc6",
-"id": "CVE-2021-35942",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "glibc: Arbitrary read in wordexp()",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2021-35942",
-"published": "2021-07-22T18:15:23.287Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"

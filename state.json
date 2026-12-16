@@ -93,7 +93,7 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-rmc5-m4r2-f92c"
 }
 },
-"last_run": "2026-12-16T01:18:45+00:00",
+"last_run": "2026-12-16T16:00:38+00:00",
 "products": [
 "Apache httpd",
 "BIND 9",
@@ -50536,6 +50536,8 @@ null
 "detail": "libc-bin 2.35-0ubuntu3.18, fixed in 2.35-0ubuntu3.19",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.35-0ubuntu3.19",
+"fixed_on": "2026-12-16T16:00:38+00:00",
+"how": "newer build of eclipse-temurin:21-jdk-jammy",
 "id": "CVE-2026-136270",
 "installed": "2.35-0ubuntu3.18",
 "key": "CVE-2026-136270|eclipse-temurin:21-jdk-jammy|libc-bin",
@@ -50553,6 +50555,8 @@ null
 "detail": "libc6 2.35-0ubuntu3.18, fixed in 2.35-0ubuntu3.19",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.35-0ubuntu3.19",
+"fixed_on": "2026-12-16T16:00:38+00:00",
+"how": "newer build of eclipse-temurin:21-jdk-jammy",
 "id": "CVE-2026-136270",
 "installed": "2.35-0ubuntu3.18",
 "key": "CVE-2026-136270|eclipse-temurin:21-jdk-jammy|libc6",
@@ -50570,6 +50574,8 @@ null
 "detail": "locales 2.35-0ubuntu3.18, fixed in 2.35-0ubuntu3.19",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.35-0ubuntu3.19",
+"fixed_on": "2026-12-16T16:00:38+00:00",
+"how": "newer build of eclipse-temurin:21-jdk-jammy",
 "id": "CVE-2026-136270",
 "installed": "2.35-0ubuntu3.18",
 "key": "CVE-2026-136270|eclipse-temurin:21-jdk-jammy|locales",
@@ -51029,6 +51035,8 @@ null
 "detail": "libc-bin 2.39-0ubuntu8.12, fixed in 2.39-0ubuntu8.13",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.39-0ubuntu8.13",
+"fixed_on": "2026-12-16T16:00:38+00:00",
+"how": "newer build of mariadb:11.4",
 "id": "CVE-2026-136270",
 "installed": "2.39-0ubuntu8.12",
 "key": "CVE-2026-136270|mariadb:11.4|libc-bin",
@@ -51046,6 +51054,8 @@ null
 "detail": "libc6 2.39-0ubuntu8.12, fixed in 2.39-0ubuntu8.13",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.39-0ubuntu8.13",
+"fixed_on": "2026-12-16T16:00:38+00:00",
+"how": "newer build of mariadb:11.4",
 "id": "CVE-2026-136270",
 "installed": "2.39-0ubuntu8.12",
 "key": "CVE-2026-136270|mariadb:11.4|libc6",
@@ -51148,6 +51158,8 @@ null
 "detail": "libc-bin 2.35-0ubuntu3.18, fixed in 2.35-0ubuntu3.19",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.35-0ubuntu3.19",
+"fixed_on": "2026-12-16T16:00:38+00:00",
+"how": "newer build of mongo:7.0",
 "id": "CVE-2026-136270",
 "installed": "2.35-0ubuntu3.18",
 "key": "CVE-2026-136270|mongo:7.0|libc-bin",
@@ -51165,6 +51177,8 @@ null
 "detail": "libc6 2.35-0ubuntu3.18, fixed in 2.35-0ubuntu3.19",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.35-0ubuntu3.19",
+"fixed_on": "2026-12-16T16:00:38+00:00",
+"how": "newer build of mongo:7.0",
 "id": "CVE-2026-136270",
 "installed": "2.35-0ubuntu3.18",
 "key": "CVE-2026-136270|mongo:7.0|libc6",
@@ -77079,6 +77093,584 @@ null
 "title": "chromium-browser: Improper output encoding in WebUI",
 "url": "https://avd.aquasec.com/nvd/cve-2026-148088"
 },
+"CVE-2026-150246|diygod/rsshub:latest|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "diygod/rsshub:latest",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|diygod/rsshub:latest|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|diygod/rsshub:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "diygod/rsshub:latest",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|diygod/rsshub:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/actualbudget/actual:latest|login": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/actualbudget/actual:latest",
+"detail": "login 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|ghcr.io/actualbudget/actual:latest|login",
+"pkg": "login",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/actualbudget/actual:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/actualbudget/actual:latest",
+"detail": "passwd 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|ghcr.io/actualbudget/actual:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/dgtlmoon/changedetection.io:latest|login": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/dgtlmoon/changedetection.io:latest",
+"detail": "login 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|ghcr.io/dgtlmoon/changedetection.io:latest|login",
+"pkg": "login",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/dgtlmoon/changedetection.io:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/dgtlmoon/changedetection.io:latest",
+"detail": "passwd 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|ghcr.io/dgtlmoon/changedetection.io:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/open-webui/open-webui:main|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|ghcr.io/open-webui/open-webui:main|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/open-webui/open-webui:main|passwd": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|ghcr.io/open-webui/open-webui:main|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/paperless-ngx/paperless-ngx:latest|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|ghcr.io/paperless-ngx/paperless-ngx:latest|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ghcr.io/paperless-ngx/paperless-ngx:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|ghcr.io/paperless-ngx/paperless-ngx:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|jellyfin/jellyfin:latest|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "jellyfin/jellyfin:latest",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|jellyfin/jellyfin:latest|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|jellyfin/jellyfin:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "jellyfin/jellyfin:latest",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|jellyfin/jellyfin:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|joplin/server:latest|login": {
+"affected": true,
+"aliases": [],
+"component": "joplin/server:latest",
+"detail": "login 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|joplin/server:latest|login",
+"pkg": "login",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|joplin/server:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "joplin/server:latest",
+"detail": "passwd 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|joplin/server:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|louislam/uptime-kuma:2|login": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "login 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|louislam/uptime-kuma:2|login",
+"pkg": "login",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|louislam/uptime-kuma:2|passwd": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "passwd 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|louislam/uptime-kuma:2|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|mcr.microsoft.com/dotnet/sdk:8.0|login": {
+"affected": true,
+"aliases": [],
+"component": "mcr.microsoft.com/dotnet/sdk:8.0",
+"detail": "login 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|mcr.microsoft.com/dotnet/sdk:8.0|login",
+"pkg": "login",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|mcr.microsoft.com/dotnet/sdk:8.0|passwd": {
+"affected": true,
+"aliases": [],
+"component": "mcr.microsoft.com/dotnet/sdk:8.0",
+"detail": "passwd 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|mcr.microsoft.com/dotnet/sdk:8.0|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|node:24-slim|login": {
+"affected": true,
+"aliases": [],
+"component": "node:24-slim",
+"detail": "login 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|node:24-slim|login",
+"pkg": "login",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|node:24-slim|passwd": {
+"affected": true,
+"aliases": [],
+"component": "node:24-slim",
+"detail": "passwd 1:4.13+dfsg1-1+deb12u2, fixed in 1:4.13.1+dfsg1-0+deb12u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.13.1+dfsg1-0+deb12u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.13+dfsg1-1+deb12u2",
+"key": "CVE-2026-150246|node:24-slim|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|phpmyadmin:latest|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "phpmyadmin:latest",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|phpmyadmin:latest|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|phpmyadmin:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "phpmyadmin:latest",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|phpmyadmin:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|python:3.13-slim|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "python:3.13-slim",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|python:3.13-slim|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|python:3.13-slim|passwd": {
+"affected": true,
+"aliases": [],
+"component": "python:3.13-slim",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|python:3.13-slim|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|qdrant/qdrant:latest|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "qdrant/qdrant:latest",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|qdrant/qdrant:latest|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|qdrant/qdrant:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "qdrant/qdrant:latest",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|qdrant/qdrant:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|roundcube/roundcubemail:latest|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "roundcube/roundcubemail:latest",
+"detail": "login.defs 1:4.17.4-2+deb13u1, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2+deb13u1",
+"key": "CVE-2026-150246|roundcube/roundcubemail:latest|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|roundcube/roundcubemail:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "roundcube/roundcubemail:latest",
+"detail": "passwd 1:4.17.4-2+deb13u1, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2+deb13u1",
+"key": "CVE-2026-150246|roundcube/roundcubemail:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ruby:3.3-slim|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "ruby:3.3-slim",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|ruby:3.3-slim|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|ruby:3.3-slim|passwd": {
+"affected": true,
+"aliases": [],
+"component": "ruby:3.3-slim",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|ruby:3.3-slim|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|varnish:stable|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "varnish:stable",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|varnish:stable|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|varnish:stable|passwd": {
+"affected": true,
+"aliases": [],
+"component": "varnish:stable",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|varnish:stable|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|vaultwarden/server:latest|login.defs": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|vaultwarden/server:latest|login.defs",
+"pkg": "login.defs",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150246|vaultwarden/server:latest|passwd": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1:4.17.5-0+deb13u1",
+"id": "CVE-2026-150246",
+"installed": "1:4.17.4-2",
+"key": "CVE-2026-150246|vaultwarden/server:latest|passwd",
+"pkg": "passwd",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
 "CVE-2026-150442|louislam/uptime-kuma:2|tedious": {
 "affected": true,
 "aliases": [],
@@ -90865,9 +91457,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "symfony/cache v5.4.46, fixed in 5.4.52, 6.3.0, 7.1.0, 7.2.0, 3.0.0, 4.0.0, 5.4.0, 7.4.12, 5.2.0, 6.1.0, 6.2.0, 6.4.40, 7.3.0, 8.0.12, 5.0.0, 5.1.0, 6.4.0, 7.4.0, 5.3.0",
+"detail": "symfony/cache v5.4.46, fixed in 4.0.0, 5.2.0, 5.4.52, 6.3.0, 6.4.40, 7.3.0, 7.4.0, 5.1.0, 5.4.0, 7.1.0, 8.0.12, 5.0.0, 6.4.0, 7.2.0, 7.4.12, 5.3.0, 6.1.0, 6.2.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "5.4.52, 6.3.0, 7.1.0, 7.2.0, 3.0.0, 4.0.0, 5.4.0, 7.4.12, 5.2.0, 6.1.0, 6.2.0, 6.4.40, 7.3.0, 8.0.12, 5.0.0, 5.1.0, 6.4.0, 7.4.0, 5.3.0",
+"fixed": "4.0.0, 5.2.0, 5.4.52, 6.3.0, 6.4.40, 7.3.0, 7.4.0, 5.1.0, 5.4.0, 7.1.0, 8.0.12, 5.0.0, 6.4.0, 7.2.0, 7.4.12, 5.3.0, 6.1.0, 6.2.0, 3.0.0",
 "id": "CVE-2026-45073",
 "installed": "v5.4.46",
 "key": "CVE-2026-45073|phpmyadmin:latest|symfony/cache",
@@ -91933,9 +92525,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.26.0, 2.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.26.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.0.0, 3.26.0, 2.0.0",
+"fixed": "2.0.0, 3.0.0, 3.26.0",
 "id": "CVE-2026-46633",
 "installed": "v3.11.3",
 "key": "CVE-2026-46633|phpmyadmin:latest|twig/twig",
@@ -93352,9 +93944,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.27.0, 2.0.0",
+"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.0.0, 3.27.0, 2.0.0",
+"fixed": "3.27.0, 2.0.0, 3.0.0",
 "id": "CVE-2026-48806",
 "installed": "v3.11.3",
 "key": "CVE-2026-48806|phpmyadmin:latest|twig/twig",
@@ -93386,9 +93978,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.27.0, 2.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.0.0, 3.27.0, 2.0.0",
+"fixed": "2.0.0, 3.0.0, 3.27.0",
 "id": "CVE-2026-48808",
 "installed": "v3.11.3",
 "key": "CVE-2026-48808|phpmyadmin:latest|twig/twig",
@@ -118692,6 +119284,2318 @@ null
 "title": "crypto/tls: golang: crypto/tls: Denial of Service via multiple ECH outer extension references",
 "url": "https://avd.aquasec.com/nvd/cve-2026-97031"
 },
+"CVE-2026-97044|flowiseai/flowise:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "stdlib v1.20.7, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.20.7",
+"key": "CVE-2026-97044|flowiseai/flowise:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "golang.org/x/net v0.55.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.55.0",
+"key": "CVE-2026-97044|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.26.4",
+"key": "CVE-2026-97044|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|ghcr.io/muchobien/pocketbase:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/muchobien/pocketbase:latest",
+"detail": "golang.org/x/net v0.63.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.63.0",
+"key": "CVE-2026-97044|ghcr.io/muchobien/pocketbase:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|ghcr.io/stefanpejcic/emailfilter:stable|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/stefanpejcic/emailfilter:stable",
+"detail": "golang.org/x/net v0.63.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.63.0",
+"key": "CVE-2026-97044|ghcr.io/stefanpejcic/emailfilter:stable|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|ghcr.io/stefanpejcic/emailfilter:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/stefanpejcic/emailfilter:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|ghcr.io/stefanpejcic/emailfilter:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|ghost:alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghost:alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.24.6",
+"key": "CVE-2026-97044|ghost:alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|gitea/gitea:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "gitea/gitea:latest",
+"detail": "golang.org/x/net v0.62.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.62.0",
+"key": "CVE-2026-97044|gitea/gitea:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|gitea/gitea:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gitea/gitea:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|gitea/gitea:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|gogs/gogs:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "gogs/gogs:latest",
+"detail": "golang.org/x/net v0.47.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.47.0",
+"key": "CVE-2026-97044|gogs/gogs:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|gogs/gogs:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gogs/gogs:latest",
+"detail": "stdlib v1.25.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.25.5",
+"key": "CVE-2026-97044|gogs/gogs:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|grafana/grafana-oss:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "grafana/grafana-oss:latest",
+"detail": "golang.org/x/net v0.55.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.55.0",
+"key": "CVE-2026-97044|grafana/grafana-oss:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|grafana/grafana-oss:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "grafana/grafana-oss:latest",
+"detail": "stdlib v1.26.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.26.3",
+"key": "CVE-2026-97044|grafana/grafana-oss:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|henrygd/beszel:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "henrygd/beszel:latest",
+"detail": "golang.org/x/net v0.62.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.62.0",
+"key": "CVE-2026-97044|henrygd/beszel:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|henrygd/beszel:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "henrygd/beszel:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|henrygd/beszel:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|huginn/huginn:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "golang.org/x/net v0.59.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.59.0",
+"key": "CVE-2026-97044|huginn/huginn:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|huginn/huginn:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|huginn/huginn:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|litespeedtech/litespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/litespeed:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|litespeedtech/litespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|litespeedtech/openlitespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/openlitespeed:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.3",
+"key": "CVE-2026-97044|litespeedtech/openlitespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|louislam/uptime-kuma:2|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "golang.org/x/net v0.61.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.61.0",
+"key": "CVE-2026-97044|louislam/uptime-kuma:2|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|louislam/uptime-kuma:2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "stdlib v1.20.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.20.5",
+"key": "CVE-2026-97044|louislam/uptime-kuma:2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|mariadb:11.4|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:11.4",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.24.6",
+"key": "CVE-2026-97044|mariadb:11.4|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|mariadb:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.3",
+"key": "CVE-2026-97044|mariadb:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|mcuadros/ofelia:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mcuadros/ofelia:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|mcuadros/ofelia:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|mongo:7.0|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "mongo:7.0",
+"detail": "golang.org/x/net v0.61.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.61.0",
+"key": "CVE-2026-97044|mongo:7.0|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|mongo:7.0|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mongo:7.0",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.3",
+"key": "CVE-2026-97044|mongo:7.0|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|mysql:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.24.6",
+"key": "CVE-2026-97044|mysql:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|neosmemo/memos:stable|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "neosmemo/memos:stable",
+"detail": "golang.org/x/net v0.63.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.63.0",
+"key": "CVE-2026-97044|neosmemo/memos:stable|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|neosmemo/memos:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "neosmemo/memos:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|neosmemo/memos:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|offen/docker-volume-backup:v2|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "offen/docker-volume-backup:v2",
+"detail": "golang.org/x/net v0.61.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.61.0",
+"key": "CVE-2026-97044|offen/docker-volume-backup:v2|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|offen/docker-volume-backup:v2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "offen/docker-volume-backup:v2",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.27.4",
+"key": "CVE-2026-97044|offen/docker-volume-backup:v2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|postgres:17.12-alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "postgres:17.12-alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.24.6",
+"key": "CVE-2026-97044|postgres:17.12-alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|sipeed/picoclaw:launcher|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "sipeed/picoclaw:launcher",
+"detail": "golang.org/x/net v0.55.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97044",
+"installed": "v0.55.0",
+"key": "CVE-2026-97044|sipeed/picoclaw:launcher|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|sipeed/picoclaw:launcher|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "sipeed/picoclaw:launcher",
+"detail": "stdlib v1.25.11, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.25.11",
+"key": "CVE-2026-97044|sipeed/picoclaw:launcher|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97044|yidadaa/chatgpt-next-web:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "yidadaa/chatgpt-next-web:latest",
+"detail": "stdlib v1.20.12, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97044",
+"installed": "v1.20.12",
+"key": "CVE-2026-97044|yidadaa/chatgpt-next-web:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.41Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Conversion of Unicode hostnames to ASCII did not limit the maximum siz ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97044"
+},
+"CVE-2026-97047|flowiseai/flowise:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "stdlib v1.20.7, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.20.7",
+"key": "CVE-2026-97047|flowiseai/flowise:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "golang.org/x/net v0.55.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.55.0",
+"key": "CVE-2026-97047|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.26.4",
+"key": "CVE-2026-97047|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|ghcr.io/muchobien/pocketbase:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/muchobien/pocketbase:latest",
+"detail": "golang.org/x/net v0.63.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.63.0",
+"key": "CVE-2026-97047|ghcr.io/muchobien/pocketbase:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|ghcr.io/stefanpejcic/emailfilter:stable|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/stefanpejcic/emailfilter:stable",
+"detail": "golang.org/x/net v0.63.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.63.0",
+"key": "CVE-2026-97047|ghcr.io/stefanpejcic/emailfilter:stable|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|ghcr.io/stefanpejcic/emailfilter:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/stefanpejcic/emailfilter:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|ghcr.io/stefanpejcic/emailfilter:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|ghost:alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghost:alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.24.6",
+"key": "CVE-2026-97047|ghost:alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|gitea/gitea:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "gitea/gitea:latest",
+"detail": "golang.org/x/net v0.62.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.62.0",
+"key": "CVE-2026-97047|gitea/gitea:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|gitea/gitea:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gitea/gitea:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|gitea/gitea:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|gogs/gogs:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "gogs/gogs:latest",
+"detail": "golang.org/x/net v0.47.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.47.0",
+"key": "CVE-2026-97047|gogs/gogs:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|gogs/gogs:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gogs/gogs:latest",
+"detail": "stdlib v1.25.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.25.5",
+"key": "CVE-2026-97047|gogs/gogs:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|grafana/grafana-oss:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "grafana/grafana-oss:latest",
+"detail": "golang.org/x/net v0.55.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.55.0",
+"key": "CVE-2026-97047|grafana/grafana-oss:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|grafana/grafana-oss:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "grafana/grafana-oss:latest",
+"detail": "stdlib v1.26.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.26.3",
+"key": "CVE-2026-97047|grafana/grafana-oss:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|henrygd/beszel:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "henrygd/beszel:latest",
+"detail": "golang.org/x/net v0.62.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.62.0",
+"key": "CVE-2026-97047|henrygd/beszel:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|henrygd/beszel:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "henrygd/beszel:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|henrygd/beszel:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|huginn/huginn:latest|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "golang.org/x/net v0.59.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.59.0",
+"key": "CVE-2026-97047|huginn/huginn:latest|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|huginn/huginn:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|huginn/huginn:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|litespeedtech/litespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/litespeed:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|litespeedtech/litespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|litespeedtech/openlitespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/openlitespeed:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.3",
+"key": "CVE-2026-97047|litespeedtech/openlitespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|louislam/uptime-kuma:2|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "golang.org/x/net v0.61.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.61.0",
+"key": "CVE-2026-97047|louislam/uptime-kuma:2|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|louislam/uptime-kuma:2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "stdlib v1.20.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.20.5",
+"key": "CVE-2026-97047|louislam/uptime-kuma:2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|mariadb:11.4|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:11.4",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.24.6",
+"key": "CVE-2026-97047|mariadb:11.4|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|mariadb:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.3",
+"key": "CVE-2026-97047|mariadb:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|mcuadros/ofelia:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mcuadros/ofelia:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|mcuadros/ofelia:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|mongo:7.0|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "mongo:7.0",
+"detail": "golang.org/x/net v0.61.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.61.0",
+"key": "CVE-2026-97047|mongo:7.0|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|mongo:7.0|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mongo:7.0",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.3",
+"key": "CVE-2026-97047|mongo:7.0|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|mysql:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.24.6",
+"key": "CVE-2026-97047|mysql:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|neosmemo/memos:stable|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "neosmemo/memos:stable",
+"detail": "golang.org/x/net v0.63.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.63.0",
+"key": "CVE-2026-97047|neosmemo/memos:stable|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|neosmemo/memos:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "neosmemo/memos:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|neosmemo/memos:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|offen/docker-volume-backup:v2|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "offen/docker-volume-backup:v2",
+"detail": "golang.org/x/net v0.61.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.61.0",
+"key": "CVE-2026-97047|offen/docker-volume-backup:v2|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|offen/docker-volume-backup:v2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "offen/docker-volume-backup:v2",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.27.4",
+"key": "CVE-2026-97047|offen/docker-volume-backup:v2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|postgres:17.12-alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "postgres:17.12-alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.24.6",
+"key": "CVE-2026-97047|postgres:17.12-alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|sipeed/picoclaw:launcher|golang.org/x/net": {
+"affected": true,
+"aliases": [],
+"component": "sipeed/picoclaw:launcher",
+"detail": "golang.org/x/net v0.55.0, fixed in 0.64.0",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "0.64.0",
+"id": "CVE-2026-97047",
+"installed": "v0.55.0",
+"key": "CVE-2026-97047|sipeed/picoclaw:launcher|golang.org/x/net",
+"pkg": "golang.org/x/net",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|sipeed/picoclaw:launcher|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "sipeed/picoclaw:launcher",
+"detail": "stdlib v1.25.11, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.25.11",
+"key": "CVE-2026-97047|sipeed/picoclaw:launcher|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97047|yidadaa/chatgpt-next-web:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "yidadaa/chatgpt-next-web:latest",
+"detail": "stdlib v1.20.12, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97047",
+"installed": "v1.20.12",
+"key": "CVE-2026-97047|yidadaa/chatgpt-next-web:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.54Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A malicious backend returning a very large number of trailers could ca ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97047"
+},
+"CVE-2026-97048|flowiseai/flowise:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "stdlib v1.20.7, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.20.7",
+"key": "CVE-2026-97048|flowiseai/flowise:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.26.4",
+"key": "CVE-2026-97048|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|ghcr.io/stefanpejcic/emailfilter:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/stefanpejcic/emailfilter:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|ghcr.io/stefanpejcic/emailfilter:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|ghost:alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghost:alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.24.6",
+"key": "CVE-2026-97048|ghost:alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|gitea/gitea:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gitea/gitea:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|gitea/gitea:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|gogs/gogs:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gogs/gogs:latest",
+"detail": "stdlib v1.25.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.25.5",
+"key": "CVE-2026-97048|gogs/gogs:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|grafana/grafana-oss:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "grafana/grafana-oss:latest",
+"detail": "stdlib v1.26.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.26.3",
+"key": "CVE-2026-97048|grafana/grafana-oss:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|henrygd/beszel:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "henrygd/beszel:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|henrygd/beszel:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|huginn/huginn:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|huginn/huginn:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|litespeedtech/litespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/litespeed:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|litespeedtech/litespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|litespeedtech/openlitespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/openlitespeed:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.3",
+"key": "CVE-2026-97048|litespeedtech/openlitespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|louislam/uptime-kuma:2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "stdlib v1.20.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.20.5",
+"key": "CVE-2026-97048|louislam/uptime-kuma:2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|mariadb:11.4|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:11.4",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.24.6",
+"key": "CVE-2026-97048|mariadb:11.4|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|mariadb:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.3",
+"key": "CVE-2026-97048|mariadb:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|mcuadros/ofelia:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mcuadros/ofelia:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|mcuadros/ofelia:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|mongo:7.0|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mongo:7.0",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.3",
+"key": "CVE-2026-97048|mongo:7.0|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|mysql:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.24.6",
+"key": "CVE-2026-97048|mysql:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|neosmemo/memos:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "neosmemo/memos:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|neosmemo/memos:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|offen/docker-volume-backup:v2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "offen/docker-volume-backup:v2",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.27.4",
+"key": "CVE-2026-97048|offen/docker-volume-backup:v2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|postgres:17.12-alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "postgres:17.12-alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.24.6",
+"key": "CVE-2026-97048|postgres:17.12-alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|sipeed/picoclaw:launcher|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "sipeed/picoclaw:launcher",
+"detail": "stdlib v1.25.11, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.25.11",
+"key": "CVE-2026-97048|sipeed/picoclaw:launcher|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97048|yidadaa/chatgpt-next-web:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "yidadaa/chatgpt-next-web:latest",
+"detail": "stdlib v1.20.12, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97048",
+"installed": "v1.20.12",
+"key": "CVE-2026-97048|yidadaa/chatgpt-next-web:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.653Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A maliciously-crafted Content-Type or Content-Disposition header could ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97048"
+},
+"CVE-2026-97049|flowiseai/flowise:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "stdlib v1.20.7, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.20.7",
+"key": "CVE-2026-97049|flowiseai/flowise:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.26.4",
+"key": "CVE-2026-97049|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|ghcr.io/stefanpejcic/emailfilter:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/stefanpejcic/emailfilter:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|ghcr.io/stefanpejcic/emailfilter:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|ghost:alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghost:alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.24.6",
+"key": "CVE-2026-97049|ghost:alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|gitea/gitea:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gitea/gitea:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|gitea/gitea:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|gogs/gogs:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gogs/gogs:latest",
+"detail": "stdlib v1.25.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.25.5",
+"key": "CVE-2026-97049|gogs/gogs:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|grafana/grafana-oss:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "grafana/grafana-oss:latest",
+"detail": "stdlib v1.26.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.26.3",
+"key": "CVE-2026-97049|grafana/grafana-oss:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|henrygd/beszel:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "henrygd/beszel:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|henrygd/beszel:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|huginn/huginn:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|huginn/huginn:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|litespeedtech/litespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/litespeed:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|litespeedtech/litespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|litespeedtech/openlitespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/openlitespeed:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.3",
+"key": "CVE-2026-97049|litespeedtech/openlitespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|louislam/uptime-kuma:2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "stdlib v1.20.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.20.5",
+"key": "CVE-2026-97049|louislam/uptime-kuma:2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|mariadb:11.4|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:11.4",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.24.6",
+"key": "CVE-2026-97049|mariadb:11.4|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|mariadb:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.3",
+"key": "CVE-2026-97049|mariadb:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|mcuadros/ofelia:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mcuadros/ofelia:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|mcuadros/ofelia:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|mongo:7.0|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mongo:7.0",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.3",
+"key": "CVE-2026-97049|mongo:7.0|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|mysql:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.24.6",
+"key": "CVE-2026-97049|mysql:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|neosmemo/memos:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "neosmemo/memos:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|neosmemo/memos:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|offen/docker-volume-backup:v2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "offen/docker-volume-backup:v2",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.27.4",
+"key": "CVE-2026-97049|offen/docker-volume-backup:v2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|postgres:17.12-alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "postgres:17.12-alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.24.6",
+"key": "CVE-2026-97049|postgres:17.12-alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|sipeed/picoclaw:launcher|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "sipeed/picoclaw:launcher",
+"detail": "stdlib v1.25.11, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.25.11",
+"key": "CVE-2026-97049|sipeed/picoclaw:launcher|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97049|yidadaa/chatgpt-next-web:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "yidadaa/chatgpt-next-web:latest",
+"detail": "stdlib v1.20.12, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97049",
+"installed": "v1.20.12",
+"key": "CVE-2026-97049|yidadaa/chatgpt-next-web:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.75Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "A Content-Disposition header containing a small field and/or file name ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97053|flowiseai/flowise:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "stdlib v1.20.7, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.20.7",
+"key": "CVE-2026-97053|flowiseai/flowise:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.26.4",
+"key": "CVE-2026-97053|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|ghcr.io/stefanpejcic/emailfilter:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/stefanpejcic/emailfilter:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|ghcr.io/stefanpejcic/emailfilter:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|ghost:alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghost:alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.24.6",
+"key": "CVE-2026-97053|ghost:alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|gitea/gitea:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gitea/gitea:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|gitea/gitea:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|gogs/gogs:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "gogs/gogs:latest",
+"detail": "stdlib v1.25.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.25.5",
+"key": "CVE-2026-97053|gogs/gogs:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|grafana/grafana-oss:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "grafana/grafana-oss:latest",
+"detail": "stdlib v1.26.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.26.3",
+"key": "CVE-2026-97053|grafana/grafana-oss:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|henrygd/beszel:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "henrygd/beszel:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|henrygd/beszel:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|huginn/huginn:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|huginn/huginn:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|litespeedtech/litespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/litespeed:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|litespeedtech/litespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|litespeedtech/openlitespeed:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "litespeedtech/openlitespeed:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.3",
+"key": "CVE-2026-97053|litespeedtech/openlitespeed:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|louislam/uptime-kuma:2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "stdlib v1.20.5, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.20.5",
+"key": "CVE-2026-97053|louislam/uptime-kuma:2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|mariadb:11.4|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:11.4",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.24.6",
+"key": "CVE-2026-97053|mariadb:11.4|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|mariadb:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mariadb:latest",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.3",
+"key": "CVE-2026-97053|mariadb:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|mcuadros/ofelia:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mcuadros/ofelia:latest",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|mcuadros/ofelia:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|mongo:7.0|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mongo:7.0",
+"detail": "stdlib v1.27.3, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.3",
+"key": "CVE-2026-97053|mongo:7.0|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|mysql:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.24.6",
+"key": "CVE-2026-97053|mysql:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|neosmemo/memos:stable|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "neosmemo/memos:stable",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|neosmemo/memos:stable|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|offen/docker-volume-backup:v2|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "offen/docker-volume-backup:v2",
+"detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.27.4",
+"key": "CVE-2026-97053|offen/docker-volume-backup:v2|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|postgres:17.12-alpine|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "postgres:17.12-alpine",
+"detail": "stdlib v1.24.6, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.24.6",
+"key": "CVE-2026-97053|postgres:17.12-alpine|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|sipeed/picoclaw:launcher|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "sipeed/picoclaw:launcher",
+"detail": "stdlib v1.25.11, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.25.11",
+"key": "CVE-2026-97053|sipeed/picoclaw:launcher|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
+"CVE-2026-97053|yidadaa/chatgpt-next-web:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "yidadaa/chatgpt-next-web:latest",
+"detail": "stdlib v1.20.12, fixed in 1.26.12, 1.27.5",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"fixed": "1.26.12, 1.27.5",
+"id": "CVE-2026-97053",
+"installed": "v1.20.12",
+"key": "CVE-2026-97053|yidadaa/chatgpt-next-web:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.98Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Under certain circumstances, an HTTPS proxy could observe the content  ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97053"
+},
 "CVE-2026-97380|vaultwarden/server:latest|libmariadb3": {
 "affected": true,
 "aliases": [],
@@ -119966,6 +122870,106 @@ null
 "title": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
 "url": "https://osv.dev/vulnerability/GHSA-25mm-r35j-6hgm"
 },
+"GHSA-269p-8pf3-v476|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-269p-8pf3-v476",
+"key": "GHSA-269p-8pf3-v476|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "HIGH",
+"source": "ghsa",
+"title": "matchVariable keeps one copy of a long variable key per matched value",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-269p-8pf3-v476"
+},
+"GHSA-27h8-q3p9-wx4g|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-27h8-q3p9-wx4g",
+"key": "GHSA-27h8-q3p9-wx4g|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "MATCHED_VAR_NAME reports REQUEST_XML for a match through XML",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-27h8-q3p9-wx4g"
+},
+"GHSA-2ch7-3w32-hp44|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-2ch7-3w32-hp44",
+"key": "GHSA-2ch7-3w32-hp44|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "XML body processor does not normalise whitespace in attribute values",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2ch7-3w32-hp44"
+},
+"GHSA-2pff-7gg5-xxqp|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-2pff-7gg5-xxqp",
+"key": "GHSA-2pff-7gg5-xxqp|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation skips the last chain rule's actions when a chain is re-evaluated",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2pff-7gg5-xxqp"
+},
+"GHSA-2vq9-cx49-g4gr|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-2vq9-cx49-g4gr",
+"key": "GHSA-2vq9-cx49-g4gr|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@restpath matches its path template anywhere in the value, not from the start",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2vq9-cx49-g4gr"
+},
 "GHSA-2x7j-588g-ccc2|flowiseai/flowise:3.1.3|nodemailer": {
 "affected": true,
 "aliases": [],
@@ -120106,6 +123110,26 @@ null
 "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses",
 "url": "https://osv.dev/vulnerability/GHSA-37g9-w4hg-h9qr"
 },
+"GHSA-3c8f-9qqq-84pv|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3c8f-9qqq-84pv",
+"key": "GHSA-3c8f-9qqq-84pv|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "ARGS_COMBINED_SIZE does not count the values in ARGS_PATH",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3c8f-9qqq-84pv"
+},
 "GHSA-3f6p-5ww8-9rcr|flowiseai/flowise:3.1.3|mysql2": {
 "affected": true,
 "aliases": [],
@@ -120194,6 +123218,166 @@ null
 "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
 "url": "https://osv.dev/vulnerability/GHSA-3g3m-2fjr-6pw4"
 },
+"GHSA-3gxj-xf5g-hxv4|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3gxj-xf5g-hxv4",
+"key": "GHSA-3gxj-xf5g-hxv4|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation runs rules before the variables in their macros are set",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3gxj-xf5g-hxv4"
+},
+"GHSA-3h53-cwpg-pcm8|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.3.3, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3h53-cwpg-pcm8",
+"key": "GHSA-3h53-cwpg-pcm8|Coraza WAF",
+"published": "2026-12-16T15:23:43Z",
+"ranges": [
+[
+">= 3.3.3, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@inspectFile treats a non-zero exit status as no match",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3h53-cwpg-pcm8"
+},
+"GHSA-3hrg-2gr4-m5mx|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3hrg-2gr4-m5mx",
+"key": "GHSA-3hrg-2gr4-m5mx|Coraza WAF",
+"published": "2026-12-16T15:23:47Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation drops ARGS_PATH from rules that target ARGS",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3hrg-2gr4-m5mx"
+},
+"GHSA-3jc2-52pg-prmc|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3jc2-52pg-prmc",
+"key": "GHSA-3jc2-52pg-prmc|Coraza WAF",
+"published": "2026-12-16T15:23:46Z",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@validateSchema validates the parsed request body instead of the rule's variable",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3jc2-52pg-prmc"
+},
+"GHSA-3mq2-3vv7-mcf8|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3mq2-3vv7-mcf8",
+"key": "GHSA-3mq2-3vv7-mcf8|Coraza WAF",
+"published": "2026-12-16T15:23:47Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "setenv does not expand macros in the variable name",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3mq2-3vv7-mcf8"
+},
+"GHSA-3mv2-px53-9pfm|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3mv2-px53-9pfm",
+"key": "GHSA-3mv2-px53-9pfm|Coraza WAF",
+"published": "2026-12-16T15:23:46Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@validateNid stops after ten candidates and numbers its capture by candidate",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3mv2-px53-9pfm"
+},
+"GHSA-3pmc-j95f-gx8g|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3pmc-j95f-gx8g",
+"key": "GHSA-3pmc-j95f-gx8g|Coraza WAF",
+"published": "2026-12-16T15:23:47Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart body that ends inside a part header block is not flagged",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3pmc-j95f-gx8g"
+},
+"GHSA-3vxq-gfx4-w82x|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-3vxq-gfx4-w82x",
+"key": "GHSA-3vxq-gfx4-w82x|Coraza WAF",
+"published": "2026-12-16T15:23:47Z",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Cookie parser trims a leading space that net/http keeps in the cookie value",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3vxq-gfx4-w82x"
+},
 "GHSA-3wwj-8j6r-q339|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -120211,6 +123395,106 @@ null
 "source": "osv",
 "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
 "url": "https://osv.dev/vulnerability/GHSA-3wwj-8j6r-q339"
+},
+"GHSA-4346-9327-m44c|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-4346-9327-m44c",
+"key": "GHSA-4346-9327-m44c|Coraza WAF",
+"published": "2026-12-16T15:23:46Z",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Target exclusions ignore case in builds with case-sensitive argument keys",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-4346-9327-m44c"
+},
+"GHSA-44c3-hgxx-vp28|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-44c3-hgxx-vp28",
+"key": "GHSA-44c3-hgxx-vp28|Coraza WAF",
+"published": "2026-12-16T15:23:46Z",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@validateSchema validates JSON documents of unbounded width",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-44c3-hgxx-vp28"
+},
+"GHSA-46hp-fr95-c3w9|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-46hp-fr95-c3w9",
+"key": "GHSA-46hp-fr95-c3w9|Coraza WAF",
+"published": "2026-12-16T15:23:50Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Relative setvar wraps a TX counter on integer overflow",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-46hp-fr95-c3w9"
+},
+"GHSA-476w-rjr7-28gj|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-476w-rjr7-28gj",
+"key": "GHSA-476w-rjr7-28gj|Coraza WAF",
+"published": "2026-12-16T15:23:50Z",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "http middleware leaves response headers with non-canonical keys in place after an interruption",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-476w-rjr7-28gj"
+},
+"GHSA-4hh9-mcr9-r7qf|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.1.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-4hh9-mcr9-r7qf",
+"key": "GHSA-4hh9-mcr9-r7qf|Coraza WAF",
+"published": "2026-12-16T15:23:50Z",
+"ranges": [
+[
+">= 3.1.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "HTTP middleware sends response headers that phase 3 did not inspect",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-4hh9-mcr9-r7qf"
 },
 "GHSA-4pf9-5fpx-xmr6|mobile-app|tar": {
 "affected": true,
@@ -120264,6 +123548,26 @@ null
 "title": "Serialize JavaScript is Vulnerable to RCE via RegExp.flags and Date.prototype.toISOString()",
 "url": "https://github.com/advisories/GHSA-5c6j-r48x-rmvq"
 },
+"GHSA-5cfh-hv76-qvwv|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-5cfh-hv76-qvwv",
+"key": "GHSA-5cfh-hv76-qvwv|Coraza WAF",
+"published": "2026-12-16T15:23:51Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "HTTP middleware rebuilds a request-target that starts with // as an absolute URI",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-5cfh-hv76-qvwv"
+},
 "GHSA-5j59-xgg2-r9c4|yidadaa/chatgpt-next-web:latest|next": {
 "affected": true,
 "aliases": [],
@@ -120280,6 +123584,46 @@ null
 "source": "trivy",
 "title": "Next has a Denial of Service with Server Components - Incomplete Fix Follow-Up",
 "url": "https://github.com/advisories/GHSA-5j59-xgg2-r9c4"
+},
+"GHSA-5jrw-38v3-xj72|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-5jrw-38v3-xj72",
+"key": "GHSA-5jrw-38v3-xj72|Coraza WAF",
+"published": "2026-12-16T15:23:50Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation skips chained targets that are filled after the chain's first phase",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-5jrw-38v3-xj72"
+},
+"GHSA-5jw3-qm44-qcxx|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-5jw3-qm44-qcxx",
+"key": "GHSA-5jw3-qm44-qcxx|Coraza WAF",
+"published": "2026-12-16T15:23:50Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "urlencoded body processor drops an argument whose name differs from another only in letter case",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-5jw3-qm44-qcxx"
 },
 "GHSA-5p4m-2wfm-xmqj|flowiseai/flowise:3.1.3|js-yaml": {
 "affected": true,
@@ -120464,6 +123808,66 @@ null
 "title": "Terser: Input sourcemap sourcesContent leaks, revealing input source code",
 "url": "https://osv.dev/vulnerability/GHSA-6jpm-p5cq-9q44"
 },
+"GHSA-6mcm-5v9h-vh74|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-6mcm-5v9h-vh74",
+"key": "GHSA-6mcm-5v9h-vh74|Coraza WAF",
+"published": "2026-12-16T15:23:51Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart part-header lines ended by a bare LF are not flagged",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6mcm-5v9h-vh74"
+},
+"GHSA-6qr9-75qr-2cxg|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-6qr9-75qr-2cxg",
+"key": "GHSA-6qr9-75qr-2cxg|Coraza WAF",
+"published": "2026-12-16T15:23:51Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Folded multipart part header lines do not set MULTIPART_STRICT_ERROR",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6qr9-75qr-2cxg"
+},
+"GHSA-6qxq-vj9m-fwjv|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-6qxq-vj9m-fwjv",
+"key": "GHSA-6qxq-vj9m-fwjv|Coraza WAF",
+"published": "2026-12-16T15:23:53Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart part header name containing a space raises no MULTIPART_STRICT_ERROR",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6qxq-vj9m-fwjv"
+},
 "GHSA-6v7p-g79w-8964|ghcr.io/paperless-ngx/paperless-ngx:latest|msgpack": {
 "affected": true,
 "aliases": [],
@@ -120549,6 +123953,26 @@ null
 "title": "basic-ftp: Incomplete CRLF Injection Protection Allows Arbitrary FTP Command Execution via Credentials and MKD Commands",
 "url": "https://github.com/advisories/GHSA-6v7q-wjvx-w8wg"
 },
+"GHSA-6vgf-w5jm-c73f|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-6vgf-w5jm-c73f",
+"key": "GHSA-6vgf-w5jm-c73f|Coraza WAF",
+"published": "2026-12-16T15:23:53Z",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "t:normalizePathWin drops the parent reference of a drive-relative path",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6vgf-w5jm-c73f"
+},
 "GHSA-6wwr-g865-f46r|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -120566,6 +123990,26 @@ null
 "source": "osv",
 "title": "node-tar: Nested symlink target can escape node-tar extraction root",
 "url": "https://osv.dev/vulnerability/GHSA-6wwr-g865-f46r"
+},
+"GHSA-6x9j-3xrj-6429|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-6x9j-3xrj-6429",
+"key": "GHSA-6x9j-3xrj-6429|Coraza WAF",
+"published": "2026-12-16T15:23:53Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart processor misreads Content-Disposition parameter names and types",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6x9j-3xrj-6429"
 },
 "GHSA-72fp-85cc-g945|mobile-app|tar": {
 "affected": true,
@@ -120585,6 +124029,26 @@ null
 "title": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd",
 "url": "https://osv.dev/vulnerability/GHSA-72fp-85cc-g945"
 },
+"GHSA-7325-r9vj-cgpp|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-7325-r9vj-cgpp",
+"key": "GHSA-7325-r9vj-cgpp|Coraza WAF",
+"published": "2026-12-16T15:23:55Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "HTTP middleware leaves Host out of REQUEST_HEADERS when its value is empty",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7325-r9vj-cgpp"
+},
 "GHSA-73rr-hh4g-fpgx|mobile-app|diff": {
 "affected": true,
 "aliases": [
@@ -120603,6 +124067,86 @@ null
 "title": "jsdiff has a Denial of Service vulnerability in parsePatch and applyPatch",
 "url": "https://osv.dev/vulnerability/GHSA-73rr-hh4g-fpgx"
 },
+"GHSA-7734-j387-57m9|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-7734-j387-57m9",
+"key": "GHSA-7734-j387-57m9|Coraza WAF",
+"published": "2026-12-16T15:23:53Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Body processor selection rules miss a Content-Type with leading Unicode white space",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7734-j387-57m9"
+},
+"GHSA-77g8-6c73-226c|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-77g8-6c73-226c",
+"key": "GHSA-77g8-6c73-226c|Coraza WAF",
+"published": "2026-12-16T15:23:54Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "TX:0 to TX:10 exist before any capture, so a rule counting a missing capture never matches",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-77g8-6c73-226c"
+},
+"GHSA-77r9-6fg8-qc32|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-77r9-6fg8-qc32",
+"key": "GHSA-77r9-6fg8-qc32|Coraza WAF",
+"published": "2026-12-16T15:23:54Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "t:removeComments ends a C-style comment at an HTML comment terminator",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-77r9-6fg8-qc32"
+},
+"GHSA-79xr-gp55-gvjv|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-79xr-gp55-gvjv",
+"key": "GHSA-79xr-gp55-gvjv|Coraza WAF",
+"published": "2026-12-16T15:23:55Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "FULL_REQUEST, AUTH_TYPE and PATH_INFO are never populated",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-79xr-gp55-gvjv"
+},
 "GHSA-7c32-79xj-j3jp|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -120620,6 +124164,26 @@ null
 "source": "osv",
 "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
 "url": "https://osv.dev/vulnerability/GHSA-7c32-79xj-j3jp"
+},
+"GHSA-7xrh-q7wf-g6rf|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-7xrh-q7wf-g6rf",
+"key": "GHSA-7xrh-q7wf-g6rf|Coraza WAF",
+"published": "2026-12-16T15:23:57Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart FILES_SIZES overwrite lets a same-name file bypass per-file size rules",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7xrh-q7wf-g6rf"
 },
 "GHSA-8238-w5pm-2374|flowiseai/flowise:3.1.3|adm-zip": {
 "affected": true,
@@ -120745,6 +124309,46 @@ null
 "title": "Flowise: Authenticated arbitrary file write in the `S3 Directory` document loader via unsanitized S3 object keys                                                ",
 "url": "https://github.com/advisories/GHSA-88pr-878c-24wf"
 },
+"GHSA-8cw8-7vc3-56pv|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-8cw8-7vc3-56pv",
+"key": "GHSA-8cw8-7vc3-56pv|Coraza WAF",
+"published": "2026-12-16T15:23:57Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Single quotes in multipart Content-Disposition make Coraza and PHP disagree on field or file",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8cw8-7vc3-56pv"
+},
+"GHSA-8f8p-rc9h-jxfx|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-8f8p-rc9h-jxfx",
+"key": "GHSA-8f8p-rc9h-jxfx|Coraza WAF",
+"published": "2026-12-16T15:23:57Z",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@validateSchema shares a compiled schema across transactions without locking",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8f8p-rc9h-jxfx"
+},
 "GHSA-8h8q-6873-q5fj|yidadaa/chatgpt-next-web:latest|next": {
 "affected": true,
 "aliases": [],
@@ -120761,6 +124365,66 @@ null
 "source": "trivy",
 "title": "Next.js Vulnerable to Denial of Service with Server Components",
 "url": "https://github.com/advisories/GHSA-8h8q-6873-q5fj"
+},
+"GHSA-8j8m-6h6g-rfcc|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-8j8m-6h6g-rfcc",
+"key": "GHSA-8j8m-6h6g-rfcc|Coraza WAF",
+"published": "2026-12-16T15:23:57Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart filename parameter with non-standard spacing is not flagged",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8j8m-6h6g-rfcc"
+},
+"GHSA-8r4w-h428-g8g3|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-8r4w-h428-g8g3",
+"key": "GHSA-8r4w-h428-g8g3|Coraza WAF",
+"published": "2026-12-16T15:23:58Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "XML text split by comments or CDATA is not joined for inspection",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8r4w-h428-g8g3"
+},
+"GHSA-8xm8-jx8h-fq66|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-8xm8-jx8h-fq66",
+"key": "GHSA-8xm8-jx8h-fq66|Coraza WAF",
+"published": "2026-12-16T15:23:57Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "HTTP middleware leaves SERVER_ADDR and SERVER_PORT empty",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8xm8-jx8h-fq66"
 },
 "GHSA-9239-v992-p74f|mobile-app|tar": {
 "affected": true,
@@ -120780,6 +124444,86 @@ null
 "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
 "url": "https://osv.dev/vulnerability/GHSA-9239-v992-p74f"
 },
+"GHSA-9275-h9m8-p6rh|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-9275-h9m8-p6rh",
+"key": "GHSA-9275-h9m8-p6rh|Coraza WAF",
+"published": "2026-12-16T15:23:58Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "HTTP middleware passes uninspected request trailers to the handler",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9275-h9m8-p6rh"
+},
+"GHSA-92h4-p5g8-m828|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-92h4-p5g8-m828",
+"key": "GHSA-92h4-p5g8-m828|Coraza WAF",
+"published": "2026-12-16T15:23:59Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "A backslash at the end of a quoted action value hides the actions after it",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-92h4-p5g8-m828"
+},
+"GHSA-94qx-v882-xgh3|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-94qx-v882-xgh3",
+"key": "GHSA-94qx-v882-xgh3|Coraza WAF",
+"published": "2026-12-16T15:24:00Z",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "OCSF audit log formatter dereferences missing match data",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-94qx-v882-xgh3"
+},
+"GHSA-9833-hx75-8r3x|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-9833-hx75-8r3x",
+"key": "GHSA-9833-hx75-8r3x|Coraza WAF",
+"published": "2026-12-16T15:24:00Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "HIGH",
+"source": "ghsa",
+"title": "Multipart part name is lower-cased once per part header, giving quadratic CPU cost",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9833-hx75-8r3x"
+},
 "GHSA-98v3-7xjr-fg83|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -120797,6 +124541,26 @@ null
 "source": "osv",
 "title": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
 "url": "https://osv.dev/vulnerability/GHSA-98v3-7xjr-fg83"
+},
+"GHSA-99wj-4rm8-hm5q|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-99wj-4rm8-hm5q",
+"key": "GHSA-99wj-4rm8-hm5q|Coraza WAF",
+"published": "2026-12-16T15:24:01Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Collection keys that are not valid UTF-8 fold to the same lowercase key",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-99wj-4rm8-hm5q"
 },
 "GHSA-9hmx-4f52-v64x|mobile-app|tar": {
 "affected": true,
@@ -120816,6 +124580,26 @@ null
 "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
 "url": "https://osv.dev/vulnerability/GHSA-9hmx-4f52-v64x"
 },
+"GHSA-9qv4-x33h-8gwq|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-9qv4-x33h-8gwq",
+"key": "GHSA-9qv4-x33h-8gwq|Coraza WAF",
+"published": "2026-12-16T15:24:00Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "A raw # in the request target hides the query string from rules",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9qv4-x33h-8gwq"
+},
 "GHSA-c6wh-w8c3-cv3g|mobile-app|glob": {
 "affected": true,
 "aliases": [
@@ -120834,6 +124618,26 @@ null
 "title": "Glob: Absolute `ignore` pattern silently bypassed when `root`/`cwd` path contains braces",
 "url": "https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g"
 },
+"GHSA-c7fr-6q72-h2xw|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-c7fr-6q72-h2xw",
+"key": "GHSA-c7fr-6q72-h2xw|Coraza WAF",
+"published": "2026-12-16T15:24:01Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@rx does not expand macros in its pattern",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-c7fr-6q72-h2xw"
+},
 "GHSA-c859-jr93-m5j4|mobile-app|minimatch": {
 "affected": true,
 "aliases": [
@@ -120849,6 +124653,166 @@ null
 "source": "osv",
 "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
 "url": "https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4"
+},
+"GHSA-cg23-cv27-838v|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-cg23-cv27-838v",
+"key": "GHSA-cg23-cv27-838v|Coraza WAF",
+"published": "2026-12-16T15:24:01Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "t:lowercase and t:uppercase rewrite non-ASCII and invalid UTF-8 bytes",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cg23-cv27-838v"
+},
+"GHSA-cg77-q7qh-7w58|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-cg77-q7qh-7w58",
+"key": "GHSA-cg77-q7qh-7w58|Coraza WAF",
+"published": "2026-12-16T15:24:02Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart boundary text inside a line is not flagged",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cg77-q7qh-7w58"
+},
+"GHSA-cj6x-9248-qp4j|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-cj6x-9248-qp4j",
+"key": "GHSA-cj6x-9248-qp4j|Coraza WAF",
+"published": "2026-12-16T15:24:02Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "XML body processor accepts undeclared entity references without a parse error",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cj6x-9248-qp4j"
+},
+"GHSA-crm5-pjpw-px82|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-crm5-pjpw-px82",
+"key": "GHSA-crm5-pjpw-px82|Coraza WAF",
+"published": "2026-12-16T15:24:03Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "t:removeComments does not remove a comment that starts right after another one",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-crm5-pjpw-px82"
+},
+"GHSA-f4pr-472q-gvj5|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-f4pr-472q-gvj5",
+"key": "GHSA-f4pr-472q-gvj5|Coraza WAF",
+"published": "2026-12-16T15:24:04Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart boundary parameter read differently by other parsers is not flagged",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f4pr-472q-gvj5"
+},
+"GHSA-f4rm-534x-hp48|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-f4rm-534x-hp48",
+"key": "GHSA-f4rm-534x-hp48|Coraza WAF",
+"published": "2026-12-16T15:24:04Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "utf8toUnicode replaces invalid and overlong UTF-8 bytes with U+FFFD",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f4rm-534x-hp48"
+},
+"GHSA-f668-j86x-788r|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.7.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-f668-j86x-788r",
+"key": "GHSA-f668-j86x-788r|Coraza WAF",
+"published": "2026-12-16T15:24:04Z",
+"ranges": [
+[
+">= 3.7.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@rx sends patterns with braced code-point escapes to the byte matcher",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f668-j86x-788r"
+},
+"GHSA-f765-73xr-67p8|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-f765-73xr-67p8",
+"key": "GHSA-f765-73xr-67p8|Coraza WAF",
+"published": "2026-12-16T15:24:04Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Rule parser drops a trailing blank from operator arguments",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f765-73xr-67p8"
 },
 "GHSA-f88m-g3jw-g9cj|flowiseai/flowise:3.1.3|sharp": {
 "affected": true,
@@ -120956,6 +124920,26 @@ null
 "title": "MCP TypeScript SDK: HTTP server transports and handlers did not limit request body size or JSON-RPC batch length",
 "url": "https://github.com/advisories/GHSA-f897-62hf-6gxq"
 },
+"GHSA-f93x-hc58-5f9r|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-f93x-hc58-5f9r",
+"key": "GHSA-f93x-hc58-5f9r|Coraza WAF",
+"published": "2026-12-16T15:24:05Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "REQUEST_URI keeps the scheme and host of an absolute-form request target",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f93x-hc58-5f9r"
+},
 "GHSA-ffhw-4r4q-5cwv|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -120973,6 +124957,26 @@ null
 "source": "osv",
 "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
 "url": "https://osv.dev/vulnerability/GHSA-ffhw-4r4q-5cwv"
+},
+"GHSA-g26p-w5j7-2g8j|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-g26p-w5j7-2g8j",
+"key": "GHSA-g26p-w5j7-2g8j|Coraza WAF",
+"published": "2026-12-16T15:24:05Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase build counts &ARGS and &ARGS_NAMES per source instead of in total",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g26p-w5j7-2g8j"
 },
 "GHSA-g2v6-rqmx-r4w6|flowiseai/flowise:3.1.3|@vue/server-renderer": {
 "affected": true,
@@ -121026,6 +125030,66 @@ null
 "title": "minimatch has potential denial of service via globparts amplification",
 "url": "https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249"
 },
+"GHSA-g553-2pgc-rw6v|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-g553-2pgc-rw6v",
+"key": "GHSA-g553-2pgc-rw6v|Coraza WAF",
+"published": "2026-12-16T15:24:06Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Opaque request target leaves REQUEST_FILENAME empty and sets no parse error",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g553-2pgc-rw6v"
+},
+"GHSA-g7hv-f99m-66cc|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-g7hv-f99m-66cc",
+"key": "GHSA-g7hv-f99m-66cc|Coraza WAF",
+"published": "2026-12-16T15:24:08Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "A solo allow also skips the rules of the logging phase",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g7hv-f99m-66cc"
+},
+"GHSA-gf8v-w523-3m8g|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-gf8v-w523-3m8g",
+"key": "GHSA-gf8v-w523-3m8g|Coraza WAF",
+"published": "2026-12-16T15:24:07Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "JSON body processor rescans nested values once per enclosing level",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gf8v-w523-3m8g"
+},
 "GHSA-ghv9-86vm-4v8m|mobile-app|cross-spawn": {
 "affected": true,
 "aliases": [
@@ -121043,6 +125107,46 @@ null
 "source": "osv",
 "title": "cross-spawn: Command injection on Windows when spawning batch files",
 "url": "https://osv.dev/vulnerability/GHSA-ghv9-86vm-4v8m"
+},
+"GHSA-gj8p-9j3j-m438|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-gj8p-9j3j-m438",
+"key": "GHSA-gj8p-9j3j-m438|Coraza WAF",
+"published": "2026-12-16T15:24:07Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@rx patterns with non-UTF-8 byte escapes are compiled without the dotall and multiline flags",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gj8p-9j3j-m438"
+},
+"GHSA-gvqj-wf68-gqjj|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-gvqj-wf68-gqjj",
+"key": "GHSA-gvqj-wf68-gqjj|Coraza WAF",
+"published": "2026-12-16T15:24:08Z",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart part with filename* is filed as a file while Go net/http reads it as a form field",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gvqj-wf68-gqjj"
 },
 "GHSA-gvrf-jx37-rjv5|mobile-app|tar": {
 "affected": true,
@@ -121079,6 +125183,106 @@ null
 "title": "Next.js HTTP request deserialization can lead to DoS when using insecure React Server Components",
 "url": "https://github.com/advisories/GHSA-h25m-26qc-wcjf"
 },
+"GHSA-h3h6-2x2h-533p|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-h3h6-2x2h-533p",
+"key": "GHSA-h3h6-2x2h-533p|Coraza WAF",
+"published": "2026-12-16T15:24:08Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "skip shifts to the next rule when a rule in its window was removed at run time",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h3h6-2x2h-533p"
+},
+"GHSA-h6jr-ffqg-x3gx|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-h6jr-ffqg-x3gx",
+"key": "GHSA-h6jr-ffqg-x3gx|Coraza WAF",
+"published": "2026-12-16T15:24:08Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "HIGH",
+"source": "ghsa",
+"title": "JSON body processor copies key paths with quadratic cost",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h6jr-ffqg-x3gx"
+},
+"GHSA-h7vp-j6r6-8762|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-h7vp-j6r6-8762",
+"key": "GHSA-h7vp-j6r6-8762|Coraza WAF",
+"published": "2026-12-16T15:24:09Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation reports the split ARGS halves as the matched variable name",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h7vp-j6r6-8762"
+},
+"GHSA-hc79-f2w8-647r|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-hc79-f2w8-647r",
+"key": "GHSA-hc79-f2w8-647r|Coraza WAF",
+"published": "2026-12-16T15:24:09Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "t:utf8toUnicode replaces invalid UTF-8 bytes with a substitute instead of keeping them",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hc79-f2w8-647r"
+},
+"GHSA-hc98-vpwq-5cjf|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-hc98-vpwq-5cjf",
+"key": "GHSA-hc98-vpwq-5cjf|Coraza WAF",
+"published": "2026-12-16T15:24:11Z",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation applies ARGS_NAMES exclusions to ARGS and the reverse",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hc98-vpwq-5cjf"
+},
 "GHSA-hqgx-p3r3-2cfg|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -121096,6 +125300,26 @@ null
 "source": "osv",
 "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
 "url": "https://osv.dev/vulnerability/GHSA-hqgx-p3r3-2cfg"
+},
+"GHSA-hr3f-35xh-wv3h|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-hr3f-35xh-wv3h",
+"key": "GHSA-hr3f-35xh-wv3h|Coraza WAF",
+"published": "2026-12-16T15:24:11Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "XML body processor removes leading line breaks from text values",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hr3f-35xh-wv3h"
 },
 "GHSA-hrxh-6v49-42gf|ghcr.io/docker-mailserver/docker-mailserver:latest|google.golang.org/grpc": {
 "affected": true,
@@ -121130,6 +125354,86 @@ null
 "source": "trivy",
 "title": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities",
 "url": "https://github.com/advisories/GHSA-hrxh-6v49-42gf"
+},
+"GHSA-hxv9-gx4h-hpw4|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-hxv9-gx4h-hpw4",
+"key": "GHSA-hxv9-gx4h-hpw4|Coraza WAF",
+"published": "2026-12-16T15:24:11Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "String operators expand a multi-token macro argument once per inspected value",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hxv9-gx4h-hpw4"
+},
+"GHSA-j2rx-6h9q-w52p|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-j2rx-6h9q-w52p",
+"key": "GHSA-j2rx-6h9q-w52p|Coraza WAF",
+"published": "2026-12-16T15:24:11Z",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "LOW",
+"source": "ghsa",
+"title": "http middleware copies the buffered response body again on every write after a failed copy",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j2rx-6h9q-w52p"
+},
+"GHSA-j6rf-42cg-5962|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-j6rf-42cg-5962",
+"key": "GHSA-j6rf-42cg-5962|Coraza WAF",
+"published": "2026-12-16T15:24:12Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Long multipart part-header line is not flagged",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j6rf-42cg-5962"
+},
+"GHSA-j7x2-x46f-qhcq|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-j7x2-x46f-qhcq",
+"key": "GHSA-j7x2-x46f-qhcq|Coraza WAF",
+"published": "2026-12-16T15:24:12Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "The @rx operator never sets the ninth capture group TX:9",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j7x2-x46f-qhcq"
 },
 "GHSA-j8rw-jp99-435v|mobile-app|node-forge": {
 "affected": true,
@@ -121185,6 +125489,46 @@ null
 "title": "Tiptap: Quadratic ReDoS in block and inline Markdown attribute parsing",
 "url": "https://github.com/advisories/GHSA-j95f-988m-3j2f"
 },
+"GHSA-jm7g-xc3j-9mh6|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-jm7g-xc3j-9mh6",
+"key": "GHSA-jm7g-xc3j-9mh6|Coraza WAF",
+"published": "2026-12-16T15:24:13Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Request header values keep leading and trailing white space",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jm7g-xc3j-9mh6"
+},
+"GHSA-jmf7-m387-vqrx|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-jmf7-m387-vqrx",
+"key": "GHSA-jmf7-m387-vqrx|Coraza WAF",
+"published": "2026-12-16T15:24:12Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "t:normalizePath drops the trailing slash after a final dot segment",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jmf7-m387-vqrx"
+},
 "GHSA-jmj2-9c5q-vw73|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -121202,6 +125546,66 @@ null
 "source": "osv",
 "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
 "url": "https://osv.dev/vulnerability/GHSA-jmj2-9c5q-vw73"
+},
+"GHSA-jpfr-2qr5-gw54|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-jpfr-2qr5-gw54",
+"key": "GHSA-jpfr-2qr5-gw54|Coraza WAF",
+"published": "2026-12-16T15:24:15Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation ignores targets added by SecRuleUpdateTargetById",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jpfr-2qr5-gw54"
+},
+"GHSA-jw4w-cm73-8xmp|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-jw4w-cm73-8xmp",
+"key": "GHSA-jw4w-cm73-8xmp|Coraza WAF",
+"published": "2026-12-16T15:24:15Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "multipart/mixed request bodies are not parsed as multipart",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jw4w-cm73-8xmp"
+},
+"GHSA-m45q-9cg6-r8j8|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-m45q-9cg6-r8j8",
+"key": "GHSA-m45q-9cg6-r8j8|Coraza WAF",
+"published": "2026-12-16T15:24:15Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Regex keys on ARGS with capitals never match, and upper-case escapes in other regex keys are inverted",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-m45q-9cg6-r8j8"
 },
 "GHSA-m5w8-4gq2-6f8x|flowiseai/flowise:3.1.3|vm2": {
 "affected": true,
@@ -121238,6 +125642,26 @@ null
 "source": "trivy",
 "title": "vm2: NodeVM `builtin: ['*']` exposes `os` and `dns` \u2014 process-wide observability reads AND writes that hijack the host (sibling class of GHSA-9g8x-92q2-p28f)",
 "url": "https://github.com/advisories/GHSA-m5w8-4gq2-6f8x"
+},
+"GHSA-m6g7-h3h5-f8m9|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-m6g7-h3h5-f8m9",
+"key": "GHSA-m6g7-h3h5-f8m9|Coraza WAF",
+"published": "2026-12-16T15:24:15Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Run-time target exclusions leak between concurrent transactions",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-m6g7-h3h5-f8m9"
 },
 "GHSA-m6qr-m48x-3xhh|mobile-app|cross-spawn": {
 "affected": true,
@@ -121364,6 +125788,46 @@ null
 "title": "Next Vulnerable to Denial of Service with Server Components",
 "url": "https://github.com/advisories/GHSA-mwv6-3258-q52c"
 },
+"GHSA-mx2h-372h-vvhr|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.3.1, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-mx2h-372h-vvhr",
+"key": "GHSA-mx2h-372h-vvhr|Coraza WAF",
+"published": "2026-12-16T15:24:15Z",
+"ranges": [
+[
+">= 3.3.1, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@restpath on REQUEST_FILENAME cuts a path parameter at an encoded question mark",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-mx2h-372h-vvhr"
+},
+"GHSA-p5vx-cfhh-3x39|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-p5vx-cfhh-3x39",
+"key": "GHSA-p5vx-cfhh-3x39|Coraza WAF",
+"published": "2026-12-16T15:24:15Z",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Syslog audit writer over TCP lets request content form a separate syslog message",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-p5vx-cfhh-3x39"
+},
 "GHSA-p96f-8xj2-g85p|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -121400,6 +125864,26 @@ null
 "title": "node-tar: Non-finite PAX size (Infinity) bypasses validation, causing extraction entry loss and an uncaught exception when re-packing",
 "url": "https://osv.dev/vulnerability/GHSA-ph3c-p786-j4rp"
 },
+"GHSA-pj62-v432-f9q3|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-pj62-v432-f9q3",
+"key": "GHSA-pj62-v432-f9q3|Coraza WAF",
+"published": "2026-12-16T15:24:16Z",
+"ranges": [
+[
+">= 3.2.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Macro keys are lower-cased under case_sensitive_args_keys and miss mixed-case arguments",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-pj62-v432-f9q3"
+},
 "GHSA-pxh4-856f-4h89|ghcr.io/open-webui/open-webui:main|PyJWT": {
 "affected": true,
 "aliases": [],
@@ -121416,6 +125900,26 @@ null
 "source": "trivy",
 "title": "PyJWT: HS256/384/512 verify accepts empty HMAC key via oct JWK (PyJWK/PyJWKClient) enabling token forgery",
 "url": "https://github.com/advisories/GHSA-pxh4-856f-4h89"
+},
+"GHSA-q2jg-g3f5-w2fg|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-q2jg-g3f5-w2fg",
+"key": "GHSA-q2jg-g3f5-w2fg|Coraza WAF",
+"published": "2026-12-16T15:24:16Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "t:removeWhitespace keeps a raw 0xA0 byte and rewrites it as U+FFFD",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-q2jg-g3f5-w2fg"
 },
 "GHSA-q4gf-8mx6-v5v3|yidadaa/chatgpt-next-web:latest|next": {
 "affected": true,
@@ -121486,6 +125990,126 @@ null
 "source": "trivy",
 "title": "kin-openapi: ValidationHandler.Load() Fail-Open Authentication Bypass via NoopAuthenticationFunc Default",
 "url": "https://github.com/advisories/GHSA-r277-6w6q-xmqw"
+},
+"GHSA-r64r-wccr-rx49|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-r64r-wccr-rx49",
+"key": "GHSA-r64r-wccr-rx49|Coraza WAF",
+"published": "2026-12-16T15:24:18Z",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multipart filename* parameter with a non-ASCII-compatible charset is not flagged",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r64r-wccr-rx49"
+},
+"GHSA-r67q-cf5h-r4j9|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-r67q-cf5h-r4j9",
+"key": "GHSA-r67q-cf5h-r4j9|Coraza WAF",
+"published": "2026-12-16T15:24:18Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "skipAfter stays active after the phase ends when its marker is not reached",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r67q-cf5h-r4j9"
+},
+"GHSA-r77c-m3hp-c874|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-r77c-m3hp-c874",
+"key": "GHSA-r77c-m3hp-c874|Coraza WAF",
+"published": "2026-12-16T15:24:19Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase chain deduplication ignores the key and drops matches",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r77c-m3hp-c874"
+},
+"GHSA-r8gj-8pmq-7c8v|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-r8gj-8pmq-7c8v",
+"key": "GHSA-r8gj-8pmq-7c8v|Coraza WAF",
+"published": "2026-12-16T15:24:18Z",
+"ranges": [
+[
+">= 3.8.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "normalizePathWin drops a leading blank and slash from the path",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r8gj-8pmq-7c8v"
+},
+"GHSA-r9cg-63p5-63x3|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-r9cg-63p5-63x3",
+"key": "GHSA-r9cg-63p5-63x3|Coraza WAF",
+"published": "2026-12-16T15:24:19Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "SecLang parser stops at a configuration line of 64 KiB or more without an error",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r9cg-63p5-63x3"
+},
+"GHSA-r9vm-gpmh-3366|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-r9vm-gpmh-3366",
+"key": "GHSA-r9vm-gpmh-3366|Coraza WAF",
+"published": "2026-12-16T15:24:19Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@restpath keeps only the last value when several targets fill the same ARGS_PATH name",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r9vm-gpmh-3366"
 },
 "GHSA-r9w8-h9r3-54w4|flowiseai/flowise:3.1.3|devalue": {
 "affected": true,
@@ -121717,6 +126341,46 @@ null
 "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
 "url": "https://osv.dev/vulnerability/GHSA-rgjp-p5j7-w36x"
 },
+"GHSA-rw83-ff5q-hfqg|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-rw83-ff5q-hfqg",
+"key": "GHSA-rw83-ff5q-hfqg|Coraza WAF",
+"published": "2026-12-16T15:24:20Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "WrapHandler can send the response body after a phase 3 deny in an implicit WriteHeader",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-rw83-ff5q-hfqg"
+},
+"GHSA-rxjg-vxh2-gw26|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-rxjg-vxh2-gw26",
+"key": "GHSA-rxjg-vxh2-gw26|Coraza WAF",
+"published": "2026-12-16T15:24:20Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "@restpath reads regular expression metacharacters in the template",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-rxjg-vxh2-gw26"
+},
 "GHSA-v53p-9fqp-m79j|flowiseai/flowise:3.1.3|nodemailer": {
 "affected": true,
 "aliases": [],
@@ -121840,6 +126504,86 @@ null
 "title": "vm2 has Memory Exhaustion DoS via bufferAllocLimit Bypass",
 "url": "https://github.com/advisories/GHSA-v836-6xw4-9cx3"
 },
+"GHSA-v873-m98r-x44r|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-v873-m98r-x44r",
+"key": "GHSA-v873-m98r-x44r|Coraza WAF",
+"published": "2026-12-16T15:24:22Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase evaluation reads ARGS_COMBINED_SIZE and ENV only in phase 1",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-v873-m98r-x44r"
+},
+"GHSA-v8r9-2qm7-5prq|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-v8r9-2qm7-5prq",
+"key": "GHSA-v8r9-2qm7-5prq|Coraza WAF",
+"published": "2026-12-16T15:24:22Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "skipAfter with a rule id target never resumes evaluation",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-v8r9-2qm7-5prq"
+},
+"GHSA-vxff-vvgh-c3c4|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-vxff-vvgh-c3c4",
+"key": "GHSA-vxff-vvgh-c3c4|Coraza WAF",
+"published": "2026-12-16T15:23:29Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "MATCHED_VAR_NAME has no colon for a collection element with an empty key",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-vxff-vvgh-c3c4"
+},
+"GHSA-w2wg-wch9-gm79|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-w2wg-wch9-gm79",
+"key": "GHSA-w2wg-wch9-gm79|Coraza WAF",
+"published": "2026-12-16T15:24:22Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "HIGH",
+"source": "ghsa",
+"title": "setenv with a request value leaks C-heap memory on every match",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-w2wg-wch9-gm79"
+},
 "GHSA-w3gc-668g-rf8f|mobile-app|cross-spawn": {
 "affected": true,
 "aliases": [
@@ -121875,6 +126619,26 @@ null
 "source": "osv",
 "title": "Forge: TLS client crash on an unsupported ServerHello compression method",
 "url": "https://osv.dev/vulnerability/GHSA-w4xr-hqv8-ch44"
+},
+"GHSA-w545-p4p4-58r5|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-w545-p4p4-58r5",
+"key": "GHSA-w545-p4p4-58r5|Coraza WAF",
+"published": "2026-12-16T15:24:22Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Multiphase double-evaluation check has unbounded cost for chained rules",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-w545-p4p4-58r5"
 },
 "GHSA-w5hq-g745-h8pq|mobile-app|uuid": {
 "affected": true,
@@ -121912,6 +126676,46 @@ null
 "source": "osv",
 "title": "Forge: RSA multi-prime private keys are read as two-prime keys, and signatures leak a factor of the modulus",
 "url": "https://osv.dev/vulnerability/GHSA-w73w-hhm4-q25p"
+},
+"GHSA-wfgm-rqhm-7g2r|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-wfgm-rqhm-7g2r",
+"key": "GHSA-wfgm-rqhm-7g2r|Coraza WAF",
+"published": "2026-12-16T15:24:22Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Argument names that PHP folds to another name are not matched by named ARGS selectors",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wfgm-rqhm-7g2r"
+},
+"GHSA-wfr5-mhjf-78rv|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-wfr5-mhjf-78rv",
+"key": "GHSA-wfr5-mhjf-78rv|Coraza WAF",
+"published": "2026-12-16T15:24:22Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "MatchedRule.ErrorLog writes the rule message without escaping",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wfr5-mhjf-78rv"
 },
 "GHSA-wmr3-vx6j-2mwx|Fail2ban": {
 "affected": null,
@@ -122021,6 +126825,46 @@ null
 "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889",
 "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w"
 },
+"GHSA-wqrv-943h-j5c6|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-wqrv-943h-j5c6",
+"key": "GHSA-wqrv-943h-j5c6|Coraza WAF",
+"published": "2026-12-16T15:24:23Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "FULL_REQUEST_LENGTH is always 0, so size rules on it never match",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wqrv-943h-j5c6"
+},
+"GHSA-wxqm-h544-5x9f|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-wxqm-h544-5x9f",
+"key": "GHSA-wxqm-h544-5x9f|Coraza WAF",
+"published": "2026-12-16T15:24:24Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Line continuation before a blank line or end of input drops a directive",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wxqm-h544-5x9f"
+},
 "GHSA-x5rw-q4pp-hg5g|flowiseai/flowise:3.1.3|devalue": {
 "affected": true,
 "aliases": [],
@@ -122057,6 +126901,26 @@ null
 "title": "devalue: stringifyAsync can cause an unhandled rejection despite a caught returned promise",
 "url": "https://github.com/advisories/GHSA-x5rw-q4pp-hg5g"
 },
+"GHSA-x956-5g5f-3c6r|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-x956-5g5f-3c6r",
+"key": "GHSA-x956-5g5f-3c6r|Coraza WAF",
+"published": "2026-12-16T15:24:26Z",
+"ranges": [
+[
+">= 3.4.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "XML body that ends before its root element closes is accepted without REQBODY_ERROR",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-x956-5g5f-3c6r"
+},
 "GHSA-xm6h-2993-3ch9|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -122074,6 +126938,26 @@ null
 "source": "osv",
 "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth \u2014 uncatchable OOM process kill",
 "url": "https://osv.dev/vulnerability/GHSA-xm6h-2993-3ch9"
+},
+"GHSA-xr5r-w5hm-xvh5|Coraza WAF": {
+"affected": null,
+"aliases": [],
+"component": "Coraza WAF",
+"detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
+"first_seen": "2026-12-16T16:00:38+00:00",
+"id": "GHSA-xr5r-w5hm-xvh5",
+"key": "GHSA-xr5r-w5hm-xvh5|Coraza WAF",
+"published": "2026-12-16T15:24:25Z",
+"ranges": [
+[
+">= 3.0.0, <= 3.8.1",
+"3.8.2"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "XML encoding declaration with spaces around '=' is not detected",
+"url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-xr5r-w5hm-xvh5"
 },
 "GO-2025-3884|openadmin": {
 "affected": true,
