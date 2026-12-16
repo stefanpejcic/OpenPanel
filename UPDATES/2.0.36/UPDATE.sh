@@ -260,3 +260,23 @@ if shipped_cert 0deff9b8f96e40e9ad65c992a4fc02629fe81b522473da7bbf3432658b19a3d1
     fi
     rm -rf "$tmp"
 fi
+
+# bind: the trusted list had 172.0.0.0/8, which is mostly public addresses, so strangers there could use the server as an open resolver
+# 172.16.0.0/12 is the private part, the reload doesn't interrupt dns
+BIND_CONF="${BIND_CONF:-/etc/bind/named.conf.options}"
+if [ -f "$BIND_CONF" ] && grep -qE '^[[:space:]]*172\.0\.0\.0/8;' "$BIND_CONF"; then
+    cp -p "$BIND_CONF" "$BIND_CONF.bak-2.0.36"
+    tmp=$(mktemp)
+    sed -E 's#^([[:space:]]*)172\.0\.0\.0/8;#\1172.16.0.0/12;#' "$BIND_CONF" > "$tmp"
+    [ -s "$tmp" ] && cat "$tmp" > "$BIND_CONF"
+    rm -f "$tmp"
+    if [ "$(podman inspect openpanel_dns --format '{{.State.Running}}' 2>/dev/null)" != true ]; then
+        echo "DNS: recursion is now limited to private networks in $BIND_CONF."
+    elif podman exec openpanel_dns named-checkconf </dev/null >/dev/null 2>&1; then
+        podman exec openpanel_dns rndc reload </dev/null >/dev/null 2>&1
+        echo "DNS: recursion is now limited to private networks, 172.0.0.0/8 included public addresses (previous copy in $BIND_CONF.bak-2.0.36)."
+    else
+        cat "$BIND_CONF.bak-2.0.36" > "$BIND_CONF"
+        echo "DNS: named did not accept the new $BIND_CONF, it is back as it was."
+    fi
+fi

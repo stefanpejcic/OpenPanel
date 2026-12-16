@@ -398,12 +398,26 @@ func setComposePerconaConfig(userContext string, percona bool) error {
 		svc["image"] = perconaImage
 		svc["user"] = "root"
 		svc["command"] = []string{"--user=root", "--socket=/var/run/mysqld/mysqld.sock", "--pid-file=/var/run/mysqld/mysqld.pid"}
+		addPerconaConfMount(svc)
 	} else {
 		svc["image"] = "mysql:${MYSQL_VERSION:-latest}"
 		delete(svc, "user")
 		delete(svc, "command")
 	}
 	return SaveCompose(userContext, composeData)
+}
+
+const perconaConfMount = "./custom.cnf:/etc/my.cnf.d/custom.cnf"
+
+// addPerconaConfMount gives percona the account's custom.cnf, its image reads only /etc/my.cnf.d and not /etc/mysql/conf.d like mysql and mariadb
+func addPerconaConfMount(svc map[string]any) {
+	volumes, _ := svc["volumes"].([]any)
+	for _, v := range volumes {
+		if m, _ := v.(string); strings.Contains(m, ":/etc/my.cnf.d/custom.cnf") {
+			return
+		}
+	}
+	svc["volumes"] = append(volumes, perconaConfMount)
 }
 
 // databaseFlavor is mysql, mariadb or percona, Percona keeps MYSQL_TYPE=mysql and is only visible in the mysql service's image
