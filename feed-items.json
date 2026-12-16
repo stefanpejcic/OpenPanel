@@ -1,5 +1,22 @@
 [
 {
+"key": "GHSA-rfgr-cjwv-66j6|mobile-app|semver",
+"id": "GHSA-rfgr-cjwv-66j6",
+"aliases": [
+"CVE-2026-137201"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing",
+"severity": "MEDIUM",
+"affected": true,
+"detail": "semver 6.3.1, fixed in 5.7.3, 6.3.2, 7.8.6",
+"url": "https://osv.dev/vulnerability/GHSA-rfgr-cjwv-66j6",
+"published": "2026-12-15T21:16:58Z",
+"first_seen": "2026-12-16T01:18:45+00:00",
+"status": "open"
+},
+{
 "key": "CVE-2026-132092|ghcr.io/paperless-ngx/paperless-ngx:latest|Django",
 "id": "CVE-2026-132092",
 "component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
@@ -5613,24 +5630,6 @@
 "detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
 "url": "https://avd.aquasec.com/nvd/cve-2021-35942",
 "published": "2021-07-22T18:15:23.287Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2022-23218|openpanel/php-fpm:7.1|libc6",
-"id": "CVE-2022-23218",
-"component": "openpanel/php-fpm:7.1",
-"source": "trivy",
-"title": "glibc: Stack-based buffer overflow in svcunix_create via long pathnames",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libc6",
-"installed": "2.28-10",
-"fixed": "2.28-10+deb10u2",
-"detail": "libc6 2.28-10, fixed in 2.28-10+deb10u2",
-"url": "https://avd.aquasec.com/nvd/cve-2022-23218",
-"published": "2022-01-14T07:15:08.8Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"
