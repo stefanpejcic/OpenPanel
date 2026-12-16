@@ -126,3 +126,19 @@ func TestOurRules(t *testing.T) {
 		t.Errorf("eval row: %+v", rules[2])
 	}
 }
+
+func TestRuleFunctions(t *testing.T) {
+	text := `# sp.disable_function.function("commented").drop();
+sp.disable_function.function("system").filename_r("/uploads/").drop();
+sp.disable_function.function("system").param("command").value("x").drop();
+sp.disable_function.function("PDO::query").drop(); sp.disable_function.function("main>base64_decode").drop();
+sp.disable_function.function("include").filename_r("/uploads/").drop();
+sp.eval_blacklist.list("system,exec");`
+	names, regex := ruleFunctions(text)
+	if regex || strings.Join(names, ",") != "system,PDO::query,base64_decode" {
+		t.Fatalf("got %v %v", names, regex)
+	}
+	if _, regex := ruleFunctions(`sp.disable_function.function_r("^(a|b)$").drop();`); !regex {
+		t.Fatal("function_r not found")
+	}
+}

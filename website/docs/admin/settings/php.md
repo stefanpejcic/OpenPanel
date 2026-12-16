@@ -62,7 +62,7 @@ To revert to the original PHP.INI settings, click **Restore default**, then clic
 
 Users turn on [Snuffleupagus](/docs/panel/php/snuffleupagus/) for their PHP versions when the [PHP Snuffleupagus module](/docs/admin/settings/modules/#php-snuffleupagus) is enabled. This section shows the rules it uses and lets you add rules for the whole server.
 
-**Server rules** are your own rules, in the [Snuffleupagus syntax](https://snuffleupagus.readthedocs.io/config.html). Click **Check and save**: the rules are checked by PHP before they're saved, and a mistake is shown with its file and line instead of being saved. After saving, PHP is reloaded for every account that uses Snuffleupagus in Block mode. To remove all of them, empty the field and save.
+**Server rules** are your own rules, in the [Snuffleupagus syntax](https://snuffleupagus.readthedocs.io/config.html). Click **Check and save**: the rules are checked by every PHP version the server has an image for, loaded the way php-fpm loads them, and a mistake or a rule that crashes PHP is shown instead of being saved. After saving, PHP is reloaded for every account that uses Snuffleupagus in Block mode. To remove all of them, empty the field and save.
 
 Your rules load before the users' rules and before the OpenPanel rules, and the first rule that matches a call wins:
 
@@ -74,7 +74,7 @@ sp.disable_function.function("phpinfo").drop().alias("phpinfo() is disabled on t
 sp.disable_function.function("curl_init").allow();
 ```
 
-- Name functions with `.function("name")`, not `.function_r("regex")`: a regular expression on the function name makes Snuffleupagus check every PHP function call, which made WordPress about twice as slow in our tests.
+- Name functions with `.function("name")`, not `.function_r("regex")`: a regular expression on the function name makes Snuffleupagus check every PHP function call, which made WordPress about twice as slow in our tests. Rules on class methods, on functions of the sites' own code, or on functions a PHP version doesn't have do the same. Such rules are saved, and a warning names them.
 - A `.drop()` here can't be allowed away by users. Users see your rules on their page with the *From your hosting provider* tag.
 - Server rules apply only to accounts in **Block** mode. Log only must not block anything, so it doesn't load them.
 - They're saved in `/etc/openpanel/php/snuffleupagus/rules.d/50-server.rules`. Any other `*.rules` file in that folder is loaded too, and `opencli update` keeps them.

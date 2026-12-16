@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"regexp"
 	"sort"
 	"strconv"
@@ -272,10 +273,10 @@ var (
 	errValidated = errors.New("turn Snuffleupagus on and start PHP first, the rules are checked by the PHP version that runs them")
 )
 
-// SaveUserRules checks the rules with the version's own PHP and only then puts them in place and reloads php-fpm, a broken file never reaches the running config
-func SaveUserRules(ctx context.Context, userContext, version, content string) error {
+// SaveUserRules checks the rules with the version's own PHP and only then puts them in place and reloads php-fpm, a broken file never reaches the running config; slow lists the rules that make Snuffleupagus check every function call
+func SaveUserRules(ctx context.Context, userContext, version, content string) (slow []string, err error) {
 	if len(content) > maxRulesSize {
-		return fmt.Errorf("the rules are too long, %d KB at most", maxRulesSize>>10)
+		return nil, fmt.Errorf("the rules are too long, %d KB at most", maxRulesSize>>10)
 	}
 	content = strings.ReplaceAll(content, "\r\n", "\n")
 	if !strings.HasSuffix(content, "\n") {
@@ -283,32 +284,77 @@ func SaveUserRules(ctx context.Context, userContext, version, content string) er
 	}
 	st := GetState(ctx, userContext, version)
 	if !st.Enabled || !st.Running || !st.Loaded {
-		return errValidated
+		return nil, errValidated
 	}
 
 	dir := RulesDir(userContext, version)
 	check := dir + "/" + checkRulesFile
 	if err := tenantfs.WriteFile(check, []byte(content), 0o644); err != nil {
-		return errors.New("could not write the rules file")
+		return nil, errors.New("could not write the rules file")
 	}
 	defer tenantfs.Remove(check)
 
-	// no ini and no allow_broken_configuration, so any mistake is fatal and printed
-	out := execOut(ctx, userContext, version, "php", "-n",
-		"-d", "extension="+soInContainer,
-		"-d", "sp.configuration_file="+rulesInContainer+"/"+checkRulesFile,
-		"-r", `echo "RULES_OK";`)
+	// the container's own conf.d like php-fpm, without it ionCube isn't loaded and a .ret() rule that crashes php-fpm 8.5 passes; allow_broken off so a mistake is fatal and printed
+	names, regex := ruleFunctions(content)
+	out, code := execOutCode(ctx, userContext, version, append([]string{"php",
+		"-d", "sp.allow_broken_configuration=0",
+		"-d", "sp.configuration_file=" + rulesInContainer + "/" + checkRulesFile,
+		"-r", `echo "RULES_OK\n"; foreach (array_slice($argv, 1) as $f) if ($f !== strtolower($f) || !function_exists($f)) echo "SP_SLOW:$f\n";`, "--"}, names...)...)
+	if code >= 128 {
+		return nil, &RulesError{Msg: "PHP crashed while loading these rules, saving them would stop PHP for your sites"}
+	}
 	if !strings.Contains(out, "RULES_OK") {
-		return &RulesError{Msg: rulesErrorMessage(out)}
+		return nil, &RulesError{Msg: rulesErrorMessage(out)}
+	}
+	if regex {
+		slow = append(slow, "function_r()")
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if n, ok := strings.CutPrefix(strings.TrimSpace(l), "SP_SLOW:"); ok {
+			slow = append(slow, n)
+		}
 	}
 
 	// rename over it, the folder is what's mounted so the container sees the new file
 	if err := tenantfs.Rename(check, dir+"/"+userRulesFile); err != nil {
-		return errors.New("could not save the rules file")
+		return nil, errors.New("could not save the rules file")
 	}
 	giveToUser(userContext, dir+"/"+userRulesFile)
 	reloadFPM(ctx, userContext, version)
-	return nil
+	return slow, nil
+}
+
+var (
+	ruleFunctionRE  = regexp.MustCompile(`\.function\("((?:[^"\\]|\\.)*)"\)`)
+	ruleFunctionRRE = regexp.MustCompile(`\.function_r\(`)
+)
+
+// ruleFunctions is the name each .function() rule hooks (the last one of an a>b chain), Snuffleupagus checks every call when one of them isn't a built-in function it can find by that exact name; include, require and echo are hooked another way
+func ruleFunctions(text string) (names []string, regex bool) {
+	seen := map[string]bool{}
+	for _, l := range strings.Split(text, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(l), "#") {
+			continue
+		}
+		if ruleFunctionRRE.MatchString(l) {
+			regex = true
+		}
+		for _, m := range ruleFunctionRE.FindAllStringSubmatch(l, -1) {
+			n := m[1]
+			if i := strings.LastIndex(n, ">"); i >= 0 {
+				n = n[i+1:]
+			}
+			switch n {
+			case "", "include", "include_once", "require", "require_once", "echo":
+				continue
+			}
+			if !seen[n] {
+				seen[n] = true
+				names = append(names, n)
+			}
+		}
+	}
+	return names, regex
 }
 
 // RulesError is a mistake in the user's rules, Msg is Snuffleupagus' own words with our temp path swapped for "line"
@@ -340,14 +386,14 @@ func AllowRule(function, file string) (string, error) {
 var functionNameRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_\\:]*$`)
 
 // AllowFile adds an allow rule for a hit to user.rules, through the same check as a manual edit
-func AllowFile(ctx context.Context, userContext, version, function, file string) error {
+func AllowFile(ctx context.Context, userContext, version, function, file string) ([]string, error) {
 	rule, err := AllowRule(function, file)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	current := UserRules(userContext, version)
 	if strings.Contains(current, rule) {
-		return nil
+		return nil, nil
 	}
 	if !strings.HasSuffix(current, "\n") {
 		current += "\n"
@@ -369,6 +415,20 @@ func execOut(ctx context.Context, userContext, version string, args ...string) s
 	argv := podmanmanager.PodmanArgv(userContext, append([]string{"exec", service(version)}, args...)...)
 	out, _ := podmanmanager.Command(cctx, userContext, argv).CombinedOutput()
 	return string(out)
+}
+
+// execOutCode is execOut with the exit code, 139 when PHP segfaults
+func execOutCode(ctx context.Context, userContext, version string, args ...string) (string, int) {
+	cctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	argv := podmanmanager.PodmanArgv(userContext, append([]string{"exec", service(version)}, args...)...)
+	out, err := podmanmanager.Command(cctx, userContext, argv).CombinedOutput()
+	code := 0
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		code = ee.ExitCode()
+	}
+	return string(out), code
 }
 
 func execRun(ctx context.Context, userContext, version string, args ...string) error {

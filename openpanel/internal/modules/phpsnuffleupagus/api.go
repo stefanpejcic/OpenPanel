@@ -116,7 +116,11 @@ func apiChange(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = logger.RecordUserAction(a.Config, username, m.english(), reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]any{"success": true, "message": m.english(), "state": GetState(ctx, userContext, version)})
+	resp := map[string]any{"success": true, "message": m.english(), "state": GetState(ctx, userContext, version)}
+	if m.warn != nil {
+		resp["warning"] = m.warn.english()
+	}
+	web.WriteJSON(w, http.StatusOK, resp)
 }
 
 func nonNil(h []Hit) []Hit {

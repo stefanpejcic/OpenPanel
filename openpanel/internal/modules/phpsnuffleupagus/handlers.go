@@ -154,6 +154,9 @@ func handleVersion(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		default:
 			_ = logger.RecordUserAction(a.Config, username, msg.english(), reqip.ClientIP(r))
 			web.Flash(a, w, r, "success", web.Tr(a, r, msg.text, msg.kv...))
+			if msg.warn != nil {
+				web.Flash(a, w, r, "warning", web.Tr(a, r, msg.warn.text, msg.warn.kv...))
+			}
 		}
 		http.Redirect(w, r, back, http.StatusFound)
 		return
@@ -180,9 +183,10 @@ func handleVersion(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 type message struct {
 	text string
 	kv   []any
+	warn *message
 }
 
-func msg(text string, kv ...any) message { return message{text, kv} }
+func msg(text string, kv ...any) message { return message{text: text, kv: kv} }
 
 // english fills the placeholders without translating, for the activity log
 func (m message) english() string {
@@ -191,6 +195,15 @@ func (m message) english() string {
 		s = strings.ReplaceAll(s, "%("+fmt.Sprint(m.kv[i])+")s", fmt.Sprint(m.kv[i+1]))
 	}
 	return s
+}
+
+// withSlowWarning adds a warning for rules that make Snuffleupagus check every function call, they're saved anyway since virtual patching a plugin needs them for a while
+func withSlowWarning(m message, slow []string) message {
+	if len(slow) > 0 {
+		w := msg("Because of these rules Snuffleupagus checks every PHP function call, which made WordPress about 2x slower in our tests: %(rules)s. Keep them only while you need them.", "rules", strings.Join(slow, ", "))
+		m.warn = &w
+	}
+	return m
 }
 
 // apply runs one form action
@@ -215,16 +228,18 @@ func apply(r *http.Request, userContext, version string) (message, error) {
 		}
 		return msg("Snuffleupagus turned off for PHP %(version)s.", "version", version), nil
 	case "rules":
-		if err := SaveUserRules(ctx, userContext, version, r.Form.Get("rules")); err != nil {
+		slow, err := SaveUserRules(ctx, userContext, version, r.Form.Get("rules"))
+		if err != nil {
 			return message{}, err
 		}
-		return msg("Snuffleupagus rules for PHP %(version)s saved and applied.", "version", version), nil
+		return withSlowWarning(msg("Snuffleupagus rules for PHP %(version)s saved and applied.", "version", version), slow), nil
 	case "allow":
 		fn, file := r.Form.Get("function"), r.Form.Get("file")
-		if err := AllowFile(ctx, userContext, version, fn, file); err != nil {
+		slow, err := AllowFile(ctx, userContext, version, fn, file)
+		if err != nil {
 			return message{}, err
 		}
-		return msg("%(file)s is now allowed to call %(function)s() on PHP %(version)s.", "file", file, "function", fn, "version", version), nil
+		return withSlowWarning(msg("%(file)s is now allowed to call %(function)s() on PHP %(version)s.", "file", file, "function", fn, "version", version), slow), nil
 	}
 	return message{}, errors.New("unknown action")
 }

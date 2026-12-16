@@ -59,7 +59,9 @@ If a caught call is something your site really needs, click **Allow this file** 
 
 ## Your own rules
 
-Under **Your own rules** you can add rules in the [Snuffleupagus syntax](https://snuffleupagus.readthedocs.io/config.html) and click **Check and save**. PHP checks the rules before they're saved. If there is a mistake, the rules aren't saved and the error is shown with its line, for example *Unexpected keyword 'nonsense' in line 1*. The editor is available when Snuffleupagus is on and the PHP version is running.
+Under **Your own rules** you can add rules in the [Snuffleupagus syntax](https://snuffleupagus.readthedocs.io/config.html) and click **Check and save**. PHP checks the rules before they're saved. If there is a mistake, the rules aren't saved and the error is shown with its line, for example *Unexpected keyword 'nonsense' in line 1*. Rules that would crash PHP aren't saved either (on PHP 8.5 a `.ret()` rule does that). The editor is available when Snuffleupagus is on and the PHP version is running.
+
+Rules that make Snuffleupagus check every PHP function call (see [Performance](#performance)) are saved, and a warning names them.
 
 Your rules load before the OpenPanel rules, and the first rule that matches a call wins. So `.allow()` turns one of our rules off for a file or a function, and `.drop()` adds a rule of your own:
 
@@ -100,4 +102,4 @@ The same is available over the [OpenPanel API](/docs/panel/api/):
 
 - `GET /api/php/snuffleupagus`: every PHP version with its state, and the caught calls
 - `GET /api/php/<version>/snuffleupagus`: one PHP version with its state, rules and caught calls
-- `POST /api/php/<version>/snuffleupagus`: `{"action": "mode", "mode": "simulation"}` for Log only, `"enforce"` for Block, `{"action": "disable"}`, `{"action": "rules", "rules": "..."}` or `{"action": "allow", "function": "shell_exec", "file": "/var/www/html/..."}`. Rules with a mistake return `422` with the error.
+- `POST /api/php/<version>/snuffleupagus`: `{"action": "mode", "mode": "simulation"}` for Log only, `"enforce"` for Block, `{"action": "disable"}`, `{"action": "rules", "rules": "..."}` or `{"action": "allow", "function": "shell_exec", "file": "/var/www/html/..."}`. Rules with a mistake return `422` with the error. When saved rules make Snuffleupagus check every function call, the response has a `warning` that names them.
