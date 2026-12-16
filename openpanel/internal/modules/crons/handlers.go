@@ -214,9 +214,10 @@ func writeCronFile(path, content string, truncate bool) error {
 	return err
 }
 
-// stopIdleCron stops the cron container when there's no enabled job, ofelia exits on an empty schedule and the restart policy would keep bringing it back
+// stopIdleCron removes the cron container when there's no enabled job, ofelia exits on an empty schedule and the restart policy would keep bringing it back
 func stopIdleCron(ctx context.Context, userContext string) {
-	if docker.IsServiceRunning(ctx, userContext, "cron") {
+	// down removes the container, so only a missing one is already idle, a just started or crash looping one isn't "running"
+	if docker.GetContainerStatus(ctx, userContext, "cron").State != "not_found" {
 		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
 	}
 }
@@ -351,7 +352,7 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if hasCronJobs(strings.Split(crontabContent, "\n")) {
 		restartOrActivateCron(ctx, userContext)
 	} else {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
+		stopIdleCron(ctx, userContext)
 	}
 
 	web.FlashRedirect(a, w, r, "success", "Crons file saved successfully!", "/cronjobs/editor")
@@ -483,7 +484,7 @@ func handleDeleteCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if hasCronJobs(newLines) {
 		restartOrActivateCron(ctx, userContext)
 	} else {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
+		stopIdleCron(ctx, userContext)
 	}
 
 	web.FlashRedirect(a, w, r, "success", "Cron job was successfully deleted.", "/cronjobs")

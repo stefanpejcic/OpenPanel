@@ -181,7 +181,7 @@ func apiCronsRawPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if hasCronJobs(strings.Split(content, "\n")) {
 		restartOrActivateCron(ctx, userContext)
 	} else {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
+		stopIdleCron(ctx, userContext)
 	}
 
 	writeAPICronsJSON(w, http.StatusOK, map[string]string{"message": "Cron file saved"})
@@ -404,9 +404,13 @@ func apiCronsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPICronsJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error deleting cron job: " + readErr.Error()})
 		return
 	}
-	newContent, _ := rewriteCronJob(string(content), func(j *CronJob) (bool, bool) {
+	newContent, found := rewriteCronJob(string(content), func(j *CronJob) (bool, bool) {
 		return sameCronJob(*j, comment, schedule, container, command), false
 	})
+	if !found {
+		writeAPICronsJSON(w, http.StatusNotFound, map[string]string{"error": "Cron job not found"})
+		return
+	}
 	newLines := strings.Split(newContent, "\n")
 
 	if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
@@ -418,7 +422,7 @@ func apiCronsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if hasCronJobs(newLines) {
 		restartOrActivateCron(ctx, userContext)
 	} else {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
+		stopIdleCron(ctx, userContext)
 	}
 
 	writeAPICronsJSON(w, http.StatusOK, map[string]string{"message": "Cron job \"" + comment + "\" deleted"})
