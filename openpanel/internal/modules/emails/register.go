@@ -19,6 +19,7 @@ func RegisterAccounts(mux *http.ServeMux, a *appctx.App) {
 
 	mux.Handle("GET /emails/new", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailsNew(a, w, r) }))
 	mux.Handle("POST /emails/new", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailsNew(a, w, r) }))
+	mux.Handle("GET /emails/mx-check", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailsMXCheck(a, w, r) }))
 
 	mux.Handle("GET /emails", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmails(a, w, r) }))
 	mux.Handle("POST /emails", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmails(a, w, r) }))

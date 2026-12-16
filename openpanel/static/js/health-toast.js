@@ -11,6 +11,7 @@ has expired.
   ], 24); // ttlHours: how long before this same issue can be shown again if still unresolved
 
 issue.id is optional - if omitted, a hash of the message is used.
+issue.permanent keeps the toast until it's closed, for messages too long to read in 5s.
 */
 
 const HEALTH_TOAST_STORAGE_KEY = 'healthToastSeen';
@@ -46,7 +47,7 @@ function reportHealthIssues(pageKey, issues, ttlHours = 24) {
         const lastShown = pageSeen[id];
         if (!lastShown || (now - lastShown) >= ttlMs) {
             const type = issue.severity === 'error' ? 'error' : (issue.severity === 'info' ? 'info' : 'warning');
-            showToast(issue.message, type, false, issue.link ? (issue.link_label ? { label: issue.link_label, href: issue.link } : issue.link) : false);
+            showToast(issue.message, type, !!issue.permanent, issue.link ? (issue.link_label ? { label: issue.link_label, href: issue.link } : issue.link) : false);
             pageSeen[id] = now;
         }
     });

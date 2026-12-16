@@ -136,6 +136,21 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 {{end}}
 
+{{if .Rows}}
+<script>
+// own page key, reportHealthIssues forgets ids of the same key that a call doesn't pass
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof reportHealthIssues !== 'function') return;
+    fetch('/emails/mx-check', {headers: {'Accept': 'application/json'}})
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+            if (data && data.issues && data.issues.length) reportHealthIssues('emails-mx', data.issues, 168);
+        })
+        .catch(function () {});
+});
+</script>
+{{end}}
+
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         document.querySelectorAll('.webmail-link').forEach(function(link) {

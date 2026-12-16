@@ -49,6 +49,14 @@ Clicking **Manage** for an account opens the **Edit email account** screen where
 
 Click **Update email settings** to save the changes.
 
+### Incoming mail on another server
+
+When a domain has email accounts here but its MX records point to another mail server, or it has no MX record, the Email Accounts page shows a message with the current MX records. Mail sent to the domain is delivered there, not to the accounts on this server.
+
+That is normal if you use another email service, for example when this server only sends mail from a `no-reply@` address. Leave the MX records as they are in that case. Change them to `mail.<your-domain>` only if you want to receive mail on this server; the message also says when `mail.<your-domain>` needs an A record pointing to the server, without a proxy.
+
+The message shows once a week per domain, and again right away when the MX records change.
+
 ![Edit Email account page with storage quota, incoming and outgoing mail toggles and a password field](/img/openpanel-screenshots/emails/edit-form.png#gh-light-mode-only)
 ![Edit Email account page with storage quota, incoming and outgoing mail toggles and a password field](/img/openpanel-screenshots/emails/edit-form_dark.png#gh-dark-mode-only)
 
