@@ -115,7 +115,7 @@ func BuildWPCLIBaseCommand(userContext, phpContainer string) []string {
 	)
 }
 
-// BuildComposeUpDownCommand returns the `podman-compose up -d`/`down` argv and working directory for a container (ok is false for an unrecognized action) - "up" always passes --no-deps since callers already start real dependencies themselves, and the vendored podman-compose crashes with a KeyError resolving a `${VAR:-default}` depends_on entry otherwise, which looks like activate silently failed
+// BuildComposeUpDownCommand returns the `podman-compose up -d`/`stop` argv and working directory for a container (ok is false for an unrecognized action) - "up" always passes --no-deps since callers already start real dependencies themselves, and the vendored podman-compose crashes with a KeyError resolving a `${VAR:-default}` depends_on entry otherwise, which looks like activate silently failed
 func BuildComposeUpDownCommand(userContext, containerName, action string) (argv []string, dir string, ok bool) {
 	dir = "/home/" + userContext
 	if !ValidName(containerName) {
@@ -125,7 +125,8 @@ func BuildComposeUpDownCommand(userContext, containerName, action string) (argv 
 	case "activate":
 		return PodmanComposeArgv("up", "-d", "--no-deps", containerName), dir, true
 	case "deactivate":
-		return PodmanComposeArgv("down", containerName), dir, true
+		// not down, it also takes whatever the service depends on (varnish -> webserver -> php-fpm)
+		return PodmanComposeArgv("stop", containerName), dir, true
 	default:
 		return nil, dir, false
 	}

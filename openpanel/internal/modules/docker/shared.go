@@ -13,13 +13,13 @@ import (
 // ComposeContainer is a small start/stop/status/restart helper other modules use directly on the shared services (redis, memcached, mysql, postgres, phpmyadmin, valkey) rather than through the docker-compose.yml edit/save flow the rest of this package uses, exported here since internal/app can't import this package - "restart" is fire-and-forget, so this reports whether it launched, not whether it finished.
 func ComposeContainer(ctx context.Context, userContext, name, action string) bool {
 	switch action {
-	case "start", "stop", "restart":
+	case "stop":
+		return StartOrStopContainer(ctx, userContext, name, "deactivate", "").Success
+	case "start", "restart":
 		var sub []string
 		switch action {
 		case "start":
 			sub = []string{"up", "-d"}
-		case "stop":
-			sub = []string{"down"}
 		case "restart":
 			sub = []string{"restart"}
 		}
@@ -31,12 +31,19 @@ func ComposeContainer(ctx context.Context, userContext, name, action string) boo
 			if err := cmd.Start(); err != nil {
 				return false
 			}
-			go func() { _ = cmd.Wait() }() // reap, avoid a zombie process
+			go func() {
+				_ = cmd.Wait() // reap, avoid a zombie process
+				syncVarnish(context.Background(), userContext, name)
+			}()
 			return true
 		}
 
 		cmd := podmanmanager.Command(ctx, userContext, argv)
-		return cmd.Run() == nil
+		if cmd.Run() != nil {
+			return false
+		}
+		syncVarnish(ctx, userContext, name)
+		return true
 	case "status":
 		return IsServiceRunning(ctx, userContext, name)
 	default:

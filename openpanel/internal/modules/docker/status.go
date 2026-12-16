@@ -95,6 +95,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 			_ = cmd.Wait()
 			if action == "activate" {
 				fixSearchEngineOwnership(context.Background(), userContext, containerName)
+				syncVarnish(context.Background(), userContext, containerName)
 			}
 		}()
 		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' %s in background.", containerName, action)}
@@ -107,7 +108,12 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	err := cmd.Run()
+	if action == "deactivate" && removeStopped(ctx, userContext, containerName) == nil {
+		// compose can't stop a service that's no longer in the file, removing its container is enough
+		err = nil
+	}
+	if err != nil {
 		if _, ok := err.(*exec.ExitError); ok {
 			if detail := strings.TrimSpace(stderr.String()); detail != "" {
 				return StartStopResult{Success: false, Message: detail}
@@ -119,6 +125,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 
 	if action == "activate" {
 		fixSearchEngineOwnership(ctx, userContext, containerName)
+		syncVarnish(ctx, userContext, containerName)
 	}
 
 	msg := stdout.String()
@@ -229,6 +236,11 @@ func removeImage(ctx context.Context, userContext, imageName string) {
 	argv := podmanmanager.PodmanArgv(userContext, "rmi", "-f", imageName)
 	cmd := podmanmanager.Command(ctx, userContext, argv)
 	_ = cmd.Run()
+}
+
+// removeStopped removes just this container, one that others depend on can't be removed and stays stopped, swapped in tests
+var removeStopped = func(ctx context.Context, userContext, containerName string) error {
+	return podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "rm", "-f", "--ignore", containerName)).Run()
 }
 
 // ForceRemoveContainer stops and removes exactly one container by name via plain `podman rm -f`, deliberately bypassing `podman-compose down` - that subcommand tears down the whole depends_on chain too. The vendored template chains varnish -> webserver -> php-fpm, so `podman-compose down varnish` also removes php-fpm, and since the recreate step uses `up -d --no-deps` it never comes back, breaking the webserver's own recreation. Plain `podman rm -f` doesn't know about compose dependencies, so it only touches the one container named.

@@ -136,7 +136,9 @@ OLD_ENTRY = {
 }
 OLD_CMD = '    command: [ "-n", "/var/lib/varnish" ]'
 NEW_ENTRY = r"""    entrypoint: ["/bin/sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=524288000;; esac; export VARNISH_SIZE=$$((M * 6 / 10 / 1048576))M; cp /etc/varnish/default.vcl.template /etc/varnish/default.vcl && B=$$(getent ahostsv4 \"$$WEB_SERVER\" | awk 'NR==1{print $$1}') && sed -i \"s|VARNISH_BACKEND_HOST|$${B:-$$WEB_SERVER}|g\" /etc/varnish/default.vcl && exec /usr/local/bin/docker-varnish-entrypoint \"$$@\"", "varnish"]"""
-NEW_CMD = '    command: [ "-n", "/var/lib/varnish", "-p", "thread_pools=1", "-p", "thread_pool_min=10", "-p", "vsl_space=16M" ]'
+# no -n, varnishadm, varnishstat and varnishreload wouldn't find varnish without the same -n
+NEW_CMD = '    command: [ "-p", "thread_pools=1", "-p", "thread_pool_min=10", "-p", "vsl_space=16M" ]'
+OLD_CMDS = (OLD_CMD, NEW_CMD, NEW_CMD.replace('[ ', '[ "-n", "/var/lib/varnish", '))
 MALLOC = "narenas:1,dirty_decay_ms:1000,muzzy_decay_ms:0"
 
 
@@ -175,7 +177,7 @@ def compose(t):
     end = next((i for i in range(start[0] + 1, len(lines)) if re.match(r"^ {0,2}[^\s#]", lines[i])), len(lines))
     b = [l.rstrip() for l in lines[start[0]:end]]
     e = [i for i, l in enumerate(b) if l in OLD_ENTRY]
-    c = [i for i, l in enumerate(b) if l in (OLD_CMD, NEW_CMD)]
+    c = [i for i, l in enumerate(b) if l in OLD_CMDS]
     z = [i for i, l in enumerate(b) if re.match(r"^\s+(- VARNISH_SIZE=|VARNISH_SIZE:)", l)]
     if len(e) != 1 or len(c) != 1 or len(z) != 1:
         return t

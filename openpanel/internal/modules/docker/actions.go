@@ -228,31 +228,28 @@ func setContainerEnvLimit(userContext, envVar, value string) string {
 	return ""
 }
 
-// restartCommand builds the down/up commands, swapped in tests
+// restartCommand builds the recreate command, swapped in tests
 var restartCommand = podmanmanager.Command
 
-// restartTimeout bounds one down+up now that a restart no longer stops when the request does
+// restartTimeout bounds one restart now that a restart no longer stops when the request does
 const restartTimeout = 5 * time.Minute
 
-// RestartContainer stops and re-starts a single compose service via `podman-compose down`/`up -d --no-deps`
+// RestartContainer recreates a single compose service, so it picks up the current .env and compose file, and leaves the ones it depends on running
 func RestartContainer(ctx context.Context, userContext, containerName string) StartStopResult {
-	// detached from the request: a client that leaves between down and up would otherwise leave the service stopped
+	// detached from the request: a client that leaves halfway would otherwise leave the service stopped
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), restartTimeout)
 	defer cancel()
-	downArgv, dir, _ := podmanmanager.BuildComposeUpDownCommand(userContext, containerName, "deactivate")
-	down := restartCommand(ctx, userContext, downArgv)
-	down.Dir = dir
-	if err := down.Run(); err != nil {
-		return StartStopResult{Success: false, Message: "Command failed with error. Please try again."}
+	upArgv, dir, ok := podmanmanager.BuildComposeUpDownCommand(userContext, containerName, "activate")
+	if !ok {
+		return StartStopResult{Success: false, Message: "Invalid service name."}
 	}
-
-	upArgv, _, _ := podmanmanager.BuildComposeUpDownCommand(userContext, containerName, "activate")
-	up := restartCommand(ctx, userContext, upArgv)
+	up := restartCommand(ctx, userContext, insertAfter(upArgv, "up", "--force-recreate"))
 	up.Dir = dir
 	if err := up.Run(); err != nil {
 		return StartStopResult{Success: false, Message: "Command failed with error. Please try again."}
 	}
 
+	syncVarnish(ctx, userContext, containerName)
 	return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' restarted successfully.", containerName)}
 }
 

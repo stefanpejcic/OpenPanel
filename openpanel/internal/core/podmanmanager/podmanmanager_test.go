@@ -80,6 +80,12 @@ func TestBuildComposeUpDownCommand(t *testing.T) {
 		t.Errorf("argv = %q, want %q", strings.Join(argv, " "), want)
 	}
 
+	// down would also take the service's dependencies
+	argv, _, _ = BuildComposeUpDownCommand("someuser", "varnish", "deactivate")
+	if got := strings.Join(argv, " "); got != "podman-compose stop varnish" {
+		t.Errorf("deactivate argv = %q", got)
+	}
+
 	_, _, ok = BuildComposeUpDownCommand("someuser", "mysql", "bogus")
 	if ok {
 		t.Error("expected ok=false for an unrecognized action")

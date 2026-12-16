@@ -189,7 +189,7 @@ func saveBackupSettings(a *appctx.App, r *http.Request, path, userContext, curre
 		docker.StartOrStopContainer(ctx, userContext, "backup", "deactivate", "")
 	}
 	docker.StartOrStopContainer(ctx, userContext, "backup", "activate", "")
-	// compose down backup takes docker-proxy with it and the up is --no-deps, without the proxy every backup fails before it starts
+	// the up is --no-deps and without docker-proxy every backup fails before it starts
 	docker.StartComposeServiceIfNotRunning(ctx, userContext, "docker-proxy")
 
 	return nil
