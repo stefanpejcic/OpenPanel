@@ -260,7 +260,8 @@ func BuildRecommendations(s TuningStats) dbtuning.Report {
 		case need > cur && cur < ramShare:
 			poolTarget = min(dbtuning.RoundUp(need, chunk), dbtuning.RoundUp(ramShare-chunk+1, chunk))
 			reason = fmt.Sprintf("Your InnoDB tables use %s for data and indexes, more than the buffer pool can hold. A larger buffer pool allows the database to hold more data in memory and reduces disk I/O.", dbtuning.HumanSize(innodbUsed))
-		case cur > need*2 && cur > 256*mb && !(trustCounters && missRate > 0.01):
+		// up to half of the RAM is the default and unused parts of the pool take no memory
+		case cur > need*2 && cur > 256*mb && cur > ram/2 && !(trustCounters && missRate > 0.01):
 			poolTarget = need
 			reason = fmt.Sprintf("Your InnoDB tables use only %s for data and indexes, but the buffer pool can grow to %s of the %s memory limit. %s leaves room for the data to grow by about a third and frees the rest for connections and temporary tables.", dbtuning.HumanSize(innodbUsed), dbtuning.HumanSize(cur), dbtuning.HumanSize(ram), formatSize(need))
 		}

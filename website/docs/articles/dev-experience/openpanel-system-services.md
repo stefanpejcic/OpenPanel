@@ -94,7 +94,9 @@ Database file: `/etc/openpanel/openadmin/users.db` contains all administrator ac
 
 Administrators can set custom nameservers on *OpenAdmin > Settings > OpenPanel* to be used for OpenPanel websites.
 
-[ default named.conf.options` configuration file](https://github.com/stefanpejcic/openpanel-configuration/blob/main/bind9/named.conf.options)
+[default `named.conf.options` configuration file](https://github.com/stefanpejcic/openpanel-configuration/blob/main/bind9/named.conf.options)
+
+Recursive queries are answered only for the server itself and the private networks in the `trusted` list of `/etc/bind/named.conf.options`. Servers installed before 2.0.36 have `172.0.0.0/8` in that list, which also covers public addresses. To close it, change it to `172.16.0.0/12` and run `podman exec openpanel_dns rndc reload`.
 
 Admins can set memory (RAM) and CPU limits for BIND9 service by modifying the `/root/.env` file:
 

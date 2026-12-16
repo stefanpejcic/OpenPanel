@@ -41,6 +41,8 @@ Use these settings in external tools like `curl`, Kibana, Grafana, or applicatio
 
 While the service is running, real-time resource usage (CPU, memory, network and block I/O) is displayed. Click **Edit limits** to adjust the container's resource limits from the Containers page.
 
+The Java heap can grow to half of the RAM limit, so 512 MB with 1 GB of RAM. Changing the limit restarts ElasticSearch, the indexes are kept. Accounts created before OpenPanel 2.0.36 always have a heap of up to 512 MB.
+
 ---
 
 ## Logs

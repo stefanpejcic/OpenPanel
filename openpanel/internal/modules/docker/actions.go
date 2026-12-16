@@ -133,12 +133,11 @@ func updateContainerRAMOrCPU(a *appctx.App, ctx context.Context, userContext str
 				return "Unexpected error. Contact Administrator.", false
 			}
 		}
-		// varnish sizes its cache from the container's RAM only when it starts
-		if action == "ram" && containerName == "varnish" {
-			cmd := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "restart", "-t", "5", containerName))
+		if action == "ram" && sizedAtStart(ctx, userContext, containerName) {
+			cmd := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "restart", "-t", "30", containerName))
 			cmd.Dir = homePath(userContext)
 			if err := cmd.Run(); err != nil {
-				return "The RAM limit is saved, but Varnish could not be restarted to resize its cache. Restart it.", false
+				return fmt.Sprintf("The RAM limit is saved, but %s could not be restarted to use it. Restart it.", containerName), false
 			}
 		}
 	}
@@ -179,6 +178,14 @@ func updateContainerPIDs(ctx context.Context, userContext, containerName, provid
 		return fmt.Sprintf("PIDs limit for container %s removed (unlimited).", containerName), true
 	}
 	return fmt.Sprintf("Max PIDs for container %s set to %s", containerName, providedValue), true
+}
+
+// sizedAtStart is true for services that size their cache from the container's RAM limit when they start (varnish, redis, mysql...), accounts created before that keep fixed sizes
+func sizedAtStart(ctx context.Context, userContext, containerName string) bool {
+	cmd := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "inspect", "--type", "container", "--format", "{{.Config.Entrypoint}} {{.Config.Cmd}}", containerName))
+	cmd.Dir = homePath(userContext)
+	out, err := cmd.Output()
+	return err == nil && strings.Contains(string(out), "/sys/fs/cgroup/memory.max")
 }
 
 // podmanUpdate runs `podman update` with flags on containerName

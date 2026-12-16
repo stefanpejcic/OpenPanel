@@ -111,7 +111,13 @@ func TestBigServerGrowsBufferPoolFromData(t *testing.T) {
 
 func TestBufferPoolShrinksWhenFarBiggerThanData(t *testing.T) {
 	s := baseStats()
-	s.Vars["innodb_buffer_pool_size"] = "536870912"
+	s.RAMLimit = 2 * gb
+	// half of the RAM is what the container sets by itself
+	s.Vars["innodb_buffer_pool_size"] = "1073741824"
+	if rec := recFor(BuildRecommendations(s), "innodb_buffer_pool_size"); rec != nil {
+		t.Fatalf("default pool should be left alone: got %+v", rec)
+	}
+	s.Vars["innodb_buffer_pool_size"] = "1207959552"
 	rec := recFor(BuildRecommendations(s), "innodb_buffer_pool_size")
 	if rec == nil || rec.Recommended != "128M" || !strings.Contains(rec.Reason, "only 12 MB") {
 		t.Fatalf("got %+v", rec)

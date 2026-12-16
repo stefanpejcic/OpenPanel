@@ -58,7 +58,7 @@ To change the CPU, Memory or PIDs limit of a service:
 3. Adjust the value in the input field.
 4. Click **Save**.
 
-> The change is applied immediately to the running container (no restart required). Setting CPU or Memory to `0` removes the limit and falls back to the maximum allowed by your hosting plan, and PIDs `0` means unlimited.
+> The change is applied immediately to the running container (no restart required). Varnish, Redis, Valkey, Memcached, ElasticSearch, OpenSearch and MySQL/MariaDB size their cache from the RAM limit, so changing their **Memory** restarts them, and a cache is emptied. Setting CPU or Memory to `0` removes the limit and falls back to the maximum allowed by your hosting plan, and PIDs `0` means unlimited.
 
 To change the limit of several services at once, use [bulk actions](#bulk-actions).
 
