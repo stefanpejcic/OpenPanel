@@ -192,38 +192,64 @@ update_roundcube() {
     fi
     # removed first: podman-compose up only starts an existing container again, on the old image
     podman rm -f -t 10 "$RC_CONTAINER" >/dev/null 2>&1
-    # without INVOCATION_ID and NOTIFY_SOCKET podman puts conmon in its own scope, with them it stays in the update's unit and systemd kills Roundcube when the unit ends (see the PHP images below)
-    (unset INVOCATION_ID NOTIFY_SOCKET; cd "$MAIL_DIR" && timeout 300 podman-compose up -d --no-deps roundcube) >/dev/null 2>&1
+    (cd "$MAIL_DIR" && timeout 300 podman-compose up -d --no-deps roundcube) >/dev/null 2>&1
     if [ "$(podman inspect -f '{{.State.Status}}' "$RC_CONTAINER" 2>/dev/null)" != "running" ]; then
         echo "Roundcube is not running after the update, start it with: cd $MAIL_DIR && podman-compose up -d roundcube"
         return 0
     fi
     echo "Roundcube now runs PHP $(podman exec "$RC_CONTAINER" php -r 'echo PHP_VERSION;' 2>/dev/null)."
 }
-update_roundcube
+update_php_image() {
+    echo "Updating $1..."
+    opencli docker-update "$1" -y --no-php-move || echo "Not all containers on $1 were updated, run again later: opencli docker-update $1 -y --no-php-move"
+}
 
 # every PHP version the accounts use, and phpMyAdmin, go through docker-update like in 2.0.35: only the new build of the same image is pulled (--no-php-move),
-# running containers are recreated and the user's webserver reloaded. It runs in its own unit, after any earlier image update is done; newest PHP first
+# running containers are recreated and the user's webserver reloaded; newest PHP first
+pma_image=""
+php_images=""
 if opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
     php_images=$(grep -hoE "^[[:space:]]+image:[[:space:]]*['\"]?(docker\.io/)?(shinsenter/php:[0-9.]+-fpm|openpanel/php-fpm:[0-9.]+)" /home/*/docker-compose.yml 2>/dev/null \
         | sed -E "s/^[[:space:]]+image:[[:space:]]*['\"]?(docker\.io\/)?//" | sort -u | sort -t: -k2 -rV | tr '\n' ' ')
     if podman container exists phpmyadmin 2>/dev/null; then
         pma_image=$(podman inspect -f '{{.ImageName}}' phpmyadmin 2>/dev/null)
-        php_images="${pma_image:-phpmyadmin:latest} $php_images"
-    fi
-    if [ -n "${php_images// /}" ]; then
-        PHP_LOG=/var/log/openpanel/updates/2.0.37-php.log
-        mkdir -p "$(dirname "$PHP_LOG")"
-        # without INVOCATION_ID (and NOTIFY_SOCKET, like OpenAdmin unsets them) podman puts conmon of the containers docker-update recreates (phpmyadmin, openpanel) in their own scope,
-        # with it they stay in this unit's cgroup and systemd kills them when the unit ends
-        PHP_RUN='unset INVOCATION_ID NOTIFY_SOCKET; while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -v "^openpanel-php-update-'"$$"'" | grep -q " active "; do echo "Waiting for an earlier image update to finish..."; sleep 30; done; for image in '"$php_images"'; do echo "Updating $image..."; opencli docker-update "$image" -y --no-php-move || echo "Not all containers on $image were updated, run again later: opencli docker-update $image -y --no-php-move"; done; echo "PHP update finished."'
-        echo "Updating phpMyAdmin and PHP images in the background ($php_images), follow it with: tail -f $PHP_LOG"
-        if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
-                -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
-                /bin/bash -c "$PHP_RUN" 2>/dev/null; then
-            setsid nohup /bin/bash -c "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
-        fi
+        pma_image="${pma_image:-phpmyadmin:latest}"
     fi
 else
-    echo "opencli docker-update has no --no-php-move, PHP images not updated - run opencli update --cli first, then this update again."
+    echo "opencli docker-update has no --no-php-move, phpMyAdmin and PHP images not updated - run opencli update --cli first, then this update again."
+fi
+
+# opencli update kills this script after 300 seconds, which could be between removing the Roundcube container and starting the new one, so everything that pulls
+# or recreates runs in its own unit, after any earlier image update is done: phpMyAdmin and Roundcube first (anyone can reach them), then the accounts' images
+PHP_LOG=/var/log/openpanel/updates/2.0.37-php.log
+mkdir -p "$(dirname "$PHP_LOG")"
+# a file and not bash -c: systemd replaces ${...} in the arguments of a unit
+if PHP_RUN=$(mktemp /root/.openpanel-php-update.XXXXXX); then
+    {
+        echo 'rm -f "$0"'
+        # without INVOCATION_ID (and NOTIFY_SOCKET, like OpenAdmin unsets them) podman puts conmon of the recreated containers (phpmyadmin, roundcube, openpanel) in their own scope,
+        # with it they stay in this unit's cgroup and systemd kills them when the unit ends
+        echo 'unset INVOCATION_ID NOTIFY_SOCKET'
+        declare -p RC_PHP_FIXED MAIL_DIR MAIL_COMPOSE RC_CONTAINER pma_image php_images
+        declare -f rc_php_outdated update_roundcube update_php_image
+        echo "own_unit=openpanel-php-update-$$.service"
+        cat <<'EOF'
+while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -vF "$own_unit" | grep -q " active "; do
+    echo "Waiting for an earlier image update to finish..."
+    sleep 30
+done
+[ -n "$pma_image" ] && update_php_image "$pma_image"
+update_roundcube
+for image in $php_images; do update_php_image "$image"; done
+echo "PHP update finished."
+EOF
+    } > "$PHP_RUN"
+    echo "Updating phpMyAdmin, Roundcube and PHP images in the background ($pma_image $php_images), follow it with: tail -f $PHP_LOG"
+    if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
+            -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
+            /bin/bash "$PHP_RUN" 2>/dev/null; then
+        setsid nohup /bin/bash "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
+    fi
+else
+    echo "Could not create a file in /root, phpMyAdmin, Roundcube and PHP images not updated - run this update again."
 fi
