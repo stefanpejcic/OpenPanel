@@ -48,6 +48,12 @@
     mask: url(/img/new-site/openpanel-mark-mask.svg) center / contain no-repeat;
 }
 
+/* same scan-line drawing, with the MCP mark (/features/ai/ hero) */
+.mark.mcp {
+    -webkit-mask-image: url(/img/new-site/mcp-mark-mask.svg);
+    mask-image: url(/img/new-site/mcp-mark-mask.svg);
+}
+
 /* fades a stripe layer out towards the bottom and the text */
 .markWrap {
     position: absolute;

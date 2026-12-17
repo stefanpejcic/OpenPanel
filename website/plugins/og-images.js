@@ -175,6 +175,12 @@ const SITE_PAGES = [
             "OpenPanel brings AI to web hosting: a built-in AI Assistant for your users, an MCP server for Claude, Cursor and Codex, and per-site control over AI crawlers.",
     },
     {
+        permalink: "/features/cli/",
+        title: "OpenCLI | Every OpenPanel action as a terminal command",
+        description:
+            "opencli manages OpenPanel from the terminal: accounts, domains, email, PHP, plans, security and updates, with tab completion, hooks, JSON output and cluster-wide commands.",
+    },
+    {
         permalink: "/features/mobile/",
         title: "OpenPanel Mobile App | Manage your servers from your phone",
         description:
@@ -372,6 +378,7 @@ const PAGE_OG = {
     "/features/containers/": { label: "Docker containers", heading: "Run any Docker image, right next to your websites" },
     "/features/email/": { label: "Email hosting", heading: "Email that reaches the inbox, not the spam folder" },
     "/features/ai/": { label: "AI", heading: "Web hosting you can manage by asking" },
+    "/features/cli/": { label: "OpenCLI", heading: "Every click in the panel, also a command" },
     "/changelog/": { label: "Changelog", heading: "What's new in OpenPanel" },
     "/transparency/": { label: "Transparency", heading: "Built in the open, tested every day" },
     "/LICENSE/": { label: "Legal", heading: "License" },

@@ -136,7 +136,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "server",
-        pages: [{ label: "Multi-server", to: "/features/clustering/" }],
+        pages: [{ label: "Multi-server", to: "/features/clustering/" }, { label: "OpenCLI", to: "/features/cli/" }],
         title: "Server management",
         lead: "OpenAdmin runs one server or a whole cluster, and OpenCLI automates everything from the terminal.",
         points: [
@@ -205,7 +205,7 @@ export const CATEGORIES: Category[] = [
 const URL_FIX: Record<string, string> = {
     "Resource usage management": "/docs/admin/plans/hosting_plans/",
     PostgreSQL: "/docs/panel/postgresql/databases/",
-    "Terminal Commands": "/docs/opencli/intro/",
+    "Terminal Commands": "/features/cli/",
     "Edit configuration": "/docs/admin/settings/general/",
 };
 

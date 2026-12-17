@@ -19,7 +19,7 @@ const SITE = "https://openpanel.com";
 // second, grey half of a two-tone headline
 export const FeatureAccent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
 
-const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
+export const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
     <span
         className={clsx(
             "rounded-full border border-solid px-2.5 py-0.5 text-[11.5px] leading-[16px]",

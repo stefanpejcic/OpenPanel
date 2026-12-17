@@ -1466,6 +1466,7 @@ export const InnerHero = ({
     textClassName,
     badge,
     byline,
+    background,
 }: {
     crumb?: { label: string; to: string; current?: string };
     title: React.ReactNode;
@@ -1477,9 +1478,10 @@ export const InnerHero = ({
     textClassName?: string; // overrides the width set by `wide`
     badge?: React.ReactNode; // small pill above the title, e.g. the edition name
     byline?: React.ReactNode; // line right under the title, e.g. who is quoted
+    background?: React.ReactNode; // in place of the scan-line blocks
 }) => (
     <section className="relative">
-        <HeroLines />
+        {background ?? <HeroLines />}
         <Container className="relative pt-20 landing-lg:pt-24 pb-16 text-center flex flex-col items-center">
             {crumb && (
                 <div className="mb-5 flex items-center gap-2 text-[13px] text-[color:var(--np-8a8a8a)]">
@@ -1589,6 +1591,7 @@ export const FeatureAccordion = ({
     interval = 7000,
     reverse = false,
     actions,
+    autoplay = false,
 }: {
     title: React.ReactNode;
     text: React.ReactNode;
@@ -1596,6 +1599,7 @@ export const FeatureAccordion = ({
     interval?: number;
     reverse?: boolean;
     actions?: React.ReactNode; // buttons under the list
+    autoplay?: boolean; // always move on by itself on a timer, on every screen and also under the mouse, never pinned to the scroll
 }) => {
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -1608,7 +1612,7 @@ export const FeatureAccordion = ({
     // scroll mode only on wide screens without reduced motion
     useEffect(() => {
         const mq = window.matchMedia("(min-width: 1296px) and (prefers-reduced-motion: no-preference)");
-        const on = () => setScrollMode(mq.matches);
+        const on = () => setScrollMode(!autoplay && mq.matches);
         on();
         mq.addEventListener("change", on);
         return () => mq.removeEventListener("change", on);
@@ -1660,7 +1664,7 @@ export const FeatureAccordion = ({
                         <div className={clsx(reverse && "landing-lg:order-2")}>
                             <SectionTitle>{title}</SectionTitle>
                             <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{text}</p>
-                            <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+                            <div onMouseEnter={() => !autoplay && setPaused(true)} onMouseLeave={() => setPaused(false)}>
                                 {items.map((it, i) => {
                                     const on = i === active;
                                     return (

@@ -9,6 +9,7 @@ import { Crumbs } from "./mocks";
 import { AiHeroChat } from "./ai-hero-chat";
 import { AssistantFlow, BotFlow, McpFlow } from "./ai-flows";
 import { Window } from "./flow-kit";
+import { EditionPill } from "./feature-page";
 import s from "./new-site.module.css";
 
 const features = [
@@ -34,7 +35,7 @@ const features = [
         badges: ["Read-only tokens", "Pick features per token", "Revoke any time"],
         title: "Manage your hosting from Claude, Cursor or Codex",
         description:
-            "Every OpenPanel has an MCP server at /mcp. Generate a token on Account > AI Assistant (MCP), paste one line into your AI client, and it can manage domains, DNS records, databases, cron jobs, email accounts and everything else the OpenPanel API offers.",
+            "OpenPanel Enterprise has an MCP server at /mcp. Generate a token on Account > AI Assistant (MCP), paste one line into your AI client, and it can manage domains, DNS records, databases, cron jobs, email accounts and everything else the OpenPanel API offers.",
         points: [
             "Setup shown for Claude Code, Claude Desktop, Codex, Cursor, VS Code and Gemini CLI",
             "Deploy a public git repository in one call: Next.js, Nuxt, Django, FastAPI, Rails, Spring Boot and more",
@@ -54,7 +55,7 @@ const features = [
             "Allow, rate-limit or block GPTBot, ClaudeBot, PerplexityBot, Bytespider, CCBot and 15 other AI crawlers, per website or for every website at once. Googlebot, Bingbot and normal visitors are never affected.",
         points: [
             "Per-site policy: allow, rate-limit (429) or block (403)",
-            "See which bots hit each site, from which networks and on which URLs",
+            "See which bots hit each site, from where and on which URLs",
             "Available to users, resellers and admins, and through the API",
         ],
         link: "/docs/admin/security/bot-control/",
@@ -155,7 +156,7 @@ const faq = [
 const MCP_COMMAND =
     'claude mcp add --transport http openpanel https://<your-panel-domain>/mcp --header "Authorization: Bearer <token>"';
 
-// layout of the sections kept from the old page (Built so AI can't go rogue, closing CTA)
+// layout of the sections kept from the old page (You stay in control of every change, closing CTA)
 const sectionWidth = clsx(
     "mx-auto",
     "w-full",
@@ -182,6 +183,23 @@ const cardClass = clsx(
 /* ------------------------------------------------------------------ */
 /* hero mockup: the AI Assistant asking before it changes anything     */
 /* ------------------------------------------------------------------ */
+
+// hero background: the MCP mark drawn in scan lines with a few torn-off slices, like the OpenPanel mark on the homepage
+const McpMark = () => (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[760px] overflow-hidden hidden landing-md:block">
+        <div className={s.markWrap} style={{ left: "max(-60px, calc(50% - 900px))", top: 10, width: 560, height: 560, opacity: 0.7 }}>
+            <div className={s.density}>
+                <div className={clsx(s.mark, s.mcp)} style={{ inset: 0 }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 430, top: 170, width: 110, height: 36, animationDuration: "5s" }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 30, top: 330, width: 130, height: 28, animationDuration: "7s", animationDelay: "-2s" }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 470, top: 400, width: 64, height: 54, animationDuration: "6s", animationDelay: "-4s", animationDirection: "alternate-reverse" }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 220, top: 30, width: 80, height: 22, animationDuration: "8s", animationDirection: "alternate-reverse" }} />
+            </div>
+        </div>
+        <div className={clsx(s.stripes, s.drift)} style={{ right: 260, top: -40, width: 280, height: 100, animationDuration: "9s" }} />
+        <div className={clsx(s.stripes, s.drift)} style={{ right: 20, top: -40, width: 85, height: 100, animationDuration: "7s", animationDirection: "alternate-reverse" }} />
+    </div>
+);
 
 const HeroMock = () => (
     <div className="relative max-w-[920px] mx-auto">
@@ -219,7 +237,10 @@ const Features = () => (
             {features.map((f, i) => (
                 <Reveal key={f.title} className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                     <div className={clsx(i % 2 === 1 && "landing-lg:order-2")}>
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">{f.eyebrow}</div>
+                        <div className="mb-5 flex items-center gap-3">
+                            <span className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{f.eyebrow}</span>
+                            <EditionPill edition="enterprise" />
+                        </div>
                         <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>{f.title}</h2>
                         <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">{f.description}</p>
                         <CheckList items={f.points} />
@@ -278,7 +299,8 @@ const TaskCard = ({ task }: { task: Task }) => {
 const AskTasks = () => (
     <section className="py-20 landing-lg:py-28">
         <Container>
-            <SectionTitle className="m-0">Ask your agent to fix, secure and ship</SectionTitle>
+            <EditionPill edition="enterprise" />
+            <SectionTitle className="mt-4 mb-0">Ask your agent to fix, secure and ship</SectionTitle>
             <div className="mt-6 flex flex-col gap-6 landing-md:flex-row landing-md:items-end landing-md:justify-between">
                 <div>
                     <p className="m-0 max-w-[620px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
@@ -348,6 +370,7 @@ export default function AiPage() {
             <FaqSchema faq={faq} />
             <InnerHero
                 crumb={{ label: "Features", to: "/features/", current: "AI features" }}
+                background={<McpMark />}
                 title="Web hosting you can manage by asking"
                 text="A built-in AI Assistant for your users, an MCP server for Claude, Cursor and Codex, and control over which AI crawlers reach your websites. Every change needs approval and lands in the activity log."
                 textClassName="max-w-[920px]"
@@ -364,9 +387,11 @@ export default function AiPage() {
                 </Container>
             </section>
 
-            <section className="pt-10">
+            {/* the Ask AI strip sticks under the header (wide screens) until the end of the FAQ */}
+            <div>
+            <section className="mt-10 landing-md:sticky landing-md:top-[69px] z-40 bg-[color:var(--np-glass)] landing-md:backdrop-blur-md">
                 <Container>
-                    <AskAiStrip />
+                    <AskAiStrip className="flex landing-md:!py-4 landing-md:!border-b" />
                 </Container>
             </section>
 
@@ -378,8 +403,8 @@ export default function AiPage() {
             <div className={clsx(sectionWidth, "not-prose flex flex-col gap-16 landing-sm:gap-20 landing-md:gap-28 px-2 landing-sm:px-0 py-16")}>
             {/* Trust */}
             <div className={clsx("px-4 landing-md:px-10")}>
-                <h2 className={h2Class}>Built so AI can't go rogue</h2>
-                <p className={clsx("mt-4", "max-w-2xl", "text-base", "dark:text-gray-400 text-gray-600")}>
+                <h2 className={h2Class}>You stay in control of every change</h2>
+                <p className={clsx("mt-4", "text-base", "dark:text-gray-400 text-gray-600")}>
                     AI can make mistakes. OpenPanel keeps it inside the limits you set and
                     records everything it does.
                 </p>
@@ -417,6 +442,7 @@ export default function AiPage() {
                     <Faq items={faq} className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]" />
                 </Container>
             </section>
+            </div>
 
             <div className={clsx(sectionWidth, "not-prose px-2 landing-sm:px-0 pb-24")}>
             <ClosingCta
