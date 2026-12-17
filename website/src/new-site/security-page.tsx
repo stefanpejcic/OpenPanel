@@ -3,7 +3,7 @@ import Link from "@docusaurus/Link";
 import { usePluginData } from "@docusaurus/useGlobalData";
 import clsx from "clsx";
 
-import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, CloudLinuxNote } from "./ui";
 import { VulnfeedDots } from "./vulnfeed-summary";
 import { A, Table, Td, Tr } from "./feed-parts";
 import { className, cveUrl, scoreTone, severity, type Counts, type Entry } from "./ruleset-page";
@@ -25,7 +25,7 @@ type Layer = {
     text: string | string[]; // several strings: one paragraph each
     points: string[];
     edition: Edition;
-    note?: string; // edition detail when part of the layer is Enterprise only
+    note?: React.ReactNode; // edition detail when part of the layer is Enterprise only
     docs: { label: string; to: string };
     more?: { label: string; to: string }; // a second link next to the docs
     Art: () => React.ReactElement;
@@ -1109,6 +1109,7 @@ const LAYERS: Layer[] = [
         points: ["Own web server, PHP versions and database per user", "Limits per hosting plan and per service", "OpenAdmin and OpenPanel run separately from user websites"],
         docs: { label: "How isolation works", to: "/features/containers/" },
         more: { label: "Hosting plans docs", to: "/docs/admin/plans/hosting_plans/" },
+        note: <CloudLinuxNote className="!text-[12.5px]" />,
         Art: IsolationArt,
     },
     {

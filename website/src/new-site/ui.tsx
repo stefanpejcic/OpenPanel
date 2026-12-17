@@ -1520,6 +1520,17 @@ export const Split = ({ title, text, children, id }: { title: React.ReactNode; t
     </section>
 );
 
+// one grey line for readers who run CloudLinux today, to the page that maps its features
+export const CloudLinuxNote = ({ className }: { className?: string }) => (
+    <span className={clsx("block m-0 text-[13.5px] leading-[21px] text-[color:var(--np-6b6b6b)]", className)}>
+        Coming from CloudLinux? These limits do the job of LVE, see{" "}
+        <Link to="/docs/articles/hosting-business/cloudlinux-features-in-openpanel/" className="!text-[color:var(--np-a1a1a1)] underline underline-offset-4 decoration-[color:var(--np-3a3a3a)] hover:!text-[color:var(--np-ededed)]">
+            every CloudLinux feature, mapped to OpenPanel
+        </Link>
+        .
+    </span>
+);
+
 export const CheckList = ({ items, className }: { items: React.ReactNode[]; className?: string }) => (
     <ul className={clsx("list-none m-0 p-0", className)}>
         {items.map((it, i) => (

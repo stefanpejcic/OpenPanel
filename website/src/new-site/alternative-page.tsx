@@ -6,7 +6,7 @@ import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-appli
 import { ResourceComparison } from "@site/src/refine-theme/resource-comparison";
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { CompareLinks, CompareSidebar } from "./compare-links";
-import { Container, Faq, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { Container, Faq, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, CloudLinuxNote } from "./ui";
 import s from "./new-site.module.css";
 
 type FaqItem = { question: string; answer: React.ReactNode; schemaAnswer?: string };
@@ -34,6 +34,7 @@ export const AlternativePage = ({
     Table,
     Intro,
     faq,
+    cloudlinux = false,
 }: {
     competitor: "cpanel" | "plesk" | "directadmin" | "cyberpanel" | "enhance";
     name: string;
@@ -44,6 +45,7 @@ export const AlternativePage = ({
     Table: React.ComponentType<{ className?: string }>;
     Intro: React.ComponentType<{ className?: string }>;
     faq: FaqItem[];
+    cloudlinux?: boolean; // the competitor's servers usually run CloudLinux for isolation and limits
 }) => {
     const [showAll, setShowAll] = useState(false);
 
@@ -99,6 +101,7 @@ export const AlternativePage = ({
                                 {showAll ? "Show less" : "Show the full comparison"}
                             </button>
                         </div>
+                        {cloudlinux && <CloudLinuxNote className="mt-6 text-center" />}
                     </div>
                 </Container>
             </section>

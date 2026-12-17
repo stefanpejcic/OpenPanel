@@ -82,6 +82,7 @@ const Sections = ({ p }: { p: FeaturePageData }) => {
                                 {sec.docs.label} <Ico d={I.right} size={14} />
                             </Link>
                         )}
+                        {sec.note && <div className="mt-4">{sec.note}</div>}
                     </div>
                     <div className={clsx("min-w-0", Scene && s.storyVisual)}>
                         <Window alt={sec.visualAlt}>{sec.visual}</Window>

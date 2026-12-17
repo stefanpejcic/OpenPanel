@@ -6,6 +6,7 @@ import React from "react";
 import Link from "@docusaurus/Link";
 import { usePluginData } from "@docusaurus/useGlobalData";
 
+import { CloudLinuxNote } from "./ui";
 import { WpVulnStats } from "./wp-vuln-stats";
 import { ContainerFlow } from "./container-flow";
 import { ContainerScene } from "./container-scene";
@@ -42,6 +43,7 @@ export type FeatureSection = {
     docs?: { label: string; to: string };
     edition?: "community" | "enterprise";
     before?: React.ReactNode; // full-width block rendered above this section
+    note?: React.ReactNode; // small line under the docs link
 };
 
 export type FeaturePageData = {
@@ -270,9 +272,12 @@ const containers: FeaturePageData = {
     sections: [
         {
             id: "custom",
-            title: "Add a container from a form",
+            title: "Deploy any Docker image in a few clicks",
             text: "Pick an image from Docker Hub or any registry, choose the resources, networks, volumes and environment variables, and add a health check if the app has one. Popular images are suggested as you type.",
-            points: ["Small, Medium and Large presets, or your own CPU, memory and process limits", "New volumes keep their data when the container is deleted", "Docker socket off by default, allowed per server for tools like Portainer"],
+            points: ["Presets or custom CPU and memory limits", "New volumes keep their data when the container is deleted", <React.Fragment key="socket">
+                    The admin decides if the <PointLink to="/docs/admin/settings/openpanel/#docker-socket">Docker socket</PointLink> can be mounted, for tools like Portainer
+                </React.Fragment>,
+            ],
             visual: <ContainerForm />,
             visualAlt: "Edit page of a container with its image, limits, environment variables and volumes",
             docs: { label: "Adding new services", to: "/docs/panel/containers/#adding-new-services" },
@@ -280,7 +285,7 @@ const containers: FeaturePageData = {
         },
         {
             id: "domain",
-            title: "Online on a domain, without touching config files",
+            title: "Online on a domain, no config files to edit",
             text: "Pick a domain and the port the app listens on. OpenPanel adds the reverse proxy to the account's Apache, Nginx, OpenResty or OpenLiteSpeed, WebSockets included, and lists the app in the Site Manager.",
             points: [
                 <React.Fragment key="templates">
@@ -298,7 +303,7 @@ const containers: FeaturePageData = {
         },
         {
             id: "manage",
-            title: "Live usage, logs and a terminal",
+            title: "Live usage, logs and an interactive terminal",
             text: "Every container shows its CPU, memory and process usage live. Change its limits without a restart, open its logs or a web terminal inside it, and switch its version from the Docker Hub tags list.",
             points: [
                 <React.Fragment key="actions">
@@ -335,11 +340,12 @@ const containers: FeaturePageData = {
         {
             id: "limits",
             title: "Hard limits, per plan and per container",
-            text: "CPU and memory are capped with cgroups, disk and inodes with kernel quotas. No container can go over the limits of the account's plan, so one busy app can't slow down the server.",
-            points: ["CPU, memory, port speed, disk and inodes per hosting plan", "Limits per container too, changed live", "Plan changes apply to every account on the plan at once"],
+            text: "CPU, memory and the number of processes are capped with cgroups, disk and inodes with kernel quotas. No container can go over the limits of the account's plan, so one busy app can't slow down the server.",
+            points: ["CPU, memory, processes, port speed, disk and inodes per hosting plan", "Limits per container too, changed live", "Plan changes apply to every account on the plan at once"],
             visual: <ContainerLimits />,
             visualAlt: "Edit hosting plan in OpenAdmin with CPU, memory, port speed, disk and inode limits",
             docs: { label: "Hard or soft limits?", to: "/docs/articles/containers/are-plan-limits-hard-or-soft-limits/" },
+            note: <CloudLinuxNote />,
             edition: "community",
         },
     ],
