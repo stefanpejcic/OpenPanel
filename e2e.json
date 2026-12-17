@@ -22,391 +22,79 @@
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-16T22:53:36.213Z",
-   "duration_s": 57,
-   "passed": 0,
-   "failed": 94,
+   "started": "2026-12-16T23:12:33.692Z",
+   "duration_s": 3762,
+   "passed": 571,
+   "failed": 16,
    "flaky": 0,
-   "skipped": 590,
+   "skipped": 97,
    "total": 684,
    "commit": "1989c26",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/49925447411",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/49928787467",
    "failed_tests": [
     {
-     "file": "auth.setup.ts",
-     "title": "authenticate"
+     "file": "api_all_endpoints.spec.ts",
+     "title": "every GET answers without a server error"
     },
     {
-     "file": "serial/2fa.spec.ts",
-     "title": "enable 2FA"
+     "file": "postgresql.spec.ts",
+     "title": "change password"
     },
     {
-     "file": "serial/2fa.spec.ts",
-     "title": "disable 2FA"
+     "file": "drupal.spec.ts",
+     "title": "1. install app"
     },
     {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: sr"
+     "file": "prestashop.spec.ts",
+     "title": "1. install app"
     },
     {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: bg"
+     "file": "website_builder.spec.ts",
+     "title": "website builder"
     },
     {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: de"
+     "file": "wordpress.spec.ts",
+     "title": "install wordpress"
     },
     {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: es"
+     "file": "wordpress.spec.ts",
+     "title": "wp-admin autologin"
     },
     {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: fr"
+     "file": "wordpress.spec.ts",
+     "title": "general options"
     },
     {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: hu"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: ne"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: pt"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: ro"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: ru"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: tr"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: uk"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: zh"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: sv"
-    },
-    {
-     "file": "serial/account_language.spec.ts",
-     "title": "locale: en"
-    },
-    {
-     "file": "serial/account_settings.spec.ts",
-     "title": "email address"
-    },
-    {
-     "file": "serial/account_settings.spec.ts",
-     "title": "password"
-    },
-    {
-     "file": "serial/container_domain.spec.ts",
-     "title": "1. domain serves php"
+     "file": "wordpress.spec.ts",
+     "title": "wp-admin - upgrade wordpress core"
     },
     {
      "file": "serial/docker.spec.ts",
-     "title": "check columns for docker table"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "add domains"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "verify files created for a new domain"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "search domains"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "check columns for domains table"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "vhost editor"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "change docroot"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "add dns record"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "edit dns record"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "delete dns record"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "export dns zone"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "edit zone file"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "reset dns zone"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "dynamic dns record"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "redirects"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "suspend domain"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "unsuspend domain"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "delete domain"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "bulk actions on dns records"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "bulk actions on domains"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "dns form offers the allowed record types and refuses others"
-    },
-    {
-     "file": "serial/domains.spec.ts",
-     "title": "dns form refuses a record the dns server would not load"
+     "title": "edit cpu, ram and toggle container state for all rows"
     },
     {
      "file": "serial/domains.spec.ts",
      "title": "editing a cname keeps an external target absolute"
     },
     {
-     "file": "serial/fixpermissions.spec.ts",
-     "title": "fix permissions"
-    },
-    {
-     "file": "serial/fixpermissions.spec.ts",
-     "title": "fix permissions on a folder picked from the list"
-    },
-    {
-     "file": "serial/ip_blocker.spec.ts",
-     "title": "IP Blocker"
-    },
-    {
-     "file": "serial/mysql_restart.spec.ts",
-     "title": "restart mysql from services"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "list databases"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "create database"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "show system databases"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "show database sizes"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "phpmyadmin auto-login"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "list users"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "show system users"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "create user"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "change password"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "grant CREATE ROUTE privilege"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "grant NO privileges"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "grant ALL PRIVILEGES"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "revoke privileges"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "database wizard"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "remote access"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "processlist"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "configuration editor"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "import"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "export"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "delete user"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "delete database"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "bulk actions on databases"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "bulk actions on users"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "bulk remove remote access hosts"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "created sections ignore invalid names and keep the form"
-    },
-    {
-     "file": "serial/mysql.spec.ts",
-     "title": "username validation hint sits below the field"
-    },
-    {
-     "file": "serial/php_config.spec.ts",
-     "title": "change default php version"
-    },
-    {
      "file": "serial/php_config.spec.ts",
      "title": "edit php options"
-    },
-    {
-     "file": "serial/php_config.spec.ts",
-     "title": "edit php.ini files"
-    },
-    {
-     "file": "serial/php_extensions.spec.ts",
-     "title": "extensions version selector page loads"
-    },
-    {
-     "file": "serial/php_extensions.spec.ts",
-     "title": "select version navigates to per-version extensions page"
-    },
-    {
-     "file": "serial/php_extensions.spec.ts",
-     "title": "toggle an extension enable/disable"
-    },
-    {
-     "file": "serial/php_extensions.spec.ts",
-     "title": "available extensions list loads in install modal"
-    },
-    {
-     "file": "serial/php.spec.ts",
-     "title": "list versions"
-    },
-    {
-     "file": "serial/php.spec.ts",
-     "title": "bulk actions"
-    },
-    {
-     "file": "serial/php.spec.ts",
-     "title": "filter table rows"
-    },
-    {
-     "file": "serial/php.spec.ts",
-     "title": "version counter filter"
-    },
-    {
-     "file": "serial/php.spec.ts",
-     "title": "clear search"
-    },
-    {
-     "file": "serial/php.spec.ts",
-     "title": "php 8.6"
-    },
-    {
-     "file": "serial/process_manager.spec.ts",
-     "title": "loads process table with at least one row"
     },
     {
      "file": "serial/varnish_cache.spec.ts",
      "title": "enable varnish"
     },
     {
-     "file": "serial/webserver_conf.spec.ts",
-     "title": "access webserver configuration page"
+     "file": "serial/varnish_cache.spec.ts",
+     "title": "should show domains table and enable Varnish"
     },
     {
-     "file": "serial/webserver_conf.spec.ts",
-     "title": "editor contains valid config content"
+     "file": "serial/varnish_cache.spec.ts",
+     "title": "should display container log and show Varnish Cache & Container stats"
     },
     {
-     "file": "serial/webserver_conf.spec.ts",
-     "title": "save webserver configuration"
-    },
-    {
-     "file": "serial/webserver_conf.spec.ts",
-     "title": "invalid config is rejected"
-    },
-    {
-     "file": "serial/zz-activity_log.spec.ts",
-     "title": "activity log contains all known recorded user actions"
+     "file": "serial/varnish_cache.spec.ts",
+     "title": "disable varnish"
     }
    ]
   }
