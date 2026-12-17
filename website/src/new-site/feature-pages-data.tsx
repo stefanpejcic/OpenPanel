@@ -17,6 +17,13 @@ import { EmailAccounts, EmailDeliverability, EmailFilters, EmailLimits, EmailMig
 
 const Accent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
 
+// link inside a point of a section
+const PointLink = ({ to, children }: React.PropsWithChildren<{ to: string }>) => (
+    <Link to={to} className="!text-[color:var(--np-ededed)] !underline underline-offset-4 decoration-[color:var(--np-4a4a4a)]">
+        {children}
+    </Link>
+);
+
 // how many apps /features/apps/ lists, from the same build-time data
 const AppCount = ({ of }: { of: "modules" | "templates" }) => {
     const data = usePluginData("apps-data") as Record<string, unknown[]> | undefined;
@@ -255,7 +262,7 @@ const containers: FeaturePageData = {
     heroBadges: ["Any image from Docker Hub or a registry", "Domain and reverse proxy in one form", "Rootless Podman per account"],
     // services in docker/compose/2.0/docker-compose.yml of openpanel-configuration, the stack every new account gets
     stats: [
-        { value: "32", label: "Services ready in every account's stack", note: "Web servers, databases, caches, search and 13 PHP versions" },
+        { value: "32", label: "Services ready in every account's stack", note: "Web servers, databases, caches and 13 PHP versions" },
         { value: <AppCount of="modules" />, label: "One-click installers", note: "WordPress, Nextcloud, Node.js, Python and more", to: "/features/apps/#modules" },
         { value: <AppCount of="templates" />, label: "Docker app templates to add", note: "In the Auto Installer, next to any image of your own", to: "/features/apps/#docker" },
     ],
@@ -276,9 +283,13 @@ const containers: FeaturePageData = {
             title: "Online on a domain, without touching config files",
             text: "Pick a domain and the port the app listens on. OpenPanel adds the reverse proxy to the account's Apache, Nginx, OpenResty or OpenLiteSpeed, WebSockets included, and lists the app in the Site Manager.",
             points: [
-                "One-click templates in the Auto Installer, like Uptime Kuma",
-                "Your own template links that fill in the form",
-                "Deleting the container removes the proxy from every domain",
+                <React.Fragment key="templates">
+                    <PointLink to="/features/apps/#docker">One-click templates</PointLink> in the Auto Installer, like Uptime Kuma
+                </React.Fragment>,
+                <React.Fragment key="links">
+                    <PointLink to="/features/apps/#custom">Your own template links</PointLink> that fill in the form
+                </React.Fragment>,
+                "Deleting the container removes the proxy",
             ],
             visual: <ContainerDomain />,
             visualAlt: "Site Manager listing websites and apps, including container apps on their domains",
@@ -289,7 +300,19 @@ const containers: FeaturePageData = {
             id: "manage",
             title: "Live usage, logs and a terminal",
             text: "Every container shows its CPU, memory and process usage live. Change its limits without a restart, open its logs or a web terminal inside it, and switch its version from the Docker Hub tags list.",
-            points: ["Start, stop, restart and change limits, also in bulk", "Logs per container", "Web terminal and image tag switching, each a module the provider can turn on"],
+            points: [
+                <React.Fragment key="actions">
+                    <PointLink to="/docs/panel/containers/#container-table">Start, stop, restart</PointLink> and <PointLink to="/docs/panel/containers/#editing-resources">change limits</PointLink>, also{" "}
+                    <PointLink to="/docs/panel/containers/#bulk-actions">in bulk</PointLink>
+                </React.Fragment>,
+                <React.Fragment key="logs">
+                    <PointLink to="/docs/panel/containers/logs/">Logs</PointLink> per container
+                </React.Fragment>,
+                <React.Fragment key="terminal">
+                    <PointLink to="/docs/panel/containers/terminal/">Web terminal</PointLink> and <PointLink to="/docs/panel/containers/change/">image tag switching</PointLink>, each a{" "}
+                    <PointLink to="/docs/admin/settings/modules/">module</PointLink> the provider can turn on
+                </React.Fragment>,
+            ],
             visual: <ContainerTable />,
             visualAlt: "Containers page of one account with its services, CPU and memory usage and limits",
             docs: { label: "Managing containers", to: "/docs/panel/containers/" },
