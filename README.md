@@ -283,7 +283,7 @@ The install script is automatically tested against each distribution below:
 | RockyLinux | 9.6 | | | |  |
 | RockyLinux | 10 | 2026-12-16 13:29 UTC | ✅ Pass | 12m9s |  |
 | CentOS | 9.5 | | | |  |
-| CentOS | 10 | 2026-12-16 12:36 UTC | ✅ Pass | 10m1s |  |
+| CentOS | 10 | 2026-12-17 07:31 UTC | ✅ Pass | 9m15s |  |
 
 <!-- OS_TEST_RESULTS_END -->
 
