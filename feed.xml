@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-16T16:00:38+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-17T11:43:26+00:00</updated>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-140097|flowiseai/flowise:latest|vite</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-140097</title>
+<updated>2026-12-17T11:43:26+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-140097"/><summary>Affects our version. vite 4.5.14, fixed in 8.3.7, 8.2.5, 8.1.7, 7.3.8, 6.4.6. vite: vite-plus: Vite: Remote code execution using `__vite-browser-external` virtual module</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-145924|phpmyadmin:latest|linux-libc-dev</id><title>[CRITICAL] phpmyadmin:latest: CVE-2026-145924</title>
+<updated>2026-12-17T11:43:26+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-145924"/><summary>Affects our version. linux-libc-dev 6.12.118-1, fixed in 6.12.122-1. In the Linux kernel, the following vulnerability has been resolved:  x ...</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-146213|phpmyadmin:latest|linux-libc-dev</id><title>[CRITICAL] phpmyadmin:latest: CVE-2026-146213</title>
+<updated>2026-12-17T11:43:26+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146213"/><summary>Affects our version. linux-libc-dev 6.12.118-1, fixed in 6.12.122-1. kernel: kernel: Out-of-bounds memory write in NVMe over TCP target via header digest enabling</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-145924|roundcube/roundcubemail:latest|linux-libc-dev</id><title>[CRITICAL] roundcube/roundcubemail:latest: CVE-2026-145924</title>
+<updated>2026-12-17T11:43:26+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-145924"/><summary>Affects our version. linux-libc-dev 6.12.121-1, fixed in 6.12.122-1. In the Linux kernel, the following vulnerability has been resolved:  x ...</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-146213|roundcube/roundcubemail:latest|linux-libc-dev</id><title>[CRITICAL] roundcube/roundcubemail:latest: CVE-2026-146213</title>
+<updated>2026-12-17T11:43:26+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146213"/><summary>Affects our version. linux-libc-dev 6.12.121-1, fixed in 6.12.122-1. kernel: kernel: Out-of-bounds memory write in NVMe over TCP target via header digest enabling</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-145924|varnish:stable|linux-libc-dev</id><title>[CRITICAL] varnish:stable: CVE-2026-145924</title>
+<updated>2026-12-17T11:43:26+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-145924"/><summary>Affects our version. linux-libc-dev 6.12.121-1, fixed in 6.12.122-1. In the Linux kernel, the following vulnerability has been resolved:  x ...</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-146213|varnish:stable|linux-libc-dev</id><title>[CRITICAL] varnish:stable: CVE-2026-146213</title>
+<updated>2026-12-17T11:43:26+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146213"/><summary>Affects our version. linux-libc-dev 6.12.121-1, fixed in 6.12.122-1. kernel: kernel: Out-of-bounds memory write in NVMe over TCP target via header digest enabling</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:GHSA-x956-5g5f-3c6r|Coraza WAF</id><title>[MEDIUM] Coraza WAF: GHSA-x956-5g5f-3c6r</title>
 <updated>2026-12-16T16:00:38+00:00</updated><link href="https://github.com/corazawaf/coraza/security/advisories/GHSA-x956-5g5f-3c6r"/><summary>vulnerable &gt;= 3.4.0, &lt;= 3.8.1, fixed in 3.8.2. XML body that ends before its root element closes is accepted without REQBODY_ERROR</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:GHSA-xr5r-w5hm-xvh5|Coraza WAF</id><title>[MEDIUM] Coraza WAF: GHSA-xr5r-w5hm-xvh5</title>
@@ -588,18 +602,4 @@ directories permitted by the configuration but not directly reachable by any UR
 <updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-137199"/><summary>Affects our version. cross-spawn 7.0.6, fixed in 7.1.0, 6.0.7. cross-spawn: cross-spawn: Command injection on Windows when spawning batch files</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-77414|louislam/uptime-kuma:2|jsonata</id><title>[CRITICAL] louislam/uptime-kuma:2: CVE-2026-77414</title>
 <updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-77414"/><summary>Affects our version. jsonata 2.2.0, fixed in 2.2.1, 1.8.8. jsonata: JSONata: Arbitrary Code Execution via crafted JSONata expressions</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-77415|louislam/uptime-kuma:2|jsonata</id><title>[CRITICAL] louislam/uptime-kuma:2: CVE-2026-77415</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-77415"/><summary>Affects our version. jsonata 2.2.0, fixed in 2.2.1, 1.8.8. jsonata: JSONata: Arbitrary Code Execution via crafted JSONata expressions</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-126837|louislam/uptime-kuma:2|mongodb</id><title>[CRITICAL] louislam/uptime-kuma:2: CVE-2026-126837</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-126837"/><summary>Affects our version. mongodb 4.17.2, fixed in 7.8.0. MongoDB Node.js driver SRV validation can redirect database traffic outside the expected domain</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-41242|louislam/uptime-kuma:2|protobufjs</id><title>[CRITICAL] louislam/uptime-kuma:2: CVE-2026-41242</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-41242"/><summary>Affects our version. protobufjs 7.2.6, fixed in 8.0.1, 7.5.5, 6.11.6. protobufjs: protobufjs: Arbitrary code execution via injected protobuf definition type fields</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-59873|louislam/uptime-kuma:2|tar</id><title>[CRITICAL] louislam/uptime-kuma:2: CVE-2026-59873</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-59873"/><summary>Affects our version. tar 6.2.1, fixed in 7.5.19. tar: node-tar: Denial of Service via crafted gzip bomb</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2024-24790|louislam/uptime-kuma:2|stdlib</id><title>[CRITICAL] louislam/uptime-kuma:2: CVE-2024-24790</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2024-24790"/><summary>Affects our version. stdlib v1.20.5, fixed in 1.21.11, 1.22.4. golang: net/netip: Unexpected behavior from Is methods for IPv4-mapped IPv6 addresses</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2025-68121|louislam/uptime-kuma:2|stdlib</id><title>[CRITICAL] louislam/uptime-kuma:2: CVE-2025-68121</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-68121"/><summary>Affects our version. stdlib v1.20.5, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3. crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-27699|mintplexlabs/anythingllm:latest|basic-ftp</id><title>[CRITICAL] mintplexlabs/anythingllm:latest: CVE-2026-27699</title>
-<updated>2026-12-11T08:20:22+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-27699"/><summary>Affects our version. basic-ftp 5.0.5, fixed in 5.2.0. basic-ftp: basic-ftp: File overwrite due to path traversal</summary></entry>
 </feed>
