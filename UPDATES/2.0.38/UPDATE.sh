@@ -1,0 +1,113 @@
+#!/bin/bash
+
+# phpMyAdmin and Roundcube on the PHP security releases of 17 December 2026: https://www.php.net/archive/2026.php#2026-12-17-1
+# 2.0.37 had the same step, but their images were not rebuilt yet when it came out, so it left both on the old PHP. The accounts' PHP images were, 2.0.37 updated those
+# a container is only recreated once its image really has the fixed PHP, and nothing happens when it already runs it
+
+# Roundcube runs PHP too and lives in the mail stack, which docker-update doesn't manage; only the roundcube container is recreated, the mail server keeps running
+# 2.0.27 read the fixed versions from the bash docker-update, which the Go opencli replaced, so they are listed here: keep them equal to updPHPFixed in docker-update
+RC_PHP_FIXED="8.2.37 8.3.38 8.4.29 8.5.14 8.6.1"
+MAIL_DIR=/usr/local/mail/openmail
+MAIL_COMPOSE="$MAIL_DIR/compose.yml"
+RC_CONTAINER=openadmin_roundcube
+# the fixed release for the version's branch if the version is older than it, empty if it's current or the branch gets no fixes anymore
+rc_php_outdated() {
+    local fixed
+    for fixed in $RC_PHP_FIXED; do
+        [ "${fixed%.*}" = "${1%.*}" ] || continue
+        if [ "$1" != "$fixed" ] && [ "$(printf '%s\n%s\n' "$1" "$fixed" | sort -V | head -n1)" = "$1" ]; then
+            echo "$fixed"
+        fi
+    done
+}
+update_roundcube() {
+    podman container exists "$RC_CONTAINER" 2>/dev/null || return 0
+    [ -f "$MAIL_COMPOSE" ] || return 0
+    if [ "$(podman inspect -f '{{.State.Status}}' "$RC_CONTAINER" 2>/dev/null)" != "running" ]; then
+        echo "Roundcube is not running, left alone."
+        return 0
+    fi
+    if ! grep -qF ":/var/roundcube/db" "$MAIL_COMPOSE"; then
+        echo "The Roundcube database is still inside its container, not recreating it - run the 2.0.17 update first."
+        return 0
+    fi
+    command -v skopeo >/dev/null 2>&1 || { echo "skopeo is missing, Roundcube not updated - run opencli docker-update once to install it, then this update again."; return 0; }
+    local image current_id new_id version fixed
+    image=$(podman inspect -f '{{.ImageName}}' "$RC_CONTAINER" 2>/dev/null)
+    image="${image:-docker.io/roundcube/roundcubemail:latest}"
+    version=$(skopeo inspect --config "docker://$image" 2>/dev/null | jq -r '.config.Env[]? | select(startswith("PHP_VERSION=")) | sub("PHP_VERSION="; "")')
+    if [ -z "$version" ]; then
+        echo "Could not read the PHP version of $image from the registry, Roundcube not updated - run this update again later."
+        return 0
+    fi
+    fixed=$(rc_php_outdated "$version")
+    if [ -n "$fixed" ]; then
+        echo "$image still has PHP $version (the fixes are in $fixed), Roundcube not updated - run this update again once it's rebuilt: wget -O - https://raw.githubusercontent.com/stefanpejcic/OpenPanel/refs/heads/main/UPDATES/2.0.38/UPDATE.sh | bash"
+        return 0
+    fi
+    current_id=$(podman inspect -f '{{.Image}}' "$RC_CONTAINER" 2>/dev/null)
+    echo "Pulling $image (PHP $version)..."
+    if ! timeout 300 podman pull -q "$image" >/dev/null 2>&1; then
+        echo "Failed to pull $image, Roundcube not updated."
+        return 0
+    fi
+    new_id=$(podman image inspect -f '{{.Id}}' "$image" 2>/dev/null)
+    if [ "$current_id" = "$new_id" ]; then
+        echo "Roundcube already runs $image (PHP $version)."
+        return 0
+    fi
+    # removed first: podman-compose up only starts an existing container again, on the old image
+    podman rm -f -t 10 "$RC_CONTAINER" >/dev/null 2>&1
+    (cd "$MAIL_DIR" && timeout 300 podman-compose up -d --no-deps roundcube) >/dev/null 2>&1
+    if [ "$(podman inspect -f '{{.State.Status}}' "$RC_CONTAINER" 2>/dev/null)" != "running" ]; then
+        echo "Roundcube is not running after the update, start it with: cd $MAIL_DIR && podman-compose up -d roundcube"
+        return 0
+    fi
+    echo "Roundcube now runs PHP $(podman exec "$RC_CONTAINER" php -r 'echo PHP_VERSION;' 2>/dev/null)."
+}
+update_php_image() {
+    echo "Updating $1..."
+    opencli docker-update "$1" -y --no-php-move || echo "Not all containers on $1 were updated, run again later: opencli docker-update $1 -y --no-php-move"
+}
+
+pma_image=""
+if podman container exists phpmyadmin 2>/dev/null; then
+    if opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
+        pma_image=$(podman inspect -f '{{.ImageName}}' phpmyadmin 2>/dev/null)
+        pma_image="${pma_image:-phpmyadmin:latest}"
+    else
+        echo "opencli docker-update has no --no-php-move, phpMyAdmin not updated - run opencli update --cli first, then this update again."
+    fi
+fi
+
+# in its own unit like in 2.0.37: opencli update kills this script after 300 seconds, which could be between removing a container and starting the new one
+PHP_LOG=/var/log/openpanel/updates/2.0.38-php.log
+mkdir -p "$(dirname "$PHP_LOG")"
+# a file and not bash -c: systemd replaces ${...} in the arguments of a unit
+if PHP_RUN=$(mktemp /root/.openpanel-php-update.XXXXXX); then
+    {
+        echo 'rm -f "$0"'
+        # without INVOCATION_ID and NOTIFY_SOCKET podman puts conmon of the recreated containers in their own scope, with them systemd kills the containers when the unit ends
+        echo 'unset INVOCATION_ID NOTIFY_SOCKET'
+        declare -p RC_PHP_FIXED MAIL_DIR MAIL_COMPOSE RC_CONTAINER pma_image
+        declare -f rc_php_outdated update_roundcube update_php_image
+        echo "own_unit=openpanel-php-update-$$.service"
+        cat <<'EOF'
+while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -vF "$own_unit" | grep -q " active "; do
+    echo "Waiting for an earlier image update to finish..."
+    sleep 30
+done
+[ -n "$pma_image" ] && update_php_image "$pma_image"
+update_roundcube
+echo "PHP update finished."
+EOF
+    } > "$PHP_RUN"
+    echo "Updating phpMyAdmin and Roundcube in the background, follow it with: tail -f $PHP_LOG"
+    if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
+            -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
+            /bin/bash "$PHP_RUN" 2>/dev/null; then
+        setsid nohup /bin/bash "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
+    fi
+else
+    echo "Could not create a file in /root, phpMyAdmin and Roundcube not updated - run this update again."
+fi
