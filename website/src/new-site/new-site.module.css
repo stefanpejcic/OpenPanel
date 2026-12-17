@@ -398,14 +398,19 @@
     font-size: 0.88em;
 }
 .prose pre,
-.prose :global(.theme-code-block) {
+.prose :global(.theme-code-block),
+.prose :global(.refine-common-code-block) {
     border-radius: 8px;
     background: var(--np-0a0a0a) !important;
     border: 1px solid var(--np-1c1c1c);
     font-size: 13.5px;
 }
-.prose :global(.theme-code-block) pre {
+/* the block around it has the frame, a second one on pre made it look doubled */
+.prose :global(.theme-code-block) pre,
+.prose :global(.refine-common-code-block) pre {
     border: 0;
+    border-radius: 0;
+    background: transparent !important;
 }
 .prose table {
     display: table;
