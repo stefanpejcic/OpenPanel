@@ -40,12 +40,12 @@ export const CyberpanelIntroContent = (_props: { className?: string }) => (
             ),
         },
         {
-            title: "Same operating systems",
+            title: "Built-in CyberPanel importer",
             icon: I.server,
             body: (
                 <>
-                    CyberPanel has no automatic import tool, so switching
-                    means migrating accounts by hand. OpenPanel supports the
+                    OpenPanel Enterprise imports CyberPanel backups, so you
+                    don't have to move accounts by hand. It also supports the
                     same Ubuntu, AlmaLinux, and Rocky Linux distributions
                     CyberPanel runs on, so rebuilding your hosting
                     environment doesn't mean changing your OS.
