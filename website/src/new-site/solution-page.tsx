@@ -119,21 +119,31 @@ export const SolutionBillingStrip = () => (
             </p>
             <div className="mt-12 grid gap-4 grid-cols-2 landing-sm:grid-cols-3 landing-lg:grid-cols-6">
                 {[
-                    { label: "WHMCS", to: "/features/billing/whmcs-module/" },
-                    { label: "Blesta", to: "/features/billing/blesta-module/" },
-                    { label: "FOSSBilling", to: "/features/billing/fossbilling-module/" },
-                    { label: "ClientExec", to: "/features/billing/clientexec-module/" },
-                    { label: "WISECP", to: "/features/billing/wisecp-module/" },
-                    { label: "ClientFence", to: "https://clientfence.com/" },
-                ].map((item) => (
+                    // same logos as on /features/billing/, ClientExec's is a white wordmark that takes the name's place
+                    { label: "WHMCS", to: "/features/billing/whmcs-module/", logo: "/img/billing/whmcs.png" },
+                    { label: "Blesta", to: "/features/billing/blesta-module/", logo: "/img/billing/blesta.svg" },
+                    { label: "FOSSBilling", to: "/features/billing/fossbilling-module/", logo: "/img/billing/fossbilling.svg" },
+                    { label: "ClientExec", to: "/features/billing/clientexec-module/", wordmark: "/img/billing/clientexec.png" },
+                    { label: "WISECP", to: "/features/billing/wisecp-module/", logo: "/img/billing/wisecp.png" },
+                    { label: "ClientFence", to: "https://clientfence.com/", logo: "/img/billing/clientfence.png" },
+                ].map((item: { label: string; to: string; logo?: string; wordmark?: string }) => (
                     <Link
                         key={item.to}
                         to={item.to}
                         {...(item.to.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                        className="rounded-lg bg-[color:var(--np-0a0a0a)] hover:bg-[color:var(--np-111)] transition-colors px-4 py-7 text-center text-[16px] !text-[color:var(--np-ededed)] !no-underline"
+                        className="flex flex-col items-center justify-center gap-3 rounded-lg bg-[color:var(--np-0a0a0a)] hover:bg-[color:var(--np-111)] transition-colors px-4 py-7 text-center text-[16px] !text-[color:var(--np-ededed)] !no-underline"
                     >
-                        {item.label}
-                        <ExtArrow to={item.to} />
+                        <span className="flex h-[32px] items-center">
+                            {item.wordmark ? (
+                                <img src={item.wordmark} alt="" width={120} height={30} className={clsx(s.wordmarkLight, "h-[30px] w-auto")} loading="lazy" />
+                            ) : (
+                                <img src={item.logo} alt="" width={32} height={32} className="h-[32px] w-auto" loading="lazy" />
+                            )}
+                        </span>
+                        <span>
+                            {item.label}
+                            <ExtArrow to={item.to} />
+                        </span>
                     </Link>
                 ))}
             </div>
