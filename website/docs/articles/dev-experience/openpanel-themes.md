@@ -55,6 +55,10 @@ The choice is saved per user in `/home/<context>/theme`. If that theme is uninst
 
 ## Create a theme
 
+:::tip Build it with AI
+Paste [this skill](https://pejcic.rs/blog/openpanel/openpanel-minimal-theme/#a-skill-that-builds-your-own-theme) into Claude Code or another AI assistant that can edit files, then describe the look you want. It knows the steps below, how to test the theme and how to open the pull request to submit it.
+:::
+
 ### 1. Start from the built-in templates
 
 A theme folder has the same layout as the panel's `internal/web/templates/` folder in the [OpenPanel repository](https://github.com/stefanpejcic/OpenPanel/tree/main/openpanel/internal/web/templates). Copy that folder as your starting point, or only copy the files you want to change. **Any file your theme doesn't include is taken from the built-in templates**, so a theme can be as small as one restyled `base.html`.
