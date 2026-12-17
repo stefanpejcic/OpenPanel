@@ -81,21 +81,21 @@ Use the search box to filter features by name or description, and **Enable all**
 | Backups | `/backups` | Enterprise | Users can configure backups. |
 | Backup Wizard | `/backup-wizard` | Community | Users can generate and download a full account backup. |
 | WordPress | `/wordpress` | Community | WordPress can be installed via the AutoInstaller and users can manage sites with the WP Manager. |
-| Drupal | `/drupal/install` | Enterprise | Drupal can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| Drupal | `/drupal/install` | Community | Drupal can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | Flarum | `/flarum/install` | Enterprise | Flarum can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | SofaWiki | `/sofawiki/install` | Community | SofaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | TinyPhotoGallery | `/tinyphotogallery/install` | Community | TinyPhotoGallery can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | TinyFileManager | `/tinyfilemanager/install` | Community | TinyFileManager can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| OJS | `/ojs/install` | Enterprise | Open Journal Systems can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| OJS | `/ojs/install` | Community | Open Journal Systems can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | MediaWiki | `/mediawiki/install` | Community | MediaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | DokuWiki | `/dokuwiki/install` | Community | DokuWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | phpBB | `/phpbb/install` | Community | phpBB can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| OpenCart | `/opencart/install` | Enterprise | OpenCart can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| PrestaShop | `/prestashop/install` | Enterprise | PrestaShop can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| OpenCart | `/opencart/install` | Community | OpenCart can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| PrestaShop | `/prestashop/install` | Community | PrestaShop can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | NextCloud | `/nextcloud/install` | Community | NextCloud can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | Matomo | `/matomo/install` | Community | Matomo can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| Moodle | `/moodle/install` | Enterprise | Moodle can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| Joomla | `/joomla/install` | Enterprise | Joomla Content Management System (CMS) can be installed using the Autoinstaller and managed via Site Manager. |
+| Moodle | `/moodle/install` | Community | Moodle can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| Joomla | `/joomla/install` | Community | Joomla Content Management System (CMS) can be installed using the Autoinstaller and managed via Site Manager. |
 | Website Builder | `/website-builder` | Community | Users can create HTML websites using the GrapesJS drag-and-drop editor. |
 | Python Applications | `/python` | Enterprise | Containerized Python applications can be set up from the AutoInstaller. |
 | NodeJS Applications | `/nodejs` | Enterprise | Containerized NodeJS applications can be set up from the AutoInstaller. |

@@ -11,7 +11,7 @@ description: "How to install PrestaShop and start an online store with OpenPanel
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **PrestaShop** module must be enabled for your hosting plan.
+- The **PrestaShop** module must be enabled for your hosting plan.
 - A domain pointed to the server.
 - A PHP version supported by your PrestaShop version (PHP 8.1 for PrestaShop 8.x).
 - At least **1 GB of RAM** for the account - stores use more memory than simple websites.

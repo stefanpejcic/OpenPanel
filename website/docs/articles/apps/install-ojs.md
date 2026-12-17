@@ -11,7 +11,7 @@ description: "How to install Open Journal Systems (OJS) for academic journal pub
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **OJS** module must be enabled for your hosting plan.
+- The **OJS** module must be enabled for your hosting plan.
 - A domain or subdomain, e.g. `journal.example.edu`.
 - A PHP version supported by the OJS release (PHP 8.1+ for OJS 3.4 / 3.5).
 

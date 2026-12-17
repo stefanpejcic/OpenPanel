@@ -11,7 +11,7 @@ description: "How to install Moodle LMS on your own server with OpenPanel: one-c
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **Moodle** module must be enabled for your hosting plan.
+- The **Moodle** module must be enabled for your hosting plan.
 - A domain or subdomain, e.g. `learn.example.com`, pointed to the server.
 - A PHP version supported by the Moodle release (PHP 8.2 or 8.3 for Moodle 4.5 / 5.x).
 - At least **1 GB of RAM** for small sites; more for many concurrent students.
