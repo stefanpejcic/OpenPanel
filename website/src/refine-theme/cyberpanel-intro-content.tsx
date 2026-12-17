@@ -13,10 +13,10 @@ export const CyberpanelIntroContent = (_props: { className?: string }) => (
             icon: ICON_PRICE,
             body: (
                 <>
-                    CyberPanel's core is free, but its Enterprise tier and
-                    OpenLiteSpeed licensing can run up to $97/month per
-                    account, with CloudLinux as an extra cost on top for
-                    isolation. OpenPanel is a{" "}
+                    CyberPanel is free with OpenLiteSpeed, but switching to
+                    LiteSpeed Enterprise needs a license that costs up to
+                    $97/month per server, with CloudLinux as an extra cost on
+                    top for isolation. OpenPanel is a{" "}
                     <b>
                     CyberPanel alternative
                     </b>{" "}
