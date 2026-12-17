@@ -112,6 +112,7 @@ Legend: ✅ route exists · ⚠️ route missing or differs · — no screenshot
 | mysql/wizard | `/mysql/wizard` | ✅ page |
 | mysql/import | `/mysql/import` | ✅ page |
 | mysql/phpmyadmin | `/mysql/phpmyadmin` | ✅ detail: phpMyAdmin button (the external app stays manual) |
+| mysql/gavran | `/mysql`, `/gavran/mysql/…` | ✅ tab link · window · import dialog · export dialog (test server with `PANEL_URL`, the demo has no Gavran yet) |
 | mysql/processlist | `/mysql/processlist` | ✅ page |
 | mysql/remote | `/mysql/remote-mysql` | ✅ page enabled · page disabled · detail: per-user access |
 | mysql/root-password | `/mysql/root-password` | ✅ page |
