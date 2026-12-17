@@ -139,6 +139,10 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	rewriteURLs := r.FormValue("rewrite_urls") != "0"
 
 	for _, item := range wordpressFiles {
+		// the copy has to open also when the source is in maintenance mode
+		if item == ".maintenance" {
+			continue
+		}
 		srcItem := filepath.Join(srcPath, item)
 		dstItem := filepath.Join(dstPath, item)
 		info, statErr := tenantfs.Stat(srcItem)

@@ -45,7 +45,7 @@ func handleContainersChangeImage(a *appctx.App, w http.ResponseWriter, r *http.R
 			}
 			envVar, _ := imageTagVar(userContext, service)
 
-			result := StartOrStopContainer(ctx, userContext, service, "deactivate", "")
+			result := ManageContainer(ctx, userContext, service, "deactivate", "")
 			if result.Success {
 				SetEnvValue(userContext, envVar, value)
 				_ = logger.RecordUserAction(a.Config, username, fmt.Sprintf("changed image tag for %s to %s", service, value), reqip.ClientIP(r))

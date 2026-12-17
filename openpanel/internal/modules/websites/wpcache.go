@@ -666,7 +666,7 @@ func setVarnishForSite(ctx context.Context, a *appctx.App, s *wpCacheSite, on bo
 			// same as the Varnish page: keep going even if the browser gives up
 			opCtx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 			defer cancel()
-			if _, errMsg := cache.StartVarnish(opCtx, s.UserContext); errMsg != "" {
+			if _, errMsg := docker.EnableVarnish(opCtx, s.UserContext, "run"); errMsg != "" {
 				return "", errors.New("Failed to start Varnish: " + errMsg)
 			}
 		}

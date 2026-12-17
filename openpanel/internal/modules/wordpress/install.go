@@ -4,6 +4,7 @@ import (
 	"context"
 	"log"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -207,13 +208,17 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	archiveName := "wordpress-" + wordpressVersion + ".tar.gz"
 	archiveDir := "/etc/openpanel/wordpress/archives"
 	archivePath := filepath.Join(archiveDir, archiveName)
-	if _, statErr := tenantfs.Stat(archivePath); statErr != nil {
+	info, statErr := tenantfs.Stat(archivePath)
+	if statErr != nil || archiveOutdated(wordpressVersion, info.ModTime(), time.Now()) {
 		downloadURL := "https://wordpress.org/" + archiveName
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
-		if runErr := exec.CommandContext(ctx, "wget", "-q", "-P", archiveDir, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": web.Tr(a, r, "Error downloading WordPress: %(error)s", "error", runErr.Error())})
-			return
+		if runErr := downloadArchive(ctx, downloadURL, archivePath); runErr != nil {
+			if statErr != nil {
+				emit(map[string]any{"error": web.Tr(a, r, "Error downloading WordPress: %(error)s", "error", runErr.Error())})
+				return
+			}
+			emit(map[string]any{"status": "Using existing archive " + archivePath})
 		}
 	} else {
 		emit(map[string]any{"status": "Using existing archive " + archivePath})
@@ -342,13 +347,17 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"--admin_password="+adminPassword, "--admin_email="+adminEmail, "--path="+installPath, "--allow-root")
 
 	// a just created database or php container can take a few seconds, retried every 2s instead of one retry after 10s
-	runErr := podmanmanager.Command(ctx, userContext, installArgv).Run()
+	out, runErr := podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	for attempt := 0; runErr != nil && attempt < 5; attempt++ {
 		time.Sleep(2 * time.Second)
-		runErr = podmanmanager.Command(ctx, userContext, installArgv).Run()
+		out, runErr = podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	}
 	if runErr != nil {
-		emit(map[string]any{"error": web.Tr(a, r, "Error running wp core install: %(error)s", "error", runErr.Error())})
+		reason := runErr.Error()
+		if line := wpErrorLine(string(out)); line != "" {
+			reason = line
+		}
+		emit(map[string]any{"error": web.Tr(a, r, "Error running wp core install: %(error)s", "error", reason)})
 		emitCleanupFiles(hostOSPath, emit)
 		emitCleanupDatabase(ctx, userContext, mysqlVersion, dbName, dbUser, dbHost, emit)
 		return
@@ -453,6 +462,49 @@ func validateInstallInputs(version, dbName, dbUser, prefix string) string {
 		return "Invalid database user: only letters, numbers and underscores are allowed."
 	case !tablePrefixSafeRE.MatchString(prefix):
 		return "Invalid table prefix: only letters, numbers and underscores are allowed."
+	}
+	return ""
+}
+
+// latestArchiveMaxAge is how long the "latest" archive is reused, a numbered release never changes
+const latestArchiveMaxAge = 6 * time.Hour
+
+func archiveOutdated(version string, downloaded, now time.Time) bool {
+	return version == "latest" && now.Sub(downloaded) > latestArchiveMaxAge
+}
+
+// downloadArchive goes through a temporary file, so a failed or parallel download never leaves half an archive for the next installs
+func downloadArchive(ctx context.Context, url, dest string) error {
+	tmp, err := os.CreateTemp(filepath.Dir(dest), ".download-*")
+	if err != nil {
+		return err
+	}
+	_ = tmp.Close()
+	defer os.Remove(tmp.Name())
+	if err := exec.CommandContext(ctx, "wget", "-q", "-O", tmp.Name(), url).Run(); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp.Name(), 0o644); err != nil {
+		return err
+	}
+	// wget can set the release date, archiveOutdated needs the time of the download
+	now := time.Now()
+	if err := os.Chtimes(tmp.Name(), now, now); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), dest)
+}
+
+// wpErrorLine picks the line of wp-cli's output that says what went wrong. Only that line: a PHP stack trace under it can hold the arguments, with the admin password
+func wpErrorLine(out string) string {
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "Error:") || strings.Contains(line, "Fatal error:") || strings.Contains(line, "Parse error:") {
+			if r := []rune(line); len(r) > 300 {
+				line = string(r[:300]) + "..."
+			}
+			return line
+		}
 	}
 	return ""
 }

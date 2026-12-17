@@ -19,7 +19,7 @@ On the install page, configure:
 
 * **Domain** – The domain (and optional subfolder) to install into. Leave the subfolder blank to install at the domain root.
 * **Site name** – Displayed as the site's title.
-* **Drupal version** – Latest, or pin to a specific major version (Drupal 11 or Drupal 10).
+* **Drupal version** – The newest Drupal 11 release, or an older version. Drupal 12 isn't offered yet: the panel manages Drupal sites with [Drush](https://www.drush.org/), and no stable Drush release installs on Drupal 12.
 * **Admin username / password / email** – The initial administrator account Drupal creates during install. Leave the password blank to generate one.
 
 Behind the scenes, this runs `composer create-project drupal/recommended-project`, requires `drush/drush`, creates a dedicated MySQL/MariaDB database, and runs `drush site:install standard` with the admin details you provided. Progress is streamed live as each step completes.

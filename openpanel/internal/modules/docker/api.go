@@ -152,7 +152,7 @@ func apiContainerStart(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		flag = "pull"
 	}
 
-	response := StartOrStopContainer(ctx, userContext, service, "activate", flag)
+	response := ManageContainer(ctx, userContext, service, "activate", flag)
 	_ = logger.RecordUserAction(a.Config, currentUsername, "started container "+service, reqip.ClientIP(r))
 	writeAPIDockerJSON(w, http.StatusOK, map[string]any{"message": service + " started", "details": response})
 }
@@ -171,7 +171,7 @@ func apiContainerStop(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := StartOrStopContainer(ctx, userContext, service, "deactivate", "")
+	response := ManageContainer(ctx, userContext, service, "deactivate", "")
 	_ = logger.RecordUserAction(a.Config, currentUsername, "stopped container "+service, reqip.ClientIP(r))
 	writeAPIDockerJSON(w, http.StatusOK, map[string]any{"message": service + " stopped", "details": response})
 }
@@ -190,7 +190,7 @@ func apiContainerRestart(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	response := RestartContainer(ctx, userContext, service)
+	response := ManageContainer(ctx, userContext, service, "restart", "")
 	if !response.Success {
 		msg := response.Message
 		if msg == "" {

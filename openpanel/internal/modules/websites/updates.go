@@ -55,6 +55,9 @@ func fetchLatestGitHubRelease(ctx context.Context, repo string) (string, error) 
 
 var updatesDrupalTagRE = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
+// updatesDrupalMaxMajor is drupal.maxMajor: a site stays on its release line when updated and Drupal 12 has no stable Drush yet
+const updatesDrupalMaxMajor = 11
+
 func latestDrupalVersionForUpdates(ctx context.Context) (string, error) {
 	body, err := githubapi.Get(ctx, "https://api.github.com/repos/drupal/drupal/tags?per_page=100", 10*time.Second)
 	if err != nil {
@@ -68,7 +71,7 @@ func latestDrupalVersionForUpdates(ctx context.Context) (string, error) {
 	}
 	var versions []string
 	for _, t := range tags {
-		if updatesDrupalTagRE.MatchString(t.Name) {
+		if major, _ := strconv.Atoi(strings.SplitN(t.Name, ".", 2)[0]); updatesDrupalTagRE.MatchString(t.Name) && major <= updatesDrupalMaxMajor {
 			versions = append(versions, t.Name)
 		}
 	}

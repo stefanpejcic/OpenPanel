@@ -141,7 +141,7 @@ func HandleServiceAction(a *appctx.App, r *http.Request, action, service, userCo
 
 	switch action {
 	case "restart":
-		result := docker.RestartContainer(r.Context(), userContext, service)
+		result := docker.ManageContainer(r.Context(), userContext, service, "restart", "")
 		if result.Success {
 			_ = logger.RecordUserAction(a.Config, username, "restarted service "+service, reqip.ClientIP(r))
 			flash.Add(sess, "success", web.Tr(a, r, "%(service)s service is now restarted.", "service", service))
@@ -161,7 +161,7 @@ func HandleServiceAction(a *appctx.App, r *http.Request, action, service, userCo
 			successMsg = web.Tr(a, r, "%(service)s service is now enabled.", "service", service)
 			failMsg = web.Tr(a, r, "Failed to start the %(service)s service.", "service", service)
 		}
-		result := docker.StartOrStopContainer(r.Context(), userContext, service, dockerAction, "")
+		result := docker.ManageContainer(r.Context(), userContext, service, dockerAction, "")
 		if result.Success {
 			_ = logger.RecordUserAction(a.Config, username, action+"d service "+service, reqip.ClientIP(r))
 			flash.Add(sess, "success", successMsg)

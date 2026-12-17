@@ -334,17 +334,17 @@ func handleManageContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	switch action {
 	case "restart":
-		response = RestartContainer(ctx, userContext, containerName)
+		response = ManageContainer(ctx, userContext, containerName, "restart", "")
 	case "start":
 		_ = r.ParseForm()
 		if r.Form.Get("pull") == "true" {
 			pullRequested = true
-			response = StartOrStopContainer(ctx, userContext, containerName, "activate", "pull")
+			response = ManageContainer(ctx, userContext, containerName, "activate", "pull")
 		} else {
-			response = StartOrStopContainer(ctx, userContext, containerName, "activate", "")
+			response = ManageContainer(ctx, userContext, containerName, "activate", "")
 		}
 	case "stop":
-		response = StartOrStopContainer(ctx, userContext, containerName, "deactivate", "")
+		response = ManageContainer(ctx, userContext, containerName, "deactivate", "")
 	}
 
 	actionType := map[string]string{"start": "activate", "stop": "deactivate", "restart": "restart"}[action]

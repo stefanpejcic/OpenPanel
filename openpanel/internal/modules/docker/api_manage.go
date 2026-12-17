@@ -528,7 +528,7 @@ func apiContainerChangeImage(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	}
 	envVar, _ := imageTagVar(userContext, service)
 
-	result := StartOrStopContainer(ctx, userContext, service, "deactivate", "")
+	result := ManageContainer(ctx, userContext, service, "deactivate", "")
 	if !result.Success {
 		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to stop the service in order to delete old image."})
 		return

@@ -124,10 +124,10 @@ func handleContainersBulk(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		switch req.Action {
 		case "start", "stop":
 			upDown := map[string]string{"start": "activate", "stop": "deactivate"}[req.Action]
-			res := StartOrStopContainer(ctx, userContext, service, upDown, "")
+			res := ManageContainer(ctx, userContext, service, upDown, "")
 			return web.BulkResult{OK: res.Success, Message: res.Message}
 		case "restart":
-			res := RestartContainer(ctx, userContext, service)
+			res := ManageContainer(ctx, userContext, service, "restart", "")
 			return web.BulkResult{OK: res.Success, Message: res.Message}
 		case "cpu", "ram":
 			msg, ok := updateContainerRAMOrCPU(a, ctx, userContext, planID, service, req.Action, value)

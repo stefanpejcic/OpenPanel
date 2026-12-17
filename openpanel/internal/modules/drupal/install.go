@@ -41,6 +41,10 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	siteName := web.FormOr(r, "site_name", "Drupal Site")
 	drupalVersion := strings.TrimSpace(r.FormValue("drupal_version"))
+	if !versionSupported(drupalVersion) {
+		emit(map[string]any{"error": web.Tr(a, r, "Drupal %(version)s can't be installed yet, choose a %(supported)s version.", "version", drupalVersion, "supported", strconv.Itoa(maxMajor)+".x")})
+		return
+	}
 	adminUsername := web.FormOr(r, "admin_username", "admin")
 	adminPassword := r.FormValue("admin_password")
 	if adminPassword == "" {
@@ -96,10 +100,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		}
 	}
 
-	projectConstraint := "drupal/recommended-project"
-	if drupalVersion != "" && drupalVersion != "latest" {
-		projectConstraint = "drupal/recommended-project:" + drupalVersion
-	}
+	projectConstraint := projectConstraintFor(drupalVersion)
 
 	// deliberately not pre-creating hostOSPath, composer create-project makes its own target dir (see phpapp/install.go's identical comment about a host-side mkdir racing composer over the rootless bind mount)
 	emit(map[string]any{"status": "Creating Composer project " + projectConstraint})

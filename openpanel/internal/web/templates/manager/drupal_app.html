@@ -253,7 +253,8 @@
                             const versionRe = /^\d+\.\d+\.\d+$/;
                             const versions = data
                                 .map(t => t.name)
-                                .filter(name => versionRe.test(name))
+                                // a site stays on its release line when updated, Drupal 12 has no stable Drush yet
+                                .filter(name => versionRe.test(name) && parseInt(name, 10) <= Math.max(11, parseInt(installed, 10) || 0))
                                 .sort(compareDrupalVersionsDesc);
                             const latest = versions[0];
                             latestEl.textContent = latest || {{toJSON (.T.Get "Unknown")}};
