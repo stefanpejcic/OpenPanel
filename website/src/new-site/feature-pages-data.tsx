@@ -4,9 +4,11 @@
 // title/description to SITE_PAGES in plugins/og-images.js.
 import React from "react";
 import Link from "@docusaurus/Link";
+import { usePluginData } from "@docusaurus/useGlobalData";
 
 import { WpVulnStats } from "./wp-vuln-stats";
 import { ContainerFlow } from "./container-flow";
+import { ContainerScene } from "./container-scene";
 import { WpFlow } from "./wp-flow";
 import { EmailFlow } from "./email-flow";
 import { ContainerDomain, ContainerForm, ContainerIsolation, ContainerLimits, ContainerTable } from "./container-shots";
@@ -14,6 +16,12 @@ import { WpCache, WpClone, WpInstall, WpOverview, WpSecurity, WpUpdates } from "
 import { EmailAccounts, EmailDeliverability, EmailFilters, EmailLimits, EmailMigrate } from "./email-shots";
 
 const Accent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
+
+// how many apps /features/apps/ lists, from the same build-time data
+const AppCount = ({ of }: { of: "modules" | "templates" }) => {
+    const data = usePluginData("apps-data") as Record<string, unknown[]> | undefined;
+    return <>{data?.[of]?.length || "20+"}</>;
+};
 
 export type FeatureFaq = { question: string; answer: string; answerNode?: React.ReactNode };
 
@@ -42,6 +50,7 @@ export type FeaturePageData = {
     heroBadges: string[];
     stats: { value: React.ReactNode; label: string; note?: string; to?: string }[];
     sections: FeatureSection[];
+    scene?: React.FC<{ sectionIds: string[] }>; // one drawing for all sections, pinned while they scroll (wide screens)
     compareTitle: string;
     compareSubtitle: string;
     compareRows: { feature: string; typical: string; openpanel: string }[];
@@ -244,11 +253,13 @@ const containers: FeaturePageData = {
     ),
     heroVisual: <ContainerFlow />,
     heroBadges: ["Any image from Docker Hub or a registry", "Domain and reverse proxy in one form", "Rootless Podman per account"],
+    // services in docker/compose/2.0/docker-compose.yml of openpanel-configuration, the stack every new account gets
     stats: [
-        { value: "0", label: "Config files to edit to put an app online" },
-        { value: "Live", label: "Limit changes, without restarting the container" },
-        { value: "Hard", label: "CPU, memory and process limits per container" },
+        { value: "32", label: "Services ready in every account's stack", note: "Web servers, databases, caches, search and 13 PHP versions" },
+        { value: <AppCount of="modules" />, label: "One-click installers", note: "WordPress, Nextcloud, Node.js, Python and more", to: "/features/apps/#modules" },
+        { value: <AppCount of="templates" />, label: "Docker app templates to add", note: "In the Auto Installer, next to any image of your own", to: "/features/apps/#docker" },
     ],
+    scene: ContainerScene,
     sections: [
         {
             id: "custom",

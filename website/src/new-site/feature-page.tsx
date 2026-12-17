@@ -12,6 +12,7 @@ import { COMPARE_INTRO, COMPARE_PAGES } from "@site/src/refine-theme/solutions-p
 import { Window } from "./flow-kit";
 import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import { FEATURE_PAGES, type FeaturePageData, type FeatureFaq } from "./feature-pages-data";
+import s from "./new-site.module.css";
 
 const SITE = "https://openpanel.com";
 
@@ -59,6 +60,47 @@ const BreadcrumbSchema = ({ items }: { items: { name: string; url: string }[] })
     />
 );
 
+// One row per capability, illustration alternating left and right. With a scene, wide screens
+// show the text on the left and one drawing pinned on the right instead (css: .story).
+const Sections = ({ p }: { p: FeaturePageData }) => {
+    const Scene = p.scene;
+    const rows = p.sections.map((sec, i) => (
+        <React.Fragment key={sec.id}>
+            {sec.before}
+            <section id={sec.id} className={clsx("py-16 landing-lg:py-24 scroll-mt-20", Scene && s.storySection)}>
+                <Container className="grid gap-10 landing-lg:grid-cols-2 landing-lg:gap-16 items-center">
+                    <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-2")}>
+                        <div className="flex items-center gap-3">
+                            <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(i + 1).padStart(2, "0")}</span>
+                            {sec.edition && <EditionPill edition={sec.edition} />}
+                        </div>
+                        <SectionTitle className="!mt-4 mb-0 !text-[30px] landing-sm:!text-[40px]">{sec.title}</SectionTitle>
+                        <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">{sec.text}</p>
+                        <CheckList items={sec.points} className="mt-6" />
+                        {sec.docs && (
+                            <Link to={sec.docs.to} className="mt-5 inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                                {sec.docs.label} <Ico d={I.right} size={14} />
+                            </Link>
+                        )}
+                    </div>
+                    <div className={clsx("min-w-0", Scene && s.storyVisual)}>
+                        <Window alt={sec.visualAlt}>{sec.visual}</Window>
+                    </div>
+                </Container>
+            </section>
+        </React.Fragment>
+    ));
+    if (!Scene) return <>{rows}</>;
+    return (
+        <div className={s.story}>
+            <div className={s.storySections}>{rows}</div>
+            <div className={s.storyStage}>
+                <Scene sectionIds={p.sections.map((x) => x.id)} />
+            </div>
+        </div>
+    );
+};
+
 export const FeaturePage = ({ slug }: { slug: string }) => {
     const p = FEATURE_PAGES.find((x) => x.slug === slug) as FeaturePageData;
     const url = `${SITE}/features/${p.slug}/`;
@@ -100,33 +142,7 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
 
             <StatRow items={p.stats} />
 
-            {/* one row per capability, illustration alternating left and right */}
-            {p.sections.map((sec, i) => (
-                <React.Fragment key={sec.id}>
-                {sec.before}
-                <section id={sec.id} className="py-16 landing-lg:py-24 scroll-mt-20">
-                    <Container className="grid gap-10 landing-lg:grid-cols-2 landing-lg:gap-16 items-center">
-                        <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-2")}>
-                            <div className="flex items-center gap-3">
-                                <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(i + 1).padStart(2, "0")}</span>
-                                {sec.edition && <EditionPill edition={sec.edition} />}
-                            </div>
-                            <SectionTitle className="mt-4 mb-0 !text-[30px] landing-sm:!text-[40px]">{sec.title}</SectionTitle>
-                            <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">{sec.text}</p>
-                            <CheckList items={sec.points} className="mt-6" />
-                            {sec.docs && (
-                                <Link to={sec.docs.to} className="mt-5 inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
-                                    {sec.docs.label} <Ico d={I.right} size={14} />
-                                </Link>
-                            )}
-                        </div>
-                        <div className="min-w-0">
-                            <Window alt={sec.visualAlt}>{sec.visual}</Window>
-                        </div>
-                    </Container>
-                </section>
-                </React.Fragment>
-            ))}
+            <Sections p={p} />
 
             <section className="py-20 landing-lg:py-28">
                 <Container>
