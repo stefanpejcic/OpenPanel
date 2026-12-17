@@ -13,6 +13,9 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          # the read-only token checkout saves would be used for the push below instead of secrets.TOKEN
+          persist-credentials: false
 
       - name: Create changelog file from template
         shell: bash

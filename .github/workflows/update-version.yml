@@ -12,6 +12,9 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          # the read-only token checkout saves would be used for the push below instead of secrets.TOKEN
+          persist-credentials: false
 
       - name: Fetch latest Docker Hub tag version
         id: fetch_version
