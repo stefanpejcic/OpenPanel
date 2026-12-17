@@ -75,7 +75,7 @@ const FeaturedCard = ({ m }: { m: PostMeta }) => (
     <Link to={m.permalink} className="group grid gap-8 landing-lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] landing-lg:gap-14 items-center !no-underline">
         <Cover m={m} eager sizes="(min-width: 1024px) 720px, 100vw" />
         <div>
-            <span className="inline-flex rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">Latest</span>
+            <span className="inline-flex rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">{m.frontMatter?.is_featured ? "Featured" : "Latest"}</span>
             <h2 className={clsx(s.display, "mt-5 mb-0 text-[32px] landing-sm:text-[40px] leading-[1.08] group-hover:underline decoration-[color:var(--np-4a4a4a)] underline-offset-[6px] decoration-2")}>
                 {m.title}
             </h2>
