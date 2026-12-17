@@ -111,7 +111,7 @@ export const EnterpriseFaq = ({ className }: { className?: string }) => {
 export const faq = [
     {
         question: "Can I import existing accounts from a DirectAdmin server?",
-        answer: "There is no automatic import tool, migration needs to be performed manually.",
+        answer: "Yes. OpenPanel Enterprise imports DirectAdmin backups: in OpenAdmin go to Backups > Import Account, select the backup file and choose DirectAdmin as the backup type.",
     },
     {
         question: "Do you offer free migration from DirectAdmin?",

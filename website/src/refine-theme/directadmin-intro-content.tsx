@@ -45,9 +45,9 @@ export const DirectadminIntroContent = (_props: { className?: string }) => (
                     DirectAdmin exposes a REST API, but its MCP server for AI
                     agents is only a community, unofficial project. OpenPanel
                     ships a native MCP server so AI agents can manage
-                    hosting through the same API humans use. There's no
-                    automatic import tool on either side, so migrating
-                    accounts over is a manual move.
+                    hosting through the same API humans use. Moving over is
+                    simple too: OpenPanel Enterprise imports DirectAdmin
+                    backups, so you don't have to move accounts by hand.
                 </>
             ),
         },
