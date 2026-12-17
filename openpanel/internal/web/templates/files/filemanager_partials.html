@@ -1088,7 +1088,12 @@ document.addEventListener('click', function (e) {
             if (!li) return;
             if (li.querySelector('[data-toggle]')) await expand(li);
         }
-        li.scrollIntoView({ block: 'nearest' });
+        // scroll only the tree box to the folder's row, scrollIntoView on the li moved the whole page
+        const box = tree.querySelector('.overflow-y-auto'), row = li.querySelector(':scope > div');
+        if (box && row) {
+            const r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
+            if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - (box.clientHeight - r.height) / 2;
+        }
     }
     reveal();
 
