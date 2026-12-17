@@ -4,6 +4,9 @@ on:
   milestone:
     types: [closed]
 
+permissions:
+  contents: read
+
 jobs:
   update-changelog-release-date:
     runs-on: ubuntu-latest

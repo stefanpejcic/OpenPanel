@@ -216,6 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+    <script src="{{static "js/generator.js"}}"></script>
     <script>
 // GENERATE PASS FOR NEW USER AND CHANGE PASS FORMS
 function generateRandomStrongPassword(length) {
@@ -227,19 +228,19 @@ function generateRandomStrongPassword(length) {
 
     let password = "";
 
-    password += lowercase.charAt(Math.floor(Math.random() * lowercase.length));
-    password += uppercase.charAt(Math.floor(Math.random() * uppercase.length));
-    password += digits.charAt(Math.floor(Math.random() * digits.length));
-    password += special.charAt(Math.floor(Math.random() * special.length));
+    password += lowercase.charAt(randomInt(lowercase.length));
+    password += uppercase.charAt(randomInt(uppercase.length));
+    password += digits.charAt(randomInt(digits.length));
+    password += special.charAt(randomInt(special.length));
 
     for (let i = 4; i < length; i++) {
-        const randomIndex = Math.floor(Math.random() * allChars.length);
+        const randomIndex = randomInt(allChars.length);
         password += allChars.charAt(randomIndex);
     }
 
     const arr = password.split("");
     for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = randomInt(i + 1);
         [arr[i], arr[j]] = [arr[j], arr[i]];
     }
     return arr.join("");

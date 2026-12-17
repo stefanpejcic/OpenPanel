@@ -507,7 +507,7 @@
         let result = "";
         for (let i = 0; i < length; i++) {
             const chars = i === 0 ? firstCharset : charset;
-            result += chars.charAt(Math.floor(Math.random() * chars.length));
+            result += chars.charAt(randomInt(chars.length));
         }
         return result;
     }

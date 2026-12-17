@@ -376,11 +376,6 @@ func (c *pageSpeedFailureCache) forget(site string) {
 
 // ---------------------- WP VULNERABILITY ---------------------- //
 
-// isLocalRedirect keeps redirect_to inside the panel, browsers read /\host as //host
-func isLocalRedirect(p string) bool {
-	return strings.HasPrefix(p, "/") && !strings.HasPrefix(p, "//") && !strings.Contains(p, `\`) && !strings.Contains(p, "://")
-}
-
 // handleWPVulnerability serves the cached WP vulnerability report on GET, scanning first if there is none, and rescans on POST
 func handleWPVulnerability(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
@@ -408,7 +403,7 @@ func handleWPVulnerability(a *appctx.App, w http.ResponseWriter, r *http.Request
 		_ = exec.CommandContext(ctx, "opencli", "websites-vulnerability", websiteParam).Run()
 		_ = logger.RecordUserAction(a.Config, currentUsername, "initiated refresh for WP vulnerability data on website "+websiteParam, reqip.ClientIP(r))
 
-		if redirectTo := r.FormValue("redirect_to"); isLocalRedirect(redirectTo) {
+		if redirectTo := r.FormValue("redirect_to"); web.IsLocalPath(redirectTo) {
 			http.Redirect(w, r, redirectTo, http.StatusFound)
 			return
 		}

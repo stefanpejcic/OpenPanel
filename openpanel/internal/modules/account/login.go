@@ -10,7 +10,6 @@ import (
 	"html/template"
 	"log"
 	"net/http"
-	"net/url"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -477,19 +476,10 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = a.Sessions.Save(r, w, sess)
 	_ = logger.RecordUserAction(a.Config, loginUsername, "logged in via admin API", ip)
 
-	if !safeLocalPath(next) {
+	if !web.IsLocalPath(next) {
 		next = "/dashboard"
 	}
 	http.Redirect(w, r, next, http.StatusFound)
-}
-
-// safeLocalPath only lets through same-site paths like /website?domain=x, so next can't redirect off the panel
-func safeLocalPath(p string) bool {
-	if !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") || strings.ContainsAny(p, "\\\r\n") {
-		return false
-	}
-	u, err := url.Parse(p)
-	return err == nil && u.Scheme == "" && u.Host == ""
 }
 
 // handleLogout only clears the browser-side session cookie - the server-side Redis record is left to expire on its own TTL instead of being deleted immediately

@@ -3,6 +3,9 @@ name: Update Panel Version Daily
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   update-version:
     runs-on: ubuntu-latest

@@ -282,13 +282,14 @@ limitQuotaInput();
 
 </script>
 
+<script src="{{static "js/generator.js"}}"></script>
 <script>
 
     function generateRandomStrongPassword(length) {
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
         let result = "";
         for (let i = 0; i < length; i++) {
-            const randomIndex = Math.floor(Math.random() * charset.length);
+            const randomIndex = randomInt(charset.length);
             result += charset.charAt(randomIndex);
         }
         return result;

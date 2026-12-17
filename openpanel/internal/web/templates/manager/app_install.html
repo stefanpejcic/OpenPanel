@@ -492,6 +492,11 @@ document.addEventListener('DOMContentLoaded', function() {
 let _installDomain = '';
 let _hangTimer = null;
 
+// the name is typed by the user and lands in innerHTML
+function _esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
 function _setDescription(text) {
   const el = document.getElementById('description_type');
   if (el) el.innerHTML = text;
@@ -500,11 +505,11 @@ function _setDescription(text) {
 function startInstall(name) {
   _installDomain = name;
   document.getElementById('headerRing').classList.remove('hidden');
-  _setDescription({{toJSON (.T.Get "Setting up application")}} + ` <span class="font-mono text-blue-500">${name}</span>`);
+  _setDescription({{toJSON (.T.Get "Setting up application")}} + ` <span class="font-mono text-blue-500">${_esc(name)}</span>`);
 
   if (_hangTimer) clearTimeout(_hangTimer);
   _hangTimer = setTimeout(() => {
-    _setDescription({{toJSON (.T.Get "Install process hanged for")}} + ` <span class="font-mono text-blue-500">${name}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
+    _setDescription({{toJSON (.T.Get "Install process hanged for")}} + ` <span class="font-mono text-blue-500">${_esc(name)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
   }, 5 * 60 * 1000);
 }
 
@@ -514,7 +519,7 @@ function _clearHangTimer() {
 
 function showInstallError(name) {
   _clearHangTimer();
-  _setDescription({{toJSON (.T.Get "Install process failed for")}} + ` <span class="font-mono text-blue-500">${name}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
+  _setDescription({{toJSON (.T.Get "Install process failed for")}} + ` <span class="font-mono text-blue-500">${_esc(name)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
 }
 
 

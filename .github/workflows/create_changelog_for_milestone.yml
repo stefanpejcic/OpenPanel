@@ -4,6 +4,9 @@ on:
   milestone:
     types: [created]
 
+permissions:
+  contents: read
+
 jobs:
   create-changelog:
     runs-on: ubuntu-latest

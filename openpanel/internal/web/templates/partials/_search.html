@@ -124,6 +124,8 @@ function searchComponent() {
         },
         performSearch(searchLower) {
             const requestId = ++this.searchRequestId;
+            // names come from the account (cron comments, database names) and item.html goes through x-html
+            const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             this.moduleItems = [];
             this.entityItems = [];
             this.activeIndex = -1;
@@ -140,10 +142,10 @@ function searchComponent() {
                             id: name,
                             link: item.link,
                             html: `<h3 class="m-0">
-                                    <a class="dropdown-item flex w-full" href="${item.link}">
-                                        ${item.name}<br>
+                                    <a class="dropdown-item flex w-full" href="${esc(item.link)}">
+                                        ${esc(item.name)}<br>
                                         <p class="dropdown-item-description" style="display:contents; font-size: 0.7em; margin-bottom: 0px;">
-                                            ${item.description}
+                                            ${esc(item.description)}
                                         </p>
                                     </a>
                                 </h3>`
@@ -167,9 +169,9 @@ function searchComponent() {
                                 id: name,
                                 link: link,
                                 html: `<h3 class="m-0">
-                                        <a class="flex items-center dropdown-item" href="${link}">
+                                        <a class="flex items-center dropdown-item" href="${esc(link)}">
                                         <i class="ri-global-line" aria-hidden="true"></i>
-                                            &nbsp;${name}
+                                            &nbsp;${esc(name)}
                                         </a>
                                     </h3>`
                             });
@@ -195,8 +197,8 @@ function searchComponent() {
                                     id: et.type + ':' + name,
                                     link: entity.link,
                                     html: `<h3 class="m-0">
-                                            <a class="dropdown-item flex w-full" href="${entity.link}">
-                                                <i class="${et.icon}"></i>&nbsp;${name}<br>
+                                            <a class="dropdown-item flex w-full" href="${esc(entity.link)}">
+                                                <i class="${et.icon}"></i>&nbsp;${esc(name)}<br>
                                                 <p class="dropdown-item-description" style="display:contents; font-size: 0.7em; margin-bottom: 0px; opacity: 0.6;">
                                                     ${et.label}
                                                 </p>

@@ -109,7 +109,7 @@ func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		domainURL := r.Form.Get("domain_url")
 		newPHPVersion := r.Form.Get("new_php_version")
 		redirectTo := r.Form.Get("redirect_to")
-		if redirectTo == "" || !strings.HasPrefix(redirectTo, "/") || strings.HasPrefix(redirectTo, "//") || strings.Contains(redirectTo, "://") {
+		if !web.IsLocalPath(redirectTo) {
 			redirectTo = ""
 		}
 		target := "/php/domains"

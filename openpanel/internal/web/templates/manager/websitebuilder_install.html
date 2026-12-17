@@ -108,6 +108,11 @@ let _installDomain = '';
 let _installUrl = '';
 let _hangTimer = null;
 
+// the name is typed by the user and lands in innerHTML
+function _esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
 function _setDescription(html) {
   const el = document.getElementById('installDescription');
   if (el) el.innerHTML = html;
@@ -116,11 +121,11 @@ function _setDescription(html) {
 function startInstall(domain) {
   _installDomain = domain;
   document.getElementById('headerRing').classList.remove('hidden');
-  _setDescription({{toJSON (.T.Get "Building website for")}} + ` <span class="font-mono text-blue-500">${domain}</span>`);
+  _setDescription({{toJSON (.T.Get "Building website for")}} + ` <span class="font-mono text-blue-500">${_esc(domain)}</span>`);
 
   if (_hangTimer) clearTimeout(_hangTimer);
   _hangTimer = setTimeout(() => {
-    _setDescription({{toJSON (.T.Get "Build process hanged for")}} + ` <span class="font-mono text-blue-500">${domain}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
+    _setDescription({{toJSON (.T.Get "Build process hanged for")}} + ` <span class="font-mono text-blue-500">${_esc(domain)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
   }, 5 * 60 * 1000);
 }
 
@@ -130,7 +135,7 @@ function _clearHangTimer() {
 
 function showInstallError(domain) {
   _clearHangTimer();
-  _setDescription({{toJSON (.T.Get "Build process failed for")}} + ` <span class="font-mono text-blue-500">${domain}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
+  _setDescription({{toJSON (.T.Get "Build process failed for")}} + ` <span class="font-mono text-blue-500">${_esc(domain)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
 }
 
 function resetDescription() {
