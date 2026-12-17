@@ -433,6 +433,24 @@ Customize options:
 How-to guides:
 * To **import tables into a database** refer to [**the Documentation**](/docs/panel/mysql/phpmyadmin/#import-sql-files).
 
+## Gavran
+
+The **`gavran`** module lets users manage their MySQL, MariaDB and PostgreSQL databases in [Gavran](https://github.com/stefanpejcic/Gavran), a lightweight database client that works next to phpMyAdmin. It's off by default and available from OpenPanel 2.0.37.
+
+When enabled:
+* OpenAdmin starts the `gavran` container right away, the first start downloads its image.
+* Users can open Gavran from the [**MySQL > Gavran**](/docs/panel/mysql/gavran/) and **PostgreSQL > Gavran** links (opens in a new tab, logged in automatically).
+* Gavran is served inside OpenPanel, on its domain and port, so no other port has to be open.
+
+When disabled:
+* The `gavran` container is stopped and removed. Users' databases are not changed.
+* Users do not have access to Gavran.
+
+After turning it on, add it to the feature sets of the plans that should get it, in **Hosting plans > Feature manager**.
+
+Customize options:
+* To change the **CPU and RAM limit, the query timeout or the largest import file** use [*OpenAdmin > Services > Service limits*](/docs/admin/services/limits/).
+
 ## MySQL import
 
 The **`mysql_import`** module allows users to import files into their databases.

@@ -1,0 +1,45 @@
+---
+sidebar_position: 10
+---
+
+# Gavran
+
+[Gavran](https://github.com/stefanpejcic/Gavran) is a lightweight database client for MySQL, MariaDB and PostgreSQL. It opens inside OpenPanel, on the same address and with your OpenPanel login, so there is no separate password.
+
+Gavran is available when your hosting provider has enabled it, and it can be used next to [phpMyAdmin](/docs/panel/mysql/phpmyadmin/).
+
+## Open Gavran
+
+- For MySQL and MariaDB, go to **MySQL > Gavran**.
+- For PostgreSQL, go to **PostgreSQL > Gavran**.
+
+It opens in a new tab with all databases of your account. The database service has to be running. Click **Back to the control panel** in the top right corner to return to OpenPanel.
+
+:::danger
+Gavran has full access to your databases. Editing or deleting tables directly can break your site, so export the database first if you are unsure.
+:::
+
+## What you can do
+
+- Browse tables, search and filter rows, and add, edit or delete them
+- Run SQL queries, with autocomplete and query history
+- Create and change tables, columns, indexes and foreign keys
+- Import and export databases and tables
+- Copy and rename databases
+
+Before it runs a statement that deletes data, like `DROP` or `TRUNCATE`, Gavran shows the exact SQL and asks you to confirm.
+
+## Import a file
+
+1. Open Gavran and select the database you want to import into.
+2. Click **Import** in the top menu.
+3. Choose the file from your computer, for example a `.sql` or `.sql.gz` file.
+4. Start the import and wait for the *Import finished* message.
+
+If a statement fails, Gavran shows its number, its line in the file and the error from the database.
+
+## Export a database
+
+1. Open Gavran and select the database, or a single table in it.
+2. Click **Export** in the top menu.
+3. Choose the format and start the export. The file is downloaded to your computer.

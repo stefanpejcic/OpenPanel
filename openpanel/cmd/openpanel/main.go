@@ -233,11 +233,11 @@ func frameGuard(next http.Handler) http.Handler {
 	})
 }
 
-// exemptAPIFromCSRF skips CSRF for /api/*, /mcp, git push/webhook URLs and the embedded ImunifyAV UI since those bring their own credentials instead of the session cookie
+// exemptAPIFromCSRF skips CSRF for /api/*, /mcp, git push/webhook URLs and the embedded ImunifyAV and Gavran UIs since those bring their own credentials or CSRF token
 func exemptAPIFromCSRF(csrfMiddleware func(http.Handler) http.Handler, next http.Handler) http.Handler {
 	protected := csrfMiddleware(next)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/mcp" || git.IsPublicPath(r.URL.Path) || strings.HasPrefix(r.URL.Path, "/imav/") {
+		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/mcp" || git.IsPublicPath(r.URL.Path) || strings.HasPrefix(r.URL.Path, "/imav/") || strings.HasPrefix(r.URL.Path, "/gavran/") {
 			next.ServeHTTP(w, r)
 			return
 		}

@@ -52,7 +52,7 @@ func (s Scope) Allows(feature string) bool {
 }
 
 // SensitiveFeatures can take over the account or hand out a database login, so a token only gets them when someone ticks them
-var SensitiveFeatures = []string{"account", "passkeys", "phpmyadmin", "twofa"}
+var SensitiveFeatures = []string{"account", "gavran", "passkeys", "phpmyadmin", "twofa"}
 
 // IsSensitive reports whether feature is one of SensitiveFeatures
 func IsSensitive(feature string) bool {

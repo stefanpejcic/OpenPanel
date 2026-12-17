@@ -222,6 +222,18 @@
       "name": "phpMyAdmin"
     },
     {
+      "description": "Browse and edit MySQL databases in Gavran.", 
+      "link": "/mysql/gavran", 
+      "module": "gavran", 
+      "name": "Gavran for MySQL"
+    },
+    {
+      "description": "Browse and edit PostgreSQL databases in Gavran.", 
+      "link": "/postgresql/gavran", 
+      "module": "gavran", 
+      "name": "Gavran for PostgreSQL"
+    },
+    {
       "description": "Import a file into a MySQL database.", 
       "link": "/mysql/import", 
       "module": "mysql_import", 

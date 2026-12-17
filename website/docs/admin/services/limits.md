@@ -35,6 +35,7 @@ Services listed by default:
 - bind9
 - ftp
 - phpmyadmin
+- gavran
 
 This list reflects the entries currently present in `/root/.env`, the page is built from that file, so any additional `*_CPU`/`*_RAM` (or `*_CPUS`/`*_RAM`) pairs added there also appear as editable services. A service's limits are matched to its container through `/root/docker-compose.yml`.
 
