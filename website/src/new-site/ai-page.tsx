@@ -9,6 +9,8 @@ import { ClosingCta } from "@site/src/refine-theme/solutions-page";
 import { AppWindow, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, useCopy, AskAiStrip } from "./ui";
 import { Crumbs } from "./mocks";
 import { AiHeroChat } from "./ai-hero-chat";
+import { AssistantFlow, BotFlow, McpFlow } from "./ai-flows";
+import { Window } from "./flow-kit";
 import s from "./new-site.module.css";
 
 const features = [
@@ -25,8 +27,8 @@ const features = [
         ],
         link: "/docs/panel/dashboard/dashboard/#ai-assistant",
         linkLabel: "How the AI Assistant works",
-        image: "/img/openpanel-screenshots/dashboard/dashboard-ai-window",
-        imageAlt:
+        Visual: AssistantFlow,
+        visualAlt:
             "AI Assistant open on the right side of the OpenPanel dashboard, answering how to point a domain to the server",
     },
     {
@@ -42,9 +44,9 @@ const features = [
         ],
         link: "/docs/panel/account/mcp/",
         linkLabel: "Connect your AI client",
-        image: "/img/openpanel-screenshots/account/mcp-page",
-        imageAlt:
-            "MCP page in OpenPanel with the token generator and connection snippets for Claude Code and Claude Desktop",
+        Visual: McpFlow,
+        visualAlt:
+            "MCP page in OpenPanel: a new token is generated and Claude Code connects to the panel with one command",
     },
     {
         eyebrow: "AI & Bot Control",
@@ -59,9 +61,9 @@ const features = [
         ],
         link: "/docs/admin/security/bot-control/",
         linkLabel: "Set up AI & Bot Control",
-        image: "/img/openadmin-screenshots/security/bot-control-policies",
-        imageAlt:
-            "Per-site AI crawler policies table with hits, AI hits, blocked requests and the policy of each domain",
+        Visual: BotFlow,
+        visualAlt:
+            "Per-site AI crawler policies: a blog is switched from Allow to Block, GPTBot and ClaudeBot get a 403 while Googlebot and visitors still get a 200",
     },
 ];
 
@@ -217,29 +219,8 @@ const HeroMock = () => (
 );
 
 /* ------------------------------------------------------------------ */
-/* the three AI features, alternating text | screenshot                 */
+/* the three AI features, alternating text | illustration               */
 /* ------------------------------------------------------------------ */
-
-const Shot = ({ src, alt, badges }: { src: string; alt: string; badges: string[] }) => (
-    <div>
-        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
-            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-            </div>
-            <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full" />
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-            {badges.map((b) => (
-                <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
-                    <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                    {b}
-                </span>
-            ))}
-        </div>
-    </div>
-);
 
 const Features = () => (
     <section className="py-20 landing-lg:py-28">
@@ -256,7 +237,9 @@ const Features = () => (
                         </Link>
                     </div>
                     <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-1")}>
-                        <Shot src={f.image} alt={f.imageAlt} badges={f.badges} />
+                        <Window alt={f.visualAlt} badges={f.badges}>
+                            <f.Visual />
+                        </Window>
                     </div>
                 </Reveal>
             ))}

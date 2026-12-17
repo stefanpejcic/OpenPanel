@@ -6,11 +6,12 @@ import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import s from "./new-site.module.css";
 import { FleetSweep } from "./fleet-sweep";
+import { Window } from "./flow-kit";
+import { ClusterAdd, ClusterApply, ClusterMove, ClusterOverview, ClusterServers, ClusterServices, ClusterSync, ClusterUsers } from "./cluster-shots";
 
 // Multi-server clustering (Enterprise, 2.0.20+). Text follows the docs under
 // /docs/admin/system/multi-server/ and the blog post /blog/multi-server-openpanel/.
 
-const SHOTS = "/img/openadmin-screenshots/multi-server";
 const DOCS = "/docs/admin/system/multi-server/";
 
 const features = [
@@ -25,8 +26,8 @@ const features = [
             "Bulk actions run on the server each row belongs to: suspend users from three servers in one go",
         ],
         badges: ["Server menu", "Lists across all servers", "Search everywhere"],
-        image: `${SHOTS}/users-all-servers`,
-        imageAlt: "Users list with accounts from all servers and a Server column and filter",
+        Visual: ClusterUsers,
+        visualAlt: "Users list with accounts from all servers and a Server column and filter",
         link: `${DOCS}all-servers`,
         linkLabel: "Work with all servers",
     },
@@ -41,9 +42,8 @@ const features = [
             "Pause a server to leave it out while you roll a change out to the others first",
         ],
         badges: ["Apply on all servers", "Per-server results", "Pause a server"],
-        image: `${SHOTS}/apply-all-servers`,
-        small: true,
-        imageAlt: "Server picker and Apply on all servers box next to the Save button",
+        Visual: ClusterApply,
+        visualAlt: "Settings page with the Apply on all servers box next to Save, and the result on each server",
         link: `${DOCS}all-servers`,
         linkLabel: "Apply settings on all servers",
     },
@@ -58,8 +58,8 @@ const features = [
             "A server going offline or a failed sync is sent by email or webhook, like any other Sentinel alert",
         ],
         badges: ["Service status per server", "One notification list", "Offline alerts"],
-        image: `${SHOTS}/services-all-servers`,
-        imageAlt: "Services page with a status column for each server",
+        Visual: ClusterServices,
+        visualAlt: "Services page with a status column for each server",
         link: `${DOCS}manage-servers`,
         linkLabel: "Manage servers",
     },
@@ -74,8 +74,8 @@ const features = [
             "Cancel puts the account back where it was; accounts owned by a reseller can bring their reseller along",
         ],
         badges: ["Live move", "No passwords", "Cancel any time"],
-        image: `${SHOTS}/move-account`,
-        imageAlt: "Move account form with the source, account and destination, and a list of previous moves",
+        Visual: ClusterMove,
+        visualAlt: "Move account: the account is copied to another server while its websites stay online, then visitors are forwarded there",
         link: `${DOCS}move-accounts`,
         linkLabel: "Move accounts between servers",
     },
@@ -142,36 +142,6 @@ const faq = [
     },
 ];
 
-// `small` for cropped UI parts: centered in the frame instead of filling it
-const Shot = ({ src, alt, badges, small }: { src: string; alt: string; badges?: string[]; small?: boolean }) => (
-    <div>
-        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
-            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-            </div>
-            {small ? (
-                <div className="px-6 py-16 landing-sm:px-12 landing-sm:py-24 flex justify-center bg-[color:var(--np-050505)]">
-                    <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full max-w-[467px] rounded-md border border-solid border-[color:var(--np-1c1c1c)]" />
-                </div>
-            ) : (
-                <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full" />
-            )}
-        </div>
-        {badges && (
-            <div className="mt-4 flex flex-wrap gap-2">
-                {badges.map((b) => (
-                    <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
-                        <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                        {b}
-                    </span>
-                ))}
-            </div>
-        )}
-    </div>
-);
-
 const Lead = ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <p className={clsx("mt-6 mb-0 max-w-[680px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]", className)}>{children}</p>
 );
@@ -200,7 +170,9 @@ export default function ClusteringPage() {
 
             <section className="pb-8">
                 <Container className="max-w-[1100px]">
-                    <Shot src={`${SHOTS}/cluster-page`} alt="System > Multi-Server on the master with the Servers table and the Add server form" />
+                    <Window alt="System > Multi-server on the master: totals, the Servers table and a new server joining with the install command">
+                        <ClusterOverview />
+                    </Window>
                 </Container>
             </section>
 
@@ -249,7 +221,9 @@ export default function ClusteringPage() {
                                 </Link>
                             </div>
                             <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-1")}>
-                                <Shot src={f.image} alt={f.imageAlt} badges={f.badges} small={"small" in f && f.small} />
+                                <Window alt={f.visualAlt} badges={f.badges}>
+                                    <f.Visual />
+                                </Window>
                             </div>
                         </Reveal>
                     ))}
@@ -289,7 +263,9 @@ export default function ClusteringPage() {
                         </div>
                     </div>
                     <div className="mt-6">
-                        <Shot src={`${SHOTS}/sync-settings`} alt="Sync settings with each server, its mode, last sync and differences" />
+                        <Window alt="Sync settings with each server, its mode, last sync and differences">
+                            <ClusterSync />
+                        </Window>
                     </div>
                 </Container>
             </section>
@@ -319,7 +295,9 @@ export default function ClusteringPage() {
                         </div>
                     </div>
                     <div className="min-w-0">
-                        <Shot src={`${SHOTS}/add-server`} alt="Add server section with the join code form and a generated install command" badges={["Join code", "Install command", "Valid 24 hours"]} />
+                        <Window alt="Add server: the install command generated on the master, run on a new VPS that joins the cluster on its own" badges={["Join code", "Install command", "Valid 24 hours"]}>
+                            <ClusterAdd />
+                        </Window>
                     </div>
                 </Container>
             </section>
@@ -340,7 +318,9 @@ export default function ClusteringPage() {
                         </div>
                     </div>
                     <div className="min-w-0 landing-lg:order-1">
-                        <Shot src={`${SHOTS}/servers-table`} alt="Servers table on the master with each server, its users, load, memory, disk, version and health" />
+                        <Window alt="Servers table on the master with each server, its users, load, memory, disk and version, and one server being updated">
+                            <ClusterServers />
+                        </Window>
                     </div>
                 </Container>
             </section>

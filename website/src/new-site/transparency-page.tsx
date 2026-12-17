@@ -72,6 +72,7 @@ const REPOS: { group: string; items: [string, string, string][] }[] = [
         items: [
             ["OpenMail", "The mail server stack: docker-mailserver and Roundcube", "OpenMail"],
             ["Golub", "Golub, a webmail client written in Go, offered as an alternative to Roundcube", "Golub"],
+            ["Gavran", "Gavran, a database client for MySQL and MariaDB written in Go, a small alternative to phpMyAdmin", "Gavran"],
             ["php-fpm", "PHP 5.6 to 8.6 images, rebuilt and scanned every night", "php-fpm"],
             ["OpenPanel-FTP", "The vsftpd image for FTP accounts", "OpenPanel-FTP"],
             ["openpanel-mobile-app", "Mobile app for OpenPanel accounts and OpenAdmin servers", "openpanel-mobile-app"],

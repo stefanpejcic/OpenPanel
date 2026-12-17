@@ -7,6 +7,8 @@ import { Container, Faq, I, Ico, InnerHero, Logo, NI, PageShell, PrimaryBtn, Sec
 import { VulnfeedDots } from "./vulnfeed-summary";
 import { A, Table, Td, Tr } from "./feed-parts";
 import { className, cveUrl, scoreTone, severity, type Counts, type Entry } from "./ruleset-page";
+import { Window } from "./flow-kit";
+import { SecurityCenterFlow } from "./security-center-flow";
 import s from "./new-site.module.css";
 import { layerMeta } from "./security-layers";
 import { CodeContext } from "./code-context";
@@ -1453,18 +1455,10 @@ const SecurityCenter = () => (
                         Security center docs <Ico d={I.right} size={14} />
                     </Link>
                 </div>
-                <div className="flex flex-col gap-4">
-                    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
-                        <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                        </div>
-                        <img src="/img/openadmin-screenshots/security/center-top_dark.png" alt="Security center in OpenAdmin with the filters and the network protections, each with its status and current state" loading="lazy" className="block w-full" />
-                    </div>
-                    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-hidden">
-                        <img src="/img/openadmin-screenshots/security/center-row_dark.png" alt="Security updates row opened, with why it matters, what we recommend and the pending packages" loading="lazy" className="block w-full" />
-                    </div>
+                <div className="min-w-0">
+                    <Window alt="Security center in OpenAdmin: the security areas on the left and the checks of the Updates area on the right, at risk until the pending packages are updated, then the firewall checks">
+                        <SecurityCenterFlow />
+                    </Window>
                 </div>
             </div>
         </Container>

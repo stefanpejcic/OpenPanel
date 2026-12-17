@@ -5,6 +5,8 @@ import {
     SolutionMarketplaceStrip,
     SolutionPage,
 } from "@site/src/new-site/solution-page";
+import { ContainerLimits } from "@site/src/new-site/container-shots";
+import { BackupDestination, CacheServices, HostUsers, ImportAccount, IpBlocker, Quarantine, Resellers, WafOverview } from "@site/src/new-site/solution-shots";
 
 export default function ForHostingProviders() {
     return (
@@ -30,8 +32,8 @@ export default function ForHostingProviders() {
                     add to the bill.
                 </>
             }
-            heroImage="/img/openadmin-screenshots/accounts/users-list"
-            heroImageAlt="OpenAdmin user accounts list with each account's package, memory, CPU and disk usage"
+            heroVisual={<HostUsers />}
+            heroVisualAlt="Illustration of the OpenAdmin user accounts list: a new account is created and memory, CPU and disk usage of every account update live"
             heroBadges={["Isolated per account", "WAF on", "Scheduled backups"]}
             stats={[
                 { value: "€14.95", label: "per server per month, flat" },
@@ -57,8 +59,8 @@ export default function ForHostingProviders() {
                             outcome:
                                 "Bad neighbours stay contained, other customers never notice",
                             link: "/docs/articles/containers/how-does-openpanel-isolate-users/",
-                            image: "/img/openadmin-screenshots/plans/hosting_plans-edit",
-                            imageAlt: "Hosting plan editor with disk, inode, CPU, memory and port speed limits",
+                            visual: <ContainerLimits />,
+                            visualAlt: "Illustration of the hosting plan editor: the CPU limit is changed for every account on the plan and one busy account stops at its limit",
                         },
                         {
                             title: "Sites get hacked through vulnerable plugins",
@@ -72,8 +74,8 @@ export default function ForHostingProviders() {
                             outcome:
                                 "Attacks are blocked at the edge, rules update automatically",
                             link: "/docs/admin/security/waf/",
-                            image: "/img/openadmin-screenshots/security/waf-page",
-                            imageAlt: "Coraza web firewall overview in OpenAdmin",
+                            visual: <WafOverview />,
+                            visualAlt: "Illustration of the Coraza web firewall overview: stopped requests and the most hit domains",
                         },
                         {
                             title: "Malware spreads before anyone notices",
@@ -87,8 +89,8 @@ export default function ForHostingProviders() {
                             outcome:
                                 "Infections are found and isolated without manual digging",
                             link: "/docs/panel/security/malware-scanner/",
-                            image: "/img/openpanel-screenshots/files/quarantine-list",
-                            imageAlt: "Malware quarantine with infected files and restore, mark as safe and delete actions",
+                            visual: <Quarantine />,
+                            visualAlt: "Illustration of the malware quarantine: infected files are listed and one of them is deleted",
                         },
                         {
                             title: "Backups are a separate product to buy and babysit",
@@ -102,8 +104,8 @@ export default function ForHostingProviders() {
                             outcome:
                                 "Restores are self-service, fewer \"please restore my site\" tickets",
                             link: "/docs/admin/backups/user/",
-                            image: "/img/openpanel-screenshots/files/backups_destination-page",
-                            imageAlt: "Backup destinations: S3-compatible, WebDAV, SSH, Azure and Dropbox",
+                            visual: <BackupDestination />,
+                            visualAlt: "Illustration of backup destinations: S3-compatible storage is selected, a backup runs and the customer restores the site",
                         },
                     ],
                 },
@@ -123,8 +125,8 @@ export default function ForHostingProviders() {
                             instead: "a firewall add-on",
                             outcome: "Hardened from the first boot",
                             link: "/docs/admin/security/firewall/",
-                            image: "/img/openpanel-screenshots/advanced/ip-blocker-form",
-                            imageAlt: "IP blocker with blocked addresses and ranges",
+                            visual: <IpBlocker />,
+                            visualAlt: "Illustration of the IP blocker: a range is added and its visits are stopped, while the firewall blocks SSH brute force and 2FA stops a stolen password",
                         },
                         {
                             title: "Slow sites mean unhappy customers",
@@ -137,8 +139,8 @@ export default function ForHostingProviders() {
                             instead: "a caching or acceleration add-on",
                             outcome: "Fast sites without a premium tier to sell",
                             link: "/docs/panel/caching/caching/",
-                            image: "/img/openpanel-screenshots/caching/redis-page",
-                            imageAlt: "Redis service page with status and connection details",
+                            visual: <CacheServices />,
+                            visualAlt: "Illustration of Redis and Varnish being turned on for an account and the website responding faster",
                         },
                         {
                             title: "Resellers need their own panel and your brand",
@@ -151,8 +153,8 @@ export default function ForHostingProviders() {
                             instead: "a reseller or white-label tier",
                             outcome: "A new product line from the same servers",
                             link: "/docs/admin/accounts/resellers/",
-                            image: "/img/openadmin-screenshots/accounts/resellers-list",
-                            imageAlt: "Resellers list with accounts, storage and hosting plans",
+                            visual: <Resellers />,
+                            visualAlt: "Illustration of the resellers list with accounts and storage, and a reseller creating a new account",
                         },
                         {
                             title: "Moving customers in is slow and risky",
@@ -165,8 +167,8 @@ export default function ForHostingProviders() {
                             instead: "a migration tool",
                             outcome: "Switch panels without losing a customer",
                             link: "/docs/admin/backups/cpanel/",
-                            image: "/img/openadmin-screenshots/advanced/cpanel-form",
-                            imageAlt: "Import account from an OpenPanel, cPanel or CyberPanel backup",
+                            visual: <ImportAccount />,
+                            visualAlt: "Illustration of importing an account from a cPanel backup: files, databases, email and domains",
                         },
                     ],
                 },

@@ -9,6 +9,9 @@ import { WpVulnStats } from "./wp-vuln-stats";
 import { ContainerFlow } from "./container-flow";
 import { WpFlow } from "./wp-flow";
 import { EmailFlow } from "./email-flow";
+import { ContainerDomain, ContainerForm, ContainerIsolation, ContainerLimits, ContainerTable } from "./container-shots";
+import { WpCache, WpClone, WpInstall, WpOverview, WpSecurity, WpUpdates } from "./wp-shots";
+import { EmailAccounts, EmailDeliverability, EmailFilters, EmailLimits, EmailMigrate } from "./email-shots";
 
 const Accent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
 
@@ -19,8 +22,8 @@ export type FeatureSection = {
     title: string;
     text: React.ReactNode;
     points: React.ReactNode[];
-    image: string; // without _dark.png
-    imageAlt: string;
+    visual: React.ReactNode; // an illustration of the screen, see flow-kit.tsx
+    visualAlt: string;
     docs?: { label: string; to: string };
     edition?: "community" | "enterprise";
     before?: React.ReactNode; // full-width block rendered above this section
@@ -35,9 +38,7 @@ export type FeaturePageData = {
     badge?: React.ReactNode;
     heroTitle: React.ReactNode;
     heroText: React.ReactNode;
-    heroImage?: string; // a screenshot under the hero...
-    heroImageAlt?: string;
-    heroVisual?: React.ReactNode; // ...or an illustration instead
+    heroVisual: React.ReactNode;
     heroBadges: string[];
     stats: { value: React.ReactNode; label: string; note?: string; to?: string }[];
     sections: FeatureSection[];
@@ -93,8 +94,8 @@ const wordpress: FeaturePageData = {
                 "Theme and plugin sets installed on every new site, yours or your provider's",
                 "Existing installs found by their wp-config.php and imported",
             ],
-            image: "/img/openpanel-screenshots/applications/wp_install-form",
-            imageAlt: "Install WordPress form with site details, domain and location, and admin credentials",
+            visual: <WpInstall />,
+            visualAlt: "Install WordPress form with site details, domain and location, and admin credentials",
             docs: { label: "Installing WordPress", to: "/docs/panel/applications/wordpress/#install-wordpress" },
             edition: "community",
         },
@@ -107,8 +108,8 @@ const wordpress: FeaturePageData = {
                 "Site options, maintenance mode and debugging without editing files",
                 "Google PageSpeed Insights checked daily for mobile and desktop",
             ],
-            image: "/img/openpanel-screenshots/applications/wordpress-site",
-            imageAlt: "WordPress site manager with the screenshot, versions, files and database details",
+            visual: <WpOverview />,
+            visualAlt: "WordPress site manager with the screenshot, versions, files and database details",
             docs: { label: "WP Manager", to: "/docs/panel/applications/wordpress/#wp-manager" },
         },
         {
@@ -123,8 +124,8 @@ const wordpress: FeaturePageData = {
                     CorazaWAF with the OWASP rules in front of every site (Enterprise), see <Link to="/features/security/">Security</Link>
                 </>,
             ],
-            image: "/img/openpanel-screenshots/applications/wordpress-security",
-            imageAlt: "Security tab with vulnerability report, Safe Browsing, salts, integrity check, malware scan and reinstall",
+            visual: <WpSecurity />,
+            visualAlt: "Security tab with vulnerability report, Safe Browsing, salts, integrity check, malware scan and reinstall",
             docs: { label: "Security measures", to: "/docs/panel/applications/wordpress/#security-measures" },
             before: <WpVulnStats />,
         },
@@ -137,8 +138,8 @@ const wordpress: FeaturePageData = {
                 "Redis object cache, the plugin installed and configured for you",
                 "OPcache on or off per site",
             ],
-            image: "/img/openpanel-screenshots/applications/wordpress-caching",
-            imageAlt: "Cache tab with the home page response time with and without cache, cache hit tiles, and the Varnish, Redis and OPcache levels",
+            visual: <WpCache />,
+            visualAlt: "Cache tab with the home page response time with and without cache, cache hit tiles, and the Varnish, Redis and OPcache levels",
             docs: { label: "Caching WordPress", to: "/docs/panel/applications/wordpress/#cache" },
         },
         {
@@ -146,8 +147,8 @@ const wordpress: FeaturePageData = {
             title: "Backups, clones and staging",
             text: "Back up files, the database or both and restore by date. Clone a site to another domain: files and tables are copied, links in the database replaced, cache and rewrite rules flushed.",
             points: ["Backup and restore per site", "Clone to a staging domain and back", "Git deploys for custom themes and plugins"],
-            image: "/img/openpanel-screenshots/applications/wordpress-clone",
-            imageAlt: "Clone tab with the destination location and database for the copy",
+            visual: <WpClone />,
+            visualAlt: "Clone tab with the destination location and database for the copy",
             docs: { label: "Create a staging site", to: "/docs/articles/websites/wordpress-staging-site/" },
         },
         {
@@ -155,8 +156,8 @@ const wordpress: FeaturePageData = {
             title: "Updates you decide on",
             text: "Choose automatic updates for core, plugins and themes per site. Hosting providers can set the defaults for new sites, or lock them.",
             points: ["Core, plugin and theme updates from one tab", "WP_DEBUG and friends as switches, with the latest errors of the site", "WP-CLI preinstalled in every PHP container"],
-            image: "/img/openpanel-screenshots/applications/wordpress-updates",
-            imageAlt: "Updates tab listing core, plugin and theme update status",
+            visual: <WpUpdates />,
+            visualAlt: "Updates tab listing core, plugin and theme update status",
             docs: { label: "Updates", to: "/docs/panel/applications/wordpress/#updates" },
         },
     ],
@@ -254,8 +255,8 @@ const containers: FeaturePageData = {
             title: "Add a container from a form",
             text: "Pick an image from Docker Hub or any registry, choose the resources, networks, volumes and environment variables, and add a health check if the app has one. Popular images are suggested as you type.",
             points: ["Small, Medium and Large presets, or your own CPU, memory and process limits", "New volumes keep their data when the container is deleted", "Docker socket off by default, allowed per server for tools like Portainer"],
-            image: "/img/openpanel-screenshots/containers/edit-form",
-            imageAlt: "Edit page of a container with its image, limits, environment variables and volumes",
+            visual: <ContainerForm />,
+            visualAlt: "Edit page of a container with its image, limits, environment variables and volumes",
             docs: { label: "Adding new services", to: "/docs/panel/containers/#adding-new-services" },
             edition: "enterprise",
         },
@@ -268,8 +269,8 @@ const containers: FeaturePageData = {
                 "Your own template links that fill in the form",
                 "Deleting the container removes the proxy from every domain",
             ],
-            image: "/img/openpanel-screenshots/applications/sites-list",
-            imageAlt: "Site Manager listing websites and apps, including container apps on their domains",
+            visual: <ContainerDomain />,
+            visualAlt: "Site Manager listing websites and apps, including container apps on their domains",
             docs: { label: "Pointing a domain to a container", to: "/docs/panel/containers/#pointing-a-domain-to-a-container" },
             edition: "enterprise",
         },
@@ -278,8 +279,8 @@ const containers: FeaturePageData = {
             title: "Live usage, logs and a terminal",
             text: "Every container shows its CPU, memory and process usage live. Change its limits without a restart, open its logs or a web terminal inside it, and switch its version from the Docker Hub tags list.",
             points: ["Start, stop, restart and change limits, also in bulk", "Logs per container", "Web terminal and image tag switching, each a module the provider can turn on"],
-            image: "/img/openpanel-screenshots/containers/containers-list",
-            imageAlt: "Containers page of one account with its services, CPU and memory usage and limits",
+            visual: <ContainerTable />,
+            visualAlt: "Containers page of one account with its services, CPU and memory usage and limits",
             docs: { label: "Managing containers", to: "/docs/panel/containers/" },
             edition: "enterprise",
         },
@@ -292,8 +293,8 @@ const containers: FeaturePageData = {
                 "A compromised container can't reach other accounts",
                 "Separate www and db networks per account, with bandwidth limits",
             ],
-            image: "/img/openpanel-screenshots/containers/webserver-page",
-            imageAlt: "Web server page of one account with its own web server container",
+            visual: <ContainerIsolation />,
+            visualAlt: "Web server page of one account with its own web server container",
             docs: { label: "How users are isolated", to: "/docs/articles/containers/how-does-openpanel-isolate-users/" },
             edition: "community",
         },
@@ -302,8 +303,8 @@ const containers: FeaturePageData = {
             title: "Hard limits, per plan and per container",
             text: "CPU and memory are capped with cgroups, disk and inodes with kernel quotas. No container can go over the limits of the account's plan, so one busy app can't slow down the server.",
             points: ["CPU, memory, port speed, disk and inodes per hosting plan", "Limits per container too, changed live", "Plan changes apply to every account on the plan at once"],
-            image: "/img/openadmin-screenshots/plans/hosting_plans-edit",
-            imageAlt: "Edit hosting plan in OpenAdmin with CPU, memory, port speed, disk and inode limits",
+            visual: <ContainerLimits />,
+            visualAlt: "Edit hosting plan in OpenAdmin with CPU, memory, port speed, disk and inode limits",
             docs: { label: "Hard or soft limits?", to: "/docs/articles/containers/are-plan-limits-hard-or-soft-limits/" },
             edition: "community",
         },
@@ -387,8 +388,8 @@ const email: FeaturePageData = {
             title: "Mailboxes customers manage themselves",
             text: "Create accounts, set quotas, suspend sending or receiving, add aliases and a catch-all address. Import many accounts at once from a CSV or Excel file.",
             points: ["Bulk quota, password, suspend and delete", "Connect devices: settings and guides for iPhone, Android, Outlook, Thunderbird", "mail.<domain> with its own certificate, no warnings in mail apps"],
-            image: "/img/openpanel-screenshots/emails/emails-list",
-            imageAlt: "Email accounts list with storage used and Webmail, Manage and Connect devices buttons",
+            visual: <EmailAccounts />,
+            visualAlt: "Email accounts list with storage used and Webmail, Manage and Connect devices buttons",
             docs: { label: "Email accounts", to: "/docs/panel/emails/" },
         },
         {
@@ -396,8 +397,8 @@ const email: FeaturePageData = {
             title: "SPF, DKIM and DMARC, checked live",
             text: "Every domain shows whether its records are OK, missing, or wrong, next to the exact value they should have. A missing DKIM key is generated with one click and added to the DNS zone when the server hosts it.",
             points: ["Current vs expected record, ready to copy", "Shows where incoming mail (MX) arrives", "Admins and resellers see every domain that needs changes"],
-            image: "/img/openpanel-screenshots/emails/deliverability_list-list",
-            imageAlt: "Deliverability table with SPF, DKIM and DMARC badges per domain",
+            visual: <EmailDeliverability />,
+            visualAlt: "Deliverability table with SPF, DKIM and DMARC badges per domain",
             docs: { label: "Email deliverability", to: "/docs/panel/emails/email_deliverability/" },
         },
         {
@@ -405,8 +406,8 @@ const email: FeaturePageData = {
             title: "Bring the old mailbox along",
             text: "Copy all folders and messages from cPanel, Plesk, DirectAdmin, Gmail, Outlook or any IMAP server. The migration runs in the background, and running it again copies only what's new, for example right before you switch MX.",
             points: ["Quick fill for Gmail, Outlook, Yahoo and iCloud", "Test both logins before copying", "Nothing is deleted on the old server"],
-            image: "/img/openpanel-screenshots/emails/migrate-form",
-            imageAlt: "Migrate emails form with source server, destination account and test steps",
+            visual: <EmailMigrate />,
+            visualAlt: "Migrate emails form with source server, destination account and test steps",
             docs: { label: "Migrate emails", to: "/docs/panel/emails/migrate/" },
         },
         {
@@ -414,8 +415,8 @@ const email: FeaturePageData = {
             title: "Filters, auto-replies and webmail",
             text: "Sieve filters match on sender, subject, body, headers or spam score, then file, forward, reject or auto-reply. Webmail opens from the panel without a password.",
             points: ["Vacation auto-responder per account", "Raw Sieve editor for power users", "Roundcube or Golub, picked by the administrator"],
-            image: "/img/openpanel-screenshots/emails/filters-page",
-            imageAlt: "Email filters page with conditions and actions",
+            visual: <EmailFilters />,
+            visualAlt: "Email filters page with conditions and actions",
             docs: { label: "Email filters", to: "/docs/panel/emails/filters/" },
         },
         {
@@ -423,8 +424,8 @@ const email: FeaturePageData = {
             title: "Spam protection and sending limits for the server",
             text: "The mail server runs Postfix and Dovecot with Rspamd or SpamAssassin, ClamAV through Amavis, DNS block lists and MTA-STS. Each domain gets the hourly sending limit of its owner's plan.",
             points: ["Per-domain limits, with the log of rejected mail", "Mail queue in OpenAdmin", "OpenDKIM and OpenDMARC"],
-            image: "/img/openadmin-screenshots/emails/domain-limits-list",
-            imageAlt: "Domain limits in OpenAdmin with emails sent this hour and the hourly limit per domain",
+            visual: <EmailLimits />,
+            visualAlt: "Domain limits in OpenAdmin with emails sent this hour and the hourly limit per domain",
             docs: { label: "Email settings", to: "/docs/admin/emails/settings/" },
         },
     ],

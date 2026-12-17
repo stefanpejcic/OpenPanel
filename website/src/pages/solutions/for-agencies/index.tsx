@@ -1,5 +1,7 @@
 import React from "react";
 import { SolutionAccent, SolutionPage } from "@site/src/new-site/solution-page";
+import { AccountBackups, AgencySites, Branding, MalwareScan, PhpVersions, ResourceUsage, WafProfiles } from "@site/src/new-site/solution-shots";
+import { WpClone, WpUpdates } from "@site/src/new-site/wp-shots";
 
 export default function ForAgencies() {
     return (
@@ -24,8 +26,8 @@ export default function ForAgencies() {
                     backups and WordPress manager come with one licence.
                 </>
             }
-            heroImage="/img/openpanel-screenshots/applications/sites-list"
-            heroImageAlt="OpenPanel Site manager listing a WordPress site with an update available, a Node.js and a Python app"
+            heroVisual={<AgencySites />}
+            heroVisualAlt="Illustration of the OpenPanel Site manager: WordPress sites of several clients are selected and updated at once, next to Node.js and Python apps"
             heroBadges={["Isolated per client", "Malware scan clean", "Staging ready"]}
             stats={[
                 { value: "€14.95", label: "per server per month, any number of clients" },
@@ -51,8 +53,8 @@ export default function ForAgencies() {
                             outcome:
                                 "One client's problem stays one client's problem",
                             link: "/docs/articles/containers/how-does-openpanel-isolate-users/",
-                            image: "/img/openpanel-screenshots/advanced/resource_usage-page",
-                            imageAlt: "Resource usage page with CPU and RAM of the account",
+                            visual: <ResourceUsage />,
+                            visualAlt: "Illustration of three client accounts: one has a traffic spike and is held at its own CPU limit, the others are not affected",
                         },
                         {
                             title: "Updating dozens of WordPress sites by hand",
@@ -65,8 +67,8 @@ export default function ForAgencies() {
                             instead: "a WordPress toolkit",
                             outcome: "Maintenance rounds in minutes, not afternoons",
                             link: "/docs/panel/applications/wordpress/",
-                            image: "/img/openpanel-screenshots/applications/sites-list",
-                            imageAlt: "Site manager listing WordPress, Node.js and Python sites",
+                            visual: <WpUpdates />,
+                            visualAlt: "Illustration of the WordPress updates tab: core, plugins and themes are selected and updated, then automatic updates are turned on",
                         },
                         {
                             title: "Changes break production",
@@ -79,8 +81,8 @@ export default function ForAgencies() {
                             instead: "a staging or backup plugin",
                             outcome: "Ship changes without holding your breath",
                             link: "/docs/articles/websites/wordpress-staging-site/",
-                            image: "/img/openpanel-screenshots/applications/wordpress-clone",
-                            imageAlt: "Clone a WordPress site to a staging location",
+                            visual: <WpClone />,
+                            visualAlt: "Illustration of cloning a WordPress site to a staging subdomain",
                         },
                         {
                             title: "Old client sites you can't safely touch",
@@ -93,8 +95,8 @@ export default function ForAgencies() {
                             instead: "a separate dev server",
                             outcome: "Legacy and modern sites, side by side",
                             link: "/docs/panel/php/domains/",
-                            image: "/img/openpanel-screenshots/php/domains-list",
-                            imageAlt: "PHP version per domain",
+                            visual: <PhpVersions />,
+                            visualAlt: "Illustration of the PHP version per domain page: one old site is changed to PHP 7.4 and the others stay as they are",
                         },
                     ],
                 },
@@ -114,8 +116,8 @@ export default function ForAgencies() {
                             instead: "a WAF or security plugin",
                             outcome: "Most attacks never reach the site",
                             link: "/docs/panel/security/waf/",
-                            image: "/img/openpanel-screenshots/advanced/waf_domain-profiles",
-                            imageAlt: "Web firewall app profiles for WordPress, Drupal, Nextcloud and more",
+                            visual: <WafProfiles />,
+                            visualAlt: "Illustration of web firewall app profiles: WordPress is turned on, attacks are blocked and saving a post is allowed",
                         },
                         {
                             title: "Malware hiding in uploads and themes",
@@ -128,8 +130,8 @@ export default function ForAgencies() {
                             instead: "a malware scanner",
                             outcome: "Infections caught before clients see them",
                             link: "/docs/panel/security/malware-scanner/",
-                            image: "/img/openpanel-screenshots/files/malware_logs-list",
-                            imageAlt: "Malware scan logs with clean and infected results",
+                            visual: <MalwareScan />,
+                            visualAlt: "Illustration of malware scan logs: a scheduled scan finds an infected file and moves it to quarantine",
                         },
                         {
                             title: "Clients need access, but not to everything",
@@ -142,8 +144,8 @@ export default function ForAgencies() {
                             instead: "white-label branding",
                             outcome: "Clients self-serve, you stay in control",
                             link: "/docs/admin/settings/openpanel/",
-                            image: "/img/openadmin-screenshots/settings/openpanel-branding",
-                            imageAlt: "Branding settings with brand name, logo, favicon and logout URL",
+                            visual: <Branding />,
+                            visualAlt: "Illustration of the branding settings: a brand name and logo are set and show on the login page of the panel",
                         },
                         {
                             title: "A full server outage or a bad deploy",
@@ -156,8 +158,8 @@ export default function ForAgencies() {
                             instead: "a backup service",
                             outcome: "A recovery plan that doesn't depend on luck",
                             link: "/docs/admin/backups/user/",
-                            image: "/img/openpanel-screenshots/files/backups-page",
-                            imageAlt: "Backups page for connecting a remote destination",
+                            visual: <AccountBackups />,
+                            visualAlt: "Illustration of daily backups of every client account to S3 storage, and one account being restored",
                         },
                     ],
                 },

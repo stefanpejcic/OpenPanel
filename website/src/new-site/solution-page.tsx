@@ -8,11 +8,21 @@ import {
     COMPARE_PAGES,
     type SolutionChallenge,
     type SolutionFaq,
+    type SolutionGroup,
     type SolutionPageProps,
 } from "@site/src/refine-theme/solutions-page";
 import { CenterCta, Container, ExtArrow, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
+import { Window } from "./flow-kit";
 import s from "./new-site.module.css";
 import { MarketplaceShowcase } from "./marketplace-showcase";
+
+// the visuals are illustrations of the panel, see solution-shots.tsx
+type Item = Omit<SolutionChallenge, "image" | "imageAlt"> & { visual: React.ReactNode; visualAlt: string };
+type PageProps = Omit<SolutionPageProps, "heroImage" | "heroImageAlt" | "groups"> & {
+    heroVisual: React.ReactNode;
+    heroVisualAlt: string;
+    groups: (Omit<SolutionGroup, "items"> & { items: Item[] })[];
+};
 
 // second, grey half of a two-tone headline
 export const SolutionAccent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
@@ -34,17 +44,6 @@ const COMPARE_FAQ: SolutionFaq = {
     ),
 };
 
-export const Shot = ({ src, alt }: { src: string; alt: string }) => (
-    <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-050505)] overflow-hidden">
-        <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-        </div>
-        <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full" />
-    </div>
-);
-
 const Chips = ({ items, className }: { items: string[]; className?: string }) => (
     <div className={clsx("flex flex-wrap gap-2", className)}>
         {items.map((b) => (
@@ -56,7 +55,7 @@ const Chips = ({ items, className }: { items: string[]; className?: string }) =>
     </div>
 );
 
-const Challenge = ({ item, index }: { item: SolutionChallenge; index: number }) => (
+const Challenge = ({ item, index }: { item: Item; index: number }) => (
     <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8 flex flex-col">
         <div className="flex items-center gap-3">
             <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(index).padStart(2, "0")}</span>
@@ -89,11 +88,9 @@ const Challenge = ({ item, index }: { item: SolutionChallenge; index: number }) 
                 Learn more &rarr;
             </Link>
         )}
-        {item.image && (
-            <div className="mt-auto pt-7">
-                <Shot src={item.image} alt={item.imageAlt ?? item.product} />
-            </div>
-        )}
+        <div className="mt-auto pt-7 -mx-3 landing-sm:mx-0">
+            <Window alt={item.visualAlt}>{item.visual}</Window>
+        </div>
     </div>
 );
 
@@ -144,7 +141,7 @@ export const SolutionBillingStrip = () => (
     </section>
 );
 
-export const SolutionPage = (props: SolutionPageProps) => {
+export const SolutionPage = (props: PageProps) => {
     const p = { ...props, faq: [...props.faq, COMPARE_FAQ] };
     let counter = 0;
     return (
@@ -160,7 +157,7 @@ export const SolutionPage = (props: SolutionPageProps) => {
 
             <section className="pb-8">
                 <Container className="max-w-[1000px]">
-                    <Shot src={p.heroImage} alt={p.heroImageAlt} />
+                    <Window alt={p.heroVisualAlt}>{p.heroVisual}</Window>
                     <Chips items={p.heroBadges} className="mt-4 justify-center" />
                 </Container>
             </section>
