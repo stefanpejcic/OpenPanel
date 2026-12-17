@@ -24,8 +24,14 @@ func handleAccountTheme(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	_ = r.ParseForm()
 	folder := strings.TrimSpace(r.Form.Get("theme"))
-	userContext := auth.UserContext(r)
-	if !web.SaveUserTheme(userContext, folder) {
+	// demo visitors share the account, so their pick stays in the browser
+	saved := false
+	if a.DemoMode {
+		saved = web.SetDemoTheme(w, folder)
+	} else {
+		saved = web.SaveUserTheme(auth.UserContext(r), folder)
+	}
+	if !saved {
 		http.Error(w, "unknown theme", http.StatusBadRequest)
 		return
 	}

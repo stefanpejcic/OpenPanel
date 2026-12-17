@@ -118,10 +118,40 @@ func userTheme(userContext string) *themeDef {
 	return defaultTheme
 }
 
+// DemoMode is demo_mode=on, visitors share one account so each one's theme stays in their own browser
+var DemoMode bool
+
+// demoThemeCookie holds the theme a demo visitor picked or came with from a /login?theme= link
+const demoThemeCookie = "op_demo_theme"
+
+// SetDemoTheme keeps folder for this browser only, false outside demo mode or when it isn't an installed theme
+func SetDemoTheme(w http.ResponseWriter, folder string) bool {
+	if !DemoMode || !AllowUserTheme || strings.ContainsAny(folder, `/\`) || themeByName(folder) == nil {
+		return false
+	}
+	http.SetCookie(w, &http.Cookie{Name: demoThemeCookie, Value: folder, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode})
+	return true
+}
+
+// demoTheme is the theme from the demo cookie, nil when there is none
+func demoTheme(r *http.Request) *themeDef {
+	if !DemoMode || !AllowUserTheme || r == nil {
+		return nil
+	}
+	c, err := r.Cookie(demoThemeCookie)
+	if err != nil || strings.ContainsAny(c.Value, `/\`) {
+		return nil
+	}
+	return themeByName(c.Value)
+}
+
 // RequestTheme is the theme r's page renders with
 func RequestTheme(r *http.Request) *themeDef {
 	if r == nil {
 		return defaultTheme
+	}
+	if def := demoTheme(r); def != nil {
+		return def
 	}
 	return userTheme(auth.UserContext(r))
 }

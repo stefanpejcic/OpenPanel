@@ -52,6 +52,10 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 				return
 			}
 		}
+		// "View demo" links on openpanel.com/themes/ open the demo with that theme
+		if r.Method == http.MethodGet {
+			web.SetDemoTheme(w, r.URL.Query().Get("theme"))
+		}
 		handleLogin(a, w, r)
 	})
 	mux.HandleFunc("/login_autologin", func(w http.ResponseWriter, r *http.Request) {

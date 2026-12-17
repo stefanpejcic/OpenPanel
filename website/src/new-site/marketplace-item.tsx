@@ -177,7 +177,12 @@ export default function MarketplaceItem({ entry }: { entry: Entry }) {
                 <PrimaryBtn to={item.download} event={`marketplace_download_${kind.noun}`}>
                     Download{item.version && ` v${item.version}`}
                 </PrimaryBtn>
-                {isGithub ? (
+                {item.demo ? (
+                    <SecondaryBtn to={item.demo} newTab event={`marketplace_demo_${kind.noun}`}>
+                        View demo
+                        <ExtArrow to={item.demo} className="!text-current opacity-60" />
+                    </SecondaryBtn>
+                ) : isGithub ? (
                     <SecondaryBtn to={item.uri} newTab event={`marketplace_star_${kind.noun}`} className="gap-2">
                         <Ico d={STAR} size={15} />
                         Star on GitHub

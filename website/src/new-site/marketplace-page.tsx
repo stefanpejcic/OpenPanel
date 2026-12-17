@@ -18,6 +18,8 @@ export type Item = {
     uri: string;
     screenshot: string;
     download: string;
+    // the live demo opened with this theme, empty when the demo server does not have it
+    demo: string;
 };
 export type ListName = keyof typeof SOURCES;
 export type Data = Record<ListName, Item[]>;
@@ -151,6 +153,11 @@ const Card = ({ item, icon, install, page, stars }: { item: Item; icon: string; 
                         Install from <span className="text-[color:var(--np-a1a1a1)]">{install}</span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-4 text-[13.5px]">
+                        {item.demo && (
+                            <a href={item.demo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 !text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
+                                View demo <ExtArrow to={item.demo} className="!text-current opacity-60" />
+                            </a>
+                        )}
                         {item.uri && (
                             <a href={item.uri} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 !text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
                                 Source <ExtArrow to={item.uri} className="!text-current opacity-60" always />
