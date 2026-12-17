@@ -61,7 +61,7 @@ Not every one of these reaches a website on OpenPanel, so here is the honest bre
 
 **Websites run PHP-FPM, not mod_php.** Every account runs PHP in its own php-fpm container, so the two mod_php bugs (CVE-2026-151113, CVE-2026-150630) don't apply to the users' sites. They do apply to **phpMyAdmin and Roundcube**: their official images run PHP as an Apache module, and both are reachable from the internet. That is why 2.0.37 updates them as well, not only the accounts' PHP.
 
-**The JIT is off in the `openpanel/php-fpm` images**, which new accounts have used since [2.0.26](/docs/changelog/2.0.26). It is on in the older `shinsenter/php` images that some accounts still run, so CVE-2026-150691 applies to those accounts.
+**The JIT is off in the `openpanel/php-fpm` images**, so CVE-2026-150691 only applies to accounts where it was turned on in php.ini.
 
 **The SQL and command injections depend on the website's code.** A site is only exposed if it connects to MySQL with the `gb18030` charset, or passes request data to `escapeshellcmd()` or `mail()` under a legacy Asian charset. That is rare, but on a shared server you don't control what your users run.
 
@@ -79,7 +79,7 @@ opencli update --force
 
 The PHP part of the update runs in the background so the panel update itself isn't held up. It:
 
-1. pulls the new build of **every PHP image the accounts use**, `openpanel/php-fpm` and `shinsenter/php`, into the shared image store, once per image,
+1. pulls the new build of **every PHP image the accounts use** into the shared image store, once per image,
 2. recreates the running php-fpm containers on it and reloads each account's web server. Accounts stay on the image they use, nobody is moved to another one,
 3. updates **phpMyAdmin**,
 4. recreates **Roundcube** on its new image, without restarting the mail server.
@@ -147,8 +147,8 @@ How to read the result:
 |---|---|
 | 8.2.37, 8.3.38, 8.4.29, 8.5.14, 8.6.1 or newer | ✅ Patched |
 | Older 8.2 to 8.6 release, such as 8.4.28 or 8.5.13 | ❌ Vulnerable, run the update again |
-| 8.1 or older, image built on 2026-12-17 after 12:00 UTC, or later | ✅ Has the backports (`openpanel/php-fpm` only) |
-| 8.1 or older, image built earlier, or a `shinsenter/php` image | ❌ Vulnerable, no official fix |
+| 8.1 or older, image built on 2026-12-17 after 12:00 UTC, or later | ✅ Has the backports |
+| 8.1 or older, image built earlier | ❌ Vulnerable, no official fix |
 
 **4. Is the JIT on?** Only matters for CVE-2026-150691, and only until the container runs the fixed PHP:
 
