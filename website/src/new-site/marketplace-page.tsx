@@ -180,7 +180,8 @@ const Grid = ({ items, query, icon, install, empty, base, built, stars }: { item
     if (!shown.length) return <p className="py-10 text-center text-[15px] text-[color:var(--np-8a8a8a)]">Nothing matches “{query}”.</p>;
     return (
         <div className="grid gap-4 grid-cols-1 landing-md:grid-cols-2 landing-lg:grid-cols-3">
-            {shown.map((i) => (
+            {/* new entries go to the end of the yml, newest is shown first */}
+            {[...shown].reverse().map((i) => (
                 <Card key={i.folder} item={i} icon={icon} install={install} stars={stars[i.uri]} page={built.some((b) => b.folder === i.folder) ? `${base}${i.folder}/` : undefined} />
             ))}
         </div>
