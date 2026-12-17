@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"net/url"
 	"os/exec"
 	"path/filepath"
 	"regexp"
@@ -185,10 +186,14 @@ func handleDatabaseSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 // safeBrowsingData is a cached Google Safe Browsing lookup, shared by the UI's JSON route and the API's GET /api/sites/{domain}/safebrowsing.
 func safeBrowsingData(ctx context.Context, a *appctx.App, domain string) (map[string]any, error) {
+	// the admin's own key from openpanel.config, without one the check is skipped
+	apiKey := strings.TrimSpace(a.Config.Get("google_safebrowsing_key", ""))
+	if apiKey == "" {
+		return map[string]any{"status": "disabled", "url": "http://" + domain, "threats": []any{}}, nil
+	}
 	return cache.Memoize(ctx, a.Cache, "google_safebrowsing_data:"+domain, 12*time.Hour, func() (map[string]any, error) {
-		const apiKey = "AIzaSyBwv4iHQcYGTHOjqg9D4tcLW0TvqWHDbBc"
 		urlToCheck := "http://" + domain
-		endpoint := "https://safebrowsing.googleapis.com/v4/threatMatches:find?key=" + apiKey
+		endpoint := "https://safebrowsing.googleapis.com/v4/threatMatches:find?key=" + url.QueryEscape(apiKey)
 
 		payload := map[string]any{
 			"client": map[string]string{"clientId": "OpenPanel", "clientVersion": "1.7.2"},

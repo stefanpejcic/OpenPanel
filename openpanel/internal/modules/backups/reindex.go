@@ -41,6 +41,7 @@ func readBackupEnv(username string) (map[string]string, string) {
 	}
 
 	delete(config, allowPrivateKey)
+	config[envOwnerKey] = username
 	if AdminManagedBackups(username) {
 		config[allowPrivateKey] = "1"
 	}

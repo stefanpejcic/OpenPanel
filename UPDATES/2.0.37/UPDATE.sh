@@ -113,6 +113,13 @@ else
     esac
 fi
 
+# the Safe Browsing key isn't in the code anymore, the admin sets their own
+OPENPANEL_CONFIG="${OPENPANEL_CONFIG:-/etc/openpanel/openpanel/conf/openpanel.config}"
+if [ -f "$OPENPANEL_CONFIG" ] && grep -q "^\[PANEL\]" "$OPENPANEL_CONFIG" && ! grep -q "^google_safebrowsing_key=" "$OPENPANEL_CONFIG"; then
+    echo "Adding google_safebrowsing_key to the [PANEL] section of $OPENPANEL_CONFIG..."
+    sed -i "/^\[PANEL\]/a google_safebrowsing_key=" "$OPENPANEL_CONFIG"
+fi
+
 # only the keys that are missing, values the admin set stay
 if [ -f "$ROOT_ENV" ] && [ -f "$COMPOSE" ] && grep -qE '^[[:space:]]+gavran:[[:space:]]*$' "$COMPOSE"; then
     gavran_new=""

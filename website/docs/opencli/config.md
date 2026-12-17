@@ -1188,6 +1188,24 @@ Updated favicons to https://favicon-api.openpanel.org/
 
 For selfhosting favicon api, check [vemetric/favicon-api](https://github.com/Vemetric/favicon-api?tab=readme-ov-file#deployment)
 
+### google_safebrowsing_key
+
+The `google_safebrowsing_key` option is the [Google Safe Browsing API](https://developers.google.com/safe-browsing/v4/get-started) key used by the *Safe Browsing* check on the WordPress *Security* tab and `GET /api/sites/{domain}/safebrowsing`. It's empty by default, and without a key the check is skipped.
+
+To set the key:
+```bash
+opencli config update google_safebrowsing_key YOUR_API_KEY
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update google_safebrowsing_key YOUR_API_KEY
+Updated google_safebrowsing_key to YOUR_API_KEY
+```
+</details>
+
 ### favorites_items
 
 The `favorites_items` option controls total number of favorites items that user can have at a time. Default is 10.

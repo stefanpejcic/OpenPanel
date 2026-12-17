@@ -50,6 +50,9 @@ func detectActiveTarget(config map[string]string) string {
 // marks a config read from an admin-managed backup.env, readBackupEnv always sets or clears it so backup.env can't
 const allowPrivateKey = "\x00allow_private"
 
+// the account a config was read for, so a first SSH connect knows which backup.env gets the host key
+const envOwnerKey = "\x00owner"
+
 // remoteTransport is what backup stores dial with, only public addresses unless the admin manages the destination
 func remoteTransport(config map[string]string, insecure bool) http.RoundTripper {
 	if config[allowPrivateKey] == "1" {

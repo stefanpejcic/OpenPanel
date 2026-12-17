@@ -171,7 +171,7 @@ You can also [add your own PageSpeed Insights API key](/docs/articles/websites/g
 
 ### Safe Browsing
 
-Checks your domain against the **Google Safe Browsing** API for malware, social engineering, unwanted software, and other flagged threats. Results are cached for 12 hours.
+Checks your domain against the **Google Safe Browsing** API for malware, social engineering, unwanted software, and other flagged threats. Results are cached for 12 hours. The check only runs when the administrator has set a [`google_safebrowsing_key`](/docs/opencli/config/#google_safebrowsing_key).
 
 ![Google Safe Browsing section of the Security tab with the result of the check against the Google Safe Browsing list](/img/openpanel-screenshots/applications/wordpress-safe-browsing.png#gh-light-mode-only)
 ![Google Safe Browsing section of the Security tab with the result of the check against the Google Safe Browsing list](/img/openpanel-screenshots/applications/wordpress-safe-browsing_dark.png#gh-dark-mode-only)

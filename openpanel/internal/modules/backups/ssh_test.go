@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -239,5 +240,25 @@ func TestDialSSHPinnedKeyOfNonPreferredType(t *testing.T) {
 			t.Fatalf("pinned %s: %v", pinned.PublicKey().Type(), err)
 		}
 		client.Close()
+	}
+}
+
+func TestSavePinnedHostKey(t *testing.T) {
+	tmp := envFixture(t)
+	path := filepath.Join(tmp, "home", "acct", "backup.env")
+	if err := os.WriteFile(path, []byte("SSH_HOST_NAME=backup.example.com\nSSH_HOST_PUBLIC_KEY=\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	savePinnedHostKey("acct", "ssh-ed25519 AAAAkey")
+	got, _ := os.ReadFile(path)
+	if string(got) != "SSH_HOST_NAME=backup.example.com\nSSH_HOST_PUBLIC_KEY=ssh-ed25519 AAAAkey\n" {
+		t.Fatalf("backup.env = %q", got)
+	}
+
+	cfg := map[string]string{}
+	cb, _ := hostKeyCallback(cfg)
+	signer := newHostKey(t)
+	if err := cb("h:22", &net.TCPAddr{}, signer.PublicKey()); err != nil || cfg[learnedHostKeyKey] == "" {
+		t.Fatalf("first key should be trusted and remembered, err=%v", err)
 	}
 }

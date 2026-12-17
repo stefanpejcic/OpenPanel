@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"log"
 	"net"
 	"strings"
 	"time"
@@ -54,11 +55,17 @@ func sshAuthMethods(config map[string]string) ([]ssh.AuthMethod, error) {
 	return methods, nil
 }
 
-// hostKeyCallback checks SSH_HOST_PUBLIC_KEY when there is one, older backup.env files don't have it so those still trust the host on connect
+// learnedHostKeyKey holds the key a first connect trusted until dialSSH saves it
+const learnedHostKeyKey = "\x00learned_host_key"
+
+// hostKeyCallback checks SSH_HOST_PUBLIC_KEY, older backup.env files don't have one so the first key seen is trusted and dialSSH pins it
 func hostKeyCallback(config map[string]string) (ssh.HostKeyCallback, error) {
 	raw := strings.TrimSpace(config["SSH_HOST_PUBLIC_KEY"])
 	if raw == "" {
-		return ssh.InsecureIgnoreHostKey(), nil //nolint:gosec // no pinned key to check against yet
+		return func(_ string, _ net.Addr, key ssh.PublicKey) error {
+			config[learnedHostKeyKey] = strings.TrimSpace(string(ssh.MarshalAuthorizedKey(key)))
+			return nil
+		}, nil
 	}
 	key, _, _, _, err := ssh.ParseAuthorizedKey([]byte(raw))
 	if err != nil {
@@ -112,7 +119,40 @@ func dialSSH(config map[string]string) (*ssh.Client, error) {
 		HostKeyAlgorithms: pinnedHostKeyAlgorithms(config),
 		Timeout:           15 * time.Second,
 	}
-	return sshDial(config, clientConfig)
+	client, err := sshDial(config, clientConfig)
+	if learned := config[learnedHostKeyKey]; learned != "" {
+		delete(config, learnedHostKeyKey)
+		if err == nil {
+			config["SSH_HOST_PUBLIC_KEY"] = learned
+			savePinnedHostKey(config[envOwnerKey], learned)
+		}
+	}
+	return client, err
+}
+
+// savePinnedHostKey writes the key a first connect trusted into the account's backup.env, OpenAdmin's shared file is left to the admin
+func savePinnedHostKey(userContext, key string) {
+	if userContext == "" || AdminManagedBackups(userContext) {
+		return
+	}
+	content, err := readEnvFile(userContext)
+	if err != nil {
+		return
+	}
+	lines := strings.Split(strings.TrimRight(string(content), "\n"), "\n")
+	found := false
+	for i, line := range lines {
+		if k, _, ok := strings.Cut(strings.TrimSpace(line), "="); ok && strings.TrimSpace(k) == "SSH_HOST_PUBLIC_KEY" {
+			lines[i] = "SSH_HOST_PUBLIC_KEY=" + key
+			found = true
+		}
+	}
+	if !found {
+		lines = append(lines, "SSH_HOST_PUBLIC_KEY="+key)
+	}
+	if err := tenantfs.WriteFile(envFilePath(userContext), []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+		log.Printf("BACKUPS - could not save the SSH host key for %s: %v", userContext, err)
+	}
 }
 
 // sshDial is ssh.Dial with the destination address policy of the other backup stores
