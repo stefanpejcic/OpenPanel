@@ -137,7 +137,7 @@ const SecurityMock = () => (
 /* ------------------------------------------------------------------ */
 
 // Fallbacks for localhost/previews: the API only allows CORS from openpanel.com.
-const STATS_FALLBACK = { active_install: 22734, latest_version: "2.0.36", last_updated: "2026-12-16T15:00:00Z" };
+const STATS_FALLBACK = { active_install: 22734, latest_version: "2.0.37", last_updated: "2026-12-17T15:00:00Z" };
 
 const Stats = () => {
     const [d, setD] = useState(STATS_FALLBACK);

@@ -95,7 +95,7 @@ const Pane = ({ icon, name, risk, does, count, page, children }: { icon: string;
 
 const UPDATES_DOES = "Operating system, kernel, OpenPanel, the container runtime and service images.";
 const KERNEL = <Check name="Kernel" now="Up to date, the newest installed kernel is running." />;
-const PANEL = <Check name="OpenPanel updates" tool="OpenPanel 2.0.36" now="Up to date, version 2.0.36." />;
+const PANEL = <Check name="OpenPanel updates" tool="OpenPanel 2.0.37" now="Up to date, version 2.0.37." />;
 const CMD = "opencli update --system";
 
 export const SecurityCenterFlow = () => {
