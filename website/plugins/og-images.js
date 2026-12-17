@@ -62,9 +62,9 @@ const SITE_PAGES = [
     },
     {
         permalink: "/community/",
-        title: "OpenPanel Community Edition | Free Web Hosting Panel",
+        title: "Free Web Hosting Control Panel for Your VPS | OpenPanel",
         description:
-            "OpenPanel Community edition is a free web hosting control panel, suitable for VPS and private use.",
+            "OpenPanel Community is a free hosting panel for your own VPS: WordPress, domains, databases and SSL, every account in its own containers. One-command install.",
     },
     {
         permalink: "/solutions/for-hosting-providers/",
@@ -152,9 +152,9 @@ const SITE_PAGES = [
     },
     {
         permalink: "/demo/",
-        title: "Live Demo | OpenPanel",
+        title: "OpenPanel Demo: Try the Hosting Control Panel Online",
         description:
-            "Try a live demo of OpenPanel and OpenAdmin online - explore the dashboard and admin panel before you install anything.",
+            "Log in to a live OpenPanel demo, no installation or sign-up needed. Try the user panel and the OpenAdmin server panel before you install anything.",
     },
     {
         permalink: "/docs/",
@@ -183,15 +183,15 @@ const SITE_PAGES = [
     // /features/<slug>/ pages, keep in sync with src/new-site/feature-pages-data.tsx
     {
         permalink: "/features/wordpress/",
-        title: "WordPress Hosting Control Panel with WP Manager | OpenPanel",
+        title: "WordPress Manager for Hosting: All Sites in One Panel | OpenPanel",
         description:
-            "Manage all your WordPress sites from one panel: bulk updates and backups, one-click wp-admin login, vulnerability scans, server-level hardening, Varnish and Redis, and every account in its own containers.",
+            "Manage many WordPress sites from one panel: bulk updates and backups, one-click wp-admin login, vulnerability scans, and every account in its own containers.",
     },
     {
         permalink: "/features/containers/",
-        title: "Docker Hosting Control Panel: Run Any Image Next to Your Sites | OpenPanel",
+        title: "Docker Hosting Panel: Run Any Image Next to Your Sites | OpenPanel",
         description:
-            "Let users run any Docker image next to their websites: pick the image, limits, volumes and a domain, and OpenPanel sets up the reverse proxy. Every account runs in its own rootless Podman instance with hard CPU and RAM limits.",
+            "A web panel for Docker hosting: users pick an image, limits and a domain, and OpenPanel sets up the reverse proxy. Every account has its own rootless Podman.",
     },
     {
         permalink: "/features/email/",

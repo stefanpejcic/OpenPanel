@@ -1,4 +1,5 @@
 ---
+description: "Enable Redis for your OpenPanel account, connect WordPress or another app to it, set its memory limit and read the service logs."
 sidebar_position: 2
 ---
 

@@ -192,8 +192,8 @@ const COMMUNITY_LINKS = [
 export default function CommunityPage() {
     return (
         <PageShell
-            title="OpenPanel Community | Free web hosting control panel"
-            description="OpenPanel Community edition is a free web hosting control panel, suitable for VPS and private use. Install it with one command."
+            title="Free Web Hosting Control Panel for Your VPS | OpenPanel"
+            description="OpenPanel Community is a free hosting panel for your own VPS: WordPress, domains, databases and SSL, every account in its own containers. One-command install."
             image="/img/og/community.png"
             activePage="community"
             tryIt={false}

@@ -347,6 +347,210 @@
     {
       "from": "/billing/wisecp-module",
       "to": "/features/billing/wisecp-module/"
+    },
+    {
+      "from": "/docs/articles/docker/are-plan-limits-hard-or-soft-limits",
+      "to": "/docs/articles/containers/are-plan-limits-hard-or-soft-limits/"
+    },
+    {
+      "from": "/docs/articles/docker/context",
+      "to": "/docs/articles/containers/context/"
+    },
+    {
+      "from": "/docs/articles/docker/how-does-openpanel-isolate-users",
+      "to": "/docs/articles/containers/how-does-openpanel-isolate-users/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-add-custom-docker-image-for-openpanel-user",
+      "to": "/docs/articles/containers/how-to-add-custom-docker-image-for-openpanel-user/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-limit-services-for-users",
+      "to": "/docs/articles/containers/how-to-limit-services-for-users/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-remove-resource-limits-for-user-service-containers",
+      "to": "/docs/articles/containers/how-to-remove-resource-limits-for-user-service-containers/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-restrict-software-versions-for-users",
+      "to": "/docs/articles/containers/how-to-restrict-software-versions-for-users/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-set-mysql-mariadb-per-user-in-openpanel",
+      "to": "/docs/articles/containers/how-to-set-mysql-mariadb-per-user-in-openpanel/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-set-nginx-apache-varnish-per-user-in-openpanel",
+      "to": "/docs/articles/containers/how-to-set-nginx-apache-varnish-per-user-in-openpanel/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-troubleshoot-services-with-openpanel",
+      "to": "/docs/articles/containers/how-to-troubleshoot-services-with-openpanel/"
+    },
+    {
+      "from": "/docs/articles/docker/how-traffic-flows-in-openpanel",
+      "to": "/docs/articles/containers/how-traffic-flows-in-openpanel/"
+    },
+    {
+      "from": "/docs/articles/docker/https-wordpress-behind-varnish-proxy",
+      "to": "/docs/articles/containers/https-wordpress-behind-varnish-proxy/"
+    },
+    {
+      "from": "/docs/articles/docker/import-database",
+      "to": "/docs/articles/containers/import-database/"
+    },
+    {
+      "from": "/docs/articles/docker/network-isolation-openpanel",
+      "to": "/docs/articles/containers/network-isolation-openpanel/"
+    },
+    {
+      "from": "/docs/articles/docker/restart-service-with-cron",
+      "to": "/docs/articles/containers/restart-service-with-cron/"
+    },
+    {
+      "from": "/docs/articles/docker/troubleshooting-caddy-webserver",
+      "to": "/docs/articles/containers/troubleshooting-caddy-webserver/"
+    },
+    {
+      "from": "/docs/articles/docker/volume-management-openpanel",
+      "to": "/docs/articles/containers/volume-management-openpanel/"
+    },
+    {
+      "from": "/docs/category/docker",
+      "to": "/docs/category/containers/"
+    },
+    {
+      "from": "/docs/articles/docker/building_a_docker_image_example_include_php_ioncubeloader",
+      "to": "/docs/articles/containers/how-to-add-custom-docker-image-for-openpanel-user/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-fix-failed-to-create-runc-console-socket-mkdir-tmp-pty",
+      "to": "/docs/articles/server/how-to-free-up-disk-space-on-linux/"
+    },
+    {
+      "from": "/docs/articles/docker/how-to-fix-failed-to-create-runc-console-socket-stat-tmp",
+      "to": "/docs/articles/server/how-to-free-up-disk-space-on-linux/"
+    },
+    {
+      "from": "/docs/articles/domains/how-to-fix-Failed-to-Make-Connection-to-Backend-httpd-UDS",
+      "to": "/docs/articles/domains/bad-gateway-502-error-troubleshooting/"
+    },
+    {
+      "from": "/docs/articles/dev-experience/custom-plugins",
+      "to": "/docs/articles/dev-experience/openpanel-plugins/"
+    },
+    {
+      "from": "/docs/articles/dev-experience/create-custom-openpanel-template",
+      "to": "/docs/articles/dev-experience/openpanel-themes/"
+    },
+    {
+      "from": "/docs/articles/websites/cron-troublesooting-guide",
+      "to": "/docs/articles/websites/cron-troubleshooting-guide/"
+    },
+    {
+      "from": "/docs/articles/websites/how-to-install-mautic-with-openpanel",
+      "to": "/docs/panel/applications/autoinstaller/"
+    },
+    {
+      "from": "/docs/articles/user-experience/how-to-setup-django-on-openpanel",
+      "to": "/docs/articles/websites/deploy-django-app/"
+    },
+    {
+      "from": "/docs/articles/backups/comfiguring-backups",
+      "to": "/docs/articles/backups/configuring-backups/"
+    },
+    {
+      "from": "/docs/articles/transfers/migrate-openpanel-to-new-server",
+      "to": "/docs/articles/transfers/migrate-openadmin-to-new-server/"
+    },
+    {
+      "from": "/docs/articles/license/hot_to_cancel_openpanel_license",
+      "to": "/docs/articles/license/how_to_cancel_openpanel_license/"
+    },
+    {
+      "from": "/docs/articles/databases/how-to-increase-php-execution-limit-for-phpmyadmin-in-openpanel",
+      "to": "/docs/panel/mysql/phpmyadmin/"
+    },
+    {
+      "from": "/docs/articles/opencli/commands",
+      "to": "/docs/opencli/intro/"
+    },
+    {
+      "from": "/docs/articles/opencli/webserver",
+      "to": "/docs/opencli/intro/"
+    },
+    {
+      "from": "/docs/articles/security/securing-openpanel/docs/articles/dev-experience/disable-openadmin-web-terminal",
+      "to": "/docs/articles/dev-experience/disable-openadmin-web-terminal/"
+    },
+    {
+      "from": "/docs/panel/databases",
+      "to": "/docs/category/mysql/"
+    },
+    {
+      "from": "/docs/panel/databases/remote",
+      "to": "/docs/panel/mysql/remote/"
+    },
+    {
+      "from": "/docs/panel/advanced/mysql_conf",
+      "to": "/docs/panel/mysql/configuration/"
+    },
+    {
+      "from": "/docs/panel/analytics",
+      "to": "/docs/category/statistics/"
+    },
+    {
+      "from": "/docs/panel/caching/memcached",
+      "to": "/docs/panel/caching/Memcached/"
+    },
+    {
+      "from": "/docs/admin/services/nginx",
+      "to": "/docs/admin/services/status/"
+    },
+    {
+      "from": "/docs/admin/users/openpanel",
+      "to": "/docs/admin/accounts/users/"
+    },
+    {
+      "from": "/docs/admin/plans/defaults",
+      "to": "/docs/admin/settings/defaults/"
+    },
+    {
+      "from": "/docs/admin/server/ssh",
+      "to": "/docs/admin/system/ssh/"
+    },
+    {
+      "from": "/docs/admin/server/crons",
+      "to": "/docs/admin/advanced/crons/"
+    },
+    {
+      "from": "/docs/admin/server/timezone",
+      "to": "/docs/admin/system/timezone/"
+    },
+    {
+      "from": "/docs/category/plans",
+      "to": "/docs/category/hosting-plans/"
+    },
+    {
+      "from": "/docs/category/users",
+      "to": "/docs/category/accounts/"
+    },
+    {
+      "from": "/docs/changelog/0.1.9",
+      "to": "/docs/changelog/intro/"
+    },
+    {
+      "from": "/patches",
+      "to": "/docs/changelog/intro/"
+    },
+    {
+      "from": "/blog/author/stefanpejcic",
+      "to": "/blog/authors/"
+    },
+    {
+      "from": "/blog/openpanel-enterprise-price-update",
+      "to": "/pricing/"
     }
   ]
 }

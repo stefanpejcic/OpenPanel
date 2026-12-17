@@ -1,4 +1,5 @@
 ---
+description: "Edit the virtual host file of a domain in OpenPanel to change how the web server handles that website."
 sidebar_position: 2
 ---
 

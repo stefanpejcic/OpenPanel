@@ -1,4 +1,5 @@
 ---
+description: "Edit DNS records in OpenPanel: add A, AAAA, CNAME, MX and TXT records for your domains with the DNS Zone Editor."
 sidebar_position: 3
 ---
 

@@ -1,4 +1,5 @@
 ---
+description: "Install and manage WordPress sites in OpenPanel: updates, backups, plugins and themes, debugging and one-click wp-admin login, all from the WordPress Manager."
 sidebar_position: 3
 ---
 

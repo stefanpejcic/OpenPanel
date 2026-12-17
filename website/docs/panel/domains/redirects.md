@@ -1,4 +1,5 @@
 ---
+description: "Redirect a whole domain to another URL from the Domains page in OpenPanel, and edit or remove the redirect later."
 sidebar_position: 6
 ---
 

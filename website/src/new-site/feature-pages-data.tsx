@@ -59,9 +59,9 @@ const wordpress: FeaturePageData = {
     slug: "wordpress",
     short: "WordPress hosting",
     lead: "Manage all your WordPress sites from one screen: updates, backups, security and cache.",
-    metaTitle: "WordPress Hosting Control Panel with WP Manager | OpenPanel",
+    metaTitle: "WordPress Manager for Hosting: All Sites in One Panel | OpenPanel",
     metaDescription:
-        "Manage all your WordPress sites from one panel: bulk updates and backups, one-click wp-admin login, vulnerability scans, server-level hardening, Varnish and Redis, and every account in its own containers.",
+        "Manage many WordPress sites from one panel: bulk updates and backups, one-click wp-admin login, vulnerability scans, and every account in its own containers.",
     heroTitle: (
         <>
             All your WordPress sites.
@@ -228,9 +228,9 @@ const containers: FeaturePageData = {
     slug: "containers",
     short: "Containers",
     lead: "Run any Docker image next to your websites, every account isolated in its own containers.",
-    metaTitle: "Docker Hosting Control Panel: Run Any Image Next to Your Sites | OpenPanel",
+    metaTitle: "Docker Hosting Panel: Run Any Image Next to Your Sites | OpenPanel",
     metaDescription:
-        "Let users run any Docker image next to their websites: pick the image, limits, volumes and a domain, and OpenPanel sets up the reverse proxy. Every account runs in its own rootless Podman instance with hard CPU and RAM limits.",
+        "A web panel for Docker hosting: users pick an image, limits and a domain, and OpenPanel sets up the reverse proxy. Every account has its own rootless Podman.",
     heroTitle: (
         <>
             Run any Docker image,

@@ -1,4 +1,5 @@
 ---
+description: "Read the access logs of your domains in OpenPanel to see visitors, requested pages and response codes."
 sidebar_position: 6
 ---
 

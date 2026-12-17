@@ -42,6 +42,9 @@ const siteConfig = {
                               current: {
                                   label: "2.0.36",
                               },
+                              // archived docs stay online, but out of Google and the sitemap (they compete with the current pages)
+                              "1.X.X": { noIndex: true },
+                              "0.X.X": { noIndex: true },
                           },
                           lastVersion: "current",
                           admonitions: {
@@ -132,12 +135,18 @@ const siteConfig = {
                             ),
                         ];
                     }
-                    // the separate 2.0.10 docs are gone, its old URLs land on the current page with the same path
+                    // the separate 2.0.10 and 0.3.7 docs are gone, their old URLs land on the current page
+                    // with the same path, or wherever redirects.json says that path has moved
                     if (
                         existingPath.startsWith("/docs/") &&
                         !/^\/docs\/(0|1)\.X\.X(\/|$)/.test(existingPath)
                     ) {
-                        return [existingPath.replace(/^\/docs\//, "/docs/2.0.10/")];
+                        const moved = redirectJson.redirects
+                            .filter((r) => r.from.startsWith("/docs/") && r.to.replace(/\/$/, "") === existingPath.replace(/\/$/, ""))
+                            .map((r) => r.from);
+                        return [existingPath, ...moved].flatMap((p) =>
+                            ["2.0.10", "0.3.7"].map((v) => p.replace(/^\/docs\//, `/docs/${v}/`)),
+                        );
                     }
                     return undefined; // Return a falsy value: no redirect created
                 },

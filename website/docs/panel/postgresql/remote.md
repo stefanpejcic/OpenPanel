@@ -1,4 +1,5 @@
 ---
+description: "Allow remote access to your PostgreSQL databases in OpenPanel, so you can connect from another device or server."
 sidebar_position: 9
 ---
 

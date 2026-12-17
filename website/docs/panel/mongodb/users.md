@@ -1,4 +1,5 @@
 ---
+description: "List MongoDB users in OpenPanel, reset their passwords and delete the ones you no longer need."
 sidebar_position: 4
 ---
 

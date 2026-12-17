@@ -1,4 +1,5 @@
 ---
+description: "Create and manage PostgreSQL databases in OpenPanel, with the size and assigned users of each one."
 sidebar_position: 1
 ---
 

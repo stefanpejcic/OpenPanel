@@ -51,8 +51,8 @@ const ScreenshotWindow = ({ src, alt, href }: { src: string; alt: string; href: 
 export default function DemoPage() {
     return (
         <PageShell
-            title="Live Demo | OpenPanel"
-            description="Try a live demo of OpenPanel and OpenAdmin online, explore the dashboard and admin panel before you install anything."
+            title="OpenPanel Demo: Try the Hosting Control Panel Online"
+            description="Log in to a live OpenPanel demo, no installation or sign-up needed. Try the user panel and the OpenAdmin server panel before you install anything."
             image="/img/og/demo.png"
             activePage="demo"
             closer="Liked what you saw?"

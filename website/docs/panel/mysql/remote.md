@@ -1,4 +1,5 @@
 ---
+description: "Allow remote MySQL access in OpenPanel and connect to your databases from another computer or server."
 sidebar_position: 10
 ---
 

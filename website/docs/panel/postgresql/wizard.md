@@ -1,4 +1,5 @@
 ---
+description: "Create a PostgreSQL database and a user, and connect them, in one step with the OpenPanel Database Wizard."
 sidebar_position: 3
 ---
 

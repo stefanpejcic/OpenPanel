@@ -1,4 +1,5 @@
 ---
+description: "Create a MySQL database and a user, and give the user all privileges, in one step with the OpenPanel Database Wizard."
 sidebar_position: 3
 ---
 

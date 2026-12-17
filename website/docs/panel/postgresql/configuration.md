@@ -1,4 +1,5 @@
 ---
+description: "Edit the postgresql.conf settings of your own PostgreSQL service in OpenPanel, without terminal access."
 sidebar_position: 11
 ---
 

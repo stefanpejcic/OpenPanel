@@ -1,4 +1,5 @@
 ---
+description: "Create and manage MongoDB databases in OpenPanel for your document-based applications."
 sidebar_position: 1
 ---
 

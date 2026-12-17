@@ -1,21 +1,56 @@
-# Google PageSpeed Insights API Key
+---
+title: How to Get a Google PageSpeed Insights API Key (Free)
+sidebar_label: Google PageSpeed Insights API Key
+description: "Create a free Google PageSpeed Insights API key in a few minutes, test it with curl, restrict it, fix the 'Quota exceeded' error, and add it to OpenPanel."
+---
 
-OpenPanel's **Site Manager** automatically checks Google PageSpeed for your websites daily. However, if you’re running this check on a shared hosting server with 100+ websites, Google may block access due to API request limits. If this happens, no PageSpeed data will be shown, and you may see an error like this in the network tab of Site Manager:
+# How to Get a Google PageSpeed Insights API Key
+
+A PageSpeed Insights API key is free, and you create it in the Google Cloud Console: enable the **PageSpeed Insights API** in a project, then go to **Credentials > Create credentials > API key**. It takes a few minutes and you don't need OpenPanel for it.
+
+## Create the API key
+
+1. Open the [PageSpeed Insights API page](https://console.cloud.google.com/apis/api/pagespeedonline.googleapis.com/) in the Google Cloud Console and select your project, or create a new one.
+2. Click **Enable**.
+3. Go to **Credentials > Create credentials > API key**.
+4. Wait for the *"Creating API key…"* process to finish, then copy the key.
+
+## Restrict the key
+
+Anyone who has the key can use up your quota, so limit what it can do. Open the key under **Credentials** and set:
+
+- **API restrictions:** allow only the *PageSpeed Insights API*.
+- **Application restrictions:** for a key used by a server, allow only that server's IP address.
+
+## Test the key
+
+Replace `YOUR_API_KEY` and run:
+
+```bash
+curl "https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https://example.com/&strategy=mobile&key=YOUR_API_KEY"
+```
+
+A working key returns JSON with a `lighthouseResult` section. The performance score is in `lighthouseResult.categories.performance.score`, from 0 to 1.
+
+If you use the key in your own application, keep it out of the code, for example in an environment variable:
+
+```bash
+PAGESPEED_API_KEY=YOUR_API_KEY
+```
+
+## Do you need an API key?
+
+For a test now and then, no: the API also works without a key. Google recommends a key for frequent or automated requests, because requests without one share a limit that is easily reached.
+
+## Fix the "Quota exceeded" error
 
 ```
 API Error: Quota exceeded for quota metric ‘Queries’ and limit ‘Queries per day’ of service ‘pagespeedonline.googleapis.com’ for consumer ‘project_number:583797351490’. Aborting due to API error.
 ```
 
-To prevent this, OpenPanel users can generate a **free Google PageSpeed Insights API key** and configure it for their websites.
+This means the project behind the request has used its requests for the day. If you weren't using a key, create one and add it. If you were, check the usage on the API's **Quotas** page in the Google Cloud Console, and wait for the daily reset or request a higher limit.
 
----
-
-## Generating a Google PageSpeed Insights API Key
-
-1. Open the [Google Cloud Console](https://console.cloud.google.com/apis/api/pagespeedonline.googleapis.com/) and select your project.
-2. Click the **Enable** button.
-3. Navigate to **Credentials > Create Credentials > API key**.
-4. Wait for the *“Creating API key…”* process to finish, then copy your new API key.
+In OpenPanel this can happen on servers with 100 or more websites, because **Site Manager** checks PageSpeed for every website daily. While the limit is reached, no PageSpeed data is shown. Adding your own key, as described below, solves it.
 
 ---
 

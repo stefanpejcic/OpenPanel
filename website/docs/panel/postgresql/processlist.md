@@ -1,4 +1,5 @@
 ---
+description: "See the PostgreSQL queries and connections that are running right now in your OpenPanel account."
 sidebar_position: 10
 ---
 

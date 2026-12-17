@@ -1,4 +1,5 @@
 ---
+description: "Switch the OpenPanel interface between light, dark and system theme from your profile menu."
 sidebar_position: 6
 ---
 

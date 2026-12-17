@@ -1,4 +1,5 @@
 ---
+description: "Enable Memcached for your OpenPanel account, connect your website to it, set its memory limit and read the service logs."
 sidebar_position: 4
 ---
 
