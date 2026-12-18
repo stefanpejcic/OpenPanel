@@ -53,4 +53,28 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         title: "Coraza WAF: block IPs that keep triggering WAF rules in the firewall, not just single requests",
         link: "https://github.com/stefanpejcic/OpenPanel/issues/1465",
     },
+    {
+        icon: <ProvidersIcon />,
+        title: "One-click AI agents: OpenClaw and Hermes Agent as ready-made Docker templates",
+    },
+    {
+        icon: <SecurityIcon />,
+        title: "Spam settings for users: score threshold, whitelist and blacklist, learning from messages marked as spam",
+    },
+    {
+        icon: <MonitorIcon />,
+        title: "Node.js and Python apps: health status, Diagnose button, automatic recovery and a Production / Development switch",
+    },
+    {
+        icon: <WizardsIcon />,
+        title: "Rename a primary or addon domain without deleting and re-creating it",
+    },
+    {
+        icon: <SelfHostedIcon />,
+        title: "Undo for changes: a copy is saved before every vhost, php.ini, DNS zone and WAF rule edit, with a button to restore the previous version",
+    },
+    {
+        icon: <IdentityIcon />,
+        title: "Team members and roles: separate logins with limited access, for example only files and WordPress",
+    },
 ];
