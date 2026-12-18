@@ -37,6 +37,24 @@ if grep -qE '^id=limit_[^ ]+ ; sender=~' "$POSTFWD_CF" 2>/dev/null; then
     podman kill --signal=HUP postfwd >/dev/null 2>&1
 fi
 
+# .cs and .csproj in the File Manager's editable extensions, without them users can't create the files of a .NET app
+# only the missing ones are added to the list the server has, an empty or missing list is left alone (missing means the panel's own default, which has them)
+op_config=/etc/openpanel/openpanel/conf/openpanel.config
+if grep -qE '^filemanager_edit_extensions="?[^"[:space:]]' "$op_config" 2>/dev/null; then
+    for ext in .cs .csproj; do
+        current=$(grep -m1 '^filemanager_edit_extensions=' "$op_config" | cut -d= -f2- | tr -d '"\r')
+        case " $current " in *" $ext "*) continue ;; esac
+        tmp=$(mktemp) || break
+        if sed -E "s/^(filemanager_edit_extensions=\"?[^\"]*[^\"[:space:]])([\"[:space:]]*)$/\1 $ext\2/" "$op_config" > "$tmp" && [ -s "$tmp" ] && ! cmp -s "$tmp" "$op_config"; then
+            cat "$tmp" > "$op_config"
+            echo "Added $ext to filemanager_edit_extensions in $op_config"
+        else
+            echo "Could not add $ext to filemanager_edit_extensions in $op_config, add it in OpenAdmin > Settings > OpenPanel."
+        fi
+        rm -f "$tmp"
+    done
+fi
+
 # phpMyAdmin and Roundcube on the PHP security releases of 17 December 2026: https://www.php.net/archive/2026.php#2026-12-17-1
 # 2.0.37 had the same step, but their images were not rebuilt yet when it came out, so it left both on the old PHP. The accounts' PHP images were, 2.0.37 updated those
 # a container is only recreated once its image really has the fixed PHP, and nothing happens when it already runs it

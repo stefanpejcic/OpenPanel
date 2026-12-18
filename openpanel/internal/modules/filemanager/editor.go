@@ -51,9 +51,11 @@ func isEditableFile(root *paths.UserRoot, rel string) bool {
 	return true
 }
 
+// defaultEditExtensions is used when openpanel.config has no filemanager_edit_extensions, keep it equal to the shipped config
+const defaultEditExtensions = ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java .cs .csproj"
+
 func editExtensions(a *appctx.App) []string {
-	raw := stripQuotes(a.Config.Get("filemanager_edit_extensions",
-		".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"))
+	raw := stripQuotes(a.Config.Get("filemanager_edit_extensions", defaultEditExtensions))
 	return strings.Fields(raw)
 }
 
