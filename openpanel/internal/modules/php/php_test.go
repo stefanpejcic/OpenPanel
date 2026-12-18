@@ -144,11 +144,13 @@ func TestStatusLabelText(t *testing.T) {
 
 func TestLitespeedTag(t *testing.T) {
 	cases := []struct{ current, php, want string }{
-		{"1.9.3-lsphp83", "8.4", "1.9.5-lsphp84"}, // the bug: a php change no longer pins to the old release
-		{"latest", "8.3", "1.9.5-lsphp83"},
-		{"", "8.3", "1.9.5-lsphp83"},
-		{"1.8.5-lsphp81", "8.3", "1.9.5-lsphp83"}, // old insecure pins still move up
-		{"1.9.5-lsphp83", "7.4", "1.9.3-lsphp74"}, // 1.9.5 has no lsphp74, take the newest release that does
+		{"1.9.3-lsphp83", "8.4", "1.9.6-lsphp84"}, // the bug: a php change no longer pins to the old release
+		{"latest", "8.3", "1.9.6-lsphp83"},
+		{"", "8.3", "1.9.6-lsphp83"},
+		{"latest-lsphp85", "8.4", "1.9.6-lsphp84"},
+		{"1.8.5-lsphp81", "8.3", "1.9.6-lsphp83"}, // old insecure pins still move up
+		{"1.9.5-lsphp85", "8.4", "1.9.6-lsphp84"}, // 1.9.5 never got the php fixes of 17 December 2026
+		{"1.9.5-lsphp83", "7.4", "1.9.3-lsphp74"}, // 1.9.6 has no lsphp74, take the newest release that does
 		{"1.9.5-lsphp83", "8.1", "1.9.3-lsphp81"},
 		{"1.9.10-lsphp83", "8.5", "1.9.10-lsphp85"}, // a later pin than any known release is kept
 		{"1.9.10-lsphp83", "8.0", "1.9.3-lsphp80"},  // but not for a php it may not build

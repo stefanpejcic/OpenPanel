@@ -117,9 +117,9 @@ func GetPHPVForDomain(ctx context.Context, a *appctx.App, userContext, domainURL
 // litespeedRelease is a release and the lowest php it publishes an lsphpXX image for
 type litespeedRelease struct{ release, minPHP string }
 
-// newest first, a php change pins <release>-lsphpXX to the first release that builds that php, add a row per new litespeed release or accounts stay on unpatched php, 1.9.5 has lsphp82-85, 1.9.3 is newest with 74-81
+// newest first, a php change pins <release>-lsphpXX to the first release that builds that php, add a row per new litespeed release or accounts stay on unpatched php, 1.9.6 has lsphp82-85 with the php fixes of 17 December 2026 (1.9.5 never got them), 1.9.3 is newest with 74-81
 var (
-	openLiteSpeedReleases = []litespeedRelease{{"1.9.5", "8.2"}, {"1.9.3", "7.4"}}
+	openLiteSpeedReleases = []litespeedRelease{{"1.9.6", "8.2"}, {"1.9.3", "7.4"}}
 	liteSpeedReleases     = []litespeedRelease{{"6.3.7", "7.4"}}
 )
 

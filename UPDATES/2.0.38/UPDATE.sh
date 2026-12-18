@@ -135,6 +135,77 @@ if podman container exists phpmyadmin 2>/dev/null; then
     fi
 fi
 
+# OpenLiteSpeed runs the one lsphp its image carries. 1.9.5-lsphpXX was not rebuilt with the PHP fixes of 17 December 2026, 1.9.6-lsphpXX
+# and latest-lsphpXX were, so pins older than 1.9.6 move to it with the same lsphp, like in 2.0.29. `latest` carries only lsphp82 since
+# 20 November 2026: an account on it ran 8.2 whatever its default PHP said, and a recreate moved a container from 8.5 to 8.2. `latest` or
+# no tag becomes latest-lsphpXX for the lsphp the running openlitespeed container has, or the file's DEFAULT_PHP_VERSION when none runs
+OLS_FIXED="1.9.6"
+OLS_REPO="litespeedtech/openlitespeed"
+ols_images=""
+ols_users=""
+# ols_set FILE TAG: sets OPENLITESPEED_VERSION, written in place to keep owner and permissions
+ols_set() {
+    local tmp
+    tmp=$(mktemp) || return 1
+    if grep -q "^OPENLITESPEED_VERSION=" "$1"; then
+        sed -E "s/^OPENLITESPEED_VERSION=.*/OPENLITESPEED_VERSION=\"$2\"/" "$1" > "$tmp"
+    else
+        { cat "$1"; echo "OPENLITESPEED_VERSION=\"$2\""; } > "$tmp"
+    fi
+    [ -s "$tmp" ] && cat "$tmp" > "$1"
+    rm -f "$tmp"
+}
+for env in /etc/openpanel/docker/compose/2.0/.env /home/*/.env; do
+    [ -f "$env" ] || continue
+    val=$(grep -m1 "^OPENLITESPEED_VERSION=" "$env" | cut -d= -f2- | tr -d "\"' \r")
+    user=""
+    ols=""
+    case "$env" in
+        /home/*)
+            user=$(basename "$(dirname "$env")")
+            grep -qE "^WEB_SERVER=[\"']?openlitespeed" "$env" && ols=1
+            ;;
+    esac
+    sock="/run/user/$(id -u "$user" 2>/dev/null)/podman/podman.sock"
+    new=""
+    if [[ "$val" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-(lsphp[0-9]+)$ ]] && [ "${BASH_REMATCH[1]}" != "$OLS_FIXED" ] \
+       && [ "$(printf '%s\n%s\n' "${BASH_REMATCH[1]}" "$OLS_FIXED" | sort -V | head -n1)" = "${BASH_REMATCH[1]}" ]; then
+        case "${BASH_REMATCH[2]}" in
+            lsphp8[2-5]) new="$OLS_FIXED-${BASH_REMATCH[2]}" ;;
+            *) echo "$env: OPENLITESPEED_VERSION=$val, upstream has no ${BASH_REMATCH[2]} build with the PHP fixes, left alone" ;;
+        esac
+    elif [ -z "$val" ] || [ "$val" = "latest" ]; then
+        php=""
+        if [ -n "$ols" ] && [ -S "$sock" ]; then
+            php=$(CONTAINER_HOST="unix://$sock" timeout 30 podman --remote exec openlitespeed readlink -f /usr/local/lsws/fcgi-bin/lsphp 2>/dev/null \
+                | sed -nE 's|^/usr/local/lsws/lsphp(8[2-5])/.*|\1|p')
+        fi
+        if [ -z "$php" ]; then
+            php=$(grep -m1 "^DEFAULT_PHP_VERSION=" "$env" | cut -d= -f2- | tr -d "\"' \r.")
+            case "$php" in 8[2-5]) ;; *) php=85 ;; esac
+        fi
+        new="latest-lsphp$php"
+    fi
+    if [ -n "$new" ] && ols_set "$env" "$new"; then
+        echo "OPENLITESPEED_VERSION ${val:-unset} -> $new in $env"
+        val="$new"
+    fi
+    [ -n "$ols" ] || continue
+    image="$OLS_REPO:$val"
+    ols_users="$ols_users $user"
+    case " $ols_images " in *" $image "*) ;; *) ols_images="$ols_images $image" ;; esac
+    # a copy of the tag in the user's own store wins over the shared one when the container is recreated, so docker-update would leave it on the old image
+    if [ -S "$sock" ] && CONTAINER_HOST="unix://$sock" timeout 30 podman --remote images --format '{{.Repository}}:{{.Tag}} {{.ReadOnly}}' 2>/dev/null \
+            | grep -qxE "(docker\.io/)?$OLS_REPO:$val false"; then
+        CONTAINER_HOST="unix://$sock" timeout 30 podman --remote untag "docker.io/$OLS_REPO:$val" >/dev/null 2>&1 \
+            && echo "Removed the $OLS_REPO:$val tag from the own image store of $user, the shared store gets the current build"
+    fi
+done
+if [ -n "$ols_images" ] && ! opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
+    echo "opencli docker-update has no --no-php-move, OpenLiteSpeed not updated - run opencli update --cli first, then this update again."
+    ols_images=""
+fi
+
 # in its own unit like in 2.0.37: opencli update kills this script after 300 seconds, which could be between removing a container and starting the new one
 PHP_LOG=/var/log/openpanel/updates/2.0.38-php.log
 mkdir -p "$(dirname "$PHP_LOG")"
@@ -144,7 +215,7 @@ if PHP_RUN=$(mktemp /root/.openpanel-php-update.XXXXXX); then
         echo 'rm -f "$0"'
         # without INVOCATION_ID and NOTIFY_SOCKET podman puts conmon of the recreated containers in their own scope, with them systemd kills the containers when the unit ends
         echo 'unset INVOCATION_ID NOTIFY_SOCKET'
-        declare -p RC_PHP_FIXED MAIL_DIR MAIL_COMPOSE RC_CONTAINER pma_image
+        declare -p RC_PHP_FIXED MAIL_DIR MAIL_COMPOSE RC_CONTAINER pma_image ols_images ols_users
         declare -f rc_php_outdated update_roundcube update_php_image
         echo "own_unit=openpanel-php-update-$$.service"
         cat <<'EOF'
@@ -154,15 +225,20 @@ while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpan
 done
 [ -n "$pma_image" ] && update_php_image "$pma_image"
 update_roundcube
+for image in $ols_images; do update_php_image "$image"; done
+for user in $ols_users; do
+    v=$(CONTAINER_HOST="unix:///run/user/$(id -u "$user")/podman/podman.sock" timeout 30 podman --remote exec openlitespeed /usr/local/lsws/fcgi-bin/lsphp -v 2>/dev/null | head -n1)
+    echo "$user: ${v:-openlitespeed is not running}"
+done
 echo "PHP update finished."
 EOF
     } > "$PHP_RUN"
-    echo "Updating phpMyAdmin and Roundcube in the background, follow it with: tail -f $PHP_LOG"
+    echo "Updating phpMyAdmin, Roundcube and OpenLiteSpeed in the background, follow it with: tail -f $PHP_LOG"
     if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
             -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
             /bin/bash "$PHP_RUN" 2>/dev/null; then
         setsid nohup /bin/bash "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
     fi
 else
-    echo "Could not create a file in /root, phpMyAdmin and Roundcube not updated - run this update again."
+    echo "Could not create a file in /root, phpMyAdmin, Roundcube and OpenLiteSpeed not updated - run this update again."
 fi
