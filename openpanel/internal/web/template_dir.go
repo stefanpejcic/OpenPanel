@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"html/template"
 	"io/fs"
 	"log"
@@ -214,15 +215,12 @@ const (
 // Theme is classic when r's page renders from the built-in templates and modern on a theme folder, handlers pass the extra data modern pages read on that
 func Theme(r *http.Request) string { return RequestTheme(r).kit() }
 
-// OwnTemplate says if r's theme ships its own copy of a page like emails/accounts.html, themes without it get the built-in one
-func OwnTemplate(r *http.Request, rel string) bool { return RequestTheme(r).ownTemplate(rel) }
+// PageHas says if the page r's theme renders, its own or the built-in one, has that text, for features older theme copies don't support
+func PageHas(r *http.Request, rel, text string) bool { return RequestTheme(r).pageHas(rel, text) }
 
-func (d *themeDef) ownTemplate(rel string) bool {
-	if d == nil || d.dir == "" {
-		return false
-	}
-	info, err := os.Stat(filepath.Join(d.dir, filepath.FromSlash(rel)))
-	return err == nil && !info.IsDir()
+func (d *themeDef) pageHas(rel, text string) bool {
+	b, err := fs.ReadFile(d.fsys, "templates/"+rel)
+	return err == nil && bytes.Contains(b, []byte(text))
 }
 
 // ByTheme picks the classic value when r's page uses the built-in templates, for icons and other markup the two draw differently
