@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"log"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -63,6 +64,13 @@ func New() (*App, error) {
 	cfg, err := config.Load(ConfigPath)
 	if err != nil {
 		return nil, err
+	}
+	// openpanel.config holds secrets (license key, mail security token, captcha secret keys).
+	// It is only ever read by root-run processes (panel, OpenAdmin, opencli), so keep it root-only -
+	// a world-readable copy lets any local account read the mail token and forge /send_email requests.
+	// Enforce it at every boot so new installs are correct from first start and older 0644 installs self-heal.
+	if err := os.Chmod(ConfigPath, 0o600); err != nil && !os.IsNotExist(err) {
+		log.Printf("BOOTSTRAP - could not tighten %s to 0600: %v", ConfigPath, err)
 	}
 	log.Printf("BOOTSTRAP - loaded config from %s (%d keys)", ConfigPath, len(cfg))
 
