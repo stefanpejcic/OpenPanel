@@ -337,6 +337,19 @@ User 'helpdesk' deleted successfully.
 Note: User with 'admin' role can not be deleted.
 :::
 
+Deleting a user also removes their passkeys and saved settings. On a multi-server master it also removes the `cluster_<username>` account made for them on every server. A server that can't be reached is listed in a warning:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli admin delete helpdesk
+User 'helpdesk' deleted successfully.
+Warning: could not remove cluster_helpdesk from these servers:
+server2.example.com: Post "https://server2.example.com:2087/_cluster/rpc": dial tcp: i/o timeout
+```
+</details>
+
 
 
 ## Notifications
