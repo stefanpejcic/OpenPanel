@@ -7,7 +7,10 @@
     <header class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get .Kind.Title}}</h1>
-            <p id="description_type" class="mt-1 text-sm text-gray-500">{{.T.Get "Create a new"}} {{.Display.Label}} {{.T.Get "application."}}</p>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-gray-500">
+                <p id="description_type">{{.T.Get "Create a new"}} {{.Display.Label}} {{.T.Get "application."}}</p>
+                {{if .HowToGuides}}<a href="https://openpanel.com/docs/panel/applications/{{.Kind.AppType}}/#example-app" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Hello World example"}}<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>{{end}}
+            </div>
         </div>
         <div id="headerRing" class="hidden flex-shrink-0">
             <div class="relative w-12 h-12">

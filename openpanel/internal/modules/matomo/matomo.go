@@ -14,7 +14,7 @@ var cms = cmsapp.New(cmsapp.App{
 	InstallFields:  []string{"domain_id", "subdirectory", "matomo_version", "admin_login", "admin_password", "admin_email", "db_name", "db_user", "db_password"},
 	Login:          handleMatomoLogin,
 	Cache:          handleMatomoCacheClean,
-	Logs:           cmsapp.ShellLogs(`f=$(ls -t "$1"/tmp/logs/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"`, "No log entries yet."),
+	Logs:           cmsapp.ShellLogs(`f=$(ls -t "$1"/tmp/logs/*.log 2>/dev/null | head -1); [ -z "$f" ] || tail -n 300 "$f"`, "No log entries yet."),
 	Versions:       handleMatomoVersions,
 	CloneDBPrefix:  "matomo_clone_",
 	CloneConfig:    cloneConfig,

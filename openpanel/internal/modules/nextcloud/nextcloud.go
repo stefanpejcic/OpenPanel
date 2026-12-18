@@ -13,7 +13,7 @@ var cms = cmsapp.New(cmsapp.App{
 	InstallFields:  []string{"domain_id", "subdirectory", "nextcloud_version", "admin_username", "admin_password", "admin_email", "db_name", "db_user", "db_password"},
 	Login:          handleNextcloudLogin,
 	Cache:          handleNextcloudCacheClean,
-	Logs:           cmsapp.ShellLogs(`tail -n 300 "$1/data/nextcloud.log" 2>/dev/null`, "No log entries yet."),
+	Logs:           cmsapp.ShellLogs(`[ ! -e "$1/data/nextcloud.log" ] || tail -n 300 "$1/data/nextcloud.log"`, "No log entries yet."),
 	Versions:       handleNextcloudVersions,
 	Maintenance:    handleNextcloudMaintenance,
 	CloneDBPrefix:  "nc_clone_",

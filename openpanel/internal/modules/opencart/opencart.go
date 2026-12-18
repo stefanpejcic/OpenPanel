@@ -17,7 +17,7 @@ var cms = cmsapp.New(cmsapp.App{
 	InstallFields:  []string{"domain_id", "subdirectory", "opencart_version", "admin_username", "admin_password", "admin_email", "db_name", "db_user", "db_password"},
 	Login:          handleOpenCartLogin,
 	Cache:          handleOpenCartCacheClean,
-	Logs:           cmsapp.ShellLogs(`tail -n 300 "$1/system/storage/logs/error.log" 2>/dev/null`, "No log entries yet - OpenCart only writes here when a PHP warning/error occurs."),
+	Logs:           cmsapp.ShellLogs(`[ ! -e "$1/system/storage/logs/error.log" ] || tail -n 300 "$1/system/storage/logs/error.log"`, "No log entries yet - OpenCart only writes here when a PHP warning/error occurs."),
 	Maintenance:    handleOpenCartMaintenance,
 	CloneDBPrefix:  "oc_clone_",
 	CloneConfig:    cloneConfig,

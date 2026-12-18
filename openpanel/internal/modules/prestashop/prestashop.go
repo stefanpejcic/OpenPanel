@@ -27,7 +27,7 @@ var cms = cmsapp.New(cmsapp.App{
 	InstallFields:    []string{"domain_id", "subdirectory", "prestashop_version", "admin_firstname", "admin_lastname", "admin_password", "admin_email", "db_name", "db_user", "db_password"},
 	Login:            handlePrestashopLogin,
 	Cache:            handlePrestashopCacheClean,
-	Logs:             cmsapp.ShellLogs(`f=$(ls -t "$1"/var/logs/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"`, "No log entries yet."),
+	Logs:             cmsapp.ShellLogs(`f=$(ls -t "$1"/var/logs/*.log 2>/dev/null | head -1); [ -z "$f" ] || tail -n 300 "$f"`, "No log entries yet."),
 	Versions:         handlePrestashopVersions,
 	Maintenance:      handlePrestashopMaintenance,
 	CloneDBPrefix:    "presta_clone_",

@@ -20,7 +20,7 @@ var cms = cmsapp.New(cmsapp.App{
 	Install:          handleInstallStream,
 	InstallFields:    []string{"domain_id", "subdirectory", "mediawiki_version", "site_name", "admin_username", "admin_password", "admin_email", "db_name", "db_user", "db_password"},
 	Login:            handleMediaWikiLogin,
-	Logs:             cmsapp.ShellLogs(`f=$(ls -t "$1"/logs/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"`, "No log entries found. MediaWiki does not write a debug log unless explicitly configured."),
+	Logs:             cmsapp.ShellLogs(`f=$(ls -t "$1"/logs/*.log 2>/dev/null | head -1); [ -z "$f" ] || tail -n 300 "$f"`, "No log entries found. MediaWiki does not write a debug log unless explicitly configured."),
 	Versions:         handleMediaWikiVersions,
 	CloneDBPrefix:    "mediawiki_clone_",
 	CloneConfig:      cloneConfig,
