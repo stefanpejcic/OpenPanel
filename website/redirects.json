@@ -137,10 +137,6 @@
       "to": "/docs/admin/system/migrate/"
     },
     {
-      "from": "/docs/admin/advanced/demo-mode",
-      "to": "/docs/admin/system/demo-mode/"
-    },
-    {
       "from": "/docs/admin/advanced/cpanel",
       "to": "/docs/admin/backups/cpanel/"
     },
