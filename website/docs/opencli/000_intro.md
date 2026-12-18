@@ -99,7 +99,7 @@ Usage: opencli docker-logs [--all|--system|--users|<USERNAME>]
 ------------------------
 opencli docker-update
 Description: Check for image updates across root's stack and every
-Usage: opencli docker-update [IMAGE] [-y|--yes] [--dry-run] [--no-php-move]
+Usage: opencli docker-update [IMAGE] [-y|--yes] [--dry-run] [--no-php-move] [--parallel=N]
 ------------------------
 opencli domain
 Description: View and set domain/ip for accessing panels.

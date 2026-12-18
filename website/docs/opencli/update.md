@@ -528,7 +528,7 @@ opencli update --apache
 
 ### ClamAV
 
-Update ClamAV files *(`/etc/openpanel/clamav/`)*. If the `clamav` container is running, it is also removed, its image is deleted, and the container is started again with a newly downloaded image:
+Update ClamAV files *(`/etc/openpanel/clamav/`)*. If the `clamav` container is running, a newer image is downloaded if there is one, and the container is recreated. If the download fails, it keeps the current image:
 ```bash
 opencli update --clamav
 ```
@@ -540,10 +540,8 @@ opencli update --clamav
 # opencli update --clamav
 [INFO] Downloading configuration files from github
 [INFO] [✔] /etc/openpanel/clamav updated
-[INFO] Removing clamav container
-[INFO] Deleting image docker.io/clamav/clamav:1.4
-[INFO] Downloading new clamav image
-[INFO] Starting clamav container
+[INFO] Checking for a newer clamav image
+[INFO] Recreating clamav container
 [INFO] [✔] clamav container restarted with the new image
 ```
 </details>
@@ -563,7 +561,7 @@ If the container is not running, only the files are updated:
 
 ### phpMyAdmin
 
-Update phpMyAdmin files *(`/etc/openpanel/mysql/phpmyadmin/`)*. If the `phpmyadmin` container is running, it is also removed, its image is deleted, and the container is started again with a newly downloaded image:
+Update phpMyAdmin files *(`/etc/openpanel/mysql/phpmyadmin/`)*. If the `phpmyadmin` container is running, a newer image is downloaded if there is one, and the container is recreated. If the download fails, it keeps the current image:
 ```bash
 opencli update --phpmyadmin
 ```
@@ -575,10 +573,8 @@ opencli update --phpmyadmin
 # opencli update --phpmyadmin
 [INFO] Downloading configuration files from github
 [INFO] [✔] /etc/openpanel/mysql/phpmyadmin updated
-[INFO] Removing phpmyadmin container
-[INFO] Deleting image docker.io/library/phpmyadmin:latest
-[INFO] Downloading new phpmyadmin image
-[INFO] Starting phpmyadmin container
+[INFO] Checking for a newer phpmyadmin image
+[INFO] Recreating phpmyadmin container
 [INFO] [✔] phpmyadmin container restarted with the new image
 ```
 </details>

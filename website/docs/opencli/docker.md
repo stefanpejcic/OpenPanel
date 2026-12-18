@@ -42,7 +42,17 @@ php-fpm is replaced without downtime: the new container starts next to the old o
 - an `openpanel/php-fpm` image built for 2.0.39 or later,
 - enough free RAM, CPU, processes and disk space in the account for a second php-fpm container, at least 128 MB of RAM and as much as the current container uses.
 
-Otherwise the reason is logged and the container is recreated with a short interruption. A webserver that was created with `depends_on` on php-fpm is recreated once, visitors wait for it instead of getting an error.
+Otherwise the reason is logged and the container is recreated with a short interruption. A webserver that was created with `depends_on` on php-fpm is recreated once: pages load a few seconds later, forms submitted in those seconds can fail.
+
+Accounts are updated in parallel, on half of the CPU cores and at most 4 at the same time. PHP versions of one account are replaced one after another, and webservers and all other containers one by one.
+
+- The first account on each new image goes alone, the others follow once it works. If the new image doesn't start on two accounts, the rest keep the old one and the run is reported as failed.
+- Before each account the server's CPU, RAM, disk and load are checked. On a busy server the next account waits, and after 3 minutes the update continues one account at a time.
+- Use `--parallel=N` to set how many accounts are updated at once, `--parallel=1` updates them one by one.
+
+If the run is stopped (Ctrl+C or `kill`), accounts already started are finished and the rest stay on the old image. If it's interrupted in the middle of a replacement, the next run cleans up. Only one `docker-update` runs at a time, a second one waits for the first.
+
+[Sentinel](/docs/opencli/sentinel) doesn't start, stop or recreate any container while they are being updated.
 
 Images replaced by the new ones are deleted from the shared store if no container uses them.
 
@@ -128,6 +138,7 @@ Options:
 - `-y`, `--yes` - apply updates without prompting for confirmation.
 - `--dry-run` - only check and print available updates, never prompt or apply.
 - `--no-php-move` - keep every php-fpm service on the image it uses (`shinsenter/php` stays `shinsenter/php`), only the new build of that image is pulled and the containers on it recreated.
+- `--parallel=N` - how many accounts get their php-fpm replaced at the same time, from 1 to 32.
 
 Pull the new builds of the PHP images an account uses, without moving anyone to another image:
 

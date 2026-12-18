@@ -52,7 +52,7 @@
  {
   "name": "docker-update",
   "desc": "Check for image updates across root's stack and every",
-  "usage": "opencli docker-update [IMAGE] [-y|--yes] [--dry-run] [--no-php-move]"
+  "usage": "opencli docker-update [IMAGE] [-y|--yes] [--dry-run] [--no-php-move] [--parallel=N]"
  },
  {
   "name": "domain",

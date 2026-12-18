@@ -53,6 +53,17 @@ All Tests Passed!
 ```
 </details>
 
+### During updates
+
+While `opencli update` or [`opencli docker-update`](/docs/opencli/docker) is replacing containers, Sentinel doesn't start, stop, recreate or prune any container, neither the system ones nor those of users, and sends no alerts about them. The skipped checks are done on its next run:
+
+```bash
+[!] Services not checked, an update is replacing containers.
+[!] User containers not checked, an update is replacing containers.
+```
+
+If Sentinel is already starting containers when an update begins, the update waits for it to finish.
+
 ### Resolved issues
 
 When a check passes again, Sentinel marks the matching unread notifications for that issue as read and resolved in OpenAdmin > Notifications, where they show a *Resolved after …* badge, since they no longer need admin attention. For example, if the OpenPanel container was reported as not running and is running on the next check, the *OpenPanel container not running!* notifications are marked as read. This applies to service and container checks (including recovery after a restart), disk, load, RAM, CPU, SWAP, web traffic, domain and nameserver checks. Event notifications like new logins, SSH logins, OOM kills and reboots are left unread.
