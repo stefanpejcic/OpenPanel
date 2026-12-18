@@ -28,6 +28,7 @@ var (
 	importPage               = web.LoadPage("emails/import.html")
 	confirmImportPage        = web.LoadPage("emails/confirm_import.html")
 	migratePage              = web.LoadPage("emails/migrate.html")
+	trackPage                = web.LoadPage("partials/filter_chips.html", "emails/track.html")
 )
 
 func addressesOf(lines []string) []string {

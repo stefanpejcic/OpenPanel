@@ -322,6 +322,17 @@ activity_lines_retention=1500
 ```
 
 
+### email_track_days
+
+`email_track_days` sets how many days emails stay in [OpenPanel > Email > Track delivery](/docs/panel/emails/track_delivery/), from 1 to 365. The value defaults to 10.
+
+```bash
+email_track_days=10
+```
+
+Older emails are deleted within a minute after the value is lowered. Read more in [Track delivery history](/docs/articles/email/track-delivery-history/).
+
+
 ### activity_max_size_bytes
 
 `activity_max_size_bytes` allows administrators to define the total size in bytes for each user `/activity` log. The value defaults to 2000000 (2MB).

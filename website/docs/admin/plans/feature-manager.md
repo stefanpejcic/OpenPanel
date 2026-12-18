@@ -54,6 +54,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | Webmail | `/webmail` | Enterprise | Users can auto-login to webmail (Roundcube or Golub) for email accounts. The webmail service must be configured separately. |
 | Email accounts | `/emails` | Enterprise | Users can create and manage email accounts. The mail server must be configured separately. |
 | Email Deliverability | `/emails/deliverability` | Enterprise | Users can check SPF, DKIM and DMARC for their domains. |
+| Track Delivery | `/emails/track` | Enterprise | Users can see all sent and received emails of their account and why some were not delivered. |
 | Email Filters | `/emails/filter` | Enterprise | Users can configure filters and forwarders for their emails. |
 | Email Aliases | `/emails/aliases` | Enterprise | Users can manage aliases (forward from a non-existing address). |
 | Address Importer | `/emails/import` | Enterprise | Users can import email addresses from a CSV file. |

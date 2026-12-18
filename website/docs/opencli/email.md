@@ -1032,6 +1032,111 @@ demo: 4 email(s) rejected, already notified today.
 
 It reads the last 30 minutes of the mailserver log for emails rejected by the hourly limit and emails each account's owner once a day, if they have [Hourly email limit reached](/docs/panel/account/notifications/#hourly-email-limit-reached) turned on. It runs every 30 minutes from cron, and does nothing when the mailserver isn't running.
 
+## Track delivery {#email-track}
+
+`opencli email-track` fills and reads the history behind [OpenPanel > Email > Track delivery](/docs/panel/emails/track_delivery/). It works only when the [`email_track`](/docs/admin/settings/modules/#email-track) module is enabled. Every user has their own database in `/etc/openpanel/openpanel/core/users/<USERNAME>/email_track.db`.
+
+### Sync
+
+Read new lines of the mail server log into the databases. Runs from cron every minute, so there is usually no need to run it:
+
+```bash
+opencli email-track sync [--quiet]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track sync
+Saved or updated 54 emails.
+```
+</details>
+
+### List emails
+
+Show sent and received emails of a user, newest first:
+
+```bash
+opencli email-track list --user=<USERNAME> [--search=<TEXT>] [--direction=in|out] [--status=<STATUS>] [--from=<UNIX TIME>] [--to=<UNIX TIME>] [--limit=<N>] [--offset=<N>] [--json]
+```
+
+- `--search` finds the text in addresses, message IDs and server answers.
+- `--status` is `delivered`, `queued`, `failed`, `rejected` or `blocked`.
+- `--limit` is 50 by default and 500 at most.
+- `--json` also has every step of the delivery.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track list --user=stefan --limit=2
+TIME                 DIRECTION  STATUS     FROM -> TO
+2026-12-18 12:43:39  in         delivered  customer@example.net -> info@example.com
+2026-12-18 12:07:05  out        rejected   shop@example.com -> customer@example.net
+                     553 5.7.1 <shop@example.com>: Sender address rejected: not owned by user info@example.com
+2 of 56 emails from the last 10 days.
+```
+</details>
+
+### Status
+
+Show how many emails and how much disk every user has:
+
+```bash
+opencli email-track status [--json]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track status
+Module: enabled
+History: 10 days
+Last sync: 2026-12-18 12:44:01
+
+USER                    EMAILS        SIZE  OLDEST
+stefan                      56      0.1 MB  2026-12-09
+```
+</details>
+
+### Delete history
+
+Delete the history of one user or of all users. New emails are still saved:
+
+```bash
+opencli email-track clear --user=<USERNAME>
+opencli email-track clear --all
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track clear --user=stefan
+Email history of user stefan deleted.
+```
+</details>
+
+### Rebuild
+
+Delete the history of all users and read it again from the current and the last rotated mail log. Emails that are only in older logs are lost:
+
+```bash
+opencli email-track rebuild
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track rebuild
+Email history of 1 users deleted.
+Saved 56 emails from the mail server logs.
+```
+</details>
+
 ## Fix mail permissions
 
 Set the correct owner on mail folders for all domains:

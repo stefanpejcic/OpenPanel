@@ -1076,6 +1076,14 @@ window.TOUR_STEPS.push(
         align: 'start'
     },
     {
+        path: '/emails/track',
+        element: '#email-track-table',
+        title: 'Track Delivery',
+        description: 'Every sent and received email with its status. Click one to see each step and why it was not delivered.',
+        side: 'top',
+        align: 'start'
+    },
+    {
         path: '/emails/default',
         element: '#domains',
         title: 'Default address',

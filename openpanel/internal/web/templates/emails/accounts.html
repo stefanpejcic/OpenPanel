@@ -60,7 +60,7 @@
             <template x-for="(c, i) in counters" :key="i">
                 <div>
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 sm:justify-end">
-                        <span>{{.T.Get "Sent this hour:"}} <span class="tabular-nums font-medium" :class="c.percent >= 100 ? 'text-red-600 dark:text-red-500' : c.percent >= 80 ? 'text-yellow-600 dark:text-yellow-500' : 'text-gray-900 dark:text-gray-50'"><span x-text="c.used"></span> / <span x-text="c.limit"></span></span></span>
+                        <span>{{if index .UserAllowed "email_track"}}<a href="/emails/track?direction=out&hours=1" class="underline underline-offset-4 hover:text-gray-900 dark:hover:text-gray-50">{{.T.Get "Sent this hour:"}}</a>{{else}}{{.T.Get "Sent this hour:"}}{{end}} <span class="tabular-nums font-medium" :class="c.percent >= 100 ? 'text-red-600 dark:text-red-500' : c.percent >= 80 ? 'text-yellow-600 dark:text-yellow-500' : 'text-gray-900 dark:text-gray-50'"><span x-text="c.used"></span> / <span x-text="c.limit"></span></span></span>
                         <span role="meter" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="c.percent" aria-label="{{.T.Get "Hourly email limit used"}}" class="h-1.5 w-20 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800"><span class="block h-full rounded-full" :class="c.percent >= 100 ? 'bg-red-500' : c.percent >= 80 ? 'bg-yellow-500' : 'bg-blue-500'" :style="`width: ${c.percent}%`"></span></span>
                         <span x-show="c.resets_in > 0" class="tabular-nums" x-text="{{toJSON (.T.Get "resets in {n} min")}}.replace('{n}', c.resets_in)"></span>
                         <span x-show="counters.length > 1" class="truncate" x-text="'(' + c.domains.join(', ') + ')'"></span>

@@ -1,0 +1,237 @@
+{{define "alpine_plugins"}}{{end}}
+
+{{define "content"}}
+<!-- START templates/emails/track.html -->
+
+<section aria-label="{{.T.Get "Track delivery"}}" x-data="emailTrack()">
+    <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-4 dark:border-gray-800">
+        <div>
+            <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Track delivery"}}</h1>
+            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Sent and received emails, and what happened to each one."}} <span x-show="days" x-cloak>{{.T.Get "Days kept:"}} <span class="tabular-nums font-medium text-gray-900 dark:text-gray-50" x-text="days"></span></span></p>
+        </div>
+        <button type="button" @click="load()" :disabled="loading" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60">
+            <i class="ri-refresh-line text-gray-500" aria-hidden="true"></i> {{.T.Get "Refresh"}}
+        </button>
+    </div>
+
+    <div class="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:px-6 lg:px-8">
+        {{template "filter_chips_css"}}
+        <div class="relative w-full sm:w-64">
+            <label for="track-filter" class="sr-only">{{.T.Get "Search"}}</label>
+            <input id="track-filter" data-no-live-validate name="track-filter" type="search" spellcheck="false" autocapitalize="off" autocorrect="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" x-model="search" @input.debounce.400ms="filter()" maxlength="200" placeholder="{{.T.Get "Search"}}" class="[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden block w-full appearance-none rounded-md border border-gray-300 bg-white py-1.5 pr-2.5 pl-8 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30" autocomplete="off">
+            <div class="pointer-events-none absolute inset-y-0 left-2 flex items-center text-gray-400 dark:text-gray-600">
+                <i class="ri-search-line text-base" aria-hidden="true"></i>
+            </div>
+        </div>
+        <select x-model="direction" @change="filter()" aria-label="{{.T.Get "Direction"}}" class="block appearance-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30">
+            <option value="">{{.T.Get "Sent and received"}}</option>
+            <option value="out">{{.T.Get "Sent"}}</option>
+            <option value="in">{{.T.Get "Received"}}</option>
+        </select>
+        <select x-model="hours" @change="filter()" aria-label="{{.T.Get "Period"}}" class="block appearance-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30">
+            <option value="">{{.T.Get "Any time"}}</option>
+            <option value="1">{{.T.Get "Last hour"}}</option>
+            <option value="24">{{.T.Get "Last 24 hours"}}</option>
+            <option value="168">{{.T.Get "Last 7 days"}}</option>
+        </select>
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{.T.Get "Status"}}">
+            <button type="button" class="activity-chip" :class="status === '' && 'is-active'" :aria-pressed="status === ''" @click="status = ''; filter()">{{.T.Get "All"}} <span class="activity-chip-count" x-text="Object.values(counts).reduce((a, b) => a + b, 0)"></span></button>
+            <template x-for="s in Object.keys(statuses)" :key="s">
+                <button type="button" class="activity-chip" x-show="counts[s] || status === s" :class="status === s && 'is-active'" :aria-pressed="status === s" @click="status = s; filter()">
+                    <span class="activity-chip-dot" :style="`color: var(--color-${statuses[s].dot})`" aria-hidden="true"></span><span x-text="statuses[s].label"></span> <span class="activity-chip-count" x-text="counts[s] || 0"></span>
+                </button>
+            </template>
+        </div>
+    </div>
+
+    <div class="relative overflow-x-auto border-t border-gray-200 dark:border-gray-800">
+        <table id="email-track-table" data-no-sort class="w-full text-sm [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8" :aria-busy="loading">
+            <thead>
+                <tr>
+                    <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Time"}}</th>
+                    <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Direction"}}</th>
+                    <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "From"}}</th>
+                    <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "To"}}</th>
+                    <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Status"}}</th>
+                    <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50"><span class="sr-only">{{.T.Get "Details"}}</span></th>
+                </tr>
+            </thead>
+            <tbody x-show="emails.length === 0">
+                <tr>
+                    <td colspan="6" class="py-10 text-center text-sm text-gray-500" x-text="message()"></td>
+                </tr>
+            </tbody>
+            <template x-for="m in emails" :key="m.key">
+                <tbody>
+                    <tr class="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="toggle(m)">
+                        <td class="tabular-nums whitespace-nowrap border-b border-gray-200 px-4 py-2.5 text-gray-600 dark:border-gray-800 dark:text-gray-400" x-text="time(m.time)"></td>
+                        <td class="whitespace-nowrap border-b border-gray-200 px-4 py-2.5 text-gray-600 dark:border-gray-800 dark:text-gray-400"><i class="text-gray-400" :class="{ out: 'ri-arrow-right-up-line', in: 'ri-arrow-left-down-line', both: 'ri-arrow-left-right-line' }[m.direction]" aria-hidden="true"></i> <span x-text="directions[m.direction]"></span></td>
+                        <td class="border-b border-gray-200 px-4 py-2.5 text-gray-600 dark:border-gray-800 dark:text-gray-400"><span class="block max-w-xs truncate" :title="m.from" x-text="m.from || {{toJSON (.T.Get "Mail server")}}"></span></td>
+                        <td class="border-b border-gray-200 px-4 py-2.5 text-gray-600 dark:border-gray-800 dark:text-gray-400"><span class="block max-w-xs truncate font-medium text-gray-900 dark:text-gray-50" :title="m.to" x-text="m.to"></span></td>
+                        <td class="whitespace-nowrap border-b border-gray-200 px-4 py-2.5 text-gray-600 dark:border-gray-800 dark:text-gray-400"><span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset" :class="statuses[m.status]?.badge" x-text="statuses[m.status]?.label || m.status"></span></td>
+                        <td class="w-px text-right border-b border-gray-200 px-4 py-2.5 text-gray-600 dark:border-gray-800 dark:text-gray-400">
+                            <button type="button" @click.stop="toggle(m)" :aria-expanded="open === m.key" aria-label="{{.T.Get "Details"}}" class="inline-flex size-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800 dark:hover:text-gray-50"><i class="ri-arrow-down-s-line text-base transition" :class="open === m.key && 'rotate-180'" aria-hidden="true"></i></button>
+                        </td>
+                    </tr>
+                    <template x-if="open === m.key">
+                        <tr class="bg-gray-50 dark:bg-gray-900/60">
+                            <td colspan="6" class="border-b border-gray-200 px-4 py-4 dark:border-gray-800">
+                                <p x-show="explain(m)" class="mb-3 text-sm text-gray-900 dark:text-gray-50" x-text="explain(m)"></p>
+                                <ol class="w-full text-sm">
+                                    <template x-for="(e, i) in m.events" :key="i">
+                                        <li class="flex gap-4 py-1">
+                                            <span class="shrink-0 tabular-nums text-gray-500" x-text="time(e.t)"></span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="font-medium text-gray-900 dark:text-gray-50" x-text="steps[e.code] || e.code"></span>
+                                                <span class="text-gray-500" x-show="e.relay && e.relay !== 'local' && e.relay !== 'none'" x-text="e.relay"></span>
+                                                <span class="block break-words font-mono text-xs text-gray-500" x-show="e.text" x-text="e.text"></span>
+                                            </span>
+                                        </li>
+                                    </template>
+                                </ol>
+                                <dl class="mt-3 flex flex-wrap gap-x-6 gap-y-3 text-xs">
+                                    <template x-for="d in details(m)" :key="d[0]">
+                                        <div><dt class="text-gray-500" x-text="d[0]"></dt><dd class="break-all text-gray-900 dark:text-gray-50" x-text="d[1]"></dd></div>
+                                    </template>
+                                </dl>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </template>
+        </table>
+    </div>
+
+    <div x-show="total > 50" x-cloak class="flex flex-col items-center justify-between gap-3 px-4 py-4 sm:flex-row sm:px-6 lg:px-8">
+        <p class="text-sm text-gray-500 tabular-nums">{{.T.Get "Page"}} <span x-text="page"></span> / <span x-text="pages"></span></p>
+        <label class="flex items-center gap-2 text-sm text-gray-500">{{.T.Get "Per page"}}
+            <select id="email-track-per-page" x-model="perPage" @change="localStorage.setItem('emailTrackPerPage', perPage); filter()" class="block appearance-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30">
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="200">200</option>
+                <option value="500">500</option>
+            </select>
+        </label>
+        <nav x-show="pages > 1" aria-label="{{.T.Get "Pagination"}}" class="inline-flex">
+            <button type="button" :disabled="page <= 1 || loading" @click="page--; load()" class="rounded-l-md relative -ml-px inline-flex items-center border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300 dark:hover:bg-gray-900/60">{{.T.Get "Previous"}}</button>
+            <button type="button" :disabled="page >= pages || loading" @click="page++; load()" class="rounded-r-md relative -ml-px inline-flex items-center border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300 dark:hover:bg-gray-900/60">{{.T.Get "Next"}}</button>
+        </nav>
+    </div>
+</section>
+
+<script>
+function emailTrack() {
+    const tone = {
+        green: 'bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20',
+        yellow: 'bg-yellow-50 text-yellow-900 ring-yellow-600/30 dark:bg-yellow-400/10 dark:text-yellow-500 dark:ring-yellow-400/20',
+        red: 'bg-red-50 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/20',
+    };
+    const url = new URLSearchParams(window.location.search);
+    return {
+        emails: [], counts: {}, days: 0, page: 1, pages: 1, total: 0, perPage: ['100', '200', '500'].find(n => n === localStorage.getItem('emailTrackPerPage')) || '50', open: '', loading: false, failed: false, seq: 0,
+        search: url.get('search') || '', direction: url.get('direction') || '', status: url.get('status') || '', hours: url.get('hours') || '',
+        statuses: {
+            delivered: { label: {{toJSON (.T.Get "Delivered")}}, dot: 'emerald-500', badge: tone.green },
+            queued: { label: {{toJSON (.T.Get "Waiting")}}, dot: 'yellow-500', badge: tone.yellow },
+            failed: { label: {{toJSON (.T.Get "Not delivered")}}, dot: 'red-500', badge: tone.red },
+            rejected: { label: {{toJSON (.T.Get "Rejected")}}, dot: 'red-500', badge: tone.red },
+            blocked: { label: {{toJSON (.T.Get "Blocked")}}, dot: 'red-500', badge: tone.red },
+        },
+        directions: { out: {{toJSON (.T.Get "Sent")}}, in: {{toJSON (.T.Get "Received")}}, both: {{toJSON (.T.Get "Internal")}} },
+        steps: {
+            connected: {{toJSON (.T.Get "Connected")}},
+            accepted: {{toJSON (.T.Get "Accepted by the mail server")}},
+            filtered: {{toJSON (.T.Get "Checked by the mail server filter")}},
+            delivered: {{toJSON (.T.Get "Delivered")}},
+            queued: {{toJSON (.T.Get "Not delivered yet, will try again")}},
+            failed: {{toJSON (.T.Get "Not delivered")}},
+            rejected: {{toJSON (.T.Get "Rejected")}},
+            blocked: {{toJSON (.T.Get "Blocked")}},
+        },
+        reasons: {
+            limit: {{toJSON (.T.Get "The hourly email limit of the account was reached. Try again after it resets.")}},
+            spoof: {{toJSON (.T.Get "The mailbox that logged in is not allowed to send as this sender address. Send as the mailbox itself, or add an alias that delivers to it.")}},
+            nologin: {{toJSON (.T.Get "A website tried to send without logging in to the mail server. Set up SMTP with a mailbox and its password on the website.")}},
+            suspended: {{toJSON (.T.Get "The mail server does not allow this address to send or receive emails at the moment.")}},
+            relay: {{toJSON (.T.Get "The other mail server does not accept emails for this address.")}},
+            full: {{toJSON (.T.Get "The mailbox of the recipient is full.")}},
+            nouser: {{toJSON (.T.Get "This address does not exist. Check it for typing mistakes.")}},
+            auth: {{toJSON (.T.Get "The other mail server did not accept the SPF, DKIM or DMARC records of the sender. Check them on the Deliverability page.")}},
+            blocklist: {{toJSON (.T.Get "The IP address of the sending server is on a blocklist.")}},
+            greylist: {{toJSON (.T.Get "The other mail server asked to try again later, which is a common check against spam. The email is sent again automatically.")}},
+            size: {{toJSON (.T.Get "The email is too large.")}},
+            nodomain: {{toJSON (.T.Get "The domain of the address does not exist or has no mail server.")}},
+            noconnect: {{toJSON (.T.Get "The other mail server could not be reached.")}},
+            virus: {{toJSON (.T.Get "A virus was found in the email.")}},
+            spam: {{toJSON (.T.Get "The email was marked as spam.")}},
+            attachment: {{toJSON (.T.Get "The email has an attachment type that is not allowed.")}},
+            header: {{toJSON (.T.Get "The email has invalid headers, usually because the app or website that sent it did not write them correctly.")}},
+            filter: {{toJSON (.T.Get "The mail server filter did not let the email through.")}},
+            removed: {{toJSON (.T.Get "An administrator removed the email from the queue.")}},
+            discarded: {{toJSON (.T.Get "A filter on the mailbox deleted the email.")}},
+        },
+        // received emails that mean something else than sent ones
+        reasonsIn: {
+            nomail: {{toJSON (.T.Get "The domain of this address does not receive emails on this server.")}},
+            nouser: {{toJSON (.T.Get "There is no mailbox or alias with this address on your account.")}},
+            auth: {{toJSON (.T.Get "The email did not pass the SPF, DKIM or DMARC checks of the sender domain.")}},
+            blocklist: {{toJSON (.T.Get "The server that sent the email is on a blocklist.")}},
+            greylist: {{toJSON (.T.Get "The server that sent the email was asked to try again later, which is a check against spam.")}},
+            nodomain: {{toJSON (.T.Get "The domain of the sender does not exist.")}},
+        },
+
+        init() { this.load(); },
+        filter() { this.page = 1; this.load(); },
+        load() {
+            const q = new URLSearchParams();
+            ['search', 'direction', 'status'].forEach(k => this[k] && q.set(k, this[k]));
+            const shown = new URLSearchParams(q);
+            if (this.hours) shown.set('hours', this.hours);
+            history.replaceState(null, '', window.location.pathname + (shown.size ? '?' + shown : ''));
+            if (this.hours) q.set('from', Math.floor(Date.now() / 1000) - this.hours * 3600);
+            q.set('page', this.page);
+            q.set('per_page', this.perPage);
+            const seq = ++this.seq;
+            this.loading = true;
+            fetch('/emails/track/data?' + q)
+                .then(r => r.ok ? r.json() : Promise.reject(r.status))
+                .then(d => {
+                    if (seq !== this.seq) return;
+                    this.emails = d.emails.map(m => ({ ...m, key: m.id + ' ' + m.to + ' ' + m.forwarded_to }));
+                    this.counts = d.counts || {};
+                    this.days = d.days;
+                    this.pages = d.pages;
+                    this.total = d.total;
+                    this.failed = false;
+                })
+                .catch(() => { if (seq === this.seq) { this.failed = true; this.emails = []; this.counts = {}; } })
+                .finally(() => { if (seq === this.seq) this.loading = false; });
+        },
+        toggle(m) { this.open = this.open === m.key ? '' : m.key; },
+        message() {
+            if (this.failed) return {{toJSON (.T.Get "Could not read the email history.")}};
+            if (this.loading) return {{toJSON (.T.Get "Loading...")}};
+            if (this.search || this.direction || this.status || this.hours) return {{toJSON (.T.Get "No emails match these filters.")}};
+            return {{toJSON (.T.Get "No emails yet. New ones show up here within a minute.")}};
+        },
+        time(t) { return new Date(t * 1000).toLocaleString('{{.T.Locale}}'.replace('_', '-'), { dateStyle: 'medium', timeStyle: 'medium' }); },
+        explain(m) {
+            if (m.status === 'delivered') return '';
+            return (m.direction === 'in' && this.reasonsIn[m.kind]) || this.reasons[m.kind] || '';
+        },
+        details(m) {
+            const size = m.size > 1048576 ? (m.size / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(m.size / 1024)) + ' KB';
+            return [
+                [{{toJSON (.T.Get "Sent from mailbox")}}, m.login],
+                [{{toJSON (.T.Get "Delivered to")}}, m.forwarded_to],
+                [{{toJSON (.T.Get "Folder")}}, m.folder],
+                [{{toJSON (.T.Get "Size")}}, m.size > 0 && size],
+                [{{toJSON (.T.Get "Message ID")}}, m.message_id],
+            ].filter(d => d[1]);
+        },
+    };
+}
+</script>
+
+<!-- END templates/emails/track.html -->
+{{end}}

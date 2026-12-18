@@ -6,6 +6,12 @@
         "name": "Email Deliverability"
     },
     {
+        "description": "See sent and received emails and why some were not delivered.",
+        "link": "/emails/track",
+        "module": "email_track",
+        "name": "Track Delivery"
+    },
+    {
         "description": "Manage Sieve email filters.",
         "link": "/emails/filter",
         "module": "email_filters",

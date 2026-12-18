@@ -76,6 +76,8 @@ tags:
   description: Requires the `email_filters` feature to be enabled on the account's plan.
 - name: Email Export
   description: Requires the `email_export` feature to be enabled on the account's plan.
+- name: Email Track Delivery
+  description: Requires the `email_track` feature to be enabled on the account's plan.
 - name: Email Import
   description: Requires the `email_import` feature to be enabled on the account's plan.
 - name: Email Migration
@@ -3946,6 +3948,62 @@ paths:
                     value: Invoices
                   - type: mark_read
                     value: ''
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/emails/track:
+    get:
+      summary: List sent and received emails with their delivery status, newest first.
+      operationId: emails_track
+      tags:
+      - Email Track Delivery
+      parameters:
+      - name: search
+        in: query
+        description: Text in an address, message ID or server answer.
+        schema:
+          type: string
+      - name: direction
+        in: query
+        description: Only received or only sent emails.
+        schema:
+          type: string
+          enum: [in, out]
+      - name: status
+        in: query
+        description: Only emails with this status.
+        schema:
+          type: string
+          enum: [delivered, queued, failed, rejected, blocked]
+      - name: from
+        in: query
+        description: Only emails since this unix time.
+        schema:
+          type: integer
+      - name: to
+        in: query
+        description: Only emails until this unix time.
+        schema:
+          type: integer
+      - name: page
+        in: query
+        description: Page number, 1 by default.
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Emails per page, 50 by default and 500 at most.
+        schema:
+          type: integer
       responses:
         '200':
           description: Success.

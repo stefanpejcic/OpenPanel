@@ -1710,6 +1710,16 @@ const tableData = [
                 },
             },
             {
+                description: "Email Track Delivery",
+                feature: "email_track",
+                community: <CrossIcon />,
+                enterprise: <CheckIcon />,
+                valueType: {
+                    community: "icon",
+                    enterprise: "icon",
+                },
+            },
+            {
                 description: "Email Migration (IMAP)",
                 feature: "email_migrate",
                 community: <CrossIcon />,

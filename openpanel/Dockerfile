@@ -34,7 +34,8 @@ RUN apk add --no-cache \
     quota-tools \
     git \
     git-daemon \
-    openssh-client
+    openssh-client \
+    sqlite
 
 
 # OpenCLI is the Go binary from the host, mounted read-only at /usr/local/opencli

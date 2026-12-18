@@ -55,6 +55,23 @@ if grep -qE '^filemanager_edit_extensions="?[^"[:space:]]' "$op_config" 2>/dev/n
     done
 fi
 
+# Track Delivery reads the mail log into a database per user, only once the admin enables the email_track module, until then the cron job does nothing
+if [ -f "$op_config" ] && ! grep -q '^email_track_days=' "$op_config"; then
+    if grep -q '^resource_usage_retention=' "$op_config"; then
+        sed -i '/^resource_usage_retention=/a email_track_days=10' "$op_config"
+        echo "Added email_track_days=10 to $op_config"
+    else
+        echo "Could not add email_track_days to $op_config, emails in Track Delivery are kept for 10 days."
+    fi
+fi
+CRON_FILE="${CRON_FILE:-/etc/cron.d/openpanel}"
+if [ -f "$CRON_FILE" ] && ! grep -q "opencli email-track" "$CRON_FILE"; then
+    # in place, the file keeps its mode (cron ignores a group or world writable one)
+    [ -z "$(tail -c1 "$CRON_FILE")" ] || echo >> "$CRON_FILE"
+    echo '* * * * * root /usr/local/bin/opencli email-track sync --quiet' >> "$CRON_FILE"
+    echo "Added the opencli email-track cron job to $CRON_FILE"
+fi
+
 # phpMyAdmin and Roundcube on the PHP security releases of 17 December 2026: https://www.php.net/archive/2026.php#2026-12-17-1
 # 2.0.37 had the same step, but their images were not rebuilt yet when it came out, so it left both on the old PHP. The accounts' PHP images were, 2.0.37 updated those
 # a container is only recreated once its image really has the fixed PHP, and nothing happens when it already runs it

@@ -231,6 +231,7 @@ var configured = map[string]Registrar{
 		emails.RegisterEmailExportAPI(mux, a)
 	},
 	"email_filters": emails.RegisterFilters,
+	"email_track":   emails.RegisterTrack,
 	"email_import": func(mux *http.ServeMux, a *appctx.App) {
 		emails.RegisterImport(mux, a)
 		emails.RegisterEmailImportAPI(mux, a)

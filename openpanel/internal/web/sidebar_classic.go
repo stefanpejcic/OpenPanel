@@ -194,7 +194,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// Emails group
-	if has("emails", "email_filters", "email_aliases", "email_default", "email_import", "email_migrate", "email_deliverability", "webmail") {
+	if has("emails", "email_filters", "email_aliases", "email_default", "email_import", "email_migrate", "email_deliverability", "email_track", "webmail") {
 		var links []NavLink
 		if allowed["emails"] {
 			links = append(links,
@@ -214,6 +214,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 		links = add(links, "email_import", "/emails/import", "Address importer", strings.HasPrefix(path, "/emails/import"), "")
 		links = add(links, "email_migrate", "/emails/migrate", "Migrate emails", strings.HasPrefix(path, "/emails/migrate"), "")
 		links = add(links, "email_deliverability", "/emails/deliverability", "Email deliverability", strings.HasPrefix(path, "/emails/deliverability"), "")
+		links = add(links, "email_track", "/emails/track", "Track delivery", strings.HasPrefix(path, "/emails/track"), "")
 		open := strings.HasPrefix(path, "/email")
 		groups = append(groups, NavGroup{"Emails", emailIcon, "emails-menu", links, open, open})
 	}

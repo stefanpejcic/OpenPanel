@@ -2376,6 +2376,60 @@
     ]
   },
   {
+    "group": "Email Track Delivery",
+    "feature": "email_track",
+    "endpoints": [
+      {
+        "method": "GET",
+        "path": "/api/emails/track",
+        "description": "List sent and received emails with their delivery status, newest first. Optional query parameters: search (text in an address, message ID or server answer), direction (in or out), status (delivered, queued, failed, rejected or blocked), from and to (unix time), page and per_page (50 by default, 500 at most).",
+        "response": {
+          "days": 10,
+          "total": 1,
+          "counts": {
+            "delivered": 1
+          },
+          "page": 1,
+          "per_page": 50,
+          "pages": 1,
+          "emails": [
+            {
+              "id": "60DBC140B10.tq6l80",
+              "time": 1797496560,
+              "updated": 1797496561,
+              "direction": "out",
+              "from": "info@example.com",
+              "to": "customer@example.net",
+              "forwarded_to": "",
+              "login": "info@example.com",
+              "message_id": "43f275ae@example.com",
+              "size": 4710,
+              "status": "delivered",
+              "kind": "",
+              "reason": "250 2.0.0 OK",
+              "relay": "mx.example.net[203.0.113.5]:25",
+              "folder": "",
+              "tries": 0,
+              "events": [
+                {
+                  "t": 1797496560,
+                  "code": "accepted",
+                  "text": "info@example.com"
+                },
+                {
+                  "t": 1797496561,
+                  "code": "delivered",
+                  "text": "250 2.0.0 OK",
+                  "relay": "mx.example.net[203.0.113.5]:25"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "group": "Email Export",
     "feature": "email_export",
     "endpoints": [

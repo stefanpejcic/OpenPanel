@@ -309,6 +309,21 @@ When disabled:
 * Users can not access the *Email > Migrate* page.
 
 
+## Track delivery {#email-track}
+
+The **`email_track`** module allows users to see all sent and received emails of their account, and why an email was not delivered.
+
+The module is not turned on by default, also not when an Enterprise license is activated. The *default* feature set of new servers already has the feature, so there it is enough to enable the module. On older servers also add it to the feature sets in the [Feature Manager](/docs/admin/plans/feature-manager/). Emails are kept for 10 days, [change that](/docs/articles/email/track-delivery-history/) with `opencli config update email_track_days <DAYS>`.
+
+When enabled:
+* The server reads the mail log every minute and saves the emails of every account in its own database.
+* Users can access the [**Email > Track delivery** page](/docs/panel/emails/track_delivery/).
+
+When disabled:
+* Users can not access the *Email > Track delivery* page.
+* New emails are not saved. Saved ones are deleted when they get older than the set number of days.
+
+
 ## Address exporter {#email-export}
 
 The **`email_export`** module allows users to export all their email addresses to a CSV file.
