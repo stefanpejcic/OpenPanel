@@ -22,79 +22,63 @@
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-16T23:12:33.692Z",
-   "duration_s": 3762,
-   "passed": 571,
-   "failed": 16,
+   "started": "2026-12-18T16:38:54.751Z",
+   "duration_s": 1636,
+   "passed": 701,
+   "failed": 12,
    "flaky": 0,
-   "skipped": 97,
-   "total": 684,
-   "commit": "1989c26",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/49928787467",
+   "skipped": 214,
+   "total": 927,
+   "commit": "49e03d7",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/50339788850",
    "failed_tests": [
     {
-     "file": "api_all_endpoints.spec.ts",
-     "title": "every GET answers without a server error"
+     "file": "auth.setup.ts",
+     "title": "authenticate"
     },
     {
-     "file": "postgresql.spec.ts",
-     "title": "change password"
+     "file": "api.spec.ts",
+     "title": "returns databases/users/assigned_databases"
     },
     {
-     "file": "drupal.spec.ts",
-     "title": "1. install app"
+     "file": "cache.spec.ts",
+     "title": "redis"
     },
     {
-     "file": "prestashop.spec.ts",
-     "title": "1. install app"
+     "file": "cache.spec.ts",
+     "title": "elasticsearch"
     },
     {
-     "file": "website_builder.spec.ts",
-     "title": "website builder"
-    },
-    {
-     "file": "wordpress.spec.ts",
-     "title": "install wordpress"
-    },
-    {
-     "file": "wordpress.spec.ts",
-     "title": "wp-admin autologin"
-    },
-    {
-     "file": "wordpress.spec.ts",
-     "title": "general options"
-    },
-    {
-     "file": "wordpress.spec.ts",
-     "title": "wp-admin - upgrade wordpress core"
-    },
-    {
-     "file": "serial/docker.spec.ts",
-     "title": "edit cpu, ram and toggle container state for all rows"
-    },
-    {
-     "file": "serial/domains.spec.ts",
+     "file": "domains.spec.ts",
      "title": "editing a cname keeps an external target absolute"
     },
     {
-     "file": "serial/php_config.spec.ts",
-     "title": "edit php options"
+     "file": "php.spec.ts",
+     "title": "php 8.3"
     },
     {
-     "file": "serial/varnish_cache.spec.ts",
-     "title": "enable varnish"
+     "file": "postgresql.spec.ts",
+     "title": "import"
     },
     {
-     "file": "serial/varnish_cache.spec.ts",
-     "title": "should show domains table and enable Varnish"
+     "file": "lib/cms.ts",
+     "title": "drupal: logs tab"
     },
     {
-     "file": "serial/varnish_cache.spec.ts",
-     "title": "should display container log and show Varnish Cache & Container stats"
+     "file": "lib/cms.ts",
+     "title": "moodle: logs tab"
     },
     {
-     "file": "serial/varnish_cache.spec.ts",
-     "title": "disable varnish"
+     "file": "lib/cms.ts",
+     "title": "nextcloud: maintenance mode on and off"
+    },
+    {
+     "file": "lib/cms.ts",
+     "title": "ojs: logs tab"
+    },
+    {
+     "file": "wordpress.spec.ts",
+     "title": "wp-admin - upload media"
     }
    ]
   }
