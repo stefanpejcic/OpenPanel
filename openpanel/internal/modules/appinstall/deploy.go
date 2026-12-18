@@ -195,7 +195,7 @@ func parseInstallStream(raw []byte, status int) installOutcome {
 	return out
 }
 
-// runInstaller replays the form the panel's own install page posts, through mux so the per-language feature, token scope and demo mode still apply
+// runInstaller replays the form the panel's own install page posts, through mux so the per-language feature and token scope still apply
 func runInstaller(mux http.Handler, r *http.Request, appType string, form url.Values) installOutcome {
 	req := httptest.NewRequest(http.MethodPost, "/api/"+appType+"/install", strings.NewReader(form.Encode()))
 	req = req.WithContext(r.Context())

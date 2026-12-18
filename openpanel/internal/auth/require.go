@@ -24,7 +24,7 @@ import (
 // same format account/login.go writes for created_at/last_active, always UTC since time.Parse reads zone-less as UTC and local time logged people out west of UTC
 const isoLayout = "2006-01-02T15:04:05.999999"
 
-// RequireLogin is middleware that enforces an authenticated session (existence, max lifetime, IP binding, 2FA, demo-mode writes) and gates access by feature - granted if the caller has any one of featureNames, so a route shared by two modules passes both
+// RequireLogin is middleware that enforces an authenticated session (existence, max lifetime, IP binding, 2FA) and gates access by feature - granted if the caller has any one of featureNames, so a route shared by two modules passes both
 func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -112,19 +112,6 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 			if len(featureNames) > 0 && !containsAny(userFeatures, featureNames) {
 				log.Printf("APP - user %d (%s): access denied to %s (none of %q enabled for this account)", userID, details.Username, r.URL.Path, featureNames)
 				http.Error(w, "Forbidden", http.StatusForbidden)
-				return
-			}
-
-			// picking a theme only changes how the panel looks, demo visitors can try the themes
-			if r.Method != http.MethodGet && a.DemoMode && r.URL.Path != "/account/theme" {
-				log.Printf("APP - user %d (%s): write blocked by demo mode (%s %s)", userID, details.Username, r.Method, r.URL.Path)
-				flash.Add(sess, "warning", a.I18n.Get(a.I18n.SystemDefaultLocale(ctx), "Disabled in demo mode."))
-				_ = a.Sessions.Save(r, w, sess)
-				referrer := r.Referer()
-				if referrer == "" {
-					referrer = "/dashboard"
-				}
-				http.Redirect(w, r, referrer, http.StatusFound)
 				return
 			}
 
@@ -296,12 +283,6 @@ func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) htt
 					writeJSONError(w, http.StatusForbidden, msg, hint)
 					return
 				}
-			}
-
-			if r.Method != http.MethodGet && a.DemoMode {
-				log.Printf("APP - API user %d (%s): write blocked by demo mode (%s %s)", userID, details.Username, r.Method, r.URL.Path)
-				writeJSONError(w, http.StatusForbidden, "Disabled in demo mode", "")
-				return
 			}
 
 			// handlers log what changed, this adds which token did it

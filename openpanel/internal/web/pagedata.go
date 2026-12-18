@@ -123,10 +123,7 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 	}
 
 	menuStyle := ReadMenuStyle(a, r)
-	theme := demoTheme(r)
-	if theme == nil {
-		theme = userTheme(userContext)
-	}
+	theme := userTheme(userContext)
 	kit := theme.kit()
 	var (
 		navItems    []NavItem

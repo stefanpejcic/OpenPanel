@@ -27,10 +27,6 @@ msgid ""
 "continue."
 msgstr ""
 
-#: app.py:577
-msgid "Disabled in demo mode."
-msgstr ""
-
 #: modules/autoinstaller.py:53 templates/dashboard/dashboard.html:166
 #: templates/manager/autoinstaller.html:7
 msgid "Auto Installer"

@@ -53,7 +53,6 @@ type App struct {
 	MaxSessionLifetime      time.Duration
 	AvatarType              string
 	TwofaEnforce            bool
-	DemoMode                bool
 
 	// CustomCSS/CustomJS record whether an admin override was found on disk. Set by cmd/openpanel, not here - this package doesn't know about static serving.
 	CustomCSS bool
@@ -127,7 +126,6 @@ func New() (*App, error) {
 		MaxSessionLifetime:      maxSessionLifetime,
 		AvatarType:              cfg.Get("avatar_type", "letter"),
 		TwofaEnforce:            cfg.Get("twofa_enforce", "") == "yes",
-		DemoMode:                cfg.Get("demo_mode", "") == "on",
 	}
 
 	a.LicenseValid = a.checkLicenseStartup(context.Background())

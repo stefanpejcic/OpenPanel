@@ -578,15 +578,12 @@ func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected
 			d.OnboardingShow = true
 			// admin owns the backup destination, so skip that wizard step
 			d.BackupsAdminManaged = userAllowed["backups"] && web.BackupsAdminManaged(userContext)
-			// demo accounts are reset/reused, so keep every step there regardless of what's already set up
-			if !a.DemoMode {
-				d.OnboardingSkip.Webserver = len(userDomains) > 0
-				d.OnboardingSkip.Database = d.DBUsage > 0
-				d.OnboardingSkip.Backups = userAllowed["backups"] && web.BackupDestinationConfigured(userContext)
-				if userAllowed["twofa"] {
-					if status, err := a.Get2FAStatusForUser(ctx, userID); err == nil {
-						d.OnboardingSkip.Twofa = status.Enabled
-					}
+			d.OnboardingSkip.Webserver = len(userDomains) > 0
+			d.OnboardingSkip.Database = d.DBUsage > 0
+			d.OnboardingSkip.Backups = userAllowed["backups"] && web.BackupDestinationConfigured(userContext)
+			if userAllowed["twofa"] {
+				if status, err := a.Get2FAStatusForUser(ctx, userID); err == nil {
+					d.OnboardingSkip.Twofa = status.Enabled
 				}
 			}
 		}

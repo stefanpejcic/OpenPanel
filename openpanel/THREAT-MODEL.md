@@ -146,4 +146,3 @@ sinks: HTML pages, JSON consumed by `static/js`
 - G2 Anything acting on account data uses the context of the authenticated user, not a context or username taken from the request. Enforced: `internal/auth/require.go` `UserContext`; per handler via `auth.Injected`
 - G3 Root-run file ops under `/home` go through `tenantfs` or `paths`, never raw `os` calls on joined paths. Enforced: `internal/core/tenantfs`, `internal/core/paths`
 - G4 Heavy disk/CPU commands run in the panel container go through `tenantfs.LowPrio`. Enforced: `internal/core/tenantfs/tenantfs.go` `LowPrio`
-- G5 Demo mode blocks every write except theme changes. Enforced: `internal/auth/require.go` `RequireLogin`, `RequireAPIAny`
