@@ -1,5 +1,28 @@
 [
 {
+"key": "CVE-2026-133553|crun",
+"id": "CVE-2026-133553",
+"aliases": [
+"GHSA-pr58-cg48-f76c"
+],
+"component": "crun",
+"source": "ghsa",
+"title": "TOCTOU in tmpcopyup lets a container sharing a volume make crun write to host files such as /proc/sys",
+"severity": "HIGH",
+"ranges": [
+[
+">= 0.9, < 1.32",
+"1.32"
+]
+],
+"url": "https://github.com/containers/crun/security/advisories/GHSA-pr58-cg48-f76c",
+"published": "2026-12-18T06:46:36Z",
+"affected": null,
+"detail": "vulnerable >= 0.9, < 1.32, fixed in 1.32",
+"first_seen": "2026-12-18T11:22:50+00:00",
+"status": "open"
+},
+{
 "key": "CVE-2026-140097|flowiseai/flowise:latest|vite",
 "id": "CVE-2026-140097",
 "component": "flowiseai/flowise:latest",
@@ -5909,24 +5932,6 @@
 "detail": "cross-spawn 7.0.6, fixed in 7.1.0, 6.0.7",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137199",
 "published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-77414|louislam/uptime-kuma:2|jsonata",
-"id": "CVE-2026-77414",
-"component": "louislam/uptime-kuma:2",
-"source": "trivy",
-"title": "jsonata: JSONata: Arbitrary Code Execution via crafted JSONata expressions",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "jsonata",
-"installed": "2.2.0",
-"fixed": "2.2.1, 1.8.8",
-"detail": "jsonata 2.2.0, fixed in 2.2.1, 1.8.8",
-"url": "https://avd.aquasec.com/nvd/cve-2026-77414",
-"published": "2026-08-21T21:17:07.41Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"
