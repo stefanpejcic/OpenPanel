@@ -411,6 +411,8 @@ export const NI = {
     // WordPress "W" logo (Simple Icons, CC0), drawn filled
     wordpress: "M21.469 6.825c.84 1.537 1.318 3.3 1.318 5.175 0 3.979-2.156 7.456-5.363 9.325l3.295-9.527c.615-1.54.82-2.771.82-3.864 0-.405-.026-.78-.07-1.11m-7.981.105c.647-.03 1.232-.105 1.232-.105.582-.075.514-.93-.067-.899 0 0-1.755.135-2.88.135-1.064 0-2.85-.15-2.85-.15-.585-.03-.661.855-.075.885 0 0 .54.061 1.125.09l1.68 4.605-2.37 7.08L5.354 6.9c.649-.03 1.234-.1 1.234-.1.585-.075.516-.93-.065-.896 0 0-1.746.138-2.874.138-.2 0-.438-.008-.69-.015C4.911 3.15 8.235 1.215 12 1.215c2.809 0 5.365 1.072 7.286 2.833-.046-.003-.091-.009-.141-.009-1.06 0-1.812.923-1.812 1.914 0 .89.513 1.643 1.06 2.531.411.72.89 1.643.89 2.977 0 .915-.354 1.994-.821 3.479l-1.075 3.585-3.9-11.61.001.014zM12 22.784c-1.059 0-2.081-.153-3.048-.437l3.237-9.406 3.315 9.087c.024.053.05.101.078.149-1.12.393-2.325.609-3.582.609M1.211 12c0-1.564.336-3.05.935-4.39L7.29 21.709C3.694 19.96 1.212 16.271 1.211 12M12 0C5.385 0 0 5.385 0 12s5.385 12 12 12 12-5.385 12-12S18.615 0 12 0",
     containers: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9",
+    cache: "M13 2L4 14h7l-1 8 9-12h-7z",
+    cli: "M4 5h16v14H4z M8 10l2.5 2L8 14 M13 14.5h3",
     mail: "M3 6h18v12H3z M3 7l9 6 9-6",
     transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
     plugins: "M4 7h3a1 1 0 0 0 1-1V5a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a2 2 0 0 0-4 0v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a2 2 0 0 0 0-4H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1",
@@ -450,15 +452,12 @@ export const NAV: NavItem[] = [
         items: [
             { group: "Features", label: "WordPress Manager", icon: NI.wordpress, to: "/features/wordpress/", desc: "All your sites, managed from one screen." },
             { group: "Features", label: "Docker Containers", icon: NI.containers, to: "/features/containers/", badge: "Enterprise", desc: "Run any Docker image next to your websites." },
-            { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with live SPF, DKIM and DMARC checks." },
+            { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with SPF, DKIM, DMARC checks." },
             { group: "Features", label: "Security & PHP Patches", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
             { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
             { group: "Features", label: "App Installers", icon: NI.apps, to: "/features/apps/", desc: "One-click apps, Docker templates, any image." },
-            { group: "Marketplace", label: "Plugins", icon: NI.plugins, to: "/plugins/", desc: "New pages for the user panel." },
-            { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
-            { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
-            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
-            { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
+            { group: "Features", label: "Caching", icon: NI.cache, to: "/features/cache/", desc: "Varnish, Redis and OPcache in every account." },
+            { group: "Features", label: "OpenCLI", icon: NI.cli, to: "/features/cli/", desc: "Every click in the panel, also a command." },
         ],
         // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
         ask: {
@@ -514,12 +513,17 @@ export const NAV: NavItem[] = [
     {
         label: "Resources",
         items: [
-            { label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
-            { label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
-            { label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
-            { label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
-            { label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
-            { label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
+            { group: "Learn & support", label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
+            { group: "Learn & support", label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
+            { group: "Learn & support", label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
+            { group: "Learn & support", label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
+            { group: "Learn & support", label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
+            { group: "Learn & support", label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
+            { group: "Marketplace", label: "Plugins", icon: NI.plugins, to: "/plugins/", desc: "New pages for the user panel." },
+            { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
+            { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
+            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
+            { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
     },
@@ -716,11 +720,13 @@ const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close:
                                 if (columns.length && item.items.some((it) => it.group === g && it.stack)) columns[columns.length - 1].push(g);
                                 else columns.push([g]);
                             }
+                            // a long group on its own is laid out in two columns under its title
+                            const wide = groups.length === 1 && item.items.length > 6;
                             if (groups.length) {
                                 return (
                                     <div className="p-2 flex">
                                         {columns.map((col, ci) => (
-                                            <div key={col[0]} className={clsx("flex flex-col", ci === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
+                                            <div key={col[0]} className={clsx("flex flex-col", wide ? "w-[704px]" : ci === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
                                             {col.map((g, gi) => (
                                             <React.Fragment key={g}>
                                                 <div className={clsx("flex items-center justify-between px-3 pt-2.5 pb-1", gi > 0 && "mt-2")}>
@@ -736,7 +742,12 @@ const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close:
                                                         </Link>
                                                     )}
                                                 </div>
-                                                {item.items.map((it, i) => (it.group === g ? renderItem(it, i) : null))}
+                                                <div
+                                                    className={clsx(wide ? "grid grid-flow-col grid-cols-2 content-start" : "flex flex-col")}
+                                                    style={wide ? { gridTemplateRows: `repeat(${Math.ceil(item.items.length / 2)}, auto)` } : undefined}
+                                                >
+                                                    {item.items.map((it, i) => (it.group === g ? renderItem(it, i) : null))}
+                                                </div>
                                             </React.Fragment>
                                             ))}
                                             </div>
@@ -1525,11 +1536,10 @@ export const Split = ({ title, text, children, id }: { title: React.ReactNode; t
 // one grey line for readers who run CloudLinux today, to the page that maps its features
 export const CloudLinuxNote = ({ className }: { className?: string }) => (
     <span className={clsx("block m-0 text-[13.5px] leading-[21px] text-[color:var(--np-6b6b6b)]", className)}>
-        Coming from CloudLinux? These limits do the job of LVE, see{" "}
+        These limits replace CloudLinux LVE.{" "}
         <Link to="/docs/articles/hosting-business/cloudlinux-features-in-openpanel/" className="!text-[color:var(--np-a1a1a1)] underline underline-offset-4 decoration-[color:var(--np-3a3a3a)] hover:!text-[color:var(--np-ededed)]">
-            every CloudLinux feature, mapped to OpenPanel
+            Compare features
         </Link>
-        .
     </span>
 );
 
