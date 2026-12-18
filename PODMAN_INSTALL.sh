@@ -9,7 +9,7 @@
 # Usage:                   bash <(curl -sSL https://openpanel.org/)
 # Author:                  Stefan Pejcic <stefan@pejcic.rs>
 # Created:                 11.07.2023
-# Last Modified:           22.11.2026
+# Last Modified:           18.12.2026
 ################################################################################
 # shellcheck disable=SC2015
 
