@@ -318,6 +318,7 @@ The module is not turned on by default, also not when an Enterprise license is a
 When enabled:
 * The server reads the mail log every minute and saves the emails of every account in its own database.
 * Users can access the [**Email > Track delivery** page](/docs/panel/emails/track_delivery/).
+* Administrators and resellers see the emails in [**Emails > Track delivery**](/docs/admin/emails/track_delivery) in OpenAdmin.
 
 When disabled:
 * Users can not access the *Email > Track delivery* page.

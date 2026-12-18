@@ -1055,16 +1055,17 @@ Saved or updated 54 emails.
 
 ### List emails
 
-Show sent and received emails of a user, newest first:
+Show sent and received emails of one, several or all users, newest first:
 
 ```bash
-opencli email-track list --user=<USERNAME> [--search=<TEXT>] [--direction=in|out] [--status=<STATUS>] [--from=<UNIX TIME>] [--to=<UNIX TIME>] [--limit=<N>] [--offset=<N>] [--json]
+opencli email-track list --user=<USERNAME>[,<USERNAME>...] | --all [--search=<TEXT>] [--direction=in|out] [--status=<STATUS>] [--from=<UNIX TIME>] [--to=<UNIX TIME>] [--limit=<N>] [--offset=<N>] [--json]
 ```
 
 - `--search` finds the text in addresses, message IDs and server answers.
 - `--status` is `delivered`, `queued`, `failed`, `rejected` or `blocked`.
 - `--limit` is 50 by default and 500 at most.
-- `--json` also has every step of the delivery.
+- `--json` also has every step of the delivery and the user of each email.
+- `--offset` goes at most 50,000 emails back, use the filters to find older ones.
 
 <details>
   <summary>Example output</summary>

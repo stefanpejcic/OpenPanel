@@ -107,6 +107,7 @@ Besides their users, [User Packages](/docs/admin/plans/hosting_plans), the Featu
 | **Emails > Accounts** | Add email accounts on their users' domains, change their password, quota and send/receive restrictions, delete them and open webmail. |
 | **Emails > Queue** | See queued messages sent from their users' domains or sent only to their users, and retry or delete them. Retry all and Delete all only act on those messages. |
 | **Emails > Email deliverability** | See the DKIM, SPF and DMARC status of their users' domains. See [Email Deliverability](/docs/admin/emails/deliverability). |
+| **Emails > Track delivery** | See sent and received emails of their users. See [Track delivery](/docs/admin/emails/track_delivery). |
 | **Backups > Import Account** | Upload and restore OpenPanel backups as their own users, within their limits, and see the logs of their own imports. See [Imports by resellers](/docs/admin/backups/cpanel#imports-by-resellers). |
 | **Services > FTP** | See FTP accounts on their users' domains and set their quota. The Configuration tab isn't shown. |
 | **Security > Web firewall (Coraza)** | The Domains and Logs tabs for their users' domains, including per domain and per user WAF rules. The overview and server wide rules stay with administrators. |

@@ -214,7 +214,7 @@ Usage: opencli email-smtp-block [status|on|off|allow <user>|remove <user>] [--js
 ------------------------
 opencli email-track
 Description: Sent and received emails of every account, read from the mail server log into one database per user.
-Usage: opencli email-track sync [--quiet] | list --user=<user> [--search=<text>] [--direction=in|out] [--status=<status>] [--from=<unix time>] [--to=<unix time>] [--limit=<n>] [--offset=<n>] [--json] | status [--json] | clear --user=<user>|--all | rebuild
+Usage: opencli email-track sync [--quiet] | list --user=<user>[,<user>...]|--all [--search=<text>] [--direction=in|out] [--status=<status>] [--from=<unix time>] [--to=<unix time>] [--limit=<n>] [--offset=<n>] [--json] | status [--json] | clear --user=<user>|--all | rebuild
 ------------------------
 opencli email-sni
 Description: Gives mail.<domain> and webmail.<domain> their own certificate, served by SNI in Dovecot and Postfix.
