@@ -49,7 +49,7 @@ opencli update
 ---- [✔] Locales updated: 2, failed: 0 ----
 ---- Updating OpenAdmin modules ----
 ---- Updating OpenAdmin ----
----- [✔] OpenAdmin update triggered (applying in background) ----
+---- [✔] OpenAdmin switched to the new version without a restart ----
 ---- Regenerating logrotate configs ----
 ---- [✔] Minor update - skipping system updates ----
 ---- Checking for custom post-update scripts ----
@@ -59,7 +59,7 @@ opencli update
 
 Update logs are written to `/var/log/openpanel/updates/<version>.log`. The directory and files are readable only by root, and passwords, secrets and tokens in the output (like `MYSQL_ROOT_PASSWORD=` in the `podman run` lines of recreated containers) are written as `***`. Each update, and `opencli server-logrotate`, also masks them in older logs and makes those root-only.
 
-Add `--no-restart` to install the update without restarting the `openpanel` container and the `admin` service. The new versions are applied on their next restart, and `/root/openpanel_restart_needed` and `/root/openadmin_restart_needed` are created so OpenAdmin shows that a restart is needed:
+Add `--no-restart` to install the update without restarting the `openpanel` container. The new version is applied on its next restart, and `/root/openpanel_restart_needed` is created so OpenAdmin shows that a restart is needed. OpenAdmin still switches to its new version because that [doesn't need a restart](#admin). When it can't switch (it runs a version older than 2.0.39), `/root/openadmin_restart_needed` is created too and the new version is applied when the `admin` service is restarted:
 ```bash
 opencli update --force --no-restart
 ```
@@ -74,7 +74,7 @@ opencli update --force --no-restart
 ---- Updating version in /root/.env ----
 ---- [!] Skipping OpenPanel restart, restart the 'openpanel' container to apply the new version ----
 ...
----- [!] OpenAdmin updated, restart the 'admin' service to apply it ----
+---- [✔] OpenAdmin switched to the new version without a restart ----
 ...
 ```
 </details>
@@ -89,6 +89,34 @@ If both `autoupdate` and `autopatch` are disabled, nothing is installed:
 [INFO] [!] Autopatch and Autoupdate are both disabled. No updates will be installed automatically.
 ```
 </details>
+
+`autopatch` allows minor versions (2.0.38 to 2.0.39 or 2.1.0) and `autoupdate` major ones (2.x to 3.0.0). A version that isn't allowed is not installed:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update
+[INFO] [!] Minor version 2.0.39 is available, but autopatch is disabled. Install it with: opencli update --force
+```
+</details>
+
+With only `autopatch` enabled, a new major version doesn't stop minor updates, the newest version of the installed major is installed:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update
+[INFO] [!] Major version 3.0.0 is available, but autoupdate is disabled. Installing minor version 2.0.40
+[INFO] Update available and will be automatically installed
+...
+```
+</details>
+
+Versions listed in `/etc/openpanel/upgrade/skip_versions`, one per line, [are not installed](/docs/articles/install-update/skip-specific-openpanel-version-update/), also not with `--force`.
+
+The exit code is `0` when the update succeeded or there was nothing to install, and not `0` when the update or any of the given options failed, the latest version could not be checked, or another update is already running (`75`).
 
 Only one update can run at a time. An update that doesn't finish within 30 minutes is stopped, and an update lock older than 30 minutes is treated as stale and deleted, so a stuck update can't block new ones.
 
@@ -134,7 +162,7 @@ opencli update --force
 ---- [✔] Locales updated: 2, failed: 0 ----
 ---- Updating OpenAdmin modules ----
 ---- Updating OpenAdmin ----
----- [✔] OpenAdmin update triggered (applying in background) ----
+---- [✔] OpenAdmin switched to the new version without a restart ----
 ---- Regenerating logrotate configs ----
 ---- [✔] Minor update - skipping system updates ----
 ---- Checking for custom post-update scripts ----
@@ -148,6 +176,42 @@ Update only OpenAdmin UI *(the `/usr/local/admin/openadmin-amd64` or `openadmin-
 ```bash
 opencli update --admin
 ```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update --admin
+Updating OpenAdmin
+[✔] OpenAdmin switched to the new version without a restart
+```
+</details>
+
+OpenAdmin 2.0.39 and newer switches to the new version without a restart: the running process passes its port to the new one and exits once its own requests are done. Admins stay logged in, and an open web terminal keeps working (for up to an hour), so the update can also be started from OpenAdmin. If the new version doesn't start, the previous one keeps running and its binary is put back:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update --admin
+Updating OpenAdmin
+[ERROR] OpenAdmin could not switch to the new version (the new OpenAdmin exited while starting), the previous one keeps running
+```
+</details>
+
+While an account is being moved between servers of a cluster, OpenAdmin doesn't switch. The new version is then applied when the `admin` service is restarted:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update --admin
+Updating OpenAdmin
+[!] OpenAdmin updated, but an account is being moved between servers, restart the 'admin' service later to apply it
+```
+</details>
+
+The first update from a version older than 2.0.39 still restarts the `admin` service once, which also adds `/etc/systemd/system/admin.service.d/openpanel-handover.conf` needed for the switch:
 
 <details>
   <summary>Example output</summary>
