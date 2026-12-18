@@ -3,19 +3,103 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-18T15:42:56.368Z",
-   "duration_s": 20,
-   "passed": 1,
-   "failed": 1,
+   "started": "2026-12-18T17:43:29.351Z",
+   "duration_s": 2854,
+   "passed": 468,
+   "failed": 22,
    "flaky": 0,
-   "skipped": 644,
+   "skipped": 156,
    "total": 646,
-   "commit": "3e9b550",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/50327772797",
+   "commit": "84fa881",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/50350912063",
    "failed_tests": [
     {
-     "file": "0-podman_delete_unused.spec.ts",
-     "title": "baseline: system containers are listed and disk usage works"
+     "file": "demo_mode.spec.ts",
+     "title": "demo mode page renders branch matching current state"
+    },
+    {
+     "file": "misc_endpoints.spec.ts",
+     "title": "user search finds a user by part of the name and caps the list at 10"
+    },
+    {
+     "file": "misc_endpoints.spec.ts",
+     "title": "the Disable OpenAdmin page loads without changing anything"
+    },
+    {
+     "file": "services_podman.spec.ts",
+     "title": "disk usage tab shows podman system df output"
+    },
+    {
+     "file": "backups_user_exclusions.spec.ts",
+     "title": "an excluded account is saved and put back"
+    },
+    {
+     "file": "backups_user_exclusions.spec.ts",
+     "title": "an unknown account in the list changes nothing"
+    },
+    {
+     "file": "domains_admin_add.spec.ts",
+     "title": "missing fields and someone else's user are refused"
+    },
+    {
+     "file": "emails_settings_effect.spec.ts",
+     "title": "POP3 on and off opens and closes port 110"
+    },
+    {
+     "file": "emails.spec.ts",
+     "title": "track delivery lists emails and filters them"
+    },
+    {
+     "file": "features.spec.ts",
+     "title": "edit features"
+    },
+    {
+     "file": "features.spec.ts",
+     "title": "enable all features"
+    },
+    {
+     "file": "features.spec.ts",
+     "title": "disable all features"
+    },
+    {
+     "file": "notifications_actions.spec.ts",
+     "title": "an alert is snoozed, unsnoozed and deleted from its row"
+    },
+    {
+     "file": "notifications_actions.spec.ts",
+     "title": "a bad snooze duration or line number is refused"
+    },
+    {
+     "file": "search.spec.ts",
+     "title": "searching an existing website surfaces a website result"
+    },
+    {
+     "file": "security_bot_control.spec.ts",
+     "title": "page loads with module switch, traffic report and per-site policies"
+    },
+    {
+     "file": "security_bot_control.spec.ts",
+     "title": "a lower rate limit set by the admin is what caddy enforces, then put back"
+    },
+    {
+     "file": "security_crowdsec.spec.ts",
+     "title": "blocks that would hurt the server are refused"
+    },
+    {
+     "file": "security_smtp_restrictions.spec.ts",
+     "title": "an invalid account is refused"
+    },
+    {
+     "file": "settings_modules_plugins.spec.ts",
+     "title": "unknown or unsafe plugin names are refused"
+    },
+    {
+     "file": "settings_openpanel_logo_upload.spec.ts",
+     "title": "a png logo is uploaded and served sandboxed"
+    },
+    {
+     "file": "websites.spec.ts",
+     "title": "site actions menu offers git, scans and detach"
     }
    ]
   },
