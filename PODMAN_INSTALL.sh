@@ -598,9 +598,7 @@ setup_modprobe() {
     modprobe iptable_nat
     modprobe br_netfilter
 
-    # CVE-2026-145930 "Dirty Wrap": a local user can load the kernel TLS (kTLS) module through a user namespace
-    # (rootless containers included) and overwrite the page cache of a file it can only read, e.g. /bin/su, to get root.
-    # Block the module until the server runs a fixed kernel. Servers that use network bonding need it, so they are left alone.
+    # CVE-2026-145930 "Dirty Wrap": https://openpanel.com/blog/linux-kernel-dirty-wrap-openpanel/
     local dw_conf=/etc/modprobe.d/90-openpanel-cve-2026-145930.conf
     local dw_bonding=0
     [[ -n "$(ls -A /proc/net/bonding 2>/dev/null)" ]] && dw_bonding=1
