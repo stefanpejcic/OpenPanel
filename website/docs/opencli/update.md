@@ -284,6 +284,8 @@ Updating OpenCLI
 ```
 </details>
 
+Commands that are already running finish with the version they started with, every command started after the update uses the new one. The service for [real-time malware scanning](/docs/opencli/malware-realtime/) switches to the new version on its own once its current scan is done, changes made to files meanwhile are scanned after it.
+
 ## Locales
 
 Update only translation files *(locale files from [stefanpejcic/openpanel-translations](https://github.com/stefanpejcic/openpanel-translations))*:

@@ -179,3 +179,18 @@ for d in [TEMPLATE] + sorted(glob.glob(HOMES + "/*")):
     print(f"Removed the webserver's depends_on on php-fpm in {f}")
 EOF
 true
+
+# malware scanners started before 2.0.39 run the old opencli until a restart, newer ones switch on their own
+scan_unit=openpanel-realtime-scan
+scan_pid=$(systemctl show -p MainPID --value "$scan_unit" 2>/dev/null)
+if [ "${scan_pid:-0}" -gt 0 ] && [[ "$(readlink "/proc/$scan_pid/exe")" == *" (deleted)" ]]; then
+    # between two scans, it can be busy all the time so don't wait longer than a minute
+    for _ in $(seq 60); do
+        pgrep -P "$scan_pid" >/dev/null || ! grep -q '"pending":0' "/run/$scan_unit/state.json" 2>/dev/null || break
+        sleep 1
+    done
+    # it may have switched by now
+    if [[ "$(readlink "/proc/$scan_pid/exe" 2>/dev/null)" == *" (deleted)" ]]; then
+        systemctl restart "$scan_unit" && echo "Restarted real-time malware scanning to use the new version"
+    fi
+fi
