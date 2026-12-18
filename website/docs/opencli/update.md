@@ -344,7 +344,7 @@ Download a new image for the running `caddy` container (for example `openpanel/c
 opencli update --caddy
 ```
 
-The new image first has to validate the current `/etc/openpanel/caddy/Caddyfile`. If the download or the validation fails, the running Caddy is left as it was. If the container already runs the newest image, nothing is restarted. Major version updates run this step automatically, after the system update.
+The new image first has to validate the current `/etc/openpanel/caddy/Caddyfile`. If the download or the validation fails, the running Caddy is left as it was. If the new Caddy doesn't answer within a minute, or stops right after the start, the previous image is started again. If the container already runs the newest image, nothing is restarted. Major version updates run this step automatically, after the system update.
 
 <details>
   <summary>Example output</summary>
