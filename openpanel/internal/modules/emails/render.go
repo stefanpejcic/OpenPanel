@@ -200,8 +200,8 @@ func renderAccountsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, c
 	}
 	toastID, toastMsg := emailQuotaToast(rows)
 	layout.BulkActions = accountsBulkActions(layout.T, maxEmailQuota)
-	// themes have their own page without the bulk-export listener
-	if web.Theme(r) == web.ThemeClassic {
+	// a theme's own page may not have the bulk-export listener
+	if !web.OwnTemplate(r, "emails/accounts.html") {
 		layout.BulkActions = web.AllowedBulkActions(a, r, withExportAction(layout.T, layout.BulkActions))
 	}
 	data := AccountsPageData{LayoutData: layout, Rows: rows, TotalCount: len(currentEmailsList), QuotaToastID: toastID, QuotaToastMsg: toastMsg, Connect: connect, Created: created, Orphans: orphans}

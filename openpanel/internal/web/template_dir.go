@@ -214,6 +214,17 @@ const (
 // Theme is classic when r's page renders from the built-in templates and modern on a theme folder, handlers pass the extra data modern pages read on that
 func Theme(r *http.Request) string { return RequestTheme(r).kit() }
 
+// OwnTemplate says if r's theme ships its own copy of a page like emails/accounts.html, themes without it get the built-in one
+func OwnTemplate(r *http.Request, rel string) bool { return RequestTheme(r).ownTemplate(rel) }
+
+func (d *themeDef) ownTemplate(rel string) bool {
+	if d == nil || d.dir == "" {
+		return false
+	}
+	info, err := os.Stat(filepath.Join(d.dir, filepath.FromSlash(rel)))
+	return err == nil && !info.IsDir()
+}
+
 // ByTheme picks the classic value when r's page uses the built-in templates, for icons and other markup the two draw differently
 func ByTheme(r *http.Request, modern, classic string) string { return ByKit(Theme(r), modern, classic) }
 
