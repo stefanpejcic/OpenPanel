@@ -22,7 +22,7 @@ The first run reads the current and the last rotated mail log, so users see some
 opencli config get email_track_days
 ```
 
-You can also change it in **OpenAdmin > Emails > [Track delivery](/docs/admin/emails/track_delivery)**, next to **Keep emails for**.
+You can also change it in **OpenAdmin > Emails > [Track delivery](/docs/admin/emails/track_delivery)**, next to **Keep email logs for**.
 
 ## Keep Emails Longer
 

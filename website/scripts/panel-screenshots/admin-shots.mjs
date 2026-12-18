@@ -202,6 +202,11 @@ const deliverabilityRows = async page => {
   await page.waitForTimeout(500);
 };
 
+const trackRows = async page => {
+  await page.waitForSelector('#track_table tr.track-row', { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(500);
+};
+
 // avatar letter follows the renamed username, and the autofocused sidebar search shouldn't show its focus ring
 const tidyShell = async page => {
   await page.evaluate(() => {
@@ -1227,6 +1232,20 @@ export const pages = {
         alt: 'Details of a domain with the current and expected DKIM, SPF and DMARC records',
         prepare: all(deliverabilityRows, click('#deliverability_table tbody tr.group td:first-child', 400)),
         crop: { from: '#deliverability_table thead', to: '#deliverability_table tbody tr.group:nth-of-type(4)', pad: 8 },
+      },
+    ],
+  },
+  // ADMIN_URL=https://host:2087 node shoot.mjs --admin emails/track_delivery_server
+  'emails/track_delivery_server': {
+    as: 'emails/track_delivery',
+    url: '/emails/track',
+    shots: [
+      { name: 'list', alt: 'Track delivery page with the days email logs are kept, the search, user, direction, period and status filters, and sent and received emails of all users with their status', prepare: trackRows, crop: { from: 'main', to: '#track_table tbody tr:nth-of-type(9)', fromTop: true, pad: 16 } },
+      {
+        name: 'details',
+        alt: 'Details of an email that was not delivered, with the reason in plain words, every step with the answer of the mail server, its size and message ID',
+        prepare: all(trackRows, async page => { await page.locator('#track_table tr.track-row', { hasText: 'Not delivered' }).first().click(); await page.waitForTimeout(400); }),
+        crop: { from: '#track_table thead', to: '#track_table tbody tr:not(.track-row):has(ol)', pad: 8 },
       },
     ],
   },
