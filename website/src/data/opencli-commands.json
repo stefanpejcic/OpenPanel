@@ -291,8 +291,8 @@
  },
  {
   "name": "php-listen",
-  "desc": "View or change how a user's websites reach php-fpm: TCP port 9000, a unix socket, or Caddy talking to the socket directly without a webserver container.",
-  "usage": "opencli php-listen <USERNAME> [port|socket|caddy] [--webserver nginx|apache|openresty]"
+  "desc": "View or change how a user's websites reach php-fpm: TCP port 9000 or a unix socket.",
+  "usage": "opencli php-listen <USERNAME> [port|socket]"
  },
  {
   "name": "phpmyadmin",

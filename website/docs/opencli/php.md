@@ -145,13 +145,12 @@ To change it, add the mode:
 
 - `port`: the webserver reaches `php-fpm-X.Y:9000` (the default).
 - `socket`: the webserver reaches php-fpm over `/run/php/php-fpm-X.Y/www.sock`.
-- `caddy`: no webserver container, Caddy serves the files and talks to the php-fpm socket itself. The webserver is stopped and its vhosts are kept for switching back. It doesn't work while Varnish is enabled for the user.
 
 ```bash
-opencli php-listen <USERNAME> [port|socket|caddy] [--webserver nginx|apache|openresty]
+opencli php-listen <USERNAME> [port|socket]
 ```
 
-`--webserver` sets the webserver to start again when leaving `caddy` mode, by default the one used before, or `nginx`. Only containers that are running are recreated, stopped ones use the new setting when they start next time. OpenLiteSpeed and LiteSpeed run LSPHP themselves, so they can't be switched.
+Only containers that are running are recreated, stopped ones use the new setting when they start next time. OpenLiteSpeed and LiteSpeed run LSPHP themselves, so they can't be switched.
 
 <details>
   <summary>Example output</summary>

@@ -312,8 +312,8 @@ Description: View or change the PHP version used for a single domain name.
 Usage: opencli php-domain <DOMAIN_NAME> [--update <PHP_VERSION>]
 ------------------------
 opencli php-listen
-Description: View or change how a user's websites reach php-fpm: TCP port 9000, a unix socket, or Caddy talking to the socket directly without a webserver container.
-Usage: opencli php-listen <USERNAME> [port|socket|caddy] [--webserver nginx|apache|openresty]
+Description: View or change how a user's websites reach php-fpm: TCP port 9000 or a unix socket.
+Usage: opencli php-listen <USERNAME> [port|socket]
 ------------------------
 opencli phpmyadmin
 Description: View and set domain/ip for phpmyadmin access.

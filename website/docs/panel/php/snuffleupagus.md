@@ -14,7 +14,7 @@ It's off by default. You turn it on per PHP version and choose one of two modes:
 | **Block** | The call is stopped, the request ends with an error (HTTP 500), and it's listed on the page. |
 
 :::info
-Snuffleupagus is available for PHP 8.0 and newer with PHP-FPM (Nginx, Apache, OpenResty and Caddy). It's not available on OpenLiteSpeed or LiteSpeed accounts. Your hosting provider has to enable the [PHP Snuffleupagus module](/docs/admin/settings/modules/#php-snuffleupagus) for your plan.
+Snuffleupagus is available for PHP 8.0 and newer with PHP-FPM (Nginx, Apache and OpenResty). It's not available on OpenLiteSpeed or LiteSpeed accounts. Your hosting provider has to enable the [PHP Snuffleupagus module](/docs/admin/settings/modules/#php-snuffleupagus) for your plan.
 :::
 
 ## Turn it on
