@@ -20,6 +20,9 @@ export const DocItemLayout = ({ children }) => {
     const { badge, label, isLast } = useDocsVersion();
     // a changelog page is about one release already, the docs version badge would only confuse
     const isChangelog = useLocation().pathname.startsWith("/docs/changelog/");
+    // a changelog in the entry format ("## Title [tags]") lists its entries at the top, like DirectAdmin
+    const { toc } = useDoc();
+    const hideTOC = isChangelog && toc.some((item) => item.level === 2);
     const containerRef = React.useRef<HTMLDivElement>(null);
 
     React.useLayoutEffect(() => {
@@ -78,7 +81,7 @@ export const DocItemLayout = ({ children }) => {
                             )}
                         </div>
                     </div>
-                    <DocTOCMobile />
+                    {!hideTOC && <DocTOCMobile />}
                     {/* article: docusaurus-search-local takes page titles and headings from "article h1, h2, h3" */}
                     <article className={clsx("refine-prose")}>
                         <DocItemContent>{children}</DocItemContent>
@@ -90,7 +93,7 @@ export const DocItemLayout = ({ children }) => {
                     <DocSurveyWidget className={clsx("mx-auto", "mt-10")} />
                 </div>
             </div>
-            <DocTOC />
+            {!hideTOC && <DocTOC />}
         </>
     );
 };

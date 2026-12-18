@@ -47,6 +47,9 @@ const siteConfig = {
                               "0.X.X": { noIndex: true },
                           },
                           lastVersion: "current",
+                          // changelog section headings get a +, *, − or ! badge and the page a legend
+                          // before Docusaurus' own plugins, so entry tags stay out of heading ids and the TOC
+                          beforeDefaultRemarkPlugins: [require("./plugins/remark-changelog-badges")],
                           admonitions: {
                               keywords: [
                                   "additional",

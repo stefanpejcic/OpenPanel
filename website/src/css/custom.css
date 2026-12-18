@@ -1386,3 +1386,155 @@ html[data-theme="light"] {
         animation: none;
     }
 }
+
+/* changelog: a sign per kind of change instead of emoji, see plugins/remark-changelog-badges.js */
+.changelog-section::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 4px;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: var(--changelog-kind, #6b7280);
+}
+.changelog-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.changelog-section::before {
+    content: var(--changelog-sign);
+}
+.changelog-section--important { --changelog-kind: #d97706; --changelog-sign: "!"; }
+.changelog-section--new { --changelog-kind: #16a34a; --changelog-sign: "+"; }
+.changelog-section--improved { --changelog-kind: #2563eb; --changelog-sign: "*"; }
+.changelog-section--fixed { --changelog-kind: #7c3aed; --changelog-sign: "−"; }
+.changelog-section--removed { --changelog-kind: #6b7280; --changelog-sign: "×"; }
+.changelog-section--security { --changelog-kind: #dc2626; --changelog-sign: ""; }
+/* security: a white lock instead of a sign */
+.changelog-section--security::before {
+    background: #dc2626
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")
+        center / 70% no-repeat;
+}
+
+.changelog-released {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+}
+.changelog-update-link {
+    font-size: 0.875rem;
+}
+
+/* "- [!] ..." items: the pay attention badge in place of the bullet */
+.changelog-item--important {
+    position: relative;
+    list-style: none;
+}
+.changelog-item--important::before {
+    content: "!";
+    position: absolute;
+    left: -1.6rem;
+    top: 0.2em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 4px;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: #d97706;
+}
+
+/* entry tags after a "## Title [area, type]" heading (DirectAdmin style): muted tints, the
+   type in its color, the area neutral */
+.changelog-entry {
+    margin-top: 2rem;
+    font-size: 1.25rem;
+}
+.changelog-tag {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    vertical-align: 0.15em;
+    color: var(--changelog-tag-fg, #4b5563);
+    background: var(--changelog-tag-bg, #f3f4f6);
+}
+.changelog-tag + .changelog-tag {
+    margin-left: 0.3rem;
+}
+.changelog-tag--area {
+    --changelog-tag-fg: #57534e;
+    --changelog-tag-bg: transparent;
+    box-shadow: inset 0 0 0 1px #d6d3d1;
+}
+.changelog-tag--important { --changelog-tag-fg: #92400e; --changelog-tag-bg: #fdf0dc; }
+.changelog-tag--new { --changelog-tag-fg: #3f6212; --changelog-tag-bg: #ecf3e0; }
+.changelog-tag--improved { --changelog-tag-fg: #1e4f7a; --changelog-tag-bg: #e3edf6; }
+.changelog-tag--fixed { --changelog-tag-fg: #5b4380; --changelog-tag-bg: #ede8f4; }
+.changelog-tag--security { --changelog-tag-fg: #9a3433; --changelog-tag-bg: #f8e4e2; }
+.changelog-tag--removed { --changelog-tag-fg: #57534e; --changelog-tag-bg: #eeecea; }
+[data-theme="dark"] .changelog-tag--area { --changelog-tag-fg: #c7c2bd; box-shadow: inset 0 0 0 1px #44403c; }
+[data-theme="dark"] .changelog-tag--important { --changelog-tag-fg: #f3c98b; --changelog-tag-bg: rgba(217, 119, 6, 0.16); }
+[data-theme="dark"] .changelog-tag--new { --changelog-tag-fg: #b9d58f; --changelog-tag-bg: rgba(101, 163, 13, 0.16); }
+[data-theme="dark"] .changelog-tag--improved { --changelog-tag-fg: #a7c7e7; --changelog-tag-bg: rgba(59, 130, 246, 0.16); }
+[data-theme="dark"] .changelog-tag--fixed { --changelog-tag-fg: #c9b8e6; --changelog-tag-bg: rgba(139, 92, 246, 0.16); }
+[data-theme="dark"] .changelog-tag--security { --changelog-tag-fg: #f0aaa6; --changelog-tag-bg: rgba(220, 38, 38, 0.16); }
+[data-theme="dark"] .changelog-tag--removed { --changelog-tag-fg: #c7c2bd; --changelog-tag-bg: rgba(120, 113, 108, 0.2); }
+.refine-toc-item .changelog-tag {
+    display: none;
+}
+
+/* the list of entries at the top of a changelog in the entry format */
+.changelog-index {
+    margin-bottom: 2.5rem;
+}
+.changelog-index li {
+    margin: 0.25rem 0;
+}
+.changelog-index .changelog-tag {
+    padding: 0.05rem 0.55rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    vertical-align: 0.1em;
+}
+
+/* ":::upgrade" box at the top of a changelog: what to do before and after updating */
+.changelog-upgrade {
+    margin: 0 0 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #e7d9c4;
+    border-radius: 10px;
+    background: #fdf8f0;
+}
+.changelog-upgrade__title {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--ifm-color-emphasis-900);
+}
+.changelog-upgrade ul {
+    margin: 0;
+}
+.changelog-upgrade li + li {
+    margin-top: 0.35rem;
+}
+[data-theme="dark"] .changelog-upgrade {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
