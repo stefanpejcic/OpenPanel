@@ -45,11 +45,11 @@ func handleDrupalUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
+	if err := appkit.CreateLockFile(currentUsername, appkit.InstallTarget(selectedDomain, "")); err != nil {
 		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
-	defer appkit.RemoveLockFile(currentUsername)
+	defer appkit.RemoveLockFile(currentUsername, appkit.InstallTarget(selectedDomain, ""))
 
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	isLitespeed := strings.Contains(strings.ToLower(webServer), "litespeed")

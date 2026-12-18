@@ -8,12 +8,15 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io/fs"
 	"math/big"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -36,23 +39,135 @@ func RandomString(length int) string {
 // lockBaseDir is where per-user lock files live, tests point it at a temp dir
 var lockBaseDir = "/etc/openpanel/openpanel/core/users/"
 
-// LockFilePath is the per-user krompir.lock so only one app install runs per user at a time
-func LockFilePath(username string) string {
-	return lockBaseDir + username + "/krompir.lock"
-}
+// ErrInstallInProgress means an install or update already runs in the same folder, one above it or one inside it
+var ErrInstallInProgress = errors.New("another installation is already in progress in this location, wait for it to finish")
 
-// ErrInstallInProgress means another install or update already holds this user's lock
-var ErrInstallInProgress = errors.New("another installation is already in progress for this account")
-
-// a lock left behind by a crashed install would block every later one, so one older than this is treated as stale and taken over
+// a lock left behind by a crashed install would block that folder for good, so one older than this is treated as stale and taken over
 const installLockStaleAfter = 15 * time.Minute
 
 // an install command can outlive the panel that started it, podman keeps running it in the account's container, so a lock found on startup isn't dropped right away
 const installLockStartupGrace = 2 * time.Minute
 
-// ExpireInstallLocks is for startup only: nobody finishes the installs of the previous process, so their locks run out after a short grace instead of blocking the account for installLockStaleAfter
+// accountLocks makes checking the running installs and taking a lock one step per account
+var accountLocks sync.Map
+
+func accountMutex(username string) *sync.Mutex {
+	m, _ := accountLocks.LoadOrStore(username, &sync.Mutex{})
+	return m.(*sync.Mutex)
+}
+
+// InstallTarget is what an install or update is locked on: the domain and the folder in it, lowercased
+func InstallTarget(domain, subdirectory string) string {
+	d := strings.ToLower(strings.Trim(strings.TrimSpace(domain), "/"))
+	sub := strings.Trim(path.Clean("/"+strings.TrimSpace(subdirectory)), "/")
+	if sub == "" || sub == "." {
+		return d
+	}
+	return d + "/" + strings.ToLower(sub)
+}
+
+// InstallTargetByID is InstallTarget for a domain_id from a form, an id that isn't found still gets a lock of its own
+func InstallTargetByID(ctx context.Context, a *appctx.App, domainID, subdirectory string) string {
+	if d, found, err := LookupDomainByID(ctx, a, domainID); err == nil && found {
+		return InstallTarget(d.DomainURL, subdirectory)
+	}
+	return InstallTarget("id:"+domainID, subdirectory)
+}
+
+func installsDir(username string) string {
+	return lockBaseDir + username + "/installs/"
+}
+
+// LockFilePath is the lock of one install target, several installs of an account run at once in different folders
+func LockFilePath(username, target string) string {
+	sum := sha256.Sum256([]byte(target))
+	return installsDir(username) + hex.EncodeToString(sum[:8]) + ".lock"
+}
+
+// runningInstalls are the targets of the account's fresh locks, stale ones are removed
+func runningInstalls(username string) []string {
+	paths, _ := filepath.Glob(installsDir(username) + "*.lock")
+	var targets []string
+	for _, p := range paths {
+		fi, err := tenantfs.Stat(p)
+		if err != nil {
+			continue
+		}
+		if time.Since(fi.ModTime()) > installLockStaleAfter {
+			_ = tenantfs.Remove(p)
+			continue
+		}
+		b, _ := tenantfs.ReadFile(p)
+		targets = append(targets, strings.TrimSpace(string(b)))
+	}
+	return targets
+}
+
+// targetsOverlap is true for the same folder and for one inside the other, an install into the domain root writes over its subfolders
+func targetsOverlap(a, b string) bool {
+	return a == b || strings.HasPrefix(a, b+"/") || strings.HasPrefix(b, a+"/")
+}
+
+// InstallRunning is true while any install or update of the account runs
+func InstallRunning(username string) bool {
+	return len(runningInstalls(username)) > 0
+}
+
+// CreateLockFile takes the install lock of target, returning ErrInstallInProgress while one runs in the same folder, above or inside it
+func CreateLockFile(username, target string) error {
+	return BeginInstall(username, target, nil)
+}
+
+// BeginInstall is CreateLockFile with a check run before the lock is taken, it gets how many other installs of the account are running so a plan limit counts the sites they will add.
+// Every error it returns can be shown to the user as it is
+func BeginInstall(username, target string, check func(running int) error) error {
+	m := accountMutex(username)
+	m.Lock()
+	defer m.Unlock()
+
+	if err := tenantfs.MkdirAll(installsDir(username), 0o755); err != nil {
+		return fmt.Errorf("Error creating lock file: %w", err)
+	}
+	running := runningInstalls(username)
+	for _, t := range running {
+		if targetsOverlap(t, target) {
+			return ErrInstallInProgress
+		}
+	}
+	if check != nil {
+		if err := check(len(running)); err != nil {
+			return err
+		}
+	}
+	f, err := tenantfs.OpenFile(LockFilePath(username, target), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	if err != nil {
+		if errors.Is(err, fs.ErrExist) {
+			return ErrInstallInProgress
+		}
+		return fmt.Errorf("Error creating lock file: %w", err)
+	}
+	_, werr := f.WriteString(target)
+	if cerr := f.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		return fmt.Errorf("Error creating lock file: %w", werr)
+	}
+	return nil
+}
+
+func RemoveLockFile(username, target string) {
+	_ = tenantfs.Remove(LockFilePath(username, target))
+}
+
+// ExpireInstallLocks is for startup only: nobody finishes the installs of the previous process, so their locks run out after a short grace instead of blocking those folders for installLockStaleAfter
 func ExpireInstallLocks() int {
-	paths, _ := filepath.Glob(lockBaseDir + "*/krompir.lock")
+	paths, _ := filepath.Glob(lockBaseDir + "*/installs/*.lock")
+	// the one lock per account of older versions
+	old, _ := filepath.Glob(lockBaseDir + "*/krompir.lock")
+	for _, p := range old {
+		_ = os.Remove(p)
+	}
 	expireAt := time.Now().Add(installLockStartupGrace - installLockStaleAfter)
 	expired := 0
 	for _, path := range paths {
@@ -64,30 +179,6 @@ func ExpireInstallLocks() int {
 		}
 	}
 	return expired
-}
-
-// CreateLockFile atomically takes the per-user install lock, returning ErrInstallInProgress if a fresh one is already held
-func CreateLockFile(username string) error {
-	dir := lockBaseDir + username
-	if err := tenantfs.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	path := LockFilePath(username)
-	if fi, err := tenantfs.Stat(path); err == nil && time.Since(fi.ModTime()) > installLockStaleAfter {
-		_ = tenantfs.Remove(path)
-	}
-	f, err := tenantfs.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
-	if err != nil {
-		if errors.Is(err, fs.ErrExist) {
-			return ErrInstallInProgress
-		}
-		return err
-	}
-	return f.Close()
-}
-
-func RemoveLockFile(username string) {
-	_ = tenantfs.Remove(LockFilePath(username))
 }
 
 const backupsHtaccess = "# added by OpenPanel: backups hold database dumps and copies of wp-config.php, never serve them\nRequire all denied\n"

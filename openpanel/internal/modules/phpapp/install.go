@@ -71,17 +71,15 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
-	if lockErr := appkit.CreateLockFile(currentUsername); lockErr != nil {
+	// locked on the target folder, installs into other folders run at the same time and the plan limit counts the sites they will add
+	lockTarget := appkit.InstallTargetByID(ctx, a, domainID, strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", "")))
+	if lockErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); lockErr != nil {
 		emit(map[string]any{"error": lockErr.Error()})
 		return
 	}
-	defer appkit.RemoveLockFile(currentUsername)
-
-	// checked while holding the install lock, so two installs can't both take the last free slot
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		emit(map[string]any{"error": limitErr.Error()})
-		return
-	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	var topDomain string
 	var docrootNull, phpVersionNull sql.NullString

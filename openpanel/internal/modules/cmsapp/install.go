@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"log"
 	"net/http"
 	"net/url"
@@ -181,9 +180,16 @@ type Install struct {
 	DomainID     string
 	Domain       appkit.DomainRow
 	Subdirectory string
+	// LockTarget is the folder the install lock is held on
+	LockTarget string
 }
 
-// StartInstall runs the checks every install stream begins with and takes the per-user install lock, when ok the caller must defer appkit.RemoveLockFile(in.Username)
+// Unlock releases the install lock StartInstall took
+func (in *Install) Unlock() {
+	appkit.RemoveLockFile(in.Username, in.LockTarget)
+}
+
+// StartInstall runs the checks every install stream begins with and takes the install lock of the target folder, when ok the caller must defer in.Unlock()
 func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Install, bool) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -205,26 +211,20 @@ func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Insta
 	in.DomainID = domainID
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		msg := "Error creating lock file: " + err.Error()
-		if errors.Is(err, appkit.ErrInstallInProgress) {
-			msg = err.Error()
-		}
-		emit(map[string]any{"error": msg})
+	// installs into other folders run at the same time, the plan limit counts the sites they will add
+	in.LockTarget = appkit.InstallTargetByID(ctx, a, domainID, strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", "")))
+	if err := appkit.BeginInstall(currentUsername, in.LockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); err != nil {
+		emit(map[string]any{"error": err.Error()})
 		return nil, false
 	}
 	ok := false
 	defer func() {
 		if !ok {
-			appkit.RemoveLockFile(currentUsername)
+			in.Unlock()
 		}
 	}()
-
-	// checked while holding the install lock, so two installs can't both take the last free slot
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		emit(map[string]any{"error": limitErr.Error()})
-		return nil, false
-	}
 
 	dom, found, dbErr := appkit.LookupDomainByID(ctx, a, domainID)
 	if dbErr != nil {

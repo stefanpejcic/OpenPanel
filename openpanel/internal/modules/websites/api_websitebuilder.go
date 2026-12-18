@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"path"
 	"path/filepath"
@@ -138,17 +139,6 @@ func apiWebsiteBuilderInstall(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	// same lock as the other installers, the limit is then checked uncached while holding it
-	if lockErr := appkit.CreateLockFile(currentUsername); lockErr != nil {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": lockErr.Error()})
-		return
-	}
-	defer appkit.RemoveLockFile(currentUsername)
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": limitErr.Error()})
-		return
-	}
-
 	var body struct {
 		DomainID     any    `json:"domain_id"`
 		Subdirectory string `json:"subdirectory"`
@@ -167,6 +157,20 @@ func apiWebsiteBuilderInstall(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "domain_id is required"})
 		return
 	}
+
+	// same lock as the other installers, on the target folder, the limit counts the sites installs still running will add
+	lockTarget := appkit.InstallTargetByID(ctx, a, domainIDStr, subdirectory)
+	if lockErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); lockErr != nil {
+		status := http.StatusBadRequest
+		if errors.Is(lockErr, appkit.ErrInstallInProgress) {
+			status = http.StatusConflict
+		}
+		web.WriteJSON(w, status, map[string]string{"error": lockErr.Error()})
+		return
+	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	var selectedDomain, docroot sql.NullString
 	row := a.DB.QueryRowContext(ctx, "SELECT domain_url, docroot FROM domains WHERE domain_id = ?", domainIDStr)

@@ -130,17 +130,15 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	_ = r.ParseForm()
 	domainID := r.Form.Get("domain_id")
 
-	if wErr := appkit.CreateLockFile(currentUsername); wErr != nil {
+	// locked on the target folder, installs into other folders run at the same time and the limit counts the sites they will add
+	lockTarget := appkit.InstallTargetByID(ctx, a, domainID, strings.ReplaceAll(strings.ToLower(r.Form.Get("subdirectory")), " ", ""))
+	if wErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); wErr != nil {
 		emit(map[string]any{"error": wErr.Error()})
 		return
 	}
-	defer appkit.RemoveLockFile(currentUsername)
-
-	// checked while holding the install lock, so two installs can't both take the last free slot
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		emit(map[string]any{"error": limitErr.Error()})
-		return
-	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	var selectedDomain, docroot, phpVersion string
 	row := a.DB.QueryRowContext(ctx, "SELECT domain_url, docroot, php_version FROM domains WHERE domain_id = ?", domainID)

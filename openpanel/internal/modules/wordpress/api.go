@@ -872,13 +872,10 @@ func apiWordPressScan(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	lockPath := appkit.LockFilePath(currentUsername)
-	if info, statErr := tenantfs.Stat(lockPath); statErr == nil {
-		if time.Since(info.ModTime()) < time.Minute {
-			writeAPIWPJSON(w, http.StatusConflict, map[string]string{"error": "A WordPress installation is currently running"})
-			return
-		}
-		_ = tenantfs.Remove(lockPath)
+	// a site still being installed would be picked up half written
+	if appkit.InstallRunning(currentUsername) {
+		writeAPIWPJSON(w, http.StatusConflict, map[string]string{"error": "A WordPress installation is currently running"})
+		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "initiated scan for WordPress installations", reqip.ClientIP(r))

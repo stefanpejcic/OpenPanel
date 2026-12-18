@@ -5,8 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"os/exec"
 	"strings"
+	"sync"
 	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
@@ -67,6 +69,17 @@ func WaitForServiceRunning(ctx context.Context, userContext, serviceName string)
 	return false
 }
 
+// composeLocks runs one compose up or down per account at a time: several app installs of an account now run at once
+// and podman-compose started twice in the same project at the same moment can trip over the shared network and dependencies
+var composeLocks sync.Map
+
+func lockCompose(userContext string) func() {
+	m, _ := composeLocks.LoadOrStore(userContext, &sync.Mutex{})
+	mu := m.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
+}
+
 // StartStopResult is the outcome of a start/stop/restart operation.
 type StartStopResult struct {
 	Success bool
@@ -88,11 +101,12 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = dir
 		cmd.Env = podmanmanager.PodmanEnv(userContext)
-		if err := cmd.Start(); err != nil {
-			return StartStopResult{Success: false, Message: "Unexpected error. Contact Administrator."}
-		}
 		go func() {
-			_ = cmd.Wait()
+			unlock := lockCompose(userContext)
+			defer unlock()
+			if err := cmd.Run(); err != nil {
+				log.Printf("DOCKER - %s of %s for %s failed: %v", action, containerName, userContext, err)
+			}
 			if action == "activate" {
 				fixSearchEngineOwnership(context.Background(), userContext, containerName)
 				syncVarnish(context.Background(), userContext, containerName)
@@ -108,11 +122,13 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
+	unlock := lockCompose(userContext)
 	err := cmd.Run()
 	if action == "deactivate" && removeStopped(ctx, userContext, containerName) == nil {
 		// compose can't stop a service that's no longer in the file, removing its container is enough
 		err = nil
 	}
+	unlock()
 	if err != nil {
 		if _, ok := err.(*exec.ExitError); ok {
 			if detail := strings.TrimSpace(stderr.String()); detail != "" {

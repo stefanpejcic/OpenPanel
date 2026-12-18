@@ -85,18 +85,16 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	mysqlVersion := webserver.GetEnvFileValue(userContext, "MYSQL_TYPE")
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
+	// locked on the target folder, installs into other folders run at the same time and the plan limit counts the sites they will add
+	lockTarget := appkit.InstallTargetByID(ctx, a, domainID, strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", "")))
+	if lockErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); lockErr != nil {
+		emit(map[string]any{"error": lockErr.Error()})
 		return
 	}
 	// every early return used to leave the lock behind and block scan/clone for minutes
-	defer appkit.RemoveLockFile(currentUsername)
-
-	// checked while holding the install lock, so two installs can't both take the last free slot
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		emit(map[string]any{"error": limitErr.Error()})
-		return
-	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	dom, found, dbErr := appkit.LookupDomainByID(ctx, a, domainID)
 	if dbErr != nil {

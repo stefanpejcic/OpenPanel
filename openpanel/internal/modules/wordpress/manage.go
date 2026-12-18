@@ -2,6 +2,7 @@ package wordpress
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -10,7 +11,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -38,27 +38,32 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	lockPath := appkit.LockFilePath(currentUsername)
-	if info, statErr := tenantfs.Stat(lockPath); statErr == nil && time.Since(info.ModTime()) < 5*time.Minute {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Abort, another WordPress clone process is currently running.")})
-		return
-	}
-	// the lock used to be checked but never taken, so two clones could run at once
-	if lockErr := appkit.CreateLockFile(currentUsername); lockErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", lockErr.Error())})
-		return
-	}
-	defer appkit.RemoveLockFile(currentUsername)
-
 	injectedData, _ := a.InjectData(ctx, userID)
 	planID, _ := injectedData["hosting_plan"].(int)
 	plan, _ := a.QueryPlanDetailsByID(ctx, planID)
 	websitesLimit := web.AtoiDefault(plan.WebsitesLimit, 0)
-	websiteCount, _ := appkit.CountUserWebsites(a, userID)
-	if websitesLimit != 0 && websiteCount >= websitesLimit {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed") + plan.UpgradeMessage()})
+	errLimit := errors.New(web.Tr(a, r, "You have reached the maximum number of sites allowed") + plan.UpgradeMessage())
+
+	// locked on the clone's target folder, clones and installs into other folders run at the same time and count against the limit
+	lockTarget := appkit.InstallTarget(r.FormValue("target_domain"), r.FormValue("subdirectory"))
+	if lockErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		websiteCount, _ := appkit.CountUserWebsites(a, userID)
+		if websitesLimit != 0 && websiteCount+running >= websitesLimit {
+			return errLimit
+		}
+		return nil
+	}); lockErr != nil {
+		switch {
+		case errors.Is(lockErr, appkit.ErrInstallInProgress):
+			web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Abort, another installation or clone is running in that folder.")})
+		case errors.Is(lockErr, errLimit):
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": lockErr.Error()})
+		default:
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": lockErr.Error()})
+		}
 		return
 	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	providedDomain := r.FormValue("source_domain")
 	dstDomain := r.FormValue("target_domain")
@@ -545,13 +550,10 @@ func handleScanWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	lockPath := appkit.LockFilePath(currentUsername)
-	if info, statErr := tenantfs.Stat(lockPath); statErr == nil {
-		if time.Since(info.ModTime()) < time.Minute {
-			_, _ = w.Write([]byte("Scan skipped. WordPress installation is currently running."))
-			return
-		}
-		_ = tenantfs.Remove(lockPath)
+	// a site still being installed would be picked up half written
+	if appkit.InstallRunning(currentUsername) {
+		_, _ = w.Write([]byte("Scan skipped. WordPress installation is currently running."))
+		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "initiated scan for WordPress installations", reqip.ClientIP(r))

@@ -214,6 +214,11 @@ func ScanListed(adminEmail, siteType string) bool {
 
 // WebsitesLimitError is non-nil once the account's plan has no room for another website, 0 or an unreadable plan means unlimited
 func (a *App) WebsitesLimitError(ctx context.Context, userID int) error {
+	return a.WebsitesLimitErrorPending(ctx, userID, 0)
+}
+
+// WebsitesLimitErrorPending is WebsitesLimitError with pending sites that installs still running will add, they aren't in the sites table yet
+func (a *App) WebsitesLimitErrorPending(ctx context.Context, userID, pending int) error {
 	injected, _ := a.InjectData(ctx, userID)
 	planID, _ := injected["hosting_plan"].(int)
 	plan, err := a.QueryPlanDetailsByID(ctx, planID)
@@ -229,7 +234,10 @@ func (a *App) WebsitesLimitError(ctx context.Context, userID int) error {
 	if err := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM sites WHERE "+SitesCountedSQL+" AND domain_id IN (SELECT domain_id FROM domains WHERE user_id = ?)", userID).Scan(&count); err != nil {
 		return nil
 	}
-	if count >= limit {
+	if count+pending >= limit {
+		if pending > 0 {
+			return fmt.Errorf("Website limit reached for your hosting plan (%d of %d, %d more being installed).%s", count, limit, pending, plan.UpgradeMessage())
+		}
 		return fmt.Errorf("Website limit reached for your hosting plan (%d of %d).%s", count, limit, plan.UpgradeMessage())
 	}
 	return nil
