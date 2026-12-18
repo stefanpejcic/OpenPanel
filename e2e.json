@@ -22,20 +22,16 @@
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-18T16:38:54.751Z",
-   "duration_s": 1636,
-   "passed": 701,
-   "failed": 12,
+   "started": "2026-12-18T17:13:30.302Z",
+   "duration_s": 1737,
+   "passed": 780,
+   "failed": 19,
    "flaky": 0,
-   "skipped": 214,
+   "skipped": 128,
    "total": 927,
-   "commit": "49e03d7",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/50339788850",
+   "commit": "5b01351",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/50346056759",
    "failed_tests": [
-    {
-     "file": "auth.setup.ts",
-     "title": "authenticate"
-    },
     {
      "file": "api.spec.ts",
      "title": "returns databases/users/assigned_databases"
@@ -49,6 +45,10 @@
      "title": "elasticsearch"
     },
     {
+     "file": "domains_extras.spec.ts",
+     "title": "download the raw access log"
+    },
+    {
      "file": "domains.spec.ts",
      "title": "editing a cname keeps an external target absolute"
     },
@@ -57,8 +57,16 @@
      "title": "php 8.3"
     },
     {
+     "file": "php.spec.ts",
+     "title": "php 7.4"
+    },
+    {
      "file": "postgresql.spec.ts",
      "title": "import"
+    },
+    {
+     "file": "ssl.spec.ts",
+     "title": "switch back to Lets Encrypt"
     },
     {
      "file": "lib/cms.ts",
@@ -73,12 +81,32 @@
      "title": "nextcloud: maintenance mode on and off"
     },
     {
+     "file": "nodejs.spec.ts",
+     "title": "5. stop, start and restart app"
+    },
+    {
      "file": "lib/cms.ts",
      "title": "ojs: logs tab"
     },
     {
+     "file": "lib/cms.ts",
+     "title": "prestashop: maintenance mode on and off"
+    },
+    {
      "file": "wordpress.spec.ts",
-     "title": "wp-admin - upload media"
+     "title": "wp-admin - install scrollchart plugin"
+    },
+    {
+     "file": "serial/fixpermissions.spec.ts",
+     "title": "fix permissions"
+    },
+    {
+     "file": "serial/mysql_server.spec.ts",
+     "title": "remote access"
+    },
+    {
+     "file": "serial/mysql_server.spec.ts",
+     "title": "bulk remove remote access hosts"
     }
    ]
   }
