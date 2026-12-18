@@ -200,6 +200,12 @@ const SITE_PAGES = [
             "A web panel for Docker hosting: users pick an image, limits and a domain, and OpenPanel sets up the reverse proxy. Every account has its own rootless Podman.",
     },
     {
+        permalink: "/features/cache/",
+        title: "Hosting Panel with Varnish, Redis & OPcache Built In | OpenPanel",
+        description:
+            "Varnish page cache per domain, Redis, Valkey or Memcached per account and OPcache for every PHP version. Configured for you, sized from the plan, measured per site.",
+    },
+    {
         permalink: "/features/email/",
         title: "Email Hosting Control Panel with SPF, DKIM & DMARC Checks | OpenPanel",
         description:
@@ -376,6 +382,7 @@ const PAGE_OG = {
     "/features/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
     "/features/wordpress/": { label: "WordPress hosting", heading: "All your WordPress sites, managed from one screen" },
     "/features/containers/": { label: "Docker containers", heading: "Run any Docker image, right next to your websites" },
+    "/features/cache/": { label: "Caching", heading: "Three cache layers, one switch each" },
     "/features/email/": { label: "Email hosting", heading: "Email that reaches the inbox, not the spam folder" },
     "/features/ai/": { label: "AI", heading: "Web hosting you can manage by asking" },
     "/features/cli/": { label: "OpenCLI", heading: "Every click in the panel, also a command" },

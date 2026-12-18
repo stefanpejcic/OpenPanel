@@ -32,6 +32,7 @@ This is the main OpenPanel website. Technical documentation is at https://openpa
 - [WordPress hosting](https://openpanel.com/features/wordpress/): WP Manager, bulk updates and backups, vulnerability scans, caching, staging.
 - [Security](https://openpanel.com/features/security/): The ten security layers, from the firewall to the activity log.
 - [Docker containers](https://openpanel.com/features/containers/): Run any Docker image next to websites, with its own domain and limits.
+- [Caching](https://openpanel.com/features/cache/): Varnish page cache, Redis, Valkey or Memcached per account, OPcache.
 - [Email hosting](https://openpanel.com/features/email/): Mail server with webmail, spam and virus filtering, DKIM, SPF and DMARC.
 - [Multi-server clustering](https://openpanel.com/features/clustering/): Manage every server from one OpenAdmin, move accounts between servers.
 - [AI](https://openpanel.com/features/ai/): AI Assistant for users, MCP server, per-site AI crawler control.

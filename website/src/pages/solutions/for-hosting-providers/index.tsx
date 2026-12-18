@@ -138,7 +138,7 @@ export default function ForHostingProviders() {
                                 "Each user picks Nginx, Apache or OpenLiteSpeed, puts Varnish in front, and adds Redis, Valkey or Memcached for object caching. Multiple PHP versions per domain, plus Node.js, Python and more.",
                             instead: "a caching or acceleration add-on",
                             outcome: "Fast sites without a premium tier to sell",
-                            link: "/docs/panel/caching/caching/",
+                            link: "/features/cache/",
                             visual: <CacheServices />,
                             visualAlt: "Illustration of Redis and Varnish being turned on for an account and the website responding faster",
                         },

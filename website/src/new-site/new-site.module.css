@@ -809,11 +809,15 @@ html[data-theme="light"] .scStage {
 .scText { fill: var(--np-a1a1a1); font-family: var(--ifm-font-family-monospace); }
 .scText.scInk { fill: var(--np-ededed); }
 .scLed, .scDot, .scPacket { fill: var(--sc-green); stroke: none; }
+/* cache-scene.tsx: requests that go past Varnish to PHP */
+.scPass { fill: var(--np-ededed); stroke: none; }
+.scPageLines { fill: none; stroke: var(--np-000); }
 .scUp { fill: var(--sc-green); stroke: none; opacity: 0.75; }
 .scSlot { fill: none; stroke: var(--sc-green); stroke-dasharray: 5 4; }
 .scLink { fill: none; stroke: var(--sc-line); stroke-dasharray: 4 4; }
 /* drawn with a dash offset, which only works in the drawing's own units */
 .scStage svg path.scRoute { fill: none; stroke: var(--sc-green); stroke-width: 2.5; vector-effect: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.scStage svg path.scRouteAsk { stroke: var(--sc-line); stroke-width: 1.5; }
 .scScreen .scRight { fill: var(--np-000); }
 .scApp[data-live] .scTop { fill: var(--sc-green-top); }
 .scApp[data-live] .scLeft { fill: var(--sc-green-left); }

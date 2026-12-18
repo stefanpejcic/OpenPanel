@@ -12,6 +12,9 @@ import { ContainerFlow } from "./container-flow";
 import { ContainerScene } from "./container-scene";
 import { WpFlow } from "./wp-flow";
 import { EmailFlow } from "./email-flow";
+import { CacheFlow } from "./cache-flow";
+import { CacheScene } from "./cache-scene";
+import { CacheDatabase, CacheObject, CacheOpcache, CacheRules, CacheVarnish } from "./cache-shots";
 import { ContainerDomain, ContainerForm, ContainerIsolation, ContainerLimits, ContainerTable } from "./container-shots";
 import { WpCache, WpClone, WpInstall, WpOverview, WpSecurity, WpUpdates } from "./wp-shots";
 import { EmailAccounts, EmailDeliverability, EmailFilters, EmailLimits, EmailMigrate } from "./email-shots";
@@ -154,7 +157,9 @@ const wordpress: FeaturePageData = {
             points: [
                 "Varnish page cache with a lifetime per domain (Enterprise)",
                 "Redis object cache, the plugin installed and configured for you",
-                "OPcache on or off per site",
+                <React.Fragment key="opcache">
+                    OPcache on or off per site, see <PointLink to="/features/cache/">how the three layers work</PointLink>
+                </React.Fragment>,
             ],
             visual: <WpCache />,
             visualAlt: "Cache tab with the home page response time with and without cache, cache hit tiles, and the Varnish, Redis and OPcache levels",
@@ -523,4 +528,187 @@ const email: FeaturePageData = {
     ),
 };
 
-export const FEATURE_PAGES: FeaturePageData[] = [wordpress, containers, email];
+/* ------------------------------------------------------------------ */
+/* Cache                                                               */
+/* ------------------------------------------------------------------ */
+
+// claims follow docs/panel/caching, docs/panel/applications/wordpress (#cache) and
+// varnish/default.vcl in openpanel-configuration
+const cache: FeaturePageData = {
+    slug: "cache",
+    short: "Caching",
+    lead: "Varnish, OPcache and Redis, Valkey or Memcached in every account, each one a switch.",
+    metaTitle: "Hosting Panel with Varnish, Redis & OPcache Built In | OpenPanel",
+    metaDescription:
+        "Varnish page cache per domain, Redis, Valkey or Memcached per account and OPcache for every PHP version. Configured for you, sized from the plan, measured per site.",
+    heroTitle: (
+        <>
+            Three cache layers.
+            <br className="hidden landing-md:block" /> <Accent>One switch each.</Accent>
+        </>
+    ),
+    heroText: (
+        <>
+            Varnish serves whole pages, OPcache keeps compiled PHP in memory, and Redis, Valkey or Memcached answers repeated database queries. Every account gets its own, already configured, so caching is a switch in the panel instead of a weekend with config files.
+        </>
+    ),
+    heroVisual: <CacheFlow />,
+    heroBadges: ["Varnish page cache per domain", "Redis, Valkey or Memcached per account", "OPcache for every PHP version"],
+    stats: [
+        { value: "60%", label: "Of the RAM limit becomes cache", note: "Varnish, Redis, Valkey and Memcached size themselves" },
+        { value: "6 h", label: "Last good page served if PHP is down", note: "Errors are never cached" },
+        { value: "1 click", label: "Redis for a WordPress site", note: "The plugin installed and configured for you", to: "/features/wordpress/#cache" },
+    ],
+    scene: CacheScene,
+    sections: [
+        {
+            id: "page-cache",
+            title: "Varnish answers before PHP wakes up",
+            text: "Varnish sits between the account's web server and the visitors and keeps ready-made pages in memory. A cached page goes out in milliseconds, without starting PHP or asking the database. Turn it on for the whole account, then per domain.",
+            points: [
+                "A switch per domain on the Varnish page",
+                "Hit ratio, hits, misses and backend requests, live",
+                "Pages from cache for 1 hour by default, 1 minute to 1 day per WordPress site",
+            ],
+            visual: <CacheVarnish />,
+            visualAlt: "Varnish page with the hit ratio, hits and misses, and a cache switch for each domain",
+            docs: { label: "Varnish", to: "/docs/panel/caching/varnish/" },
+            edition: "enterprise",
+        },
+        {
+            id: "rules",
+            title: "Knows what to cache, what to skip and when to let go",
+            text: "The Varnish rules come ready for WordPress and WooCommerce, nothing to write yourself. Carts, checkouts and logged-in users always get a fresh page, everyone else gets the cached one.",
+            points: [
+                "wp-admin, cart, checkout, add-to-cart and logged-in users go straight to PHP",
+                "utm_source, gclid, fbclid and other tracking parameters removed, one page stays one cache entry",
+                "PHP restarting or down: the last good page is served for up to 6 hours, errors are never cached",
+                "Purge one URL or a whole domain with curl, from a cron job or a WordPress plugin",
+            ],
+            visual: <CacheRules />,
+            visualAlt: "List of requests with what Varnish did with each: cached, passed to PHP, or served while PHP restarts, and a purge command",
+            docs: { label: "Purging the Varnish cache", to: "/docs/articles/websites/purge-varnish-cache-from-terminal/" },
+            edition: "enterprise",
+        },
+        {
+            id: "object-cache",
+            title: "Redis, Valkey or Memcached, private to each account",
+            text: "Pages that can't be cached still repeat the same database queries. An object cache keeps their answers in memory, in a container of the account's own, so no other customer can read it or push it out.",
+            points: [
+                "Connect by name: redis, valkey or memcached, reachable only from the account's own containers",
+                "60% of the container's RAM limit is cache, the least recently used keys make room",
+                <React.Fragment key="wp">
+                    For WordPress one switch installs and configures the Redis Object Cache plugin, see <PointLink to="/features/wordpress/#cache">WordPress hosting</PointLink>
+                </React.Fragment>,
+                "Elasticsearch and OpenSearch next to them for search",
+            ],
+            visual: <CacheObject />,
+            visualAlt: "Redis page with the status, the server name and port, memory used of the cache size, and the WordPress plugin connected",
+            docs: { label: "Redis", to: "/docs/panel/caching/Redis/" },
+            edition: "community",
+        },
+        {
+            id: "opcache",
+            title: "OPcache on, for every PHP version",
+            text: "PHP code is compiled once and kept in memory instead of being read and compiled on every request. OPcache is on by default for every PHP version, and can be switched off per WordPress site when you're debugging.",
+            points: [
+                <React.Fragment key="ls">
+                    <PointLink to="/docs/panel/webserver/webserver_type/#litespeed">LiteSpeed</PointLink> comes with LSCache and its crawler on, the LiteSpeed Cache plugin works out of the box
+                </React.Fragment>,
+                "OpenLiteSpeed works with the LiteSpeed Cache plugin too",
+                "Versioned CSS, JavaScript and images get a long browser cache lifetime",
+            ],
+            visual: <CacheOpcache />,
+            visualAlt: "OPcache on for three PHP versions with the memory each one uses, LSCache on the LiteSpeed web server and browser caching for static files",
+            docs: { label: "Caching", to: "/docs/panel/caching/" },
+            edition: "community",
+        },
+        {
+            id: "database",
+            title: "New WordPress sites start with a faster database",
+            text: (
+                <>
+                    Some queries always reach the database. When OpenPanel installs WordPress, it also adds high-performance keys to its tables, with no plugin to install. Lookups stay fast as posts, products and customers add up.
+                </>
+            ),
+            points: [
+                "8 WordPress tables, from options and posts to post meta, users and comments",
+                "Automatic with every new install, nothing to turn on",
+                "Only the indexes change, the content stays the same",
+                <React.Fragment key="tuning">
+                    <PointLink to="/docs/panel/mysql/configuration/#optimize-database">Optimize database</PointLink> suggests MySQL and MariaDB settings from how the server is really used
+                </React.Fragment>,
+            ],
+            visual: <CacheDatabase />,
+            visualAlt: "WordPress installation adding high-performance keys to the options, posts, post meta, users, comments and term meta tables",
+            docs: { label: "Installing WordPress", to: "/docs/panel/applications/wordpress/#install-wordpress" },
+            edition: "community",
+        },
+        {
+            id: "measure",
+            title: "See what the cache saves, per site",
+            text: "The WordPress Cache tab times the home page with and without caching and shows how much each layer answers. Turn on only the ones that help: a small blog can do without Redis, a busy shop can use all three.",
+            points: [
+                "Pages from cache and queries from Redis, per site",
+                "Purge all: the site's pages from Varnish and its keys from Redis",
+                "Hosting providers choose per plan who gets Varnish, Redis, Valkey and Memcached",
+            ],
+            visual: <WpCache />,
+            visualAlt: "WordPress Cache tab with the home page response time with and without cache, and the Varnish, Redis and OPcache switches",
+            docs: { label: "Caching WordPress", to: "/docs/panel/applications/wordpress/#cache" },
+        },
+    ],
+    compareTitle: "Caching other panels leave to you",
+    compareSubtitle: "On most panels a page cache or Redis means a paid add-on, a server-wide service everyone shares, or an evening with config files.",
+    compareRows: [
+        { feature: "Page cache", typical: "Install and configure it yourself", openpanel: "Varnish per account, a switch per domain" },
+        { feature: "Object cache", typical: "Not included, or one instance for everyone", openpanel: "Private Redis, Valkey or Memcached per account" },
+        { feature: "Cache size", typical: "A fixed number in a config file", openpanel: "Follows the plan's RAM limit" },
+        { feature: "Shops and logins", typical: "Write your own exclusion rules", openpanel: "Cart, checkout, wp-admin and logins skipped" },
+        { feature: "When PHP is down", typical: "Visitors see an error", openpanel: "Last good page served for up to 6 hours" },
+        { feature: "Is it faster?", typical: "An outside speed test", openpanel: "Timed with and without cache, per site" },
+    ],
+    faq: [
+        {
+            question: "Which caches are in the free Community Edition?",
+            answer: "Redis, Valkey, Memcached, OPcache, Elasticsearch and OpenSearch are in the free Community Edition. The Varnish page cache is in the Enterprise Edition, €14.95 per server per month with unlimited accounts.",
+        },
+        {
+            question: "Should I use Redis, Valkey or Memcached?",
+            answer: "For WordPress use Redis: the WP Manager installs and configures the Redis Object Cache plugin for you. Valkey is an open-source fork of Redis that works with the same plugins and clients. Memcached only caches database queries. Pick one, running Memcached next to Redis doesn't make a site faster. All three work together with OPcache.",
+        },
+        {
+            question: "Will Varnish break WooCommerce carts or logins?",
+            answer: "No. The admin area, logged-in users, comment authors, the cart, the checkout and add-to-cart requests always go to PHP and are never cached. Everyone else gets the cached page.",
+        },
+        {
+            question: "How do I clear the cache?",
+            answer: "In the WordPress Cache tab, Purge all clears the site's pages from Varnish and its keys from Redis. One URL or a whole domain can be purged with a curl PURGE request from the account, a cron job or a WordPress plugin, and restarting the Varnish container empties its whole cache.",
+            answerNode: (
+                <>
+                    In the WordPress Cache tab, <em>Purge all</em> clears the site&apos;s pages from Varnish and its keys from Redis. One URL or a whole domain can be purged with a curl PURGE request from the account, a cron job or a WordPress plugin, see{" "}
+                    <Link to="/docs/articles/websites/purge-varnish-cache-from-terminal/">purging the Varnish cache</Link>. Restarting the Varnish container empties its whole cache.
+                </>
+            ),
+        },
+        {
+            question: "How big is the cache?",
+            answer: "Varnish, Redis, Valkey and Memcached use 60% of their container's RAM limit for the cache, the rest is for the service itself. With a 1 GB limit that's 614 MB. Raise the limit with Edit limits on the service's page, the service restarts with the new size and an empty cache.",
+        },
+        {
+            question: "Do I need a plugin to speed up the WordPress database?",
+            answer: "Not for a new site. OpenPanel adds high-performance database keys when it installs WordPress. Sites you import or upload keep the keys they came with. A later WordPress database upgrade can add some of the standard keys back, which doesn't break anything.",
+        },
+        {
+            question: "Can I use the LiteSpeed Cache plugin?",
+            answer: "Yes. Switch the account's web server to LiteSpeed or OpenLiteSpeed. LiteSpeed Enterprise comes with LSCache and its crawler turned on, it needs its own licence and starts on a 15-day trial.",
+        },
+    ],
+    related: [
+        { label: "Redis for WordPress", text: "Step by step: turn on the Redis object cache for a WordPress site.", to: "/docs/articles/websites/wordpress-redis-object-cache/" },
+        { label: "Security", text: "Firewall, WAF, malware scanning and the other layers on every server.", to: "/features/security/" },
+    ],
+    ctaTitle: <>Fast sites, without a caching plugin to configure</>,
+};
+
+export const FEATURE_PAGES: FeaturePageData[] = [wordpress, containers, email, cache];

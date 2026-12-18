@@ -55,7 +55,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "websites",
-        pages: [{ label: "WordPress hosting", to: "/features/wordpress/" }],
+        pages: [{ label: "WordPress hosting", to: "/features/wordpress/" }, { label: "Caching", to: "/features/cache/" }],
         title: "Websites & apps",
         lead: "Pick the web server, PHP version and stack per account, then install WordPress or an app in one click.",
         points: [

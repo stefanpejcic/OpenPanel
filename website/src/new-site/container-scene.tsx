@@ -14,21 +14,21 @@ import s from "./new-site.module.css";
 /* projection                                                          */
 /* ------------------------------------------------------------------ */
 
-type P2 = [number, number];
-type P3 = [number, number, number];
+export type P2 = [number, number];
+export type P3 = [number, number, number];
 
-const C = Math.cos(Math.PI / 6);
-const iso = ([x, y, z]: P3): P2 => [(x - y) * C, (x + y) / 2 - z];
-const n1 = (v: number) => Math.round(v * 10) / 10;
-const pts = (a: P3[]) =>
+export const C = Math.cos(Math.PI / 6);
+export const iso = ([x, y, z]: P3): P2 => [(x - y) * C, (x + y) / 2 - z];
+export const n1 = (v: number) => Math.round(v * 10) / 10;
+export const pts = (a: P3[]) =>
     a
         .map(iso)
         .map(([x, y]) => `${n1(x)},${n1(y)}`)
         .join(" ");
-const path = (a: P3[], close = false) => `M${pts(a).split(" ").join("L")}${close ? "Z" : ""}`;
+export const path = (a: P3[], close = false) => `M${pts(a).split(" ").join("L")}${close ? "Z" : ""}`;
 
 // corners of a rectangle, optionally cut
-const rect = (x: number, y: number, w: number, d: number, cut = 0): P2[] =>
+export const rect = (x: number, y: number, w: number, d: number, cut = 0): P2[] =>
     cut
         ? [
               [x + cut, y],
@@ -47,7 +47,7 @@ const rect = (x: number, y: number, w: number, d: number, cut = 0): P2[] =>
               [x, y + d],
           ];
 
-const Prism = ({ base, z, h, className }: { base: P2[]; z: number; h: number; className?: string }) => (
+export const Prism = ({ base, z, h, className }: { base: P2[]; z: number; h: number; className?: string }) => (
     <g className={className}>
         {base.map(([ax, ay], i) => {
             const [bx, by] = base[(i + 1) % base.length];
@@ -72,7 +72,7 @@ const Prism = ({ base, z, h, className }: { base: P2[]; z: number; h: number; cl
 );
 
 // text lying on a wall: "left" is a wall with constant y, "right" one with constant x
-const WallText = ({ at, wall, size = 12, className, children }: { at: P3; wall: "left" | "right"; size?: number; className?: string; children: string }) => {
+export const WallText = ({ at, wall, size = 12, className, children }: { at: P3; wall: "left" | "right"; size?: number; className?: string; children: string }) => {
     const [x, y] = iso(at);
     return (
         <text className={clsx(s.scText, className)} fontSize={size} transform={`matrix(${C} ${wall === "left" ? 0.5 : -0.5} 0 1 ${n1(x)} ${n1(y)})`}>
@@ -226,7 +226,7 @@ const ROUTE_OUT: P3[] = [[75, 440, FLOOR], [75, 340, FLOOR], [75, 300, FLOOR]];
 const ROUTE_IN: P3[] = [[120, 225, TOP], [180, 225, TOP]];
 const ROUTE: P3[] = [[75, 440, FLOOR], [75, 300, FLOOR], [75, 300, TOP], [75, 270, TOP], [120, 225, TOP], [180, 225, TOP]];
 
-const along = (line: P3[], v: number): P2 => {
+export const along = (line: P3[], v: number): P2 => {
     const q = line.map(iso);
     const len = q.slice(1).map((b, i) => Math.hypot(b[0] - q[i][0], b[1] - q[i][1]));
     let d = v * len.reduce((a, b) => a + b, 0);
@@ -368,12 +368,12 @@ const VIEWS: { x: number; y: number; w: number; h: number }[] = [
 
 const STAGE_TOP = 64; // .scStage top, clears the header
 
-const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
-const ease = (a: number, b: number, v: number) => {
+export const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
+export const ease = (a: number, b: number, v: number) => {
     const k = clamp((v - a) / (b - a));
     return k * k * (3 - 2 * k);
 };
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 const mount = (stage: HTMLElement, sections: HTMLElement[]) => {
     const one = <T extends Element = SVGElement>(q: string) => stage.querySelector(q) as T & (SVGElement | HTMLElement);
