@@ -621,8 +621,7 @@ fix_selinux_storage_labels() {
 disable_selinux_container_labels() {
     command -v getenforce &>/dev/null || return 0
     [[ "$(getenforce)" == "Disabled" ]] && return 0
-    mkdir -p /etc/containers/containers.conf.d
-    printf '[containers]\nlabel = false\n' > /etc/containers/containers.conf.d/99-openpanel-selinux.conf
+    install -D -m 644 "${ETC_DIR}docker/containers/containers.conf.d/99-openpanel-selinux.conf" /etc/containers/containers.conf.d/99-openpanel-selinux.conf
 }
 
 podman_setup() {
@@ -631,35 +630,19 @@ podman_setup() {
     install -d -Z /var/lib/containers
     rm -rf ~/.local/share/containers/libpod
 
-    # deterministic short-name resolution for all podman/docker calls
-    mkdir -p /etc/containers/registries.conf.d
-    echo 'unqualified-search-registries = ["docker.io"]' > /etc/containers/registries.conf.d/99-openpanel.conf
-
+    # podman config from the configuration repo: short-name resolution, pasta network (only when pasta exists), storage.conf further down
+    local containers_src="${ETC_DIR}docker/containers"
+    install -D -m 644 "$containers_src/registries.conf.d/99-openpanel.conf" /etc/containers/registries.conf.d/99-openpanel.conf
     if command -v pasta &>/dev/null; then
-        mkdir -p /etc/containers/containers.conf.d
-        # pasta copies the host IP into the rootless netns by default, so containers can't reach this server via its public IP
-        # (SMTP 587 from websites, WP loopback/cron to their own domain) - a private address routes it to the host like slirp4netns
-        printf '[network]\ndefault_rootless_network_cmd = "pasta"\npasta_options = ["-a", "10.0.2.100", "-n", "24", "-g", "10.0.2.2"]\n' > /etc/containers/containers.conf.d/99-openpanel-net.conf
+        install -D -m 644 "$containers_src/containers.conf.d/99-openpanel-net.conf" /etc/containers/containers.conf.d/99-openpanel-net.conf
     fi
 
     mkdir -p /var/lib/containers/storage /run/containers/storage "$SHARED_STORE"
     open_shared_store
 
     find /var/lib/containers/storage /run/containers/storage -mindepth 1 -delete 2>/dev/null || true
-    cat > /etc/containers/storage.conf <<EOF
-[storage]
-driver = "overlay"
-graphroot = "/var/lib/containers/storage"
-runroot = "/run/containers/storage"
-
-[storage.options]
-additionalimagestores = [
-  "$SHARED_STORE"
-]
-
-[storage.options.overlay]
-ignore_chown_errors = "true"
-EOF
+    # its additionalimagestores is $SHARED_STORE
+    install -m 644 "$containers_src/storage.conf" /etc/containers/storage.conf || die 1 "Failed to install /etc/containers/storage.conf."
 
     fix_selinux_storage_labels
     disable_selinux_container_labels
@@ -1113,8 +1096,7 @@ project_quota_notice() {
 }
 
 set_container_cpu_limits() {
-    mkdir -p /etc/systemd/system/user@.service.d
-    echo -e "[Service]\nDelegate=cpu cpuset io memory pids" > /etc/systemd/system/user@.service.d/delegate.conf
+    install -D -m 644 "${ETC_DIR}systemd/user@.service.d/delegate.conf" /etc/systemd/system/user@.service.d/delegate.conf
     run systemctl daemon-reload
 }
 
@@ -1465,10 +1447,10 @@ STEPS=(
     update_package_manager
     sync_el_deps
     install_packages
+    hetzner_fix
+    download_files          # before podman_setup: it installs storage.conf and the containers.conf.d files from the configuration repo
     podman_setup
     pull_sytem_images
-    hetzner_fix
-    download_files
     download_config
     prefetch_shared_images
     setup_opencli
