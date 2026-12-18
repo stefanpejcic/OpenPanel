@@ -147,7 +147,8 @@
                 <tr x-show="(searchQuery === '' || '{{$domain.DomainURL}}'.toLowerCase().includes(searchQuery.toLowerCase())) && matchesFilters({{toJSON $domain.Filter}})" class="user-row hover:bg-gray-50 dark:hover:bg-gray-900/60 [&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-800">
 {{$skip := ""}}{{if hasSuffix $domain.DomainURL ".onion"}}{{$skip = "suspend,unsuspend"}}{{else if eq $domain.SuspendedBy "admin"}}{{$skip = "suspend,unsuspend,php,redirect,unredirect,waf,cloudflare,purge,delete"}}{{else if eq $domain.Status "Suspended"}}{{$skip = "suspend"}}{{else if eq $domain.Status "Not Suspended"}}{{$skip = "unsuspend"}}{{end}}
 {{if not $domain.RedirectURL}}{{$skip = printf "%s,unredirect" $skip}}{{end}}
-{{if hasSuffix $domain.DomainURL ".onion"}}{{$skip = printf "%s,cloudflare,purge" $skip}}{{end}}
+{{if hasSuffix $domain.DomainURL ".onion"}}{{$skip = printf "%s,cloudflare,purge,hsts" $skip}}{{end}}
+{{if eq $domain.SuspendedBy "admin"}}{{$skip = printf "%s,hsts" $skip}}{{end}}
 {{template "bulk_row_checkbox" (dict "T" $root.T "Key" $domain.DomainURL "Label" $domain.DomainURL "Skip" $skip)}}
 
                     <td x-show="columns.domain" class="px-4 py-2.5 whitespace-nowrap font-medium text-gray-900 select-text dark:text-gray-50" data-sort-col="domain" data-sort-value="{{$domain.DomainURL}}">
@@ -247,6 +248,7 @@
                             {{$root.T.Get "Check"}}
                         {{end}}
                         </a>
+                        {{if $domain.HSTS}}<span title="{{$root.T.Get "Browsers are told to always use HTTPS for this domain"}}" class="ml-1 inline-flex items-center rounded-md px-1.5 py-1 text-xs font-medium ring-1 ring-inset bg-blue-50 text-blue-900 ring-blue-600/20 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/20">HSTS</span>{{end}}
                     </td>
                     {{end}}
 
@@ -297,6 +299,20 @@
                     <button role="menuitem" type="submit" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-cloud-line text-base leading-none text-gray-500" aria-hidden="true"></i>{{if $domain.Cloudflare}}{{$root.T.Get "Remove Cloudflare restriction"}}{{else}}{{$root.T.Get "Restrict to Cloudflare"}}{{end}}</button>
                 </form>
             </li>
+            {{if $root.UserAllowed.ssl}}
+            <li>
+                {{if or $domain.HSTS (not $domain.HSTSBlocker)}}
+                <form method="post" action="/domains/hsts"{{if not $domain.HSTS}} data-confirm="{{$root.T.Get "Enable HSTS for"}} {{$domain.DomainURL}}? {{$root.T.Get "Browsers will remember to use only HTTPS for 30 days, so the SSL certificate has to stay valid the whole time."}}"{{end}}>
+                    <input type="hidden" name="csrf_token" value="{{$root.CSRFToken}}"/>
+                    <input type="hidden" name="domain_name" value="{{$domain.DomainURL}}">
+                    <input type="hidden" name="hsts_action" value="{{if $domain.HSTS}}disable{{else}}enable{{end}}">
+                    <button role="menuitem" type="submit" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-lock-line text-base leading-none text-gray-500" aria-hidden="true"></i>{{if $domain.HSTS}}{{$root.T.Get "Disable HSTS"}}{{else}}{{$root.T.Get "Enable HSTS"}}{{end}}</button>
+                </form>
+                {{else}}
+                <span role="menuitem" aria-disabled="true" title="{{$domain.HSTSBlocker}}" class="flex w-full cursor-not-allowed items-center gap-2 rounded px-2 py-1.5 text-gray-400 dark:text-gray-600"><i class="ri-lock-line text-base leading-none" aria-hidden="true"></i>{{$root.T.Get "Enable HSTS"}}</span>
+                {{end}}
+            </li>
+            {{end}}
             {{if or $root.UserAllowed.varnish $root.UserAllowed.php $root.UserAllowed.wordpress}}
             <li>
                 <form method="post" action="/domains/purge-cache">

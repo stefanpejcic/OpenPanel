@@ -24,6 +24,8 @@ type DomainRow struct {
 	DNS            bool
 	IsSubdomain    bool
 	Cloudflare     bool
+	HSTS           bool
+	HSTSBlocker    string // why HSTS can't be enabled yet, empty when it can
 	HTTPS          string
 	SSL            SSLCertInfo
 	Status         string
@@ -61,6 +63,10 @@ func handleDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		row.Cloudflare = status.Cloudflare
 		row.SuspendedBy, row.SuspendReason = status.SuspendedBy, status.SuspendReason
 		row.SSL = readSSLCertInfo(d.DomainURL, row.HTTPS)
+		row.HSTS = status.HSTS
+		if why := hstsBlocker(row.HTTPS, row.SSL, d.DomainURL); why != "" {
+			row.HSTSBlocker = web.Tr(a, r, why)
+		}
 		row.WAF = waf.StatusForDomain(d.DomainURL)
 		row.Filter = rowFilterValues(row)
 		rows = append(rows, row)

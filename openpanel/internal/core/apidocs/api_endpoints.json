@@ -1839,7 +1839,7 @@
       {
         "method": "GET",
         "path": "/api/domains/<domain>/status",
-        "description": "Get SSL/suspend/redirect status for a domain."
+        "description": "Get SSL/suspend/redirect/HSTS status for a domain."
       },
       {
         "method": "POST",
@@ -2057,6 +2057,31 @@
           "key_type": "RSA 2048",
           "key_match": true,
           "covers": true
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/domains/<domain>/hsts",
+        "description": "Send the Strict-Transport-Security header for the domain (enabled true), or stop sending it (enabled false). Enabling needs a valid SSL certificate on the domain, otherwise it returns 409 with the reason.",
+        "body": {
+          "enabled": true
+        },
+        "body_schema": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "true turns HSTS on, false turns it off."
+            }
+          },
+          "required": [
+            "enabled"
+          ]
+        },
+        "response": {
+          "domain": "example.com",
+          "hsts": true,
+          "message": "HSTS enabled for example.com."
         }
       }
     ]

@@ -76,6 +76,7 @@ type SSLStatus struct {
 	SuspendedBy    string // "admin" locks the domain for the user
 	SuspendReason  string
 	Cloudflare     bool // conf imports the cloudflare-only snippet
+	HSTS           bool // conf sends Strict-Transport-Security
 }
 
 // IsSuspended reports whether a domain is suspended, for pages outside this module that list domains
@@ -122,6 +123,9 @@ func computeRewriteCondEnabled(domainURL string) SSLStatus {
 		}
 		if cloudflareOnlyRE.MatchString(line) {
 			status.Cloudflare = true
+		}
+		if strings.Contains(strings.ToLower(line), "strict-transport-security") {
+			status.HSTS = true
 		}
 		if strings.Contains(line, "on_demand") {
 			onDemandFound = true

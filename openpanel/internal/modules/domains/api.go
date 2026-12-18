@@ -33,6 +33,7 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.AddGated("POST /api/domains/{domain}/dns/restart", "dns")
 	apiregistry.AddGated("POST /api/domains/{domain}/purge-cache", "domains")
 	apiregistry.AddGated("POST /api/domains/{domain}/cloudflare", "domains")
+	apiregistry.AddGated("POST /api/domains/{domain}/hsts", "ssl")
 	apiregistry.AddGated("POST /api/domains/{domain}/ssl/check", "ssl")
 	mux.Handle("POST /api/domains/{rest...}", apiDomainsGate(a, true, apiDomainsPostDispatch))
 
@@ -146,7 +147,7 @@ func domainsAPIFeature(rest string) string {
 	for _, f := range []struct{ suffix, feature string }{
 		{"/dns/records", "dns"}, {"/dns/restart", "dns"}, {"/dns/export", "dns"}, {"/dns", "dns"},
 		{"/unsuspend", "domain_suspend"}, {"/suspend", "domain_suspend"},
-		{"/ssl/check", "ssl"}, {"/ssl", "ssl"}, {"/tlsa-hash", "ssl"},
+		{"/ssl/check", "ssl"}, {"/ssl", "ssl"}, {"/tlsa-hash", "ssl"}, {"/hsts", "ssl"},
 		{"/docroot", "docroot"}, {"/redirect", "redirects"}, {"/vhost", "edit_vhost"},
 		{"/logs", "domain_logs"}, {"/capitalize", "capitalize_domains"},
 	} {
@@ -189,6 +190,9 @@ func apiDomainsPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	case strings.HasSuffix(rest, "/ssl"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/ssl"))
 		apiDomainsConfigureSSL(a, w, r)
+	case strings.HasSuffix(rest, "/hsts"):
+		r.SetPathValue("domain", strings.TrimSuffix(rest, "/hsts"))
+		apiDomainsHSTS(a, w, r)
 	case strings.HasSuffix(rest, "/cloudflare"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/cloudflare"))
 		apiDomainsCloudflare(a, w, r)
@@ -429,7 +433,7 @@ func apiDomainsStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIDomainsJSON(w, http.StatusOK, map[string]any{
 		"domain": domain, "ssl": status.HTTPS, "status": status.Suspended,
 		"suspend_comment": status.SuspendComment, "suspended_by": status.SuspendedBy, "suspend_reason": status.SuspendReason,
-		"redirect_url": getRedirectURL(domain),
+		"redirect_url": getRedirectURL(domain), "hsts": status.HSTS,
 	})
 }
 
