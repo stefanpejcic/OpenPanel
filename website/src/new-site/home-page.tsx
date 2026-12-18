@@ -493,37 +493,43 @@ const TERMS: [string, React.ReactNode, string, [string, string][]?][] = [
     ]],
 ];
 
-const OnYourTerms = () => (
-    <section className="pt-48 pb-16">
-        <Container>
-            <Reveal className="flex items-end justify-between gap-6">
-                <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>Hosting on your terms</h2>
-                <PrimaryBtn to="/demo" className="!text-[13.5px] !px-4 shrink-0 mb-3">Live Demo</PrimaryBtn>
-            </Reveal>
-            <Reveal className="mt-11 grid grid-cols-1 landing-md:grid-cols-3 gap-3">
-                {TERMS.map(([title, art, text, links]) => (
-                    <div key={title} className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 flex flex-col min-h-[460px]">
-                        <h3 className="m-0 font-normal text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">{title}</h3>
-                        <div className="flex-1 flex items-center justify-center py-10">{art}</div>
-                        {text.split("\n\n").map((t, i) => (
-                            <p key={i} className={clsx("mb-0 text-[13px] leading-[22px] text-[color:var(--np-a1a1a1)] max-w-[320px]", i ? "mt-3" : "mt-0")}>
-                                {t}
-                            </p>
-                        ))}
-                        {links && (
-                            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
-                                {links.map(([l, to]) => (
-                                    <Link key={to} to={to} className="font-medium !text-[color:var(--np-ededed)] hover:underline">
-                                        {l} &rarr;
-                                    </Link>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+// the art of each term on a panel the size of the mocks above, its links under it (links can't go in the accordion buttons)
+const TermVisual = ({ art, links }: { art: React.ReactNode; links?: [string, string][] }) => (
+    <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 min-h-[420px] landing-sm:min-h-[480px] flex flex-col">
+        <div className="flex-1 flex items-center justify-center py-8 [&>*]:scale-[1.15] landing-sm:[&>*]:scale-[1.3]">{art}</div>
+        {links && (
+            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+                {links.map(([l, to]) => (
+                    <Link key={to} to={to} className="font-medium !text-[color:var(--np-ededed)] hover:underline">
+                        {l} &rarr;
+                    </Link>
                 ))}
-            </Reveal>
-        </Container>
-    </section>
+            </div>
+        )}
+    </div>
+);
+
+const OnYourTerms = () => (
+    <FeatureAccordion
+        reverse
+        title="Hosting on your terms"
+        text="Your server, your brand and a price that doesn't grow with the number of accounts."
+        items={TERMS.map(([title, art, text, links]) => ({
+            title,
+            text: text.split("\n\n").map((t, i) => (
+                <span key={i} className={clsx("block", i && "mt-3")}>
+                    {t}
+                </span>
+            )),
+            visual: <TermVisual art={art} links={links} />,
+        }))}
+        actions={
+            <>
+                <PrimaryBtn to="/pricing">See pricing</PrimaryBtn>
+                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+            </>
+        }
+    />
 );
 
 /* ================================================================== */

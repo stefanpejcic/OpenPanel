@@ -1,29 +1,140 @@
 import React from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
-import { Container, INSTALL_CMD, Reveal } from "./ui";
+import { FaqSchema } from "@site/src/refine-theme/faq-schema";
+import { Container, Reveal } from "./ui";
 import s from "./new-site.module.css";
 
-// "installed is not done": what is finished once the server runs, then the questions every hosting server
+// "live is not production-ready": what is finished once the server runs, then the questions every hosting server
 // faces after that; each one links to what OpenPanel does about it
-const DONE: React.ReactNode[] = [
-    <>
-        Installed with <span className="landing-sm:hidden">one command</span><code className="hidden landing-sm:inline !text-[12px] !px-1.5 !py-0.5 !rounded !border !border-solid !border-[#333] !bg-[#1a1a1a] !text-[#d4d4d4]">{INSTALL_CMD}</code>
-    </>,
-    "Accounts, domains and SSL",
-    "Websites live",
+type Tip = { q: string; name: string; a: string; to: string };
+
+const DONE: Tip[] = [
+    {
+        q: "Web server running",
+        name: "A web server per account",
+        a: "Caddy takes every request and handles SSL, and each account runs its own web server behind it: Nginx, Apache or OpenLiteSpeed.",
+        to: "/docs/panel/webserver/webserver_type/",
+    },
+    {
+        q: "User account created",
+        name: "Hosting accounts",
+        a: "Each user gets their own rootless Podman, with no SSH or password access to the server. Their websites, databases and services are managed only through the panel.",
+        to: "/docs/admin/accounts/users/",
+    },
+    {
+        q: "Domain added and SSL set up",
+        name: "Domains and SSL",
+        a: "Caddy issues and renews a free SSL certificate for every domain automatically, or users add their own custom certificate.",
+        to: "/docs/panel/domains/ssl/",
+    },
+    {
+        q: "WordPress installed",
+        name: "WordPress Manager",
+        a: "Install WordPress in one click with the Auto Installer, then manage every site in WP Manager: updates, backups, one-click wp-admin login and caching.",
+        to: "/features/wordpress/",
+    },
 ];
 
-const AFTER: { q: string; to: string }[] = [
-    { q: "A PHP fix out today, patched by tomorrow?", to: "/docs/admin/settings/updates/" },
-    { q: "Panel and PHP updates with zero downtime?", to: "/docs/changelog/2.0.39/#updates-without-downtime" },
-    { q: "Malware uploaded, caught within seconds?", to: "/docs/opencli/malware-realtime/" },
-    { q: "An exploit the scanners have no signature for yet?", to: "/docs/panel/php/snuffleupagus/" },
-    { q: "A hole in WordPress, a theme or a plugin, blocked until it's patched?", to: "/security/ruleset/" },
-    { q: "Vulnerable plugins and themes, reported from more than one source?", to: "/features/wordpress/" },
-    { q: "Backups that run, and tell you when one fails?", to: "/docs/admin/backups/" },
-    { q: "A problem on the server, flagged before customers notice?", to: "/docs/admin/settings/notifications/" },
+// in the order trouble reaches a server: the network, requests, PHP, files, then keeping it patched, watching it and getting it back.
+// The answers are in the page from the start (shown on hover or focus) and in the FAQPage data, so search engines and AI answers read them
+const AFTER: Tip[] = [
+    {
+        q: "Brute force and port scans, stopped at the firewall?",
+        name: "Sentinel Firewall",
+        a: "Sentinel Firewall, a fork of CSF, comes with OpenPanel. It blocks repeated failed logins and port scans, and you get an alert if it is ever turned off.",
+        to: "/docs/admin/security/firewall/",
+    },
+    {
+        q: "IPs that attack other servers, banned before they reach yours?",
+        name: "CrowdSec",
+        a: "CrowdSec bans IPs that attack your server, and IPs already known for attacking other servers, before they get the chance.",
+        to: "/docs/admin/security/crowdsec/",
+    },
+    {
+        q: "A hole in WordPress, a theme or a plugin, blocked until it's patched?",
+        name: "WAF ruleset",
+        a: "The OpenPanel WAF ruleset blocks requests that exploit known vulnerabilities in WordPress core, themes and plugins, so a site is protected before its owner installs the fix.",
+        to: "/security/ruleset/",
+    },
+    {
+        q: "An exploit the scanners have no signature for yet?",
+        name: "Snuffleupagus",
+        a: "Snuffleupagus hardens PHP itself and blocks what exploits rely on, so a new attack is stopped even before scanners have a signature for it.",
+        to: "/docs/panel/php/snuffleupagus/",
+    },
+    {
+        q: "Malware uploaded, caught within seconds?",
+        name: "Real-time malware scanning",
+        a: "Files are scanned seconds after they are uploaded or changed, however they got there, instead of waiting for the next scheduled scan.",
+        to: "/docs/opencli/malware-realtime/",
+    },
+    {
+        q: "Vulnerable plugins and themes, reported from more than one source?",
+        name: "WordPress vulnerability scan",
+        a: "WordPress core, plugins and themes are checked against vulnerability databases every two days, and the site owner gets an email about anything new.",
+        to: "/features/wordpress/",
+    },
+    {
+        q: "One busy site slowing down every other account?",
+        name: "Isolation per service",
+        a: "Every account runs each service in its own container, with its own CPU and memory limits, so one busy site can't slow the server down.",
+        to: "/features/containers/",
+    },
+    {
+        q: "A PHP fix out today, patched by tomorrow?",
+        name: "Nightly PHP images",
+        a: "PHP images for every version from 5.6 to 8.6 are rebuilt and scanned every night with the latest patch release, so a PHP fix reaches your server within a day.",
+        to: "/docs/admin/settings/updates/",
+    },
+    {
+        q: "Panel and PHP updates with zero downtime?",
+        name: "Updates without downtime",
+        a: "The new PHP version starts next to the old one and takes over once it is ready, and the panels update without logging anyone out.",
+        to: "/docs/changelog/2.0.39/#updates-without-downtime",
+    },
+    {
+        q: "Websites getting slower, tracked with Google PageSpeed?",
+        name: "PageSpeed checks",
+        a: "Every website gets its Google PageSpeed score for desktop and mobile checked on a schedule, so you see when a site starts to slow down.",
+        to: "/docs/admin/websites/#check-pagespeed",
+    },
+    {
+        q: "A problem on the server, flagged before customers notice?",
+        name: "Notifications",
+        a: "Services are checked every 5 minutes and resource usage is watched. When something is wrong, you get an email or a message in Slack, Discord or any other webhook.",
+        to: "/docs/admin/settings/notifications/",
+    },
+    {
+        q: "Backups that run, and tell you when one fails?",
+        name: "Backups",
+        a: "Scheduled, encrypted backups to S3, SFTP, WebDAV or other remote storage, run by each user or centrally by you, with a notification by email, Slack and more after every run.",
+        to: "/docs/panel/backups/#notifications",
+    },
 ];
+
+// the hover card of the compare table on /pricing/ (FeatureTooltip), but always in the page instead of a portal
+const TipItem = ({ it, icon, textClass }: { it: Tip; icon: React.ReactNode; textClass: string }) => (
+    <li className="group relative">
+        <span tabIndex={0} className={clsx("flex items-start gap-4 py-2 text-[15px] cursor-help outline-none focus-visible:ring-2 focus-visible:ring-[#7a1f24] rounded-sm", textClass)}>
+            {icon}
+            <span className="underline decoration-dotted decoration-[#555] underline-offset-4 group-hover:decoration-current">{it.q}</span>
+        </span>
+        <div
+            role="tooltip"
+            className="absolute left-0 top-full z-30 pt-2 w-[320px] max-w-[calc(100vw-48px)] invisible opacity-0 translate-y-1 transition duration-150 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0"
+        >
+            <div className="relative flex flex-col p-4 rounded-xl border border-solid border-gray-200 dark:border-gray-700 bg-gray-0 dark:bg-gray-800 shadow-lg text-sm">
+                <span className="absolute left-[18px] -top-[7px] w-3 h-3 rotate-45 border-0 border-l border-t border-solid border-gray-200 dark:border-gray-700 bg-gray-0 dark:bg-gray-800" />
+                <span className="text-xs font-semibold uppercase tracking-wide text-refine-blue dark:text-refine-cyan-alt">{it.name}</span>
+                <p className="mt-1 mb-0 text-gray-700 dark:text-gray-300">{it.a}</p>
+                <Link to={it.to} className="inline-block mt-2 font-semibold !text-refine-blue dark:!text-refine-cyan-alt">
+                    Read the docs →
+                </Link>
+            </div>
+        </div>
+    </li>
+);
 
 const Check = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3ecf72" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -33,48 +144,64 @@ const Check = () => (
 
 export const AfterInstall = () => (
     <section className="pt-40 pb-16">
+        <FaqSchema faq={AFTER.map((it) => ({ question: it.q, answer: it.a }))} />
         <Container>
             <Reveal className="text-center">
                 <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px]")}>
-                    Installed is{" "}
+                    Live is not{" "}
                     <span className="inline-block rounded-[18px] px-3 landing-sm:px-4 pb-1 text-white bg-gradient-to-b from-[#e5484d] to-[#c4252c] shadow-[0_6px_24px_rgba(229,72,77,0.35)]">
-                        not done
+                        production-ready
                     </span>
                 </h2>
                 <p className="mt-6 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
-                    Installing is the easy part. Hosting starts when the installer finishes.
+                    Getting websites online is the easy part. Keeping them fast, patched and safe for years is the real work.
                 </p>
             </Reveal>
-            <Reveal className="mt-14 mx-auto max-w-[620px]">
-                <div className="rounded-2xl border border-solid border-[#262626] overflow-hidden text-left">
-                    <ul className="m-0 list-none bg-[#0a0a0a] px-8 pt-6 pb-8 flex flex-col gap-4">
-                        {DONE.map((d, i) => (
-                            <li key={i} className="flex items-center gap-4 text-[15px] text-[#a1a1a1]">
-                                <Check />
-                                <span>{d}</span>
-                            </li>
+            <Reveal className="mt-14 mx-auto max-w-[1180px]">
+                <div className="rounded-2xl border border-solid border-[#262626] text-left">
+                    <ul className="m-0 list-none rounded-t-2xl bg-[#0a0a0a] px-8 pt-6 pb-8 grid grid-cols-1 landing-md:grid-cols-2 landing-md:grid-rows-2 landing-md:grid-flow-col gap-x-10 gap-y-0">
+                        {DONE.map((it) => (
+                            <TipItem
+                                key={it.q}
+                                it={it}
+                                textClass="text-[#a1a1a1]"
+                                icon={
+                                    <span className="w-4 shrink-0 flex justify-center pt-[3px]">
+                                        <Check />
+                                    </span>
+                                }
+                            />
                         ))}
                     </ul>
                     <div className="relative h-0 border-0 border-t border-dashed border-[#3a3a3a]">
-                        <span className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-solid border-[#7a1f24] bg-[#1c0c0d] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#ff6369]">
-                            Hosting starts here
+                        <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2">
+                            <span
+                                className="block whitespace-nowrap rounded-full border border-solid border-[#7a1f24] bg-[#1c0c0d] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#ff6369]"
+                            >
+                                Production starts here
+                            </span>
                         </span>
                     </div>
-                    <ul className="m-0 list-none bg-[#140a0b] px-8 pt-8 pb-6 flex flex-col gap-1">
-                        {AFTER.map((it) => (
-                            <li key={it.q}>
-                                <Link to={it.to} className="group flex items-center gap-4 py-2 text-[15px] font-medium !text-[#ededed] hover:!text-white hover:!no-underline">
-                                    <span className="w-4 text-center font-bold text-[#ff6369]">?</span>
-                                    <span className="group-hover:underline underline-offset-4 decoration-[#7a1f24]">{it.q}</span>
-                                </Link>
-                            </li>
+                    <div className="rounded-b-2xl bg-[#140a0b] px-8 pt-8 pb-6 grid grid-cols-1 landing-md:grid-cols-2 gap-x-10">
+                        {[AFTER.slice(0, 6), AFTER.slice(6)].map((col, c) => (
+                            <ul key={c} className="m-0 p-0 list-none flex flex-col gap-1">
+                                {col.map((it) => (
+                                    <TipItem key={it.q} it={it} textClass="font-medium text-[#ededed]" icon={<span className="w-4 shrink-0 text-center font-bold text-[#ff6369]">?</span>} />
+                                ))}
+                            </ul>
                         ))}
-                    </ul>
+                    </div>
                 </div>
                 <style>{`@font-face{font-family:"OP Caveat";src:url("/fonts/caveat-subset.woff2") format("woff2");font-weight:500;font-display:swap}`}</style>
                 <div className="mt-2 flex justify-center landing-sm:justify-end landing-sm:pr-[14%] items-end gap-1 text-[color:var(--np-6b6b6b)]">
-                    <span className="mb-1 text-[26px] -rotate-3 whitespace-nowrap" style={{ fontFamily: '"OP Caveat", cursive', fontWeight: 500 }}>
-                        that's what OpenPanel is for
+                    <span
+                        className="mb-1 text-[22px] landing-sm:text-[26px] leading-[26px] text-center landing-sm:text-left -rotate-3 landing-sm:whitespace-nowrap"
+                        style={{
+                            fontFamily: '"OP Caveat", cursive',
+                            fontWeight: 500,
+                        }}
+                    >
+                        all of it included, no add-ons to buy
                     </span>
                     <svg width="56" height="72" viewBox="0 0 56 72" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden>
                         <path d="M4 62 C 28 62, 44 46, 42 6" />
