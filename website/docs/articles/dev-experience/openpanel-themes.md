@@ -29,7 +29,7 @@ The active theme is set with `template=` in `/etc/openpanel/openpanel/conf/openp
 opencli config update template modern
 ```
 
-OpenPanel restarts on its own and loads the theme. To go back to the templates built into OpenPanel, set it to an empty value:
+OpenPanel reloads on its own and loads the theme. To go back to the templates built into OpenPanel, set it to an empty value:
 
 ```bash
 opencli config update template ""
@@ -45,7 +45,7 @@ Go to **OpenAdmin > Settings > OpenPanel > Theme & layout > Theme**. The cards s
 - **Installed themes**: every folder in `/etc/openpanel/openpanel/templates/` with a `readme.txt`, with its `screenshot.png` and details from `readme.txt`.
 - **Available themes**: themes from the official list that aren't installed yet, with an **Install** button.
 
-Select a theme, click **Save**, and restart OpenPanel when OpenAdmin asks you to. See [OpenPanel settings](/docs/admin/settings/openpanel#display).
+Select a theme, and click **Save**, OpenPanel loads it within a few seconds. See [OpenPanel settings](/docs/admin/settings/openpanel#display).
 
 ## Let users pick their own theme
 

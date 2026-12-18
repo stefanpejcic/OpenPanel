@@ -5,6 +5,9 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"slices"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -14,11 +17,15 @@ const initChildEnv = "OPENPANEL_INIT_CHILD"
 
 // vars so tests can change them
 var (
-	// handoverStatusFile is "<ready|waiting|starting|failed> <number of switches> [reason]", opencli update reads it
+	// handoverStatusFile plus our start time is "<ready|waiting|starting|failed> <number of switches> [reason]", opencli and OpenAdmin read it before they send SIGHUP
+	// /run survives a container restart, with the start time in the name nobody takes the status from before it for ours
 	handoverStatusFile = "/run/openpanel.handover"
 	// opencli keeps the previous binary here until the new one serves
 	oldBinarySuffix   = ".old"
 	panelStartTimeout = 90 * time.Second
+	// every old panel still finishing its work takes memory, past this many the next switch waits for one to leave and then stops the oldest
+	maxDraining   = 5
+	drainPatience = 35 * time.Second
 )
 
 // shouldRunAsInit is true when we're pid 1 in the container, where nobody else reaps the orphans opencli and podman-compose leave behind
@@ -34,6 +41,10 @@ type panelInit struct {
 	switches int
 	waiting  bool
 	ready    chan readyResult
+	// asked for another start, settings can change again while a panel is already starting
+	wanted   bool
+	since    time.Time
+	draining []int
 }
 
 type readyResult struct {
@@ -47,7 +58,12 @@ func runAsInit() int {
 	if err != nil {
 		exe = os.Args[0]
 	}
-	_ = os.Remove(handoverStatusFile)
+	if old, _ := filepath.Glob(handoverStatusFile + ".*"); len(old) > 0 {
+		for _, f := range old {
+			_ = os.Remove(f)
+		}
+	}
+	handoverStatusFile += "." + startTime()
 	lfd, err := listenFD(envOrDefault("LISTEN_ADDR", defaultListenAddr))
 	if err != nil {
 		fatalLogger.Printf("BOOTSTRAP - server error: %v", err)
@@ -62,6 +78,8 @@ func runAsInit() int {
 		return 1
 	}
 	serving := false
+	retry := time.NewTicker(time.Second)
+	defer retry.Stop()
 
 	for {
 		select {
@@ -77,24 +95,27 @@ func runAsInit() int {
 				p.current, p.next = p.next, 0
 				p.switches++
 				_ = syscall.Kill(old, sigRetire)
+				p.draining = append(p.draining, old)
 				_ = os.Remove(p.exe + oldBinarySuffix)
 				p.status("ready", "")
 			case r.pid == p.next:
 				_ = syscall.Kill(r.pid, syscall.SIGKILL)
 				p.failed("the new version didn't start")
 			}
+			p.ask(serving)
+		case <-retry.C:
+			p.ask(serving)
 		case sig := <-sigs:
 			switch sig {
 			case syscall.SIGCHLD:
-				if code, done := reapChildren(p.current); done {
+				if code, done := reapChildren(p.current, p.left); done {
 					return code
 				}
 			case syscall.SIGHUP:
-				if serving && !p.waiting && p.next == 0 {
-					p.waiting = true
-					p.status("waiting", "")
-					_ = syscall.Kill(p.current, sigAskSwitch)
+				if !p.wanted {
+					p.wanted, p.since = true, time.Now()
 				}
+				p.ask(serving)
 			case sigAskSwitch:
 				if !p.waiting {
 					continue
@@ -113,6 +134,42 @@ func runAsInit() int {
 			}
 		}
 	}
+}
+
+// ask has the panel say when it can be replaced, one switch at a time
+func (p *panelInit) ask(serving bool) {
+	// one that's only waiting hasn't read the settings yet, so it covers this request too
+	if p.waiting {
+		p.wanted = false
+	}
+	if !p.wanted || !serving || p.next != 0 {
+		return
+	}
+	if len(p.draining) >= maxDraining {
+		if time.Since(p.since) < drainPatience {
+			return
+		}
+		_ = syscall.Kill(p.draining[0], syscall.SIGTERM)
+		p.draining = p.draining[1:]
+	}
+	p.wanted, p.waiting = false, true
+	p.status("waiting", "")
+	_ = syscall.Kill(p.current, sigAskSwitch)
+}
+
+// left drops an old panel that finished
+func (p *panelInit) left(pid int) {
+	p.draining = slices.DeleteFunc(p.draining, func(d int) bool { return d == pid })
+}
+
+// startTime is field 22 of /proc/self/stat, the kernel's start time of this process
+func startTime() string {
+	b, _ := os.ReadFile("/proc/self/stat")
+	_, rest, _ := strings.Cut(string(b), ") ")
+	if f := strings.Fields(rest); len(f) > 19 {
+		return f[19]
+	}
+	return "0"
 }
 
 // listenFD opens the port as a plain fd that only the panels we start get
@@ -184,7 +241,7 @@ func (p *panelInit) status(state, reason string) {
 }
 
 // reapChildren waits on everything that has exited and reports the panel's exit code once it's among them
-func reapChildren(child int) (int, bool) {
+func reapChildren(child int, left func(pid int)) (int, bool) {
 	for {
 		var ws syscall.WaitStatus
 		pid, err := syscall.Wait4(-1, &ws, syscall.WNOHANG, nil)
@@ -195,6 +252,7 @@ func reapChildren(child int) (int, bool) {
 			return 0, false
 		}
 		if pid != child {
+			left(pid)
 			continue
 		}
 		if ws.Signaled() {

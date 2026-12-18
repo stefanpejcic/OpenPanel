@@ -20,6 +20,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
@@ -323,7 +324,7 @@ func startPageSpeedJob(websiteParam, filePath string) {
 	if _, busy := pageSpeedRunning.LoadOrStore(websiteParam, struct{}{}); busy {
 		return
 	}
-	go func() {
+	handover.Go(func() {
 		defer pageSpeedRunning.Delete(websiteParam)
 		ctx, cancel := context.WithTimeout(context.Background(), pageSpeedRunTimeout)
 		defer cancel()
@@ -337,7 +338,7 @@ func startPageSpeedJob(websiteParam, filePath string) {
 		}
 		// always an error status, a 200 with a message keeps the site page polling every 15s
 		pageSpeedFailures.set(websiteParam, pageSpeedFailure{status: http.StatusInternalServerError, message: message})
-	}()
+	})
 }
 
 const pageSpeedFailureTTL = time.Hour

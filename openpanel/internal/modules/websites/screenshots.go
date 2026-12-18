@@ -22,6 +22,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"golang.org/x/net/idna"
 )
@@ -151,13 +152,13 @@ func screenshotServerIP(ctx context.Context, a *appctx.App, domain string) strin
 
 // TriggerScreenshotGeneration kicks off screenshot generation for a freshly installed site in the background and returns immediately - every CMS/app install.go calls this right after its own "INSERT INTO sites" succeeds, so the screenshot is already cached by the time the install-complete redirect lands the user on /website. Uses a detached context (screenshotFetchTimeout cap) instead of the request's own, since the install's HTTP response has already been sent by the time that would get cancelled - a slow/unreachable API just falls back to the page's own on-demand fetch.
 func TriggerScreenshotGeneration(a *appctx.App, domain string) {
-	go func() {
+	handover.Go(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), screenshotFetchTimeout)
 		defer cancel()
 		if err := fetchAndCacheScreenshot(ctx, a, domain); err != nil {
 			log.Printf("WEBSITES - background screenshot generation for %s failed: %v", domain, err)
 		}
-	}()
+	})
 }
 
 // handleScreenshot: GET serves the cached screenshot (generating it first on a cache miss), POST always regenerates it - the screenshot partial's refresh button POSTs then re-fetches the GET URL with a cache-busting query string.

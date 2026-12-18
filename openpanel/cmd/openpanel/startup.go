@@ -43,11 +43,11 @@ func configureLogging(a *appctx.App) {
 // runStartupTasks runs one-time setup before the HTTP listener starts accepting connections
 func runStartupTasks(successor bool) {
 	ensureLogDirectories()
-	emptyRestartFlag()
-	// the previous panel is still finishing its installs, and the container didn't restart so the startup script already ran
+	// the previous panel is still finishing its installs, the startup script already ran, and what the restart flag is about (a new port or image) still needs a container restart
 	if successor {
 		return
 	}
+	emptyRestartFlag()
 	if n := appkit.ExpireInstallLocks(); n > 0 {
 		log.Printf("BOOTSTRAP - %d app install(s) were interrupted by the restart, their locks run out in 2 minutes", n)
 	}

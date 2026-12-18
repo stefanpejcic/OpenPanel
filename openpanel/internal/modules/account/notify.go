@@ -15,6 +15,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mcptokens"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/sysinfo"
@@ -264,7 +265,7 @@ func checkIfUserShouldBeNotified(a *appctx.App, ctx context.Context, userID int,
 	email, _ := data["current_email"].(string)
 
 	fire := func() {
-		go notifyUserOfChange(a, username, message, email)
+		handover.Go(func() { notifyUserOfChange(a, username, message, email) })
 	}
 
 	if key == "notify_always" {

@@ -23,7 +23,7 @@ Each logo is either uploaded or set as a URL. When no logo is set, the field off
 
 ## Theme & layout {#display}
 
-- **Theme:** The look of the OpenPanel user panel. **Default** uses the templates built into OpenPanel. Below it are the installed themes (folders in `/etc/openpanel/openpanel/templates/`, shown with their screenshot, version, author and license from the theme's `readme.txt`) and the themes from the official list that aren't installed yet, each with an **Install** button. The chosen theme is saved as `template=` and applies after OpenPanel restarts. To build your own theme or submit one to the list, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
+- **Theme:** The look of the OpenPanel user panel. **Default** uses the templates built into OpenPanel. Below it are the installed themes (folders in `/etc/openpanel/openpanel/templates/`, shown with their screenshot, version, author and license from the theme's `readme.txt`) and the themes from the official list that aren't installed yet, each with an **Install** button. The chosen theme is saved as `template=` and applies within a few seconds. To build your own theme or submit one to the list, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
   - **Update to x.y.z** shows on an installed theme when the official list has a newer version. It replaces the theme files and keeps the colours saved on its Customize page.
   - **Uninstall** deletes the theme's files. Users who picked it for themselves go back to the server theme, and if it was the server theme, OpenPanel goes back to Default.
 - <span id="users-can-switch-theme"></span>**Users can switch theme:** **No, everyone uses the selected theme** (default) or **Yes, users can pick any installed theme**. When it's on, users pick any installed theme for themselves from their account menu and in the first step of [Onboarding](/docs/panel/dashboard/onboarding/#steps), and the theme selected above stays the default for everyone who doesn't. Saved as `allow_user_theme=` in `openpanel.config`.
@@ -133,7 +133,7 @@ Choose which record types users can add and edit in the OpenPanel [DNS Zone Edit
 | `URI` | No | Maps a name to a URL |
 | `DMARC` | No | Form helper that saves a `TXT` record on `_dmarc`, not a real record type |
 
-Save the settings and restart OpenPanel for the change to apply.
+Save the settings, OpenPanel applies the change within a few seconds.
 
 What changes for users:
 
@@ -300,7 +300,7 @@ Everything the assistant does is written to the user's activity log, for example
 
 Below the settings, **Usage this month** lists every user who used the assistant this month, with the number of questions, actions, input and output tokens, and when they last used it. Tokens are what your provider bills for, so this shows who uses the assistant most and what it costs you.
 
-The settings are saved in the `[AI]` section of `/etc/openpanel/openpanel/conf/openpanel.config`. OpenPanel needs a restart to use the new values.
+The settings are saved in the `[AI]` section of `/etc/openpanel/openpanel/conf/openpanel.config`. OpenPanel uses the new values within a few seconds.
 
 Each question sends the matching parts of the documentation along with the conversation to the provider, and every action adds another call, so API usage is billed by your provider. Use **Requests per user per month** to keep costs in check.
 

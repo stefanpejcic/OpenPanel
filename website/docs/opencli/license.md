@@ -40,7 +40,7 @@ opencli license <KEY>
 ```bash
 # opencli license enterprise-a1b2c3d4e5
 License key enterprise-a1b2c3d4e5 added.
-OpenPanel and OpenAdmin are restarted to apply Enterprise features.
+OpenPanel is reloaded and OpenAdmin restarted to apply Enterprise features.
 ```
 </details>
 
@@ -74,7 +74,7 @@ opencli license $(opencli license key)
 ```bash
 # opencli license $(opencli license key)
 License key enterprise-a1b2c3d4e5 added.
-OpenPanel and OpenAdmin are restarted to apply Enterprise features.
+OpenPanel is reloaded and OpenAdmin restarted to apply Enterprise features.
 ```
 </details>
 

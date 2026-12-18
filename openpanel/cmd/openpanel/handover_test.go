@@ -26,6 +26,7 @@ func TestInitHelper(t *testing.T) {
 		t.Skip("only runs as a child process")
 	}
 	handoverStatusFile = filepath.Join(dir, "status")
+	maxDraining, drainPatience = 2, time.Second
 	if os.Getenv(initChildEnv) == "" {
 		os.Exit(runAsInit())
 	}
@@ -34,7 +35,16 @@ func TestInitHelper(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(dir, "broken")); err == nil {
 		os.Exit(3)
 	}
+	conf, _ := os.ReadFile(filepath.Join(dir, "conf"))
+	if _, err := os.Stat(filepath.Join(dir, "slowstart")); err == nil {
+		time.Sleep(time.Second)
+	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("/conf", func(w http.ResponseWriter, r *http.Request) { w.Write(conf) })
+	mux.HandleFunc("/hang", func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(6 * time.Second)
+		io.WriteString(w, "done")
+	})
 	pid := strconv.Itoa(os.Getpid())
 	mux.HandleFunc("/pid", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, pid) })
 	mux.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
@@ -61,6 +71,15 @@ func TestInitHelper(t *testing.T) {
 	os.Exit(0)
 }
 
+func readStatus(dir string) ([]byte, error) {
+	// the .tmp it's written to can be there for a moment
+	f, _ := filepath.Glob(filepath.Join(dir, "status.*[0-9]"))
+	if len(f) != 1 {
+		return nil, fmt.Errorf("status files: %v", f)
+	}
+	return os.ReadFile(f[0])
+}
+
 func TestSwitchWithoutRestart(t *testing.T) {
 	dir := t.TempDir()
 	l, err := net.Listen("tcp", "127.0.0.1:0")
@@ -74,6 +93,8 @@ func TestSwitchWithoutRestart(t *testing.T) {
 	if out, err := exec.Command("cp", os.Args[0], bin).CombinedOutput(); err != nil {
 		t.Fatal(string(out))
 	}
+	// left from before a container restart
+	os.WriteFile(filepath.Join(dir, "status.1"), []byte("ready 7\n"), 0o644)
 	cmd := exec.Command(bin, "-test.run=^TestInitHelper$")
 	cmd.Env = append(os.Environ(), "SWITCH_TEST_DIR="+dir, "LISTEN_ADDR="+addr)
 	if err := cmd.Start(); err != nil {
@@ -87,7 +108,7 @@ func TestSwitchWithoutRestart(t *testing.T) {
 		t.Helper()
 		var b []byte
 		for i := 0; i < 100; i++ {
-			if b, _ = os.ReadFile(filepath.Join(dir, "status")); strings.HasPrefix(string(b), want) {
+			if b, _ = readStatus(dir); strings.HasPrefix(string(b), want) {
 				return
 			}
 			time.Sleep(50 * time.Millisecond)
@@ -184,6 +205,80 @@ func TestSwitchWithoutRestart(t *testing.T) {
 		}
 	case <-time.After(8 * time.Second):
 		t.Fatal("container wouldn't stop")
+	}
+}
+
+// settings saved while a panel is starting need one more start, and old panels don't pile up
+func TestSwitchesInARow(t *testing.T) {
+	dir := t.TempDir()
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := l.Addr().String()
+	l.Close()
+	cmd := exec.Command(os.Args[0], "-test.run=^TestInitHelper$")
+	cmd.Env = append(os.Environ(), "SWITCH_TEST_DIR="+dir, "LISTEN_ADDR="+addr)
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { cmd.Process.Signal(syscall.SIGTERM); cmd.Wait() }()
+	status := func(want string) {
+		t.Helper()
+		var b []byte
+		for i := 0; i < 160; i++ {
+			if b, _ = readStatus(dir); strings.HasPrefix(string(b), want) {
+				return
+			}
+			time.Sleep(25 * time.Millisecond)
+		}
+		t.Fatalf("status is %q, want %q", b, want)
+	}
+	get := func(path string) string {
+		resp, err := (&http.Client{Transport: &http.Transport{DisableKeepAlives: true}}).Get("http://" + addr + path)
+		if err != nil {
+			return "error"
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return string(b)
+	}
+	status("ready 0")
+
+	slow := filepath.Join(dir, "slowstart")
+	os.WriteFile(slow, nil, 0o644)
+	os.WriteFile(filepath.Join(dir, "conf"), []byte("first"), 0o644)
+	cmd.Process.Signal(syscall.SIGHUP)
+	status("starting 0")
+	time.Sleep(300 * time.Millisecond)
+	os.WriteFile(filepath.Join(dir, "conf"), []byte("second"), 0o644)
+	for i := 0; i < 5; i++ {
+		cmd.Process.Signal(syscall.SIGHUP)
+		time.Sleep(10 * time.Millisecond)
+	}
+	status("ready 2")
+	os.Remove(slow)
+	if got := get("/conf"); got != "second" {
+		t.Fatalf("running with the %q settings", got)
+	}
+	time.Sleep(1500 * time.Millisecond)
+
+	first, second := make(chan string, 1), make(chan string, 1)
+	go func() { first <- get("/hang") }()
+	time.Sleep(200 * time.Millisecond)
+	cmd.Process.Signal(syscall.SIGHUP)
+	status("ready 3")
+	go func() { second <- get("/hang") }()
+	time.Sleep(200 * time.Millisecond)
+	cmd.Process.Signal(syscall.SIGHUP)
+	status("ready 4")
+	cmd.Process.Signal(syscall.SIGHUP)
+	status("ready 5")
+	if got := <-first; got != "error" {
+		t.Fatalf("the oldest panel should have been stopped, got %q", got)
+	}
+	if got := <-second; got != "done" {
+		t.Fatalf("a newer one should finish its request, got %q", got)
 	}
 }
 

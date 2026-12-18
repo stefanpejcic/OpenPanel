@@ -65,7 +65,7 @@ Resellers can't turn the module on or off and can't change the [rate limit](#rat
 
 ## Disable
 
-**Disable module** turns off the `bot_control` module, puts every domain back on **Allow** and restarts OpenPanel so users no longer see the page. The module can also be turned on or off on the [Modules page](/docs/admin/settings/modules/#bot-control).
+**Disable module** turns off the `bot_control` module, puts every domain back on **Allow** and reloads OpenPanel so users no longer see the page. The module can also be turned on or off on the [Modules page](/docs/admin/settings/modules/#bot-control).
 
 ## API
 

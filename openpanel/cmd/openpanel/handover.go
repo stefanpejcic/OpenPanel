@@ -30,7 +30,7 @@ const (
 // vars so tests can change them
 var (
 	// work that isn't a request and doesn't go through handover.Go gets at least this long
-	drainMin = 2 * time.Minute
+	drainMin = 30 * time.Second
 	drainMax = 2 * time.Hour
 )
 
@@ -112,12 +112,19 @@ func (l *pausableListener) Close() error {
 }
 
 // activeRequests counts running handlers, Shutdown alone doesn't wait for websockets
-type activeRequests struct{ n atomic.Int64 }
+type activeRequests struct {
+	n       atomic.Int64
+	retired atomic.Bool
+}
 
 func (a *activeRequests) wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		a.n.Add(1)
 		defer a.n.Add(-1)
+		// the browser opens a new connection for its next request, that one goes to the new panel
+		if a.retired.Load() {
+			w.Header().Set("Connection", "close")
+		}
 		next.ServeHTTP(w, r)
 	})
 }
@@ -145,8 +152,9 @@ func waitForEnd(srv *http.Server, ln *pausableListener, active *activeRequests, 
 			log.Print("BOOTSTRAP - a new version took over, finishing open requests")
 			started := time.Now()
 			handover.Retire()
+			active.retired.Store(true)
 			ln.pause()
-			// connections accepted just before the pause still have to send their request
+			// clients hear about it with their next answer, closing idle connections right away cuts requests that are on their way
 			time.Sleep(time.Second)
 			go shutdown(drainMax)
 			for time.Since(started) < drainMax && (time.Since(started) < drainMin || active.n.Load() > 0 || handover.Running() > 0) {

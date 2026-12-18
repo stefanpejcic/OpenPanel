@@ -48,4 +48,4 @@ opencli proxy default
 ```
 </details>
 
-The OpenPanel service is restarted in the background to apply the change. Add `--no-restart` to skip the restart.
+OpenPanel is reloaded in the background to apply the change, without interrupting its users. Add `--no-restart` to skip it.

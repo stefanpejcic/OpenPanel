@@ -13,6 +13,7 @@ import (
 	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 )
 
 const (
@@ -156,10 +157,10 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	_ = saveRepoFields(userContext, name, func(x *Repo) { x.LastPull = nowStr() })
 	if repo.DeployMode == DeployAutomatic {
-		go func() {
+		handover.Go(func() {
 			if err := deployAndRecord(context.Background(), userContext, repo); err != nil {
 				log.Printf("GIT - %s/%s: deploy after push failed: %v", user, name, err)
 			}
-		}()
+		})
 	}
 }

@@ -38,7 +38,7 @@ srv7.openpanel.org is now set for accessing the OpenPanel and OpenAdmin interfac
 Additional flags:
 
 - `--debug` - display verbose information while the command runs.
-- `--no-restart` - skip restarting services after the change.
+- `--no-restart` - skip reloading OpenPanel after the change. The reload doesn't interrupt its users.
 
 Note: If domain is not pointed to the server via A record and SSL can not be generated, then `http://IP` will be used instead of `https://DOMAIN`.
 

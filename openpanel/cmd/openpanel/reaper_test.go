@@ -17,7 +17,7 @@ func TestReapChildrenReportsPanelExit(t *testing.T) {
 	}
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
-		if code, done := reapChildren(panel.Process.Pid); done {
+		if code, done := reapChildren(panel.Process.Pid, func(int) {}); done {
 			if code != 3 {
 				t.Fatalf("exit code %d, want 3", code)
 			}

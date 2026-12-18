@@ -24,6 +24,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -753,7 +754,7 @@ func startMigration(ctx context.Context, a *appctx.App, userID int, username, us
 		_ = a.Cache.Raw().SAdd(ctx, migrateActiveKey, userContext).Err()
 	}
 	pruneJobs(root, job.ID)
-	go dropPassfilesAfterLogin(userContext, job.ID)
+	handover.Go(func() { dropPassfilesAfterLogin(userContext, job.ID) })
 	job.Status = "running"
 	return job, nil
 }

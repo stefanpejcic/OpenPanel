@@ -38,7 +38,7 @@ Updated api to on
 </details>
 
 :::info
-To apply the new setting, the OpenPanel UI container is restarted, except for these options: `email`, `autoupdate`, `autopatch`, `key`, `default_php_version`, `max_cpu`, `max_ram`.
+To apply the new setting, OpenPanel is reloaded without interrupting its users: it starts again next to the running process, which finishes its open requests, terminals and uploads (versions older than 2.0.39 restart the container). These options don't need it: `email`, `autoupdate`, `autopatch`, `key`, `default_php_version`, `max_cpu`, `max_ram`.
 :::
 
 ## Available Options
@@ -1813,7 +1813,7 @@ Updated menu_style to modern
 
 ### `template`
 
-The theme for the OpenPanel user panel: the name of a folder in `/etc/openpanel/openpanel/templates/` that has a `readme.txt`. Empty, or a folder that doesn't exist, uses the templates built into OpenPanel. OpenPanel restarts after the change and loads the theme. The same setting is under OpenAdmin > Settings > OpenPanel > Theme. To build your own theme, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
+The theme for the OpenPanel user panel: the name of a folder in `/etc/openpanel/openpanel/templates/` that has a `readme.txt`. Empty, or a folder that doesn't exist, uses the templates built into OpenPanel. OpenPanel reloads after the change and loads the theme. The same setting is under OpenAdmin > Settings > OpenPanel > Theme. To build your own theme, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
 
 **Check current value**:
 ```bash
@@ -1859,7 +1859,7 @@ Updated template to
 
 ### `allow_user_theme`
 
-Lets users pick their own theme. `yes` shows a theme picker in the account menu of the user panel with every installed theme, `no` (the default) keeps everyone on the [`template`](#template) set by the Administrator. OpenPanel restarts after the change. The same setting is **Users can switch theme** under OpenAdmin > Settings > OpenPanel.
+Lets users pick their own theme. `yes` shows a theme picker in the account menu of the user panel with every installed theme, `no` (the default) keeps everyone on the [`template`](#template) set by the Administrator. OpenPanel reloads after the change. The same setting is **Users can switch theme** under OpenAdmin > Settings > OpenPanel.
 
 **Check current value**:
 ```bash
@@ -1923,7 +1923,7 @@ Updated applications_dashboard_items to websites wordpress nextcloud docker
 
 ### `hidden_docker_apps`
 
-One-click Docker apps hidden from the Docker applications section of the Auto Installer, by their `id` in `/etc/openpanel/docker/templates/applications.yml`, separated by spaces or commas. Empty (the default) shows every app, and apps added to the list later always show until they're hidden here. Users with the Docker feature can still run any image from *Containers*. Restart OpenPanel after changing it. Also set from [OpenAdmin > Settings > OpenPanel](/docs/admin/settings/openpanel/#docker-apps).
+One-click Docker apps hidden from the Docker applications section of the Auto Installer, by their `id` in `/etc/openpanel/docker/templates/applications.yml`, separated by spaces or commas. Empty (the default) shows every app, and apps added to the list later always show until they're hidden here. Users with the Docker feature can still run any image from *Containers*. OpenPanel reloads after the change. Also set from [OpenAdmin > Settings > OpenPanel](/docs/admin/settings/openpanel/#docker-apps).
 
 **Check current value**:
 ```bash
@@ -1955,7 +1955,7 @@ Updated hidden_docker_apps to grafana jellyfin
 
 ### `docker_socket`
 
-Lets users give a container their podman socket, for tools like Portainer or Watchtower. That container controls every container of the account and can mount any of its files, so it's `no` by default. With `no`, the option is refused when a user adds or edits a container. OpenPanel restarts after the change. The same setting is **Allow the Docker socket in containers** under OpenAdmin > Settings > OpenPanel.
+Lets users give a container their podman socket, for tools like Portainer or Watchtower. That container controls every container of the account and can mount any of its files, so it's `no` by default. With `no`, the option is refused when a user adds or edits a container. OpenPanel reloads after the change. The same setting is **Allow the Docker socket in containers** under OpenAdmin > Settings > OpenPanel.
 
 **Check current value**:
 ```bash
@@ -1989,7 +1989,7 @@ Updated docker_socket to yes
 
 Record types users can add and edit in the [DNS Zone Editor](/docs/panel/domains/dns/), separated by spaces or commas. Available: `A`, `AAAA`, `CAA`, `CNAME`, `MX`, `SRV`, `TLSA`, `TXT`, `HTTPS`, `SVCB`, `NS`, `SSHFP`, `URI`, `DMARC`. See [what each one does](/docs/admin/settings/openpanel/#dns-record-types).
 
-A value with no valid types falls back to the default. Restart OpenPanel after changing it.
+A value with no valid types falls back to the default. OpenPanel reloads after the change.
 
 **Check current value**:
 ```bash
