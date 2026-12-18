@@ -91,32 +91,39 @@ jobs:
             echo "deployed $TAG"
           '
 
-      # the admin suite turns modules off and recreates accounts, start from a known state
-      - name: Reset the test box baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # the admin suite turns modules off and recreates accounts, start from a known state; the baseline also adds the
+      # suite's domains (a few minutes), so it runs over SSH while Playwright installs here
+      - name: Reset the test box baseline and install deps
         env:
           PANEL_USERNAME: ${{ secrets.PANEL_USERNAME }}
           PANEL_PASSWORD: ${{ secrets.PANEL_PASSWORD }}
         run: |
+          # the domain lists live in the suite's helpers.ts
+          SUITE_DOMAINS=$(sed -n '/export const SUITE_DOMAINS = \[/,/\];/p' tests/openpanel/helpers.ts | grep -oE "[a-z0-9.-]+\.tests\.openpanel\.org" | tr '\n' ' ')
+          SERIAL_DOMAIN=$(grep -oP "export const SERIAL_DOMAIN = '\K[^']+" tests/openpanel/helpers.ts || true)
           ssh -i ~/.ssh/id "root@${{ secrets.TEST_SSH_HOST }}" \
-            "PANEL_USERNAME=$(printf %q "$PANEL_USERNAME") PANEL_PASSWORD=$(printf %q "$PANEL_PASSWORD") bash -s" \
-            < tests/openpanel/e2e-baseline.sh | tee "$RUNNER_TEMP/baseline.out"
+            "PANEL_USERNAME=$(printf %q "$PANEL_USERNAME") PANEL_PASSWORD=$(printf %q "$PANEL_PASSWORD") SUITE_DOMAINS=$(printf %q "$SUITE_DOMAINS") SERIAL_DOMAIN=$(printf %q "$SERIAL_DOMAIN") bash -s" \
+            < tests/openpanel/e2e-baseline.sh > "$RUNNER_TEMP/baseline.out" 2>&1 &
+          BASELINE=$!
+          (
+            cd tests
+            # mirrors INSTALL.sh: the tests repo ships no package.json, deps are installed fresh
+            npm init -y >/dev/null 2>&1 || true
+            npm install --yes @playwright/test dotenv basic-ftp otplib
+            npx --yes playwright install --with-deps chromium
+          )
+          rc=0; wait "$BASELINE" || rc=$?
+          cat "$RUNNER_TEMP/baseline.out"
+          [ "$rc" = 0 ] || { echo "::error::the baseline failed ($rc)"; exit "$rc"; }
           # the BACKUP_SSH_* lines are the SSH destination the backup restore test uploads to
           grep '^BACKUP_SSH_' "$RUNNER_TEMP/baseline.out" > "$RUNNER_TEMP/backup-ssh.env" || echo "::warning::the baseline set up no SSH backup destination, the backup restore test is skipped"
           # E2E_CPUS is the test box's core count, the suite runs that many workers; SERIAL_USERNAME is the second
           # account the serial specs run on, next to the parallel ones
           grep -E '^(E2E_CPUS|SERIAL_USERNAME)=' "$RUNNER_TEMP/baseline.out" >> "$RUNNER_TEMP/backup-ssh.env" || true
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Install deps
-        working-directory: tests
-        run: |
-          # mirrors INSTALL.sh: the tests repo ships no package.json, deps are installed fresh
-          npm init -y >/dev/null 2>&1 || true
-          npm install --yes @playwright/test dotenv basic-ftp otplib
-          npx --yes playwright install --with-deps chromium
 
       - name: Write .env
         working-directory: tests
