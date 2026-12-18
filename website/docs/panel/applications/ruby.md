@@ -37,6 +37,8 @@ The installation process will be displayed below the form. Once complete, you’
 
 ### Example App
 
+To try an app without creating any files, set **Git repository URL** to `https://github.com/stefanpejcic/ruby-helloworld.git` and the port to `3000`. [stefanpejcic/ruby-helloworld](https://github.com/stefanpejcic/ruby-helloworld) uses only Ruby's standard library, so it doesn't need **Run bundle install before starting the app**.
+
 A minimal [Sinatra](https://sinatrarb.com/) application.
 
 Example `app.rb` file:

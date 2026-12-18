@@ -40,6 +40,8 @@ The installation process will be displayed below the form. Once complete, you’
 
 ### Example App
 
+The app below is also at [stefanpejcic/nodejs-helloworld](https://github.com/stefanpejcic/nodejs-helloworld). To install it without creating any files, set **Git repository URL** to `https://github.com/stefanpejcic/nodejs-helloworld.git`, the port to `3000` and enable **Run NPM install before starting the app**.
+
 An example Node.js (Express) application that is running on http://nodejs.openpanel.org/
 
 Example settings:

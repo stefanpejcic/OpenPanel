@@ -41,6 +41,8 @@ Since Java 11 ([JEP 330](https://openjdk.org/jeps/330)), `java SomeFile.java` ru
 
 ### Example App
 
+To try an app without creating any files, set **Git repository URL** to `https://github.com/stefanpejcic/java-helloworld.git` and the port to `8091`. [stefanpejcic/java-helloworld](https://github.com/stefanpejcic/java-helloworld) is a small HTTP server like the one below and doesn't need **Run Maven install before starting the app**.
+
 A minimal HTTP server using only the JDK standard library, no build step or dependencies required.
 
 Example `Main.java` file:

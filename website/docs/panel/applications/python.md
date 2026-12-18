@@ -40,6 +40,8 @@ The installation process will be displayed below the form. Once complete, you’
 
 ### Example App
 
+The app below is also at [stefanpejcic/python-helloworld](https://github.com/stefanpejcic/python-helloworld). To install it without creating any files, set **Git repository URL** to `https://github.com/stefanpejcic/python-helloworld.git`, the port to `5000` and enable **Run PIP install before starting the app**.
+
 An example Python (Flask) application that is running on http://python.openpanel.org/
 
 Example settings:
