@@ -59,12 +59,13 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	siteName := strings.ToLower(r.PathValue("site_name"))
 
 	var lookup pm2SiteLookup
+	var srcPort sql.NullString
 	row := a.DB.QueryRowContext(ctx, `
-		SELECT sites.type, sites.site_name, sites.container
+		SELECT sites.type, sites.site_name, sites.container, sites.ports
 		FROM sites
 		JOIN domains ON domains.domain_url = SUBSTRING_INDEX(sites.site_name, '/', 1)
 		WHERE sites.container LIKE ? AND domains.user_id = ?`, "%"+siteName+"%", userID)
-	if scanErr := row.Scan(&lookup.Type, &lookup.SiteName, &lookup.Container); scanErr != nil {
+	if scanErr := row.Scan(&lookup.Type, &lookup.SiteName, &lookup.Container, &srcPort); scanErr != nil {
 		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
@@ -149,6 +150,8 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		"service_name": {targetServiceName},
 		"subdirectory": {targetSubdirectory},
 		"startup_file": {startupFile},
+		// without it the proxy goes to port 80 and the clone answers 503
+		"port":         {strings.TrimSpace(srcPort.String)},
 		"version":      {orDefault(src["TAG"], "latest")},
 		"requirements": {src["REQUIREMENTS"]},
 		"custom_cmd":   {src["CUSTOM_CMD"]},
