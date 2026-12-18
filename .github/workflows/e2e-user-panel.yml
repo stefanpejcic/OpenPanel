@@ -102,8 +102,9 @@ jobs:
             < tests/openpanel/e2e-baseline.sh | tee "$RUNNER_TEMP/baseline.out"
           # the BACKUP_SSH_* lines are the SSH destination the backup restore test uploads to
           grep '^BACKUP_SSH_' "$RUNNER_TEMP/baseline.out" > "$RUNNER_TEMP/backup-ssh.env" || echo "::warning::the baseline set up no SSH backup destination, the backup restore test is skipped"
-          # E2E_CPUS is the test box's core count, the suite runs that many workers
-          grep '^E2E_CPUS=' "$RUNNER_TEMP/baseline.out" >> "$RUNNER_TEMP/backup-ssh.env" || true
+          # E2E_CPUS is the test box's core count, the suite runs that many workers; SERIAL_USERNAME is the second
+          # account the serial specs run on, next to the parallel ones
+          grep -E '^(E2E_CPUS|SERIAL_USERNAME)=' "$RUNNER_TEMP/baseline.out" >> "$RUNNER_TEMP/backup-ssh.env" || true
 
       - uses: actions/setup-node@v4
         with:
