@@ -34,9 +34,21 @@ For several domains at once, select them and use the **HSTS** [bulk action](/doc
 
 ## As an Administrator
 
-In OpenAdmin, go to **Domains** and use the **HSTS** toggle of the domain, or select several domains and use the **HSTS** bulk action.
+1. Go to **OpenAdmin > Domains**.
+2. Click **Show columns** and turn on **HTTP Strict Transport Security (HSTS)**, the column is hidden by default.
+3. Use the toggle in the domain's row.
 
-From the terminal, use [`opencli domains-hsts`](/docs/opencli/domains#hsts).
+The toggle is gray while the domain is suspended or doesn't have a valid SSL certificate, hover over it to see why.
+
+For several domains at once, select them and use the **HSTS** [bulk action](/docs/admin/domains/domains#bulk-actions). Domains without a valid certificate are not changed and are listed with the reason.
+
+:::info
+OpenAdmin checks the certificate since 2.0.38. On older versions, make sure the domain opens over HTTPS before you turn HSTS on.
+:::
+
+### From the Terminal
+
+Use [`opencli domains-hsts`](/docs/opencli/domains#hsts).
 
 Enable HSTS for a domain:
 ```bash
@@ -53,7 +65,7 @@ Disable HSTS for a domain:
 opencli domains-hsts example.com disable
 ```
 
-Caddy is reloaded automatically. These don't check the certificate, so make sure the domain opens over HTTPS first.
+Caddy is reloaded automatically. The command doesn't check the certificate, so make sure the domain opens over HTTPS first.
 
 ## For All Domains
 

@@ -37,7 +37,7 @@ Click **Show columns** to show or hide columns. These optional columns are hidde
 |-------------------------------------------|----------------------------------------------------------------|
 | **ID**                                    | The internal ID of the domain.                                 |
 | **Docroot**                               | The document root directory of the domain.                     |
-| **HTTP Strict Transport Security (HSTS)** | Toggle to enable or disable HSTS for the domain, like WAF.     |
+| **HTTP Strict Transport Security (HSTS)** | Toggle to enable or disable [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/) for the domain, like WAF. Can be enabled only when the domain has a valid SSL certificate. |
 | **Rate limit**                            | **Default**, **Custom** or **Off**, click it to open [Rate Limiting](/docs/admin/domains/ratelimit). |
 
 Any default column except Actions can be hidden the same way. Column visibility is remembered for your browser.
@@ -78,7 +78,7 @@ Tick the checkbox of one or more domains, or the checkbox in the table header to
 | Action | What it does |
 |---|---|
 | **Change PHP version** | Sets the PHP version you pick from the versions installed for the domains' owners. A domain whose owner doesn't have that version is skipped with an error. |
-| **HSTS** | Turns HSTS on or off for the selected domains. |
+| **HSTS** | Turns [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/) on or off for the selected domains. Domains without a valid SSL certificate are not changed. |
 | **WAF** | Turns the CorazaWAF on or off for the selected domains. |
 | **Rate limit** | Puts the selected domains on the server default [rate limit](/docs/admin/domains/ratelimit), or removes their limits. Custom limits are set on the Rate Limiting page. |
 | **Cloudflare** | Restricts the selected domains to Cloudflare, or removes the restriction. Restricted domains that aren't proxied through Cloudflare return 403 to visitors. |
