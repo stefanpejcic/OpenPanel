@@ -159,7 +159,6 @@ Administrators can use every page in OpenAdmin, so every change below can appear
 **Server**
 
 - `Changed scheduled actions`
-- `Changed demo mode`
 - `Dropped memory caches`
 - `Cleared swap`
 - `Started a server migration`

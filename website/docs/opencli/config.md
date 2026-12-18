@@ -1236,55 +1236,6 @@ Updated favorites_items to 5
 ```
 </details>
 
-### demo_mode
-
-The `demo_mode` option allows Aministrator lock both OpenPanel and OpenAdmin UI in read-only mode, allowing users to login and view data, but not to make any changes.
-
-* **on** → DEMO_MODE is enabled.
-* **off** → DEMO_MODE is disabled.
-
-**Check current status**:
-```bash
-opencli config get dev_mode
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config get dev_mode
-off
-```
-</details>
-
-**Enable demo_mode**:
-```bash
-opencli config update dev_mode on
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config update dev_mode on
-Updated dev_mode to on
-```
-</details>
-
-**Disable demo_mode (default)**:
-```bash
-opencli config update demo_mode off
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config update demo_mode off
-Updated demo_mode to off
-```
-</details>
-
 ### max_ram
 
 The `max_ram` option allows Aministrator to set maximum % of available RAM that can be used by Docker service.
