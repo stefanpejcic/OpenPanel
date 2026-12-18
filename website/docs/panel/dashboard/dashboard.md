@@ -24,6 +24,8 @@ When your hosting provider offers an upgrade plan, the dashboard also has an [**
 
 A row of tiles shows how many websites, domains, databases, email accounts and FTP accounts you use out of your plan's limit, or **Unlimited** when there is no limit. Only items enabled on your plan are shown.
 
+If your plan has the Emails feature and an hourly email limit, **Emails this hour** shows how many emails you sent out of that limit. It turns yellow at 80% and red once the limit is reached, hover it to see when it resets. Read more in [Hourly limit](/docs/panel/emails/#hourly-limit).
+
 Next to the tiles, **New website** and **Add domain** open the forms to add them. When you have used all websites or domains on your plan, the button is disabled and hovering over it tells you so.
 
 ### Websites

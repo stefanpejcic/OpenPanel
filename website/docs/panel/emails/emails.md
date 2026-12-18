@@ -11,12 +11,26 @@ If the **Emails** module is enabled on the server and your user account has acce
 
 - The total number of email accounts is displayed at the top left.  
 - A search bar is available on the top right for quick filtering, next to a **Status** filter: **All**, **Suspended**, **Has filter** (accounts with an email filter) or **Near quota** (more than 80% of the mailbox quota used).
+- **Sent this hour**, on the right of the same row, shows how many emails your account sent out of the hourly limit of your plan, and when the count resets. See [Hourly limit](#hourly-limit).
 
 From this interface, you can view all your email accounts and their details:
 
 * **Account @ domain**: the full email address
 * **Storage used**: quota usage with a percentage indicator (unit depends on the mailbox's allocated quota: KiB, MiB, GiB, or TiB)
 * **Options**: buttons for Webmail, Manage, and Connect Devices
+
+---
+
+## Hourly limit {#hourly-limit}
+
+Your hosting plan can limit how many emails you send per hour. **Sent this hour** on the Emails page shows the current count, for example `42 / 100`, with a bar that turns yellow at 80% and red once the limit is reached.
+
+- Each recipient counts as one email, so a message to 5 addresses counts as 5.
+- All mailboxes and domains on your account share the limit. If the administrator set a separate limit for one of your domains, it's shown in its own row.
+- Once the limit is reached new emails are rejected until the count resets, the time left is shown next to the bar.
+- **no hourly limit** means you can send any number of emails. If nothing is shown, the count isn't available on the server.
+
+The count can be up to 20 seconds old. The same number is on the dashboard as [Emails this hour](/docs/panel/dashboard/#plan-usage).
 
 ---
 
@@ -77,13 +91,17 @@ Tick the checkbox of one or more accounts, or the checkbox in the table header t
 | **Unsuspend outgoing** | Lets them send emails again. |
 | **Change quota** | Sets the mailbox size in GB, `0` is unlimited. It can't be more than your plan allows. |
 | **Change password** | Sets the same new password on the selected accounts. |
+| **Export** | Downloads a CSV with the selected accounts, see [Export](#export). |
 | **Delete** | Deletes the selected accounts. Check **Also permanently delete all stored emails** to delete their emails too, otherwise the emails are kept. |
 
-Click an action, confirm it, and it runs on the selected accounts one after another. When it's done the page reloads with a notice listing the accounts it worked for, or which ones failed and why.
+**Export** downloads the file right away. For the other actions, click one, confirm it, and it runs on the selected accounts one after another. When it's done the page reloads with a notice listing the accounts it worked for, or which ones failed and why.
 
 ## Export
 
-When the **Export** feature (`email_export`) is enabled on your plan, the **Export** tool in the Email section of the dashboard's [Tools](/docs/panel/dashboard/#tools) view downloads `mailboxes-<username>.csv` with the `email`, `password` (always empty) and `quota` columns of every email account, for example to import them on another server.
+When the **Export** feature (`email_export`) is enabled on your plan, you can download `mailboxes-<username>.csv` with the `email`, `password` (always empty) and `quota` columns, for example to import the accounts on another server:
+
+- for some accounts, tick them on the Emails page and click **Export** in the bar at the bottom
+- for every account, tick the checkbox in the table header first, or use the **Export** tool in the Email section of the dashboard's [Tools](/docs/panel/dashboard/#tools) view
 
 ## Connect Devices
 

@@ -3,6 +3,7 @@ package emails
 import (
 	"net/http"
 	"net/url"
+	"slices"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -28,6 +29,12 @@ func accountsBulkActions(t i18n.Translator, maxQuota string) []web.BulkAction {
 		{Key: "delete", Label: t.Get("Delete"), Confirm: t.Get("Delete the selected email accounts?"), Danger: true,
 			Input: &web.BulkInput{Type: "checkbox", Default: "0", Placeholder: t.Get("Also permanently delete their stored emails")}},
 	}
+}
+
+// withExportAction puts Export before Delete, the page turns it into a CSV download
+func withExportAction(t i18n.Translator, actions []web.BulkAction) []web.BulkAction {
+	export := web.BulkAction{Key: "export", Label: t.Get("Export"), Feature: "email_export", Client: true}
+	return slices.Insert(actions, len(actions)-1, export)
 }
 
 func aliasesBulkActions(t i18n.Translator) []web.BulkAction {

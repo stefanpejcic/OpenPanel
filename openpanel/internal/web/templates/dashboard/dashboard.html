@@ -168,6 +168,15 @@
       </dd>
     </div>
     {{end}}
+    {{if $.UserAllowed.emails}}
+    {{/* loaded after the page, shown only on plans with an hourly limit, the fullest counter when domains have their own */}}
+    <div id="plan_tile_emails_hour" x-cloak x-data="{ c: null }" x-init="fetch('/emails/sent-this-hour').then(r => r.ok ? r.json() : null).then(d => { if (d && d.available) c = d.counters.sort((a, b) => b.percent - a.percent)[0] || null }).catch(() => {})" x-show="c">
+      <dt class="text-sm text-gray-500">{{$.T.Get "Emails this hour"}}</dt>
+      <dd class="mt-1">
+        <a href="/emails" :title="c && c.resets_in ? {{toJSON ($.T.Get "resets in {n} min")}}.replace('{n}', c.resets_in) : ''" class="text-lg font-semibold tabular-nums transition hover:opacity-75"><span :class="c && c.percent >= 100 ? 'text-red-600 dark:text-red-500' : c && c.percent >= 80 ? 'text-yellow-600 dark:text-yellow-500' : 'text-gray-900 dark:text-gray-50'" x-text="c && c.used"></span><span class="font-medium text-gray-400 dark:text-gray-600"> / <span x-text="c && c.limit"></span></span></a>
+      </dd>
+    </div>
+    {{end}}
   </dl>
   {{end}}
   </div>
