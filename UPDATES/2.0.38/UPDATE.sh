@@ -28,6 +28,15 @@ else
     echo "$DB_CNF or the mariadb client is missing, could not create the user_passkeys table."
 fi
 
+# hourly email limits count by the mailbox that logged in, with the sender address anyone outside could fake it and use up someone's limit
+# only the match is replaced, custom limits set in OpenAdmin stay
+POSTFWD_CF=/usr/local/mail/openmail/postfwd/postfwd.cf
+if grep -qE '^id=limit_[^ ]+ ; sender=~' "$POSTFWD_CF" 2>/dev/null; then
+    echo "Updating the hourly email limit rules..."
+    sed -i -E 's/^(id=limit_[^ ]+ ; )sender=~/\1sasl_username=~/' "$POSTFWD_CF"
+    podman kill --signal=HUP postfwd >/dev/null 2>&1
+fi
+
 # phpMyAdmin and Roundcube on the PHP security releases of 17 December 2026: https://www.php.net/archive/2026.php#2026-12-17-1
 # 2.0.37 had the same step, but their images were not rebuilt yet when it came out, so it left both on the old PHP. The accounts' PHP images were, 2.0.37 updated those
 # a container is only recreated once its image really has the fixed PHP, and nothing happens when it already runs it

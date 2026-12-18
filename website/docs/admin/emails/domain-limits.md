@@ -17,7 +17,7 @@ Each row is one domain with its owner, the emails sent this hour, its hourly lim
 ![Domain Limits page with the emails sent this hour against the hourly limit of each domain, its owner and Postfwd rule](/img/openadmin-screenshots/emails/domain-limits-list.png#gh-light-mode-only)
 ![Domain Limits page with the emails sent this hour against the hourly limit of each domain, its owner and Postfwd rule](/img/openadmin-screenshots/emails/domain-limits-list_dark.png#gh-dark-mode-only)
 
-The bar next to **Sent this hour** turns yellow at 80% of the limit and red once it's reached. The count comes from Postfwd and is shared by all domains of the same user.
+The bar next to **Sent this hour** turns yellow at 80% of the limit and red once it's reached. The count comes from Postfwd and is shared by all domains of the same user, except domains with a custom limit, which are counted on their own. Emails count for the user whose mailbox logged in to send them, and each recipient counts as one email.
 
 When a domain hits its limit, a **Limit hit** label appears. Click it to show the last lines from the mail log where Postfwd rejected that domain's emails.
 

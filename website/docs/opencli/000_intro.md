@@ -196,7 +196,7 @@ Usage: opencli email-quotas
 ------------------------
 opencli email-ratelimit
 Description: Configure rate-limiting using postfwd for domains and users. 
-Usage: opencli email-ratelimit [--username=<user>] [--domain=<domain>] [--all-users] [--delete-user=<user>] [--delete-domain=<domain>] [--skip-reload] [--notify]
+Usage: opencli email-ratelimit [--username=<user>] [--domain=<domain>] [--all-users] [--delete-user=<user>] [--delete-domain=<domain>] [--usage[=<user>]] [--json] [--skip-reload] [--notify]
 ------------------------
 opencli email-server
 Description: Manage mailserver

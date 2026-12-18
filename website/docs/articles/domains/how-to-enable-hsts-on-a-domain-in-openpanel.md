@@ -4,88 +4,86 @@ sidebar_label: "How to Enable HSTS on a Domain in OpenPanel"
 
 # How to Enable HSTS on a Domain
 
-HSTS ([HTTP Strict Transport Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security)) can be enabled either globally for all domains or individually for specific domains in OpenPanel.
+HSTS ([HTTP Strict Transport Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security)) tells browsers to open a domain only over HTTPS. Users can turn it on for their own domains, and administrators for any domain or for all of them.
 
----
-
-## Enabling HSTS for a Specific Domain
-
-### As an End User
-
-If you are an OpenPanel user:
-
-1. Ensure you have access to the **edit_vhost** feature. If enabled, you will see **Edit VirtualHosts** under the **Domains** section.
-2. Click **Edit VirtualHosts** and select the domain you want to configure.
-3. In the editor, add the HSTS header **only within the HTTPS section**.
-4. Use the correct syntax depending on your web server (Nginx, Apache, OpenLiteSpeed, etc.).
-5. Save your changes.
-
-Example Configurations:
-
-#### OpenLiteSpeed
-
-Add this in the Rewrite/Headers section for the HTTPS listener:
-```bash
-Header always set Strict-Transport-Security "max-age=2592000; includeSubDomains; preload"
-```
-
-#### Apache
-Add the following inside the block:
-```bash
-<IfModule mod_headers.c>
-    Header always set Strict-Transport-Security "max-age=2592000; includeSubDomains; preload"
-</IfModule>
-```
-
-#### Nginx
-Add this inside the server block:
-```bash
-add_header Strict-Transport-Security "max-age=2592000; includeSubDomains; preload" always;
-```
-
-
----
-
-### As an Administrator
-
-If you have OpenAdmin or root SSH access:
-
-1. Open the domain’s Caddy vhost configuration file:
+OpenPanel sends this header for domains with HSTS on:
 
 ```bash
-/etc/openpanel/caddy/domains/DOMAIN_NAME.TLD.conf
+Strict-Transport-Security: max-age=2592000; preload
 ```
 
-2. Add the following HSTS header **just before the `tls {` line**:
+:::warning
+Browsers remember HSTS for 30 days (`max-age=2592000`) after the last visit. If the SSL certificate stops working in that time, visitors can't open the website and can't skip the warning, so turn HSTS on only for domains with a working certificate.
+:::
+
+## As an End User
+
+:::info
+Available since OpenPanel 2.0.38, with the **SSL** feature enabled on your plan.
+:::
+
+1. Go to **OpenPanel > Domains**.
+2. Open the **Actions** menu of the domain and click **Enable HSTS**.
+3. Confirm.
+
+A blue **HSTS** label appears in the **SSL** column. To turn it off, click **Disable HSTS** in the same menu.
+
+If **Enable HSTS** is gray, the domain doesn't have a valid SSL certificate yet. Hover over it to see why, and check the certificate under [SSL](/docs/panel/domains/ssl). HSTS is not available for `.onion` domains.
+
+For several domains at once, select them and use the **HSTS** [bulk action](/docs/panel/domains/domains#bulk-actions). Domains without a valid certificate are skipped.
+
+## As an Administrator
+
+In OpenAdmin, go to **Domains** and use the **HSTS** toggle of the domain, or select several domains and use the **HSTS** bulk action.
+
+From the terminal, use [`opencli domains-hsts`](/docs/opencli/domains#hsts).
+
+Enable HSTS for a domain:
+```bash
+opencli domains-hsts example.com enable
+```
+
+Check if HSTS is on:
+```bash
+opencli domains-hsts example.com
+```
+
+Disable HSTS for a domain:
+```bash
+opencli domains-hsts example.com disable
+```
+
+Caddy is reloaded automatically. These don't check the certificate, so make sure the domain opens over HTTPS first.
+
+## For All Domains
+
+Enable HSTS for all existing domains on the server:
+```bash
+for domain in $(opencli domains-all | grep -v '\.onion$'); do
+  opencli domains-hsts "$domain" enable
+done
+```
+
+Use `disable` instead of `enable` to turn it off for all of them.
+
+### New domains
+
+New domains are created from a template, so to have HSTS on from the start add it there:
+
+1. Open `/etc/openpanel/caddy/templates/domain.conf`.
+2. Add this right after the closing `}` of the `tls {` block:
 
 ```bash
-# HSTS
-header {
-  Strict-Transport-Security "max-age=2592000; includeSubDomains; preload"
-}
+  # HSTS
+  header {
+    Strict-Transport-Security "max-age=2592000; preload"
+  }
 ```
 
-3. Save the file and reload Caddy.
+Keep the `# HSTS` line, OpenPanel finds the header by it when HSTS is turned off for a domain. Domains that already exist are not changed.
 
----
-
-## Enabling HSTS for All Domains
-
-To apply HSTS automatically to all domains on the server:
-
-1. Edit the default domain templates:
+## Check That It Works
 
 ```bash
-/etc/openpanel/caddy/templates/domain.conf
+curl -sI https://example.com | grep -i strict-transport-security
 ```
-
-2. Add the HSTS header **just before the `tls {` line** in each template:
-
-```bash
-# HSTS
-header {
-  Strict-Transport-Security "max-age=2592000; includeSubDomains; preload"
-}
-```
-
-3. Save the templates. All new domains created afterward will inherit this HSTS configuration.

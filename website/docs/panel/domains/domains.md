@@ -52,6 +52,8 @@ If the SSL feature is enabled, the **SSL** column shows the state of each domain
 
 Hover over it to see whether the domain uses AutoSSL or a custom certificate and who issued it. Click it to open the domain's [SSL settings](/docs/panel/domains/ssl).
 
+A blue **HSTS** label next to it means [HSTS](#hsts) is on for the domain.
+
 ### WAF column
 
 If the WAF feature is enabled, the **WAF** column has a toggle to turn the [Web Application Firewall](/docs/panel/security/waf) on or off for the domain. Hover over the toggle to see whether it is on, off or set to monitor only. To change the protection level or app profiles, choose **Manage WAF** from the **Actions** menu.
@@ -63,6 +65,7 @@ Depending on the features enabled on your server, the following actions are avai
 * **Edit DNS zone**: if the DNS feature is enabled
 * **Manage WAF**: if the WAF feature is enabled
 * **Restrict to Cloudflare / Remove Cloudflare restriction**: see [Cloudflare-only access](#cloudflare-only-access)
+* **Enable HSTS / Disable HSTS**: if the SSL feature is enabled, see [HSTS](#hsts)
 * **Purge cache**: see [Purge cache](#purge-cache)
 * **Change docroot**: if the docroot feature is enabled
 * **Edit VirtualHosts**: if the VHosts editor is enabled
@@ -91,6 +94,18 @@ Only restrict domains that are proxied through Cloudflare. If the domain points 
 :::
 
 To change several domains at once, use the **Cloudflare** [bulk action](#bulk-actions). Cloudflare-only access is not available for `.onion` domains.
+
+## HSTS
+
+HSTS tells browsers to open the domain only over HTTPS, even when a visitor types `http://`.
+
+To turn it on, open the domain's **Actions** menu, click **Enable HSTS** and confirm. To turn it off, click **Disable HSTS** in the same menu. To change several domains at once, use the **HSTS** [bulk action](#bulk-actions).
+
+The domain needs a valid SSL certificate. Until it has one, **Enable HSTS** is gray, hover over it to see why. HSTS is not available for `.onion` domains.
+
+:::warning
+Browsers remember HSTS for 30 days. If the certificate stops working in that time, visitors can't open the website.
+:::
 
 ## Purge cache
 
@@ -128,6 +143,7 @@ Tick the checkbox of one or more domains, or the checkbox in the table header to
 | **Remove redirect** | Removes the redirect from the selected domains. |
 | **WAF** | Turns the firewall **On** or **Off** for the selected domains. |
 | **Cloudflare** | **Restrict to Cloudflare** or **Unrestrict** the selected domains, see [Cloudflare-only access](#cloudflare-only-access). |
+| **HSTS** | Turns [HSTS](#hsts) **On** or **Off** for the selected domains, the ones without a valid SSL certificate are skipped. |
 | **Delete** | Permanently deletes the selected domains, including their websites, files and DNS zones. |
 
 :::info

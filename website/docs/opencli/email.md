@@ -548,9 +548,9 @@ opencli email-server postfwd edit
 
 ```bash
 # opencli email-server postfwd view
-id=limit_stefan_example_com ; sender=~.+@example.com$ ; protocol_state==RCPT
+id=limit_stefan_example_com ; sasl_username=~.+@example.com$ ; protocol_state==RCPT
                 action=set(op_account=stefan)
-id=limit_stefan_rate ; sender=~.+@example.com$ ; protocol_state==RCPT
+id=limit_stefan_rate ; sasl_username=~.+@example.com$ ; protocol_state==RCPT
                 action=rate(op_account/100/3600/450 4.7.1 sorry, OpenPanel account reached limit of 100 emails per hour)
 ...
 ```
@@ -891,6 +891,8 @@ shop.example.net	waiting for certificate
 
 `opencli email-ratelimit` generates postfwd rate-limiting rules for users and domains, based on the `max_hourly_email` limit of their plan. The limit is per account: each domain gets a rule that tags its emails with the account (`set(op_account=<USERNAME>)`) and a counting rule with the shared id `limit_<USERNAME>_rate`, so emails from all domains of the account add up to one hourly limit.
 
+Emails count for the account whose mailbox logged in to send them, whatever the sender address is. Each recipient counts as one email. Mail that comes in from other servers is not counted.
+
 Show current rules:
 ```bash
 opencli email-ratelimit
@@ -990,6 +992,28 @@ Done. 5 lines in /usr/local/mail/openmail/postfwd/postfwd.cf
 </details>
 
 Add `--skip-reload` to not reload postfix after the change.
+
+Show how much of the hourly limit accounts have used, for all users or one:
+```bash
+opencli email-ratelimit --usage
+opencli email-ratelimit --usage=<USERNAME>
+opencli email-ratelimit --usage=<USERNAME> --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-ratelimit --usage
+demo: 0 of 50 emails this hour (demo.net)
+stefan: 42 of 100 emails this hour, resets at 14:20 (example.com, example.net)
+
+# opencli email-ratelimit --usage=stefan --json
+[{"username":"stefan","limit":100,"used":42,"resets_at":1797600000,"domains":["example.com","example.net"]}]
+```
+</details>
+
+The hour starts with the first email and the counter goes back to 0 when it ends, `resets_at` is that time as a Unix timestamp, or 0 when nothing was sent. Rejected emails count too, so `used` can go over the limit. Domains with a custom limit have their own counter and line. Accounts without a limit are not listed.
 
 Email users whose account reached the hourly limit:
 ```bash
