@@ -135,7 +135,7 @@ func apiMCPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	rawToken, err := mcptokens.CreateTokenForUser(ctx, a.DB, userID, name, scope, body.ExpiresInDays)
 	if errors.Is(err, mcptokens.ErrScopesUnavailable) {
-		writeAPIAccountJSON(w, http.StatusConflict, map[string]string{"error": "Tokens need the mode and allowed_features columns on mcp_tokens, which couldn't be added"})
+		writeAPIAccountJSON(w, http.StatusConflict, map[string]string{"error": "Tokens need the mode and allowed_features columns on mcp_tokens, run the 2.0.29 update to add them"})
 		return
 	}
 	if err != nil {

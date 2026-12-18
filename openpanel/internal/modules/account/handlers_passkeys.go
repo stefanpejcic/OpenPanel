@@ -51,10 +51,6 @@ func handlePasskeysRegisterBegin(a *appctx.App, w http.ResponseWriter, r *http.R
 	}
 	username, _ := data["current_username"].(string)
 
-	if ensureErr := ensurePasskeysTable(ctx, a); ensureErr != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
 	rows, queryErr := a.DB.QueryContext(ctx, "SELECT credential_id FROM user_passkeys WHERE user_id = ?", userID)
 	if queryErr != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -162,10 +158,6 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	credentialID := encodeCredentialID(credential.ID)
 	publicKey := encodeCredentialID(credential.PublicKey)
 
-	if ensureErr := ensurePasskeysTable(ctx, a); ensureErr != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
 	if _, execErr := a.DB.ExecContext(ctx,
 		"INSERT INTO user_passkeys (user_id, credential_id, public_key, sign_count, name, backup_eligible) VALUES (?, ?, ?, ?, ?, ?)",
 		userID, credentialID, publicKey, credential.Authenticator.SignCount, name, credential.Flags.BackupEligible); execErr != nil {
@@ -292,10 +284,6 @@ func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.R
 		targetUserID, convErr := strconv.Atoi(string(userHandle))
 		if convErr != nil {
 			return nil, convErr
-		}
-
-		if ensureErr := ensurePasskeysTable(ctx, a); ensureErr != nil {
-			return nil, ensureErr
 		}
 
 		credentialID := encodeCredentialID(rawID)

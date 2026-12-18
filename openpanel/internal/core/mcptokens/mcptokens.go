@@ -9,7 +9,6 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
-	"log"
 	"sort"
 	"strings"
 	"sync"
@@ -27,7 +26,7 @@ const (
 	ModeFull     = "full"
 )
 
-// ErrScopesUnavailable means the mode/allowed_features columns couldn't be added, so only plain tokens can be made
+// ErrScopesUnavailable means the mode/allowed_features columns are missing, so only plain tokens can be made
 var ErrScopesUnavailable = errors.New("token scopes need the mode and allowed_features columns on mcp_tokens")
 
 // Scope is what a token may do, Features is frozen when the token is made and an empty list allows nothing
@@ -184,7 +183,7 @@ func scopeColumnCount(ctx context.Context, db *sql.DB) int {
 	return n
 }
 
-// ScopesReady adds the mode and allowed_features columns on first use, plain ADD COLUMN so it works on both MySQL and MariaDB
+// ScopesReady reports whether mcp_tokens has the mode and allowed_features columns, plans.sql and the 2.0.29 update add them
 func ScopesReady(ctx context.Context, db *sql.DB) bool {
 	schemaMu.Lock()
 	defer schemaMu.Unlock()
@@ -198,20 +197,6 @@ func ScopesReady(ctx context.Context, db *sql.DB) bool {
 	}
 	st.lastCheck = time.Now()
 
-	if scopeColumnCount(ctx, db) == 2 {
-		st.ready = true
-		return true
-	}
-	for col, def := range map[string]string{"mode": "VARCHAR(10) NULL DEFAULT NULL", "allowed_features": "TEXT NULL DEFAULT NULL"} {
-		var has int
-		if err := db.QueryRowContext(ctx,
-			"SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mcp_tokens' AND COLUMN_NAME = ?", col).Scan(&has); err != nil || has > 0 {
-			continue
-		}
-		if _, err := db.ExecContext(ctx, "ALTER TABLE mcp_tokens ADD COLUMN "+col+" "+def); err != nil {
-			log.Printf("MCP - could not add mcp_tokens.%s, scoped tokens are off until it exists: %v", col, err)
-		}
-	}
 	st.ready = scopeColumnCount(ctx, db) == 2
 	return st.ready
 }

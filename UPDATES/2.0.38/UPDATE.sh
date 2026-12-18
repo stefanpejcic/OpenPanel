@@ -1,5 +1,33 @@
 #!/bin/bash
 
+# passkeys table now comes from plans.sql and the panel no longer creates it on first use, so older installs get it here
+DB_CNF=/etc/my.cnf
+DB_NAME=panel
+if [ -f "$DB_CNF" ] && command -v mariadb >/dev/null 2>&1; then
+    echo "Making sure the user_passkeys table exists..."
+    mariadb --defaults-extra-file="$DB_CNF" -D "$DB_NAME" -e "CREATE TABLE IF NOT EXISTS user_passkeys (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        user_id INT NOT NULL,
+        credential_id VARCHAR(255) NOT NULL UNIQUE,
+        public_key TEXT NOT NULL,
+        sign_count INT NOT NULL DEFAULT 0,
+        name VARCHAR(100) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        last_used_at TIMESTAMP NULL,
+        backup_eligible TINYINT(1) NULL,
+        INDEX idx_user_id (user_id)
+    ) ENGINE=InnoDB;" || echo "Failed to create the user_passkeys table, passkeys won't work until it exists"
+    # tables made before backup_eligible existed, information_schema since ADD COLUMN IF NOT EXISTS is MariaDB only
+    has_col=$(mariadb --defaults-extra-file="$DB_CNF" -D "$DB_NAME" -N -B -e "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_passkeys' AND COLUMN_NAME = 'backup_eligible';" 2>/dev/null)
+    if [ "$has_col" = "0" ]; then
+        echo "Adding backup_eligible to the user_passkeys table..."
+        mariadb --defaults-extra-file="$DB_CNF" -D "$DB_NAME" -e "ALTER TABLE user_passkeys ADD COLUMN backup_eligible TINYINT(1) NULL;" \
+            || echo "Failed to add backup_eligible to user_passkeys"
+    fi
+else
+    echo "$DB_CNF or the mariadb client is missing, could not create the user_passkeys table."
+fi
+
 # phpMyAdmin and Roundcube on the PHP security releases of 17 December 2026: https://www.php.net/archive/2026.php#2026-12-17-1
 # 2.0.37 had the same step, but their images were not rebuilt yet when it came out, so it left both on the old PHP. The accounts' PHP images were, 2.0.37 updated those
 # a container is only recreated once its image really has the fixed PHP, and nothing happens when it already runs it

@@ -101,11 +101,8 @@ func memberSince(ctx context.Context, a *appctx.App, userID int) time.Time {
 	return t.Time
 }
 
-// countPasskeys counts the user's passkeys, 0 when the table doesn't exist yet and -1 on other errors
+// countPasskeys counts the user's passkeys, -1 on errors
 func countPasskeys(ctx context.Context, a *appctx.App, userID int) int {
-	if err := ensurePasskeysTable(ctx, a); err != nil {
-		return -1
-	}
 	var n int
 	if err := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM user_passkeys WHERE user_id = ?", userID).Scan(&n); err != nil {
 		return -1
