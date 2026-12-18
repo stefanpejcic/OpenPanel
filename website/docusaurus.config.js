@@ -40,7 +40,7 @@ const siteConfig = {
                               process.env.DISABLE_VERSIONING === "true",
                           versions: {
                               current: {
-                                  label: "2.0.37",
+                                  label: "2.0.38",
                               },
                               // archived docs stay online, but out of Google and the sitemap (they compete with the current pages)
                               "1.X.X": { noIndex: true },

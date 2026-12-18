@@ -14,22 +14,17 @@ OpenPanel ships small, frequent releases. Here's the latest, what's coming next 
 
 ## All releases
 
-### Upcoming version
-
-| Version| Release date | 
-|---|---|
-|__[2.0.38](/docs/changelog/2.0.38)__| December 22, 2026 |
-
 ### Latest
 
 | Version| Release date | 
 |---|---|
-|__[2.0.37](/docs/changelog/2.0.37)__| December 17, 2026 |
+|__[2.0.38](/docs/changelog/2.0.38)__| December 18, 2026 |
 
 ### Previous versions
 
 | Version| Release date | 
 |---|---|
+|__[2.0.37](/docs/changelog/2.0.37)__| December 17, 2026 |
 |__[2.0.36](/docs/changelog/2.0.36)__| December 16, 2026 |
 |__[2.0.35](/docs/changelog/2.0.35)__| December 15, 2026 |
 |__[2.0.34](/docs/changelog/2.0.34)__| December 10, 2026 |
