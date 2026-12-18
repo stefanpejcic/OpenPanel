@@ -1434,7 +1434,7 @@ extra_step_for_podman() {
 }
 
 display_logins() {
-    exec > /dev/tty 2>&1
+    { : > /dev/tty; } 2>/dev/null && exec > /dev/tty 2>&1
     echo ""
     printf "${GREEN}OpenPanel %s %s installed successfully ${RESET}in %dm %ds\n" "$LICENSE" "$PANEL_VERSION" "$minutes" "$seconds"
     line
