@@ -218,7 +218,7 @@ refuse_repair_with_users() {
             [[ -n "$name" ]] && found["$name"]=1
         done < <(timeout 10 mariadb --defaults-extra-file=/etc/my.cnf -D panel -N -se "SELECT username FROM users" 2>/dev/null)
     fi
-    # db can be down or already gone, so also look for users on disk
+    # https://github.com/stefanpejcic/OpenPanel/issues/1357
     for dir in "${ETC_DIR}openpanel/core/users"/*/ /home/*/; do
         name=$(basename "$dir")
         [[ "$dir" == /home/* && ! -f "${dir}docker-compose.yml" ]] && continue
@@ -377,13 +377,11 @@ sync_el_deps() {
 install_packages() {
     echo "Installing required packages..."
     local packages=()
-    # NOTE: no Docker repos needed — podman ships in distro repos on all supported OS.
-    # No iptables-legacy / EL10 reboot dance either: netavark works with nftables.
     case "$PACKAGE_MANAGER" in
         apt-get)
             local kernel_pkg="linux-image-amd64"
             [[ "$OS_ID" == "ubuntu" ]] && kernel_pkg="linux-generic"
-            # #1359: the full kernel metapackage is ~250MB (image+modules+headers) and the batch install is silent, so on slow mirrors it looks frozen; only pull it when the running kernel lacks the quota modules
+            # https://github.com/stefanpejcic/OpenPanel/issues/1359
             modinfo quota_v2 >/dev/null 2>&1 && kernel_pkg=""
             [[ -f /etc/needrestart/needrestart.conf ]] && run sed -i "s/#\$nrconf{restart} = 'i';/\$nrconf{restart} = 'a';/g" /etc/needrestart/needrestart.conf
             run $PACKAGE_MANAGER -qq install -y apt-transport-https ca-certificates
@@ -505,9 +503,7 @@ download_files() {
     # certificate between caddy and the accounts' webservers, own one per server, 644 because the accounts' rootless containers read it
     local certs_dir="${ETC_DIR}nginx/certs"
     mkdir -p "$certs_dir"
-    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/O=OpenPanel/CN=localhost" \
-        -addext "basicConstraints=critical,CA:FALSE" -keyout "$certs_dir/cert.key" -out "$certs_dir/cert.crt" >/dev/null 2>&1 \
-        || die 1 "Failed to generate the webserver certificate in $certs_dir."
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/O=OpenPanel/CN=localhost" -addext "basicConstraints=critical,CA:FALSE" -keyout "$certs_dir/cert.key" -out "$certs_dir/cert.crt" >/dev/null 2>&1 || die 1 "Failed to generate the webserver certificate in $certs_dir."
     chmod 644 "$certs_dir/cert.key" "$certs_dir/cert.crt"
 
     # openadmin, checked against the release's SHA256SUMS and that it runs
@@ -528,8 +524,7 @@ download_files() {
     download_opencli
 }
 
-# opencli is a single Go binary from the latest release, checked against the release's SHA256SUMS
-# its own step so the EL kernel reboot can set up project quotas with it before download_files runs
+# separate step so the EL kernel reboot can set up project quotas with it before download_files runs
 download_opencli() {
     local cli_binary="opencli-amd64"
     [[ "$architecture" == "aarch64" ]] && cli_binary="opencli-arm64"
@@ -554,8 +549,6 @@ setup_opencli() {
     chmod 755 /usr/local/opencli/opencli
     ln -sf /usr/local/opencli/opencli /usr/local/bin/opencli
     export PATH="/usr/bin:$PATH"
-    # not 'opencli version': it reads /root/.env or the openpanel image, neither exists yet on a fresh install
-    # --help needs no state and writes aliases.txt that tab-completion reads
     /usr/local/bin/opencli --help >/dev/null 2>&1 || die 1 "opencli setup failed."
     ok "opencli commands are executable."
 }
@@ -633,15 +626,9 @@ disable_selinux_container_labels() {
 }
 
 podman_setup() {
-    # https://feldspaten.org/2021/07/16/podman-graph-driver-overwritten/
-    # Some VPS providers clone "fresh" servers from a template/golden image
-    # that already contains podman storage state (sometimes with a blank
-    # graph driver recorded) from when the template was built. That state
-    # is inherited even on a first-ever run of this script, so reset
-    # unconditionally rather than only under --repair.
+    # https://pejcic.rs/blog/linux/podman-graph-driver-database-mismatch/
     run podman system reset -f
     install -d -Z /var/lib/containers
-
     rm -rf ~/.local/share/containers/libpod
 
     # deterministic short-name resolution for all podman/docker calls
@@ -677,10 +664,6 @@ EOF
     fix_selinux_storage_labels
     disable_selinux_container_labels
 
-    # netavark is the backend; drop leftover CNI configs that only produce warnings on Debian
-    #rm -f /etc/cni/net.d/*-podman-bridge.conflist
-    #printf '[network]\nnetwork_backend = "netavark"\n' >> /etc/containers/containers.conf.d/99-openpanel-net.conf
-
     local podman_info_err
     if ! podman_info_err=$(podman info 2>&1 >/dev/null); then
         if [[ "$podman_info_err" == *"graph driver"*"does not match"* || "$podman_info_err" == *"database configuration mismatch"* ]]; then
@@ -698,9 +681,7 @@ EOF
     command -v podman &>/dev/null && ok "Podman ... ready." || die 1 "Podman is not installed."
 }
 
-
-# every root pull into the shared store rewrites its images.json/layers.json as 0600 and adds root-only 0700 layers -- rootless user podmans then
-# exit 125 on start (opencli user-add fails), so this has to run right after each pull, not once after a batch
+# https://pejcic.rs/blog/podman/podman-shared-image-store-permissions-rootless/
 open_shared_store() {
     chmod -R o+rX "$SHARED_STORE"
     find "$SHARED_STORE" -name '*.lock' -exec chmod o+rw {} + 2>/dev/null || true
