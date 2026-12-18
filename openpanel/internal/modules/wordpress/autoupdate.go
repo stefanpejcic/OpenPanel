@@ -16,6 +16,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -390,13 +391,21 @@ func (u siteUpdater) backup(ctx context.Context) (string, error) {
 	return dir, nil
 }
 
+// site key to the func that lets a switch to a new panel version go on
 var autoUpdateRunning sync.Map
 
 func autoUpdateKey(s *wpToolSite) string { return s.UserContext + "|" + s.Site }
 
 func claimAutoUpdate(s *wpToolSite) bool {
-	_, busy := autoUpdateRunning.LoadOrStore(autoUpdateKey(s), struct{}{})
-	return !busy
+	release, ok := handover.Hold()
+	if !ok {
+		return false
+	}
+	if _, busy := autoUpdateRunning.LoadOrStore(autoUpdateKey(s), release); busy {
+		release()
+		return false
+	}
+	return true
 }
 
 func autoUpdateBusy(s *wpToolSite) bool {
@@ -406,7 +415,11 @@ func autoUpdateBusy(s *wpToolSite) bool {
 
 // runSiteAutoUpdate does one claimed run and records it, panics end up as the run's error
 func runSiteAutoUpdate(a *appctx.App, s *wpToolSite, trigger string) {
-	defer autoUpdateRunning.Delete(autoUpdateKey(s))
+	defer func() {
+		if release, ok := autoUpdateRunning.LoadAndDelete(autoUpdateKey(s)); ok {
+			release.(func())()
+		}
+	}()
 	root := wpBackupsRoot(s.UserContext, s.Site)
 	now := time.Now()
 	if _, err := changeAutoUpdateState(root, func(st *autoUpdateState) { st.LastRun = now.Unix() }); err != nil {

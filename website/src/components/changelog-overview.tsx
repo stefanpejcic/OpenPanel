@@ -6,6 +6,7 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
+    ["2.0.39", "Updates without a restart", "OpenPanel and OpenAdmin switch to a new version while everyone keeps working: sessions, terminals and uploads aren't interrupted."],
     ["2.0.38", "Track delivery", "Users see every email their account sent and received, rejected ones too, with the delivery status and the reason in plain words when one was not delivered."],
     ["2.0.37", "Gavran", "A lightweight database client for MySQL, MariaDB and PostgreSQL inside the panel, next to phpMyAdmin, and PHP images with the December security releases."],
     ["2.0.36", "PHP virtual patching", "Snuffleupagus stops exploits in PHP per version, the Web Firewall loads our own rules for plugin CVEs, and the update blocks the Dirty Wrap kernel bug."],

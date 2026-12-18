@@ -133,6 +133,8 @@ jobs:
         with:
           context: openpanel
           file: openpanel/Dockerfile
+          build-args: |
+            RUNTIME_ID=${{ hashFiles('openpanel/Dockerfile') }}
           platforms: linux/amd64,linux/arm64
           push: true
           no-cache: true

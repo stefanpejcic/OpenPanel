@@ -18,7 +18,7 @@ This section displays information about the version of OpenPanel currently insta
 
 If the installed version matches the latest version, OpenPanel is fully up to date. If not, click **Update now** to upgrade to the latest version.
 
-You can keep working in OpenAdmin during the update: it switches to the new version without a restart, you stay logged in and an open web terminal keeps running. The OpenPanel container is not restarted automatically, restart it from the notice at the top of the page when it suits you. The first update from a version older than 2.0.39 also needs a restart of OpenAdmin.
+You can keep working in OpenAdmin during the update: it switches to the new version without a restart, you stay logged in and an open web terminal keeps running. OpenPanel does the same for its users. Sometimes the OpenPanel container has to be recreated (the first update from a version older than 2.0.39, or when system packages inside it change), then restart it from the notice at the top of the page when it suits you. The first update from a version older than 2.0.39 also needs a restart of OpenAdmin.
 
 A notice above the sections says when the installed version needs attention, with a link to the changelog:
 

@@ -40,8 +40,7 @@ opencli update
 ...
 ---- [✔] image openpanel/openpanel:2.0.12 downloaded successfully ----
 ---- Updating version in /root/.env ----
----- Restarting OpenPanel service ----
-...
+---- [✔] OpenPanel switched to version 2.0.12 without a restart ----
 ---- Cleaning up previous images ----
 ---- Updating installed locales ----
 [INFO] Updated locale: de-de
@@ -59,7 +58,7 @@ opencli update
 
 Update logs are written to `/var/log/openpanel/updates/<version>.log`. The directory and files are readable only by root, and passwords, secrets and tokens in the output (like `MYSQL_ROOT_PASSWORD=` in the `podman run` lines of recreated containers) are written as `***`. Each update, and `opencli server-logrotate`, also masks them in older logs and makes those root-only.
 
-Add `--no-restart` to install the update without restarting the `openpanel` container. The new version is applied on its next restart, and `/root/openpanel_restart_needed` is created so OpenAdmin shows that a restart is needed. OpenAdmin still switches to its new version because that [doesn't need a restart](#admin). When it can't switch (it runs a version older than 2.0.39), `/root/openadmin_restart_needed` is created too and the new version is applied when the `admin` service is restarted:
+Add `--no-restart` to never restart the `openpanel` container or the `admin` service during the update. Both still switch to the new version when that [doesn't need a restart](#panel). When the container has to be recreated, the new version is applied when you do that, and `/root/openpanel_restart_needed` is created so OpenAdmin shows that a restart is needed. When OpenAdmin can't switch (it runs a version older than 2.0.39), `/root/openadmin_restart_needed` is created too and the new version is applied when the `admin` service is restarted:
 ```bash
 opencli update --force --no-restart
 ```
@@ -153,8 +152,7 @@ opencli update --force
 ...
 ---- [✔] image openpanel/openpanel:2.0.12 downloaded successfully ----
 ---- Updating version in /root/.env ----
----- Restarting OpenPanel service ----
-...
+---- [✔] OpenPanel switched to version 2.0.12 without a restart ----
 ---- Cleaning up previous images ----
 ---- Updating installed locales ----
 [INFO] Updated locale: de-de
@@ -236,9 +234,37 @@ opencli update --panel
 ```bash
 # opencli update --panel
 ...
-openpanel
+[INFO] [✔] OpenPanel switched to openpanel/openpanel:2.0.40 without a restart
 ```
 </details>
+
+OpenPanel 2.0.39 and newer switches to the new version without restarting the container: the new `/openpanel` binary is copied from the image into the running container and started next to the old one, which exits once its own work is done. Users stay logged in, and open terminals, uploads and downloads continue (for up to 2 hours).
+
+The switch waits for running backup restores and WordPress auto-updates. If they take longer than 30 seconds the command ends, and OpenPanel switches on its own when they're done:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update --panel
+...
+[INFO] [!] A backup restore or WordPress update is running, OpenPanel switches to openpanel/openpanel:2.0.40 when it's done
+```
+</details>
+
+If the new version doesn't start, the previous one keeps running:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update --panel
+...
+[ERROR] OpenPanel could not switch to openpanel/openpanel:2.0.40 (the new version didn't start), the previous version keeps running
+```
+</details>
+
+The container is still recreated, with a short interruption, when it runs a version older than 2.0.39 or when the new image also changes the system packages inside it.
 
 ## Terminal
 
@@ -276,8 +302,8 @@ Updating installed locales
 [INFO] Updated locale: de-de
 [INFO] Updated locale: sr-rs
 [✔] Locales updated: 2, failed: 0
-[INFO] Restarting OpenPanel service
-[INFO] [✔] Translations updated and OpenPanel restarted
+[INFO] Reloading OpenPanel
+[INFO] [✔] Translations updated and OpenPanel reloaded
 ```
 </details>
 

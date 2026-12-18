@@ -36,6 +36,16 @@ opencli docker-update [IMAGE] [options]
 
 With `IMAGE` (e.g. `openpanel/php-fpm:8.4`) only that image is checked, pulled, and only the running containers that use it are recreated. After a php-fpm container is recreated, the user's webserver is reloaded so it connects to the new container. Containers created depending on the recreated one (e.g. a webserver with `depends_on` on php-fpm) are recreated with it. Containers that aren't running are left alone and use the new image on their next start.
 
+php-fpm is replaced without downtime: the new container starts next to the old one, takes over the socket once it accepts connections, and the old one is removed after it finishes its running requests (up to 60 seconds). If the new container doesn't start, the old one stays and the run is reported as failed. This needs:
+
+- the webserver connected to php-fpm over the socket, switch with `opencli php-listen <user> socket`,
+- an `openpanel/php-fpm` image built for 2.0.39 or later,
+- enough free RAM, CPU, processes and disk space in the account for a second php-fpm container, at least 128 MB of RAM and as much as the current container uses.
+
+Otherwise the reason is logged and the container is recreated with a short interruption. A webserver that was created with `depends_on` on php-fpm is recreated once, visitors wait for it instead of getting an error.
+
+Images replaced by the new ones are deleted from the shared store if no container uses them.
+
 Existing accounts still on `shinsenter/php` are moved to `openpanel/php-fpm`: every `php-fpm-X.Y` service on a `shinsenter/php` image gets the matching block from the compose template (`/etc/openpanel/docker/compose/2.0/docker-compose.yml`), keeping keys the admin added to the old block (e.g. `extra_hosts`). Running php-fpm containers are recreated on the new image and the user's webserver is reloaded. A copy of the old file is saved as `docker-compose.yml.bak-php-image-<date>`. Users without `PHP_FPM_LISTEN` in their `.env` get `PHP_FPM_LISTEN="port"`, so their vhosts keep using port 9000; switch them to the socket with `opencli php-listen <user> socket`. A service is left on `shinsenter/php` (with a warning) if a file its new block mounts is missing on the server, e.g. the ionCube loader for that PHP version. This is skipped when `IMAGE` is given, unless it's an `openpanel/php-fpm` image, and with `--no-php-move`.
 
 <details>
@@ -83,6 +93,25 @@ openpanel/php-fpm:8.5
 2026-10-21 15:54:30 : recreating php-fpm-8.5 for user: demo
 2026-10-21 15:54:45 :   reloaded apache (USR1) for user: demo
 2026-10-21 15:54:45 : === Update run finished ===
+```
+</details>
+
+<details>
+  <summary>Example output without downtime</summary>
+
+```bash
+# opencli docker-update openpanel/php-fpm:8.5 -y
+openpanel/php-fpm:8.5
+  registry: sha256:9acaa2a26e7aa41cb873c7766fb68b480c18fff118627070c8fee952d3f33f7d
+  shared store: newer image available, will be pulled
+  recreate: user: demo: php-fpm-8.5, then reload its webserver
+1 pull(s), 1 container(s) to recreate, 0 php-fpm service(s) to move to openpanel/php-fpm.
+2026-12-18 20:31:16 : === Update run started ===
+2026-12-18 20:31:16 : pull openpanel/php-fpm:8.5 into the shared store
+2026-12-18 20:31:26 : replacing php-fpm-8.5 for user: demo without downtime
+2026-12-18 20:31:28 :   php-fpm-8.5 for user: demo now answers from the new container, the old one finishes its requests
+2026-12-18 20:31:36 : removed the old openpanel/php-fpm:8.5 (6ca0f20169af)
+2026-12-18 20:31:36 : === Update run finished ===
 ```
 </details>
 

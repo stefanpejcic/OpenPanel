@@ -18,6 +18,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
@@ -260,7 +261,7 @@ func handleListBackupsFromDestination(a *appctx.App, w http.ResponseWriter, r *h
 			web.WriteJSON(w, http.StatusConflict, map[string]string{"message": web.Tr(a, r, "Reindex already in progress.")})
 			return
 		}
-		go doReindex(userHome, config, backupNamePrefix(config, userContext), jsonFile, lockFile)
+		handover.Go(func() { doReindex(userHome, config, backupNamePrefix(config, userContext), jsonFile, lockFile) })
 
 		if r.URL.Query().Get("output") == "json" {
 			web.WriteJSON(w, http.StatusAccepted, map[string]string{"message": web.Tr(a, r, "Reindex started.")})
@@ -312,6 +313,9 @@ func handleRestoreFromBackup(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	_ = r.ParseMultipartForm(1 << 20)
 	// direct restores (the API) wait for the account's queue, only one restore runs at a time
 	q := queueFor(userContext)
+	// keeps a new panel process from restoring the same account at the same time
+	release, _ := handover.Hold()
+	defer release()
 	q.restore.Lock()
 	// a client that gives up mustn't stop a restore halfway, the database is already dropped by then
 	status, body := performRestore(context.WithoutCancel(r.Context()), a, restoreRequest{UserID: userID, Username: currentUsername, UserContext: userContext, IP: reqip.ClientIP(r), Form: r.Form})

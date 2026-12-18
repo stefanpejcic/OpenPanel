@@ -16,6 +16,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/githubapi"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 )
 
 // maxHookBody is GitHub's own payload limit, nothing bigger is ever delivered
@@ -178,7 +179,7 @@ func (q *hookQueue) add(key string, force bool, run func(force bool)) bool {
 	j := &hookJob{}
 	q.jobs[key] = j
 	q.mu.Unlock()
-	go func() {
+	handover.Go(func() {
 		for {
 			run(force)
 			q.mu.Lock()
@@ -190,7 +191,7 @@ func (q *hookQueue) add(key string, force bool, run func(force bool)) bool {
 			force, j.again, j.force = j.force, false, false
 			q.mu.Unlock()
 		}
-	}()
+	})
 	return true
 }
 

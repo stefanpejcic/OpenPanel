@@ -50,6 +50,8 @@ func main() {
 	if shouldRunAsInit() {
 		os.Exit(runAsInit())
 	}
+	// first thing, so no command we run gets the port
+	inherited := takeInherited()
 	if os.Getenv("GOMEMLIMIT") == "" {
 		debug.SetMemoryLimit(defaultMemoryLimit)
 	}
@@ -89,7 +91,7 @@ func main() {
 
 	configureLogging(a)
 	setGOMAXPROCSFromCgroup()
-	runStartupTasks()
+	runStartupTasks(inherited.successor)
 
 	// derive the AES-256 CSRF key from the panel secret so the on-disk key file doesn't need to be exactly 32 bytes
 	csrfKey := sha256.Sum256(a.SecretKey)
@@ -157,9 +159,10 @@ func main() {
 	}
 
 	listenAddr := envOrDefault("LISTEN_ADDR", defaultListenAddr)
+	active := &activeRequests{}
 	srv := &http.Server{
 		Addr:              listenAddr,
-		Handler:           handler,
+		Handler:           active.wrap(handler),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
@@ -173,36 +176,35 @@ func main() {
 			srv.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: reloader.GetCertificate}
 		}
 	}
+	ln, err := inherited.listen(listenAddr)
+	if err != nil {
+		fatalLogger.Fatalf("BOOTSTRAP - server error: %v", err)
+	}
+	// before we say we're ready, pid 1 can signal right after that
+	sigs := make(chan os.Signal, 4)
+	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM, sigAskSwitch, sigRetire, sigResume)
 	go func() {
 		log.Printf("BOOTSTRAP - listening on %s (tls=%v)", listenAddr, useTLS)
+		inherited.announceReady()
 		var serveErr error
 		if useTLS {
-			serveErr = srv.ListenAndServeTLS("", "")
+			serveErr = srv.ServeTLS(ln, "", "")
 		} else {
-			serveErr = srv.ListenAndServe()
+			serveErr = srv.Serve(ln)
 		}
 		if serveErr != nil && serveErr != http.ErrServerClosed {
 			fatalLogger.Fatalf("BOOTSTRAP - server error: %v", serveErr)
 		}
 	}()
 	go func() {
-		flushRedisCache(a.Cache)
+		flushRedisCache(a.Cache, inherited.successor)
 		// after the flush, it would wipe whatever this put in
 		warmCtx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		appinstall.WarmDockerTags(warmCtx, a)
 	}()
 
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
-	<-ctx.Done()
-
-	log.Print("BOOTSTRAP - shutting down")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		log.Printf("BOOTSTRAP - shutdown error: %v", err)
-	}
+	waitForEnd(srv, ln, active, sigs)
 	if accessLog != nil {
 		_ = accessLog.Close()
 	}

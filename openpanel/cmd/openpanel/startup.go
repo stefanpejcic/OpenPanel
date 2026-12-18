@@ -41,9 +41,13 @@ func configureLogging(a *appctx.App) {
 }
 
 // runStartupTasks runs one-time setup before the HTTP listener starts accepting connections
-func runStartupTasks() {
+func runStartupTasks(successor bool) {
 	ensureLogDirectories()
 	emptyRestartFlag()
+	// the previous panel is still finishing its installs, and the container didn't restart so the startup script already ran
+	if successor {
+		return
+	}
 	if n := appkit.ExpireInstallLocks(); n > 0 {
 		log.Printf("BOOTSTRAP - %d app install(s) were interrupted by the restart, their locks run out in 2 minutes", n)
 	}
@@ -136,8 +140,16 @@ func quotaOverPeriod(quotaStr, periodStr string) (int, bool) {
 	return n, true
 }
 
+// keepInRedis says which keys survive the flush, sessions always and after a switch also logins, imports and password resets that are half way
+func keepInRedis(key string, successor bool) bool {
+	if strings.HasPrefix(key, "session:") {
+		return true
+	}
+	return successor && (!strings.HasPrefix(key, cache.KeyPrefix) || strings.HasPrefix(key, cache.KeyPrefix+"reset_"))
+}
+
 // flushRedisCache clears every Redis key except active sessions once the listener is up, so a restart doesn't log everyone out
-func flushRedisCache(c *cache.Cache) {
+func flushRedisCache(c *cache.Cache, successor bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -145,7 +157,7 @@ func flushRedisCache(c *cache.Cache) {
 	var keys []string
 	iter := rdb.Scan(ctx, 0, "*", 1000).Iterator()
 	for iter.Next(ctx) {
-		if key := iter.Val(); !strings.HasPrefix(key, "session:") {
+		if key := iter.Val(); !keepInRedis(key, successor) {
 			keys = append(keys, key)
 		}
 	}

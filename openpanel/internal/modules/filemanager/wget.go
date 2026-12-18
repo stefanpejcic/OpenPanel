@@ -20,6 +20,7 @@ import (
 	"github.com/google/uuid"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -228,7 +229,7 @@ func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	go runWgetWithProgress(a, downloadID)
+	handover.Go(func() { runWgetWithProgress(a, downloadID) })
 
 	web.WriteJSON(w, http.StatusOK, map[string]any{"download_id": downloadID})
 }
