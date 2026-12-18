@@ -47,6 +47,25 @@ var ErrInstallInProgress = errors.New("another installation is already in progre
 // a lock left behind by a crashed install would block every later one, so one older than this is treated as stale and taken over
 const installLockStaleAfter = 15 * time.Minute
 
+// an install command can outlive the panel that started it, podman keeps running it in the account's container, so a lock found on startup isn't dropped right away
+const installLockStartupGrace = 2 * time.Minute
+
+// ExpireInstallLocks is for startup only: nobody finishes the installs of the previous process, so their locks run out after a short grace instead of blocking the account for installLockStaleAfter
+func ExpireInstallLocks() int {
+	paths, _ := filepath.Glob(lockBaseDir + "*/krompir.lock")
+	expireAt := time.Now().Add(installLockStartupGrace - installLockStaleAfter)
+	expired := 0
+	for _, path := range paths {
+		if fi, err := os.Lstat(path); err != nil || !fi.Mode().IsRegular() || !fi.ModTime().After(expireAt) {
+			continue
+		}
+		if os.Chtimes(path, expireAt, expireAt) == nil {
+			expired++
+		}
+	}
+	return expired
+}
+
 // CreateLockFile atomically takes the per-user install lock, returning ErrInstallInProgress if a fresh one is already held
 func CreateLockFile(username string) error {
 	dir := lockBaseDir + username

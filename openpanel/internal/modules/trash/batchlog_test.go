@@ -1,6 +1,9 @@
 package trash
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestTrashLogLines(t *testing.T) {
 	if got, want := restoreLogLine([]string{"/d/a"}, "File Manager"), "restored /d/a from Trash using File Manager"; got != want {
@@ -21,7 +24,17 @@ func TestCleanTrashName(t *testing.T) {
 	if got, err := cleanTrashName("../../etc/passwd"); err != nil || got != "passwd" {
 		t.Errorf("cleanTrashName = %q, %v", got, err)
 	}
-	if _, err := cleanTrashName("/"); err == nil {
-		t.Error("expected error for /")
+	for _, bad := range []string{"", ".", "/", "..", "../..", "a/..", "../"} {
+		if got, err := cleanTrashName(bad); err == nil {
+			t.Errorf("cleanTrashName(%q) = %q, want an error", bad, got)
+		}
+	}
+}
+
+func TestDeleteTrashKeepsBookkeeping(t *testing.T) {
+	for _, name := range []string{".trash_restore", "x/.trash_restore"} {
+		if _, _, err := deleteTrashOne("nosuchuser", name); err == nil || !strings.Contains(err.Error(), "not allowed") {
+			t.Errorf("deleteTrashOne(%q) = %v", name, err)
+		}
 	}
 }

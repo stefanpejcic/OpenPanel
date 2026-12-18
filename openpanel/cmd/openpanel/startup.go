@@ -13,6 +13,7 @@ import (
 	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 )
 
@@ -43,6 +44,9 @@ func configureLogging(a *appctx.App) {
 func runStartupTasks() {
 	ensureLogDirectories()
 	emptyRestartFlag()
+	if n := appkit.ExpireInstallLocks(); n > 0 {
+		log.Printf("BOOTSTRAP - %d app install(s) were interrupted by the restart, their locks run out in 2 minutes", n)
+	}
 	runCustomStartupScript()
 }
 

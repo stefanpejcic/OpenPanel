@@ -38,10 +38,10 @@ type batchResult struct {
 	Failed  []itemFailure `json:"failed,omitempty"`
 }
 
-// cleanTrashName keeps only the base name so a request can't reach outside the Trash folder
+// cleanTrashName keeps only the base name so a request can't reach outside the Trash folder, Base leaves ".." as it is and that's the whole ~/.local/share
 func cleanTrashName(itemName string) (string, error) {
 	itemName = filepath.Base(itemName)
-	if itemName == "" || itemName == "." || itemName == "/" {
+	if !validTrashName(itemName) {
 		return "", errors.New("Invalid filename.")
 	}
 	return itemName, nil
@@ -106,12 +106,13 @@ func restoreOne(userContext, itemName string) (string, error) {
 
 // deleteTrashOne permanently removes one item from the trash and returns its type and path
 func deleteTrashOne(userContext, itemName string) (string, string, error) {
-	if itemName == ".trash_restore" {
-		return "", "", errors.New("Deletion of system file .trash_restore is not allowed.")
-	}
 	itemName, err := cleanTrashName(itemName)
 	if err != nil {
 		return "", "", err
+	}
+	// checked after the cleanup, x/.trash_restore is the same file
+	if itemName == ".trash_restore" {
+		return "", "", errors.New("Deletion of system file .trash_restore is not allowed.")
 	}
 
 	trashDir := "/home/" + userContext + "/.local/share/Trash"
@@ -386,7 +387,7 @@ func resolveOrSelf(p string) string {
 // handleTrashSize is the trash page's "Calculate" link, /json/directory-size only reaches the website files volume
 func handleTrashSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	itemName := filepath.Base(r.URL.Query().Get("name"))
-	if itemName == "" || itemName == "." || itemName == "/" || itemName == ".." {
+	if !validTrashName(itemName) {
 		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid folder name.")})
 		return
 	}

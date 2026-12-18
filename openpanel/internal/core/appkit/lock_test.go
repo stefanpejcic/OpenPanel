@@ -52,3 +52,36 @@ func TestCreateLockFileTakesOverStaleLock(t *testing.T) {
 		t.Fatalf("stale lock should be taken over, got %v", err)
 	}
 }
+
+func TestExpireInstallLocks(t *testing.T) {
+	old := lockBaseDir
+	lockBaseDir = t.TempDir() + "/"
+	t.Cleanup(func() { lockBaseDir = old })
+
+	if err := CreateLockFile("dave"); err != nil {
+		t.Fatal(err)
+	}
+	if n := ExpireInstallLocks(); n != 1 {
+		t.Fatalf("expired %d locks, want 1", n)
+	}
+	// still held during the grace, a command of the old install may be running
+	if err := CreateLockFile("dave"); !errors.Is(err, ErrInstallInProgress) {
+		t.Fatalf("lock during the grace = %v, want ErrInstallInProgress", err)
+	}
+	// a second restart must not make it last longer
+	path := LockFilePath("dave")
+	almost := time.Now().Add(-installLockStaleAfter + time.Second)
+	if err := os.Chtimes(path, almost, almost); err != nil {
+		t.Fatal(err)
+	}
+	if n := ExpireInstallLocks(); n != 0 {
+		t.Fatalf("second restart touched %d locks, want 0", n)
+	}
+	gone := time.Now().Add(-installLockStaleAfter - time.Second)
+	if err := os.Chtimes(path, gone, gone); err != nil {
+		t.Fatal(err)
+	}
+	if err := CreateLockFile("dave"); err != nil {
+		t.Fatalf("lock after the grace: %v", err)
+	}
+}
