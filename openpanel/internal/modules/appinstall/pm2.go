@@ -4,10 +4,15 @@ package appinstall
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"net/http"
+	"os"
+	"path"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
+	"syscall"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -22,7 +27,7 @@ import (
 )
 
 // undeletableAppActions is a confusingly-named variable - it's actually the *allowed* app_actions list, not a list of undeletable things
-var undeletableAppActions = map[string]bool{"start": true, "stop": true, "update": true, "restart": true, "envvars": true}
+var undeletableAppActions = map[string]bool{"start": true, "stop": true, "update": true, "restart": true, "rebuild": true, "envvars": true}
 
 // undeletableServices are core panel services app_actions/app_delete refuse to touch even if asked
 var undeletableServices = map[string]bool{
@@ -173,7 +178,14 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		_ = logger.RecordUserAction(a.Config, currentUsername, "started container for application "+siteName, ip)
 		return
 
-	case "restart":
+	case "restart", "rebuild":
+		if action == "rebuild" {
+			if flagErr := flagRebuild(userContext, siteName, kind); flagErr != nil {
+				flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Could not rebuild '%(site_name)s': %(error)s", "site_name", siteName, "error", flagErr.Error()), "/website?domain="+nameForManager)
+				return
+			}
+		}
+		clearBuildFailed(userContext, siteName, kind)
 		pullArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "pull", siteName)
 		if runErr := podmanmanager.Command(ctx, userContext, pullArgv).Run(); runErr != nil {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
@@ -190,6 +202,11 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		refreshProxyUpstreams(ctx, userContext)
+		if action == "rebuild" {
+			_ = logger.RecordUserAction(a.Config, currentUsername, "rebuilt application "+siteName, ip)
+			flashAndRedirectApp(a, w, r, "success", web.Tr(a, r, "Application '%(site_name)s' is rebuilding and starts when the build is done.", "site_name", siteName), "/website?domain="+nameForManager)
+			return
+		}
 		_ = logger.RecordUserAction(a.Config, currentUsername, "restarted container for application "+siteName, ip)
 		flashAndRedirectApp(a, w, r, "success", web.Tr(a, r, "Re-downloaded image and started container for application '%(site_name)s'.", "site_name", siteName), "/website?domain="+nameForManager)
 		return
@@ -202,6 +219,85 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		handlePM2EnvVars(a, w, r, currentUsername, userContext, siteName, nameForManager)
 		return
 	}
+}
+
+// flagRebuild drops the file the start command looks for, so the next start runs the build again
+func flagRebuild(userContext, service string, kind Kind) error {
+	prefix := strings.ToUpper(service) + "_" + kind.PyOrNode + "_"
+	cmd, _ := docker.GetEnvValue(userContext, prefix+"CUSTOM_CMD")
+	workdir, _ := docker.GetEnvValue(userContext, prefix+"WORKDIR")
+	return writeRebuildFlag(htmlVolumeDir(userContext), cmd, workdir)
+}
+
+// CanRebuild says whether a start command has a build step Rebuild knows how to rerun
+func CanRebuild(cmd string) bool {
+	return strings.Contains(cmd, rebuildFlag) || strings.Contains(cmd, gitBuiltMarker)
+}
+
+// appHostDir maps an app's workdir inside the container to its folder in the html volume
+func appHostDir(volumeDir, workdir string) (string, bool) {
+	rel, ok := strings.CutPrefix(path.Clean(workdir), scanHTMLRoot+"/")
+	if !ok || rel == "" || strings.Contains(rel, "..") {
+		return "", false
+	}
+	return filepath.Join(volumeDir, filepath.FromSlash(rel)), true
+}
+
+func appWorkdir(userContext, service string, kind Kind) string {
+	service, _, _ = strings.Cut(service, "_")
+	workdir, _ := docker.GetEnvValue(userContext, strings.ToUpper(service)+"_"+kind.PyOrNode+"_WORKDIR")
+	return workdir
+}
+
+// buildFailedIn says whether the app's last build left its failure note behind
+func buildFailedIn(volumeDir, workdir string) bool {
+	dir, ok := appHostDir(volumeDir, workdir)
+	if !ok {
+		return false
+	}
+	_, err := tenantfs.Lstat(filepath.Join(dir, buildFailedFile))
+	return err == nil
+}
+
+func buildFailed(userContext, service string, kind Kind) bool {
+	return buildFailedIn(htmlVolumeDir(userContext), appWorkdir(userContext, service, kind))
+}
+
+// clearBuildFailed forgets the last failure when the app is started again, the next build writes a new note if it fails too
+func clearBuildFailed(userContext, service string, kind Kind) {
+	if dir, ok := appHostDir(htmlVolumeDir(userContext), appWorkdir(userContext, service, kind)); ok {
+		_ = tenantfs.Remove(filepath.Join(dir, buildFailedFile))
+	}
+}
+
+func writeRebuildFlag(volumeDir, cmd, workdir string) error {
+	dir, ok := appHostDir(volumeDir, workdir)
+	if !CanRebuild(cmd) || !ok {
+		return errors.New("this app's start command has no build step that Rebuild can rerun")
+	}
+	if !strings.Contains(cmd, rebuildFlag) {
+		// git apps build when the commit differs from the last built one, so forgetting that commit is enough
+		if err := tenantfs.Remove(filepath.Join(dir, filepath.FromSlash(gitBuiltMarker))); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+		return nil
+	}
+	// the account can leave a fifo at this name, so open without blocking and only accept a plain file
+	f, err := tenantfs.OpenFile(filepath.Join(dir, rebuildFlag), os.O_WRONLY|os.O_CREATE|os.O_TRUNC|syscall.O_NONBLOCK, 0o644)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if info, err := f.Stat(); err != nil || !info.Mode().IsRegular() {
+		return errors.New(rebuildFlag + " in the app folder is not a regular file")
+	}
+	// owned like the folder so the app's own rm can clear it
+	if info, err := tenantfs.Stat(dir); err == nil {
+		if st, ok := info.Sys().(*syscall.Stat_t); ok {
+			_ = f.Chown(int(st.Uid), int(st.Gid))
+		}
+	}
+	return nil
 }
 
 var envVarLineRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=.*$`)
