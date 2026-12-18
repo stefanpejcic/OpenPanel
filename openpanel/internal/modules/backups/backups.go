@@ -155,6 +155,7 @@ func saveBackupSettings(a *appctx.App, r *http.Request, path, userContext, curre
 		envDict[k] = v
 	}
 	pinSSHHostKey(before, envDict, updated, fetchHostKey)
+	cleared := clearedSections(envDict, updated)
 
 	var newLines []string
 	existing := map[string]bool{}
@@ -166,15 +167,17 @@ func saveBackupSettings(a *appctx.App, r *http.Request, path, userContext, curre
 		}
 		key := strings.TrimSpace(strings.SplitN(trimmed, "=", 2)[0])
 		if _, ok := updated[key]; ok {
-			newLines = append(newLines, key+"="+envDict[key])
+			newLines = append(newLines, envLine(key, envDict[key], cleared))
 			existing[key] = true
+		} else if inSections(cleared, key) {
+			newLines = append(newLines, envLine(key, envDict[key], cleared))
 		} else {
 			newLines = append(newLines, line)
 		}
 	}
 	for k := range updated {
 		if !existing[k] {
-			newLines = append(newLines, k+"="+envDict[k])
+			newLines = append(newLines, envLine(k, envDict[k], cleared))
 		}
 	}
 
@@ -388,6 +391,43 @@ func ActiveBackupTarget(userContext string) string {
 		return matched[0]
 	}
 	return ""
+}
+
+// clearedSections are the destinations whose fields were all saved empty, their lines get commented out so the account is back to no destination, like a new one
+func clearedSections(envDict, updated map[string]string) map[string]bool {
+	cleared := map[string]bool{}
+	for _, section := range sectionOrder {
+		touched, empty := false, true
+		for _, k := range sectionKeys[section] {
+			if _, ok := updated[k]; ok {
+				touched = true
+			}
+			if envDict[k] != "" {
+				empty = false
+			}
+		}
+		if touched && empty {
+			cleared[section] = true
+		}
+	}
+	return cleared
+}
+
+func inSections(sections map[string]bool, key string) bool {
+	for section := range sections {
+		if isSectionKey(section, key) {
+			return true
+		}
+	}
+	return false
+}
+
+// envLine is one backup.env line, commented out when its destination was cleared
+func envLine(key, value string, cleared map[string]bool) string {
+	if inSections(cleared, key) {
+		return "# " + key + "=" + value
+	}
+	return key + "=" + value
 }
 
 func belongsToOtherSection(target, key string) bool {
