@@ -99,7 +99,9 @@ jobs:
         run: |
           ssh -i ~/.ssh/id "root@${{ secrets.TEST_SSH_HOST }}" \
             "PANEL_USERNAME=$(printf %q "$PANEL_USERNAME") PANEL_PASSWORD=$(printf %q "$PANEL_PASSWORD") bash -s" \
-            < tests/openpanel/e2e-baseline.sh
+            < tests/openpanel/e2e-baseline.sh | tee "$RUNNER_TEMP/baseline.out"
+          # the BACKUP_SSH_* lines are the SSH destination the backup restore test uploads to
+          grep '^BACKUP_SSH_' "$RUNNER_TEMP/baseline.out" > "$RUNNER_TEMP/backup-ssh.env" || echo "::warning::the baseline set up no SSH backup destination, the backup restore test is skipped"
 
       - uses: actions/setup-node@v4
         with:
@@ -121,6 +123,7 @@ jobs:
           PANEL_USERNAME=${{ secrets.PANEL_USERNAME }}
           PANEL_PASSWORD=${{ secrets.PANEL_PASSWORD }}
           EOF
+          cat "$RUNNER_TEMP/backup-ssh.env" >> openpanel/.env 2>/dev/null || true
 
       - name: Run user panel suite
         working-directory: tests
