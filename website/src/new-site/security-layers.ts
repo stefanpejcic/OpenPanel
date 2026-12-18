@@ -3,15 +3,15 @@
 export type LayerEdition = "both" | "enterprise";
 export const SECURITY_LAYERS: [string, string, LayerEdition][] = [
     ["firewall", "Server firewall", "both"],
-    ["bots", "AI & bot control", "enterprise"],
+    ["https", "SSL & HSTS", "both"],
+    ["cloudflare", "Cloudflare-only access", "both"],
+    ["bots", "Bots & rate limits", "both"],
     ["waf", "Web application firewall", "enterprise"],
-    ["images", "Trusted images", "both"],
-    ["isolation", "Isolation & limits", "both"],
-    ["malware", "Real-time malware scanning", "both"],
-    ["mail", "Mail security", "enterprise"],
-    ["wordpress", "WordPress security", "both"],
-    ["login", "Login security", "both"],
-    ["audit", "Activity log & sessions", "both"],
+    ["isolation", "Account isolation", "both"],
+    ["malware", "Malware scanning", "both"],
+    ["wordpress", "WordPress protection", "both"],
+    ["mail", "Mail protection", "enterprise"],
+    ["login", "Logins & activity", "both"],
 ];
 export const layerMeta = (id: string) => {
     const l = SECURITY_LAYERS.find(([i]) => i === id);

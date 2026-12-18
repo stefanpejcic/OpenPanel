@@ -9,6 +9,7 @@ import { A, Table, Td, Tr } from "./feed-parts";
 import { className, cveUrl, scoreTone, severity, type Counts, type Entry } from "./ruleset-page";
 import { Window } from "./flow-kit";
 import { SecurityCenterFlow } from "./security-center-flow";
+import { LandingHeroImunifyAvIcon } from "../refine-theme/icons/landing-hero/imunifyav";
 import s from "./new-site.module.css";
 import { layerMeta } from "./security-layers";
 import { CodeContext } from "./code-context";
@@ -22,7 +23,7 @@ type Layer = {
     id: string;
     title: string;
     short: string; // the name in the stack diagram
-    text: string | string[]; // several strings: one paragraph each
+    text: string | React.ReactNode[]; // an array: one paragraph each
     points: string[];
     edition: Edition;
     note?: React.ReactNode; // edition detail when part of the layer is Enterprise only
@@ -62,6 +63,14 @@ const C = {
     bad: "#e5484d",
 };
 
+// the Cloudflare logo, the cloud fills the width of a 24x24 box
+const CF_LOGO = "M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727";
+const CloudflareLogo = ({ size, ...p }: { size: number } & React.SVGProps<SVGSVGElement>) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="#f6821f" aria-hidden="true" {...p}>
+        <path d={CF_LOGO} />
+    </svg>
+);
+
 const ArtFrame = ({ label, children, h = 320 }: { label: string; children: React.ReactNode; h?: number }) => (
     <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
         <svg viewBox={`0 0 600 ${h}`} className={clsx("block w-full h-auto", s.secArt)} role="img" aria-label={label} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
@@ -87,7 +96,7 @@ const Cross = ({ x, y }: { x: number; y: number }) => (
 /* one illustration per layer                                          */
 /* ------------------------------------------------------------------ */
 
-// 01: requests from all over the world head for the server. Visitors pass the firewall through the open ports,
+// requests from all over the world head for the server. Visitors pass the firewall through the open ports,
 // attacks and IPs from the CrowdSec community blocklist stop at the wall. Hovering (or tapping) starts an attack:
 // many more requests, the counter races, and it calms down again when the pointer leaves.
 // World map: land from Natural Earth 1:110m (world-atlas), 84 x 30 dots, equirectangular, 76°N to 56°S.
@@ -235,6 +244,8 @@ const FirewallArt = () => {
                 })}
             {/* the wall, with a gate for every open port; attacks stop in front of it */}
             <rect x={WALL} y="44" width="22" height="196" rx="3" fill="url(#fw-bricks)" stroke={C.line} />
+            {/* CrowdSec on top of the wall */}
+            <image href="/img/logos/crowdsec.svg" x={WALL - 3} y="12" width="28" height="28" />
             {gates.map(([y, port]) => (
                 <g key={port}>
                     <rect x={WALL - 1} y={y - 7} width="24" height="14" fill="var(--np-0a0a0a)" />
@@ -280,7 +291,7 @@ const FirewallArt = () => {
     );
 };
 
-// 02: over half the traffic is bots. A website's requests per month for two years: people stay about the same while bots
+// over half the traffic is bots. A website's requests per month for two years: people stay about the same while bots
 // and AI crawlers keep growing and pass them, until the bot rules go on and the bot line drops. The lines draw themselves
 // from left to right on a loop.
 const BOT_N = 24; // months, January 2025 to December 2026
@@ -367,7 +378,146 @@ const BotArt = () => {
     );
 };
 
-// 03: the WAF inspects one request at a time: the scan runs over the request, then the part that matched an OWASP CRS rule
+// the parts of the two illustrations below that change with a timer; reduced motion keeps the last, finished step
+const useSteps = (n: number, ms: number) => {
+    const [t, setT] = useState(n - 1);
+    useEffect(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const id = setInterval(() => setT((v) => (v + 1) % n), ms);
+        return () => clearInterval(id);
+    }, [n, ms]);
+    return t;
+};
+const fade = (on: boolean) => ({ opacity: on ? 1 : 0, transition: "opacity .4s" });
+
+// someone types http://, the browser remembers the site is HTTPS only and never sends the plain request (HSTS);
+// on the right a certificate close to its end is renewed
+const HttpsArt = () => {
+    const t = useSteps(6, 1100); // 0-1 typed, 2 switched by the browser, 3 page open, 4 certificate renewing, 5 renewed
+    const https = t >= 2;
+    const certs: [string, string, string][] = [
+        ["shop.com", "Let's Encrypt", t >= 5 ? "90 days" : t === 4 ? "renewing…" : "30 days"],
+        ["blog.shop.com", "Let's Encrypt", "71 days"],
+        ["bank.com", "Custom certificate", "214 days"],
+    ];
+    return (
+        <ArtFrame label="SSL and HSTS: the browser changes http to https by itself, and certificates are renewed before they expire">
+            <Txt x={30} y={36} c={C.dim} size={10}>
+                VISITOR&apos;S BROWSER
+            </Txt>
+            <rect x="30" y="50" width="262" height="230" rx="12" fill={C.box} stroke={C.line} />
+            {[0, 1, 2].map((i) => (
+                <circle key={i} cx={48 + i * 13} cy="68" r="3.5" fill={C.soft} />
+            ))}
+            <rect x="44" y="84" width="234" height="32" rx="16" fill="var(--np-0a0a0a)" stroke={https ? C.ok : C.line} style={{ transition: "stroke .4s" }} />
+            <g style={fade(https)} stroke={C.ok} fill="none" strokeWidth="1.5">
+                <rect x="57" y="99" width="11" height="8" rx="1.5" />
+                <path d="M59 99v-2.5a3.5 3.5 0 0 1 7 0V99" />
+            </g>
+            <text x="76" y="104" fontSize="12" fill={C.strong}>
+                <tspan fill={https ? C.ok : C.bad}>{https ? "https" : "http"}</tspan>://shop.com
+            </text>
+            <g style={fade(https)}>
+                <rect x="44" y="128" width="150" height="22" rx="11" fill="var(--np-0d2416)" />
+                <Txt x={56} y={143} c={C.ok} size={10}>
+                    HSTS · HTTPS only
+                </Txt>
+            </g>
+            <g style={fade(t >= 3)}>
+                <rect x="44" y="164" width="96" height="98" rx="6" fill={C.soft} />
+                {[0, 1, 2, 3, 4].map((i) => (
+                    <rect key={i} x="154" y={170 + i * 19} width={[120, 96, 112, 80, 104][i]} height="7" rx="3.5" fill={C.soft} />
+                ))}
+            </g>
+            <Txt x={322} y={36} c={C.dim} size={10}>
+                CERTIFICATES
+            </Txt>
+            {certs.map(([domain, type, left], i) => {
+                const y = 50 + i * 80;
+                const c = left === "renewing…" ? "#f5a524" : C.ok;
+                return (
+                    <g key={domain}>
+                        <rect x="322" y={y} width="248" height="68" rx="10" fill={C.box} stroke={i === 0 && t >= 4 ? c : C.line} style={{ transition: "stroke .4s" }} />
+                        <Txt x={338} y={y + 28} c={C.strong} size={12}>
+                            {domain}
+                        </Txt>
+                        <Txt x={338} y={y + 46} c={C.dim} size={10}>
+                            {type}
+                        </Txt>
+                        <Txt x={554} y={y + 28} c={c} size={11} anchor="end">
+                            {left}
+                        </Txt>
+                        <Txt x={554} y={y + 46} c={C.dim} size={10} anchor="end">
+                            {left === "renewing…" ? "automatic" : "left"}
+                        </Txt>
+                    </g>
+                );
+            })}
+        </ArtFrame>
+    );
+};
+
+// the visitor comes through Cloudflare, the attacker goes straight to the server's IP address. With the switch off both
+// get the page, with it on the direct one gets a 403.
+const CloudflareArt = () => {
+    const on = useSteps(5, 1100) >= 2;
+    const CF = "#f6821f";
+    return (
+        <ArtFrame label="Cloudflare-only access: visitors who come through Cloudflare get the website, a direct request to the server's IP address gets a 403">
+            {/* visitor, through Cloudflare */}
+            <rect x="24" y="58" width="126" height="58" rx="10" fill={C.box} stroke={C.line} />
+            <Txt x={87} y={84} c={C.strong} size={12} anchor="middle">
+                Visitor
+            </Txt>
+            <Txt x={87} y={101} c={C.dim} size={10} anchor="middle">
+                opens shop.com
+            </Txt>
+            <path className={s.secFlow} d="M150 87H222" stroke={C.ok} strokeWidth="2" strokeDasharray="4 6" fill="none" />
+            <CloudflareLogo size={92} x={234} y={41} />
+            <Txt x={280} y={134} c={CF} size={11} anchor="middle">
+                Cloudflare
+            </Txt>
+            <path className={s.secFlow} d="M336 87H420" stroke={C.ok} strokeWidth="2" strokeDasharray="4 6" fill="none" />
+            {/* attacker, around it */}
+            <rect x="24" y="200" width="126" height="58" rx="10" fill={C.box} stroke={C.bad} strokeOpacity="0.6" />
+            <Txt x={87} y={226} c={C.strong} size={12} anchor="middle">
+                Attacker
+            </Txt>
+            <Txt x={87} y={243} c={C.dim} size={10} anchor="middle">
+                knows the IP
+            </Txt>
+            <path className={s.secHit} d={`M150 229H${on ? 392 : 420}`} stroke={C.bad} strokeWidth="2" strokeDasharray="4 6" fill="none" />
+            <Txt x={270} y={216} c={C.dim} size={10} anchor="middle">
+                straight to 203.0.113.10
+            </Txt>
+            <g style={fade(on)}>
+                <Cross x={404} y={229} />
+            </g>
+            {/* the server */}
+            <rect x="420" y="30" width="156" height="260" rx="12" fill={C.box} stroke={C.line} />
+            <Txt x={436} y={54} c={C.strong} size={12}>
+                shop.com
+            </Txt>
+            <rect x="436" y="76" width="66" height="22" rx="11" fill="var(--np-0d2416)" />
+            <Txt x={469} y={91} c={C.ok} size={10.5} anchor="middle">
+                200 OK
+            </Txt>
+            <path d="M436 122H560" stroke={C.line} />
+            <Txt x={436} y={146} c={C.text} size={10.5}>
+                Cloudflare only
+            </Txt>
+            <rect x="436" y="158" width="36" height="20" rx="10" fill={on ? C.ok : C.line} style={{ transition: "fill .3s" }} />
+            <circle cx="446" cy="168" r="7" fill="var(--np-0a0a0a)" style={{ transform: `translateX(${on ? 16 : 0}px)`, transition: "transform .3s" }} />
+            <path d="M436 194H560" stroke={C.line} />
+            <rect x="436" y="218" width={on ? 102 : 66} height="22" rx="11" fill={on ? "#e5484d1f" : "#f5a5241f"} />
+            <Txt x={on ? 487 : 469} y={233} c={on ? C.bad : "#f5a524"} size={10.5} anchor="middle">
+                {on ? "403 Forbidden" : "200 OK"}
+            </Txt>
+        </ArtFrame>
+    );
+};
+
+// the WAF inspects one request at a time: the scan runs over the request, then the part that matched an OWASP CRS rule
 // is marked and the request gets a 403, or it passes with a 200. Every decision goes to the top of the website's log.
 type WafReq = { lines: [string, string, string][]; rule?: string; name?: string };
 const WAF_REQS: WafReq[] = [
@@ -503,7 +653,7 @@ const WafArt = () => {
 };
 
 
-// 05: three accounts in their own containers; john can't reach anna's database, and shop under load fills up its own
+// three accounts in their own containers; john can't reach anna's database, and shop under load fills up its own
 // container to the top and stops there, while john and anna don't notice. Reduced motion shows shop full.
 const IsolationArt = () => {
     const users: [string, string[]][] = [
@@ -571,7 +721,7 @@ const IsolationArt = () => {
     );
 };
 
-// 06: a user's files with the scan line over them; the webshell goes to quarantine
+// a user's files with the scan line over them; the webshell goes to quarantine
 const MalwareArt = () => {
     const files: [number, string, boolean?][] = [
         [0, "public_html/"],
@@ -616,29 +766,40 @@ const MalwareArt = () => {
                 <rect x="28" y="58" width="292" height="22" fill={C.ok} opacity="0.08" />
                 <path d="M28 80H320" stroke={C.ok} strokeOpacity="0.6" />
             </g>
+            {/* the scanners; Maldet has no logo of its own, this is the one of R-fx Networks, who make it */}
+            <Txt x={410} y={36} c={C.dim} size={10}>
+                SCANNERS
+            </Txt>
+            <LandingHeroImunifyAvIcon x={423} y={50} width={30} height={30} />
+            <image href="/img/logos/clamav.svg" x="478" y="50" width="30" height="30" />
+            <image href="/img/logos/rfxn.svg" x="533" y="50" width="30" height="30" />
+            {["ImunifyAV", "ClamAV", "Maldet"].map((name, i) => (
+                <Txt key={name} x={438 + i * 55} y={97} c={C.text} size={9.5} anchor="middle">
+                    {name}
+                </Txt>
+            ))}
             {/* to quarantine */}
-            <path className={s.secFlowBad} d="M324 207 C 370 207, 370 150, 410 150" stroke={C.bad} strokeWidth="2" strokeDasharray="4 6" fill="none" />
-            <rect x="410" y="96" width="166" height="118" rx="10" fill={C.box} stroke={C.bad} strokeOpacity="0.6" />
-            <path d="M485 124v-6a8 8 0 0 1 16 0v6" stroke={C.bad} strokeWidth="2" fill="none" />
-            <rect x="480" y="124" width="26" height="20" rx="3" fill={C.bad} />
-            <Txt x={493} y={170} c={C.strong} size={12} anchor="middle">
-                Quarantine
-            </Txt>
-            <Txt x={493} y={190} c={C.dim} size={10} anchor="middle">
-                x.php · 14:02:13
-            </Txt>
-            <circle cx="424" cy="252" r="4" fill={C.ok} />
-            <Txt x={436} y={256} c={C.text} size={10.5}>
+            <path className={s.secFlowBad} d="M324 207 C 370 207, 370 183, 410 183" stroke={C.bad} strokeWidth="2" strokeDasharray="4 6" fill="none" />
+            <g transform="translate(0 32)">
+                <rect x="410" y="96" width="166" height="118" rx="10" fill={C.box} stroke={C.bad} strokeOpacity="0.6" />
+                <path d="M485 124v-6a8 8 0 0 1 16 0v6" stroke={C.bad} strokeWidth="2" fill="none" />
+                <rect x="480" y="124" width="26" height="20" rx="3" fill={C.bad} />
+                <Txt x={493} y={170} c={C.strong} size={12} anchor="middle">
+                    Quarantine
+                </Txt>
+                <Txt x={493} y={190} c={C.dim} size={10} anchor="middle">
+                    x.php · 14:02:13
+                </Txt>
+            </g>
+            <circle cx="424" cy="274" r="4" fill={C.ok} />
+            <Txt x={436} y={278} c={C.text} size={10.5}>
                 john notified
-            </Txt>
-            <Txt x={410} y={284} c={C.dim} size={9.5}>
-                ClamAV · ImunifyAV · LMD
             </Txt>
         </ArtFrame>
     );
 };
 
-// 07: three emails arrive one after another. The mail server runs its checks one by one (orange while a check runs),
+// three emails arrive one after another. The mail server runs its checks one by one (orange while a check runs),
 // then the message flies into the Inbox or Junk folder, or is sent back with a 554. Loops; reduced motion shows the last step.
 type MailMsg = { from: string; subject: string; checks: [string, string, boolean][]; to: "inbox" | "junk" | "reject" };
 const MAILS: MailMsg[] = [
@@ -794,7 +955,7 @@ const MailArt = () => {
     );
 };
 
-// 08: a WordPress site in the middle, ten things WP Manager does for its security around it.
+// a WordPress site in the middle, ten things WP Manager does for its security around it.
 // Hovering (or tapping) a check runs it again: orange while it works, then the result after one to two and a half seconds.
 const WP_CHECKS: [number, number, string, string, string, "ok" | "bad", number][] = [
     // x, y, title, result, what it shows while running, result tone, how long it runs (ms)
@@ -870,7 +1031,7 @@ const ImagesArt = () => {
     const col = { ok: C.ok, warn: "#f5a524", bad: C.bad };
     const bg = { ok: "var(--np-0d2416)", warn: "var(--np-2a1a08)", bad: "#e5484d1f" };
     return (
-        <ArtFrame label="Trusted images: every image on the server is scanned with Trivy for high and critical CVEs">
+        <ArtFrame label="Image scan: every image on the server is scanned with Trivy for high and critical CVEs">
             {imgs.map(([name, src, verdict, t, nightly], i) => {
                 const x = 34 + i * 138;
                 return (
@@ -913,9 +1074,9 @@ const ImagesArt = () => {
     );
 };
 
-// 09: the sign-in: a 2FA code or a passkey, then the history of where logins came from, one address blocked
+// the sign-in: a 2FA code or a passkey, then the sessions signed in, one being ended, and the activity log
 const LoginArt = () => (
-    <ArtFrame label="Login security: two-factor codes, passkeys, login history and blocked addresses">
+    <ArtFrame label="Logins and activity: two-factor codes and passkeys, active sessions that can be ended, and a log of every action">
         {/* sign-in card */}
         <rect x="30" y="30" width="250" height="260" rx="12" fill={C.box} stroke={C.line} />
         <Txt x={155} y={64} c={C.strong} size={12.5} anchor="middle">
@@ -951,107 +1112,51 @@ const LoginArt = () => (
         <Txt x={155} y={262} c={C.dim} size={9.5} anchor="middle">
             admins can require 2FA for anyone
         </Txt>
-        {/* login history */}
-        <Txt x={318} y={46} c={C.dim} size={10}>
-            LOGIN HISTORY
-        </Txt>
-        {[
-            ["93.87.12.40", "Belgrade · now", "ok"],
-            ["93.87.12.40", "Belgrade · 2 days ago", "ok"],
-            ["31.13.71.36", "Vienna · 1 week ago", "ok"],
-            ["203.0.113.9", "blocked from the websites", "bad"],
-        ].map(([ip, where, t], i) => {
-            const y = 74 + i * 52;
-            return (
-                <g key={i}>
-                    <rect x="318" y={y - 18} width="252" height="40" rx="8" fill={C.box} stroke={t === "bad" ? C.bad : C.line} strokeOpacity={t === "bad" ? 0.6 : 1} />
-                    <circle cx="336" cy={y + 2} r="4" fill={t === "bad" ? C.bad : C.ok} />
-                    <Txt x={350} y={y} c={t === "bad" ? C.bad : C.strong} size={11}>
-                        {ip}
-                    </Txt>
-                    <Txt x={350} y={y + 13} c={C.dim} size={9.5}>
-                        {where}
-                    </Txt>
-                    {t === "bad" && <Cross x={548} y={y + 2} />}
-                </g>
-            );
-        })}
-    </ArtFrame>
-);
-
-// 10: a timeline of who changed what, and the account's active sessions with one being ended
-const AuditArt = () => (
-    <ArtFrame label="Activity log and sessions: every action is logged, and users can see and end the sessions signed in to their account">
-        <Txt x={30} y={36} c={C.dim} size={10}>
-            ACTIVITY LOG
-        </Txt>
-        <path d="M44 58V280" stroke={C.line} />
-        {[
-            // actions as the panel records them, from docs/panel/security/account_activity.md
-            ["09:41", "john", "Logged in with a passkey"],
-            ["09:38", "john", "Switched webserver type"],
-            ["09:12", "anna", "Terminated active session"],
-            ["yesterday", "anna", "Logged in using 2FA code"],
-        ].map(([when, who, what], i) => {
-            const y = 70 + i * 58;
-            return (
-                <g key={i}>
-                    <circle cx="44" cy={y} r="6" fill="var(--np-0a0a0a)" stroke={C.text} strokeWidth="1.5" />
-                    <Txt x={62} y={y - 4} c={C.strong} size={11}>
-                        {who}
-                    </Txt>
-                    <Txt x={62 + who.length * 7 + 8} y={y - 4} c={C.dim} size={10}>
-                        {when}
-                    </Txt>
-                    <Txt x={62} y={y + 12} c={C.text} size={10.5}>
-                        {what}
-                    </Txt>
-                </g>
-            );
-        })}
         {/* active sessions, the way the Active Sessions page lists them */}
-        <Txt x={330} y={36} c={C.dim} size={10}>
+        <Txt x={318} y={40} c={C.dim} size={10}>
             ACTIVE SESSIONS
         </Txt>
         {[
-            ["93.87.12.40", "started 09:40", "This session", "ok"],
-            ["93.87.12.40", "started yesterday", "Online", "ok"],
-            ["31.13.71.36", "started 3 days ago", "Terminate", "bad"],
-        ].map(([ip, when, state, t], i) => {
-            const y = 70 + i * 62;
-            const end = t === "bad";
+            ["93.87.12.40", "started 09:40", "This session", false],
+            ["31.13.71.36", "started 3 days ago", "Terminate", true],
+        ].map(([ip, when, state, end], i) => {
+            const y = 52 + i * 54;
             return (
                 <g key={i}>
-                    <rect x="330" y={y - 20} width="244" height="48" rx="8" fill={C.box} stroke={end ? C.bad : C.line} strokeOpacity={end ? 0.6 : 1} />
-                    <rect x="344" y={y - 9} width="18" height="13" rx="2" fill="none" stroke={C.dim} />
-                    <path d={`M341 ${y + 8}h24`} stroke={C.dim} strokeLinecap="round" />
-                    <Txt x={376} y={y} c={C.strong} size={11}>
-                        {ip}
+                    <rect x="318" y={y} width="252" height="46" rx="8" fill={C.box} stroke={end ? C.bad : C.line} strokeOpacity={end ? 0.6 : 1} />
+                    <Txt x={332} y={y + 20} c={C.strong} size={11}>
+                        {ip as string}
                     </Txt>
-                    <Txt x={376} y={y + 15} c={C.dim} size={9.5}>
-                        {when}
+                    <Txt x={332} y={y + 35} c={C.dim} size={9.5}>
+                        {when as string}
                     </Txt>
-                    {end ? (
-                        <g>
-                            <rect x="490" y={y - 7} width="72" height="22" rx="11" fill="#e5484d1f" />
-                            <Txt x={526} y={y + 8} c={C.bad} size={10} anchor="middle">
-                                {state}
-                            </Txt>
-                        </g>
-                    ) : (
-                        <g>
-                            <circle cx={state === "Online" ? 514 : 474} cy={y + 4} r="4" fill={C.ok} className={s.secPulse} />
-                            <Txt x={562} y={y + 8} c={C.text} size={10} anchor="end">
-                                {state}
-                            </Txt>
-                        </g>
-                    )}
+                    {end && <rect x="486" y={y + 12} width="74" height="22" rx="11" fill="#e5484d1f" />}
+                    <Txt x={end ? 523 : 558} y={y + 27} c={end ? C.bad : C.ok} size={10} anchor={end ? "middle" : "end"}>
+                        {state as string}
+                    </Txt>
                 </g>
             );
         })}
-        <Txt x={330} y={276} c={C.dim} size={9.5}>
-            ending a session logs it out at once
+        <Txt x={318} y={186} c={C.dim} size={10}>
+            ACTIVITY LOG
         </Txt>
+        <path d="M324 204V282" stroke={C.line} />
+        {[
+            // actions as the panel records them, from docs/panel/security/account_activity.md
+            ["09:41", "Logged in with a passkey"],
+            ["09:38", "Switched webserver type"],
+            ["09:12", "Terminated active session"],
+        ].map(([when, what], i) => (
+            <g key={i}>
+                <circle cx="324" cy={206 + i * 36} r="5" fill="var(--np-0a0a0a)" stroke={C.text} strokeWidth="1.5" />
+                <Txt x={342} y={210 + i * 36} c={C.text} size={10.5}>
+                    {what}
+                </Txt>
+                <Txt x={570} y={210 + i * 36} c={C.dim} size={10} anchor="end">
+                    {when}
+                </Txt>
+            </g>
+        ))}
     </ArtFrame>
 );
 
@@ -1063,48 +1168,72 @@ const LAYERS: Layer[] = [
     {
         id: "firewall",
         ...layerMeta("firewall"),
-        title: "A firewall in front of the whole server",
+        title: "Known attackers never get in",
         text: "Sentinel, a fork of ConfigServer Security & Firewall (CSF), is preinstalled and managed from OpenAdmin. Only the ports the panel and your users need are open, everything else is closed. CrowdSec can be installed with one click from OpenAdmin: it then reads the SSH and website access logs, bans IPs that attack the server, and blocks around 15,000 IPs already known for attacking other servers.",
         points: ["Open and close ports, block or allow IPs and ranges", "Optional CrowdSec, installed with one click from OpenAdmin", "Community blocklist, with your CSF allow list never banned"],
         docs: { label: "Firewall docs", to: "/docs/admin/security/firewall/" },
         Art: FirewallArt,
     },
     {
+        id: "https",
+        ...layerMeta("https"),
+        title: "HTTPS on every domain",
+        text: [
+            "Every domain gets a free Let's Encrypt certificate the first time it's opened over HTTPS, and it's renewed automatically. Your own certificate can be installed on any domain instead.",
+            "Turn on HSTS for a domain and browsers remember to open it only over HTTPS, so nobody on a public Wi-Fi can push a visitor back to an unencrypted page.",
+        ],
+        points: ["Let's Encrypt certificates, issued and renewed automatically", "Custom certificates for any domain", "HSTS on or off per domain"],
+        docs: { label: "SSL docs", to: "/docs/panel/domains/ssl/" },
+        more: { label: "How to enable HSTS", to: "/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/" },
+        Art: HttpsArt,
+    },
+    {
+        id: "cloudflare",
+        ...layerMeta("cloudflare"),
+        title: "No way around Cloudflare",
+        text: "Cloudflare's firewall and DDoS protection only help while traffic goes through Cloudflare. Anyone who finds the server's IP address can skip them. With Cloudflare-only access a website answers only requests that come from Cloudflare, everything else gets a 403. Turn it on for one domain or many at once, and the Security center warns you about proxied domains that don't have it.",
+        points: ["One click per domain, or many domains at once", "Allowed addresses come from Cloudflare's published list", "Security center warns about proxied domains without it"],
+        docs: { label: "Cloudflare-only docs", to: "/docs/panel/domains/domains/#cloudflare-only-access" },
+        more: { label: "Use Cloudflare with OpenPanel", to: "/docs/articles/domains/cloudflare-with-openpanel/" },
+        Art: CloudflareArt,
+    },
+    {
         id: "bots",
         ...layerMeta("bots"),
-        title: "Over half your traffic is bots",
+        title: "Bots can't take over your server",
         text: [
             "More than half of all web traffic is now automated, and a growing share of it is AI crawlers reading your users' websites to train models. They use bandwidth and CPU, and send almost no visitors back.",
-            "Allow, rate-limit or block known AI crawlers on each website, and see which bots, networks and URLs hit it. Visitors and search engines like Googlebot and Bingbot are never affected.",
+            "Allow, rate-limit or block known AI crawlers on each website, search engines are never affected. For everything else, rate limits cap the requests per minute from one visitor and for a whole domain.",
         ],
-        points: ["GPTBot, ClaudeBot, PerplexityBot, Bytespider and more", "Allow, rate-limit (HTTP 429) or block (HTTP 403)", "Report of top bots for the last hour, day or week"],
+        points: ["GPTBot, ClaudeBot, PerplexityBot, Bytespider and more", "Allow, rate-limit (HTTP 429) or block (HTTP 403)", "Rate limits per visitor and per domain, server-wide or custom"],
+        note: "Rate limiting in both editions, AI & bot control is Enterprise.",
         docs: { label: "AI & bot control docs", to: "/docs/panel/security/bot-control/" },
+        more: { label: "Rate limiting docs", to: "/docs/admin/domains/ratelimit/" },
         Art: BotArt,
     },
     {
         id: "waf",
         ...layerMeta("waf"),
-        title: "Attacks stopped at the door",
-        text: "CorazaWAF with the OWASP Core Rule Set checks every request to your users' websites and blocks SQL injection, cross-site scripting and malicious bots. Users can switch it off per domain or turn off a single rule.",
+        title: "Exploits blocked at the door",
+        text: [
+            "CorazaWAF with the OWASP Core Rule Set checks every request to your users' websites and blocks SQL injection, cross-site scripting and malicious bots. Users can switch it off per domain or turn off a single rule.",
+            <>
+                On top of it comes our own{" "}
+                <Link to="/security/ruleset/" className="!text-[color:var(--np-ededed)] underline underline-offset-2">
+                    OpenPanel Rule Set
+                </Link>
+                : rules for vulnerable WordPress plugins that the OWASP rules miss, each tested against the real exploit. Domains with the WordPress profile get new ones daily.
+            </>,
+        ],
         points: ["OWASP Core Rule Set, turned on from OpenAdmin", "Protection level and app profiles per domain", "OpenPanel Rule Set for WordPress plugins", "Blocked requests listed for every website"],
         docs: { label: "WAF docs", to: "/docs/panel/security/waf/" },
-        more: { label: "OpenPanel Rule Set", to: "/security/ruleset/" },
+        more: { label: "All rules and tested CVEs", to: "/security/ruleset/" },
         Art: WafArt,
-    },
-    {
-        id: "images",
-        ...layerMeta("images"),
-        title: "Know what every container runs",
-        text: "Web servers and databases run on official images by default. PHP runs on our own openpanel/php-fpm images, rebuilt every night with the latest PHP patch release and Debian security updates, and scanned with Trivy. OpenAdmin scans every image on the server for high and critical CVEs, including any image you add yourself.",
-        points: ["Official images by default, add any image you trust", "PHP 5.6 to 8.6 images rebuilt every night", "Trivy scan with fixable CVEs first, update in one click"],
-        docs: { label: "Podman images docs", to: "/docs/admin/services/podman/" },
-        more: { label: "Today's scan of every image", to: "/security/vulnerabilities/#images" },
-        Art: ImagesArt,
     },
     {
         id: "isolation",
         ...layerMeta("isolation"),
-        title: "Every account walled off, with its own limits",
+        title: "Hacked accounts stay contained",
         text: "Each user's web server, PHP, database and cache run in their own rootless containers, with their own limits for CPU, memory, disk, inodes, processes and port speed. A hacked or overloaded site can't see other users' files and can't use up their share of the server.",
         points: ["Own web server, PHP versions and database per user", "Limits per hosting plan and per service", "OpenAdmin and OpenPanel run separately from user websites"],
         docs: { label: "How isolation works", to: "/features/containers/" },
@@ -1115,7 +1244,7 @@ const LAYERS: Layer[] = [
     {
         id: "malware",
         ...layerMeta("malware"),
-        title: "Malware caught within seconds",
+        title: "Malware quarantined in seconds",
         text: [
             "Real-time scanning watches every account's files and scans a file a few seconds after it's uploaded or changed, whether it came through PHP, FTP, the file manager or SSH. Malware goes straight to the account's quarantine, with scheduled scans on top.",
             "A web shell no scanner knows yet can still be stopped while it runs: users turn on Snuffleupagus for their PHP 8 versions, and PHP itself refuses system(), exec() and the other shell calls from files in upload folders and from eval()'d code. Log only shows what would be blocked first.",
@@ -1127,9 +1256,22 @@ const LAYERS: Layer[] = [
         Art: MalwareArt,
     },
     {
+        id: "wordpress",
+        ...layerMeta("wordpress"),
+        title: "WordPress, scanned and hardened",
+        text: [
+            "WP Manager scans each site's core, themes and plugins for known vulnerabilities and its files for malware, checks the domain against Google Safe Browsing and verifies the core files against their checksums.",
+            "Twelve rules applied by the web server, like no PHP in uploads and no xmlrpc.php, stop attacks before they reach WordPress, and Google PageSpeed Insights measures every site daily.",
+            "The site's firewall, auto-updates, backups and a one-click salt shuffle are on the same screen.",
+        ],
+        points: ["Vulnerability scan every two days, owners get an email", "12 hardening rules, on or off per site", "Malware scan, Safe Browsing, core checksums and daily PageSpeed"],
+        docs: { label: "WP Manager security docs", to: "/docs/panel/applications/wordpress/#security" },
+        Art: WpArt,
+    },
+    {
         id: "mail",
         ...layerMeta("mail"),
-        title: "Spam and viruses stay out",
+        title: "Clean mail in, no spam out",
         text: [
             "Incoming mail is checked by Rspamd or SpamAssassin and scanned by ClamAV, with DNS block lists and fail2ban on the mail server. Spam lands in Junk and infected mail is rejected.",
             "Outgoing mail is signed with DKIM, every domain's SPF, DKIM and DMARC records are checked, and an hourly sending limit per plan and per domain stops a hacked account from sending spam.",
@@ -1142,36 +1284,15 @@ const LAYERS: Layer[] = [
         Art: MailArt,
     },
     {
-        id: "wordpress",
-        ...layerMeta("wordpress"),
-        title: "WordPress sites, checked for you",
-        text: [
-            "WP Manager scans each site's core, themes and plugins for known vulnerabilities and its files for malware, checks the domain against Google Safe Browsing and verifies the core files against their checksums.",
-            "Twelve rules applied by the web server, like no PHP in uploads and no xmlrpc.php, stop attacks before they reach WordPress, and Google PageSpeed Insights measures every site daily.",
-            "The site's firewall, auto-updates, backups and a one-click salt shuffle are on the same screen.",
-        ],
-        points: ["Vulnerability scan every two days, owners get an email", "12 hardening rules, on or off per site", "Malware scan, Safe Browsing, core checksums and daily PageSpeed"],
-        docs: { label: "WP Manager security docs", to: "/docs/panel/applications/wordpress/#security" },
-        Art: WpArt,
-    },
-    {
         id: "login",
         ...layerMeta("login"),
-        title: "Stolen passwords aren't enough",
-        text: "Users turn on two-factor login or sign in with a passkey, and admins can require 2FA for anyone. Login history shows the last addresses that signed in, and users can block IP addresses from their websites.",
-        points: ["Two-factor login, admins can require it", "Passkeys with device biometrics or a security key", "Login history, active sessions and IP Blocker"],
-        note: "2FA and login history in both editions, passkeys and IP Blocker are Enterprise.",
+        title: "A stolen password isn't enough",
+        text: "Users turn on two-factor login or sign in with a passkey, and admins can require 2FA for anyone. Every session signed in to an account is listed with its IP address and can be ended with one click, and every action in the panel is logged, so it's always clear who changed what and when. Login history shows the last addresses that signed in, and IP Blocker keeps unwanted ones away from the websites.",
+        points: ["Two-factor login, admins can require it, and passkeys", "Login history and active sessions, end one or several at once", "Activity log for every user action, and IP Blocker for websites"],
+        note: "Passkeys and IP Blocker are Enterprise, the rest is in both editions.",
         docs: { label: "2FA docs", to: "/docs/panel/security/2fa/" },
+        more: { label: "Activity log docs", to: "/docs/panel/security/account_activity/" },
         Art: LoginArt,
-    },
-    {
-        id: "audit",
-        ...layerMeta("audit"),
-        title: "Every change and every session",
-        text: "Every action in the panel is logged, so users and admins can see who changed what and when. Users see every session signed in to their account, with its IP address and when it started, and can end any of them with one click.",
-        points: ["Activity log for every user action", "Active sessions with IP address and start time", "Terminate one session or several at once"],
-        docs: { label: "Activity log docs", to: "/docs/panel/security/account_activity/" },
-        Art: AuditArt,
     },
 ];
 
@@ -1245,6 +1366,7 @@ const StackBars = ({ spread, active, fill, onPick }: { spread: number; active: n
                             )}
                         >
                             <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(i + 1).padStart(2, "0")}</span>
+                            {l.id === "cloudflare" && <CloudflareLogo size={20} className="shrink-0 -mr-1.5" />}
                             <span className={clsx("flex-1 text-[14.5px]", on ? "text-[color:var(--np-fff)]" : "text-[color:var(--np-ededed)]")}>{l.short}</span>
                             {l.edition === "enterprise" && <span className="text-[11.5px] text-[color:var(--np-8a8a8a)]">Enterprise</span>}
                             <Ico d={I.right} size={14} className={on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-4a4a4a)]"} />
@@ -1266,7 +1388,7 @@ const Intro = () => (
     <div>
         <h2 className={clsx(s.display, "m-0 text-[36px] landing-sm:text-[52px] leading-[1.04]")}>From the network edge to the login screen</h2>
         <p className="mt-6 mb-0 max-w-[520px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
-            Every request passes the firewall and CrowdSec, bot control and the WAF before it reaches an isolated, limited account. After that, every file, every email and every login is watched.
+            Every request passes the firewall, HTTPS, the Cloudflare check, bot control and the WAF before it reaches an isolated account. After that, every file, every email and every login is watched.
         </p>
     </div>
 );
@@ -1325,7 +1447,9 @@ const LayerStack = () => {
     useEffect(() => {
         if (!pinned) return;
         const go = () => {
-            const i = LAYERS.findIndex((l) => `#${l.id}` === window.location.hash);
+            // #audit is an old link, that layer is part of the login one now
+            const hash = window.location.hash === "#audit" ? "#login" : window.location.hash;
+            const i = LAYERS.findIndex((l) => `#${l.id}` === hash);
             if (i >= 0) pick(i, "auto");
         };
         const t = setTimeout(go, 50);
@@ -1469,6 +1593,42 @@ const SecurityCenter = () => (
 const ExposureWindow = () => (
     <section aria-label="Your server runs code you didn't write" className="border-0 border-t border-solid border-[color:var(--np-111)]">
         <CodeContext />
+    </section>
+);
+
+// the images the containers run from, after "code you didn't write"
+const IMAGE_POINTS = ["Official images by default, add any image you trust", "PHP 5.6 to 8.6 images rebuilt every night", "Trivy scan with fixable CVEs first, update in one click"];
+const ScannedImages = () => (
+    <section id="images" className="py-24 landing-lg:py-32 scroll-mt-[69px] border-0 border-t border-solid border-[color:var(--np-111)]">
+        <Container>
+            <div className="grid gap-12 landing-lg:grid-cols-2 items-center">
+                <div>
+                    <SectionTitle className="!text-[34px] landing-sm:!text-[44px]">Every container image, scanned</SectionTitle>
+                    <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        Web servers and databases run on official images by default. PHP runs on our own openpanel/php-fpm images, rebuilt every night with the latest PHP patch release and Debian security updates. OpenAdmin scans every image on the server with Trivy for high and critical CVEs, including any image you add yourself.
+                    </p>
+                    <ul className="mt-8 mb-0 p-0 list-none flex flex-col gap-3">
+                        {IMAGE_POINTS.map((p) => (
+                            <li key={p} className="flex items-start gap-2.5 text-[14.5px] leading-[22px] text-[color:var(--np-ededed)]">
+                                <Ico d={I.check} size={14} className="mt-1 shrink-0 text-[color:var(--np-3ecf72)]" />
+                                {p}
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+                        <Link to="/security/vulnerabilities/#images" className="inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                            Today&apos;s scan of every image <Ico d={I.right} size={14} />
+                        </Link>
+                        <Link to="/docs/admin/services/podman/" className="inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                            Podman images docs <Ico d={I.right} size={14} />
+                        </Link>
+                    </div>
+                </div>
+                <div className="min-w-0">
+                    <ImagesArt />
+                </div>
+            </div>
+        </Container>
     </section>
 );
 
@@ -1710,6 +1870,10 @@ const TABLE: [string, boolean, boolean][] = [
     ["Snuffleupagus for PHP 8.0 and up, per PHP version", true, true],
     ["Container isolation and resource limits per account", true, true],
     ["Sentinel firewall (CSF)", true, true],
+    ["SSL certificates for every domain, renewed automatically", true, true],
+    ["HSTS per domain", true, true],
+    ["Cloudflare-only access per domain", true, true],
+    ["Rate limits per visitor and per domain", true, true],
     ["CrowdSec IP reputation and community blocklist", true, true],
     ["SMTP restrictions (outgoing port 25 block)", true, true],
     ["ImunifyAV", true, true],
@@ -1739,7 +1903,7 @@ const FAQ = [
     },
     {
         question: "Is security an add-on I have to buy?",
-        answer: "No. Everything on this page comes with OpenPanel: the Community Edition includes isolation, limits, the firewall, CrowdSec, ImunifyAV, real-time scanning, 2FA and the activity log, and Enterprise adds the WAF, AI & bot control, the ClamAV scanner, email with spam and virus filtering, passkeys and IP Blocker for €14.95 per server per month. ImunifyAV+ and Imunify360 are licensed separately by CloudLinux if you want infected files cleaned instead of quarantined.",
+        answer: "No. Everything on this page comes with OpenPanel: the Community Edition includes isolation, limits, the firewall, CrowdSec, SSL and HSTS, Cloudflare-only access, rate limits, ImunifyAV, real-time scanning, 2FA and the activity log, and Enterprise adds the WAF, AI & bot control, the ClamAV scanner, email with spam and virus filtering, passkeys and IP Blocker for €14.95 per server per month. ImunifyAV+ and Imunify360 are licensed separately by CloudLinux if you want infected files cleaned instead of quarantined.",
     },
     {
         question: "Does real-time scanning slow the server down?",
@@ -1752,6 +1916,10 @@ const FAQ = [
     {
         question: "Can a user turn the WAF off for their website?",
         answer: "Yes. The administrator turns CorazaWAF on for the server, and users can switch it off per domain, change the protection level or turn off a single rule that blocks their app.",
+    },
+    {
+        question: "Should I turn on Cloudflare-only access?",
+        answer: "Yes, for every domain that is proxied through Cloudflare (the orange cloud). Don't turn it on for a domain that points straight to your server, because every visitor would get a 403. The Security center lists the domains where the setting doesn't match how the domain is set up.",
     },
     {
         question: "Will bot control block Google?",
@@ -1797,7 +1965,7 @@ export default function SecurityPage() {
     return (
         <PageShell
             title="Security | OpenPanel"
-            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation and resource limits, real-time malware scanning, spam and virus filtering for email, WordPress vulnerability scans, 2FA and passkeys, and an activity log with active sessions."
+            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, SSL and HSTS, Cloudflare-only access, bot control and rate limits, WAF, account isolation, real-time malware scanning, WordPress hardening, mail protection, 2FA, passkeys and an activity log."
             activePage="security"
             closer="Still worried about security?"
         >
@@ -1830,6 +1998,8 @@ export default function SecurityPage() {
             <SecurityCenter />
 
             <ExposureWindow />
+
+            <ScannedImages />
 
             <HardenedPhp />
 

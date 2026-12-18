@@ -327,7 +327,7 @@ SITE_PAGES.push(
         permalink: "/features/security/",
         title: "Security | OpenPanel",
         description:
-            "Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log.",
+            "Ten layers of security built into OpenPanel: firewall and CrowdSec, SSL and HSTS, Cloudflare-only access, bot control and rate limits, WAF, account isolation, real-time malware scanning, WordPress hardening, mail protection, 2FA, passkeys and an activity log.",
     },
     {
         permalink: "/changelog/",
