@@ -77,4 +77,8 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         icon: <IdentityIcon />,
         title: "Team members and roles: separate logins with limited access, for example only files and WordPress",
     },
+    {
+        icon: <SecurityIcon />,
+        title: "Multi-server: servers talk over a private, encrypted WireGuard network, so the admin port no longer has to be open between them",
+    },
 ];
