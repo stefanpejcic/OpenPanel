@@ -7,7 +7,8 @@ import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, Pri
 import s from "./new-site.module.css";
 import { FleetSweep } from "./fleet-sweep";
 import { Window } from "./flow-kit";
-import { ClusterAdd, ClusterApply, ClusterMove, ClusterOverview, ClusterServers, ClusterServices, ClusterSync, ClusterUsers } from "./cluster-shots";
+import { ClusterTerminals } from "./cluster-terminals";
+import { ClusterApply, ClusterMove, ClusterOverview, ClusterServers, ClusterServices, ClusterSync, ClusterUsers } from "./cluster-shots";
 
 // Multi-server clustering (Enterprise, 2.0.20+). Text follows the docs under
 // /docs/admin/system/multi-server/ and the blog post /blog/multi-server-openpanel/.
@@ -207,6 +208,8 @@ export default function ClusteringPage() {
 
             <FleetSweep />
 
+            <ClusterTerminals />
+
             <section className="py-20 landing-lg:py-28">
                 <Container className="flex flex-col gap-24 landing-lg:gap-32">
                     {features.map((f, i) => (
@@ -265,38 +268,6 @@ export default function ClusteringPage() {
                     <div className="mt-6">
                         <Window alt="Sync settings with each server, its mode, last sync and differences">
                             <ClusterSync />
-                        </Window>
-                    </div>
-                </Container>
-            </section>
-
-            <section className="py-20 landing-lg:py-28">
-                <Container className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
-                    <div>
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">Add servers</div>
-                        <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>A new server joins from the install command</h2>
-                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
-                            Click Generate install command on the master and run it on the new VPS. When the installation finishes, the server joins the cluster on its own, the master syncs your
-                            settings to it straight away, and from then on it follows the master. Each command adds one server and is valid for 24 hours.
-                        </p>
-                        <pre className="m-0 rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] px-5 py-4 font-mono text-[13px] leading-[22px] text-[color:var(--np-ededed)] whitespace-pre-wrap break-all">
-                            <span className="text-[color:var(--np-6b6b6b)]">$ </span>bash &lt;(curl -sSL https://openpanel.org) --key=YOUR_ENTERPRISE_KEY --join-cluster=opinvite-...
-                        </pre>
-                        <p className="mt-6 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-8a8a8a)]">
-                            An existing server joins with a join code: Generate join code on it, then paste the code and its address into Add server on the master.
-                        </p>
-                        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
-                            <Link to={`${DOCS}add-servers`} className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
-                                Add servers &rarr;
-                            </Link>
-                            <Link to="/install/" className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
-                                Install command generator &rarr;
-                            </Link>
-                        </div>
-                    </div>
-                    <div className="min-w-0">
-                        <Window alt="Add server: the install command generated on the master, run on a new VPS that joins the cluster on its own" badges={["Join code", "Install command", "Valid 24 hours"]}>
-                            <ClusterAdd />
                         </Window>
                     </div>
                 </Container>

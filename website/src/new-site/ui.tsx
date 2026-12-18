@@ -53,7 +53,7 @@ export const REPO = "stefanpejcic/OpenPanel";
 // last known GitHub star count (2026-12-07), shown until/unless the live count loads
 // customer area (licences, invoices), same target as the old header's "Account" link
 export const LOGIN_URL = "https://my.openpanel.com/clientarea.php";
-export const STARS_FALLBACK = "788";
+export const STARS_FALLBACK = "796";
 
 
 export const LOGOS = [
