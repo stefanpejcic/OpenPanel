@@ -56,6 +56,18 @@ If the run is stopped (Ctrl+C or `kill`), accounts already started are finished 
 
 Images replaced by the new ones are deleted from the shared store if no container uses them.
 
+The mail stack (`/usr/local/mail/openmail/compose.yml`: the mailserver, webmail and postfwd) is updated with root's containers. For the mailserver:
+
+- the new image is checked first, if postfix or dovecot don't run in it the mailserver keeps the current image,
+- messages that are being sent right now are given up to 2 minutes to finish, deferred ones stay in the queue,
+- the mailserver gets 60 seconds to stop, then the new one has 3 minutes to accept mail on port 25. If it stops or doesn't answer in that time, the previous image is started again.
+
+While it starts, about half a minute, mail can't be sent or received. Other servers deliver their messages again a few minutes later, email clients and webmail reconnect.
+
+```bash
+opencli docker-update ghcr.io/docker-mailserver/docker-mailserver:latest -y
+```
+
 Existing accounts still on `shinsenter/php` are moved to `openpanel/php-fpm`: every `php-fpm-X.Y` service on a `shinsenter/php` image gets the matching block from the compose template (`/etc/openpanel/docker/compose/2.0/docker-compose.yml`), keeping keys the admin added to the old block (e.g. `extra_hosts`). Running php-fpm containers are recreated on the new image and the user's webserver is reloaded. A copy of the old file is saved as `docker-compose.yml.bak-php-image-<date>`. Users without `PHP_FPM_LISTEN` in their `.env` get `PHP_FPM_LISTEN="port"`, so their vhosts keep using port 9000; switch them to the socket with `opencli php-listen <user> socket`. A service is left on `shinsenter/php` (with a warning) if a file its new block mounts is missing on the server, e.g. the ionCube loader for that PHP version. This is skipped when `IMAGE` is given, unless it's an `openpanel/php-fpm` image, and with `--no-php-move`.
 
 <details>
