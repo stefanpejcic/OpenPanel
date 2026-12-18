@@ -42,7 +42,7 @@ func handleOJSCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	approot := ojsApprootContainerPath(domain)
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c",
-		`find "$1/cache" -mindepth 1 -not -name index.html -exec rm -rf {} +`, "sh", approot)
+		`find "$1/cache" -mindepth 1 -maxdepth 1 -not -name index.html -exec rm -rf {} +`, "sh", approot)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})

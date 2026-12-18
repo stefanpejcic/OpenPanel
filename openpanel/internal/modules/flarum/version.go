@@ -51,6 +51,15 @@ func latestFlarumVersion(ctx context.Context) (string, error) {
 	return versions[0], nil
 }
 
+// skeletonConstraint turns a flarum/core version into a composer constraint for the flarum/flarum skeleton, which lags behind on patch releases (core 2.0.2, skeleton 2.0.0), so only major.minor is pinned
+func skeletonConstraint(version string) string {
+	parts := strings.SplitN(strings.TrimPrefix(version, "v"), ".", 3)
+	if len(parts) > 2 {
+		parts = parts[:2]
+	}
+	return "flarum/flarum:^" + strings.Join(parts, ".")
+}
+
 // compareFlarumVersions compares two dotted numeric versions ("1.8.19" vs "2.0.0"), returns >0 if a > b
 func compareFlarumVersions(a, b string) int {
 	partsA := strings.Split(a, ".")

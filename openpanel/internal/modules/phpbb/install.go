@@ -31,13 +31,13 @@ const phpbbVersion = "3.3.17"
 // phpbbVersionRE validates a user-supplied phpbb_version form value before it's interpolated into the download URL/extract shell script - phpBB releases are plain x.y.z, no "v" prefix or pre-release suffixes
 var phpbbVersionRE = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
-// phpbbSourceTarball builds the release download URL for version - the tarball's top-level directory is always literally "phpBB3/", not version-suffixed, regardless of release
-func phpbbSourceTarball(version string) string {
+// phpbbSourceZip builds the release download URL for version - zip since the php images have no bzip2 and phpBB has no .tar.gz, the archive's top-level directory is always literally "phpBB3/", not version-suffixed, regardless of release
+func phpbbSourceZip(version string) string {
 	majorMinor := version
 	if idx := strings.LastIndex(version, "."); idx != -1 {
 		majorMinor = version[:idx]
 	}
-	return "https://download.phpbb.com/pub/release/" + majorMinor + "/" + version + "/phpBB-" + version + ".tar.bz2"
+	return "https://download.phpbb.com/pub/release/" + majorMinor + "/" + version + "/phpBB-" + version + ".zip"
 }
 
 // handleInstallStream drives a phpBB install end to end over NDJSON: download+extract, create the DB, run install/phpbbcli.php install against it, delete the install/ directory (phpBB's documented post-install security step), then record the site
@@ -222,17 +222,17 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("phpBB installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/ucp.php?mode=login", AdminUsername: adminUsername, AdminEmail: adminEmail, DBName: dbName, DBUser: dbUser}))
 }
 
-// runPhpbbExtract downloads the release tarball and extracts it into installPath - the tarball wraps everything in a fixed "phpBB3/" directory, so this extracts to a scratch location first and cp -a's that directory's contents into installPath, same reasoning as every other module here
+// runPhpbbExtract downloads the release zip and extracts it into installPath - the zip wraps everything in a fixed "phpBB3/" directory, so this extracts to a scratch location first and cp -a's that directory's contents into installPath, same reasoning as every other module here
 func runPhpbbExtract(ctx context.Context, userContext, phpContainer, installPath, version string) ([]byte, error) {
 	scratch := "/tmp/openpanel-phpbb-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	script := `set -e
-rm -rf ` + scratch + ` ` + scratch + `.tar.bz2
+rm -rf ` + scratch + ` ` + scratch + `.zip
 mkdir -p ` + scratch + `
-curl -sL -o ` + scratch + `.tar.bz2 ` + phpbbSourceTarball(version) + `
-tar -xjf ` + scratch + `.tar.bz2 -C ` + scratch + `
+curl -fsSL -o ` + scratch + `.zip ` + phpbbSourceZip(version) + `
+unzip -q ` + scratch + `.zip -d ` + scratch + `
 mkdir -p ` + installPath + `
 cp -a ` + scratch + `/phpBB3/. ` + installPath + `/
-rm -rf ` + scratch + ` ` + scratch + `.tar.bz2`
+rm -rf ` + scratch + ` ` + scratch + `.zip`
 
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", script)
 	return podmanmanager.Command(ctx, userContext, argv).CombinedOutput()

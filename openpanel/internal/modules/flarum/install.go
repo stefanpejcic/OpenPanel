@@ -107,15 +107,11 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	projectConstraint := "flarum/flarum"
 	if flarumVersion != "" && flarumVersion != "latest" {
-		projectConstraint = "flarum/flarum:^" + strings.TrimPrefix(flarumVersion, "v")
+		projectConstraint = skeletonConstraint(flarumVersion)
 	} else {
 		// no explicit pin for "latest" - fetch the real latest *stable* numeric release rather than letting composer's own resolution run unconstrained, so this never silently picks up a future 2.0.0 pre-release the moment one ships
 		if version, verErr := latestFlarumVersion(ctx); verErr == nil {
-			// that's flarum/core's version, the flarum/flarum skeleton lags behind on patch releases so only pin major.minor
-			if parts := strings.SplitN(version, ".", 3); len(parts) >= 2 {
-				version = parts[0] + "." + parts[1]
-			}
-			projectConstraint = "flarum/flarum:^" + version
+			projectConstraint = skeletonConstraint(version)
 		}
 	}
 
