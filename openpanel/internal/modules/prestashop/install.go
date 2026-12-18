@@ -2,6 +2,7 @@ package prestashop
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -143,6 +144,12 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest PrestaShop version: %(error)s", "error", latestErr.Error()) + githubapi.PickVersionHint(latestErr)})
 			return
 		}
+	}
+
+	// PrestaShop 8 runs on PHP 8.1 at most, on newer PHP the install works but every later cache rebuild writes a container that doesn't parse and the shop stops working
+	if !isLitespeed && strings.HasPrefix(version, "8.") && phpNewerThan(phpVersion, 8, 1) {
+		emit(map[string]any{"error": web.Tr(a, r, "PrestaShop %(version)s requires PHP 8.1 or older, but this domain is set to PHP %(php_version)s. Change the domain's PHP version and try again.", "version", version, "php_version", phpVersion)})
+		return
 	}
 
 	archiveName := "prestashop_" + version + ".zip"
@@ -302,4 +309,16 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "installed PrestaShop on domain "+selectedDomain, ipAddress)
 	emit(appkit.InstallDoneEvent("PrestaShop installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/" + adminDirName + "/", AdminUsername: adminEmail, AdminEmail: adminEmail, DBName: dbName, DBUser: dbUser}))
+}
+
+// phpNewerThan reports whether version (e.g. "8.5") is newer than major.minor, an unparseable version counts as newer so the install is refused with a clear message
+func phpNewerThan(version string, major, minor int) bool {
+	var gotMajor, gotMinor int
+	if _, err := fmt.Sscanf(version, "%d.%d", &gotMajor, &gotMinor); err != nil {
+		return true
+	}
+	if gotMajor != major {
+		return gotMajor > major
+	}
+	return gotMinor > minor
 }
