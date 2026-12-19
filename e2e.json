@@ -3,15 +3,15 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-18T17:43:29.351Z",
-   "duration_s": 2854,
-   "passed": 468,
-   "failed": 22,
+   "started": "2026-12-18T23:39:38.759Z",
+   "duration_s": 3453,
+   "passed": 443,
+   "failed": 30,
    "flaky": 0,
-   "skipped": 156,
+   "skipped": 173,
    "total": 646,
-   "commit": "84fa881",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/50350912063",
+   "commit": "67e9268",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/50411646294",
    "failed_tests": [
     {
      "file": "demo_mode.spec.ts",
@@ -42,8 +42,16 @@
      "title": "missing fields and someone else's user are refused"
     },
     {
+     "file": "domains_config.spec.ts",
+     "title": "an empty config is refused and the saved one is kept"
+    },
+    {
      "file": "emails_settings_effect.spec.ts",
      "title": "POP3 on and off opens and closes port 110"
+    },
+    {
+     "file": "emails_settings_effect.spec.ts",
+     "title": "IMAP on and off opens and closes port 143"
     },
     {
      "file": "emails.spec.ts",
@@ -74,6 +82,10 @@
      "title": "searching an existing website surfaces a website result"
     },
     {
+     "file": "security_basic_auth.spec.ts",
+     "title": "basic auth protects OpenAdmin once it restarts"
+    },
+    {
      "file": "security_bot_control.spec.ts",
      "title": "page loads with module switch, traffic report and per-site policies"
     },
@@ -90,12 +102,32 @@
      "title": "an invalid account is refused"
     },
     {
-     "file": "settings_modules_plugins.spec.ts",
-     "title": "unknown or unsafe plugin names are refused"
+     "file": "settings_modules.spec.ts",
+     "title": "switched off modules are gone from the user panel and come back when switched on"
     },
     {
-     "file": "settings_openpanel_logo_upload.spec.ts",
-     "title": "a png logo is uploaded and served sandboxed"
+     "file": "settings_modules.spec.ts",
+     "title": "switching off a feature-only module takes it away from users"
+    },
+    {
+     "file": "settings_modules.spec.ts",
+     "title": "enable all / disable all bulk buttons affect toggle states"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "brand name, logo and favicon"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "domains per page"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "forbidden usernames can not be used for new accounts"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "assistant name and limits reach the user panel"
     },
     {
      "file": "websites.spec.ts",
