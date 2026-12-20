@@ -1,18 +1,11 @@
----
-title: Changelog
-description: "What's new in OpenPanel: the latest release, what's in progress, recent highlights and every version with its release date."
-hide_table_of_contents: true
----
-
-import ChangelogOverview from "@site/src/components/changelog-overview";
-
 # Changelog
 
-OpenPanel ships small, frequent releases. Here's the latest, what's coming next and the biggest changes lately, with every version listed below.
+### Upcoming version
 
-<ChangelogOverview />
-
-## All releases
+| Version| Release date | 
+|---|---|
+|__[2.0.39](/docs/changelog/2.0.39)__| December 28, 2026 |
+|__[1.7.67](/docs/changelog/1.7.67)__|  |
 
 ### Latest
 
