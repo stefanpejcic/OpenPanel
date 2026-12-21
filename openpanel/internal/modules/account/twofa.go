@@ -3,6 +3,7 @@ package account
 import (
 	"crypto/rand"
 	"encoding/base32"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -32,6 +33,13 @@ func randomBase32Secret() (string, error) {
 }
 
 // handleTwofaSettings views or updates the user's 2FA enrollment.
+// endOtherSessionsAfterTwofaOff logs the account out everywhere but the session that turned 2FA off, those logins were made under the stronger check
+func endOtherSessionsAfterTwofaOff(a *appctx.App, r *http.Request, userID int) {
+	if n := clearOtherUserSessions(r.Context(), a, userID, auth.SessionToken(r)); n > 0 {
+		log.Printf("ACCOUNT - Ended %d other session(s) for user ID %d after 2FA was turned off", n, userID)
+	}
+}
+
 func handleTwofaSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()
@@ -89,6 +97,9 @@ func handleTwofaSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			return
 		}
 		invalidate2FAStatus(a, r, userID)
+		if status.Enabled && !twofaEnabled {
+			endOtherSessionsAfterTwofaOff(a, r, userID)
+		}
 
 		data, injectErr := a.InjectData(ctx, userID)
 		currentUsername, _ := data["current_username"].(string)

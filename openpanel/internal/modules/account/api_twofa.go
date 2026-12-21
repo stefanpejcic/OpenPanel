@@ -128,11 +128,16 @@ func apiTwofaDisable(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()
 
+	// read before the update, only a real switch off ends the other sessions
+	status, _ := a.Get2FAStatusForUser(ctx, userID)
 	if _, execErr := a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = 0, otp_secret = NULL WHERE id = ?", userID); execErr != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
 	invalidate2FAStatus(a, r, userID)
+	if status.Enabled {
+		endOtherSessionsAfterTwofaOff(a, r, userID)
+	}
 
 	data, injectErr := a.InjectData(ctx, userID)
 	if injectErr == nil {
