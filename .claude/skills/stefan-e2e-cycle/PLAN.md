@@ -44,3 +44,10 @@ User approved all three, in this order:
 2. Landlock in the fsagent: restrict the process to /home/<user> (system agent: its SystemDirs), fallback when the kernel has no Landlock.
 3. Go fuzz tests: path checks / paths.Root, archive extract member checks, broker argument parsing.
 Rust rewrite was discussed and declined (Go is memory-safe, risk is logic bugs, duplicated code).
+
+## Order agreed 2026-12-22 (goes into 2.0.40, not 2.0.39)
+1. stefan: fix every suite failure until all pass (deploy panel + opencli together, rerun failed with setup).
+2. radovan: same binaries, panel tests (--project=tests; site-by-domain tests fail there, DNS points to stefan).
+3. Account moves stefan -> radovan: user-transfer with live transfer and without, then `opencli server migrate`, then a cluster of the two (master/slave sync keeps root:openpanel 0640: config.Save and the file sync write in place; transfer now enables openpanel-fsagent@ on the destination, opencli e21391c2). Confirm every scenario.
+4. Then tell the user to reinstall the OS on stefan: fresh install + the whole suite must pass on the first run.
+Phase 4 (systemd sandbox, Landlock, fuzz) only after that.
