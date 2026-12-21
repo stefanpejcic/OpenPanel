@@ -363,6 +363,13 @@ if [ -n "$fsagent_ok" ]; then
     for d in /etc/openpanel/*/archives /etc/openpanel/matomo/credentials /etc/openpanel/wordpress/screenshots /var/log/openpanel/user; do
         mkdir -p "$d" && chown -R openpanel:openpanel "$d"
     done
+    # keys the panel reads that opencli and OpenAdmin otherwise make on first use as 0600 root:root, out of the panel's reach: made now so the
+    # chgrp below reaches them, their creators keep a file that exists (O_EXCL, WriteFile keeps mode and group)
+    for k in openpanel/golub_sso.key openpanel/dovecot_master.key; do
+        [ -s "/etc/openpanel/$k" ] || (umask 077; openssl rand -hex 32 > "/etc/openpanel/$k")
+    done
+    mkdir -p /etc/openpanel/gavran
+    [ -e /etc/openpanel/gavran/gavran.env ] || (umask 077; : > /etc/openpanel/gavran/gavran.env)
     # what the panel reads but only root may, its group gets read; opencli rewrites these in place, so owner and mode stay
     for f in openpanel/conf/openpanel.config openpanel/secret.key openpanel/golub_sso.key openpanel/dovecot_master.key mysql/container_my.cnf gavran/gavran.env backups/backup.env gavran openpanel/core/users; do
         [ -e "/etc/openpanel/$f" ] && chgrp openpanel "/etc/openpanel/$f" && chmod g+rX,o-rwx "/etc/openpanel/$f"

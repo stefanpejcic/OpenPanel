@@ -37,3 +37,10 @@ Goal: the OpenPanel container runs without root and without the root podman sock
 - NEXT: the full suite was never finished on the final build (the run on 904 was invalid, builds changed under it). Baseline was started 18:2x; rerun it, then the full suite on 908/907, triage vs CI baseline, rerun-failed with setup. Then: reboot stefan + suite, fresh install on the new server + suite (setup_broker order vs secrets), merge only when the user says.
 - Cleanup at the end: /tmp/fsdebug in the openpanel container is gone with the recreate; on stefan /root/opencli.bak-*, /root/opencli-90*, /root/img-p3*, /root/docker-compose.yml.pre-p3, lock /root/.e2e-box.lock (owner manual#claude-hardening, still held).
 - Deferred: realtime scanner "Can't access file" race (user opens a GitHub issue).
+
+## Phase 4 (agreed 2026-12-21, start after phase 3 is merged-ready)
+User approved all three, in this order:
+1. systemd sandboxing of broker + fsagent@ + fsagent-system units: NoNewPrivileges, ProtectSystem=strict (+ReadWritePaths), ProtectKernel*, SystemCallFilter=@system-service, RestrictAddressFamilies=AF_UNIX, PrivateNetwork, etc. Check each against what the unit really needs (podman unshare, exec in fsagent@).
+2. Landlock in the fsagent: restrict the process to /home/<user> (system agent: its SystemDirs), fallback when the kernel has no Landlock.
+3. Go fuzz tests: path checks / paths.Root, archive extract member checks, broker argument parsing.
+Rust rewrite was discussed and declined (Go is memory-safe, risk is logic bugs, duplicated code).

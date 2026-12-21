@@ -1140,10 +1140,21 @@ setup_broker() {
     cp "${ETC_DIR}systemd/openpanel-fsagent-system.socket" "${ETC_DIR}systemd/openpanel-fsagent-system.service" /etc/systemd/system/
     run systemctl daemon-reload
     run systemctl enable --now openpanel-broker openpanel-fsagent-system.socket
+}
+
+# runs last: install_openadmin makes secret.key, setup_compose chmods container_my.cnf 600 and setup_log_dirs makes core/users, all after setup_broker
+grant_panel_secrets() {
     # only the panel writes these, so they are simply its own
     for d in "${ETC_DIR}"*/archives "${ETC_DIR}matomo/credentials" "${ETC_DIR}wordpress/screenshots" /var/log/openpanel/user; do
         mkdir -p "$d" && chown -R openpanel:openpanel "$d"
     done
+    # keys the panel reads that opencli and OpenAdmin otherwise make on first use as 0600 root:root, out of the panel's reach: made now so the
+    # chgrp below reaches them, their creators keep a file that exists (O_EXCL, WriteFile keeps mode and group)
+    for k in openpanel/golub_sso.key openpanel/dovecot_master.key; do
+        [ -s "/etc/openpanel/$k" ] || (umask 077; openssl rand -hex 32 > "/etc/openpanel/$k")
+    done
+    mkdir -p /etc/openpanel/gavran
+    [ -e /etc/openpanel/gavran/gavran.env ] || (umask 077; : > /etc/openpanel/gavran/gavran.env)
     # what the panel reads but only root may, its group gets read; opencli rewrites these in place, so owner and mode stay
     for f in openpanel/conf/openpanel.config openpanel/secret.key openpanel/golub_sso.key openpanel/dovecot_master.key mysql/container_my.cnf gavran/gavran.env backups/backup.env gavran openpanel/core/users; do
         [ -e "/etc/openpanel/$f" ] && chgrp openpanel "/etc/openpanel/$f" && chmod g+rX,o-rwx "/etc/openpanel/$f"
@@ -1494,6 +1505,7 @@ STEPS=(
     generate_ssl
     configure_imunifyav
     run_housekeeping_parallel
+    grant_panel_secrets     # after every step that makes or chmods a secret the panel reads
     clean_cache
     start_system_containers
 )
