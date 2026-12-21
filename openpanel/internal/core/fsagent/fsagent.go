@@ -2,6 +2,7 @@
 package fsagent
 
 import (
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,8 @@ import (
 	"net"
 	"os"
 	"path"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -38,6 +41,7 @@ type request struct {
 	Time  int64    `json:"t,omitempty"`
 	Argv  []string `json:"argv,omitempty"`
 	Env   []string `json:"env,omitempty"`
+	Max   int64    `json:"max,omitempty"`
 }
 
 type stat struct {
@@ -60,6 +64,7 @@ type response struct {
 	Str   string `json:"str,omitempty"`
 	Code  int    `json:"code,omitempty"`
 	HasFD bool   `json:"fd,omitempty"`
+	N     int64  `json:"n,omitempty"`
 }
 
 // fileInfo is a stat from the agent, Sys is a *syscall.Stat_t with host uids so owner checks keep working
@@ -135,9 +140,13 @@ var (
 
 // For returns the agent of user, nil when agents aren't used
 func For(user string) *Client {
-	if !Enabled() || user == "" || strings.ContainsAny(user, "/\\") {
+	if !Enabled() || user == "" || strings.ContainsAny(user, "/\\") || strings.HasPrefix(user, ".") {
 		return nil
 	}
+	return client(user)
+}
+
+func client(user string) *Client {
 	clientsMu.Lock()
 	defer clientsMu.Unlock()
 	c := clients[user]
@@ -146,6 +155,56 @@ func For(user string) *Client {
 		clients[user] = c
 	}
 	return c
+}
+
+// SystemDirs are served by the root-run system agent, opencli has the same list
+var SystemDirs = []string{
+	"/etc/openpanel/caddy",
+	"/etc/openpanel/openpanel/core",
+	"/etc/openpanel/openpanel/websites",
+	"/etc/openpanel/ftp/users",
+	"/etc/bind/zones",
+	"/var/mail",
+	"/var/log/caddy",
+}
+
+// SystemHomeFiles are root's files in a home, /home/<user>/<name>, that go to the system agent, opencli has the same list
+var SystemHomeFiles = []string{"backup.env"}
+
+// systemUser is the system agent's socket name, a dot can't start an account name
+const systemUser = ".system"
+
+// ForSystemPath returns the system agent and the dir of SystemDirs p is in
+func ForSystemPath(p string) (*Client, string) {
+	if !Enabled() || !path.IsAbs(p) {
+		return nil, ""
+	}
+	c := path.Clean(p)
+	if rest, ok := strings.CutPrefix(c, "/home/"); ok {
+		// root's files in a home, the system agent opens just these
+		if user, name, ok := strings.Cut(rest, "/"); ok && user != "." && user != ".." && slices.Contains(SystemHomeFiles, name) {
+			return client(systemUser), "/home/" + user
+		}
+		return nil, ""
+	}
+	best := ""
+	for _, d := range SystemDirs {
+		if (c == d || strings.HasPrefix(c, d+"/")) && len(d) > len(best) {
+			best = d
+		}
+	}
+	if best == "" {
+		return nil, ""
+	}
+	return client(systemUser), best
+}
+
+// ForAny is the account agent for a home path, else the system agent for a system dir
+func ForAny(p string) *Client {
+	if c, _ := ForSystemPath(p); c != nil {
+		return c
+	}
+	return ForPath(p)
 }
 
 // ForPath returns the agent of the account whose home p is in
@@ -173,6 +232,10 @@ func (c *Client) conn() (*net.UnixConn, error) {
 		return uc, nil
 	}
 	c.mu.Unlock()
+	return c.dial()
+}
+
+func (c *Client) dial() (*net.UnixConn, error) {
 	var last error
 	// the socket starts the agent, a just-created account's socket may need a moment
 	for i := 0; i < 20; i++ {
@@ -330,6 +393,17 @@ func (c *Client) Chown(p string, uid, gid int) error {
 func (c *Client) Lchown(p string, uid, gid int) error {
 	return c.simple(request{Op: "lchown", Path: p, UID: uid, GID: gid})
 }
+
+// ChownR is chown -R in one request, symlinks are changed themselves and never followed
+func (c *Client) ChownR(p string, uid, gid int) error {
+	return c.simple(request{Op: "chownr", Path: p, UID: uid, GID: gid})
+}
+
+// ChmodR is chmod -R in one request, symlinks are skipped
+func (c *Client) ChmodR(p string, mode fs.FileMode) error {
+	return c.simple(request{Op: "chmodr", Path: p, Mode: uint32(mode)})
+}
+
 func (c *Client) Chtimes(p string, t time.Time) error {
 	return c.simple(request{Op: "chtimes", Path: p, Time: t.UnixNano()})
 }
@@ -361,15 +435,119 @@ func (c *Client) WriteFile(p string, data []byte, perm fs.FileMode) error {
 
 // Exec runs argv as the account with dir as its working dir, it returns the exit code
 func (c *Client) Exec(dir string, argv, env []string, stdin, stdout, stderr *os.File) (int, error) {
-	resp, _, err := c.call(request{Op: "exec", Path: dir, Argv: argv, Env: env}, int(stdin.Fd()), int(stdout.Fd()), int(stderr.Fd()))
+	return c.ExecContext(context.Background(), dir, argv, env, stdin, stdout, stderr)
+}
+
+// ExecContext is Exec on its own connection, ctx ending closes it and the agent kills the command
+func (c *Client) ExecContext(ctx context.Context, dir string, argv, env []string, stdin, stdout, stderr *os.File) (int, error) {
+	fail := func(err error) (int, error) { return -1, &fs.PathError{Op: "exec", Path: dir, Err: err} }
+	uc, err := c.dial()
 	if err != nil {
-		return -1, err
+		return fail(err)
+	}
+	defer uc.Close()
+	stop := context.AfterFunc(ctx, func() { uc.Close() })
+	defer stop()
+	if err := writeFrame(uc, request{Op: "exec", Path: dir, Argv: argv, Env: env}, int(stdin.Fd()), int(stdout.Fd()), int(stderr.Fd())); err != nil {
+		return fail(err)
+	}
+	var resp response
+	got, err := readFrame(uc, &resp)
+	for _, fd := range got {
+		syscall.Close(fd)
+	}
+	if err != nil {
+		if ctx.Err() != nil {
+			return fail(ctx.Err())
+		}
+		return fail(err)
 	}
 	if e := pathErr("exec", dir, resp); e != nil {
 		return -1, e
 	}
 	return resp.Code, nil
 }
+
+// Extract unpacks src under dest as the account, kind is tar, tgz or zip, max caps the bytes written (0 none), it returns what was written
+func (c *Client) Extract(ctx context.Context, src *os.File, dest, kind string, strip int, max int64) (int64, error) {
+	fail := func(err error) (int64, error) { return 0, &fs.PathError{Op: "extract", Path: dest, Err: err} }
+	uc, err := c.dial()
+	if err != nil {
+		return fail(err)
+	}
+	defer uc.Close()
+	stop := context.AfterFunc(ctx, func() { uc.Close() })
+	defer stop()
+	if err := writeFrame(uc, request{Op: "extract", Path: path.Clean(dest), Argv: []string{kind}, Flag: strip, Max: max}, int(src.Fd())); err != nil {
+		return fail(err)
+	}
+	var resp response
+	got, err := readFrame(uc, &resp)
+	for _, fd := range got {
+		syscall.Close(fd)
+	}
+	if err != nil {
+		if ctx.Err() != nil {
+			return fail(ctx.Err())
+		}
+		return fail(err)
+	}
+	if resp.Errno == int(syscall.EFBIG) {
+		return resp.N, ErrTooLarge
+	}
+	if resp.Errno != 0 {
+		return resp.N, &fs.PathError{Op: "extract", Path: dest, Err: errors.New(resp.Msg)}
+	}
+	return resp.N, nil
+}
+
+// ErrTooLarge is the agent stopping an extraction at its size cap, paths maps it to its own
+var ErrTooLarge = errors.New("archive expands past the size limit")
+
+// Output runs argv as the account in dir and returns its stdout, like exec.Cmd.Output
+func (c *Client) Output(ctx context.Context, dir string, argv ...string) ([]byte, error) {
+	devnull, err := os.Open(os.DevNull)
+	if err != nil {
+		return nil, err
+	}
+	defer devnull.Close()
+	or, ow, err := os.Pipe()
+	if err != nil {
+		return nil, err
+	}
+	er, ew, err := os.Pipe()
+	if err != nil {
+		or.Close()
+		ow.Close()
+		return nil, err
+	}
+	type res struct {
+		b   []byte
+		err error
+	}
+	outc, errc := make(chan res, 1), make(chan []byte, 1)
+	go func() { b, e := io.ReadAll(or); or.Close(); outc <- res{b, e} }()
+	go func() { b, _ := io.ReadAll(io.LimitReader(er, 64<<10)); io.Copy(io.Discard, er); er.Close(); errc <- b }()
+	code, err := c.ExecContext(ctx, dir, argv, nil, devnull, ow, ew)
+	ow.Close()
+	ew.Close()
+	out, stderr := <-outc, <-errc
+	if err != nil {
+		return out.b, err
+	}
+	if code != 0 {
+		return out.b, &ExitError{Code: code, Stderr: stderr}
+	}
+	return out.b, out.err
+}
+
+// ExitError is a command the agent ran that exited non-zero
+type ExitError struct {
+	Code   int
+	Stderr []byte
+}
+
+func (e *ExitError) Error() string { return "exit status " + strconv.Itoa(e.Code) }
 
 func writeFrame(c *net.UnixConn, v any, fds ...int) error {
 	b, err := json.Marshal(v)

@@ -6,7 +6,6 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"strings"
@@ -14,6 +13,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -227,17 +227,7 @@ func readReadme(root *paths.UserRoot, rel string) ([]byte, bool) {
 	return data, err == nil
 }
 
-// runOnDir runs name args... /proc/self/fd/3/ with rel already opened as fd 3, so the command sees that exact dir even if its path gets swapped
+// runOnDir runs name args... on rel of the user's files, see tenantfs.RunOnDir
 func runOnDir(ctx context.Context, root *paths.UserRoot, rel, name string, args ...string) ([]byte, error) {
-	dir, err := root.Open(rel)
-	if err != nil {
-		return nil, err
-	}
-	defer dir.Close()
-	if info, err := dir.Stat(); err != nil || !info.IsDir() {
-		return nil, os.ErrNotExist
-	}
-	cmd := exec.CommandContext(ctx, name, append(args, "/proc/self/fd/3/")...)
-	cmd.ExtraFiles = []*os.File{dir}
-	return cmd.Output()
+	return tenantfs.RunOnDir(ctx, root.Root, rel, name, args...)
 }

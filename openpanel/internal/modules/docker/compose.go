@@ -53,7 +53,7 @@ func SaveCompose(userContext string, data map[string]any) error {
 		return err
 	}
 
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".docker-compose.yml.tmp-*")
+	tmp, err := tenantfs.CreateTemp(filepath.Dir(path), ".docker-compose.yml.tmp-*")
 	if err != nil {
 		return err
 	}

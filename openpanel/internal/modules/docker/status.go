@@ -98,6 +98,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 
 	if flag == "detached" {
 		// deliberately not exec.CommandContext(ctx, ...): ctx is the HTTP request's context, canceled once the response is written, which would SIGKILL the compose-up moments after starting - plain exec.Command decouples the child from the request lifecycle so it actually runs in the background
+		argv = podmanmanager.WithEnvFile(userContext, argv)
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = dir
 		cmd.Env = podmanmanager.PodmanEnv(userContext)
@@ -115,6 +116,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' %s in background.", containerName, action)}
 	}
 
+	argv = podmanmanager.WithEnvFile(userContext, argv)
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Dir = dir
 	cmd.Env = podmanmanager.PodmanEnv(userContext)

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
@@ -14,6 +15,8 @@ import (
 	"time"
 
 	"gopkg.in/yaml.v3"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 )
 
 // isRootContext reports whether userContext means "talk to the local/root podman directly" instead of a per-user rootless one
@@ -46,6 +49,13 @@ func GetUID(userContext string) (int, error) {
 
 // PodmanUserSocket returns the unix:// URL for <context>'s rootless podman socket - the /hostfs prefix matters since this binary runs in a container with the host rootfs bind-mounted there
 func PodmanUserSocket(userContext string) string {
+	if fsagent.Enabled() && !isRootContext(userContext) {
+		// the panel can't open /run/user/<uid>, its own proxy goes through the account's agent
+		if p, err := fsagent.PodmanProxy(userContext); err == nil {
+			return "unix://" + p
+		}
+		return "unix:///hostfs/run/user/nonexistent/podman/podman.sock"
+	}
 	uid, err := GetUID(userContext)
 	if err != nil || uid == 0 {
 		// never fall back to root's own socket
@@ -82,8 +92,49 @@ func PodmanComposeArgv(args ...string) []string {
 	return append([]string{"podman-compose"}, args...)
 }
 
+// WithEnvFile gives a podman-compose argv the account's .env as a copy the panel can read, anything else comes back as it was
+func WithEnvFile(userContext string, argv []string) []string {
+	if len(argv) == 0 || argv[0] != "podman-compose" || !fsagent.Enabled() || isRootContext(userContext) {
+		return argv
+	}
+	env, err := envCopy(userContext)
+	if err != nil {
+		return argv
+	}
+	return append([]string{argv[0], "--env-file", env}, argv[1:]...)
+}
+
+// envCopy puts the account's .env, read through its agent, in the panel's own dir, podman-compose can't open the account's 640 file
+func envCopy(userContext string) (string, error) {
+	data, err := fsagent.For(userContext).ReadFile("/home/" + userContext + "/.env")
+	if err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(fsagent.ProxyDir, 0o700); err != nil {
+		return "", err
+	}
+	tmp, err := os.CreateTemp(fsagent.ProxyDir, userContext+".env-*")
+	if err != nil {
+		return "", err
+	}
+	_, werr := tmp.Write(data)
+	if cerr := tmp.Close(); werr == nil {
+		werr = cerr
+	}
+	dst := filepath.Join(fsagent.ProxyDir, userContext+".env")
+	if werr == nil {
+		werr = os.Rename(tmp.Name(), dst)
+	}
+	if werr != nil {
+		os.Remove(tmp.Name())
+		return "", werr
+	}
+	return dst, nil
+}
+
 // Command builds an *exec.Cmd for argv (from PodmanArgv/PodmanComposeArgv) with userContext's environment already applied
 func Command(ctx context.Context, userContext string, argv []string) *exec.Cmd {
+	argv = WithEnvFile(userContext, argv)
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Env = PodmanEnv(userContext)
 	return cmd

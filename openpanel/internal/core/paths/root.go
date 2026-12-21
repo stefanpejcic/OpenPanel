@@ -34,7 +34,7 @@ func OpenUserRoot(base, context string) (*UserRoot, error) {
 	if base == "HOME" && homeVolumeOverride == "" {
 		root, err = OpenAccountDir("/home/"+context, VolumeDir(context, "html_data"))
 	} else {
-		root, err = os.OpenRoot(home)
+		root, err = OpenRoot(home)
 	}
 	if err != nil {
 		return nil, abort(404, "User root directory not found")
@@ -64,7 +64,7 @@ func OpenVolume(userContext, volume string) (*UserRoot, error) {
 
 // OpenDir opens a root at a host dir whose contents aren't trusted, the dir path itself has to be
 func OpenDir(dir string) (*UserRoot, error) {
-	resolved, err := filepath.EvalSymlinks(dir)
+	resolved, err := evalDir(dir)
 	if err != nil {
 		return nil, abort(404, "Directory not found")
 	}
@@ -72,7 +72,7 @@ func OpenDir(dir string) (*UserRoot, error) {
 	if base, ok := accountHomeOf(dir); ok {
 		root, err = OpenAccountDir(base, filepath.Clean(dir))
 	} else {
-		root, err = os.OpenRoot(resolved)
+		root, err = OpenRoot(resolved)
 	}
 	if err != nil {
 		return nil, abort(404, "Directory not found")
@@ -142,12 +142,12 @@ func (u *UserRoot) WriteFileAtomic(name string, data []byte, perm os.FileMode) e
 		return err
 	}
 	_, err = f.Write(data)
-	if err == nil {
-		// the umask trims OpenFile's perm, so set it exactly
-		err = f.Chmod(perm)
-	}
 	if closeErr := f.Close(); err == nil {
 		err = closeErr
+	}
+	if err == nil {
+		// the umask trims OpenFile's perm, so set it exactly, by name since only the agent may chmod an account's file
+		err = u.Chmod(tmp, perm)
 	}
 	if err == nil {
 		err = u.Rename(tmp, name)

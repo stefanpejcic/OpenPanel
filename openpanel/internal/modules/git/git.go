@@ -106,7 +106,10 @@ func ensureAccountRoot(userContext string) error {
 		return errNoContext
 	}
 	if err := os.Mkdir(accountRoot(userContext), 0o700); err != nil && !errors.Is(err, os.ErrExist) {
-		return err
+		// the home is the account's, without caps only root can make the dir in it
+		if !errors.Is(err, os.ErrPermission) || rootOverride != "" || gitDirByRoot(userContext) != nil {
+			return err
+		}
 	}
 	root, err := openAccountStore(userContext)
 	if err != nil {
@@ -115,6 +118,16 @@ func ensureAccountRoot(userContext string) error {
 	defer root.Close()
 	// rootless containers map to the account's uid, so keep this out of their reach
 	return root.Chmod(".", 0o700)
+}
+
+// gitDirByRoot has opencli make the account's git dir the panel user's, see panel-svc git-dir
+func gitDirByRoot(userContext string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	if out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "git-dir", userContext).CombinedOutput(); err != nil {
+		return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
 
 // checkAccountRoot refuses a git dir the account could have planted, since the parent home is theirs and git runs as root in here

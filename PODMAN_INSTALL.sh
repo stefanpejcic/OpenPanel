@@ -1136,8 +1136,18 @@ setup_broker() {
     cp "${ETC_DIR}systemd/openpanel-broker.service" /etc/systemd/system/openpanel-broker.service
     # each account's file agent, opencli user-add turns on its socket
     cp "${ETC_DIR}systemd/openpanel-fsagent@.socket" "${ETC_DIR}systemd/openpanel-fsagent@.service" /etc/systemd/system/
+    # root-run agent of the panel's write dirs outside homes, the panel has no file caps
+    cp "${ETC_DIR}systemd/openpanel-fsagent-system.socket" "${ETC_DIR}systemd/openpanel-fsagent-system.service" /etc/systemd/system/
     run systemctl daemon-reload
-    run systemctl enable --now openpanel-broker
+    run systemctl enable --now openpanel-broker openpanel-fsagent-system.socket
+    # only the panel writes these, so they are simply its own
+    for d in "${ETC_DIR}"*/archives "${ETC_DIR}matomo/credentials" "${ETC_DIR}wordpress/screenshots" /var/log/openpanel/user; do
+        mkdir -p "$d" && chown -R openpanel:openpanel "$d"
+    done
+    # what the panel reads but only root may, its group gets read; opencli rewrites these in place, so owner and mode stay
+    for f in openpanel/conf/openpanel.config openpanel/secret.key openpanel/golub_sso.key openpanel/dovecot_master.key mysql/container_my.cnf gavran/gavran.env backups/backup.env gavran openpanel/core/users; do
+        [ -e "/etc/openpanel/$f" ] && chgrp openpanel "/etc/openpanel/$f" && chmod g+rX,o-rwx "/etc/openpanel/$f"
+    done
 }
 
 # io.weight is ignored by the none/mq-deadline schedulers NVMe and VPS disks use, io.cost enforces the slice and per-plan IOWeight on any scheduler, reapplied at boot by the unit

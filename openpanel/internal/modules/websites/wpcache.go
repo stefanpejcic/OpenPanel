@@ -173,7 +173,7 @@ func vclHome(userContext string) string { return "/home/" + userContext }
 
 // openVCL opens the account's home as an os.Root, the panel runs as root and the account owns that folder, so a default.vcl symlink must not send the read or write anywhere else
 func openVCL(home string) (paths.Root, error) {
-	root, err := os.OpenRoot(home)
+	root, err := paths.OpenRoot(home)
 	if err != nil {
 		return nil, err
 	}

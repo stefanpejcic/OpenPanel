@@ -7,14 +7,17 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 )
 
@@ -88,6 +91,24 @@ func open(p string) (paths.Root, string, error) {
 	if hasDotDotUnderHome(p) {
 		return nil, "", &fs.PathError{Op: "open", Path: p, Err: ErrEscape}
 	}
+	if c, base := fsagent.ForSystemPath(p); c != nil {
+		root := fsagent.RootOn(c, base)
+		rel := strings.TrimPrefix(strings.TrimPrefix(path.Clean(p), base), "/")
+		if rel == "" {
+			rel = "."
+		}
+		return root, rel, nil
+	}
+	if base, hrel, ok := homeSplit(p); ok && fsagent.ForPath(p) != nil {
+		root, err := paths.OpenRoot(base)
+		if err != nil {
+			return nil, "", err
+		}
+		if hrel == "" {
+			hrel = "."
+		}
+		return root, hrel, nil
+	}
 	dir, rel, ok, err := volumeOf(p)
 	if err != nil || !ok {
 		return nil, "", err
@@ -115,12 +136,24 @@ func do(p string, inRoot func(paths.Root, string) error, inHome func(base, rel s
 	}
 	if root != nil {
 		defer root.Close()
-		return inRoot(root, rel)
+		return agentErr(root, inRoot(root, rel))
 	}
 	if base, hrel, ok := homeSplit(p); ok {
 		return inHome(base, hrel)
 	}
 	return plain()
+}
+
+// agentErr makes an agent's ELOOP the same ErrSymlink the home resolver gives
+func agentErr(root paths.Root, err error) error {
+	if _, ok := root.(*fsagent.Root); ok && errors.Is(err, syscall.ELOOP) {
+		var pe *fs.PathError
+		if errors.As(err, &pe) {
+			return &fs.PathError{Op: pe.Op, Path: pe.Path, Err: ErrSymlink}
+		}
+		return ErrSymlink
+	}
+	return err
 }
 
 // volumeReadFile is os.Root.ReadFile that won't block on or stream from a fifo the account planted, the home branch already refuses those
@@ -244,7 +277,8 @@ func OpenFile(p string, flag int, perm os.FileMode) (*os.File, error) {
 	}
 	if root != nil {
 		defer root.Close()
-		return root.OpenFile(rel, flag, perm)
+		f, err := root.OpenFile(rel, flag, perm)
+		return f, agentErr(root, err)
 	}
 	if base, hrel, ok := homeSplit(p); ok {
 		return openHomeFile(base, hrel, flag, perm)
@@ -254,6 +288,22 @@ func OpenFile(p string, flag int, perm os.FileMode) (*os.File, error) {
 
 func Open(p string) (*os.File, error) { return OpenFile(p, os.O_RDONLY, 0) }
 
+// CreateTemp is os.CreateTemp for any dir tenantfs handles, the last * in pattern gets the random part
+func CreateTemp(dir, pattern string) (*os.File, error) {
+	prefix, suffix := pattern, ""
+	if i := strings.LastIndex(pattern, "*"); i >= 0 {
+		prefix, suffix = pattern[:i], pattern[i+1:]
+	}
+	for range 100 {
+		name := filepath.Join(dir, prefix+strconv.FormatUint(uint64(rand.Uint32()), 10)+suffix)
+		f, err := OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o600)
+		if !errors.Is(err, fs.ErrExist) {
+			return f, err
+		}
+	}
+	return nil, &fs.PathError{Op: "createtemp", Path: filepath.Join(dir, pattern), Err: fs.ErrExist}
+}
+
 func Create(p string) (*os.File, error) {
 	return OpenFile(p, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o666)
 }
@@ -262,6 +312,15 @@ func Create(p string) (*os.File, error) {
 func Rename(oldPath, newPath string) error {
 	if hasDotDotUnderHome(oldPath) || hasDotDotUnderHome(newPath) {
 		return &os.LinkError{Op: "rename", Old: oldPath, New: newPath, Err: ErrEscape}
+	}
+	if c := fsagent.ForAny(oldPath); c != nil || fsagent.ForAny(newPath) != nil {
+		// renameat needs write access to both dirs, only the account's agent has it
+		_, ob := fsagent.ForSystemPath(oldPath)
+		_, nb := fsagent.ForSystemPath(newPath)
+		if c == nil || c != fsagent.ForAny(newPath) || ob != nb {
+			return moveFile(oldPath, newPath)
+		}
+		return c.Rename(path.Clean(oldPath), path.Clean(newPath))
 	}
 	if !isVolumeOrHome(oldPath) && !isVolumeOrHome(newPath) {
 		return os.Rename(oldPath, newPath)
@@ -280,6 +339,27 @@ func Rename(oldPath, newPath string) error {
 		return &os.LinkError{Op: "rename", Old: oldPath, New: newPath, Err: err}
 	}
 	return nil
+}
+
+// moveFile is rename across agents or out of one, only for regular files, like mv does across filesystems
+func moveFile(oldPath, newPath string) error {
+	fi, err := Lstat(oldPath)
+	if err != nil {
+		return err
+	}
+	if !fi.Mode().IsRegular() {
+		return &os.LinkError{Op: "rename", Old: oldPath, New: newPath, Err: syscall.EXDEV}
+	}
+	tmp := newPath + ".mv-" + strconv.FormatUint(uint64(rand.Uint32()), 10)
+	if err := CopyFile(oldPath, tmp, fi.Mode().Perm()); err != nil {
+		_ = Remove(tmp)
+		return err
+	}
+	if err := Rename(tmp, newPath); err != nil {
+		_ = Remove(tmp)
+		return err
+	}
+	return Remove(oldPath)
 }
 
 // isVolumeOrHome reports whether p is inside a volume or directly under an account home
@@ -345,6 +425,17 @@ func WalkDir(p string, fn fs.WalkDirFunc) error {
 	})
 }
 
+// agentFor is the account agent for a tree op in a home, the system agent never does tree ops
+func agentFor(p string) *fsagent.Client {
+	if hasDotDotUnderHome(p) {
+		return nil
+	}
+	if c, _ := fsagent.ForSystemPath(p); c != nil {
+		return nil
+	}
+	return fsagent.ForPath(p)
+}
+
 // census counts the hard links under p, so the recursive ops below can skip a file also linked from outside it
 func census(p string) paths.LinkCensus {
 	links := paths.LinkCensus{}
@@ -361,6 +452,9 @@ func census(p string) paths.LinkCensus {
 
 // ChownR is chown -R uid:gid p without following symlinks
 func ChownR(p string, uid, gid int) error {
+	if c := agentFor(p); c != nil {
+		return c.ChownR(path.Clean(p), uid, gid)
+	}
 	links := census(p)
 	return WalkDir(p, func(q string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -376,6 +470,9 @@ func ChownR(p string, uid, gid int) error {
 
 // ChmodR is chmod -R mode p, symlinks are skipped
 func ChmodR(p string, mode os.FileMode) error {
+	if c := agentFor(p); c != nil {
+		return c.ChmodR(path.Clean(p), mode)
+	}
 	links := census(p)
 	return WalkDir(p, func(q string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -493,6 +590,9 @@ func ExtractZip(ctx context.Context, archivePath, dest string, strip int) error 
 		return err
 	}
 	return withDest(dest, func(root paths.Root, rel string) error {
+		if done, err := paths.AgentExtract(ctx, root, rel, f, "zip", strip); done {
+			return err
+		}
 		return paths.ExtractZip(ctx, root, rel, zr, strip)
 	})
 }
@@ -523,7 +623,7 @@ func withDest(dest string, fn func(paths.Root, string) error) error {
 		if err := os.MkdirAll(dest, 0o755); err != nil {
 			return err
 		}
-		if root, err = os.OpenRoot(dest); err != nil {
+		if root, err = paths.OpenRoot(dest); err != nil {
 			return err
 		}
 		rel = "."
@@ -635,13 +735,42 @@ func LowPrio(idle bool, name string, args ...string) (string, []string) {
 	return p[0], append(append(p[1:], name), args...)
 }
 
+// RunOnDir runs name args... /proc/self/fd/3/ with rel of root opened as fd 3, or in that dir as the account when root is its agent
+func RunOnDir(ctx context.Context, root paths.Root, rel, name string, args ...string) ([]byte, error) {
+	if ar, ok := root.(*fsagent.Root); ok {
+		full, err := ar.Path(rel)
+		if err != nil {
+			return nil, &fs.PathError{Op: "chdir", Path: rel, Err: err}
+		}
+		if info, err := ar.Stat(rel); err != nil || !info.IsDir() {
+			return nil, os.ErrNotExist
+		}
+		return ar.Client().Output(ctx, full, append(append([]string{name}, args...), ".")...)
+	}
+	dir, err := root.Open(rel)
+	if err != nil {
+		return nil, err
+	}
+	defer dir.Close()
+	if info, err := dir.Stat(); err != nil || !info.IsDir() {
+		return nil, os.ErrNotExist
+	}
+	cmd := exec.CommandContext(ctx, name, append(args, "/proc/self/fd/3/")...)
+	cmd.ExtraFiles = []*os.File{dir}
+	return cmd.Output()
+}
+
 // OutputIn runs name args... with its working dir set to dir, which is opened through a root on base first so a symlink on the way can't move it outside base
 func OutputIn(ctx context.Context, base, dir, name string, args ...string) ([]byte, error) {
 	rel, err := filepath.Rel(filepath.Clean(base), filepath.Clean(dir))
 	if err != nil || rel == ".." || strings.HasPrefix(rel, "../") {
 		return nil, &fs.PathError{Op: "chdir", Path: dir, Err: ErrEscape}
 	}
-	root, err := os.OpenRoot(base)
+	if c := fsagent.ForPath(filepath.Clean(dir)); c != nil && !hasDotDotUnderHome(dir) {
+		// the agent runs it as the account, so a symlink in dir only gets the account what it already has
+		return c.Output(ctx, filepath.Clean(dir), append([]string{name}, args...)...)
+	}
+	root, err := paths.OpenRoot(base)
 	if err != nil {
 		return nil, err
 	}

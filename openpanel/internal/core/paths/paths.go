@@ -54,7 +54,7 @@ func baseDir(kind, context string) (string, error) {
 		} else {
 			dir = "/home/" + context + "/docker-data/volumes/" + context + "_html_data/_data"
 		}
-		resolved, err := filepath.EvalSymlinks(dir)
+		resolved, err := evalDir(dir)
 		if err != nil {
 			return "", abort(404, "Volume is not yet created. Please add a domain name first.")
 		}
@@ -112,7 +112,7 @@ func SecureUserPath(base, context, userInputPath string, checkExists bool) (stri
 				return filepath.EvalSymlinks("/var/www/html")
 			}
 		}
-		resolved, err := filepath.EvalSymlinks(userHome)
+		resolved, err := EvalSymlinks(userHome)
 		if err != nil {
 			return "", abort(404, "User root directory not found")
 		}
@@ -128,7 +128,7 @@ func SecureUserPath(base, context, userInputPath string, checkExists bool) (stri
 	current := userHome
 	for _, part := range nonEmptyParts {
 		current = filepath.Join(current, part)
-		if info, statErr := os.Lstat(current); statErr == nil && info.Mode()&os.ModeSymlink != 0 {
+		if info, statErr := lstatAny(current); statErr == nil && info.Mode()&os.ModeSymlink != 0 {
 			return "", abort(403, "Symlinks are not allowed")
 		}
 	}
@@ -137,7 +137,7 @@ func SecureUserPath(base, context, userInputPath string, checkExists bool) (stri
 
 	var resolvedTarget string
 	if checkExists {
-		resolvedTarget, err = filepath.EvalSymlinks(targetPath)
+		resolvedTarget, err = EvalSymlinks(targetPath)
 		if err != nil {
 			return "", abort(404, "Not found")
 		}
@@ -195,7 +195,7 @@ func RemoveUserSymlink(base, context, userInputPath string) (string, error) {
 	}
 
 	// os.Root keeps every op inside userHome even if something gets swapped under us mid-request
-	root, err := os.OpenRoot(userHome)
+	root, err := OpenRoot(userHome)
 	if err != nil {
 		return "", abort(404, "User root directory not found")
 	}
@@ -226,7 +226,7 @@ func isWithin(home, target string) bool {
 // resolveNonStrict resolves symlinks as far as the path actually exists, then just appends what's left.
 func resolveNonStrict(path string) (string, error) {
 	clean := filepath.Clean(path)
-	if resolved, err := filepath.EvalSymlinks(clean); err == nil {
+	if resolved, err := EvalSymlinks(clean); err == nil {
 		return resolved, nil
 	}
 

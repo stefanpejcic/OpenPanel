@@ -7,7 +7,6 @@ import (
 	"io"
 	"io/fs"
 	"net/http"
-	"os"
 	"os/exec"
 	"path"
 	"sort"
@@ -19,6 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -72,7 +72,7 @@ func listMailboxes(userContext string, domains []string, have map[string]bool) [
 			continue
 		}
 		rootDir, rel := mailDomainRoot(userContext, d)
-		root, err := os.OpenRoot(rootDir)
+		root, err := paths.OpenRoot(rootDir)
 		if err != nil {
 			continue
 		}
@@ -128,7 +128,7 @@ func deleteMailboxData(userContext, address string, userDomains map[string]bool,
 		return errNoMailbox
 	}
 	rootDir, rel := mailDomainRoot(userContext, domain)
-	root, err := os.OpenRoot(rootDir)
+	root, err := paths.OpenRoot(rootDir)
 	if err != nil {
 		return errNoMailbox
 	}

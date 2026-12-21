@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
+
 	"golang.org/x/sys/unix"
 )
 
@@ -17,6 +19,18 @@ var ErrAccountSymlink = errors.New("path goes through a symlink the account owns
 
 // OpenAccountDir opens dir under base without following the account's symlinks, links root or the panel made, like an admin moving docker-data, are still followed
 func OpenAccountDir(base, dir string) (Root, error) {
+	if !strings.HasPrefix(dir, strings.TrimSuffix(base, "/")+"/") {
+		return nil, &fs.PathError{Op: "open", Path: dir, Err: errors.New("not under the account home")}
+	}
+	// the agent runs as the account, its symlinks can't take it anywhere the account couldn't go anyway
+	if fsagent.ForPath(dir) != nil {
+		return agentRoot(dir)
+	}
+	return OpenPanelDir(base, dir)
+}
+
+// OpenPanelDir is OpenAccountDir for a dir in a home the panel owns itself, like the git store, it never goes through the agent
+func OpenPanelDir(base, dir string) (Root, error) {
 	rest, ok := strings.CutPrefix(dir, strings.TrimSuffix(base, "/")+"/")
 	if !ok {
 		return nil, &fs.PathError{Op: "open", Path: dir, Err: errors.New("not under the account home")}

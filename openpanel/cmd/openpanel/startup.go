@@ -15,6 +15,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 // startup side effects live here: log dirs, dev_mode logging, restart flag, custom startup script, GOMAXPROCS sizing, Redis flush, and direct TLS termination when Caddy isn't already on it
@@ -206,7 +207,7 @@ func findCert(domain string) (certFile, keyFile string, ok bool) {
 }
 
 func isRegularFile(path string) bool {
-	info, err := os.Stat(path)
+	info, err := tenantfs.Stat(path)
 	return err == nil && info.Mode().IsRegular()
 }
 

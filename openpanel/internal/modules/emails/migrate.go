@@ -347,7 +347,7 @@ func openJobDir(userContext string) (paths.Root, int, int, error) {
 		return nil, 0, 0, err
 	}
 	// /home is root's, so opening the home as a root and the job dir inside it leaves no path for the account to swap
-	home, err := os.OpenRoot(filepath.Join(migrateHomeRoot, userContext))
+	home, err := paths.OpenRoot(filepath.Join(migrateHomeRoot, userContext))
 	if err != nil {
 		return nil, 0, 0, err
 	}
@@ -362,7 +362,7 @@ func openJobDir(userContext string) (paths.Root, int, int, error) {
 	if info, err := home.Lstat("imapsync"); err != nil || !info.IsDir() {
 		return nil, 0, 0, fmt.Errorf("%s is not a directory", jobDir(userContext))
 	}
-	root, err := home.OpenRoot("imapsync")
+	root, err := paths.SubRoot(home, "imapsync")
 	if err != nil {
 		return nil, 0, 0, err
 	}

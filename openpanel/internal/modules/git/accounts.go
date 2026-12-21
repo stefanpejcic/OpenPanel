@@ -20,6 +20,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/githubapi"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -86,7 +87,7 @@ func openAccountStore(userContext string) (paths.Root, error) {
 		return nil, errNoContext
 	}
 	dir := accountRoot(userContext)
-	root, err := paths.OpenAccountDir(filepath.Dir(dir), dir)
+	root, err := paths.OpenPanelDir(filepath.Dir(dir), dir)
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +102,10 @@ func openAccountStore(userContext string) (paths.Root, error) {
 		return nil, fmt.Errorf("%s is not owned by the panel", dir)
 	}
 	// git's access() checks ignore caps, so a dir root made (old panel, restored backup) goes to the panel's own user once
-	if st, ok := fi.Sys().(*syscall.Stat_t); ok && st.Uid == 0 && os.Geteuid() != 0 {
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok && st.Uid == 0 && os.Geteuid() != 0 && fsagent.Enabled() {
+		// no caps to chown with, root on the host hands it over
+		_ = gitDirByRoot(userContext)
+	} else if ok && st.Uid == 0 && os.Geteuid() != 0 {
 		uid, gid := os.Geteuid(), os.Getegid()
 		_ = fs.WalkDir(root.FS(), ".", func(p string, _ fs.DirEntry, err error) error {
 			if err == nil {

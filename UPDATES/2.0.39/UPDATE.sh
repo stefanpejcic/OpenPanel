@@ -290,7 +290,43 @@ ExecStart=/bin/sh -c 'XDG_RUNTIME_DIR=/run/user/$(id -u) exec /usr/bin/podman un
 Restart=on-failure
 RestartSec=2
 UNIT
+    # root-run agent of the panel's write dirs outside homes, it runs nothing and can't chown or make setuid files
+    cat > /etc/systemd/system/openpanel-fsagent-system.socket <<'UNIT'
+[Unit]
+Description=OpenPanel system file agent socket
+
+[Socket]
+# only the OpenPanel container (group openpanel) can connect
+ListenStream=/run/openpanel/fs/.system.sock
+SocketUser=root
+SocketGroup=openpanel
+SocketMode=0660
+Accept=no
+
+[Install]
+WantedBy=sockets.target
+UNIT
+    cat > /etc/systemd/system/openpanel-fsagent-system.service <<'UNIT'
+[Unit]
+Description=OpenPanel system file agent, the OpenPanel container writes its dirs outside homes through it
+Requires=openpanel-fsagent-system.socket
+After=openpanel-fsagent-system.socket
+
+[Service]
+Environment=OPENCLI_RAW=1
+ExecStart=/usr/local/opencli/opencli fs-agent --system
+# root, but it can only write the dirs it serves and runs nothing, in /home it opens only the files in SystemHomeFiles
+ProtectSystem=strict
+ReadWritePaths=-/etc/openpanel/caddy -/etc/openpanel/openpanel/core -/etc/openpanel/openpanel/websites -/etc/openpanel/ftp/users -/etc/bind/zones -/var/mail -/var/log/caddy -/home
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
+# it quits by itself after 10 idle minutes, the socket starts it again
+Restart=on-failure
+RestartSec=2
+UNIT
     systemctl daemon-reload
+    systemctl enable --now openpanel-fsagent-system.socket >/dev/null 2>&1
     for f in /home/*/docker-compose.yml; do
         u=$(basename "$(dirname "$f")")
         id -u "$u" >/dev/null 2>&1 && systemctl enable --now "openpanel-fsagent@$u.socket" >/dev/null 2>&1
@@ -310,15 +346,38 @@ else
     echo "opencli is older than 2.0.39, the OpenPanel container keeps the root podman socket - run opencli update --cli first, then this update again"
 fi
 
+# with the file agents answering the panel needs no file caps at all: homes go through each account's agent, its write dirs through the system one
+fsagent_ok=""
+if [ -n "$broker_ok" ] && timeout 60 /usr/local/opencli/opencli fs-agent --ping /run/openpanel/fs/.system.sock >/dev/null 2>&1; then
+    fsagent_ok=1
+    first=$(ls /run/openpanel/fs/ 2>/dev/null | grep -v '^\.' | head -1)
+    if [ -n "$first" ] && ! timeout 60 /usr/local/opencli/opencli fs-agent --ping "/run/openpanel/fs/$first" >/dev/null 2>&1; then
+        fsagent_ok=""
+        echo "The file agent of ${first%.sock} did not answer, the OpenPanel container keeps its file caps for now: systemctl status openpanel-fsagent@${first%.sock}"
+    fi
+else
+    [ -n "$broker_ok" ] && echo "The system file agent did not answer, the OpenPanel container keeps its file caps for now: systemctl status openpanel-fsagent-system"
+fi
+if [ -n "$fsagent_ok" ]; then
+    # only the panel writes these, so they are simply its own
+    for d in /etc/openpanel/*/archives /etc/openpanel/matomo/credentials /etc/openpanel/wordpress/screenshots /var/log/openpanel/user; do
+        mkdir -p "$d" && chown -R openpanel:openpanel "$d"
+    done
+    # what the panel reads but only root may, its group gets read; opencli rewrites these in place, so owner and mode stay
+    for f in openpanel/conf/openpanel.config openpanel/secret.key openpanel/golub_sso.key openpanel/dovecot_master.key mysql/container_my.cnf gavran/gavran.env backups/backup.env gavran openpanel/core/users; do
+        [ -e "/etc/openpanel/$f" ] && chgrp openpanel "/etc/openpanel/$f" && chmod g+rX,o-rwx "/etc/openpanel/$f"
+    done
+fi
+
 # the openpanel container loses mounts nothing uses (docker binary and contexts, /lib/modules, host /proc, root's ssh keys), csf only gets read
-# and root in it keeps just chown/dac_override/fowner/fsetid, the bounding set means nothing it runs can gain more
+# and it gets no caps at all once the file agents answer, else just chown/dac_override/fowner/fsetid, the bounding set means nothing it runs can gain more
 # no no-new-privileges, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
 compose_backup="${COMPOSE_BACKUP:-/root/.docker-compose.yml.2.0.39.bak}"
 if [ -f "$COMPOSE" ] && compose_copy=$(mktemp) && cp -p "$COMPOSE" "$compose_copy"; then
-    hardened=$(python3 - "$COMPOSE" "$broker_ok" <<'PY' 2>/dev/null || echo "skip it could not be read"
+    hardened=$(python3 - "$COMPOSE" "$broker_ok" "$fsagent_ok" <<'PY' 2>/dev/null || echo "skip it could not be read"
 import re, sys, yaml
-path, broker_ok = sys.argv[1], sys.argv[2] == "1"
+path, broker_ok, fsagent_ok = sys.argv[1], sys.argv[2] == "1", sys.argv[3] == "1"
 text = open(path, newline="").read()
 def done(msg):
     print(msg); sys.exit()
@@ -357,6 +416,21 @@ for l in block:
     out.append(l)
 
 svc = services["openpanel"]
+file_caps = {"CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID"}
+if fsagent_ok and svc.get("cap_add") and set(svc["cap_add"]) <= file_caps:
+    # the caps phase 1 kept go, with nothing else in the list
+    at = next(i for i, l in enumerate(out) if l.startswith(key_pad + "cap_add:"))
+    stop = at + 1
+    while stop < len(out) and (re.match(key_pad + r"\s+-", out[stop]) or not out[stop].strip()):
+        stop += 1
+    del out[at:stop]
+    changed = True
+if fsagent_ok and "OPENPANEL_FSAGENT" not in text:
+    env_at = next((i for i, l in enumerate(out) if l.startswith(key_pad + "environment:")), None)
+    if env_at is not None:
+        item = key_pad + ("  - OPENPANEL_FSAGENT=/run/openpanel/fs" if isinstance(svc.get("environment"), list) else "  OPENPANEL_FSAGENT: /run/openpanel/fs")
+        out.insert(env_at + 1, item)
+        changed = True
 # root on the host runs or trusts what is in these, the panel only reads them
 overlays = [("openpanel/hooks", "opencli hooks"), ("openpanel/custom_code", "startup script, custom css/js"), ("systemd", "boot scripts"),
             ("openadmin", "openadmin settings and logins"), ("modules", "openadmin plugins"), ("docker", "compose templates, selinux module"),
@@ -368,6 +442,8 @@ for d, why in overlays:
     if broker_ok and not any(v.split(":")[1].rstrip("/") == target for v in vols if v.count(":") >= 1):
         add.append("%s/:%s/:ro" % (target, target))
         add[-1] = add[-1].ljust(83) + "# " + why
+if fsagent_ok and not any(v.split(":")[1].rstrip("/") == "/run/openpanel/fs" for v in vols if v.count(":") >= 1):
+    add.append("/run/openpanel/fs/:/run/openpanel/fs/:ro".ljust(83) + "# file agents, homes and the panel's write dirs")
 if add:
     last = max((i for i, l in enumerate(out) if re.match(r"\s*-\s*['\"]?/", l)), default=None)
     if last is None:
@@ -380,9 +456,14 @@ if broker_ok and "user" not in svc:
     extra += [key_pad + "# the panel runs as the openpanel user from /root/.env, root only while that isn't set",
               key_pad + 'user: "${OPENPANEL_UID:-0}:${OPENPANEL_GID:-0}"']
     if "environment" not in svc:
-        extra += [key_pad + "environment:", key_pad + "  - HOME=/tmp"]
+        extra += [key_pad + "environment:", key_pad + "  - HOME=/tmp"] + ([key_pad + "  - OPENPANEL_FSAGENT=/run/openpanel/fs"] if fsagent_ok else [])
+if fsagent_ok and "group_add" not in svc:
+    # the redis image's group owns its socket, dac_override used to get the panel in
+    extra += [key_pad + "group_add:", key_pad + '  - "1000"']
 if "cap_drop" not in svc and "cap_add" not in svc:
-    extra += [key_pad + "cap_drop:", key_pad + "  - ALL", key_pad + "cap_add:"] + [key_pad + "  - " + c for c in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID")]
+    extra += [key_pad + "cap_drop:", key_pad + "  - ALL"]
+    if not fsagent_ok:
+        extra += [key_pad + "cap_add:"] + [key_pad + "  - " + c for c in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID")]
 if extra:
     changed = True
     # right after restart:, or at the end of the service
@@ -399,6 +480,7 @@ new = eol.join(lines[:start + 1] + out + lines[end:])
 try:
     s = yaml.safe_load(new)["services"]["openpanel"]
     assert "ALL" in s.get("cap_drop", ["ALL"]) and s.get("volumes")
+    assert not fsagent_ok or not s.get("cap_add")
 except Exception:
     done("skip the result was not valid")
 # written back in place, the inode stays the same

@@ -4,7 +4,7 @@
 ## System
 
 - Go HTTP server (`cmd/openpanel`) for hosting accounts, port 2083 by default, behind Caddy or on its own TLS.
-- Runs in the `openpanel` container as the `openpanel` user with only the CHOWN, DAC_OVERRIDE, FOWNER and FSETID caps, account homes at `/home/<context>`, the accounts' rootless podman sockets under `/hostfs/run/user/` and read-only `opencli`. No root podman socket: `opencli` in the container forwards to `openpanel-broker` on the host (`opencli` repo, `internal/broker`), which runs only the commands and argument shapes the panel uses, as root. The shared containers are reached through `opencli panel-svc`.
+- Runs in the `openpanel` container as the `openpanel` user with no caps (CHOWN, DAC_OVERRIDE, FOWNER and FSETID only while the file agents don't answer). Homes go through each account's file agent (`opencli fs-agent <user>`, `openpanel-fsagent@<user>`, as the account in its user namespace, `os.Root` on the home), the panel's write dirs outside homes that root also writes (`SystemDirs` in core/fsagent and opencli internal/fsagent) through `opencli fs-agent --system` (root, `os.Root` per dir, no exec, chown, links or setuid/setgid modes, ProtectSystem=strict), both on sockets in `/run/openpanel/fs` only group `openpanel` can open; account homes at `/home/<context>`, the accounts' rootless podman sockets under `/hostfs/run/user/` and read-only `opencli`. No root podman socket: `opencli` in the container forwards to `openpanel-broker` on the host (`opencli` repo, `internal/broker`), which runs only the commands and argument shapes the panel uses, as root. The shared containers are reached through `opencli panel-svc`.
 - Each account has its own context: a Linux user with its own rootless podman, and each service (web, db, php...) is its own container. Shared services such as Caddy, mailserver, Roundcube and ClamAV run on root podman.
 - The admin side (OpenAdmin) and `opencli` live in other repos, here they are trusted callees.
 - Not shipped as panel code: `static/src` sources (built into `static/dist`), `*_test.go`, `.claude/`, `.agents/`.
@@ -22,7 +22,7 @@
 ## Assets
 
 - Other accounts' files, databases, mailboxes, containers, backups, domains and SSL keys.
-- The `openpanel` container's file caps over every mount, root on the host (through the broker, root podman, or a file under `/etc/openpanel` that root runs or trusts), and the shared containers (Caddy, mailserver, Roundcube, ClamAV).
+- The file agents (an account's agent must never act outside that home or as anyone but the account, the system agent never outside `SystemDirs` nor make a file root could be tricked into running), the `openpanel` container's mounts, root on the host (through the broker, root podman, or a file under `/etc/openpanel` that root runs or trusts), and the shared containers (Caddy, mailserver, Roundcube, ClamAV).
 - Panel secrets: `SecretKey` (sessions, JWT, CSRF), MySQL panel DB, Redis session store, admin autologin tokens.
 - Account credentials: passwords, 2FA secrets, passkeys, MCP tokens, git push passwords, git provider tokens, backup destination keys, DB passwords.
 - Shared config under `/etc/openpanel` (Caddy domain files, mail SNI list, WAF and bot-control config).
@@ -87,7 +87,9 @@ invariants:
 - I3 Archive extraction keeps every member inside the destination and stops at a size cap. Enforced: `internal/core/paths/archive.go` `MemberName`, `WithSizeLimit`, `ExtractTar`, `ExtractZip`
 - I4 A unix socket in the home is dialed through an O_NOFOLLOW walk, so a swapped link can't redirect it. Enforced: `internal/core/usersocket/usersocket.go` `Dial`
 - I5 Backup listing, download, restore and cancel act only on the caller's own backups and restore only into the caller's home. Enforced: `internal/modules/backups/plan.go` `restorePlan.dest`; `internal/modules/backups/queue.go` `accountQueue`
-sinks: `os.Root` ops, chown/chmod as root, `tar`/`zip` writers, `du`/`find` via `tenantfs.LowPrio`
+- I6 With `OPENPANEL_FSAGENT` set, every op under `/home/<ctx>` goes through that account's agent and every op on a `SystemDirs` path through the system agent, commands on a home run as the account through agent Exec, killed when the request ends. Enforced: `internal/core/fsagent/root.go` `Root`, `internal/core/paths/rootfs.go` `OpenRoot`, `internal/core/tenantfs/tenantfs.go` `open`, `Rename`, `RunOnDir`, `OutputIn`; opencli `internal/fsagent/fsagent.go` `resolve`, `rel`, `do`, `exec`
+- I7 The git store `/home/<ctx>/git` is the panel user's, never the account's, it is opened without the agent and made by root only when it is missing or root's. Enforced: `internal/modules/git/accounts.go` `openAccountStore`, `internal/modules/git/git.go` `ensureAccountRoot`; opencli `internal/commands/panelsvc/gitdir.go` `makeGitDir`
+sinks: `os.Root` ops, agent ops, chown/chmod as root, `tar`/`zip` writers, `du`/`find` via `tenantfs.LowPrio`
 
 ### S4 Account containers and commands
 paths: `internal/core/podmanmanager/*.go`, `internal/modules/docker/*.go`, `internal/modules/crons/*.go`, `internal/modules/websites/*.go`, `internal/modules/appinstall/*.go`, `internal/modules/autoinstaller/*.go`, `internal/modules/dockertemplates/*.go`, `internal/modules/mysql/*.go`, `internal/modules/postgresql/*.go`, `internal/modules/mongodb/*.go`, `internal/modules/php/*.go`, `internal/modules/processmanager/*.go`, `internal/modules/wordpress/*.go`, `internal/modules/cmsapp/*.go`, `internal/modules/phpapp/*.go`, `internal/modules/services/*.go`

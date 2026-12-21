@@ -4,14 +4,13 @@ package trash
 import (
 	"context"
 	"net/http"
-	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -128,20 +127,10 @@ func listTrashDir(ctx context.Context, trashBase, directory, flag string) ([]byt
 	if err != nil {
 		return nil, err
 	}
-	root, err := os.OpenRoot(trashBase)
+	root, err := paths.OpenRoot(trashBase)
 	if err != nil {
 		return nil, err
 	}
 	defer root.Close()
-	dir, err := root.Open(rel)
-	if err != nil {
-		return nil, err
-	}
-	defer dir.Close()
-	if info, err := dir.Stat(); err != nil || !info.IsDir() {
-		return nil, os.ErrNotExist
-	}
-	cmd := exec.CommandContext(ctx, "ls", flag, "/proc/self/fd/3/")
-	cmd.ExtraFiles = []*os.File{dir}
-	return cmd.Output()
+	return tenantfs.RunOnDir(ctx, root, rel, "ls", flag)
 }

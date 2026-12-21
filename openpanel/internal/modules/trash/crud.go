@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -378,7 +378,7 @@ func absPath(p string) string {
 
 // resolveOrSelf resolves symlinks, falling back to the cleaned absolute path if the target doesn't exist yet
 func resolveOrSelf(p string) string {
-	if resolved, err := filepath.EvalSymlinks(p); err == nil {
+	if resolved, err := paths.EvalSymlinks(p); err == nil {
 		return resolved
 	}
 	return p
@@ -404,7 +404,8 @@ func handleTrashSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	out, runErr := exec.CommandContext(r.Context(), "du", "-sh", target).Output()
+	name, args := tenantfs.LowPrio(false, "du", "-sh", ".")
+	out, runErr := tenantfs.OutputIn(r.Context(), "/home/"+userContext, target, name, args...)
 	if runErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not calculate the folder size.")})
 		return
