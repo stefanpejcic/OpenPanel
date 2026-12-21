@@ -5,9 +5,10 @@
 // (src/css/custom.css, .changelog-*), so the heading text, its anchor and the table of contents
 // stay plain words. A list item that starts with "[!]" gets the "! pay attention" badge
 // instead of its bullet: changes the admin has to act on or know about before updating.
-// Entry format (DirectAdmin style, 2.0.38 on): every change is its own "## Title [area, type]"
-// heading, the tags in brackets become labels after the title. Type tags: new, update, fix,
-// security, removal, important; anything else (openpanel, opencli, email...) is the area.
+// Entry format (2.0.38 on): every change is its own "## Title [area, type]" heading. Type tags:
+// security, new, update, fix, removal, plus the important flag; anything else (openpanel,
+// opencli, email...) is an area. The page lists the entries by type, security first: the type
+// is a label in a column of its own, the areas a plain line under the title.
 // Runs before Docusaurus' own plugins, so heading ids and "On this page" use the title alone.
 // A ":::upgrade" block (Before you update: action needed, downtime, optional) is shown as a box
 // right under the release line, above the list of entries.
@@ -40,31 +41,54 @@ function markImportant(node) {
     (node.children ?? []).forEach(markImportant);
 }
 
-const TYPE_TAGS = { new: "new", update: "improved", fix: "fixed", security: "security", removal: "removed", important: "important" };
+// Type tags, in the order the page lists them. "important" is a flag on top of the type.
+const TYPE_TAGS = { security: "security", new: "new", update: "improved", fix: "fixed", removal: "removed" };
+const KINDS = ["security", "new", "improved", "fixed", "removed"];
+const KIND_LABELS = { security: "Security", new: "New", improved: "Changed", fixed: "Fixed", removed: "Removed" };
+const AREA_NAMES = { openpanel: "OpenPanel", openadmin: "OpenAdmin", opencli: "OpenCLI", autoinstaller: "AutoInstaller" };
 
+const areaName = (tag) => AREA_NAMES[tag] ?? tag.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+
+// a node that becomes the given HTML element, mdast-util-to-hast's unknown handler turns it
+// into hName with its children (the same way the ":::upgrade" box below is rendered)
+const el = (tagName, props, children) => ({
+    type: "changelogElement",
+    data: { hName: tagName, hProperties: props },
+    children,
+});
+
+// The type tag goes in its own column, the areas become plain text under the title: a row of
+// five pills after every title was more than anyone could read.
+function typeTag(kind) {
+    return el("span", { className: ["changelog-tag", `changelog-tag--${kind ?? "none"}`] }, [
+        { type: "text", value: kind ? KIND_LABELS[kind] : "" },
+    ]);
+}
+
+function importantFlag() {
+    return el("span", { className: ["changelog-flag"] }, [{ type: "text", value: "Important" }]);
+}
+
+// "## Title [area, type]": strip the tags from the heading and keep them on the node
 function entryTags(heading) {
     const last = heading.children[heading.children.length - 1];
     const m = last?.type === "text" && /\s*\[([a-z][a-z ,-]*)\]\s*$/i.exec(last.value);
     if (!m) return;
     last.value = last.value.slice(0, m.index);
     const tags = m[1].split(",").map((t) => t.trim().toLowerCase()).filter(Boolean);
-    // area first, then the type, like DirectAdmin
-    tags.sort((a, b) => (a in TYPE_TAGS) - (b in TYPE_TAGS));
-    for (const tag of tags) {
-        const kind = TYPE_TAGS[tag];
-        // empty value: the tag doesn't end up in the heading's id or the table of contents
-        heading.children.push({
-            type: "text",
-            value: "",
-            data: {
-                hName: "span",
-                hProperties: { className: ["changelog-tag", kind ? `changelog-tag--${kind}` : "changelog-tag--area"] },
-                hChildren: [{ type: "text", value: tag }],
-            },
-        });
-    }
+    const kinds = tags.filter((t) => t in TYPE_TAGS).map((t) => TYPE_TAGS[t]);
+    kinds.sort((a, b) => KINDS.indexOf(a) - KINDS.indexOf(b));
+    heading.changelog = {
+        kind: kinds[0] ?? null,
+        // a second type ("security, fix") is kept as a word next to the areas
+        extra: kinds.slice(1).map((k) => KIND_LABELS[k].toLowerCase()),
+        areas: tags.filter((t) => !(t in TYPE_TAGS) && t !== "important").map(areaName),
+        important: tags.includes("important"),
+    };
     heading.data = { ...(heading.data ?? {}), hProperties: { className: ["changelog-entry"] } };
 }
+
+const metaText = (c) => [...c.areas, ...c.extra].join(" · ");
 
 // same rules as Docusaurus' slugger, which keeps an id that is already set
 function slug(value, seen) {
@@ -75,28 +99,57 @@ function slug(value, seen) {
     return id;
 }
 
-// DirectAdmin style list of every entry with its tags, under the release line; it replaces
-// "On this page", which src/refine-theme/doc-item-layout.tsx hides for these pages
+// "In this release": every entry as a row of type, title and areas under the release line, with
+// buttons that show one type only (src/refine-theme/doc-item-layout.tsx handles the clicks). It
+// replaces "On this page", which doc-item-layout.tsx hides for these pages.
 function entryIndex(entries) {
-    return {
-        type: "list",
-        ordered: false,
-        spread: false,
-        data: { hProperties: { className: ["changelog-index"] } },
-        children: entries.map((h) => ({
-            type: "listItem",
-            spread: false,
-            children: [
-                {
-                    type: "paragraph",
-                    children: [
-                        { type: "link", url: `#${h.data.hProperties.id}`, children: structuredClone(h.children.filter((c) => !c.data?.hName)) },
-                        ...structuredClone(h.children.filter((c) => c.data?.hName)),
-                    ],
-                },
-            ],
-        })),
-    };
+    const count = (kind) => entries.filter((h) => h.changelog.kind === kind).length;
+    const button = (filter, label, n, pressed) =>
+        el("button", { type: "button", className: ["changelog-filter__button"], dataFilter: filter, ariaPressed: String(pressed) }, [
+            { type: "text", value: `${label} ` },
+            el("span", { className: ["changelog-filter__count"] }, [{ type: "text", value: String(n) }]),
+        ]);
+    const filters = [button("all", "All", entries.length, true)];
+    for (const kind of KINDS) if (count(kind)) filters.push(button(kind, KIND_LABELS[kind], count(kind), false));
+
+    const cell = (name, children) => el("span", { className: [`changelog-row__${name}`] }, children);
+    const rows = entries.map((h) => {
+        const c = h.changelog;
+        const title = [{ type: "link", url: `#${h.data.hProperties.id}`, children: structuredClone(h.children) }];
+        if (c.important) title.push({ type: "text", value: " " }, importantFlag());
+        return el("li", { className: ["changelog-row"], dataType: c.kind ?? "none" }, [
+            cell("type", [typeTag(c.kind)]),
+            cell("title", title),
+            cell("areas", [{ type: "text", value: metaText(c) }]),
+        ]);
+    });
+
+    return el("div", { className: ["changelog-index"] }, [
+        el("div", { className: ["changelog-index__head"] }, [
+            el("div", { className: ["changelog-index__title"] }, [{ type: "text", value: "In this release" }]),
+            el("div", { className: ["changelog-filter"], role: "group", ariaLabel: "Show one type of change" }, filters),
+        ]),
+        el("div", { className: ["changelog-rows"] }, [
+            el("div", { className: ["changelog-row", "changelog-row--head"], ariaHidden: "true" }, [
+                cell("type", [{ type: "text", value: "Type" }]),
+                cell("title", [{ type: "text", value: "Change" }]),
+                cell("areas", [{ type: "text", value: "Affects" }]),
+            ]),
+            el("ul", { className: ["changelog-rows__list"] }, rows),
+        ]),
+    ]);
+}
+
+// An entry's heading and everything up to the next one, with the type in a column on the left
+// and the areas as one plain line under the title.
+function entryBlock(heading, content) {
+    const c = heading.changelog;
+    const meta = [{ type: "text", value: metaText(c) }];
+    if (c.important) meta.push(el("span", { className: ["changelog-meta__dot"], ariaHidden: "true" }, [{ type: "text", value: "·" }]), importantFlag());
+    return el("div", { className: ["changelog-item"], dataType: c.kind ?? "none" }, [
+        el("div", { className: ["changelog-item__type"] }, [typeTag(c.kind)]),
+        el("div", { className: ["changelog-item__body"] }, [heading, el("div", { className: ["changelog-meta"] }, meta), ...content]),
+    ]);
 }
 
 const text = (node) =>
@@ -156,8 +209,23 @@ module.exports = function remarkChangelogBadges() {
             tree.children.splice(releaseAt() + 1, 0, upgrade);
         }
         if (entries.length) {
+            // each entry with its content, then the entries in type order (security first);
+            // a stable sort keeps the author's order within a type
+            const first = tree.children.indexOf(entries[0]);
+            const blocks = [];
+            let tail = [];
+            for (const node of tree.children.slice(first)) {
+                if (entries.includes(node)) blocks.push({ heading: node, content: [] });
+                else if (node.type === "heading" && node.depth <= 2) tail.push(node);
+                else if (tail.length) tail.push(node);
+                else blocks[blocks.length - 1].content.push(node);
+            }
+            const rank = (h) => (h.changelog.kind ? KINDS.indexOf(h.changelog.kind) : KINDS.length);
+            blocks.sort((a, b) => rank(a.heading) - rank(b.heading));
+            tree.children.splice(first, tree.children.length - first, ...blocks.map((b) => entryBlock(b.heading, b.content)), ...tail);
+
             const i = releaseAt() + (upgrade ? 1 : 0);
-            tree.children.splice(i + 1, 0, entryIndex(entries));
+            tree.children.splice(i + 1, 0, entryIndex(blocks.map((b) => b.heading)));
         }
     };
 };

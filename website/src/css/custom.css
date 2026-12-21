@@ -1458,61 +1458,192 @@ html[data-theme="light"] {
     background: #d97706;
 }
 
-/* entry tags after a "## Title [area, type]" heading (DirectAdmin style): muted tints, the
-   type in its color, the area neutral */
-.changelog-entry {
-    margin-top: 2rem;
-    font-size: 1.25rem;
-}
+/* changelog entries ("## Title [area, type]"), see plugins/remark-changelog-badges.js: the type
+   is a label in a column of its own, the areas a plain line under the title */
 .changelog-tag {
     display: inline-block;
-    margin-left: 0.5rem;
-    padding: 0.2rem 0.65rem;
+    padding: 0.05rem 0.6rem;
     border-radius: 999px;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.25rem;
-    vertical-align: 0.15em;
+    white-space: nowrap;
     color: var(--changelog-tag-fg, #4b5563);
     background: var(--changelog-tag-bg, #f3f4f6);
 }
-.changelog-tag + .changelog-tag {
-    margin-left: 0.3rem;
-}
-.changelog-tag--area {
-    --changelog-tag-fg: #57534e;
-    --changelog-tag-bg: transparent;
-    box-shadow: inset 0 0 0 1px #d6d3d1;
-}
-.changelog-tag--important { --changelog-tag-fg: #92400e; --changelog-tag-bg: #fdf0dc; }
+.changelog-tag--none { display: none; }
 .changelog-tag--new { --changelog-tag-fg: #3f6212; --changelog-tag-bg: #ecf3e0; }
 .changelog-tag--improved { --changelog-tag-fg: #1e4f7a; --changelog-tag-bg: #e3edf6; }
 .changelog-tag--fixed { --changelog-tag-fg: #5b4380; --changelog-tag-bg: #ede8f4; }
 .changelog-tag--security { --changelog-tag-fg: #9a3433; --changelog-tag-bg: #f8e4e2; }
 .changelog-tag--removed { --changelog-tag-fg: #57534e; --changelog-tag-bg: #eeecea; }
-[data-theme="dark"] .changelog-tag--area { --changelog-tag-fg: #c7c2bd; box-shadow: inset 0 0 0 1px #44403c; }
-[data-theme="dark"] .changelog-tag--important { --changelog-tag-fg: #f3c98b; --changelog-tag-bg: rgba(217, 119, 6, 0.16); }
 [data-theme="dark"] .changelog-tag--new { --changelog-tag-fg: #b9d58f; --changelog-tag-bg: rgba(101, 163, 13, 0.16); }
 [data-theme="dark"] .changelog-tag--improved { --changelog-tag-fg: #a7c7e7; --changelog-tag-bg: rgba(59, 130, 246, 0.16); }
 [data-theme="dark"] .changelog-tag--fixed { --changelog-tag-fg: #c9b8e6; --changelog-tag-bg: rgba(139, 92, 246, 0.16); }
 [data-theme="dark"] .changelog-tag--security { --changelog-tag-fg: #f0aaa6; --changelog-tag-bg: rgba(220, 38, 38, 0.16); }
 [data-theme="dark"] .changelog-tag--removed { --changelog-tag-fg: #c7c2bd; --changelog-tag-bg: rgba(120, 113, 108, 0.2); }
-.refine-toc-item .changelog-tag {
-    display: none;
-}
 
-/* the list of entries at the top of a changelog in the entry format */
+/* "important" is a flag next to the title, the only other label on the page */
+.changelog-flag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    color: #92400e;
+}
+[data-theme="dark"] .changelog-flag { color: #f3c98b; }
+
+/* "In this release": a table of type, title and areas, with buttons to show one type only */
 .changelog-index {
     margin-bottom: 2.5rem;
 }
-.changelog-index li {
-    margin: 0.25rem 0;
+.changelog-index__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
 }
-.changelog-index .changelog-tag {
-    padding: 0.05rem 0.55rem;
-    font-size: 0.75rem;
+.changelog-index__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ifm-color-emphasis-900);
+}
+.changelog-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 999px;
+}
+.changelog-filter__button {
+    padding: 0.2rem 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
     line-height: 1.25rem;
-    vertical-align: 0.1em;
+    color: var(--ifm-color-emphasis-800);
+    background: transparent;
+    cursor: pointer;
+}
+.changelog-filter__button:hover {
+    background: var(--ifm-color-emphasis-100);
+}
+.changelog-filter__button[aria-pressed="true"] {
+    color: var(--ifm-background-color);
+    background: var(--ifm-color-emphasis-900);
+}
+.changelog-filter__count {
+    opacity: 0.65;
+}
+.changelog-rows {
+    overflow-x: auto;
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+.changelog-rows__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.changelog-row {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) 12rem;
+    gap: 1rem;
+    align-items: baseline;
+    min-width: 34rem;
+    margin: 0;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--ifm-color-emphasis-100);
+}
+.changelog-row--head {
+    border-top: 0;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ifm-color-emphasis-600);
+    background: var(--ifm-color-emphasis-100);
+}
+.changelog-rows .changelog-row {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+.changelog-rows .changelog-row--head {
+    font-size: 0.75rem;
+}
+/* a table full of underlined links is hard to scan, underline on hover only (beats the dark
+   theme's "html[data-theme] .markdown a" underline) */
+html[data-theme] .markdown .changelog-index .changelog-row__title a {
+    text-decoration: none;
+}
+html[data-theme] .markdown .changelog-index .changelog-row__title a:hover {
+    text-decoration: underline;
+}
+.changelog-row__areas,
+.changelog-meta {
+    font-size: 0.8125rem;
+    color: #667084;
+}
+[data-theme="dark"] .changelog-row__areas,
+[data-theme="dark"] .changelog-meta {
+    color: #9aa3b2;
+}
+.changelog-row__title .changelog-flag {
+    margin-left: 0.25rem;
+}
+
+/* one entry: the type on the left, title, areas line and text on the right */
+.changelog-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    padding: 1.5rem 0 0.5rem;
+    border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+.changelog-item__type {
+    flex: 0 0 6rem;
+    padding-top: 0.3rem;
+}
+.changelog-item__body {
+    flex: 1 1 26rem;
+    min-width: 0;
+}
+.changelog-item .changelog-entry {
+    margin: 0;
+    font-size: 1.25rem;
+}
+.changelog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.15rem 0 0.75rem;
+    line-height: 1.25rem;
+}
+.changelog-row[hidden],
+.changelog-item[hidden] {
+    display: none;
+}
+/* phones: the areas go under the title instead of a third column */
+@media (max-width: 640px) {
+    .changelog-row {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        row-gap: 0.15rem;
+        min-width: 0;
+    }
+    .changelog-row__areas {
+        grid-column: 2;
+    }
+    .changelog-row--head .changelog-row__areas {
+        display: none;
+    }
 }
 
 /* ":::upgrade" box at the top of a changelog: what to do before and after updating */
