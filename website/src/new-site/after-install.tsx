@@ -142,8 +142,8 @@ const Check = () => (
     </svg>
 );
 
-export const AfterInstall = () => (
-    <section className="pt-40 pb-16">
+export const AfterInstall = ({ className = "pt-40 pb-16" }: { className?: string }) => (
+    <section className={className}>
         <FaqSchema faq={AFTER.map((it) => ({ question: it.q, answer: it.a }))} />
         <Container>
             <Reveal className="text-center">
