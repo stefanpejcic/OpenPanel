@@ -179,13 +179,12 @@ root@stefan:/# grep _PORT /home/stefan/.env
 HTTP_PORT="127.0.0.1:32780:80"
 HTTPS_PORT="127.0.0.1:32781:443"
 PROXY_HTTP_PORT="127.0.0.1:32782:80" 
-MYSQL_PORT="127.0.0.1:32777:3306"
-PMA_PORT="32779:80"
-POSTGRES_PORT="0:5432"
+MYSQL_PORT="127.0.0.1:32778:3306"
+POSTGRES_PORT="127.0.0.1:32779:5432"
 ```
 
 * Ports are generated during user creation but can be modified by the administrator. After changes, run `opencli podman USERNAME compose down` and `opencli podman USERNAME compose up -d` from `/home/USERNAME` for the changes to take effect.
 * ⚠️ Rootless Podman prevents the use of ports under **1024**.
-* Services should not expose ports externally unless remote access is required (e.g., phpMyAdmin, or remote MySQL).
+* Services should not expose ports externally unless remote access is required (e.g., remote MySQL or PostgreSQL).
 
 ---

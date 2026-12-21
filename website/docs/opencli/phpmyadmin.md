@@ -32,10 +32,6 @@ opencli phpmyadmin set <domain>
 # opencli phpmyadmin set pma.example.com
 Creating proxy for the pma.example.com domain..
 Added new PHPMYADMIN domain block.
-Updating PMA_ABSOLUTE_URI for all existing users...
-phpmyadmin
-Restarting running phpmyadmin service for podman context: stefan
-Updating PMA_ABSOLUTE_URI in template for new users..
 Done
 ```
 </details>
@@ -50,8 +46,6 @@ opencli phpmyadmin set ip
 
 ```bash
 # opencli phpmyadmin set ip
-Updating PMA_ABSOLUTE_URI for all existing users...
-Updating PMA_ABSOLUTE_URI in template for new users..
 Done
 ```
 </details>
