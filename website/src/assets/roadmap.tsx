@@ -85,4 +85,8 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         icon: <SecurityIcon />,
         title: "Optional domain ownership verification (off by default): a TXT record or file proves the domain is yours before it or its DNS zone can be added, so no one can take over someone else's domain or a dangling subdomain on the server",
     },
+    {
+        icon: <SecurityIcon />,
+        title: "Require a password change at next login: admins mark an account, the user sets a new password before they can use the panel",
+    },
 ];
