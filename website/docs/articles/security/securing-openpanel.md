@@ -9,6 +9,7 @@ This section describes the best practices and settings that can increase the sec
 For Server Administrators (OpenAdmin):
 
 - [Review the Security center](/docs/admin/security/center/): every security feature on the server with its status and what to fix
+- [Patch the kernel without a reboot](/docs/articles/security/kernel-livepatch/): Canonical Livepatch, KernelCare or automatic updates with a planned reboot
 - [Enable Basic Access Authentication for OpenAdmin](/docs/admin/security/basic_auth/)
 - [Configure CorazaWAF rules](/docs/admin/security/waf/)
 - [Change OpenPanel or OpenAdmin ports](/docs/admin/settings/general/#ports)
