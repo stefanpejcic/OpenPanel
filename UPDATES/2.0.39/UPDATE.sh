@@ -211,3 +211,92 @@ if grep -q '^weakpass=' "$op_config" 2>/dev/null && tmp=$(mktemp); then
     rm -f "$tmp"
 fi
 rm -f /tmp/weakpass_top1m.txt
+
+# the openpanel container loses mounts nothing uses (docker binary and contexts, /lib/modules, host /proc, root's ssh keys), csf only gets read
+# and root in it keeps just chown/dac_override/fowner/fsetid, the bounding set means nothing it runs can gain more
+# no no-new-privileges, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
+COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
+compose_backup="${COMPOSE_BACKUP:-/root/.docker-compose.yml.2.0.39.bak}"
+if [ -f "$COMPOSE" ] && compose_copy=$(mktemp) && cp -p "$COMPOSE" "$compose_copy"; then
+    hardened=$(python3 - "$COMPOSE" <<'PY' 2>/dev/null || echo "skip it could not be read"
+import re, sys, yaml
+path = sys.argv[1]
+text = open(path, newline="").read()
+def done(msg):
+    print(msg); sys.exit()
+try:
+    services = yaml.safe_load(text)["services"]
+except Exception:
+    done("skip it is not valid yaml")
+if not isinstance(services.get("openpanel"), dict):
+    done("skip it has no openpanel service")
+
+eol = "\r\n" if "\r\n" in text else "\n"
+lines = text.replace("\r\n", "\n").split("\n")
+start = next((i for i, l in enumerate(lines) if re.match(r"( +)openpanel:\s*(#.*)?$", l)), None)
+if start is None:
+    done("skip the openpanel service could not be found")
+svc_pad = re.match(r" +", lines[start]).group()
+end = next((i for i in range(start + 1, len(lines)) if re.match(svc_pad + r"[^ #]", lines[i]) or re.match(r"[^\s#]", lines[i])), len(lines))
+block = lines[start + 1:end]
+key_pad = next((re.match(r" +", l).group() for l in block if re.match(r" +[a-z_]+:", l)), svc_pad * 2)
+
+drop = re.compile(r"\s*-\s*['\"]?(/usr/bin/docker:|/root/\.docker/?:|/lib/modules:|/proc:/host/proc|/root/\.ssh/?:)")
+out, changed = [], False
+for l in block:
+    if drop.match(l) or re.match(r"\s*#\s*CSF\s*$", l):
+        changed = True
+        continue
+    m = re.match(r"(\s*-\s*['\"]?/var/lib/csf/?:/var/lib/csf/?)(['\"]?)(\s.*)?$", l)
+    if m:
+        l = m.group(1) + ":ro" + m.group(2) + (m.group(3) or "")
+        changed = True
+    out.append(l)
+
+svc = services["openpanel"]
+extra = []
+if "cap_drop" not in svc and "cap_add" not in svc:
+    extra += [key_pad + "cap_drop:", key_pad + "  - ALL", key_pad + "cap_add:"] + [key_pad + "  - " + c for c in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID")]
+if extra:
+    changed = True
+    # right after restart:, or at the end of the service
+    at = next((i + 1 for i, l in enumerate(out) if l.startswith(key_pad + "restart:")), None)
+    if at is None:
+        at = len(out)
+        while at > 0 and not out[at - 1].strip():
+            at -= 1
+    out[at:at] = extra
+if not changed:
+    done("present")
+
+new = eol.join(lines[:start + 1] + out + lines[end:])
+try:
+    s = yaml.safe_load(new)["services"]["openpanel"]
+    assert "ALL" in s.get("cap_drop", ["ALL"]) and s.get("volumes")
+except Exception:
+    done("skip the result was not valid")
+# written back in place, the inode stays the same
+with open(path, "r+", newline="") as f:
+    f.write(new); f.truncate()
+done("changed")
+PY
+)
+    case "$hardened" in
+        changed)
+            mv -f "$compose_copy" "$compose_backup"
+            echo "OpenPanel container: fewer mounts and capabilities in $COMPOSE, previous copy in $compose_backup"
+            if podman container exists openpanel 2>/dev/null; then
+                if (cd /root && timeout 300 podman-compose up -d --no-deps --force-recreate openpanel >/dev/null 2>&1) \
+                    && [ "$(podman inspect -f '{{.State.Running}}' openpanel 2>/dev/null)" = "true" ]; then
+                    echo "Recreated the openpanel container with the new settings"
+                else
+                    echo "The openpanel container did not start with the new settings, going back to the previous $COMPOSE"
+                    cat "$compose_backup" > "$COMPOSE"
+                    (cd /root && timeout 300 podman-compose up -d --no-deps --force-recreate openpanel >/dev/null 2>&1)
+                fi
+            fi
+            ;;
+        present) rm -f "$compose_copy" ;;
+        *) rm -f "$compose_copy"; echo "OpenPanel container settings not changed, $COMPOSE ${hardened#skip }" ;;
+    esac
+fi
