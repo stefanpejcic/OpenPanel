@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -362,7 +363,7 @@ func backupErrStatus(err error) int {
 	return http.StatusInternalServerError
 }
 
-// wpBackupSlots allows one backup per account at a time, every dump goes through the same /tmp/dumps/database.sql
+// wpBackupSlots allows one backup per account at a time
 var wpBackupSlots sync.Map
 
 func lockWPBackups(ctx context.Context, userContext string) (func(), error) {
@@ -470,12 +471,15 @@ func runWPBackup(ctx context.Context, a *appctx.App, userContext, site, docroot 
 
 		dumpArgv := podmanmanager.PodmanArgv(userContext, "exec", mysqlVersion, dumpCmd, "-u", "root", "--single-transaction", dbName)
 		dumpArgv = append(dumpArgv, tables...)
-		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/database.sql")
+		// a name of its own: every CMS and WordPress backup of the account dumps into the same volume, a shared database.sql
+		// was renamed away by whichever backup finished first
+		dumpName := "database-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".sql"
+		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/"+dumpName)
 		if _, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).Output(); runErr != nil {
 			return backupDirectory, backupFail(http.StatusInternalServerError, dumpCmd+" failed: "+runErr.Error())
 		}
 
-		mysqlDumpPath := filepath.Join(mysqlDumpVolume, "database.sql")
+		mysqlDumpPath := filepath.Join(mysqlDumpVolume, dumpName)
 		if renameErr := tenantfs.Rename(mysqlDumpPath, filepath.Join(backupDirectory, "database.sql")); renameErr != nil {
 			return backupDirectory, backupFail(http.StatusInternalServerError, renameErr.Error())
 		}

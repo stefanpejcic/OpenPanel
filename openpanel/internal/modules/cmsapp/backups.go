@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -359,13 +360,16 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 			}
 			dumpArgv = append(dumpArgv, tables...)
 		}
-		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/database.sql")
+		// a name of its own: every CMS and WordPress backup of the account dumps into the same volume, a shared database.sql
+		// was renamed away by whichever backup finished first
+		dumpName := "database-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".sql"
+		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/"+dumpName)
 		if _, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).Output(); runErr != nil {
 			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": dumpCmd + " failed: " + runErr.Error()})
 			return
 		}
 
-		mysqlDumpPath := filepath.Join(mysqlDumpVolume, "database.sql")
+		mysqlDumpPath := filepath.Join(mysqlDumpVolume, dumpName)
 		if renameErr := tenantfs.Rename(mysqlDumpPath, filepath.Join(backupDirectory, "database.sql")); renameErr != nil {
 			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": renameErr.Error()})
 			return
