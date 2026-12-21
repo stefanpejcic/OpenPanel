@@ -52,7 +52,10 @@ export const DocRefineLogo = ({ className }: Props) => {
                     "bg-gray-300 dark:bg-gray-600",
                 )}
             />
-            <DocAudienceSwitch always compact className="hidden lg:grid" />
+            {/* wrapped since the build merges .hidden into an earlier rule and the switch's own .grid then wins on phones */}
+            <div className="hidden lg:block">
+                <DocAudienceSwitch always compact />
+            </div>
         </div>
     );
 };

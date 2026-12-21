@@ -335,11 +335,11 @@ export const integrations: IntegrationsType = {
             status: "stable",
         },
         {
-            name: "cPanel Migration",
+            name: "Account Import",
             icon: Migration,
             description:
-                "Create an OpenPanel account directly from a full cPanel account backup, making it easy to move existing customers over.",
-            url: "/docs/admin/backups/cpanel/",
+                "Create an OpenPanel account from a cPanel, CyberPanel, DirectAdmin or OpenPanel backup, making it easy to move existing customers over.",
+            url: "/docs/admin/backups/import/",
             status: "enterprise",
         },
         {

@@ -138,7 +138,11 @@
     },
     {
       "from": "/docs/admin/advanced/cpanel",
-      "to": "/docs/admin/backups/cpanel/"
+      "to": "/docs/admin/backups/import/"
+    },
+    {
+      "from": "/docs/admin/backups/cpanel",
+      "to": "/docs/admin/backups/import/"
     },
     {
       "from": "/docs/panel/applications/n8n",

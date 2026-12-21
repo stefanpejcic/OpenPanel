@@ -1203,10 +1203,45 @@ html[data-theme="dark"] .sandpack-container .sp-layout .resize-handler {
 .navbar__search-input:not(:focus):placeholder-shown::placeholder {
     color: transparent;
 }
+/* phones: the open search covers the top of the page across the full width, results right under it */
 @media (max-width: 576px) {
-    .navbar__search-input:focus,
-    .navbar__search-input:not(:placeholder-shown) {
-        width: calc(100vw - 9rem);
+    .navbar__search-input:not(:focus):not(:placeholder-shown) {
+        width: 2.25rem;
+        padding-right: 0;
+        color: transparent;
+    }
+    .navbar__search:focus-within {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0 1rem;
+        background: rgb(var(--color-gray-0));
+    }
+    [data-theme="dark"] .navbar__search:focus-within {
+        background: rgb(var(--color-gray-800));
+    }
+    .navbar__search:focus-within > span {
+        width: 100%;
+    }
+    .navbar__search:focus-within > svg {
+        left: 1.75rem;
+        z-index: 1;
+    }
+    .navbar__search:focus-within .algolia-autocomplete,
+    .navbar__search:focus-within .navbar__search-input {
+        display: block !important;
+        width: 100%;
+    }
+    .navbar__search:focus-within [class*="dropdownMenu"] {
+        left: 0 !important;
+        right: 0 !important;
+        width: auto;
+        max-width: none;
+        max-height: calc(100dvh - 8rem);
+        overflow-y: auto;
     }
 }
 
@@ -1510,15 +1545,22 @@ html[data-theme="light"] {
     font-weight: 600;
     color: var(--ifm-color-emphasis-900);
 }
+/* one row that scrolls sideways on phones, wrapped buttons spilled out of the rounded border */
 .changelog-filter {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
     gap: 2px;
     padding: 3px;
     border: 1px solid var(--ifm-color-emphasis-200);
     border-radius: 999px;
 }
 .changelog-filter__button {
+    flex-shrink: 0;
+    white-space: nowrap;
     padding: 0.2rem 0.75rem;
     border: 0;
     border-radius: 999px;
@@ -1668,4 +1710,16 @@ html[data-theme] .markdown .changelog-index .changelog-row__title a:hover {
 [data-theme="dark"] .changelog-upgrade {
     border-color: rgba(255, 255, 255, 0.1);
     background: rgba(255, 255, 255, 0.03);
+}
+
+/* long inline code like a wget URL wraps instead of widening the page on phones */
+.markdown :is(p, li) > code {
+    overflow-wrap: anywhere;
+}
+
+/* the link icon after a heading sticks out past the screen edge on phones, keep room for it */
+@media (max-width: 576px) {
+    .refine-prose :is(h1, h2, h3, h4, h5, h6):has(> a.hash-link) {
+        padding-right: 2.25rem;
+    }
 }

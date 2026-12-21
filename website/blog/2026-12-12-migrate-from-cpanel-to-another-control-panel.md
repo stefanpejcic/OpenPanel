@@ -27,7 +27,7 @@ The examples use [OpenPanel](/) as the new panel, since it imports cPanel backup
 
 ## What moves over, and what doesn't
 
-A cPanel full backup (`cpmove-username.tar.gz` or `backup-...tar.gz`) holds almost everything that belongs to an account. The [OpenPanel cPanel importer](/docs/admin/backups/cpanel/) reads it and recreates the account:
+A cPanel full backup (`cpmove-username.tar.gz` or `backup-...tar.gz`) holds almost everything that belongs to an account. The [OpenPanel cPanel importer](/docs/admin/backups/import/) reads it and recreates the account:
 
 | Data | Imported |
 |---|---|
