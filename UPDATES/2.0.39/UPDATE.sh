@@ -374,6 +374,16 @@ if [ -n "$fsagent_ok" ]; then
     for f in openpanel/conf/openpanel.config openpanel/secret.key openpanel/golub_sso.key openpanel/dovecot_master.key mysql/container_my.cnf gavran/gavran.env backups/backup.env gavran openpanel/core/users; do
         [ -e "/etc/openpanel/$f" ] && chgrp openpanel "/etc/openpanel/$f" && chmod g+rX,o-rwx "/etc/openpanel/$f"
     done
+    # opencli made vhosts, default index.html files, trash indexes and snuffleupagus rules as root inside accounts' homes, the
+    # panel now writes them as the account through its file agent: the root-owned ones go to the account (backup.env stays root)
+    for c in /home/*/docker-compose.yml; do
+        h=${c%/docker-compose.yml}; u=${h##*/}; o=$(stat -c %u:%g "$h")
+        [ "${o%%:*}" = 0 ] && continue
+        for d in "$h/docker-data/volumes/${u}_webserver_data/_data" "$h/docker-data/volumes/${u}_html_data/_data" "$h/.local/share/Trash" "$h/snuffleupagus"; do
+            [ -d "$d" ] && find "$d" -xdev \( -name _backups -o -name .quarantine \) -prune -o -uid 0 -exec chown -h "$o" {} +
+        done
+        [ -f "$h/resource_usage.txt" ] && [ "$(stat -c %u "$h/resource_usage.txt")" = 0 ] && chown "$o" "$h/resource_usage.txt"
+    done
 fi
 
 # the openpanel container loses mounts nothing uses (docker binary and contexts, /lib/modules, host /proc, root's ssh keys), csf only gets read
