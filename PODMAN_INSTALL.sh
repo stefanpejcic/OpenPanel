@@ -1134,6 +1134,8 @@ setup_broker() {
     install -m 644 "${ETC_DIR}systemd/openpanel-broker.tmpfiles" /etc/tmpfiles.d/openpanel-broker.conf
     systemd-tmpfiles --create /etc/tmpfiles.d/openpanel-broker.conf
     cp "${ETC_DIR}systemd/openpanel-broker.service" /etc/systemd/system/openpanel-broker.service
+    # each account's file agent, opencli user-add turns on its socket
+    cp "${ETC_DIR}systemd/openpanel-fsagent@.socket" "${ETC_DIR}systemd/openpanel-fsagent@.service" /etc/systemd/system/
     run systemctl daemon-reload
     run systemctl enable --now openpanel-broker
 }

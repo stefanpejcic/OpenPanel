@@ -258,7 +258,43 @@ KillMode=process
 [Install]
 WantedBy=multi-user.target
 UNIT
+    # each account's file agent, runs as the account in its user namespace and is started by its socket
+    cat > /etc/systemd/system/openpanel-fsagent@.socket <<'UNIT'
+[Unit]
+Description=OpenPanel file agent socket of %i
+
+[Socket]
+# only the OpenPanel container (group openpanel) can connect, other accounts can't reach this account's agent
+ListenStream=/run/openpanel/fs/%i.sock
+SocketUser=root
+SocketGroup=openpanel
+SocketMode=0660
+Accept=no
+
+[Install]
+WantedBy=sockets.target
+UNIT
+    cat > /etc/systemd/system/openpanel-fsagent@.service <<'UNIT'
+[Unit]
+Description=OpenPanel file agent of %i, the OpenPanel container reaches the account's files through it
+Requires=openpanel-fsagent@%i.socket
+After=openpanel-fsagent@%i.socket
+
+[Service]
+# as the account, inside its rootless user namespace: its own uid and subuids, nothing else on the server
+User=%i
+WorkingDirectory=/home/%i
+Environment=OPENCLI_RAW=1
+ExecStart=/bin/sh -c 'XDG_RUNTIME_DIR=/run/user/$(id -u) exec /usr/bin/podman unshare /usr/local/opencli/opencli fs-agent "$1"' sh %i
+# it quits by itself after 10 idle minutes, the socket starts it again
+Restart=on-failure
+RestartSec=2
+UNIT
     systemctl daemon-reload
+    for f in /home/*/docker-compose.yml; do
+        u=$(basename "$(dirname "$f")")
+        id -u "$u" >/dev/null 2>&1 && systemctl enable --now "openpanel-fsagent@$u.socket" >/dev/null 2>&1
+    done
     systemctl enable openpanel-broker >/dev/null 2>&1
     systemctl restart openpanel-broker
     for _ in $(seq 1 20); do
