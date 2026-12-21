@@ -265,7 +265,7 @@ terminal_timeout=30
 password_breach_check=yes
 ```
 
-To check a password yourself while the setting is on, pass it on stdin, the command exits with 1 when it was in a breach (`opencli weakpass` is its name before 2.0.39):
+To check a password yourself while the setting is on, pass it on stdin, the command exits with 1 when it was in a breach (`opencli weakpass` is its name before 2.0.40):
 
 ```bash
 printf '%s\n' 'password123' | opencli password_breach_check; echo $?

@@ -38,7 +38,7 @@ Run `bash ~/na stefan <<<'cat /root/.e2e-box.lock/owner'`. A CI owner (`stefanpe
 - Upload: `bash scripts/up.sh stefan <local> <remote>`, then check the sha.
 - Back up the old opencli before replacing it: `cp -p /usr/local/opencli/opencli /root/opencli.bak-<tag>`, then `install -m 755`.
 - Image: `podman build -q --build-arg TARGETARCH=amd64 -t docker.io/openpanel/openpanel:2.0.38 <dir>`. It is the tag the compose file uses, `podman pull` brings the real one back.
-- Compose changes go through the UPDATE.sh section itself, so the migration gets tested too: `awk '/^# <section start>/,0' UPDATES/2.0.39/UPDATE.sh`.
+- Compose changes go through the UPDATE.sh section itself, so the migration gets tested too: `awk '/^# <section start>/,0' UPDATES/2.0.40/UPDATE.sh`.
 - podman-compose reads stdin: in a heredoc over `~/na`, the update must be the last command, or later commands go into a new call with `</dev/null`.
 - Check: `podman inspect openpanel --format '{{.Config.User}} {{.EffectiveCaps}}'`, and that `curl -sk https://127.0.0.1:2083/login` answers 200.
 
