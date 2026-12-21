@@ -21,7 +21,8 @@ type Finding = {
     detail: string;
     source: string;
     how_checked: string;
-    openpanel?: { title: string; description: string; docs?: string };
+    // links: several docs pages, shown instead of the single docs link
+    openpanel?: { title: string; description: string; docs?: string; links?: { label: string; to: string }[] };
     vulns?: Vuln[];
     evidence?: { columns?: string[]; rows: string[][] };
     report_mailto: string;
@@ -184,6 +185,19 @@ const DocsLink = ({ to, children }: { to: string; children?: React.ReactNode }) 
         {children ?? (to.startsWith("/docs/") ? "How to turn it on →" : "See how it works →")}
     </a>
 );
+
+const HintLinks = ({ docs, links }: { docs?: string; links?: { label: string; to: string }[] }) =>
+    links && links.length > 0 ? (
+        <div className="flex flex-wrap gap-x-4">
+            {links.map((l) => (
+                <DocsLink key={l.to} to={l.to}>
+                    {l.label}
+                </DocsLink>
+            ))}
+        </div>
+    ) : docs ? (
+        <DocsLink to={docs} />
+    ) : null;
 
 const SevPill = ({ sev }: { sev: Severity }) => (
     <span
@@ -368,7 +382,7 @@ const FindingRow = ({ f }: { f: Finding }) => {
                         <div className="mt-4 rounded-md border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-0a0a0a)] p-4">
                             <div className="text-[color:var(--np-ededed)] font-medium">{f.openpanel.title}</div>
                             <p className="m-0 mt-1">{f.openpanel.description}</p>
-                            {f.openpanel.docs && <DocsLink to={f.openpanel.docs} />}
+                            <HintLinks docs={f.openpanel.docs} links={f.openpanel.links} />
                         </div>
                     )}
                     <dl className="mt-4 mb-0 grid gap-x-4 gap-y-1 grid-cols-1 landing-sm:grid-cols-[120px_1fr] text-[13px]">
@@ -494,9 +508,9 @@ const Report = ({ r }: { r: Result }) => {
     const solved = issues.filter((f) => f.openpanel);
     // one card per OpenPanel solution, listing every finding it solves
     const solutions = Object.values(
-        solved.reduce<Record<string, { title: string; description: string; docs?: string; findings: Finding[] }>>((acc, f) => {
+        solved.reduce<Record<string, { title: string; description: string; docs?: string; links?: { label: string; to: string }[]; findings: Finding[] }>>((acc, f) => {
             const k = f.openpanel!.title;
-            (acc[k] ??= { title: k, description: f.openpanel!.description, docs: f.openpanel!.docs, findings: [] }).findings.push(f);
+            (acc[k] ??= { title: k, description: f.openpanel!.description, docs: f.openpanel!.docs, links: f.openpanel!.links, findings: [] }).findings.push(f);
             return acc;
         }, {}),
     ).sort((a, b) => b.findings.length - a.findings.length);
@@ -589,7 +603,7 @@ const Report = ({ r }: { r: Result }) => {
                                     {sol.findings.length > 1 && <span className="ml-2 font-mono text-[12px] text-[color:var(--np-6b6b6b)]">×{sol.findings.length}</span>}
                                 </div>
                                 <p className="m-0 mt-1 text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">{sol.description}</p>
-                                {sol.docs && <DocsLink to={sol.docs} />}
+                                <HintLinks docs={sol.docs} links={sol.links} />
                                 <ul className="mt-3 mb-0 p-0 list-none grid gap-1">
                                     {sol.findings.map((f) => (
                                         <li key={f.id} className="flex items-start gap-2 text-[13px] leading-[19px]">
