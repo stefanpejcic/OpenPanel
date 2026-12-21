@@ -2,7 +2,6 @@ package filemanager
 
 import (
 	"net/http"
-	"os/exec"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
@@ -30,8 +29,8 @@ func HandleDirectorySize(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	out, runErr := runOnDir(r.Context(), root, rel, name, args...)
 	if runErr != nil {
 		errMsg := runErr.Error()
-		if exitErr, ok := runErr.(*exec.ExitError); ok {
-			errMsg = strings.TrimSpace(string(exitErr.Stderr))
+		if stderr, ok := tenantfs.ExitStderr(runErr); ok {
+			errMsg = strings.TrimSpace(string(stderr))
 		}
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": errMsg})
 		return

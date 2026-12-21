@@ -6,13 +6,16 @@ import (
 	"compress/gzip"
 	"context"
 	"errors"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"syscall"
 	"testing"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 )
 
@@ -407,5 +410,17 @@ func TestHostOwners(t *testing.T) {
 	}
 	if HostOwners(root, "missing") != nil {
 		t.Fatal("a missing dir must give nil")
+	}
+}
+
+func TestExitStderr(t *testing.T) {
+	if b, ok := ExitStderr(fmt.Errorf("wrapped: %w", &fsagent.ExitError{Code: 1, Stderr: []byte("denied")})); !ok || string(b) != "denied" {
+		t.Fatalf("agent exit: %q %v", b, ok)
+	}
+	if _, ok := ExitStderr(exec.Command("false").Run()); !ok {
+		t.Fatal("a local exit status must count")
+	}
+	if _, ok := ExitStderr(errors.New("no such file")); ok {
+		t.Fatal("a plain error is not an exit status")
 	}
 }

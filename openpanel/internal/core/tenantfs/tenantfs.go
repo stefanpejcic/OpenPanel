@@ -735,6 +735,20 @@ func LowPrio(idle bool, name string, args ...string) (string, []string) {
 	return p[0], append(append(p[1:], name), args...)
 }
 
+// ExitStderr reports whether err is a command that ran and exited non-zero, with its stderr: a local command gives an
+// *exec.ExitError, one the file agent ran an *fsagent.ExitError, callers that keep partial output (find, du) need both
+func ExitStderr(err error) ([]byte, bool) {
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		return ee.Stderr, true
+	}
+	var fe *fsagent.ExitError
+	if errors.As(err, &fe) {
+		return fe.Stderr, true
+	}
+	return nil, false
+}
+
 // HostOwners maps each entry of dir rel under root to its host uid and gid, as ls prints them ("root" for 0). ls run through a
 // file agent prints the ids of the agent's user namespace, where the account's own uid reads as root, so listings put these in
 // their Owner and Group columns instead

@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -98,7 +97,7 @@ func inodesOutput(ctx context.Context, a *appctx.App, userContext, actualFolder 
 		name, args := tenantfs.LowPrio(true, "find", ".", "-printf", "%h\n")
 		raw, err := tenantfs.OutputIn(ctx, "/home/"+userContext, actualFolder, name, args...)
 		if err != nil {
-			if _, ok := err.(*exec.ExitError); !ok {
+			if _, ok := tenantfs.ExitStderr(err); !ok {
 				return "", nil //nolint:nilerr // command failure -> empty output, not an error response
 			}
 			// find exits non-zero on permission-denied for individual subdirectories but still writes the rest of its output to stdout, so keep using it instead of discarding everything
