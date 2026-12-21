@@ -24,7 +24,7 @@ Each feature has one of these statuses:
 | **Optional** | Off, and not required on this server. |
 | **Unknown** | The check did not respond in time. Click **Check again**. |
 
-Features marked **Disabled**, **Not installed**, **Review** or **At risk** are counted under **Needs attention**. Use the filters at the top of the page (**All**, **Needs attention**, **OK**, **Optional**) to narrow the list.
+Features marked **Disabled**, **Not installed**, **Review** or **At risk** are counted under **Needs attention**. All areas are shown on the page one under the other, and the list on the left jumps to an area and follows as you scroll. Use the filters at the top of the page (**All**, **Needs attention**) to narrow the list to the areas with problems.
 
 Click a row to see why the feature matters, what we recommend, with links to the page where it is configured, and recent activity such as blocked requests or logins.
 
