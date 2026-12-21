@@ -87,7 +87,7 @@ func handleFilesInTrash(a *appctx.App, w http.ResponseWriter, r *http.Request, p
 		flag = "-l"
 	}
 
-	out, cmdErr := listTrashDir(r.Context(), trashBase, directory, flag)
+	out, ids, cmdErr := listTrashDir(r.Context(), trashBase, directory, flag)
 	if cmdErr != nil {
 		renderTrashPage(a, w, r, title, pathParam, nil)
 		return
@@ -95,6 +95,11 @@ func handleFilesInTrash(a *appctx.App, w http.ResponseWriter, r *http.Request, p
 
 	trashInfoContent, _ := tenantfs.ReadFile(rawTrashInfoPath(userContext))
 	filesInfo := parseLsOutputTrash(string(out), string(trashInfoContent))
+	for i := range filesInfo {
+		if id, ok := ids[filesInfo[i].Name]; ok {
+			filesInfo[i].Owner, filesInfo[i].Group = id[0], id[1]
+		}
+	}
 
 	if r.URL.Query().Get("output") == "json" {
 		web.WriteJSON(w, http.StatusOK, filesInfo)
@@ -122,15 +127,20 @@ func isWithin(candidate, base string) bool {
 }
 
 // listTrashDir runs ls on directory opened through a root on the trash, so a symlink inside a trashed folder can't point the listing elsewhere
-func listTrashDir(ctx context.Context, trashBase, directory, flag string) ([]byte, error) {
+// with the host owners of its entries, see tenantfs.HostOwners
+func listTrashDir(ctx context.Context, trashBase, directory, flag string) ([]byte, map[string][2]string, error) {
 	rel, err := filepath.Rel(trashBase, directory)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	root, err := paths.OpenRoot(trashBase)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer root.Close()
-	return tenantfs.RunOnDir(ctx, root, rel, "ls", flag)
+	out, err := tenantfs.RunOnDir(ctx, root, rel, "ls", flag)
+	if err != nil {
+		return nil, nil, err
+	}
+	return out, tenantfs.HostOwners(root, rel), nil
 }

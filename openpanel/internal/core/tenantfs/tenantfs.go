@@ -735,6 +735,37 @@ func LowPrio(idle bool, name string, args ...string) (string, []string) {
 	return p[0], append(append(p[1:], name), args...)
 }
 
+// HostOwners maps each entry of dir rel under root to its host uid and gid, as ls prints them ("root" for 0). ls run through a
+// file agent prints the ids of the agent's user namespace, where the account's own uid reads as root, so listings put these in
+// their Owner and Group columns instead
+func HostOwners(root paths.Root, rel string) map[string][2]string {
+	rel = strings.TrimPrefix(path.Clean("/"+filepath.ToSlash(rel)), "/")
+	if rel == "" {
+		rel = "."
+	}
+	ents, err := fs.ReadDir(root.FS(), rel)
+	if err != nil {
+		return nil
+	}
+	name := func(id uint32) string {
+		if id == 0 {
+			return "root"
+		}
+		return strconv.FormatUint(uint64(id), 10)
+	}
+	m := make(map[string][2]string, len(ents))
+	for _, e := range ents {
+		fi, err := e.Info()
+		if err != nil {
+			continue
+		}
+		if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+			m[e.Name()] = [2]string{name(st.Uid), name(st.Gid)}
+		}
+	}
+	return m
+}
+
 // RunOnDir runs name args... /proc/self/fd/3/ with rel of root opened as fd 3, or in that dir as the account when root is its agent
 func RunOnDir(ctx context.Context, root paths.Root, rel, name string, args ...string) ([]byte, error) {
 	if ar, ok := root.(*fsagent.Root); ok {

@@ -146,6 +146,13 @@ func handleFiles(a *appctx.App, w http.ResponseWriter, r *http.Request, pathPara
 		}
 	} else {
 		filesInfo = parseLsOutput(string(out))
+		if ids := tenantfs.HostOwners(root.Root, directory); ids != nil {
+			for i := range filesInfo {
+				if id, ok := ids[filesInfo[i].Name]; ok {
+					filesInfo[i].Owner, filesInfo[i].Group = id[0], id[1]
+				}
+			}
+		}
 		if data, ok := readReadme(root, path.Join(directory, "README.md")); ok {
 			readmeContent = string(data)
 			hasReadme = true
