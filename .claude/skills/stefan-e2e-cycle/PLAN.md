@@ -38,6 +38,23 @@ Goal: the OpenPanel container runs without root and without the root podman sock
 - Cleanup at the end: /tmp/fsdebug in the openpanel container is gone with the recreate; on stefan /root/opencli.bak-*, /root/opencli-90*, /root/img-p3*, /root/docker-compose.yml.pre-p3, lock /root/.e2e-box.lock (owner manual#claude-hardening, still held).
 - Deferred: realtime scanner "Can't access file" race (user opens a GitHub issue).
 
+## Phase 5: one account can never reach another through the panel (asked 2026-12-22, before phase 4)
+No new service: the existing broker and agents, same opencli binary.
+- The broker holds an ed25519 key (root 600). It checks logins (password hash + 2FA from the panel DB, with its own
+  credentials) and issues a signed grant {user, uid, sid, exp}. The panel only carries it, it can't forge one: secret.key
+  no longer decides who someone is.
+- Agents get the public key. Every connection sends a grant, the agent refuses one that isn't for its own account or has
+  expired. The broker does the same for every command that names a user or domain, and looks up the domain's owner itself.
+- API JWT / MCP tokens / AI assistant: the broker checks the key and issues a short grant. OpenAdmin login-as gets its
+  grant from opencli (root). Panel background jobs that act on accounts without a request: inventory, move to opencli.
+- Cost: one broker round trip at login, ed25519 verify ~50 us per agent connection, nothing per file operation.
+- Limit that stays: a hacked panel can still act for accounts logged in at that moment, until their grants expire
+  (short exp, renewed through the broker with the session's refresh secret).
+- Inventory (done 2026-12-22): only the WordPress auto-update sweep (wordpress/autoupdate.go, daily, all accounts)
+  acts without a request, it moves to an opencli cron; mail-master ensure at startup names no account and stays.
+- Steps: 1 inventory (done); 2 broker auth + grant format + tests;
+  3 agents verify; 4 login/2FA/API/MCP/login-as switch; 5 broker owner checks; 6 suite + fuzz the grant parser.
+
 ## Phase 4 (agreed 2026-12-21, start after phase 3 is merged-ready)
 User approved all three, in this order:
 1. systemd sandboxing of broker + fsagent@ + fsagent-system units: NoNewPrivileges, ProtectSystem=strict (+ReadWritePaths), ProtectKernel*, SystemCallFilter=@system-service, RestrictAddressFamilies=AF_UNIX, PrivateNetwork, etc. Check each against what the unit really needs (podman unshare, exec in fsagent@).
