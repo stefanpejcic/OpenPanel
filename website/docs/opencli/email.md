@@ -1184,7 +1184,7 @@ Most mail to made-up addresses is spam with a forged sender. Two kinds of defaul
 
 ## Outgoing port 25 block
 
-Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > Firewall. It is off by default, on new installs too.
+Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > [SMTP restrictions](/docs/admin/security/smtp-restrictions/). It is on by default on servers installed with 2.0.39 or later, servers installed earlier keep their setting.
 
 Show whether the block is on:
 ```bash

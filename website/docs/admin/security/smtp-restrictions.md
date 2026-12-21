@@ -17,7 +17,7 @@ Malware on a compromised website usually sends spam by connecting straight to ot
 
 ## Enable or disable
 
-Use the **Restrict outgoing SMTP** switch at the top of the page.
+SMTP restrictions are enabled by default on servers installed with OpenPanel 2.0.39 or later. Servers installed earlier keep their setting. Use the **Restrict outgoing SMTP** switch at the top of the page to turn them on or off.
 
 When enabled:
 
