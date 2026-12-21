@@ -1,23 +1,12 @@
 package emails
 
 import (
-	"bytes"
 	"context"
-	"crypto/hmac"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
-	"encoding/json"
-	"errors"
 	"log"
 	"net/http"
-	"os"
 	"os/exec"
 	"strconv"
 	"strings"
-	"sync"
-	"syscall"
 	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
@@ -25,7 +14,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -34,55 +22,9 @@ const (
 	mailserverContainerName = "openadmin_mailserver"
 	roundcubeContainerName  = "openadmin_roundcube"
 	golubContainerName      = "openadmin_golub"
-	// shared with the golub container through golub.env, opencli makes it when switching to golub
-	golubSSOKeyPath = "/etc/openpanel/openpanel/golub_sso.key"
-	// golub refuses tokens that live longer than a minute
-	golubTokenTTL = 30 * time.Second
-	// its own key, the panel's secret.key signs sessions and must never end up in the roundcube container
-	dovecotMasterPassPath = "/etc/openpanel/openpanel/dovecot_master.key"
+	// golub_sso.key and dovecot_master.key stay root's: opencli panel-svc signs golub tokens and writes roundcube's autologin
+	// token, a panel that could read them could open every mailbox
 )
-
-var (
-	masterPassOnce sync.Once
-	masterPass     string
-)
-
-// loadDovecotMasterPass mirrors load_dovecot_master_pass().
-func loadDovecotMasterPass() string {
-	masterPassOnce.Do(func() {
-		data, err := tenantfs.ReadFile(dovecotMasterPassPath)
-		if errors.Is(err, os.ErrNotExist) {
-			data, err = createDovecotMasterPass(dovecotMasterPassPath)
-		}
-		if err != nil {
-			log.Printf("WEBMAIL - Could not read dovecot master password file %s: %v", dovecotMasterPassPath, err)
-			return
-		}
-		masterPass = strings.TrimSpace(string(data))
-	})
-	return masterPass
-}
-
-// createDovecotMasterPass makes a random key on first use, O_EXCL so two starts can't write different ones
-func createDovecotMasterPass(path string) ([]byte, error) {
-	buf := make([]byte, 32)
-	if _, err := rand.Read(buf); err != nil {
-		return nil, err
-	}
-	key := []byte(hex.EncodeToString(buf))
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0o600)
-	if errors.Is(err, os.ErrExist) {
-		return tenantfs.ReadFile(path)
-	}
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	if _, err := f.Write(key); err != nil {
-		return nil, err
-	}
-	return key, nil
-}
 
 func isIPv4(value string) bool {
 	parts := strings.Split(value, ".")
@@ -180,14 +122,12 @@ func isWebmailRunning(ctx context.Context) bool {
 func webmailAutologin(ctx context.Context, client, webmailURL, email string) (string, string, error) {
 	base := strings.TrimRight(webmailURL, "/")
 	if client == "golub" {
-		secret, err := tenantfs.ReadFile(golubSSOKeyPath)
+		// opencli signs it with the key only root reads
+		out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "golub-sso", email).Output()
 		if err != nil {
 			return "", "", err
 		}
-		token, err := golubSSOToken(strings.TrimSpace(string(secret)), email, time.Now())
-		if err != nil {
-			return "", "", err
-		}
+		token := strings.TrimSpace(string(out))
 		return base + "/sso?token=" + token, token, nil
 	}
 	token, err := createWebmailToken(ctx, email)
@@ -195,22 +135,6 @@ func webmailAutologin(ctx context.Context, client, webmailURL, email string) (st
 		return "", "", err
 	}
 	return base + "/autologin.php?token=" + token, token, nil
-}
-
-// golubSSOToken signs email|expires|nonce|lang|theme the way golub verifies it, golub then logs in as email*openpanel
-func golubSSOToken(secret, email string, now time.Time) (string, error) {
-	if len(secret) < 32 {
-		return "", errors.New("golub SSO key is missing or too short")
-	}
-	nonce := make([]byte, 16)
-	if _, err := rand.Read(nonce); err != nil {
-		return "", err
-	}
-	payload := strings.Join([]string{email, strconv.FormatInt(now.Add(golubTokenTTL).Unix(), 10), hex.EncodeToString(nonce), "", ""}, "|")
-	m := hmac.New(sha256.New, []byte(secret))
-	m.Write([]byte(payload))
-	enc := base64.RawURLEncoding
-	return enc.EncodeToString([]byte(payload)) + "." + enc.EncodeToString(m.Sum(nil)), nil
 }
 
 // mailserverExistsAndRunning mirrors mailserver_exists_and_running().
@@ -240,77 +164,25 @@ func mailserverExistsAndRunning(ctx context.Context) bool {
 	return strings.ToLower(strings.TrimSpace(string(stateOut))) == "true"
 }
 
-// ensureMasterUser mirrors ensure_master_user(), run once at startup (from Register(), not an unconditional package init, so importing this package in tests doesn't shell out to podman)
+// ensureMasterUser makes sure the dovecot master user for webmail autologin exists, run once at startup (from Register(), not
+// an unconditional package init, so importing this package in tests doesn't shell out to podman); opencli does it with the key
+// only root reads
 func ensureMasterUser(ctx context.Context) bool {
-	log.Println("WEBMAIL - Ensuring dovecot master account exists for webmail autologon..")
-
-	pass := loadDovecotMasterPass()
-	if pass == "" {
-		log.Println("WEBMAIL - No dovecot master password available. Skipping dovecot setup.")
-		return false
-	}
-
 	if !mailserverExistsAndRunning(ctx) {
 		log.Println("WEBMAIL - Mailserver is not available. Skipping dovecot setup.")
 		return false
 	}
-
-	// a fresh mailserver (or one still starting up, e.g. right after boot) has no dovecot-masters.cf file yet, so `list` itself errors out - that's not a real failure, it just means no master user exists yet and `add` still needs to run
-	out, listErr := exec.CommandContext(ctx, "opencli", "panel-svc", "mail-master", "list").Output()
-	exists := listErr == nil && strings.Contains(string(out), masterUser)
-
-	// every update writes a new salt, the mailserver then regenerates all accounts and chown -Rs every mailbox, so skip it when the password already matches
-	if exists && masterPassMatches(ctx, pass) {
-		log.Println("WEBMAIL - Dovecot master user is already set up.")
-		return true
-	}
-
-	var setupErr error
-	action, actionPast := "add", "added"
-	if exists {
-		action, actionPast = "update", "updated"
-		setupErr = masterUserCmd(ctx, "update", pass).Run()
-	} else {
-		setupErr = masterUserCmd(ctx, "add", pass).Run()
-	}
-	if setupErr != nil {
-		log.Printf("WEBMAIL - Error configuring dovecot master user (%s): %v", action, setupErr)
+	if err := exec.CommandContext(ctx, "opencli", "panel-svc", "mail-master", "ensure").Run(); err != nil {
+		log.Printf("WEBMAIL - Error configuring dovecot master user: %v", err)
 		return false
 	}
-	log.Printf("WEBMAIL - Dovecot master user %s successfully.", actionPast)
 	return true
 }
 
-// masterUserCmd runs a dovecot master user action with the password on stdin, out of ps
-func masterUserCmd(ctx context.Context, action, pass string) *exec.Cmd {
-	c := exec.CommandContext(ctx, "opencli", "panel-svc", "mail-master", action, masterUser)
-	c.Stdin = strings.NewReader(pass)
-	return c
-}
-
-// masterPassMatches checks the stored master hash with doveadm, which only reads
-func masterPassMatches(ctx context.Context, pass string) bool {
-	return masterUserCmd(ctx, "check", pass).Run() == nil
-}
-
-// createWebmailToken mirrors _create_webmail_token().
+// createWebmailToken has opencli leave a token for roundcube's autologin, opencli adds the master login so the panel never holds it
 func createWebmailToken(ctx context.Context, email string) (string, error) {
 	token := randomURLToken(32) // secrets.token_urlsafe(32)
-
-	payload := map[string]any{
-		"email":     email,
-		"imap_user": email + "*" + masterUser,
-		"imap_pass": loadDovecotMasterPass(),
-		"expires":   time.Now().UTC().Add(30 * time.Second).Format("2006-01-02T15:04:05.000000"),
-	}
-	payloadBytes, err := json.Marshal(payload)
-	if err != nil {
-		return "", err
-	}
-	// lands in /tmp of the webmail container, the payload holds the master password so it goes on stdin where ps can't see it
-	c := exec.CommandContext(ctx, "opencli", "panel-svc", "webmail-token", "wmt_"+token)
-	c.Stdin = bytes.NewReader(payloadBytes)
-	if err := c.Run(); err != nil {
+	if err := exec.CommandContext(ctx, "opencli", "panel-svc", "webmail-token", "wmt_"+token, email).Run(); err != nil {
 		return "", err
 	}
 	return token, nil
@@ -352,11 +224,6 @@ func handleWebmailLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, domain, _ := strings.Cut(email, "@")
 	if !userDomains[domain] {
 		http.Error(w, "You do not own this domain.", http.StatusForbidden)
-		return
-	}
-
-	if loadDovecotMasterPass() == "" {
-		http.Redirect(w, r, webmailURL, http.StatusFound)
 		return
 	}
 
