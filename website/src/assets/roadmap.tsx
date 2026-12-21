@@ -81,4 +81,8 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         icon: <SecurityIcon />,
         title: "Multi-server: servers talk over a private, encrypted WireGuard network, so the admin port no longer has to be open between them",
     },
+    {
+        icon: <SecurityIcon />,
+        title: "Optional domain ownership verification (off by default): a TXT record or file proves the domain is yours before it or its DNS zone can be added, so no one can take over someone else's domain or a dangling subdomain on the server",
+    },
 ];
