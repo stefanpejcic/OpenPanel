@@ -250,11 +250,11 @@
     },
     {
       "from": "/docs/articles/opencli/phpmyadmin",
-      "to": "/docs/opencli/"
+      "to": "/docs/opencli/intro/"
     },
     {
       "from": "/docs/opencli/phpmyadmin",
-      "to": "/docs/opencli/"
+      "to": "/docs/opencli/intro/"
     },
     {
       "from": "/docs/articles/opencli/plan",
