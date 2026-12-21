@@ -15,7 +15,7 @@ func TestTwofaAttemptLimitSurvivesOlderCookie(t *testing.T) {
 	t.Cleanup(func() { forgetTwofaGuesses(user) })
 
 	sess := sessions.NewSession(nil, "s")
-	setTwofaPending(sess, user)
+	setTwofaPending(sess, user, "")
 	saved := maps.Clone(sess.Values)
 	for i := 0; i < twofaMaxAttempts; i++ {
 		sess.Values = maps.Clone(saved)

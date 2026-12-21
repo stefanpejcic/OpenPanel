@@ -1507,7 +1507,43 @@ STEPS=(
     grant_panel_secrets     # after every step that makes or chmods a secret the panel reads
     clean_cache
     start_system_containers
+    enable_grants           # after the OpenPanel container runs
 )
+
+# grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
+# running OpenPanel container carries grants (OPENPANEL_GRANTS in its image) and the broker made its key
+enable_grants() {
+    [ -e /etc/openpanel/openpanel/grant.enforce ] && return 0
+    local i
+    for i in $(seq 1 20); do
+        [ -s /etc/openpanel/openpanel/grant.pub ] && break
+        sleep 1
+    done
+    if [ ! -s /etc/openpanel/openpanel/grant.pub ]; then
+        echo "Grants not turned on: openpanel-broker made no key, check: systemctl status openpanel-broker"
+        return 0
+    fi
+    local envs
+    if podman container exists openpanel 2>/dev/null; then
+        envs=$(podman inspect openpanel --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null)
+    else
+        # not started yet (no accounts): the image it will start from
+        local v
+        v=$(sed -n 's/^VERSION="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /root/.env 2>/dev/null | head -1)
+        v=${v:-$PANEL_VERSION}
+        for i in $(seq 1 300); do
+            podman image exists "docker.io/openpanel/openpanel:$v" 2>/dev/null && break
+            sleep 1
+        done
+        envs=$(podman image inspect "docker.io/openpanel/openpanel:$v" --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null)
+    fi
+    if ! printf '%s\n' "$envs" | grep -qx 'OPENPANEL_GRANTS=1'; then
+        echo "Grants not turned on: the OpenPanel image doesn't carry them yet. After it's updated run: touch /etc/openpanel/openpanel/grant.enforce"
+        return 0
+    fi
+    touch /etc/openpanel/openpanel/grant.enforce && chmod 644 /etc/openpanel/openpanel/grant.enforce
+    echo "Grants on: users log in again once, OpenPanel then reaches an account's files and commands only while it's logged in"
+}
 
 run_installation() {
     enable_trapping

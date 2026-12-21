@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"io/fs"
 	"log"
 	"net/http"
@@ -536,6 +537,17 @@ func autoUpdateSweep(a *appctx.App) {
 		return
 	}
 	for _, site := range sites {
+		// nobody is logged in to the account: the broker gives a short grant when the account turned auto-update on itself
+		if grants.Enforced() && !grants.Live(grants.ForContext(site.UserContext), site.Username) {
+			gctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			rep, err := grants.Call(gctx, grants.Request{Op: "autoupdate", User: site.UserContext, Code: site.Site})
+			if err != nil || rep.Grant == "" {
+				cancel()
+				continue
+			}
+			grants.Use(gctx, rep.Grant)
+			cancel()
+		}
 		st, err := readAutoUpdateState(wpBackupsRoot(site.UserContext, site.Site))
 		if err != nil || !autoUpdateDue(st, time.Now()) {
 			continue

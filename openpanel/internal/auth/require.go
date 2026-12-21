@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"encoding/json"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"net/http"
 	"strings"
@@ -89,6 +90,27 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 				redirectToLogin(w, r)
 				return
 			}
+
+			// the broker's grant: without one the account's files and commands can't be reached, renewed while the session lives
+			g := data["grant"]
+			if grants.Enforced() && !grants.Live(g, details.Username) {
+				if n := grants.RenewIfDue(ctx, g); n != "" && grants.Live(n, details.Username) {
+					g = n
+					a.Cache.Raw().HSet(ctx, sessionKey, "grant", n)
+				} else {
+					log.Printf("APP - user %d (%s): session has no live grant, logging out", userID, details.Username)
+					a.Cache.Raw().Del(ctx, sessionKey)
+					clearSession(sess)
+					_ = a.Sessions.Save(r, w, sess)
+					redirectToLogin(w, r)
+					return
+				}
+			} else if n := grants.RenewIfDue(ctx, g); n != "" {
+				g = n
+				a.Cache.Raw().HSet(ctx, sessionKey, "grant", n)
+			}
+			grants.Use(ctx, g)
+			ctx = grants.With(ctx, g)
 
 			if a.TwofaEnforce && a.ModuleEnabled("twofa") && !contains(featureNames, "twofa") {
 				status, err := a.Get2FAStatusForUser(ctx, userID)
@@ -213,6 +235,14 @@ func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) htt
 					return
 				}
 			}
+
+			g := grants.From(ctx)
+			if grants.Enforced() && !grants.Live(g, details.Username) {
+				log.Printf("APP - API user %d (%s): token carries no live grant, rejecting", userID, details.Username)
+				writeJSONError(w, http.StatusUnauthorized, "Token is no longer valid", "Log in again to get a new token")
+				return
+			}
+			grants.Use(ctx, g)
 
 			userFeatures, err := a.LoadUserFeatures(ctx, details.Username, details.Context)
 			if err != nil {

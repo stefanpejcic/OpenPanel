@@ -17,6 +17,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 )
 
 // EnvVar holds the socket dir, set in the OpenPanel container once it runs without file capabilities
@@ -42,6 +44,7 @@ type request struct {
 	Argv  []string `json:"argv,omitempty"`
 	Env   []string `json:"env,omitempty"`
 	Max   int64    `json:"max,omitempty"`
+	Grant string   `json:"gr,omitempty"`
 }
 
 type stat struct {
@@ -263,7 +266,35 @@ func (c *Client) put(uc *net.UnixConn) {
 	uc.Close()
 }
 
+// errNoGrant is the agent's answer for an account without a live grant
+const errNoGrant = syscall.ENOKEY
+
 func (c *Client) call(r request, fds ...int) (response, *os.File, error) {
+	resp, f, err := c.call1(r, fds...)
+	if err == nil && syscall.Errno(resp.Errno) == errNoGrant && c.sendGrants() {
+		return c.call1(r, fds...)
+	}
+	return resp, f, err
+}
+
+// sendGrants gives the agent the grants it may need: its account's, or every live one for the system agent
+func (c *Client) sendGrants() bool {
+	var list []string
+	if c.User == systemUser {
+		list = grants.All()
+	} else if g := grants.ForContext(c.User); g != "" {
+		list = []string{g}
+	}
+	sent := false
+	for _, g := range list {
+		if resp, _, err := c.call1(request{Op: "grant", Grant: g}); err == nil && resp.Errno == 0 {
+			sent = true
+		}
+	}
+	return sent
+}
+
+func (c *Client) call1(r request, fds ...int) (response, *os.File, error) {
 	var resp response
 	// one retry on a fresh connection, a kept one may belong to an agent that quit while idle
 	for attempt := 0; attempt < 2; attempt++ {
@@ -441,6 +472,15 @@ func (c *Client) Exec(dir string, argv, env []string, stdin, stdout, stderr *os.
 
 // ExecContext is Exec on its own connection, ctx ending closes it and the agent kills the command
 func (c *Client) ExecContext(ctx context.Context, dir string, argv, env []string, stdin, stdout, stderr *os.File) (int, error) {
+	code, err := c.execOnce(ctx, dir, argv, env, stdin, stdout, stderr)
+	// refused before it ran, the account's grant wasn't there yet
+	if errors.Is(err, errNoGrant) && c.sendGrants() {
+		return c.execOnce(ctx, dir, argv, env, stdin, stdout, stderr)
+	}
+	return code, err
+}
+
+func (c *Client) execOnce(ctx context.Context, dir string, argv, env []string, stdin, stdout, stderr *os.File) (int, error) {
 	fail := func(err error) (int, error) { return -1, &fs.PathError{Op: "exec", Path: dir, Err: err} }
 	uc, err := c.dial()
 	if err != nil {
@@ -471,6 +511,14 @@ func (c *Client) ExecContext(ctx context.Context, dir string, argv, env []string
 
 // Extract unpacks src under dest as the account, kind is tar, tgz or zip, max caps the bytes written (0 none), it returns what was written
 func (c *Client) Extract(ctx context.Context, src *os.File, dest, kind string, strip int, max int64) (int64, error) {
+	n, err := c.extractOnce(ctx, src, dest, kind, strip, max)
+	if errors.Is(err, errNoGrant) && c.sendGrants() {
+		return c.extractOnce(ctx, src, dest, kind, strip, max)
+	}
+	return n, err
+}
+
+func (c *Client) extractOnce(ctx context.Context, src *os.File, dest, kind string, strip int, max int64) (int64, error) {
 	fail := func(err error) (int64, error) { return 0, &fs.PathError{Op: "extract", Path: dest, Err: err} }
 	uc, err := c.dial()
 	if err != nil {
@@ -495,6 +543,9 @@ func (c *Client) Extract(ctx context.Context, src *os.File, dest, kind string, s
 	}
 	if resp.Errno == int(syscall.EFBIG) {
 		return resp.N, ErrTooLarge
+	}
+	if resp.Errno == int(errNoGrant) {
+		return 0, &fs.PathError{Op: "extract", Path: dest, Err: errNoGrant}
 	}
 	if resp.Errno != 0 {
 		return resp.N, &fs.PathError{Op: "extract", Path: dest, Err: errors.New(resp.Msg)}

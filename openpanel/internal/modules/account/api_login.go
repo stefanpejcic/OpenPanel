@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"mime"
 	"net/http"
 	"strconv"
@@ -85,7 +86,17 @@ func handleAPILogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			writeAPIJSON(w, status, map[string]any{"error": code})
 			return
 		}
+		if result.Grant != "" {
+			rep, err := grants.Call(ctx, grants.Request{Op: "twofa", Grant: result.Grant, Code: body.TwofaCode})
+			if err != nil || rep.Err != "" || rep.Grant == "" {
+				writeAPIJSON(w, http.StatusUnauthorized, map[string]any{"error": "invalid_2fa"})
+				return
+			}
+			result.Grant = rep.Grant
+		}
 	}
+	ctx = grants.With(ctx, result.Grant)
+	r = r.WithContext(ctx)
 
 	ip := reqip.ClientIP(r)
 	knownIP := loginIPIsKnown(result.Username, ip)
@@ -133,6 +144,10 @@ func mintAPIToken(ctx context.Context, a *appctx.App, userID int) (string, error
 		"sub":            strconv.Itoa(userID),
 		"iat":            time.Now().Unix(),
 		"exp":            time.Now().Add(jwtExpSeconds * time.Second).Unix(),
+	}
+	// the broker's grant rides along, the account's files are reached with it
+	if g := grants.From(ctx); g != "" {
+		claims[auth.JWTGrantClaim] = g
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(a.SecretKey)
 }

@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"net"
 	"net/http"
@@ -24,6 +25,8 @@ const (
 	jwtSubClaim  = "sub"
 	// JWTPwdClaim ties a token to the password it was issued under, so a password change revokes it
 	JWTPwdClaim = "pwd"
+	// JWTGrantClaim carries the broker's grant of the login the token came from
+	JWTGrantClaim = "gr"
 )
 
 // LoadUser resolves the caller's identity from a Bearer token (MCP or JWT), falling back to the session cookie, then enforces the configured access domain
@@ -50,6 +53,8 @@ func resolveIdentity(a *appctx.App, r *http.Request) *http.Request {
 		if strings.HasPrefix(token, mcptokens.TokenPrefix) {
 			if a.DB != nil {
 				if result, err := mcptokens.Authenticate(a.DB, token); err == nil && result != nil {
+					sum := sha256.Sum256([]byte(token))
+					r = r.WithContext(grants.With(r.Context(), grants.ForMCP(r.Context(), hex.EncodeToString(sum[:]), token)))
 					r = withAuth(r, result.UserID, ViaMCP)
 					r = withMCPToken(r, MCPToken{ID: result.TokenID, Name: result.Name, Scope: result.Scope})
 					return r
@@ -59,11 +64,12 @@ func resolveIdentity(a *appctx.App, r *http.Request) *http.Request {
 			return withAuth(r, 0, ViaNone)
 		}
 
-		userID, pwd, err := parseJWT(token, a.SecretKey)
+		userID, pwd, g, err := parseJWT(token, a.SecretKey)
 		if err != nil {
 			log.Printf("APP - JWT auth failed: %v", err)
 			return withAuth(r, 0, ViaNone)
 		}
+		r = r.WithContext(grants.With(r.Context(), g))
 		return withJWTPwd(withAuth(r, userID, ViaJWT), pwd)
 	}
 
@@ -74,32 +80,33 @@ func resolveIdentity(a *appctx.App, r *http.Request) *http.Request {
 	return withSessionToken(r, token)
 }
 
-func parseJWT(tokenString string, secret []byte) (int, string, error) {
+func parseJWT(tokenString string, secret []byte) (int, string, string, error) {
 	token, err := jwt.Parse(tokenString, func(t *jwt.Token) (interface{}, error) {
 		return secret, nil
 	}, jwt.WithValidMethods([]string{jwtAlgorithm}), jwt.WithExpirationRequired())
 	if err != nil {
-		return 0, "", err
+		return 0, "", "", err
 	}
 
 	claims, ok := token.Claims.(jwt.MapClaims)
 	if !ok {
-		return 0, "", jwt.ErrTokenInvalidClaims
+		return 0, "", "", jwt.ErrTokenInvalidClaims
 	}
 	sub, ok := claims[jwtSubClaim]
 	if !ok {
-		return 0, "", jwt.ErrTokenInvalidClaims
+		return 0, "", "", jwt.ErrTokenInvalidClaims
 	}
 	pwd, _ := claims[JWTPwdClaim].(string)
+	g, _ := claims[JWTGrantClaim].(string)
 
 	switch v := sub.(type) {
 	case string:
 		id, err := strconv.Atoi(v)
-		return id, pwd, err
+		return id, pwd, g, err
 	case float64:
-		return int(v), pwd, nil
+		return int(v), pwd, g, nil
 	default:
-		return 0, "", jwt.ErrTokenInvalidClaims
+		return 0, "", "", jwt.ErrTokenInvalidClaims
 	}
 }
 

@@ -20,7 +20,7 @@ func TestParseJWT(t *testing.T) {
 		t.Fatalf("signing test token: %v", err)
 	}
 
-	userID, pwd, err := parseJWT(signed, secret)
+	userID, pwd, _, err := parseJWT(signed, secret)
 	if err != nil {
 		t.Fatalf("parseJWT: %v", err)
 	}
@@ -36,7 +36,7 @@ func TestParseJWTWrongSecret(t *testing.T) {
 		t.Fatalf("signing test token: %v", err)
 	}
 
-	if _, _, err := parseJWT(signed, []byte("secret-b")); err == nil {
+	if _, _, _, err := parseJWT(signed, []byte("secret-b")); err == nil {
 		t.Error("expected an error validating a token against the wrong secret")
 	}
 }
@@ -52,7 +52,7 @@ func TestParseJWTExpired(t *testing.T) {
 		t.Fatalf("signing test token: %v", err)
 	}
 
-	if _, _, err := parseJWT(signed, secret); err == nil {
+	if _, _, _, err := parseJWT(signed, secret); err == nil {
 		t.Error("expected an error for an expired token")
 	}
 }
@@ -60,7 +60,7 @@ func TestParseJWTExpired(t *testing.T) {
 func TestParseJWTRejectsAlgNone(t *testing.T) {
 	// alg=none is the classic JWT attack - an unsigned token a naive verifier accepts anyway
 	unsigned := "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxIn0."
-	if _, _, err := parseJWT(unsigned, []byte("test-secret")); err == nil {
+	if _, _, _, err := parseJWT(unsigned, []byte("test-secret")); err == nil {
 		t.Error("expected alg=none token to be rejected")
 	}
 }
@@ -71,7 +71,7 @@ func TestParseJWTRequiresExp(t *testing.T) {
 	if err != nil {
 		t.Fatalf("signing test token: %v", err)
 	}
-	if _, _, err := parseJWT(signed, secret); err == nil {
+	if _, _, _, err := parseJWT(signed, secret); err == nil {
 		t.Error("expected a token without exp to be rejected")
 	}
 }

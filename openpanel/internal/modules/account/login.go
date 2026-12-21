@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"html/template"
 	"log"
 	"net/http"
@@ -230,7 +231,7 @@ func handleLoginPassword(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	}
 
 	if result.TwofaEnabled {
-		setTwofaPending(sess, result.UserID)
+		setTwofaPending(sess, result.UserID, result.Grant)
 		_ = a.Sessions.Save(r, w, sess)
 		data.TwofaEnabled = true
 		data.UserID = result.UserID
@@ -238,6 +239,7 @@ func handleLoginPassword(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 		return
 	}
 
+	r = r.WithContext(grants.With(r.Context(), result.Grant))
 	completeLogin(a, w, r, sess, result.UserID, result.Username, "logged in with a password", "password")
 }
 
@@ -271,6 +273,13 @@ func handleLoginTwofa(a *appctx.App, w http.ResponseWriter, r *http.Request, ses
 		renderLogin(w, http.StatusOK, data)
 		return
 	}
+	g, ok := twofaGrant(r.Context(), sess, code)
+	if !ok {
+		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
+		renderLogin(w, http.StatusOK, data)
+		return
+	}
+	r = r.WithContext(grants.With(r.Context(), g))
 
 	clearTwofaPending(sess)
 	forgetTwofaGuesses(userID)
@@ -351,6 +360,9 @@ func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID
 		"created_at": time.Now().UTC().Format(isoLayout),
 		"username":   username,
 	}
+	if g := grants.From(r.Context()); g != "" {
+		data["grant"] = g
+	}
 
 	ctx := r.Context()
 	if err := a.Cache.Raw().HSet(ctx, sessionKey, data).Err(); err != nil {
@@ -430,18 +442,33 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	tokenPath := fmt.Sprintf("/etc/openpanel/openpanel/core/users/%s/logintoken.txt", usernameToLogin)
-	tokenBytes, err := tenantfs.ReadFile(tokenPath)
-	if err != nil {
+	// the broker compares OpenAdmin's token and signs the login, the panel can't read the token once grants are on
+	rep, brokerErr := grants.Call(r.Context(), grants.Request{Op: "token", User: usernameToLogin, Secret: adminToken})
+	switch {
+	case brokerErr == nil:
+		if adminToken == "" || rep.Err != "" || rep.Grant == "" {
+			data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
+		r = r.WithContext(grants.With(r.Context(), rep.Grant))
+	case grants.Enforced():
 		data.ErrorMessage = t.Get("Error reading token from user files.")
 		renderLogin(w, http.StatusOK, data)
 		return
-	}
-	loginToken := strings.TrimSpace(string(tokenBytes))
-
-	if adminToken == "" || !hmac.Equal([]byte(adminToken), []byte(loginToken)) {
-		data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
-		renderLogin(w, http.StatusOK, data)
-		return
+	default:
+		tokenBytes, err := tenantfs.ReadFile(tokenPath)
+		if err != nil {
+			data.ErrorMessage = t.Get("Error reading token from user files.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
+		loginToken := strings.TrimSpace(string(tokenBytes))
+		if adminToken == "" || !hmac.Equal([]byte(adminToken), []byte(loginToken)) {
+			data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
 	}
 
 	var userID int

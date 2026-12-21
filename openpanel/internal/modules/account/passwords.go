@@ -3,6 +3,7 @@ package account
 import (
 	"context"
 	"database/sql"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"strings"
 
@@ -17,6 +18,8 @@ type loginResult struct {
 	UserID       int
 	Username     string
 	TwofaEnabled bool
+	// Grant is the broker's: a login, or with TwofaEnabled the half one the 2FA step turns into a login
+	Grant string
 }
 
 // verifyPassword looks up the user and verifies their password against whichever hash scheme is stored (cPanel, CyberPanel, or werkzeugpw), transparently upgrading legacy hashes on success. Returns a translated errMsg on any failure.
@@ -43,6 +46,22 @@ func verifyPassword(a *appctx.App, ctx context.Context, username, password strin
 	}
 	if err != nil {
 		log.Printf("LOGIN - database error looking up user %q: %v", username, err)
+		return loginResult{}, t.Get("Unable to connect to database.")
+	}
+
+	// the broker checks the password and signs the grant the account's files are reached with
+	rep, brokerErr := grants.Call(ctx, grants.Request{Op: "password", User: username, Secret: password})
+	if brokerErr == nil {
+		if rep.Err != "" || rep.Grant == "" {
+			return loginResult{}, t.Get("Invalid password. Please try again.")
+		}
+		if rep.Legacy {
+			upgradeHash(a, ctx, userID, password)
+		}
+		return loginResult{UserID: userID, Username: username, TwofaEnabled: rep.Twofa, Grant: rep.Grant}, ""
+	}
+	if grants.Enforced() {
+		log.Printf("LOGIN - broker unavailable for %q, the login can't get a grant", username)
 		return loginResult{}, t.Get("Unable to connect to database.")
 	}
 

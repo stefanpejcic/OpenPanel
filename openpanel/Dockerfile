@@ -42,6 +42,8 @@ COPY encoded-${TARGETARCH}/ /
 
 # no root podman socket, opencli forwards to the broker on the host and accounts' podman goes to their own sockets
 ENV OPENCLI_BROKER=/run/openpanel/broker/broker.sock
+# logins get the broker's grant, the host turns the grant checks on only for a panel that says so
+ENV OPENPANEL_GRANTS=1
 
 # Port
 EXPOSE 2083
