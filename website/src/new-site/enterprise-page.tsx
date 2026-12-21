@@ -23,6 +23,7 @@ import {
 } from "./ui";
 import { Wordpress, Magento, Joomla, Drupal, Laravel, Nextcloud, Presta, Opencart, Moodle, Mediawiki, Matomo, Nodejs, Python, Phpbb, Dokuwiki, PhpLogo, Ruby, Openjdk, Dotnet, Git } from "@site/src/assets/integration-icons";
 import { Crumbs, Done, Radio, Row, Toggle } from "./mocks";
+import { AfterInstall } from "./after-install";
 import s from "./new-site.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -412,11 +413,9 @@ export default function EnterprisePage() {
                 <Container>
                     <Reveal>
                         <SectionTitle>
-                            Backed by the
-                            <br />
-                            people who build it
+                            Backed by the people who build it
                         </SectionTitle>
-                        <p className="mt-6 mb-12 max-w-[440px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+                        <p className="mt-6 mb-12 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                             <span className="text-[color:var(--np-ededed)]">Priority support</span> from the OpenPanel core team, features as soon as they ship, on servers you own.
                         </p>
                     </Reveal>
@@ -445,6 +444,8 @@ export default function EnterprisePage() {
                     </div>
                 </Container>
             </section>
+
+            <AfterInstall className="pt-8 pb-20 landing-lg:pb-28" />
 
             <section className="pb-8">
                 <Container>

@@ -32,7 +32,6 @@ import {
 import s from "./new-site.module.css";
 import { Stats as TransparencyStats } from "./transparency-page";
 import { PriceArt } from "./blog-banners";
-import { AfterInstall } from "./after-install";
 
 const INCLUDED = [
     {
@@ -730,7 +729,6 @@ export default function HomePage() {
             <Logos />
             <FeatureSections />
             <Included />
-            <AfterInstall />
             <OnYourTerms />
             <BuiltInTheOpen />
             <Switching />

@@ -448,13 +448,26 @@ const ServerCard = ({ sv }: { sv: ServerInfo }) => {
 };
 
 // the summary's issue list: one line per finding, except DNS & email findings, which share one line
-// ("DNS & email: No SPF record · No DMARC record")
-type SummaryLineT = { key: string; severity: Severity; label?: string; findings: Finding[] };
+// ("DNS & email: No SPF record · No DMARC record"), and open database ports
+// ("Reachable from the internet: Port 3306 (MySQL) · Port 5432 (PostgreSQL)")
+type SummaryLineT = { key: string; severity: Severity; label?: string; short?: (title: string) => string; findings: Finding[] };
 const MERGED_CATEGORIES = ["dns"];
+const MERGED_IDS = [
+    { prefix: "port_open_", label: "Reachable from the internet", short: (t: string) => t.replace(/ is reachable from the internet$/, "") },
+];
 const summaryLines = (top: Finding[], r: Result): SummaryLineT[] => {
     const lines: SummaryLineT[] = [];
     for (const f of top) {
-        if (MERGED_CATEGORIES.includes(f.category)) {
+        const group = MERGED_IDS.find((g) => f.id.startsWith(g.prefix));
+        if (group) {
+            const line = lines.find((l) => l.key === `id-${group.prefix}`);
+            if (line) {
+                line.findings.push(f);
+                if (f.severity === "critical") line.severity = "critical";
+                continue;
+            }
+            lines.push({ key: `id-${group.prefix}`, severity: f.severity, label: group.label, short: group.short, findings: [f] });
+        } else if (MERGED_CATEGORIES.includes(f.category)) {
             const line = lines.find((l) => l.key === `cat-${f.category}`);
             if (line) {
                 line.findings.push(f);
@@ -467,7 +480,7 @@ const summaryLines = (top: Finding[], r: Result): SummaryLineT[] => {
         }
     }
     // a group of one is just that finding
-    return lines.map((l) => (l.findings.length === 1 ? { ...l, label: undefined } : l));
+    return lines.map((l) => (l.findings.length === 1 ? { ...l, label: undefined, short: undefined } : l));
 };
 
 const linkBtn = "bg-transparent border-0 p-0 text-left cursor-pointer text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)]";
@@ -481,7 +494,7 @@ const SummaryLine = ({ line }: { line: SummaryLineT }) => (
                 <React.Fragment key={i}>
                     {i > 0 && <span className="text-[color:var(--np-4a4a4a)]"> · </span>}
                     <button type="button" onClick={() => jump(`f-${f.id}`)} className={linkBtn}>
-                        {f.title}
+                        {line.short ? line.short(f.title) : f.title}
                     </button>
                 </React.Fragment>
             ))}
