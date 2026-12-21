@@ -2,7 +2,7 @@
 <div data-sidebar="footer" class="flex flex-col gap-2 p-3">
 
     {{if ne .MenuStyle "modern"}}
-    <div class="px-2">
+    <div id="sidebar-expand-all" class="px-2">
         <button x-data="{ allOpen: false }" @click="allOpen = !allOpen; $dispatch('sidebar-toggle-all', { open: allOpen })" class="flex w-full items-center justify-between gap-x-2 rounded-md px-2 text-xs text-gray-500 transition hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-300 outline outline-offset-2 outline-0 focus-visible:outline-2 justify-center" :title="allOpen ? '{{.T.Get "Collapse all"}}' : '{{.T.Get "Expand all"}}'">
             <span class="flex items-center gap-1.5">
                 <i class="ri-contract-up-down-line text-sm leading-none" x-show="allOpen" aria-hidden="true"></i>
@@ -124,12 +124,12 @@
                     <i class="ri-user-line text-base leading-none"></i>
                 </span>
                 {{end}}
-                <div>
+                <div data-nav-text>
                 <span class="block text-sm font-semibold text-gray-900 dark:text-gray-50">{{.CurrentUsername}}</span>
                 <span class="block text-xs text-gray-500">{{.HostingPlanName}}</span>
                 </div>
             </span>
-            <i class="ri-expand-up-down-line shrink-0 text-gray-500 group-hover:text-gray-700 group-hover:dark:text-gray-400 text-base leading-none" aria-hidden="true"></i>
+            <i data-nav-chevron class="ri-expand-up-down-line shrink-0 text-gray-500 group-hover:text-gray-700 group-hover:dark:text-gray-400 text-base leading-none" aria-hidden="true"></i>
         </button>
     </div>
 

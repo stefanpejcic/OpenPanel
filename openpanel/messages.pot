@@ -2560,6 +2560,9 @@ msgstr ""
 msgid "Favorites"
 msgstr ""
 
+msgid "No favorites yet"
+msgstr ""
+
 #: modules/account/forgot_password.py:104
 #, python-format
 msgid "Email %(email)s not found"
