@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -220,6 +221,23 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		}
 	} else {
 		emit(map[string]any{"status": "Using existing archive " + archivePath})
+	}
+
+	// read from the archive, so a release that can't run or doesn't fit is refused before anything is unpacked
+	if facts, factsErr := inspectArchive(archivePath); factsErr == nil {
+		checkPHP := phpVersion
+		if isLitespeed {
+			checkPHP = ""
+		}
+		freeKB, freeInodes := quotaRoom(userContext)
+		if msg := installBlockedReason(a, r, facts, checkPHP, freeKB, freeInodes); msg != "" {
+			emit(map[string]any{"error": msg})
+			if subdirectory != "" {
+				// only goes when it is still empty
+				_ = tenantfs.Remove(hostOSPath)
+			}
+			return
+		}
 	}
 
 	emit(map[string]any{"status": "Extracting files to " + installPath})
@@ -460,6 +478,26 @@ func validateInstallInputs(version, dbName, dbUser, prefix string) string {
 		return "Invalid database user: only letters, numbers and underscores are allowed."
 	case !tablePrefixSafeRE.MatchString(prefix):
 		return "Invalid table prefix: only letters, numbers and underscores are allowed."
+	}
+	return ""
+}
+
+// installBlockedReason says why this release can't be installed here, empty when it can. Without it an old PHP ended in "exit status 255" after everything was unpacked, and a nearly full account went over its quota, which stops the account's containers from answering.
+func installBlockedReason(a *appctx.App, r *http.Request, facts archiveFacts, phpVersion string, freeKB, freeInodes int64) string {
+	switch installBlock(facts, phpVersion, freeKB, freeInodes) {
+	case blockPHP:
+		wp := facts.Version
+		if wp == "" {
+			wp = "this release"
+		}
+		return web.Tr(a, r, "WordPress %(wordpress)s needs PHP %(required)s or newer and this domain runs PHP %(current)s. Change the PHP version of the domain, or pick an older WordPress release.",
+			"wordpress", wp, "required", facts.RequiredPHP, "current", phpVersion)
+	case blockDisk:
+		return web.Tr(a, r, "Not enough disk space: WordPress needs about %(needed)s MB and the account has %(free)s MB left.",
+			"needed", strconv.FormatInt((facts.neededKB()+1023)/1024, 10), "free", strconv.FormatInt(freeKB/1024, 10))
+	case blockInodes:
+		return web.Tr(a, r, "Not enough inodes: WordPress has %(needed)s files and folders and the account can create %(free)s more.",
+			"needed", strconv.FormatInt(facts.Entries, 10), "free", strconv.FormatInt(freeInodes, 10))
 	}
 	return ""
 }
