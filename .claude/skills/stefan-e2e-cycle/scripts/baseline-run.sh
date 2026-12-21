@@ -38,6 +38,13 @@ if [ -s "$FEATURES" ] && [ -f "$CONF" ]; then
         restart=1
     fi
 fi
+# the api specs need the user API and the mongodb specs the mongodb feature, neither is on by default
+if [ -f "$CONF" ] && grep -q '^api=off' "$CONF"; then
+    new=$(sed 's/^api=off/api=on/' "$CONF") && printf '%s\n' "$new" > "$CONF" && echo "turning on the user API"
+fi
+if [ -f "$FEATURES" ] && ! grep -qx mongodb "$FEATURES"; then
+    echo mongodb >> "$FEATURES" && echo "adding mongodb to the default feature set"
+fi
 
 # parsed instead of grepped: the grep missed an existing user (#1485: "creating testinguser" -> "already taken"),
 # so the plan was never checked. Skips anything printed before the JSON and matches a suspended
