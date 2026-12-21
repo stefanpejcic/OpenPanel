@@ -117,7 +117,7 @@ func waitForMySQLSocket(ctx context.Context, userContext string) bool {
 }
 
 func isPMAContainerRunning(ctx context.Context) bool {
-	out, err := exec.CommandContext(ctx, "podman", "inspect", "-f", "{{.State.Running}}", sharedPMAContainer).Output()
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "running", sharedPMAContainer).Output()
 	if err != nil {
 		return false
 	}

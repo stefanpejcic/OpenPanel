@@ -212,15 +212,77 @@ if grep -q '^weakpass=' "$op_config" 2>/dev/null && tmp=$(mktemp); then
 fi
 rm -f /tmp/weakpass_top1m.txt
 
+# the openpanel container gets a broker on the host instead of the root podman socket, it runs only the opencli commands the panel uses
+broker_ok=""
+if [ -x /usr/local/opencli/opencli ] && /usr/local/opencli/opencli broker --check version >/dev/null 2>&1; then
+    # the broker lets this user in, the OpenPanel container runs as it, made first so the socket dir can get its group
+    id -u openpanel >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin openpanel
+    if id -u openpanel >/dev/null 2>&1 && [ -f /root/.env ]; then
+        sed -i '/^OPENPANEL_UID=/d; /^OPENPANEL_GID=/d' /root/.env
+        printf 'OPENPANEL_UID="%s"\nOPENPANEL_GID="%s"\n' "$(id -u openpanel)" "$(id -g openpanel)" >> /root/.env
+    fi
+    cat > /etc/tmpfiles.d/openpanel-broker.conf <<'UNIT'
+# the openpanel user only passes through to its sockets, the other dirs in here stay root-only
+d /run/openpanel 0711 root root -
+# socket dir of openpanel-broker.service, created at boot and kept so the openpanel container's mount stays valid
+d /run/openpanel/broker 0750 root openpanel -
+# sockets of openpanel-fsagent@<user>.socket, one per account
+d /run/openpanel/fs 0750 root openpanel -
+# the openpanel container mounts these read-only, a missing one would keep it from starting, existing ones are left as they are
+d /etc/openpanel/openpanel/hooks - - - -
+d /etc/openpanel/openpanel/custom_code - - - -
+d /etc/openpanel/systemd - - - -
+d /etc/openpanel/openadmin - - - -
+d /etc/openpanel/modules - - - -
+d /etc/openpanel/docker - - - -
+d /etc/openpanel/backups - - - -
+d /etc/openpanel/skeleton - - - -
+UNIT
+    systemd-tmpfiles --create /etc/tmpfiles.d/openpanel-broker.conf
+    cat > /etc/systemd/system/openpanel-broker.service <<'UNIT'
+[Unit]
+Description=OpenPanel broker, runs the allowed opencli commands for the OpenPanel container
+After=local-fs.target
+# the panel asks for its domain and port at startup
+Before=podman-compose@root.service
+
+[Service]
+# the dir is never removed, the panel container mounts it and wouldn't see a new one
+ExecStartPre=/bin/mkdir -p /run/openpanel/broker
+ExecStart=/usr/local/opencli/opencli broker
+Restart=always
+RestartSec=1
+# a broker restart must not kill commands that are still running for the panel
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+    systemctl daemon-reload
+    systemctl enable openpanel-broker >/dev/null 2>&1
+    systemctl restart openpanel-broker
+    for _ in $(seq 1 20); do
+        if [ "$(OPENCLI_BROKER=/run/openpanel/broker/broker.sock timeout 20 /usr/local/opencli/opencli version 2>/dev/null)" = "$(/usr/local/opencli/opencli version 2>/dev/null)" ]; then
+            broker_ok=1
+            break
+        fi
+        sleep 1
+    done
+    [ -n "$broker_ok" ] && echo "Started openpanel-broker, the OpenPanel container uses it instead of the root podman socket" \
+        || echo "openpanel-broker did not answer, the OpenPanel container keeps the root podman socket for now: systemctl status openpanel-broker"
+else
+    echo "opencli is older than 2.0.39, the OpenPanel container keeps the root podman socket - run opencli update --cli first, then this update again"
+fi
+
 # the openpanel container loses mounts nothing uses (docker binary and contexts, /lib/modules, host /proc, root's ssh keys), csf only gets read
 # and root in it keeps just chown/dac_override/fowner/fsetid, the bounding set means nothing it runs can gain more
 # no no-new-privileges, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
 compose_backup="${COMPOSE_BACKUP:-/root/.docker-compose.yml.2.0.39.bak}"
 if [ -f "$COMPOSE" ] && compose_copy=$(mktemp) && cp -p "$COMPOSE" "$compose_copy"; then
-    hardened=$(python3 - "$COMPOSE" <<'PY' 2>/dev/null || echo "skip it could not be read"
+    hardened=$(python3 - "$COMPOSE" "$broker_ok" <<'PY' 2>/dev/null || echo "skip it could not be read"
 import re, sys, yaml
-path = sys.argv[1]
+path, broker_ok = sys.argv[1], sys.argv[2] == "1"
 text = open(path, newline="").read()
 def done(msg):
     print(msg); sys.exit()
@@ -247,6 +309,11 @@ for l in block:
     if drop.match(l) or re.match(r"\s*#\s*CSF\s*$", l):
         changed = True
         continue
+    m = re.match(r"(\s*-\s*)['\"]?/run/podman/podman\.sock:/run/podman/podman\.sock(:ro)?['\"]?(\s.*)?$", l)
+    if m and broker_ok:
+        out.append(m.group(1) + "/run/openpanel/broker/:/run/openpanel/broker/:ro                                 # opencli broker, instead of the root podman socket")
+        changed = True
+        continue
     m = re.match(r"(\s*-\s*['\"]?/var/lib/csf/?:/var/lib/csf/?)(['\"]?)(\s.*)?$", l)
     if m:
         l = m.group(1) + ":ro" + m.group(2) + (m.group(3) or "")
@@ -254,7 +321,30 @@ for l in block:
     out.append(l)
 
 svc = services["openpanel"]
+# root on the host runs or trusts what is in these, the panel only reads them
+overlays = [("openpanel/hooks", "opencli hooks"), ("openpanel/custom_code", "startup script, custom css/js"), ("systemd", "boot scripts"),
+            ("openadmin", "openadmin settings and logins"), ("modules", "openadmin plugins"), ("docker", "compose templates, selinux module"),
+            ("backups", "backup destinations"), ("skeleton", "new account files")]
+vols = [str(v) for v in (svc.get("volumes") or [])]
+add = []
+for d, why in overlays:
+    target = "/etc/openpanel/" + d
+    if broker_ok and not any(v.split(":")[1].rstrip("/") == target for v in vols if v.count(":") >= 1):
+        add.append("%s/:%s/:ro" % (target, target))
+        add[-1] = add[-1].ljust(83) + "# " + why
+if add:
+    last = max((i for i, l in enumerate(out) if re.match(r"\s*-\s*['\"]?/", l)), default=None)
+    if last is None:
+        done("skip its volumes could not be found")
+    item_pad = re.match(r"(\s*-\s*)", out[last]).group(1)
+    out[last + 1:last + 1] = [item_pad + v for v in add]
+    changed = True
 extra = []
+if broker_ok and "user" not in svc:
+    extra += [key_pad + "# the panel runs as the openpanel user from /root/.env, root only while that isn't set",
+              key_pad + 'user: "${OPENPANEL_UID:-0}:${OPENPANEL_GID:-0}"']
+    if "environment" not in svc:
+        extra += [key_pad + "environment:", key_pad + "  - HOME=/tmp"]
 if "cap_drop" not in svc and "cap_add" not in svc:
     extra += [key_pad + "cap_drop:", key_pad + "  - ALL", key_pad + "cap_add:"] + [key_pad + "  - " + c for c in ("CHOWN", "DAC_OVERRIDE", "FOWNER", "FSETID")]
 if extra:

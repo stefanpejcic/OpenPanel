@@ -9,10 +9,13 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// PanelUID is who the panel runs as, its own links are trusted like root's; main sets it, 0 (root only) everywhere else
+var PanelUID uint32
+
 // ErrAccountSymlink is returned when a dir under an account home is reached through a symlink the account made
 var ErrAccountSymlink = errors.New("path goes through a symlink the account owns")
 
-// OpenAccountDir opens dir under base without following the account's symlinks, root-owned links like an admin moving docker-data are still followed
+// OpenAccountDir opens dir under base without following the account's symlinks, links root or the panel made, like an admin moving docker-data, are still followed
 func OpenAccountDir(base, dir string) (*os.Root, error) {
 	rest, ok := strings.CutPrefix(dir, strings.TrimSuffix(base, "/")+"/")
 	if !ok {
@@ -33,7 +36,7 @@ func OpenAccountDir(base, dir string) (*os.Root, error) {
 		next, oerr := unix.Openat(cur, comp, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_CLOEXEC, 0)
 		if oerr == unix.ELOOP || oerr == unix.ENOTDIR {
 			var st unix.Stat_t
-			if serr := unix.Fstatat(cur, comp, &st, unix.AT_SYMLINK_NOFOLLOW); serr == nil && st.Mode&unix.S_IFMT == unix.S_IFLNK && st.Uid == 0 {
+			if serr := unix.Fstatat(cur, comp, &st, unix.AT_SYMLINK_NOFOLLOW); serr == nil && st.Mode&unix.S_IFMT == unix.S_IFLNK && (st.Uid == 0 || st.Uid == PanelUID) {
 				next, oerr = unix.Openat(cur, comp, unix.O_RDONLY|unix.O_DIRECTORY|unix.O_CLOEXEC, 0)
 			} else if serr == nil && st.Mode&unix.S_IFMT == unix.S_IFLNK {
 				oerr = ErrAccountSymlink

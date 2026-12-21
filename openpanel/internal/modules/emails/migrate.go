@@ -240,7 +240,7 @@ func mailserverMaxSize(ctx context.Context) int64 {
 	defer cancel()
 	// the setting is quota_mail_size on dovecot 2.4 and a quota plugin setting on 2.3
 	for _, setting := range []string{"quota_mail_size", "plugin/quota_max_mail_size"} {
-		out, err := exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "doveconf", "-h", setting).Output()
+		out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "doveconf", setting).Output()
 		if err != nil {
 			continue
 		}

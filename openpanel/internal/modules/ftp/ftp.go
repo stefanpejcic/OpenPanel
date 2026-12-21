@@ -124,16 +124,8 @@ func ftpPathInput(p string) string {
 
 // isFTPContainerRunning reports whether the FTP container is currently running
 func isFTPContainerRunning(ctx context.Context, containerName string) bool {
-	out, err := exec.CommandContext(ctx, "podman", "ps", "--filter", "name="+containerName, "--format", "{{.Names}}").Output()
-	if err != nil {
-		return false
-	}
-	for _, line := range strings.Split(string(out), "\n") {
-		if line == containerName {
-			return true
-		}
-	}
-	return false
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "running", containerName).Output()
+	return err == nil && strings.TrimSpace(string(out)) == "true"
 }
 
 func flashAndRedirectToAccounts(a *appctx.App, w http.ResponseWriter, r *http.Request, category, message string) {

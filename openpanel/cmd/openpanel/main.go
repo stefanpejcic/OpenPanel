@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"crypto/tls"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/appinstall"
 	"io/fs"
 	"log"
@@ -52,6 +53,7 @@ func main() {
 	}
 	// first thing, so no command we run gets the port
 	inherited := takeInherited()
+	paths.PanelUID = uint32(os.Geteuid())
 	if os.Getenv("GOMEMLIMIT") == "" {
 		debug.SetMemoryLimit(defaultMemoryLimit)
 	}

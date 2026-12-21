@@ -140,6 +140,11 @@ func pinGitRoot(userContext string) (dir string, done func(), err error) {
 	return fmt.Sprintf("/proc/%d/fd/%d", os.Getpid(), f.Fd()), func() { f.Close() }, nil
 }
 
+// safeDirArgs lets git work on the repos in the account's git dir, owned by root while the panel runs as openpanel, and on nothing else
+func safeDirArgs(userContext string) []string {
+	return []string{"-c", "safe.directory=" + accountRoot(userContext) + "/*"}
+}
+
 // gitSafeEnv keeps root git from reading any global or XDG config, hooks path or attributes out of the account's home
 var gitSafeEnv = []string{
 	"GIT_CONFIG_NOSYSTEM=1",
@@ -397,7 +402,7 @@ func runGit(ctx context.Context, userContext string, env []string, args ...strin
 	for i := range args {
 		args[i] = strings.ReplaceAll(args[i], rootRef, dir)
 	}
-	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd := exec.CommandContext(ctx, "git", append(safeDirArgs(userContext), args...)...)
 	cmd.Env = append(os.Environ(),
 		"GIT_TERMINAL_PROMPT=0",
 		"GIT_ALLOW_PROTOCOL=http:https:ssh",

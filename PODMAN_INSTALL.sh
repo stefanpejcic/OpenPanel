@@ -739,6 +739,10 @@ setup_compose() {
 
     sed -i "s/^VERSION=.*$/VERSION=\"$PANEL_VERSION\"/" /root/.env
 
+    # the OpenPanel container runs as the openpanel user that setup_broker created, not as root
+    sed -i '/^OPENPANEL_UID=/d; /^OPENPANEL_GID=/d' /root/.env
+    printf 'OPENPANEL_UID="%s"\nOPENPANEL_GID="%s"\n' "$(id -u openpanel)" "$(id -g openpanel)" >> /root/.env
+
     # FTP passive mode address, so the FTP container doesn't have to look it up on every start (sentinel rewrites it on boot if the IP changes)
     # a private IP (NAT, or the interface fallback in get_server_ipv4) is left out and the container detects the public one itself
     if [[ "$SERVER_IPV4_ADDRESS" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] \
@@ -1122,6 +1126,18 @@ setup_oomd() {
     run systemctl enable --now systemd-oomd
 }
 
+# the openpanel container has no root podman socket, it asks this broker on the host to run the opencli commands it may use
+setup_broker() {
+    # the broker lets this user in, the OpenPanel container runs as it
+    id -u openpanel >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin openpanel \
+        || die 1 "Failed to create the openpanel user."
+    install -m 644 "${ETC_DIR}systemd/openpanel-broker.tmpfiles" /etc/tmpfiles.d/openpanel-broker.conf
+    systemd-tmpfiles --create /etc/tmpfiles.d/openpanel-broker.conf
+    cp "${ETC_DIR}systemd/openpanel-broker.service" /etc/systemd/system/openpanel-broker.service
+    run systemctl daemon-reload
+    run systemctl enable --now openpanel-broker
+}
+
 # io.weight is ignored by the none/mq-deadline schedulers NVMe and VPS disks use, io.cost enforces the slice and per-plan IOWeight on any scheduler, reapplied at boot by the unit
 setup_iocost() {
     cp "${ETC_DIR}systemd/openpanel-iocost.service" /etc/systemd/system/openpanel-iocost.service
@@ -1455,6 +1471,7 @@ STEPS=(
     download_config
     prefetch_shared_images
     setup_opencli
+    setup_broker
     install_openadmin
     setup_compose
     setup_bind

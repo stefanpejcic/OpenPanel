@@ -151,7 +151,7 @@ func webmailUserIP(ctx context.Context, a *appctx.App, currentUsername string) s
 
 // runningWebmail says which webmail client runs, roundcube, golub or "" for none
 func runningWebmail(ctx context.Context) string {
-	out, err := exec.CommandContext(ctx, "podman", "ps", "--format", "{{.Names}}").Output()
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "containers").Output()
 	if err != nil {
 		log.Printf("WEBMAIL - Error checking Podman containers: %v", err)
 		return ""
@@ -215,7 +215,7 @@ func golubSSOToken(secret, email string, now time.Time) (string, error) {
 
 // mailserverExistsAndRunning mirrors mailserver_exists_and_running().
 func mailserverExistsAndRunning(ctx context.Context) bool {
-	out, err := exec.CommandContext(ctx, "podman", "ps", "-a", "--format", "{{.Names}}").Output()
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "containers", "-a").Output()
 	if err != nil {
 		log.Printf("WEBMAIL - Error checking mailserver container status: %v", err)
 		return false
@@ -232,7 +232,7 @@ func mailserverExistsAndRunning(ctx context.Context) bool {
 		return false
 	}
 
-	stateOut, err := exec.CommandContext(ctx, "podman", "inspect", "-f", "{{.State.Running}}", mailserverContainerName).Output()
+	stateOut, err := exec.CommandContext(ctx, "opencli", "panel-svc", "running", mailserverContainerName).Output()
 	if err != nil {
 		log.Printf("WEBMAIL - Error checking mailserver container status: %v", err)
 		return false
@@ -256,7 +256,7 @@ func ensureMasterUser(ctx context.Context) bool {
 	}
 
 	// a fresh mailserver (or one still starting up, e.g. right after boot) has no dovecot-masters.cf file yet, so `list` itself errors out - that's not a real failure, it just means no master user exists yet and `add` still needs to run
-	out, listErr := exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "setup", "dovecot-master", "list").Output()
+	out, listErr := exec.CommandContext(ctx, "opencli", "panel-svc", "mail-master", "list").Output()
 	exists := listErr == nil && strings.Contains(string(out), masterUser)
 
 	// every update writes a new salt, the mailserver then regenerates all accounts and chown -Rs every mailbox, so skip it when the password already matches
@@ -269,9 +269,9 @@ func ensureMasterUser(ctx context.Context) bool {
 	action, actionPast := "add", "added"
 	if exists {
 		action, actionPast = "update", "updated"
-		setupErr = exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "setup", "dovecot-master", "update", masterUser, pass).Run()
+		setupErr = masterUserCmd(ctx, "update", pass).Run()
 	} else {
-		setupErr = exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "setup", "dovecot-master", "add", masterUser, pass).Run()
+		setupErr = masterUserCmd(ctx, "add", pass).Run()
 	}
 	if setupErr != nil {
 		log.Printf("WEBMAIL - Error configuring dovecot master user (%s): %v", action, setupErr)
@@ -281,10 +281,16 @@ func ensureMasterUser(ctx context.Context) bool {
 	return true
 }
 
+// masterUserCmd runs a dovecot master user action with the password on stdin, out of ps
+func masterUserCmd(ctx context.Context, action, pass string) *exec.Cmd {
+	c := exec.CommandContext(ctx, "opencli", "panel-svc", "mail-master", action, masterUser)
+	c.Stdin = strings.NewReader(pass)
+	return c
+}
+
 // masterPassMatches checks the stored master hash with doveadm, which only reads
 func masterPassMatches(ctx context.Context, pass string) bool {
-	script := `h=$(grep "^` + masterUser + `|" /tmp/docker-mailserver/dovecot-masters.cf | cut -d"|" -f2-); [ -n "$h" ] && doveadm pw -t "$h" -p "$1" >/dev/null 2>&1`
-	return exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "sh", "-c", script, "sh", pass).Run() == nil
+	return masterUserCmd(ctx, "check", pass).Run() == nil
 }
 
 // createWebmailToken mirrors _create_webmail_token().
@@ -301,11 +307,8 @@ func createWebmailToken(ctx context.Context, email string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	tokenFile := "/tmp/wmt_" + token
-
-	// sweep unused tokens since autologin.php only reads, the payload holds the master password so it goes on stdin where ps can't see it
-	script := "find /tmp -maxdepth 1 -name 'wmt_*' -mmin +2 -delete 2>/dev/null; umask 077 && cat > \"$1\" && chown www-data:www-data \"$1\""
-	c := exec.CommandContext(ctx, "podman", "exec", "-i", roundcubeContainerName, "sh", "-c", script, "sh", tokenFile)
+	// lands in /tmp of the webmail container, the payload holds the master password so it goes on stdin where ps can't see it
+	c := exec.CommandContext(ctx, "opencli", "panel-svc", "webmail-token", "wmt_"+token)
 	c.Stdin = bytes.NewReader(payloadBytes)
 	if err := c.Run(); err != nil {
 		return "", err

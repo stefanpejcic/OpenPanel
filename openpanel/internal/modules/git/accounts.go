@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/url"
@@ -94,9 +95,20 @@ func openAccountStore(userContext string) (*os.Root, error) {
 		root.Close()
 		return nil, err
 	}
-	if st, ok := fi.Sys().(*syscall.Stat_t); !fi.IsDir() || (ok && int(st.Uid) != os.Geteuid()) {
+	// root made it before the panel ran as its own user, the account can make neither
+	if st, ok := fi.Sys().(*syscall.Stat_t); !fi.IsDir() || (ok && st.Uid != 0 && int(st.Uid) != os.Geteuid()) {
 		root.Close()
 		return nil, fmt.Errorf("%s is not owned by the panel", dir)
+	}
+	// git's access() checks ignore caps, so a dir root made (old panel, restored backup) goes to the panel's own user once
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok && st.Uid == 0 && os.Geteuid() != 0 {
+		uid, gid := os.Geteuid(), os.Getegid()
+		_ = fs.WalkDir(root.FS(), ".", func(p string, _ fs.DirEntry, err error) error {
+			if err == nil {
+				_ = root.Lchown(p, uid, gid)
+			}
+			return nil
+		})
 	}
 	return root, nil
 }

@@ -31,7 +31,7 @@ var (
 
 // reloadCaddy reloads caddy and returns caddy's own error so the user sees why a config was rejected.
 var reloadCaddy = func(ctx context.Context) error {
-	out, err := exec.CommandContext(ctx, "podman", "exec", "caddy", "caddy", "reload", "--config", "/etc/caddy/Caddyfile").CombinedOutput()
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "caddy-reload").CombinedOutput()
 	if err != nil {
 		if msg := caddyErrorLine(string(out)); msg != "" {
 			return errors.New(msg)
