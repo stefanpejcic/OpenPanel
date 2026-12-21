@@ -27,11 +27,7 @@ RUN apk add --no-cache \
     gawk \
     tar \
     gzip \
-    acl \
     util-linux-misc \
-    attr \
-    shadow \
-    quota-tools \
     git \
     git-daemon \
     openssh-client \
