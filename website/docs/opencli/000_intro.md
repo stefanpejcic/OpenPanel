@@ -315,10 +315,6 @@ opencli php-listen
 Description: View or change how a user's websites reach php-fpm: TCP port 9000 or a unix socket.
 Usage: opencli php-listen <USERNAME> [port|socket]
 ------------------------
-opencli phpmyadmin
-Description: View and set domain/ip for phpmyadmin access.
-Usage: opencli phpmyadmin [set <domain_name> | ip]
-------------------------
 opencli plan-apply
 Description: Change plan for a user and apply new plan limits.
 Usage: opencli plan-apply <PLAN_ID> <USERNAME>... [--all] [--cpu] [--ram] [--dsk] [--net] [--email] [--debug]
