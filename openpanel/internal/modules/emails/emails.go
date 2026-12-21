@@ -370,6 +370,8 @@ func newEmailFieldError(username, password string, threshold int) string {
 		return "Password must be between 8 and 30 characters."
 	case !validators.IsPasswordStrongEnough(password, threshold):
 		return "Password does not meet the required strength."
+	case validators.IsBreachedPassword(context.Background(), password):
+		return "This password has appeared in a data breach, please choose a different one."
 	}
 	return ""
 }
@@ -930,6 +932,10 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 		threshold := validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)
 		if !validators.IsPasswordStrongEnough(emailPassword, threshold) {
 			http.Error(w, "ERROR: Password does not meet the required strength.", http.StatusBadRequest)
+			return
+		}
+		if validators.IsBreachedPassword(ctx, emailPassword) {
+			http.Error(w, "ERROR: "+web.Tr(a, r, "This password has appeared in a data breach, please choose a different one."), http.StatusBadRequest)
 			return
 		}
 		_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "update", email, emailPassword).Run()

@@ -515,6 +515,14 @@ func apiMySQLCreateUser(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password is required."})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 
 	docker.StartComposeServiceIfNotRunning(ctx, userContext, "sql")
 
@@ -600,6 +608,14 @@ func apiMySQLChangeUserPassword(a *appctx.App, w http.ResponseWriter, r *http.Re
 	}
 	if newPassword == "" {
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "New password is required."})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, newPassword) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 
@@ -1046,6 +1062,14 @@ func apiMySQLRemoteAccessAdd(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	}
 	if password == "" {
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password is required."})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 	dbUser = remoteAccessUser(ctx, a, userContext, dbUser)

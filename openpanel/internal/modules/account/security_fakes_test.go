@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 	"io"
 	"net"
 	"os"
@@ -313,9 +314,9 @@ func newFakeApp(t *testing.T, cfg config.Config, users map[int]*fakeUser) (*appc
 	if cfg == nil {
 		cfg = config.Config{}
 	}
-	orig := opencliBin
-	opencliBin = filepath.Join(t.TempDir(), "missing")
-	t.Cleanup(func() { opencliBin = orig })
+	orig := validators.OpencliBin
+	validators.OpencliBin = filepath.Join(t.TempDir(), "missing")
+	t.Cleanup(func() { validators.OpencliBin = orig })
 	return &appctx.App{
 		Config:    cfg,
 		SecretKey: secret,

@@ -375,6 +375,14 @@ func apiPsqlCreateUser(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Password is required."})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 
 	if _, execErr := postgresmanager.Exec(ctx, userContext, `CREATE USER "`+dbUser+`" WITH PASSWORD `+pq.QuoteLiteral(password), "postgres"); execErr != nil {
 		writeAPIPsqlJSON(w, http.StatusInternalServerError, map[string]string{"error": execErr.Error()})
@@ -450,6 +458,14 @@ func apiPsqlChangeUserPassword(a *appctx.App, w http.ResponseWriter, r *http.Req
 	}
 	if newPassword == "" {
 		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "New password is required."})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, newPassword) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 

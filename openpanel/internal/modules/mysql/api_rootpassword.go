@@ -36,6 +36,14 @@ func apiMySQLSetRootPassword(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password is required."})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 	if rootPwHasBadChars(password) {
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": rootPwBadCharsMsg})
 		return

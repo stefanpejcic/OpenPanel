@@ -86,7 +86,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 **Users**
 - **OpenPanel user logins:** OpenPanel users must not have a password or SSH key for the server itself.
 - **Sudo access:** no OpenPanel user may have sudo, and no account may use sudo without a password.
-- **User passwords:** [minimum password strength and the Weakpass.com check](/docs/admin/settings/openpanel/), enforcing 2FA is optional.
+- **User passwords:** [minimum password strength and the Have I Been Pwned check](/docs/admin/settings/openpanel/), enforcing 2FA is optional.
 - **User resource limits:** [plans](/docs/admin/plans/hosting_plans/) with unlimited CPU, memory, disk, inodes or port speed that are used by several users.
 - **Blocked user agents:** [blocked user agents](/docs/admin/security/blacklist-useragents/) for the OpenPanel user panel (optional).
 

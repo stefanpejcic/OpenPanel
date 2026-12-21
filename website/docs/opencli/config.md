@@ -257,12 +257,12 @@ session_duration=30
 terminal_timeout=30
 ```
 
-### weakpass
+### password_breach_check
 
-`weakpass` enables you to check passwords against the [weakpass.com](https://weakpass.com/wordlist) dictionaries and prevent the use of weak passwords. By default, it is set to 'yes,' allowing weak passwords to be used.
+`password_breach_check` refuses passwords that appeared in a data breach, by looking them up in [Have I Been Pwned](https://haveibeenpwned.com/Passwords). It covers every password set in OpenPanel (account, FTP, email, MySQL, PostgreSQL, MongoDB, app installs) and in OpenCLI (`user-add`, `user-password`, `ftp-add`, `ftp-password`). Only the first 5 characters of the password's SHA-1 hash are sent, the password itself never leaves the server. When the API can't be reached, the password is accepted. Before 2.0.39 this setting was called `weakpass`.
 
 ```bash
-weakpass=yes
+password_breach_check=yes
 ```
 
 ### password_reset

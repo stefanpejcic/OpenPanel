@@ -200,6 +200,9 @@ func handleChangeMySQLUserPassword(a *appctx.App, w http.ResponseWriter, r *http
 	case !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)):
 		web.FlashRedirect(a, w, r, "error", "Password does not meet the required strength.", "/mysql/password/"+dbUser)
 		return
+	case validators.IsBreachedPassword(ctx, newPassword):
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "This password has appeared in a data breach, please choose a different one."), "/mysql/password/"+dbUser)
+		return
 	}
 
 	escapedPassword := escapeMySQLString(newPassword)

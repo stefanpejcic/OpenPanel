@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
 
 // RegisterAPI wires the FTP module's API routes onto mux - PATCH .../password and .../path share a username prefix with a literal suffix, so since Go's ServeMux requires a "{...}" wildcard to be the final segment, both are merged into one "{rest...}" catch-all and apiFTPPatchDispatch strips the known suffix by hand to recover the username, while apiregistry.Add still records each logical route separately for /api/endpoints
@@ -150,6 +151,14 @@ func apiFTPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "username, password, domain, and path are required"})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(ftpPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(r.Context(), ftpPassword) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, ftpDomain) {
 		writeAPIFTPJSON(w, http.StatusForbidden, map[string]string{"error": "You do not own this domain"})
 		return
@@ -237,6 +246,14 @@ func apiFTPPassword(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	newPassword := strings.TrimSpace(readFTPAPIBody(r).Password)
 	if newPassword == "" {
 		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "password is required"})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(r.Context(), newPassword) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 

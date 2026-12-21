@@ -10233,7 +10233,7 @@ paths:
                   filemanager_upload_size:
                     type: integer
                     example: 1024
-                  weakpass:
+                  password_breach_check:
                     type: string
                     example: 'no'
                 example:
@@ -10247,7 +10247,7 @@ paths:
                   twofa_enforce: 'no'
                   captcha_provider: ''
                   filemanager_upload_size: 1024
-                  weakpass: 'no'
+                  password_breach_check: 'no'
         default:
           $ref: '#/components/responses/Error'
       security:

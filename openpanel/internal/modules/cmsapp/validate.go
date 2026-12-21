@@ -1,6 +1,7 @@
 package cmsapp
 
 import (
+	"context"
 	"regexp"
 	"strings"
 
@@ -61,6 +62,9 @@ func ValidateInstallForm(get func(string) string, strength int) string {
 		}
 		if strength > 0 && !validators.IsPasswordStrongEnough(v, strength) {
 			return "Admin password does not meet the required strength."
+		}
+		if validators.IsBreachedPassword(context.Background(), v) {
+			return "This password has appeared in a data breach, please choose a different one."
 		}
 	}
 	return ""

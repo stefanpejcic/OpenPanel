@@ -194,3 +194,20 @@ if [ "${scan_pid:-0}" -gt 0 ] && [[ "$(readlink "/proc/$scan_pid/exe")" == *" (d
         systemctl restart "$scan_unit" && echo "Restarted real-time malware scanning to use the new version"
     fi
 fi
+
+# weakpass is now password_breach_check, it asks Have I Been Pwned instead of downloading a list, the admin's yes/no is kept
+op_config=/etc/openpanel/openpanel/conf/openpanel.config
+if grep -q '^weakpass=' "$op_config" 2>/dev/null && tmp=$(mktemp); then
+    # written back with cat, sed -i would give the file a new inode the panel container's bind mount doesn't see
+    if grep -q '^password_breach_check=' "$op_config"; then
+        sed '/^weakpass=/d' "$op_config" > "$tmp"
+    else
+        sed 's/^weakpass=/password_breach_check=/' "$op_config" > "$tmp"
+    fi
+    if [ -s "$tmp" ]; then
+        cat "$tmp" > "$op_config"
+        echo "Renamed weakpass to password_breach_check in $op_config"
+    fi
+    rm -f "$tmp"
+fi
+rm -f /tmp/weakpass_top1m.txt

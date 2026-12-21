@@ -131,6 +131,14 @@ func apiEmailsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "domain, username, and password are required"})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 	if !apiOwnDomainOr403(a, w, r, userID, domain) {
 		return
 	}
@@ -299,6 +307,14 @@ func apiEmailDetailPatch(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 
 	newPassword := strings.TrimSpace(body.Password)
+	if newPassword != "" && !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if newPassword != "" && validators.IsBreachedPassword(ctx, newPassword) {
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 	if newPassword != "" {
 		_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "update", email, newPassword).Run()
 		actions = append(actions, "updated password")

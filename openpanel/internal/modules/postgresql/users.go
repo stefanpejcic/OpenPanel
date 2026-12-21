@@ -194,6 +194,9 @@ func handleChangePostgresUserPassword(a *appctx.App, w http.ResponseWriter, r *h
 	case !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)):
 		web.FlashRedirect(a, w, r, "error", "Password does not meet the required strength.", "/postgresql/password/"+dbUser)
 		return
+	case validators.IsBreachedPassword(ctx, newPassword):
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "This password has appeared in a data breach, please choose a different one."), "/postgresql/password/"+dbUser)
+		return
 	}
 
 	if _, execErr := postgresmanager.Exec(ctx, userContext, `ALTER USER "`+dbUser+`" WITH PASSWORD `+pq.QuoteLiteral(newPassword), "postgres"); execErr != nil {

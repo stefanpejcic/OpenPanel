@@ -80,6 +80,8 @@ func rootPwProblem(password string, threshold int) string {
 		return rootPwBadCharsMsg
 	case !validators.IsPasswordStrongEnough(password, threshold):
 		return "Password does not meet the required strength."
+	case validators.IsBreachedPassword(context.Background(), password):
+		return "This password has appeared in a data breach, please choose a different one."
 	}
 	return ""
 }

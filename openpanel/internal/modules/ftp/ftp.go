@@ -389,6 +389,14 @@ func handleChangeFTPPassword(a *appctx.App, w http.ResponseWriter, r *http.Reque
 			flashAndRedirectToAccounts(a, w, r, "error", "Missing new password")
 			return
 		}
+		if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+			flashAndRedirectToAccounts(a, w, r, "error", web.Tr(a, r, "Password does not meet the required strength."))
+			return
+		}
+		if validators.IsBreachedPassword(r.Context(), newPassword) {
+			flashAndRedirectToAccounts(a, w, r, "error", web.Tr(a, r, "This password has appeared in a data breach, please choose a different one."))
+			return
+		}
 
 		_, currentUsername, _, err := auth.Injected(a, r)
 		if err != nil {

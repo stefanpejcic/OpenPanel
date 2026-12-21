@@ -79,8 +79,8 @@ func updatePasswordByID(ctx context.Context, a *appctx.App, sess *sessions.Sessi
 		log.Printf("ACCOUNT - Rejected password update for user ID %d: does not meet the required strength", userID)
 		return errPasswordWeak
 	}
-	if isCommonPassword(ctx, newPassword) {
-		log.Printf("ACCOUNT - Rejected password update for user ID %d: password is in the common passwords list", userID)
+	if validators.IsBreachedPassword(ctx, newPassword) {
+		log.Printf("ACCOUNT - Rejected password update for user ID %d: password appeared in a data breach", userID)
 		return errPasswordCommon
 	}
 
@@ -120,7 +120,7 @@ func passwordErrorText(a *appctx.App, r *http.Request, code string) string {
 	case errPasswordWeak:
 		return web.Tr(a, r, "Password does not meet the required strength.")
 	case errPasswordCommon:
-		return web.Tr(a, r, "Password is too common, please choose a different one.")
+		return web.Tr(a, r, "This password has appeared in a data breach, please choose a different one.")
 	}
 	return web.Tr(a, r, "Failed to update password.")
 }

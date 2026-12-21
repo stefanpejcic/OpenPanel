@@ -373,6 +373,9 @@ func apiMongoChangeUserPassword(a *appctx.App, w http.ResponseWriter, r *http.Re
 	case !validators.IsPasswordStrongEnough(body.Password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)):
 		apiErr(w, http.StatusBadRequest, "Password does not meet the required strength.")
 		return
+	case validators.IsBreachedPassword(r.Context(), body.Password):
+		apiErr(w, http.StatusBadRequest, "This password has appeared in a data breach, please choose a different one.")
+		return
 	}
 	if !apiMongoReady(w, r, userContext) {
 		return

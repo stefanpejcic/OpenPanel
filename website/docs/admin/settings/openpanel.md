@@ -87,13 +87,13 @@ A warning is shown when Validate IP address on session cookie is off (a cookie s
 ## Passwords & 2FA {#passwords}
 
 - **Minimum password strength:** A value between 1-100 setting the minimum password strength for all password fields in OpenPanel (account, FTP, emails, databases and so on).
-- **Check passwords against Weakpass.com:** Passwords set on account creation and reset are checked against Weakpass.com's list of compromised passwords.
+- **Check passwords against Have I Been Pwned:** Every password set in OpenPanel (account, FTP, emails, databases, app installs) is refused if it appeared in a data breach. Only the first 5 characters of the password's SHA-1 hash are sent to [Have I Been Pwned](https://haveibeenpwned.com/Passwords).
 - **Enforce 2FA:** After login, users are sent to the 2FA setup page and can't open other pages until 2FA is configured.
 
-A warning is shown when Minimum password strength is below 50 (weak passwords are accepted) and when the Weakpass.com check is off (passwords found in data breaches can be used).
+A warning is shown when Minimum password strength is below 50 (weak passwords are accepted) and when the Have I Been Pwned check is off (passwords found in data breaches can be used).
 
-![Passwords and 2FA section with the minimum password strength, Weakpass check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords.png#gh-light-mode-only)
-![Passwords and 2FA section with the minimum password strength, Weakpass check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords_dark.png#gh-dark-mode-only)
+![Passwords and 2FA section with the minimum password strength, Have I Been Pwned check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords.png#gh-light-mode-only)
+![Passwords and 2FA section with the minimum password strength, Have I Been Pwned check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords_dark.png#gh-dark-mode-only)
 
 ## Accounts
 
