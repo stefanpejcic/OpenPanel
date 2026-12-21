@@ -95,6 +95,14 @@ func lstatAny(p string) (fs.FileInfo, error) {
 	return os.Lstat(p)
 }
 
+// statAny is os.Stat, a path in a home goes through its agent
+func statAny(p string) (fs.FileInfo, error) {
+	if c := fsagent.ForPath(p); c != nil {
+		return c.Stat(filepath.Clean(p))
+	}
+	return os.Stat(p)
+}
+
 // evalDir is filepath.EvalSymlinks, a dir in a home is only checked through its agent since the panel can't walk the account's dirs
 func evalDir(dir string) (string, error) {
 	if c := fsagent.ForPath(dir); c != nil {

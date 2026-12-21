@@ -153,7 +153,8 @@ func SecureUserPath(base, context, userInputPath string, checkExists bool) (stri
 	}
 
 	if checkExists {
-		if _, statErr := os.Stat(resolvedTarget); statErr != nil {
+		// through the account's agent: the panel itself can't walk into a home
+		if _, statErr := statAny(resolvedTarget); statErr != nil {
 			return "", abort(404, "File or directory not found")
 		}
 	}

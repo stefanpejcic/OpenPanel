@@ -197,11 +197,19 @@ var (
 	composeConfigCache = map[string]composeConfigEntry{}
 )
 
+// statHome stats a file in a home through the account's agent, the panel can't walk into a home itself
+func statHome(p string) (os.FileInfo, error) {
+	if c := fsagent.ForPath(p); c != nil {
+		return c.Stat(p)
+	}
+	return os.Stat(p)
+}
+
 // composeFilesStamp changes whenever the compose file or the .env it reads does
 func composeFilesStamp(userContext string) string {
 	stamp := ""
 	for _, name := range []string{"docker-compose.yml", ".env"} {
-		if info, err := os.Stat("/home/" + userContext + "/" + name); err == nil {
+		if info, err := statHome("/home/" + userContext + "/" + name); err == nil {
 			stamp += fmt.Sprintf("%d:%d;", info.ModTime().UnixNano(), info.Size())
 		} else {
 			stamp += "-;"
