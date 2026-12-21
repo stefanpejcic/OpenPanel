@@ -71,7 +71,7 @@ func handleOJSLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	approot := ojsApprootContainerPath(domain)
 	filesDir := ojsFilesContainerPath(domain)
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c",
-		`f=$(ls -t "$1"/cache/*.log "$2"/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"`, "sh", approot, filesDir)
+		`f=$(ls -t "$1"/cache/*.log "$2"/*.log 2>/dev/null | head -1); [ -z "$f" ] || tail -n 300 "$f"`, "sh", approot, filesDir)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	if runErr != nil {

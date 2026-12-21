@@ -63,7 +63,7 @@ func handleMoodleLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	datarootContainerPath := "/var/www/html/" + appkit.SiteSlug(domain) + "_moodledata"
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c",
-		`f=$(ls -t "$1"/error.log "$1"/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"`, "sh", datarootContainerPath)
+		`f=$(ls -t "$1"/error.log "$1"/*.log 2>/dev/null | head -1); [ -z "$f" ] || tail -n 300 "$f"`, "sh", datarootContainerPath)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	if runErr != nil {
