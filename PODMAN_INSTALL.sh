@@ -951,7 +951,8 @@ setup_firewall() {
         open_csf_port TCP_IN "$p"
     done
 
-    run csf -r
+    # SMTP restrictions on by default, after the ports above so its csf -r doesn't lock out a custom ssh port
+    run /usr/local/bin/opencli email-smtp-block on || warn "Could not enable SMTP restrictions, enable them on OpenAdmin > Security > SMTP restrictions."
     run systemctl enable csf
     run systemctl restart csf
     run systemctl restart lfd
