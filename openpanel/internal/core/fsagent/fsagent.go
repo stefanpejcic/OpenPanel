@@ -166,6 +166,7 @@ var SystemDirs = []string{
 	"/etc/bind/zones",
 	"/var/mail",
 	"/var/log/caddy",
+	"/usr/local/mail/openmail/docker-data/dms/config", // default addresses (postfix-regex.cf) and suspended addresses, root 0600 files
 }
 
 // SystemHomeFiles are root's files in a home, /home/<user>/<name>, that go to the system agent, opencli has the same list

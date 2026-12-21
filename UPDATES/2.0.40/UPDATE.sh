@@ -106,7 +106,7 @@ Environment=OPENCLI_RAW=1
 ExecStart=/usr/local/opencli/opencli fs-agent --system
 # root, but it can only write the dirs it serves and runs nothing, in /home it opens only the files in SystemHomeFiles
 ProtectSystem=strict
-ReadWritePaths=-/etc/openpanel/caddy -/etc/openpanel/openpanel/core -/etc/openpanel/openpanel/websites -/etc/openpanel/ftp/users -/etc/bind/zones -/var/mail -/var/log/caddy -/home
+ReadWritePaths=-/etc/openpanel/caddy -/etc/openpanel/openpanel/core -/etc/openpanel/openpanel/websites -/etc/openpanel/ftp/users -/etc/bind/zones -/var/mail -/var/log/caddy -/usr/local/mail/openmail/docker-data/dms/config -/home
 PrivateTmp=yes
 NoNewPrivileges=yes
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
