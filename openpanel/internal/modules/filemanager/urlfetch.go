@@ -10,6 +10,7 @@ import (
 	"os"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/safenet"
 )
 
@@ -41,7 +42,7 @@ var safeHTTPClient = &http.Client{
 }
 
 // downloadToFile streams rawURL into dest under root (which must not exist yet) and removes the partial file on any error
-func downloadToFile(ctx context.Context, root *os.Root, rawURL, dest string, maxBytes int64, progress func(pct int)) (err error) {
+func downloadToFile(ctx context.Context, root paths.Root, rawURL, dest string, maxBytes int64, progress func(pct int)) (err error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
 		return err

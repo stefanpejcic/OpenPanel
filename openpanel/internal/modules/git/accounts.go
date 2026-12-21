@@ -81,7 +81,7 @@ func isValidFullName(s string) bool {
 }
 
 // openAccountStore pins the account's git dir, the account owns the home above it and could swap the dir between a check by name and the read or write
-func openAccountStore(userContext string) (*os.Root, error) {
+func openAccountStore(userContext string) (paths.Root, error) {
 	if !validContext(userContext) {
 		return nil, errNoContext
 	}
@@ -128,7 +128,7 @@ func loadAccounts(userContext string) ([]Account, error) {
 	return readAccounts(root)
 }
 
-func readAccounts(root *os.Root) ([]Account, error) {
+func readAccounts(root paths.Root) ([]Account, error) {
 	data, err := root.ReadFile(accountsFile)
 	if errors.Is(err, os.ErrNotExist) {
 		return []Account{}, nil

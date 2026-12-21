@@ -48,7 +48,7 @@ func moveItemToTrash(ctx context.Context, a *appctx.App, root *paths.UserRoot, r
 	return filepath.Join("/home", userContext, trashedRel), nil
 }
 
-func uniqueTrashName(home *os.Root, originalName string) string {
+func uniqueTrashName(home paths.Root, originalName string) string {
 	candidate := originalName
 	counter := 1
 	for {

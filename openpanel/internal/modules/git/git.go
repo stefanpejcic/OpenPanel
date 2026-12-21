@@ -168,7 +168,7 @@ func loadRepos(userContext string) ([]Repo, error) {
 	return readRepos(root)
 }
 
-func readRepos(root *os.Root) ([]Repo, error) {
+func readRepos(root paths.Root) ([]Repo, error) {
 	data, err := root.ReadFile(storeFile)
 	if errors.Is(err, os.ErrNotExist) {
 		return []Repo{}, nil

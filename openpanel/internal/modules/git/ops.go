@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
-	"os"
 	"os/exec"
 	"path"
 	"strconv"
@@ -194,7 +193,7 @@ func branchCommit(ctx context.Context, userContext, name, branch string) (string
 }
 
 // chownTree is swapped out in tests, deployed files must belong to the account's uid or its containers can't touch them
-var chownTree = func(userContext string, root *os.Root, rel string) error {
+var chownTree = func(userContext string, root paths.Root, rel string) error {
 	uid, err := podmanmanager.GetUID(userContext)
 	if err != nil {
 		return err

@@ -16,7 +16,7 @@ var PanelUID uint32
 var ErrAccountSymlink = errors.New("path goes through a symlink the account owns")
 
 // OpenAccountDir opens dir under base without following the account's symlinks, links root or the panel made, like an admin moving docker-data, are still followed
-func OpenAccountDir(base, dir string) (*os.Root, error) {
+func OpenAccountDir(base, dir string) (Root, error) {
 	rest, ok := strings.CutPrefix(dir, strings.TrimSuffix(base, "/")+"/")
 	if !ok {
 		return nil, &fs.PathError{Op: "open", Path: dir, Err: errors.New("not under the account home")}

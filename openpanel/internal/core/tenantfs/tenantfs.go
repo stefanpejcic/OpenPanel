@@ -84,7 +84,7 @@ func hasDotDotUnderHome(p string) bool {
 }
 
 // open resolves p, root is nil when p is outside every volume
-func open(p string) (*os.Root, string, error) {
+func open(p string) (paths.Root, string, error) {
 	if hasDotDotUnderHome(p) {
 		return nil, "", &fs.PathError{Op: "open", Path: p, Err: ErrEscape}
 	}
@@ -108,7 +108,7 @@ func IsVolumePath(p string) bool {
 }
 
 // do sends an op through the volume's os.Root, the strict home resolver, or plain os for system paths like /etc/openpanel
-func do(p string, inRoot func(*os.Root, string) error, inHome func(base, rel string) error, plain func() error) error {
+func do(p string, inRoot func(paths.Root, string) error, inHome func(base, rel string) error, plain func() error) error {
 	root, rel, err := open(p)
 	if err != nil {
 		return err
@@ -124,7 +124,7 @@ func do(p string, inRoot func(*os.Root, string) error, inHome func(base, rel str
 }
 
 // volumeReadFile is os.Root.ReadFile that won't block on or stream from a fifo the account planted, the home branch already refuses those
-func volumeReadFile(r *os.Root, rel string) ([]byte, error) {
+func volumeReadFile(r paths.Root, rel string) ([]byte, error) {
 	f, err := r.OpenFile(rel, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return nil, err
@@ -138,38 +138,38 @@ func volumeReadFile(r *os.Root, rel string) ([]byte, error) {
 
 func ReadFile(p string) ([]byte, error) {
 	var data []byte
-	err := do(p, func(r *os.Root, rel string) (err error) { data, err = volumeReadFile(r, rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { data, err = volumeReadFile(r, rel); return },
 		func(base, rel string) (err error) { data, err = homeReadFile(base, rel); return },
 		func() (err error) { data, err = os.ReadFile(p); return })
 	return data, err
 }
 
 func WriteFile(p string, data []byte, perm os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.WriteFile(rel, data, perm) },
+	return do(p, func(r paths.Root, rel string) error { return r.WriteFile(rel, data, perm) },
 		func(base, rel string) error { return homeWriteFile(base, rel, data, perm) },
 		func() error { return os.WriteFile(p, data, perm) })
 }
 
 func MkdirAll(p string, perm os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.MkdirAll(rel, perm) },
+	return do(p, func(r paths.Root, rel string) error { return r.MkdirAll(rel, perm) },
 		func(base, rel string) error { return homeMkdirAll(base, rel, perm) },
 		func() error { return os.MkdirAll(p, perm) })
 }
 
 func Mkdir(p string, perm os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Mkdir(rel, perm) },
+	return do(p, func(r paths.Root, rel string) error { return r.Mkdir(rel, perm) },
 		func(base, rel string) error { return homeMkdir(base, rel, perm) },
 		func() error { return os.Mkdir(p, perm) })
 }
 
 func Remove(p string) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Remove(rel) },
+	return do(p, func(r paths.Root, rel string) error { return r.Remove(rel) },
 		func(base, rel string) error { return homeRemove(base, rel) },
 		func() error { return os.Remove(p) })
 }
 
 func RemoveAll(p string) error {
-	return do(p, func(r *os.Root, rel string) error {
+	return do(p, func(r paths.Root, rel string) error {
 		if rel == "." {
 			return &fs.PathError{Op: "removeall", Path: p, Err: ErrEscape}
 		}
@@ -181,7 +181,7 @@ func RemoveAll(p string) error {
 
 func Stat(p string) (fs.FileInfo, error) {
 	var fi fs.FileInfo
-	err := do(p, func(r *os.Root, rel string) (err error) { fi, err = r.Stat(rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { fi, err = r.Stat(rel); return },
 		func(base, rel string) (err error) { fi, err = homeStat(base, rel); return },
 		func() (err error) { fi, err = os.Stat(p); return })
 	return fi, err
@@ -189,40 +189,40 @@ func Stat(p string) (fs.FileInfo, error) {
 
 func Lstat(p string) (fs.FileInfo, error) {
 	var fi fs.FileInfo
-	err := do(p, func(r *os.Root, rel string) (err error) { fi, err = r.Lstat(rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { fi, err = r.Lstat(rel); return },
 		func(base, rel string) (err error) { fi, err = homeLstat(base, rel); return },
 		func() (err error) { fi, err = os.Lstat(p); return })
 	return fi, err
 }
 
 func Chmod(p string, mode os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Chmod(rel, mode) },
+	return do(p, func(r paths.Root, rel string) error { return r.Chmod(rel, mode) },
 		func(base, rel string) error { return homeChmod(base, rel, mode) },
 		func() error { return os.Chmod(p, mode) })
 }
 
 // Chown never follows a final symlink on a home path; in a volume it may follow while staying inside
 func Chown(p string, uid, gid int) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Chown(rel, uid, gid) },
+	return do(p, func(r paths.Root, rel string) error { return r.Chown(rel, uid, gid) },
 		func(base, rel string) error { return homeChown(base, rel, uid, gid) },
 		func() error { return os.Chown(p, uid, gid) })
 }
 
 func Lchown(p string, uid, gid int) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Lchown(rel, uid, gid) },
+	return do(p, func(r paths.Root, rel string) error { return r.Lchown(rel, uid, gid) },
 		func(base, rel string) error { return homeChown(base, rel, uid, gid) },
 		func() error { return os.Lchown(p, uid, gid) })
 }
 
 func Symlink(target, p string) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Symlink(target, rel) },
+	return do(p, func(r paths.Root, rel string) error { return r.Symlink(target, rel) },
 		func(base, rel string) error { return homeSymlink(target, base, rel) },
 		func() error { return os.Symlink(target, p) })
 }
 
 func Readlink(p string) (string, error) {
 	var s string
-	err := do(p, func(r *os.Root, rel string) (err error) { s, err = r.Readlink(rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { s, err = r.Readlink(rel); return },
 		func(base, rel string) (err error) { s, err = homeReadlink(base, rel); return },
 		func() (err error) { s, err = os.Readlink(p); return })
 	return s, err
@@ -230,7 +230,7 @@ func Readlink(p string) (string, error) {
 
 func ReadDir(p string) ([]fs.DirEntry, error) {
 	var entries []fs.DirEntry
-	err := do(p, func(r *os.Root, rel string) (err error) { entries, err = fs.ReadDir(r.FS(), rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { entries, err = fs.ReadDir(r.FS(), rel); return },
 		func(base, rel string) (err error) { entries, err = homeReadDir(base, rel); return },
 		func() (err error) { entries, err = os.ReadDir(p); return })
 	return entries, err
@@ -472,7 +472,7 @@ func ExtractTar(ctx context.Context, archivePath, dest string, strip int) error 
 		return err
 	}
 	defer f.Close()
-	return withDest(dest, func(root *os.Root, rel string) error {
+	return withDest(dest, func(root paths.Root, rel string) error {
 		return paths.ExtractTarReader(ctx, root, rel, f, archivePath, strip)
 	})
 }
@@ -492,7 +492,7 @@ func ExtractZip(ctx context.Context, archivePath, dest string, strip int) error 
 	if err != nil {
 		return err
 	}
-	return withDest(dest, func(root *os.Root, rel string) error {
+	return withDest(dest, func(root paths.Root, rel string) error {
 		return paths.ExtractZip(ctx, root, rel, zr, strip)
 	})
 }
@@ -508,13 +508,13 @@ func WriteTarGz(ctx context.Context, dir, out string) (err error) {
 			err = cerr
 		}
 	}()
-	return withDest(dir, func(root *os.Root, rel string) error {
+	return withDest(dir, func(root paths.Root, rel string) error {
 		return paths.WriteArchive(ctx, root, "tar.gz", rel, []string{"."}, w)
 	})
 }
 
 // withDest gives fn a root to work under for dest, outside volumes that's a root on dest itself
-func withDest(dest string, fn func(*os.Root, string) error) error {
+func withDest(dest string, fn func(paths.Root, string) error) error {
 	root, rel, err := open(dest)
 	if err != nil {
 		return err
@@ -567,7 +567,7 @@ func ExtractZipSubdir(ctx context.Context, archivePath, prefix, dest string) err
 	if len(sub.File) == 0 {
 		return &fs.PathError{Op: "unzip", Path: archivePath, Err: fs.ErrNotExist}
 	}
-	return withDest(dest, func(root *os.Root, rel string) error {
+	return withDest(dest, func(root paths.Root, rel string) error {
 		return paths.ExtractZip(ctx, root, rel, sub, strings.Count(prefix, "/")+1)
 	})
 }

@@ -26,6 +26,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/safenet"
@@ -337,7 +338,7 @@ func jobDir(userContext string) string {
 }
 
 // openJobDir creates /home/<ctx>/imapsync if needed and opens it as an os.Root, so nothing planted inside can send our root writes elsewhere
-func openJobDir(userContext string) (*os.Root, int, int, error) {
+func openJobDir(userContext string) (paths.Root, int, int, error) {
 	if userContext == "" || strings.ContainsAny(userContext, "/\x00") || userContext == "." || userContext == ".." {
 		return nil, 0, 0, fmt.Errorf("invalid context %q", userContext)
 	}
@@ -375,7 +376,7 @@ func openJobDir(userContext string) (*os.Root, int, int, error) {
 }
 
 // writeOwned writes a new file in root owned by the account, so the container (running as the account) can read it
-func writeOwned(root *os.Root, name string, data []byte, uid, gid int) error {
+func writeOwned(root paths.Root, name string, data []byte, uid, gid int) error {
 	_ = root.Remove(name)
 	f, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
@@ -391,13 +392,13 @@ func writeOwned(root *os.Root, name string, data []byte, uid, gid int) error {
 	return root.Lchown(name, uid, gid)
 }
 
-func removePassfiles(root *os.Root, prefix string) {
+func removePassfiles(root paths.Root, prefix string) {
 	_ = root.Remove(prefix + ".p1")
 	_ = root.Remove(prefix + ".p2")
 }
 
 // readTail returns up to max bytes from the end of name, starting on a full line
-func readTail(root *os.Root, name string, max int64) string {
+func readTail(root paths.Root, name string, max int64) string {
 	f, err := root.Open(name)
 	if err != nil {
 		return ""
@@ -434,7 +435,7 @@ func containerState(ctx context.Context, userContext, name string) (bool, string
 	return running == "true", job
 }
 
-func readJob(root *os.Root, id string) (MigrateJob, error) {
+func readJob(root paths.Root, id string) (MigrateJob, error) {
 	var job MigrateJob
 	f, err := root.Open(id + ".json")
 	if err != nil {
@@ -445,7 +446,7 @@ func readJob(root *os.Root, id string) (MigrateJob, error) {
 	return job, err
 }
 
-func writeJob(root *os.Root, job MigrateJob, uid, gid int) error {
+func writeJob(root paths.Root, job MigrateJob, uid, gid int) error {
 	data, err := json.Marshal(job)
 	if err != nil {
 		return err
@@ -454,7 +455,7 @@ func writeJob(root *os.Root, job MigrateJob, uid, gid int) error {
 }
 
 // jobIDs lists the jobs in root, newest first
-func jobIDs(root *os.Root) []string {
+func jobIDs(root paths.Root) []string {
 	dir, err := root.Open(".")
 	if err != nil {
 		return nil
@@ -472,7 +473,7 @@ func jobIDs(root *os.Root) []string {
 }
 
 // fillJobStatus works out how a job ended from its log, since --rm takes the exit code with the container
-func fillJobStatus(root *os.Root, job *MigrateJob, runningID string) {
+func fillJobStatus(root paths.Root, job *MigrateJob, runningID string) {
 	switch {
 	case job.ID == runningID:
 		job.Status = "running"
@@ -499,7 +500,7 @@ func fillJobStatus(root *os.Root, job *MigrateJob, runningID string) {
 }
 
 // countTooBig counts, once per finished job, the messages imapsync skipped for being over the mailserver's limit, and saves the count in the job file
-func countTooBig(root *os.Root, job *MigrateJob, uid, gid int) {
+func countTooBig(root paths.Root, job *MigrateJob, uid, gid int) {
 	if job.MaxSize == 0 || job.SizeChecked || !migrateExitRE.MatchString(readTail(root, job.ID+".log", 8*1024)) {
 		return
 	}
@@ -521,7 +522,7 @@ func countTooBig(root *os.Root, job *MigrateJob, uid, gid int) {
 }
 
 // pruneJobs keeps the newest migrateKeepJobs jobs and drops the rest along with their logs
-func pruneJobs(root *os.Root, keepID string) {
+func pruneJobs(root paths.Root, keepID string) {
 	ids := jobIDs(root)
 	for i, id := range ids {
 		if i < migrateKeepJobs || id == keepID {
@@ -644,7 +645,7 @@ func ownsMailbox(ctx context.Context, a *appctx.App, userID int, username, email
 }
 
 // newJobID is a sortable timestamp, with a suffix if two land in the same second
-func newJobID(root *os.Root) string {
+func newJobID(root paths.Root) string {
 	base := time.Now().UTC().Format("20060102-150405")
 	id := base
 	for i := 1; i < 100; i++ {

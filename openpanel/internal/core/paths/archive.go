@@ -94,7 +94,7 @@ func extractMode(mode os.FileMode, dir bool) os.FileMode {
 }
 
 // ExtractTar unpacks tr under destRel through root, strip works like tar --strip-components
-func ExtractTar(ctx context.Context, root *os.Root, destRel string, tr *tar.Reader, strip int) error {
+func ExtractTar(ctx context.Context, root Root, destRel string, tr *tar.Reader, strip int) error {
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -138,7 +138,7 @@ func ExtractTar(ctx context.Context, root *os.Root, destRel string, tr *tar.Read
 }
 
 // ExtractTarFile unpacks a .tar/.tar.gz the panel owns (like a cached app download) under destRel through root
-func ExtractTarFile(ctx context.Context, root *os.Root, destRel, archivePath string, strip int) error {
+func ExtractTarFile(ctx context.Context, root Root, destRel, archivePath string, strip int) error {
 	f, err := os.Open(archivePath)
 	if err != nil {
 		return err
@@ -148,7 +148,7 @@ func ExtractTarFile(ctx context.Context, root *os.Root, destRel, archivePath str
 }
 
 // ExtractTarReader is ExtractTar for a raw stream, gunzipping when name ends in .gz/.tgz
-func ExtractTarReader(ctx context.Context, root *os.Root, destRel string, r io.Reader, name string, strip int) error {
+func ExtractTarReader(ctx context.Context, root Root, destRel string, r io.Reader, name string, strip int) error {
 	if strings.HasSuffix(name, ".gz") || strings.HasSuffix(name, ".tgz") {
 		gz, err := gzip.NewReader(r)
 		if err != nil {
@@ -161,7 +161,7 @@ func ExtractTarReader(ctx context.Context, root *os.Root, destRel string, r io.R
 }
 
 // ExtractZip unpacks zr under destRel through root, strip works like tar --strip-components
-func ExtractZip(ctx context.Context, root *os.Root, destRel string, zr *zip.Reader, strip int) error {
+func ExtractZip(ctx context.Context, root Root, destRel string, zr *zip.Reader, strip int) error {
 	for _, f := range zr.File {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -208,7 +208,7 @@ func ExtractZip(ctx context.Context, root *os.Root, destRel string, zr *zip.Read
 }
 
 // ExtractZipFile is ExtractZip for a zip the panel owns
-func ExtractZipFile(ctx context.Context, root *os.Root, destRel, archivePath string, strip int) error {
+func ExtractZipFile(ctx context.Context, root Root, destRel, archivePath string, strip int) error {
 	zr, err := zip.OpenReader(archivePath)
 	if err != nil {
 		return err
@@ -289,7 +289,7 @@ func (z *zipArchive) add(name string, info fs.FileInfo, link string, body io.Rea
 func (z *zipArchive) Close() error { return z.zw.Close() }
 
 // WriteArchive writes names (relative to dirRel) as a zip/tar/tar.gz to out, reading only through root and storing symlinks as links
-func WriteArchive(ctx context.Context, root *os.Root, ext, dirRel string, names []string, out io.Writer) error {
+func WriteArchive(ctx context.Context, root Root, ext, dirRel string, names []string, out io.Writer) error {
 	var aw archiveWriter
 	switch ext {
 	case "zip":
