@@ -109,6 +109,10 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 			}
 			unlock := lockCompose(userContext)
 			defer unlock()
+			// another start may have run while this one waited for the lock, its container is new and must stay
+			if action == "activate" && flag != "pull" && alreadyRunning(context.Background(), userContext, containerName) {
+				return
+			}
 			if err := cmd.Run(); err != nil {
 				log.Printf("DOCKER - %s of %s for %s failed: %v", action, containerName, userContext, err)
 			}
@@ -133,6 +137,12 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 		pullMissing(ctx, userContext, containerName, flag == "pull")
 	}
 	unlock := lockCompose(userContext)
+	// two requests that found it stopped both queued here: the second up recreated the container the first had just
+	// started (the compose file changed in between), so look again once the lock is ours
+	if action == "activate" && flag != "pull" && alreadyRunning(ctx, userContext, containerName) {
+		unlock()
+		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' is already running.", containerName)}
+	}
 	err := cmd.Run()
 	// a container that was just stopped can hold its port for a few seconds more (its rootlessport is still exiting),
 	// a start right after a stop failed with "address already in use"

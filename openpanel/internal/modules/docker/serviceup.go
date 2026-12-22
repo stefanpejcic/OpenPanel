@@ -39,6 +39,10 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 	cmd.Dir = dir
 	cmd.Env = podmanmanager.PodmanEnv(userContext)
 	unlock := lockCompose(userContext)
+	if !recreate && !pull && alreadyRunning(ctx, userContext, service) {
+		unlock()
+		return nil, nil
+	}
 	out, err := cmd.CombinedOutput()
 	unlock()
 	if err == nil {

@@ -15,39 +15,20 @@ func ComposeContainer(ctx context.Context, userContext, name, action string) boo
 	switch action {
 	case "stop":
 		return StartOrStopContainer(ctx, userContext, name, "deactivate", "").Success
-	case "start", "restart":
-		if action == "start" && alreadyRunning(ctx, userContext, name) {
-			return true
-		}
-		var sub []string
-		switch action {
-		case "start":
-			// --no-deps: without it compose also ran up for the dependencies and recreated any whose config had changed,
-			// a php ini save restarted MariaDB in the middle of another site's backup dump (exit 137)
-			sub = []string{"up", "-d", "--no-deps"}
-		case "restart":
-			sub = []string{"restart"}
-		}
-		argv := podmanmanager.PodmanComposeArgv(append([]string{"-f", homePath(userContext, "docker-compose.yml")}, append(sub, name)...)...)
-
-		if action == "restart" {
-			// fire-and-forget: use context.Background() rather than ctx, since the request context is canceled as soon as the HTTP response is written and would otherwise kill the process mid-restart
-			cmd := podmanmanager.Command(context.Background(), userContext, argv)
-			if err := cmd.Start(); err != nil {
-				return false
-			}
-			go func() {
-				_ = cmd.Wait() // reap, avoid a zombie process
-				syncVarnish(context.Background(), userContext, name)
-			}()
-			return true
-		}
-
-		cmd := podmanmanager.Command(ctx, userContext, argv)
-		if cmd.Run() != nil {
+	case "start":
+		// through StartOrStopContainer: the account's compose lock, the image pulled outside it, nothing for a running one
+		return StartOrStopContainer(ctx, userContext, name, "activate", "").Success
+	case "restart":
+		argv := podmanmanager.PodmanComposeArgv("-f", homePath(userContext, "docker-compose.yml"), "restart", name)
+		// fire-and-forget: use context.Background() rather than ctx, since the request context is canceled as soon as the HTTP response is written and would otherwise kill the process mid-restart
+		cmd := podmanmanager.Command(context.Background(), userContext, argv)
+		if err := cmd.Start(); err != nil {
 			return false
 		}
-		syncVarnish(ctx, userContext, name)
+		go func() {
+			_ = cmd.Wait() // reap, avoid a zombie process
+			syncVarnish(context.Background(), userContext, name)
+		}()
 		return true
 	case "status":
 		return IsServiceRunning(ctx, userContext, name)
