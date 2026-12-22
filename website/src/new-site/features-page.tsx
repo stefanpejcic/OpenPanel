@@ -3,7 +3,8 @@ import clsx from "clsx";
 import Link from "@docusaurus/Link";
 
 import { CATEGORIES, FEATURES, type Edition, type Feature } from "./features-data";
-import { Container, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn } from "./ui";
+import { LandingHeroAnimation } from "../refine-theme/landing-hero-animation";
+import { Container, HeroLines, I, Ico, Logo, PageShell, PrimaryBtn, SecondaryBtn } from "./ui";
 import s from "./new-site.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -172,16 +173,32 @@ export default function FeaturesPage() {
             activePage="features"
             closer="Seen enough?"
         >
-            <InnerHero
-                crumb={{ label: "OpenPanel", to: "/" }}
-                title="Features"
-                text="Each account has its own web server, database, PHP and resource limits, in separate containers. Below is the full list, grouped by area."
-            >
-                <PrimaryBtn to="/trial" event="trial_click_features" conversion>
-                    Get Started
-                </PrimaryBtn>
-                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
-            </InnerHero>
+            <section className="relative overflow-x-clip">
+                <HeroLines />
+                <Container className="relative pt-16 landing-lg:pt-14 pb-16 grid items-center gap-12 landing-lg:grid-cols-[minmax(0,1fr)_auto]">
+                    <div>
+                        <div className="mb-5 flex items-center gap-2 text-[13px] text-[color:var(--np-8a8a8a)]">
+                            <Logo size={14} className="text-[color:var(--np-a1a1a1)]" />
+                            <Link to="/" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-fff)]">OpenPanel</Link>
+                            <span>/</span>
+                            <span className="text-[color:var(--np-ededed)]">Features</span>
+                        </div>
+                        <h1 className={clsx(s.display, "m-0 text-[44px] landing-sm:text-[64px] landing-lg:text-[76px]")}>Features</h1>
+                        <p className="mt-6 mb-0 max-w-[480px] text-[17px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                            Each account has its own web server, database, PHP and resource limits, in separate containers. Below is the full list, grouped by area.
+                        </p>
+                        <div className="mt-9 flex flex-wrap gap-2">
+                            <PrimaryBtn to="/trial" event="trial_click_features" conversion>
+                                Get Started
+                            </PrimaryBtn>
+                            <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+                        </div>
+                    </div>
+                    <div className="hidden landing-lg:block landing-lg:-mr-14">
+                        <LandingHeroAnimation />
+                    </div>
+                </Container>
+            </section>
 
             <Catalogue />
         </PageShell>

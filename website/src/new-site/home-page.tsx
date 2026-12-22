@@ -1,4 +1,3 @@
-import { LandingHeroAnimation } from "@site/src/refine-theme/landing-hero-animation";
 import React, { useEffect, useRef, useState } from "react";
 import Link from "@docusaurus/Link";
 import { useLatestVersion } from "@docusaurus/plugin-content-docs/client";
@@ -33,6 +32,7 @@ import { Stats as TransparencyStats } from "./transparency-page";
 import { PriceArt } from "./blog-banners";
 import { HomeScene } from "./home-scene";
 import { HomeFlight } from "./home-flight";
+import { HomePanel } from "./home-panel";
 import { BRANDS, HomeTermsScene } from "./home-terms-scene";
 
 const INCLUDED = [
@@ -85,7 +85,7 @@ const INCLUDED = [
 const Hero = () => {
     const { copied, copy } = useCopy();
     return (
-        <section className="relative">
+        <section className="relative overflow-x-clip">
             {/* background: the OpenPanel mark drawn in scan lines, with a few torn-off slices around it */}
             <div className={clsx(s.markWrap, "hidden landing-md:block")} style={{ left: "max(-260px, calc(50% - 1000px))", top: -60, width: 820, height: 860, opacity: 0.6 }}>
                 <div className={s.density}>
@@ -139,9 +139,9 @@ const Hero = () => {
                     </p>
                 </div>
 
-                {/* the animated illustration from the previous homepage */}
-                <div className="hidden landing-lg:block absolute top-[88px] -right-14 origin-top-right scale-[0.96]">
-                    <LandingHeroAnimation />
+                {/* the panel, past the right edge of the screen when it doesn't fit */}
+                <div className="hidden landing-lg:block absolute top-[76px] left-[640px]">
+                    <HomePanel />
                 </div>
             </Container>
         </section>
