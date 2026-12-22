@@ -29,7 +29,20 @@ Goal: the OpenPanel container runs without root and without the root podman sock
 - On stefan: opencli 2.0.38-903 (backup /root/opencli.bak-p3build), compose backup /root/docker-compose.yml.pre-p3, panel 995:983 caps [] up. Full suite started 2026-12-21 ~18:20, log scratchpad e2e-run/run.log.
 - LEFT: triage the suite, fix, commit phase 3 + changelog + THREAT-MODEL (already written), push root-hardening only. Fresh install: check setup_broker runs after the secrets exist (chgrp loop).
 
-## State 2026-12-22 early afternoon (read this first)
+## State 2026-12-22 afternoon (read this first)
+- Production 185.119.90.100 runs 2.0.40 since 12:15 UTC (panel 934 + opencli 935, image built there). OpenAdmin stays 2.0.39 until released.
+  Backups /root/pre-2.0.40 and -b, rollback: /root/op-2.0.40/rollback.sh. Remove both once 2.0.40 is released and healthy.
+  When 2.0.40 is released it won't take it by itself (same version), so replace opencli and the image there by hand.
+- stefan went through a real 2.0.39 -> 2.0.40 update, full round: 843 passed, 2 failed, both passed twice after; cleaned up, lock gone.
+- Update downtime measured on stefan and lazar: panel once about 1.5 s, the next update after 2.0.40 has none and keeps sessions.
+  openpanel/Dockerfile must stay byte-identical to 2.0.39's (runtime label) or the first step restarts the container too.
+- Found by that: no /run for the switch status, / not writable for the binary swap, notification emails refused (mail token),
+  restart notice never cleared, PHP list caches, openpanel.config left 0644 by Sentinel.
+- lazar is back on 2.0.39. radovan still has panel 932 + opencli 933, without these fixes.
+- Main/go: merge only when the panel, OpenAdmin and opencli 2.0.40 are built, configuration + installer + UPDATE.sh with them.
+- Left on the user's go-ahead: merges + release, account moves, server migrate, cluster, stefan reinstall, phase 4.
+
+## State 2026-12-22 early afternoon
 - stefan full round on panel 929 + opencli 929: 840 passed, 3 failed (WAF, elasticsearch, WordPress plugin download with a 502 while
   WordPress was downloading it). Then opencli 930 and a rerun of waf, ssl, cache, domains, wordpress.
 - WAF: domains-ssl auto removed the custom cert before Caddy reloaded, another domain's reload that had read the old config was
