@@ -777,14 +777,14 @@
     .scStageHome { position: relative; top: 0; height: min(640px, calc(100vh - 150px)); margin-right: min(0px, calc((1240px - 100vw) / 2)); }
     /* the drawing on the left side of the page: runs out to the left edge, fades on both sides */
     .scStageLeft {
-        height: min(600px, calc(100vh - 190px));
+        height: min(600px, calc(100vh - 215px));
         margin: 0 -40px 8px min(0px, calc((1240px - 100vw) / 2));
         -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
         mask-image: linear-gradient(to right, transparent, #000 10%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
     }
 }
 
-.scStage {
+.scStage, .scFlight {
     --sc-line: #7a7a7a;
     --sc-soft: #4a4a4a;
     --sc-top: #1f1f1f;
@@ -796,7 +796,7 @@
     --sc-red: #e5484d;
     --sc-green: var(--np-3ecf72);
 }
-html[data-theme="light"] .scStage {
+html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight {
     --sc-line: #6b6b6b;
     --sc-soft: #b4b4b4;
     --sc-top: #fff;
@@ -807,7 +807,8 @@ html[data-theme="light"] .scStage {
     --sc-green-right: #cbead6;
 }
 .scStage svg { display: block; }
-.scStage svg path, .scStage svg polygon, .scStage svg ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; stroke-linejoin: round; }
+.scFlight { position: fixed; inset: 0; z-index: -1; pointer-events: none; visibility: hidden; }
+.scStage svg path, .scStage svg polygon, .scStage svg ellipse, .scFlight path, .scFlight polygon, .scFlight ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; stroke-linejoin: round; }
 .scTop, .scLeft, .scRight, .scFront { stroke: var(--sc-line); }
 .scTop { fill: var(--sc-top); }
 .scLeft { fill: var(--sc-left); }

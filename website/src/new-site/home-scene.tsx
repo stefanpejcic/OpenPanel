@@ -8,6 +8,7 @@ import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
 
 import { along, clamp, Db, ease, iso, mix, n1, path, Prism, pts, rect, Service, WallText, type P2, type P3 } from "./container-scene";
+import { flight } from "./home-flight-state";
 import s from "./new-site.module.css";
 
 const PLATE = 300;
@@ -92,6 +93,22 @@ const LINKS: P3[][] = [
 const MOVE_FROM: P2 = [0, -FAR];
 const MOVE_TO: P2 = [-FAR, -FAR];
 
+// node1 for home-flight.tsx, which carries it to the next drawing
+export const NODE = { centre: centre(0, 0, 0), side: 720 };
+export const Accounts4 = () => (
+    <>
+        {ACCOUNTS.map((a) => (
+            <g key={a.id}>
+                <Prism base={rect(a.x, a.y, PLATE, PLATE, 16)} z={0} h={TOP} />
+                <Db x={a.x + 75} y={a.y + 75} label={a.db} />
+                <Service x={a.x + 180} y={a.y + 30} h={58} label={a.php} />
+                <Service x={a.x + 30} y={a.y + 180} h={48} label={a.web} />
+                {a.extra && <Service x={a.x + 180} y={a.y + 180} h={42} label={a.extra} />}
+            </g>
+        ))}
+    </>
+);
+
 const Grid = () => {
     let d = "";
     for (let i = -2400; i <= 1500; i += 60) d += path([[i, -2400, FLOOR], [i, 1500, FLOOR]]) + path([[-2400, i, FLOOR], [1500, i, FLOOR]]);
@@ -140,7 +157,7 @@ const LABELS: { id: string; at: P3; from: number; to: number; cls: string; text:
 ];
 
 // centre of the view in the projected drawing and the size that has to fit, one per step
-const VIEWS = [
+export const VIEWS = [
     { x: -310, y: -35, w: 560, h: 500 },
     { x: 10, y: 60, w: 860, h: 760 },
     { x: 0, y: -440, w: 2520, h: 1980 },
@@ -214,6 +231,7 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
     const all = (q: string) => Array.from(stage.querySelectorAll(q)) as (SVGElement & HTMLElement)[];
     const part = (n: string) => one(`[data-part="${n}"]`);
     const [camera, glassBack, glass, slot, terminal, far, mover] = ["camera", "glass-back", "glass", "slot", "terminal", "far", "mover"].map(part);
+    const node = part("node");
     const term = all("[data-term]");
     const packets = all("[data-packet]");
     const accounts = ACCOUNTS.map((a) => ({ a, line: inner(a), g: one(`[data-account="${a.id}"]`), dot: one(`[data-dot="${a.id}"]`) }));
@@ -221,6 +239,8 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
 
     const draw: Draw = (p, t, W, H) => {
         const place = aim(camera, VIEWS, p, W, H);
+        const left = flight.on && flight.v > 0;
+        show(node, left ? 0 : 1);
 
         // john alone behind the walls first, then the rest of the server
         const others = ease(0.7, 1.1, p);
@@ -257,9 +277,9 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
         show(mover, net);
         mover.toggleAttribute("data-live", go > 0.02);
 
-        labels.forEach(({ el, at: to3d, from, to }) => {
+        labels.forEach(({ el, id, at: to3d, from, to }) => {
             place(el, to3d);
-            el.toggleAttribute("data-on", p >= from && p < to);
+            el.toggleAttribute("data-on", p >= from && p < to && !(left && id === "n1"));
         });
     };
 
@@ -272,6 +292,7 @@ export const HomeScene = ({ pos }: { pos: React.MutableRefObject<number> }) => {
     return (
         <div
             ref={stage}
+            data-scene="home"
             className={clsx(s.scStage, s.scStageHome)}
             role="img"
             aria-label="Drawing of a server: one account's containers behind their own walls, a new account that an opencli command adds, then four servers and an account moving from the full one to another."
@@ -295,15 +316,17 @@ export const HomeScene = ({ pos }: { pos: React.MutableRefObject<number> }) => {
                             <rect key={i} data-packet={i} className={s.scPacket} x={-9} y={-9} width={18} height={18} opacity={0} />
                         ))}
                     </g>
-                    <Prism base={slab(0, 0)} z={FLOOR} h={10} />
-                    {ACCOUNTS.map((a) => (
-                        <React.Fragment key={a.id}>
-                            {a.id === "anna" && (
-                                <polygon data-part="slot" className={s.scSlot} opacity={0} points={pts(rect(0, 0, PLATE, PLATE, 16).map(([m, n]) => [m, n, 0] as P3))} />
-                            )}
-                            <Plate a={a} />
-                        </React.Fragment>
-                    ))}
+                    <g data-part="node">
+                        <Prism base={slab(0, 0)} z={FLOOR} h={10} />
+                        {ACCOUNTS.map((a) => (
+                            <React.Fragment key={a.id}>
+                                {a.id === "anna" && (
+                                    <polygon data-part="slot" className={s.scSlot} opacity={0} points={pts(rect(0, 0, PLATE, PLATE, 16).map(([m, n]) => [m, n, 0] as P3))} />
+                                )}
+                                <Plate a={a} />
+                            </React.Fragment>
+                        ))}
+                    </g>
                     <Terminal />
                     <g data-part="mover" className={s.scApp} opacity={0}>
                         <MiniAccount x={0} y={0} />

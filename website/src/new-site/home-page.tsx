@@ -27,12 +27,12 @@ import {
     NavBadge,
     ogThumbFor,
     ogSrcSet,
-    panelEdge,
 } from "./ui";
 import s from "./new-site.module.css";
 import { Stats as TransparencyStats } from "./transparency-page";
 import { PriceArt } from "./blog-banners";
 import { HomeScene } from "./home-scene";
+import { HomeFlight } from "./home-flight";
 import { BRANDS, HomeTermsScene } from "./home-terms-scene";
 
 const INCLUDED = [
@@ -474,22 +474,6 @@ const FairPriceArt = () => {
     );
 };
 
-const TERMS: [string, React.ReactNode, string, [string, string][]?][] = [
-    ["Your server, your data", <OsArt key="os" />, "Install on your own server, AMD64 or ARM.\n\nNo telemetry: the server only asks us for updates, the license and vulnerability lists, your customers' information and data never leave your server.", [
-        ["System requirements", "/docs/articles/install-update/system-requirements/"],
-        ["Daily install tests", "/transparency/#install-tests"],
-    ]],
-    ["Your brand, not ours", <BrandArt key="brand" />, "Apply your colors and logo, rename the panel, set your own nameservers and hide any feature you don't want users to see.", [
-        ["White-label guide", "/docs/articles/hosting-business/white-label-openpanel/"],
-        ["Themes", "/themes/"],
-    ]],
-    ["Fixed pricing, guaranteed", <FairPriceArt key="price" />, "One flat price per server, no matter how many accounts you host. On annual Enterprise, today's price is locked for life.", [
-        ["Enterprise", "/enterprise/"],
-        ["NOC pricing", "/licenses-for-partners/"],
-    ]],
-];
-
-// the art of each term on a panel the size of the mocks above, its links under it (links can't go in the accordion buttons)
 const TermLinks = ({ links }: { links: [string, string][] }) => (
     <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
         {links.map(([l, to]) => (
@@ -500,10 +484,46 @@ const TermLinks = ({ links }: { links: [string, string][] }) => (
     </div>
 );
 
-const TermVisual = ({ art, links }: { art: React.ReactNode; links?: [string, string][] }) => (
+// monthly list prices for a server with 500 accounts, from the vendors' own pricing pages on 2026-12-22, check them now and then:
+// cPanel Premier $76.99 for 100 + 400 x $0.55, Enhance $0.15 per website, Plesk Web Host VPS, DirectAdmin Standard
+const PRICES: [string, string, string][] = [
+    ["cPanel", "$296.99", "/cpanel-alternative/"],
+    ["Enhance", "$75", "/enhance-alternative/"],
+    ["Plesk", "$62.99", "/plesk-alternative/"],
+    ["DirectAdmin", "$29", "/directadmin-alternative/"],
+];
+const Prices = () => (
+    <div className="text-[13px]">
+        <div className="flex flex-wrap gap-x-5 gap-y-1">
+            {PRICES.map(([name, price, to]) => (
+                <Link key={to} to={to} className="group whitespace-nowrap !text-[color:var(--np-a1a1a1)] !no-underline">
+                    <span className="group-hover:underline">{name}</span> <span className="font-medium text-[color:var(--np-ededed)]">{price}</span>
+                </Link>
+            ))}
+        </div>
+        <p className="mt-2 mb-0 text-[12px] leading-[17px] text-[color:var(--np-6b6b6b)]">
+            500 accounts a month, one website each. List prices without VAT, December 2026.
+        </p>
+    </div>
+);
+
+const TERMS: [string, React.ReactNode, string, React.ReactNode][] = [
+    ["Your server, your data", <OsArt key="os" />, "Install on your own server, AMD64 or ARM.\n\nNo telemetry: the server only asks us for updates, the license and vulnerability lists, your customers' information and data never leave your server.", <TermLinks key="l" links={[
+        ["System requirements", "/docs/articles/install-update/system-requirements/"],
+        ["Daily install tests", "/transparency/#install-tests"],
+    ]} />],
+    ["Your brand, not ours", <BrandArt key="brand" />, "Apply your colors and logo, rename the panel, set your own nameservers and hide any feature you don't want users to see.", <TermLinks key="l" links={[
+        ["White-label guide", "/docs/articles/hosting-business/white-label-openpanel/"],
+        ["Themes", "/themes/"],
+    ]} />],
+    ["Fixed pricing, guaranteed", <FairPriceArt key="price" />, "One flat price per server, no matter how many accounts you host. On annual Enterprise, today's price is locked for life.", <Prices key="p" />],
+];
+
+// the art of each term on a panel the size of the mocks above, its links under it (links can't go in the accordion buttons)
+const TermVisual = ({ art, links }: { art: React.ReactNode; links: React.ReactNode }) => (
     <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 min-h-[420px] landing-sm:min-h-[480px] flex flex-col">
         <div className="flex-1 flex items-center justify-center py-8 [&>*]:scale-[1.15] landing-sm:[&>*]:scale-[1.3]">{art}</div>
-        {links && <TermLinks links={links} />}
+        {links}
     </div>
 );
 
@@ -515,7 +535,7 @@ const OnYourTerms = () => (
         scene={(pos, active) => (
             <>
                 <HomeTermsScene pos={pos} />
-                <TermLinks links={TERMS[active][3] ?? []} />
+                <div className="min-h-[52px]">{TERMS[active][3]}</div>
             </>
         )}
         items={TERMS.map(([title, art, text, links]) => ({
@@ -534,73 +554,6 @@ const OnYourTerms = () => (
             </>
         }
     />
-);
-
-/* ================================================================== */
-/* switching: one card per panel, each opens its comparison page        */
-/* ================================================================== */
-
-const SWITCH_FROM: [string, string, string][] = [
-    // panel, comparison page, the difference (from the hero of that page)
-    ["Plesk", "/plesk-alternative/", "No paid extensions, no per-domain add-ons."],
-    ["cPanel", "/cpanel-alternative/", "€14.95 per server, no per-account billing."],
-    ["DirectAdmin", "/directadmin-alternative/", "No account limit per license tier."],
-    ["CyberPanel", "/cyberpanel-alternative/", "Every user and every service in its own container."],
-    ["Enhance", "/enhance-alternative/", "One flat price per server, not a fee per website."],
-];
-
-const Switching = () => (
-    <section className="pt-40 pb-16">
-        <Container>
-            <Reveal className="flex flex-wrap items-end justify-between gap-6">
-                <div>
-                    <h2 className={clsx(s.display, "m-0 text-[40px] landing-sm:text-[64px]")}>Switching from another panel?</h2>
-                    <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
-                        Import cPanel, DirectAdmin and CyberPanel backups as OpenPanel accounts, or let us move your server for you.
-                    </p>
-                </div>
-                <PrimaryBtn to="/migrations/" className="!text-[13.5px] !px-4 shrink-0 mb-3">
-                    Free migration
-                </PrimaryBtn>
-            </Reveal>
-            <Reveal className="mt-11 grid gap-3 grid-cols-1 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
-                {SWITCH_FROM.map(([name, to, diff]) => (
-                    <Link
-                        key={name}
-                        to={to}
-                        style={panelEdge(to)}
-                        className="group relative overflow-hidden rounded-md bg-[color:var(--np-0a0a0a)] border border-solid border-[color:var(--np-1c1c1c)] p-6 flex flex-col min-h-[170px] !no-underline"
-                    >
-                        {/* the panel's color sweeps in on a slant and covers the card */}
-                        <span
-                            aria-hidden="true"
-                            className="absolute inset-y-0 -left-[20%] w-[140%] bg-[color:var(--pc)] -skew-x-12 -translate-x-full group-hover:translate-x-0 transition-transform duration-500 ease-out motion-reduce:transition-none"
-                        />
-                        <div className="relative text-[13px] text-[color:var(--np-8a8a8a)] group-hover:text-white/80 transition-colors duration-300">From</div>
-                        <h3 className="relative m-0 mt-1 font-normal flex items-center justify-between text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)] group-hover:text-white transition-colors duration-300">
-                            {name}
-                            <Ico d={I.right} size={16} className="text-[color:var(--np-4a4a4a)] group-hover:text-white transition-colors duration-300" />
-                        </h3>
-                        <p className="relative mt-auto mb-0 pt-6 text-[13.5px] leading-[21px] text-[color:var(--np-a1a1a1)] group-hover:text-white transition-colors duration-300">{diff}</p>
-                    </Link>
-                ))}
-                {/* the migration offer, as the sixth card */}
-                <Link
-                    to="/migrations/"
-                    className="group rounded-md bg-[color:var(--np-111)] border border-solid border-[color:var(--np-262626)] hover:border-[color:var(--np-444)] p-6 flex flex-col min-h-[170px] !no-underline transition-colors"
-                >
-                    <div className="text-[13px] text-[color:var(--np-8a8a8a)]">We do it for you</div>
-                    <h3 className="m-0 mt-1 font-normal flex items-center justify-between text-[24px] tracking-[-0.02em] text-[color:var(--np-ededed)]">
-                        Free migration
-                        <Ico d={I.right} size={16} className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)]" />
-                    </h3>
-                    <p className="mt-auto mb-0 pt-6 text-[13.5px] leading-[21px] text-[color:var(--np-a1a1a1)]">
-                        Up to 20 accounts and 500 GB with an annual Enterprise license, your old server stays online until the final sync.
-                    </p>
-                </Link>
-            </Reveal>
-        </Container>
-    </section>
 );
 
 /* ================================================================== */
@@ -732,11 +685,14 @@ export default function HomePage() {
             />
             <Hero />
             <Logos />
-            <FeatureSections />
-            <Included />
-            <OnYourTerms />
+            {/* one drawing goes from the right of the first section to the left of the last, behind the cards */}
+            <div className="relative isolate">
+                <HomeFlight />
+                <FeatureSections />
+                <Included />
+                <OnYourTerms />
+            </div>
             <BuiltInTheOpen />
-            <Switching />
             <Blog />
         </PageShell>
     );

@@ -6,6 +6,7 @@ import clsx from "clsx";
 
 import { along, clamp, ease, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
 import { aim, follow, move, show, type Draw } from "./home-scene";
+import { flight } from "./home-flight-state";
 import s from "./new-site.module.css";
 
 // name, color ("" is ours), domain; also the small version on narrow screens
@@ -21,25 +22,28 @@ const WALL = 200; // height of the glass around the server
 const G = 190; // half its width
 
 /* the server: three units */
-const UNITS = ["websites", "mailboxes", "backups"];
+export const UNITS = ["websites", "mailboxes", "backups"];
 const UNIT_H = 46;
+export const ServerUnit = ({ name, i }: { name: string; i: number }) => {
+    const z = i * (UNIT_H + 6);
+    return (
+        <g>
+            <Prism base={rect(-110, -110, 220, 220, 10)} z={z} h={UNIT_H} />
+            <WallText at={[-92, 110, z + 18]} wall="left" size={15}>
+                {name}
+            </WallText>
+            {[0, 1, 2].map((k) => (
+                <path key={k} className={s.scLine} d={path([[110, 92, z + 13 + k * 10], [110, -30, z + 13 + k * 10]])} />
+            ))}
+            <path data-led={i} className={s.scLed} d={path([[110, -52, z + 14], [110, -68, z + 14], [110, -68, z + 30], [110, -52, z + 30]], true)} />
+        </g>
+    );
+};
 const Tower = () => (
     <g>
-        {[...UNITS].reverse().map((u, i) => {
-            const z = i * (UNIT_H + 6);
-            return (
-                <g key={u}>
-                    <Prism base={rect(-110, -110, 220, 220, 10)} z={z} h={UNIT_H} />
-                    <WallText at={[-92, 110, z + 18]} wall="left" size={15}>
-                        {u}
-                    </WallText>
-                    {[0, 1, 2].map((k) => (
-                        <path key={k} className={s.scLine} d={path([[110, 92, z + 13 + k * 10], [110, -30, z + 13 + k * 10]])} />
-                    ))}
-                    <path data-led={i} className={s.scLed} d={path([[110, -52, z + 14], [110, -68, z + 14], [110, -68, z + 30], [110, -52, z + 30]], true)} />
-                </g>
-            );
-        })}
+        {[...UNITS].reverse().map((u, i) => (
+            <ServerUnit key={u} name={u} i={i} />
+        ))}
         <polygon data-part="lid" points={pts(rect(-84, -84, 168, 168, 10).map(([x, y]) => [x, y, 3 * UNIT_H + 12] as P3))} />
     </g>
 );
@@ -140,6 +144,8 @@ const bar = (y: number, h: number) => {
         top: path(rect(BX, y, 110, 110).map(([a, b]) => [a, b, h] as P3), true),
     };
 };
+// cPanel's monthly list price for a server with n accounts, December 2026: Pro up to 30, Premier 100 and $0.55 for each above
+const cpanel = (n: number) => (n <= 30 ? 58.99 : 76.99 + Math.max(0, n - 100) * 0.55);
 const THEIRS = 330;
 const OURS = 560;
 const FLAT = 44;
@@ -150,13 +156,13 @@ const plain = clsx(tag, "border-[color:var(--np-3a3a3a)] text-[color:var(--np-ed
 
 const LABELS: { id: string; at: P3; from: number; to: number; cls: string; text: string }[] = [
     { id: "yours", at: [0, 0, WALL], from: -1, to: 0.8, cls: green, text: "your server, your customers' data" },
-    { id: "asks", at: [480, 0, 46], from: -1, to: 0.8, cls: plain, text: "updates, license, CVE lists" },
+    { id: "asks", at: [480, 0, 46], from: -1, to: 0.8, cls: plain, text: "updates, license, PHP versions" },
     { id: "count", at: [FX + 300, FY + 180, 26], from: 2.02, to: 9, cls: plain, text: "" },
-    { id: "theirs", at: [BX + 55, THEIRS + 55, 0], from: 2.08, to: 9, cls: plain, text: "priced per account" },
+    { id: "theirs", at: [BX + 55, THEIRS + 55, 0], from: 2.08, to: 9, cls: plain, text: "" },
     { id: "ours", at: [BX + 55, OURS + 55, FLAT], from: 2.08, to: 9, cls: green, text: "OpenPanel €14.95" },
 ];
 
-const VIEWS = [
+export const VIEWS = [
     { x: 190, y: 25, w: 980, h: 700 },
     { x: -270, y: -20, w: 600, h: 520 },
     { x: -290, y: 200, w: 1420, h: 1080 },
@@ -167,16 +173,23 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
     const all = (q: string) => Array.from(stage.querySelectorAll(q)) as (SVGElement & HTMLElement)[];
     const part = (n: string) => one(`[data-part="${n}"]`);
     const [camera, lid, back, front, out, browser, scale] = ["camera", "lid", "glass-back", "glass", "out", "browser", "scale"].map(part);
+    const [base, tower] = ["base", "tower"].map(part);
+    let landed = -9; // when the server came in from the first drawing, its walls rise after that
     const [asks, brands, cells, leds] = ["[data-ask]", "[data-brand]", "[data-cell]", "[data-led]"].map(all);
     const theirs = ["left", "right", "top"].map((k) => one(`[data-bar="${k}"]`));
     const labels = LABELS.map((l) => ({ ...l, el: one(`[data-label="${l.id}"]`) }));
-    const count = one('[data-label="count"] span');
+    const [count, price] = ["count", "theirs"].map((l) => one(`[data-label="${l}"] span`));
 
     const draw: Draw = (p, t, W, H) => {
         const place = aim(camera, VIEWS, p, W, H);
 
+        const flying = flight.on && flight.v < 1;
+        if (flying) landed = t;
+        show(base, flying ? 0 : 1);
+        show(tower, flying ? 0 : 1);
+
         // 0: walls around the server, small checks go out and come back
-        const home = 1 - ease(0.8, 1.05, p);
+        const home = (1 - ease(0.8, 1.05, p)) * (flying ? 0 : ease(0, 0.7, t - landed));
         show(front, home);
         show(back, home);
         show(out, home);
@@ -203,14 +216,17 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
             show(el, v);
             move(el, [0, -(1 - v) * 40]);
         });
-        count.textContent = `${Math.round(mix(10, 500, grow) / 10) * 10} accounts`;
-        const h = mix(20, 430, grow);
+        const n = Math.round(mix(10, 500, grow) / 10) * 10;
+        const cost = cpanel(n);
+        count.textContent = `${n} accounts`;
+        price.textContent = `cPanel $${cost.toFixed(2)}`;
+        const h = mix(80, 430, (cost - 58.99) / (296.99 - 58.99));
         const b = bar(THEIRS, h);
         [b.left, b.right, b.top].forEach((d, n) => theirs[n].setAttribute("d", d));
 
         labels.forEach(({ el, id, at: point, from, to }) => {
             place(el, id === "theirs" ? [point[0], point[1], h] : point);
-            el.toggleAttribute("data-on", p >= from && p < to);
+            el.toggleAttribute("data-on", p >= from && p < to && !(flying && id !== "count"));
         });
     };
     return follow(stage, pos, draw);
@@ -229,19 +245,24 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
     return (
         <div
             ref={stage}
+            data-scene="terms"
             className={clsx(s.scStage, s.scStageHome, s.scStageLeft)}
             role="img"
-            aria-label="Drawing of your server behind its own walls, then its login page under four different hosting brands, then accounts filling up while a per-account price grows and the OpenPanel price stays the same."
+            aria-label="Drawing of your server behind its own walls, then its login page under four different hosting brands, then accounts filling up while the cPanel price grows and the OpenPanel price stays the same."
         >
             <svg aria-hidden="true" width="100%" height="100%">
                 <g data-part="camera">
                     <Grid />
-                    <Prism base={rect(-240, -240, 480, 480, 20)} z={FLOOR} h={10} />
+                    <g data-part="base">
+                        <Prism base={rect(-240, -240, 480, 480, 20)} z={FLOOR} h={10} />
+                    </g>
                     <g data-part="glass-back">
                         <path className={s.scGlassBack} d={wall(K, R)} />
                         <path className={s.scGlassBack} d={wall(K, L)} />
                     </g>
-                    <Tower />
+                    <g data-part="tower">
+                        <Tower />
+                    </g>
                     <g data-part="glass">
                         <path className={s.scGlass} d={wall(L, F)} />
                         <path className={s.scGlass} d={wall(F, R)} />

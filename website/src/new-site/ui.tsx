@@ -1592,7 +1592,7 @@ export const Faq = ({ items, className, defaultOpen = null }: { items: { questio
 // the line above the open item fills as you scroll through it; clicking an item
 // scrolls to it. Narrow screens and reduced motion: items auto-advance on a timer.
 const ACCORDION_STEP = 380; // px of page scroll per item
-const ACCORDION_TOP = 120; // sticky offset, clears the header
+export const ACCORDION_TOP = 120; // sticky offset, clears the header
 
 export const FeatureAccordion = ({
     title,
@@ -1674,7 +1674,7 @@ export const FeatureAccordion = ({
                 ref={outer}
                 style={scrollMode && innerH ? { height: innerH + (items.length - 1) * step + step / 2 } : undefined}
             >
-                <div ref={inner} className={clsx(scrollMode && "sticky")} style={scrollMode ? { top: ACCORDION_TOP } : undefined}>
+                <div ref={inner} data-pin={scrollMode && scene ? "" : undefined} className={clsx(scrollMode && "sticky")} style={scrollMode ? { top: ACCORDION_TOP } : undefined}>
                     <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
                         <div className={clsx(reverse && "landing-lg:order-2")}>
                             <SectionTitle>{title}</SectionTitle>
