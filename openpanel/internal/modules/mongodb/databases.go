@@ -250,6 +250,10 @@ func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	docker.StartComposeServiceIfNotRunning(ctx, userContext, "mongodb")
+	if !checkMongoInsideContainer(ctx, userContext) {
+		web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": web.Tr(a, r, "MongoDB is still starting, try again in a moment.")})
+		return
+	}
 
 	databaseNames, userList, namesErr := listDatabasesAndUsers(ctx, userContext)
 	if namesErr != nil {
