@@ -139,6 +139,36 @@ func RequestParams(ctx context.Context, a *appctx.App, r *http.Request, userID i
 	return domain, docroot, phpContainer, true
 }
 
+// ReadConfig reads a site's config file in its PHP container until complete accepts it. The container may be in the middle of
+// a restart (an ini or version change): a start is waited for and a read that came back cut off or failed is tried again
+func ReadConfig(ctx context.Context, userContext, phpContainer, file string, complete func(content string) bool) (content string, ok bool, err error) {
+	docker.StartComposeServiceIfNotRunning(ctx, userContext, phpContainer)
+	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "cat", file)
+	return readUntil(ctx, 4, 500*time.Millisecond, complete, func() ([]byte, error) {
+		return podmanmanager.Command(ctx, userContext, argv).Output()
+	})
+}
+
+func readUntil(ctx context.Context, tries int, wait time.Duration, complete func(string) bool, read func() ([]byte, error)) (content string, ok bool, err error) {
+	for i := 0; i < tries; i++ {
+		if i > 0 {
+			select {
+			case <-ctx.Done():
+				return content, false, ctx.Err()
+			case <-time.After(wait):
+			}
+		}
+		var out []byte
+		if out, err = read(); err != nil {
+			continue
+		}
+		if content = string(out); complete(content) {
+			return content, true, nil
+		}
+	}
+	return content, false, err
+}
+
 // EmitCleanupFiles clears a failed install's files but leaves installPath itself, it may be the domain's docroot
 func EmitCleanupFiles(ctx context.Context, userContext, phpContainer, installPath string, emit func(map[string]any)) {
 	if err := installmanifest.ClearContentsViaContainer(ctx, userContext, phpContainer, installPath); err != nil {
