@@ -97,7 +97,7 @@ func sessionTime(raw string) string {
 // terminateUserSession deletes the Redis session record, and if it's the caller's own current session, also clears the local cookie so it dies immediately instead of lingering until the deleted record would've expired
 func terminateUserSession(a *appctx.App, r *http.Request, sess *sessions.Session, sessionToken string, userID int) bool {
 	sessionKey := fmt.Sprintf("session:%d:%s", userID, sessionToken)
-	n, err := a.Cache.Raw().Del(r.Context(), sessionKey).Result()
+	n, err := auth.EndSession(r.Context(), a, sessionKey, auth.SessionToken(r) == sessionToken)
 	if err != nil {
 		return false
 	}

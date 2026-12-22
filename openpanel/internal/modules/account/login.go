@@ -523,7 +523,7 @@ func handleLogout(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	// kill the server side record too, otherwise a copied cookie keeps working until the TTL runs out
 	if userID, ok := auth.UserID(r); ok && userID != 0 {
 		if token := auth.SessionToken(r); token != "" {
-			_ = a.Cache.Raw().Del(r.Context(), fmt.Sprintf("session:%d:%s", userID, token)).Err()
+			_, _ = auth.EndSession(r.Context(), a, fmt.Sprintf("session:%d:%s", userID, token), true)
 		}
 	}
 

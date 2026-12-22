@@ -144,6 +144,13 @@ func (r *Root) ReadDir(name string) ([]fs.DirEntry, error) {
 	}
 	return r.c.ReadDir(p)
 }
+func (r *Root) HasDir(name string) (bool, error) {
+	p, err := r.full("hasdir", name)
+	if err != nil {
+		return false, err
+	}
+	return r.c.HasDir(p)
+}
 func (r *Root) Readlink(name string) (string, error) {
 	p, err := r.full("readlink", name)
 	if err != nil {

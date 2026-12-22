@@ -38,3 +38,33 @@ func TestReadLiveStore(t *testing.T) {
 		t.Fatal("no broker must be ErrUnavailable")
 	}
 }
+
+func fakeSID(user, sid string, exp time.Time) string {
+	b, _ := json.Marshal(map[string]any{"u": user, "c": user + "_ctx", "k": "full", "exp": exp.Unix(), "id": 1, "sid": sid})
+	return "g1." + base64.RawURLEncoding.EncodeToString(b) + ".c2ln"
+}
+
+func TestLoginsOfOneAccount(t *testing.T) {
+	Socket = ""
+	ctx := context.Background()
+	long, short := fakeSID("eva", "a", time.Now().Add(9*time.Hour)), fakeSID("eva", "b", time.Now().Add(time.Hour))
+	Use(ctx, long)
+	Use(ctx, short)
+	if For("eva") != long || len(AllForContext("eva_ctx")) != 2 {
+		t.Fatal("both logins are kept, the longer one is used")
+	}
+	// logged out: the other login goes first, what still runs keeps its grant
+	Revoke(ctx, long, true)
+	if For("eva") != short || len(AllForContext("eva_ctx")) != 2 {
+		t.Fatal("logout")
+	}
+	Revoke(ctx, long, false)
+	if l := AllForContext("eva_ctx"); len(l) != 1 || l[0] != short {
+		t.Fatal("ended login still sent")
+	}
+	mcp.m["h"] = short
+	Drop(short)
+	if For("eva") != "" || mcp.m["h"] != "" {
+		t.Fatal("refused grant kept")
+	}
+}

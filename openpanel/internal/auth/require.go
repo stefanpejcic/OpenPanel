@@ -55,7 +55,7 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 				currentIP := reqip.ClientIP(r)
 				if data["ip_address"] != currentIP {
 					log.Printf("APP - user %d: IP mismatch (session=%s, request=%s), invalidating session", userID, data["ip_address"], currentIP)
-					a.Cache.Raw().Del(ctx, sessionKey)
+					_, _ = EndSession(ctx, a, sessionKey, true)
 					clearSession(sess)
 					flash.Add(sess, "danger", a.I18n.Get(a.I18n.SystemDefaultLocale(ctx), "IP address mismatch. Please login again."))
 					_ = a.Sessions.Save(r, w, sess)
@@ -67,7 +67,7 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 			createdAt, err := time.Parse(isoLayout, data["created_at"])
 			if err == nil && time.Since(createdAt) > a.MaxSessionLifetime {
 				log.Printf("APP - user %d: session reached max lifetime (%s), expiring", userID, a.MaxSessionLifetime)
-				a.Cache.Raw().Del(ctx, sessionKey)
+				_, _ = EndSession(ctx, a, sessionKey, true)
 				clearSession(sess)
 				_ = a.Sessions.Save(r, w, sess)
 				redirectToLogin(w, r)
@@ -84,7 +84,7 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 			}
 			if strings.HasPrefix(details.Username, "SUSPENDED_") {
 				log.Printf("APP - user %d (%s): account suspended, invalidating session", userID, details.Username)
-				a.Cache.Raw().Del(ctx, sessionKey)
+				_, _ = EndSession(ctx, a, sessionKey, false)
 				clearSession(sess)
 				_ = a.Sessions.Save(r, w, sess)
 				redirectToLogin(w, r)

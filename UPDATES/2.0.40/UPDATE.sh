@@ -118,6 +118,8 @@ After=openpanel-fsagent-system.socket
 
 [Service]
 Environment=OPENCLI_RAW=1
+# Landlock lets the agent read only what is there when it starts
+ExecStartPre=+/bin/mkdir -p -m 755 /etc/openpanel/openpanel/grant.revoked
 ExecStart=/usr/local/opencli/opencli fs-agent --system
 # root, but it can only write the dirs it serves and runs nothing, in /home it opens only the files in SystemHomeFiles
 ProtectSystem=strict

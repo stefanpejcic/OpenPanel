@@ -276,7 +276,7 @@ func hitFiles(hits []phpsnuffleupagus.Hit) string {
 func certNotAfter(domain string) (time.Time, bool) {
 	for _, p := range []string{
 		sslDir + "acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt",
-		sslDir + "custom/" + domain + "/" + domain + "/fullchain.pem",
+		sslDir + "custom/" + domain + "/fullchain.pem",
 	} {
 		raw, err := tenantfs.ReadFile(p)
 		if err != nil {

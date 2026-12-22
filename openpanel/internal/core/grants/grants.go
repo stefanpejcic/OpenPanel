@@ -142,6 +142,7 @@ type Claims struct {
 	ID   int    `json:"id"`
 	Kind string `json:"k"`
 	Exp  int64  `json:"exp"`
+	SID  string `json:"sid"`
 }
 
 // Read decodes g's claims
@@ -181,13 +182,14 @@ func Enforced() bool {
 	return enforce.on
 }
 
-// store is the latest grant of each account, what the agents get sent
+// store is the grants of each account's logins, what the agents get sent
 var store = struct {
 	sync.Mutex
-	m          map[string]string
-	ctx        map[string]string // system user to username
+	m          map[string]map[string]string // username, then SID
+	ctx        map[string]string            // system user to username
 	registered map[string]bool
-}{m: map[string]string{}, ctx: map[string]string{}, registered: map[string]bool{}}
+	ending     map[string]int64 // SIDs of logged out sessions, by their grant's expiry
+}{m: map[string]map[string]string{}, ctx: map[string]string{}, registered: map[string]bool{}, ending: map[string]int64{}}
 
 // context is c's system user, the username for grants without one
 func (c Claims) context() string {
@@ -197,7 +199,7 @@ func (c Claims) context() string {
 	return c.User
 }
 
-// Use keeps g as its account's grant and registers it with the broker the first time it's seen, every authenticated
+// Use keeps g with its account's grants and registers it with the broker the first time it's seen, every authenticated
 // request passes its grant here
 func Use(ctx context.Context, g string) {
 	c, ok := Read(g)
@@ -205,9 +207,16 @@ func Use(ctx context.Context, g string) {
 		return
 	}
 	store.Lock()
-	if old, ok := store.m[c.User]; !ok || old != g {
+	logins := store.m[c.User]
+	if old, ok := logins[c.SID]; !ok || old != g {
+		if logins == nil {
+			logins = map[string]string{}
+			store.m[c.User] = logins
+		}
+		pruneLocked(c.User)
+		store.m[c.User] = logins
 		if oc, ok := Read(old); !ok || oc.Exp <= c.Exp {
-			store.m[c.User] = g
+			logins[c.SID] = g
 			store.ctx[c.context()] = c.User
 		}
 	}
@@ -246,37 +255,131 @@ func Forget() {
 	store.Unlock()
 }
 
+// pruneLocked drops user's expired grants
+func pruneLocked(user string) {
+	now := time.Now().Unix()
+	for sid, g := range store.m[user] {
+		if c, ok := Read(g); !ok || now >= c.Exp {
+			delete(store.m[user], sid)
+		}
+	}
+	if len(store.m[user]) == 0 {
+		delete(store.m, user)
+	}
+}
+
+// bestLocked is user's grant that lasts longest, one of a logged out session only when there is no other
+func bestLocked(user string) string {
+	best, bestExp, bestEnding := "", int64(0), false
+	for sid, g := range store.m[user] {
+		c, ok := Read(g)
+		if !ok {
+			continue
+		}
+		_, ending := store.ending[sid]
+		if best == "" || bestEnding && !ending || ending == bestEnding && c.Exp > bestExp {
+			best, bestExp, bestEnding = g, c.Exp, ending
+		}
+	}
+	return best
+}
+
 // For returns user's latest grant, "" for none
 func For(user string) string {
 	store.Lock()
 	defer store.Unlock()
-	return store.m[user]
+	return bestLocked(user)
+}
+
+func userOfLocked(ctx string) string {
+	if u, ok := store.ctx[ctx]; ok {
+		return u
+	}
+	return ctx
 }
 
 // ForContext returns the latest grant of the account whose system user is ctx, what its file agent is named by
 func ForContext(ctx string) string {
 	store.Lock()
 	defer store.Unlock()
-	if u, ok := store.ctx[ctx]; ok {
-		return store.m[u]
-	}
-	return store.m[ctx]
+	return bestLocked(userOfLocked(ctx))
 }
 
-// All returns the latest grant of every account, for the system agent
+func loginsLocked(user string) []string {
+	pruneLocked(user)
+	out := make([]string, 0, len(store.m[user]))
+	for _, g := range store.m[user] {
+		out = append(out, g)
+	}
+	return out
+}
+
+// AllForContext returns the grants of every login of the account whose system user is ctx
+func AllForContext(ctx string) []string {
+	store.Lock()
+	defer store.Unlock()
+	return loginsLocked(userOfLocked(ctx))
+}
+
+// All returns the grants of every account, for the system agent
 func All() []string {
 	store.Lock()
 	defer store.Unlock()
-	now := time.Now().Unix()
-	out := make([]string, 0, len(store.m))
-	for u, g := range store.m {
-		if c, ok := Read(g); ok && now < c.Exp {
-			out = append(out, g)
-		} else {
-			delete(store.m, u)
-		}
+	var out []string
+	for u := range store.m {
+		out = append(out, loginsLocked(u)...)
 	}
 	return out
+}
+
+// Drop forgets a grant an agent refused, it was revoked
+func Drop(g string) {
+	c, ok := Read(g)
+	if !ok {
+		return
+	}
+	store.Lock()
+	if store.m[c.User][c.SID] == g {
+		delete(store.m[c.User], c.SID)
+	}
+	delete(store.registered, g)
+	store.Unlock()
+	mcp.Lock()
+	for k, v := range mcp.m {
+		if v == g {
+			delete(mcp.m, k)
+		}
+	}
+	mcp.Unlock()
+}
+
+// Revoke has the broker end g's login, at once or later: a few minutes for what it started
+func Revoke(ctx context.Context, g string, later bool) {
+	c, ok := Read(g)
+	if !ok {
+		return
+	}
+	req := Request{Op: "revoke", Grant: g}
+	if later {
+		req.Code = "later"
+		store.Lock()
+		now := time.Now().Unix()
+		for sid, exp := range store.ending {
+			if now >= exp {
+				delete(store.ending, sid)
+			}
+		}
+		store.ending[c.SID] = c.Exp
+		store.Unlock()
+	} else {
+		Drop(g)
+	}
+	if rep, err := Call(ctx, req); err != nil {
+		log.Printf("GRANTS - could not end a login of %s: %v", c.User, err)
+	} else if rep.Err != "" && rep.Err != "invalid" {
+		// invalid is one that expired already
+		log.Printf("GRANTS - broker did not end a login of %s: %s", c.User, rep.Err)
+	}
 }
 
 // RenewIfDue asks the broker for a fresh grant when g has less than 6 hours left, "" when it isn't due or the broker said no

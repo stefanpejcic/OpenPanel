@@ -282,13 +282,15 @@ func (c *Client) sendGrants() bool {
 	var list []string
 	if c.User == systemUser {
 		list = grants.All()
-	} else if g := grants.ForContext(c.User); g != "" {
-		list = []string{g}
+	} else {
+		list = grants.AllForContext(c.User)
 	}
 	sent := false
 	for _, g := range list {
 		if resp, _, err := c.call1(request{Op: "grant", Grant: g}); err == nil && resp.Errno == 0 {
 			sent = true
+		} else if err == nil && syscall.Errno(resp.Errno) == syscall.EACCES {
+			grants.Drop(g)
 		}
 	}
 	return sent
@@ -389,6 +391,15 @@ func (c *Client) ReadDir(p string) ([]fs.DirEntry, error) {
 		out[i] = dirEntry{newInfo(s)}
 	}
 	return out, nil
+}
+
+// HasDir reports whether p has a folder in it, the agent stops at the first one
+func (c *Client) HasDir(p string) (bool, error) {
+	resp, _, err := c.call(request{Op: "hasdir", Path: p})
+	if err != nil {
+		return false, err
+	}
+	return resp.Code == 1, pathErr("hasdir", p, resp)
 }
 
 func (c *Client) Readlink(p string) (string, error) {

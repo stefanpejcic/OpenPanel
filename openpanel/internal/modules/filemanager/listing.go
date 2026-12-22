@@ -12,6 +12,7 @@ import (
 	"syscall"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -26,6 +27,11 @@ type FolderInfo struct {
 
 // hasSubfolder reads dir in batches and stops at the first folder, reading and sorting every entry was slow on big upload dirs
 func hasSubfolder(root *paths.UserRoot, dir string) bool {
+	// the file agent never hands out an open dir
+	if ar, ok := root.Root.(*fsagent.Root); ok {
+		has, _ := ar.HasDir(dir)
+		return has
+	}
 	f, err := root.Open(dir)
 	if err != nil {
 		return false

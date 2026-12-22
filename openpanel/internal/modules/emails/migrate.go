@@ -456,15 +456,13 @@ func writeJob(root paths.Root, job MigrateJob, uid, gid int) error {
 
 // jobIDs lists the jobs in root, newest first
 func jobIDs(root paths.Root) []string {
-	dir, err := root.Open(".")
+	entries, err := fs.ReadDir(root.FS(), ".")
 	if err != nil {
 		return nil
 	}
-	defer dir.Close()
-	names, _ := dir.Readdirnames(-1)
 	var ids []string
-	for _, n := range names {
-		if id, ok := strings.CutSuffix(n, ".json"); ok && migrateJobIDRE.MatchString(id) {
+	for _, e := range entries {
+		if id, ok := strings.CutSuffix(e.Name(), ".json"); ok && migrateJobIDRE.MatchString(id) {
 			ids = append(ids, id)
 		}
 	}

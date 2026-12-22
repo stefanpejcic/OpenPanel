@@ -64,11 +64,18 @@ func clearOtherUserSessions(ctx context.Context, a *appctx.App, userID int, keep
 	if len(keys) == 0 {
 		return 0
 	}
-	if err := a.Cache.Raw().Del(ctx, keys...).Err(); err != nil {
-		log.Printf("ACCOUNT - Failed to clear sessions from Redis: %v", err)
-		return 0
+	// the session making the change still has its log entry and email to write
+	own := grants.From(ctx)
+	n := 0
+	for _, k := range keys {
+		g, _ := a.Cache.Raw().HGet(ctx, k, "grant").Result()
+		if _, err := auth.EndSession(ctx, a, k, g != "" && g == own); err != nil {
+			log.Printf("ACCOUNT - Failed to clear sessions from Redis: %v", err)
+			return n
+		}
+		n++
 	}
-	return len(keys)
+	return n
 }
 
 func clearSessionValues(sess *sessions.Session) {

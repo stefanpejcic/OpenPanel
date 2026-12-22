@@ -23,6 +23,7 @@ chown root:openpanel <file> && chmod 640 <file>
 | `/etc/openpanel/openpanel/conf/openpanel.config` | OpenPanel, OpenAdmin, opencli | `key=value` | Main panel settings: license key, enabled modules, session/2FA settings, nameservers, update settings |
 | `/etc/openpanel/openpanel/secret.key` | OpenPanel, OpenAdmin | raw text (hex) | Signing key for session cookies/CSRF |
 | `/etc/openpanel/openpanel/grant.key`, `grant.pub` | opencli | raw text | Keys OpenPanel logins are signed and checked with. `grant.key` is readable only by root, each server has its own, don't copy them to another one |
+| `/etc/openpanel/openpanel/grant.revoked/list.json` | opencli | JSON | Logins that ended early (logout, password change, suspended, renamed or deleted account), as hashes. Entries are removed after 13 hours, don't edit or delete it |
 | `/etc/openpanel/openpanel/grant.enforce` | opencli | flag file | File agents refuse connections without a signed login while it exists, don't delete it |
 | `/etc/openpanel/openpanel/default_locale` | OpenPanel | text | Default UI locale |
 | `/etc/openpanel/openpanel/translations/` | OpenPanel, OpenAdmin | dir | Translation catalogs |
