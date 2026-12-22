@@ -157,12 +157,14 @@ const TALL = 340 / 363.99; // px for a dollar, the bar at 500 accounts
 const THEIRS = 330;
 const OURS = 560;
 const FLAT = 44;
-// our logo lying on top of our price
-const LOGO = 74;
+// our logo lying on top of our price, turned a quarter of the way so it reads upright from the front
+const LOGO = 82;
 const lying = (() => {
-    const [ox, oy] = iso([BX + 55 - LOGO / 2, OURS + 55 - LOGO / 2, FLAT]);
-    const [ax, ay] = iso([BX + 55 + LOGO / 2, OURS + 55 - LOGO / 2, FLAT]);
-    const [bx, by] = iso([BX + 55 - LOGO / 2, OURS + 55 + LOGO / 2, FLAT]);
+    const d = LOGO / Math.SQRT2;
+    const [cx, cy] = [BX + 55, OURS + 55];
+    const [ox, oy] = iso([cx - d, cy, FLAT]);
+    const [ax, ay] = iso([cx, cy - d, FLAT]);
+    const [bx, by] = iso([cx, cy + d, FLAT]);
     return `matrix(${[(ax - ox) / 213, (ay - oy) / 213, (bx - ox) / 215, (by - oy) / 215, ox, oy].map((v) => v.toFixed(4)).join(" ")})`;
 })();
 
