@@ -87,3 +87,30 @@ func TestAliasListRefreshCanceled(t *testing.T) {
 		t.Errorf("canceled refresh kept the old list: %v", got)
 	}
 }
+
+// a failed list read is tried again right away
+func TestAliasListRetry(t *testing.T) {
+	a, _ := aliasRefresh(t, "mkdir $D/once 2>/dev/null && exit 1\nexit 0\n")
+	ctx, mine := context.Background(), map[string]bool{"mine.test": true}
+	InvalidateAliasCache(ctx, a, 1, "u")
+	if got := GetAliasList(ctx, a, 1, "u", mine); len(got) != 0 {
+		t.Errorf("a failed read kept the old list: %v", got)
+	}
+}
+
+// while the mail server doesn't answer the old list is shown but not cached, the next read after it's back has the new one
+func TestAliasListMailServerAway(t *testing.T) {
+	old := mailListRetry
+	mailListRetry = time.Millisecond
+	t.Cleanup(func() { mailListRetry = old })
+	a, dir := aliasRefresh(t, "[ -e $D/up ]\n")
+	ctx, mine := context.Background(), map[string]bool{"mine.test": true}
+	InvalidateAliasCache(ctx, a, 1, "u")
+	if got := GetAliasList(ctx, a, 1, "u", mine); len(got) != 1 {
+		t.Fatalf("got %v", got)
+	}
+	os.WriteFile(dir+"/up", nil, 0o644)
+	if got := GetAliasList(ctx, a, 1, "u", mine); len(got) != 0 {
+		t.Errorf("still the old list: %v", got)
+	}
+}
