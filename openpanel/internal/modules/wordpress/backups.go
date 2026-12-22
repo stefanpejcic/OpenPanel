@@ -3,6 +3,7 @@ package wordpress
 import (
 	"context"
 	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"io/fs"
 	"net/http"
 	"os/exec"
@@ -463,6 +464,8 @@ func runWPBackup(ctx context.Context, a *appctx.App, userContext, site, docroot 
 			return backupDirectory, backupFail(http.StatusInternalServerError, "Unsupported MYSQL_TYPE: "+mysqlVersion)
 		}
 
+		// a database that was just started answers Access denied until its init is done
+		docker.StartComposeServiceIfNotRunning(ctx, userContext, mysqlVersion)
 		rows, execErr := mysqlmanager.Exec(ctx, userContext, "SHOW TABLES IN `"+dbName+"` LIKE '"+tablePrefix+"%'", "")
 		if execErr != nil {
 			return backupDirectory, backupFail(http.StatusInternalServerError, execErr.Error())
@@ -481,8 +484,9 @@ func runWPBackup(ctx context.Context, a *appctx.App, userContext, site, docroot 
 		// was renamed away by whichever backup finished first
 		dumpName := "database-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".sql"
 		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/"+dumpName)
-		if _, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).Output(); runErr != nil {
-			return backupDirectory, backupFail(http.StatusInternalServerError, dumpCmd+" failed: "+runErr.Error())
+		if out, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).CombinedOutput(); runErr != nil {
+			lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+			return backupDirectory, backupFail(http.StatusInternalServerError, dumpCmd+" failed: "+runErr.Error()+" "+lines[len(lines)-1])
 		}
 
 		mysqlDumpPath := filepath.Join(mysqlDumpVolume, dumpName)

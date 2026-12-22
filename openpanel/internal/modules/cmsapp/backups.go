@@ -1,6 +1,7 @@
 package cmsapp
 
 import (
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -352,6 +353,8 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 			return
 		}
 
+		// a database that was just started answers Access denied until its init is done, the table query failed (exit 1)
+		docker.StartComposeServiceIfNotRunning(ctx, userContext, mysqlVersion)
 		dumpArgv := podmanmanager.PodmanArgv(userContext, "exec", mysqlVersion, dumpCmd, "-u", "root", "--single-transaction", dbName)
 		if app.DBMode != DBWhole {
 			tables, execErr := app.matchingTables(r, userContext, dbName, tablePrefix)
@@ -369,8 +372,8 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 		// was renamed away by whichever backup finished first
 		dumpName := "database-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".sql"
 		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/"+dumpName)
-		if _, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).Output(); runErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": dumpCmd + " failed: " + runErr.Error()})
+		if out, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).CombinedOutput(); runErr != nil {
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": dumpCmd + " failed: " + runErr.Error() + " " + lastLine(string(out))})
 			return
 		}
 
@@ -407,4 +410,10 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, logAction, reqip.ClientIP(r))
 	_, _ = w.Write([]byte("Backup completed successfully!"))
+}
+
+// lastLine is the last non-empty line of a command's output, where the error is
+func lastLine(out string) string {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	return strings.TrimSpace(lines[len(lines)-1])
 }
