@@ -29,7 +29,20 @@ Goal: the OpenPanel container runs without root and without the root podman sock
 - On stefan: opencli 2.0.38-903 (backup /root/opencli.bak-p3build), compose backup /root/docker-compose.yml.pre-p3, panel 995:983 caps [] up. Full suite started 2026-12-21 ~18:20, log scratchpad e2e-run/run.log.
 - LEFT: triage the suite, fix, commit phase 3 + changelog + THREAT-MODEL (already written), push root-hardening only. Fresh install: check setup_broker runs after the secrets exist (chgrp loop).
 
-## State 2026-12-22 midday (read this first)
+## State 2026-12-22 early afternoon (read this first)
+- stefan full round on panel 929 + opencli 929: 840 passed, 3 failed (WAF, elasticsearch, WordPress plugin download with a 502 while
+  WordPress was downloading it). Then opencli 930 and a rerun of waf, ssl, cache, domains, wordpress.
+- WAF: domains-ssl auto removed the custom cert before Caddy reloaded, another domain's reload that had read the old config was
+  refused. Proven on lazar (old 0/3, new 3/3), opencli 38616f01.
+- elasticsearch boots in 40 s idle, almost 3 min on its 1 CPU during a round: the spec waits 210 s now (openpanel-tests, not committed yet).
+- radovan (Debian 13, DNS of *.tests points to stefan, so sites/DNS/SSL/WAF specs fail there): 473 passed, 30 failed. Real ones:
+  alias list cached before the new one was written (panel 930), webmail logins refused because /etc/hosts has the hostname on
+  127.0.0.1 and email-server install didn't pin it (opencli 931, UPDATE.sh pin_webmail_host, restarts the mail server ~20 s there).
+- Production 185.119.90.100 updated itself to 2.0.39 at 09:40 UTC (autoupdate=on), healthy. It will also take 2.0.40 by itself once
+  that is released. Its webmail uses mail.openpanel.com, not in /etc/hosts, so pin_webmail_host does nothing there.
+- Left: production 2.0.40 (backup first), stefan cleanup, then on the user's go-ahead merges, moves, cluster, stefan reinstall.
+
+## State 2026-12-22 midday
 - 2.0.39 is released (image, OpenAdmin, changelog). lazar updated 2.0.38 -> 2.0.39 without errors, downtime not measured.
 - User decision: everything stays on root-hardening, nothing goes into main/go until they say so. Trial merge: no conflicts.
   When merging: fresh 2.0.39 installs take the configuration from main and the installer too, the hardened compose needs the
