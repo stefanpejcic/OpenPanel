@@ -344,6 +344,9 @@ func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID
 	// the country lookup can take seconds, the login shouldn't wait for it
 	go appendLastLogin(a, filepath.Join(userFolder, ".lastlogin"), ip, loginTime, maxRecords)
 
+	// an admin may have used this browser before, autologin sets it again when it applies
+	delete(sess.Values, session.SupportKey)
+
 	sessionToken := uuid.NewString()
 	sessionKey := fmt.Sprintf("session:%d:%s", userID, sessionToken)
 	data := map[string]any{
@@ -471,6 +474,9 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = tenantfs.Remove(tokenPath)
 	if err := logUserLogin(a, r, sess, userID, loginUsername, ip); err != nil {
 		log.Printf("LOGIN - failed to record autologin session: %v", err)
+	}
+	if impersonate != "" || r.Form.Get(session.SupportKey) != "" {
+		sess.Values[session.SupportKey] = true
 	}
 	_ = a.Sessions.Save(r, w, sess)
 	_ = logger.RecordUserAction(a.Config, loginUsername, "logged in via admin API", ip)

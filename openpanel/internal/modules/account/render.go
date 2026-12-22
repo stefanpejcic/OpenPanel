@@ -27,6 +27,7 @@ var (
 	loginHistoryPage   = web.LoadPage("user/loginlog.html")
 	mcpPage            = web.LoadPage("user/mcp.html")
 	apiSwaggerPage     = web.LoadPage("user/api_swagger.html")
+	privacyPage        = web.LoadPage("user/privacy.html")
 )
 
 // AccountPageData is user/account.html's template context.

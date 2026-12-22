@@ -24,6 +24,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/accesslog"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/usage"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backups"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/errorlogs"
@@ -204,7 +205,13 @@ func main() {
 		appinstall.WarmDockerTags(warmCtx, a)
 	}()
 
+	stopUsage := func() {}
+	if a.Config.Get("usage_stats", "off") == "on" {
+		stopUsage = usage.Start()
+	}
+
 	waitForEnd(srv, ln, active, sigs)
+	stopUsage()
 	if accessLog != nil {
 		_ = accessLog.Close()
 	}

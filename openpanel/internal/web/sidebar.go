@@ -138,7 +138,7 @@ func isSecurityPath(path string) bool {
 }
 
 func isAccountPath(path string) bool {
-	return path == "/account" || hasAnyPrefix(path, "/account/language", "/account/notifications", "/account/favorites", "/account/api", "/account/mcp")
+	return path == "/account" || hasAnyPrefix(path, "/account/language", "/account/notifications", "/account/favorites", "/account/privacy", "/account/api", "/account/mcp")
 }
 
 func isAccountSecurityPath(path string) bool {
@@ -348,6 +348,7 @@ var sidebarAreas = []navArea{
 			tabs = g.add(tabs, "locale", "/account/language", "Language", strings.HasPrefix(path, "/account/language"), "")
 			tabs = g.add(tabs, "notifications", "/account/notifications", "Notifications", strings.HasPrefix(path, "/account/notifications"), "")
 			tabs = g.add(tabs, "favorites", "/account/favorites", "Favorites", strings.HasPrefix(path, "/account/favorites"), "")
+			tabs = g.add(tabs, "privacy", "/account/privacy", "Privacy", strings.HasPrefix(path, "/account/privacy"), "")
 			tabs = g.add(tabs, "api", "/account/api", "API", strings.HasPrefix(path, "/account/api"), "")
 			tabs = g.add(tabs, "mcp", "/account/mcp", "AI Assistant (MCP)", strings.HasPrefix(path, "/account/mcp"), "")
 			return tabs
