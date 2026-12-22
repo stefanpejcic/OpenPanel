@@ -7,7 +7,7 @@ import clsx from "clsx";
 import { amber, Box, Btn, Caret, dim, Field, green, Head, ink, line, Meter, mid, pad, Show, Steps, Tag, typeText, useLoop, wait, wideOnly } from "./flow-kit";
 import { I, Ico } from "./ui";
 
-const VERSION = "2.0.38";
+const VERSION = "2.0.39";
 const DOTS = ["#4aa8ff", "#3ecf72", "#f59e2b", "#b38cff"];
 
 type Server = { name: string; ip: string; users: number; load: string; cpus: number; ram: number; disk: number };
