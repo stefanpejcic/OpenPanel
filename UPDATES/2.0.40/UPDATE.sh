@@ -402,3 +402,28 @@ enable_grants() {
     echo "Grants on: users log in again once, OpenPanel then reaches an account's files and commands only while it's logged in"
 }
 enable_grants
+
+# Caddy never closes a domain log it has written to: where a domain was deleted and added back before 2.0.40 it still writes into
+# the deleted file and the domain's access.log stays empty, only a restart lets go of it. Websites are away for a few seconds, so
+# only where a domain that exists has such a log, and never with a config Caddy wouldn't start with
+restart_caddy_deleted_logs() {
+    local dir="${CADDY_DIR:-/etc/openpanel/caddy}" pid d stale=0
+    [ "$(podman inspect -f '{{.State.Status}}' caddy 2>/dev/null)" = "running" ] || return 0
+    pid=$(podman inspect -f '{{.State.Pid}}' caddy 2>/dev/null)
+    [ "${pid:-0}" -gt 0 ] 2>/dev/null || return 0
+    while IFS= read -r d; do
+        [ -f "$dir/domains/$d.conf" ] || [ -f "$dir/suspended_domains/$d.conf" ] && stale=$((stale + 1))
+    done < <(find "/proc/$pid/fd" -type l -printf '%l\n' 2>/dev/null | sed -n 's|^/var/log/caddy/domlogs/\([^/]*\)/access\.log (deleted)$|\1|p' | sort -u)
+    [ "$stale" -gt 0 ] || return 0
+    if ! timeout 120 podman exec caddy caddy validate --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1; then
+        echo "The access logs of $stale domain(s) stay empty until Caddy is restarted, not done now: it doesn't accept its config. Check: podman exec caddy caddy validate --config /etc/caddy/Caddyfile"
+        return 0
+    fi
+    timeout 120 podman restart -t 10 caddy </dev/null >/dev/null 2>&1
+    if [ "$(podman inspect -f '{{.State.Status}}' caddy 2>/dev/null)" = "running" ]; then
+        echo "Restarted Caddy, the access logs of $stale domain(s) are written again"
+    else
+        echo "Caddy did not start again, check: podman logs caddy"
+    fi
+}
+restart_caddy_deleted_logs
