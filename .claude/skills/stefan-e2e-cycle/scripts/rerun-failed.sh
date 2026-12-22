@@ -13,6 +13,10 @@ for k in BACKUP_SSH_HOST BACKUP_SSH_PORT BACKUP_SSH_USER BACKUP_SSH_KEY BACKUP_S
   [ -n "$line" ] || continue
   grep -v "^$k=" openpanel/.env > openpanel/.env.tmp && echo "$line" >> openpanel/.env.tmp && mv openpanel/.env.tmp openpanel/.env
 done
+# the baseline restarts the panel's mysql and redis, the login page times out until they're back
+base=$(sed -n 's/^BASE_URL=//p' openpanel/.env | tr -d '"')
+for _ in $(seq 1 40); do [ "$(curl -sk -m 5 -o /dev/null -w '%{http_code}' "$base/login")" = 200 ] && break; sleep 3; done
+sleep 10
 npx playwright test -c openpanel/playwright.config.ts --project=login > $S/e2e-run/rerun-login.log 2>&1
 # the login run overwrites the failed list, put the full run's back
 cp $S/e2e-run/last-run-full.json ~/openpanel-tests/test-results/.last-run.json
