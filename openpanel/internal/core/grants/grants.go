@@ -19,7 +19,7 @@ import (
 )
 
 var (
-	// Socket is the broker's, the image sets OPENCLI_BROKER
+	// Socket is the broker's, compose sets OPENCLI_BROKER
 	Socket = os.Getenv("OPENCLI_BROKER")
 	// EnforceFile on the host turns the checks on, sessions without a grant then end
 	EnforceFile = "/etc/openpanel/openpanel/grant.enforce"

@@ -48,6 +48,11 @@ const (
 var licenseErrorPage = web.MustLoadPage("system/license_error.html")
 
 func main() {
+	// the image still points podman at root's socket, with the broker that socket isn't mounted
+	if os.Getenv("OPENCLI_BROKER") != "" {
+		_ = os.Unsetenv("CONTAINER_HOST")
+		_ = os.Unsetenv("DOCKER_HOST")
+	}
 	if shouldRunAsInit() {
 		os.Exit(runAsInit())
 	}

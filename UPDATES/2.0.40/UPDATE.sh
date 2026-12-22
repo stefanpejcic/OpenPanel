@@ -180,11 +180,38 @@ fi
 # and it gets no caps at all once the file agents answer, else just chown/dac_override/fowner/fsetid, the bounding set means nothing it runs can gain more
 # no no-new-privileges, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
+# the new container is made while the old one still serves, only the stop and start are downtime; false when the old one is back
+recreate_panel() {
+    local i
+    podman rm -f openpanel_old >/dev/null 2>&1
+    podman rename openpanel openpanel_old >/dev/null 2>&1 || return 1
+    if (cd /root && timeout 300 podman-compose up --no-start --no-deps openpanel </dev/null >/dev/null 2>&1) && podman container exists openpanel; then
+        podman stop -t 10 openpanel_old </dev/null >/dev/null 2>&1
+        if podman start openpanel </dev/null >/dev/null 2>&1; then
+            for i in $(seq 1 90); do
+                # written once it answers
+                if podman exec openpanel sh -c 'grep -q ^ready /run/openpanel.handover.*' </dev/null >/dev/null 2>&1; then
+                    podman rm -f openpanel_old >/dev/null 2>&1
+                    return 0
+                fi
+                sleep 1
+            done
+        fi
+    fi
+    podman rm -f -t 5 openpanel >/dev/null 2>&1
+    podman rename openpanel_old openpanel >/dev/null 2>&1
+    podman start openpanel </dev/null >/dev/null 2>&1
+    return 1
+}
+# only a panel from 2.0.40 on asks the broker for grants, its version is what the container starts from
+panel_version=$(sed -n 's/^VERSION="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /root/.env 2>/dev/null | head -1)
+grants_ok=""
+[ "$(printf '%s\n' 2.0.40 "$panel_version" | sort -V | head -1)" = 2.0.40 ] && grants_ok=1
 compose_backup="${COMPOSE_BACKUP:-/root/.docker-compose.yml.2.0.40.bak}"
 if [ -f "$COMPOSE" ] && compose_copy=$(mktemp) && cp -p "$COMPOSE" "$compose_copy"; then
-    hardened=$(python3 - "$COMPOSE" "$broker_ok" "$fsagent_ok" <<'PY' 2>/dev/null || echo "skip it could not be read"
+    hardened=$(python3 - "$COMPOSE" "$broker_ok" "$fsagent_ok" "$grants_ok" <<'PY' 2>/dev/null || echo "skip it could not be read"
 import re, sys, yaml
-path, broker_ok, fsagent_ok = sys.argv[1], sys.argv[2] == "1", sys.argv[3] == "1"
+path, broker_ok, fsagent_ok, grants_ok = sys.argv[1], sys.argv[2] == "1", sys.argv[3] == "1", sys.argv[4] == "1"
 text = open(path, newline="").read()
 def done(msg):
     print(msg); sys.exit()
@@ -232,12 +259,22 @@ if fsagent_ok and svc.get("cap_add") and set(svc["cap_add"]) <= file_caps:
         stop += 1
     del out[at:stop]
     changed = True
-if fsagent_ok and "OPENPANEL_FSAGENT" not in text:
-    env_at = next((i for i, l in enumerate(out) if l.startswith(key_pad + "environment:")), None)
-    if env_at is not None:
-        item = key_pad + ("  - OPENPANEL_FSAGENT=/run/openpanel/fs" if isinstance(svc.get("environment"), list) else "  OPENPANEL_FSAGENT: /run/openpanel/fs")
-        out.insert(env_at + 1, item)
-        changed = True
+# in here and not in the image, so opencli update can swap just the binary in the container of the previous version
+env = svc.get("environment") or []
+have = set(env) if isinstance(env, dict) else {str(e).split("=")[0] for e in env}
+want = ([("HOME", "/tmp"), ("OPENCLI_BROKER", "/run/openpanel/broker/broker.sock")] if broker_ok else []) \
+    + ([("OPENPANEL_GRANTS", "1")] if broker_ok and grants_ok else []) \
+    + ([("OPENPANEL_FSAGENT", "/run/openpanel/fs")] if fsagent_ok else [])
+want = [(k, v) for k, v in want if k not in have]
+if want and env:
+    env_at = next((i for i, l in enumerate(out) if re.match(key_pad + r"environment:\s*(#.*)?$", l)), None)
+    if env_at is None:
+        # without them the panel can't reach the broker, so the root podman socket stays too
+        done("skip its environment could not be read")
+    first = next(l for l in out[env_at + 1:] if l.strip() and not l.lstrip().startswith("#"))
+    pad = re.match(r" *", first).group()
+    out[env_at + 1:env_at + 1] = [pad + ('%s: "%s"' if isinstance(env, dict) else "- %s=%s") % kv for kv in want]
+    changed = True
 # root on the host runs or trusts what is in these, the panel only reads them
 overlays = [("openpanel/hooks", "opencli hooks"), ("openpanel/custom_code", "startup script, custom css/js"), ("systemd", "boot scripts"),
             ("openadmin", "openadmin settings and logins"), ("modules", "openadmin plugins"), ("docker", "compose templates, selinux module"),
@@ -262,11 +299,15 @@ extra = []
 if broker_ok and "user" not in svc:
     extra += [key_pad + "# the panel runs as the openpanel user from /root/.env, root only while that isn't set",
               key_pad + 'user: "${OPENPANEL_UID:-0}:${OPENPANEL_GID:-0}"']
-    if "environment" not in svc:
-        extra += [key_pad + "environment:", key_pad + "  - HOME=/tmp"] + ([key_pad + "  - OPENPANEL_FSAGENT=/run/openpanel/fs"] if fsagent_ok else [])
+if want and not env:
+    out = [l for l in out if not re.match(key_pad + r"environment:", l)]
+    extra += [key_pad + "environment:"] + [key_pad + "  - %s=%s" % kv for kv in want]
 if fsagent_ok and "group_add" not in svc:
     # the redis image's group owns its socket, dac_override used to get the panel in
     extra += [key_pad + "group_add:", key_pad + '  - "1000"']
+if broker_ok and "tmpfs" not in svc:
+    # without it later updates and settings changes would restart the container instead of switching without downtime
+    extra += [key_pad + "# the panel writes the state of a version switch in here", key_pad + "tmpfs:", key_pad + "  - /run:mode=1777,size=16m"]
 if "cap_drop" not in svc and "cap_add" not in svc:
     extra += [key_pad + "cap_drop:", key_pad + "  - ALL"]
     if not fsagent_ok:
@@ -288,6 +329,9 @@ try:
     s = yaml.safe_load(new)["services"]["openpanel"]
     assert "ALL" in s.get("cap_drop", ["ALL"]) and s.get("volumes")
     assert not fsagent_ok or not s.get("cap_add")
+    e = s.get("environment") or {}
+    e = e if isinstance(e, dict) else dict(str(x).partition("=")[::2] for x in e)
+    assert all(str(e.get(k)) == v for k, v in want)
 except Exception:
     done("skip the result was not valid")
 # written back in place, the inode stays the same
@@ -301,13 +345,13 @@ PY
             mv -f "$compose_copy" "$compose_backup"
             echo "OpenPanel container: fewer mounts and capabilities in $COMPOSE, previous copy in $compose_backup"
             if podman container exists openpanel 2>/dev/null; then
-                if (cd /root && timeout 300 podman-compose up -d --no-deps --force-recreate openpanel >/dev/null 2>&1) \
-                    && [ "$(podman inspect -f '{{.State.Running}}' openpanel 2>/dev/null)" = "true" ]; then
+                if recreate_panel; then
                     echo "Recreated the openpanel container with the new settings"
                 else
                     echo "The openpanel container did not start with the new settings, going back to the previous $COMPOSE"
                     cat "$compose_backup" > "$COMPOSE"
-                    (cd /root && timeout 300 podman-compose up -d --no-deps --force-recreate openpanel >/dev/null 2>&1)
+                    [ "$(podman inspect -f '{{.State.Running}}' openpanel 2>/dev/null)" = "true" ] \
+                        || (cd /root && timeout 300 podman-compose up -d --no-deps --force-recreate openpanel </dev/null >/dev/null 2>&1)
                 fi
             fi
             ;;
@@ -373,7 +417,7 @@ backup_mail_dirs() {
 backup_mail_dirs
 
 # grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
-# running OpenPanel container carries grants (OPENPANEL_GRANTS in its image) and the broker made its key
+# running OpenPanel container carries grants (OPENPANEL_GRANTS in its environment) and the broker made its key
 enable_grants() {
     [ -e /etc/openpanel/openpanel/grant.enforce ] && return 0
     local i
@@ -389,13 +433,11 @@ enable_grants() {
     if podman container exists openpanel 2>/dev/null; then
         envs=$(podman inspect openpanel --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null)
     else
-        # not started yet (no accounts): the image it will start from
-        local v
-        v=$(sed -n 's/^VERSION="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /root/.env 2>/dev/null | head -1)
-        envs=$(podman image inspect "docker.io/openpanel/openpanel:$v" --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null)
+        # not started yet (no accounts): what it will start with
+        envs=$(sed -nE 's/^[[:space:]]*(- )?OPENPANEL_GRANTS(=|: )"?1"?[[:space:]]*$/OPENPANEL_GRANTS=1/p' "$COMPOSE" 2>/dev/null)
     fi
     if ! printf '%s\n' "$envs" | grep -qx 'OPENPANEL_GRANTS=1'; then
-        echo "Grants not turned on: the OpenPanel image doesn't carry them yet, run this update again once OpenPanel runs the new version"
+        echo "Grants not turned on: the OpenPanel container doesn't ask for them yet, run this update again once OpenPanel runs the new version"
         return 0
     fi
     touch /etc/openpanel/openpanel/grant.enforce && chmod 644 /etc/openpanel/openpanel/grant.enforce

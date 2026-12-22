@@ -40,10 +40,9 @@ RUN ln -sf /usr/local/opencli/opencli /usr/local/bin/opencli
 # Platform-specific binaries
 COPY encoded-${TARGETARCH}/ /
 
-# no root podman socket, opencli forwards to the broker on the host and accounts' podman goes to their own sockets
-ENV OPENCLI_BROKER=/run/openpanel/broker/broker.sock
-# logins get the broker's grant, the host turns the grant checks on only for a panel that says so
-ENV OPENPANEL_GRANTS=1
+# Podman socket
+ENV CONTAINER_HOST=unix:///run/podman/podman.sock
+ENV DOCKER_HOST=unix:///run/podman/podman.sock
 
 # Port
 EXPOSE 2083
