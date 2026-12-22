@@ -292,4 +292,10 @@ echo "E2E_CPUS=$(nproc)"
 # the account the serial specs log in to, with PANEL_PASSWORD
 id "$SERIAL_NAME" >/dev/null 2>&1 && echo "SERIAL_USERNAME=$SERIAL_NAME"
 
+# logins go through the broker, which reads the panel database: the page answers before that database is back up
+for _ in $(seq 1 60); do
+    mariadb --defaults-extra-file=/etc/my.cnf -D panel -N -B -e 'SELECT 1' >/dev/null 2>&1 && break
+    sleep 2
+done
+
 echo "baseline ready"

@@ -92,6 +92,9 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	if !ok {
 		return StartStopResult{Success: false, Message: fmt.Sprintf("Invalid action: %s", action)}
 	}
+	if action == "activate" && flag != "pull" && alreadyRunning(ctx, userContext, containerName) {
+		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' is already running.", containerName)}
+	}
 	// the image is pulled before the lock, an explicit pull too
 
 	if flag == "detached" {

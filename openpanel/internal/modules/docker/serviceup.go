@@ -27,6 +27,9 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 	if !ok {
 		return nil, errors.New("invalid service name")
 	}
+	if !recreate && !pull && alreadyRunning(ctx, userContext, service) {
+		return nil, nil
+	}
 	if recreate {
 		argv = insertAfter(argv, "up", "--force-recreate")
 	}
@@ -102,4 +105,11 @@ func pullMissing(ctx context.Context, userContext, service string, force bool) {
 	if out, err := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "pull", "-q", image)).CombinedOutput(); err != nil {
 		log.Printf("DOCKER - pull of %s for %s/%s failed: %v %s", image, userContext, service, err, lastLines(string(out), 2))
 	}
+}
+
+// alreadyRunning is true for a container that is up. A start leaves it alone: podman-compose 1.4.1 recreates a
+// running service on `up` whenever anything in the compose file changed, so "make sure the database runs" restarted
+// MariaDB in the middle of another site's backup dump (exit 137). Recreating is RestartContainer's job.
+var alreadyRunning = func(ctx context.Context, userContext, service string) bool {
+	return GetContainerStatus(ctx, userContext, service).State == "running"
 }

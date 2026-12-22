@@ -16,6 +16,9 @@ func ComposeContainer(ctx context.Context, userContext, name, action string) boo
 	case "stop":
 		return StartOrStopContainer(ctx, userContext, name, "deactivate", "").Success
 	case "start", "restart":
+		if action == "start" && alreadyRunning(ctx, userContext, name) {
+			return true
+		}
 		var sub []string
 		switch action {
 		case "start":
