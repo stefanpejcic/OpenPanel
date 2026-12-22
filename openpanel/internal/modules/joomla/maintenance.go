@@ -1,6 +1,7 @@
 package joomla
 
 import (
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"net/http"
 	"strings"
 
@@ -28,10 +29,18 @@ func handleJoomlaMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	// the site's php container may be in the middle of a restart (an ini or version change), wait for it
+	docker.StartComposeServiceIfNotRunning(ctx, userContext, phpContainer)
+
 	if r.Method == http.MethodGet {
 		argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c",
 			`sed -n "s/.*\$offline[[:space:]]*=[[:space:]]*\(true\|false\).*/\1/p" "$1/configuration.php" | head -1`, "sh", docroot)
-		out, _ := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
+		out, err := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
+		if err != nil {
+			// a failed read is not "disabled"
+			web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": web.Tr(a, r, "Could not read configuration.php, try again in a moment."), "details": strings.TrimSpace(string(out))})
+			return
+		}
 		status := "disabled"
 		if strings.TrimSpace(string(out)) == "true" {
 			status = "enabled"
