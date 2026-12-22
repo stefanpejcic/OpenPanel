@@ -94,6 +94,15 @@ func randomURLToken(nBytes int) string {
 
 // email list cache
 
+// listLocks keeps one refresh of an account's email or alias list at a time: of two at once the older one could finish last and
+// put the old list back, and a page read during a refresh could cache it for an hour
+var listLocks sync.Map
+
+func listLock(key string) *sync.RWMutex {
+	mu, _ := listLocks.LoadOrStore(key, &sync.RWMutex{})
+	return mu.(*sync.RWMutex)
+}
+
 func emailsCacheKey(username string) string { return "email_list:" + username }
 
 func cachedEmailsFile(username string) string {
@@ -129,6 +138,9 @@ func readEmailsFile(username string, userDomains map[string]bool) []string {
 
 // GetEmailList mirrors get_email_list(), cached 1h.
 func GetEmailList(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) []string {
+	mu := listLock("email:" + username)
+	mu.RLock()
+	defer mu.RUnlock()
 	result, _ := cache.Memoize(ctx, a.Cache, emailsCacheKey(username), time.Hour, func() ([]string, error) {
 		path := cachedEmailsFile(username)
 		info, statErr := tenantfs.Stat(path)
@@ -156,6 +168,11 @@ func GetEmailCount(ctx context.Context, a *appctx.App, userID int, username stri
 
 // InvalidateEmailCache mirrors invalidate_email_cache().
 func InvalidateEmailCache(ctx context.Context, a *appctx.App, userID int, username string) {
+	// the browser may leave the page meanwhile, a canceled refresh would leave the old list cached
+	ctx = context.WithoutCancel(ctx)
+	mu := listLock("email:" + username)
+	mu.Lock()
+	defer mu.Unlock()
 	domains, _ := a.AllDomainsForUser(ctx, userID)
 	ImportUserEmails(ctx, username, domainSet(domains))
 	// drop the cache only after the file is rewritten, otherwise a request in between caches the old list for an hour

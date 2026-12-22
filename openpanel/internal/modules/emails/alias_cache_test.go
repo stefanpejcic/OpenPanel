@@ -12,39 +12,78 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 )
 
-// a list read while the new one is still being fetched must not keep a deleted alias in the cache
-func TestAliasListReadDuringInvalidate(t *testing.T) {
+// aliasRefresh sets up a user with one alias in its list and an opencli that runs script, $D is a dir for its marker files
+func aliasRefresh(t *testing.T, script string) (*appctx.App, string) {
+	t.Helper()
 	v9Once.Do(func() { sql.Register("v9fake", v9Driver{}) })
 	db, _ := sql.Open("v9fake", "x")
-	a := &appctx.App{Cache: cache.New(v9StartRedis(t)), DB: db}
-	ctx := context.Background()
 	old := aliasesUsersDir
 	aliasesUsersDir = t.TempDir() + "/"
 	t.Cleanup(func() { aliasesUsersDir = old })
 	os.MkdirAll(aliasesUsersDir+"u", 0o755)
 	os.WriteFile(aliasesCacheFile("u"), []byte("* gone@mine.test a@example.org\n"), 0o644)
-
-	// opencli says it's running, then waits for the reader before it answers with an empty list
-	bin, sync := t.TempDir(), t.TempDir()
-	script := "#!/bin/sh\ntouch " + sync + "/started\ni=0; while [ ! -e " + sync + "/read ] && [ $i -lt 100 ]; do sleep 0.05; i=$((i+1)); done\n"
-	os.WriteFile(filepath.Join(bin, "opencli"), []byte(script), 0o755)
+	bin, dir := t.TempDir(), t.TempDir()
+	os.WriteFile(filepath.Join(bin, "opencli"), []byte("#!/bin/sh\nD="+dir+"\n"+script), 0o755)
 	t.Setenv("PATH", bin+":"+os.Getenv("PATH"))
+	return &appctx.App{Cache: cache.New(v9StartRedis(t)), DB: db}, dir
+}
 
-	mine := map[string]bool{"mine.test": true}
+func waitFor(t *testing.T, path string) {
+	t.Helper()
+	for range 200 {
+		if _, err := os.Stat(path); err == nil {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("%s didn't show up", path)
+}
+
+// a list read while the new one is still being fetched must not keep a deleted alias in the cache
+func TestAliasListReadDuringRefresh(t *testing.T) {
+	a, dir := aliasRefresh(t, "touch $D/started; sleep 0.3\n")
+	ctx, mine := context.Background(), map[string]bool{"mine.test": true}
 	done := make(chan struct{})
 	go func() { InvalidateAliasCache(ctx, a, 1, "u"); close(done) }()
-	for i := 0; i < 100; i++ {
-		if _, err := os.Stat(sync + "/started"); err == nil {
-			break
-		}
-		time.Sleep(20 * time.Millisecond)
-	}
-	if got := GetAliasList(ctx, a, 1, "u", mine); len(got) != 1 {
-		t.Fatalf("the read in between should still see the old list, got %v", got)
-	}
-	os.WriteFile(sync+"/read", nil, 0o644)
+	waitFor(t, dir+"/started")
+	GetAliasList(ctx, a, 1, "u", mine)
 	<-done
 	if got := GetAliasList(ctx, a, 1, "u", mine); len(got) != 0 {
 		t.Errorf("deleted alias is still listed: %v", got)
+	}
+}
+
+// two refreshes at once: the first one read the list before the delete and is slower, it must not put the alias back
+func TestAliasListTwoRefreshes(t *testing.T) {
+	a, dir := aliasRefresh(t, `if mkdir $D/first 2>/dev/null; then
+  i=0; while [ ! -e $D/second ] && [ $i -lt 10 ]; do sleep 0.05; i=$((i+1)); done
+  sleep 0.2; echo "* gone@mine.test a@example.org"
+else
+  touch $D/second
+fi
+`)
+	ctx, mine := context.Background(), map[string]bool{"mine.test": true}
+	done := make(chan struct{})
+	go func() { InvalidateAliasCache(ctx, a, 1, "u"); close(done) }()
+	waitFor(t, dir+"/first")
+	InvalidateAliasCache(ctx, a, 1, "u")
+	<-done
+	if got := GetAliasList(ctx, a, 1, "u", mine); len(got) != 0 {
+		t.Errorf("the older refresh put the alias back: %v", got)
+	}
+}
+
+// the browser leaving the page must not leave the old list cached
+func TestAliasListRefreshCanceled(t *testing.T) {
+	a, _ := aliasRefresh(t, "exit 0\n")
+	mine := map[string]bool{"mine.test": true}
+	if got := GetAliasList(context.Background(), a, 1, "u", mine); len(got) != 1 {
+		t.Fatalf("got %v", got)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	InvalidateAliasCache(ctx, a, 1, "u")
+	if got := GetAliasList(context.Background(), a, 1, "u", mine); len(got) != 0 {
+		t.Errorf("canceled refresh kept the old list: %v", got)
 	}
 }

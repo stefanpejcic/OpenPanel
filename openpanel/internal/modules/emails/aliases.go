@@ -64,6 +64,9 @@ func readAliasesFile(username string, userDomains map[string]bool) []AliasEntry 
 
 // GetAliasList returns the user's alias list, cached 1h; the cache is (re)populated from `opencli` on first access
 func GetAliasList(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) []AliasEntry {
+	mu := listLock("alias:" + username)
+	mu.RLock()
+	defer mu.RUnlock()
 	result, _ := cache.Memoize(ctx, a.Cache, "alias_list:"+username, time.Hour, func() ([]AliasEntry, error) {
 		if _, err := tenantfs.Stat(aliasesCacheFile(username)); err != nil {
 			domains, _ := a.AllDomainsForUser(ctx, userID)
@@ -80,9 +83,12 @@ func GetAliasList(ctx context.Context, a *appctx.App, userID int, username strin
 
 // InvalidateAliasCache re-imports the alias list from `opencli` and drops the cached one.
 func InvalidateAliasCache(ctx context.Context, a *appctx.App, userID int, username string) {
+	ctx = context.WithoutCancel(ctx)
+	mu := listLock("alias:" + username)
+	mu.Lock()
+	defer mu.Unlock()
 	domains, _ := a.AllDomainsForUser(ctx, userID)
 	ImportUserAliases(username, domainSet(domains))
-	// dropped only after the file is rewritten, otherwise a request in between caches the old list for an hour
 	_ = a.Cache.Delete(ctx, "alias_list:"+username)
 }
 
