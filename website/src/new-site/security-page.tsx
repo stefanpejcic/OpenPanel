@@ -721,6 +721,67 @@ const IsolationArt = () => {
     );
 };
 
+// the panel's container and the only two ways out of it: the broker, which runs a fixed list of commands, and the file agent of
+// the account that is logged in. Root, the root podman socket and password hashes are out of its reach.
+const RootlessArt = () => (
+    <ArtFrame label="The OpenPanel container runs as an ordinary user with no Linux capabilities. It reaches the server only through a broker that runs allowed commands and a file agent of the logged in account, never through a root shell, the root Podman socket or password hashes" h={330}>
+        <rect x="16" y="52" width="176" height="226" rx="10" fill={C.box} stroke={C.line} />
+        <Txt x={32} y={78} c={C.strong} size={12.5} w={600}>
+            OpenPanel
+        </Txt>
+        <Txt x={32} y={96} c={C.dim} size={10}>
+            container
+        </Txt>
+        {[
+            ["user", "openpanel"],
+            ["capabilities", "none"],
+            ["root socket", "none"],
+            ["Docker binary", "none"],
+        ].map(([k, v], i) => (
+            <g key={k}>
+                <path d={`M32 ${116 + i * 38}H176`} stroke={C.soft} />
+                <Txt x={32} y={139 + i * 38} c={C.dim} size={10.5}>
+                    {k}
+                </Txt>
+                <Txt x={176} y={139 + i * 38} c={C.ok} size={10.5} anchor="end" w={600}>
+                    {v}
+                </Txt>
+            </g>
+        ))}
+        {/* allowed: a signed login opens the broker and one account's agent */}
+        {[
+            [52, "Broker", "runs only the commands on its list"],
+            [128, "File agent of john", "works with john's rights, in john's files"],
+        ].map(([y, name, d]) => (
+            <g key={name as string}>
+                <path d={`M192 ${(y as number) + 29}H304`} stroke={C.ok} strokeOpacity="0.7" strokeWidth="2" strokeDasharray="4 6" fill="none" />
+                <Txt x={248} y={(y as number) + 20} c={C.dim} size={9.5} anchor="middle">
+                    signed login
+                </Txt>
+                <rect x="304" y={y as number} width="280" height="58" rx="8" fill={C.box} stroke={C.line} />
+                <Txt x={320} y={(y as number) + 24} c={C.strong} size={12}>
+                    {name}
+                </Txt>
+                <Txt x={320} y={(y as number) + 43} c={C.dim} size={10}>
+                    {d}
+                </Txt>
+            </g>
+        ))}
+        {/* not reachable */}
+        <path d="M192 241H262" stroke={C.bad} strokeOpacity="0.7" strokeWidth="2" strokeDasharray="4 6" />
+        <Cross x={272} y={241} />
+        <rect x="304" y="204" width="280" height="74" rx="8" fill="none" stroke={C.bad} strokeOpacity="0.45" strokeDasharray="3 5" />
+        {["Root shell and root Podman", "Password hashes and 2FA keys", "Accounts that aren't logged in"].map((l, i) => (
+            <Txt key={l} x={320} y={225 + i * 20} c={C.text} size={10.5}>
+                {l}
+            </Txt>
+        ))}
+        <Txt x={300} y={310} c={C.dim} size={10} anchor="middle">
+            EVEN A HACKED PANEL STOPS AT THE RED LINE
+        </Txt>
+    </ArtFrame>
+);
+
 // a user's files with the scan line over them; the webshell goes to quarantine
 const MalwareArt = () => {
     const files: [number, string, boolean?][] = [
@@ -1234,8 +1295,8 @@ const LAYERS: Layer[] = [
         id: "isolation",
         ...layerMeta("isolation"),
         title: "Hacked accounts stay contained",
-        text: "Each user's web server, PHP, database and cache run in their own rootless containers, with their own limits for CPU, memory, disk, inodes, processes and port speed. A hacked or overloaded site can't see other users' files and can't use up their share of the server. The OpenPanel interface itself runs without root: it reaches each account only through that account's own file agent, so even a bug in the panel gets an attacker no further than the account.",
-        points: ["Own web server, PHP versions and database per user", "Limits per hosting plan and per service", "OpenPanel runs without root, with no access to other accounts"],
+        text: "Each user's web server, PHP, database and cache run in their own rootless containers, with their own limits for CPU, memory, disk, inodes, processes and port speed. A hacked or overloaded site can't see other users' files and can't use up their share of the server. The OpenPanel interface itself runs without root: it reaches an account only through that account's own file agent, and only while the account is logged in.",
+        points: ["Own web server, PHP versions and database per user", "Limits per hosting plan and per service", "OpenPanel runs without root, one file agent per account"],
         docs: { label: "How isolation works", to: "/features/containers/" },
         more: { label: "Hosting plans docs", to: "/docs/admin/plans/hosting_plans/" },
         note: <CloudLinuxNote className="!text-[12.5px]" />,
@@ -1547,6 +1608,46 @@ const LayerCount = () => {
         </span>
     );
 };
+
+// since 2.0.40, the details are in its changelog and in openpanel/THREAT-MODEL.md
+const ROOTLESS_POINTS = [
+    "An ordinary system user with no Linux capabilities, not root",
+    "A fixed list of commands, checked on the server and not in the panel",
+    "Files opened with the account's own rights, one agent per account",
+    "Its own database user that can't read passwords or change logins",
+];
+
+const RootlessPanel = () => (
+    <section id="rootless" className="py-24 landing-lg:py-32 scroll-mt-[69px] border-0 border-t border-solid border-[color:var(--np-111)]">
+        <Container>
+            <div className="grid gap-12 landing-lg:grid-cols-2 items-center">
+                <div>
+                    <SectionTitle className="!text-[34px] landing-sm:!text-[44px]">Rootless by design</SectionTitle>
+                    <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        The ten layers protect your customers' websites. Under them is a panel that has no root itself. Many hosting panels run as root, so one bug in the panel can hand over the whole server. OpenPanel, the interface your customers log in to, has no root to give: not in its container, not through Podman and not through its database.
+                    </p>
+                    <p className="mt-4 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
+                        When it needs something from the server, it asks a small service that runs only the commands on its list, and only for the account that is logged in. Customers' websites run in rootless containers of their own, away from the panel and from each other.
+                    </p>
+                    <ul className="mt-8 mb-0 p-0 list-none flex flex-col gap-3">
+                        {ROOTLESS_POINTS.map((p) => (
+                            <li key={p} className="flex items-start gap-2.5 text-[14.5px] leading-[22px] text-[color:var(--np-ededed)]">
+                                <Ico d={I.check} size={14} className="mt-1 shrink-0 text-[color:var(--np-3ecf72)]" />
+                                {p}
+                            </li>
+                        ))}
+                    </ul>
+                    <Link to="/docs/changelog/2.0.40/" className="mt-8 inline-flex items-center gap-1 text-[14.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                        How it works, in the 2.0.40 changelog <Ico d={I.right} size={14} />
+                    </Link>
+                </div>
+                <div className="min-w-0">
+                    <RootlessArt />
+                </div>
+            </div>
+        </Container>
+    </section>
+);
 
 // "Your server runs code you didn't write": the scroll illustration from a site's files out to the internet
 // OpenAdmin's Security center: the layers above, each with its status on one screen
@@ -1869,6 +1970,7 @@ const TABLE: [string, boolean, boolean][] = [
     ["Security backports for EOL PHP 5.6 – 8.1", true, true],
     ["Snuffleupagus for PHP 8.0 and up, per PHP version", true, true],
     ["Container isolation and resource limits per account", true, true],
+    ["OpenPanel runs without root", true, true],
     ["Sentinel firewall (CSF)", true, true],
     ["SSL certificates for every domain, renewed automatically", true, true],
     ["HSTS per domain", true, true],
@@ -1898,6 +2000,10 @@ const Mark = ({ on }: { on: boolean }) =>
     on ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <span className="text-[color:var(--np-4a4a4a)]">–</span>;
 
 const FAQ = [
+    {
+        question: "Can someone get root on the server through OpenPanel?",
+        answer: "OpenPanel itself has no root access. Since version 2.0.40 its container runs as an ordinary user with no Linux capabilities and without the root Podman socket, and everything it needs from the server goes through a service that accepts only the commands on its list. No software can promise it has no bugs, so the design limits what one could be used for: a hacked OpenPanel could act only for accounts that are logged in at that moment, not as root and not for everyone else. OpenAdmin, the panel for server administrators, does manage the server as root, so limit who can open it or turn it off when you don't need it.",
+    },
     {
         question: "How do I know everything is set up correctly?",
         answer: "Open Security > Security center in OpenAdmin. It checks every protection on this page, plus updates, SSH, admin access and user accounts, and lists what needs attention with a link to the setting that fixes it. It's in both editions.",
@@ -1966,7 +2072,7 @@ export default function SecurityPage() {
     return (
         <PageShell
             title="Security | OpenPanel"
-            description="Ten layers of security built into OpenPanel: firewall and CrowdSec, SSL and HSTS, Cloudflare-only access, bot control and rate limits, WAF, account isolation, real-time malware scanning, WordPress hardening, mail protection, 2FA, passkeys and an activity log."
+            description="Rootless by design, with ten layers of security built into OpenPanel: firewall and CrowdSec, SSL and HSTS, Cloudflare-only access, bot control and rate limits, WAF, account isolation, real-time malware scanning, WordPress hardening, mail protection, 2FA, passkeys and an activity log."
             activePage="security"
             closer="Still worried about security?"
         >
@@ -1981,7 +2087,7 @@ export default function SecurityPage() {
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
                 text={
                     <>
-                        Firewall, WAF, container isolation, real-time malware scanning, WordPress checks and security fixes for end-of-life PHP come with OpenPanel.
+                        A panel that runs without root, firewall, WAF, container isolation, real-time malware scanning, WordPress checks and security fixes for end-of-life PHP come with OpenPanel.
                         <br className="hidden landing-md:block" /> Nothing to buy separately, nothing to bolt on.
                     </>
                 }
@@ -1995,6 +2101,8 @@ export default function SecurityPage() {
             </InnerHero>
 
             <LayerStack />
+
+            <RootlessPanel />
 
             <SecurityCenter />
 
