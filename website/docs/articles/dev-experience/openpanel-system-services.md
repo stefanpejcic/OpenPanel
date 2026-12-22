@@ -146,6 +146,8 @@ The container runs as the `openpanel` system user (its uid and gid are `OPENPANE
 - `openpanel-fsagent@<user>` is one file agent per account. It runs as the account inside its rootless user namespace, and OpenPanel reaches the account's files, Podman socket and database sockets through it. It starts on demand through its socket and quits after 10 idle minutes.
 - `openpanel-fsagent-system` serves the folders outside homes that OpenPanel writes (Caddy domains, account settings, FTP users, DNS zones, mailboxes, Caddy logs). It runs as root but serves only those folders and runs no commands.
 
+The broker checks every login and signs a grant for that one account. The broker and the file agents act for an account only with its grant, so one account can't reach another through OpenPanel. This is on when `/etc/openpanel/openpanel/grant.enforce` exists, the installer and the update to 2.0.40 create it. Users log in again once after that update.
+
 If a page in OpenPanel fails with a permission or connection error, check them:
 
 ```bash
