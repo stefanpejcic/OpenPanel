@@ -29,6 +29,16 @@ Goal: the OpenPanel container runs without root and without the root podman sock
 - On stefan: opencli 2.0.38-903 (backup /root/opencli.bak-p3build), compose backup /root/docker-compose.yml.pre-p3, panel 995:983 caps [] up. Full suite started 2026-12-21 ~18:20, log scratchpad e2e-run/run.log.
 - LEFT: triage the suite, fix, commit phase 3 + changelog + THREAT-MODEL (already written), push root-hardening only. Fresh install: check setup_broker runs after the secrets exist (chgrp loop).
 
+## State 2026-12-22 midday (read this first)
+- 2.0.39 is released (image, OpenAdmin, changelog). lazar updated 2.0.38 -> 2.0.39 without errors, downtime not measured.
+- User decision: everything stays on root-hardening, nothing goes into main/go until they say so. Trial merge: no conflicts.
+  When merging: fresh 2.0.39 installs take the configuration from main and the installer too, the hardened compose needs the
+  2.0.40 panel, so configuration + PODMAN_INSTALL.sh go to main only together with the 2.0.40 image and opencli release.
+- Domain logs: waiting for the reload (db152e94) did not fix it, Caddy never closes a log it has written to. opencli 8ee43d50
+  empties the log in place while Caddy has it open, proven on lazar; goes on stefan (build 928) after round 927.
+- radovan reinstalled with Debian 13, fresh install of the branch as 2.0.40 from local files (/root/op-build), then prepare.sh
+  without its Cloudflare step: that one moves *.tests.openpanel.org to the server it runs on and would break a round on stefan.
+
 ## State 2026-12-22 morning (handover, pushed: OpenPanel b8df776fa, opencli 5e9a34eb, configuration 1493dfe)
 
 stefan runs panel 926 + opencli 2.0.38-925, grant.enforce on, lock manual#claude-hardening still ours.
