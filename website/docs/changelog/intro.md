@@ -1,17 +1,19 @@
 # Changelog
 
 ### Upcoming version
-| Version| Release date |
+
+| Version| Release date | 
 |---|---|
-| __[2.0.40](/docs/changelog/2.0.40)__| January 14, 2027 |
+|__[2.0.39](/docs/changelog/2.0.39)__| December 28, 2026 |
+|__[2.0.40](/docs/changelog/2.0.40)__| January 14, 2027 |
+|__[1.7.67](/docs/changelog/1.7.67)__|  |
+
 ### Latest
 
 | Version| Release date | 
 |---|---|
 |__[2.0.38](/docs/changelog/2.0.38)__| December 18, 2026 |
 
-| Version| Release date |
-|---|---|
 ### Previous versions
 
 | Version| Release date | 
