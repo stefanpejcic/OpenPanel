@@ -113,6 +113,14 @@ func envCopy(userContext string) (string, error) {
 	if err := os.MkdirAll(fsagent.ProxyDir, 0o700); err != nil {
 		return "", err
 	}
+	// backup.env is root's 600 file, the system agent reads it; the backup service's env_file is
+	// ${BACKUP_ENV_FILE:-./backup.env}, so podman-compose here takes the copy and root's compose the file itself
+	if p, ok := backupEnvCopy(userContext); ok {
+		if len(data) > 0 && data[len(data)-1] != '\n' {
+			data = append(data, '\n')
+		}
+		data = append(data, []byte("BACKUP_ENV_FILE="+p+"\n")...)
+	}
 	tmp, err := os.CreateTemp(fsagent.ProxyDir, userContext+".env-*")
 	if err != nil {
 		return "", err
@@ -130,6 +138,36 @@ func envCopy(userContext string) (string, error) {
 		return "", werr
 	}
 	return dst, nil
+}
+
+// backupEnvCopy writes the account's backup.env to the panel's own dir, 600, false when there's none to copy
+func backupEnvCopy(userContext string) (string, bool) {
+	src := "/home/" + userContext + "/backup.env"
+	c, _ := fsagent.ForSystemPath(src)
+	if c == nil {
+		return "", false
+	}
+	data, err := c.ReadFile(src)
+	if err != nil {
+		return "", false
+	}
+	tmp, err := os.CreateTemp(fsagent.ProxyDir, userContext+".backup.env-*")
+	if err != nil {
+		return "", false
+	}
+	_, werr := tmp.Write(data)
+	if cerr := tmp.Close(); werr == nil {
+		werr = cerr
+	}
+	dst := filepath.Join(fsagent.ProxyDir, userContext+".backup.env")
+	if werr == nil {
+		werr = os.Rename(tmp.Name(), dst)
+	}
+	if werr != nil {
+		os.Remove(tmp.Name())
+		return "", false
+	}
+	return dst, true
 }
 
 // Command builds an *exec.Cmd for argv (from PodmanArgv/PodmanComposeArgv) with userContext's environment already applied

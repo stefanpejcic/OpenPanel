@@ -318,6 +318,20 @@ fi
 
 # grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
 # running OpenPanel container carries grants (OPENPANEL_GRANTS in its image) and the broker made its key
+# the backup service reads ${BACKUP_ENV_FILE:-./backup.env}: podman-compose in the OpenPanel container runs as the openpanel
+# user, it gets a copy of root's 600 backup.env and without this the account's backup container couldn't start from the panel
+backup_env_file() {
+    local f n=0
+    for f in /etc/openpanel/docker/compose/2.0/docker-compose.yml /home/*/docker-compose.yml; do
+        [ -f "$f" ] && grep -qx '      - ./backup.env' "$f" || continue
+        # GNU sed -i keeps the file's owner and mode
+        sed -i 's|^      - \./backup\.env$|      - ${BACKUP_ENV_FILE:-./backup.env}|' "$f" && n=$((n + 1))
+    done
+    [ "$n" -gt 0 ] && echo "Backup service of $n compose files reads backup.env through OpenPanel's copy"
+    return 0
+}
+backup_env_file
+
 enable_grants() {
     [ -e /etc/openpanel/openpanel/grant.enforce ] && return 0
     local i
