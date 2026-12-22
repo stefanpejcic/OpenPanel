@@ -332,6 +332,23 @@ backup_env_file() {
 }
 backup_env_file
 
+# a domain's mail dir is made by the mail server with its first mail, the backup service mounts it from the start
+# and doesn't start while it's missing; new domains get it from domains-add
+backup_mail_dirs() {
+    local f src n=0
+    for f in /home/*/docker-compose.yml; do
+        [ -f "$f" ] || continue
+        while IFS= read -r src; do
+            case "$src" in /var/mail/?*|/home/*/mail/?*) ;; *) continue ;; esac
+            [ -e "$src" ] && continue
+            mkdir -p "$src" && chown root:mail "$src" 2>/dev/null; chmod 2755 "$src" && n=$((n + 1))
+        done < <(sed -n 's|^      - \(/[^:]*\):/backup/emails/[^:]*:ro$|\1|p' "$f")
+    done
+    [ "$n" -gt 0 ] && echo "Made $n missing mail dirs the backup service mounts"
+    return 0
+}
+backup_mail_dirs
+
 enable_grants() {
     [ -e /etc/openpanel/openpanel/grant.enforce ] && return 0
     local i
