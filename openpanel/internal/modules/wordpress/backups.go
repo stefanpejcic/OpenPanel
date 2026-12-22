@@ -3,6 +3,7 @@ package wordpress
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -427,6 +428,11 @@ func runWPBackup(ctx context.Context, a *appctx.App, userContext, site, docroot 
 	}
 
 	if backupDatabase {
+		// a docroot without WordPress has nothing to dump, wp-cli would only fail on it
+		hostDocroot := htmlVolume + strings.TrimPrefix(strings.TrimPrefix(docroot, "/var/www/html/"), "/")
+		if _, statErr := tenantfs.Stat(filepath.Join(hostDocroot, "wp-config.php")); errors.Is(statErr, fs.ErrNotExist) {
+			return backupDirectory, backupFail(http.StatusNotFound, "No WordPress installation found on "+site+".")
+		}
 		wpBase := podmanmanager.BuildWPCLIBaseCommand(userContext, phpContainer)
 
 		prefixArgv := append(append([]string{}, wpBase...), "config", "get", "table_prefix", "--path="+docroot, "--skip-themes", "--allow-root")
