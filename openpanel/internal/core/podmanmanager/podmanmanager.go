@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -94,6 +95,7 @@ func PodmanComposeArgv(args ...string) []string {
 
 // WithEnvFile gives a podman-compose argv the account's .env as a copy the panel can read, anything else comes back as it was
 func WithEnvFile(userContext string, argv []string) []string {
+	logComposeChange(userContext, argv)
 	if len(argv) == 0 || argv[0] != "podman-compose" || !fsagent.Enabled() || isRootContext(userContext) {
 		return argv
 	}
@@ -297,4 +299,27 @@ var validNameRE = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`)
 // ValidName reports whether a service or container name is plain, a leading - would be read as a podman or podman-compose option
 func ValidName(name string) bool {
 	return validNameRE.MatchString(name)
+}
+
+// composeChanges are the subcommands that stop, create or remove containers
+var composeChanges = map[string]bool{"up": true, "down": true, "stop": true, "restart": true, "rm": true, "kill": true}
+
+// logComposeChange logs a compose run that changes containers, with the services it names: with podman-compose
+// recreating whatever it considers changed, the log is how to tell which request took a database down
+func logComposeChange(userContext string, argv []string) {
+	if len(argv) < 2 || argv[0] != "podman-compose" {
+		return
+	}
+	for i := 1; i < len(argv); i++ {
+		switch a := argv[i]; {
+		case a == "-f" || a == "--file" || a == "--env-file" || a == "-p" || a == "--project-name":
+			i++
+		case strings.HasPrefix(a, "-"):
+		default:
+			if composeChanges[a] {
+				log.Printf("COMPOSE - %s: %s", userContext, strings.Join(argv[i:], " "))
+			}
+			return
+		}
+	}
 }
