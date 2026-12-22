@@ -176,7 +176,7 @@ if [ -n "$fsagent_ok" ]; then
     done
 fi
 
-# the openpanel container loses mounts nothing uses (docker binary and contexts, /lib/modules, host /proc, root's ssh keys), csf only gets read
+# the openpanel container loses mounts nothing uses (docker binary, socket and contexts, with podman-docker that socket is root's podman one, /lib/modules, host /proc, root's ssh keys), csf only gets read
 # and it gets no caps at all once the file agents answer, else just chown/dac_override/fowner/fsetid, the bounding set means nothing it runs can gain more
 # no no-new-privileges, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
@@ -205,7 +205,7 @@ end = next((i for i in range(start + 1, len(lines)) if re.match(svc_pad + r"[^ #
 block = lines[start + 1:end]
 key_pad = next((re.match(r" +", l).group() for l in block if re.match(r" +[a-z_]+:", l)), svc_pad * 2)
 
-drop = re.compile(r"\s*-\s*['\"]?(/usr/bin/docker:|/root/\.docker/?:|/lib/modules:|/proc:/host/proc|/root/\.ssh/?:)")
+drop = re.compile(r"\s*-\s*['\"]?(/usr/bin/docker:|(?:/var)?/run/docker\.sock:|/root/\.docker/?:|/lib/modules:|/proc:/host/proc|/root/\.ssh/?:)")
 out, changed = [], False
 for l in block:
     if drop.match(l) or re.match(r"\s*#\s*CSF\s*$", l):
