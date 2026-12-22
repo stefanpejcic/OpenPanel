@@ -111,6 +111,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 			if action == "activate" {
 				fixSearchEngineOwnership(context.Background(), userContext, containerName)
 				syncVarnish(context.Background(), userContext, containerName)
+				hurryHealth(userContext, containerName)
 			}
 		}()
 		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' %s in background.", containerName, action)}
@@ -144,6 +145,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	if action == "activate" {
 		fixSearchEngineOwnership(ctx, userContext, containerName)
 		syncVarnish(ctx, userContext, containerName)
+		go hurryHealth(userContext, containerName)
 	}
 
 	msg := stdout.String()
@@ -265,4 +267,22 @@ var removeStopped = func(ctx context.Context, userContext, containerName string)
 func ForceRemoveContainer(ctx context.Context, userContext, containerName string) {
 	argv := podmanmanager.PodmanArgv(userContext, "rm", "-f", containerName)
 	_ = podmanmanager.Command(ctx, userContext, argv).Run()
+}
+
+// hurryHealth runs a just-started container's healthcheck every few seconds until it passes, for at most 2 minutes:
+// the templates check every 120s, so the services page said Starting for 2 minutes after every start
+func hurryHealth(userContext, containerName string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	for ctx.Err() == nil {
+		st := GetContainerStatus(ctx, userContext, containerName)
+		if st.State != "running" || st.Health != "starting" {
+			return
+		}
+		runHealthcheck(ctx, userContext, containerName)
+		select {
+		case <-ctx.Done():
+		case <-time.After(3 * time.Second):
+		}
+	}
 }
