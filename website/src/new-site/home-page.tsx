@@ -33,6 +33,7 @@ import s from "./new-site.module.css";
 import { Stats as TransparencyStats } from "./transparency-page";
 import { PriceArt } from "./blog-banners";
 import { HomeScene } from "./home-scene";
+import { BRANDS, HomeTermsScene } from "./home-terms-scene";
 
 const INCLUDED = [
     {
@@ -423,12 +424,6 @@ const OsArt = () => {
 };
 
 // the same panel under different hosting brands: name, logo, color and domains change every few seconds
-const BRANDS: [string, string, string][] = [
-    ["OpenPanel", "", "openpanel.example"],
-    ["Hostly", "#3b82f6", "hostly.com"],
-    ["Nimbus Web", "#22c55e", "nimbusweb.net"],
-    ["Arc Hosting", "#f97316", "archosting.io"],
-];
 const BrandArt = () => {
     const [ref, seen] = useSeen<HTMLDivElement>();
     const [i, setI] = useState(0);
@@ -495,18 +490,20 @@ const TERMS: [string, React.ReactNode, string, [string, string][]?][] = [
 ];
 
 // the art of each term on a panel the size of the mocks above, its links under it (links can't go in the accordion buttons)
+const TermLinks = ({ links }: { links: [string, string][] }) => (
+    <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+        {links.map(([l, to]) => (
+            <Link key={to} to={to} className="font-medium !text-[color:var(--np-ededed)] hover:underline">
+                {l} &rarr;
+            </Link>
+        ))}
+    </div>
+);
+
 const TermVisual = ({ art, links }: { art: React.ReactNode; links?: [string, string][] }) => (
     <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-6 min-h-[420px] landing-sm:min-h-[480px] flex flex-col">
         <div className="flex-1 flex items-center justify-center py-8 [&>*]:scale-[1.15] landing-sm:[&>*]:scale-[1.3]">{art}</div>
-        {links && (
-            <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
-                {links.map(([l, to]) => (
-                    <Link key={to} to={to} className="font-medium !text-[color:var(--np-ededed)] hover:underline">
-                        {l} &rarr;
-                    </Link>
-                ))}
-            </div>
-        )}
+        {links && <TermLinks links={links} />}
     </div>
 );
 
@@ -515,6 +512,12 @@ const OnYourTerms = () => (
         reverse
         title="Hosting on your terms"
         text="Your server, your brand and a price that doesn't grow with the number of accounts."
+        scene={(pos, active) => (
+            <>
+                <HomeTermsScene pos={pos} />
+                <TermLinks links={TERMS[active][3] ?? []} />
+            </>
+        )}
         items={TERMS.map(([title, art, text, links]) => ({
             title,
             text: text.split("\n\n").map((t, i) => (

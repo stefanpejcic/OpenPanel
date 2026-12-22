@@ -1607,7 +1607,7 @@ export const FeatureAccordion = ({
     title: React.ReactNode;
     text: React.ReactNode;
     items: { title: string; badge?: string; text: React.ReactNode; visual: React.ReactNode }[];
-    scene?: (pos: React.MutableRefObject<number>) => React.ReactNode; // one drawing for all items while pinned, it follows the scroll position 0..items.length
+    scene?: (pos: React.MutableRefObject<number>, active: number) => React.ReactNode; // one drawing for all items while pinned, it follows the scroll position 0..items.length
     interval?: number;
     reverse?: boolean;
     actions?: React.ReactNode; // buttons under the list
@@ -1719,7 +1719,7 @@ export const FeatureAccordion = ({
                             {actions && <div className="mt-8 flex flex-wrap gap-2">{actions}</div>}
                         </div>
                         <div className={clsx("relative min-w-0 overflow-hidden landing-lg:overflow-visible", reverse && "landing-lg:order-1")}>
-                            {scrollMode && scene ? scene(scenePos) : items.map((it, i) => (
+                            {scrollMode && scene ? scene(scenePos, active) : items.map((it, i) => (
                                 <div
                                     key={it.title}
                                     className={clsx("transition-opacity duration-500", i === active ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0")}

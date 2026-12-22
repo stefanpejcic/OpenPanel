@@ -146,6 +146,69 @@ const VIEWS = [
     { x: 0, y: -440, w: 2520, h: 1980 },
 ];
 
+type View = { x: number; y: number; w: number; h: number };
+export type Draw = (p: number, t: number, W: number, H: number) => void;
+export const move = (el: Element, [x, y]: P2) => el.setAttribute("transform", `translate(${n1(x)} ${n1(y)})`);
+export const show = (el: Element, v: number) => el.setAttribute("opacity", v.toFixed(3));
+
+// camera for three steps: rests inside a step, moves around the change to the next one. Returns what puts a label on a point
+export const aim = (camera: Element, views: View[], p: number, W: number, H: number) => {
+    const i = p < 1.4 ? 0 : 1;
+    const k = ease(0.78, 1.18, p - i);
+    const [a, b] = [views[i], views[i + 1]];
+    const zoom = (v: View) => Math.min(W / v.w, H / v.h);
+    const z = Math.exp(mix(Math.log(zoom(a)), Math.log(zoom(b)), k));
+    const ox = W / 2 - mix(a.x, b.x, k) * z;
+    const oy = H / 2 - mix(a.y, b.y, k) * z;
+    camera.setAttribute("transform", `matrix(${z.toFixed(4)} 0 0 ${z.toFixed(4)} ${ox.toFixed(1)} ${oy.toFixed(1)})`);
+    return (el: HTMLElement, at: P3) => {
+        const [x, y] = iso(at);
+        el.style.transform = `translate3d(${(ox + x * z).toFixed(1)}px,${(oy + y * z).toFixed(1)}px,0)`;
+    };
+};
+
+// draws every frame while the stage is on screen, p follows the accordion's scroll position
+export const follow = (stage: HTMLElement, pos: React.MutableRefObject<number>, draw: Draw) => {
+    let W = 0;
+    let H = 0;
+    let raf = 0;
+    let visible = false;
+    let last = 0;
+    let time = 0;
+    let p = NaN;
+    const frame = (now: number) => {
+        raf = 0;
+        if (!visible) return;
+        raf = requestAnimationFrame(frame);
+        if (!W || !H) return;
+        const dt = Math.min((now - last) / 1000, 0.1);
+        last = now;
+        time += dt;
+        p = Number.isNaN(p) ? pos.current : p + (pos.current - p) * (1 - Math.exp(-dt * 9));
+        draw(p, time, W, H);
+        stage.setAttribute("data-ready", "");
+    };
+    const ro = new ResizeObserver(() => {
+        W = stage.clientWidth;
+        H = stage.clientHeight;
+    });
+    ro.observe(stage);
+    const io = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) {
+            last = performance.now();
+            raf = requestAnimationFrame(frame);
+        }
+    });
+    io.observe(stage);
+    return () => {
+        visible = false;
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        io.disconnect();
+    };
+};
+
 const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
     const one = (q: string) => stage.querySelector(q) as SVGElement & HTMLElement;
     const all = (q: string) => Array.from(stage.querySelectorAll(q)) as (SVGElement & HTMLElement)[];
@@ -156,21 +219,8 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
     const accounts = ACCOUNTS.map((a) => ({ a, line: inner(a), g: one(`[data-account="${a.id}"]`), dot: one(`[data-dot="${a.id}"]`) }));
     const labels = LABELS.map((l) => ({ ...l, el: one(`[data-label="${l.id}"]`) }));
 
-    let W = 0;
-    let H = 0;
-    const move = (el: Element, [x, y]: P2) => el.setAttribute("transform", `translate(${n1(x)} ${n1(y)})`);
-    const show = (el: Element, v: number) => el.setAttribute("opacity", v.toFixed(3));
-
-    const draw = (p: number, t: number) => {
-        // camera: rests inside a step, moves around the change to the next one
-        const i = p < 1.4 ? 0 : 1;
-        const k = ease(0.78, 1.18, p - i);
-        const [a, b] = [VIEWS[i], VIEWS[i + 1]];
-        const zoom = (v: (typeof VIEWS)[0]) => Math.min(W / v.w, H / v.h);
-        const z = Math.exp(mix(Math.log(zoom(a)), Math.log(zoom(b)), k));
-        const ox = W / 2 - mix(a.x, b.x, k) * z;
-        const oy = H / 2 - mix(a.y, b.y, k) * z;
-        camera.setAttribute("transform", `matrix(${z.toFixed(4)} 0 0 ${z.toFixed(4)} ${ox.toFixed(1)} ${oy.toFixed(1)})`);
+    const draw: Draw = (p, t, W, H) => {
+        const place = aim(camera, VIEWS, p, W, H);
 
         // john alone behind the walls first, then the rest of the server
         const others = ease(0.7, 1.1, p);
@@ -207,49 +257,13 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
         show(mover, net);
         mover.toggleAttribute("data-live", go > 0.02);
 
-        labels.forEach(({ el, at, from, to }) => {
-            const [x, y] = iso(at);
-            el.style.transform = `translate3d(${(ox + x * z).toFixed(1)}px,${(oy + y * z).toFixed(1)}px,0)`;
+        labels.forEach(({ el, at: to3d, from, to }) => {
+            place(el, to3d);
             el.toggleAttribute("data-on", p >= from && p < to);
         });
     };
 
-    let raf = 0;
-    let visible = false;
-    let last = 0;
-    let time = 0;
-    let p = NaN;
-    const frame = (now: number) => {
-        raf = 0;
-        if (!visible) return;
-        raf = requestAnimationFrame(frame);
-        if (!W || !H) return;
-        const dt = Math.min((now - last) / 1000, 0.1);
-        last = now;
-        time += dt;
-        p = Number.isNaN(p) ? pos.current : p + (pos.current - p) * (1 - Math.exp(-dt * 9));
-        draw(p, time);
-        stage.setAttribute("data-ready", "");
-    };
-    const ro = new ResizeObserver(() => {
-        W = stage.clientWidth;
-        H = stage.clientHeight;
-    });
-    ro.observe(stage);
-    const io = new IntersectionObserver(([e]) => {
-        visible = e.isIntersecting;
-        if (visible && !raf) {
-            last = performance.now();
-            raf = requestAnimationFrame(frame);
-        }
-    });
-    io.observe(stage);
-    return () => {
-        visible = false;
-        cancelAnimationFrame(raf);
-        ro.disconnect();
-        io.disconnect();
-    };
+    return follow(stage, pos, draw);
 };
 
 export const HomeScene = ({ pos }: { pos: React.MutableRefObject<number> }) => {
