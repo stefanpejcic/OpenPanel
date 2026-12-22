@@ -134,6 +134,19 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	}
 	unlock := lockCompose(userContext)
 	err := cmd.Run()
+	// a container that was just stopped can hold its port for a few seconds more (its rootlessport is still exiting),
+	// a start right after a stop failed with "address already in use"
+	for i := 0; i < 5 && err != nil && action == "activate" && strings.Contains(stderr.String(), "address already in use"); i++ {
+		time.Sleep(2 * time.Second)
+		stdout.Reset()
+		stderr.Reset()
+		cmd = exec.CommandContext(ctx, argv[0], argv[1:]...)
+		cmd.Dir = dir
+		cmd.Env = podmanmanager.PodmanEnv(userContext)
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+		err = cmd.Run()
+	}
 	if action == "deactivate" && removeStopped(ctx, userContext, containerName) == nil {
 		// compose can't stop a service that's no longer in the file, removing its container is enough
 		err = nil

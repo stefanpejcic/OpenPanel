@@ -251,6 +251,12 @@ func RestartContainer(ctx context.Context, userContext, containerName string) St
 	pullMissing(ctx, userContext, containerName, false)
 	unlock := lockCompose(userContext)
 	out, err := up.CombinedOutput()
+	// the old container's port can stay taken for a few seconds after it's gone, the new one is then created but not
+	// started ("address already in use"), so start it once the port is free
+	for i := 0; i < 5 && err != nil && strings.Contains(string(out), "address already in use"); i++ {
+		time.Sleep(2 * time.Second)
+		out, err = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "start", containerName)).CombinedOutput()
+	}
 	unlock()
 	if err != nil {
 		log.Printf("DOCKER - restart of %s for %s failed: %v %s", containerName, userContext, err, lastLines(string(out), 3))
