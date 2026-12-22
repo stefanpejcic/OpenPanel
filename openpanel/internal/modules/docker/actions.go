@@ -247,6 +247,7 @@ func RestartContainer(ctx context.Context, userContext, containerName string) St
 	up.Dir = dir
 	// one compose run per account: two recreates of a service at once left its old container running with podman no longer
 	// knowing it (the database kept its port and data files, the new one could never start)
+	pullMissing(ctx, userContext, containerName, false)
 	unlock := lockCompose(userContext)
 	err := up.Run()
 	unlock()

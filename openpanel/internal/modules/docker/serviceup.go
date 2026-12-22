@@ -3,7 +3,10 @@ package docker
 import (
 	"context"
 	"errors"
+	"log"
 	"os/exec"
+	"strings"
+	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 )
@@ -27,9 +30,7 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 	if recreate {
 		argv = insertAfter(argv, "up", "--force-recreate")
 	}
-	if pull {
-		argv = insertAfter(argv, "up", "--pull")
-	}
+	pullMissing(ctx, userContext, service, pull)
 	argv = podmanmanager.WithEnvFile(userContext, argv)
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Dir = dir
@@ -75,4 +76,30 @@ func serviceDeps(userContext, service string) []string {
 		}
 	}
 	return deps
+}
+
+// pullTimeout bounds a pull made before a start, the start itself still pulls whatever this one couldn't
+const pullTimeout = 15 * time.Minute
+
+// pullMissing pulls service's image before the account's compose lock is taken, always when force is set, otherwise
+// only when it isn't there yet: compose pulled it with the lock held and every other start, stop and install of the
+// account waited for the download (90s for elasticsearch, a Node.js install timed out behind it)
+func pullMissing(ctx context.Context, userContext, service string, force bool) {
+	cfg, err := podmanmanager.LoadComposeConfig(ctx, userContext)
+	if err != nil {
+		return
+	}
+	svc, _ := servicesRaw(cfg)[service].(map[string]any)
+	image, _ := svc["image"].(string)
+	if image == "" || strings.ContainsAny(image, "${} ") || strings.HasPrefix(image, "-") {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pullTimeout)
+	defer cancel()
+	if !force && podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "image", "exists", image)).Run() == nil {
+		return
+	}
+	if out, err := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "pull", "-q", image)).CombinedOutput(); err != nil {
+		log.Printf("DOCKER - pull of %s for %s/%s failed: %v %s", image, userContext, service, err, lastLines(string(out), 2))
+	}
 }

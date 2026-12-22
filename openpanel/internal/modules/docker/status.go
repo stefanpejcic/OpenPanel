@@ -92,9 +92,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	if !ok {
 		return StartStopResult{Success: false, Message: fmt.Sprintf("Invalid action: %s", action)}
 	}
-	if action == "activate" && flag == "pull" {
-		argv = insertAfter(argv, "up", "--pull")
-	}
+	// the image is pulled before the lock, an explicit pull too
 
 	if flag == "detached" {
 		// deliberately not exec.CommandContext(ctx, ...): ctx is the HTTP request's context, canceled once the response is written, which would SIGKILL the compose-up moments after starting - plain exec.Command decouples the child from the request lifecycle so it actually runs in the background
@@ -103,6 +101,9 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 		cmd.Dir = dir
 		cmd.Env = podmanmanager.PodmanEnv(userContext)
 		go func() {
+			if action == "activate" {
+				pullMissing(context.Background(), userContext, containerName, flag == "pull")
+			}
 			unlock := lockCompose(userContext)
 			defer unlock()
 			if err := cmd.Run(); err != nil {
@@ -125,6 +126,9 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
+	if action == "activate" {
+		pullMissing(ctx, userContext, containerName, flag == "pull")
+	}
 	unlock := lockCompose(userContext)
 	err := cmd.Run()
 	if action == "deactivate" && removeStopped(ctx, userContext, containerName) == nil {
