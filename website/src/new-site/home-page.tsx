@@ -142,6 +142,20 @@ const Hero = () => {
                 {/* the panel, past the right edge of the screen when it doesn't fit */}
                 <div className="hidden landing-lg:block absolute top-[76px] left-[640px]">
                     <HomePanel />
+                    {/* on hover: the whole panel opens the live demo, the button is in the middle of what fits on the screen */}
+                    <Link
+                        to="/demo/"
+                        aria-label="Try the live demo"
+                        className="group absolute inset-0 z-[1] !no-underline focus-visible:outline-none"
+                    >
+                        <span className="absolute inset-0 rounded-[6px] bg-[color:var(--np-000)] opacity-0 transition-opacity duration-200 group-hover:opacity-50 group-focus-visible:opacity-50" />
+                        <span className="absolute inset-y-0 left-0 flex items-center justify-center" style={{ width: "min(100%, 50vw - 20px, 100vw - 640px)" }}>
+                            <span className="inline-flex translate-y-1.5 items-center gap-2 rounded-full bg-[color:var(--np-ededed)] px-6 py-3.5 text-[15px] font-medium leading-none text-[color:var(--np-000)] opacity-0 shadow-xl transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                                Try the live demo
+                                <Ico d={I.arrow} size={14} />
+                            </span>
+                        </span>
+                    </Link>
                 </div>
             </Container>
         </section>
