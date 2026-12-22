@@ -274,6 +274,11 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 		http.Error(w, "Document root is not provided or invalid.", http.StatusInternalServerError)
 		return
 	}
+	// apps with their own files dir don't use it, an unsafe one is still refused
+	if docroot != "" && !appkit.SafeDocroot(docroot) {
+		http.Error(w, "Document root is invalid.", http.StatusBadRequest)
+		return
+	}
 
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {
