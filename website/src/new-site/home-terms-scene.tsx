@@ -4,9 +4,10 @@
 import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
 
-import { along, clamp, ease, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
+import { along, clamp, ease, iso, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
 import { aim, follow, move, show, type Draw } from "./home-scene";
 import { flight } from "./home-flight-state";
+import { MARK_BOX, MARK_HOST } from "./ui";
 import s from "./new-site.module.css";
 
 // name, color ("" is ours), domain; also the small version on narrow screens
@@ -156,6 +157,14 @@ const TALL = 340 / 363.99; // px for a dollar, the bar at 500 accounts
 const THEIRS = 330;
 const OURS = 560;
 const FLAT = 44;
+// our logo lying on top of our price
+const LOGO = 74;
+const lying = (() => {
+    const [ox, oy] = iso([BX + 55 - LOGO / 2, OURS + 55 - LOGO / 2, FLAT]);
+    const [ax, ay] = iso([BX + 55 + LOGO / 2, OURS + 55 - LOGO / 2, FLAT]);
+    const [bx, by] = iso([BX + 55 - LOGO / 2, OURS + 55 + LOGO / 2, FLAT]);
+    return `matrix(${[(ax - ox) / 213, (ay - oy) / 213, (bx - ox) / 215, (by - oy) / 215, ox, oy].map((v) => v.toFixed(4)).join(" ")})`;
+})();
 
 const tag = "font-mono text-[12px] leading-[16px] whitespace-nowrap rounded border border-solid px-2 py-1 bg-[color:var(--np-000)]";
 const green = clsx(tag, "border-[color:var(--np-3ecf72)] text-[color:var(--np-3ecf72)]");
@@ -166,7 +175,7 @@ const LABELS: { id: string; at: P3; from: number; to: number; cls: string; text:
     { id: "asks", at: [480, 0, 46], from: -1, to: 0.8, cls: plain, text: "updates, license, PHP versions" },
     { id: "count", at: [FX + 300, FY + 180, 26], from: 2.02, to: 9, cls: plain, text: "" },
     { id: "theirs", at: [BX + 55, THEIRS + 55, 0], from: 2.08, to: 9, cls: plain, text: "" },
-    { id: "ours", at: [BX + 55, OURS + 55, FLAT], from: 2.08, to: 9, cls: green, text: "OpenPanel €14.95" },
+    { id: "ours", at: [BX, OURS, FLAT], from: 2.08, to: 9, cls: green, text: "OpenPanel €14.95" },
 ];
 
 export const VIEWS = [
@@ -319,6 +328,9 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
                             <path className={s.scLeft} d={ours.left} />
                             <path className={s.scRight} d={ours.right} />
                             <path className={s.scTop} d={ours.top} />
+                            <g transform={lying}>
+                                <path className={s.scLogo} fillRule="evenodd" d={`${MARK_HOST} ${MARK_BOX}`} transform="translate(0,215) scale(0.1,-0.1)" />
+                            </g>
                         </g>
                     </g>
                     <Browser />
