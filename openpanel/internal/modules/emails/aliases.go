@@ -26,8 +26,11 @@ type AliasEntry struct {
 	Targets []string
 }
 
+// a var so tests can point it at a scratch dir
+var aliasesUsersDir = "/etc/openpanel/openpanel/core/users/"
+
 func aliasesCacheFile(username string) string {
-	return "/etc/openpanel/openpanel/core/users/" + username + "/aliases.yml"
+	return aliasesUsersDir + username + "/aliases.yml"
 }
 
 // readAliasesFile parses the cached aliases.yml, keeping only entries whose source domain belongs to userDomains.
@@ -75,11 +78,12 @@ func GetAliasList(ctx context.Context, a *appctx.App, userID int, username strin
 	return result
 }
 
-// InvalidateAliasCache drops the cached alias list and re-imports it from `opencli` immediately.
+// InvalidateAliasCache re-imports the alias list from `opencli` and drops the cached one.
 func InvalidateAliasCache(ctx context.Context, a *appctx.App, userID int, username string) {
-	_ = a.Cache.Delete(ctx, "alias_list:"+username)
 	domains, _ := a.AllDomainsForUser(ctx, userID)
 	ImportUserAliases(username, domainSet(domains))
+	// dropped only after the file is rewritten, otherwise a request in between caches the old list for an hour
+	_ = a.Cache.Delete(ctx, "alias_list:"+username)
 }
 
 // ImportUserAliases rewrites the user's cached aliases.yml from `opencli email-setup alias list`, keeping only aliases whose source domain is in userDomains
