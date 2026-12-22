@@ -316,18 +316,41 @@ PY
     esac
 fi
 
-# grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
-# running OpenPanel container carries grants (OPENPANEL_GRANTS in its image) and the broker made its key
 # the backup service reads ${BACKUP_ENV_FILE:-./backup.env}: podman-compose in the OpenPanel container runs as the openpanel
 # user, it gets a copy of root's 600 backup.env and without this the account's backup container couldn't start from the panel
+yaml_ok() {
+    python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$1" >/dev/null 2>&1
+}
+# env_file of the backup service in compose file $1, one per line
+backup_env_files() {
+    python3 -c 'import sys, yaml
+s = (yaml.safe_load(open(sys.argv[1])) or {}).get("services") or {}
+e = (s.get("backup") or {}).get("env_file") or []
+for i in ([e] if isinstance(e, (str, dict)) else e):
+    print(i.get("path", "") if isinstance(i, dict) else i)' "$1" 2>/dev/null
+}
 backup_env_file() {
-    local f n=0
+    local f tmp
     for f in /etc/openpanel/docker/compose/2.0/docker-compose.yml /home/*/docker-compose.yml; do
-        [ -f "$f" ] && grep -qx '      - ./backup.env' "$f" || continue
-        # GNU sed -i keeps the file's owner and mode
-        sed -i 's|^      - \./backup\.env$|      - ${BACKUP_ENV_FILE:-./backup.env}|' "$f" && n=$((n + 1))
+        [ -f "$f" ] || continue
+        if ! yaml_ok "$f"; then
+            grep -qE '^[[:space:]]*- \./backup\.env$' "$f" && echo "Skipped $f: it doesn't parse as yaml, its backup service still reads ./backup.env"
+            continue
+        fi
+        backup_env_files "$f" | grep -qx './backup.env' || continue
+        cp -p "$f" "$f.bak-2.0.40"
+        tmp=$(mktemp)
+        # any indent, OpenPanel writes the file back with its own; in place to keep owner, mode and bind mounts
+        sed -E 's|^([[:space:]]*)- \./backup\.env$|\1- ${BACKUP_ENV_FILE:-./backup.env}|' "$f" > "$tmp" && cat "$tmp" > "$f"
+        rm -f "$tmp"
+        if yaml_ok "$f" && backup_env_files "$f" | grep -qxF '${BACKUP_ENV_FILE:-./backup.env}'; then
+            rm -f "$f.bak-2.0.40"
+            echo "Backup service of $f reads backup.env through OpenPanel's copy"
+        else
+            cat "$f.bak-2.0.40" > "$f" && rm -f "$f.bak-2.0.40"
+            echo "Skipped $f: the env_file change didn't check out, left as it was"
+        fi
     done
-    [ "$n" -gt 0 ] && echo "Backup service of $n compose files reads backup.env through OpenPanel's copy"
     return 0
 }
 backup_env_file
@@ -335,20 +358,22 @@ backup_env_file
 # a domain's mail dir is made by the mail server with its first mail, the backup service mounts it from the start
 # and doesn't start while it's missing; new domains get it from domains-add
 backup_mail_dirs() {
-    local f src n=0
+    local f src
     for f in /home/*/docker-compose.yml; do
         [ -f "$f" ] || continue
         while IFS= read -r src; do
             case "$src" in /var/mail/?*|/home/*/mail/?*) ;; *) continue ;; esac
+            case "$src" in *..*) continue ;; esac
             [ -e "$src" ] && continue
-            mkdir -p "$src" && chown root:mail "$src" 2>/dev/null; chmod 2755 "$src" && n=$((n + 1))
-        done < <(sed -n 's|^      - \(/[^:]*\):/backup/emails/[^:]*:ro$|\1|p' "$f")
+            mkdir -p "$src" && chown root:mail "$src" 2>/dev/null; chmod 2755 "$src" && echo "Made $src, the backup service of $f mounts it"
+        done < <(sed -n -E 's|^[[:space:]]*- (/[^:]*):/backup/emails/[^:]*:ro$|\1|p' "$f")
     done
-    [ "$n" -gt 0 ] && echo "Made $n missing mail dirs the backup service mounts"
     return 0
 }
 backup_mail_dirs
 
+# grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
+# running OpenPanel container carries grants (OPENPANEL_GRANTS in its image) and the broker made its key
 enable_grants() {
     [ -e /etc/openpanel/openpanel/grant.enforce ] && return 0
     local i
