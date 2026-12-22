@@ -773,6 +773,8 @@
         mask-composite: intersect;
     }
     .scStage[data-ready] { opacity: 1; }
+    /* home-scene.tsx: the accordion around it is what's pinned */
+    .scStageHome { position: relative; top: 0; height: min(640px, calc(100vh - 150px)); margin-right: min(0px, calc((1240px - 100vw) / 2)); }
 }
 
 .scStage {
@@ -808,6 +810,7 @@ html[data-theme="light"] .scStage {
 .scGrid { fill: none; stroke: var(--np-1c1c1c); }
 .scText { fill: var(--np-a1a1a1); font-family: var(--ifm-font-family-monospace); }
 .scText.scInk { fill: var(--np-ededed); }
+.scText.scOk { fill: var(--sc-green); }
 .scLed, .scDot, .scPacket { fill: var(--sc-green); stroke: none; }
 /* cache-scene.tsx: requests that go past Varnish to PHP */
 .scPass { fill: var(--np-ededed); stroke: none; }

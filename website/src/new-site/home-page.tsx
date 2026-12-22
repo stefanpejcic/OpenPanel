@@ -32,6 +32,7 @@ import {
 import s from "./new-site.module.css";
 import { Stats as TransparencyStats } from "./transparency-page";
 import { PriceArt } from "./blog-banners";
+import { HomeScene } from "./home-scene";
 
 const INCLUDED = [
     {
@@ -280,6 +281,7 @@ const FeatureSections = () => (
             </>
         }
         text="Isolation for every account, a command behind every click, and one panel for all your servers."
+        scene={(pos) => <HomeScene pos={pos} />}
         items={[
             {
                 title: "Every account in its own containers",
