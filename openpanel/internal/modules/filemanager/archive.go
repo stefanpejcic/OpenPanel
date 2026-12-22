@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path"
@@ -85,6 +86,7 @@ func handleExtractFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	maxMB := atoiDefault(a.Config.Get("filemanager_extract_max_size", "10240"), 10240)
 	limitCtx := paths.WithSizeLimit(timeoutCtx, int64(maxMB)<<20)
+	before, listed := topLevelNames(root, destinationPath)
 	if extractErr := extractArchive(limitCtx, root, archivePath, selectedFile, destinationPath); extractErr != nil {
 		if errors.Is(extractErr, paths.ErrTooLarge) {
 			msg := web.Tr(a, r, "The archive expands to more than %(size)s MB, extraction was stopped.", "size", strconv.Itoa(maxMB))
@@ -99,7 +101,17 @@ func handleExtractFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	chownRecursive(ctx, a, root, destinationPath, user.Context)
+	// only what the archive added: the destination is often the root of every site, walking it all took minutes
+	// (the files come from the account's agent and are the account's already, this covers the rest)
+	if after, ok := topLevelNames(root, destinationPath); listed && ok {
+		for name := range after {
+			if !before[name] {
+				chownRecursive(ctx, a, root, path.Join(destinationPath, name), user.Context)
+			}
+		}
+	} else {
+		chownRecursive(ctx, a, root, destinationPath, user.Context)
+	}
 	_ = logger.RecordUserAction(a.Config, user.Username, "Extracted "+selectedFile+" into "+root.Abs(destinationPath)+" using File Manager", reqip.ClientIP(r))
 	web.FlashRedirect(a, w, r, "success", "File extracted successfully", filesRedirectPath(pathParam))
 }
@@ -428,4 +440,20 @@ func selectedArchiveEntries(root *paths.UserRoot, pathParam, parentRel string, s
 		names = append(names, relTo(parentRel, rel))
 	}
 	return names, nil
+}
+
+// topLevelNames lists the names in dir, ok is false when it can't be read
+func topLevelNames(root *paths.UserRoot, dir string) (map[string]bool, bool) {
+	if dir == "" {
+		dir = "."
+	}
+	entries, err := fs.ReadDir(root.FS(), dir)
+	if err != nil {
+		return nil, false
+	}
+	names := make(map[string]bool, len(entries))
+	for _, e := range entries {
+		names[e.Name()] = true
+	}
+	return names, true
 }
