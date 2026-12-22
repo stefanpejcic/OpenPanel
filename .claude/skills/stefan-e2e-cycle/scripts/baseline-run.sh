@@ -46,6 +46,17 @@ if [ -f "$FEATURES" ] && ! grep -qx mongodb "$FEATURES"; then
     echo mongodb >> "$FEATURES" && echo "adding mongodb to the default feature set"
 fi
 
+# the suite comes from one IP and ran into the per-domain request limit (429 in wp-admin), so the server default is off (0 0).
+# the admin spec that checks the limit sets its own on one domain, limits a killed run left on the suite's domains go too
+if [ -f /etc/openpanel/caddy/ratelimit.conf ] && ! grep -q '^# default: 0 0$' /etc/openpanel/caddy/ratelimit.conf; then
+    echo "turning off the request rate limit for domains"
+    opencli domains-ratelimit default 0 0 </dev/null
+fi
+if grep -qE '^[[:space:]]*import ratelimit_(ip|site) ' /etc/openpanel/caddy/domains/*.conf 2>/dev/null; then
+    echo "putting domains with their own request limit back to the default"
+    opencli domains-ratelimit --all default </dev/null >/dev/null
+fi
+
 # parsed instead of grepped: the grep missed an existing user (#1485: "creating testinguser" -> "already taken"),
 # so the plan was never checked. Skips anything printed before the JSON and matches a suspended
 # user (SUSPENDED_<ts>_name) too. Prints "<username>\t<suspended 0|1>\t<plan>", nothing when the user doesn't exist
