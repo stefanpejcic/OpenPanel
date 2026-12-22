@@ -152,9 +152,8 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	switch action {
 	case "stop":
-		// -f composeFile is required - podman-compose has no default search path here (the openpanel process's cwd is "/", not the user's home), so without it this silently no-ops against a nonexistent /docker-compose.yml instead of touching the user's actual stack. Pre-existing bug found via manual testing: this affected Start/Stop for every app type (nodejs/python/ruby/java), not just n8n - "restart" a few lines down already passed -f correctly, which is what exposed the inconsistency.
-		argv := podmanmanager.PodmanComposeArgv("-f", composeFile, "down", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, argv).Run(); runErr != nil {
+		// only this container: compose down also stopped every service it depends on, the account's database included
+		if _, runErr := docker.ServiceDown(ctx, userContext, siteName); runErr != nil {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to stop container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
@@ -163,8 +162,7 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 
 	case "start":
-		argv := podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, argv).Run(); runErr != nil {
+		if _, runErr := docker.ServiceUp(ctx, userContext, siteName, false, false); runErr != nil {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to start container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
@@ -179,13 +177,7 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
-		downArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "down", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, downArgv).Run(); runErr != nil {
-			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
-			return
-		}
-		upArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, upArgv).Run(); runErr != nil {
+		if _, runErr := docker.ServiceUp(ctx, userContext, siteName, true, false); runErr != nil {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}

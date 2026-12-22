@@ -285,12 +285,9 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		}
 	}
 
-	// -f composeFile explicitly, since podman-compose has no reliable default working directory here (podmanmanager.Command doesn't set cmd.Dir) - down/up without it silently did nothing, no error, container just never came back up
-	composeFile := "/home/" + userContext + "/docker-compose.yml"
-	downArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "down", containerName)
-	downOut, _ := podmanmanager.Command(ctx, userContext, downArgv).CombinedOutput()
-	upArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", containerName)
-	upOut, upErr := podmanmanager.Command(ctx, userContext, upArgv).CombinedOutput()
+	// recreated alone, a compose down/up of the app also stopped and recreated the database it depends on
+	var downOut []byte
+	upOut, upErr := docker.ServiceUp(ctx, userContext, containerName, true, false)
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "restored backup ("+backupDate+") for application "+lookup.SiteName, reqip.ClientIP(r))
 	if upErr != nil {

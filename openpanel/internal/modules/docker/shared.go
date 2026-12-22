@@ -19,7 +19,9 @@ func ComposeContainer(ctx context.Context, userContext, name, action string) boo
 		var sub []string
 		switch action {
 		case "start":
-			sub = []string{"up", "-d"}
+			// --no-deps: without it compose also ran up for the dependencies and recreated any whose config had changed,
+			// a php ini save restarted MariaDB in the middle of another site's backup dump (exit 137)
+			sub = []string{"up", "-d", "--no-deps"}
 		case "restart":
 			sub = []string{"restart"}
 		}

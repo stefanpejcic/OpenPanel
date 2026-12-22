@@ -182,17 +182,15 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 	var runErr error
 	switch action {
 	case "stop":
-		out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "down", service))
+		out, runErr = docker.ServiceDown(ctx, userContext, service)
 	case "start":
-		out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", service))
+		out, runErr = docker.ServiceUp(ctx, userContext, service, false, false)
 	case "restart":
 		if !opts.NoPull {
 			out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "pull", service))
 		}
 		if runErr == nil {
-			if out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "down", service)); runErr == nil {
-				out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", service))
-			}
+			out, runErr = docker.ServiceUp(ctx, userContext, service, true, false)
 		}
 	}
 	if runErr != nil {
