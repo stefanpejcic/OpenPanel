@@ -427,3 +427,36 @@ restart_caddy_deleted_logs() {
     fi
 }
 restart_caddy_deleted_logs
+
+# podman copies the host's /etc/hosts into the webmail container: with "127.0.0.1 <hostname>" there it looked for the mail server
+# in itself and webmail logins failed, when email was installed after the domain was set (2.0.40 pins it on install)
+pin_webmail_host() {
+    local dir="${OPENMAIL_DIR:-/usr/local/mail/openmail}" hosts="${HOSTS_FILE:-/etc/hosts}" f host ip c tmp
+    f="$dir/compose.yml"
+    [ -f "$f" ] && ! grep -q 'extra_hosts:' "$f" || return 0
+    host=$(sed -n 's|.*ROUNDCUBEMAIL_DEFAULT_HOST=ssl://\([A-Za-z0-9.-]*\).*|\1|p' "$f" | head -1)
+    [ -n "$host" ] || return 0
+    awk -v h="$host" '$1 ~ /^127\./ { for (i = 2; i <= NF && $i !~ /^#/; i++) if ($i == h) f = 1 } END { exit !f }' "$hosts" || return 0
+    ip=$(curl -4 -sf -m 5 https://ip.openpanel.com || curl -4 -sf -m 5 https://ifconfig.me/ip)
+    [[ "$ip" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || ip=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p')
+    [ -n "$ip" ] || return 0
+    cp -p "$f" "$f.2.0.40.bak"
+    tmp=$(awk -v h="$host" -v ip="$ip" '{ print } /container_name: openadmin_(roundcube|golub)[[:space:]]*$/ { match($0, /^ */); s = substr($0, 1, RLENGTH); print s "extra_hosts: # opencli domain"; print s "  - \"" h ":" ip "\"" }' "$f") && printf '%s\n' "$tmp" > "$f"
+    if ! (cd "$dir" && podman-compose config </dev/null >/dev/null 2>&1); then
+        cat "$f.2.0.40.bak" > "$f"
+        echo "Could not add $host to the webmail container, $f is unchanged"
+        return 0
+    fi
+    for c in roundcube golub; do
+        [ "$(podman inspect -f '{{.State.Status}}' "openadmin_$c" 2>/dev/null)" = "running" ] || continue
+        # podman-compose recreates the mail server along with it because the file changed, mail is away for about 20 seconds
+        podman rm -f -t 5 "openadmin_$c" </dev/null >/dev/null 2>&1
+        (cd "$dir" && podman-compose up -d --no-deps "$c" </dev/null >/dev/null 2>&1)
+        if [ "$(podman inspect -f '{{.State.Status}}' "openadmin_$c" 2>/dev/null)" = "running" ]; then
+            echo "Webmail logins work again, it reaches the mail server at $host (the mail server was restarted)"
+        else
+            echo "Webmail did not start again, run: cd $dir && podman-compose up -d --no-deps $c"
+        fi
+    done
+}
+pin_webmail_host
