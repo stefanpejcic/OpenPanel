@@ -305,7 +305,15 @@ fi
 # php images get security fixes upstream, pull each php version in use and recreate only the running php-fpm containers on it, so they also pick up the container-sized pool from fpm-tuning.sh above
 # docker-update pulls every image once into the shared store, skips versions nothing runs, and reloads each user's webserver after its php-fpm container is recreated
 # it runs in its own unit: on a server with many accounts it takes longer than the 300 seconds opencli update gives this script, which got killed in the middle of it; newest versions go first
-if [ -x /usr/local/opencli/docker/update.sh ] && grep -q "TARGET_IMAGE" /usr/local/opencli/docker/update.sh; then
+# true when this update goes to version $1 or newer, opencli writes the new version to /root/.env before it runs these scripts
+updating_to() {
+    local v
+    v=$(sed -nE 's/^VERSION="?([0-9.]+).*/\1/p' /root/.env 2>/dev/null | head -n1)
+    [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$1" "$v" | sort -V | head -n1)" = "$1" ]
+}
+if updating_to 2.0.37; then
+    echo "PHP images are updated by the 2.0.37 update, not pulled here too."
+elif [ -x /usr/local/opencli/docker/update.sh ] && grep -q "TARGET_IMAGE" /usr/local/opencli/docker/update.sh; then
     php_images=$(grep -hoE "^    image:[[:space:]]*['\"]?(docker\.io/)?shinsenter/php:[0-9.]+-fpm" /etc/openpanel/docker/compose/1.0/docker-compose.yml /home/*/docker-compose.yml 2>/dev/null \
         | sed -E "s/^    image:[[:space:]]*['\"]?(docker\.io\/)?//" | sort -urV | tr '\n' ' ')
     if [ -n "$php_images" ]; then

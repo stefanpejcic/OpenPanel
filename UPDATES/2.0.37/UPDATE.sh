@@ -221,6 +221,19 @@ fi
 
 # opencli update kills this script after 300 seconds, which could be between removing the Roundcube container and starting the new one, so everything that pulls
 # or recreates runs in its own unit, after any earlier image update is done: phpMyAdmin and Roundcube first (anyone can reach them), then the accounts' images
+# one image update at a time (flock), waiting for the other units instead left 2.0.37 and 2.0.38 waiting for each other forever
+with_roundcube=1
+# true when this update goes to version $1 or newer, opencli writes the new version to /root/.env before it runs these scripts
+updating_to() {
+    local v
+    v=$(sed -nE 's/^VERSION="?([0-9.]+).*/\1/p' /root/.env 2>/dev/null | head -n1)
+    [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$1" "$v" | sort -V | head -n1)" = "$1" ]
+}
+if updating_to 2.0.38; then
+    # 2.0.38 updates both right after this
+    pma_image=""
+    with_roundcube=""
+fi
 PHP_LOG=/var/log/openpanel/updates/2.0.37-php.log
 mkdir -p "$(dirname "$PHP_LOG")"
 # a file and not bash -c: systemd replaces ${...} in the arguments of a unit
@@ -230,16 +243,11 @@ if PHP_RUN=$(mktemp /root/.openpanel-php-update.XXXXXX); then
         # without INVOCATION_ID (and NOTIFY_SOCKET, like OpenAdmin unsets them) podman puts conmon of the recreated containers (phpmyadmin, roundcube, openpanel) in their own scope,
         # with it they stay in this unit's cgroup and systemd kills them when the unit ends
         echo 'unset INVOCATION_ID NOTIFY_SOCKET'
-        declare -p RC_PHP_FIXED MAIL_DIR MAIL_COMPOSE RC_CONTAINER pma_image php_images
+        declare -p RC_PHP_FIXED MAIL_DIR MAIL_COMPOSE RC_CONTAINER pma_image php_images with_roundcube
         declare -f rc_php_outdated update_roundcube update_php_image
-        echo "own_unit=openpanel-php-update-$$.service"
         cat <<'EOF'
-while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -vF "$own_unit" | grep -q " active "; do
-    echo "Waiting for an earlier image update to finish..."
-    sleep 30
-done
 [ -n "$pma_image" ] && update_php_image "$pma_image"
-update_roundcube
+[ -n "$with_roundcube" ] && update_roundcube
 for image in $php_images; do update_php_image "$image"; done
 echo "PHP update finished."
 EOF
@@ -247,8 +255,8 @@ EOF
     echo "Updating phpMyAdmin, Roundcube and PHP images in the background ($pma_image $php_images), follow it with: tail -f $PHP_LOG"
     if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
             -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
-            /bin/bash "$PHP_RUN" 2>/dev/null; then
-        setsid nohup /bin/bash "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
+            /usr/bin/flock -o /run/openpanel-image-update.lock /bin/bash "$PHP_RUN" 2>/dev/null; then
+        setsid nohup /usr/bin/flock -o /run/openpanel-image-update.lock /bin/bash "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
     fi
 else
     echo "Could not create a file in /root, phpMyAdmin, Roundcube and PHP images not updated - run this update again."

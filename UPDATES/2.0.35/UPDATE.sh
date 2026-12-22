@@ -261,8 +261,16 @@ done
 # and 8.2+ have new php.net releases, so every PHP version the accounts use, and phpMyAdmin, go through docker-update like in 2.0.27:
 # only the new build of the same image is pulled (--no-php-move), running containers are recreated and the user's webserver reloaded.
 # On a server with many accounts this takes longer than the time opencli update gives this script, so it runs in its own unit,
-# after any image update an earlier version started in the background is done, so two docker-update runs never overlap; newest PHP first
-if opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
+# one image update at a time (flock), waiting for the other units instead left two of them waiting for each other forever; newest PHP first
+# true when this update goes to version $1 or newer, opencli writes the new version to /root/.env before it runs these scripts
+updating_to() {
+    local v
+    v=$(sed -nE 's/^VERSION="?([0-9.]+).*/\1/p' /root/.env 2>/dev/null | head -n1)
+    [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$1" "$v" | sort -V | head -n1)" = "$1" ]
+}
+if updating_to 2.0.38; then
+    echo "phpMyAdmin and PHP images are updated by the 2.0.37 and 2.0.38 updates, not pulled here too."
+elif opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
     php_images=$(grep -hoE "^[[:space:]]+image:[[:space:]]*['\"]?(docker\.io/)?(shinsenter/php:[0-9.]+-fpm|openpanel/php-fpm:[0-9.]+)" /home/*/docker-compose.yml 2>/dev/null \
         | sed -E "s/^[[:space:]]+image:[[:space:]]*['\"]?(docker\.io\/)?//" | sort -u | sort -t: -k2 -rV | tr '\n' ' ')
     if podman container exists phpmyadmin 2>/dev/null; then
@@ -274,12 +282,12 @@ if opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
         mkdir -p "$(dirname "$PHP_LOG")"
         # without INVOCATION_ID (and NOTIFY_SOCKET, like OpenAdmin unsets them) podman puts conmon of the containers docker-update recreates (phpmyadmin, openpanel) in their own scope,
         # with it they stay in this unit's cgroup and systemd kills them when the unit ends
-        PHP_RUN='unset INVOCATION_ID NOTIFY_SOCKET; while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -v "^openpanel-php-update-'"$$"'" | grep -q " active "; do echo "Waiting for an earlier image update to finish..."; sleep 30; done; for image in '"$php_images"'; do echo "Updating $image..."; opencli docker-update "$image" -y --no-php-move || echo "Not all containers on $image were updated, run again later: opencli docker-update $image -y --no-php-move"; done; echo "PHP update finished."'
+        PHP_RUN='unset INVOCATION_ID NOTIFY_SOCKET; for image in '"$php_images"'; do echo "Updating $image..."; opencli docker-update "$image" -y --no-php-move || echo "Not all containers on $image were updated, run again later: opencli docker-update $image -y --no-php-move"; done; echo "PHP update finished."'
         echo "Updating phpMyAdmin and PHP images in the background ($php_images), follow it with: tail -f $PHP_LOG"
         if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
                 -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
-                /bin/bash -c "$PHP_RUN" 2>/dev/null; then
-            setsid nohup /bin/bash -c "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
+                /usr/bin/flock -o /run/openpanel-image-update.lock /bin/bash -c "$PHP_RUN" 2>/dev/null; then
+            setsid nohup /usr/bin/flock -o /run/openpanel-image-update.lock /bin/bash -c "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
         fi
     fi
 else

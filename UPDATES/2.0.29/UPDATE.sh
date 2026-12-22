@@ -65,7 +65,15 @@ for env in /etc/openpanel/docker/compose/1.0/.env /home/*/.env; do
             && echo "Removed the $OLS_REPO:${val:-latest} tag from the own image store of $user, the shared store has the current build"
     fi
 done
-if [ -n "$ols_images" ]; then
+# true when this update goes to version $1 or newer, opencli writes the new version to /root/.env before it runs these scripts
+updating_to() {
+    local v
+    v=$(sed -nE 's/^VERSION="?([0-9.]+).*/\1/p' /root/.env 2>/dev/null | head -n1)
+    [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$1" "$v" | sort -V | head -n1)" = "$1" ]
+}
+if [ -n "$ols_images" ] && updating_to 2.0.38; then
+    echo "OpenLiteSpeed images are updated by the 2.0.38 update, not pulled here too."
+elif [ -n "$ols_images" ]; then
     if command -v opencli >/dev/null 2>&1 && opencli docker-update --help 2>&1 | grep -q -- "--no-php-move"; then
         OLS_LOG=/var/log/openpanel/updates/2.0.29-openlitespeed.log
         mkdir -p "$(dirname "$OLS_LOG")"
