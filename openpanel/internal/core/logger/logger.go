@@ -13,17 +13,18 @@ import (
 	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/config"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 const activityLogDir = "/etc/openpanel/openpanel/core/users"
 
-// RecordUserAction appends a line to the user's activity.log, then trims it if it's grown past the configured retention
+// RecordUserAction appends a line to the user's activity.log, then trims it if it's grown past the configured retention; the file is root's, the system agent writes it
 func RecordUserAction(cfg config.Config, username, action, ipAddress string) error {
 	username = strings.TrimPrefix(strings.TrimPrefix(username, "SUSPENDED_"), "suspended_")
 	username = strings.ReplaceAll(username, " ", "")
 
 	logFile := filepath.Join(activityLogDir, username, "activity.log")
-	if err := os.MkdirAll(filepath.Dir(logFile), 0o755); err != nil {
+	if err := tenantfs.MkdirAll(filepath.Dir(logFile), 0o755); err != nil {
 		return err
 	}
 
@@ -33,7 +34,7 @@ func RecordUserAction(cfg config.Config, username, action, ipAddress string) err
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
 	entry := fmt.Sprintf("%s  %s User %s %s\n", timestamp, ipAddress, username, action)
 
-	f, err := os.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	f, err := tenantfs.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
 	}
@@ -51,7 +52,7 @@ func trimIfOversized(cfg config.Config, logFile string) {
 	maxLines := atoiDefault(cfg.Get("activity_lines_retention", ""), 1000)
 	maxSize := int64(atoiDefault(cfg.Get("activity_max_size_bytes", ""), 2_000_000))
 
-	info, err := os.Stat(logFile)
+	info, err := tenantfs.Stat(logFile)
 	if err != nil || info.Size() <= maxSize {
 		return
 	}
@@ -61,7 +62,7 @@ func trimIfOversized(cfg config.Config, logFile string) {
 		toRead = 200_000
 	}
 
-	f, err := os.Open(logFile)
+	f, err := tenantfs.Open(logFile)
 	if err != nil {
 		return
 	}
@@ -79,7 +80,7 @@ func trimIfOversized(cfg config.Config, logFile string) {
 	if len(lines) > maxLines {
 		lines = lines[len(lines)-maxLines:]
 	}
-	_ = os.WriteFile(logFile, []byte(strings.Join(lines, "\n")), 0o644)
+	_ = tenantfs.WriteFile(logFile, []byte(strings.Join(lines, "\n")), 0o644)
 }
 
 func splitLines(chunk []byte) []string {
