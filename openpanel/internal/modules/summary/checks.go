@@ -8,7 +8,6 @@ import (
 	"encoding/pem"
 	"fmt"
 	"io/fs"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -517,7 +516,7 @@ func (b *builder) hasCronJobs() bool {
 // dirSize adds up file sizes under dir, used for the Trash
 func dirSize(dir string) int64 {
 	var total int64
-	_ = filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
+	_ = tenantfs.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
 		if err == nil && d.Type().IsRegular() {
 			if info, err := d.Info(); err == nil {
 				total += info.Size()

@@ -833,3 +833,26 @@ func OutputIn(ctx context.Context, base, dir, name string, args ...string) ([]by
 	cmd.ExtraFiles = []*os.File{d}
 	return cmd.Output()
 }
+
+// Glob is filepath.Glob for a pattern whose last element alone has wildcards, the dir is listed through its agent
+func Glob(pattern string) ([]string, error) {
+	dir, base := filepath.Split(pattern)
+	if strings.ContainsAny(dir, "*?[\\") {
+		return filepath.Glob(pattern)
+	}
+	if _, err := filepath.Match(base, ""); err != nil {
+		return nil, err
+	}
+	entries, err := ReadDir(filepath.Clean(dir))
+	if err != nil {
+		// like filepath.Glob, a dir that can't be read matches nothing
+		return nil, nil
+	}
+	var out []string
+	for _, e := range entries {
+		if ok, _ := filepath.Match(base, e.Name()); ok {
+			out = append(out, filepath.Join(dir, e.Name()))
+		}
+	}
+	return out, nil
+}

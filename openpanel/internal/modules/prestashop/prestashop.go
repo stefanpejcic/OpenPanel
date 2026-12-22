@@ -7,12 +7,13 @@ import (
 	"path/filepath"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
 
 // findAdminDir locates the single admin*/ directory under a PrestaShop install - install.go renames it to a random name right after install, but every later operation (login link generation, uninstall) still needs to resolve whatever that current name is, in case it was renamed again by hand
 func findAdminDir(hostOSPath string) (string, error) {
-	matches, err := filepath.Glob(filepath.Join(hostOSPath, "admin*"))
+	matches, err := tenantfs.Glob(filepath.Join(hostOSPath, "admin*"))
 	if err != nil {
 		return "", err
 	}
