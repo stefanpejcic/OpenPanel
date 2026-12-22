@@ -502,7 +502,7 @@ const Prices = () => (
             ))}
         </div>
         <p className="mt-2 mb-0 text-[12px] leading-[17px] text-[color:var(--np-6b6b6b)]">
-            500 accounts a month, one website each. List prices without VAT, December 2026.
+            License only, 500 accounts a month with one website each. List prices without VAT, December 2026.
         </p>
     </div>
 );

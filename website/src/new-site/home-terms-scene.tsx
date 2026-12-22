@@ -144,8 +144,15 @@ const bar = (y: number, h: number) => {
         top: path(rect(BX, y, 110, 110).map(([a, b]) => [a, b, h] as P3), true),
     };
 };
-// cPanel's monthly list price for a server with n accounts, December 2026: Pro up to 30, Premier 100 and $0.55 for each above
-const cpanel = (n: number) => (n <= 30 ? 58.99 : 76.99 + Math.max(0, n - 100) * 0.55);
+// monthly list prices for one server with n accounts, from the vendors' pricing pages on 2026-12-22:
+// cPanel Pro up to 30, Premier 100 and $0.55 for each above; CloudLinux Unlimited; Imunify360 by users, a year's price / 12; Softaculous for one server
+const COSTS: [string, (n: number) => number][] = [
+    ["cPanel", (n) => (n <= 30 ? 58.99 : 76.99 + Math.max(0, n - 100) * 0.55)],
+    ["CloudLinux", () => 18],
+    ["Imunify360", (n) => (n <= 30 ? 25 : n <= 250 ? 35 : 45)],
+    ["Softaculous", () => 4],
+];
+const TALL = 340 / 363.99; // px for a dollar, the bar at 500 accounts
 const THEIRS = 330;
 const OURS = 560;
 const FLAT = 44;
@@ -168,6 +175,20 @@ export const VIEWS = [
     { x: -290, y: 200, w: 1420, h: 1080 },
 ];
 
+const Bill = () => (
+    <div className={clsx(plain, "grid grid-cols-[auto_auto] gap-x-5 leading-[19px]")}>
+        {[...COSTS.map(([name]) => name), "a month"].map((name, i) => (
+            <React.Fragment key={name}>
+                <span className={clsx(i === COSTS.length ? "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]" : "text-[color:var(--np-a1a1a1)]")}>
+                    {i > 0 && i < COSTS.length && "+ "}
+                    {name}
+                </span>
+                <span data-cost="" className={clsx("text-right", i === COSTS.length && "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]")} />
+            </React.Fragment>
+        ))}
+    </div>
+);
+
 const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
     const one = (q: string) => stage.querySelector(q) as SVGElement & HTMLElement;
     const all = (q: string) => Array.from(stage.querySelectorAll(q)) as (SVGElement & HTMLElement)[];
@@ -178,15 +199,19 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
     const [asks, brands, cells, leds] = ["[data-ask]", "[data-brand]", "[data-cell]", "[data-led]"].map(all);
     const theirs = ["left", "right", "top"].map((k) => one(`[data-bar="${k}"]`));
     const labels = LABELS.map((l) => ({ ...l, el: one(`[data-label="${l.id}"]`) }));
-    const [count, price] = ["count", "theirs"].map((l) => one(`[data-label="${l}"] span`));
+    const count = one('[data-label="count"] span');
+    const costs = all("[data-cost]");
+    const cuts = all("[data-cut]");
 
     const draw: Draw = (p, t, W, H) => {
         const place = aim(camera, VIEWS, p, W, H);
 
         const flying = flight.on && flight.v < 1;
         if (flying) landed = t;
-        show(base, flying ? 0 : 1);
-        show(tower, flying ? 0 : 1);
+        // steps back behind the prices at the end
+        const here = flying ? 0 : 1 - 0.8 * ease(1.85, 2.05, p);
+        show(base, here);
+        show(tower, here);
 
         // 0: walls around the server, small checks go out and come back
         const home = (1 - ease(0.8, 1.05, p)) * (flying ? 0 : ease(0, 0.7, t - landed));
@@ -217,10 +242,17 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
             move(el, [0, -(1 - v) * 40]);
         });
         const n = Math.round(mix(10, 500, grow) / 10) * 10;
-        const cost = cpanel(n);
         count.textContent = `${n} accounts`;
-        price.textContent = `cPanel $${cost.toFixed(2)}`;
-        const h = mix(80, 430, (cost - 58.99) / (296.99 - 58.99));
+        let sum = 0;
+        COSTS.forEach(([, price], i) => {
+            const c = price(n);
+            sum += c;
+            costs[i].textContent = `$${c.toFixed(2)}`;
+            const z = FLOOR + sum * TALL;
+            cuts[i]?.setAttribute("d", path([[BX, THEIRS + 110, z], [BX + 110, THEIRS + 110, z], [BX + 110, THEIRS, z]]));
+        });
+        costs[COSTS.length].textContent = `$${sum.toFixed(2)}`;
+        const h = FLOOR + sum * TALL;
         const b = bar(THEIRS, h);
         [b.left, b.right, b.top].forEach((d, n) => theirs[n].setAttribute("d", d));
 
@@ -248,7 +280,7 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
             data-scene="terms"
             className={clsx(s.scStage, s.scStageHome, s.scStageLeft)}
             role="img"
-            aria-label="Drawing of your server behind its own walls, then its login page under four different hosting brands, then accounts filling up while the cPanel price grows and the OpenPanel price stays the same."
+            aria-label="Drawing of your server behind its own walls, then its login page under four different hosting brands, then accounts filling up while the price of cPanel with CloudLinux, Imunify360 and Softaculous grows to $363.99 a month and the OpenPanel price stays the same."
         >
             <svg aria-hidden="true" width="100%" height="100%">
                 <g data-part="camera">
@@ -280,6 +312,9 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
                         <path data-bar="left" className={s.scLeft} />
                         <path data-bar="right" className={s.scRight} />
                         <path data-bar="top" className={s.scTop} />
+                        {COSTS.slice(1).map(([name]) => (
+                            <path key={name} data-cut="" className={s.scCut} />
+                        ))}
                         <g className={s.scApp} data-live="">
                             <path className={s.scLeft} d={ours.left} />
                             <path className={s.scRight} d={ours.right} />
@@ -293,7 +328,7 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
                 {LABELS.map((l) => (
                     <div key={l.id} data-label={l.id} className={s.scLabel}>
                         <div>
-                            <span className={l.cls}>{l.text}</span>
+                            {l.id === "theirs" ? <Bill /> : <span className={l.cls}>{l.text}</span>}
                         </div>
                     </div>
                 ))}
