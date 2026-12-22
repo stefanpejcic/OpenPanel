@@ -151,6 +151,10 @@ Restart=on-failure
 RestartSec=2
 UNIT
     systemctl daemon-reload
+    # Landlock lets the system agent read only what is there when it starts, without this dir it refuses every login
+    mkdir -p -m 755 /etc/openpanel/openpanel/grant.revoked
+    # agents that already run have the previous unit and opencli, their sockets start them again
+    systemctl stop 'openpanel-fsagent@*.service' openpanel-fsagent-system.service >/dev/null 2>&1
     systemctl enable --now openpanel-fsagent-system.socket >/dev/null 2>&1
     for f in /home/*/docker-compose.yml; do
         u=$(basename "$(dirname "$f")")
