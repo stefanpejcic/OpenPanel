@@ -107,7 +107,7 @@ func mapKeys(composeData map[string]any, key string) []string {
 // LoadEnvFile parses /home/<context>/.env into a key->value map (values with surrounding double quotes stripped)
 func LoadEnvFile(userContext string) map[string]string {
 	env := map[string]string{}
-	data, err := tenantfs.ReadFile(homePath(userContext, ".env"))
+	data, err := tenantfs.ReadFileSettled(homePath(userContext, ".env"))
 	if err != nil {
 		return env
 	}
@@ -168,7 +168,7 @@ func SaveEnvFile(userContext string, env map[string]string) error {
 // GetEnvValue looks up a single KEY=value from /home/<context>/.env. The bool return distinguishes "key not found" from "key present with an empty value" - "" is a valid value.
 func GetEnvValue(userContext, variableName string) (string, bool) {
 	variableName = strings.ToUpper(variableName)
-	data, err := tenantfs.ReadFile(homePath(userContext, ".env"))
+	data, err := tenantfs.ReadFileSettled(homePath(userContext, ".env"))
 	if err != nil {
 		return "", false
 	}

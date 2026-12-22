@@ -107,6 +107,11 @@ func WithEnvFile(userContext string, argv []string) []string {
 // envCopy puts the account's .env, read through its agent, in the panel's own dir, podman-compose can't open the account's 640 file
 func envCopy(userContext string) (string, error) {
 	data, err := fsagent.For(userContext).ReadFile("/home/" + userContext + "/.env")
+	// the panel rewrites .env in place, a read between its truncate and write is empty and compose would start without it
+	for i := 0; i < 10 && err == nil && len(data) == 0; i++ {
+		time.Sleep(20 * time.Millisecond)
+		data, err = fsagent.For(userContext).ReadFile("/home/" + userContext + "/.env")
+	}
 	if err != nil {
 		return "", err
 	}

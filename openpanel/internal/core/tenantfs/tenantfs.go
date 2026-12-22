@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
@@ -855,4 +856,16 @@ func Glob(pattern string) ([]string, error) {
 		}
 	}
 	return out, nil
+}
+
+// ReadFileSettled is ReadFile for a file that is never empty but is rewritten in place (an account's .env): a read
+// between the writer's truncate and its write saw an empty file and a value like MYSQL_PORT went missing, so an empty
+// read is retried for up to 200ms
+func ReadFileSettled(p string) ([]byte, error) {
+	data, err := ReadFile(p)
+	for i := 0; i < 10 && err == nil && len(data) == 0; i++ {
+		time.Sleep(20 * time.Millisecond)
+		data, err = ReadFile(p)
+	}
+	return data, err
 }
