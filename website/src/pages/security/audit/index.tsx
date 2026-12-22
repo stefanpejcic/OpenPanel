@@ -737,7 +737,7 @@ const ScanProgress = ({ host }: { host: string }) => {
         const t = setInterval(() => setMs(Date.now() - start), 200);
         return () => clearInterval(t);
     }, []);
-    const pct = 95 * (1 - Math.exp(-ms / 6000)); // ~60% at 6 s, ~85% at 13 s
+    const pct = 95 * (1 - Math.exp(-ms / 3500)); // ~55% at 3 s, ~80% at 6 s, ~92% at 12 s
     const current = Math.min(Math.floor((pct / 95) * STEPS.length), STEPS.length - 1);
     return (
         <div className="mt-8 rounded-lg border border-solid border-[color:var(--np-1a1a1a)] bg-[color:var(--np-0a0a0a)] p-5 landing-sm:p-6" role="status" aria-live="polite">
