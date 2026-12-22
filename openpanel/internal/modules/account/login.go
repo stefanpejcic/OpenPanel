@@ -344,6 +344,8 @@ func finishLoginSession(a *appctx.App, w http.ResponseWriter, r *http.Request, s
 
 // logUserLogin creates the Redis-backed session record RequireLogin validates on every later request, the .lastlogin history is written in the background
 func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID int, username, ip string) error {
+	// the new login's grant first: the agents act for the account only with it, the folder below is written through one
+	grants.Use(r.Context(), grants.From(r.Context()))
 	userFolder := filepath.Join("/etc/openpanel/openpanel/core/users", username)
 	if err := tenantfs.MkdirAll(userFolder, 0o755); err != nil {
 		return err
