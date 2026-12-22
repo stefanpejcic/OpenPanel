@@ -222,23 +222,15 @@ func opencli(args ...string) (string, bool) {
 	return strings.TrimSpace(string(out)), true
 }
 
-// tlsCertPaths decides if this server should terminate TLS itself: only when the domain already has a cert and the admin port isn't 443 - falls back to plain HTTP otherwise (no domain, no cert, Caddy on 443, or listenAddr not matching the configured admin port)
-func tlsCertPaths(listenAddr string) (domain, certFile, keyFile string, ok bool) {
+// tlsCertPaths decides if this server should terminate TLS itself: only when the domain has a cert and Caddy isn't doing it on port 443
+func tlsCertPaths() (domain, certFile, keyFile string, ok bool) {
 	domain, domainOK := opencli("domain")
 	if !domainOK || domain == "" {
 		log.Printf("BOOTSTRAP - could not determine panel domain (opencli domain failed or empty), running plain HTTP.")
 		return "", "", "", false
 	}
-	port, portOK := opencli("port")
-	if port == "" {
-		port = defaultAdminPort
-		log.Printf("BOOTSTRAP - could not determine admin port (opencli port failed or empty, ok=%v), falling back to default port %s.", portOK, port)
-	}
-	if !strings.HasSuffix(listenAddr, ":"+port) {
-		log.Printf("BOOTSTRAP - listen address %q doesn't match configured admin port %q, running plain HTTP.", listenAddr, port)
-		return "", "", "", false
-	}
-
+	// the host's port, the container listens on 2083 whatever it is
+	port, _ := opencli("port")
 	if port == "443" {
 		log.Printf("BOOTSTRAP - port is 443: Caddy handles TLS for %q, server runs plain HTTP.", domain)
 		return "", "", "", false

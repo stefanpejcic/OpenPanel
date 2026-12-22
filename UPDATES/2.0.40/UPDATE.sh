@@ -573,6 +573,19 @@ move_roundcube_db() {
     echo "Roundcube's database moved from its container to $db"
 }
 move_roundcube_db
+
+# without a certificate for the domain at install, Roundcube got ${VAR:+alt} as its mail server, podman-compose passes that on as text and no login worked
+fix_roundcube_host() {
+    local f="$RC_DIR/compose.yml"
+    grep -q 'ROUNDCUBEMAIL_DEFAULT_HOST=${OVERRIDE_HOSTNAME:+' "$f" 2>/dev/null || return 0
+    grep -qE '^OVERRIDE_HOSTNAME=.+' "$RC_DIR/mailserver.env" && return 0
+    local tmp
+    cp -p "$f" "$f.2.0.40-host.bak"
+    tmp=$(sed -E 's/(ROUNDCUBEMAIL_(DEFAULT_HOST|SMTP_SERVER)=)\$\{OVERRIDE_HOSTNAME:\+.*/\1mailserver/; s/(ROUNDCUBEMAIL_(DEFAULT|SMTP)_PORT=)\$\{OVERRIDE_HOSTNAME:\+.*/\1/' "$f") && printf '%s\n' "$tmp" > "$f"
+    [ "$(podman inspect -f '{{.State.Running}}' openadmin_roundcube 2>/dev/null)" = "true" ] && rc_moved=1
+    echo "Roundcube has the right mail server address now, webmail logins work again"
+}
+fix_roundcube_host
 # roundcube keeps the database file writable for everyone, so the folder is closed instead
 [ -d "$RC_DIR/docker-data/roundcube" ] && chmod 700 "$RC_DIR/docker-data/roundcube"
 

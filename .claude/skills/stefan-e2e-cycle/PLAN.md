@@ -153,3 +153,8 @@ Phase 4 (systemd sandbox, Landlock, fuzz) only after that.
 - Account moves (plain, live, through a cluster both ways, taken uid/gid/ports, with a database) tested radovan <-> lazar; six old move bugs fixed, in the changelog.
 - NOT tested: a whole `opencli server-migrate` (only its new steps were), a fresh install with PODMAN_INSTALL.sh and limit_panel_db. Both need a reinstalled server.
 - Production still has panel 934 + opencli 937.
+
+## State 2026-12-22 night: fresh install + server-migrate
+- radovan reinstalled (Debian 13): fresh install with PODMAN_INSTALL.sh, mail + Roundcube, reboot, and a full `opencli server-migrate` stefan -> radovan all pass (panel image 959, opencli 961). radovan now holds copies of stefan's 5 accounts, the hostname server.tests.openpanel.org still points to stefan.
+- server-migrate and user-transfer bugs fixed on the way are in the changelog. Fleet update with the real `opencli update` is still not tested (needs 2.0.40 published).
+- stefan runs opencli 961 but still panel 950. The full Playwright suite was not rerun on 959/961.

@@ -34,9 +34,7 @@ import (
 )
 
 const (
-	// also tlsCertPaths' fallback (startup.go) when `opencli port` can't be read
-	defaultAdminPort  = "2083"
-	defaultListenAddr = ":" + defaultAdminPort
+	defaultListenAddr = ":2083"
 	// where OpenAdmin saves custom code (custom.css/js, in_header/in_footer.html), robots.txt and security.txt can go here too
 	defaultStaticOverrideDir = "/etc/openpanel/openpanel/custom_code"
 	// logos uploaded in OpenAdmin, served at /brand/
@@ -173,7 +171,7 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	panelDomain, certFile, keyFile, useTLS := tlsCertPaths(listenAddr)
+	panelDomain, certFile, keyFile, useTLS := tlsCertPaths()
 	if useTLS {
 		reloader, err := newCertReloader(certFile, keyFile, func() (string, string, bool) { return findCert(panelDomain) })
 		if err != nil {
