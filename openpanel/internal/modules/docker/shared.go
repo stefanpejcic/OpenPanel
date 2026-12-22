@@ -85,12 +85,23 @@ func waitUntilReady(ctx context.Context, userContext, serviceName string, timeou
 		if time.Now().After(deadline) || ctx.Err() != nil {
 			return
 		}
+		if st.State == "running" && st.Health == "starting" {
+			// the templates check every 120s, the first check right after start fails, so run it now instead of waiting 2 minutes
+			runHealthcheck(ctx, userContext, serviceName)
+		}
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(time.Second):
+		case <-time.After(2 * time.Second):
 		}
 	}
+}
+
+// runHealthcheck runs a container's healthcheck once, podman keeps the result as its health status; swapped in tests
+var runHealthcheck = func(ctx context.Context, userContext, container string) {
+	cctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	_ = podmanmanager.Command(cctx, userContext, podmanmanager.PodmanArgv(userContext, "healthcheck", "run", container)).Run()
 }
 
 // syncMyCnfPassword sets the password= lines in my.cnf, done in Go because the value comes from the account's .env and must never be read as a sed script
