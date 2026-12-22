@@ -49,6 +49,17 @@ Fixed in 919-926 (all in 2.0.40):
   Joomla maintenance 503 on a failed read, RestartContainer logs compose output, COMPOSE log lines
 - baseline-run.sh waits for the panel database
 
+Round 926: 890 passed, 7 failed. Since then:
+- tests pushed: change docroot retries an aborted load, wp-admin upload media waits 150s (4324b47)
+- raw access log was a real bug: Caddy keeps a domain's log open until a reload drops it; domains-delete and
+  user-delete removed the log dir right after a background reload, a domain added back before that left Caddy
+  writing into the deleted file (38 of 39 logs on stefan). opencli db152e94 removes the logs only after the
+  reload finished. stefan: caddy restarted, logs written again. Existing servers keep the stale handles until
+  Caddy restarts: decide whether 2.0.40 UPDATE.sh restarts caddy when /proc/<caddy pid>/fd has deleted domlogs
+  (a few seconds of downtime, ask the user).
+- open: elasticsearch/opensearch (api restart 30s, cache Running within 90s) - was measuring an idle start
+  when stopped; opencli db152e94 not deployed on stefan yet (build 927).
+
 Next:
 1. Finish a full green round on stefan (wait for 926; remaining flaky candidates: redis/valkey under
    parallel restarts, docker.spec limits via requestSubmit, cronjobs delete, wp-admin upload media).
