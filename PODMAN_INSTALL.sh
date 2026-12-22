@@ -1044,7 +1044,8 @@ generate_ssl() {
     cd /root && run podman-compose -f /root/docker-compose.yml up -d caddy
     for attempt in {1..3}; do
         echo "SSL attempt $attempt for $hostname..."
-        if curl -4 -sf -o /dev/null "https://$hostname"; then
+        # no -f: OpenPanel isn't started before the first account, a 502 over a valid certificate is still working SSL
+        if curl -4 -s -m 20 -o /dev/null "https://$hostname"; then
             ok "SSL ready. OpenAdmin is now using HTTPS."; run systemctl restart admin; return
         fi
         run podman restart caddy; sleep 5
