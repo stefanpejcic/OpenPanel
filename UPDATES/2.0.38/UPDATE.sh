@@ -224,6 +224,7 @@ if [ -n "$ols_images" ] && ! opencli docker-update --help 2>&1 | grep -q -- "--n
 fi
 
 # in its own unit like in 2.0.37: opencli update kills this script after 300 seconds, which could be between removing a container and starting the new one
+# one image update at a time (flock), waiting for the other units instead left 2.0.37 and 2.0.38 waiting for each other forever
 PHP_LOG=/var/log/openpanel/updates/2.0.38-php.log
 mkdir -p "$(dirname "$PHP_LOG")"
 # a file and not bash -c: systemd replaces ${...} in the arguments of a unit
@@ -234,12 +235,7 @@ if PHP_RUN=$(mktemp /root/.openpanel-php-update.XXXXXX); then
         echo 'unset INVOCATION_ID NOTIFY_SOCKET'
         declare -p RC_PHP_FIXED MAIL_DIR MAIL_COMPOSE RC_CONTAINER pma_image ols_images ols_users
         declare -f rc_php_outdated update_roundcube update_php_image
-        echo "own_unit=openpanel-php-update-$$.service"
         cat <<'EOF'
-while systemctl list-units --no-legend --plain "openpanel-php-update-*" "openpanel-image-update-*" 2>/dev/null | grep -vF "$own_unit" | grep -q " active "; do
-    echo "Waiting for an earlier image update to finish..."
-    sleep 30
-done
 [ -n "$pma_image" ] && update_php_image "$pma_image"
 update_roundcube
 for image in $ols_images; do update_php_image "$image"; done
@@ -253,8 +249,8 @@ EOF
     echo "Updating phpMyAdmin, Roundcube and OpenLiteSpeed in the background, follow it with: tail -f $PHP_LOG"
     if ! systemd-run --unit="openpanel-php-update-$$" --collect --quiet --setenv=HOME=/root \
             -p StandardOutput="append:$PHP_LOG" -p StandardError="append:$PHP_LOG" \
-            /bin/bash "$PHP_RUN" 2>/dev/null; then
-        setsid nohup /bin/bash "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
+            /usr/bin/flock -o /run/openpanel-image-update.lock /bin/bash "$PHP_RUN" 2>/dev/null; then
+        setsid nohup /usr/bin/flock -o /run/openpanel-image-update.lock /bin/bash "$PHP_RUN" >> "$PHP_LOG" 2>&1 </dev/null &
     fi
 else
     echo "Could not create a file in /root, phpMyAdmin, Roundcube and OpenLiteSpeed not updated - run this update again."

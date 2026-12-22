@@ -155,6 +155,16 @@ fi
 images+="$litespeed_images"
 images+=$(grep -hoE "^    image:[[:space:]]*['\"]?(docker\.io/)?shinsenter/php:[0-9.]+-fpm" /etc/openpanel/docker/compose/1.0/docker-compose.yml /home/*/docker-compose.yml 2>/dev/null \
     | sed -E "s/^    image:[[:space:]]*['\"]?(docker\.io\/)?//" | sort -urV | tr '\n' ' ')
+# true when this update goes to version $1 or newer, opencli writes the new version to /root/.env before it runs these scripts
+updating_to() {
+    local v
+    v=$(sed -nE 's/^VERSION="?([0-9.]+).*/\1/p' /root/.env 2>/dev/null | head -n1)
+    [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$1" "$v" | sort -V | head -n1)" = "$1" ]
+}
+if updating_to 2.0.38; then
+    # 2.0.37 and 2.0.38 update phpMyAdmin, PHP and OpenLiteSpeed, only LiteSpeed Enterprise is left for this one
+    images=$(echo "$litespeed_images" | tr ' ' '\n' | grep '^litespeedtech/litespeed:' | tr '\n' ' ')
+fi
 if [ -n "${images// /}" ]; then
     IMAGES_LOG=/var/log/openpanel/updates/2.0.17-images.log
     mkdir -p "$(dirname "$IMAGES_LOG")"

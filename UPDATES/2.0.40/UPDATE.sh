@@ -508,3 +508,28 @@ pin_webmail_host() {
     done
 }
 pin_webmail_host
+
+# an update over both 2.0.37 and 2.0.38 left their background image updates waiting for each other forever: they are stopped and the fixed scripts run again
+image_units() { systemctl list-units --no-legend --plain "openpanel-php-update-*" 2>/dev/null | awk '$3 == "active" {print $1}'; }
+# true when all of them only sleep and check, checked twice since the wait loop looks the same between two images
+all_waiting() {
+    local u p
+    for u in $1; do
+        p=$(cat "/sys/fs/cgroup$(systemctl show -p ControlGroup --value "$u")/cgroup.procs" 2>/dev/null | xargs -r ps -o comm= -p 2>/dev/null)
+        [ -n "$p" ] && ! grep -qvxE "bash|sleep|systemctl|grep" <<< "$p" || return 1
+    done
+}
+units=$(image_units)
+if [ "$(wc -w <<< "$units")" -ge 2 ] && all_waiting "$units" && sleep 5 && all_waiting "$units" && [ "$units" = "$(image_units)" ]; then
+    echo "The image updates of 2.0.37 and 2.0.38 wait for each other, running them again..."
+    systemctl stop $units
+    for v in 2.0.37 2.0.38; do
+        tmp=$(mktemp)
+        if wget --timeout=15 --tries=2 -q -O "$tmp" "${UPDATES_RAW:-https://raw.githubusercontent.com/stefanpejcic/OpenPanel/refs/heads/main/UPDATES}/$v/UPDATE.sh"; then
+            timeout 100 bash "$tmp" </dev/null
+        else
+            echo "Failed to download the $v update, run it by hand: wget -O - https://raw.githubusercontent.com/stefanpejcic/OpenPanel/refs/heads/main/UPDATES/$v/UPDATE.sh | bash"
+        fi
+        rm -f "$tmp"
+    done
+fi
