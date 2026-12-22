@@ -29,6 +29,37 @@ Goal: the OpenPanel container runs without root and without the root podman sock
 - On stefan: opencli 2.0.38-903 (backup /root/opencli.bak-p3build), compose backup /root/docker-compose.yml.pre-p3, panel 995:983 caps [] up. Full suite started 2026-12-21 ~18:20, log scratchpad e2e-run/run.log.
 - LEFT: triage the suite, fix, commit phase 3 + changelog + THREAT-MODEL (already written), push root-hardening only. Fresh install: check setup_broker runs after the secrets exist (chgrp loop).
 
+## State 2026-12-22 morning (handover, pushed: OpenPanel b8df776fa, opencli 5e9a34eb, configuration 1493dfe)
+
+stefan runs panel 926 + opencli 2.0.38-925, grant.enforce on, lock manual#claude-hardening still ours.
+Round 925: 880 passed, 11 failed. Round 926 was running at the handover (half done: 353 passed, 4 failed,
+all accepted CI failures). Accepted (fail in CI too): api cache elasticsearch/opensearch restart,
+cache elasticsearch/opensearch, raw access log download.
+
+Fixed in 919-926 (all in 2.0.40):
+- podman-compose 1.4.1 recreates a running service on `up` whenever the compose file changed, and without
+  --no-deps it recreates its deps too; `down X` stops X's deps; --no-recreate does nothing. So: every up is
+  --no-deps, a start of a running container does nothing (checked again after the compose lock), apps use
+  docker.ServiceUp/ServiceDown. This was MariaDB dying mid backup dump (137) and installs ("server has gone away").
+- missing images are pulled before the account's compose lock; a start retries "address already in use" 10s
+- broker: grant requests don't wait for a command slot (64 slots, 512 connections)
+- sentinel sees ftp-add/docker-backup run via `opencli broker --exec`; EnsureRunning starts a stopped
+  container with podman start before trying compose (first ftp-add failed after 30s)
+- tenantfs.Glob/ReadFileSettled, .env read retry, extract chowns only new entries, backups wait for the DB,
+  Joomla maintenance 503 on a failed read, RestartContainer logs compose output, COMPOSE log lines
+- baseline-run.sh waits for the panel database
+
+Next:
+1. Finish a full green round on stefan (wait for 926; remaining flaky candidates: redis/valkey under
+   parallel restarts, docker.spec limits via requestSubmit, cronjobs delete, wp-admin upload media).
+2. Production 185.119.90.100: 2.0.39 UPDATE.sh without downtime, then 2.0.40 (build + configuration +
+   UPDATE.sh), new test user, check WHMCS basics, roll back at once on breakage. No snapshot, back up first.
+3. Cleanup on stefan: /root/opencli.bak-*, /root/opencli-9*, /root/img-9*, /root/benv-917.sh,
+   /root/bmail-918.sh, /root/bsec-918.sh, /root/compose-template.bak-917, /root/compose-before-bsec.tgz,
+   docker-compose.yml.pre-p3, env.testinguser.bak, /root/watch-mariadb.sh + .log (pkill it), the lock.
+4. Later (on the user's go-ahead): account moves, server migrate, cluster; radovan and stefan fresh installs.
+5. Then phase 4. Merge to main/go only when the user says so.
+
 ## State 2026-12-21 evening (phase 3 committed on root-hardening, pushed)
 - stefan runs panel build 908 + opencli 2.0.38-907, caps [], all fixes below deployed. User checked by hand: file manager, containers, service start, mysql/postgres/mongo create, WordPress and Joomla install.
 - Fixed today: podman via agent `podman` op + panel proxy /tmp/openpanel-podman/<u>.sock (recreated if its file is gone), DB sockets via agent `dial`, backup.env via system agent, podman-compose `--env-file` copy of the 640 .env (podmanmanager.WithEnvFile, also docker/status.go), editor save chmod by name, chown -R/chmod -R as one agent op, archive extract as one agent op (`extract`, tar/tgz/zip with the same member checks + size cap), agent dies with its podman-unshare parent (PDEATHSIG) so a unit stop really replaces it.
