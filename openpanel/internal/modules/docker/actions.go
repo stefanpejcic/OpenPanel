@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os/exec"
 	"regexp"
@@ -249,9 +250,10 @@ func RestartContainer(ctx context.Context, userContext, containerName string) St
 	// knowing it (the database kept its port and data files, the new one could never start)
 	pullMissing(ctx, userContext, containerName, false)
 	unlock := lockCompose(userContext)
-	err := up.Run()
+	out, err := up.CombinedOutput()
 	unlock()
 	if err != nil {
+		log.Printf("DOCKER - restart of %s for %s failed: %v %s", containerName, userContext, err, lastLines(string(out), 3))
 		return StartStopResult{Success: false, Message: "Command failed with error. Please try again."}
 	}
 
