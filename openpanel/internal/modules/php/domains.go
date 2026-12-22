@@ -3,6 +3,8 @@ package php
 import (
 	"context"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"log"
 	"net/http"
 	"regexp"
 	"strings"
@@ -176,7 +178,7 @@ func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		_, _ = a.DB.ExecContext(ctx, "UPDATE domains SET php_version = ? WHERE domain_url = ?", newPHPVersion, domainURL)
+		savePHPVersion(ctx, a, domainURL, newPHPVersion)
 		var docroot string
 		_ = a.DB.QueryRowContext(ctx, "SELECT docroot FROM domains WHERE domain_url = ?", domainURL).Scan(&docroot)
 		for _, hook := range DomainSwitchHooks {
@@ -286,4 +288,17 @@ func containsString(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// savePHPVersion keeps the domain's version in the panel database, through the broker when the panel can't write domains
+func savePHPVersion(ctx context.Context, a *appctx.App, domainURL, version string) {
+	var err error
+	if grants.Owns {
+		_, err = grants.Change(ctx, grants.Request{Op: "php-version", Domain: domainURL, Code: version})
+	} else {
+		_, err = a.DB.ExecContext(ctx, "UPDATE domains SET php_version = ? WHERE domain_url = ?", version, domainURL)
+	}
+	if err != nil {
+		log.Printf("PHP - could not save version %s of %s: %v", version, domainURL, err)
+	}
 }

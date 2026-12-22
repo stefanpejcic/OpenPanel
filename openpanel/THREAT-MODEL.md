@@ -63,6 +63,7 @@ invariants:
 - I4 Failed logins are rate limited per real client IP, forwarded headers count only from local proxies or Cloudflare. Enforced: `internal/modules/account/ratelimit.go` `loginRateLimiter.Allow`, `internal/core/reqip` `ClientIP`
 - I5 Every state-changing cookie-authenticated request carries a CSRF token, only bearer-only routes are exempt. Enforced: `cmd/openpanel/main.go` `exemptAPIFromCSRF`
 - I6 2FA, when enforced, gates every route except enrollment, for sessions and tokens alike. Enforced: `internal/auth/require.go` `RequireLogin`, `RequireAPIAny`
+- I7 The panel's DB user (`openpanel_ui`) can't read password hashes or 2FA keys, nor write logins, tokens' owners, passkeys' keys or domain owners. The broker changes them with a live grant from a real login, and sends the reset link only to the stored address. Enforced: `opencli` repo `internal/paneldb`, `internal/broker/creds.go`, `resetmail.go`; here `internal/core/grants` `Change`, `Owns`
 sinks: Redis session hash, `users` table, `/etc/openpanel/openpanel/core/users/<user>/`, redirects
 
 ### S2 Features, API tokens, MCP and AI assistant

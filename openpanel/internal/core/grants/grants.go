@@ -37,6 +37,31 @@ type Request struct {
 	ClientData string `json:"client_data,omitempty"`
 	AuthData   string `json:"auth_data,omitempty"`
 	Sig        string `json:"sig,omitempty"`
+	// changes to an account's login and emailed resets
+	Email      string            `json:"email,omitempty"`
+	Domain     string            `json:"domain,omitempty"`
+	Texts      map[string]string `json:"texts,omitempty"`
+	NewToken   *Token            `json:"new_token,omitempty"`
+	NewPasskey *Passkey          `json:"new_passkey,omitempty"`
+}
+
+// Token is a new MCP token, only its hash leaves the panel
+type Token struct {
+	Name     string `json:"name"`
+	Prefix   string `json:"prefix"`
+	Hash     string `json:"hash"`
+	Mode     string `json:"mode"`
+	Features string `json:"features"`
+	Days     int    `json:"days"`
+}
+
+// Passkey is a newly registered one
+type Passkey struct {
+	Name           string `json:"name"`
+	CredID         string `json:"cred_id"`
+	PublicKey      string `json:"public_key"`
+	SignCount      uint32 `json:"sign_count"`
+	BackupEligible bool   `json:"backup_eligible"`
 }
 
 type Reply struct {
@@ -46,7 +71,22 @@ type Reply struct {
 	Twofa     bool   `json:"twofa,omitempty"`
 	Legacy    bool   `json:"legacy,omitempty"`
 	Challenge string `json:"challenge,omitempty"`
-	Err       string `json:"err,omitempty"`
+	// Secret is a new 2FA key, until it's confirmed
+	Secret string `json:"secret,omitempty"`
+	Err    string `json:"err,omitempty"`
+}
+
+// Owns is set at start when the panel's database user can't write logins (opencli db-panel-user), the broker then does it
+var Owns bool
+
+// Change asks the broker to change how the logged in account logs in, an error also when it refuses
+func Change(ctx context.Context, req Request) (Reply, error) {
+	req.Grant = From(ctx)
+	rep, err := Call(ctx, req)
+	if err == nil && rep.Err != "" {
+		err = errors.New("broker: " + req.Op + ": " + rep.Err)
+	}
+	return rep, err
 }
 
 // ErrUnavailable is a broker that doesn't do grants (an older opencli) or isn't there, the panel then checks logins itself

@@ -46,6 +46,13 @@ Restart=always
 RestartSec=1
 # a broker restart must not kill commands that are still running for the panel
 KillMode=process
+# nothing it runs reboots, loads kernel modules or touches hardware. No Protect*, Private* or NoNewPrivileges here: they give it
+# its own mounts and keep newuidmap from working, podman started by it would then break
+SystemCallFilter=~@reboot @swap @module @raw-io @obsolete
+SystemCallErrorNumber=EPERM
+SystemCallArchitectures=native
+LockPersonality=yes
+CapabilityBoundingSet=~CAP_SYS_BOOT CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_PACCT CAP_WAKE_ALARM
 
 [Install]
 WantedBy=multi-user.target
@@ -81,6 +88,11 @@ ExecStart=/bin/sh -c 'XDG_RUNTIME_DIR=/run/user/$(id -u) exec /usr/bin/podman un
 # it quits by itself after 10 idle minutes, the socket starts it again
 Restart=on-failure
 RestartSec=2
+# no Protect*, Private* or NoNewPrivileges: podman unshare needs newuidmap and the account's own mounts
+SystemCallFilter=~@reboot @swap @module @raw-io @obsolete
+SystemCallErrorNumber=EPERM
+SystemCallArchitectures=native
+LockPersonality=yes
 UNIT
     # root-run agent of the panel's write dirs outside homes, it runs nothing and can't chown or make setuid files
     cat > /etc/systemd/system/openpanel-fsagent-system.socket <<'UNIT'
@@ -113,6 +125,25 @@ ReadWritePaths=-/etc/openpanel/caddy -/etc/openpanel/openpanel/core -/etc/openpa
 PrivateTmp=yes
 NoNewPrivileges=yes
 CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
+# opencli also puts it under Landlock, it then can't even read anything else
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+# the mariadb client looks up who owns a domain
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @sandbox
+SystemCallErrorNumber=EPERM
 # it quits by itself after 10 idle minutes, the socket starts it again
 Restart=on-failure
 RestartSec=2
@@ -216,6 +247,16 @@ recreate_panel() {
 panel_version=$(sed -n 's/^VERSION="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /root/.env 2>/dev/null | head -1)
 grants_ok=""
 [ "$(printf '%s\n' 2.0.40 "$panel_version" | sort -V | head -1)" = 2.0.40 ] && grants_ok=1
+# the panel had the root password of openpanel_mysql, so one that was taken over could set any account's password and log in as it.
+# it gets a user of its own that can't read or write logins, the broker changes them; it reads the file when it starts
+panel_db=""
+if [ -n "$broker_ok" ] && [ -n "$grants_ok" ]; then
+    panel_db=$(timeout 120 /usr/local/opencli/opencli db-panel-user </dev/null 2>&1 | tail -1)
+    case "$panel_db" in
+        changed|present) ;;
+        *) echo "OpenPanel keeps its previous database login: $panel_db - run this later: opencli db-panel-user && podman restart openpanel"; panel_db="" ;;
+    esac
+fi
 compose_backup="${COMPOSE_BACKUP:-/root/.docker-compose.yml.2.0.40.bak}"
 if [ -f "$COMPOSE" ] && compose_copy=$(mktemp) && cp -p "$COMPOSE" "$compose_copy"; then
     hardened=$(python3 - "$COMPOSE" "$broker_ok" "$fsagent_ok" "$grants_ok" <<'PY' 2>/dev/null || echo "skip it could not be read"
@@ -358,9 +399,11 @@ PY
                     echo "Recreated the openpanel container with the new settings"
                     # opencli update --no-restart (OpenAdmin) asked for a restart that just happened; emptied and not removed, the container mounts this file
                     [ -f /root/openpanel_restart_needed ] && : > /root/openpanel_restart_needed
+                    [ "$panel_db" = changed ] && echo "OpenPanel has its own database login now, without password hashes and 2FA keys" && panel_db=present
                 else
                     echo "The openpanel container did not start with the new settings, going back to the previous $COMPOSE"
                     cat "$compose_backup" > "$COMPOSE"
+                    [ "$panel_db" = changed ] && /usr/local/opencli/opencli db-panel-user --off </dev/null >/dev/null 2>&1 && panel_db=""
                     [ "$(podman inspect -f '{{.State.Running}}' openpanel 2>/dev/null)" = "true" ] \
                         || (cd /root && timeout 300 podman-compose up -d --no-deps --force-recreate openpanel </dev/null >/dev/null 2>&1)
                 fi
@@ -455,6 +498,17 @@ enable_grants() {
     echo "Grants on: users log in again once, OpenPanel then reaches an account's files and commands only while it's logged in"
 }
 enable_grants
+
+# the container wasn't recreated above, it still uses the login it started with
+if [ "$panel_db" = changed ] && podman container exists openpanel 2>/dev/null; then
+    if recreate_panel; then
+        echo "OpenPanel has its own database login now, without password hashes and 2FA keys"
+    else
+        /usr/local/opencli/opencli db-panel-user --off </dev/null >/dev/null 2>&1
+        podman restart -t 10 openpanel </dev/null >/dev/null 2>&1
+        echo "OpenPanel did not start with its own database login, it uses the previous one"
+    fi
+fi
 
 # Caddy never closes a domain log it has written to: where a domain was deleted and added back before 2.0.40 it still writes into
 # the deleted file and the domain's access.log stays empty, only a restart lets go of it. Websites are away for a few seconds, so

@@ -28,12 +28,3 @@ func TestRandomBase32Secret(t *testing.T) {
 		t.Error("expected a code generated from the fresh secret to validate against it")
 	}
 }
-
-func TestNullableString(t *testing.T) {
-	if nullableString("") != nil {
-		t.Error("expected nil for an empty string")
-	}
-	if nullableString("abc") != "abc" {
-		t.Error("expected the string itself when non-empty")
-	}
-}

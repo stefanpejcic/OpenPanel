@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"sort"
 	"strings"
 	"sync"
@@ -331,6 +332,19 @@ func CreateTokenForUser(ctx context.Context, db *sql.DB, userID int, name string
 	var expiresAt sql.NullTime
 	if expiresInDays > 0 {
 		expiresAt = sql.NullTime{Time: time.Now().Add(time.Duration(expiresInDays) * 24 * time.Hour), Valid: true}
+	}
+
+	if grants.Owns {
+		// name's length is the column's
+		if r := []rune(name); len(r) > 100 {
+			name = string(r[:100])
+		}
+		_, err := grants.Change(ctx, grants.Request{Op: "mcp-add", NewToken: &grants.Token{Name: name, Prefix: tokenPrefix, Hash: hashToken(rawToken),
+			Mode: scope.Mode, Features: joinFeatures(scope.Features).String, Days: max(expiresInDays, 0)}})
+		if err != nil {
+			return "", err
+		}
+		return rawToken, nil
 	}
 
 	// read_only stays in step with mode so an older panel binary reading this row still gets it right

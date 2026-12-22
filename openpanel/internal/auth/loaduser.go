@@ -112,8 +112,13 @@ func parseJWT(tokenString string, secret []byte) (int, string, string, error) {
 
 // PasswordFingerprint is a keyed hash of the user's current password hash, it changes whenever the password does and leaks nothing about it
 func PasswordFingerprint(ctx context.Context, a *appctx.App, userID int) (string, error) {
+	query := "SELECT SHA2(password,256) FROM users WHERE id = ?"
+	if grants.Owns {
+		// the view has only this, the panel's database user can't read the hash itself
+		query = "SELECT fp FROM users_pwd WHERE id = ?"
+	}
 	var pwHash string
-	if err := a.DB.QueryRowContext(ctx, "SELECT password FROM users WHERE id = ?", userID).Scan(&pwHash); err != nil {
+	if err := a.DB.QueryRowContext(ctx, query, userID).Scan(&pwHash); err != nil {
 		return "", err
 	}
 	mac := hmac.New(sha256.New, a.SecretKey)

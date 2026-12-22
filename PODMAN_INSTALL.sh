@@ -394,18 +394,18 @@ install_packages() {
                 run ln -sf /opt/podman-compose/bin/podman-compose /usr/local/bin/podman-compose
                 run hash -r
             fi
-            packages=(curl openssl git logrotate cron tar dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap iptables podman crun netavark aardvark-dns slirp4netns passt fuse-overlayfs ${kernel_pkg:+"$kernel_pkg"} default-mysql-client sqlite3)
+            packages=(curl openssl git logrotate rsync cron tar dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap iptables podman crun netavark aardvark-dns slirp4netns passt fuse-overlayfs ${kernel_pkg:+"$kernel_pkg"} default-mysql-client sqlite3)
             # on 12, apt's 1.0.3 next to the venv one got used by the rest of the install (setup_opencli puts /usr/bin first in PATH), so everything after it saw those containers as changed and recreated them
             [[ "$OS_VERSION_ID" == "12" && -x /opt/podman-compose/bin/podman-compose ]] || packages+=(podman-compose)
             ;;
         yum)
             run yum install -y dnf-plugins-core yum-utils epel-release
-            packages=(curl openssl git logrotate cronie tar dbus-user-session systemd dbus systemd-container quota uidmap iptables podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite3)
+            packages=(curl openssl git logrotate rsync cronie tar dbus-user-session systemd dbus systemd-container quota uidmap iptables podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite3)
             ;;
         dnf)
             if [[ "$OS_ID" == "openeuler" ]]; then
                 run dnf install -y dnf-plugins-core yum-utils perl gcc tar
-                packages=(tar curl openssl git logrotate ncurses wget cronie systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns passt slirp4netns fuse-overlayfs mariadb sqlite perl-Math-BigInt)
+                packages=(tar curl openssl git logrotate rsync ncurses wget cronie systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns passt slirp4netns fuse-overlayfs mariadb sqlite perl-Math-BigInt)
                 wait_for_pkg_lock
                 install_pkgs_batch "${packages[@]}"
                 return
@@ -418,9 +418,9 @@ install_packages() {
             fi
             run dnf install -y yum-utils epel-release perl gcc
             if [[ -f /etc/fedora-release ]]; then
-                packages=(tar openssl git logrotate wget dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mysql sqlite perl-Math-BigInt)
+                packages=(tar openssl git logrotate rsync wget dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mysql sqlite perl-Math-BigInt)
             else
-                packages=(tar openssl git logrotate ncurses wget systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite perl-Math-BigInt)
+                packages=(tar openssl git logrotate rsync ncurses wget systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite perl-Math-BigInt)
             fi
             ;;
     esac
@@ -1515,6 +1515,7 @@ STEPS=(
     clean_cache
     start_system_containers
     enable_grants           # after the OpenPanel container runs
+    limit_panel_db          # after openpanel_mysql runs and grants are on
 )
 
 # grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
@@ -1540,6 +1541,21 @@ enable_grants() {
     fi
     touch /etc/openpanel/openpanel/grant.enforce && chmod 644 /etc/openpanel/openpanel/grant.enforce
     echo "Grants on: users log in again once, OpenPanel then reaches an account's files and commands only while it's logged in"
+}
+
+# OpenPanel gets a database user of its own that can't read or write logins, the broker changes them; before it had root's password
+limit_panel_db() {
+    [ -e /etc/openpanel/openpanel/grant.enforce ] || return 0
+    local i out
+    for i in $(seq 1 30); do
+        out=$(timeout 60 /usr/local/opencli/opencli db-panel-user </dev/null 2>&1 | tail -1)
+        case "$out" in
+            changed) podman restart -t 5 openpanel </dev/null >/dev/null 2>&1; echo "OpenPanel has its own database login"; return 0 ;;
+            present) return 0 ;;
+        esac
+        sleep 2
+    done
+    echo "OpenPanel uses the default database login: $out - run this later: opencli db-panel-user && podman restart openpanel"
 }
 
 run_installation() {

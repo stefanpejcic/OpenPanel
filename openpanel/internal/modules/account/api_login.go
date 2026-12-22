@@ -2,7 +2,6 @@ package account
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"mime"
@@ -13,7 +12,6 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/sessions"
-	"github.com/pquerna/otp/totp"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -74,15 +72,11 @@ func handleAPILogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if result.TwofaEnabled {
-		var otp sql.NullString
-		row := a.DB.QueryRowContext(ctx, "SELECT otp_secret FROM users WHERE id = ?", result.UserID)
-		_ = row.Scan(&otp)
-
 		if body.TwofaCode == "" {
 			writeAPIJSON(w, http.StatusUnauthorized, map[string]any{"twofa_required": true, "user_id": result.UserID})
 			return
 		}
-		if status, code := checkAPITwofa(ctx, a, result.UserID, body.TwofaCode, otp.String); status != 0 {
+		if status, code := checkAPITwofa(ctx, a, result.UserID, body.TwofaCode); status != 0 {
 			writeAPIJSON(w, status, map[string]any{"error": code})
 			return
 		}
@@ -94,6 +88,8 @@ func handleAPILogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			}
 			result.Grant = rep.Grant
 		}
+		// only now, the broker may be the one that checked the code
+		forgetTwofaGuesses(result.UserID)
 	}
 	ctx = grants.With(ctx, result.Grant)
 	r = r.WithContext(ctx)
@@ -122,14 +118,13 @@ func handleAPILogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 }
 
 // checkAPITwofa counts the guess against the same per-user limit as the login form, so the API can't be used to brute-force a 2FA code
-func checkAPITwofa(ctx context.Context, a *appctx.App, userID int, code, secret string) (int, string) {
+func checkAPITwofa(ctx context.Context, a *appctx.App, userID int, code string) (int, string) {
 	if !allowTwofaGuess(userID, time.Now()) {
 		return http.StatusTooManyRequests, "too_many_2fa_attempts"
 	}
-	if !totp.Validate(code, secret) || !claimTOTPCode(ctx, a, userID, code) {
+	if !twofaCodeOK(ctx, a, userID, code) || !claimTOTPCode(ctx, a, userID, code) {
 		return http.StatusUnauthorized, "invalid_2fa"
 	}
-	forgetTwofaGuesses(userID)
 	return 0, ""
 }
 

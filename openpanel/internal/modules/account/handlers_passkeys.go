@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -160,9 +161,17 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	credentialID := encodeCredentialID(credential.ID)
 	publicKey := encodeCredentialID(credential.PublicKey)
 
-	if _, execErr := a.DB.ExecContext(ctx,
-		"INSERT INTO user_passkeys (user_id, credential_id, public_key, sign_count, name, backup_eligible) VALUES (?, ?, ?, ?, ?, ?)",
-		userID, credentialID, publicKey, credential.Authenticator.SignCount, name, credential.Flags.BackupEligible); execErr != nil {
+	var saveErr error
+	if grants.Owns {
+		_, saveErr = grants.Change(ctx, grants.Request{Op: "passkey-add", NewPasskey: &grants.Passkey{Name: name, CredID: credentialID, PublicKey: publicKey,
+			SignCount: credential.Authenticator.SignCount, BackupEligible: credential.Flags.BackupEligible}})
+	} else {
+		_, saveErr = a.DB.ExecContext(ctx,
+			"INSERT INTO user_passkeys (user_id, credential_id, public_key, sign_count, name, backup_eligible) VALUES (?, ?, ?, ?, ?, ?)",
+			userID, credentialID, publicKey, credential.Authenticator.SignCount, name, credential.Flags.BackupEligible)
+	}
+	if saveErr != nil {
+		log.Printf("ACCOUNT - passkey of user ID %d not saved: %v", userID, saveErr)
 		writeJSONErrorPasskeys(w, http.StatusInternalServerError, web.Tr(a, r, "Could not save passkey."))
 		return
 	}

@@ -4,7 +4,6 @@ package account
 import (
 	"context"
 	"crypto/hmac"
-	"database/sql"
 	"encoding/json"
 	"fmt"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
@@ -20,7 +19,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
-	"github.com/pquerna/otp/totp"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -257,18 +255,15 @@ func handleLoginTwofa(a *appctx.App, w http.ResponseWriter, r *http.Request, ses
 	data.TwofaEnabled = true
 	data.UserID = userID
 
-	var (
-		username string
-		otp      sql.NullString // otp_secret is NULL until 2FA is set up
-	)
-	row := a.DB.QueryRowContext(r.Context(), "SELECT username, otp_secret FROM users WHERE id = ?", userID)
-	if err := row.Scan(&username, &otp); err != nil {
+	var username string
+	row := a.DB.QueryRowContext(r.Context(), "SELECT username FROM users WHERE id = ?", userID)
+	if err := row.Scan(&username); err != nil {
 		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
 		renderLogin(w, http.StatusOK, data)
 		return
 	}
 
-	if !totp.Validate(code, otp.String) || !claimTOTPCode(r.Context(), a, userID, code) {
+	if !twofaCodeOK(r.Context(), a, userID, code) || !claimTOTPCode(r.Context(), a, userID, code) {
 		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
 		renderLogin(w, http.StatusOK, data)
 		return

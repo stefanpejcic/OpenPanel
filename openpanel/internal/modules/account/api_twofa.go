@@ -7,8 +7,6 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/pquerna/otp/totp"
-
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
@@ -56,13 +54,8 @@ func apiTwofaSetup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()
 
-	secret, err := randomBase32Secret()
+	secret, err := startTwofa(ctx, a, userID)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
-
-	if _, execErr := a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = 0, otp_secret = ? WHERE id = ?", secret, userID); execErr != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
@@ -99,13 +92,13 @@ func apiTwofaConfirm(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	if status.OTPSecret == "" || !totp.Validate(otpCode, status.OTPSecret) {
-		writeAPIAccountJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid verification code"})
+	ok, err := confirmTwofa(ctx, a, userID, pendingTwofaKey(ctx, status), otpCode)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-
-	if _, execErr := a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = 1 WHERE id = ?", userID); execErr != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
+	if !ok {
+		writeAPIAccountJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid verification code"})
 		return
 	}
 	invalidate2FAStatus(a, r, userID)
@@ -128,7 +121,7 @@ func apiTwofaDisable(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()
 
-	if _, execErr := a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = 0, otp_secret = NULL WHERE id = ?", userID); execErr != nil {
+	if err := stopTwofa(ctx, a, userID); err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}

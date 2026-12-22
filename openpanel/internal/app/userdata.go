@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"os"
 	"strconv"
 	"strings"
@@ -68,7 +69,12 @@ func (a *App) Get2FAStatusForUser(ctx context.Context, userID int) (TwoFAStatus,
 			enabled sql.NullBool
 			secret  sql.NullString
 		)
-		row := a.DB.QueryRowContext(ctx, `SELECT twofa_enabled, otp_secret FROM users WHERE id = ?`, userID)
+		query := `SELECT twofa_enabled, otp_secret FROM users WHERE id = ?`
+		if grants.Owns {
+			// the key stays with the broker
+			query = `SELECT twofa_enabled, NULL FROM users WHERE id = ?`
+		}
+		row := a.DB.QueryRowContext(ctx, query, userID)
 		if err := row.Scan(&enabled, &secret); err != nil {
 			if err == sql.ErrNoRows {
 				return TwoFAStatus{}, nil

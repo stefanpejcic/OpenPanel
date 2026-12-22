@@ -146,3 +146,10 @@ Rust rewrite was discussed and declined (Go is memory-safe, risk is logic bugs, 
 3. Account moves stefan -> radovan: user-transfer with live transfer and without, then `opencli server migrate`, then a cluster of the two (master/slave sync keeps root:openpanel 0640: config.Save and the file sync write in place; transfer now enables openpanel-fsagent@ on the destination, opencli e21391c2). Confirm every scenario.
 4. Then tell the user to reinstall the OS on stefan: fresh install + the whole suite must pass on the first run.
 Phase 4 (systemd sandbox, Landlock, fuzz) only after that.
+
+## State 2026-12-22 evening
+- DONE and on stefan (panel 950 + opencli 956): the panel's own DB user (`opencli db-panel-user`, opencli internal/paneldb), login changes and reset mail through the broker (internal/broker/creds.go, resetmail.go), phase 4 (unit restrictions, Landlock in the system agent, fuzz tests).
+- Full suite on that build: 843 passed, 2 failed under load, both passed in a rerun.
+- Account moves (plain, live, through a cluster both ways, taken uid/gid/ports, with a database) tested radovan <-> lazar; six old move bugs fixed, in the changelog.
+- NOT tested: a whole `opencli server-migrate` (only its new steps were), a fresh install with PODMAN_INSTALL.sh and limit_panel_db. Both need a reinstalled server.
+- Production still has panel 934 + opencli 937.
