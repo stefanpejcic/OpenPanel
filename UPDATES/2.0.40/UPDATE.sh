@@ -476,6 +476,47 @@ restart_caddy_deleted_logs() {
 }
 restart_caddy_deleted_logs
 
+# Roundcube kept its database (contacts, identities, settings) inside the container on every mail server installed since 2.0.17: the PHP updates
+# left it out to not lose it, and switching to Golub deleted it. It moves to docker-data/roundcube/db, and Roundcube starts on its current image
+RC_DIR="${OPENMAIL_DIR:-/usr/local/mail/openmail}"
+RC_LINE="./docker-data/roundcube/db:/var/roundcube/db"
+rc_moved=""
+move_roundcube_db() {
+    local f="$RC_DIR/compose.yml" db="$RC_DIR/docker-data/roundcube/db" image running tmp
+    [ -f "$f" ] && podman container exists openadmin_roundcube 2>/dev/null || return 0
+    grep -q ':/var/roundcube/db' "$f" && return 0
+    if ! grep -qE '^ *- .*autologin\.php:/var/www/html/public_html/autologin\.php' "$f"; then
+        echo "Roundcube volumes in $f are not the default ones, its database was left inside the container. Add this one by hand: $RC_LINE"
+        return 0
+    fi
+    if [ -e "$db/sqlite.db" ]; then
+        echo "$db already has a database that $f doesn't use, Roundcube was left as it is"
+        return 0
+    fi
+    # before anything stops, so webmail isn't away while it downloads; without it the current image is used again
+    image=$(podman inspect -f '{{.ImageName}}' openadmin_roundcube 2>/dev/null)
+    timeout 100 podman pull -q "$image" </dev/null >/dev/null 2>&1 || echo "Could not pull $image, Roundcube stays on the image it has"
+    running=$(podman inspect -f '{{.State.Running}}' openadmin_roundcube 2>/dev/null)
+    cp -p "$f" "$f.2.0.40-roundcube.bak"
+    tmp=$(awk -v l="$RC_LINE" '{ print } !d && /^ *- .*autologin\.php:\/var\/www\/html\/public_html\/autologin\.php/ { match($0, /^ */); print substr($0, 1, RLENGTH) "- " l; d = 1 }' "$f") && printf '%s\n' "$tmp" > "$f"
+    mkdir -p "$db"
+    podman stop -t 10 openadmin_roundcube </dev/null >/dev/null 2>&1
+    if ! (cd "$RC_DIR" && podman-compose config </dev/null >/dev/null 2>&1) || ! podman cp openadmin_roundcube:/var/roundcube/db/. "$db/" </dev/null || [ ! -s "$db/sqlite.db" ]; then
+        cat "$f.2.0.40-roundcube.bak" > "$f"
+        rm -f "$db/sqlite.db"
+        [ "$running" = "true" ] && podman start openadmin_roundcube </dev/null >/dev/null 2>&1
+        echo "Could not copy the Roundcube database out of the container, Roundcube was left as it is"
+        return 0
+    fi
+    # www-data in the roundcube image
+    chown -R 33:33 "$db"
+    [ "$running" = "true" ] && rc_moved=1
+    echo "Roundcube's database moved from its container to $db"
+}
+move_roundcube_db
+# roundcube keeps the database file writable for everyone, so the folder is closed instead
+[ -d "$RC_DIR/docker-data/roundcube" ] && chmod 700 "$RC_DIR/docker-data/roundcube"
+
 # podman copies the host's /etc/hosts into the webmail container: with "127.0.0.1 <hostname>" there it looked for the mail server
 # in itself and webmail logins failed, when email was installed after the domain was set (2.0.40 pins it on install)
 pin_webmail_host() {
@@ -508,6 +549,18 @@ pin_webmail_host() {
     done
 }
 pin_webmail_host
+
+if [ -n "$rc_moved" ]; then
+    # the old container has the only other copy of the database, it goes away only now that the copy is on the host
+    podman rm -f -t 5 openadmin_roundcube </dev/null >/dev/null 2>&1
+    # podman-compose recreates the mail server along with it because the file changed, mail is away for about 20 seconds
+    (cd "$RC_DIR" && timeout 120 podman-compose up -d --no-deps roundcube </dev/null >/dev/null 2>&1)
+    if [ "$(podman inspect -f '{{.State.Status}}' openadmin_roundcube 2>/dev/null)" = "running" ]; then
+        echo "Roundcube now runs PHP $(podman exec openadmin_roundcube php -r 'echo PHP_VERSION;' </dev/null 2>/dev/null) (the mail server was restarted)"
+    else
+        echo "Roundcube did not start again, run: cd $RC_DIR && podman-compose up -d roundcube"
+    fi
+fi
 
 # an update over both 2.0.37 and 2.0.38 left their background image updates waiting for each other forever: they are stopped and the fixed scripts run again
 image_units() { systemctl list-units --no-legend --plain "openpanel-php-update-*" 2>/dev/null | awk '$3 == "active" {print $1}'; }
