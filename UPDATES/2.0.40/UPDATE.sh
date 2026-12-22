@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# a cluster update runs this in a systemd unit, with these set podman keeps the containers recreated below in it and systemd kills them when it ends
+unset INVOCATION_ID NOTIFY_SOCKET
+
 
 # the openpanel container gets a broker on the host instead of the root podman socket, it runs only the opencli commands the panel uses
 broker_ok=""
@@ -353,6 +356,8 @@ PY
             if podman container exists openpanel 2>/dev/null; then
                 if recreate_panel; then
                     echo "Recreated the openpanel container with the new settings"
+                    # opencli update --no-restart (OpenAdmin) asked for a restart that just happened; emptied and not removed, the container mounts this file
+                    [ -f /root/openpanel_restart_needed ] && : > /root/openpanel_restart_needed
                 else
                     echo "The openpanel container did not start with the new settings, going back to the previous $COMPOSE"
                     cat "$compose_backup" > "$COMPOSE"
