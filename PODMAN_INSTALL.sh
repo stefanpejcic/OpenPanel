@@ -1149,6 +1149,12 @@ grant_panel_secrets() {
     for d in "${ETC_DIR}"*/archives "${ETC_DIR}matomo/credentials" "${ETC_DIR}wordpress/screenshots" /var/log/openpanel/user; do
         mkdir -p "$d" && chown -R openpanel:openpanel "$d"
     done
+    # downloaded lists the panel keeps, an old empty one makes it download them
+    for f in php/extensions_table.json openpanel/php/api_versions.json; do
+        mkdir -p "$(dirname "/etc/openpanel/$f")"
+        [ -s "/etc/openpanel/$f" ] || { echo '{}' > "/etc/openpanel/$f" && touch -d '2000-01-01' "/etc/openpanel/$f"; }
+        chown openpanel:openpanel "/etc/openpanel/$f"
+    done
     # gavran.env is made on first use as 0600 root:root by OpenAdmin, out of the panel's reach: made now so the chgrp below reaches
     # it, OpenAdmin keeps a file that exists (WriteFile keeps mode and group)
     mkdir -p /etc/openpanel/gavran

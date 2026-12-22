@@ -273,7 +273,22 @@ func composeConfigOutput(ctx context.Context, userContext string) ([]byte, error
 		return e.out, nil
 	}
 	argv := PodmanComposeArgv("-f", "/home/"+userContext+"/docker-compose.yml", "config")
-	out, err := Command(ctx, userContext, argv).Output()
+	var out []byte
+	var err error
+	// tried again, another request may be in the middle of writing the file
+	for i := range 3 {
+		if i > 0 {
+			select {
+			case <-ctx.Done():
+				return nil, err
+			case <-time.After(300 * time.Millisecond):
+			}
+			stamp = composeFilesStamp(userContext)
+		}
+		if out, err = Command(ctx, userContext, argv).Output(); err == nil {
+			break
+		}
+	}
 	if err != nil {
 		return nil, err
 	}
