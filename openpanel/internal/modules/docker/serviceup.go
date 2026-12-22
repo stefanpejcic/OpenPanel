@@ -88,17 +88,26 @@ func serviceDeps(userContext, service string) []string {
 // pullTimeout bounds a pull made before a start, the start itself still pulls whatever this one couldn't
 const pullTimeout = 15 * time.Minute
 
+// ComposeImage is the image a service of the account's compose file runs, empty when it can't be told
+func ComposeImage(ctx context.Context, userContext, service string) string {
+	cfg, err := podmanmanager.LoadComposeConfig(ctx, userContext)
+	if err != nil {
+		return ""
+	}
+	svc, _ := servicesRaw(cfg)[service].(map[string]any)
+	image, _ := svc["image"].(string)
+	if strings.ContainsAny(image, "${} ") || strings.HasPrefix(image, "-") {
+		return ""
+	}
+	return image
+}
+
 // pullMissing pulls service's image before the account's compose lock is taken, always when force is set, otherwise
 // only when it isn't there yet: compose pulled it with the lock held and every other start, stop and install of the
 // account waited for the download (90s for elasticsearch, a Node.js install timed out behind it)
 func pullMissing(ctx context.Context, userContext, service string, force bool) {
-	cfg, err := podmanmanager.LoadComposeConfig(ctx, userContext)
-	if err != nil {
-		return
-	}
-	svc, _ := servicesRaw(cfg)[service].(map[string]any)
-	image, _ := svc["image"].(string)
-	if image == "" || strings.ContainsAny(image, "${} ") || strings.HasPrefix(image, "-") {
+	image := ComposeImage(ctx, userContext, service)
+	if image == "" {
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pullTimeout)

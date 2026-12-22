@@ -35,8 +35,22 @@ func GetContainerStatus(ctx context.Context, userContext, serviceName string) Co
 		if !in.State.StartedAt.IsZero() && in.State.StartedAt.Unix() > 0 {
 			st.Started = time.Unix(in.State.StartedAt.Unix(), 0)
 		}
+		st.Health = settleHealth(st.Health, st.Started, time.Now())
 	}
 	return st
+}
+
+// bootGrace is how long after a start a failed healthcheck still means the service is starting
+const bootGrace = 2 * time.Minute
+
+// settleHealth turns "unhealthy" into "starting" right after a start. Podman gives up after 3 failed checks, and with hurryHealth
+// that's 9 seconds: elasticsearch and opensearch need longer to open their port, they showed Unhealthy and nobody ran the
+// check again until podman's own one a minute later
+func settleHealth(health string, started, now time.Time) string {
+	if health == "unhealthy" && !started.IsZero() && now.Sub(started) < bootGrace {
+		return "starting"
+	}
+	return health
 }
 
 // IsServiceRunning reports whether a running container's name matches serviceName, same as `podman ps --filter name=`
@@ -302,7 +316,7 @@ func ForceRemoveContainer(ctx context.Context, userContext, containerName string
 // hurryHealth runs a just-started container's healthcheck every few seconds until it passes, for at most 2 minutes:
 // the templates check every 120s, so the services page said Starting for 2 minutes after every start
 func hurryHealth(userContext, containerName string) {
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	ctx, cancel := context.WithTimeout(context.Background(), bootGrace)
 	defer cancel()
 	for ctx.Err() == nil {
 		st := GetContainerStatus(ctx, userContext, containerName)

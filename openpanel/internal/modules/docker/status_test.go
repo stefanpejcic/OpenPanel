@@ -3,6 +3,7 @@ package docker
 import (
 	"context"
 	"testing"
+	"time"
 )
 
 // these tests run without a real podman installation (this sandbox has none), so they only exercise the "podman unavailable/container doesn't exist" failure paths - real, meaningful behavior (e.g. a freshly-provisioned account with no mysqld container yet)
@@ -77,5 +78,24 @@ func TestMapToHostID(t *testing.T) {
 				t.Errorf("mapToHostID(%d) = (%d, %v), want (%d, %v)", tc.id, gotID, gotOK, tc.wantID, tc.wantOK)
 			}
 		})
+	}
+}
+
+func TestSettleHealth(t *testing.T) {
+	now := time.Now()
+	for _, c := range []struct {
+		health  string
+		started time.Time
+		want    string
+	}{
+		{"unhealthy", now.Add(-20 * time.Second), "starting"},
+		{"unhealthy", now.Add(-bootGrace - time.Second), "unhealthy"},
+		{"unhealthy", time.Time{}, "unhealthy"},
+		{"healthy", now.Add(-time.Second), "healthy"},
+		{"none", now.Add(-time.Second), "none"},
+	} {
+		if got := settleHealth(c.health, c.started, now); got != c.want {
+			t.Errorf("settleHealth(%q, %s ago) = %q, want %q", c.health, now.Sub(c.started), got, c.want)
+		}
 	}
 }
