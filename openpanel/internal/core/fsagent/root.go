@@ -214,3 +214,20 @@ func (f rootFS) ReadFile(name string) ([]byte, error) {
 	}
 	return f.r.ReadFile(name)
 }
+
+// RenameTo moves oldname to newname in dst, both through the agent when it serves both roots: a renameat by the panel on
+// the agent's dir fds is checked against the panel's own uid and refused
+func (r *Root) RenameTo(oldname string, dst *Root, newname string) (bool, error) {
+	if dst == nil || dst.c != r.c {
+		return false, nil
+	}
+	op, err := r.full("rename", oldname)
+	if err != nil {
+		return true, err
+	}
+	np, err := dst.full("rename", newname)
+	if err != nil {
+		return true, err
+	}
+	return true, r.c.Rename(op, np)
+}

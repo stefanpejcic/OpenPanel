@@ -245,7 +245,12 @@ func RestartContainer(ctx context.Context, userContext, containerName string) St
 	}
 	up := restartCommand(ctx, userContext, insertAfter(upArgv, "up", "--force-recreate"))
 	up.Dir = dir
-	if err := up.Run(); err != nil {
+	// one compose run per account: two recreates of a service at once left its old container running with podman no longer
+	// knowing it (the database kept its port and data files, the new one could never start)
+	unlock := lockCompose(userContext)
+	err := up.Run()
+	unlock()
+	if err != nil {
 		return StartStopResult{Success: false, Message: "Command failed with error. Please try again."}
 	}
 

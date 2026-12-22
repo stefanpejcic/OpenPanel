@@ -2,6 +2,7 @@ package paths
 
 import (
 	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"io"
 	"io/fs"
 	"math/rand/v2"
@@ -187,6 +188,13 @@ func ChownTree(root Root, name string, uid int) error {
 
 // RenameBetween moves src in one root to dst in another via renameat on the already opened parent dirs
 func RenameBetween(srcRoot Root, src string, dstRoot Root, dst string) error {
+	if a, ok := srcRoot.(*fsagent.Root); ok {
+		if b, ok := dstRoot.(*fsagent.Root); ok {
+			if done, err := a.RenameTo(src, b, dst); done {
+				return err
+			}
+		}
+	}
 	srcDir, err := srcRoot.Open(path.Dir(src))
 	if err != nil {
 		return err
