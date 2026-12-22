@@ -1592,7 +1592,7 @@ export const Faq = ({ items, className, defaultOpen = null }: { items: { questio
 // the line above the open item fills as you scroll through it; clicking an item
 // scrolls to it. Narrow screens and reduced motion: items auto-advance on a timer.
 const ACCORDION_STEP = 380; // px of page scroll per item
-const ACCORDION_TOP = 120; // sticky offset, clears the header
+export const ACCORDION_TOP = 120; // sticky offset, clears the header
 
 export const FeatureAccordion = ({
     title,
@@ -1602,10 +1602,12 @@ export const FeatureAccordion = ({
     reverse = false,
     actions,
     autoplay = false,
+    scene,
 }: {
     title: React.ReactNode;
     text: React.ReactNode;
     items: { title: string; badge?: string; text: React.ReactNode; visual: React.ReactNode }[];
+    scene?: (pos: React.MutableRefObject<number>, active: number) => React.ReactNode; // one drawing for all items while pinned, it follows the scroll position 0..items.length
     interval?: number;
     reverse?: boolean;
     actions?: React.ReactNode; // buttons under the list
@@ -1617,6 +1619,8 @@ export const FeatureAccordion = ({
     const [fill, setFill] = useState(0); // 0..1, progress through the open item in scroll mode
     const outer = useRef<HTMLDivElement>(null);
     const inner = useRef<HTMLDivElement>(null);
+    const scenePos = useRef(0);
+    const step = scene ? 560 : ACCORDION_STEP; // a drawing needs more room to move
     const [innerH, setInnerH] = useState(0);
 
     // scroll mode only on wide screens without reduced motion
@@ -1643,7 +1647,8 @@ export const FeatureAccordion = ({
         const onScroll = () => {
             if (!outer.current) return;
             const scrolled = ACCORDION_TOP - outer.current.getBoundingClientRect().top;
-            const pos = Math.min(Math.max(scrolled / ACCORDION_STEP, 0), items.length - 0.001);
+            const pos = Math.min(Math.max(scrolled / step, 0), items.length - 0.001);
+            scenePos.current = pos;
             setActive(Math.floor(pos));
             setFill(pos - Math.floor(pos));
         };
@@ -1655,21 +1660,21 @@ export const FeatureAccordion = ({
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", onScroll);
         };
-    }, [scrollMode, items.length]);
+    }, [scrollMode, items.length, step]);
 
     const choose = (i: number) => {
         if (!scrollMode || !outer.current) return setActive(i);
         const top = outer.current.getBoundingClientRect().top + window.scrollY - ACCORDION_TOP;
-        window.scrollTo({ top: top + i * ACCORDION_STEP + 2, behavior: "smooth" });
+        window.scrollTo({ top: top + i * step + 2, behavior: "smooth" });
     };
 
     return (
         <section className="py-20 landing-lg:py-28">
             <div
                 ref={outer}
-                style={scrollMode && innerH ? { height: innerH + (items.length - 1) * ACCORDION_STEP + ACCORDION_STEP / 2 } : undefined}
+                style={scrollMode && innerH ? { height: innerH + (items.length - 1) * step + step / 2 } : undefined}
             >
-                <div ref={inner} className={clsx(scrollMode && "sticky")} style={scrollMode ? { top: ACCORDION_TOP } : undefined}>
+                <div ref={inner} data-pin={scrollMode && scene ? "" : undefined} className={clsx(scrollMode && "sticky")} style={scrollMode ? { top: ACCORDION_TOP } : undefined}>
                     <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
                         <div className={clsx(reverse && "landing-lg:order-2")}>
                             <SectionTitle>{title}</SectionTitle>
@@ -1714,7 +1719,7 @@ export const FeatureAccordion = ({
                             {actions && <div className="mt-8 flex flex-wrap gap-2">{actions}</div>}
                         </div>
                         <div className={clsx("relative min-w-0 overflow-hidden landing-lg:overflow-visible", reverse && "landing-lg:order-1")}>
-                            {items.map((it, i) => (
+                            {scrollMode && scene ? scene(scenePos, active) : items.map((it, i) => (
                                 <div
                                     key={it.title}
                                     className={clsx("transition-opacity duration-500", i === active ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0")}

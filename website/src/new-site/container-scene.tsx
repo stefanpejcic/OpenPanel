@@ -98,7 +98,7 @@ const ACCOUNTS: Account[] = [
     { id: "main", x: 0, y: 0, web: "Nginx", db: "MySQL", level: 0.28 },
 ];
 
-const Db = ({ x, y, label }: { x: number; y: number; label: string }) => {
+export const Db = ({ x, y, label }: { x: number; y: number; label: string }) => {
     const r = 46;
     const rx = r * 1.2247;
     const ry = r * 0.7071;
@@ -118,7 +118,7 @@ const Db = ({ x, y, label }: { x: number; y: number; label: string }) => {
     );
 };
 
-const Service = ({ x, y, h, label }: { x: number; y: number; h: number; label: string }) => (
+export const Service = ({ x, y, h, label }: { x: number; y: number; h: number; label: string }) => (
     <g>
         <Prism base={rect(x, y, 90, 90, 8)} z={TOP} h={h} />
         <polygon className={s.scLine} points={pts(rect(x + 14, y + 14, 62, 62).map(([a, b]) => [a, b, TOP + h] as P3))} />
