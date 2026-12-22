@@ -743,7 +743,7 @@ const ScanProgress = ({ host }: { host: string }) => {
         <div className="mt-8 rounded-lg border border-solid border-[color:var(--np-1a1a1a)] bg-[color:var(--np-0a0a0a)] p-5 landing-sm:p-6" role="status" aria-live="polite">
             <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[15px] text-[color:var(--np-ededed)] truncate">Checking {host}</span>
-                <span className="font-mono text-[12.5px] text-[color:var(--np-6b6b6b)] whitespace-nowrap">{Math.floor(ms / 1000)} s · usually 5–20 s</span>
+                <span className="font-mono text-[12.5px] text-[color:var(--np-6b6b6b)] whitespace-nowrap">{Math.floor(ms / 1000)} s · usually 3–12 s</span>
             </div>
             <div className="mt-3 h-1 rounded-full bg-[color:var(--np-1a1a1a)] overflow-hidden">
                 <div className="h-full rounded-full bg-[color:var(--np-3ecf72)] transition-[width] duration-200 ease-linear" style={{ width: `${pct}%` }} />
@@ -824,7 +824,7 @@ const REPLACES: [string, string][] = [
 
 const HOW = [
     ["Enter a site", "A domain, a page URL or a public IPv4 address. No sign-up, no installed plugin, nothing to verify."],
-    ["We look from the outside", "More than 100 checks run in parallel against what any visitor or attacker can see: the web server, DNS, mail server and public databases. Usually 5–20 seconds."],
+    ["We look from the outside", "More than 100 checks run in parallel against what any visitor or attacker can see: the web server, DNS, mail server and public databases. Usually 3–12 seconds."],
     ["Get a scored report", "A 0–100 score per category like PageSpeed, every finding with what we saw and how to fix it, as a PDF or a shareable link."],
 ];
 
