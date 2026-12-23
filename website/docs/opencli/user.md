@@ -343,6 +343,7 @@ Backups are treated as untrusted input, so a restore only takes data from them, 
 
 - Panel database rows (`user.sql`, `plan.sql`, `sites.sql`, MCP tokens and passkeys) are read as plain values and inserted again with only the columns the table has. A file with any other SQL is refused. The username, server and plan always come from the restore, not from the archive.
 - Caddy files for the domains are generated again by `domains-add`. A custom SSL certificate is used only when its key matches, otherwise the domain goes back to AutoSSL. Suspended domains are suspended again with `domains-suspend`, and blocked IPs are rebuilt with `user-block_ip`.
+- The firewall (WAF) settings of each domain are read from its archived Caddy file as known values: mode, protection level, app profiles, disabled rules and tags. Anything else in the file is ignored. Profiles this server has no plugin for are left out with a warning, and the firewall is not turned on if the `waf` module is off on this server.
 - DNS zones are restored without `$INCLUDE` and `$GENERATE` lines.
 - Email accounts, aliases, DKIM keys and FTP accounts are restored only for the domains the restore added. postfwd rate limits are recreated from the plan with `email-ratelimit`.
 - The system password from the archive is not restored, the account is locked like a new one. A subuid/subgid range that overlaps real users is not reused, the account keeps the range this server gave it.
