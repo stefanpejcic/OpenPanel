@@ -3,13 +3,16 @@ package db
 
 import (
 	"bufio"
+	"context"
 	"database/sql"
+	"errors"
 	"fmt"
+	"net"
 	"os"
 	"strings"
 	"time"
 
-	_ "github.com/go-sql-driver/mysql"
+	"github.com/go-sql-driver/mysql"
 )
 
 const OptionFile = "/etc/my.cnf"
@@ -57,6 +60,30 @@ func Limited(optionFile string) bool {
 	return err == nil && opts["user"] == LimitedUser
 }
 
+const dialTries = 4
+
+// dialTimeout is a variable for the tests
+var dialTimeout = 2 * time.Second
+
+func init() {
+	mysql.RegisterDialContext("paneldb", func(ctx context.Context, addr string) (net.Conn, error) {
+		return dial(ctx, addr, (&net.Dialer{Timeout: dialTimeout, KeepAlive: 30 * time.Second}).DialContext)
+	})
+}
+
+// dial opens a new connection when one gets no answer: right after the database container restarts packets to it can get lost, and the kernel's own retries take 31 s
+func dial(ctx context.Context, addr string, connect func(context.Context, string, string) (net.Conn, error)) (net.Conn, error) {
+	var c net.Conn
+	var err error
+	for range dialTries {
+		var ne net.Error
+		if c, err = connect(ctx, "tcp", addr); err == nil || ctx.Err() != nil || !errors.As(err, &ne) || !ne.Timeout() {
+			break
+		}
+	}
+	return c, err
+}
+
 // Open builds a *sql.DB pool from optionFile's [client] section, matching connect_to_database()'s pool_size=10 / database=panel setup
 func Open(optionFile string) (*sql.DB, error) {
 	opts, err := clientOptions(optionFile)
@@ -74,7 +101,7 @@ func Open(optionFile string) (*sql.DB, error) {
 		port = "3306"
 	}
 
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?parseTime=true",
+	dsn := fmt.Sprintf("%s:%s@paneldb(%s:%s)/%s?parseTime=true",
 		opts["user"], opts["password"], opts["host"], port, database)
 
 	pool, err := sql.Open("mysql", dsn)
