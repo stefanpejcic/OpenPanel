@@ -55,9 +55,10 @@
     "lodash": "4.18.1",
     "micromatch": "4.0.8",
     "nanoid": "3.3.18",
+    "parse5": "8.1.1",
     "path-to-regexp": "1.9.0",
     "picomatch": "2.3.2",
-    "postcss-selector-parser": "7.1.7",
+    "postcss-selector-parser": "7.1.8",
     "qs": "6.17.1",
     "schema-utils@3.1.1": {
       "ajv": "6.14.0"
@@ -116,9 +117,10 @@
     "lodash": "4.18.1",
     "micromatch": "4.0.8",
     "nanoid": "3.3.18",
+    "parse5": "8.1.1",
     "path-to-regexp": "1.9.0",
     "picomatch": "2.3.2",
-    "postcss-selector-parser": "7.1.7",
+    "postcss-selector-parser": "7.1.8",
     "qs": "6.17.1",
     "serialize-javascript": "7.1.4",
     "svgo": "3.3.5",
