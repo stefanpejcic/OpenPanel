@@ -133,7 +133,7 @@ Built-in WordPress Manager, auto-installer for Drupal, Joomla, Moodle and Nextcl
 <td width="33%" valign="top">
 <img src=".github/assets/icons/cap-security.svg" width="32" height="32" alt=""><br>
 <b>Defense-in-Depth Security</b><br><br>
-Per-domain Web Application Firewall, two-factor authentication, passkeys, IP blocker, malware scanner, strict cgroup limits and full <a href="https://openpanel.com/docs/panel/security/account_activity/">activity logs</a>.
+The panel itself <a href="https://openpanel.com/docs/changelog/2.0.40/#openpanel-container-runs-without-root">runs without root</a> and can act only for accounts that are logged in. Per-domain Web Application Firewall, two-factor authentication, passkeys, IP blocker, malware scanner, strict cgroup limits and full <a href="https://openpanel.com/docs/panel/security/account_activity/">activity logs</a>.
 </td>
 </tr>
 <tr>

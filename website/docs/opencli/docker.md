@@ -56,7 +56,7 @@ If the run is stopped (Ctrl+C or `kill`), accounts already started are finished 
 
 Images replaced by the new ones are deleted from the shared store if no container uses them.
 
-Caddy is handled the same way as with `opencli update --caddy`: the new image has to validate `/etc/openpanel/caddy/Caddyfile` first, or Caddy keeps the current one. If the new Caddy doesn't answer within a minute, or stops right after the start, the previous image is started again. Websites are down for a few seconds while it restarts.
+Caddy is handled the same way as with `opencli update --caddy`: the new image has to validate `/etc/openpanel/caddy/Caddyfile` first, or Caddy keeps the current one. If the new Caddy doesn't answer within a minute, or stops right after the start, the previous image is started again. A second Caddy serves the websites meanwhile. Without enough free memory for it, they are unavailable for a few seconds.
 
 The mail stack (`/usr/local/mail/openmail/compose.yml`: the mailserver, webmail and postfwd) is updated with root's containers. For the mailserver:
 

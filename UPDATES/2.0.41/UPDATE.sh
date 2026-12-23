@@ -26,29 +26,20 @@ if [ -d /etc/openpanel/caddy/coreruleset/.git ]; then
     fi
 fi
 
-# caddy-coraza with Coraza 3.9.0: pulled now, but caddy is not restarted here, that drops connections, so the admin gets a notification
-CADDY_IMAGE_REF="docker.io/openpanel/caddy-coraza:latest"
+# connections waiting on a caddy that stops go to the one that replaces it instead of being reset, new servers have it from the installer
+SYSCTL_CONF="${SYSCTL_CONF:-/etc/sysctl.d/90-openpanel.conf}"
+if [ -e /proc/sys/net/ipv4/tcp_migrate_req ] && ! grep -qs '^[[:space:]]*net.ipv4.tcp_migrate_req' "$SYSCTL_CONF"; then
+    printf '\n# connections waiting on a web server process that stops go to the one that replaces it instead of being reset, used by Caddy updates and reloads\nnet.ipv4.tcp_migrate_req = 1\n' >> "$SYSCTL_CONF"
+    sysctl -qw net.ipv4.tcp_migrate_req=1 2>/dev/null || echo "Could not set net.ipv4.tcp_migrate_req, run: sysctl --system"
+fi
+
+# caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, caddy is left alone when that's not possible
 if podman container exists caddy 2>/dev/null && [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
-    caddy_old=$(podman inspect --format '{{.Image}}' caddy 2>/dev/null)
-    if ! timeout 300 podman pull -q "$CADDY_IMAGE_REF" </dev/null >/dev/null 2>&1; then
-        echo "Could not pull $CADDY_IMAGE_REF now, caddy keeps running its current image."
-    elif [ "$(podman image inspect --format '{{.Id}}' "$CADDY_IMAGE_REF" 2>/dev/null)" != "$caddy_old" ]; then
-        # the same mounts as the caddy service, so a Caddyfile the new caddy refuses is caught before anyone recreates it
-        if timeout 120 podman run --rm --network none \
-                -v /etc/openpanel/caddy/Caddyfile:/etc/caddy/Caddyfile:ro \
-                -v /etc/openpanel/caddy/:/etc/openpanel/caddy:ro \
-                -v /etc/openpanel/caddy/ssl:/data/caddy/certificates:ro \
-                -v /var/log/caddy/:/var/log/caddy/ \
-                "$CADDY_IMAGE_REF" caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile </dev/null >/tmp/caddy-validate-2.0.41.log 2>&1; then
-            rm -f /tmp/caddy-validate-2.0.41.log
-            cmd="cd /root && podman-compose up -d --no-deps --force-recreate caddy"
-            echo "The new caddy-coraza image is pulled. Recreate caddy when it suits you: $cmd"
-            /usr/local/opencli/opencli sentinel --action=update \
-                --title="Recreate caddy to use the updated WAF" \
-                --message="OpenPanel 2.0.41 pulled a new caddy-coraza image with Coraza 3.9.0, which fixes security holes in the WAF (https://openpanel.com/docs/changelog/2.0.41/). Caddy was not restarted, to not drop connections during the update. When it suits you, run: $cmd. Websites are unavailable for a few seconds." \
-                --severity=warning >/dev/null 2>&1 || true
-        else
-            echo "The new caddy-coraza image does not accept /etc/openpanel/caddy/Caddyfile, caddy keeps its current image. Details: /tmp/caddy-validate-2.0.41.log"
-        fi
+    if ! timeout 900 /usr/local/opencli/opencli update --caddy --no-downtime </dev/null; then
+        echo "Caddy still runs the old image. To update it, run when it suits you: opencli update --caddy"
+        /usr/local/opencli/opencli sentinel --action=update \
+            --title="Update caddy to use the new WAF version" \
+            --message="Caddy could not be updated without downtime and still runs the old image. The new one has Coraza 3.9.0, which fixes security holes in the WAF (https://openpanel.com/docs/changelog/2.0.41/). When it suits you, run: opencli update --caddy. Websites can be unavailable for a few seconds, and the old image comes back by itself if the new one does not work." \
+            --severity=warning >/dev/null 2>&1 || true
     fi
 fi
