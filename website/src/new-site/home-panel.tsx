@@ -452,3 +452,60 @@ export const HomePanel = () => {
         </div>
     );
 };
+
+// The dashboard for screens where the panel doesn't fit next to the text: without the menu, still, all of it opens the demo.
+export const HomePanelSmall = ({ className }: { className?: string }) => (
+    <Link
+        to="/demo/"
+        onClick={() => track("demo_open_hero")}
+        aria-label="OpenPanel dashboard with websites and usage, try the live demo"
+        className={clsx(s.window, "block text-[12.5px] leading-[18px] !no-underline select-none", className)}
+    >
+        <span aria-hidden="true" className="block">
+            <span className={clsx("flex h-[48px] items-center justify-between px-4 border-b", line, ink)}>
+                <span className="flex items-center gap-2 text-[14px] font-semibold">
+                    <Logo size={17} /> OpenPanel
+                </span>
+                <Ico d="M4 7h16M4 12h16M4 17h16" size={18} className={mid} />
+            </span>
+            <span className={clsx("block px-4 py-4 border-b", line)}>
+                <span className={clsx("block text-[15px] font-medium", ink)}>Welcome back, john</span>
+                <span className="mt-3 flex gap-2">
+                    <span className="inline-flex h-[30px] items-center rounded-md bg-[color:var(--np-ededed)] px-3 text-[12px] font-medium text-[color:var(--np-000)]">+ New website</span>
+                    <span className={clsx("inline-flex h-[30px] items-center gap-1.5 rounded-md border border-solid border-[color:var(--np-2a2a2a)] px-3 text-[12px] font-medium", ink)}>
+                        <Ico d={I.globe} size={12} /> Add domain
+                    </span>
+                </span>
+            </span>
+            {SITES.map(({ name, kind, on, Icon }) => (
+                <span key={name} className={clsx("flex h-[52px] items-center gap-3 px-4 border-b", line)}>
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[color:var(--np-161616)]">
+                        <Icon className="w-4 h-4" />
+                    </span>
+                    <span className="min-w-0 flex-1 leading-[17px]">
+                        <span className={clsx("block truncate", ink)}>{name}</span>
+                        <span className={clsx("block truncate text-[11px]", dim)}>
+                            {kind} · {on}
+                        </span>
+                    </span>
+                    <span className={clsx("flex items-center gap-1.5 text-[12px]", ink)}>
+                        <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--np-3ecf72)]" /> Active
+                    </span>
+                </span>
+            ))}
+            <span className="grid grid-cols-2 gap-2 p-4">
+                {USAGE.map(([label, d, of, , [used, pct]]) => (
+                    <span key={label} className="flex h-[54px] items-center gap-2.5 rounded-md bg-[color:var(--np-161616)] px-2.5">
+                        <Ring pct={pct} d={d} />
+                        <span className="min-w-0 flex-1 leading-[16px] tabular-nums">
+                            <span className={clsx("block", mid)}>{label}</span>
+                            <span className={clsx("block truncate text-[11px]", dim)}>
+                                <span className={ink}>{used.replace(/ .*/, "")}</span> / {of}
+                            </span>
+                        </span>
+                    </span>
+                ))}
+            </span>
+        </span>
+    </Link>
+);

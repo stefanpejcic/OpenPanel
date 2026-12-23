@@ -430,7 +430,7 @@ const OsLogos = ({ rows }: { rows: OsRow[] }) => {
                 );
             })}
         </div>
-        <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{names.length} distributions</span>
+        <span className="hidden widening-start:inline text-[12px] text-[color:var(--np-6b6b6b)]">{names.length} distributions</span>
         </div>
     );
 };
@@ -480,7 +480,7 @@ const CveSources = () => (
                 </span>
             ))}
         </div>
-        <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{SOURCES.length} sources</span>
+        <span className="hidden widening-start:inline text-[12px] text-[color:var(--np-6b6b6b)]">{SOURCES.length} sources</span>
     </div>
 );
 

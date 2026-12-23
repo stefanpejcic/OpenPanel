@@ -6,7 +6,6 @@ import clsx from "clsx";
 
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
 import {
-    AgentPromptButton,
     AppWindow,
     ArrowCircle,
     Chip,
@@ -14,11 +13,11 @@ import {
     FeatureAccordion,
     I,
     INSTALL_CMD,
+    InstallFreeBtn,
+    LiveDemoBtn,
     Ico,
-    IconTile,
     Logo,
     Logos,
-    PrimaryBtn,
     Reveal,
     SecondaryBtn,
     useCopy,
@@ -27,31 +26,36 @@ import {
     ogThumbFor,
     ogSrcSet,
 } from "./ui";
+import { typeText } from "./flow-kit";
 import s from "./new-site.module.css";
 import { Stats as TransparencyStats } from "./transparency-page";
 import { PriceArt } from "./blog-banners";
 import { HomeScene } from "./home-scene";
 import { HomeFlight } from "./home-flight";
-import { HomePanel } from "./home-panel";
+import { CARD_ARTS } from "./home-card-arts";
+import { HomePanel, HomePanelSmall } from "./home-panel";
 import { BrandMark, BRANDS } from "./brand-logos";
 import { HomeTermsScene } from "./home-terms-scene";
 
-const INCLUDED = [
+const INCLUDED: { tag: string; title: string; art: keyof typeof CARD_ARTS; badge?: string; body: string; to: string }[] = [
     {
         tag: "Isolation",
         title: "Rootless containers",
+        art: "containers",
         body: "Every service of every user is its own container, with its own CPU, memory and port speed limits.",
         to: "/features",
     },
     {
         tag: "Login security",
         title: "Passkeys & 2FA",
+        art: "passkeys",
         body: "Passkeys, enforced two-factor login, IP blocking per user and control over who reaches MySQL remotely.",
         to: "/features",
     },
     {
         tag: "Multi-server",
         title: "One admin panel",
+        art: "servers",
         badge: "Enterprise",
         body: "Manage users, settings and services of every server from one place, and move accounts between them.",
         to: "/features/clustering/",
@@ -59,12 +63,14 @@ const INCLUDED = [
     {
         tag: "Backups",
         title: "S3 backups",
+        art: "backups",
         body: "Backups, WordPress management and email come with the license. No plugins to buy per account.",
         to: "/enterprise",
     },
     {
         tag: "Billing",
         title: "WHMCS & FOSSBilling",
+        art: "billing",
         badge: "Enterprise",
         body: "Billing modules create, suspend and upgrade accounts automatically when your customers pay.",
         to: "/features/billing/",
@@ -72,6 +78,7 @@ const INCLUDED = [
     {
         tag: "AI",
         title: "Built-in MCP server",
+        art: "assistant",
         badge: "Enterprise",
         body: "Let AI assistants manage the server through the MCP server, the REST API or 100+ opencli commands.",
         to: "/features/ai",
@@ -79,9 +86,38 @@ const INCLUDED = [
 ];
 
 
+// the five systems the installer is tested on every day (the table on /transparency/)
+const OS_LIST = ["Ubuntu", "Debian", "AlmaLinux", "RockyLinux", "CentOS"];
+
 /* ================================================================== */
 /* hero                                                                */
 /* ================================================================== */
+
+// the install command; after a copy "Copied to clipboard" comes out of the copy icon in its place,
+// typed from the right to the left, then the command is back
+const InstallCommand = ({ copied }: { copied: boolean }) => {
+    const [note, setNote] = useState("");
+    useEffect(() => {
+        if (!copied) return;
+        const text = "Copied to clipboard";
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setNote(text);
+        let on = true;
+        typeText(text, (typed) => setNote(typed && text.slice(-typed.length)), () => on, 14);
+        return () => {
+            on = false;
+        };
+    }, [copied]);
+    return (
+        <span className="relative flex-1 min-w-0 font-mono text-[12px] landing-sm:text-[15px]">
+            <code className={clsx("block truncate bg-transparent border-0 p-0 text-[length:inherit] text-[color:var(--np-8a8a8a)] font-mono transition-opacity", copied ? "opacity-0 duration-100" : "opacity-100 duration-300 delay-200")}>
+                {INSTALL_CMD}
+            </code>
+            <span role="status" className={clsx("absolute inset-0 pr-2 flex items-center justify-end whitespace-pre pointer-events-none text-[color:var(--np-3ecf72)] transition-opacity", copied ? "opacity-100 duration-100" : "opacity-0 duration-300")}>
+                {note}
+            </span>
+        </span>
+    );
+};
 
 const Hero = () => {
     const { copied, copy } = useCopy();
@@ -112,34 +148,44 @@ const Hero = () => {
                         Every hosting account runs in its own containers, with its own MySQL server, PHP versions and the limits you set.
                     </p>
 
-                    <p className="mt-14 mb-3 text-[14px] leading-[20px] text-[color:var(--np-8a8a8a)]">
-                        Install it on your own server. Run as root on a fresh Linux server:
-                    </p>
-                    <div className="flex items-center max-w-[560px] rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-7 pr-1.5 py-1.5">
-                        <code className="flex-1 min-w-0 truncate bg-transparent border-0 p-0 text-[15px] text-[color:var(--np-8a8a8a)] font-mono">
-                            {INSTALL_CMD}
-                        </code>
-                        <button
-                            type="button"
-                            onClick={copy}
-                            className="shrink-0 cursor-pointer border-0 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] text-[color:var(--np-000)] font-medium text-[15px] px-6 py-3.5"
-                        >
-                            {copied ? "Copied!" : "Copy command"}
-                        </button>
-                    </div>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-8">
-                        <AgentPromptButton />
-                        <Link to="/install/" className="text-[15px] font-medium !text-[color:var(--np-ededed)]">
-                            Install instructions &rarr;
+                    <div className="mt-14 mb-3 flex max-w-[580px] flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[14px] leading-[20px] text-[color:var(--np-8a8a8a)]">
+                        Run as root on a fresh server:
+                        <Link to="/docs/articles/install-update/system-requirements/" aria-label="Supported systems" className="flex gap-1">
+                            {OS_LIST.map((os) => (
+                                <span key={os} title={os} className="flex h-6 w-6 items-center justify-center rounded-full bg-white border border-solid border-[color:var(--np-262626)]">
+                                    <img src={`/img/os/${os.toLowerCase()}.png`} alt={os} width={14} height={14} />
+                                </span>
+                            ))}
                         </Link>
                     </div>
+                    <div className="flex max-w-[580px] flex-col landing-sm:flex-row gap-2">
+                        <div className="flex-1 min-w-0 flex items-center rounded-full border border-solid border-[color:var(--np-262626)] bg-[color:var(--np-050505)] pl-5 landing-sm:pl-7 pr-1.5 py-1.5">
+                            <InstallCommand copied={copied} />
+                            <button
+                                type="button"
+                                onClick={copy}
+                                aria-label={copied ? "Copied" : "Copy the install command"}
+                                title="Copy"
+                                className="shrink-0 cursor-pointer border-0 rounded-full bg-transparent hover:bg-[color:var(--np-1a1a1a)] text-[color:var(--np-8a8a8a)] hover:text-[color:var(--np-ededed)] flex h-10 w-10 items-center justify-center transition-colors"
+                            >
+                                {copied ? <Ico d={I.check} size={17} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={17} />}
+                            </button>
+                        </div>
+                        <LiveDemoBtn place="hero" className="h-[54px] shrink-0 !px-6" />
+                    </div>
 
-                    <p className="mt-4 mb-0 text-[12px] leading-[17px] text-[color:var(--np-8a8a8a)]">
-                        Upgrade to Enterprise when you need more, for €14.95 per server.
-                    </p>
+                    <div className="mt-4 flex max-w-[580px] flex-wrap justify-between gap-x-4 gap-y-1.5 text-[12px] leading-[17px] text-[color:var(--np-8a8a8a)]">
+                        <span>
+                            Which server size?{" "}
+                            <Link to="/calculator/" className="whitespace-nowrap font-medium !text-[color:var(--np-ededed)] hover:underline">
+                                Calculate &rarr;
+                            </Link>
+                        </span>
+                        <span>Upgrade to Enterprise when you need more, for €14.95 per server.</span>
+                    </div>
                 </div>
 
+                <HomePanelSmall className="landing-lg:hidden mt-14 max-w-[680px]" />
                 {/* the panel, past the right edge of the screen when it doesn't fit */}
                 <div className="hidden landing-lg:block absolute top-[76px] left-[640px]">
                     <HomePanel />
@@ -304,10 +350,8 @@ const FeatureSections = () => (
         ]}
         actions={
             <>
-                <PrimaryBtn to="/trial" event="trial_click_landing_section" conversion>
-                    Get Started
-                </PrimaryBtn>
-                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+                <InstallFreeBtn place="section" />
+                <LiveDemoBtn place="section" />
             </>
         }
     />
@@ -322,7 +366,7 @@ const Included = () => (
         <Container>
             <div className="grid grid-cols-1 landing-lg:grid-cols-[1fr_788px] gap-10 items-end">
                 <Reveal className="order-2 landing-lg:order-1 flex gap-3">
-                    <PrimaryBtn to="/features" className="!text-[13.5px]">View all features</PrimaryBtn>
+                    <SecondaryBtn to="/features" className="!text-[13.5px]">View all features</SecondaryBtn>
                     <SecondaryBtn to="/pricing/#compare" className="!text-[13.5px]">Compare editions</SecondaryBtn>
                 </Reveal>
                 <Reveal className="order-1 landing-lg:order-2">
@@ -336,7 +380,7 @@ const Included = () => (
                     <Link
                         key={c.title}
                         to={c.to}
-                        className="group flex flex-col justify-between min-h-[300px] rounded-md bg-[color:var(--np-0a0a0a)] p-6 !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-0f0f0f)] transition-colors"
+                        className="group flex flex-col rounded-md bg-[color:var(--np-0a0a0a)] p-6 !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-0f0f0f)] transition-colors"
                     >
                         <div className="flex items-center justify-between">
                             <span className="text-[15px] text-[color:var(--np-a1a1a1)] flex items-center gap-2">
@@ -347,9 +391,12 @@ const Included = () => (
                                 <Ico d={I.right} size={14} />
                             </span>
                         </div>
+                        <div aria-hidden="true" className="my-7 h-[112px]">
+                            {React.createElement(CARD_ARTS[c.art])}
+                        </div>
                         <div>
-                            <h3 className={clsx(s.display, "m-0 font-normal text-[32px]")}>{c.title}</h3>
-                            <p className="mt-4 mb-0 text-[14px] leading-[22px] text-[color:var(--np-a1a1a1)]">{c.body}</p>
+                            <h3 className={clsx(s.display, "m-0 font-normal text-[28px]")}>{c.title}</h3>
+                            <p className="mt-3 mb-0 text-[14px] leading-[22px] text-[color:var(--np-a1a1a1)]">{c.body}</p>
                         </div>
                     </Link>
                 ))}
@@ -377,8 +424,7 @@ const useSeen = <T extends HTMLElement>() => {
     return [ref, seen] as const;
 };
 
-// the five systems the installer is tested on every day (the table on /transparency/), checked one by one
-const OS_LIST = ["Ubuntu", "Debian", "AlmaLinux", "RockyLinux", "CentOS"];
+// your server and the systems it can run, checked one by one
 const OsArt = () => {
     const [ref, seen] = useSeen<HTMLDivElement>();
     return (
@@ -548,8 +594,8 @@ const OnYourTerms = () => (
         }))}
         actions={
             <>
-                <PrimaryBtn to="/pricing">See pricing</PrimaryBtn>
-                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+                <InstallFreeBtn place="terms" />
+                <LiveDemoBtn place="terms" />
             </>
         }
     />
@@ -659,6 +705,7 @@ export default function HomePage() {
     const { label: version } = useLatestVersion(undefined);
     return (
         <PageShell
+            free
             closer="Still paying per account?"
             title="OpenPanel | Web Hosting Control Panel Built on Containers"
             description="OpenPanel is a multi-user hosting panel where every account runs in its own containers, with its own MySQL server, PHP versions and resource limits."

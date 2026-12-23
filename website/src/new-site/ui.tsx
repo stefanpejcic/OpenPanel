@@ -175,6 +175,18 @@ export const SecondaryBtn = ({ to, children, className, event, conversion, newTa
     </Link>
 );
 
+// the only two buttons on the homepage: PageShell's `free` puts them in the header, the mobile menu and the closing section too
+export const InstallFreeBtn = ({ place, className }: { place: string; className?: string }) => (
+    <PrimaryBtn to="/install/" event={`install_free_${place}`} className={className}>
+        Install free
+    </PrimaryBtn>
+);
+export const LiveDemoBtn = ({ place, className }: { place: string; className?: string }) => (
+    <SecondaryBtn to="/demo/" event={`demo_open_${place}`} className={className}>
+        Live demo
+    </SecondaryBtn>
+);
+
 export const Reveal = ({ children, className }: { children: React.ReactNode; className?: string }) => {
     const ref = useRef<HTMLDivElement>(null);
     const [shown, setShown] = useState(false);
@@ -947,7 +959,7 @@ const DesktopNav = () => {
     );
 };
 
-const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) => (
+const MobileMenu = ({ open, onClose, free }: { open: boolean; onClose: () => void; free?: boolean }) => (
     <div className={clsx("landing-md:hidden fixed inset-0 top-[68px] z-50 bg-[color:var(--np-000)] overflow-y-auto transition-opacity", open ? "opacity-100" : "opacity-0 pointer-events-none")}>
         <Container className="py-6 flex flex-col gap-8">
             {NAV.map((item) =>
@@ -998,8 +1010,8 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                 ),
             )}
             <div className="flex flex-wrap gap-2">
-                <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>
-                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+                {free ? <InstallFreeBtn place="menu" /> : <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>}
+                {free ? <LiveDemoBtn place="menu" /> : <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>}
             </div>
             <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="text-[15px] !text-[color:var(--np-a1a1a1)]">
                 Log in to your account
@@ -1072,7 +1084,7 @@ export const useGithubStars = () => {
     return typeof built === "number" ? (built >= 1000 ? `${(built / 1000).toFixed(1)}k` : String(built)) : STARS_FALLBACK;
 };
 
-export const Header = ({ solid = false, trackProgress = false }: { solid?: boolean; trackProgress?: boolean }) => {
+export const Header = ({ solid = false, trackProgress = false, free = false }: { solid?: boolean; trackProgress?: boolean; free?: boolean }) => {
     const stars = useGithubStars();
 
     const [scrolled, setScrolled] = useState(false);
@@ -1121,9 +1133,13 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         Log in
                         <ExtArrow to={LOGIN_URL} />
                     </a>
-                    <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" conversion>
-                        Start free trial
-                    </PrimaryBtn>
+                    {free ? (
+                        <InstallFreeBtn place="header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" />
+                    ) : (
+                        <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" conversion>
+                            Start free trial
+                        </PrimaryBtn>
+                    )}
                     <button
                         type="button"
                         aria-label="Menu"
@@ -1134,7 +1150,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                     </button>
                 </div>
             </Container>
-            <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} />
+            <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} free={free} />
             {trackProgress && <ReadProgress />}
         </header>
     );
@@ -1193,7 +1209,7 @@ export const FinalCtaIntro = () => (
     </>
 );
 
-export const FinalCtaEnterpriseCard = () => (
+export const FinalCtaEnterpriseCard = ({ free }: { free?: boolean }) => (
     <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
         <div>
             <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Enterprise</div>
@@ -1201,10 +1217,19 @@ export const FinalCtaEnterpriseCard = () => (
                 €14.95 per server per month, no matter how many accounts you host.
             </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-            <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
-            <SecondaryBtn to="/trial" event="trial_click_landing_final" conversion>Start free trial</SecondaryBtn>
-        </div>
+        {free ? (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <LiveDemoBtn place="final" />
+                <Link to="/pricing/" className="text-[15px] font-medium !text-[color:var(--np-ededed)]">
+                    See pricing &rarr;
+                </Link>
+            </div>
+        ) : (
+            <div className="flex flex-wrap gap-2">
+                <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
+                <SecondaryBtn to="/trial" event="trial_click_landing_final" conversion>Start free trial</SecondaryBtn>
+            </div>
+        )}
     </div>
 );
 
@@ -1216,7 +1241,7 @@ export const FinalCtaOr = () => (
     </div>
 );
 
-export const FinalCtaCommunityCard = () => {
+export const FinalCtaCommunityCard = ({ free }: { free?: boolean }) => {
     const { copied, copy } = useCopy();
     return (
         <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
@@ -1226,16 +1251,20 @@ export const FinalCtaCommunityCard = () => {
                     Free forever, with the basic features and a 3 user limit.
                 </p>
             </div>
-            <button
-                type="button"
-                onClick={copy}
-                className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
-            >
-                <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
-                <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
-                    {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
-                </span>
-            </button>
+            {free ? (
+                <div><InstallFreeBtn place="final" /></div>
+            ) : (
+                <button
+                    type="button"
+                    onClick={copy}
+                    className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
+                >
+                    <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
+                    <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
+                        {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
+                    </span>
+                </button>
+            )}
         </div>
     );
 };
@@ -1266,7 +1295,7 @@ export const FinalCta = () => (
 // progress (--p, 0..1) on the section; every movement is computed from it in CSS
 // (.closer* in new-site.module.css). Narrow or short screens and reduced motion get the
 // plain section (same content as FinalCta on the other pages).
-export const PinnedFinalCta = ({ question }: { question: React.ReactNode }) => {
+export const PinnedFinalCta = ({ question, free }: { question: React.ReactNode; free?: boolean }) => {
     const ref = useRef<HTMLElement>(null);
     useEffect(() => {
         const el = ref.current;
@@ -1309,13 +1338,13 @@ export const PinnedFinalCta = ({ question }: { question: React.ReactNode }) => {
                     </div>
                     <div className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
                         <div className={s.closerCard1}>
-                            <FinalCtaEnterpriseCard />
+                            <FinalCtaEnterpriseCard free={free} />
                         </div>
                         <div className={s.closerCard1}>
                             <FinalCtaOr />
                         </div>
                         <div className={s.closerCard2}>
-                            <FinalCtaCommunityCard />
+                            <FinalCtaCommunityCard free={free} />
                         </div>
                     </div>
                 </Container>
@@ -1837,6 +1866,7 @@ export const PageShell = ({
     children,
     tryIt = true,
     closer,
+    free,
 }: {
     title: string;
     description: string;
@@ -1846,6 +1876,8 @@ export const PageShell = ({
     tryIt?: boolean;
     // the question that opens the scroll animated closing section; without it, the plain FinalCta
     closer?: React.ReactNode;
+    // "Install free" and "Live demo" in place of the trial and purchase buttons, on the homepage
+    free?: boolean;
 }) => {
     // pages without their own image get the one generated for their route
     const { pathname } = useLocation();
@@ -1860,10 +1892,10 @@ export const PageShell = ({
             <meta property="og:image:type" content="image/png" />
         </Head>
         <div className={s.page}>
-            <Header />
+            <Header free={free} />
             <main>
                 {children}
-                {closer ? <PinnedFinalCta question={closer} /> : tryIt && <FinalCta />}
+                {closer ? <PinnedFinalCta question={closer} free={free} /> : tryIt && <FinalCta />}
             </main>
             <Footer />
         </div>

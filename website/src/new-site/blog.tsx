@@ -230,36 +230,34 @@ export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
             {/* <BlogModal /> */}
             <article>
                 <Container className="pt-16 landing-lg:pt-24">
-                    <div className="max-w-[860px]">
-                        <div className="flex items-center gap-2 text-[14px]">
-                            <Link to="/blog" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
-                                Blog
-                            </Link>
-                            {metadata.tags?.[0] && (
-                                <>
-                                    <span className="text-[color:var(--np-4a4a4a)]">/</span>
-                                    <Link to={metadata.tags[0].permalink} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
-                                        {metadata.tags[0].label}
-                                    </Link>
-                                </>
-                            )}
-                        </div>
-                        <h1 className={clsx(s.display, "mt-6 mb-0 text-[36px] landing-sm:text-[52px] leading-[1.06]")} itemProp="headline">
-                            {metadata.title}
-                        </h1>
-                        {metadata.description && (
-                            <p className="mt-6 mb-0 text-[18px] leading-[30px] text-[color:var(--np-a1a1a1)]">{metadata.description}</p>
+                    <div className="flex items-center gap-2 text-[14px]">
+                        <Link to="/blog" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                            Blog
+                        </Link>
+                        {metadata.tags?.[0] && (
+                            <>
+                                <span className="text-[color:var(--np-4a4a4a)]">/</span>
+                                <Link to={metadata.tags[0].permalink} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                                    {metadata.tags[0].label}
+                                </Link>
+                            </>
                         )}
-                        <div className="mt-8 pb-8 flex flex-wrap items-center justify-between gap-4 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                            <div className="flex items-center gap-3">
-                                {author?.imageURL && <img src={author.imageURL} alt="" className="w-9 h-9 rounded-full object-cover" />}
-                                <div>
-                                    {author?.name && <div className="text-[14px] text-[color:var(--np-ededed)]">{author.name}</div>}
-                                    <Meta m={metadata} className="mt-0.5" />
-                                </div>
+                    </div>
+                    <h1 className={clsx(s.display, "!mt-6 mb-0 text-[36px] landing-sm:text-[52px] leading-[1.06]")} itemProp="headline">
+                        {metadata.title}
+                    </h1>
+                    {metadata.description && (
+                        <p className="mt-6 mb-0 text-[18px] leading-[30px] text-[color:var(--np-a1a1a1)]">{metadata.description}</p>
+                    )}
+                    <div className="mt-8 pb-8 flex flex-wrap items-center justify-between gap-4 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                        <div className="flex items-center gap-3">
+                            {author?.imageURL && <img src={author.imageURL} alt="" className="w-9 h-9 rounded-full object-cover" />}
+                            <div>
+                                {author?.name && <div className="text-[14px] text-[color:var(--np-ededed)]">{author.name}</div>}
+                                <Meta m={metadata} className="mt-0.5" />
                             </div>
-                            <Share url={url} title={metadata.title} />
                         </div>
+                        <Share url={url} title={metadata.title} />
                     </div>
                 </Container>
 
