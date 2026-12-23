@@ -93,6 +93,17 @@ jobs:
           SINCE_DAYS: ${{ inputs.since_days }}
         run: python3 .github/vulnfeed/vulnfeed.py run --out data ${SINCE_DAYS:+--since-days "$SINCE_DAYS"}
 
+      # an AI assessment for findings whose version can't be compared, only shown on the page (assess_ai.py)
+      - name: Compare the unconfirmed findings with OpenPanel
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/vulnfeed/assess_ai_test.py
+          python3 .github/vulnfeed/assess_ai.py data
+
       - name: Publish to vulnfeed-data
         if: always()
         run: |

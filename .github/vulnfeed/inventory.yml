@@ -13,6 +13,7 @@ go_projects:
 go_modules:
   - {component: caddy-coraza, module: github.com/caddyserver/caddy/v2, version: {file: $ROOT/caddy/Dockerfile, var: CADDY_VERSION}}
   - {component: caddy-coraza, module: github.com/corazawaf/coraza-caddy/v2, version: {file: $ROOT/caddy/Dockerfile, regex: 'coraza-caddy/v2@v([0-9.]+)'}}
+  - {component: caddy-coraza, module: github.com/corazawaf/coraza/v3, version: {file: $ROOT/caddy/Dockerfile, regex: 'corazawaf/coraza/v3@v([0-9.]+)'}}
   - {component: caddy-coraza, module: golang.org/x/net, version: {file: $ROOT/caddy/Dockerfile, regex: 'golang.org/x/net@v([0-9.]+)'}}
   - {component: caddy-coraza, module: github.com/klauspost/compress, version: {file: $ROOT/caddy/Dockerfile, regex: 'klauspost/compress@v([0-9.]+)'}}
 
@@ -44,9 +45,9 @@ products:
 
   # system services, on every server
   - {name: Caddy, group: system, cpe: "caddyserver:caddy", ghsa: caddyserver/caddy, version: {file: $ROOT/caddy/Dockerfile, var: CADDY_VERSION}, when: "Every server: Caddy is the web proxy in front of all sites.", check: "podman exec caddy caddy version", docs: /docs/admin/settings/updates/}
-  - {name: Coraza WAF, group: system, ghsa: corazawaf/coraza, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
-  - {name: coraza-caddy, group: system, ghsa: corazawaf/coraza-caddy, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
-  - {name: OWASP CRS, group: system, cpe: "owasp:owasp_modsecurity_core_rule_set", ghsa: coreruleset/coreruleset, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
+  - {name: Coraza WAF, group: system, ghsa: corazawaf/coraza, version: {file: $ROOT/caddy/Dockerfile, regex: 'corazawaf/coraza/v3@v([0-9.]+)'}, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
+  - {name: coraza-caddy, group: system, ghsa: corazawaf/coraza-caddy, version: {file: $ROOT/caddy/Dockerfile, regex: 'coraza-caddy/v2@v([0-9.]+)'}, when: "Servers with the WAF enabled.", check: "opencli waf status", docs: /docs/admin/security/waf/}
+  - {name: OWASP CRS, group: system, cpe: "owasp:owasp_modsecurity_core_rule_set", ghsa: coreruleset/coreruleset, version: {github_release: coreruleset/coreruleset}, when: "Servers with the WAF enabled that have not updated the rules yet, it happens on the 1st of each month or with opencli waf update.", check: "opencli waf status", docs: /docs/admin/security/waf/}
   - {name: MariaDB, group: system, cpe: "mariadb:mariadb", version: {image: mariadb, env: MARIADB_VERSION, fallback: {file: *core, var: MARIADB_VERSION}}, when: "Every server: it holds the panel's own database.", check: "podman exec openpanel_mysql mariadb --version"}
   - {name: Redis, group: system, cpe: "redis:redis", ghsa: redis/redis, version: {image: redis, env: REDIS_VERSION, fallback: {file: *core, var: REDIS_VERSION}}, when: "Every server: the panel's cache. Accounts that run their own Redis have a separate container.", check: "podman exec openpanel_redis redis-server --version"}
   - {name: ClamAV, group: system, cpe: "clamav:clamav", when: "Servers with the ClamAV scanner enabled.", check: "opencli security", docs: /docs/opencli/malware-realtime/}
