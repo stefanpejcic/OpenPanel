@@ -44,7 +44,7 @@ Run `bash ~/na stefan <<<'cat /root/.e2e-box.lock/owner'`. A CI owner (`stefanpe
 - Check: `podman inspect openpanel --format '{{.Config.User}} {{.EffectiveCaps}}'`, and that `curl -sk https://127.0.0.1:2083/login` answers 200.
 
 ## 3. Suite
-- Before every full run: `bash ~/na stefan < scripts/baseline-run.sh`. It recreates testinguser, and without it leftover sites make installs fail with "already exists". Copy its `BACKUP_SSH_*` and `SERIAL_USERNAME` lines into `~/openpanel-tests/openpanel/.env`; `rerun-failed.sh` does this itself.
+- Before every full run: `bash scripts/baseline-run.sh stefan`, it runs `~/openpanel-tests/openpanel/e2e-baseline.sh`, the same script as CI, so pull that repo first and make baseline changes there. It recreates testinguser, and without it leftover sites make installs fail with "already exists". Copy its `BACKUP_SSH_*` and `SERIAL_USERNAME` lines into `~/openpanel-tests/openpanel/.env`; `rerun-failed.sh` does this itself.
 - Full run, about 70 minutes, in the background:
   `cd ~/openpanel-tests; PLAYWRIGHT_JSON_OUTPUT_NAME=$S/e2e-run/results.json npx playwright test -c openpanel/playwright.config.ts --project=tests --project=installers --project=serial --workers=9 --reporter=list,json > $S/e2e-run/run.log`
 - Progress: count `^\s+✓` and `^\s+✘` in run.log, 927 tests in all.
