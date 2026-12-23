@@ -75,7 +75,7 @@ export const DocsPage = () => (
             <PrimaryBtn to="/docs/admin/intro/" event="docs_hub_install">
                 Install guide
             </PrimaryBtn>
-            <SecondaryBtn to="/docs/articles/intro/" event="docs_hub_guides">
+            <SecondaryBtn to="/docs/category/introduction/" event="docs_hub_guides">
                 How-to guides
             </SecondaryBtn>
         </InnerHero>

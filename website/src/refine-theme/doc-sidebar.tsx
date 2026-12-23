@@ -10,7 +10,7 @@ import React from "react";
 import { HEADER_HEIGHT } from "./doc-header";
 import { ChevronDownIcon } from "./icons/chevron-down";
 import { DocSidebarIcon } from "./doc-sidebar-icons";
-import { NewBadgePurple } from "./icons/new-badge-purple";
+import { PurpleBadge } from "./purple-badge";
 
 const SIDEBAR_WIDTH = 248;
 
@@ -207,7 +207,7 @@ const EnterpriseEditionItem = ({
         >
             <div className={"flex items-center flex-1"}>
                 <span className="z-[1] flex-shrink-0">{item.label}</span>
-                <NewBadgePurple className="flex-shrink-0 ml-auto" />
+                {item.customProps?.badge && <PurpleBadge className="ml-auto">{String(item.customProps.badge)}</PurpleBadge>}
             </div>
         </Link>
     );
@@ -253,7 +253,7 @@ const SidebarLink = ({
     React.useEffect(() => {
         if (isActive && !once.current) {
             const sidebarParent = document.querySelector(
-                "#refine-docs-sidebar",
+                "#refine-docs-sidebar > div",
             );
             if (sidebarParent && ref.current) {
                 sidebarParent.scrollTop =
@@ -414,16 +414,19 @@ const renderItems = ({
 export const DocSidebar = () => {
     const sidebar = useDocsSidebar() as SidebarType;
     const { pathname } = useLocation();
+    // the Enterprise (or Roadmap, Discussions) link stays at the bottom, the menu above it scrolls
+    const isPinned = (item: SidebarItem) => !!item.className?.includes("enterprise-badge");
+    const render = (items?: SidebarItem[]) => renderItems({ items, path: pathname, root: true, variant: "desktop" });
 
     return (
         <div
             id="refine-docs-sidebar"
             className={clsx(
-                "hidden lg:block",
+                "hidden lg:flex flex-col",
                 "sticky",
                 "left-0",
-                "overflow-auto",
                 "shrink-0",
+                "border-0 border-r border-solid border-r-gray-300 dark:border-r-gray-700",
                 // the icons line up with the logo in the header, 8px is the padding of a row
                 "-ml-2",
             )}
@@ -433,22 +436,11 @@ export const DocSidebar = () => {
                 height: `calc(100vh - ${HEADER_HEIGHT}px)`,
             }}
         >
-            <div
-                className={clsx(
-                    "pr-4",
-                    "py-4",
-                    "border-r border-r-gray-300 dark:border-r-gray-700",
-                    "flex flex-col gap-0.5",
-                    "min-h-full",
-                )}
-            >
-                {renderItems({
-                    items: sidebar?.items,
-                    path: pathname,
-                    root: true,
-                    variant: "desktop",
-                })}
+            <div className="flex flex-1 flex-col gap-0.5 min-h-0 overflow-y-auto py-4 pr-4">
+                {render(sidebar?.items.filter((item) => !isPinned(item)))}
             </div>
+            {/* 48px of the padding is the announcement, it pushes the menu down until the page is scrolled */}
+            <div className="shrink-0 pr-4 pb-[60px]">{render(sidebar?.items.filter(isPinned))}</div>
         </div>
     );
 };

@@ -1,6 +1,10 @@
 {
   "redirects": [
     {
+      "from": "/docs/articles/intro",
+      "to": "/docs/category/introduction/"
+    },
+    {
       "from": "/docs/articles/domains/error-on-website-disable-coraza-waf",
       "to": "/docs/articles/domains/403-error-on-website-disable-coraza-waf/"
     },

@@ -529,7 +529,7 @@ export const NAV: NavItem[] = [
         label: "Resources",
         items: [
             { group: "Learn & support", label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
-            { group: "Learn & support", label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
+            { group: "Learn & support", label: "How-to Guides", icon: NI.guides, to: "/docs/category/introduction/", desc: "Step-by-step guides for common tasks." },
             { group: "Learn & support", label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
             { group: "Learn & support", label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
             { group: "Learn & support", label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },

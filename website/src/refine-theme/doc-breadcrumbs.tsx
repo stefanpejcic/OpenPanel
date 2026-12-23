@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from "react";
 import clsx from "clsx";
 import Link from "@docusaurus/Link";
-import { useSidebarBreadcrumbs } from "@docusaurus/plugin-content-docs/client";
+import { useDocsSidebar, useSidebarBreadcrumbs } from "@docusaurus/plugin-content-docs/client";
 import { useHomePageRoute } from "@docusaurus/theme-common/internal";
 import { translate } from "@docusaurus/Translate";
 import { OpenPanelLogoIcon } from "./icons/small-openpanel-logo";
@@ -15,7 +15,7 @@ const DOC_SECTIONS = [
     { prefix: "/docs/panel/", label: "OpenPanel", href: "/docs/panel/intro/" },
     { prefix: "/docs/admin/", label: "OpenAdmin", href: "/docs/admin/intro/" },
     { prefix: "/docs/opencli/", label: "OpenCLI", href: "/docs/opencli/intro/" },
-    { prefix: "/docs/articles/", label: "Guides", href: "/docs/articles/intro/" },
+    { prefix: "/docs/articles/", label: "Guides", href: "/docs/category/introduction/" },
     { prefix: "/docs/changelog/", label: "Changelog", href: "/docs/changelog/intro/" },
 ];
 
@@ -28,7 +28,8 @@ export const DocBreadcrumbs = ({ lastLabel, className }: { lastLabel?: string; c
     const breadcrumbs = useSidebarBreadcrumbs();
     const homePageRoute = useHomePageRoute();
     const { pathname } = useLocation();
-    const section = DOC_SECTIONS.find((s) => pathname.startsWith(s.prefix));
+    const sidebarName = useDocsSidebar()?.name;
+    const section = DOC_SECTIONS.find((s) => pathname.startsWith(s.prefix) || s.prefix === `/docs/${sidebarName}/`);
     const { siteConfig } = useDocusaurusContext();
     // schema.org BreadcrumbList: Google wants an absolute URL as each item's id
     const absUrl = (href: string) => new URL(href, siteConfig.url).href;

@@ -1,8 +1,6 @@
-import Link from "@docusaurus/Link";
 import SearchBar from "@theme/SearchBar";
 import clsx from "clsx";
 import React, { useState } from "react";
-import { InstallFreeBtn } from "../new-site/ui";
 import { CommonHamburgerIcon } from "./common-hamburger-icon";
 import { CommonThemeToggle } from "./common-theme-toggle";
 import { DocSidebarModal } from "./doc-sidebar-modal";
@@ -39,20 +37,6 @@ const Desktop = () => {
                 <div className={clsx("lg:hidden flex")}>
                     <SearchBar />
                 </div>
-
-                <Link
-                    to="/pricing/"
-                    className={clsx(
-                        "text-sm no-underline hover:no-underline",
-                        "text-gray-600 dark:text-gray-300",
-                        "hover:text-gray-900 dark:hover:text-gray-0",
-                        "transition-colors duration-200 ease-in-out",
-                    )}
-                >
-                    Pricing
-                </Link>
-                <InstallFreeBtn place="docs_header" className="!px-4 !py-2.5 !text-[13px] whitespace-nowrap" />
-
                 <CommonThemeToggle
                     className={clsx("scale-75", "sm:scale-100")}
                 />

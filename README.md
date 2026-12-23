@@ -365,7 +365,7 @@ More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).
 |---|---|
 | [OpenAdmin](https://openpanel.com/docs/admin/intro/) | Administrator panel setup, plans and user management |
 | [OpenPanel](https://openpanel.com/docs/panel/intro/) | End-user panel guide for domains, apps, PHP and backups |
-| [Guides and How-to](https://openpanel.com/docs/articles/intro/) | Step-by-step tutorials, security hardening and migrations |
+| [Guides and How-to](https://openpanel.com/docs/category/introduction/) | Step-by-step tutorials, security hardening and migrations |
 | [OpenCLI](https://openpanel.com/docs/opencli/intro/) | Terminal commands and server administration |
 
 ## Version
