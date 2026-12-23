@@ -22,8 +22,8 @@ The numbers behind the [Resource Calculator](/calculator/) come from a clean Ope
 Each step was measured twice: **under load**, with uncached home pages requested over HTTPS at a fixed rate, and **idle**, after the PHP workers had exited.
 
 - **CPU** is an average over 35-40 seconds, for the server from `/proc/stat` and for each account from its cgroup.
-- **RAM of an account** is the PSS of all its processes, so memory shared between containers isn't counted twice, plus the kernel memory of its cgroup. The disk cache is not included.
-- **RAM of the server** is `used` in `free -m`, with 1 GB written for 1000 MB.
+- **RAM of an account** is the PSS of all its processes, so memory shared between containers isn't counted twice, plus the kernel memory of its cgroup. The disk cache is not included. OpenPanel's file agent is listed on its own: it runs only while the user is in OpenPanel, and stops 10 minutes later.
+- **RAM of the server** is `used` in `free -m`, with 1 GB written for 1000 MB. It was taken shortly after the sites were installed, so it includes the file agents.
 
 ## RAM and CPU at idle
 
@@ -31,12 +31,12 @@ Each step was measured twice: **under load**, with uncached home pages requested
 |---|---|---|---|
 | No accounts | - | 1.11 GB | 0.01 cores |
 | 1 account, no website | 10 MB | 1.22 GB | 0.01 cores |
-| 1 account × 1 site | 480 MB | 1.81 GB | 0.01 cores |
-| 1 account × 3 sites | 508 MB | 1.94 GB | 0.02 cores |
-| 3 accounts × 3 sites, 1 PHP version | 476 MB | 2.87 GB | 0.02 cores |
-| 3 accounts × 3 sites, 3 PHP versions each | 567 MB | 3.10 GB | 0.03 cores |
-| 1 account × 9 sites, 1 PHP version | 614 MB | 2.04 GB | 0.02 cores |
-| 1 account × 9 sites, 3 PHP versions | 698 MB | 2.21 GB | 0.04 cores |
+| 1 account × 1 site | 422 MB | 1.81 GB | 0.01 cores |
+| 1 account × 3 sites | 449 MB | 1.94 GB | 0.02 cores |
+| 3 accounts × 3 sites, 1 PHP version | 439 MB | 2.87 GB | 0.02 cores |
+| 3 accounts × 3 sites, 3 PHP versions each | 526 MB | 3.10 GB | 0.03 cores |
+| 1 account × 9 sites, 1 PHP version | 548 MB | 2.04 GB | 0.02 cores |
+| 1 account × 9 sites, 3 PHP versions | 635 MB | 2.21 GB | 0.04 cores |
 
 OpenPanel starts its own container with the first account, and DNS with the first domain, so part of the server's growth in the first rows is the system.
 
@@ -46,9 +46,9 @@ One account per row with 3 sites. All rows were measured with three accounts on 
 
 | Services | RAM at idle | Database | Web server |
 |---|---|---|---|
-| Apache + MariaDB | 476 MB | 283 MB | 11 MB |
-| Nginx + MariaDB | 477 MB | 282 MB | 13 MB |
-| Apache + MySQL | 503 MB | 288 MB | 11 MB |
+| Apache + MariaDB | 439 MB | 283 MB | 11 MB |
+| Nginx + MariaDB | 429 MB | 282 MB | 13 MB |
+| Apache + MySQL | 458 MB | 288 MB | 11 MB |
 
 The web server makes no difference for memory, and MySQL needs about 25 MB more than MariaDB. CPU per page was the same in all three, WordPress spends it in PHP.
 
@@ -59,12 +59,16 @@ One account with 3 sites, idle:
 | Process | RAM |
 |---|---|
 | MariaDB | 283 MB |
-| Podman and its networking | 91 MB |
+| Network of the account: `pasta`, `rootlessport` and `aardvark-dns` | 45 MB |
 | PHP-FPM, without workers | 38 MB |
-| OpenPanel's file agent | 16 MB |
 | Apache | 11 MB |
-| systemd and the rest | 15 MB |
+| `conmon` and `fuse-overlayfs` of the containers | 10 MB |
+| systemd | 6 MB |
 | Kernel memory | 55 MB |
+| **Total** | **449 MB** |
+| OpenPanel's file agent, only while the user is in OpenPanel | 59 MB |
+
+43 MB of the file agent is the `podman unshare` process that starts it in the account's user namespace. It shares its code with the other accounts, so with three accounts it was 26 MB in each.
 
 ## What uses the memory of the system
 
@@ -74,15 +78,15 @@ With 9 sites on the server: Caddy 142 MB (58 MB without domains), the panel's Ma
 
 | Setup | Pages per second | CPU of the accounts | RAM per account | Median response | 95th percentile |
 |---|---|---|---|---|---|
-| 1 account × 1 site | 3 | 0.28 cores | 522 MB | 96 ms | 178 ms |
-| 1 account × 3 sites | 9 | 0.81 cores | 600 MB | 90 ms | 158 ms |
-| 1 account × 3 sites, Nginx | 9 | 0.83 cores | 564 MB | 94 ms | 161 ms |
-| 1 account × 3 sites, MySQL | 9 | 0.83 cores | 587 MB | 93 ms | 162 ms |
-| 3 accounts × 3 sites, 1 PHP version | 9 | 0.81 cores | 560 MB | 94 ms | 176 ms |
-| 3 accounts × 3 sites, 3 PHP versions each | 9 | 0.84 cores | 665 MB | 103 ms | 180 ms |
-| 1 account × 9 sites, 3 PHP versions | 9 | 0.92 cores | 1239 MB | 132 ms | 428 ms |
-| 1 account × 9 sites, 1 PHP version | 9 | 1.04 cores | 1122 MB | **3819 ms** | 9801 ms |
-| The same with a 256 MB OPcache | 9 | 0.89 cores | 833 MB | 101 ms | 173 ms |
+| 1 account × 1 site | 3 | 0.28 cores | 462 MB | 96 ms | 178 ms |
+| 1 account × 3 sites | 9 | 0.81 cores | 541 MB | 90 ms | 158 ms |
+| 1 account × 3 sites, Nginx | 9 | 0.83 cores | 516 MB | 94 ms | 161 ms |
+| 1 account × 3 sites, MySQL | 9 | 0.83 cores | 542 MB | 93 ms | 162 ms |
+| 3 accounts × 3 sites, 1 PHP version | 9 | 0.81 cores | 523 MB | 94 ms | 176 ms |
+| 3 accounts × 3 sites, 3 PHP versions each | 9 | 0.84 cores | 626 MB | 103 ms | 180 ms |
+| 1 account × 9 sites, 3 PHP versions | 9 | 0.92 cores | 1175 MB | 132 ms | 428 ms |
+| 1 account × 9 sites, 1 PHP version | 9 | 1.04 cores | 1059 MB | **3819 ms** | 9801 ms |
+| The same with a 256 MB OPcache | 9 | 0.89 cores | 767 MB | 101 ms | 173 ms |
 
 An uncached WordPress page takes about **0.1 seconds of one core**. All requests in every row were answered with a 200.
 
@@ -127,12 +131,12 @@ OpenAdmin (35 MB) and OpenCLI (15 MB) are binaries on the host.
 ## What the calculator does with this
 
 ```
-RAM  = 1.4 GB system + accounts × (465 MB + 25 MB with MySQL + sites × 15 MB + extra PHP versions × 45 MB)
+RAM  = 1.4 GB system + accounts × (405 MB + 25 MB with MySQL + sites × 15 MB + extra PHP versions × 45 MB)
 CPU  = system + accounts × 0.01 cores + page views in the busiest hour × 0.1 s ÷ 3600
 Disk = system + selected images + accounts × (180 MB + sites × 145 MB)
 ```
 
-For the setups above the RAM formula is within 6% of what the server used. The calculator adds some room for Caddy, which grows with the number of domains.
+For the setups above the RAM formula is within 6% of what the server used without the file agents. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
 
 ## What wasn't tested
 

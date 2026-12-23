@@ -1,6 +1,6 @@
 ---
 title: "How Much RAM Do 9 WordPress Sites Need? One Account vs Three, One PHP Version vs Three"
-description: "We measured OpenPanel 2.0.40 with 1, 3 and 9 WordPress sites. An account costs about 465 MB of RAM, each site in it about 15 MB. How accounts, PHP versions and OPcache change the server you need."
+description: "We measured OpenPanel 2.0.40 with 1, 3 and 9 WordPress sites. An account costs about 405 MB of RAM, each site in it about 15 MB. How accounts, PHP versions and OPcache change the server you need."
 slug: how-much-ram-wordpress-sites-openpanel
 authors: stefanpejcic
 tags: [WordPress, PHP, MariaDB, OpenPanel]
@@ -20,23 +20,25 @@ Debian 13, 12 cores, 12 GB RAM. Every account runs its own Apache, MariaDB and P
 | Setup | RAM per account | RAM of the whole server |
 |---|---|---|
 | No accounts | - | 1.11 GB |
-| 1 account, 1 site | 480 MB | 1.81 GB |
-| 1 account, 3 sites | 508 MB | 1.94 GB |
-| 1 account, 9 sites | 614 MB | 2.04 GB |
-| 3 accounts, 3 sites each | 476 MB | 2.87 GB |
+| 1 account, 1 site | 422 MB | 1.81 GB |
+| 1 account, 3 sites | 449 MB | 1.94 GB |
+| 1 account, 9 sites | 548 MB | 2.04 GB |
+| 3 accounts, 3 sites each | 439 MB | 2.87 GB |
+
+While a user is in OpenPanel, their account needs about 60 MB more for the process that reads and writes its files. It stops after 10 minutes, so it isn't in the first column. The server's RAM was measured before that and includes it.
 
 The CPU was idle in all of them, at most 0.04 of a core for the whole server.
 
 ## You pay for the account, not for the site
 
-Each account has its own containers, so one customer can't reach or slow down another. The price is memory: about **465 MB per account**, and 280-310 MB of that is its MariaDB server.
+Each account has its own containers, so one customer can't reach or slow down another. The price is memory: about **405 MB per account**, and 280-310 MB of that is its MariaDB server.
 
 A second site in the same account uses the MariaDB, Apache and PHP that already run. It adds about **15 MB of RAM** and 145 MB of disk.
 
-- **Your own sites** can share one account, and you save about half a gigabyte for every account you don't create.
+- **Your own sites** can share one account, and you save about 0.4 GB for every account you don't create.
 - **Customers' sites** belong in separate accounts. That isolation is what the memory buys.
 
-Apache or Nginx doesn't matter here: an account with 3 sites used 476 MB with Apache and 477 MB with Nginx. MySQL instead of MariaDB added about 25 MB.
+Apache or Nginx doesn't matter here: an account with 3 sites used 439 MB with Apache and 429 MB with Nginx. MySQL instead of MariaDB added about 25 MB.
 
 ## One PHP version or three
 

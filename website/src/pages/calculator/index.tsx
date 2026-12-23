@@ -11,8 +11,9 @@ const SYSTEM_BASE_RAM_GB = 0.95;
 // Debian, packages, the panel's MariaDB and Redis
 const SYSTEM_BASE_DISK_GB = 2.6;
 
-// Containers of an account keep running without traffic: MariaDB ~280-310 MB of it, the rest is PHP-FPM, Apache and Podman
-const PER_ACCOUNT_RAM_MB = 465;
+// Containers of an account keep running without traffic: MariaDB ~280-310 MB of it, the rest is PHP-FPM, the web server and Podman
+const PER_ACCOUNT_RAM_MB = 405;
+const FILE_AGENT_RAM_MB = 60; // only while the user is in OpenPanel, it stops after 10 minutes
 const MYSQL_EXTRA_RAM_MB = 25; // MySQL instead of MariaDB
 const PER_SITE_RAM_MB = 15;
 const PER_PHP_VERSION_RAM_MB = 45; // each version after the first is one more container in the account
@@ -162,7 +163,6 @@ const Calculator: React.FC = () => {
 
     const [database, setDatabase] = useState("mariadb");
     const [webserver, setWebserver] = useState("nginx");
-    const [phpVersions, setPhpVersions] = useState(1);
     const [phpPerUser, setPhpPerUser] = useState(1);
     const [caching, setCaching] = useState("none");
     const [cronEnabled, setCronEnabled] = useState(true);
@@ -227,7 +227,6 @@ const Calculator: React.FC = () => {
                 ["nginx", "apache", "openlitespeed", "openresty"] as const,
             ),
         );
-        setPhpVersions((prev) => getInt("php", prev, 0, 15));
         setCaching((prev) =>
             getEnum(
                 "caching",
@@ -251,7 +250,6 @@ const Calculator: React.FC = () => {
     // OpenLiteSpeed only supports one PHP version.
     useEffect(() => {
         if (webserver === "openlitespeed") {
-            setPhpVersions(1);
             setPhpPerUser(1);
         }
     }, [webserver]);
@@ -274,7 +272,6 @@ const Calculator: React.FC = () => {
         params.set("ram", String(ramPerUser));
         params.set("database", database);
         params.set("webserver", webserver);
-        params.set("php", String(phpVersions));
         params.set("caching", caching);
         params.set("cron", cronEnabled ? "1" : "0");
         Object.keys(ALL_ADDONS).forEach((key) => {
@@ -294,7 +291,6 @@ const Calculator: React.FC = () => {
         ramPerUser,
         database,
         webserver,
-        phpVersions,
         caching,
         cronEnabled,
         addons,
@@ -312,7 +308,7 @@ const Calculator: React.FC = () => {
             (sum, key) => sum + (SERVICE_IMAGE_MB[key] ?? 0),
             0,
         ) +
-        phpVersions * PHP_VERSION_MB;
+        phpPerUser * PHP_VERSION_MB;
 
     const addonCpu = Object.entries(addons)
         .filter(([, enabled]) => enabled)
@@ -326,8 +322,8 @@ const Calculator: React.FC = () => {
         .filter(([, enabled]) => enabled)
         .reduce((sum, [key]) => sum + ALL_ADDONS[key].diskGb, 0);
 
-    // An account can't run more versions than the server has. Its plan's RAM limit is the most it can take.
-    const extraPhpPerUser = Math.max(0, Math.min(phpPerUser, phpVersions) - 1);
+    const extraPhpPerUser = phpPerUser - 1;
+    // the RAM limit of its plan is the most an account can take
     const accountRamGb = (PER_ACCOUNT_RAM_MB + (database === "mysql" ? MYSQL_EXTRA_RAM_MB : 0) + sitesPerUser * PER_SITE_RAM_MB + extraPhpPerUser * PER_PHP_VERSION_RAM_MB) / 1024;
     const typicalAccountRamGb = ramPerUser > 0 ? Math.min(accountRamGb, ramPerUser) : accountRamGb;
     const trafficCpu = (pageViews * PEAK_HOUR_SHARE * CPU_SECONDS_PER_PAGE) / 3600;
@@ -553,22 +549,11 @@ const Calculator: React.FC = () => {
                                 ["openresty", "OpenResty"],
                             ])}
                             {numberField(
-                                "php-versions",
-                                "PHP versions",
-                                webserver === "openlitespeed"
-                                    ? "OpenLiteSpeed only supports one PHP version."
-                                    : "How many distinct PHP versions your users need, each its own shared image.",
-                                phpVersions,
-                                setPhpVersions,
-                                0,
-                                15,
-                                1,
-                                webserver === "openlitespeed",
-                            )}
-                            {numberField(
                                 "php-per-user",
                                 "PHP versions / user",
-                                "Each version an account uses is one more container in it.",
+                                webserver === "openlitespeed"
+                                    ? "OpenLiteSpeed only supports one PHP version."
+                                    : `Each version after the first adds about ${PER_PHP_VERSION_RAM_MB} MB of RAM per account.`,
                                 phpPerUser,
                                 setPhpPerUser,
                                 1,
@@ -628,7 +613,7 @@ const Calculator: React.FC = () => {
                         <p className="text-[13.5px] leading-[22px] text-[color:var(--np-6b6b6b)] m-0">
                             Measured on OpenPanel 2.0.40 with WordPress on Apache or Nginx, MariaDB and PHP 8.5: ~{PER_ACCOUNT_RAM_MB} MB RAM per
                             account, ~{PER_SITE_RAM_MB} MB for each website in it, ~{PER_PHP_VERSION_RAM_MB} MB for each PHP version after the
-                            first, and ~{CPU_SECONDS_PER_PAGE} seconds of one core per uncached page. MySQL adds ~{MYSQL_EXTRA_RAM_MB} MB per account. OpenLiteSpeed, OpenResty, caching and the
+                            first, ~{FILE_AGENT_RAM_MB} MB while its user is in OpenPanel, and ~{CPU_SECONDS_PER_PAGE} seconds of one core per uncached page. MySQL adds ~{MYSQL_EXTRA_RAM_MB} MB per account. OpenLiteSpeed, OpenResty, caching and the
                             Enterprise services are estimates, and plugins, WooCommerce and large databases need more. Disk counts only the
                             images you select, servers with more than 20 GB free download all of them (~10 GB).{" "}
                             <Link to="/calculator/benchmark/" className={link}>

@@ -33,7 +33,7 @@ For an exact estimate for your setup, use the **[OpenPanel Resource Calculator](
 OpenPanel runs every user's services (web server, PHP, database, caching) in that user's own isolated containers. This makes sizing more predictable than on traditional panels:
 
 1. **A fixed system base.** The operating system, OpenPanel, OpenAdmin, the Caddy proxy, MySQL for panel data, Redis, DNS and phpMyAdmin: **1.1 GB of RAM** on a new server, around **1.4 GB** once it hosts websites, and around **1 GB more** with email.
-2. **A cost per account.** Containers of an account keep running when its sites get no traffic. With Apache or Nginx, MariaDB and one PHP version they use about **465 MB of RAM**, most of it MariaDB, and almost no CPU. MySQL needs about 25 MB more. An account without a website uses about **10 MB**.
+2. **A cost per account.** Containers of an account keep running when its sites get no traffic. With Apache or Nginx, MariaDB and one PHP version they use about **405 MB of RAM**, most of it MariaDB, and almost no CPU. MySQL needs about 25 MB more, and an account whose user is in OpenPanel about 60 MB. An account without a website uses about **10 MB**.
 3. **A small cost per website.** Each WordPress site in the same account adds about **15 MB of RAM** and **145 MB of disk**, a second PHP version in the account about **45 MB of RAM**.
 4. **Shared images, downloaded once.** Web server, database and PHP images are stored once on disk and shared by every user - adding users doesn't multiply them.
 5. **Real usage from traffic.** A WordPress page that isn't cached takes about 0.1 seconds of one CPU core. Busy sites use more CPU and RAM. Each user can be capped with [plan limits](/docs/articles/containers/are-plan-limits-hard-or-soft-limits/), so one busy site can't take down the whole server.
@@ -48,12 +48,12 @@ Rough starting points for **RAM**, assuming typical small websites (WordPress, P
 
 | Accounts, two websites each | RAM without email | RAM with email | Disk (system) | Try it |
 |---|---|---|---|---|
-| 1-3 (personal) | 3.5 GB | 4.5 GB | 10 GB | [Calculate](/calculator?users=3&sites=2&dns=1) |
-| 10 | 6.5 GB | 7.5 GB | 10 GB | [Calculate](/calculator?users=10&sites=2&dns=1) |
-| 25 | 14 GB | 15 GB | 20 GB | [Calculate](/calculator?users=25&sites=2&dns=1) |
-| 50 | 26 GB | 27 GB | 30 GB | [Calculate](/calculator?users=50&sites=2&dns=1) |
-| 100 | 50 GB | 51 GB | 50 GB | [Calculate](/calculator?users=100&sites=2&dns=1) |
-| 200 | 98.5 GB | 99.5 GB | 100 GB | [Calculate](/calculator?users=200&sites=2&dns=1) |
+| 1-3 (personal) | 3 GB | 4 GB | 10 GB | [Calculate](/calculator?users=3&sites=2&dns=1) |
+| 10 | 6 GB | 7 GB | 10 GB | [Calculate](/calculator?users=10&sites=2&dns=1) |
+| 25 | 12.5 GB | 13.5 GB | 20 GB | [Calculate](/calculator?users=25&sites=2&dns=1) |
+| 50 | 23 GB | 24 GB | 30 GB | [Calculate](/calculator?users=50&sites=2&dns=1) |
+| 100 | 44.5 GB | 45.5 GB | 50 GB | [Calculate](/calculator?users=100&sites=2&dns=1) |
+| 200 | 87 GB | 88 GB | 100 GB | [Calculate](/calculator?users=200&sites=2&dns=1) |
 
 If the websites are yours, put them in fewer accounts: 9 WordPress sites used **2.0 GB** of the server's RAM in one account and **2.9 GB** in three.
 
@@ -71,7 +71,7 @@ The [calculator](/calculator) estimates **CPU, RAM and disk** from the options y
 
 - **Number of users**, **websites per user** and **page views per day**.
 - The **CPU / RAM limit per user** from your hosting plans. The limits give the *maximum* if every user maxes out at once; the recommendation is based on typical usage.
-- **Database** (MySQL or MariaDB), **web server** (Nginx, Apache, OpenResty, OpenLiteSpeed) and number of **PHP versions** - each adds shared disk space, and each extra PHP version an account uses adds about 45 MB of RAM.
+- **Database** (MySQL or MariaDB), **web server** (Nginx, Apache, OpenResty, OpenLiteSpeed) and the number of **PHP versions** each user has - each adds shared disk space, and each extra PHP version an account uses adds about 45 MB of RAM.
 - **Caching** (Redis, Valkey, Memcached) and **cron**.
 - **Add-ons**: DNS, phpMyAdmin, email, FTP, ClamAV and ImunifyAV. **ClamAV** is the heaviest (about 4 GB of RAM) - use ImunifyAV if you're short on memory.
 
