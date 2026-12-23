@@ -367,7 +367,9 @@ In OpenPanel version 0.1.5, we implemented the Modules feature, which, by defaul
 
 
 ### `permit_subdomain_sharing`
-If set to `yes`, users can add subdomains of domains that another user owns. Default is `no`.
+If set to `yes`, users can add subdomains of domains and subdomains that another user owns. Default is `no`.
+
+A domain and its `www` name must always belong to the same user, also when this is `yes`.
 
 **Check current value**:
 ```bash
