@@ -108,3 +108,57 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy-website.yml --ref main
+
+  # proposes decisions for new Podman, crun, runc and aardvark-dns advisories, a person merges them (triage_ai.py)
+  triage:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Compare new advisories with how OpenPanel runs containers
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pip install --quiet pyyaml
+          git fetch -q --depth 1 origin vulnfeed-data
+          git show FETCH_HEAD:vulnfeed.json > "$RUNNER_TEMP/feed.json"
+          if git ls-remote --exit-code --heads origin vulnfeed-triage >/dev/null; then
+            git fetch -q --depth 1 origin vulnfeed-triage
+            git show FETCH_HEAD:.github/vulnfeed/triage.yml > "$RUNNER_TEMP/proposed.yml"
+          fi
+          python3 .github/vulnfeed/triage_ai.py "$RUNNER_TEMP/feed.json" "$RUNNER_TEMP/proposed.yml" "$RUNNER_TEMP/issue.md"
+
+      - name: Put the proposals on the vulnfeed-triage branch
+        run: |
+          if git diff --quiet -- .github/vulnfeed/triage.yml; then
+            git push -q origin --delete vulnfeed-triage 2>/dev/null || true
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "vulnfeed: proposed triage of container runtime advisories" -- .github/vulnfeed/triage.yml
+          git push -qf origin HEAD:refs/heads/vulnfeed-triage
+
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Vulnerability feed: container runtime advisories to decide on"
+        run: |
+          n=$(gh issue list --author "app/github-actions" --state open --search "\"$TITLE\" in:title" --json number,title \
+            --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
+          if [ ! -s "$RUNNER_TEMP/issue.md" ]; then
+            [ -z "$n" ] || gh issue close "$n" --comment "Every advisory has a decision."
+          elif [ -n "$n" ]; then
+            gh issue edit "$n" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/issue.md"
+          fi
