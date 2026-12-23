@@ -103,6 +103,21 @@ if [ -e /proc/sys/net/ipv4/tcp_migrate_req ] && ! grep -qs '^[[:space:]]*net.ipv
     sysctl -qw net.ipv4.tcp_migrate_req=1 2>/dev/null || echo "Could not set net.ipv4.tcp_migrate_req, run: sysctl --system"
 fi
 
+# accounts' ports start at 32768, where Linux also picks ports for outgoing connections, a container whose port was taken didn't start after a reboot
+# applies right away without a restart, a list the admin already has is not changed, new servers have it from the installer
+RESERVED_PORTS=32768-36863
+reserved_now=$(sysctl -n net.ipv4.ip_local_reserved_ports 2>/dev/null)
+if [ -z "$reserved_now" ] && ! grep -qs '^[[:space:]]*net.ipv4.ip_local_reserved_ports' "$SYSCTL_CONF"; then
+    printf "\n# accounts' ports (HTTP_PORT, MYSQL_PORT... in their .env) start at 32768, without this an outgoing connection can take one of them and the container doesn't start\nnet.ipv4.ip_local_reserved_ports = %s\n" "$RESERVED_PORTS" >> "$SYSCTL_CONF"
+    if sysctl -qw net.ipv4.ip_local_reserved_ports="$RESERVED_PORTS" 2>/dev/null; then
+        echo "Ports of accounts are reserved, outgoing connections can't take them anymore"
+    else
+        echo "Could not reserve the ports of accounts, run: sysctl --system"
+    fi
+elif [ -n "$reserved_now" ] && [[ ",$reserved_now," != *",$RESERVED_PORTS,"* ]]; then
+    echo "net.ipv4.ip_local_reserved_ports is already set to $reserved_now, add $RESERVED_PORTS to it so outgoing connections can't take the ports of accounts"
+fi
+
 # MariaDB took twice the RAM in every account with transparent huge pages on "always", servers on never or madvise stay as they are
 # the databases aren't restarted for it, each one gives the memory back the next time it restarts
 THP="${THP:-/sys/kernel/mm/transparent_hugepage/enabled}"
