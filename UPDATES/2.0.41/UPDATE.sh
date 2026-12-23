@@ -16,6 +16,16 @@ if [ -s "$RULES" ] && ! grep -q '^[[:space:]]*SecUploadFileLimit' "$RULES"; then
     printf '\n# more files in one request than this get a 400, the default of 100 is too low for app uploads\nSecUploadFileLimit 1000\n' >> "$RULES"
 fi
 
+# opencli before 2.0.32 turned off the Java request rules when the WAF was enabled, the only ones that catch Log4Shell in a header
+# before the rules update below, that keeps turned off rulesets off and reloads caddy
+CRS_DIR="${CRS_DIR:-/etc/openpanel/caddy/coreruleset}"
+JAVA_RULES="$CRS_DIR/rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf"
+if [ -f "$JAVA_RULES.disabled" ]; then
+    if [ -f "$JAVA_RULES" ]; then rm -f "$JAVA_RULES.disabled"; else mv "$JAVA_RULES.disabled" "$JAVA_RULES"; fi
+    git -C "$CRS_DIR" update-index --no-assume-unchanged rules/REQUEST-944-APPLICATION-ATTACK-JAVA.conf 2>/dev/null
+    echo "WAF rules against Log4Shell (REQUEST-944-APPLICATION-ATTACK-JAVA) turned on"
+fi
+
 # OWASP CRS 4.32.0 closes ways around the rules, servers otherwise get it on the 1st of the month; it reloads caddy, sites stay up
 if [ -d /etc/openpanel/caddy/coreruleset/.git ]; then
     if timeout 300 /usr/local/opencli/opencli waf update </dev/null >/tmp/waf-update-2.0.41.log 2>&1; then
