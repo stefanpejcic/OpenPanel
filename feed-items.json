@@ -1,5 +1,344 @@
 [
 {
+"key": "CVE-2026-93603|flowiseai/flowise:latest|vm2",
+"id": "CVE-2026-93603",
+"component": "flowiseai/flowise:latest",
+"source": "trivy",
+"title": "vm2: vm2 before 3.12.1 Sandbox Escape RCE via Non-Strict Host Function",
+"severity": "CRITICAL",
+"affected": true,
+"pkg": "vm2",
+"installed": "3.11.2",
+"fixed": "3.12.1",
+"detail": "vm2 3.11.2, fixed in 3.12.1",
+"url": "https://avd.aquasec.com/nvd/cve-2026-93603",
+"published": "2026-09-18T14:19:12.003Z",
+"aliases": [],
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-93606|flowiseai/flowise:latest|vm2",
+"id": "CVE-2026-93606",
+"component": "flowiseai/flowise:latest",
+"source": "trivy",
+"title": "vm2: vm2 before 3.12.1 Sandbox Escape via Promise Symbol.species",
+"severity": "CRITICAL",
+"affected": true,
+"pkg": "vm2",
+"installed": "3.11.2",
+"fixed": "3.12.1",
+"detail": "vm2 3.11.2, fixed in 3.12.1",
+"url": "https://avd.aquasec.com/nvd/cve-2026-93606",
+"published": "2026-09-18T14:19:12.5Z",
+"aliases": [],
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-145650|ghcr.io/umami-software/umami:postgresql-latest|pnpm",
+"id": "CVE-2026-145650",
+"component": "ghcr.io/umami-software/umami:postgresql-latest",
+"source": "trivy",
+"title": "pnpm: pnpm from 12.0.0 before 12.10.0 Path Traversal via Global Virtual Store Version",
+"severity": "CRITICAL",
+"affected": true,
+"pkg": "pnpm",
+"installed": "12.3.4",
+"fixed": "12.10.0",
+"detail": "pnpm 12.3.4, fixed in 12.10.0",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145650",
+"published": "2026-12-06T01:18:27.1Z",
+"aliases": [],
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-59414|stirlingtools/stirling-pdf:latest|org.springframework.boot:spring-boot-security",
+"id": "CVE-2026-59414",
+"component": "stirlingtools/stirling-pdf:latest",
+"source": "trivy",
+"title": "spring-boot: Possible authorization bypass due to mismatched path normalization",
+"severity": "CRITICAL",
+"affected": true,
+"pkg": "org.springframework.boot:spring-boot-security",
+"installed": "4.1.2",
+"fixed": "4.0.10, 4.1.3",
+"detail": "org.springframework.boot:spring-boot-security 4.1.2, fixed in 4.0.10, 4.1.3",
+"url": "https://avd.aquasec.com/nvd/cve-2026-59414",
+"published": "2026-12-02T08:17:45.42Z",
+"aliases": [],
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-grgx-h7f3-45qr|OWASP CRS",
+"id": "GHSA-grgx-h7f3-45qr",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "61B-261219: ReDoS in rule 933210: junk after a PHP variable function call bypasses detection at PL1",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-grgx-h7f3-45qr",
+"published": "2026-12-22T16:49:20Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-4j35-h5q6-mfc4|OWASP CRS",
+"id": "GHSA-4j35-h5q6-mfc4",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "ReDoS in SQLi rules 942330 and 942360-942362: padding bypasses detection on ModSecurity v2 and stalls libmodsecurity3",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-4j35-h5q6-mfc4",
+"published": "2026-12-22T16:49:16Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-gcqw-prm8-pp9m|OWASP CRS",
+"id": "GHSA-gcqw-prm8-pp9m",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "Quadratic regex in rule 941310 lets a long run of `<` pin a worker at PL1",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-gcqw-prm8-pp9m",
+"published": "2026-12-22T16:49:11Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-pp34-c549-grgj|OWASP CRS",
+"id": "GHSA-pp34-c549-grgj",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "Trailing backslash or colon (NTFS alternate data stream) bypasses file upload extension checks",
+"severity": "MEDIUM",
+"ranges": [
+[
+"< 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-pp34-c549-grgj",
+"published": "2026-12-22T16:49:07Z",
+"affected": null,
+"detail": "vulnerable < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-xf3w-pvhr-9rj8|OWASP CRS",
+"id": "GHSA-xf3w-pvhr-9rj8",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "K3W-260927 / 1AF-261004: ReDoS in Unix and Windows RCE prefix regex-assembly includes",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xf3w-pvhr-9rj8",
+"published": "2026-12-22T16:49:02Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-xx7v-85hc-25x7|OWASP CRS",
+"id": "GHSA-xx7v-85hc-25x7",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "61B-261219: ReDoS in rule 934200: a padded template tag before an SSTI payload bypasses detection at PL1",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xx7v-85hc-25x7",
+"published": "2026-12-22T16:46:41Z",
+"affected": null,
+"detail": "vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-2f4p-gfgj-6xh8|OWASP CRS",
+"id": "GHSA-2f4p-gfgj-6xh8",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "RWY-261113: 901181 XML attribute gate removes attribute inspection from the 944 Java rules on LTS",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.25.1, < 4.25.3",
+"4.25.3"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-2f4p-gfgj-6xh8",
+"published": "2026-12-22T16:46:40Z",
+"affected": null,
+"detail": "vulnerable >= 4.25.1, < 4.25.3, fixed in 4.25.3",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-r5qm-vwh2-5phm|OWASP CRS",
+"id": "GHSA-r5qm-vwh2-5phm",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "CPU exhaustion in CRS rule 942190: the time to reach SecPcreMatchLimit grows with the limit",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-r5qm-vwh2-5phm",
+"published": "2026-12-22T16:46:38Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-xgw6-x86j-693f|OWASP CRS",
+"id": "GHSA-xgw6-x86j-693f",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "3WN-260127: Collection Variable Chain Bypass Pattern",
+"severity": "CRITICAL",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xgw6-x86j-693f",
+"published": "2026-12-22T16:46:36Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-96g6-4x2c-2fhw|OWASP CRS",
+"id": "GHSA-96g6-4x2c-2fhw",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "Rule 941160 polynomial ReDoS bypasses SecPcreMatchLimit (O(n^2) on repeated \" completes with rc=-1)",
+"severity": "HIGH",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-96g6-4x2c-2fhw",
+"published": "2026-12-22T16:46:33Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-c45g-2f24-mj29|OWASP CRS",
+"id": "GHSA-c45g-2f24-mj29",
+"aliases": [],
+"component": "OWASP CRS",
+"source": "ghsa",
+"title": "ReDoS in rule 941160 HTML tag prefix causes PCRE match-limit error and detection bypass",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-c45g-2f24-mj29",
+"published": "2026-12-22T16:46:25Z",
+"affected": null,
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"status": "open"
+},
+{
 "key": "CVE-2026-37236|grafana/grafana-oss:latest|github.com/grpc-ecosystem/grpc-gateway/v2",
 "id": "CVE-2026-37236",
 "component": "grafana/grafana-oss:latest",
@@ -5734,276 +6073,6 @@
 "detail": "vm2 3.11.2, fixed in 3.11.7",
 "url": "https://avd.aquasec.com/nvd/cve-2026-92957",
 "published": "2026-09-17T14:18:01.813Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-93605|flowiseai/flowise:3.1.3|vm2",
-"id": "CVE-2026-93605",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "vm2: vm2 NodeVM before 3.12.1 Remote Code Execution via child_process",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "vm2",
-"installed": "3.11.2",
-"fixed": "3.12.1",
-"detail": "vm2 3.11.2, fixed in 3.12.1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-93605",
-"published": "2026-09-18T14:19:12.34Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "GHSA-m5w8-4gq2-6f8x|flowiseai/flowise:3.1.3|vm2",
-"id": "GHSA-m5w8-4gq2-6f8x",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "vm2: NodeVM `builtin: ['*']` exposes `os` and `dns` \u2014 process-wide observability reads AND writes that hijack the host (sibling class of GHSA-9g8x-92q2-p28f)",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "vm2",
-"installed": "3.11.2",
-"fixed": "3.11.6",
-"detail": "vm2 3.11.2, fixed in 3.11.6",
-"url": "https://github.com/advisories/GHSA-m5w8-4gq2-6f8x",
-"published": "2026-08-17T17:32:47Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2024-24790|flowiseai/flowise:3.1.3|stdlib",
-"id": "CVE-2024-24790",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "golang: net/netip: Unexpected behavior from Is methods for IPv4-mapped IPv6 addresses",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.20.7",
-"fixed": "1.21.11, 1.22.4",
-"detail": "stdlib v1.20.7, fixed in 1.21.11, 1.22.4",
-"url": "https://avd.aquasec.com/nvd/cve-2024-24790",
-"published": "2024-06-05T16:15:10.56Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-68121|flowiseai/flowise:3.1.3|stdlib",
-"id": "CVE-2025-68121",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.20.7",
-"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
-"detail": "stdlib v1.20.7, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
-"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
-"published": "2026-02-05T18:16:10.857Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137199|ghcr.io/actualbudget/actual:latest|cross-spawn",
-"id": "CVE-2026-137199",
-"component": "ghcr.io/actualbudget/actual:latest",
-"source": "trivy",
-"title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "cross-spawn",
-"installed": "7.0.6",
-"fixed": "7.1.0, 6.0.7",
-"detail": "cross-spawn 7.0.6, fixed in 7.1.0, 6.0.7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137199",
-"published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-111497|ghcr.io/drawdb-io/drawdb:latest|brotli-libs",
-"id": "CVE-2026-111497",
-"component": "ghcr.io/drawdb-io/drawdb:latest",
-"source": "trivy",
-"title": "brotli: Out-of-Bounds Write in Google Brotli Decoder",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "brotli-libs",
-"installed": "1.2.0-r0",
-"fixed": "1.2.1-r0",
-"detail": "brotli-libs 1.2.0-r0, fixed in 1.2.1-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-111497",
-"published": "2026-10-22T14:17:37.19Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-96760|ghcr.io/open-webui/open-webui:main|Authlib",
-"id": "CVE-2026-96760",
-"component": "ghcr.io/open-webui/open-webui:main",
-"source": "trivy",
-"title": "authlib: authlib: Signature verification bypass via deserialize_json",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "Authlib",
-"installed": "1.7.2",
-"fixed": "1.9.0",
-"detail": "Authlib 1.7.2, fixed in 1.9.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-96760",
-"published": "2026-09-28T20:17:11.703Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-102268|ghcr.io/open-webui/open-webui:main|PyJWT",
-"id": "CVE-2026-102268",
-"component": "ghcr.io/open-webui/open-webui:main",
-"source": "trivy",
-"title": "pyjwt: PyJWT: Authentication bypass via improper public key validation",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "PyJWT",
-"installed": "2.13.0",
-"fixed": "2.14.0",
-"detail": "PyJWT 2.13.0, fixed in 2.14.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-102268",
-"published": "2026-09-28T21:17:14.6Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-68770|ghcr.io/open-webui/open-webui:main|sentence-transformers",
-"id": "CVE-2026-68770",
-"component": "ghcr.io/open-webui/open-webui:main",
-"source": "trivy",
-"title": "sentence-transformers: sentence-transformers: Remote Code Execution via Security Control Bypass",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "sentence-transformers",
-"installed": "5.5.1",
-"fixed": "5.6.0",
-"detail": "sentence-transformers 5.5.1, fixed in 5.6.0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-68770",
-"published": "2026-07-31T21:17:32.44Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-135736|ghcr.io/paperless-ngx/paperless-ngx:latest|libavcodec61",
-"id": "CVE-2026-135736",
-"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
-"source": "trivy",
-"title": "ffmpeg: ffmpeg: Heap out-of-bounds write via deband filter coupling command",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libavcodec61",
-"installed": "7:7.1.5-0+deb13u1",
-"fixed": "7:7.1.6-0+deb13u1",
-"detail": "libavcodec61 7:7.1.5-0+deb13u1, fixed in 7:7.1.6-0+deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-135736",
-"published": "2026-11-24T04:17:32.5Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-135736|ghcr.io/paperless-ngx/paperless-ngx:latest|libavformat61",
-"id": "CVE-2026-135736",
-"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
-"source": "trivy",
-"title": "ffmpeg: ffmpeg: Heap out-of-bounds write via deband filter coupling command",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libavformat61",
-"installed": "7:7.1.5-0+deb13u1",
-"fixed": "7:7.1.6-0+deb13u1",
-"detail": "libavformat61 7:7.1.5-0+deb13u1, fixed in 7:7.1.6-0+deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-135736",
-"published": "2026-11-24T04:17:32.5Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-135736|ghcr.io/paperless-ngx/paperless-ngx:latest|libavutil59",
-"id": "CVE-2026-135736",
-"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
-"source": "trivy",
-"title": "ffmpeg: ffmpeg: Heap out-of-bounds write via deband filter coupling command",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libavutil59",
-"installed": "7:7.1.5-0+deb13u1",
-"fixed": "7:7.1.6-0+deb13u1",
-"detail": "libavutil59 7:7.1.5-0+deb13u1, fixed in 7:7.1.6-0+deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-135736",
-"published": "2026-11-24T04:17:32.5Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-135736|ghcr.io/paperless-ngx/paperless-ngx:latest|libswresample5",
-"id": "CVE-2026-135736",
-"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
-"source": "trivy",
-"title": "ffmpeg: ffmpeg: Heap out-of-bounds write via deband filter coupling command",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libswresample5",
-"installed": "7:7.1.5-0+deb13u1",
-"fixed": "7:7.1.6-0+deb13u1",
-"detail": "libswresample5 7:7.1.5-0+deb13u1, fixed in 7:7.1.6-0+deb13u1",
-"url": "https://avd.aquasec.com/nvd/cve-2026-135736",
-"published": "2026-11-24T04:17:32.5Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137199|ghost:6-alpine|cross-spawn",
-"id": "CVE-2026-137199",
-"component": "ghost:6-alpine",
-"source": "trivy",
-"title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "cross-spawn",
-"installed": "7.0.6",
-"fixed": "7.1.0, 6.0.7",
-"detail": "cross-spawn 7.0.6, fixed in 7.1.0, 6.0.7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137199",
-"published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-68121|ghost:6-alpine|stdlib",
-"id": "CVE-2025-68121",
-"component": "ghost:6-alpine",
-"source": "trivy",
-"title": "crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "stdlib",
-"installed": "v1.24.6",
-"fixed": "1.24.13, 1.25.7, 1.26.0-rc.3",
-"detail": "stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3",
-"url": "https://avd.aquasec.com/nvd/cve-2025-68121",
-"published": "2026-02-05T18:16:10.857Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"

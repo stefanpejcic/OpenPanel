@@ -93,7 +93,7 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-rmc5-m4r2-f92c"
 }
 },
-"last_run": "2026-12-22T12:44:16+00:00",
+"last_run": "2026-12-23T08:23:37+00:00",
 "products": [
 "Apache httpd",
 "BIND 9",
@@ -12020,6 +12020,8 @@
 "detail": "json5 1.0.1, fixed in 2.2.2, 1.0.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "2.2.2, 1.0.2",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2022-46175",
 "installed": "1.0.1",
 "key": "CVE-2022-46175|joplin/server:latest|json5",
@@ -21233,6 +21235,8 @@
 "detail": "glob 10.3.1, fixed in 11.1.0, 10.5.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "11.1.0, 10.5.0",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2025-64756",
 "installed": "10.3.1",
 "key": "CVE-2025-64756|joplin/server:latest|glob",
@@ -23897,6 +23901,8 @@
 "detail": "adm-zip 0.6.0, fixed in 0.6.1",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.6.1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2026-102282",
 "installed": "0.6.0",
 "key": "CVE-2026-102282|joplin/server:latest|adm-zip",
@@ -24507,6 +24513,43 @@
 "source": "trivy",
 "title": "rpm: Heap-based buffer overflow write in hex2binv() via a mistyped RPMTAG_FILESIGNATURES header tag",
 "url": "https://avd.aquasec.com/nvd/cve-2026-103242"
+},
+"CVE-2026-103965|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-103965",
+"key": "CVE-2026-103965|MongoDB",
+"published": "2026-10-13T16:17:10.790",
+"ranges": [
+{
+"ee": "7.0.45",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.34",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.13",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.4",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 5.3,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "An issue in MongoDB Server's aggregation framework can cause certain constant values to be handled incorrectly during internal query rewriting. Under certain conditions, an authenticated user with read access may receive field values in agg",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-103965"
 },
 "CVE-2026-104004|MongoDB": {
 "affected": false,
@@ -25271,6 +25314,8 @@
 "detail": "libssl3t64 3.5.9-1~deb13u1, fixed in 3.5.10-1~deb13u1",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "3.5.10-1~deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-107494",
 "installed": "3.5.9-1~deb13u1",
 "key": "CVE-2026-107494|ghcr.io/dgtlmoon/changedetection.io:latest|libssl3t64",
@@ -25288,6 +25333,8 @@
 "detail": "openssl 3.5.9-1~deb13u1, fixed in 3.5.10-1~deb13u1",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "3.5.10-1~deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-107494",
 "installed": "3.5.9-1~deb13u1",
 "key": "CVE-2026-107494|ghcr.io/dgtlmoon/changedetection.io:latest|openssl",
@@ -25305,6 +25352,8 @@
 "detail": "openssl-provider-legacy 3.5.9-1~deb13u1, fixed in 3.5.10-1~deb13u1",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "3.5.10-1~deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-107494",
 "installed": "3.5.9-1~deb13u1",
 "key": "CVE-2026-107494|ghcr.io/dgtlmoon/changedetection.io:latest|openssl-provider-legacy",
@@ -27711,11 +27760,11 @@
 "affected": true,
 "aliases": [],
 "component": "joplin/server:latest",
-"detail": "undici 8.10.0, fixed in 7.30.1, 8.12.2",
+"detail": "undici 8.10.2, fixed in 7.30.1, 8.12.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "7.30.1, 8.12.2",
 "id": "CVE-2026-109829",
-"installed": "8.10.0",
+"installed": "8.10.2",
 "key": "CVE-2026-109829|joplin/server:latest|undici",
 "pkg": "undici",
 "published": "2026-10-15T19:17:21.513Z",
@@ -38032,6 +38081,260 @@
 "title": "A use-after-free issue exists in MongoDB\u2019s SBE (Slot-Based Execution) implementation of a window function accumulator used by certain $setWindowFields aggregation pipelines. Under specific conditions, the accumulator can retain a dangling p",
 "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120803"
 },
+"CVE-2026-120804|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-120804",
+"key": "CVE-2026-120804|MongoDB",
+"published": "2026-11-10T20:18:50.593",
+"ranges": [
+{
+"ee": "7.0.48",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.37",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.16",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.7",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 8.2,
+"severity": "HIGH",
+"source": "nvd",
+"title": "A flaw exists in the server-side SSPI Kerberos authentication handler on Windows Enterprise builds of MongoDB. When processing certain authentication requests, the server fails to properly release an underlying system resource due to an int",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120804"
+},
+"CVE-2026-120805|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-120805",
+"key": "CVE-2026-120805|MongoDB",
+"published": "2026-11-10T20:18:50.740",
+"ranges": [
+{
+"ee": "7.0.48",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.37",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.16",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.7",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 2.3,
+"severity": "LOW",
+"source": "nvd",
+"title": "In MongoDB Server, an authenticated user with insert privileges on a collection could craft a command with specially constructed encryption-related parameters to redirect internal Queryable Encryption metadata writes to metadata belonging t",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120805"
+},
+"CVE-2026-120806|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-120806",
+"key": "CVE-2026-120806|MongoDB",
+"published": "2026-11-10T20:18:50.880",
+"ranges": [
+{
+"ee": "7.0.48",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.37",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.16",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.7",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 7.0,
+"severity": "HIGH",
+"source": "nvd",
+"title": "A flaw in MongoDB Server's user management commands may lead to incomplete cleanup of role authorization data when roles are dropped from a database. Due to incorrect internal query predicates, the drop operation removes role definitions bu",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120806"
+},
+"CVE-2026-120807|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-120807",
+"key": "CVE-2026-120807|MongoDB",
+"published": "2026-11-10T20:18:51.033",
+"ranges": [
+{
+"ee": "7.0.48",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.37",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.16",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.7",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 7.5,
+"severity": "HIGH",
+"source": "nvd",
+"title": "A flaw in MongoDB\u2019s X.509 cluster-membership authentication guard could allow a holder of a cluster-member certificate to gain elevated internal privileges when a specific deployment configuration is in use. An internal check, which prevent",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120807"
+},
+"CVE-2026-120808|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-120808",
+"key": "CVE-2026-120808|MongoDB",
+"published": "2026-11-10T20:18:51.180",
+"ranges": [
+{
+"ee": "7.0.48",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.37",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.16",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.7",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 9.1,
+"severity": "CRITICAL",
+"source": "nvd",
+"title": "An issue exists in MongoDB's macOS TLS client implementation where certificate chain-of-trust validation is bypassed for outbound connections to IPv6-addressed peers. When a MongoDB process using the Apple SecureTransport TLS backend connec",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120808"
+},
+"CVE-2026-120809|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-120809",
+"key": "CVE-2026-120809|MongoDB",
+"published": "2026-11-10T20:18:51.323",
+"ranges": [
+{
+"ee": "8.0.37",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.16",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.7",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 6.1,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A use-after-free read issue exists in MongoDB\u2019s SBE (Slot-Based Execution) engine when processing aggregation pipelines with $unwind on time-series collections. An internal error in state-preservation logic can cause a value still reference",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120809"
+},
+"CVE-2026-120810|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-120810",
+"key": "CVE-2026-120810|MongoDB",
+"published": "2026-11-10T20:18:51.473",
+"ranges": [
+{
+"ee": "7.0.48",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.37",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.16",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.7",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 7.1,
+"severity": "HIGH",
+"source": "nvd",
+"title": "An issue in MongoDB server\u2019s aggregation framework allows an authenticated user with read privileges to cause a denial of service by sending specially crafted aggregate commands using an internal expression. Despite its internal naming, thi",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-120810"
+},
 "CVE-2026-121032|louislam/uptime-kuma:2|chromium": {
 "affected": true,
 "aliases": [],
@@ -41380,6 +41683,8 @@
 "detail": "libssl3t64 3.5.9-1~deb13u1, fixed in 3.5.10-1~deb13u1",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "3.5.10-1~deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-124709",
 "installed": "3.5.9-1~deb13u1",
 "key": "CVE-2026-124709|ghcr.io/dgtlmoon/changedetection.io:latest|libssl3t64",
@@ -41397,6 +41702,8 @@
 "detail": "openssl 3.5.9-1~deb13u1, fixed in 3.5.10-1~deb13u1",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "3.5.10-1~deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-124709",
 "installed": "3.5.9-1~deb13u1",
 "key": "CVE-2026-124709|ghcr.io/dgtlmoon/changedetection.io:latest|openssl",
@@ -41414,6 +41721,8 @@
 "detail": "openssl-provider-legacy 3.5.9-1~deb13u1, fixed in 3.5.10-1~deb13u1",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "3.5.10-1~deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-124709",
 "installed": "3.5.9-1~deb13u1",
 "key": "CVE-2026-124709|ghcr.io/dgtlmoon/changedetection.io:latest|openssl-provider-legacy",
@@ -43976,6 +44285,8 @@
 "detail": "libzstd1 1.5.7+dfsg-1, fixed in 1.5.7+dfsg-1+deb13u1",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.5.7+dfsg-1+deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-124851",
 "installed": "1.5.7+dfsg-1",
 "key": "CVE-2026-124851|ghcr.io/dgtlmoon/changedetection.io:latest|libzstd1",
@@ -48767,6 +49078,23 @@ null
 "source": "trivy",
 "title": "expat: libexpat xmlwf through 2.10.0 Symlink Following via -d Output Directory",
 "url": "https://avd.aquasec.com/nvd/cve-2026-128241"
+},
+"CVE-2026-12860|opensearchproject/opensearch:2.19.8|org.bouncycastle:bcprov-jdk15to18": {
+"affected": true,
+"aliases": [],
+"component": "opensearchproject/opensearch:2.19.8",
+"detail": "org.bouncycastle:bcprov-jdk15to18 1.79, fixed in 1.85",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "1.85",
+"id": "CVE-2026-12860",
+"installed": "1.79",
+"key": "CVE-2026-12860|opensearchproject/opensearch:2.19.8|org.bouncycastle:bcprov-jdk15to18",
+"pkg": "org.bouncycastle:bcprov-jdk15to18",
+"published": "2026-08-03T04:16:39.797Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "org.bouncycastle/bc-java: org.bouncycastle/bc-lts-java: Bouncy Castle for Java: Cryptographic signature bypass in RSA PKCS#1 verification",
+"url": "https://avd.aquasec.com/nvd/cve-2026-12860"
 },
 "CVE-2026-12912|louislam/uptime-kuma:2|libtiff6": {
 "affected": true,
@@ -58393,6 +58721,40 @@ null
 "title": "kernel: kernel: Denial of service via missing state validation in KVM nested SVM",
 "url": "https://avd.aquasec.com/nvd/cve-2026-139801"
 },
+"CVE-2026-139876|flowiseai/flowise:latest|axios": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "axios 1.12.0, fixed in 1.21.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "1.21.0",
+"id": "CVE-2026-139876",
+"installed": "1.12.0",
+"key": "CVE-2026-139876|flowiseai/flowise:latest|axios",
+"pkg": "axios",
+"published": "2026-11-30T17:18:52.047Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Axios 1.7.6 before 1.21.0 contains a prototype pollution gadget in the ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-139876"
+},
+"CVE-2026-139876|qdrant/qdrant:latest|axios": {
+"affected": true,
+"aliases": [],
+"component": "qdrant/qdrant:latest",
+"detail": "axios 1.20.0, fixed in 1.21.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "1.21.0",
+"id": "CVE-2026-139876",
+"installed": "1.20.0",
+"key": "CVE-2026-139876|qdrant/qdrant:latest|axios",
+"pkg": "axios",
+"published": "2026-11-30T17:18:52.047Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Axios 1.7.6 before 1.21.0 contains a prototype pollution gadget in the ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-139876"
+},
 "CVE-2026-139877|flowiseai/flowise:latest|mysql2": {
 "affected": true,
 "aliases": [],
@@ -58633,6 +58995,8 @@ null
 "detail": "ws 8.21.0, fixed in 5.2.8, 6.2.7, 7.5.14, 8.23.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "5.2.8, 6.2.7, 7.5.14, 8.23.0",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2026-140009",
 "installed": "8.21.0",
 "key": "CVE-2026-140009|joplin/server:latest|ws",
@@ -80675,6 +81039,244 @@ null
 "title": "docutils: docutils: Information disclosure via TeX macro injection in LaTeX writer",
 "url": "https://avd.aquasec.com/nvd/cve-2026-144963"
 },
+"CVE-2026-145164|diygod/rsshub:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "diygod/rsshub:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145164",
+"installed": "3.2.2",
+"key": "CVE-2026-145164|diygod/rsshub:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.373Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 2.8.0 before 4.1.0 contains a memory exhaustion vulnerability ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145164"
+},
+"CVE-2026-145164|flowiseai/flowise:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145164",
+"installed": "3.2.2",
+"key": "CVE-2026-145164|flowiseai/flowise:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.373Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 2.8.0 before 4.1.0 contains a memory exhaustion vulnerability ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145164"
+},
+"CVE-2026-145164|joplin/server:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "joplin/server:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145164",
+"installed": "3.2.2",
+"key": "CVE-2026-145164|joplin/server:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.373Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 2.8.0 before 4.1.0 contains a memory exhaustion vulnerability ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145164"
+},
+"CVE-2026-145164|louislam/uptime-kuma:2|domutils": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145164",
+"installed": "3.2.2",
+"key": "CVE-2026-145164|louislam/uptime-kuma:2|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.373Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 2.8.0 before 4.1.0 contains a memory exhaustion vulnerability ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145164"
+},
+"CVE-2026-145164|mintplexlabs/anythingllm:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "mintplexlabs/anythingllm:latest",
+"detail": "domutils 3.1.0, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145164",
+"installed": "3.1.0",
+"key": "CVE-2026-145164|mintplexlabs/anythingllm:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.373Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 2.8.0 before 4.1.0 contains a memory exhaustion vulnerability ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145164"
+},
+"CVE-2026-145164|n8nio/n8n:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "n8nio/n8n:latest",
+"detail": "domutils 2.8.0, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145164",
+"installed": "2.8.0",
+"key": "CVE-2026-145164|n8nio/n8n:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.373Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 2.8.0 before 4.1.0 contains a memory exhaustion vulnerability ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145164"
+},
+"CVE-2026-145164|nocodb/nocodb:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "nocodb/nocodb:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145164",
+"installed": "3.2.2",
+"key": "CVE-2026-145164|nocodb/nocodb:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.373Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 2.8.0 before 4.1.0 contains a memory exhaustion vulnerability ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145164"
+},
+"CVE-2026-145165|diygod/rsshub:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "diygod/rsshub:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145165",
+"installed": "3.2.2",
+"key": "CVE-2026-145165|diygod/rsshub:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.563Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 1.3.0 before 4.1.0 contains an inefficient algorithm in remov ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145165"
+},
+"CVE-2026-145165|flowiseai/flowise:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145165",
+"installed": "3.2.2",
+"key": "CVE-2026-145165|flowiseai/flowise:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.563Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 1.3.0 before 4.1.0 contains an inefficient algorithm in remov ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145165"
+},
+"CVE-2026-145165|joplin/server:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "joplin/server:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145165",
+"installed": "3.2.2",
+"key": "CVE-2026-145165|joplin/server:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.563Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 1.3.0 before 4.1.0 contains an inefficient algorithm in remov ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145165"
+},
+"CVE-2026-145165|louislam/uptime-kuma:2|domutils": {
+"affected": true,
+"aliases": [],
+"component": "louislam/uptime-kuma:2",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145165",
+"installed": "3.2.2",
+"key": "CVE-2026-145165|louislam/uptime-kuma:2|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.563Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 1.3.0 before 4.1.0 contains an inefficient algorithm in remov ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145165"
+},
+"CVE-2026-145165|mintplexlabs/anythingllm:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "mintplexlabs/anythingllm:latest",
+"detail": "domutils 3.1.0, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145165",
+"installed": "3.1.0",
+"key": "CVE-2026-145165|mintplexlabs/anythingllm:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.563Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 1.3.0 before 4.1.0 contains an inefficient algorithm in remov ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145165"
+},
+"CVE-2026-145165|n8nio/n8n:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "n8nio/n8n:latest",
+"detail": "domutils 2.8.0, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145165",
+"installed": "2.8.0",
+"key": "CVE-2026-145165|n8nio/n8n:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.563Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 1.3.0 before 4.1.0 contains an inefficient algorithm in remov ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145165"
+},
+"CVE-2026-145165|nocodb/nocodb:latest|domutils": {
+"affected": true,
+"aliases": [],
+"component": "nocodb/nocodb:latest",
+"detail": "domutils 3.2.2, fixed in 4.1.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.1.0",
+"id": "CVE-2026-145165",
+"installed": "3.2.2",
+"key": "CVE-2026-145165|nocodb/nocodb:latest|domutils",
+"pkg": "domutils",
+"published": "2026-12-04T17:19:48.563Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "domutils 1.3.0 before 4.1.0 contains an inefficient algorithm in remov ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145165"
+},
 "CVE-2026-145314|ghcr.io/paperless-ngx/paperless-ngx:latest|libavcodec61": {
 "affected": true,
 "aliases": [],
@@ -80742,6 +81344,23 @@ null
 "source": "trivy",
 "title": "A heap out-of-bounds write exists in the MPEG-1/2 video decoder (libav ...",
 "url": "https://avd.aquasec.com/nvd/cve-2026-145314"
+},
+"CVE-2026-145650|ghcr.io/umami-software/umami:postgresql-latest|pnpm": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/umami-software/umami:postgresql-latest",
+"detail": "pnpm 12.3.4, fixed in 12.10.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "12.10.0",
+"id": "CVE-2026-145650",
+"installed": "12.3.4",
+"key": "CVE-2026-145650|ghcr.io/umami-software/umami:postgresql-latest|pnpm",
+"pkg": "pnpm",
+"published": "2026-12-06T01:18:27.1Z",
+"severity": "CRITICAL",
+"source": "trivy",
+"title": "pnpm: pnpm from 12.0.0 before 12.10.0 Path Traversal via Global Virtual Store Version",
+"url": "https://avd.aquasec.com/nvd/cve-2026-145650"
 },
 "CVE-2026-145808|ghcr.io/open-webui/open-webui:main|transformers": {
 "affected": true,
@@ -83062,6 +83681,23 @@ null
 "title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
 "url": "https://avd.aquasec.com/nvd/cve-2026-150246"
 },
+"CVE-2026-150246|elasticsearch:9.5.7|shadow-utils": {
+"affected": true,
+"aliases": [],
+"component": "elasticsearch:9.5.7",
+"detail": "shadow-utils 2:4.9-17.el9, fixed in 2:4.9-17.el9_9.1",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "2:4.9-17.el9_9.1",
+"id": "CVE-2026-150246",
+"installed": "2:4.9-17.el9",
+"key": "CVE-2026-150246|elasticsearch:9.5.7|shadow-utils",
+"pkg": "shadow-utils",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
 "CVE-2026-150246|ghcr.io/actualbudget/actual:latest|login": {
 "affected": true,
 "aliases": [],
@@ -83122,6 +83758,8 @@ null
 "detail": "login.defs 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1:4.17.5-0+deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-150246",
 "installed": "1:4.17.4-2",
 "key": "CVE-2026-150246|ghcr.io/dgtlmoon/changedetection.io:latest|login.defs",
@@ -83139,6 +83777,8 @@ null
 "detail": "passwd 1:4.17.4-2, fixed in 1:4.17.5-0+deb13u1",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1:4.17.5-0+deb13u1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of ghcr.io/dgtlmoon/changedetection.io:latest",
 "id": "CVE-2026-150246",
 "installed": "1:4.17.4-2",
 "key": "CVE-2026-150246|ghcr.io/dgtlmoon/changedetection.io:latest|passwd",
@@ -83595,6 +84235,23 @@ null
 "title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
 "url": "https://avd.aquasec.com/nvd/cve-2026-150246"
 },
+"CVE-2026-150246|mysql:latest|shadow-utils": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "shadow-utils 2:4.9-17.el9, fixed in 2:4.9-17.el9_9.1",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "2:4.9-17.el9_9.1",
+"id": "CVE-2026-150246",
+"installed": "2:4.9-17.el9",
+"key": "CVE-2026-150246|mysql:latest|shadow-utils",
+"pkg": "shadow-utils",
+"published": "2026-12-15T18:17:58.823Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
 "CVE-2026-150246|node:24-slim|login": {
 "affected": true,
 "aliases": [],
@@ -83983,6 +84640,40 @@ null
 "source": "trivy",
 "title": "shadow-utils: shadow-utils: LPE via AccountsService and shadow-utils - Prefix symlink race to root",
 "url": "https://avd.aquasec.com/nvd/cve-2026-150246"
+},
+"CVE-2026-150312|ghcr.io/open-webui/open-webui:main|pypdf": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "pypdf 6.21.4, fixed in 7.2.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "7.2.0",
+"id": "CVE-2026-150312",
+"installed": "6.21.4",
+"key": "CVE-2026-150312|ghcr.io/open-webui/open-webui:main|pypdf",
+"pkg": "pypdf",
+"published": "2026-12-11T20:18:20.56Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "pypdf before 7.2.0 contains an uncontrolled resource consumption vulne ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150312"
+},
+"CVE-2026-150312|langflowai/langflow:latest|pypdf": {
+"affected": true,
+"aliases": [],
+"component": "langflowai/langflow:latest",
+"detail": "pypdf 7.1.1, fixed in 7.2.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "7.2.0",
+"id": "CVE-2026-150312",
+"installed": "7.1.1",
+"key": "CVE-2026-150312|langflowai/langflow:latest|pypdf",
+"pkg": "pypdf",
+"published": "2026-12-11T20:18:20.56Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "pypdf before 7.2.0 contains an uncontrolled resource consumption vulne ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-150312"
 },
 "CVE-2026-150442|louislam/uptime-kuma:2|tedious": {
 "affected": true,
@@ -84471,6 +85162,23 @@ null
 "title": "sqlite: SQLite: Arbitrary code execution via heap buffer overflow in FTS5 NEAR queries",
 "url": "https://avd.aquasec.com/nvd/cve-2026-154739"
 },
+"CVE-2026-154739|mysql:latest|sqlite-libs": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "sqlite-libs 3.34.1-12.el9_9, fixed in 3.34.1-13.el9_9",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "3.34.1-13.el9_9",
+"id": "CVE-2026-154739",
+"installed": "3.34.1-12.el9_9",
+"key": "CVE-2026-154739|mysql:latest|sqlite-libs",
+"pkg": "sqlite-libs",
+"published": "2026-12-17T15:25:50.423Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "sqlite: SQLite: Arbitrary code execution via heap buffer overflow in FTS5 NEAR queries",
+"url": "https://avd.aquasec.com/nvd/cve-2026-154739"
+},
 "CVE-2026-154740|elasticsearch:9.5.7|sqlite-libs": {
 "affected": true,
 "aliases": [],
@@ -84487,6 +85195,91 @@ null
 "source": "trivy",
 "title": "sqlite: sqlite: Arbitrary code execution via heap buffer overflow in FTS5",
 "url": "https://avd.aquasec.com/nvd/cve-2026-154740"
+},
+"CVE-2026-154740|mysql:latest|sqlite-libs": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "sqlite-libs 3.34.1-12.el9_9, fixed in 3.34.1-13.el9_9",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "3.34.1-13.el9_9",
+"id": "CVE-2026-154740",
+"installed": "3.34.1-12.el9_9",
+"key": "CVE-2026-154740|mysql:latest|sqlite-libs",
+"pkg": "sqlite-libs",
+"published": "2026-12-17T15:25:50.68Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "sqlite: sqlite: Arbitrary code execution via heap buffer overflow in FTS5",
+"url": "https://avd.aquasec.com/nvd/cve-2026-154740"
+},
+"CVE-2026-154741|mysql:latest|sqlite-libs": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "sqlite-libs 3.34.1-12.el9_9, fixed in 3.34.1-13.el9_9",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "3.34.1-13.el9_9",
+"id": "CVE-2026-154741",
+"installed": "3.34.1-12.el9_9",
+"key": "CVE-2026-154741|mysql:latest|sqlite-libs",
+"pkg": "sqlite-libs",
+"published": "2026-12-17T15:25:50.887Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "sqlite: sqlite: information disclosure via use-after-free in FTS5",
+"url": "https://avd.aquasec.com/nvd/cve-2026-154741"
+},
+"CVE-2026-154742|mysql:latest|sqlite-libs": {
+"affected": true,
+"aliases": [],
+"component": "mysql:latest",
+"detail": "sqlite-libs 3.34.1-12.el9_9, fixed in 3.34.1-13.el9_9",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "3.34.1-13.el9_9",
+"id": "CVE-2026-154742",
+"installed": "3.34.1-12.el9_9",
+"key": "CVE-2026-154742|mysql:latest|sqlite-libs",
+"pkg": "sqlite-libs",
+"published": "2026-12-17T15:25:51.097Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "sqlite: SQLite: Information disclosure via out-of-bounds read in FTS5 extension",
+"url": "https://avd.aquasec.com/nvd/cve-2026-154742"
+},
+"CVE-2026-155158|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": ">= 2.17.0",
+"id": "CVE-2026-155158",
+"installed": "2.16.0",
+"key": "CVE-2026-155158|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "2026-12-17T18:18:37.013Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Oversized xref table subsection count hangs PDF::Reader.new",
+"url": "https://avd.aquasec.com/nvd/cve-2026-155158"
+},
+"CVE-2026-155159|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": ">= 2.17.0",
+"id": "CVE-2026-155159",
+"installed": "2.16.0",
+"key": "CVE-2026-155159|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "2026-12-17T18:18:37.21Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "FlateDecode decompression bomb exhausts memory",
+"url": "https://avd.aquasec.com/nvd/cve-2026-155159"
 },
 "CVE-2026-155242|louislam/uptime-kuma:2|chromium": {
 "affected": true,
@@ -84759,6 +85552,74 @@ null
 "source": "trivy",
 "title": "chromium-browser: Non-equivalent data transformation in TrustedWebActivities",
 "url": "https://avd.aquasec.com/nvd/cve-2026-155255"
+},
+"CVE-2026-155649|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": ">= 2.17.0",
+"id": "CVE-2026-155649",
+"installed": "2.16.0",
+"key": "CVE-2026-155649|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "2026-12-18T13:18:02.267Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "pdf-reader: pdf-reader: Denial of Service via crafted cross-reference stream",
+"url": "https://avd.aquasec.com/nvd/cve-2026-155649"
+},
+"CVE-2026-155650|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": ">= 2.17.0",
+"id": "CVE-2026-155650",
+"installed": "2.16.0",
+"key": "CVE-2026-155650|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "2026-12-18T13:18:02.497Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "pdf-reader: pdf-reader: Denial of Service via infinite loop in object stream parsing",
+"url": "https://avd.aquasec.com/nvd/cve-2026-155650"
+},
+"CVE-2026-155651|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": ">= 2.17.0",
+"id": "CVE-2026-155651",
+"installed": "2.16.0",
+"key": "CVE-2026-155651|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "2026-12-18T13:18:02.733Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "pdf-reader: pdf-reader: Denial of Service via infinite loop during PDF parsing",
+"url": "https://avd.aquasec.com/nvd/cve-2026-155651"
+},
+"CVE-2026-155652|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": ">= 2.17.0",
+"id": "CVE-2026-155652",
+"installed": "2.16.0",
+"key": "CVE-2026-155652|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "2026-12-18T13:18:02.983Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "pdf-reader: pdf-reader: Denial of Service via unbounded font width range allocation",
+"url": "https://avd.aquasec.com/nvd/cve-2026-155652"
 },
 "CVE-2026-16118|opensearchproject/opensearch:2.11.0|glib2": {
 "affected": true,
@@ -99298,9 +100159,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "symfony/cache v5.4.46, fixed in 5.3.0, 7.2.0, 8.0.12, 3.0.0, 4.0.0, 5.4.0, 5.0.0, 5.2.0, 6.2.0, 6.3.0, 6.4.0, 7.3.0, 7.4.0, 7.4.12, 5.4.52, 6.1.0, 6.4.40, 7.1.0, 5.1.0",
+"detail": "symfony/cache v5.4.46, fixed in 4.0.0, 6.4.0, 7.3.0, 3.0.0, 5.0.0, 5.4.0, 6.1.0, 6.2.0, 7.4.0, 8.0.12, 5.2.0, 5.3.0, 6.3.0, 7.2.0, 5.1.0, 5.4.52, 6.4.40, 7.1.0, 7.4.12",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "5.3.0, 7.2.0, 8.0.12, 3.0.0, 4.0.0, 5.4.0, 5.0.0, 5.2.0, 6.2.0, 6.3.0, 6.4.0, 7.3.0, 7.4.0, 7.4.12, 5.4.52, 6.1.0, 6.4.40, 7.1.0, 5.1.0",
+"fixed": "4.0.0, 6.4.0, 7.3.0, 3.0.0, 5.0.0, 5.4.0, 6.1.0, 6.2.0, 7.4.0, 8.0.12, 5.2.0, 5.3.0, 6.3.0, 7.2.0, 5.1.0, 5.4.52, 6.4.40, 7.1.0, 7.4.12",
 "id": "CVE-2026-45073",
 "installed": "v5.4.46",
 "key": "CVE-2026-45073|phpmyadmin:latest|symfony/cache",
@@ -100417,9 +101278,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.26.0, 2.0.0, 3.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.26.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.26.0, 2.0.0, 3.0.0",
+"fixed": "2.0.0, 3.0.0, 3.26.0",
 "id": "CVE-2026-46638",
 "installed": "v3.11.3",
 "key": "CVE-2026-46638|phpmyadmin:latest|twig/twig",
@@ -101776,9 +102637,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
+"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
+"fixed": "3.27.0, 2.0.0, 3.0.0",
 "id": "CVE-2026-48805",
 "installed": "v3.11.3",
 "key": "CVE-2026-48805|phpmyadmin:latest|twig/twig",
@@ -101793,9 +102654,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.27.0, 2.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.0.0, 3.27.0, 2.0.0",
+"fixed": "2.0.0, 3.0.0, 3.27.0",
 "id": "CVE-2026-48806",
 "installed": "v3.11.3",
 "key": "CVE-2026-48806|phpmyadmin:latest|twig/twig",
@@ -101810,9 +102671,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.27.0, 2.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.0.0, 3.27.0, 2.0.0",
+"fixed": "2.0.0, 3.0.0, 3.27.0",
 "id": "CVE-2026-48807",
 "installed": "v3.11.3",
 "key": "CVE-2026-48807|phpmyadmin:latest|twig/twig",
@@ -101827,9 +102688,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
+"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
+"fixed": "3.27.0, 2.0.0, 3.0.0",
 "id": "CVE-2026-48808",
 "installed": "v3.11.3",
 "key": "CVE-2026-48808|phpmyadmin:latest|twig/twig",
@@ -105147,6 +106008,26 @@ null
 "title": "libexpat: libexpat: Use-after-free vulnerability due to improper handling of XML CDATA sections",
 "url": "https://avd.aquasec.com/nvd/cve-2026-56412"
 },
+"CVE-2026-56449|Apache httpd": {
+"affected": false,
+"aliases": [],
+"component": "Apache httpd",
+"detail": "2.4.72 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-56449",
+"key": "CVE-2026-56449|Apache httpd",
+"published": "2026-10-01T17:17:26.733",
+"ranges": [
+{
+"v": "2.4.68"
+}
+],
+"score": 7.5,
+"severity": "HIGH",
+"source": "nvd",
+"title": "Out-of-bounds Write vulnerability in Apache HTTP Server's mod_proxy_html with crafted HTTP response bodies.\n\n\n\nThis issue affects Apache HTTP Server version 2.4.68.",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-56449"
+},
 "CVE-2026-56684|Valkey": {
 "affected": false,
 "aliases": [
@@ -107895,6 +108776,23 @@ null
 "source": "trivy",
 "title": "FFmpeg: FFmpeg: Memory corruption via crafted RASC video stream",
 "url": "https://avd.aquasec.com/nvd/cve-2026-58049"
+},
+"CVE-2026-59414|stirlingtools/stirling-pdf:latest|org.springframework.boot:spring-boot-security": {
+"affected": true,
+"aliases": [],
+"component": "stirlingtools/stirling-pdf:latest",
+"detail": "org.springframework.boot:spring-boot-security 4.1.2, fixed in 4.0.10, 4.1.3",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "4.0.10, 4.1.3",
+"id": "CVE-2026-59414",
+"installed": "4.1.2",
+"key": "CVE-2026-59414|stirlingtools/stirling-pdf:latest|org.springframework.boot:spring-boot-security",
+"pkg": "org.springframework.boot:spring-boot-security",
+"published": "2026-12-02T08:17:45.42Z",
+"severity": "CRITICAL",
+"source": "trivy",
+"title": "spring-boot: Possible authorization bypass due to mismatched path normalization",
+"url": "https://avd.aquasec.com/nvd/cve-2026-59414"
 },
 "CVE-2026-59869|flowiseai/flowise:3.1.3|js-yaml": {
 "affected": true,
@@ -113528,6 +114426,8 @@ null
 "detail": "browserslist 4.21.9, fixed in 4.28.7",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "4.28.7",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2026-73088",
 "installed": "4.21.9",
 "key": "CVE-2026-73088|joplin/server:latest|browserslist",
@@ -113581,6 +114481,8 @@ null
 "detail": "browserslist 4.21.9, fixed in 4.28.7",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "4.28.7",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2026-73089",
 "installed": "4.21.9",
 "key": "CVE-2026-73089|joplin/server:latest|browserslist",
@@ -116140,6 +117042,8 @@ null
 "detail": "adm-zip 0.6.0, fixed in 0.6.1",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.6.1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2026-77301",
 "installed": "0.6.0",
 "key": "CVE-2026-77301|joplin/server:latest|adm-zip",
@@ -120675,6 +121579,8 @@ null
 "detail": "undici 8.10.0, fixed in 7.29.1, 8.10.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "7.29.1, 8.10.2",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2026-84961",
 "installed": "8.10.0",
 "key": "CVE-2026-84961|joplin/server:latest|undici",
@@ -121103,6 +122009,8 @@ null
 "detail": "undici 8.10.0, fixed in 8.10.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "8.10.2",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "CVE-2026-85152",
 "installed": "8.10.0",
 "key": "CVE-2026-85152|joplin/server:latest|undici",
@@ -122632,6 +123540,23 @@ null
 "source": "trivy",
 "title": " jsondiffpatch patch APIs are vulnerable to prototype pollution",
 "url": "https://avd.aquasec.com/nvd/cve-2026-8657"
+},
+"CVE-2026-86600|nocodb/nocodb:latest|snowflake-sdk": {
+"affected": true,
+"aliases": [],
+"component": "nocodb/nocodb:latest",
+"detail": "snowflake-sdk 2.4.3, fixed in 3.3.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "3.3.0",
+"id": "CVE-2026-86600",
+"installed": "2.4.3",
+"key": "CVE-2026-86600|nocodb/nocodb:latest|snowflake-sdk",
+"pkg": "snowflake-sdk",
+"published": "2026-09-08T16:18:29.943Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Snowflake drivers: Workload identity attestation generated before login host validation",
+"url": "https://avd.aquasec.com/nvd/cve-2026-86600"
 },
 "CVE-2026-86805|opensearchproject/opensearch:2.11.0|glibc": {
 "affected": true,
@@ -125804,6 +126729,23 @@ null
 "title": "org.xerial/snappy-java: snappy-java: Buffer overflow via malformed compressed input",
 "url": "https://avd.aquasec.com/nvd/cve-2026-93451"
 },
+"CVE-2026-93603|flowiseai/flowise:latest|vm2": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "vm2 3.11.2, fixed in 3.12.1",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "3.12.1",
+"id": "CVE-2026-93603",
+"installed": "3.11.2",
+"key": "CVE-2026-93603|flowiseai/flowise:latest|vm2",
+"pkg": "vm2",
+"published": "2026-09-18T14:19:12.003Z",
+"severity": "CRITICAL",
+"source": "trivy",
+"title": "vm2: vm2 before 3.12.1 Sandbox Escape RCE via Non-Strict Host Function",
+"url": "https://avd.aquasec.com/nvd/cve-2026-93603"
+},
 "CVE-2026-93605|flowiseai/flowise:3.1.3|vm2": {
 "affected": true,
 "aliases": [],
@@ -125839,6 +126781,23 @@ null
 "source": "trivy",
 "title": "vm2: vm2 NodeVM before 3.12.1 Remote Code Execution via child_process",
 "url": "https://avd.aquasec.com/nvd/cve-2026-93605"
+},
+"CVE-2026-93606|flowiseai/flowise:latest|vm2": {
+"affected": true,
+"aliases": [],
+"component": "flowiseai/flowise:latest",
+"detail": "vm2 3.11.2, fixed in 3.12.1",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": "3.12.1",
+"id": "CVE-2026-93606",
+"installed": "3.11.2",
+"key": "CVE-2026-93606|flowiseai/flowise:latest|vm2",
+"pkg": "vm2",
+"published": "2026-09-18T14:19:12.5Z",
+"severity": "CRITICAL",
+"source": "trivy",
+"title": "vm2: vm2 before 3.12.1 Sandbox Escape via Promise Symbol.species",
+"url": "https://avd.aquasec.com/nvd/cve-2026-93606"
 },
 "CVE-2026-93749|flowiseai/flowise:3.1.3|source-map-js": {
 "affected": true,
@@ -125965,11 +126924,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "joplin/server:latest",
-"detail": "http-cache-semantics 4.2.0, fixed in 4.3.0",
+"detail": "http-cache-semantics 4.1.1, fixed in 4.3.0",
 "first_seen": "2026-12-22T12:44:16+00:00",
 "fixed": "4.3.0",
 "id": "CVE-2026-93750",
-"installed": "4.2.0",
+"installed": "4.1.1",
 "key": "CVE-2026-93750|joplin/server:latest|http-cache-semantics",
 "pkg": "http-cache-semantics",
 "published": "2026-09-18T18:18:33.633Z",
@@ -126987,6 +127946,43 @@ null
 "source": "trivy",
 "title": "dotnet8.0: Active Directory Federation Services (AD FS) Spoofing Vulnerability",
 "url": "https://avd.aquasec.com/nvd/cve-2026-96222"
+},
+"CVE-2026-96297|MongoDB": {
+"affected": false,
+"aliases": [],
+"component": "MongoDB",
+"detail": "7.0.50 not in the range",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "CVE-2026-96297",
+"key": "CVE-2026-96297|MongoDB",
+"published": "2026-10-13T16:17:24.180",
+"ranges": [
+{
+"ee": "7.0.45",
+"si": "7.0.0",
+"v": "*"
+},
+{
+"ee": "8.0.34",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.3.13",
+"si": "8.3.0",
+"v": "*"
+},
+{
+"ee": "9.0.2",
+"si": "9.0.0",
+"v": "*"
+}
+],
+"score": 6.0,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "Use of freed memory in the aggregation feature of MongoDB Server can cause the server to read data from a memory area after it has been released. When an internal aggregation stage is combined with a batch size of 0, the server may read fro",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-96297"
 },
 "CVE-2026-9669|opensearchproject/opensearch:2.11.0|python3": {
 "affected": true,
@@ -131556,6 +132552,26 @@ null
 "title": "XML body processor does not normalise whitespace in attribute values",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2ch7-3w32-hp44"
 },
+"GHSA-2f4p-gfgj-6xh8|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.25.1, < 4.25.3, fixed in 4.25.3",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-2f4p-gfgj-6xh8",
+"key": "GHSA-2f4p-gfgj-6xh8|OWASP CRS",
+"published": "2026-12-22T16:46:40Z",
+"ranges": [
+[
+">= 4.25.1, < 4.25.3",
+"4.25.3"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "RWY-261113: 901181 XML attribute gate removes attribute inspection from the 944 Java rules on LTS",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-2f4p-gfgj-6xh8"
+},
 "GHSA-2pff-7gg5-xxqp|Coraza WAF": {
 "affected": null,
 "aliases": [],
@@ -132161,6 +133177,30 @@ null
 "source": "ghsa",
 "title": "HTTP middleware sends response headers that phase 3 did not inspect",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-4hh9-mcr9-r7qf"
+},
+"GHSA-4j35-h5q6-mfc4|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-4j35-h5q6-mfc4",
+"key": "GHSA-4j35-h5q6-mfc4|OWASP CRS",
+"published": "2026-12-22T16:49:16Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "ReDoS in SQLi rules 942330 and 942360-942362: padding bypasses detection on ModSecurity v2 and stalls libmodsecurity3",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-4j35-h5q6-mfc4"
 },
 "GHSA-4pf9-5fpx-xmr6|mobile-app|tar": {
 "affected": true,
@@ -132991,6 +134031,8 @@ null
 "detail": "adm-zip 0.6.0, fixed in 0.6.1",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.6.1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "GHSA-8238-w5pm-2374",
 "installed": "0.6.0",
 "key": "GHSA-8238-w5pm-2374|joplin/server:latest|adm-zip",
@@ -133267,6 +134309,30 @@ null
 "title": "OCSF audit log formatter dereferences missing match data",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-94qx-v882-xgh3"
 },
+"GHSA-96g6-4x2c-2fhw|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-96g6-4x2c-2fhw",
+"key": "GHSA-96g6-4x2c-2fhw|OWASP CRS",
+"published": "2026-12-22T16:46:33Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "HIGH",
+"source": "ghsa",
+"title": "Rule 941160 polynomial ReDoS bypasses SecPcreMatchLimit (O(n^2) on repeated \" completes with rc=-1)",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-96g6-4x2c-2fhw"
+},
 "GHSA-9833-hx75-8r3x|Coraza WAF": {
 "affected": null,
 "aliases": [],
@@ -133362,6 +134428,30 @@ null
 "source": "ghsa",
 "title": "A raw # in the request target hides the query string from rules",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9qv4-x33h-8gwq"
+},
+"GHSA-c45g-2f24-mj29|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-c45g-2f24-mj29",
+"key": "GHSA-c45g-2f24-mj29|OWASP CRS",
+"published": "2026-12-22T16:46:25Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "ReDoS in rule 941160 HTML tag prefix causes PCRE match-limit error and detection bypass",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-c45g-2f24-mj29"
 },
 "GHSA-c6wh-w8c3-cv3g|mobile-app|glob": {
 "affected": true,
@@ -133853,6 +134943,30 @@ null
 "title": "A solo allow also skips the rules of the logging phase",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g7hv-f99m-66cc"
 },
+"GHSA-gcqw-prm8-pp9m|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-gcqw-prm8-pp9m",
+"key": "GHSA-gcqw-prm8-pp9m|OWASP CRS",
+"published": "2026-12-22T16:49:11Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Quadratic regex in rule 941310 lets a long run of `<` pin a worker at PL1",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-gcqw-prm8-pp9m"
+},
 "GHSA-gf8v-w523-3m8g|Coraza WAF": {
 "affected": null,
 "aliases": [],
@@ -133930,6 +135044,30 @@ null
 "source": "ghsa",
 "title": "Backslash in a quoted multipart part name is read differently by other parsers and raises no MULTIPART_STRICT_ERROR",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gpvw-99g6-jxmq"
+},
+"GHSA-grgx-h7f3-45qr|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-grgx-h7f3-45qr",
+"key": "GHSA-grgx-h7f3-45qr|OWASP CRS",
+"published": "2026-12-22T16:49:20Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "61B-261219: ReDoS in rule 933210: junk after a PHP variable function call bypasses detection at PL1",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-grgx-h7f3-45qr"
 },
 "GHSA-gvfx-pgvh-w672|huginn/huginn:latest|action_text-trix": {
 "affected": true,
@@ -134806,6 +135944,30 @@ null
 "title": "Macro keys are lower-cased under case_sensitive_args_keys and miss mixed-case arguments",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-pj62-v432-f9q3"
 },
+"GHSA-pp34-c549-grgj|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-pp34-c549-grgj",
+"key": "GHSA-pp34-c549-grgj|OWASP CRS",
+"published": "2026-12-22T16:49:07Z",
+"ranges": [
+[
+"< 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Trailing backslash or colon (NTFS alternate data stream) bypasses file upload extension checks",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-pp34-c549-grgj"
+},
 "GHSA-pxh4-856f-4h89|ghcr.io/open-webui/open-webui:main|PyJWT": {
 "affected": true,
 "aliases": [],
@@ -134934,6 +136096,30 @@ null
 "source": "trivy",
 "title": "kin-openapi: ValidationHandler.Load() Fail-Open Authentication Bypass via NoopAuthenticationFunc Default",
 "url": "https://github.com/advisories/GHSA-r277-6w6q-xmqw"
+},
+"GHSA-r5qm-vwh2-5phm|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-r5qm-vwh2-5phm",
+"key": "GHSA-r5qm-vwh2-5phm|OWASP CRS",
+"published": "2026-12-22T16:46:38Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "CPU exhaustion in CRS rule 942190: the time to reach SecPcreMatchLimit grows with the limit",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-r5qm-vwh2-5phm"
 },
 "GHSA-r64r-wccr-rx49|Coraza WAF": {
 "affected": null,
@@ -135091,6 +136277,23 @@ null
 "title": "devalue: Custom ArrayBuffer revivers can bypass typed-array allocation validation",
 "url": "https://github.com/advisories/GHSA-r9w8-h9r3-54w4"
 },
+"GHSA-rch6-9fhj-fjp3|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"fixed": ">= 2.17.0",
+"id": "GHSA-rch6-9fhj-fjp3",
+"installed": "2.16.0",
+"key": "GHSA-rch6-9fhj-fjp3|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "",
+"severity": "HIGH",
+"source": "trivy",
+"title": "ToUnicode CMap bfrange expansion exhausts CPU and memory",
+"url": "https://github.com/advisories/GHSA-rch6-9fhj-fjp3"
+},
 "GHSA-rcw4-f5rp-g42v|flowiseai/flowise:3.1.3|adm-zip": {
 "affected": true,
 "aliases": [],
@@ -135134,6 +136337,8 @@ null
 "detail": "adm-zip 0.6.0, fixed in 0.6.1",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.6.1",
+"fixed_on": "2026-12-23T08:23:37+00:00",
+"how": "newer build of joplin/server:latest",
 "id": "GHSA-rcw4-f5rp-g42v",
 "installed": "0.6.0",
 "key": "GHSA-rcw4-f5rp-g42v|joplin/server:latest|adm-zip",
@@ -135960,6 +137165,54 @@ null
 "title": "XML body that ends before its root element closes is accepted without REQBODY_ERROR",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-x956-5g5f-3c6r"
 },
+"GHSA-xf3w-pvhr-9rj8|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-xf3w-pvhr-9rj8",
+"key": "GHSA-xf3w-pvhr-9rj8|OWASP CRS",
+"published": "2026-12-22T16:49:02Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "K3W-260927 / 1AF-261004: ReDoS in Unix and Windows RCE prefix regex-assembly includes",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xf3w-pvhr-9rj8"
+},
+"GHSA-xgw6-x86j-693f|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-xgw6-x86j-693f",
+"key": "GHSA-xgw6-x86j-693f|OWASP CRS",
+"published": "2026-12-22T16:46:36Z",
+"ranges": [
+[
+">= 4.0.0, < 4.25.3",
+"4.25.3"
+],
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "CRITICAL",
+"source": "ghsa",
+"title": "3WN-260127: Collection Variable Chain Bypass Pattern",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xgw6-x86j-693f"
+},
 "GHSA-xm6h-2993-3ch9|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -136017,6 +137270,26 @@ null
 "source": "ghsa",
 "title": "SERVER_NAME keeps the Host header's letter case, port and trailing dot, so host-scoped rules can be skipped",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-xw42-fxgp-mrxq"
+},
+"GHSA-xx7v-85hc-25x7|OWASP CRS": {
+"affected": null,
+"aliases": [],
+"component": "OWASP CRS",
+"detail": "vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
+"first_seen": "2026-12-23T08:23:37+00:00",
+"id": "GHSA-xx7v-85hc-25x7",
+"key": "GHSA-xx7v-85hc-25x7|OWASP CRS",
+"published": "2026-12-22T16:46:41Z",
+"ranges": [
+[
+">= 4.26.0, < 4.32.0",
+"4.32.0"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "61B-261219: ReDoS in rule 934200: a padded template tag before an SSTI payload bypasses detection at PL1",
+"url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xx7v-85hc-25x7"
 },
 "GO-2025-3884|openadmin": {
 "affected": true,
