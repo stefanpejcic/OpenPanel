@@ -5,12 +5,14 @@ import { AnimatePresence, motion } from "framer-motion";
 
 type Props = {
     className?: string;
+    // under "On this page": the question above the emojis, no box around them
+    compact?: boolean;
 };
 
 // users can submit rating(numbers displaying as a emoji) feedback and besides that they can also submit optional text feedback
 // if they submit rating feedback, we show the text feedback input
 // after they submit text feedback, we show a thank you message
-export const DocSurveyWidget = ({ className }: Props) => {
+export const DocSurveyWidget = ({ className, compact = false }: Props) => {
     const refWidget = React.useRef<HTMLDivElement>(null);
     const location = useLocation();
     // users can change their rating feedback, so we need to keep track of the survey response
@@ -27,7 +29,8 @@ export const DocSurveyWidget = ({ className }: Props) => {
     const handleSurveyOptionClick = async (option: SurveyOption) => {
         setSelectedOption(option);
         setIsSurveyTextVisible(true);
-        // setTimeout is needed because the text view has a transition
+        if (!compact)
+            // setTimeout is needed because the text view has a transition
         // we need to scroll to the bottom after the transition is finished so that the text input is visible
         setTimeout(() => {
             refWidget.current?.scrollIntoView({
@@ -86,14 +89,21 @@ export const DocSurveyWidget = ({ className }: Props) => {
         <div
             ref={refWidget}
             className={clsx(
-                "w-full max-w-[416px]",
+                "w-full",
                 "flex flex-col",
-                "p-3",
-                "bg-gray-100 dark:bg-gray-700",
-                "border border-gray-300 dark:border-gray-700",
-                "rounded-[28px]",
-                (isSurveyTextVisible || isFinished) && "h-[286px] sm:h-[242px]",
-                !isSurveyTextVisible && !isFinished && "h-[114px] sm:h-[58px]",
+                !compact && [
+                    "max-w-[416px]",
+                    "p-3",
+                    "bg-gray-100 dark:bg-gray-700",
+                    "border border-gray-300 dark:border-gray-700",
+                    "rounded-[28px]",
+                    (isSurveyTextVisible || isFinished) && "h-[286px] sm:h-[242px]",
+                    !isSurveyTextVisible && !isFinished && "h-[114px] sm:h-[58px]",
+                ],
+                compact && [
+                    "shrink-0",
+                    (isSurveyTextVisible || isFinished) && "min-h-[230px]",
+                ],
                 "transition-all duration-200 ease-in-out",
                 "overflow-hidden",
                 className,
@@ -101,11 +111,12 @@ export const DocSurveyWidget = ({ className }: Props) => {
         >
             {isFinished ? (
                 <AnimatePresence>
-                    <SurveyFinished selectedOption={selectedOption} />
+                    <SurveyFinished selectedOption={selectedOption} className={compact ? "flex-1 text-center text-sm" : undefined} />
                 </AnimatePresence>
             ) : (
                 <>
                     <SurveyOptions
+                        compact={compact}
                         options={surveyOptions}
                         selectedOption={selectedOption}
                         onOptionClick={handleSurveyOptionClick}
@@ -129,6 +140,7 @@ export const DocSurveyWidget = ({ className }: Props) => {
 };
 
 const SurveyOptions = (props: {
+    compact?: boolean;
     className?: string;
     options: {
         value: SurveyOption;
@@ -143,22 +155,23 @@ const SurveyOptions = (props: {
         <div
             className={clsx(
                 "w-full",
-                "flex flex-col sm:flex-row",
-                "items-center justify-between",
-                "gap-4 sm:gap-2",
-                "sm:pl-4",
+                "flex flex-col",
+                props.compact
+                    ? "items-start gap-2"
+                    : "sm:flex-row items-center justify-between gap-4 sm:gap-2 sm:pl-4",
                 props.className,
             )}
         >
             <div
                 className={clsx(
-                    "dark:text-gray-100 text-gray-800",
-                    "text-base",
+                    props.compact
+                        ? "text-sm text-gray-600 dark:text-gray-300"
+                        : "text-base dark:text-gray-100 text-gray-800",
                 )}
             >
                 Was this helpful?
             </div>
-            <div className={clsx("flex", "items-center", "gap-3 sm:gap-1")}>
+            <div className={clsx("flex", "items-center", "gap-3 sm:gap-1", props.compact && "-ml-1")}>
                 {props.options.map(({ value, img }) => {
                     const isSelected = props.selectedOption === value;
 
@@ -177,9 +190,10 @@ const SurveyOptions = (props: {
                                     "flex-shrink-0",
                                     "sm:w-6 sm:h-6",
                                     "w-9 h-9",
+                                    props.compact && !isSelected && "grayscale hover:grayscale-0",
                                     isSelected && "mix-blend-normal",
                                     isSelected && "scale-[1.33]",
-                                    !isSelected && "mix-blend-luminosity",
+                                    !props.compact && !isSelected && "mix-blend-luminosity",
                                     !isSelected &&
                                         hasSelectedOption &&
                                         "opacity-50",
@@ -296,7 +310,7 @@ const SurveyFinished = (props: {
                 exit={{ opacity: 0 }}
             >
                 <div className={clsx("mt-1")}>
-                    Your feedback has been recieved.
+                    Your feedback has been received.
                 </div>
             </motion.div>
         </div>

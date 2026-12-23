@@ -1,8 +1,8 @@
+import Link from "@docusaurus/Link";
 import SearchBar from "@theme/SearchBar";
-import CopyPageButton from "docusaurus-plugin-copy-page-button/react";
 import clsx from "clsx";
 import React, { useState } from "react";
-import copyPageButtonStyles from "../copy-page-button-styles";
+import { InstallFreeBtn } from "../new-site/ui";
 import { CommonHamburgerIcon } from "./common-hamburger-icon";
 import { CommonThemeToggle } from "./common-theme-toggle";
 import { DocSidebarModal } from "./doc-sidebar-modal";
@@ -10,11 +10,13 @@ import { TopAnnouncement } from "./top-announcement";
 import { DocRefineLogo } from "./doc-refine-logo";
 
 export const HEADER_HEIGHT = 65;
+// the width of Container in new-site/ui.tsx
+export const DOCS_WIDTH = "mx-auto w-full max-w-[1240px] lg:px-6";
 
 const Desktop = () => {
     return (
         <div
-            className={clsx("w-full", "hidden lg:flex items-center", "mx-auto")}
+            className={clsx("hidden lg:flex items-center", DOCS_WIDTH)}
         >
             <DocRefineLogo className={clsx("lg:min-w-[256px]")} />
             <div
@@ -38,20 +40,18 @@ const Desktop = () => {
                     <SearchBar />
                 </div>
 
-                <CopyPageButton
-                    customStyles={{
-                        button: {
-                            className: copyPageButtonStyles.button,
-                            style: { marginBottom: 0 },
-                        },
-                        dropdown: {
-                            className: copyPageButtonStyles.dropdown,
-                        },
-                        dropdownItem: {
-                            className: copyPageButtonStyles.dropdownItem,
-                        },
-                    }}
-                />
+                <Link
+                    to="/pricing/"
+                    className={clsx(
+                        "text-sm no-underline hover:no-underline",
+                        "text-gray-600 dark:text-gray-300",
+                        "hover:text-gray-900 dark:hover:text-gray-0",
+                        "transition-colors duration-200 ease-in-out",
+                    )}
+                >
+                    Pricing
+                </Link>
+                <InstallFreeBtn place="docs_header" className="!px-4 !py-2.5 !text-[13px] whitespace-nowrap" />
 
                 <CommonThemeToggle
                     className={clsx("scale-75", "sm:scale-100")}
@@ -98,7 +98,7 @@ export const DocHeader = () => {
                     "z-10",
                     "sticky",
                     "top-0",
-                    "py-4 sm:py-3 px-4 sm:px-6",
+                    "py-4 sm:py-3 px-4 sm:px-6 lg:px-0",
                     "bg-gray-0 dark:bg-gray-800",
                     "border-b border-gray-300 dark:border-gray-700",
                 )}

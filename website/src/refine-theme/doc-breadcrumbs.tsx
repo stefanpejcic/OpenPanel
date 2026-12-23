@@ -23,7 +23,7 @@ const hiddenBreadcrumbText = "...";
 
 // lastLabel: text for the current page (front matter `breadcrumb_label`), when it should differ
 // from its sidebar label, e.g. "Get Started" in the menu, "Get Started with OpenPanel" here
-export const DocBreadcrumbs = ({ lastLabel }: { lastLabel?: string } = {}) => {
+export const DocBreadcrumbs = ({ lastLabel, className }: { lastLabel?: string; className?: string } = {}) => {
     const breakpoints = useTWBreakpoints();
     const breadcrumbs = useSidebarBreadcrumbs();
     const homePageRoute = useHomePageRoute();
@@ -54,7 +54,7 @@ export const DocBreadcrumbs = ({ lastLabel }: { lastLabel?: string } = {}) => {
 
     return (
         <nav
-            className={clsx("refine-breadcrumbs", "pb-6")}
+            className={clsx("refine-breadcrumbs", "pb-6", className)}
             aria-label={translate({
                 id: "theme.docs.breadcrumbs.navAriaLabel",
                 message: "Breadcrumbs",

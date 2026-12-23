@@ -9,12 +9,23 @@ import clsx from "clsx";
 import React from "react";
 import { HEADER_HEIGHT } from "./doc-header";
 import { ChevronDownIcon } from "./icons/chevron-down";
-import { DashIcon } from "./icons/dash";
+import { DocSidebarIcon } from "./doc-sidebar-icons";
 import { NewBadgePurple } from "./icons/new-badge-purple";
 
-const SIDEBAR_WIDTH = 260;
+const SIDEBAR_WIDTH = 248;
 
 const componentRegexp = /<([A-Z][a-z]+)\s?\/>/gi;
+
+// one row of the menu: icon (top level only), name, arrow on the right for a group
+const ROW = "flex items-center gap-2.5 min-h-[34px] py-1.5 pr-2 rounded-md text-sm leading-5 no-underline hover:no-underline transition-colors duration-200 ease-in-out";
+const ROW_IDLE =
+    "font-normal text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-0 hover:bg-gray-100 dark:hover:bg-gray-700";
+const ROW_OPEN = "font-normal text-gray-900 dark:text-gray-0 hover:bg-gray-100 dark:hover:bg-gray-700";
+const ROW_ACTIVE =
+    "font-semibold text-refine-react-light-link dark:text-refine-react-dark-link hover:text-refine-react-light-link dark:hover:text-refine-react-dark-link";
+// the line on the left of a group's pages, in the accent colour next to the open page
+const NESTED_LINE = "!rounded-l-none border-0 border-l border-solid border-gray-300 dark:border-gray-600";
+const NESTED_LINE_ACTIVE = "!rounded-l-none border-0 border-l-2 !pl-[15px] border-solid border-refine-react-light-link dark:border-refine-react-dark-link";
 
 type Variant = "desktop" | "mobile";
 
@@ -103,100 +114,41 @@ const SidebarCategory = ({
     const Comp = !isHeader && item.href && !isSame ? Link : "button";
 
     return (
-        <div
-            className={clsx(
-                !line && "pl-0",
-                // SPACING
-                line && "pl-2",
-                line && "ml-[12px]",
-                "relative",
-                // line && "border-l border-l-gray-200 dark:border-l-gray-600",
-            )}
-        >
+        <div className={clsx(line && NESTED_LINE)}>
             <Comp
                 type="button"
                 onClick={isHeader ? () => 0 : toggle}
-                {...(Comp === "button"
-                    ? {}
-                    : {
-                          isNavLink: true,
-                      })}
+                {...(Comp === "button" ? {} : { isNavLink: true })}
                 href={item.href}
+                aria-expanded={isHeader || collapsible === false ? undefined : !collapsed}
                 className={clsx(
-                    // isHeader && item.label !== "Getting Started" && "mt-6",
-                    isHeader && "cursor-default",
-                    "w-full",
-                    "min-h-[28px]",
-                    "border-0",
-                    "appearance-none",
-                    "focus:outline-none",
-                    !isHeader && "text-gray-400 dark:text-gray-300",
-                    isHeader && "text-gray-500 dark:text-gray-400",
-                    isHeader && "font-semibold",
-
-                    !isHeader && "hover:text-gray-600 dark:hover:text-gray-300",
-                    "font-normal",
-                    "flex items-center",
-                    isHeader ? "pt-2 pb-4" : "py-1.5",
-                    "pr-2",
-                    isHeader && "pl-2",
-                    !isHeader && "pl-0.5",
-                    isHeader ? "text-base" : "text-sm",
-                    "relative",
-                    !isHeader && "group",
-                    "transition-colors duration-200 ease-in-out",
-                    !isHeader && "no-underline",
+                    ROW,
+                    "w-full border-0 appearance-none bg-transparent text-left",
+                    "focus:outline-none focus-visible:ring-1 focus-visible:ring-gray-400",
+                    line ? "pl-4" : "pl-2",
+                    isHeader
+                        ? "cursor-default text-base font-semibold text-gray-500 dark:text-gray-400"
+                        : clsx("group cursor-pointer", isSame ? ROW_ACTIVE : isActive ? ROW_OPEN : ROW_IDLE),
                 )}
             >
-                {!isHeader && (
+                {!line && !isHeader && <DocSidebarIcon label={item.label} className="shrink-0" />}
+                <span className="min-w-0 flex-1">{item.label}</span>
+                {!isHeader && collapsible !== false && (
                     <ChevronDownIcon
                         className={clsx(
-                            "opacity-70",
-                            isActive
-                                ? "text-gray-500 dark:text-gray-400"
-                                : "text-gray-500 dark:text-gray-400",
-                            "h-5 w-5",
-                            "flex-shrink-0",
-                            "z-[1]",
-                            "transition-transform duration-200 ease-in-out",
+                            "h-5 w-5 shrink-0",
+                            "text-gray-400 dark:text-gray-500",
                             "group-hover:text-gray-600 dark:group-hover:text-gray-300",
-                            {
-                                "-rotate-90 transform": collapsed,
-                            },
+                            "transition-transform duration-200 ease-in-out",
+                            collapsed && "-rotate-90",
                         )}
                     />
                 )}
-                <span className="z-[1]">{item.label}</span>
-                <div
-                    className={clsx(
-                        "absolute",
-                        "rounded-[18px]",
-                        "transition-opacity",
-                        "duration-200 ease-in-out",
-                        "top-0",
-                        {
-                            "group-hover:bg-gray-100 dark:group-hover:bg-gray-700":
-                                !isActive && !isSame,
-                            "bg-refine-blue-2-light dark:bg-refine-blue-2 dark:bg-opacity-10":
-                                isActive && isSame,
-                            "right-0": variant === "desktop",
-                            "-left-2": variant === "mobile",
-                        },
-                        "h-full",
-                    )}
-                    style={{
-                        width:
-                            variant === "desktop"
-                                ? `calc(${SIDEBAR_WIDTH}px - 32px)`
-                                : `calc(100% + 16px)`,
-                    }}
-                />
             </Comp>
-            {line && (
-                <div className="z-[1] absolute left-0 top-1/2 -translate-y-1/2 border-l border-l-gray-300 dark:border-l-gray-600 h-full w-px" />
-            )}
             <div
                 className={clsx(
+                    !isHeader && !line && "ml-[17px]",
+                    !isHeader && line && "ml-4",
                     collapsed && "max-h-0 opacity-0",
                     collapsed && "overflow-hidden",
                     !collapsed && "opacity-100",
@@ -238,6 +190,7 @@ const EnterpriseEditionItem = ({
                 "flex-shrink-0",
                 "relative",
                 "min-h-[28px]",
+                "mt-2",
                 "rounded-[18px]",
                 "bg-refine-enterprise-purple-2 bg-opacity-10",
                 "dark-bg-refine-enterprise-purple-2 dark:bg-opacity-30",
@@ -281,14 +234,12 @@ const ExternalIcon = (props: React.SVGProps<SVGSVGElement>) => {
 const SidebarLink = ({
     item,
     path,
-    dashed,
     line,
     variant,
     onClick,
 }: {
     item: SidebarLinkItem;
     path: string;
-    dashed?: boolean;
     line?: boolean;
     variant: Variant;
     onClick?: () => void;
@@ -297,7 +248,6 @@ const SidebarLink = ({
     const once = React.useRef(false);
     const ref = React.useRef<HTMLAnchorElement>(null);
     const isActive = isActiveSidebarItem(item, path);
-    const isSame = isSamePath(item.href, path);
     const isEnterprise = item.className?.includes("enterprise-badge") || false;
 
     React.useEffect(() => {
@@ -328,82 +278,15 @@ const SidebarLink = ({
             isNavLink
             onClick={onClick}
             className={clsx(
-                "relative",
-                "min-h-[28px]",
-                !isActive && "text-gray-600 dark:text-gray-300",
-                !isActive && "hover:text-gray-600 dark:hover:text-gray-300",
-                isActive &&
-                    "text-refine-react-light-link dark:text-refine-react-dark-link",
-                "px-4 py-1.5",
-                "text-sm font-normal",
-                "flex items-start justify-start",
-                dashed && !line && "pl-0.5",
-                // SPACING
-                line && dashed && "pl-2",
-                line && "ml-[12px]",
-                "group",
-                "transition-colors duration-200 ease-in-out",
-                "no-underline",
+                ROW,
+                isActive ? ROW_ACTIVE : ROW_IDLE,
+                line ? clsx("pl-4", isActive ? NESTED_LINE_ACTIVE : NESTED_LINE) : "pl-2",
                 item.className,
             )}
         >
-            {dashed && (
-                <DashIcon
-                    className={clsx(
-                        "z-[1] h-5 w-5 flex-shrink-0",
-                        "text-gray-300 dark:text-gray-600",
-                        isActive &&
-                            "text-refine-react-light-link dark:text-refine-react-dark-link text-opacity-50 dark:text-opacity-50",
-                    )}
-                />
-            )}
-            <div
-                className={clsx(
-                    "flex items-center",
-                    isComponentLabel && "break-all",
-                )}
-            >
-                <span className="z-[1]">{item.label}</span>
-            </div>
-            {item.customProps?.external && (
-                <ExternalIcon
-                    className={clsx(
-                        "z-[1]",
-                        "text-inherit",
-                        "w-5 h-5",
-                        "p-1",
-                        "ml-1",
-                    )}
-                />
-            )}
-            <div
-                className={clsx(
-                    "absolute",
-                    "rounded-[18px]",
-                    "transition-opacity",
-                    "duration-200 ease-in-out",
-                    {
-                        "group-hover:bg-gray-100 dark:group-hover:bg-gray-700":
-                            !isActive && !isSame,
-                        "bg-refine-blue-2-light dark:bg-refine-blue-2 dark:bg-opacity-10":
-                            isActive && isSame,
-                        "right-0": variant === "desktop",
-                        // "-right-2": variant === "mobile",
-                        "-left-2": variant === "mobile",
-                    },
-                    "top-0",
-                    "h-full",
-                )}
-                style={{
-                    width:
-                        variant === "desktop"
-                            ? `calc(${SIDEBAR_WIDTH}px - 32px)`
-                            : `calc(100% + 16px)`,
-                }}
-            />
-            {line && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 border-l border-l-gray-300 dark:border-l-gray-600 h-full w-px" />
-            )}
+            {!line && <DocSidebarIcon label={item.label} className="shrink-0" />}
+            <span className={clsx("min-w-0", isComponentLabel && "break-all")}>{item.label}</span>
+            {item.customProps?.external && <ExternalIcon className="h-5 w-5 shrink-0 p-1" />}
         </Link>
     );
 };
@@ -483,9 +366,6 @@ const renderItems = ({
     onLinkClick,
     deferred,
 }: RenderItemConfig) => {
-    const hasCategory = items?.some((item) => item.type === "category");
-    const isDashed = !root && hasCategory;
-
     return (
         items?.map((item, index) => {
             // in the sidebar only so its page keeps the sidebar, like the changelog intro
@@ -519,7 +399,6 @@ const renderItems = ({
                             key={`${item.label}:${item.href}:${item.type}`}
                             item={item}
                             path={path}
-                            dashed={isDashed}
                             line={!!line}
                             variant={variant}
                             onClick={onLinkClick}
@@ -544,21 +423,23 @@ export const DocSidebar = () => {
                 "sticky",
                 "left-0",
                 "overflow-auto",
-                "w-full",
-                // "scrollbar-slim",
+                "shrink-0",
+                // the icons line up with the logo in the header, 8px is the padding of a row
+                "-ml-2",
             )}
             style={{
-                maxWidth: `${SIDEBAR_WIDTH}px`,
+                width: `${SIDEBAR_WIDTH}px`,
                 top: `${HEADER_HEIGHT}px`,
                 height: `calc(100vh - ${HEADER_HEIGHT}px)`,
             }}
         >
             <div
                 className={clsx(
-                    "px-4",
+                    "pr-4",
                     "py-4",
                     "border-r border-r-gray-300 dark:border-r-gray-700",
-                    "flex flex-col gap-3",
+                    "flex flex-col gap-0.5",
+                    "min-h-full",
                 )}
             >
                 {renderItems({

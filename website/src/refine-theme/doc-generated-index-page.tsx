@@ -32,8 +32,9 @@ function DocCategoryGeneratedIndexPageContent({ categoryGeneratedIndex }) {
             <div
                 className={clsx(
                     "flex flex-1 flex-col",
-                    "items-center justify-start",
+                    "items-center lg:items-start justify-start",
                     "px-4 sm:px-0 py-4 sm:py-14",
+                    "min-w-0 lg:pl-10 xl:pr-6",
                     "w-full",
                 )}
             >
