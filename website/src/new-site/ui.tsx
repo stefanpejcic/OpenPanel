@@ -42,7 +42,7 @@ Then connect over SSH and:
 1. Check that the server meets the requirements, and stop and tell me if it doesn't:
    - a clean install of Ubuntu 22.04, 24.04 or 26.04 (24.04 recommended), Debian 10-13, AlmaLinux 9.5 or 10, or Rocky Linux 9.6 or 10
    - no other control panel or web server installed
-   - at least 1 GB RAM (4 GB recommended) and 20 GB disk, with 5 GB free
+   - at least 2 GB RAM (4 GB recommended) and 20 GB disk, with 5 GB free
    - x86_64 or ARM64, a full VM or bare metal (not OpenVZ, LXC or Docker), and a public IPv4 address
 2. Run the installer as root: ${INSTALL_CMD}
 3. When it finishes, give me the OpenAdmin URL (https://SERVER_IP:2087) and the admin username and password that the installer printed.

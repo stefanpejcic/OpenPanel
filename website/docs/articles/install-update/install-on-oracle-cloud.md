@@ -34,7 +34,7 @@ Free Ampere capacity is often exhausted in popular regions and you may see **"Ou
 :::
 
 :::info AMD micro instance
-The Always Free **VM.Standard.E2.1.Micro** (AMD) instance has only 1 GB of RAM. It passes the installer's minimum check, but it is too small for real use - use the Ampere A1 shape instead.
+The Always Free **VM.Standard.E2.1.Micro** (AMD) instance has only 1 GB of RAM. OpenPanel needs at least 2 GB, so the installer stops on it - use the Ampere A1 shape instead.
 :::
 
 ---

@@ -7,7 +7,7 @@ type PanelKey = "openpanel" | "cpanel" | "plesk" | "directadmin" | "cyberpanel" 
 
 // minimum RAM from each vendor's own install requirements, checked November 2026
 const PANELS: { key: PanelKey; name: string; ramGb: number; note?: string; source: string }[] = [
-    { key: "openpanel", name: "OpenPanel", ramGb: 1, source: "/docs/articles/install-update/system-requirements/" },
+    { key: "openpanel", name: "OpenPanel", ramGb: 2, source: "/docs/articles/install-update/system-requirements/" },
     { key: "plesk", name: "Plesk", ramGb: 1, note: "plus 1 GB swap", source: "https://docs.plesk.com/release-notes/obsidian/hardware-requirements/" },
     { key: "cyberpanel", name: "CyberPanel", ramGb: 1, source: "https://cyberpanel.net/KnowledgeBase/home/install-cyberpanel/" },
     { key: "cpanel", name: "cPanel & WHM", ramGb: 2, note: "4 GB recommended", source: "https://docs.cpanel.net/installation-guide/system-requirements/" },

@@ -383,7 +383,7 @@ const PAGE_OG = {
     "/plesk-alternative/": { label: "Compare", heading: "OpenPanel, the all-included Plesk alternative" },
     "/directadmin-alternative/": { label: "Compare", heading: "OpenPanel, the isolated DirectAdmin alternative" },
     "/cyberpanel-alternative/": { label: "Compare", heading: "OpenPanel, the production-ready CyberPanel alternative" },
-    "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the lighter Enhance alternative" },
+    "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the flat-rate Enhance alternative" },
     "/about/": { label: "Company", heading: "About OpenPanel" },
     "/features/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
     "/features/wordpress/": { label: "WordPress hosting", heading: "All your WordPress sites, managed from one screen" },

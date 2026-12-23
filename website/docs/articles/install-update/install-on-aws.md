@@ -23,7 +23,7 @@ This guide will walk you through deploying **OpenPanel** on an AWS EC2 instance 
    *(x86 or ARM architecture is supported)*.
 4. Choose an instance type meeting the minimum requirements:
    - **1 CPU**
-   - **1 GB RAM**  
+   - **2 GB RAM**  
    *(Recommended: `t3.small` or equivalent)*.
 
 ---

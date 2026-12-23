@@ -15,7 +15,7 @@ For an exact estimate for your setup, use the **[OpenPanel Resource Calculator](
 
 | | Minimum | Recommended |
 |---|---|---|
-| **RAM** | 1 GB | 4 GB or more |
+| **RAM** | 2 GB | 4 GB or more |
 | **Disk** | 20 GB (the installer needs 5 GB free) | 50 GB or more, SSD/NVMe |
 | **CPU** | 1 core | 2 cores or more |
 | **Architecture** | x86_64 (AMD64) or ARM64 (AArch64) | |

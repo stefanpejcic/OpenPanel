@@ -183,7 +183,8 @@ check_requirements() {
     local ram_mb
     ram_mb=$(( $(grep MemTotal /proc/meminfo | awk '{print $2}') / 1024 ))
     disk_mb=$(( $(df / --output=avail | tail -1) / 1024 ))
-    (( ram_mb  >= 1024 )) || die 1 "At least 1 GB RAM required (detected: ${ram_mb} MB)."
+    # a 2 GB server shows 1.8-1.95 GB here, the kernel and the hypervisor keep the rest
+    (( ram_mb  >= 1700 )) || die 1 "At least 2 GB RAM required (detected: ${ram_mb} MB)."
     (( disk_mb >= 5120 )) || die 1 "At least 5 GB free disk space required (detected: ${disk_mb} MB)."
 }
 

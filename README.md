@@ -101,7 +101,7 @@ The control panels stay small on the host, using roughly **53 MB of RAM at idle*
 
 ## Installation
 
-Install on any supported Linux VPS or dedicated server (`x86_64` or `ARM64`, 1 GB+ RAM, 20 GB+ disk) with a single command:
+Install on any supported Linux VPS or dedicated server (`x86_64` or `ARM64`, 2 GB+ RAM, 20 GB+ disk) with a single command:
 
 ```bash
 bash <(curl -sSL https://openpanel.org)
