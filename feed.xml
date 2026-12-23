@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-23T09:16:25+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-23T09:45:19+00:00</updated>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-93603|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-93603</title>
 <updated>2026-12-23T08:23:37+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-93603"/><summary>Affects our version. vm2 3.11.2, fixed in 3.12.1. vm2: vm2 before 3.12.1 Sandbox Escape RCE via Non-Strict Host Function</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-93606|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-93606</title>

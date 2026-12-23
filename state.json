@@ -93,7 +93,7 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-rmc5-m4r2-f92c"
 }
 },
-"last_run": "2026-12-23T09:16:25+00:00",
+"last_run": "2026-12-23T09:45:19+00:00",
 "products": [
 "Apache httpd",
 "BIND 9",
@@ -43677,6 +43677,8 @@
 "detail": "busybox 1.37.0-r32, fixed in 1.37.0-r35",
 "first_seen": "2026-12-18T11:22:50+00:00",
 "fixed": "1.37.0-r35",
+"fixed_on": "2026-12-23T09:45:19+00:00",
+"how": "newer build of openpanel/caddy-coraza:latest",
 "id": "CVE-2026-124747",
 "installed": "1.37.0-r32",
 "key": "CVE-2026-124747|openpanel/caddy-coraza:latest|busybox",
@@ -43694,6 +43696,8 @@
 "detail": "busybox-binsh 1.37.0-r32, fixed in 1.37.0-r35",
 "first_seen": "2026-12-18T11:22:50+00:00",
 "fixed": "1.37.0-r35",
+"fixed_on": "2026-12-23T09:45:19+00:00",
+"how": "newer build of openpanel/caddy-coraza:latest",
 "id": "CVE-2026-124747",
 "installed": "1.37.0-r32",
 "key": "CVE-2026-124747|openpanel/caddy-coraza:latest|busybox-binsh",
@@ -43711,6 +43715,8 @@
 "detail": "ssl_client 1.37.0-r32, fixed in 1.37.0-r35",
 "first_seen": "2026-12-18T11:22:50+00:00",
 "fixed": "1.37.0-r35",
+"fixed_on": "2026-12-23T09:45:19+00:00",
+"how": "newer build of openpanel/caddy-coraza:latest",
 "id": "CVE-2026-124747",
 "installed": "1.37.0-r32",
 "key": "CVE-2026-124747|openpanel/caddy-coraza:latest|ssl_client",
@@ -94476,6 +94482,8 @@ null
 "detail": "busybox 1.37.0-r32, fixed in 1.37.0-r33",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.37.0-r33",
+"fixed_on": "2026-12-23T09:45:19+00:00",
+"how": "newer build of openpanel/caddy-coraza:latest",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r32",
 "key": "CVE-2026-38754|openpanel/caddy-coraza:latest|busybox",
@@ -94493,6 +94501,8 @@ null
 "detail": "busybox-binsh 1.37.0-r32, fixed in 1.37.0-r33",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.37.0-r33",
+"fixed_on": "2026-12-23T09:45:19+00:00",
+"how": "newer build of openpanel/caddy-coraza:latest",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r32",
 "key": "CVE-2026-38754|openpanel/caddy-coraza:latest|busybox-binsh",
@@ -94510,6 +94520,8 @@ null
 "detail": "ssl_client 1.37.0-r32, fixed in 1.37.0-r33",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.37.0-r33",
+"fixed_on": "2026-12-23T09:45:19+00:00",
+"how": "newer build of openpanel/caddy-coraza:latest",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r32",
 "key": "CVE-2026-38754|openpanel/caddy-coraza:latest|ssl_client",
@@ -132664,7 +132676,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-25mm-r35j-6hgm"
 },
 "GHSA-269p-8pf3-v476|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -132684,7 +132696,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-269p-8pf3-v476"
 },
 "GHSA-27h8-q3p9-wx4g|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -132704,7 +132716,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-27h8-q3p9-wx4g"
 },
 "GHSA-2ch7-3w32-hp44|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -132724,7 +132736,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2ch7-3w32-hp44"
 },
 "GHSA-2f4p-gfgj-6xh8|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.25.1, < 4.25.3, fixed in 4.25.3",
@@ -132744,7 +132756,7 @@ null
 "url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-2f4p-gfgj-6xh8"
 },
 "GHSA-2pff-7gg5-xxqp|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -132764,7 +132776,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2pff-7gg5-xxqp"
 },
 "GHSA-2qv6-f8fr-pqwg|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable = 3.8.2, fixed in 3.9.0",
@@ -132784,7 +132796,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-2qv6-f8fr-pqwg"
 },
 "GHSA-2vq9-cx49-g4gr|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -132944,7 +132956,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-37g9-w4hg-h9qr"
 },
 "GHSA-3c8f-9qqq-84pv|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133052,7 +133064,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-3g3m-2fjr-6pw4"
 },
 "GHSA-3gxj-xf5g-hxv4|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133072,7 +133084,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3gxj-xf5g-hxv4"
 },
 "GHSA-3h53-cwpg-pcm8|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.3.3, <= 3.8.1, fixed in 3.8.2",
@@ -133092,7 +133104,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3h53-cwpg-pcm8"
 },
 "GHSA-3hrg-2gr4-m5mx|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133112,7 +133124,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3hrg-2gr4-m5mx"
 },
 "GHSA-3jc2-52pg-prmc|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
@@ -133132,7 +133144,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3jc2-52pg-prmc"
 },
 "GHSA-3mq2-3vv7-mcf8|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133152,7 +133164,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3mq2-3vv7-mcf8"
 },
 "GHSA-3mv2-px53-9pfm|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133172,7 +133184,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3mv2-px53-9pfm"
 },
 "GHSA-3pmc-j95f-gx8g|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133192,7 +133204,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3pmc-j95f-gx8g"
 },
 "GHSA-3v33-7v5w-rmcf|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable <= 3.8.2, fixed in 3.9.0",
@@ -133212,7 +133224,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-3v33-7v5w-rmcf"
 },
 "GHSA-3vxq-gfx4-w82x|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
@@ -133250,7 +133262,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-3wwj-8j6r-q339"
 },
 "GHSA-4346-9327-m44c|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
@@ -133270,7 +133282,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-4346-9327-m44c"
 },
 "GHSA-44c3-hgxx-vp28|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
@@ -133290,7 +133302,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-44c3-hgxx-vp28"
 },
 "GHSA-46hp-fr95-c3w9|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133310,7 +133322,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-46hp-fr95-c3w9"
 },
 "GHSA-476w-rjr7-28gj|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
@@ -133330,7 +133342,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-476w-rjr7-28gj"
 },
 "GHSA-4hh9-mcr9-r7qf|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.1.0, <= 3.8.1, fixed in 3.8.2",
@@ -133350,7 +133362,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-4hh9-mcr9-r7qf"
 },
 "GHSA-4j35-h5q6-mfc4|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -133392,7 +133404,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-4pf9-5fpx-xmr6"
 },
 "GHSA-4xj6-mv25-3f4c|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -133446,7 +133458,7 @@ null
 "url": "https://github.com/advisories/GHSA-5c6j-r48x-rmvq"
 },
 "GHSA-5cfh-hv76-qvwv|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133483,7 +133495,7 @@ null
 "url": "https://github.com/advisories/GHSA-5j59-xgg2-r9c4"
 },
 "GHSA-5jrw-38v3-xj72|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133503,7 +133515,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-5jrw-38v3-xj72"
 },
 "GHSA-5jw3-qm44-qcxx|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133628,7 +133640,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-5qxq-cgm8-6j7r"
 },
 "GHSA-5vmv-4mmm-v8qh|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable <= 3.8.2, fixed in 3.9.0",
@@ -133708,7 +133720,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-6cv4-p8m7-4r25"
 },
 "GHSA-6h5w-jg32-29jh|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -133746,7 +133758,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-6jpm-p5cq-9q44"
 },
 "GHSA-6mcm-5v9h-vh74|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133766,7 +133778,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6mcm-5v9h-vh74"
 },
 "GHSA-6qr9-75qr-2cxg|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133786,7 +133798,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6qr9-75qr-2cxg"
 },
 "GHSA-6qxq-vj9m-fwjv|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133908,7 +133920,7 @@ null
 "url": "https://github.com/advisories/GHSA-6v7q-wjvx-w8wg"
 },
 "GHSA-6vgf-w5jm-c73f|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
@@ -133946,7 +133958,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-6wwr-g865-f46r"
 },
 "GHSA-6x9j-3xrj-6429|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -133984,7 +133996,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-72fp-85cc-g945"
 },
 "GHSA-7325-r9vj-cgpp|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134022,7 +134034,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-73rr-hh4g-fpgx"
 },
 "GHSA-7734-j387-57m9|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134042,7 +134054,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7734-j387-57m9"
 },
 "GHSA-77g8-6c73-226c|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134062,7 +134074,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-77g8-6c73-226c"
 },
 "GHSA-77r9-6fg8-qc32|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134082,7 +134094,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-77r9-6fg8-qc32"
 },
 "GHSA-79xr-gp55-gvjv|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134120,7 +134132,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-7c32-79xj-j3jp"
 },
 "GHSA-7cq8-xvrv-qg93|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -134140,7 +134152,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7cq8-xvrv-qg93"
 },
 "GHSA-7xrh-q7wf-g6rf|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134286,7 +134298,7 @@ null
 "url": "https://github.com/advisories/GHSA-88pr-878c-24wf"
 },
 "GHSA-8cw8-7vc3-56pv|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134306,7 +134318,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8cw8-7vc3-56pv"
 },
 "GHSA-8f8p-rc9h-jxfx|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
@@ -134343,7 +134355,7 @@ null
 "url": "https://github.com/advisories/GHSA-8h8q-6873-q5fj"
 },
 "GHSA-8j8m-6h6g-rfcc|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134363,7 +134375,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8j8m-6h6g-rfcc"
 },
 "GHSA-8r4w-h428-g8g3|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134383,7 +134395,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8r4w-h428-g8g3"
 },
 "GHSA-8xm8-jx8h-fq66|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134421,7 +134433,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-9239-v992-p74f"
 },
 "GHSA-9275-h9m8-p6rh|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134441,7 +134453,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9275-h9m8-p6rh"
 },
 "GHSA-92h4-p5g8-m828|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134461,7 +134473,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-92h4-p5g8-m828"
 },
 "GHSA-94qx-v882-xgh3|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
@@ -134481,7 +134493,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-94qx-v882-xgh3"
 },
 "GHSA-96g6-4x2c-2fhw|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -134505,7 +134517,7 @@ null
 "url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-96g6-4x2c-2fhw"
 },
 "GHSA-9833-hx75-8r3x|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134543,7 +134555,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-98v3-7xjr-fg83"
 },
 "GHSA-99wj-4rm8-hm5q|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134581,7 +134593,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-9hmx-4f52-v64x"
 },
 "GHSA-9qv4-x33h-8gwq|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134601,7 +134613,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-9qv4-x33h-8gwq"
 },
 "GHSA-c45g-2f24-mj29|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -134643,7 +134655,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-c6wh-w8c3-cv3g"
 },
 "GHSA-c7fr-6q72-h2xw|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134679,7 +134691,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4"
 },
 "GHSA-cg23-cv27-838v|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134699,7 +134711,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cg23-cv27-838v"
 },
 "GHSA-cg77-q7qh-7w58|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134719,7 +134731,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cg77-q7qh-7w58"
 },
 "GHSA-cj6x-9248-qp4j|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134739,7 +134751,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cj6x-9248-qp4j"
 },
 "GHSA-crm5-pjpw-px82|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134759,7 +134771,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-crm5-pjpw-px82"
 },
 "GHSA-f4pr-472q-gvj5|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134779,7 +134791,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f4pr-472q-gvj5"
 },
 "GHSA-f4rm-534x-hp48|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134799,7 +134811,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f4rm-534x-hp48"
 },
 "GHSA-f668-j86x-788r|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.7.0, <= 3.8.1, fixed in 3.8.2",
@@ -134819,7 +134831,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-f668-j86x-788r"
 },
 "GHSA-f765-73xr-67p8|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134945,7 +134957,7 @@ null
 "url": "https://github.com/advisories/GHSA-f897-62hf-6gxq"
 },
 "GHSA-f93x-hc58-5f9r|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -134983,7 +134995,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-ffhw-4r4q-5cwv"
 },
 "GHSA-fxfj-x3w2-w4rq|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -135003,7 +135015,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-fxfj-x3w2-w4rq"
 },
 "GHSA-g26p-w5j7-2g8j|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135075,7 +135087,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249"
 },
 "GHSA-g553-2pgc-rw6v|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135095,7 +135107,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g553-2pgc-rw6v"
 },
 "GHSA-g7hv-f99m-66cc|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135115,7 +135127,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-g7hv-f99m-66cc"
 },
 "GHSA-gcqw-prm8-pp9m|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -135139,7 +135151,7 @@ null
 "url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-gcqw-prm8-pp9m"
 },
 "GHSA-gf8v-w523-3m8g|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135177,7 +135189,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-ghv9-86vm-4v8m"
 },
 "GHSA-gj8p-9j3j-m438|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135197,7 +135209,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gj8p-9j3j-m438"
 },
 "GHSA-gpvw-99g6-jxmq|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -135217,7 +135229,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gpvw-99g6-jxmq"
 },
 "GHSA-grgx-h7f3-45qr|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -135260,7 +135272,7 @@ null
 "url": "https://github.com/advisories/GHSA-gvfx-pgvh-w672"
 },
 "GHSA-gvqj-wf68-gqjj|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
@@ -135315,7 +135327,7 @@ null
 "url": "https://github.com/advisories/GHSA-h25m-26qc-wcjf"
 },
 "GHSA-h3h6-2x2h-533p|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135335,7 +135347,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h3h6-2x2h-533p"
 },
 "GHSA-h6jr-ffqg-x3gx|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135355,7 +135367,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h6jr-ffqg-x3gx"
 },
 "GHSA-h7vp-j6r6-8762|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135375,7 +135387,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-h7vp-j6r6-8762"
 },
 "GHSA-hc79-f2w8-647r|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135395,7 +135407,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hc79-f2w8-647r"
 },
 "GHSA-hc98-vpwq-5cjf|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
@@ -135415,7 +135427,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hc98-vpwq-5cjf"
 },
 "GHSA-hpj3-cgmv-2vg7|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -135453,7 +135465,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-hqgx-p3r3-2cfg"
 },
 "GHSA-hr3f-35xh-wv3h|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135507,7 +135519,7 @@ null
 "url": "https://github.com/advisories/GHSA-hrxh-6v49-42gf"
 },
 "GHSA-hxv9-gx4h-hpw4|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135527,7 +135539,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-hxv9-gx4h-hpw4"
 },
 "GHSA-j2rx-6h9q-w52p|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
@@ -135547,7 +135559,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j2rx-6h9q-w52p"
 },
 "GHSA-j4wj-cxgv-hhv8|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -135567,7 +135579,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j4wj-cxgv-hhv8"
 },
 "GHSA-j6rf-42cg-5962|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135587,7 +135599,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-j6rf-42cg-5962"
 },
 "GHSA-j7x2-x46f-qhcq|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135661,7 +135673,7 @@ null
 "url": "https://github.com/advisories/GHSA-j95f-988m-3j2f"
 },
 "GHSA-jcgr-2q8v-ffw2|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.8.0, <= 3.8.2, fixed in 3.9.0",
@@ -135681,7 +135693,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jcgr-2q8v-ffw2"
 },
 "GHSA-jgq8-436j-7rvc|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable <= 3.8.2, fixed in 3.9.0",
@@ -135701,7 +135713,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jgq8-436j-7rvc"
 },
 "GHSA-jm7g-xc3j-9mh6|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135721,7 +135733,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jm7g-xc3j-9mh6"
 },
 "GHSA-jmf7-m387-vqrx|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135759,7 +135771,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-jmj2-9c5q-vw73"
 },
 "GHSA-jpfr-2qr5-gw54|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135779,7 +135791,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jpfr-2qr5-gw54"
 },
 "GHSA-jw4w-cm73-8xmp|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135799,7 +135811,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jw4w-cm73-8xmp"
 },
 "GHSA-m45q-9cg6-r8j8|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -135855,7 +135867,7 @@ null
 "url": "https://github.com/advisories/GHSA-m5w8-4gq2-6f8x"
 },
 "GHSA-m6g7-h3h5-f8m9|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136000,7 +136012,7 @@ null
 "url": "https://github.com/advisories/GHSA-mwv6-3258-q52c"
 },
 "GHSA-mx2h-372h-vvhr|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.3.1, <= 3.8.1, fixed in 3.8.2",
@@ -136020,7 +136032,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-mx2h-372h-vvhr"
 },
 "GHSA-p5vx-cfhh-3x39|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
@@ -136076,7 +136088,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-ph3c-p786-j4rp"
 },
 "GHSA-pj3h-fm8r-q9rg|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.2.0, <= 3.8.2, fixed in 3.9.0",
@@ -136096,7 +136108,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-pj3h-fm8r-q9rg"
 },
 "GHSA-pj62-v432-f9q3|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.2.0, <= 3.8.1, fixed in 3.8.2",
@@ -136116,7 +136128,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-pj62-v432-f9q3"
 },
 "GHSA-pp34-c549-grgj|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -136159,7 +136171,7 @@ null
 "url": "https://github.com/advisories/GHSA-pxh4-856f-4h89"
 },
 "GHSA-q2jg-g3f5-w2fg|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136196,7 +136208,7 @@ null
 "url": "https://github.com/advisories/GHSA-q4gf-8mx6-v5v3"
 },
 "GHSA-q5vr-wvcf-w8cg|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -136269,7 +136281,7 @@ null
 "url": "https://github.com/advisories/GHSA-r277-6w6q-xmqw"
 },
 "GHSA-r5qm-vwh2-5phm|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -136293,7 +136305,7 @@ null
 "url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-r5qm-vwh2-5phm"
 },
 "GHSA-r64r-wccr-rx49|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
@@ -136313,7 +136325,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r64r-wccr-rx49"
 },
 "GHSA-r67q-cf5h-r4j9|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136333,7 +136345,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r67q-cf5h-r4j9"
 },
 "GHSA-r77c-m3hp-c874|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136353,7 +136365,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r77c-m3hp-c874"
 },
 "GHSA-r8gj-8pmq-7c8v|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.8.0, <= 3.8.1, fixed in 3.8.2",
@@ -136373,7 +136385,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r8gj-8pmq-7c8v"
 },
 "GHSA-r9cg-63p5-63x3|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136393,7 +136405,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-r9cg-63p5-63x3"
 },
 "GHSA-r9vm-gpmh-3366|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136681,7 +136693,7 @@ null
 "url": "https://github.com/advisories/GHSA-rjr7-jggh-pgcp"
 },
 "GHSA-rw83-ff5q-hfqg|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136717,7 +136729,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-rwwr-mcmf-whxp"
 },
 "GHSA-rxjg-vxh2-gw26|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136860,7 +136872,7 @@ null
 "url": "https://github.com/advisories/GHSA-v836-6xw4-9cx3"
 },
 "GHSA-v873-m98r-x44r|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136880,7 +136892,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-v873-m98r-x44r"
 },
 "GHSA-v8r9-2qm7-5prq|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136900,7 +136912,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-v8r9-2qm7-5prq"
 },
 "GHSA-vcxm-4mjc-j679|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -136920,7 +136932,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-vcxm-4mjc-j679"
 },
 "GHSA-vf74-3w22-p5v9|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -136940,7 +136952,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-vf74-3w22-p5v9"
 },
 "GHSA-vxff-vvgh-c3c4|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -136960,7 +136972,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-vxff-vvgh-c3c4"
 },
 "GHSA-w2wg-wch9-gm79|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -137016,7 +137028,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-w4xr-hqv8-ch44"
 },
 "GHSA-w545-p4p4-58r5|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -137073,7 +137085,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-w73w-hhm4-q25p"
 },
 "GHSA-wfgm-rqhm-7g2r|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -137093,7 +137105,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wfgm-rqhm-7g2r"
 },
 "GHSA-wfr5-mhjf-78rv|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -137113,7 +137125,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wfr5-mhjf-78rv"
 },
 "GHSA-wg8m-wxc5-83f4|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -137241,7 +137253,7 @@ null
 "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w"
 },
 "GHSA-wqrv-943h-j5c6|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -137261,7 +137273,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wqrv-943h-j5c6"
 },
 "GHSA-wxqm-h544-5x9f|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -137317,7 +137329,7 @@ null
 "url": "https://github.com/advisories/GHSA-x5rw-q4pp-hg5g"
 },
 "GHSA-x956-5g5f-3c6r|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.4.0, <= 3.8.1, fixed in 3.8.2",
@@ -137337,7 +137349,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-x956-5g5f-3c6r"
 },
 "GHSA-xf3w-pvhr-9rj8|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -137361,7 +137373,7 @@ null
 "url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-xf3w-pvhr-9rj8"
 },
 "GHSA-xgw6-x86j-693f|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.0.0, < 4.25.3, fixed in 4.25.3; vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -137403,7 +137415,7 @@ null
 "url": "https://osv.dev/vulnerability/GHSA-xm6h-2993-3ch9"
 },
 "GHSA-xr5r-w5hm-xvh5|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.1, fixed in 3.8.2",
@@ -137423,7 +137435,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-xr5r-w5hm-xvh5"
 },
 "GHSA-xw42-fxgp-mrxq|Coraza WAF": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "Coraza WAF",
 "detail": "vulnerable >= 3.0.0, <= 3.8.2, fixed in 3.9.0",
@@ -137443,7 +137455,7 @@ null
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-xw42-fxgp-mrxq"
 },
 "GHSA-xx7v-85hc-25x7|OWASP CRS": {
-"affected": null,
+"affected": false,
 "aliases": [],
 "component": "OWASP CRS",
 "detail": "vulnerable >= 4.26.0, < 4.32.0, fixed in 4.32.0",
@@ -137828,6 +137840,9 @@ null
 "Caddy": [
 "2.11.9"
 ],
+"Coraza WAF": [
+"3.9.0"
+],
 "CrowdSec": [
 "1.8.3"
 ],
@@ -137851,6 +137866,9 @@ null
 ],
 "Nginx": [
 "1.30.9"
+],
+"OWASP CRS": [
+"4.32.0"
 ],
 "OpenSearch": [
 "2.19.8"
@@ -137878,6 +137896,9 @@ null
 ],
 "Valkey": [
 "9.2.2"
+],
+"coraza-caddy": [
+"2.7.1"
 ],
 "phpMyAdmin": [
 "5.2.3"
