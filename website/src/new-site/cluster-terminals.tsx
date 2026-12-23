@@ -88,9 +88,9 @@ const SECTIONS: {
         lines: [
             { cmd: "opencli version --all-servers" },
             { text: "── server1.example.com ──", tone: "head" },
-            { text: "2.0.39" },
+            { text: "2.0.40" },
             { text: "── server2.example.com ──", tone: "head" },
-            { text: "2.0.39" },
+            { text: "2.0.40" },
             { text: " " },
             { cmd: "opencli domains-whoowns jane.example.net" },
             { text: "Running on server3.example.com, where jane.example.net is.", tone: "dim" },

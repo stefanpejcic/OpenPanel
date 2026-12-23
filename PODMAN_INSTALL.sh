@@ -42,7 +42,7 @@ custom_username=""
 custom_password=""
 license_key=""
 
-readonly DEFAULT_PANEL_VERSION="2.0.39"
+readonly DEFAULT_PANEL_VERSION="2.0.40"
 readonly CONTAINER_ENGINE="podman"
 readonly SHARED_STORE="/var/lib/containers/shared-storage"
 readonly ETC_DIR="/etc/openpanel/"
@@ -394,18 +394,18 @@ install_packages() {
                 run ln -sf /opt/podman-compose/bin/podman-compose /usr/local/bin/podman-compose
                 run hash -r
             fi
-            packages=(curl openssl git logrotate cron tar dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap iptables podman crun netavark aardvark-dns slirp4netns passt fuse-overlayfs ${kernel_pkg:+"$kernel_pkg"} default-mysql-client sqlite3)
+            packages=(curl openssl git logrotate rsync cron tar dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap iptables podman crun netavark aardvark-dns slirp4netns passt fuse-overlayfs ${kernel_pkg:+"$kernel_pkg"} default-mysql-client sqlite3)
             # on 12, apt's 1.0.3 next to the venv one got used by the rest of the install (setup_opencli puts /usr/bin first in PATH), so everything after it saw those containers as changed and recreated them
             [[ "$OS_VERSION_ID" == "12" && -x /opt/podman-compose/bin/podman-compose ]] || packages+=(podman-compose)
             ;;
         yum)
             run yum install -y dnf-plugins-core yum-utils epel-release
-            packages=(curl openssl git logrotate cronie tar dbus-user-session systemd dbus systemd-container quota uidmap iptables podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite3)
+            packages=(curl openssl git logrotate rsync cronie tar dbus-user-session systemd dbus systemd-container quota uidmap iptables podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite3)
             ;;
         dnf)
             if [[ "$OS_ID" == "openeuler" ]]; then
                 run dnf install -y dnf-plugins-core yum-utils perl gcc tar
-                packages=(tar curl openssl git logrotate ncurses wget cronie systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns passt slirp4netns fuse-overlayfs mariadb sqlite perl-Math-BigInt)
+                packages=(tar curl openssl git logrotate rsync ncurses wget cronie systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns passt slirp4netns fuse-overlayfs mariadb sqlite perl-Math-BigInt)
                 wait_for_pkg_lock
                 install_pkgs_batch "${packages[@]}"
                 return
@@ -418,9 +418,9 @@ install_packages() {
             fi
             run dnf install -y yum-utils epel-release perl gcc
             if [[ -f /etc/fedora-release ]]; then
-                packages=(tar openssl git logrotate wget dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mysql sqlite perl-Math-BigInt)
+                packages=(tar openssl git logrotate rsync wget dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mysql sqlite perl-Math-BigInt)
             else
-                packages=(tar openssl git logrotate ncurses wget systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite perl-Math-BigInt)
+                packages=(tar openssl git logrotate rsync ncurses wget systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite perl-Math-BigInt)
             fi
             ;;
     esac
@@ -739,6 +739,10 @@ setup_compose() {
 
     sed -i "s/^VERSION=.*$/VERSION=\"$PANEL_VERSION\"/" /root/.env
 
+    # the OpenPanel container runs as the openpanel user that setup_broker created, not as root
+    sed -i '/^OPENPANEL_UID=/d; /^OPENPANEL_GID=/d' /root/.env
+    printf 'OPENPANEL_UID="%s"\nOPENPANEL_GID="%s"\n' "$(id -u openpanel)" "$(id -g openpanel)" >> /root/.env
+
     # FTP passive mode address, so the FTP container doesn't have to look it up on every start (sentinel rewrites it on boot if the IP changes)
     # a private IP (NAT, or the interface fallback in get_server_ipv4) is left out and the container detects the public one itself
     if [[ "$SERVER_IPV4_ADDRESS" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] \
@@ -1040,7 +1044,8 @@ generate_ssl() {
     cd /root && run podman-compose -f /root/docker-compose.yml up -d caddy
     for attempt in {1..3}; do
         echo "SSL attempt $attempt for $hostname..."
-        if curl -4 -sf -o /dev/null "https://$hostname"; then
+        # no -f: OpenPanel isn't started before the first account, a 502 over a valid certificate is still working SSL
+        if curl -4 -s -m 20 -o /dev/null "https://$hostname"; then
             ok "SSL ready. OpenAdmin is now using HTTPS."; run systemctl restart admin; return
         fi
         run podman restart caddy; sleep 5
@@ -1120,6 +1125,44 @@ setup_oomd() {
     systemctl cat systemd-oomd.service &>/dev/null || return 0
     run systemctl set-property user.slice ManagedOOMMemoryPressure=kill ManagedOOMMemoryPressureLimit=60%
     run systemctl enable --now systemd-oomd
+}
+
+# the openpanel container has no root podman socket, it asks this broker on the host to run the opencli commands it may use
+setup_broker() {
+    # the broker lets this user in, the OpenPanel container runs as it
+    id -u openpanel >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin openpanel \
+        || die 1 "Failed to create the openpanel user."
+    install -m 644 "${ETC_DIR}systemd/openpanel-broker.tmpfiles" /etc/tmpfiles.d/openpanel-broker.conf
+    systemd-tmpfiles --create /etc/tmpfiles.d/openpanel-broker.conf
+    cp "${ETC_DIR}systemd/openpanel-broker.service" /etc/systemd/system/openpanel-broker.service
+    # each account's file agent, opencli user-add turns on its socket
+    cp "${ETC_DIR}systemd/openpanel-fsagent@.socket" "${ETC_DIR}systemd/openpanel-fsagent@.service" /etc/systemd/system/
+    # root-run agent of the panel's write dirs outside homes, the panel has no file caps
+    cp "${ETC_DIR}systemd/openpanel-fsagent-system.socket" "${ETC_DIR}systemd/openpanel-fsagent-system.service" /etc/systemd/system/
+    run systemctl daemon-reload
+    run systemctl enable --now openpanel-broker openpanel-fsagent-system.socket
+}
+
+# runs last: install_openadmin makes secret.key, setup_compose chmods container_my.cnf 600 and setup_log_dirs makes core/users, all after setup_broker
+grant_panel_secrets() {
+    # only the panel writes these, so they are simply its own
+    for d in "${ETC_DIR}"*/archives "${ETC_DIR}matomo/credentials" "${ETC_DIR}wordpress/screenshots" /var/log/openpanel/user; do
+        mkdir -p "$d" && chown -R openpanel:openpanel "$d"
+    done
+    # downloaded lists the panel keeps, an old empty one makes it download them
+    for f in php/extensions_table.json openpanel/php/api_versions.json; do
+        mkdir -p "$(dirname "/etc/openpanel/$f")"
+        [ -s "/etc/openpanel/$f" ] || { echo '{}' > "/etc/openpanel/$f" && touch -d '2000-01-01' "/etc/openpanel/$f"; }
+        chown openpanel:openpanel "/etc/openpanel/$f"
+    done
+    # gavran.env is made on first use as 0600 root:root by OpenAdmin, out of the panel's reach: made now so the chgrp below reaches
+    # it, OpenAdmin keeps a file that exists (WriteFile keeps mode and group)
+    mkdir -p /etc/openpanel/gavran
+    [ -e /etc/openpanel/gavran/gavran.env ] || (umask 077; : > /etc/openpanel/gavran/gavran.env)
+    # what the panel reads but only root may, its group gets read; opencli rewrites these in place, so owner and mode stay
+    for f in openpanel/conf/openpanel.config openpanel/secret.key mysql/container_my.cnf gavran/gavran.env backups/backup.env gavran openpanel/core/users; do
+        [ -e "/etc/openpanel/$f" ] && chgrp openpanel "/etc/openpanel/$f" && chmod g+rX,o-rwx "/etc/openpanel/$f"
+    done
 }
 
 # io.weight is ignored by the none/mq-deadline schedulers NVMe and VPS disks use, io.cost enforces the slice and per-plan IOWeight on any scheduler, reapplied at boot by the unit
@@ -1328,8 +1371,10 @@ create_admin_account() {
     fi
 
     sqlite3 "${ETC_DIR}openadmin/users.db" "CREATE TABLE IF NOT EXISTS user (id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', is_active BOOLEAN DEFAULT 1 NOT NULL, totp_secret TEXT, totp_enabled BOOLEAN DEFAULT 0 NOT NULL);" 2>/dev/null || true
-    # admin password hashes and 2FA secrets live here, and the panel config holds API keys
-    chmod 600 "${ETC_DIR}openadmin/users.db" "$CONFIG_FILE" 2>/dev/null || true
+    # admin password hashes and 2FA secrets live here, and the panel config holds API keys: the config stays readable by the
+    # openpanel group grant_panel_secrets gave it, the OpenPanel container runs as that user
+    chmod 600 "${ETC_DIR}openadmin/users.db" 2>/dev/null || true
+    chmod 640 "$CONFIG_FILE" 2>/dev/null || true
     /usr/local/bin/opencli admin new "$new_username" "$new_password" --super >/dev/null 2>&1 || true
 
     local count; count=$(sqlite3 "${ETC_DIR}openadmin/users.db" "SELECT COUNT(*) FROM user WHERE username = '$new_username';" 2>/dev/null || echo 0)
@@ -1455,6 +1500,7 @@ STEPS=(
     download_config
     prefetch_shared_images
     setup_opencli
+    setup_broker
     install_openadmin
     setup_compose
     setup_bind
@@ -1465,9 +1511,52 @@ STEPS=(
     generate_ssl
     configure_imunifyav
     run_housekeeping_parallel
+    grant_panel_secrets     # after every step that makes or chmods a secret the panel reads
     clean_cache
     start_system_containers
+    enable_grants           # after the OpenPanel container runs
+    limit_panel_db          # after openpanel_mysql runs and grants are on
 )
+
+# grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
+# OpenPanel version has grants (OPENPANEL_GRANTS in its compose environment) and the broker made its key
+enable_grants() {
+    [ -e /etc/openpanel/openpanel/grant.enforce ] && return 0
+    local i
+    for i in $(seq 1 20); do
+        [ -s /etc/openpanel/openpanel/grant.pub ] && break
+        sleep 1
+    done
+    if [ ! -s /etc/openpanel/openpanel/grant.pub ]; then
+        echo "Grants not turned on: openpanel-broker made no key, check: systemctl status openpanel-broker"
+        return 0
+    fi
+    # the compose file always asks for them, only a panel from 2.0.40 on has them
+    local v
+    v=$(sed -n 's/^VERSION="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /root/.env 2>/dev/null | head -1)
+    v=${v:-$PANEL_VERSION}
+    if ! grep -q 'OPENPANEL_GRANTS=1' /root/docker-compose.yml || [ "$(printf '%s\n' 2.0.40 "$v" | sort -V | head -1)" != 2.0.40 ]; then
+        echo "Grants not turned on: this OpenPanel version doesn't have them. After it's updated run: touch /etc/openpanel/openpanel/grant.enforce"
+        return 0
+    fi
+    touch /etc/openpanel/openpanel/grant.enforce && chmod 644 /etc/openpanel/openpanel/grant.enforce
+    echo "Grants on: users log in again once, OpenPanel then reaches an account's files and commands only while it's logged in"
+}
+
+# OpenPanel gets a database user of its own that can't read or write logins, the broker changes them; before it had root's password
+limit_panel_db() {
+    [ -e /etc/openpanel/openpanel/grant.enforce ] || return 0
+    local i out
+    for i in $(seq 1 30); do
+        out=$(timeout 60 /usr/local/opencli/opencli db-panel-user </dev/null 2>&1 | tail -1)
+        case "$out" in
+            changed) podman restart -t 5 openpanel </dev/null >/dev/null 2>&1; echo "OpenPanel has its own database login"; return 0 ;;
+            present) return 0 ;;
+        esac
+        sleep 2
+    done
+    echo "OpenPanel uses the default database login: $out - run this later: opencli db-panel-user && podman restart openpanel"
+}
 
 run_installation() {
     enable_trapping
