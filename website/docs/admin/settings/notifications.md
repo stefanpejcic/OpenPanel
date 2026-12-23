@@ -97,7 +97,7 @@ Receive notifications when services are down or unresponsive. Services are check
 ![Services section with a toggle per monitored service](/img/openadmin-screenshots/settings/notifications-services.png#gh-light-mode-only)
 ![Services section with a toggle per monitored service](/img/openadmin-screenshots/settings/notifications-services_dark.png#gh-dark-mode-only)
 
-- **OpenPanel:** Notification if OpenPanel UI fails.
+- **OpenPanel:** Notification if OpenPanel UI fails, or the services it logs users in and opens their files with (`openpanel-broker` and `openpanel-fsagent`). Sentinel starts them again first.
 - **OpenAdmin:** Notification if OpenAdmin UI fails.
 - **Caddy:** Notification if webserver is not responding.
 - **MySQL:** Notification if database is unreachable.

@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -303,27 +302,7 @@ func handleSaveDNSZone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		newContent += "\n"
 	}
 
-	tmpFile, tmpErr := os.CreateTemp("", "dns-zone-*")
-	if tmpErr != nil {
-		writeText(w, "Failed - zone validation error")
-		return
-	}
-	tmpPath := tmpFile.Name()
-	defer tenantfs.Remove(tmpPath)
-	_, writeErr := tmpFile.WriteString(newContent)
-	_ = tmpFile.Close()
-	if writeErr != nil {
-		writeText(w, "Failed - zone validation error")
-		return
-	}
-
-	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if err := exec.CommandContext(cctx, "podman", "cp", tmpPath, "openpanel_dns:/tmp/"+domain+".zone").Run(); err != nil {
-		writeText(w, "Failed - zone validation error")
-		return
-	}
-	if err := exec.CommandContext(cctx, "podman", "exec", "openpanel_dns", "named-checkzone", domain, "/tmp/"+domain+".zone").Run(); err != nil {
+	if _, code := CheckZone(ctx, domain, newContent); code != 0 {
 		writeText(w, "Failed - zone validation error")
 		return
 	}

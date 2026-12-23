@@ -7,14 +7,18 @@ import (
 	"errors"
 	"io"
 	"io/fs"
+	"math/rand/v2"
 	"os"
 	"os/exec"
 	"path"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 )
 
@@ -84,9 +88,27 @@ func hasDotDotUnderHome(p string) bool {
 }
 
 // open resolves p, root is nil when p is outside every volume
-func open(p string) (*os.Root, string, error) {
+func open(p string) (paths.Root, string, error) {
 	if hasDotDotUnderHome(p) {
 		return nil, "", &fs.PathError{Op: "open", Path: p, Err: ErrEscape}
+	}
+	if c, base := fsagent.ForSystemPath(p); c != nil {
+		root := fsagent.RootOn(c, base)
+		rel := strings.TrimPrefix(strings.TrimPrefix(path.Clean(p), base), "/")
+		if rel == "" {
+			rel = "."
+		}
+		return root, rel, nil
+	}
+	if base, hrel, ok := homeSplit(p); ok && fsagent.ForPath(p) != nil {
+		root, err := paths.OpenRoot(base)
+		if err != nil {
+			return nil, "", err
+		}
+		if hrel == "" {
+			hrel = "."
+		}
+		return root, hrel, nil
 	}
 	dir, rel, ok, err := volumeOf(p)
 	if err != nil || !ok {
@@ -108,14 +130,14 @@ func IsVolumePath(p string) bool {
 }
 
 // do sends an op through the volume's os.Root, the strict home resolver, or plain os for system paths like /etc/openpanel
-func do(p string, inRoot func(*os.Root, string) error, inHome func(base, rel string) error, plain func() error) error {
+func do(p string, inRoot func(paths.Root, string) error, inHome func(base, rel string) error, plain func() error) error {
 	root, rel, err := open(p)
 	if err != nil {
 		return err
 	}
 	if root != nil {
 		defer root.Close()
-		return inRoot(root, rel)
+		return agentErr(root, inRoot(root, rel))
 	}
 	if base, hrel, ok := homeSplit(p); ok {
 		return inHome(base, hrel)
@@ -123,8 +145,20 @@ func do(p string, inRoot func(*os.Root, string) error, inHome func(base, rel str
 	return plain()
 }
 
+// agentErr makes an agent's ELOOP the same ErrSymlink the home resolver gives
+func agentErr(root paths.Root, err error) error {
+	if _, ok := root.(*fsagent.Root); ok && errors.Is(err, syscall.ELOOP) {
+		var pe *fs.PathError
+		if errors.As(err, &pe) {
+			return &fs.PathError{Op: pe.Op, Path: pe.Path, Err: ErrSymlink}
+		}
+		return ErrSymlink
+	}
+	return err
+}
+
 // volumeReadFile is os.Root.ReadFile that won't block on or stream from a fifo the account planted, the home branch already refuses those
-func volumeReadFile(r *os.Root, rel string) ([]byte, error) {
+func volumeReadFile(r paths.Root, rel string) ([]byte, error) {
 	f, err := r.OpenFile(rel, os.O_RDONLY|syscall.O_NONBLOCK, 0)
 	if err != nil {
 		return nil, err
@@ -138,38 +172,38 @@ func volumeReadFile(r *os.Root, rel string) ([]byte, error) {
 
 func ReadFile(p string) ([]byte, error) {
 	var data []byte
-	err := do(p, func(r *os.Root, rel string) (err error) { data, err = volumeReadFile(r, rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { data, err = volumeReadFile(r, rel); return },
 		func(base, rel string) (err error) { data, err = homeReadFile(base, rel); return },
 		func() (err error) { data, err = os.ReadFile(p); return })
 	return data, err
 }
 
 func WriteFile(p string, data []byte, perm os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.WriteFile(rel, data, perm) },
+	return do(p, func(r paths.Root, rel string) error { return r.WriteFile(rel, data, perm) },
 		func(base, rel string) error { return homeWriteFile(base, rel, data, perm) },
 		func() error { return os.WriteFile(p, data, perm) })
 }
 
 func MkdirAll(p string, perm os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.MkdirAll(rel, perm) },
+	return do(p, func(r paths.Root, rel string) error { return r.MkdirAll(rel, perm) },
 		func(base, rel string) error { return homeMkdirAll(base, rel, perm) },
 		func() error { return os.MkdirAll(p, perm) })
 }
 
 func Mkdir(p string, perm os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Mkdir(rel, perm) },
+	return do(p, func(r paths.Root, rel string) error { return r.Mkdir(rel, perm) },
 		func(base, rel string) error { return homeMkdir(base, rel, perm) },
 		func() error { return os.Mkdir(p, perm) })
 }
 
 func Remove(p string) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Remove(rel) },
+	return do(p, func(r paths.Root, rel string) error { return r.Remove(rel) },
 		func(base, rel string) error { return homeRemove(base, rel) },
 		func() error { return os.Remove(p) })
 }
 
 func RemoveAll(p string) error {
-	return do(p, func(r *os.Root, rel string) error {
+	return do(p, func(r paths.Root, rel string) error {
 		if rel == "." {
 			return &fs.PathError{Op: "removeall", Path: p, Err: ErrEscape}
 		}
@@ -181,7 +215,7 @@ func RemoveAll(p string) error {
 
 func Stat(p string) (fs.FileInfo, error) {
 	var fi fs.FileInfo
-	err := do(p, func(r *os.Root, rel string) (err error) { fi, err = r.Stat(rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { fi, err = r.Stat(rel); return },
 		func(base, rel string) (err error) { fi, err = homeStat(base, rel); return },
 		func() (err error) { fi, err = os.Stat(p); return })
 	return fi, err
@@ -189,40 +223,40 @@ func Stat(p string) (fs.FileInfo, error) {
 
 func Lstat(p string) (fs.FileInfo, error) {
 	var fi fs.FileInfo
-	err := do(p, func(r *os.Root, rel string) (err error) { fi, err = r.Lstat(rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { fi, err = r.Lstat(rel); return },
 		func(base, rel string) (err error) { fi, err = homeLstat(base, rel); return },
 		func() (err error) { fi, err = os.Lstat(p); return })
 	return fi, err
 }
 
 func Chmod(p string, mode os.FileMode) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Chmod(rel, mode) },
+	return do(p, func(r paths.Root, rel string) error { return r.Chmod(rel, mode) },
 		func(base, rel string) error { return homeChmod(base, rel, mode) },
 		func() error { return os.Chmod(p, mode) })
 }
 
 // Chown never follows a final symlink on a home path; in a volume it may follow while staying inside
 func Chown(p string, uid, gid int) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Chown(rel, uid, gid) },
+	return do(p, func(r paths.Root, rel string) error { return r.Chown(rel, uid, gid) },
 		func(base, rel string) error { return homeChown(base, rel, uid, gid) },
 		func() error { return os.Chown(p, uid, gid) })
 }
 
 func Lchown(p string, uid, gid int) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Lchown(rel, uid, gid) },
+	return do(p, func(r paths.Root, rel string) error { return r.Lchown(rel, uid, gid) },
 		func(base, rel string) error { return homeChown(base, rel, uid, gid) },
 		func() error { return os.Lchown(p, uid, gid) })
 }
 
 func Symlink(target, p string) error {
-	return do(p, func(r *os.Root, rel string) error { return r.Symlink(target, rel) },
+	return do(p, func(r paths.Root, rel string) error { return r.Symlink(target, rel) },
 		func(base, rel string) error { return homeSymlink(target, base, rel) },
 		func() error { return os.Symlink(target, p) })
 }
 
 func Readlink(p string) (string, error) {
 	var s string
-	err := do(p, func(r *os.Root, rel string) (err error) { s, err = r.Readlink(rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { s, err = r.Readlink(rel); return },
 		func(base, rel string) (err error) { s, err = homeReadlink(base, rel); return },
 		func() (err error) { s, err = os.Readlink(p); return })
 	return s, err
@@ -230,7 +264,7 @@ func Readlink(p string) (string, error) {
 
 func ReadDir(p string) ([]fs.DirEntry, error) {
 	var entries []fs.DirEntry
-	err := do(p, func(r *os.Root, rel string) (err error) { entries, err = fs.ReadDir(r.FS(), rel); return },
+	err := do(p, func(r paths.Root, rel string) (err error) { entries, err = fs.ReadDir(r.FS(), rel); return },
 		func(base, rel string) (err error) { entries, err = homeReadDir(base, rel); return },
 		func() (err error) { entries, err = os.ReadDir(p); return })
 	return entries, err
@@ -244,7 +278,8 @@ func OpenFile(p string, flag int, perm os.FileMode) (*os.File, error) {
 	}
 	if root != nil {
 		defer root.Close()
-		return root.OpenFile(rel, flag, perm)
+		f, err := root.OpenFile(rel, flag, perm)
+		return f, agentErr(root, err)
 	}
 	if base, hrel, ok := homeSplit(p); ok {
 		return openHomeFile(base, hrel, flag, perm)
@@ -254,6 +289,22 @@ func OpenFile(p string, flag int, perm os.FileMode) (*os.File, error) {
 
 func Open(p string) (*os.File, error) { return OpenFile(p, os.O_RDONLY, 0) }
 
+// CreateTemp is os.CreateTemp for any dir tenantfs handles, the last * in pattern gets the random part
+func CreateTemp(dir, pattern string) (*os.File, error) {
+	prefix, suffix := pattern, ""
+	if i := strings.LastIndex(pattern, "*"); i >= 0 {
+		prefix, suffix = pattern[:i], pattern[i+1:]
+	}
+	for range 100 {
+		name := filepath.Join(dir, prefix+strconv.FormatUint(uint64(rand.Uint32()), 10)+suffix)
+		f, err := OpenFile(name, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o600)
+		if !errors.Is(err, fs.ErrExist) {
+			return f, err
+		}
+	}
+	return nil, &fs.PathError{Op: "createtemp", Path: filepath.Join(dir, pattern), Err: fs.ErrExist}
+}
+
 func Create(p string) (*os.File, error) {
 	return OpenFile(p, os.O_RDWR|os.O_CREATE|os.O_TRUNC, 0o666)
 }
@@ -262,6 +313,15 @@ func Create(p string) (*os.File, error) {
 func Rename(oldPath, newPath string) error {
 	if hasDotDotUnderHome(oldPath) || hasDotDotUnderHome(newPath) {
 		return &os.LinkError{Op: "rename", Old: oldPath, New: newPath, Err: ErrEscape}
+	}
+	if c := fsagent.ForAny(oldPath); c != nil || fsagent.ForAny(newPath) != nil {
+		// renameat needs write access to both dirs, only the account's agent has it
+		_, ob := fsagent.ForSystemPath(oldPath)
+		_, nb := fsagent.ForSystemPath(newPath)
+		if c == nil || c != fsagent.ForAny(newPath) || ob != nb {
+			return moveFile(oldPath, newPath)
+		}
+		return c.Rename(path.Clean(oldPath), path.Clean(newPath))
 	}
 	if !isVolumeOrHome(oldPath) && !isVolumeOrHome(newPath) {
 		return os.Rename(oldPath, newPath)
@@ -280,6 +340,27 @@ func Rename(oldPath, newPath string) error {
 		return &os.LinkError{Op: "rename", Old: oldPath, New: newPath, Err: err}
 	}
 	return nil
+}
+
+// moveFile is rename across agents or out of one, only for regular files, like mv does across filesystems
+func moveFile(oldPath, newPath string) error {
+	fi, err := Lstat(oldPath)
+	if err != nil {
+		return err
+	}
+	if !fi.Mode().IsRegular() {
+		return &os.LinkError{Op: "rename", Old: oldPath, New: newPath, Err: syscall.EXDEV}
+	}
+	tmp := newPath + ".mv-" + strconv.FormatUint(uint64(rand.Uint32()), 10)
+	if err := CopyFile(oldPath, tmp, fi.Mode().Perm()); err != nil {
+		_ = Remove(tmp)
+		return err
+	}
+	if err := Rename(tmp, newPath); err != nil {
+		_ = Remove(tmp)
+		return err
+	}
+	return Remove(oldPath)
 }
 
 // isVolumeOrHome reports whether p is inside a volume or directly under an account home
@@ -345,6 +426,17 @@ func WalkDir(p string, fn fs.WalkDirFunc) error {
 	})
 }
 
+// agentFor is the account agent for a tree op in a home, the system agent never does tree ops
+func agentFor(p string) *fsagent.Client {
+	if hasDotDotUnderHome(p) {
+		return nil
+	}
+	if c, _ := fsagent.ForSystemPath(p); c != nil {
+		return nil
+	}
+	return fsagent.ForPath(p)
+}
+
 // census counts the hard links under p, so the recursive ops below can skip a file also linked from outside it
 func census(p string) paths.LinkCensus {
 	links := paths.LinkCensus{}
@@ -361,6 +453,9 @@ func census(p string) paths.LinkCensus {
 
 // ChownR is chown -R uid:gid p without following symlinks
 func ChownR(p string, uid, gid int) error {
+	if c := agentFor(p); c != nil {
+		return c.ChownR(path.Clean(p), uid, gid)
+	}
 	links := census(p)
 	return WalkDir(p, func(q string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -376,6 +471,9 @@ func ChownR(p string, uid, gid int) error {
 
 // ChmodR is chmod -R mode p, symlinks are skipped
 func ChmodR(p string, mode os.FileMode) error {
+	if c := agentFor(p); c != nil {
+		return c.ChmodR(path.Clean(p), mode)
+	}
 	links := census(p)
 	return WalkDir(p, func(q string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -472,7 +570,7 @@ func ExtractTar(ctx context.Context, archivePath, dest string, strip int) error 
 		return err
 	}
 	defer f.Close()
-	return withDest(dest, func(root *os.Root, rel string) error {
+	return withDest(dest, func(root paths.Root, rel string) error {
 		return paths.ExtractTarReader(ctx, root, rel, f, archivePath, strip)
 	})
 }
@@ -492,7 +590,10 @@ func ExtractZip(ctx context.Context, archivePath, dest string, strip int) error 
 	if err != nil {
 		return err
 	}
-	return withDest(dest, func(root *os.Root, rel string) error {
+	return withDest(dest, func(root paths.Root, rel string) error {
+		if done, err := paths.AgentExtract(ctx, root, rel, f, "zip", strip); done {
+			return err
+		}
 		return paths.ExtractZip(ctx, root, rel, zr, strip)
 	})
 }
@@ -508,13 +609,13 @@ func WriteTarGz(ctx context.Context, dir, out string) (err error) {
 			err = cerr
 		}
 	}()
-	return withDest(dir, func(root *os.Root, rel string) error {
+	return withDest(dir, func(root paths.Root, rel string) error {
 		return paths.WriteArchive(ctx, root, "tar.gz", rel, []string{"."}, w)
 	})
 }
 
 // withDest gives fn a root to work under for dest, outside volumes that's a root on dest itself
-func withDest(dest string, fn func(*os.Root, string) error) error {
+func withDest(dest string, fn func(paths.Root, string) error) error {
 	root, rel, err := open(dest)
 	if err != nil {
 		return err
@@ -523,7 +624,7 @@ func withDest(dest string, fn func(*os.Root, string) error) error {
 		if err := os.MkdirAll(dest, 0o755); err != nil {
 			return err
 		}
-		if root, err = os.OpenRoot(dest); err != nil {
+		if root, err = paths.OpenRoot(dest); err != nil {
 			return err
 		}
 		rel = "."
@@ -567,7 +668,7 @@ func ExtractZipSubdir(ctx context.Context, archivePath, prefix, dest string) err
 	if len(sub.File) == 0 {
 		return &fs.PathError{Op: "unzip", Path: archivePath, Err: fs.ErrNotExist}
 	}
-	return withDest(dest, func(root *os.Root, rel string) error {
+	return withDest(dest, func(root paths.Root, rel string) error {
 		return paths.ExtractZip(ctx, root, rel, sub, strings.Count(prefix, "/")+1)
 	})
 }
@@ -635,13 +736,87 @@ func LowPrio(idle bool, name string, args ...string) (string, []string) {
 	return p[0], append(append(p[1:], name), args...)
 }
 
+// ExitStderr reports whether err is a command that ran and exited non-zero, with its stderr: a local command gives an
+// *exec.ExitError, one the file agent ran an *fsagent.ExitError, callers that keep partial output (find, du) need both
+func ExitStderr(err error) ([]byte, bool) {
+	var ee *exec.ExitError
+	if errors.As(err, &ee) {
+		return ee.Stderr, true
+	}
+	var fe *fsagent.ExitError
+	if errors.As(err, &fe) {
+		return fe.Stderr, true
+	}
+	return nil, false
+}
+
+// HostOwners maps each entry of dir rel under root to its host uid and gid, as ls prints them ("root" for 0). ls run through a
+// file agent prints the ids of the agent's user namespace, where the account's own uid reads as root, so listings put these in
+// their Owner and Group columns instead
+func HostOwners(root paths.Root, rel string) map[string][2]string {
+	rel = strings.TrimPrefix(path.Clean("/"+filepath.ToSlash(rel)), "/")
+	if rel == "" {
+		rel = "."
+	}
+	ents, err := fs.ReadDir(root.FS(), rel)
+	if err != nil {
+		return nil
+	}
+	name := func(id uint32) string {
+		if id == 0 {
+			return "root"
+		}
+		return strconv.FormatUint(uint64(id), 10)
+	}
+	m := make(map[string][2]string, len(ents))
+	for _, e := range ents {
+		fi, err := e.Info()
+		if err != nil {
+			continue
+		}
+		if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+			m[e.Name()] = [2]string{name(st.Uid), name(st.Gid)}
+		}
+	}
+	return m
+}
+
+// RunOnDir runs name args... /proc/self/fd/3/ with rel of root opened as fd 3, or in that dir as the account when root is its agent
+func RunOnDir(ctx context.Context, root paths.Root, rel, name string, args ...string) ([]byte, error) {
+	if ar, ok := root.(*fsagent.Root); ok {
+		full, err := ar.Path(rel)
+		if err != nil {
+			return nil, &fs.PathError{Op: "chdir", Path: rel, Err: err}
+		}
+		if info, err := ar.Stat(rel); err != nil || !info.IsDir() {
+			return nil, os.ErrNotExist
+		}
+		return ar.Client().Output(ctx, full, append(append([]string{name}, args...), ".")...)
+	}
+	dir, err := root.Open(rel)
+	if err != nil {
+		return nil, err
+	}
+	defer dir.Close()
+	if info, err := dir.Stat(); err != nil || !info.IsDir() {
+		return nil, os.ErrNotExist
+	}
+	cmd := exec.CommandContext(ctx, name, append(args, "/proc/self/fd/3/")...)
+	cmd.ExtraFiles = []*os.File{dir}
+	return cmd.Output()
+}
+
 // OutputIn runs name args... with its working dir set to dir, which is opened through a root on base first so a symlink on the way can't move it outside base
 func OutputIn(ctx context.Context, base, dir, name string, args ...string) ([]byte, error) {
 	rel, err := filepath.Rel(filepath.Clean(base), filepath.Clean(dir))
 	if err != nil || rel == ".." || strings.HasPrefix(rel, "../") {
 		return nil, &fs.PathError{Op: "chdir", Path: dir, Err: ErrEscape}
 	}
-	root, err := os.OpenRoot(base)
+	if c := fsagent.ForPath(filepath.Clean(dir)); c != nil && !hasDotDotUnderHome(dir) {
+		// the agent runs it as the account, so a symlink in dir only gets the account what it already has
+		return c.Output(ctx, filepath.Clean(dir), append([]string{name}, args...)...)
+	}
+	root, err := paths.OpenRoot(base)
 	if err != nil {
 		return nil, err
 	}
@@ -658,4 +833,39 @@ func OutputIn(ctx context.Context, base, dir, name string, args ...string) ([]by
 	cmd := exec.CommandContext(ctx, "sh", append([]string{"-c", `cd /proc/self/fd/3 && exec "$@"`, "sh", name}, args...)...)
 	cmd.ExtraFiles = []*os.File{d}
 	return cmd.Output()
+}
+
+// Glob is filepath.Glob for a pattern whose last element alone has wildcards, the dir is listed through its agent
+func Glob(pattern string) ([]string, error) {
+	dir, base := filepath.Split(pattern)
+	if strings.ContainsAny(dir, "*?[\\") {
+		return filepath.Glob(pattern)
+	}
+	if _, err := filepath.Match(base, ""); err != nil {
+		return nil, err
+	}
+	entries, err := ReadDir(filepath.Clean(dir))
+	if err != nil {
+		// like filepath.Glob, a dir that can't be read matches nothing
+		return nil, nil
+	}
+	var out []string
+	for _, e := range entries {
+		if ok, _ := filepath.Match(base, e.Name()); ok {
+			out = append(out, filepath.Join(dir, e.Name()))
+		}
+	}
+	return out, nil
+}
+
+// ReadFileSettled is ReadFile for a file that is never empty but is rewritten in place (an account's .env): a read
+// between the writer's truncate and its write saw an empty file and a value like MYSQL_PORT went missing, so an empty
+// read is retried for up to 200ms
+func ReadFileSettled(p string) ([]byte, error) {
+	data, err := ReadFile(p)
+	for i := 0; i < 10 && err == nil && len(data) == 0; i++ {
+		time.Sleep(20 * time.Millisecond)
+		data, err = ReadFile(p)
+	}
+	return data, err
 }

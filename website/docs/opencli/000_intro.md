@@ -770,3 +770,11 @@ on
 on
 ```
 </details>
+
+## Colors
+
+In a terminal, commands use colors: green for what works, orange for what needs attention soon and red for problems, for example suspended users and used up limits in `opencli user-list`. Scripts, pipes and cron always get plain text. To turn colors off in a terminal too:
+
+```bash
+NO_COLOR=1 opencli user-list
+```

@@ -2,6 +2,7 @@ package drupal
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"net/http"
 	"strings"
 
@@ -21,6 +22,10 @@ func drushRequestParams(ctx context.Context, a *appctx.App, r *http.Request, use
 	domain = r.URL.Query().Get("domain")
 	docroot = r.URL.Query().Get("docroot")
 	if domain == "" || docroot == "" {
+		return "", "", "", false
+	}
+	// same as cmsapp.RequestParams: docroot goes into container commands
+	if !appkit.SafeDocroot(docroot) {
 		return "", "", "", false
 	}
 

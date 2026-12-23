@@ -6,14 +6,15 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
 	"strings"
 	"syscall"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -26,6 +27,11 @@ type FolderInfo struct {
 
 // hasSubfolder reads dir in batches and stops at the first folder, reading and sorting every entry was slow on big upload dirs
 func hasSubfolder(root *paths.UserRoot, dir string) bool {
+	// the file agent never hands out an open dir
+	if ar, ok := root.Root.(*fsagent.Root); ok {
+		has, _ := ar.HasDir(dir)
+		return has
+	}
 	f, err := root.Open(dir)
 	if err != nil {
 		return false
@@ -146,6 +152,13 @@ func handleFiles(a *appctx.App, w http.ResponseWriter, r *http.Request, pathPara
 		}
 	} else {
 		filesInfo = parseLsOutput(string(out))
+		if ids := tenantfs.HostOwners(root.Root, directory); ids != nil {
+			for i := range filesInfo {
+				if id, ok := ids[filesInfo[i].Name]; ok {
+					filesInfo[i].Owner, filesInfo[i].Group = id[0], id[1]
+				}
+			}
+		}
 		if data, ok := readReadme(root, path.Join(directory, "README.md")); ok {
 			readmeContent = string(data)
 			hasReadme = true
@@ -227,17 +240,7 @@ func readReadme(root *paths.UserRoot, rel string) ([]byte, bool) {
 	return data, err == nil
 }
 
-// runOnDir runs name args... /proc/self/fd/3/ with rel already opened as fd 3, so the command sees that exact dir even if its path gets swapped
+// runOnDir runs name args... on rel of the user's files, see tenantfs.RunOnDir
 func runOnDir(ctx context.Context, root *paths.UserRoot, rel, name string, args ...string) ([]byte, error) {
-	dir, err := root.Open(rel)
-	if err != nil {
-		return nil, err
-	}
-	defer dir.Close()
-	if info, err := dir.Stat(); err != nil || !info.IsDir() {
-		return nil, os.ErrNotExist
-	}
-	cmd := exec.CommandContext(ctx, name, append(args, "/proc/self/fd/3/")...)
-	cmd.ExtraFiles = []*os.File{dir}
-	return cmd.Output()
+	return tenantfs.RunOnDir(ctx, root.Root, rel, name, args...)
 }

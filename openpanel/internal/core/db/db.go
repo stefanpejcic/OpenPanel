@@ -48,6 +48,15 @@ func clientOptions(path string) (map[string]string, error) {
 	return opts, scanner.Err()
 }
 
+// LimitedUser is who the panel logs in as once opencli db-panel-user ran, it can't read or write password hashes and 2FA keys
+const LimitedUser = "openpanel_ui"
+
+// Limited reports whether optionFile logs in as LimitedUser
+func Limited(optionFile string) bool {
+	opts, err := clientOptions(optionFile)
+	return err == nil && opts["user"] == LimitedUser
+}
+
 // Open builds a *sql.DB pool from optionFile's [client] section, matching connect_to_database()'s pool_size=10 / database=panel setup
 func Open(optionFile string) (*sql.DB, error) {
 	opts, err := clientOptions(optionFile)

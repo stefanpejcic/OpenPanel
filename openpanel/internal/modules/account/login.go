@@ -4,9 +4,9 @@ package account
 import (
 	"context"
 	"crypto/hmac"
-	"database/sql"
 	"encoding/json"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"html/template"
 	"log"
 	"net/http"
@@ -19,7 +19,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
-	"github.com/pquerna/otp/totp"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -230,7 +229,7 @@ func handleLoginPassword(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	}
 
 	if result.TwofaEnabled {
-		setTwofaPending(sess, result.UserID)
+		setTwofaPending(sess, result.UserID, result.Grant)
 		_ = a.Sessions.Save(r, w, sess)
 		data.TwofaEnabled = true
 		data.UserID = result.UserID
@@ -238,6 +237,7 @@ func handleLoginPassword(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 		return
 	}
 
+	r = r.WithContext(grants.With(r.Context(), result.Grant))
 	completeLogin(a, w, r, sess, result.UserID, result.Username, "logged in with a password", "password")
 }
 
@@ -255,22 +255,26 @@ func handleLoginTwofa(a *appctx.App, w http.ResponseWriter, r *http.Request, ses
 	data.TwofaEnabled = true
 	data.UserID = userID
 
-	var (
-		username string
-		otp      sql.NullString // otp_secret is NULL until 2FA is set up
-	)
-	row := a.DB.QueryRowContext(r.Context(), "SELECT username, otp_secret FROM users WHERE id = ?", userID)
-	if err := row.Scan(&username, &otp); err != nil {
+	var username string
+	row := a.DB.QueryRowContext(r.Context(), "SELECT username FROM users WHERE id = ?", userID)
+	if err := row.Scan(&username); err != nil {
 		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
 		renderLogin(w, http.StatusOK, data)
 		return
 	}
 
-	if !totp.Validate(code, otp.String) || !claimTOTPCode(r.Context(), a, userID, code) {
+	if !twofaCodeOK(r.Context(), a, userID, code) || !claimTOTPCode(r.Context(), a, userID, code) {
 		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
 		renderLogin(w, http.StatusOK, data)
 		return
 	}
+	g, ok := twofaGrant(r.Context(), sess, code)
+	if !ok {
+		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
+		renderLogin(w, http.StatusOK, data)
+		return
+	}
+	r = r.WithContext(grants.With(r.Context(), g))
 
 	clearTwofaPending(sess)
 	forgetTwofaGuesses(userID)
@@ -335,6 +339,8 @@ func finishLoginSession(a *appctx.App, w http.ResponseWriter, r *http.Request, s
 
 // logUserLogin creates the Redis-backed session record RequireLogin validates on every later request, the .lastlogin history is written in the background
 func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID int, username, ip string) error {
+	// the new login's grant first: the agents act for the account only with it, the folder below is written through one
+	grants.Use(r.Context(), grants.From(r.Context()))
 	userFolder := filepath.Join("/etc/openpanel/openpanel/core/users", username)
 	if err := tenantfs.MkdirAll(userFolder, 0o755); err != nil {
 		return err
@@ -350,6 +356,9 @@ func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID
 		"ip_address": ip,
 		"created_at": time.Now().UTC().Format(isoLayout),
 		"username":   username,
+	}
+	if g := grants.From(r.Context()); g != "" {
+		data["grant"] = g
 	}
 
 	ctx := r.Context()
@@ -430,18 +439,33 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	tokenPath := fmt.Sprintf("/etc/openpanel/openpanel/core/users/%s/logintoken.txt", usernameToLogin)
-	tokenBytes, err := tenantfs.ReadFile(tokenPath)
-	if err != nil {
+	// the broker compares OpenAdmin's token and signs the login, the panel can't read the token once grants are on
+	rep, brokerErr := grants.Call(r.Context(), grants.Request{Op: "token", User: usernameToLogin, Secret: adminToken})
+	switch {
+	case brokerErr == nil:
+		if adminToken == "" || rep.Err != "" || rep.Grant == "" {
+			data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
+		r = r.WithContext(grants.With(r.Context(), rep.Grant))
+	case grants.Enforced():
 		data.ErrorMessage = t.Get("Error reading token from user files.")
 		renderLogin(w, http.StatusOK, data)
 		return
-	}
-	loginToken := strings.TrimSpace(string(tokenBytes))
-
-	if adminToken == "" || !hmac.Equal([]byte(adminToken), []byte(loginToken)) {
-		data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
-		renderLogin(w, http.StatusOK, data)
-		return
+	default:
+		tokenBytes, err := tenantfs.ReadFile(tokenPath)
+		if err != nil {
+			data.ErrorMessage = t.Get("Error reading token from user files.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
+		loginToken := strings.TrimSpace(string(tokenBytes))
+		if adminToken == "" || !hmac.Equal([]byte(adminToken), []byte(loginToken)) {
+			data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
 	}
 
 	var userID int
@@ -499,7 +523,7 @@ func handleLogout(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	// kill the server side record too, otherwise a copied cookie keeps working until the TTL runs out
 	if userID, ok := auth.UserID(r); ok && userID != 0 {
 		if token := auth.SessionToken(r); token != "" {
-			_ = a.Cache.Raw().Del(r.Context(), fmt.Sprintf("session:%d:%s", userID, token)).Err()
+			_, _ = auth.EndSession(r.Context(), a, fmt.Sprintf("session:%d:%s", userID, token), true)
 		}
 	}
 

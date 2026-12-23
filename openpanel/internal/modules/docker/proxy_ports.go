@@ -103,7 +103,7 @@ func RewriteComposePortBlock(content, webserver, old, replacement string) string
 
 // ProxyHTTPPortOn reports whether PROXY_HTTP_PORT is switched on in the user's .env, which is the case for as long as varnish is enabled
 func ProxyHTTPPortOn(userContext string) bool {
-	content, err := tenantfs.ReadFile("/home/" + userContext + "/.env")
+	content, err := tenantfs.ReadFileSettled("/home/" + userContext + "/.env")
 	return err == nil && ProxyHTTPPortLineOn(string(content))
 }
 

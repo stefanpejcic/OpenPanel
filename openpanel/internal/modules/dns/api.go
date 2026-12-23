@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -195,29 +194,8 @@ func apiDNSRawPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		newContent += "\n"
 	}
 
-	tmpFile, tmpErr := os.CreateTemp("", "dns-zone-*.zone")
-	if tmpErr != nil {
-		writeAPIDNSJSON(w, http.StatusInternalServerError, map[string]string{"error": tmpErr.Error()})
-		return
-	}
-	tmpPath := tmpFile.Name()
-	defer tenantfs.Remove(tmpPath)
-	if _, writeErr := tmpFile.WriteString(newContent); writeErr != nil {
-		_ = tmpFile.Close()
-		writeAPIDNSJSON(w, http.StatusInternalServerError, map[string]string{"error": writeErr.Error()})
-		return
-	}
-	_ = tmpFile.Close()
-
-	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if cpErr := exec.CommandContext(cctx, "podman", "cp", tmpPath, "openpanel_dns:/tmp/"+domain+".zone").Run(); cpErr != nil {
-		writeAPIDNSJSON(w, http.StatusInternalServerError, map[string]string{"error": cpErr.Error()})
-		return
-	}
-	checkOut, checkErr := exec.CommandContext(cctx, "podman", "exec", "openpanel_dns", "named-checkzone", domain, "/tmp/"+domain+".zone").CombinedOutput()
-	if checkErr != nil {
-		writeAPIDNSJSON(w, http.StatusBadRequest, map[string]string{"error": "Zone validation failed", "details": strings.TrimSpace(string(checkOut))})
+	if checkOut, code := CheckZone(ctx, domain, newContent); code != 0 {
+		writeAPIDNSJSON(w, http.StatusBadRequest, map[string]string{"error": "Zone validation failed", "details": strings.TrimSpace(checkOut)})
 		return
 	}
 

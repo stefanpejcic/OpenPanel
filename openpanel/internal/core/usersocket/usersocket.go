@@ -5,11 +5,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"strconv"
 	"strings"
 
 	"golang.org/x/sys/unix"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 )
 
 // HomeRoot is swapped in tests
@@ -58,6 +61,10 @@ func openUnder(root, rel string) (int, error) {
 
 // Exists reports whether a real socket sits at /home/<ctx>/<rel>
 func Exists(userContext, rel string) bool {
+	if c := fsagent.For(userContext); c != nil && HomeRoot == "/home/" {
+		fi, err := c.Lstat(HomeRoot + userContext + "/" + rel)
+		return err == nil && fi.Mode()&fs.ModeSocket != 0
+	}
 	fd, err := open(userContext, rel)
 	if err != nil {
 		return false
@@ -68,6 +75,13 @@ func Exists(userContext, rel string) bool {
 
 // Dial connects to /home/<ctx>/<rel> through the checked fd, so a swap after the check can't redirect it
 func Dial(ctx context.Context, userContext, rel string) (net.Conn, error) {
+	// the panel can't walk the account's dirs without caps, its agent dials as the account
+	if c := fsagent.For(userContext); c != nil && HomeRoot == "/home/" {
+		if strings.Contains("/"+rel+"/", "/../") {
+			return nil, ErrNotSocket
+		}
+		return c.Dial(ctx, HomeRoot+userContext+"/"+rel)
+	}
 	fd, err := open(userContext, rel)
 	if err != nil {
 		return nil, err

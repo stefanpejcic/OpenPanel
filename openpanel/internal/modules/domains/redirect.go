@@ -45,7 +45,7 @@ func redirectReturn(r *http.Request) string {
 }
 
 func reloadCaddyWebserver(r *http.Request) {
-	_ = exec.CommandContext(r.Context(), "podman", "exec", "caddy", "caddy", "reload", "--config", "/etc/caddy/Caddyfile").Run()
+	_ = exec.CommandContext(r.Context(), "opencli", "panel-svc", "caddy-reload").Run()
 }
 
 // redirectBack is where a redirect form goes after posting: the Redirects page when it came from there, the domains list otherwise

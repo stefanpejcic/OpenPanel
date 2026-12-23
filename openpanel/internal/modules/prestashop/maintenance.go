@@ -3,13 +3,13 @@ package prestashop
 import (
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -32,25 +32,30 @@ func handlePrestashopMaintenance(a *appctx.App, w http.ResponseWriter, r *http.R
 		return
 	}
 
-	catArgv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "cat", docroot+"/app/config/parameters.php")
-	content, catErr := podmanmanager.Command(ctx, userContext, catArgv).CombinedOutput()
-	if catErr != nil {
+	content, found, readErr := cmsapp.ReadConfig(ctx, userContext, phpContainer, docroot+"/app/config/parameters.php", func(c string) bool {
+		return removeDBNameRE.MatchString(c) && maintenancePrefixRE.MatchString(c)
+	})
+	if readErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to read app/config/parameters.php")})
 		return
 	}
-	nameMatch := removeDBNameRE.FindStringSubmatch(string(content))
-	prefixMatch := maintenancePrefixRE.FindStringSubmatch(string(content))
-	if nameMatch == nil || prefixMatch == nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Database name or prefix not found in app/config/parameters.php")})
+	if !found {
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Database name or prefix not found in app/config/parameters.php"), "details": strconv.Itoa(len(content)) + " bytes read"})
 		return
 	}
+	nameMatch, prefixMatch := removeDBNameRE.FindStringSubmatch(content), maintenancePrefixRE.FindStringSubmatch(content)
 	dbName, prefix := nameMatch[1], prefixMatch[1]
 
 	if r.Method == http.MethodGet {
 		rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 			"SELECT value FROM `"+prefix+"configuration` WHERE name = 'PS_SHOP_ENABLE' LIMIT 1", dbName)
+		if queryErr != nil {
+			// a failed read is not "disabled"
+			web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": web.Tr(a, r, "Could not read the maintenance status, try again in a moment."), "details": queryErr.Error()})
+			return
+		}
 		status := "disabled"
-		if queryErr == nil && len(rows) > 0 && mysqlmanager.ToString(rows[0][0]) == "0" {
+		if len(rows) > 0 && mysqlmanager.ToString(rows[0][0]) == "0" {
 			status = "enabled"
 		}
 		web.WriteJSON(w, http.StatusOK, map[string]string{"status": status})

@@ -23,7 +23,7 @@ import (
 
 // triggerSSLGeneration reloads Caddy and visits the domain over HTTPS to trigger on-demand certificate issuance
 func triggerSSLGeneration(ctx context.Context, domainName string) (bool, string) {
-	if err := exec.CommandContext(ctx, "podman", "exec", "caddy", "caddy", "reload", "--config", "/etc/caddy/Caddyfile").Run(); err != nil {
+	if err := exec.CommandContext(ctx, "opencli", "panel-svc", "caddy-reload").Run(); err != nil {
 		return false, "Failed to reload Caddy: " + err.Error()
 	}
 

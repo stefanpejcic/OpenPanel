@@ -208,7 +208,7 @@ func handleSystemHostingPlan(a *appctx.App, w http.ResponseWriter, r *http.Reque
 
 // getEnvPort reads /home/<context>/.env and, for host:port style values, returns just the port segment
 func getEnvPort(context, key string) string {
-	content, err := tenantfs.ReadFile("/home/" + context + "/.env")
+	content, err := tenantfs.ReadFileSettled("/home/" + context + "/.env")
 	if err != nil {
 		return ""
 	}

@@ -1,14 +1,10 @@
 package dns
 
 import (
-	"bytes"
 	"context"
-	"errors"
 	"fmt"
-	"os/exec"
 	"regexp"
 	"strings"
-	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/config"
 )
@@ -193,21 +189,11 @@ func checkRecordEdit(allowed map[string]bool, domain, oldBlock, newBlock string)
 	return nil
 }
 
-// named-checkzone reads a temp copy so the live zone is only touched once it passes
-const checkZoneScript = `f=$(mktemp); cat > "$f"; named-checkzone "$1" "$f"; rc=$?; rm -f "$f"; exit $rc`
-
 // checkZoneContent returns BIND's complaint, "" when it's fine or when the check itself can't run
 var checkZoneContent = func(domain, content string) string {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "podman", "exec", "-i", "openpanel_dns", "sh", "-c", checkZoneScript, "sh", domain)
-	cmd.Stdin = strings.NewReader(content)
-	var out bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &out
-	var exitErr *exec.ExitError
 	// named-checkzone exits 1 on a bad zone, anything else means podman or the container had a problem
-	if err := cmd.Run(); errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
-		return out.String()
+	if out, code := CheckZone(context.Background(), domain, content); code == 1 {
+		return out
 	}
 	return ""
 }

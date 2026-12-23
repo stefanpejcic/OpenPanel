@@ -106,7 +106,10 @@ func ensureAccountRoot(userContext string) error {
 		return errNoContext
 	}
 	if err := os.Mkdir(accountRoot(userContext), 0o700); err != nil && !errors.Is(err, os.ErrExist) {
-		return err
+		// the home is the account's, without caps only root can make the dir in it
+		if !errors.Is(err, os.ErrPermission) || rootOverride != "" || gitDirByRoot(userContext) != nil {
+			return err
+		}
 	}
 	root, err := openAccountStore(userContext)
 	if err != nil {
@@ -115,6 +118,16 @@ func ensureAccountRoot(userContext string) error {
 	defer root.Close()
 	// rootless containers map to the account's uid, so keep this out of their reach
 	return root.Chmod(".", 0o700)
+}
+
+// gitDirByRoot has opencli make the account's git dir the panel user's, see panel-svc git-dir
+func gitDirByRoot(userContext string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	if out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "git-dir", userContext).CombinedOutput(); err != nil {
+		return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
 
 // checkAccountRoot refuses a git dir the account could have planted, since the parent home is theirs and git runs as root in here
@@ -140,6 +153,11 @@ func pinGitRoot(userContext string) (dir string, done func(), err error) {
 	return fmt.Sprintf("/proc/%d/fd/%d", os.Getpid(), f.Fd()), func() { f.Close() }, nil
 }
 
+// safeDirArgs lets git work on the repos in the account's git dir, owned by root while the panel runs as openpanel, and on nothing else
+func safeDirArgs(userContext string) []string {
+	return []string{"-c", "safe.directory=" + accountRoot(userContext) + "/*"}
+}
+
 // gitSafeEnv keeps root git from reading any global or XDG config, hooks path or attributes out of the account's home
 var gitSafeEnv = []string{
 	"GIT_CONFIG_NOSYSTEM=1",
@@ -163,7 +181,7 @@ func loadRepos(userContext string) ([]Repo, error) {
 	return readRepos(root)
 }
 
-func readRepos(root *os.Root) ([]Repo, error) {
+func readRepos(root paths.Root) ([]Repo, error) {
 	data, err := root.ReadFile(storeFile)
 	if errors.Is(err, os.ErrNotExist) {
 		return []Repo{}, nil
@@ -397,7 +415,7 @@ func runGit(ctx context.Context, userContext string, env []string, args ...strin
 	for i := range args {
 		args[i] = strings.ReplaceAll(args[i], rootRef, dir)
 	}
-	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd := exec.CommandContext(ctx, "git", append(safeDirArgs(userContext), args...)...)
 	cmd.Env = append(os.Environ(),
 		"GIT_TERMINAL_PROMPT=0",
 		"GIT_ALLOW_PROTOCOL=http:https:ssh",

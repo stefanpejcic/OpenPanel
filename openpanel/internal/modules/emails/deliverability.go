@@ -26,8 +26,6 @@ const (
 
 var quotedChunkRE = regexp.MustCompile(`"([^"]*)"`)
 
-// dkimKeysContainerPath is where the mail server container mounts the same keys
-const dkimKeysContainerPath = "/tmp/docker-mailserver/opendkim/keys"
 
 // errNoDKIMKey means the mail server answered and the domain has no key, as opposed to the mail server not being reachable
 var errNoDKIMKey = errors.New("no dkim key for the domain")
@@ -36,7 +34,7 @@ var errNoDKIMKey = errors.New("no dkim key for the domain")
 var readMailserverDKIMFile = func(ctx context.Context, domain string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "cat", dkimKeysContainerPath+"/"+domain+"/mail.txt").Output()
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "mail-dkim", domain).Output()
 	// cat exits 1 for a missing file, podman's own failures are 125-127
 	var ee *exec.ExitError
 	if errors.As(err, &ee) && ee.ExitCode() == 1 {

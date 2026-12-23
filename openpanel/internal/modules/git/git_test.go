@@ -131,7 +131,7 @@ func withFakeAccount(t *testing.T) (userContext, htmlVolume string) {
 	}
 	restoreHome := paths.SetHomeVolumeForTest(htmlVolume)
 	oldChown, oldActions := chownTree, runActions
-	chownTree = func(string, *os.Root, string) error { return nil }
+	chownTree = func(string, paths.Root, string) error { return nil }
 	t.Cleanup(func() { rootOverride = ""; chownTree, runActions = oldChown, oldActions; restoreHome() })
 	return userContext, filepath.Join(htmlVolume, userContext)
 }

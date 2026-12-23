@@ -8,6 +8,8 @@ import (
 	"path"
 	"strings"
 	"syscall"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 )
 
 // errNotRegular is returned for fifos, devices and sockets, which a read would hang on or never finish
@@ -34,7 +36,7 @@ func openRegular(root interface {
 }
 
 // copyFile copies file contents and permission bits inside root, failing if dst already exists
-func copyFile(root *os.Root, src, dst string) error {
+func copyFile(root paths.Root, src, dst string) error {
 	in, err := openRegular(root, src)
 	if err != nil {
 		return err
@@ -60,7 +62,7 @@ func copyFile(root *os.Root, src, dst string) error {
 }
 
 // copyTree recursively copies a directory inside root, failing if dst already exists.
-func copyTree(root *os.Root, src, dst string) error {
+func copyTree(root paths.Root, src, dst string) error {
 	if _, err := root.Lstat(dst); err == nil {
 		return os.ErrExist
 	}
@@ -94,7 +96,7 @@ func copyTree(root *os.Root, src, dst string) error {
 var errFolderNameSlash = errors.New("folder name can't contain a slash")
 
 // mkdirNew makes one new folder, unlike MkdirAll it fails if it already exists and won't build a/b/c from one name
-func mkdirNew(root *os.Root, rel, name string) error {
+func mkdirNew(root paths.Root, rel, name string) error {
 	if strings.ContainsAny(name, `/\`) {
 		return errFolderNameSlash
 	}
@@ -102,7 +104,7 @@ func mkdirNew(root *os.Root, rel, name string) error {
 }
 
 // renameNoReplace is root.Rename but won't replace an existing dst
-func renameNoReplace(root *os.Root, src, dst string) error {
+func renameNoReplace(root paths.Root, src, dst string) error {
 	if src != dst {
 		if _, err := root.Lstat(dst); err == nil {
 			return os.ErrExist

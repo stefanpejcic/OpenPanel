@@ -34,9 +34,9 @@ func writeConfAndReload(ctx context.Context, path string, old []byte, newContent
 	return nil
 }
 
-// reloadCaddy mirrors the `podman exec caddy caddy reload --config /etc/caddy/Caddyfile` call every WAF config change makes to apply it
+// reloadCaddy reloads the shared caddy through opencli, every WAF config change needs it to apply
 var reloadCaddy = func(ctx context.Context) error {
-	return exec.CommandContext(ctx, "podman", "exec", "caddy", "caddy", "reload", "--config", "/etc/caddy/Caddyfile").Run()
+	return exec.CommandContext(ctx, "opencli", "panel-svc", "caddy-reload").Run()
 }
 
 func filterOut(items []string, exclude string) []string {

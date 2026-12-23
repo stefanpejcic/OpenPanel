@@ -3,6 +3,7 @@ package account
 import (
 	"context"
 	"database/sql"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"strings"
 
@@ -17,20 +18,21 @@ type loginResult struct {
 	UserID       int
 	Username     string
 	TwofaEnabled bool
+	// Grant is the broker's: a login, or with TwofaEnabled the half one the 2FA step turns into a login
+	Grant string
 }
 
 // verifyPassword looks up the user and verifies their password against whichever hash scheme is stored (cPanel, CyberPanel, or werkzeugpw), transparently upgrading legacy hashes on success. Returns a translated errMsg on any failure.
 func verifyPassword(a *appctx.App, ctx context.Context, username, password string, t i18n.Translator) (loginResult, string) {
 	var (
 		userID int
-		twofa  sql.NullBool   // twofa_enabled: NULL for most accounts, not just 0/1
-		otp    sql.NullString // otp_secret: NULL until 2FA is set up
+		twofa  sql.NullBool // twofa_enabled: NULL for most accounts, not just 0/1
 		pwHash string
 	)
 
 	row := a.DB.QueryRowContext(ctx,
-		"SELECT id, twofa_enabled, otp_secret, password FROM users WHERE username = ?", username)
-	err := row.Scan(&userID, &twofa, &otp, &pwHash)
+		"SELECT id, twofa_enabled FROM users WHERE username = ?", username)
+	err := row.Scan(&userID, &twofa)
 	if err == sql.ErrNoRows {
 		var suspendedID int
 		// only SUSPENDED_<14 digit timestamp>_<username>, a LIKE here also matched other names ending in it
@@ -46,6 +48,23 @@ func verifyPassword(a *appctx.App, ctx context.Context, username, password strin
 		return loginResult{}, t.Get("Unable to connect to database.")
 	}
 
+	// the broker checks the password and signs the grant the account's files are reached with
+	rep, brokerErr := grants.Call(ctx, grants.Request{Op: "password", User: username, Secret: password})
+	if brokerErr == nil {
+		if rep.Err != "" || rep.Grant == "" {
+			return loginResult{}, t.Get("Invalid password. Please try again.")
+		}
+		return loginResult{UserID: userID, Username: username, TwofaEnabled: rep.Twofa, Grant: rep.Grant}, ""
+	}
+	if grants.Enforced() || grants.Owns {
+		log.Printf("LOGIN - broker unavailable for %q, the login can't get a grant", username)
+		return loginResult{}, t.Get("Unable to connect to database.")
+	}
+
+	if err := a.DB.QueryRowContext(ctx, "SELECT password FROM users WHERE id = ?", userID).Scan(&pwHash); err != nil {
+		log.Printf("LOGIN - database error reading the password of %q: %v", username, err)
+		return loginResult{}, t.Get("Unable to connect to database.")
+	}
 	valid := false
 
 	switch {

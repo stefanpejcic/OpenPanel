@@ -25,6 +25,9 @@ Isolation Layers:
 
   This design allows fine-grained control over what services can communicate and also supports **per-user bandwidth throttling**.
 
+* **Control Panel Isolation**
+  The OpenPanel interface runs in its own container as an unprivileged `openpanel` user, with no Linux capabilities and no access to the root Podman socket. It reaches an account's files, containers and databases only through that account's file agent (`openpanel-fsagent@<user>`), which runs as the account inside its rootless user namespace, and runs opencli commands only through `openpanel-broker`, which allows only the commands the interface uses. A bug in the interface therefore gives an attacker no more than the account already has, not root on the server.
+
 
 ```
 ╔════════════════════════════════════════════════════════════════╗

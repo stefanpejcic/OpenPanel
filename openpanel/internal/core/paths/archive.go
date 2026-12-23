@@ -14,6 +14,8 @@ import (
 	"strings"
 	"sync/atomic"
 	"syscall"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 )
 
 // MemberName cleans an archive member name to a relative path, false if it would climb out
@@ -94,7 +96,7 @@ func extractMode(mode os.FileMode, dir bool) os.FileMode {
 }
 
 // ExtractTar unpacks tr under destRel through root, strip works like tar --strip-components
-func ExtractTar(ctx context.Context, root *os.Root, destRel string, tr *tar.Reader, strip int) error {
+func ExtractTar(ctx context.Context, root Root, destRel string, tr *tar.Reader, strip int) error {
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -138,7 +140,7 @@ func ExtractTar(ctx context.Context, root *os.Root, destRel string, tr *tar.Read
 }
 
 // ExtractTarFile unpacks a .tar/.tar.gz the panel owns (like a cached app download) under destRel through root
-func ExtractTarFile(ctx context.Context, root *os.Root, destRel, archivePath string, strip int) error {
+func ExtractTarFile(ctx context.Context, root Root, destRel, archivePath string, strip int) error {
 	f, err := os.Open(archivePath)
 	if err != nil {
 		return err
@@ -148,7 +150,14 @@ func ExtractTarFile(ctx context.Context, root *os.Root, destRel, archivePath str
 }
 
 // ExtractTarReader is ExtractTar for a raw stream, gunzipping when name ends in .gz/.tgz
-func ExtractTarReader(ctx context.Context, root *os.Root, destRel string, r io.Reader, name string, strip int) error {
+func ExtractTarReader(ctx context.Context, root Root, destRel string, r io.Reader, name string, strip int) error {
+	if ar, ok := root.(*fsagent.Root); ok {
+		kind := "tar"
+		if strings.HasSuffix(name, ".gz") || strings.HasSuffix(name, ".tgz") {
+			kind = "tgz"
+		}
+		return agentExtract(ctx, ar, destRel, r, kind, strip)
+	}
 	if strings.HasSuffix(name, ".gz") || strings.HasSuffix(name, ".tgz") {
 		gz, err := gzip.NewReader(r)
 		if err != nil {
@@ -161,7 +170,7 @@ func ExtractTarReader(ctx context.Context, root *os.Root, destRel string, r io.R
 }
 
 // ExtractZip unpacks zr under destRel through root, strip works like tar --strip-components
-func ExtractZip(ctx context.Context, root *os.Root, destRel string, zr *zip.Reader, strip int) error {
+func ExtractZip(ctx context.Context, root Root, destRel string, zr *zip.Reader, strip int) error {
 	for _, f := range zr.File {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -208,13 +217,77 @@ func ExtractZip(ctx context.Context, root *os.Root, destRel string, zr *zip.Read
 }
 
 // ExtractZipFile is ExtractZip for a zip the panel owns
-func ExtractZipFile(ctx context.Context, root *os.Root, destRel, archivePath string, strip int) error {
+func ExtractZipFile(ctx context.Context, root Root, destRel, archivePath string, strip int) error {
+	if ar, ok := root.(*fsagent.Root); ok {
+		f, err := os.Open(archivePath)
+		if err != nil {
+			return err
+		}
+		defer f.Close()
+		return agentExtract(ctx, ar, destRel, f, "zip", strip)
+	}
 	zr, err := zip.OpenReader(archivePath)
 	if err != nil {
 		return err
 	}
 	defer zr.Close()
 	return ExtractZip(ctx, root, destRel, &zr.Reader, strip)
+}
+
+// AgentExtract unpacks src under destRel of an agent root in one request, a zip has to be a real file, tar can be any stream
+func AgentExtract(ctx context.Context, root Root, destRel string, src io.Reader, kind string, strip int) (bool, error) {
+	ar, ok := root.(*fsagent.Root)
+	if !ok {
+		return false, nil
+	}
+	return true, agentExtract(ctx, ar, destRel, src, kind, strip)
+}
+
+func agentExtract(ctx context.Context, ar *fsagent.Root, destRel string, src io.Reader, kind string, strip int) error {
+	dest, err := ar.Path(destRel)
+	if err != nil {
+		return &fs.PathError{Op: "extract", Path: destRel, Err: err}
+	}
+	f, ok := src.(*os.File)
+	var pipeErr chan error
+	if !ok {
+		if kind == "zip" {
+			return errors.New("a zip has to come from a file")
+		}
+		pr, pw, err := os.Pipe()
+		if err != nil {
+			return err
+		}
+		defer pr.Close()
+		pipeErr = make(chan error, 1)
+		go func() {
+			_, err := io.Copy(pw, src)
+			pw.Close()
+			pipeErr <- err
+		}()
+		f = pr
+	}
+	var max int64
+	b, capped := ctx.Value(sizeLimitKey{}).(*sizeBudget)
+	if capped {
+		if max = b.left.Load(); max <= 0 {
+			return ErrTooLarge
+		}
+	}
+	n, err := ar.Client().Extract(ctx, f, dest, kind, strip, max)
+	if capped {
+		b.left.Add(-n)
+	}
+	if pipeErr != nil {
+		f.Close()
+		if perr := <-pipeErr; err == nil && perr != nil && !errors.Is(perr, syscall.EPIPE) {
+			err = perr
+		}
+	}
+	if errors.Is(err, fsagent.ErrTooLarge) {
+		return ErrTooLarge
+	}
+	return err
 }
 
 // archiveWriter is the bit of tar/zip that WriteArchive needs
@@ -289,7 +362,7 @@ func (z *zipArchive) add(name string, info fs.FileInfo, link string, body io.Rea
 func (z *zipArchive) Close() error { return z.zw.Close() }
 
 // WriteArchive writes names (relative to dirRel) as a zip/tar/tar.gz to out, reading only through root and storing symlinks as links
-func WriteArchive(ctx context.Context, root *os.Root, ext, dirRel string, names []string, out io.Writer) error {
+func WriteArchive(ctx context.Context, root Root, ext, dirRel string, names []string, out io.Writer) error {
 	var aw archiveWriter
 	switch ext {
 	case "zip":

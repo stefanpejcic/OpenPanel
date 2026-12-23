@@ -2,6 +2,7 @@ package paths
 
 import (
 	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"io"
 	"io/fs"
 	"math/rand/v2"
@@ -15,7 +16,7 @@ import (
 
 // UserRoot is an open handle on a user's HOME/HTML dir, every op through it stays inside even if a dir gets swapped for a symlink mid-request
 type UserRoot struct {
-	*os.Root
+	Root
 	Home string
 	// dir is Home as callers spell it, before symlinks in the prefix were resolved
 	dir string
@@ -30,11 +31,11 @@ func OpenUserRoot(base, context string) (*UserRoot, error) {
 	if err != nil {
 		return nil, err
 	}
-	var root *os.Root
+	var root Root
 	if base == "HOME" && homeVolumeOverride == "" {
 		root, err = OpenAccountDir("/home/"+context, VolumeDir(context, "html_data"))
 	} else {
-		root, err = os.OpenRoot(home)
+		root, err = OpenRoot(home)
 	}
 	if err != nil {
 		return nil, abort(404, "User root directory not found")
@@ -64,15 +65,15 @@ func OpenVolume(userContext, volume string) (*UserRoot, error) {
 
 // OpenDir opens a root at a host dir whose contents aren't trusted, the dir path itself has to be
 func OpenDir(dir string) (*UserRoot, error) {
-	resolved, err := filepath.EvalSymlinks(dir)
+	resolved, err := evalDir(dir)
 	if err != nil {
 		return nil, abort(404, "Directory not found")
 	}
-	var root *os.Root
+	var root Root
 	if base, ok := accountHomeOf(dir); ok {
 		root, err = OpenAccountDir(base, filepath.Clean(dir))
 	} else {
-		root, err = os.OpenRoot(resolved)
+		root, err = OpenRoot(resolved)
 	}
 	if err != nil {
 		return nil, abort(404, "Directory not found")
@@ -142,12 +143,12 @@ func (u *UserRoot) WriteFileAtomic(name string, data []byte, perm os.FileMode) e
 		return err
 	}
 	_, err = f.Write(data)
-	if err == nil {
-		// the umask trims OpenFile's perm, so set it exactly
-		err = f.Chmod(perm)
-	}
 	if closeErr := f.Close(); err == nil {
 		err = closeErr
+	}
+	if err == nil {
+		// the umask trims OpenFile's perm, so set it exactly, by name since only the agent may chmod an account's file
+		err = u.Chmod(tmp, perm)
 	}
 	if err == nil {
 		err = u.Rename(tmp, name)
@@ -171,7 +172,7 @@ func (u *UserRoot) createTemp(name string, perm os.FileMode) (string, *os.File, 
 }
 
 // ChownTree lchowns name and everything under it without following symlinks
-func ChownTree(root *os.Root, name string, uid int) error {
+func ChownTree(root Root, name string, uid int) error {
 	links := CensusTree(root.FS(), name)
 	return fs.WalkDir(root.FS(), name, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -186,7 +187,14 @@ func ChownTree(root *os.Root, name string, uid int) error {
 }
 
 // RenameBetween moves src in one root to dst in another via renameat on the already opened parent dirs
-func RenameBetween(srcRoot *os.Root, src string, dstRoot *os.Root, dst string) error {
+func RenameBetween(srcRoot Root, src string, dstRoot Root, dst string) error {
+	if a, ok := srcRoot.(*fsagent.Root); ok {
+		if b, ok := dstRoot.(*fsagent.Root); ok {
+			if done, err := a.RenameTo(src, b, dst); done {
+				return err
+			}
+		}
+	}
 	srcDir, err := srcRoot.Open(path.Dir(src))
 	if err != nil {
 		return err
@@ -204,7 +212,7 @@ func RenameBetween(srcRoot *os.Root, src string, dstRoot *os.Root, dst string) e
 }
 
 // WriteFileFrom creates or truncates name from r, replacing a symlink sitting there instead of writing through it
-func WriteFileFrom(root *os.Root, name string, r io.Reader, perm os.FileMode) error {
+func WriteFileFrom(root Root, name string, r io.Reader, perm os.FileMode) error {
 	if err := root.MkdirAll(path.Dir(name), 0o755); err != nil {
 		return err
 	}
@@ -225,7 +233,7 @@ func WriteFileFrom(root *os.Root, name string, r io.Reader, perm os.FileMode) er
 }
 
 // ReplaceSymlink creates a symlink at name, removing whatever non-directory is already there
-func ReplaceSymlink(root *os.Root, target, name string) error {
+func ReplaceSymlink(root Root, target, name string) error {
 	if err := root.MkdirAll(path.Dir(name), 0o755); err != nil {
 		return err
 	}
@@ -238,7 +246,7 @@ func ReplaceSymlink(root *os.Root, target, name string) error {
 }
 
 // CopyDirInto copies the trusted host dir src over dest under root, used to publish a staged tree into a user's dir
-func CopyDirInto(root *os.Root, dest, src string) error {
+func CopyDirInto(root Root, dest, src string) error {
 	return filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -277,7 +285,7 @@ func CopyDirInto(root *os.Root, dest, src string) error {
 }
 
 // ChmodTree is chmod -R inside root, symlinks are skipped
-func ChmodTree(root *os.Root, name string, mode os.FileMode) error {
+func ChmodTree(root Root, name string, mode os.FileMode) error {
 	return fs.WalkDir(root.FS(), name, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -290,7 +298,7 @@ func ChmodTree(root *os.Root, name string, mode os.FileMode) error {
 }
 
 // CopyContents is cp -a src/. dst/ inside root: merges into dst, keeps modes and owners, copies symlinks as links
-func CopyContents(root *os.Root, src, dst string) error {
+func CopyContents(root Root, src, dst string) error {
 	return fs.WalkDir(root.FS(), src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err

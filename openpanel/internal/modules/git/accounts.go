@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/url"
@@ -19,6 +20,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/githubapi"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -80,12 +82,12 @@ func isValidFullName(s string) bool {
 }
 
 // openAccountStore pins the account's git dir, the account owns the home above it and could swap the dir between a check by name and the read or write
-func openAccountStore(userContext string) (*os.Root, error) {
+func openAccountStore(userContext string) (paths.Root, error) {
 	if !validContext(userContext) {
 		return nil, errNoContext
 	}
 	dir := accountRoot(userContext)
-	root, err := paths.OpenAccountDir(filepath.Dir(dir), dir)
+	root, err := paths.OpenPanelDir(filepath.Dir(dir), dir)
 	if err != nil {
 		return nil, err
 	}
@@ -94,9 +96,23 @@ func openAccountStore(userContext string) (*os.Root, error) {
 		root.Close()
 		return nil, err
 	}
-	if st, ok := fi.Sys().(*syscall.Stat_t); !fi.IsDir() || (ok && int(st.Uid) != os.Geteuid()) {
+	// root made it before the panel ran as its own user, the account can make neither
+	if st, ok := fi.Sys().(*syscall.Stat_t); !fi.IsDir() || (ok && st.Uid != 0 && int(st.Uid) != os.Geteuid()) {
 		root.Close()
 		return nil, fmt.Errorf("%s is not owned by the panel", dir)
+	}
+	// git's access() checks ignore caps, so a dir root made (old panel, restored backup) goes to the panel's own user once
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok && st.Uid == 0 && os.Geteuid() != 0 && fsagent.Enabled() {
+		// no caps to chown with, root on the host hands it over
+		_ = gitDirByRoot(userContext)
+	} else if ok && st.Uid == 0 && os.Geteuid() != 0 {
+		uid, gid := os.Geteuid(), os.Getegid()
+		_ = fs.WalkDir(root.FS(), ".", func(p string, _ fs.DirEntry, err error) error {
+			if err == nil {
+				_ = root.Lchown(p, uid, gid)
+			}
+			return nil
+		})
 	}
 	return root, nil
 }
@@ -116,7 +132,7 @@ func loadAccounts(userContext string) ([]Account, error) {
 	return readAccounts(root)
 }
 
-func readAccounts(root *os.Root) ([]Account, error) {
+func readAccounts(root paths.Root) ([]Account, error) {
 	data, err := root.ReadFile(accountsFile)
 	if errors.Is(err, os.ErrNotExist) {
 		return []Account{}, nil

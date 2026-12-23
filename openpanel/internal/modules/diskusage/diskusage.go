@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -168,7 +167,7 @@ func diskUsageOutput(ctx context.Context, a *appctx.App, userContext, actualFold
 		name, args := tenantfs.LowPrio(true, "find", ".", "-maxdepth", "1", "-type", "d", "!", "-name", ".", "-exec", "du", "-sh", "{}", ";")
 		out, err := tenantfs.OutputIn(ctx, "/home/"+userContext, actualFolder, name, args...)
 		if err != nil {
-			if _, ok := err.(*exec.ExitError); !ok {
+			if _, ok := tenantfs.ExitStderr(err); !ok {
 				return "", nil //nolint:nilerr // command failure -> empty output, not an error response
 			}
 			// find/du exit non-zero on permission-denied for individual subdirectories but still write the rest of their output to stdout, so keep using it instead of discarding everything

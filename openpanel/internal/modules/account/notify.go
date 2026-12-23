@@ -22,7 +22,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-const notifyConfigFilePath = "/etc/openpanel/openpanel/conf/openpanel.config"
+var notifyConfigFilePath = "/etc/openpanel/openpanel/conf/openpanel.config"
 
 // userEmail is a notification for the panel user, OpenAdmin shows Details as a table with bold values and Tips under it
 type userEmail struct {
@@ -312,6 +312,17 @@ func generateRandomTokenOnce() string {
 	return token
 }
 
+// mailToken is the token OpenAdmin checks on /send_email: the one in openpanel.config, opencli changes it and the panel can only read the file
+func mailToken() string {
+	content, _ := tenantfs.ReadFile(notifyConfigFilePath)
+	for _, line := range strings.Split(string(content), "\n") {
+		if v, ok := strings.CutPrefix(line, "mail_security_token="); ok && len(strings.TrimSpace(v)) >= 32 {
+			return strings.TrimSpace(v)
+		}
+	}
+	return generateRandomTokenOnce()
+}
+
 // notifyUserOfChange looks up the recipient email if not already known, then POSTs to the local "openadmin" service's /send_email; meant to be called via `go notifyUserOfChange(...)`
 func notifyUserOfChange(a *appctx.App, username string, message userEmail, currentEmail string) {
 	ctx := context.Background()
@@ -323,8 +334,6 @@ func notifyUserOfChange(a *appctx.App, username string, message userEmail, curre
 			currentEmail = email.String
 		}
 	}
-
-	token := generateRandomTokenOnce()
 
 	adminPort := sysinfo.GetOpenAdminPort()
 	forceDomain := sysinfo.GetOpenPanelDomain(ctx, a.Cache)
@@ -338,7 +347,6 @@ func notifyUserOfChange(a *appctx.App, username string, message userEmail, curre
 	targetURL := protocol + "://" + domain + ":" + adminPort + "/send_email"
 	details, _ := json.Marshal(message.Details)
 	form := url.Values{
-		"transient": {token},
 		"recipient": {currentEmail},
 		"subject":   {message.Subject},
 		"body":      {message.Text},
@@ -348,7 +356,16 @@ func notifyUserOfChange(a *appctx.App, username string, message userEmail, curre
 	}
 
 	client := &http.Client{Timeout: 20 * time.Second}
-	resp, err := client.PostForm(targetURL, form)
+	var resp *http.Response
+	var err error
+	// opencli may change the token between our read and the check, so a refused one is read again once
+	for range 2 {
+		form.Set("transient", mailToken())
+		if resp, err = client.PostForm(targetURL, form); err != nil || resp.StatusCode != http.StatusUnauthorized {
+			break
+		}
+		resp.Body.Close()
+	}
 	if err != nil {
 		log.Printf("NOTIFICATIONS - Error sending notification to %s: %v", targetURL, err)
 		return

@@ -26,8 +26,11 @@ type AliasEntry struct {
 	Targets []string
 }
 
+// a var so tests can point it at a scratch dir
+var aliasesUsersDir = "/etc/openpanel/openpanel/core/users/"
+
 func aliasesCacheFile(username string) string {
-	return "/etc/openpanel/openpanel/core/users/" + username + "/aliases.yml"
+	return aliasesUsersDir + username + "/aliases.yml"
 }
 
 // readAliasesFile parses the cached aliases.yml, keeping only entries whose source domain belongs to userDomains.
@@ -61,13 +64,22 @@ func readAliasesFile(username string, userDomains map[string]bool) []AliasEntry 
 
 // GetAliasList returns the user's alias list, cached 1h; the cache is (re)populated from `opencli` on first access
 func GetAliasList(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) []AliasEntry {
-	result, _ := cache.Memoize(ctx, a.Cache, "alias_list:"+username, time.Hour, func() ([]AliasEntry, error) {
-		if _, err := tenantfs.Stat(aliasesCacheFile(username)); err != nil {
-			domains, _ := a.AllDomainsForUser(ctx, userID)
-			ImportUserAliases(username, domainSet(domains))
+	mu := listLock("alias:" + username)
+	mu.RLock()
+	defer mu.RUnlock()
+	result, err := cache.Memoize(ctx, a.Cache, "alias_list:"+username, time.Hour, func() ([]AliasEntry, error) {
+		_, stale := staleLists.Load("alias:" + username)
+		if _, err := tenantfs.Stat(aliasesCacheFile(username)); err != nil || stale {
+			if err := refreshAliases(ctx, a, userID, username); err != nil {
+				return nil, err
+			}
 		}
 		return readAliasesFile(username, userDomains), nil
 	})
+	if err != nil {
+		// not cached, the next page load tries again
+		result = readAliasesFile(username, userDomains)
+	}
 	// no aliases is [] in the API, not null
 	if result == nil {
 		result = []AliasEntry{}
@@ -75,24 +87,31 @@ func GetAliasList(ctx context.Context, a *appctx.App, userID int, username strin
 	return result
 }
 
-// InvalidateAliasCache drops the cached alias list and re-imports it from `opencli` immediately.
+// InvalidateAliasCache re-imports the alias list from `opencli` and drops the cached one.
 func InvalidateAliasCache(ctx context.Context, a *appctx.App, userID int, username string) {
+	ctx = context.WithoutCancel(ctx)
+	mu := listLock("alias:" + username)
+	mu.Lock()
+	defer mu.Unlock()
+	_ = refreshAliases(ctx, a, userID, username)
 	_ = a.Cache.Delete(ctx, "alias_list:"+username)
-	domains, _ := a.AllDomainsForUser(ctx, userID)
-	ImportUserAliases(username, domainSet(domains))
+}
+
+// refreshAliases imports the list again, one that failed is marked so the next read imports it instead of trusting the old file
+func refreshAliases(ctx context.Context, a *appctx.App, userID int, username string) error {
+	domains, err := a.AllDomainsForUser(ctx, userID)
+	if err == nil {
+		err = ImportUserAliases(username, domainSet(domains))
+	}
+	return markList("alias:"+username, err)
 }
 
 // ImportUserAliases rewrites the user's cached aliases.yml from `opencli email-setup alias list`, keeping only aliases whose source domain is in userDomains
-func ImportUserAliases(currentUsername string, userDomains map[string]bool) {
+func ImportUserAliases(currentUsername string, userDomains map[string]bool) error {
 	path := aliasesCacheFile(currentUsername)
-	if _, err := tenantfs.Stat(path); err != nil {
-		_ = tenantfs.MkdirAll(filepath.Dir(path), 0o755)
-		_ = tenantfs.WriteFile(path, nil, 0o644)
-	}
-
-	out, err := exec.Command("opencli", "email-setup", "alias", "list").Output()
+	out, err := mailList(context.Background(), "alias")
 	if err != nil {
-		return
+		return err
 	}
 
 	var filtered []string
@@ -115,7 +134,7 @@ func ImportUserAliases(currentUsername string, userDomains map[string]bool) {
 	}
 
 	_ = tenantfs.MkdirAll(filepath.Dir(path), 0o755)
-	_ = tenantfs.WriteFile(path, []byte(strings.Join(filtered, "\n")+"\n"), 0o644)
+	return tenantfs.WriteFile(path, []byte(strings.Join(filtered, "\n")+"\n"), 0o644)
 }
 
 // routes

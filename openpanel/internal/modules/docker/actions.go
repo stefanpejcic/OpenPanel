@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os/exec"
 	"regexp"
@@ -245,7 +246,20 @@ func RestartContainer(ctx context.Context, userContext, containerName string) St
 	}
 	up := restartCommand(ctx, userContext, insertAfter(upArgv, "up", "--force-recreate"))
 	up.Dir = dir
-	if err := up.Run(); err != nil {
+	// one compose run per account: two recreates of a service at once left its old container running with podman no longer
+	// knowing it (the database kept its port and data files, the new one could never start)
+	pullMissing(ctx, userContext, containerName, false)
+	unlock := lockCompose(userContext)
+	out, err := up.CombinedOutput()
+	// the old container's port can stay taken for a few seconds after it's gone, the new one is then created but not
+	// started ("address already in use"), so start it once the port is free
+	for i := 0; i < 5 && err != nil && strings.Contains(string(out), "address already in use"); i++ {
+		time.Sleep(2 * time.Second)
+		out, err = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "start", containerName)).CombinedOutput()
+	}
+	unlock()
+	if err != nil {
+		log.Printf("DOCKER - restart of %s for %s failed: %v %s", containerName, userContext, err, lastLines(string(out), 3))
 		return StartStopResult{Success: false, Message: "Command failed with error. Please try again."}
 	}
 

@@ -1,9 +1,15 @@
 package account
 
 import (
+	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/base32"
+	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"log"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -41,7 +47,7 @@ func handleTwofaSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	twofaEnabled, otpSecret := status.Enabled, status.OTPSecret
+	twofaEnabled, otpSecret := status.Enabled, pendingTwofaKey(ctx, status)
 
 	if r.Method == http.MethodPost {
 		_ = r.ParseForm()
@@ -54,7 +60,12 @@ func handleTwofaSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		switch {
 		case setupConfirmed:
 			otpCode := strings.TrimSpace(r.Form.Get("otp_code"))
-			if otpSecret == "" || !totp.Validate(otpCode, otpSecret) {
+			ok, saveErr := confirmTwofa(ctx, a, userID, otpSecret, otpCode)
+			if saveErr != nil {
+				http.Error(w, "internal error", http.StatusInternalServerError)
+				return
+			}
+			if !ok {
 				if outputJSON {
 					writeAPIAccountJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid verification code. Please try again."})
 					return
@@ -69,7 +80,7 @@ func handleTwofaSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			message = web.Tr(a, r, "OTP code removed and Two-factor authentication is now required on new logins.")
 
 		case twofaActive:
-			otpSecret, err = randomBase32Secret()
+			otpSecret, err = startTwofa(ctx, a, userID)
 			if err != nil {
 				http.Error(w, "internal error", http.StatusInternalServerError)
 				return
@@ -78,16 +89,15 @@ func handleTwofaSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			message = web.Tr(a, r, "Setup started: Set up the app or save the OTP code, then confirm to remove it and activate 2FA.")
 
 		default:
+			if err := stopTwofa(ctx, a, userID); err != nil {
+				http.Error(w, "internal error", http.StatusInternalServerError)
+				return
+			}
 			otpSecret = ""
 			twofaEnabled = false
 			message = web.Tr(a, r, "Two-factor authentication is now disabled.")
 		}
 
-		if _, execErr := a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = ?, otp_secret = ? WHERE id = ?",
-			twofaEnabled, nullableString(otpSecret), userID); execErr != nil {
-			http.Error(w, "internal error", http.StatusInternalServerError)
-			return
-		}
 		invalidate2FAStatus(a, r, userID)
 
 		data, injectErr := a.InjectData(ctx, userID)
@@ -133,12 +143,75 @@ func handleTwofaSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	renderTwofaPage(a, w, r, twofaEnabled, otpSecret)
 }
 
-// nullableString maps an empty Go string ("no secret") to SQL NULL instead of storing an empty string in otp_secret
-func nullableString(s string) any {
-	if s == "" {
-		return nil
+// twofaCodeOK checks a code against the stored key, with the key out of the panel's reach only its shape: the broker then
+// checks it when it turns the half grant into a login
+func twofaCodeOK(ctx context.Context, a *appctx.App, userID int, code string) bool {
+	if grants.Owns {
+		return twofaCodeRe.MatchString(code)
 	}
-	return s
+	var otp sql.NullString
+	if err := a.DB.QueryRowContext(ctx, "SELECT otp_secret FROM users WHERE id = ?", userID).Scan(&otp); err != nil {
+		return false
+	}
+	return totp.Validate(code, otp.String)
+}
+
+var twofaCodeRe = regexp.MustCompile(`^[0-9]{6}$`)
+
+// pendingTwofaKey is the key of a setup that isn't confirmed yet, "" when there is none
+func pendingTwofaKey(ctx context.Context, status appctx.TwoFAStatus) string {
+	if !grants.Owns {
+		return status.OTPSecret
+	}
+	rep, err := grants.Change(ctx, grants.Request{Op: "2fa-pending"})
+	if err != nil {
+		log.Printf("ACCOUNT - 2FA key not read: %v", err)
+	}
+	return rep.Secret
+}
+
+// startTwofa makes a new key, 2FA stays off until confirmTwofa
+func startTwofa(ctx context.Context, a *appctx.App, userID int) (string, error) {
+	if grants.Owns {
+		rep, err := grants.Change(ctx, grants.Request{Op: "2fa-setup"})
+		return rep.Secret, err
+	}
+	secret, err := randomBase32Secret()
+	if err != nil {
+		return "", err
+	}
+	_, err = a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = 0, otp_secret = ? WHERE id = ?", secret, userID)
+	return secret, err
+}
+
+// confirmTwofa turns 2FA on when code is right for the pending key
+func confirmTwofa(ctx context.Context, a *appctx.App, userID int, key, code string) (bool, error) {
+	if key == "" {
+		return false, nil
+	}
+	if grants.Owns {
+		req := grants.Request{Op: "2fa-confirm", Code: code, Grant: grants.From(ctx)}
+		rep, err := grants.Call(ctx, req)
+		if err == nil && rep.Err == "broker could not save" {
+			err = errors.New(rep.Err)
+		}
+		return err == nil && rep.Err == "", err
+	}
+	if !totp.Validate(code, key) {
+		return false, nil
+	}
+	_, err := a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = 1 WHERE id = ?", userID)
+	return err == nil, err
+}
+
+// stopTwofa turns 2FA off and forgets the key
+func stopTwofa(ctx context.Context, a *appctx.App, userID int) error {
+	if grants.Owns {
+		_, err := grants.Change(ctx, grants.Request{Op: "2fa-off"})
+		return err
+	}
+	_, err := a.DB.ExecContext(ctx, "UPDATE users SET twofa_enabled = 0, otp_secret = NULL WHERE id = ?", userID)
+	return err
 }
 
 // RegisterTwofa wires the 2FA settings route onto mux, gated behind the "twofa" feature flag

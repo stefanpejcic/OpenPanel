@@ -15,7 +15,7 @@ func TestTwofaAttemptLimitSurvivesOlderCookie(t *testing.T) {
 	t.Cleanup(func() { forgetTwofaGuesses(user) })
 
 	sess := sessions.NewSession(nil, "s")
-	setTwofaPending(sess, user)
+	setTwofaPending(sess, user, "")
 	saved := maps.Clone(sess.Values)
 	for i := 0; i < twofaMaxAttempts; i++ {
 		sess.Values = maps.Clone(saved)
@@ -60,6 +60,7 @@ func TestAllowTwofaGuessWindow(t *testing.T) {
 func TestAPITwofaGuessesShareTheLimit(t *testing.T) {
 	const user = 44
 	t.Cleanup(func() { forgetTwofaGuesses(user) })
+	a, _ := newFakeApp(t, nil, map[int]*fakeUser{user: {username: "u44"}})
 
 	// a few tries on the login form first, the API must keep counting from there
 	for i := 0; i < 2; i++ {
@@ -68,11 +69,11 @@ func TestAPITwofaGuessesShareTheLimit(t *testing.T) {
 		}
 	}
 	for i := 2; i < twofaMaxAttempts; i++ {
-		if status, code := checkAPITwofa(context.Background(), nil, user, "000000", ""); status != http.StatusUnauthorized || code != "invalid_2fa" {
+		if status, code := checkAPITwofa(context.Background(), a, user, "000000"); status != http.StatusUnauthorized || code != "invalid_2fa" {
 			t.Fatalf("API guess %d = %d %q, want 401 invalid_2fa", i+1, status, code)
 		}
 	}
-	if status, code := checkAPITwofa(context.Background(), nil, user, "000000", ""); status != http.StatusTooManyRequests || code != "too_many_2fa_attempts" {
+	if status, code := checkAPITwofa(context.Background(), a, user, "000000"); status != http.StatusTooManyRequests || code != "too_many_2fa_attempts" {
 		t.Fatalf("API guess past the limit = %d %q, want 429 too_many_2fa_attempts", status, code)
 	}
 }

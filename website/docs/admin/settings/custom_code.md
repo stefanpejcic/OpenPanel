@@ -193,6 +193,8 @@ Add custom bash code to be executed before starting OpenPanel.
 ![Before startup script editor](/img/openadmin-screenshots/settings/custom_code-before.png#gh-light-mode-only)
 ![Before startup script editor](/img/openadmin-screenshots/settings/custom_code-before_dark.png#gh-dark-mode-only)
 
+The script runs inside the OpenPanel container as the `openpanel` user, without root and without the root Podman socket, so it can't start containers or change files outside what OpenPanel itself may change.
+
 Stored in `/etc/openpanel/openpanel/custom_code/run_on_startup` file. A script saved in the old `/root/openpanel_run_on_startup` location is moved there the first time Custom code is opened.
 
 

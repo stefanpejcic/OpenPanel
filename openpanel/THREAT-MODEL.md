@@ -4,7 +4,7 @@
 ## System
 
 - Go HTTP server (`cmd/openpanel`) for hosting accounts, port 2083 by default, behind Caddy or on its own TLS.
-- Runs as root in the `openpanel` container with the host rootfs at `/hostfs`, account homes at `/home/<context>`, the root podman socket and read-only `opencli`.
+- Runs in the `openpanel` container as the `openpanel` user with no caps (CHOWN, DAC_OVERRIDE, FOWNER and FSETID only while the file agents don't answer). Homes go through each account's file agent (`opencli fs-agent <user>`, `openpanel-fsagent@<user>`, as the account in its user namespace, `os.Root` on the home), the panel's write dirs outside homes that root also writes (`SystemDirs` in core/fsagent and opencli internal/fsagent) through `opencli fs-agent --system` (root, `os.Root` per dir, no exec, chown, links or setuid/setgid modes, ProtectSystem=strict), both on sockets in `/run/openpanel/fs` only group `openpanel` can open; account homes at `/home/<context>`, the accounts' rootless podman sockets under `/hostfs/run/user/` and read-only `opencli`. No root podman socket: `opencli` in the container forwards to `openpanel-broker` on the host (`opencli` repo, `internal/broker`), which runs only the commands and argument shapes the panel uses, as root. The shared containers are reached through `opencli panel-svc`.
 - Each account has its own context: a Linux user with its own rootless podman, and each service (web, db, php...) is its own container. Shared services such as Caddy, mailserver, Roundcube and ClamAV run on root podman.
 - The admin side (OpenAdmin) and `opencli` live in other repos, here they are trusted callees.
 - Not shipped as panel code: `static/src` sources (built into `static/dist`), `*_test.go`, `.claude/`, `.agents/`.
@@ -22,7 +22,7 @@
 ## Assets
 
 - Other accounts' files, databases, mailboxes, containers, backups, domains and SSL keys.
-- Root in the `openpanel` container, the host rootfs at `/hostfs`, root podman and the shared containers (Caddy, mailserver, Roundcube, ClamAV).
+- The file agents (an account's agent must never act outside that home or as anyone but the account, the system agent never outside `SystemDirs` nor make a file root could be tricked into running), the `openpanel` container's mounts, root on the host (through the broker, root podman, or a file under `/etc/openpanel` that root runs or trusts), and the shared containers (Caddy, mailserver, Roundcube, ClamAV).
 - Panel secrets: `SecretKey` (sessions, JWT, CSRF), MySQL panel DB, Redis session store, admin autologin tokens.
 - Account credentials: passwords, 2FA secrets, passkeys, MCP tokens, git push passwords, git provider tokens, backup destination keys, DB passwords.
 - Shared config under `/etc/openpanel` (Caddy domain files, mail SNI list, WAF and bot-control config).
@@ -37,6 +37,7 @@
 - W5 Injection into shared config or shared containers: account input reaching a Caddyfile, mail config, `sh -c` in a shared container or an `opencli` argument that changes another account's site or mail. Where: S5. Why: shared services serve every account.
 - W6 SSRF from the panel: an account makes the panel connect to loopback, private ranges, the podman socket or cloud metadata. Where: S6. Why: internal services trust the panel's network position.
 - W7 Stored XSS or CSRF that acts in another user's or the admin's session. Where: S1, S8. Why: panel pages render account-controlled names and content.
+- W8 From the panel container to root on the host: code running in the panel gets the broker to run a command or argument it doesn't allow, or writes something root on the host runs or trusts (hooks, boot scripts, cron, OpenAdmin's settings and logins, plugins, compose templates, backup settings, skeleton). Where: S5. Why: a panel bug must stop at the accounts, not take the server.
 
 ## Not wanted
 
@@ -62,6 +63,7 @@ invariants:
 - I4 Failed logins are rate limited per real client IP, forwarded headers count only from local proxies or Cloudflare. Enforced: `internal/modules/account/ratelimit.go` `loginRateLimiter.Allow`, `internal/core/reqip` `ClientIP`
 - I5 Every state-changing cookie-authenticated request carries a CSRF token, only bearer-only routes are exempt. Enforced: `cmd/openpanel/main.go` `exemptAPIFromCSRF`
 - I6 2FA, when enforced, gates every route except enrollment, for sessions and tokens alike. Enforced: `internal/auth/require.go` `RequireLogin`, `RequireAPIAny`
+- I7 The panel's DB user (`openpanel_ui`) can't read password hashes or 2FA keys, nor write logins, tokens' owners, passkeys' keys or domain owners. The broker changes them with a live grant from a real login, and sends the reset link only to the stored address. Enforced: `opencli` repo `internal/paneldb`, `internal/broker/creds.go`, `resetmail.go`; here `internal/core/grants` `Change`, `Owns`
 sinks: Redis session hash, `users` table, `/etc/openpanel/openpanel/core/users/<user>/`, redirects
 
 ### S2 Features, API tokens, MCP and AI assistant
@@ -86,7 +88,9 @@ invariants:
 - I3 Archive extraction keeps every member inside the destination and stops at a size cap. Enforced: `internal/core/paths/archive.go` `MemberName`, `WithSizeLimit`, `ExtractTar`, `ExtractZip`
 - I4 A unix socket in the home is dialed through an O_NOFOLLOW walk, so a swapped link can't redirect it. Enforced: `internal/core/usersocket/usersocket.go` `Dial`
 - I5 Backup listing, download, restore and cancel act only on the caller's own backups and restore only into the caller's home. Enforced: `internal/modules/backups/plan.go` `restorePlan.dest`; `internal/modules/backups/queue.go` `accountQueue`
-sinks: `os.Root` ops, chown/chmod as root, `tar`/`zip` writers, `du`/`find` via `tenantfs.LowPrio`
+- I6 With `OPENPANEL_FSAGENT` set, every op under `/home/<ctx>` goes through that account's agent and every op on a `SystemDirs` path through the system agent, commands on a home run as the account through agent Exec, killed when the request ends. Enforced: `internal/core/fsagent/root.go` `Root`, `internal/core/paths/rootfs.go` `OpenRoot`, `internal/core/tenantfs/tenantfs.go` `open`, `Rename`, `RunOnDir`, `OutputIn`; opencli `internal/fsagent/fsagent.go` `resolve`, `rel`, `do`, `exec`
+- I7 The git store `/home/<ctx>/git` is the panel user's, never the account's, it is opened without the agent and made by root only when it is missing or root's. Enforced: `internal/modules/git/accounts.go` `openAccountStore`, `internal/modules/git/git.go` `ensureAccountRoot`; opencli `internal/commands/panelsvc/gitdir.go` `makeGitDir`
+sinks: `os.Root` ops, agent ops, chown/chmod as root, `tar`/`zip` writers, `du`/`find` via `tenantfs.LowPrio`
 
 ### S4 Account containers and commands
 paths: `internal/core/podmanmanager/*.go`, `internal/modules/docker/*.go`, `internal/modules/crons/*.go`, `internal/modules/websites/*.go`, `internal/modules/appinstall/*.go`, `internal/modules/autoinstaller/*.go`, `internal/modules/dockertemplates/*.go`, `internal/modules/mysql/*.go`, `internal/modules/postgresql/*.go`, `internal/modules/mongodb/*.go`, `internal/modules/php/*.go`, `internal/modules/processmanager/*.go`, `internal/modules/wordpress/*.go`, `internal/modules/cmsapp/*.go`, `internal/modules/phpapp/*.go`, `internal/modules/services/*.go`
@@ -107,9 +111,11 @@ invariants:
 - I1 Every domain-scoped action checks the domain (name or ID) belongs to the caller, and refuses values with `..`, whitespace, control chars or `\`. Enforced: `internal/app/helpers.go` `CheckDomainBelongsToUser`, `CheckExactDomainBelongsToUser`
 - I2 Every mailbox-scoped action checks the address's domain belongs to the caller. Enforced: `internal/modules/emails/api.go` `apiOwnEmailOr403`; `internal/modules/emails/migrate.go` `ownsMailbox`
 - I3 Account input written into shared Caddy/mail config can't add directives, sites or lines beyond its own domain's block. Enforced: per writer in `internal/modules/waf`, `internal/modules/botcontrol`, `internal/modules/domains`, `internal/modules/emails/mail_sni.go`
-- I4 `opencli` and `podman exec` into shared containers get account values as separate argv entries after ownership checks. Enforced: per call site in the modules above
+- I4 `opencli` calls, including `opencli panel-svc` into shared containers, get account values as separate argv entries after ownership checks. Enforced: per call site in the modules above
 - I5 FTP users and paths stay inside the owning account's home. Enforced: `internal/modules/ftp` (call into `opencli ftp-*`)
-sinks: `/etc/openpanel/caddy/**`, `caddy reload`, `podman exec mailserver|roundcube|clamav|caddy`, `opencli` argv
+- I6 The panel reaches root only through `openpanel-broker`: every `opencli` call matches an entry of its allowlist and shared-container work is a fixed `opencli panel-svc` action with secrets on stdin. Enforced: `opencli` repo `internal/broker/allow.go` `Check`, `internal/commands/panelsvc`; no podman socket of root in the compose file
+- I7 What root on the host runs or trusts under `/etc/openpanel` is mounted read-only into the panel. Enforced: the openpanel service in `docker/compose/docker-compose.yml` (configuration repo), `opencli update` installs cron from the downloaded copy
+sinks: `/etc/openpanel/caddy/**`, `/etc/bind/zones`, `opencli` argv and `opencli panel-svc` (caddy reload, named-checkzone and rndc, dovecot master user, roundcube token, DKIM, clamdscan) through the broker
 
 ### S6 Outbound fetches on the account's behalf
 paths: `internal/core/safenet/*.go`, `internal/modules/filemanager/urlfetch.go`, `internal/modules/filemanager/wget.go`, `internal/modules/git/remote_guard.go`, `internal/modules/backups/store.go`, `internal/modules/emails/migrate.go`, `internal/modules/phpapp/archive.go`, `internal/modules/appinstall/gitdetect.go`, `internal/core/sitedial/*.go`

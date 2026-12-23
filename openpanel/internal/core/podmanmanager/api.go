@@ -16,6 +16,7 @@ import (
 	"strings"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/usersocket"
 )
 
@@ -36,6 +37,12 @@ var apiClient = &http.Client{
 	Transport: &http.Transport{
 		DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
 			host, _, _ := net.SplitHostPort(addr)
+			if user, ok := strings.CutPrefix(host, "user-"); ok {
+				if c := fsagent.For(user); c != nil {
+					return c.DialPodman(ctx)
+				}
+				return nil, fmt.Errorf("no file agent for %q", user)
+			}
 			uid, err := strconv.Atoi(strings.TrimPrefix(host, "uid"))
 			if err != nil || uid <= 0 {
 				return nil, fmt.Errorf("bad podman socket host %q", host)
@@ -61,6 +68,9 @@ func apiGet(ctx context.Context, userContext, path string, q url.Values) (*http.
 		return nil, fmt.Errorf("no rootless podman for %q", userContext)
 	}
 	u := "http://uid" + strconv.Itoa(uid) + apiVersion + path
+	if fsagent.Enabled() {
+		u = "http://user-" + userContext + apiVersion + path
+	}
 	if len(q) > 0 {
 		u += "?" + q.Encode()
 	}

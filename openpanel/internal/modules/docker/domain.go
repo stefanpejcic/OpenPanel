@@ -2,7 +2,10 @@ package docker
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"io/fs"
 	"log"
 	"os"
 	"path"
@@ -186,18 +189,17 @@ func bindSourceEscapes(homeDir, rel string) bool {
 			continue
 		}
 		cur = filepath.Join(cur, part)
-		fi, err := os.Lstat(cur)
-		if err != nil {
+		// through the account's agent, the panel can't look into a home itself and a failed look must not pass
+		fi, err := tenantfs.Lstat(cur)
+		if errors.Is(err, fs.ErrNotExist) {
 			return false // nothing exists here yet, so there's no symlink to follow out
 		}
+		if err != nil {
+			return true
+		}
+		// the account controls every link in its home and podman resolves them as root at mount time, so none is followed
 		if fi.Mode()&os.ModeSymlink != 0 {
-			target, err := filepath.EvalSymlinks(cur)
-			if err != nil {
-				return true
-			}
-			if r, err := filepath.Rel(homeDir, target); err != nil || r == ".." || strings.HasPrefix(r, ".."+string(filepath.Separator)) {
-				return true
-			}
+			return true
 		}
 	}
 	return false

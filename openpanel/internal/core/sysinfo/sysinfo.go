@@ -3,6 +3,7 @@ package sysinfo
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"io"
 	"net/http"
 	"os"
@@ -87,8 +88,9 @@ func HasSSL(ctx context.Context, c *cache.Cache, hostname string) bool {
 	return v
 }
 
+// fileExists goes through the system agent for the certificate dirs, Caddy's acme dir is root's 700
 func fileExists(path string) bool {
-	_, err := os.Stat(path)
+	_, err := tenantfs.Stat(path)
 	return err == nil
 }
 

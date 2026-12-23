@@ -213,7 +213,7 @@ func apiAccountSessionTerminate(a *appctx.App, w http.ResponseWriter, r *http.Re
 	currentUsername, _ := data["current_username"].(string)
 
 	sessionKey := fmt.Sprintf("session:%d:%s", userID, sessionToken)
-	n, delErr := a.Cache.Raw().Del(ctx, sessionKey).Result()
+	n, delErr := auth.EndSession(ctx, a, sessionKey, false)
 	if delErr != nil {
 		writeAPIAccountJSON(w, http.StatusInternalServerError, map[string]string{"error": "Redis error: " + delErr.Error()})
 		return

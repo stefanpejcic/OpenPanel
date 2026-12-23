@@ -815,7 +815,6 @@ html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight {
 .scRight { fill: var(--sc-right); }
 .scFront { fill: var(--sc-left); }
 .scLine { fill: none; stroke: var(--sc-soft); }
-.scLogo { color: var(--np-ededed); fill: currentColor; stroke: none; }
 .scCut { fill: none; stroke: var(--sc-line); }
 .scGrid { fill: none; stroke: var(--np-1c1c1c); }
 .scText { fill: var(--np-a1a1a1); font-family: var(--ifm-font-family-monospace); }

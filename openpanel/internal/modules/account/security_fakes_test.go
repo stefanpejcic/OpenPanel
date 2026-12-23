@@ -213,7 +213,7 @@ func (st *fakeStmt) Query(args []driver.Value) (driver.Rows, error) {
 			}
 		}
 		return &fakeRows{cols: []string{"id", "u", "e"}}, nil
-	case strings.Contains(st.q, "SELECT password FROM users WHERE id"):
+	case strings.Contains(st.q, "SELECT SHA2(password,256) FROM users WHERE id"):
 		if u := s.users[argInt(args[0])]; u != nil {
 			return &fakeRows{cols: []string{"p"}, vals: [][]driver.Value{{"$2b$12$fakehash"}}}, nil
 		}

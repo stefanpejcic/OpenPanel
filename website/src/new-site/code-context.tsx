@@ -1,7 +1,7 @@
 // "Your server runs code you didn't write" on /features/security/: scrolling zooms out from the
 // files of one website (plugins, themes, libraries) to the PHP container they run in, the user's
-// rootless context around it (own web server and database, own UID and limits), the OpenPanel
-// server with the other users and the panel's own services, the firewall, and the internet, where
+// rootless context around it (own web server and database, own UID and limits), the panel that has no
+// root and reaches only the account that is logged in, the OpenPanel server with the other users and the panel's own services, the firewall, and the internet, where
 // visitors come in through the open ports and attacks stop at the wall.
 // Canvas 2D like fleet-sweep.tsx: colours from the site's CSS variables, so it follows light and
 // dark mode. Reduced motion: the zoomed-out picture, not pinned.
@@ -90,6 +90,7 @@ type Rect = { x: number; y: number; w: number; h: number };
 const STOPS: Rect[] = [
     { x: PHP_BOX.x, y: PHP_BOX.y, w: PHP.w, h: PHP.h },
     { x: FU.x, y: FU.y, w: USER.w, h: USER.h },
+    { x: 0, y: 0, w: SERVER.w, h: FU.y + USER.h + S_GAP },
     { x: 0, y: 0, w: SERVER.w, h: SERVER.h },
     { x: -RING - 2, y: -RING - 2, w: SERVER.w + 2 * RING + 4, h: SERVER.h + 2 * RING + 4 },
     { x: -RING - 26, y: -RING - 9, w: SERVER.w + 2 * RING + 52, h: SERVER.h + 2 * RING + 18 },
@@ -97,12 +98,13 @@ const STOPS: Rect[] = [
 const CAPTIONS: [string, string][] = [
     ["WordPress, plugins, themes", "Most of a website's code comes from authors you'll never meet, and one vulnerable plugin is enough for a bot to drop a webshell. Here it runs in a PHP container that sees only the site folders, not /home or anything else on the server."],
     ["Inside the user's own rootless context", "The container runs next to the user's own web server and database, under their own UID, with their own CPU, memory and disk limits."],
+    ["Under a panel without root", "OpenPanel, the interface your users log in to, runs without root. It reaches an account only with a signed login, so even a hacked panel can't get to root or to the accounts that aren't logged in."],
     ["On the OpenPanel server", "Every user gets a context like this. A hacked site can't see the others, and the panel's own services run apart from all of them."],
     ["Behind the firewall", "Only the ports you open reach the server, and CrowdSec turns away addresses already attacking other servers."],
     ["Then the internet", "Visitors come in through ports 80 and 443. So do the bots looking for the next vulnerable plugin."],
 ];
 
-const STEPS = ["Code", "Your user", "Server", "Firewall", "Internet"];
+const STEPS = ["Code", "Your user", "Panel", "Server", "Firewall", "Internet"];
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -112,7 +114,7 @@ const seed = (i: number) => {
 };
 
 // filled layers in the site's greys, like the cards on /features/wordpress/: no outlines, one shade per depth
-type Palette = Record<"bg" | "card" | "layer" | "cont" | "bar" | "ring" | "text" | "mid" | "muted" | "ok" | "bad" | "font", string>;
+type Palette = Record<"bg" | "card" | "layer" | "cont" | "bar" | "ring" | "text" | "mid" | "muted" | "ok" | "good" | "bad" | "font", string>;
 const readPalette = (): Palette => {
     const cs = getComputedStyle(document.documentElement);
     const v = (n: string, f: string) => cs.getPropertyValue(n).trim() || f;
@@ -127,6 +129,7 @@ const readPalette = (): Palette => {
         mid: v("--np-a1a1a1", "#a1a1a1"), // code written by others, visitors
         muted: v("--np-6b6b6b", "#6b6b6b"),
         ok: v("--np-fff", "#fff"), // the layer in focus: white on dark, black on light
+        good: v("--np-3ecf72", "#3ecf72"),
         bad: "#e5484d",
         font: getComputedStyle(document.body).fontFamily || "system-ui, sans-serif",
     };
@@ -264,11 +267,11 @@ export const CodeContext = () => {
             const hl = (layer: number) => (st === layer ? pal.ok : null); // the layer this step is about
 
             /* firewall ring with two open ports on each side */
-            const ringA = clamp((f - 2.3) / 0.7);
+            const ringA = clamp((f - 3.3) / 0.7);
             if (ringA > 0) {
                 ctx.globalAlpha = ringA;
                 const rx = X(-RING), ry = Y(-RING), rw = (SERVER.w + 2 * RING) * ppu, rh = (SERVER.h + 2 * RING) * ppu;
-                ctx.strokeStyle = hl(3) || pal.ring;
+                ctx.strokeStyle = hl(4) || pal.ring;
                 ctx.lineWidth = Math.max(3, ppu * 0.5);
                 ctx.lineCap = "round";
                 ctx.beginPath();
@@ -290,13 +293,13 @@ export const CodeContext = () => {
                 }
                 ctx.stroke();
                 ctx.lineCap = "butt";
-                label("firewall", rx, ry - Math.max(ppu * 1.1, 8), L * 1.1, hl(3) || pal.muted, 12);
+                label("firewall", rx, ry - Math.max(ppu * 1.1, 8), L * 1.1, hl(4) || pal.muted, 12);
                 for (const sh of PORTS) for (const x of [rx, rx + rw]) label(sh === PORTS[0] ? ":80" : ":443", x + (x === rx ? -Math.max(ppu * 3.4, 34) : Math.max(ppu * 0.9, 6)), Y(sh * SERVER.h) + 4, L, pal.mid, 11);
                 ctx.globalAlpha = 1;
             }
 
             /* requests from the internet */
-            const netA = clamp((f - 3.2) / 0.6);
+            const netA = clamp((f - 4.2) / 0.6);
             if (netA > 0) {
                 const N = 26;
                 for (let k = 0; k < N; k++) {
@@ -331,23 +334,24 @@ export const CodeContext = () => {
                     }
                 }
                 ctx.globalAlpha = netA;
-                label("internet", X(-RING - 24), Y(-RING - 5), L * 1.2, hl(4) || pal.muted, 13);
+                label("internet", X(-RING - 24), Y(-RING - 5), L * 1.2, hl(5) || pal.muted, 13);
                 ctx.globalAlpha = 1;
             }
 
             /* the server */
-            box(0, 0, SERVER.w, SERVER.h, 8, pal.card, hl(2));
+            box(0, 0, SERVER.w, SERVER.h, 8, pal.card, hl(3));
             {
                 const fs = Math.min(Math.max(L * 1.15, 11), 15);
                 const ms = fs * 1.15;
-                drawMark(ctx, X(S_PAD), Y(S_HEAD * 0.62) - fs * 0.92, ms, hl(2) || pal.text);
-                label("OpenPanel server", X(S_PAD) + ms + fs * 0.45, Y(S_HEAD * 0.62), L * 1.15, hl(2) || pal.text, 11);
+                drawMark(ctx, X(S_PAD), Y(S_HEAD * 0.62) - fs * 0.92, ms, hl(3) || pal.text);
+                label("OpenPanel server", X(S_PAD) + ms + fs * 0.45, Y(S_HEAD * 0.62), L * 1.15, hl(3) || pal.text, 11);
             }
             const sysW = (SERVER.w - 2 * S_PAD - (SYS.length - 1) * S_GAP) / SYS.length;
             SYS.forEach((n, i) => {
                 const x = S_PAD + i * (sysW + S_GAP);
-                box(x, S_HEAD, sysW, SYS_H, 5, pal.layer);
-                label(n, X(x + 0.8), Y(S_HEAD + SYS_H / 2 + 0.35), L * 0.9);
+                const on = i === 0 && hl(2);
+                box(x, S_HEAD, sysW, SYS_H, 5, pal.layer, on);
+                label(on ? `${n} · no root` : n, X(x + 0.8), Y(S_HEAD + SYS_H / 2 + 0.35), L * 0.9, on || pal.muted, on ? 9 : 0, (sysW - 1.2) * ppu);
             });
 
             const kindColor = (k: Kind) => (k === "bad" ? pal.bad : k === "others" ? pal.mid : pal.muted);
@@ -414,6 +418,56 @@ export const CodeContext = () => {
                 });
             }
 
+            /* the panel reaches the account that is logged in, the others turn it away; the lines run in the gaps between the boxes */
+            const panelA = clamp((f - 1.5) / 0.35) * (1 - clamp((f - 2.35) / 0.35));
+            if (panelA > 0) {
+                const bottom = S_HEAD + SYS_H;
+                const lane = bottom + S_GAP * 0.75;
+                const turn = FU.x - S_GAP / 2;
+                const wire = (pts: [number, number][], color: string, phase: number, blocked: boolean) => {
+                    ctx.globalAlpha = panelA * 0.55;
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([4, 5]);
+                    ctx.beginPath();
+                    pts.forEach(([x, y], i) => (i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    // a dot runs along the line
+                    const seg = pts.slice(1).map(([x, y], i) => Math.abs(x - pts[i][0]) + Math.abs(y - pts[i][1]));
+                    let d = ((time * 0.35 + phase) % 1) * seg.reduce((a, b) => a + b, 0);
+                    let k = 0;
+                    while (k < seg.length - 1 && d > seg[k]) d -= seg[k++];
+                    const q = clamp(d / seg[k]);
+                    ctx.globalAlpha = panelA;
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(X(pts[k][0] + (pts[k + 1][0] - pts[k][0]) * q), Y(pts[k][1] + (pts[k + 1][1] - pts[k][1]) * q), Math.max(2, ppu * 0.2), 0, Math.PI * 2);
+                    ctx.fill();
+                    if (blocked) {
+                        const [ex, ey] = pts[pts.length - 1];
+                        const c = Math.max(3, ppu * 0.32);
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(X(ex) - c, Y(ey) - c);
+                        ctx.lineTo(X(ex) + c, Y(ey) + c);
+                        ctx.moveTo(X(ex) + c, Y(ey) - c);
+                        ctx.lineTo(X(ex) - c, Y(ey) + c);
+                        ctx.stroke();
+                    }
+                };
+                const from = S_PAD + sysW * 0.7;
+                wire([[S_PAD + 2.5, bottom], [S_PAD + 2.5, bottom + S_GAP]], pal.bad, 0.2, true);
+                wire([[turn, lane], [turn + 7, lane], [turn + 7, bottom + S_GAP]], pal.bad, 0.6, true);
+                wire([[from, bottom], [from, lane], [turn, lane], [turn, FU.y + U_HEAD * 0.5], [FU.x, FU.y + U_HEAD * 0.5]], pal.good, 0, false);
+                if (ppu > 9) {
+                    label("signed login", X(from + 1), Y(lane - 0.3), Math.min(L, 11), pal.good);
+                    label("not logged in", X(turn + 8), Y(lane + 0.1), Math.min(L, 11), pal.bad);
+                }
+                ctx.globalAlpha = 1;
+            }
+
             // legend for the files while zoomed in
             const legA = 1 - clamp((f - 0.6) / 0.4);
             if (legA > 0) {
@@ -476,7 +530,7 @@ export const CodeContext = () => {
 
     const [title, text] = CAPTIONS[stage];
     return (
-        <div ref={wrap} aria-label="Where a website's code runs on an OpenPanel server" className={clsx("relative", reduced ? "h-auto" : "h-[360vh]")}>
+        <div ref={wrap} aria-label="Where a website's code runs on an OpenPanel server" className={clsx("relative", reduced ? "h-auto" : "h-[450vh]")}>
             <div className={clsx("top-0 overflow-hidden", reduced ? "relative h-[90vh]" : "sticky h-screen")}>
                 <canvas ref={canvas} aria-hidden="true" className="absolute inset-0 w-full h-full" />
                 <div ref={topText} className="relative pointer-events-none pt-[96px] landing-lg:pt-[110px]">

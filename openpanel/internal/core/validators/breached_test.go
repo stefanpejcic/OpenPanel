@@ -12,7 +12,7 @@ func TestIsBreachedPasswordExitCodes(t *testing.T) {
 	t.Cleanup(func() { OpencliBin = orig })
 
 	bin := filepath.Join(t.TempDir(), "opencli")
-	os.WriteFile(bin, []byte("#!/bin/sh\n[ \"$1\" = weakpass ] || exit 2\nread -r p; [ \"$p\" = password ] && exit 1; exit 0\n"), 0755)
+	os.WriteFile(bin, []byte("#!/bin/sh\n[ \"$1\" = password_breach_check ] || exit 2\nread -r p; [ \"$p\" = password ] && exit 1; exit 0\n"), 0755)
 	OpencliBin = bin
 
 	if !IsBreachedPassword(context.Background(), "password") {

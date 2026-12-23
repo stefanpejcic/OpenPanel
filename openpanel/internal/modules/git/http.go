@@ -126,7 +126,7 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	defer done()
 	h := &cgi.Handler{
 		Path: gitBin,
-		Args: []string{"http-backend"},
+		Args: append(safeDirArgs(userContext), "http-backend"),
 		Root: httpPrefix + user,
 		Env: append([]string{
 			"GIT_PROJECT_ROOT=" + gitDir,

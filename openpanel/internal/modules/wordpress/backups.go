@@ -3,10 +3,13 @@ package wordpress
 import (
 	"context"
 	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
+	"io/fs"
 	"net/http"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -362,7 +365,7 @@ func backupErrStatus(err error) int {
 	return http.StatusInternalServerError
 }
 
-// wpBackupSlots allows one backup per account at a time, every dump goes through the same /tmp/dumps/database.sql
+// wpBackupSlots allows one backup per account at a time
 var wpBackupSlots sync.Map
 
 func lockWPBackups(ctx context.Context, userContext string) (func(), error) {
@@ -426,6 +429,11 @@ func runWPBackup(ctx context.Context, a *appctx.App, userContext, site, docroot 
 	}
 
 	if backupDatabase {
+		// a docroot without WordPress has nothing to dump, wp-cli would only fail on it
+		hostDocroot := htmlVolume + strings.TrimPrefix(strings.TrimPrefix(docroot, "/var/www/html/"), "/")
+		if _, statErr := tenantfs.Stat(filepath.Join(hostDocroot, "wp-config.php")); errors.Is(statErr, fs.ErrNotExist) {
+			return backupDirectory, backupFail(http.StatusNotFound, "No WordPress installation found on "+site+".")
+		}
 		wpBase := podmanmanager.BuildWPCLIBaseCommand(userContext, phpContainer)
 
 		prefixArgv := append(append([]string{}, wpBase...), "config", "get", "table_prefix", "--path="+docroot, "--skip-themes", "--allow-root")
@@ -456,6 +464,8 @@ func runWPBackup(ctx context.Context, a *appctx.App, userContext, site, docroot 
 			return backupDirectory, backupFail(http.StatusInternalServerError, "Unsupported MYSQL_TYPE: "+mysqlVersion)
 		}
 
+		// a database that was just started answers Access denied until its init is done
+		docker.StartComposeServiceIfNotRunning(ctx, userContext, mysqlVersion)
 		rows, execErr := mysqlmanager.Exec(ctx, userContext, "SHOW TABLES IN `"+dbName+"` LIKE '"+tablePrefix+"%'", "")
 		if execErr != nil {
 			return backupDirectory, backupFail(http.StatusInternalServerError, execErr.Error())
@@ -470,12 +480,16 @@ func runWPBackup(ctx context.Context, a *appctx.App, userContext, site, docroot 
 
 		dumpArgv := podmanmanager.PodmanArgv(userContext, "exec", mysqlVersion, dumpCmd, "-u", "root", "--single-transaction", dbName)
 		dumpArgv = append(dumpArgv, tables...)
-		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/database.sql")
-		if _, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).Output(); runErr != nil {
-			return backupDirectory, backupFail(http.StatusInternalServerError, dumpCmd+" failed: "+runErr.Error())
+		// a name of its own: every CMS and WordPress backup of the account dumps into the same volume, a shared database.sql
+		// was renamed away by whichever backup finished first
+		dumpName := "database-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".sql"
+		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/"+dumpName)
+		if out, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).CombinedOutput(); runErr != nil {
+			lines := strings.Split(strings.TrimSpace(string(out)), "\n")
+			return backupDirectory, backupFail(http.StatusInternalServerError, dumpCmd+" failed: "+runErr.Error()+" "+lines[len(lines)-1])
 		}
 
-		mysqlDumpPath := filepath.Join(mysqlDumpVolume, "database.sql")
+		mysqlDumpPath := filepath.Join(mysqlDumpVolume, dumpName)
 		if renameErr := tenantfs.Rename(mysqlDumpPath, filepath.Join(backupDirectory, "database.sql")); renameErr != nil {
 			return backupDirectory, backupFail(http.StatusInternalServerError, renameErr.Error())
 		}

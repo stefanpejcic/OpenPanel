@@ -1,11 +1,13 @@
 package backups
 
 import (
+	"context"
 	"errors"
 	"log"
 	"maps"
 	"net/http"
 	"strings"
+	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -187,15 +189,22 @@ func saveBackupSettings(a *appctx.App, r *http.Request, path, userContext, curre
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated backup settings", reqip.ClientIP(r))
 
-	ctx := r.Context()
+	// the backup container picks the settings up when it's recreated, in the background: stop and up took 15-30s of the save
+	go restartBackupContainer(context.WithoutCancel(r.Context()), userContext)
+
+	return nil
+}
+
+// restartBackupContainer recreates the account's backup container so it reads backup.env again; swapped in tests
+var restartBackupContainer = func(ctx context.Context, userContext string) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
 	if isBackupContainerRunning(ctx, userContext) {
 		docker.StartOrStopContainer(ctx, userContext, "backup", "deactivate", "")
 	}
 	docker.StartOrStopContainer(ctx, userContext, "backup", "activate", "")
 	// the up is --no-deps and without docker-proxy every backup fails before it starts
 	docker.StartComposeServiceIfNotRunning(ctx, userContext, "docker-proxy")
-
-	return nil
 }
 
 // pinSSHHostKey stores the SSH destination's host key when there's none yet or the host changed, docker-volume-backup won't connect without it

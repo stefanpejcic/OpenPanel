@@ -7,7 +7,7 @@ import clsx from "clsx";
 import { along, clamp, ease, iso, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
 import { aim, follow, move, show, type Draw } from "./home-scene";
 import { flight } from "./home-flight-state";
-import { MARK_BOX, MARK_HOST } from "./ui";
+import { Logo, MARK_BOX, MARK_HOST } from "./ui";
 import s from "./new-site.module.css";
 
 // name, color ("" is ours), domain; also the small version on narrow screens
@@ -75,6 +75,13 @@ const T = ({ x, z, size, ink, fill, children }: { x: number; z: number; size: nu
         </WallText>
     </g>
 );
+// our logo flat on that wall, the other brands get a letter
+const OWN_LOGO = (() => {
+    const [ox, oy] = iso([WX + 38, WY, 204]);
+    const [ax, ay] = iso([WX + 74, WY, 204]);
+    const [bx, by] = iso([WX + 38, WY, 168]);
+    return `matrix(${[(ax - ox) / 213, (ay - oy) / 213, (bx - ox) / 215, (by - oy) / 215, ox, oy].map((v) => v.toFixed(4)).join(" ")})`;
+})();
 const Browser = () => (
     <g data-part="browser" opacity={0}>
         <Prism base={rect(WX, WY - 10, WW, 10)} z={FLOOR + 8} h={250} />
@@ -94,10 +101,18 @@ const Browser = () => (
                     <T x={70} z={228.5} size={10} ink>
                         {`panel.${domain}`}
                     </T>
-                    <path style={{ fill: c }} d={quad(40, 170, 72, 202)} />
-                    <T x={49} z={180} size={18} fill={on}>
-                        {name[0]}
-                    </T>
+                    {color ? (
+                        <>
+                            <path style={{ fill: c }} d={quad(40, 170, 72, 202)} />
+                            <T x={49} z={180} size={18} fill={on}>
+                                {name[0]}
+                            </T>
+                        </>
+                    ) : (
+                        <g transform={OWN_LOGO}>
+                            <path style={{ fill: c, stroke: "none" }} fillRule="evenodd" d={`${MARK_HOST} ${MARK_BOX}`} transform="translate(0,215) scale(0.1,-0.1)" />
+                        </g>
+                    )}
                     <T x={86} z={179} size={20} ink>
                         {name}
                     </T>
@@ -157,17 +172,6 @@ const TALL = 340 / 363.99; // px for a dollar, the bar at 500 accounts
 const THEIRS = 330;
 const OURS = 560;
 const FLAT = 44;
-// our logo lying on top of our price, turned a quarter of the way so it reads upright from the front
-const LOGO = 82;
-const lying = (() => {
-    const d = LOGO / Math.SQRT2;
-    const [cx, cy] = [BX + 55, OURS + 55];
-    const [ox, oy] = iso([cx - d, cy, FLAT]);
-    const [ax, ay] = iso([cx, cy - d, FLAT]);
-    const [bx, by] = iso([cx, cy + d, FLAT]);
-    return `matrix(${[(ax - ox) / 213, (ay - oy) / 213, (bx - ox) / 215, (by - oy) / 215, ox, oy].map((v) => v.toFixed(4)).join(" ")})`;
-})();
-
 const tag = "font-mono text-[12px] leading-[16px] whitespace-nowrap rounded border border-solid px-2 py-1 bg-[color:var(--np-000)]";
 const green = clsx(tag, "border-[color:var(--np-3ecf72)] text-[color:var(--np-3ecf72)]");
 const plain = clsx(tag, "border-[color:var(--np-3a3a3a)] text-[color:var(--np-ededed)]");
@@ -330,9 +334,6 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
                             <path className={s.scLeft} d={ours.left} />
                             <path className={s.scRight} d={ours.right} />
                             <path className={s.scTop} d={ours.top} />
-                            <g transform={lying}>
-                                <path className={s.scLogo} fillRule="evenodd" d={`${MARK_HOST} ${MARK_BOX}`} transform="translate(0,215) scale(0.1,-0.1)" />
-                            </g>
                         </g>
                     </g>
                     <Browser />
@@ -342,7 +343,14 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
                 {LABELS.map((l) => (
                     <div key={l.id} data-label={l.id} className={s.scLabel}>
                         <div>
-                            {l.id === "theirs" ? <Bill /> : <span className={l.cls}>{l.text}</span>}
+                            {l.id === "theirs" ? (
+                                <Bill />
+                            ) : (
+                                <span className={clsx(l.cls, l.id === "ours" && "inline-flex items-center gap-1.5")}>
+                                    {l.id === "ours" && <Logo size={13} />}
+                                    {l.text}
+                                </span>
+                            )}
                         </div>
                     </div>
                 ))}

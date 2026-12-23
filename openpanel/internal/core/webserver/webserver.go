@@ -17,7 +17,7 @@ import (
 
 // GetEnvFileValue reads one KEY=value line from /home/<context>/.env, stripping a wrapping pair of quotes
 func GetEnvFileValue(userContext, key string) string {
-	content, err := tenantfs.ReadFile("/home/" + userContext + "/.env")
+	content, err := tenantfs.ReadFileSettled("/home/" + userContext + "/.env")
 	if err != nil {
 		return ""
 	}

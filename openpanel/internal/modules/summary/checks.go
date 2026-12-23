@@ -8,7 +8,6 @@ import (
 	"encoding/pem"
 	"fmt"
 	"io/fs"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -277,7 +276,7 @@ func hitFiles(hits []phpsnuffleupagus.Hit) string {
 func certNotAfter(domain string) (time.Time, bool) {
 	for _, p := range []string{
 		sslDir + "acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt",
-		sslDir + "custom/" + domain + "/" + domain + "/fullchain.pem",
+		sslDir + "custom/" + domain + "/fullchain.pem",
 	} {
 		raw, err := tenantfs.ReadFile(p)
 		if err != nil {
@@ -517,7 +516,7 @@ func (b *builder) hasCronJobs() bool {
 // dirSize adds up file sizes under dir, used for the Trash
 func dirSize(dir string) int64 {
 	var total int64
-	_ = filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
+	_ = tenantfs.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
 		if err == nil && d.Type().IsRegular() {
 			if info, err := d.Info(); err == nil {
 				total += info.Size()

@@ -136,7 +136,7 @@ func apiPHPDomainSet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	_, _ = a.DB.ExecContext(ctx, "UPDATE domains SET php_version = ? WHERE domain_url = ?", newVersion, domainURL)
+	savePHPVersion(ctx, a, domainURL, newVersion)
 
 	// old php only goes down once the webserver points elsewhere
 	reloadErr := webserver.ReloadWebserver(ctx, userContext, webServer)

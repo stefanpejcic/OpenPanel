@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/crons"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/dns"
@@ -104,11 +105,11 @@ var errOutsideRoot = errors.New("path leaves its restore folder")
 
 // within checks that dir, after following symlinks, is root or below it, so a symlink planted in a volume can't send a root-owned write elsewhere
 func within(dir, root string) bool {
-	realDir, err := filepath.EvalSymlinks(dir)
+	realDir, err := paths.EvalSymlinks(dir)
 	if err != nil {
 		return false
 	}
-	realRoot, err := filepath.EvalSymlinks(root)
+	realRoot, err := paths.EvalSymlinks(root)
 	if err != nil {
 		return false
 	}

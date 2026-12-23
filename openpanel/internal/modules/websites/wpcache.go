@@ -19,9 +19,12 @@ import (
 	"syscall"
 	"time"
 
+	"golang.org/x/net/idna"
+
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
@@ -30,7 +33,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
-	"golang.org/x/net/idna"
 )
 
 // wpCacheSite is everything the caching tab needs to know about one WordPress install
@@ -170,8 +172,8 @@ func (s *wpCacheSite) redisPrefix() string {
 func vclHome(userContext string) string { return "/home/" + userContext }
 
 // openVCL opens the account's home as an os.Root, the panel runs as root and the account owns that folder, so a default.vcl symlink must not send the read or write anywhere else
-func openVCL(home string) (*os.Root, error) {
-	root, err := os.OpenRoot(home)
+func openVCL(home string) (paths.Root, error) {
+	root, err := paths.OpenRoot(home)
 	if err != nil {
 		return nil, err
 	}

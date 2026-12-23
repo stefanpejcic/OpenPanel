@@ -3,6 +3,7 @@ package account
 import (
 	"context"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"net/http"
 	"net/mail"
@@ -31,6 +32,10 @@ func validContactEmail(s string) bool {
 }
 
 func updateEmailByID(ctx context.Context, a *appctx.App, userID int, newEmail string) error {
+	if grants.Owns {
+		_, err := grants.Change(ctx, grants.Request{Op: "set-email", Email: newEmail})
+		return err
+	}
 	_, err := a.DB.ExecContext(ctx, "UPDATE users SET email = ? WHERE id = ?", newEmail, userID)
 	return err
 }
@@ -59,11 +64,18 @@ func clearOtherUserSessions(ctx context.Context, a *appctx.App, userID int, keep
 	if len(keys) == 0 {
 		return 0
 	}
-	if err := a.Cache.Raw().Del(ctx, keys...).Err(); err != nil {
-		log.Printf("ACCOUNT - Failed to clear sessions from Redis: %v", err)
-		return 0
+	// the session making the change still has its log entry and email to write
+	own := grants.From(ctx)
+	n := 0
+	for _, k := range keys {
+		g, _ := a.Cache.Raw().HGet(ctx, k, "grant").Result()
+		if _, err := auth.EndSession(ctx, a, k, g != "" && g == own); err != nil {
+			log.Printf("ACCOUNT - Failed to clear sessions from Redis: %v", err)
+			return n
+		}
+		n++
 	}
-	return len(keys)
+	return n
 }
 
 func clearSessionValues(sess *sessions.Session) {
@@ -74,6 +86,26 @@ func clearSessionValues(sess *sessions.Session) {
 
 // updatePasswordByID rejects a weak or common password, otherwise hashes it, saves it, and clears every Redis session for the user, including the caller's own current one. Returns one of the errPassword* codes, empty on success.
 func updatePasswordByID(ctx context.Context, a *appctx.App, sess *sessions.Session, userID int, newPassword string) string {
+	return changePassword(ctx, a, sess, userID, newPassword, func() error {
+		if grants.Owns {
+			_, err := grants.Change(ctx, grants.Request{Op: "set-password", Secret: newPassword})
+			return err
+		}
+		return savePasswordHash(ctx, a, userID, newPassword)
+	})
+}
+
+func savePasswordHash(ctx context.Context, a *appctx.App, userID int, password string) error {
+	hashed, err := werkzeugpw.GeneratePasswordHash(password)
+	if err != nil {
+		return err
+	}
+	_, err = a.DB.ExecContext(ctx, "UPDATE users SET password = ? WHERE id = ?", hashed, userID)
+	return err
+}
+
+// changePassword checks the password, has save store it and ends the user's sessions and tokens
+func changePassword(ctx context.Context, a *appctx.App, sess *sessions.Session, userID int, newPassword string, save func() error) string {
 	threshold := validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)
 	if !validators.IsPasswordStrongEnough(newPassword, threshold) {
 		log.Printf("ACCOUNT - Rejected password update for user ID %d: does not meet the required strength", userID)
@@ -84,12 +116,7 @@ func updatePasswordByID(ctx context.Context, a *appctx.App, sess *sessions.Sessi
 		return errPasswordCommon
 	}
 
-	hashed, err := werkzeugpw.GeneratePasswordHash(newPassword)
-	if err != nil {
-		return errPasswordSave
-	}
-
-	if _, err := a.DB.ExecContext(ctx, "UPDATE users SET password = ? WHERE id = ?", hashed, userID); err != nil {
+	if err := save(); err != nil {
 		log.Printf("ACCOUNT - Failed to update password for user ID %d: %v", userID, err)
 		return errPasswordSave
 	}

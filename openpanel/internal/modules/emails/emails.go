@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"os/exec"
@@ -94,6 +95,49 @@ func randomURLToken(nBytes int) string {
 
 // email list cache
 
+// listLocks keeps one refresh of an account's email or alias list at a time: of two at once the older one could finish last and
+// put the old list back, and a page read during a refresh could cache it for an hour
+var listLocks sync.Map
+
+func listLock(key string) *sync.RWMutex {
+	mu, _ := listLocks.LoadOrStore(key, &sync.RWMutex{})
+	return mu.(*sync.RWMutex)
+}
+
+// staleLists has the lists whose last refresh failed, their file on disk is older than the last change
+var staleLists sync.Map
+
+func markList(key string, err error) error {
+	if err == nil {
+		staleLists.Delete(key)
+		return nil
+	}
+	staleLists.Store(key, true)
+	log.Printf("EMAIL - could not refresh the %s list: %v", key, err)
+	return err
+}
+
+// mailList reads the mail server's email or alias list, tried again since a reload or restart of the mail server can fail it
+func mailList(ctx context.Context, kind string) (out []byte, err error) {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	for i := range 3 {
+		if i > 0 {
+			select {
+			case <-ctx.Done():
+				return nil, err
+			case <-time.After(mailListRetry):
+			}
+		}
+		if out, err = exec.CommandContext(ctx, "opencli", "email-setup", kind, "list").Output(); err == nil {
+			return out, nil
+		}
+	}
+	return nil, err
+}
+
+var mailListRetry = 500 * time.Millisecond
+
 func emailsCacheKey(username string) string { return "email_list:" + username }
 
 func cachedEmailsFile(username string) string {
@@ -129,15 +173,24 @@ func readEmailsFile(username string, userDomains map[string]bool) []string {
 
 // GetEmailList mirrors get_email_list(), cached 1h.
 func GetEmailList(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) []string {
-	result, _ := cache.Memoize(ctx, a.Cache, emailsCacheKey(username), time.Hour, func() ([]string, error) {
+	mu := listLock("email:" + username)
+	mu.RLock()
+	defer mu.RUnlock()
+	result, err := cache.Memoize(ctx, a.Cache, emailsCacheKey(username), time.Hour, func() ([]string, error) {
 		path := cachedEmailsFile(username)
 		info, statErr := tenantfs.Stat(path)
-		if statErr != nil || info.Size() == 0 {
-			domains, _ := a.AllDomainsForUser(ctx, userID)
-			ImportUserEmails(ctx, username, domainSet(domains))
+		_, stale := staleLists.Load("email:" + username)
+		if statErr != nil || info.Size() == 0 || stale {
+			if err := refreshEmails(ctx, a, userID, username); err != nil {
+				return nil, err
+			}
 		}
 		return readEmailsFile(username, userDomains), nil
 	})
+	if err != nil {
+		// not cached, the next page load tries again
+		result = readEmailsFile(username, userDomains)
+	}
 	return result
 }
 
@@ -156,26 +209,32 @@ func GetEmailCount(ctx context.Context, a *appctx.App, userID int, username stri
 
 // InvalidateEmailCache mirrors invalidate_email_cache().
 func InvalidateEmailCache(ctx context.Context, a *appctx.App, userID int, username string) {
-	domains, _ := a.AllDomainsForUser(ctx, userID)
-	ImportUserEmails(ctx, username, domainSet(domains))
+	// the browser may leave the page meanwhile, a canceled refresh would leave the old list cached
+	ctx = context.WithoutCancel(ctx)
+	mu := listLock("email:" + username)
+	mu.Lock()
+	defer mu.Unlock()
+	_ = refreshEmails(ctx, a, userID, username)
 	// drop the cache only after the file is rewritten, otherwise a request in between caches the old list for an hour
 	_ = a.Cache.Delete(ctx, emailsCacheKey(username))
 	_ = a.Cache.Delete(ctx, mailboxesCacheKey(username))
 }
 
-// ImportUserEmails mirrors import_user_emails(): (re)writes the per-user on-disk email cache file from `opencli email-setup email list`
-func ImportUserEmails(ctx context.Context, currentUsername string, userDomains map[string]bool) {
-	path := cachedEmailsFile(currentUsername)
-	if _, err := tenantfs.Stat(path); err != nil {
-		_ = tenantfs.MkdirAll(strings.TrimSuffix(path, "/emails.yml"), 0o755)
-		_ = tenantfs.WriteFile(path, nil, 0o644)
+// refreshEmails is refreshAliases for the email list
+func refreshEmails(ctx context.Context, a *appctx.App, userID int, username string) error {
+	domains, err := a.AllDomainsForUser(ctx, userID)
+	if err == nil {
+		err = ImportUserEmails(ctx, username, domainSet(domains))
 	}
+	return markList("email:"+username, err)
+}
 
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	out, err := exec.CommandContext(ctx, "opencli", "email-setup", "email", "list").Output()
+// ImportUserEmails mirrors import_user_emails(): (re)writes the per-user on-disk email cache file from `opencli email-setup email list`
+func ImportUserEmails(ctx context.Context, currentUsername string, userDomains map[string]bool) error {
+	path := cachedEmailsFile(currentUsername)
+	out, err := mailList(ctx, "email")
 	if err != nil {
-		return
+		return err
 	}
 
 	var filtered []string
@@ -198,7 +257,7 @@ func ImportUserEmails(ctx context.Context, currentUsername string, userDomains m
 	}
 
 	_ = tenantfs.MkdirAll(strings.TrimSuffix(path, "/emails.yml"), 0o755)
-	_ = tenantfs.WriteFile(path, []byte(strings.Join(filtered, "\n")+"\n"), 0o644)
+	return tenantfs.WriteFile(path, []byte(strings.Join(filtered, "\n")+"\n"), 0o644)
 }
 
 // quota helpers

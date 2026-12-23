@@ -168,6 +168,10 @@ opencli update --force
 ```
 </details>
 
+### Updating over many versions
+
+When the server is several versions behind, the update runs the script of every version in between, oldest first. The ones not done yet are listed in `/etc/openpanel/upgrade/pending_scripts`. If the update is stopped or a script fails, the next `opencli update` goes on from there, also when automatic updates are off. A script that fails 3 times isn't tried again, the update log in `/var/log/openpanel/updates/` has the command to run it by hand.
+
 ## Admin
 
 Update only OpenAdmin UI *(the `/usr/local/admin/openadmin-amd64` or `openadmin-arm64` binary from the [stefanpejcic/openadmin release](https://github.com/stefanpejcic/openadmin/releases), checked against its `SHA256SUMS` and that it runs before the `admin` service is stopped; a bad download keeps the current OpenAdmin)*:

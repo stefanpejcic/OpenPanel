@@ -62,7 +62,7 @@ Rootless Podman is used for each user account to isolate their containers. See [
 MySQL login information is stored in files: `/etc/openpanel/mysql/host_my.cnf` and `/etc/openpanel/mysql/container_my.cnf`. 
 
 - `/etc/openpanel/mysql/host_my.cnf` is symlinked to `/etc/my.cnf` and is used for OpenAdmin service and OpenCLI commands.
-- `/etc/openpanel/mysql/container_my.cnf` is mounted to `/etc/my.cnf` in OpenPanel container and is used by it.
+- `/etc/openpanel/mysql/container_my.cnf` is mounted to `/etc/my.cnf` in OpenPanel container and is used by it. Its user `openpanel_ui` can read what the interface shows, but not password hashes or 2FA keys, and it can't change logins: `openpanel-broker` does that for the account that is logged in.
 
 The service runs in the `openpanel_mysql` container (MariaDB image) and its data is stored inside the `mysql` volume.
 
@@ -139,6 +139,29 @@ PORT="2083"
 
 
 OpenPanel is a Go application that uses [MySQL](#mysql) to store user data and runs in its own container with a built-in web server. This configuration ensures that OpenPanel remains functional even if the web server is down, thereby providing complete isolation between user websites and the admin panel.
+
+The container runs as the `openpanel` system user (its uid and gid are `OPENPANEL_UID` and `OPENPANEL_GID` in `/root/.env`) with no Linux capabilities and without the root Podman socket. Three services on the host do the privileged work for it:
+
+- `openpanel-broker` runs the opencli commands the interface uses, and refuses and logs everything else.
+- `openpanel-fsagent@<user>` is one file agent per account. It runs as the account inside its rootless user namespace, and OpenPanel reaches the account's files, Podman socket and database sockets through it. It starts on demand through its socket and quits after 10 idle minutes.
+- `openpanel-fsagent-system` serves the folders outside homes that OpenPanel writes (Caddy domains, account settings, FTP users, DNS zones, mailboxes, Caddy logs). It runs as root but serves only those folders and runs no commands, Landlock keeps it from opening anything else.
+
+The broker checks every login and signs a grant for that one account. It also changes passwords, email addresses, 2FA, passkeys and MCP tokens, and sends the password reset email. The broker and the file agents act for an account only with its grant, so one account can't reach another through OpenPanel. A grant ends early when the user logs out (after 10 minutes, so what they started can finish) or ends the session, and at once when the password changes or the account is suspended, renamed or deleted. This is on when `/etc/openpanel/openpanel/grant.enforce` exists, the installer and the update to 2.0.40 create it. Users log in again once after that update.
+
+If a page in OpenPanel fails with a permission or connection error, check them:
+
+```bash
+systemctl status openpanel-broker openpanel-fsagent-system.socket
+systemctl status openpanel-fsagent@USERNAME.socket
+journalctl -u openpanel-broker | grep refused
+```
+
+and restart them with:
+
+```bash
+systemctl restart openpanel-broker
+systemctl restart openpanel-fsagent-system.socket openpanel-fsagent@USERNAME.socket
+```
 
 OpenPanel operates in production mode by default, logging only [errors and access logs](/docs/admin/services/logs/). For developers needing more detailed logs for troubleshooting or development purposes, it is possible to switch to a more verbose logging mode by enabling dev_mode.
 

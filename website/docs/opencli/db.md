@@ -6,6 +6,8 @@ sidebar_position: 32
 
 `opencli db-password` changes the password of the OpenPanel database, the `root` and `panel` users in the `openpanel_mysql` container. It's the same password for both, as set up by the installer.
 
+Since 2.0.40 the OpenPanel container connects as its own user, `openpanel_ui`, that can't read password hashes and 2FA keys or change logins. It gets a new random password of its own at the same time, never the one of `root`.
+
 ```bash
 opencli db-password
 ```
@@ -25,7 +27,7 @@ opencli db-password
 ```
 </details>
 
-Without `--password` a random 32 character password is generated. It changes the password for every `root` and `panel` account in `mysql.user` (all hosts), writes it to `MYSQL_ROOT_PASSWORD` (and `MYSQL_PASSWORD` if present) in `/root/.env`, `/etc/my.cnf` and `/etc/openpanel/mysql/container_my.cnf`, recreates the `openpanel_mysql` and `openpanel` containers so the database container's environment has the new password (`openpanel` is created with a dependency on `openpanel_mysql`, so they go together), and restarts the `admin` service. OpenPanel is unavailable for a few seconds while this runs. If the files can't be written or the panel can't connect with the new password, the previous password is restored. The password is never passed on the command line of `mariadb` or `podman`, so it doesn't show in the process list.
+Without `--password` a random 32 character password is generated. It changes the password for every `root` and `panel` account in `mysql.user` (all hosts), writes it to `MYSQL_ROOT_PASSWORD` (and `MYSQL_PASSWORD` if present) in `/root/.env`, `/etc/my.cnf`, puts a new password for `openpanel_ui` in `/etc/openpanel/mysql/container_my.cnf`, recreates the `openpanel_mysql` and `openpanel` containers so the database container's environment has the new password (`openpanel` is created with a dependency on `openpanel_mysql`, so they go together), and restarts the `admin` service. OpenPanel is unavailable for a few seconds while this runs. If the files can't be written or the panel can't connect with the new password, the previous password is restored. The password is never passed on the command line of `mariadb` or `podman`, so it doesn't show in the process list.
 
 Set a specific password, 16-128 characters from `A-Z a-z 0-9 . _ -`:
 

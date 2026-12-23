@@ -4,6 +4,7 @@ package app
 import (
 	"context"
 	"database/sql"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"os"
 	"strconv"
@@ -94,6 +95,7 @@ func New() (*App, error) {
 	log.Printf("BOOTSTRAP - i18n ready, available locales: %v", i18nMgr.AvailableLocales(context.Background()))
 
 	pool, err := db.Open(MySQLOptFile)
+	grants.Owns = db.Limited(MySQLOptFile)
 	if err != nil {
 		log.Printf("BOOTSTRAP - warning: could not open MySQL pool: %v", err)
 	} else {

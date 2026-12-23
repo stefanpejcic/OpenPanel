@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"crypto/tls"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/appinstall"
 	"io/fs"
 	"log"
@@ -33,9 +34,7 @@ import (
 )
 
 const (
-	// also tlsCertPaths' fallback (startup.go) when `opencli port` can't be read
-	defaultAdminPort  = "2083"
-	defaultListenAddr = ":" + defaultAdminPort
+	defaultListenAddr = ":2083"
 	// where OpenAdmin saves custom code (custom.css/js, in_header/in_footer.html), robots.txt and security.txt can go here too
 	defaultStaticOverrideDir = "/etc/openpanel/openpanel/custom_code"
 	// logos uploaded in OpenAdmin, served at /brand/
@@ -47,11 +46,17 @@ const (
 var licenseErrorPage = web.MustLoadPage("system/license_error.html")
 
 func main() {
+	// the image still points podman at root's socket, with the broker that socket isn't mounted
+	if os.Getenv("OPENCLI_BROKER") != "" {
+		_ = os.Unsetenv("CONTAINER_HOST")
+		_ = os.Unsetenv("DOCKER_HOST")
+	}
 	if shouldRunAsInit() {
 		os.Exit(runAsInit())
 	}
 	// first thing, so no command we run gets the port
 	inherited := takeInherited()
+	paths.PanelUID = uint32(os.Geteuid())
 	if os.Getenv("GOMEMLIMIT") == "" {
 		debug.SetMemoryLimit(defaultMemoryLimit)
 	}
@@ -166,7 +171,7 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	panelDomain, certFile, keyFile, useTLS := tlsCertPaths(listenAddr)
+	panelDomain, certFile, keyFile, useTLS := tlsCertPaths()
 	if useTLS {
 		reloader, err := newCertReloader(certFile, keyFile, func() (string, string, bool) { return findCert(panelDomain) })
 		if err != nil {

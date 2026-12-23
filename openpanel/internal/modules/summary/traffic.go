@@ -69,7 +69,7 @@ func logFiles(dir string, from time.Time) []string {
 
 // logFilesMatching is every file of a rotated log touched since from, oldest first, so yesterday's lines are found after the midnight rotation
 func logFilesMatching(pattern string, from time.Time) []string {
-	matches, _ := filepath.Glob(pattern)
+	matches, _ := tenantfs.Glob(pattern)
 	type file struct {
 		path string
 		mod  time.Time
