@@ -33,7 +33,8 @@ import { PriceArt } from "./blog-banners";
 import { HomeScene } from "./home-scene";
 import { HomeFlight } from "./home-flight";
 import { HomePanel } from "./home-panel";
-import { BRANDS, HomeTermsScene } from "./home-terms-scene";
+import { BrandMark, BRANDS } from "./brand-logos";
+import { HomeTermsScene } from "./home-terms-scene";
 
 const INCLUDED = [
     {
@@ -142,20 +143,6 @@ const Hero = () => {
                 {/* the panel, past the right edge of the screen when it doesn't fit */}
                 <div className="hidden landing-lg:block absolute top-[76px] left-[640px]">
                     <HomePanel />
-                    {/* on hover: the whole panel opens the live demo, the button is in the middle of what fits on the screen */}
-                    <Link
-                        to="/demo/"
-                        aria-label="Try the live demo"
-                        className="group absolute inset-0 z-[1] !no-underline focus-visible:outline-none"
-                    >
-                        <span className="absolute inset-0 rounded-[6px] bg-[color:var(--np-000)] opacity-0 transition-opacity duration-200 group-hover:opacity-50 group-focus-visible:opacity-50" />
-                        <span className="absolute inset-y-0 left-0 flex items-center justify-center" style={{ width: "min(100%, 50vw - 20px, 100vw - 640px)" }}>
-                            <span className="inline-flex translate-y-1.5 items-center gap-2 rounded-full bg-[color:var(--np-ededed)] px-6 py-3.5 text-[15px] font-medium leading-none text-[color:var(--np-000)] opacity-0 shadow-xl transition duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                                Try the live demo
-                                <Ico d={I.arrow} size={14} />
-                            </span>
-                        </span>
-                    </Link>
                 </div>
             </Container>
         </section>
@@ -446,29 +433,27 @@ const BrandArt = () => {
         const t = setInterval(() => setI((n) => (n + 1) % BRANDS.length), 2400);
         return () => clearInterval(t);
     }, [seen]);
-    const [name, color, domain] = BRANDS[i];
+    const brand = BRANDS[i];
+    const { name, color } = brand;
     const accent = color || "var(--np-ededed)";
     return (
         <div ref={ref} className="w-[250px] rounded-lg border border-solid border-[color:var(--np-232323)] bg-[color:var(--np-0d0d0d)] overflow-hidden">
             <div className="flex items-center gap-2.5 px-3.5 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                <span
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-[13px] font-semibold transition-colors duration-500"
-                    style={{ background: color || "var(--np-000)", color: color ? "#fff" : "var(--np-fff)" }}
-                >
-                    {color ? name[0] : <Logo size={16} />}
-                </span>
-                <span key={name} className={clsx("text-[14px] text-[color:var(--np-ededed)]", s.brandIn)}>
-                    {name}
+                <span key={name} className={clsx("flex h-7 items-center gap-2.5 text-[14px] text-[color:var(--np-ededed)]", s.brandIn)}>
+                    <svg role="img" aria-label={name} viewBox={`0 0 ${brand.w} ${brand.h}`} style={{ height: color ? Math.min(28, (150 * brand.h) / brand.w) : 18 }}>
+                        <BrandMark brand={brand} />
+                    </svg>
+                    {!color && name}
                 </span>
             </div>
             <div className="p-3.5 flex flex-col gap-2">
                 {[
-                    ["Panel", `panel.${domain}`],
-                    ["Nameservers", `ns1.${domain}`],
+                    ["Panel", brand.url.replace(/^https:\/\/|\/$/g, "")],
+                    ["Nameservers", brand.ns[0]],
                 ].map(([k, v]) => (
-                    <div key={k} className="flex items-center justify-between rounded-md bg-[color:var(--np-161616)] px-3 py-2 text-[12px]">
+                    <div key={k} className="flex items-center justify-between rounded-md bg-[color:var(--np-161616)] px-2.5 py-2 text-[11px]">
                         <span className="text-[color:var(--np-6b6b6b)]">{k}</span>
-                        <span className="text-[color:var(--np-a1a1a1)] truncate pl-3">{v}</span>
+                        <span className="text-[color:var(--np-a1a1a1)] truncate pl-2">{v}</span>
                     </div>
                 ))}
                 <div className="mt-1 h-7 rounded-md transition-colors duration-500 flex items-center justify-center text-[12px] font-medium" style={{ background: accent, color: color ? "#fff" : "var(--np-000)" }}>

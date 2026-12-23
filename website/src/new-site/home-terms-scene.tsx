@@ -4,19 +4,12 @@
 import React, { useEffect, useRef } from "react";
 import clsx from "clsx";
 
+import { BrandMark, BRANDS } from "./brand-logos";
 import { along, clamp, ease, iso, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
 import { aim, follow, move, show, type Draw } from "./home-scene";
 import { flight } from "./home-flight-state";
-import { Logo, MARK_BOX, MARK_HOST } from "./ui";
+import { Logo } from "./ui";
 import s from "./new-site.module.css";
-
-// name, color ("" is ours), domain; also the small version on narrow screens
-export const BRANDS: [string, string, string][] = [
-    ["OpenPanel", "", "openpanel.example"],
-    ["Hostly", "#3b82f6", "hostly.com"],
-    ["Nimbus Web", "#22c55e", "nimbusweb.net"],
-    ["Arc Hosting", "#f97316", "archosting.io"],
-];
 
 const FLOOR = -10;
 const WALL = 200; // height of the glass around the server
@@ -75,13 +68,13 @@ const T = ({ x, z, size, ink, fill, children }: { x: number; z: number; size: nu
         </WallText>
     </g>
 );
-// our logo flat on that wall, the other brands get a letter
-const OWN_LOGO = (() => {
-    const [ox, oy] = iso([WX + 38, WY, 204]);
-    const [ax, ay] = iso([WX + 74, WY, 204]);
-    const [bx, by] = iso([WX + 38, WY, 168]);
-    return `matrix(${[(ax - ox) / 213, (ay - oy) / 213, (bx - ox) / 215, (by - oy) / 215, ox, oy].map((v) => v.toFixed(4)).join(" ")})`;
-})();
+// a flat drawing on the page: its top left corner at x, z; with h it is centered in the 40 px under z
+const onPage = (x: number, z: number, k: number, h: number) => {
+    const at: P3 = [WX + x, WY, z - (h ? (40 - h * k) / 2 : 0)];
+    const [ox, oy] = iso(at);
+    const [ax, ay] = iso([at[0] + k, WY, at[2]]);
+    return `matrix(${[ax - ox, ay - oy, 0, k, ox, oy].map((v) => v.toFixed(4)).join(" ")})`;
+};
 const Browser = () => (
     <g data-part="browser" opacity={0}>
         <Prism base={rect(WX, WY - 10, WW, 10)} z={FLOOR + 8} h={250} />
@@ -93,45 +86,34 @@ const Browser = () => (
         {[128, 88].map((z) => (
             <path key={z} className={s.scLine} d={quad(40, z, 300, z + 28)} />
         ))}
-        {BRANDS.map(([name, color, domain], i) => {
-            const c = color || "var(--np-ededed)";
-            const on = color ? "#fff" : "var(--np-000)";
-            return (
-                <g key={name} data-brand={i} opacity={0}>
-                    <T x={70} z={228.5} size={10} ink>
-                        {`panel.${domain}`}
-                    </T>
-                    {color ? (
-                        <>
-                            <path style={{ fill: c }} d={quad(40, 170, 72, 202)} />
-                            <T x={49} z={180} size={18} fill={on}>
-                                {name[0]}
-                            </T>
-                        </>
-                    ) : (
-                        <g transform={OWN_LOGO}>
-                            <path style={{ fill: c, stroke: "none" }} fillRule="evenodd" d={`${MARK_HOST} ${MARK_BOX}`} transform="translate(0,215) scale(0.1,-0.1)" />
-                        </g>
-                    )}
-                    <T x={86} z={179} size={20} ink>
-                        {name}
-                    </T>
-                    <T x={52} z={138} size={11}>
-                        {`you@${domain}`}
-                    </T>
-                    <T x={52} z={98} size={11}>
-                        ••••••••••
-                    </T>
-                    <path style={{ fill: c }} d={quad(40, 42, 300, 72)} />
-                    <T x={148} z={52} size={13} fill={on}>
-                        Log in
-                    </T>
-                    <T x={40} z={18} size={10}>
-                        {`ns1.${domain}  ns2.${domain}`}
-                    </T>
+        <T x={52} z={138} size={11}>
+            you@example.com
+        </T>
+        <T x={52} z={98} size={11}>
+            ••••••••••
+        </T>
+        {BRANDS.map((b, i) => (
+            <g key={b.name} data-brand={i} opacity={0}>
+                <T x={70} z={228.5} size={10} ink>
+                    {b.url}
+                </T>
+                <T x={40} z={18} size={10}>
+                    {b.ns.join("  ")}
+                </T>
+                <g transform={onPage(40, 206, b.color ? Math.min(210 / b.w, 40 / b.h) : 32 / b.h, b.color ? b.h : 0)}>
+                    <BrandMark brand={b} />
                 </g>
-            );
-        })}
+                {!b.color && (
+                    <T x={86} z={183} size={20} ink>
+                        {b.name}
+                    </T>
+                )}
+                <path style={{ fill: b.color || "var(--np-ededed)" }} d={quad(40, 42, 300, 72)} />
+                <T x={148} z={52} size={13} fill={b.color ? "#fff" : "var(--np-000)"}>
+                    Log in
+                </T>
+            </g>
+        ))}
     </g>
 );
 
@@ -245,7 +227,7 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
         const at = clamp((p - 1.12) / 0.68) * BRANDS.length;
         const now = Math.min(Math.floor(at), BRANDS.length - 1);
         brands.forEach((el, n) => show(el, n === now ? 1 : 0));
-        lid.style.fill = BRANDS[now][1] || "var(--np-ededed)";
+        lid.style.fill = BRANDS[now].color || "var(--np-ededed)";
         show(lid, 0.85 * ease(0.95, 1.1, p));
 
         // 2: more accounts, one price grows with them and ours doesn't
@@ -295,7 +277,7 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
             data-scene="terms"
             className={clsx(s.scStage, s.scStageHome, s.scStageLeft)}
             role="img"
-            aria-label="Drawing of your server behind its own walls, then its login page under four different hosting brands, then accounts filling up while the price of cPanel with CloudLinux, Imunify360 and Softaculous grows to $363.99 a month and the OpenPanel price stays the same."
+            aria-label="Drawing of your server behind its own walls, then its login page under the brands OpenPanel, UNLIMITED.RS and AltusHost, then accounts filling up while the price of cPanel with CloudLinux, Imunify360 and Softaculous grows to $363.99 a month and the OpenPanel price stays the same."
         >
             <svg aria-hidden="true" width="100%" height="100%">
                 <g data-part="camera">

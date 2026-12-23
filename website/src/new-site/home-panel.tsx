@@ -1,11 +1,15 @@
 // The panel in the homepage hero: the OpenPanel dashboard drawn after the real page (docs/panel/dashboard/),
 // in a loop a user adds a WordPress website and it shows up in the list. Runs off the right edge on narrower screens,
 // so what moves is on the left. With reduced motion it stays on the finished state.
-import React, { useState } from "react";
+// Then the Tools view opens and it starts again. It waits while the mouse
+// or the keyboard is in the panel, the switch at the top changes the view by hand.
+import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
+import Link from "@docusaurus/Link";
 
-import { Caret, dim, green, ink, line, Meter, mid, Show, typeText, useLoop, wait } from "./flow-kit";
-import { I, Ico, Logo } from "./ui";
+import { Caret, dim, green, ink, line, mid, Show, typeText, useLoop, wait } from "./flow-kit";
+import { TOOL_ICONS, TOOLS } from "./home-panel-tools";
+import { I, Ico, Logo, track } from "./ui";
 import { LandingHeroNodeJSIcon } from "../refine-theme/icons/landing-hero/nodejs";
 import { LandingHeroPythonIcon } from "../refine-theme/icons/landing-hero/python";
 import { LandingHeroWordPressIcon } from "../refine-theme/icons/landing-hero/wordpress";
@@ -28,41 +32,194 @@ const SITES = [
     { name: NEW, kind: "WordPress", on: "PHP 8.5", Icon: LandingHeroWordPressIcon },
     { name: "app.example.com", kind: "Node.js", on: "nodejsapp:3000", Icon: LandingHeroNodeJSIcon },
     { name: "blog.example.com", kind: "WordPress", on: "PHP 8.4", Icon: LandingHeroWordPressIcon },
-    { name: "api.example.com", kind: "Python", on: "pythonapp:5000", Icon: LandingHeroPythonIcon },
 ];
-// before and after the new website
-const USAGE: [string, string, string, number, number][] = [
-    ["CPU", "0.3 of 2 cores", "0.4 of 2 cores", 15, 20],
-    ["Memory", "1.2 of 4 GB", "1.4 of 4 GB", 30, 35],
-    ["Disk", "11.8 of 50 GB", "12.1 of 50 GB", 23, 24],
+// icon, before and after the new website: used and percent
+const USAGE: [string, string, string, [string, number], [string, number]][] = [
+    ["Storage", "M6 4h12l3 10v6H3v-6zM3 14h18M16 17h.01M19 17h.01", "50 GB", ["11.8 GB", 23.6], ["12.1 GB", 24.2]],
+    ["Inodes", "M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5", "1.00M", ["90,806", 9.1], ["94,210", 9.4]],
+    ["CPU", "M6 6h12v12H6zM10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3", "2.0 cores", ["0.3 cores", 15], ["0.4 cores", 20]],
+    ["Memory", "M3 7h18v10H3zM7 10v3M11 10v3M15 10v3M7 17v2M12 17v2M17 17v2", "4.0 GB", ["1.2 GB", 30], ["1.4 GB", 35]],
 ];
+const FLAGS = ["de", "nl", "fr", "it", "es", "pl", "gb", "us", "rs"]; // when Cloudflare doesn't answer, as on localhost
+// the last login: the visitor's own IP address and country, some minutes ago, another time on each visit
+const useLastLogin = () => {
+    const [login, setLogin] = useState({ ip: "", flag: "", minutes: 12 });
+    useEffect(() => {
+        if (!window.matchMedia("(min-width: 1296px)").matches) return; // the panel isn't on narrower screens
+        let on = true;
+        const done = (ip: string, flag: string) => on && setLogin({ ip, flag, minutes: 2 + Math.floor(Math.random() * 57) });
+        const random = () => done("203.0.113.11", FLAGS[Math.floor(Math.random() * FLAGS.length)]);
+        // Cloudflare answers this on our own domain with the visitor's IP address and its country; they are only shown, nothing is stored
+        fetch("/cdn-cgi/trace")
+            .then((r) => (r.ok ? r.text() : ""))
+            .then((text) => {
+                const ip = /^ip=([\da-f.:]+)$/im.exec(text)?.[1];
+                const country = /^loc=([A-Z]{2})$/m.exec(text)?.[1];
+                if (ip) done(ip, country && country !== "XX" ? country.toLowerCase() : "");
+                else random();
+            })
+            .catch(random);
+        return () => {
+            on = false;
+        };
+    }, []);
+    return login;
+};
+
+const Ring = ({ pct, d }: { pct: number; d: string }) => (
+    <span className="relative w-[34px] h-[34px] shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 34 34" fill="none" strokeWidth="3" className="absolute inset-0 -rotate-90">
+            <circle cx="17" cy="17" r="15" stroke="var(--np-2a2a2a)" />
+            <circle cx="17" cy="17" r="15" stroke="#2b7fff" pathLength="100" strokeDasharray={`${pct} 100`} style={{ transition: "stroke-dasharray 0.7s" }} />
+        </svg>
+        <Ico d={d} size={13} className={mid} />
+    </span>
+);
+
+const TOOLS_VIEW = "Tools"; // the other view of the dashboard
+const TOOLS_MS = 18500; // Tools scrolls for 17 s after the first one
+
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Step = "idle" | "open" | "installing" | "done";
 
+const EDGE = 90; // px at the top and the bottom where the mouse scrolls the tools
+const Tools = () => {
+    const view = useRef<HTMLDivElement>(null);
+    const mouse = useRef({ y: -1, still: 0 }); // y in the view, -1 when the mouse isn't over it
+    useEffect(() => {
+        const el = view.current!;
+        const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const start = performance.now() + 1000;
+        let last = start;
+        let at = 0; // scrollTop is rounded
+        let frame = requestAnimationFrame(function step(now) {
+            frame = requestAnimationFrame(step);
+            const passed = Math.min(50, Math.max(0, now - last)) / 1000;
+            last = Math.max(last, now);
+            const { y, still } = mouse.current;
+            const height = el.clientHeight;
+            const max = el.scrollHeight - height;
+            if (Math.abs(el.scrollTop - at) > 1.5) at = el.scrollTop; // the visitor scrolled
+            let speed = 0; // px a second
+            if (now < still) return;
+            if (y < 0) speed = calm ? 0 : max / 17;
+            else if (y < EDGE) speed = -120 - 400 * (1 - y / EDGE);
+            else if (y > height - EDGE) speed = 120 + 400 * (1 - (height - y) / EDGE);
+            if (!speed) return;
+            at = Math.min(max, Math.max(0, at + speed * passed));
+            el.scrollTop = at;
+        });
+        return () => cancelAnimationFrame(frame);
+    }, []);
+    const wait = (ms: number) => (mouse.current.still = performance.now() + ms);
+    return (
+        // scrolls down to the last section by itself; the mouse stops it, and scrolls it with the wheel or near the top and the bottom
+        <div
+            ref={view}
+            onPointerMove={(e) => {
+                if (e.pointerType === "mouse") mouse.current.y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+            }}
+            onPointerLeave={() => (mouse.current.y = -1)}
+            onWheel={() => wait(400)}
+            onTouchMove={() => wait(6000)}
+            className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+            <div className={clsx("max-w-[calc(50vw-200px)] px-5 pt-4 pb-20 flex flex-col gap-3")}>
+                {TOOLS.map(([title, items]) => (
+                    <div key={title} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)]">
+                        <div className={clsx("px-3 py-1.5 border-b font-medium", line, ink)}>{title}</div>
+                        <div className="grid grid-cols-[repeat(auto-fill,minmax(66px,1fr))] p-1">
+                            {items.map(([icon, label, page]) => (
+                                <Link key={label} to={`/docs/panel/${page}`} tabIndex={-1} className="rounded no-underline hover:no-underline hover:bg-[color:var(--np-1c1c1c)] flex flex-col items-center gap-1.5 px-0.5 py-2 text-center">
+                                    <Ico d={TOOL_ICONS[icon]} size={20} filled className={ink} />
+                                    <span className={clsx("text-[10px] leading-[12px] tracking-[-0.02em]", mid)}>{label.replace(/(Tiny|Photo|File)(?=[A-Z])/g, "$1\u200b") /* too long for one line */}</span>
+                                </Link>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
 export const HomePanel = () => {
-    const [step, setStep] = useState<Step>("done");
+    const [step, setStep] = useState<Step>("idle");
     const [press, setPress] = useState("");
     const [domain, setDomain] = useState("");
+    const [page, setPage] = useState(""); // "" is the overview
+    const open = useRef(""); // the same as page, for the loop
+    const visit = useRef(0); // a new one each time the view changes, so a story that was left doesn't go on after coming back
+    const hold = useRef({ mouse: false, focus: false, until: 0 });
+    const show = (to: string) => {
+        // back to the start while the dashboard is still hidden, so the new website isn't seen going away
+        if (!to && open.current) {
+            setStep(calm() ? "done" : "idle");
+            setDomain("");
+        }
+        if (to !== open.current) visit.current++;
+        open.current = to;
+        setPage(to);
+    };
+    useEffect(() => {
+        if (calm()) setStep("done");
+    }, []);
+
+    // one view each time
     const root = useLoop(async (alive) => {
+        const at = open.current;
+        const now = visit.current;
+        const here = () => alive() && visit.current === now;
+        const nap = async (ms: number) => {
+            await wait(ms);
+            return here();
+        };
         const click = async (what: string) => {
             setPress(what);
             await wait(260);
             setPress("");
+            return here();
         };
-        setStep("idle");
-        setDomain("");
-        await wait(2200);
-        await click("new");
-        setStep("open");
-        await wait(700);
-        await typeText(NEW, setDomain, alive, 60);
-        await wait(600);
-        await click("install");
-        setStep("installing");
-        await wait(2400);
-        setStep("done");
-        await wait(6500);
+        const total = at ? TOOLS_MS : 1200;
+        const story = async () => {
+            setStep("idle");
+            setDomain("");
+            if (!(await nap(700)) || !(await click("new"))) return;
+            setStep("open");
+            if (!(await nap(700))) return;
+            await typeText(NEW, setDomain, here, 60);
+            if (!(await nap(600)) || !(await click("install"))) return;
+            setStep("installing");
+            if (!(await nap(2400))) return;
+            setStep("done");
+        };
+        if (!at) await story();
+        let spent = 0;
+        while (spent < total && here()) {
+            await wait(100);
+            const { mouse, focus, until } = hold.current;
+            if (!mouse && !focus && Date.now() >= until) spent += 100;
+        }
+        if (!at && here()) await click("tools");
+        if (here()) show(at ? "" : TOOLS_VIEW);
     });
+    const login = useLastLogin();
+    const copy = <Ico d={I.copy} size={12} className={clsx("shrink-0", dim)} />;
+    const info: [string, React.ReactNode, React.ReactNode?][] = [
+        ["Current user", "john", "Account"],
+        ["Hosting plan", "Pro"],
+        ["IP address", "203.0.113.10", copy],
+        [
+            "Last login IP address",
+            <span key="ip" title={login.ip} className="max-w-full truncate">{login.ip || "\u00a0"}</span>,
+            <span key="l" className={clsx("flex items-center gap-1.5 text-[11px] whitespace-nowrap transition-opacity duration-300", dim, !login.ip && "opacity-0")}>
+                {login.flag && <img src={`/img/flags/${login.flag}.png`} alt="" width={16} height={12} className="rounded-[2px]" onError={(e) => (e.currentTarget.style.display = "none")} />}
+                {login.minutes} minutes ago
+            </span>,
+        ],
+        ["Nameservers", <span key="n" className="block">ns1.example.com<br />ns2.example.com</span>, copy],
+    ];
     const added = step === "installing" || step === "done";
     const done = step === "done";
     const stats: [string, React.ReactNode, string][] = [
@@ -74,8 +231,26 @@ export const HomePanel = () => {
     const button = (id: string) => clsx("inline-flex items-center gap-1.5 rounded-md px-3 h-[30px] text-[12px] font-medium transition-transform duration-150", press === id && "scale-95");
 
     return (
-        <div ref={root} role="img" aria-label="The OpenPanel dashboard: a user adds a WordPress website and it appears in the list of websites as active." className={clsx(s.window, "w-[900px] text-[12.5px] leading-[18px] shadow-2xl select-none")}>
-            <div aria-hidden="true" className="flex h-[540px]">
+        <div
+            ref={root}
+            role="group"
+            aria-label="Preview of OpenPanel: on the dashboard a user adds a WordPress website and it appears in the list as active, then the view with the icons of all tools opens."
+            onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") hold.current.mouse = true;
+            }}
+            onPointerLeave={() => {
+                hold.current.mouse = false;
+                hold.current.until = 0;
+            }}
+            onFocus={(e) => {
+                hold.current.focus = e.target.matches(":focus-visible");
+            }}
+            onBlur={() => {
+                hold.current.focus = false;
+            }}
+            className={clsx(s.window, "group relative w-[900px] text-[12.5px] leading-[18px] shadow-2xl select-none")}
+        >
+            <div className="flex h-[540px]">
                 {/* menu */}
                 <div className={clsx("w-[172px] shrink-0 border-r flex flex-col bg-[color:var(--np-050505)]", line)}>
                     <div className={clsx("h-[50px] shrink-0 flex items-center gap-2 px-4 border-b text-[14px] font-semibold", line, ink)}>
@@ -93,7 +268,7 @@ export const HomePanel = () => {
                             </div>
                         ))}
                     </div>
-                    <div className={clsx("h-[54px] shrink-0 flex items-center gap-2.5 px-4 border-t", line)}>
+                    <div aria-hidden="true" className={clsx("h-[54px] shrink-0 flex items-center gap-2.5 px-4 border-t", line)}>
                         <span className="w-6 h-6 rounded-full bg-[color:var(--np-1f1f1f)] flex items-center justify-center text-[11px] text-[color:var(--np-ededed)]">J</span>
                         <span className="leading-[15px]">
                             <span className={clsx("block", ink)}>john</span>
@@ -102,111 +277,176 @@ export const HomePanel = () => {
                     </div>
                 </div>
 
-                <div className="relative flex-1 min-w-0 flex flex-col">
-                    <div className={clsx("h-[50px] shrink-0 flex items-center justify-between px-5 border-b", line)}>
-                        <span className={ink}>Dashboard</span>
-                        <span className={clsx("flex items-center gap-4", mid)}>
+                <div aria-hidden="true" className="relative flex-1 min-w-0 flex flex-col">
+                    <div className={clsx("h-[50px] shrink-0 flex items-center justify-between gap-5 px-5 border-b", line)}>
+                        {/* the switch stays on the part that is on the screen */}
+                        <span className="flex-1 flex items-center justify-between max-w-[calc(50vw-240px)]">
+                            <span className={ink}>Dashboard</span>
+                            <span className="flex rounded-md bg-[color:var(--np-161616)] p-0.5">
+                                {[["", "Overview", "dashboard"], [TOOLS_VIEW, "Tools", "apps-2"]].map(([to, label, icon]) => (
+                                    <span
+                                        key={label}
+                                        onPointerEnter={(e) => e.pointerType === "mouse" && show(to)}
+                                        onClick={() => {
+                                            hold.current.until = Date.now() + 6000; // for a tap, it has no hover
+                                            show(to);
+                                        }}
+                                        className={clsx(
+                                            "relative flex items-center gap-1.5 h-[26px] px-2.5 rounded cursor-pointer text-[12px] transition-[transform,color] duration-150",
+                                            page === to ? clsx("bg-[color:var(--np-000)]", ink) : clsx("hover:text-[color:var(--np-ededed)]", dim),
+                                            to && press === "tools" && "scale-95 !text-[color:var(--np-ededed)]",
+                                        )}
+                                    >
+                                        <Ico d={TOOL_ICONS[icon]} size={13} filled /> {label}
+                                    </span>
+                                ))}
+                            </span>
+                        </span>
+                        <span className={clsx("shrink-0 flex items-center gap-4", mid)}>
                             <Ico d={SEARCH} size={14} />
                             <span className="text-[10.5px] font-semibold">AI</span>
                             <Ico d={STAR} size={14} />
                         </span>
                     </div>
 
-                    <div className={clsx("shrink-0 flex items-start justify-between px-5 py-5 border-b", line)}>
-                        <div>
-                            <div className={clsx("text-[15px] font-medium", ink)}>Welcome back, john</div>
-                            <div className="mt-3 flex gap-2">
-                                <span className={clsx(button("new"), "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]")}>+ New website</span>
-                                <span className={clsx(button("domain"), "border border-solid border-[color:var(--np-2a2a2a)]", ink)}>
-                                    <Ico d={I.globe} size={12} /> Add domain
-                                </span>
-                            </div>
+                    {page && (
+                        <div key={page} className={clsx("flex-1 min-h-0 flex flex-col overflow-hidden", s.brandIn)}>
+                            <Tools />
                         </div>
-                        <div className="flex gap-6">
-                            {stats.map(([label, n, of]) => (
-                                <div key={label}>
-                                    <div className={clsx("text-[11px]", dim)}>{label}</div>
-                                    <div className={clsx("mt-1 text-[15px] tabular-nums", dim)}>
-                                        <span className={ink}>{n}</span> / {of}
-                                    </div>
+                    )}
+                    {/* stays mounted under the tools */}
+                    <div className={page ? "hidden" : "contents"}>
+                        <div className={clsx("shrink-0 flex items-start justify-between px-5 py-5 border-b", line)}>
+                            <div>
+                                <div className={clsx("text-[15px] font-medium", ink)}>Welcome back, john</div>
+                                <div className="mt-3 flex gap-2">
+                                    <span className={clsx(button("new"), "bg-[color:var(--np-ededed)] text-[color:var(--np-000)]")}>+ New website</span>
+                                    <span className={clsx(button("domain"), "border border-solid border-[color:var(--np-2a2a2a)]", ink)}>
+                                        <Ico d={I.globe} size={12} /> Add domain
+                                    </span>
                                 </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="flex flex-1 min-h-0">
-                        {/* websites, the new one unfolds on top */}
-                        <div className="flex-1 min-w-0">
-                            <div className={clsx("px-5 py-3.5 border-b", line)}>
-                                <span className={clsx("font-medium", ink)}>Websites</span>
-                                <span className={clsx("block text-[11.5px]", dim)}>Your newest sites and what they run on.</span>
                             </div>
-                            {SITES.map(({ name, kind, on, Icon }, i) => (
-                                <div key={name} className={clsx("grid transition-[grid-template-rows,opacity] duration-500", i > 0 || added ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
-                                    <div className="overflow-hidden">
-                                        <div className={clsx("grid grid-cols-[28px_minmax(0,1fr)_112px_84px] items-center gap-3 h-[56px] px-5 border-b", line)}>
-                                            <span className="w-7 h-7 rounded-md bg-[color:var(--np-161616)] flex items-center justify-center">
-                                                <Icon className="w-4 h-4" />
-                                            </span>
-                                            <span className="min-w-0 leading-[17px]">
-                                                <span className={clsx("block truncate", ink)}>{name}</span>
-                                                <span className={clsx("block text-[11px]", dim)}>{kind}</span>
-                                            </span>
-                                            <span className={clsx("font-mono text-[11px]", mid)}>{on}</span>
-                                            <span className={clsx("flex items-center gap-1.5 text-[12px]", i === 0 && !done ? "text-[#f59e2b]" : ink)}>
-                                                <span className={clsx("w-1.5 h-1.5 rounded-full", i === 0 && !done ? "bg-[#f59e2b] animate-pulse" : "bg-[color:var(--np-3ecf72)]")} />
-                                                {i === 0 && !done ? "Installing" : "Active"}
-                                            </span>
+                            <div className="flex gap-6">
+                                {stats.map(([label, n, of]) => (
+                                    <div key={label}>
+                                        <div className={clsx("text-[11px]", dim)}>{label}</div>
+                                        <div className={clsx("mt-1 text-[15px] tabular-nums", dim)}>
+                                            <span className={ink}>{n}</span> / {of}
                                         </div>
                                     </div>
-                                </div>
-                            ))}
-                            <Show on={done} className={clsx("flex items-center gap-2 px-5 pt-4 text-[12px]", green)}>
-                                <Ico d={I.check} size={13} /> WordPress is installed on {NEW}
-                            </Show>
-                        </div>
-
-                        <div className={clsx("w-[218px] shrink-0 border-l px-5 py-4", line)}>
-                            <div className={clsx("font-medium", ink)}>Usage</div>
-                            {USAGE.map(([label, before, after, a, b]) => (
-                                <div key={label} className="mt-4">
-                                    <div className="flex justify-between text-[11.5px]">
-                                        <span className={mid}>{label}</span>
-                                        <span className={clsx("tabular-nums", dim)}>{added ? after : before}</span>
-                                    </div>
-                                    <Meter pct={added ? b : a} className="mt-2" />
-                                </div>
-                            ))}
-                            <div className={clsx("mt-6 pt-4 border-t", line)}>
-                                {[["Hosting plan", "Pro"], ["IP address", "203.0.113.10"], ["Nameservers", "ns1.example.com"]].map(([k, v]) => (
-                                    <div key={k} className="mb-3">
-                                        <div className={clsx("text-[11px]", dim)}>{k}</div>
-                                        <div className={clsx("font-mono text-[11.5px]", ink)}>{v}</div>
-                                    </div>
                                 ))}
                             </div>
                         </div>
+
+                        <div className="flex flex-1 min-h-0">
+                            {/* websites, the new one unfolds on top */}
+                            <div className="flex-1 min-w-0 flex flex-col">
+                                <div className={clsx("relative px-5 py-2.5 border-b", line)}>
+                                    <span className={clsx("font-medium", ink)}>Websites</span>
+                                    <span className={clsx("block text-[11.5px]", dim)}>Your newest sites and what they run on.</span>
+                                    <Show on={done} className={clsx("absolute right-5 top-[19px] flex items-center gap-1.5 text-[12px]", green)}>
+                                        <Ico d={I.check} size={13} /> WordPress is installed
+                                    </Show>
+                                </div>
+                                {SITES.map(({ name, kind, on, Icon }, i) => (
+                                    <div key={name} className={clsx("grid transition-[grid-template-rows,opacity] duration-500", i > 0 || added ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}>
+                                        <div className="overflow-hidden">
+                                            <div className={clsx("grid grid-cols-[28px_minmax(0,1fr)_112px_84px] items-center gap-3 h-[44px] px-5 border-b", line)}>
+                                                <span className="w-7 h-7 rounded-md bg-[color:var(--np-161616)] flex items-center justify-center">
+                                                    <Icon className="w-4 h-4" />
+                                                </span>
+                                                <span className="min-w-0 leading-[17px]">
+                                                    <span className={clsx("block truncate", ink)}>{name}</span>
+                                                    <span className={clsx("block text-[11px]", dim)}>{kind}</span>
+                                                </span>
+                                                <span className={clsx("font-mono text-[11px]", mid)}>{on}</span>
+                                                <span className={clsx("flex items-center gap-1.5 text-[12px]", i === 0 && !done ? "text-[#f59e2b]" : ink)}>
+                                                    <span className={clsx("w-1.5 h-1.5 rounded-full", i === 0 && !done ? "bg-[#f59e2b] animate-pulse" : "bg-[color:var(--np-3ecf72)]")} />
+                                                    {i === 0 && !done ? "Installing" : "Active"}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                                {/* at the bottom, under the websites */}
+                                <div className={clsx("mt-auto px-5 py-2 border-t border-b", line)}>
+                                    <span className={clsx("font-medium", ink)}>Usage</span>
+                                    <span className={clsx("ml-2 text-[11.5px]", mid)}>View details &rarr;</span>
+                                    <span className={clsx("block text-[11.5px]", dim)}>Disk, inodes, CPU and memory for your account.</span>
+                                </div>
+                                <div className="grid grid-cols-2 gap-2 px-5 py-3">
+                                    {USAGE.map(([label, d, of, before, after]) => {
+                                        const [used, pct] = added ? after : before;
+                                        return (
+                                            <div key={label} className="flex items-center gap-2.5 h-[50px] px-2.5 rounded-md bg-[color:var(--np-161616)]">
+                                                <Ring pct={pct} d={d} />
+                                                <span className="flex-1 min-w-0 leading-[16px] tabular-nums">
+                                                    <span className="flex justify-between">
+                                                        <span className={mid}>{label}</span>
+                                                        <span className={clsx("font-medium", ink)}>{pct}%</span>
+                                                    </span>
+                                                    <span className={clsx("block truncate text-[11px]", dim)}>
+                                                        {used} of {of}
+                                                    </span>
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            <div className={clsx("w-[218px] shrink-0 border-l", line)}>
+                                <div className={clsx("px-5 py-2.5 border-b", line)}>
+                                    <span className={clsx("block font-medium", ink)}>General information</span>
+                                    <span className={clsx("block text-[11.5px]", dim)}>Your account and plan.</span>
+                                </div>
+                                <div className="px-5">
+                                    {info.map(([k, v, right], i) => (
+                                        <div key={k} className={clsx("py-2.5 leading-[17px]", i > 0 && "border-t", line)}>
+                                            <div className={clsx("text-[11px]", dim)}>{k}</div>
+                                            <div className={clsx("flex flex-wrap items-center justify-between gap-x-2 text-[12px]", ink)}>
+                                                {v}
+                                                {right && <span className={mid}>{right}</span>}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* New website */}
+                        <Show on={step === "open"} className="absolute left-5 top-[142px] z-[1] w-[320px]">
+                            <div className="rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0d0d0d)] p-4 shadow-2xl">
+                                <div className={clsx("font-medium", ink)}>New website</div>
+                                <div className={clsx("mt-3 mb-1.5 text-[11px]", dim)}>Domain</div>
+                                <div className={clsx("h-[34px] rounded-md border border-solid border-[color:var(--np-3a3a3a)] flex items-center px-3 font-mono text-[12px]", ink)}>
+                                    {domain}
+                                    <Caret />
+                                </div>
+                                <div className="mt-3 grid grid-cols-3 gap-2">
+                                    {([["WordPress", LandingHeroWordPressIcon], ["Node.js", LandingHeroNodeJSIcon], ["Python", LandingHeroPythonIcon]] as const).map(([name, Icon], i) => (
+                                        <span key={name} className={clsx("rounded-md border border-solid flex flex-col items-center gap-1.5 py-2.5 text-[11px]", i === 0 ? "border-[color:var(--np-ededed)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-232323)] text-[color:var(--np-8a8a8a)]")}>
+                                            <Icon className="w-4 h-4" /> {name}
+                                        </span>
+                                    ))}
+                                </div>
+                                <span className={clsx(button("install"), "mt-3 w-full justify-center bg-[color:var(--np-ededed)] text-[color:var(--np-000)]")}>Install WordPress</span>
+                            </div>
+                        </Show>
                     </div>
+                </div>
+            </div>
 
-                    {/* New website */}
-                    <Show on={step === "open"} className="absolute left-5 top-[142px] z-[1] w-[320px]">
-                        <div className="rounded-lg border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-0d0d0d)] p-4 shadow-2xl">
-                            <div className={clsx("font-medium", ink)}>New website</div>
-                            <div className={clsx("mt-3 mb-1.5 text-[11px]", dim)}>Domain</div>
-                            <div className={clsx("h-[34px] rounded-md border border-solid border-[color:var(--np-3a3a3a)] flex items-center px-3 font-mono text-[12px]", ink)}>
-                                {domain}
-                                <Caret />
-                            </div>
-                            <div className="mt-3 grid grid-cols-3 gap-2">
-                                {([["WordPress", LandingHeroWordPressIcon], ["Node.js", LandingHeroNodeJSIcon], ["Python", LandingHeroPythonIcon]] as const).map(([name, Icon], i) => (
-                                    <span key={name} className={clsx("rounded-md border border-solid flex flex-col items-center gap-1.5 py-2.5 text-[11px]", i === 0 ? "border-[color:var(--np-ededed)] text-[color:var(--np-ededed)]" : "border-[color:var(--np-232323)] text-[color:var(--np-8a8a8a)]")}>
-                                        <Icon className="w-4 h-4" /> {name}
-                                    </span>
-                                ))}
-                            </div>
-                            <span className={clsx(button("install"), "mt-3 w-full justify-center bg-[color:var(--np-ededed)] text-[color:var(--np-000)]")}>Install WordPress</span>
-                        </div>
-                    </Show>
+            {/* comes up from the bottom while the mouse is over the panel, in the middle of the part that is on the screen */}
+            <div className="absolute z-[2] left-[172px] right-0 bottom-0 h-[130px] pointer-events-none bg-gradient-to-t from-[color:var(--np-000)] to-transparent opacity-0 translate-y-2 transition-[opacity,transform] duration-300 group-hover:opacity-100 group-hover:translate-y-0 [.group:has(:focus-visible)_&]:opacity-100 [.group:has(:focus-visible)_&]:translate-y-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0">
+                <div className="h-full -ml-[172px] max-w-[calc(50vw-28px)] flex items-end justify-center pb-6">
+                    <Link
+                        to="/demo/"
+                        onClick={() => track("demo_open_hero")}
+                        className="pointer-events-none group-hover:pointer-events-auto [.group:has(:focus-visible)_&]:pointer-events-auto [@media(hover:none)]:pointer-events-auto inline-flex items-center gap-2 rounded-full bg-[color:var(--np-ededed)] hover:bg-[color:var(--np-fff)] !text-[color:var(--np-000)] !no-underline px-5 py-2.5 text-[14px] font-medium"
+                    >
+                        Try the live demo <Ico d={I.arrow} size={14} />
+                    </Link>
                 </div>
             </div>
         </div>

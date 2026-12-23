@@ -674,7 +674,7 @@
     .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse, .secArt .secSpin, .secArt .secDraw, .secArt .secFill, .secArt .secFillBar, .secArt .secFillShow, .secArt .secFillEdge { animation: none; }
 }
 
-/* homepage "Your brand, not ours": the new brand name fades in */
+/* homepage "Your brand, not ours": the new brand name fades in, also the tools in home-panel.tsx */
 .brandIn { animation: brandIn 0.5s ease; }
 @keyframes brandIn { from { opacity: 0; transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .brandIn { animation: none; } }
