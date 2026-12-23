@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/domains"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -230,6 +231,23 @@ type PythonNodeAppsPageData struct {
 	Image                                                                       string // the service's image, e.g. node:24.22.2
 	Files                                                                       []SiteEntry
 	HiddenFiles                                                                 int
+	LastRestart                                                                 *appdeploy.State // nil when there is nothing to tell about it
+}
+
+// lastRestart is how the last restart of an app with a git repo went, nil for other apps and for a restart that worked
+func lastRestart(userContext, workdir, gitURL string) *appdeploy.State {
+	if gitURL == "" {
+		return nil
+	}
+	dir, ok := appdeploy.Folder(userContext, workdir)
+	if !ok {
+		return nil
+	}
+	s, ok := dir.Load()
+	if !ok || (!s.Running() && !s.Bad()) {
+		return nil
+	}
+	return &s
 }
 
 func renderPythonNodeAppsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, data PythonNodeAppsPageData) {

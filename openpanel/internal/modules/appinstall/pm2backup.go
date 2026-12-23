@@ -10,6 +10,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -247,6 +248,8 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 
 	containerName := strings.ToLower(lookup.Container)
+	// the restored files bring their own .git, a check from before must not act on them
+	endRestartCheck(userContext, containerName, kind, func() {})
 
 	if info, statErr := tenantfs.Stat(backupDir + "/files.tar.gz"); statErr == nil && !info.IsDir() {
 		if mkErr := tenantfs.MkdirAll(installHostPath, 0o755); mkErr != nil {
@@ -260,6 +263,7 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		if uid, uidErr := podmanmanager.GetUID(userContext); uidErr == nil {
 			_ = tenantfs.ChownR(installHostPath, uid, uid)
 		}
+		appdeploy.At(userContext, installHostPath).Forget()
 	}
 
 	if applyErr := applyPM2Settings(a, ctx, userContext, containerName, kind, manifest.pm2Settings); applyErr != nil {

@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
@@ -150,7 +151,7 @@ func getValidatedInt(value, def string) int {
 	return d
 }
 
-// gitBootstrapCmd returns the shell snippet that makes sure `git` is on PATH (the official node/python images don't include it), then fetches the repo's default branch and hard-resets the working tree to it every time the container starts - gitURL is already validated by isValidGitURL so single-quoting it is safe. Avoids `git clone` (refuses a non-empty directory) and `git pull` (needs upstream tracking info reset --hard FETCH_HEAD doesn't set up); `init`+`remote add` are idempotent, and `fetch origin HEAD` resolves the default branch without naming it.
+// gitBootstrapCmd returns the shell snippet that makes sure `git` is on PATH (the official node/python images don't include it), then fetches the repo's default branch and hard-resets the working tree to it every time the container starts (see appdeploy.StartCheck for when it doesn't) - gitURL is already validated by isValidGitURL so single-quoting it is safe. Avoids `git clone` (refuses a non-empty directory) and `git pull` (needs upstream tracking info reset --hard FETCH_HEAD doesn't set up); `init`+`remote add` are idempotent, and `fetch origin HEAD` resolves the default branch without naming it.
 func gitBootstrapCmd(gitURL string) string {
 	if gitURL == "" {
 		return ""
@@ -158,7 +159,7 @@ func gitBootstrapCmd(gitURL string) string {
 	return "(command -v git >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq git)) && " +
 		"(git rev-parse --is-inside-work-tree >/dev/null 2>&1 || git init -q) && " +
 		"(git remote get-url origin >/dev/null 2>&1 || git remote add origin '" + gitURL + "') && " +
-		"git fetch --depth 1 origin HEAD && git reset --hard FETCH_HEAD && "
+		appdeploy.StartCheck + " && "
 }
 
 // buildAppRunCommand assembles the container's startup shell command from kind's install/run tokens - the algorithm is identical across all three types, only the tokens differ

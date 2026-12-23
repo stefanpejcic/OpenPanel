@@ -13489,7 +13489,10 @@ paths:
   /api/deploy/status:
     get:
       summary: 'Health of a deployed app: container state, whether it answers HTTP on its port, the status
-        code, a problem line when / answers with an error or an empty page, and the newest log lines.'
+        code, a problem line when / answers with an error or an empty page, and the newest log lines.
+        Apps with a git repository also have last_restart: whether the newest commit came up after a restart
+        (status checking, ok, rolling_back, rolled_back, rollback_failed or failed) or the app went back to
+        the last working one, with both commits, the reason and the log of the failed start.'
       operationId: deploy_status
       tags:
       - App Deploy

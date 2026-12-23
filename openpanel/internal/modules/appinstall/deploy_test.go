@@ -212,8 +212,8 @@ func TestProbeApp(t *testing.T) {
 	if h := probeApp(context.Background(), "u", "shop", "ruby", 3000); h.Listening || !strings.Contains(h.ProbeError, "3000") {
 		t.Errorf("refused probe: %+v", h)
 	}
-	if h := probeApp(context.Background(), "u", "shop", "java", 8080); h.Listening || h.ProbeError == "" {
-		t.Errorf("java has no probe: %+v", h)
+	if h := probeApp(context.Background(), "u", "shop", "n8n", 8080); h.Listening || h.ProbeError == "" {
+		t.Errorf("n8n has no probe: %+v", h)
 	}
 	state = "exited"
 	gotArgv = nil

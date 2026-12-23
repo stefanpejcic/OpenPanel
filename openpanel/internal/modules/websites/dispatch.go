@@ -266,6 +266,7 @@ func handleWebsiteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 			Image:        svcImage(userContext, svc),
 			Files:        files,
 			HiddenFiles:  hidden,
+			LastRestart:  lastRestart(userContext, manifestDir, strings.Trim(pm2Data[pm2Data["prefix"]+"GIT_URL"], `"`)),
 		})
 
 	case "php":

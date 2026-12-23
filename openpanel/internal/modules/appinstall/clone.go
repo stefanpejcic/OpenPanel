@@ -9,6 +9,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -141,6 +142,8 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy application files: %(error)s", "error", cpErr.Error())})
 		return
 	}
+	// how the source app's restarts went says nothing about the clone
+	appdeploy.At(userContext, dstHostPath).Forget()
 	if uid, uidErr := podmanmanager.GetUID(userContext); uidErr == nil {
 		_ = tenantfs.ChownR(dstHostPath, uid, uid)
 	}

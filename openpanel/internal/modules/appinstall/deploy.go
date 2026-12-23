@@ -17,6 +17,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -234,6 +235,9 @@ func probeCommand(appType string, port int) []string {
 		return []string{"python", "-c", "import urllib.request as u,urllib.error as e\nclass N(u.HTTPRedirectHandler):\n def redirect_request(s,*a,**k):return None\ntry:\n r=u.build_opener(N).open('" + target + "',timeout=5);print(r.status,len(r.read1(4096)))\nexcept e.HTTPError as x:\n print(x.code,len(x.read1(4096)))\nexcept Exception as x:\n print('ERR',x)"}
 	case "ruby":
 		return []string{"ruby", "-rnet/http", "-e", "begin; r = Net::HTTP.get_response(URI('" + target + "')); puts r.code + ' ' + r.body.to_s.bytesize.to_s; rescue => e; puts 'ERR ' + e.class.name; end"}
+	case "java":
+		// the jdk image has bash but no curl, bash reads the status line, skips the headers and looks for one byte of body
+		return []string{"bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/" + strconv.Itoa(port) + " || { echo ERR refused; exit 1; }; printf 'GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -t 10 -r _ s _ <&3 || { echo ERR no answer; exit 1; }; while read -t 5 -r l <&3 && [ \"$l\" != $'\\r' ]; do :; done; n=0; IFS= read -t 5 -r -N 1 _ <&3 && n=1; echo \"$s $n\""}
 	case "dotnet":
 		// the sdk image ships curl, which prints 000 when nothing answers; a status counts even if curl timed out on a streaming body
 		return []string{"sh", "-c", "c=$(curl -s -o /dev/null -w '%{http_code} %{size_download}' --max-time 5 " + target + "); case \"$c\" in 000*|'') echo ERR curl $c;; *) echo $c;; esac"}
@@ -494,5 +498,14 @@ func apiDeployStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		lines = v
 	}
 	h.Logs = recentLogs(ctx, userContext, container, lines)
-	writeDeployJSON(w, http.StatusOK, map[string]any{"site": site, "service": container, "app_type": kind.AppType, "port": port, "health": h})
+	resp := map[string]any{"site": site, "service": container, "app_type": kind.AppType, "port": port, "health": h}
+	if dir, ok := appFolder(userContext, container, kind); ok {
+		if last, ok := dir.Load(); ok {
+			resp["last_restart"] = struct {
+				appdeploy.State
+				Message string `json:"message"`
+			}{last, restartMessage(last)}
+		}
+	}
+	writeDeployJSON(w, http.StatusOK, resp)
 }
