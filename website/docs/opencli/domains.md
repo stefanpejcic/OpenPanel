@@ -877,6 +877,25 @@ Deleting DNS zone for domain: example.com  and restoring default zone..
 
 Add `-y` to skip the confirmation prompt.
 
+### Repair
+
+To fix subdomain records that versions before 2.0.40 wrote with the domain's name twice (`shop.example.com.example.com`):
+
+```bash
+opencli domains-dns repair
+```
+
+It checks every zone on the server, moves the records to the right name and reloads the zone. Records a subdomain already has under the right name are kept. The previous zone file is saved in `/etc/bind/zones/backups/`. The update to 2.0.40 runs it once.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-dns repair
+Fixed DNS records in the zone of example.com: shop.example.com
+```
+</details>
+
 ### Count
 
 To display the total number of DNS zones present on the server:

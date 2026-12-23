@@ -664,3 +664,8 @@ if [ "$(wc -w <<< "$units")" -ge 2 ] && all_waiting "$units" && sleep 5 && all_w
         rm -f "$tmp"
     done
 fi
+
+# opencli wrote subdomain records into the parent zone without the dot at the end, so DNS had them as sub.example.com.example.com
+if [ -x /usr/local/opencli/opencli ] && grep -qs '^zone' /etc/bind/named.conf.local; then
+    timeout 300 /usr/local/opencli/opencli domains-dns repair </dev/null || echo "Some DNS zones were not repaired, run: opencli domains-dns repair"
+fi
