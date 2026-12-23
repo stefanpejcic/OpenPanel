@@ -41,6 +41,16 @@ if [ -d /etc/openpanel/caddy/coreruleset/.git ]; then
     fi
 fi
 
+# OPcache of 256 MB for new accounts, 128 MB was full with 6 WordPress sites on one PHP version. Only the templates that still have
+# the old default, php.ini files of existing accounts stay as they are
+PHP_INI_DIR="${PHP_INI_DIR:-/etc/openpanel/php/ini}"
+opcache_changed=""
+for f in "$PHP_INI_DIR"/*.ini; do
+    grep -qsE '^[[:space:]]*opcache\.memory_consumption[[:space:]]*=[[:space:]]*128[[:space:]]*$' "$f" || continue
+    sed -i -E 's/^([[:space:]]*opcache\.memory_consumption[[:space:]]*=[[:space:]]*)128[[:space:]]*$/\1256/' "$f" && opcache_changed="$opcache_changed $(basename "$f" .ini)"
+done
+[ -z "$opcache_changed" ] || echo "OPcache for new accounts raised from 128 to 256 MB, PHP:$opcache_changed"
+
 # connections waiting on a caddy that stops go to the one that replaces it instead of being reset, new servers have it from the installer
 SYSCTL_CONF="${SYSCTL_CONF:-/etc/sysctl.d/90-openpanel.conf}"
 if [ -e /proc/sys/net/ipv4/tcp_migrate_req ] && ! grep -qs '^[[:space:]]*net.ipv4.tcp_migrate_req' "$SYSCTL_CONF"; then
