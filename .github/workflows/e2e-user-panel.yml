@@ -163,6 +163,15 @@ jobs:
           PW_GLOBAL_TIMEOUT: "7200000"
         run: ./openpanel/run-tests.sh || echo "TESTS_FAILED=1" >> "$GITHUB_ENV"
 
+      # what one account could do to another one or to Caddy, needs root on the box so it isn't a Playwright spec
+      - name: Account isolation
+        env:
+          PANEL_USERNAME: ${{ secrets.PANEL_USERNAME }}
+        run: |
+          ssh -i ~/.ssh/id "root@${{ secrets.TEST_SSH_HOST }}" \
+            "USER_A=$(printf %q "$PANEL_USERNAME") USER_B=$(printf %q "${PANEL_USERNAME}2") bash -s" \
+            < tests/opencli/account_isolation.sh || { echo "::error::account isolation test failed"; echo "TESTS_FAILED=1" >> "$GITHUB_ENV"; }
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
