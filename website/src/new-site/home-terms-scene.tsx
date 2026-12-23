@@ -239,7 +239,7 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
             move(el, [0, -(1 - v) * 40]);
         });
         const n = Math.round(mix(10, 500, grow) / 10) * 10;
-        count.textContent = `${n} accounts`;
+        count.textContent = `${n} accounts, ${(n * 2).toLocaleString("en-US")} websites`;
         let sum = 0;
         COSTS.forEach(([, price], i) => {
             const c = price(n);

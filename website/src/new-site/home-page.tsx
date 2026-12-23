@@ -529,14 +529,16 @@ const TermLinks = ({ links }: { links: [string, string][] }) => (
     </div>
 );
 
-// monthly list prices for a server with 500 accounts, from the vendors' own pricing pages on 2026-12-22, check them now and then:
-// cPanel Premier $76.99 for 100 + 400 x $0.55, Enhance $0.15 per website, Plesk Web Host VPS, DirectAdmin Standard
+// monthly list prices for a server with 500 accounts and 1,000 websites, from the vendors' own pricing pages on 2026-12-23, check them now and then:
+// cPanel Premier $76.99 for 100 + 400 x $0.55, Enhance $0.15 per website, Plesk Web Host VPS, DirectAdmin Standard; only Enhance bills by website
 const PRICES: [string, string, string][] = [
     ["cPanel", "$296.99", "/cpanel-alternative/"],
-    ["Enhance", "$75", "/enhance-alternative/"],
+    ["Enhance", "$150", "/enhance-alternative/"],
     ["Plesk", "$62.99", "/plesk-alternative/"],
     ["DirectAdmin", "$29", "/directadmin-alternative/"],
 ];
+const SIZE_500 =
+    "/calculator/?users=500&sites=2&views=500000&phpuser=1&cpu=2&ram=2&database=mariadb&webserver=nginx&caching=none&openpanelui=1&openadminui=1&caddy=1&dns=1&phpmyadmin=0&email=0&ftp=0&clamav=0&imunifyav=0";
 const Prices = () => (
     <div className="text-[13px]">
         <div className="flex flex-wrap gap-x-5 gap-y-1">
@@ -547,7 +549,11 @@ const Prices = () => (
             ))}
         </div>
         <p className="mt-2 mb-0 text-[12px] leading-[17px] text-[color:var(--np-6b6b6b)]">
-            License only, 500 accounts a month with one website each. List prices without VAT, December 2026.
+            License only,{" "}
+            <Link to={SIZE_500} className="!text-[color:var(--np-a1a1a1)] underline hover:!text-[color:var(--np-ededed)]">
+                500 accounts a month with 2 websites each
+            </Link>
+            . List prices without VAT, December 2026.
         </p>
     </div>
 );
