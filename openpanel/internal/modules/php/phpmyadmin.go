@@ -3,6 +3,7 @@ package php
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"log"
@@ -47,8 +48,6 @@ const (
 	pmaTokenTTL = time.Minute
 	// API clients pass the link on to a person
 	pmaAPITokenTTL = 5 * time.Minute
-	// www-data in the phpmyadmin image, pma.php runs as it
-	pmaGID = 33
 )
 
 // pmaTokenLocks keeps two requests of one account from overwriting each other's token
@@ -59,7 +58,7 @@ func pmaTokenLockFor(userContext string) *sync.Mutex {
 	return v.(*sync.Mutex)
 }
 
-// addPMAToken appends "<token> <unix expiry>" to the lines that are still valid, a link opened in another tab keeps working
+// addPMAToken appends "<sha256 of the token> <unix expiry>", every account can read the file and a hash opens nothing, to the lines that are still valid, a link opened in another tab keeps working
 func addPMAToken(old, token string, now time.Time, ttl time.Duration) string {
 	var out strings.Builder
 	for _, l := range strings.Split(old, "\n") {
@@ -68,19 +67,16 @@ func addPMAToken(old, token string, now time.Time, ttl time.Duration) string {
 			out.WriteString(l + "\n")
 		}
 	}
-	return out.String() + token + " " + strconv.FormatInt(now.Add(ttl).Unix(), 10) + "\n"
+	sum := sha256.Sum256([]byte(token))
+	return out.String() + hex.EncodeToString(sum[:]) + " " + strconv.FormatInt(now.Add(ttl).Unix(), 10) + "\n"
 }
 
 // newPMAToken makes a login token for one use, pma.php checks the expiry and remembers the used ones
-func newPMAToken(ctx context.Context, a *appctx.App, userContext string, ttl time.Duration) (string, error) {
+func newPMAToken(userContext string, ttl time.Duration) (string, error) {
 	lock := pmaTokenLockFor(userContext)
 	lock.Lock()
 	defer lock.Unlock()
 
-	uid, err := a.GetUID(ctx, userContext)
-	if err != nil {
-		return "", err
-	}
 	tokenBytes := make([]byte, 32)
 	if _, err := rand.Read(tokenBytes); err != nil {
 		return "", err
@@ -102,11 +98,9 @@ func newPMAToken(ctx context.Context, a *appctx.App, userContext string, ttl tim
 	if cerr := f.Close(); err == nil {
 		err = cerr
 	}
+	// the panel can't give it to the group of phpMyAdmin, so it has to be readable for everyone
 	if err == nil {
-		err = tenantfs.Lchown(tmp, uid, pmaGID)
-	}
-	if err == nil {
-		err = tenantfs.Chmod(tmp, 0o640)
+		err = tenantfs.Chmod(tmp, 0o644)
 	}
 	if err == nil {
 		err = tenantfs.Rename(tmp, home+"/pma.token")
@@ -164,7 +158,7 @@ func buildPHPMyAdminAutologinURL(ctx context.Context, a *appctx.App, currentUser
 		log.Printf("PHPMYADMIN - DEBUG - mysql socket not ready for context=%s after %s, returning url anyway", userContext, pmaSocketWait)
 	}
 
-	token, err := newPMAToken(ctx, a, userContext, ttl)
+	token, err := newPMAToken(userContext, ttl)
 	if err != nil {
 		log.Printf("PHPMYADMIN - DEBUG - newPMAToken failed for context=%s: %v", userContext, err)
 		return "", "", err

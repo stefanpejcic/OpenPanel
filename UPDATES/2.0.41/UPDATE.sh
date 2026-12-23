@@ -20,7 +20,7 @@ fi
 
 # phpMyAdmin login links work once and expire, written in place because the container mounts this one file
 PMA_PHP="${PMA_PHP:-/etc/openpanel/mysql/phpmyadmin/pma.php}"
-PMA_URL=https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/c934ff0d1b24ec652aa480ff0c0b960782737f3b/mysql/phpmyadmin/pma.php
+PMA_URL=https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/de5716dbbe2bcb98dcc4e69c79cc10176b741097/mysql/phpmyadmin/pma.php
 if [ -f "$PMA_PHP" ] && ! grep -q pmaTokenFirstUse "$PMA_PHP"; then
     pma_new=$(mktemp)
     if curl -fsSL --max-time 30 --retry 3 -o "$pma_new" "$PMA_URL" && grep -q pmaTokenFirstUse "$pma_new" && tail -1 "$pma_new" | grep -q '^exit;'; then
