@@ -70,3 +70,11 @@ CVE-2026-84042|crun:
   status: not_affected
   note: only the krun handler as root is affected, OpenPanel runs regular crun containers
   date: 2026-12-23
+CVE-2026-119101|runc:
+  status: not_affected
+  note: needs runc checkpoint and restore as root, OpenPanel uses neither
+  date: 2026-12-23
+CVE-2026-35406|aardvark-dns:
+  status: planned
+  note: opencli blocks accounts from the aardvark-dns of root's networks with an nftables rule (OpenPanel 2.0.41), an account can only hang its own; the fix itself is netavark and aardvark-dns 1.17.1 from the distribution
+  date: 2026-12-23

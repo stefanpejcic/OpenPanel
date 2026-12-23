@@ -1392,6 +1392,11 @@ extra_step_for_podman() {
     systemctl restart podman.socket 2>/dev/null || true
 }
 
+# keeps accounts away from the DNS server of the system containers, sentinel sets the rules again every 5 minutes and after a reboot
+guard_root_dns() {
+    timeout 60 /usr/local/bin/opencli sentinel --dns-guard </dev/null >/dev/null 2>&1 || warn "The DNS server of the system containers is not protected from accounts yet, run: opencli sentinel --dns-guard"
+}
+
 display_logins() {
     { : > /dev/tty; } 2>/dev/null && exec > /dev/tty 2>&1
     echo ""
@@ -1594,6 +1599,7 @@ seconds=$((duration % 60))
 support_message
 create_admin_account
 extra_step_for_podman
+guard_root_dns
 clean_notifications
 join_cluster
 run_post_install
