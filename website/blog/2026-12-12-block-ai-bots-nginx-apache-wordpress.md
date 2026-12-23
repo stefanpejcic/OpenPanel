@@ -28,7 +28,7 @@ Not all AI bots do the same thing. Some collect content to train models, some fe
 | `Bytespider` | ByteDance | Collects content for model training |
 | `CCBot` | Common Crawl | Builds an open web archive used to train many models |
 | `Amazonbot` | Amazon | Crawls for Alexa and other Amazon services |
-| `Meta-ExternalAgent`, `Meta-ExternalFetcher`, `FacebookBot` | Meta | Training and fetching for Meta AI |
+| `Meta-ExternalAgent`, `Meta-ExternalFetcher`, `Meta-WebIndexer`, `FacebookBot` | Meta | Training and fetching for Meta AI |
 | `Diffbot`, `Omgilibot`, `cohere-ai`, `YouBot`, `DuckAssistBot`, `Timpibot` | Various | AI data, search and answer services |
 | `Scrapy` | Any | A popular scraping framework, often used to collect training data |
 
@@ -127,7 +127,7 @@ Add a `map` in the `http` block, for example in `/etc/nginx/conf.d/ai-bots.conf`
 ```nginx title="/etc/nginx/conf.d/ai-bots.conf"
 map $http_user_agent $is_ai_bot {
     default 0;
-    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) 1;
+    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) 1;
 }
 ```
 
@@ -144,7 +144,7 @@ To **rate-limit** instead of block, key a `limit_req_zone` on the user agent of 
 ```nginx title="/etc/nginx/conf.d/ai-bots.conf"
 map $http_user_agent $ai_bot_key {
     default "";
-    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) $http_user_agent;
+    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) $http_user_agent;
 }
 
 limit_req_zone $ai_bot_key zone=ai_bots:10m rate=10r/m;
@@ -169,7 +169,7 @@ With `mod_rewrite`, add this to the site's virtual host, or to `.htaccess` in th
 ```apache title=".htaccess"
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{HTTP_USER_AGENT} (GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) [NC]
+    RewriteCond %{HTTP_USER_AGENT} (GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) [NC]
     RewriteRule .* - [F,L]
 </IfModule>
 ```
@@ -188,7 +188,7 @@ In the site block of the `Caddyfile`:
 
 ```text title="Caddyfile"
 example.com {
-    @aibots header_regexp User-Agent (?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy)
+    @aibots header_regexp User-Agent (?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy)
     respond @aibots 403
 
     # the rest of the site config

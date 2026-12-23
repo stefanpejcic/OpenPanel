@@ -118,6 +118,31 @@ elif [ -n "$reserved_now" ] && [[ ",$reserved_now," != *",$RESERVED_PORTS,"* ]];
     echo "net.ipv4.ip_local_reserved_ports is already set to $reserved_now, add $RESERVED_PORTS to it so outgoing connections can't take the ports of accounts"
 fi
 
+# Meta's search crawler for Meta AI was not on the list of AI crawlers, and the rate limit counted every variant of a crawler's User-Agent separately
+# only lines that are still the default change, the policies of domains and the limit the admin set stay; caddy goes back to the old file if it refuses the new one
+BC_CONF="${BC_CONF:-/etc/openpanel/caddy/botcontrol.conf}"
+if [ -f "$BC_CONF" ]; then
+    bc_old=$(mktemp)
+    bc_new=$(mktemp)
+    cat "$BC_CONF" > "$bc_old"
+    sed -E '/header_regexp ai_ua User-Agent/{/Meta-WebIndexer/I!s/Meta-ExternalFetcher\|/&Meta-WebIndexer|/}' "$BC_CONF" > "$bc_new"
+    if grep -q 'header_regexp ai_ua User-Agent (?i)(' "$bc_new"; then
+        sed -i -e 's/key {http\.request\.header\.User-Agent}/key {re.ai_ua.1}/' -e "s/^# keyed on the User-Agent, not the IP: .*/# keyed on the crawler's name from the User-Agent, not the IP: crawlers spread over hundreds of addresses, and one crawler sends many different User-Agents/" "$bc_new"
+    fi
+    if ! cmp -s "$bc_old" "$bc_new"; then
+        cat "$bc_new" > "$BC_CONF"
+        if [ "$(podman inspect --format '{{.State.Running}}' caddy 2>/dev/null)" != true ]; then
+            echo "Meta-WebIndexer added to AI & Bot Control, Caddy uses it when it starts"
+        elif timeout 120 podman exec caddy caddy reload --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1; then
+            echo "Meta-WebIndexer added to AI & Bot Control, the rate limit now counts each crawler once"
+        else
+            cat "$bc_old" > "$BC_CONF"
+            echo "Caddy refused the new list of AI crawlers, $BC_CONF stays as it was"
+        fi
+    fi
+    rm -f "$bc_old" "$bc_new"
+fi
+
 # MariaDB took twice the RAM in every account with transparent huge pages on "always", servers on never or madvise stay as they are
 # the databases aren't restarted for it, each one gives the memory back the next time it restarts
 THP="${THP:-/sys/kernel/mm/transparent_hugepage/enabled}"
