@@ -22,8 +22,10 @@ const CPU_SECONDS_PER_PAGE = 0.1; // a WordPress page without a page cache
 const PER_ACCOUNT_VARNISH_RAM_MB = 60; // with 540 pages in the cache, 16 KB each; its container is limited to 512 MB
 const CPU_SECONDS_PER_CACHED_PAGE = 0.005; // Varnish and Caddy, 0.0035-0.0053 measured
 const VARNISH_HIT_SHARE = 0.8; // assumed: carts, logged-in visitors and expired pages still go to PHP
-// page views a day from which the calculator offers Varnish, and Cloudflare in front of the server
+// Varnish is offered to accounts with more websites than this, from this many page views a day
+const VARNISH_OVER_SITES = 5;
 const VARNISH_FROM_VIEWS = 100000;
+// page views a day from which Cloudflare is recommended in front of the server
 const CLOUDFLARE_FROM_VIEWS = 1000000;
 const PEAK_HOUR_SHARE = 0.1; // assumed: the busiest hour gets a tenth of the day's page views
 const PER_ACCOUNT_DISK_MB = 180;
@@ -177,7 +179,7 @@ const Calculator: React.FC = () => {
     const [caching, setCaching] = useState("none");
     const [varnish, setVarnish] = useState(false);
     // OpenLiteSpeed caches pages itself with LSCache
-    const offerVarnish = pageViews >= VARNISH_FROM_VIEWS && webserver !== "openlitespeed";
+    const offerVarnish = sitesPerUser > VARNISH_OVER_SITES && pageViews >= VARNISH_FROM_VIEWS && webserver !== "openlitespeed";
     const varnishOn = varnish && offerVarnish;
 
     const [addons, setAddons] = useState<Record<string, boolean>>({

@@ -170,7 +170,7 @@ CPU  = system + accounts × 0.01 cores + page views in the busiest hour × 0.1 s
 Disk = system + selected images + accounts × (180 MB + sites × 145 MB)
 ```
 
-With Varnish, each account gets 60 MB more, and 80% of the page views take 0.005 seconds instead of 0.1. The calculator offers it from 100,000 page views a day.
+With Varnish, each account gets 60 MB more, and 80% of the page views take 0.005 seconds instead of 0.1. The calculator offers it for accounts with more than 5 websites, from 100,000 page views a day.
 
 These are the numbers for 2.0.41. The formula gives 2.47 GB for the server with 15 sites, which used 2.41 GB. On a server that still has transparent huge pages on `always`, count 405 MB per account and 25 MB more with MySQL. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
 
