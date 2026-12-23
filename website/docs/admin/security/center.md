@@ -72,7 +72,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 
 **Server**
 - **Operating system:** how long the release receives security updates.
-- **Kernel:** a kernel security update that is not installed, or a newer kernel that waits for a reboot. With [Canonical Livepatch, KernelCare or kpatch](/docs/articles/security/kernel-livepatch/) active, a waiting reboot is only a reminder.
+- **Kernel:** a kernel security update that is not installed, or a newer kernel that waits for a reboot. With [Canonical Livepatch, KernelCare or kpatch](/docs/articles/security/kernel-livepatch/) active, a waiting reboot is only a reminder. A newer kernel that is not a security update is only mentioned.
 - **Security updates:** pending security updates for the other packages.
 - **[OpenPanel updates](/docs/admin/settings/updates/):** the installed version, automatic updates and whether the last update completed.
 - **Cluster:** on a [multi-server](/docs/admin/system/multi-server/) master, servers that are offline, have a service down or run an older version. On a slave, the follow mode and changes not applied yet.
