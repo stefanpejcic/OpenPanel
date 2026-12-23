@@ -1,5 +1,13 @@
 #!/bin/bash
 
+# a domain and its www name added as two domains make the Caddyfile invalid, caddy then doesn't start again and refuses every reload
+# first here, the steps below reload and replace caddy
+if grep -aq www-pairs /usr/local/opencli/opencli 2>/dev/null; then
+    timeout 300 /usr/local/opencli/opencli domains-add-bg www-pairs </dev/null || echo "Caddy still refuses its configuration, see why with: podman exec caddy caddy validate --config /etc/caddy/Caddyfile"
+else
+    echo "opencli is too old to check for domains added with and without www - run: opencli update --cli"
+fi
+
 # accounts could reach the DNS server of the system containers' networks, opencli blocks that with nft rules of its own
 # and sentinel sets them again every 5 minutes and after a reboot, this only does it right away
 if ! grep -aq openpanel_dns_guard /usr/local/opencli/opencli 2>/dev/null; then
