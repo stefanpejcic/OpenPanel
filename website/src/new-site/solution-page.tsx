@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
@@ -6,22 +6,29 @@ import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import {
     COMPARE_INTRO,
     COMPARE_PAGES,
-    type SolutionChallenge,
     type SolutionFaq,
-    type SolutionGroup,
     type SolutionPageProps,
 } from "@site/src/refine-theme/solutions-page";
-import { CenterCta, Container, ExtArrow, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
+import { CenterCta, Container, ExtArrow, Faq, FeatureAccordion, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle } from "./ui";
+import { SolutionStats, type Stat } from "./solution-stats";
+import { DeskScene, DeskScreen, DeskStill, type StoryId } from "./desk-scene";
+import { DoingItWrong, type DoingItWrongProps } from "./doing-it-wrong";
 import { Window } from "./flow-kit";
 import s from "./new-site.module.css";
 import { MarketplaceShowcase } from "./marketplace-showcase";
 
-// the visuals are illustrations of the panel, see solution-shots.tsx
-type Item = Omit<SolutionChallenge, "image" | "imageAlt"> & { visual: React.ReactNode; visualAlt: string };
-type PageProps = Omit<SolutionPageProps, "heroImage" | "heroImageAlt" | "groups"> & {
-    heroVisual: React.ReactNode;
-    heroVisualAlt: string;
-    groups: (Omit<SolutionGroup, "items"> & { items: Item[] })[];
+// the drawing at the top and its steps, one for each picture of the story in desk-scene.tsx
+type SolutionSteps = {
+    story: StoryId;
+    title: React.ReactNode;
+    text: string;
+    items: { title: string; text: string; link: string; alt: string }[]; // alt: what's on the monitor
+    also: [string, string][]; // name and link of what isn't in the drawing
+};
+type PageProps = Omit<SolutionPageProps, "heroImage" | "heroImageAlt" | "heroBadges" | "groups" | "stats"> & {
+    wrong: DoingItWrongProps;
+    steps: SolutionSteps;
+    stats: Stat[];
 };
 
 // second, grey half of a two-tone headline
@@ -44,55 +51,124 @@ const COMPARE_FAQ: SolutionFaq = {
     ),
 };
 
-const Chips = ({ items, className }: { items: string[]; className?: string }) => (
-    <div className={clsx("flex flex-wrap gap-2", className)}>
-        {items.map((b) => (
-            <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
-                <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                {b}
-            </span>
+const STEP = 560; // px of page scroll per step
+const INTRO = 1.1; // steps of scroll with the whole room in view, before the first one opens
+const OUTRO = 0.1; // part of the last step that isn't scrolled through
+
+const Also = ({ also }: Pick<SolutionSteps, "also">) => (
+    <p className="m-0 text-[13.5px] leading-[22px] text-[color:var(--np-8a8a8a)]">
+        Also included:{" "}
+        {also.map(([name, to], i) => (
+            <React.Fragment key={to}>
+                {i > 0 && ", "}
+                <Link to={to} className="!text-[color:var(--np-ededed)] hover:underline">
+                    {name}
+                </Link>
+            </React.Fragment>
         ))}
-    </div>
+    </p>
+);
+const StepLink = ({ to }: { to: string }) => (
+    <Link to={to} className="mt-3 inline-block text-[13.5px] !text-[color:var(--np-ededed)] hover:underline">
+        Read the docs &rarr;
+    </Link>
 );
 
-const Challenge = ({ item, index }: { item: Item; index: number }) => (
-    <div className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8 flex flex-col">
-        <div className="flex items-center gap-3">
-            <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(index).padStart(2, "0")}</span>
-            <span className="h-px flex-1 bg-[color:var(--np-1c1c1c)]" />
+// The drawing at the top of the page: it pins under the header, scrolling zooms from the room into the monitor, then the
+// text comes in on the left and its steps open one by one. Which of the two versions shows is up to the css (.desk)
+const Story = ({ story, title, text, items, also }: SolutionSteps) => {
+    const outer = useRef<HTMLDivElement>(null);
+    const pos = useRef(-INTRO);
+    const [at, setAt] = useState({ active: 0, fill: 0, shown: false });
+    useEffect(() => {
+        const onScroll = () => {
+            const el = outer.current;
+            if (!el?.offsetHeight) return;
+            const p = Math.min((68 - el.getBoundingClientRect().top) / STEP - INTRO, items.length - OUTRO);
+            pos.current = Math.max(p, -INTRO);
+            const active = Math.max(Math.floor(p), 0);
+            setAt({ active, fill: Math.max(p - active, 0), shown: p > -0.14 });
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+        };
+    }, [items.length]);
+    const choose = (i: number) => {
+        if (outer.current) window.scrollTo({ top: outer.current.getBoundingClientRect().top + window.scrollY - 68 + (INTRO + i) * STEP + 60, behavior: "smooth" });
+    };
+
+    return (
+        <div id="stack" className="scroll-mt-[68px]">
+            <div ref={outer} className={s.desk} style={{ height: `calc(100vh - 68px + ${(INTRO + items.length - OUTRO) * STEP}px)` }}>
+                <div className={s.deskPin}>
+                    <DeskScene story={story} pos={pos} />
+                    <Container className="relative h-full flex items-center pointer-events-none">
+                        <div className={clsx("w-[470px] transition-[opacity,transform,visibility] duration-500", at.shown ? "pointer-events-auto" : "invisible opacity-0 translate-y-4")}>
+                            <h2 className={clsx(s.display, "m-0 text-[44px]")}>{title}</h2>
+                            <p className="mt-5 mb-8 text-[15.5px] leading-[24px] text-[color:var(--np-a1a1a1)]">{text}</p>
+                            {items.map((it, i) => {
+                                const on = i === at.active;
+                                return (
+                                    <div key={it.title} className="relative border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
+                                        {on && <span className="absolute -top-px left-0 h-px w-full bg-[color:var(--np-ededed)] origin-left" style={{ transform: `scaleX(${Math.max(at.fill, 0.04)})` }} />}
+                                        <h3 className="m-0 font-normal">
+                                            <button
+                                                type="button"
+                                                onClick={() => choose(i)}
+                                                aria-expanded={on}
+                                                className={clsx("block w-full py-3.5 px-0 text-left text-[17px] cursor-pointer bg-transparent border-0 transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}
+                                            >
+                                                {it.title}
+                                            </button>
+                                        </h3>
+                                        <div className={clsx("grid transition-[grid-template-rows,visibility] duration-300", on ? "grid-rows-[1fr]" : "invisible grid-rows-[0fr]")}>
+                                            <div className="overflow-hidden">
+                                                <p className="m-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{it.text}</p>
+                                                <StepLink to={it.link} />
+                                                <div className="h-4" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                            <div className="mt-5">
+                                <Also also={also} />
+                            </div>
+                        </div>
+                    </Container>
+                </div>
+            </div>
+
+            <div className={s.deskFlat}>
+                <Container className="max-w-[760px]">
+                    <DeskStill story={story} />
+                </Container>
+                <FeatureAccordion
+                    title={title}
+                    text={text}
+                    autoplay
+                    items={items.map((it, i) => ({
+                        title: it.title,
+                        text: it.text,
+                        visual: (
+                            <>
+                                <Window alt={it.alt}>
+                                    <DeskScreen story={story} step={i} />
+                                </Window>
+                                <StepLink to={it.link} />
+                            </>
+                        ),
+                    }))}
+                    actions={<Also also={also} />}
+                />
+            </div>
         </div>
-        <h3 className="mt-5 mb-0 text-[20px] font-normal text-[color:var(--np-ededed)]">{item.title}</h3>
-        <p className="mt-2 mb-0 text-[14px] leading-[22px] text-[color:var(--np-8a8a8a)]">{item.problem}</p>
-        <div className="mt-6 flex flex-wrap items-center gap-2">
-            <span className="text-[12px] text-[color:var(--np-6b6b6b)]">Solved by</span>
-            {item.solvedBy.map((b) => (
-                <span key={b} className="rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-2.5 py-1 text-[12px] text-[color:var(--np-ededed)]">
-                    {b}
-                </span>
-            ))}
-        </div>
-        <div className="mt-6 text-[16px] text-[color:var(--np-ededed)]">{item.product}</div>
-        <p className="mt-2 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{item.description}</p>
-        <div className="mt-5 flex flex-col gap-2 text-[13.5px]">
-            <span className="flex items-start gap-2 text-[color:var(--np-d4d4d4)]">
-                <Ico d={I.check} size={14} className="mt-0.5 shrink-0 text-[color:var(--np-3ecf72)]" />
-                {item.outcome}
-            </span>
-            <span className="flex items-start gap-2 text-[color:var(--np-6b6b6b)]">
-                <Ico d="M6 6l12 12M18 6L6 18" size={14} className="mt-0.5 shrink-0" />
-                No extra licence for {item.instead}
-            </span>
-        </div>
-        {item.link && (
-            <Link to={item.link} className="mt-4 self-start text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
-                Learn more &rarr;
-            </Link>
-        )}
-        <div className="mt-auto pt-7 -mx-3 landing-sm:mx-0">
-            <Window alt={item.visualAlt}>{item.visual}</Window>
-        </div>
-    </div>
-);
+    );
+};
 
 // Themes and plugins, used on the hosting providers page (passed as `extra`).
 export const SolutionMarketplaceStrip = () => (
@@ -153,41 +229,22 @@ export const SolutionBillingStrip = () => (
 
 export const SolutionPage = (props: PageProps) => {
     const p = { ...props, faq: [...props.faq, COMPARE_FAQ] };
-    let counter = 0;
     return (
         <PageShell title={p.metaTitle} description={p.metaDescription} image={`/img/og/solutions/${p.slug}.png`} tryIt={false}>
             <FaqSchema faq={p.faq} />
 
-            <InnerHero crumb={{ label: "OpenPanel", to: "/", current: p.eyebrow.replace(/^OpenPanel f/, "F") }} title={p.heroTitle} text={p.heroText} wide>
+            <InnerHero crumb={{ label: "OpenPanel", to: "/", current: p.eyebrow.replace(/^OpenPanel f/, "F") }} title={p.heroTitle} text={p.heroText} wide="full">
                 <PrimaryBtn to="/trial" event={`trial_click_hero_${p.eventPrefix}`} conversion>
                     Start free 30-day trial
                 </PrimaryBtn>
                 <SecondaryBtn to="#stack">See everything that&apos;s included</SecondaryBtn>
             </InnerHero>
 
-            <section className="pb-8">
-                <Container className="max-w-[1000px]">
-                    <Window alt={p.heroVisualAlt}>{p.heroVisual}</Window>
-                    <Chips items={p.heroBadges} className="mt-4 justify-center" />
-                </Container>
-            </section>
+            <Story {...p.steps} />
 
-            <StatRow items={p.stats} />
+            <SolutionStats items={p.stats} />
 
-            {p.groups.map((g, gi) => (
-                <section key={g.title} id={gi === 0 ? "stack" : undefined} className="py-20 landing-lg:py-28 scroll-mt-20">
-                    <Container>
-                        <SectionTitle className="m-0 max-w-[900px]">{g.title}</SectionTitle>
-                        <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{g.subtitle}</p>
-                        <div className="mt-12 grid gap-4 grid-cols-1 landing-md:grid-cols-2">
-                            {g.items.map((item) => {
-                                counter += 1;
-                                return <Challenge key={item.title} item={item} index={counter} />;
-                            })}
-                        </div>
-                    </Container>
-                </section>
-            ))}
+            <DoingItWrong {...p.wrong} />
 
             <section className="py-20 landing-lg:py-28">
                 <Container>

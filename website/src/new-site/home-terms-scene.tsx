@@ -8,6 +8,7 @@ import { BrandMark, BRANDS } from "./brand-logos";
 import { along, clamp, ease, iso, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
 import { aim, follow, move, show, type Draw } from "./home-scene";
 import { flight } from "./home-flight-state";
+import { LICENSE_COSTS } from "./license-costs";
 import { Logo } from "./ui";
 import s from "./new-site.module.css";
 
@@ -142,14 +143,6 @@ const bar = (y: number, h: number) => {
         top: path(rect(BX, y, 110, 110).map(([a, b]) => [a, b, h] as P3), true),
     };
 };
-// list prices for a year, one server with n accounts, from the vendors' pricing pages on 2026-12-23:
-// cPanel Pro up to 30 paid yearly, 12 months of Premier with 100 and $0.55 for each above; 12 months of CloudLinux Unlimited; Imunify360 by users; Softaculous for a dedicated server
-const COSTS: [string, (n: number) => number][] = [
-    ["cPanel", (n) => (12 * (n <= 30 ? 54.07 : 76.99 + Math.max(0, n - 100) * 0.55))],
-    ["CloudLinux", () => 216],
-    ["Imunify360", (n) => (n <= 30 ? 300 : n <= 250 ? 420 : 540)],
-    ["Softaculous", () => 24],
-];
 const TALL = 340 / 4344; // px for a dollar, the bar at 500 accounts
 const THEIRS = 330;
 const OURS = 560;
@@ -175,13 +168,13 @@ export const VIEWS = [
 
 const Bill = () => (
     <div className={clsx(plain, "grid grid-cols-[auto_auto] gap-x-5 leading-[19px]")}>
-        {[...COSTS.map(([name]) => name), "a year"].map((name, i) => (
+        {[...LICENSE_COSTS.map(([name]) => name), "a year"].map((name, i) => (
             <React.Fragment key={name}>
-                <span className={clsx(i === COSTS.length ? "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]" : "text-[color:var(--np-a1a1a1)]")}>
-                    {i > 0 && i < COSTS.length && "+ "}
+                <span className={clsx(i === LICENSE_COSTS.length ? "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]" : "text-[color:var(--np-a1a1a1)]")}>
+                    {i > 0 && i < LICENSE_COSTS.length && "+ "}
                     {name}
                 </span>
-                <span data-cost="" className={clsx("text-right", i === COSTS.length && "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]")} />
+                <span data-cost="" className={clsx("text-right", i === LICENSE_COSTS.length && "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]")} />
             </React.Fragment>
         ))}
     </div>
@@ -242,14 +235,14 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
         const n = Math.round(mix(10, 500, grow) / 10) * 10;
         count.textContent = `${n} accounts, ${(n * 2).toLocaleString("en-US")} websites`;
         let sum = 0;
-        COSTS.forEach(([, price], i) => {
+        LICENSE_COSTS.forEach(([, price], i) => {
             const c = Math.round(price(n));
             sum += c;
             costs[i].textContent = `$${c.toLocaleString("en-US")}`;
             const z = FLOOR + sum * TALL;
             cuts[i]?.setAttribute("d", path([[BX, THEIRS + 110, z], [BX + 110, THEIRS + 110, z], [BX + 110, THEIRS, z]]));
         });
-        costs[COSTS.length].textContent = `$${sum.toLocaleString("en-US")}`;
+        costs[LICENSE_COSTS.length].textContent = `$${sum.toLocaleString("en-US")}`;
         const h = FLOOR + sum * TALL;
         const b = bar(THEIRS, h);
         [b.left, b.right, b.top].forEach((d, n) => theirs[n].setAttribute("d", d));
@@ -310,7 +303,7 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
                         <path data-bar="left" className={s.scLeft} />
                         <path data-bar="right" className={s.scRight} />
                         <path data-bar="top" className={s.scTop} />
-                        {COSTS.slice(1).map(([name]) => (
+                        {LICENSE_COSTS.slice(1).map(([name]) => (
                             <path key={name} data-cut="" className={s.scCut} />
                         ))}
                         <g className={s.scOurs}>
