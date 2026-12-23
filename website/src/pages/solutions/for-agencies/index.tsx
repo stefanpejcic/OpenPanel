@@ -31,7 +31,8 @@ export default function ForAgencies() {
                 text: "Many agencies put every client in one hosting account, or pay for a panel and then for each thing it's missing. The first is cheap until one site gets hacked, the second is never cheap.",
                 accounts: 30,
                 licenseText: "cPanel, CloudLinux, Imunify360 and Softaculous, before you pay for the server itself. Client number 31 moves you to a more expensive cPanel licence.",
-                breachText: "Yours would likely cost far less, but you'd pay it in unbilled cleanup and clients who leave. No panel can promise a site won't be hacked. What you can choose is whether it reaches the other clients.",
+                risk: "updates",
+                riskText: "Keeping plugins and themes updated is the security challenge agencies name most, ahead of cleaning up malware. And the most attacked new WordPress vulnerabilities are exploited within about 5 hours. In OpenPanel you turn on automatic updates once, for every new client site, and the WAF blocks common attacks in the meantime.",
             }}
             steps={{
                 story: "agency",

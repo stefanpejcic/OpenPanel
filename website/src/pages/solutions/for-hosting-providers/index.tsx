@@ -37,7 +37,8 @@ export default function ForHostingProviders() {
                 text: "It's not your fault, it's how the industry sells it: a panel billed by account, then a separate licence for each thing the panel is missing. The bill grows with every customer, and one hacked site can still become everyone's problem.",
                 accounts: 500,
                 licenseText: "cPanel, CloudLinux, Imunify360 and Softaculous, before you pay for the server itself. Most of it is the panel's fee for each account, so every new customer adds to it.",
-                breachText: "Yours would likely cost far less, but you'd pay it in cleanups, refunds and customers who leave. No panel can promise you won't be hacked. What you can choose is how far it spreads.",
+                risk: "breach",
+                riskText: "Yours would likely cost far less, but you'd pay it in cleanups, refunds and customers who leave. No panel can promise you won't be hacked. What you can choose is how far it spreads.",
             }}
             steps={{
                 story: "hosting",

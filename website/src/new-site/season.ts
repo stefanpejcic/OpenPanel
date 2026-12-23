@@ -1,11 +1,12 @@
-// The season of the offices on the /solutions/ pages. season.json is written by .github/workflows/season.yml, the weather is
-// another one for each visit. On the dev server ?season=autumn&weather=storm shows any of them.
+// The season of the offices on the /solutions/ pages. season.json is written by .github/workflows/season.yml, the weather
+// and the drink on the desk are other ones for each visit. On the dev server ?season=autumn&weather=storm&drink=tea shows any of them.
 import { useEffect, useState } from "react";
 
 import current from "./season.json";
 
 export type Season = "holidays" | "winter" | "spring" | "summer" | "autumn" | "halloween";
 export type Weather = "clear" | "bright" | "cloudy" | "rain" | "storm" | "leaves" | "petals" | "snow" | "snowed";
+export type Drink = "coffee" | "tea" | "cocktail" | "straw" | "juice";
 
 // how often each comes, out of 100. The first one is in the page before the script runs
 const WEATHER: Record<Season, [Weather, number][]> = {
@@ -45,6 +46,36 @@ const WEATHER: Record<Season, [Weather, number][]> = {
         ["cloudy", 20],
     ],
 };
+const DRINK: Record<Season, [Drink, number][]> = {
+    holidays: [
+        ["tea", 55],
+        ["coffee", 45],
+    ],
+    winter: [
+        ["tea", 50],
+        ["coffee", 50],
+    ],
+    spring: [
+        ["juice", 40],
+        ["coffee", 35],
+        ["straw", 25],
+    ],
+    summer: [
+        ["cocktail", 45],
+        ["straw", 40],
+        ["juice", 15],
+    ],
+    autumn: [
+        ["tea", 45],
+        ["coffee", 45],
+        ["juice", 10],
+    ],
+    halloween: [
+        ["coffee", 50],
+        ["tea", 40],
+        ["juice", 10],
+    ],
+};
 const asked = (name: string) => (process.env.NODE_ENV === "production" ? null : new URLSearchParams(window.location.search).get(name));
 
 export const useSeason = () => {
@@ -55,13 +86,15 @@ export const useSeason = () => {
     }, []);
     return season;
 };
-export const useWeather = () => {
+const usePick = <T extends string>(shares: Record<Season, [T, number][]>, name: string) => {
     const season = useSeason();
-    const [weather, setWeather] = useState(WEATHER[season][0][0]);
+    const [value, setValue] = useState<T>(shares[season][0][0]);
     useEffect(() => {
         let left = Math.random() * 100;
-        const [picked] = WEATHER[season].find(([, share]) => (left -= share) < 0) ?? WEATHER[season][0];
-        setWeather((asked("weather") as Weather | null) ?? picked);
+        const [picked] = shares[season].find(([, share]) => (left -= share) < 0) ?? shares[season][0];
+        setValue((asked(name) as T | null) ?? picked);
     }, [season]);
-    return weather;
+    return value;
 };
+export const useWeather = () => usePick(WEATHER, "weather");
+export const useDrink = () => usePick(DRINK, "drink");

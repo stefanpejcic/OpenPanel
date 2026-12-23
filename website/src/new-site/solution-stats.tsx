@@ -18,18 +18,6 @@ const Cells = ({ total, green, note }: { total: number; green: number; note?: st
         {note && <span className="shrink-0 text-[12px] text-[color:var(--np-6b6b6b)]">{note}</span>}
     </div>
 );
-// the number of accounts goes up, the price doesn't
-const FlatPrice = ({ note }: { note: string }) => (
-    <div className="flex items-center gap-3">
-        <svg viewBox="0 0 120 28" className="h-7 min-w-0 flex-1" preserveAspectRatio="none" aria-hidden="true">
-            {Array.from({ length: 12 }, (_, i) => (
-                <rect key={i} x={i * 10 + 1} y={24 - i * 2} width={7} height={4 + i * 2} style={{ fill: "var(--np-262626)" }} />
-            ))}
-            <path d="M0,14H120" style={{ fill: "none", stroke: "var(--np-3ecf72)", strokeWidth: 2 }} vectorEffect="non-scaling-stroke" />
-        </svg>
-        <span className="shrink-0 text-[12px] text-[color:var(--np-6b6b6b)]">{note}</span>
-    </div>
-);
 const Marks = ({ items, note }: { items: { name: string; mark: React.ReactNode }[]; note?: string }) => (
     <div className="flex items-center gap-3">
         <div className="flex items-center pl-0.5">
@@ -88,28 +76,23 @@ const STORAGE = [
     },
 ];
 export type Stat = { value: string; label: string; to: string; pic: React.ReactNode };
-export const AGENCY_STATS: Stat[] = [
-    { value: "€14.95", label: "per server per month", to: "/enterprise/", pic: <FlatPrice note="any number of clients" /> },
-    { value: "PHP 5.6–8.6", label: "all with security patches", to: "/security/vulnerabilities/#php-backports", pic: <Cells total={12} green={8} note="8 patched by us" /> },
-    {
-        value: "20+",
-        label: "apps and runtimes in the auto installer",
-        to: "/features/apps/",
-        pic: <Marks items={APPS.map(([id, name]) => ({ name, mark: <img src={`/img/apps/${id}.svg`} alt="" width={19} height={19} loading="lazy" /> }))} />,
-    },
-    { value: "5", label: "types of remote storage for backups", to: "/docs/panel/backups/#destinations", pic: <Marks items={STORAGE} /> },
-];
-export const HOSTING_STATS: Stat[] = [
-    { value: "€149.50", label: "per server per year", to: "/enterprise/", pic: <FlatPrice note="any number of accounts" /> },
-    {
-        value: "5",
-        label: "web servers, chosen per account",
-        to: "/docs/panel/webserver/webserver_type/",
-        pic: <Marks items={SERVERS.map(logo)} />,
-    },
-    { value: "PHP 5.6–8.6", label: "all with security patches", to: "/security/vulnerabilities/#php-backports", pic: <Cells total={12} green={8} note="8 patched by us" /> },
-    { value: "5", label: "database servers to choose from", to: "/docs/panel/mysql/server_type/", pic: <Marks items={DATABASES.map(logo)} /> },
-];
+const WEB: Stat = {
+    value: "5",
+    label: "web servers, chosen per account",
+    to: "/docs/panel/webserver/webserver_type/",
+    pic: <Marks items={SERVERS.map(logo)} />,
+};
+const PHP: Stat = { value: "PHP 5.6–8.6", label: "all with security patches", to: "/security/vulnerabilities/#php-backports", pic: <Cells total={12} green={8} note="8 patched by us" /> };
+const DATABASE: Stat = { value: "5", label: "database servers to choose from", to: "/docs/panel/mysql/server_type/", pic: <Marks items={DATABASES.map(logo)} /> };
+const BACKUP: Stat = { value: "5", label: "types of remote storage for backups", to: "/docs/panel/backups/#destinations", pic: <Marks items={STORAGE} /> };
+const INSTALLER: Stat = {
+    value: "20+",
+    label: "apps and runtimes in the auto installer",
+    to: "/features/apps/",
+    pic: <Marks items={APPS.map(([id, name]) => ({ name, mark: <img src={`/img/apps/${id}.svg`} alt="" width={19} height={19} loading="lazy" /> }))} />,
+};
+export const AGENCY_STATS = [WEB, PHP, BACKUP, INSTALLER];
+export const HOSTING_STATS = [WEB, PHP, DATABASE, INSTALLER];
 
 export const SolutionStats = ({ items }: { items: Stat[] }) => (
     <section className="py-10">

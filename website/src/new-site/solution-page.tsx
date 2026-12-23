@@ -14,6 +14,8 @@ import { SolutionStats, type Stat } from "./solution-stats";
 import { DeskScene, DeskScreen, DeskStill, type StoryId } from "./desk-scene";
 import { DoingItWrong, type DoingItWrongProps } from "./doing-it-wrong";
 import { Window } from "./flow-kit";
+import { TIP_ARROW, TipCard } from "./after-install";
+import { TIPS } from "./solution-tips";
 import s from "./new-site.module.css";
 import { MarketplaceShowcase } from "./marketplace-showcase";
 
@@ -227,6 +229,34 @@ export const SolutionBillingStrip = () => (
     </section>
 );
 
+// the first cell of a row in the table, with its tooltip
+const Need = ({ name }: { name: string }) => {
+    const tip = TIPS[name];
+    if (!tip) return <span className="text-[color:var(--np-ededed)]">{name}</span>;
+    const id = `need-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+    return (
+        <span className="group relative">
+            <span
+                tabIndex={0}
+                aria-describedby={id}
+                className="rounded-sm text-[color:var(--np-ededed)] underline decoration-dotted decoration-[color:var(--np-4a4a4a)] underline-offset-4 cursor-help outline-none group-hover:decoration-current focus-visible:ring-2 focus-visible:ring-[color:var(--np-3ecf72)]"
+            >
+                {name}
+            </span>
+            <div
+                id={id}
+                role="tooltip"
+                className="absolute left-0 top-full z-30 pt-2.5 w-[320px] max-w-[calc(100vw-80px)] invisible opacity-0 translate-y-1 transition duration-150 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0"
+            >
+                <TipCard name={name} to={tip.to} linkText="Read more">
+                    <p className="mt-1 mb-0 leading-[20px] text-gray-700 dark:text-gray-300">{tip.text}</p>
+                </TipCard>
+                <span className={clsx(TIP_ARROW, "left-[18px] top-[5px] border-l border-t")} />
+            </div>
+        </span>
+    );
+};
+
 export const SolutionPage = (props: PageProps) => {
     const p = { ...props, faq: [...props.faq, COMPARE_FAQ] };
     return (
@@ -265,7 +295,7 @@ export const SolutionPage = (props: PageProps) => {
                 <Container>
                     <SectionTitle className="m-0">{p.compareTitle}</SectionTitle>
                     <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{p.compareSubtitle}</p>
-                    <div className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)] overflow-hidden">
+                    <div className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)]">
                         <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3 px-5 landing-sm:px-8 py-4 text-[12px] landing-sm:text-[13px] uppercase tracking-[0.1em] text-[color:var(--np-6b6b6b)] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
                             <span>What you need</span>
                             <span>Typical panel</span>
@@ -273,7 +303,7 @@ export const SolutionPage = (props: PageProps) => {
                         </div>
                         {p.compareRows.map((r) => (
                             <div key={r.feature} className="grid grid-cols-[1.4fr_1fr_1fr] gap-3 items-center px-5 landing-sm:px-8 py-4 text-[13px] landing-sm:text-[14.5px] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                                <span className="text-[color:var(--np-ededed)]">{r.feature}</span>
+                                <Need name={r.feature} />
                                 <span className="flex items-center gap-2 text-[color:var(--np-8a8a8a)]">
                                     <Ico d="M12 5v14M5 12h14" size={13} className="shrink-0 text-[color:var(--np-6b6b6b)]" />
                                     {r.typical}
@@ -284,8 +314,8 @@ export const SolutionPage = (props: PageProps) => {
                                 </span>
                             </div>
                         ))}
-                        <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3 items-center px-5 landing-sm:px-8 py-5 text-[13px] landing-sm:text-[14.5px] bg-[color:var(--np-0f0f0f)]">
-                            <span className="text-[color:var(--np-ededed)]">What you pay</span>
+                        <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3 items-center px-5 landing-sm:px-8 py-5 text-[13px] landing-sm:text-[14.5px] bg-[color:var(--np-0f0f0f)] rounded-b-lg">
+                            <Need name="What you pay" />
                             <span className="text-[color:var(--np-8a8a8a)]">Panel + one licence per add-on, often priced per account</span>
                             <span className="text-[color:var(--np-ededed)]">€14.95 / server / month</span>
                         </div>

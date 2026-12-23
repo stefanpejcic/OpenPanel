@@ -7,11 +7,11 @@ import clsx from "clsx";
 import { C, clamp, ease, iso, mix, n1, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
 import { AGENCY_SCREENS, ALERT, CLIP, H, HOSTING_SCREENS, Locked, Shell, graph, StillProvider, StillScreen, TONES, Video, W } from "./desk-screens";
 import { terminalAt } from "./desk-terminal";
-import { Bowl, HEAD_OF_DOG, LOOP, mountPet, Mug, Pet, type PetName } from "./desk-pets";
+import { Bed, BedFront, Bowl, HEAD_OF_DOG, LOOP, mountPet, Mug, Pet, type PetName } from "./desk-pets";
 import { SeasonTree } from "./desk-plants";
 import { Outside, Sunlight } from "./desk-window";
 import { follow, move, show, type Draw } from "./home-scene";
-import { Country, useCountry, useLocalNames, useNight } from "./visitor";
+import { Country, useClock, useCountry, useLocalNames, useNight } from "./visitor";
 import s from "./new-site.module.css";
 
 const BG = "var(--np-0a0a0a)";
@@ -78,6 +78,27 @@ const Lamp = () => {
     );
 };
 
+// on the wall right of the monitor, with the visitor's time
+const CLOCK: P3 = [ROOM.x + ROOM.w - 100, ROOM.y, 320];
+const WallClock = () => {
+    const [hour, minute] = useClock();
+    const [x, y] = iso(CLOCK);
+    const hand = { fill: "none", stroke: "var(--sc-line)", strokeLinecap: "round" } as const;
+    return (
+        <g transform={`matrix(${C} .5 0 1 ${n1(x)} ${n1(y)})`}>
+            <circle cx={5} cy={-1} r={34} className={s.scRight} />
+            <circle r={34} className={s.scTop} />
+            <circle r={29} style={{ fill: "none", stroke: "var(--sc-line)", strokeWidth: 0.8 }} />
+            {Array.from({ length: 12 }, (_, i) => (
+                <path key={i} d={`M0,-26V${i % 3 ? -24 : -21}`} transform={`rotate(${i * 30})`} style={{ ...hand, strokeWidth: i % 3 ? 1.2 : 2 }} />
+            ))}
+            <path data-hand="hour" d="M0,3V-13" transform={`rotate(${(hour % 12) * 30 + minute / 2})`} style={{ ...hand, strokeWidth: 3.4 }} />
+            <path data-hand="minute" d="M0,4V-20" transform={`rotate(${minute * 6})`} style={{ ...hand, strokeWidth: 2.2 }} />
+            <circle r={2.4} style={{ fill: "#e2504a", stroke: "none" }} />
+        </g>
+    );
+};
+
 const Room = () => {
     const { x, y, w, d, h } = ROOM;
     const side = (y0: number, z0: number, y1: number, z1: number) =>
@@ -130,6 +151,7 @@ const Room = () => {
                 )}
             />
             <Flag />
+            <WallClock />
             <Sunlight />
             {/* rug */}
             <polygon className={s.scLine} points={pts(rect(120, 150, 350, 270, 30).map(([a, b]) => [a, b, 0] as P3))} />
@@ -855,9 +877,11 @@ const Office = ({ story }: { story: Story }) => (
         <Desk screens={story.screens} before={story.before} after={story.after} />
         <SeasonTree />
         <Person look={story.look} headphones={story.headphones} phone={story.phone} />
+        {story.pet === "cat" && <Bed />}
         <Bowl name={story.pet} />
         <Pet name={story.pet} />
         <Mug name={story.pet} />
+        {story.pet === "cat" && <BedFront />}
     </>
 );
 

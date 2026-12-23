@@ -1,4 +1,5 @@
-// "You're probably doing hosting wrong" on the /solutions/ pages: what the licenses cost and what a breach costs.
+// "You're probably doing hosting wrong" on the /solutions/ pages: what the licenses cost, and what a breach costs
+// (hosting providers) or how agencies update their sites.
 import React, { useState } from "react";
 import Link from "@docusaurus/Link";
 import clsx from "clsx";
@@ -64,10 +65,7 @@ const LicenseBill = ({ accounts }: { accounts: number }) => {
                     before += r.cost;
                     return (
                         <div key={r.name} className="group h-full min-w-[8px] cursor-help" style={{ width: `${(r.cost / total) * 100}%` }}>
-                            <div
-                                className={clsx("h-full transition-opacity group-hover:opacity-80", i === 0 && "rounded-l-md", i === rows.length - 1 && "rounded-r-md")}
-                                style={{ background: SHADES[i] }}
-                            />
+                            <div className={clsx("h-full transition-opacity group-hover:opacity-80", i === 0 && "rounded-l-md", i === rows.length - 1 && "rounded-r-md")} style={{ background: SHADES[i] }} />
                             <div className={TIP} style={{ left: `clamp(0px, calc(${middle}% - 160px), max(0px, calc(100% - 320px)))` }}>
                                 <AddonCard name={r.name} mouseOnly />
                             </div>
@@ -105,17 +103,18 @@ const LicenseBill = ({ accounts }: { accounts: number }) => {
     );
 };
 
+const GREY = "var(--np-2a2a2a)";
 const COLS = 6;
 const CELLS = 30;
 const FIRST = 14; // the account that gets hacked
 const far = (i: number) => Math.abs((i % COLS) - (FIRST % COLS)) + Math.abs(Math.floor(i / COLS) - Math.floor(FIRST / COLS));
 const LAST_STEP = Math.max(...Array.from({ length: CELLS }, (_, i) => far(i)));
 
-const Accounts = ({ label, reach }: { label: string; reach: number }) => (
+const Accounts = ({ label, color }: { label: string; color: (i: number) => string }) => (
     <div className="min-w-0 flex-1">
         <div className="grid grid-cols-6 gap-1.5">
             {Array.from({ length: CELLS }, (_, i) => (
-                <span key={i} className="aspect-square rounded-[3px] transition-colors duration-500" style={{ background: far(i) <= reach ? RED : "var(--np-2a2a2a)" }} />
+                <span key={i} className="aspect-square rounded-[3px] transition-colors duration-500" style={{ background: color(i) }} />
             ))}
         </div>
         <div className="mt-4 text-[13px] leading-[18px] text-[color:var(--np-a1a1a1)]">{label}</div>
@@ -135,14 +134,31 @@ const BreachSpread = () => {
         await wait(4000);
     });
     return (
-        <div
-            ref={root}
-            role="img"
-            aria-label="Drawing of 30 sites on two servers: without isolation one hacked site spreads to all of them, with isolation it stays in one"
-            className="flex w-full gap-8"
-        >
-            <Accounts label="No isolation" reach={step} />
-            <Accounts label="Each account isolated" reach={Math.min(step, 0)} />
+        <div ref={root} role="img" aria-label="Drawing of 30 sites on two servers: without isolation one hacked site spreads to all of them, with isolation it stays in one" className="flex w-full gap-8">
+            <Accounts label="No isolation" color={(i) => (far(i) <= step ? RED : GREY)} />
+            <Accounts label="Each account isolated" color={(i) => (far(i) <= Math.min(step, 0) ? RED : GREY)} />
+        </div>
+    );
+};
+
+// 30 sites that need an update: by hand they are done one after another, automatic updates do them all; at rest it shows the end
+const BY_HAND = 9;
+const UpdateRace = () => {
+    const [done, setDone] = useState(BY_HAND);
+    const root = useLoop(async (alive) => {
+        setDone(0);
+        await wait(1200);
+        for (let i = 1; i <= BY_HAND && alive(); i++) {
+            setDone(i);
+            await wait(650);
+        }
+        await wait(3500);
+    });
+    const color = (updated: boolean) => (updated ? "var(--np-3ecf72)" : GREY);
+    return (
+        <div ref={root} role="img" aria-label="Drawing of 30 sites that need an update, twice: by hand 9 of them are done, with automatic updates all 30" className="flex w-full gap-8">
+            <Accounts label="By hand, site by site" color={(i) => color(i < done)} />
+            <Accounts label="Automatic updates" color={() => color(done > 0)} />
         </div>
     );
 };
@@ -160,9 +176,39 @@ const Card = ({ visual, value, label, children, note }: CardProps) => (
     </div>
 );
 
-export type DoingItWrongProps = { title: string; text: string; accounts: number; licenseText: string; breachText: string };
+const BreachCard = ({ children }: React.PropsWithChildren) => (
+    <Card
+        visual={<BreachSpread />}
+        value="$4.99M"
+        label="average cost of a data breach worldwide"
+        note={
+            <>
+                <Link to="https://www.ibm.com/reports/data-breach">IBM Cost of a Data Breach Report 2026</Link>. An average of the companies in the study, not an estimate for a hosting server.
+            </>
+        }
+    >
+        {children}
+    </Card>
+);
+const UpdatesCard = ({ children }: React.PropsWithChildren) => (
+    <Card
+        visual={<UpdateRace />}
+        value="45%"
+        label="of agencies with 100+ sites update WordPress one by one"
+        note={
+            <>
+                <Link to="https://cloudlinux.com/resources/state-of-wordpress-agencies-2026/download-full-report">State of WordPress Agencies 2026</Link> by CloudLinux and WebPros, 210 agencies and freelancers. The 5 hours:{" "}
+                <Link to="https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/">Patchstack, State of WordPress Security in 2026</Link>.
+            </>
+        }
+    >
+        {children}
+    </Card>
+);
 
-export const DoingItWrong = ({ title, text, accounts, licenseText, breachText }: DoingItWrongProps) => (
+export type DoingItWrongProps = { title: string; text: string; accounts: number; licenseText: string; risk: "breach" | "updates"; riskText: string };
+
+export const DoingItWrong = ({ title, text, accounts, licenseText, risk, riskText }: DoingItWrongProps) => (
     <section className="py-20 landing-lg:py-28">
         <Container>
             <Reveal>
@@ -178,18 +224,7 @@ export const DoingItWrong = ({ title, text, accounts, licenseText, breachText }:
                 >
                     {licenseText}
                 </Card>
-                <Card
-                    visual={<BreachSpread />}
-                    value="$4.99M"
-                    label="average cost of a data breach worldwide"
-                    note={
-                        <>
-                            <Link to="https://www.ibm.com/reports/data-breach">IBM Cost of a Data Breach Report 2026</Link>. An average of the companies in the study, not an estimate for a hosting server.
-                        </>
-                    }
-                >
-                    {breachText}
-                </Card>
+                {risk === "updates" ? <UpdatesCard>{riskText}</UpdatesCard> : <BreachCard>{riskText}</BreachCard>}
             </div>
         </Container>
     </section>

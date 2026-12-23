@@ -4,6 +4,8 @@
 import React from "react";
 
 import { clamp, ease, iso, mix, n1, type P3 } from "./container-scene";
+import { DRINKS, DrinkArt } from "./desk-drinks";
+import { type Drink, useDrink } from "./season";
 import { isNight, useNight } from "./visitor";
 import s from "./new-site.module.css";
 
@@ -233,23 +235,10 @@ const CAT_STILL: Key[] = [
     [LOOP, [100, 424, 0], 50, LICK],
 ];
 
-// at night they only sleep, the cat somewhere else each time
+// at night they only sleep, the cat in its bed under the window
+const BED: P3 = [-22, 192, 0];
 const night = (name: PetName): Key[] => {
-    const [place, face, pose]: [P3, number, Pose] =
-        name === "dog"
-            ? [[412, 290, 0], 100, SLEEP]
-            : [
-                  (
-                      [
-                          [70, 330, 0],
-                          [110, 415, 0],
-                          [500, 400, 0],
-                          [250, 420, 0],
-                      ] as P3[]
-                  )[Math.floor(Math.random() * 4)],
-                  10,
-                  CURL,
-              ];
+    const [place, face, pose]: [P3, number, Pose] = name === "dog" ? [[412, 290, 0], 100, SLEEP] : [[BED[0], BED[1], 7], 10, CURL];
     return [
         [0, place, face, pose],
         [LOOP + 0.1, place, face, pose],
@@ -261,7 +250,7 @@ const night = (name: PetName): Key[] => {
 const random = (a: number, b: number) => a + Math.random() * (b - a);
 const BOWLS: Record<PetName, P3> = { cat: [-54, 438, 0], dog: [600, 236, 0] };
 const FLOORS: (() => P3)[] = [
-    () => [random(-50, 90), random(190, 330), 0],
+    () => [random(50, 95), random(265, 335), 0], // the bed is behind it
     () => [random(0, 90), random(390, 435), 0],
     () => [random(150, 420), random(400, 435), 0],
     () => [random(460, 600), random(395, 435), 0],
@@ -676,25 +665,54 @@ export const Bowl = ({ name }: { name: PetName }) => (
     </g>
 );
 
+// the cat's bed. Its front edge is drawn once more over the cat while it sleeps
+const FRONT = "M-64,-16V0A64,35 0 0 0 64,0V-16L50,-14A50,27 0 0 1 -50,-14Z";
+const bedAt = () => {
+    const [x, y] = iso(BED);
+    return `translate(${n1(x)} ${n1(y)})`;
+};
+export const Bed = () => (
+    <g transform={bedAt()}>
+        <path d="M-64,-16V0A64,35 0 0 0 64,0V-16Z" style={{ fill: "#8397b5", stroke: "var(--sc-line)" }} />
+        <ellipse cy={-16} rx={64} ry={35} style={{ fill: "#9db0cb", stroke: "var(--sc-line)" }} />
+        <ellipse cy={-14} rx={50} ry={27} style={{ fill: "#f0e8da", stroke: "var(--sc-line)" }} />
+        <path d="M-30,-12q14,8 30,6M8,-22q14,-1 24,6" style={{ fill: "none", stroke: "#d5c9b4", strokeWidth: 1.4 }} />
+    </g>
+);
+export const BedFront = () => {
+    const night = useNight();
+    return (
+        <g data-bed="" transform={bedAt()} opacity={night ? 1 : 0}>
+            <path d={FRONT} style={{ fill: "#8397b5", stroke: "none" }} />
+            <path d="M-64,-16A64,35 0 0 0 64,-16L50,-14A50,27 0 0 1 -50,-14Z" style={{ fill: "#9db0cb", stroke: "none" }} />
+            <path d="M-64,-16V0A64,35 0 0 0 64,0V-16A64,35 0 0 1 -64,-16M-50,-14A50,27 0 0 0 50,-14" style={{ fill: "none", stroke: "var(--sc-line)" }} />
+        </g>
+    );
+};
+
 const LANDED: P3 = [534, 196, 0];
 const FALL = PUSH_AT + 1.6;
 export const Mug = ({ name }: { name: PetName }) => {
+    const drink = useDrink();
     const [x, y] = iso(MUGS[name]);
     const [px, py] = iso([LANDED[0] + 6, LANDED[1] + 34, 0]);
     return (
         <g>
-            <ellipse data-puddle="" cx={px} cy={py} rx={46} ry={22} style={{ fill: "var(--sc-soft)", stroke: "none" }} opacity={0} />
-            <g data-mug="">
-                <path className={s.scLeft} d={`M${x - 13},${y - 26}V${y}A13,7.5 0 0 0 ${x + 13},${y}V${y - 26}`} />
-                <path className={s.scLine} d={`M${x + 13},${y - 20}q11,1 9,10q-2,6 -9,5`} />
-                <ellipse className={s.scTop} cx={x} cy={y - 26} rx={13} ry={7.5} />
-                {[-5, 4].map((d, i) => (
-                    <path key={d} data-steam={i} className={s.scLine} d={`M${x + d},${y - 36}q-5,-8 0,-15q5,-8 0,-15`} />
-                ))}
+            <ellipse data-puddle="" cx={px} cy={py} rx={46} ry={22} style={{ fill: DRINKS[drink].puddle, stroke: "none" }} opacity={0} />
+            <g data-mug={drink}>
+                <g transform={`translate(${n1(x)} ${n1(y)})`}>
+                    <DrinkArt drink={drink} />
+                </g>
             </g>
         </g>
     );
 };
+// how much lower than the coffee mug a glass is held, so that its rim or its straw comes to the mouth
+const lipAt = ({ lip: [x, y], tilt }: (typeof DRINKS)[Drink]) => {
+    const a = (tilt * Math.PI) / 180;
+    return x * Math.sin(a) + (y + 8) * Math.cos(a);
+};
+const lower = (drink: Drink) => lipAt(DRINKS.coffee) - lipAt(DRINKS[drink]);
 
 export const HEAD_OF_DOG: P3 = [397, 294, 116];
 
@@ -708,7 +726,8 @@ export const mountPet = (stage: HTMLElement, name: PetName) => {
     const { animal } = PETS[name];
     // some visitors see a bowl of food, and then the animal sometimes eats from it
     const hasBowl = Math.random() < 0.6;
-    one("[data-bowl]").setAttribute("opacity", hasBowl ? "1" : "0");
+    const bowl = one("[data-bowl]");
+    const bed = stage.querySelector("[data-bed]");
     const plan = (last?: Key) => {
         const meal = hasBowl && Math.random() < 0.6;
         return isNight() ? night(name) : name === "cat" ? catDay(last, meal) : meal ? DOG_MEAL : DOG_DAY;
@@ -744,6 +763,9 @@ export const mountPet = (stage: HTMLElement, name: PetName) => {
         const since = t - wokeAt;
         const woke = day[0][3] === CURL ? ease(0.2, 0.6, since) * (1 - ease(3.8, 5, since)) : 0;
         const f = frameOf(animal, day, time, woke);
+        bed?.setAttribute("opacity", f.asleep ? "1" : "0");
+        // the cat's bowl is put away for the night
+        bowl.setAttribute("opacity", hasBowl && !(name === "cat" && f.asleep) ? "1" : "0");
         // in front of the desk the cat is in front of the mug as well
         const above = f.y > 150;
         if (name === "cat" && above !== over) {
@@ -782,10 +804,11 @@ export const mountPet = (stage: HTMLElement, name: PetName) => {
         const turn = fresh ? 0 : fall * -102;
         const sip = name === "dog" ? time - (sips.find((at) => time >= at && time < at + SIP) ?? time) : 0;
         const lift = ease(0.8, 1.8, sip) * (1 - ease(3.6, 4.5, sip));
-        const held = mix3(MUG, MOUTH, lift);
+        const drinkName = (mug.dataset.mug ?? "coffee") as Drink;
+        const held = mix3(MUG, [MOUTH[0], MOUTH[1], MOUTH[2] - lower(drinkName)], lift);
         const drink = ease(1.8, 2.3, sip) * (1 - ease(3.2, 3.6, sip));
         const [hx, hy] = iso(held);
-        mug.setAttribute("transform", `translate(${n1((sip ? hx : x) - ox)} ${n1((sip ? hy : y) - oy)}) rotate(${n1(sip ? drink * -40 : turn)} ${n1(ox)} ${n1(oy - 8)})`);
+        mug.setAttribute("transform", `translate(${n1((sip ? hx : x) - ox)} ${n1((sip ? hy : y) - oy)}) rotate(${n1(sip ? drink * DRINKS[drinkName].tilt : turn)} ${n1(ox)} ${n1(oy - 8)})`);
         mug.setAttribute("opacity", (fresh || 1 - gone).toFixed(2));
         const spill = ease(FALL + 0.4, FALL + 1.8, now);
         puddle.setAttribute("transform", `translate(${px} ${py}) scale(${(0.2 + spill * 0.8).toFixed(3)}) translate(-${px} -${py})`);

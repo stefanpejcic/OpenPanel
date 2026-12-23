@@ -88,3 +88,14 @@ export const useNight = () => {
     }, []);
     return night;
 };
+// hours and minutes on the visitor's clock, ten past ten in the first html
+export const useClock = () => {
+    const [time, setTime] = useState([10, 10]);
+    useEffect(() => {
+        const look = () => setTime([new Date().getHours(), new Date().getMinutes()]);
+        look();
+        const timer = setInterval(look, 5000);
+        return () => clearInterval(timer);
+    }, []);
+    return time;
+};

@@ -256,6 +256,7 @@ export default function PricingPage() {
             <CenterCta title="Start free, upgrade when you grow">
                 <InstallFreeBtn place="pricing">Install instructions</InstallFreeBtn>
                 <AgentPromptButton />
+                {/* hidden for now
                 <p className="mt-6 mb-0 flex w-full items-start justify-center gap-2.5 text-left text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">
                     <Ico d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6" size={16} className="mt-0.5 shrink-0 text-[color:var(--np-3ecf72)]" />
                     <span>
@@ -266,6 +267,7 @@ export default function PricingPage() {
                         .
                     </span>
                 </p>
+                */}
             </CenterCta>
         </PageShell>
     );
