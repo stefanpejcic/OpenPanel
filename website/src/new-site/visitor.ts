@@ -22,8 +22,9 @@ export const useCountry = () => {
     useEffect(() => {
         let on = true;
         cloudflareTrace().then((t) => {
-            // there's no Cloudflare on localhost, any country shows how it looks
-            if (on) setCountry(t.country || (window.location.hostname === "localhost" ? sampleCountry() : ""));
+            // there's no Cloudflare on localhost, any country shows how it looks, or the one in ?country=jp
+            const local = () => new URLSearchParams(window.location.search).get("country") || sampleCountry();
+            if (on) setCountry(t.country || (window.location.hostname === "localhost" ? local() : ""));
         });
         return () => {
             on = false;

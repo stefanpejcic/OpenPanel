@@ -213,7 +213,7 @@ const Desk = ({ screens, before: Before, after: After }: { screens: React.Compon
 const PX = 290;
 const PY = 262;
 type Look = { top: string; fold: string; stripe?: string; pants: string; shoe: string; sole: string; skin: string; hair: string; strand: string; cuff: number; neck: number; woman?: boolean }; // cuff: where the sleeve ends, 0 is the elbow and 1 the hand
-const DEVELOPER: Look = { top: "#f7f3ec", fold: "#d6cdbf", pants: "#7d94b5", shoe: "#fbfaf7", sole: "#d9b98a", skin: "#edbd9d", hair: "#3f2a22", strand: "#70503f", cuff: 0.8, neck: 17, woman: true };
+export const DEVELOPER: Look = { top: "#f7f3ec", fold: "#d6cdbf", pants: "#7d94b5", shoe: "#fbfaf7", sole: "#d9b98a", skin: "#edbd9d", hair: "#3f2a22", strand: "#70503f", cuff: 0.8, neck: 17, woman: true };
 const ADMIN: Look = { top: "#eef3f7", fold: "#c3cfda", stripe: "#a9bccd", pants: "#8b8c96", shoe: "#b9bdc4", sole: "#ffffff", skin: "#e2b08e", hair: "#2f2724", strand: "#5b4d47", cuff: 0.8, neck: 23 };
 
 // a thick line through the joint, and only its end from the point where the sleeve stops
@@ -296,6 +296,25 @@ const band = (from: number, to: number) => {
     }
     return `M${points.join("L")}`;
 };
+// the foot of the chair: five arms, each on a castor. Points on the floor, back to front
+const FOOT = iso([PX, PY, 0]);
+const CASTORS = [20, 92, 164, 236, 308]
+    .map((a) => (a * Math.PI) / 180)
+    .map((a) => iso([PX + Math.cos(a) * 54, PY + Math.sin(a) * 54, 0]))
+    .sort((a, b) => a[1] - b[1]);
+const Castor = ({ at: [x, y] }: { at: P2 }) => {
+    const from: P2 = [FOOT[0], FOOT[1] - 14];
+    const to: P2 = [x, y - 11];
+    const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const [ux, uy] = [(to[0] - from[0]) / long, (to[1] - from[1]) / long];
+    const side = ([a, b]: P2, w: number) => on([a - uy * w, b + ux * w]);
+    return (
+        <g>
+            <rect className={s.scRight} x={n1(x - 4.5)} y={n1(y - 11)} width={9} height={12} rx={4} />
+            <path className={s.scTop} d={`M${side(from, 6)}L${side(to, 3.5)}Q${on([to[0] + ux * 5, to[1] + uy * 5])} ${side(to, -3.5)}L${side(from, -6)}Z`} />
+        </g>
+    );
+};
 const Person = ({ look, headphones, phone }: { look: Look; headphones?: boolean; phone?: boolean }) => {
     const [hx, hy] = HEAD;
     const [cx, cy] = iso([PX, PY, 0]);
@@ -307,16 +326,14 @@ const Person = ({ look, headphones, phone }: { look: Look; headphones?: boolean;
     return (
         <g>
             {/* chair, on five wheels */}
-            {[20, 92, 164, 236, 308].map((a) => {
-                const [x, y] = iso([PX + Math.cos((a * Math.PI) / 180) * 54, PY + Math.sin((a * Math.PI) / 180) * 54, 0]);
-                return (
-                    <g key={a}>
-                        <path d={`M${cx},${cy - 5}L${n1(x)},${n1(y - 4)}`} style={{ fill: "none", stroke: "var(--sc-line)", strokeWidth: 2.5 }} />
-                        <circle cx={n1(x)} cy={n1(y)} r={4.5} style={{ fill: "var(--sc-soft)", stroke: "var(--sc-line)" }} />
-                    </g>
-                );
-            })}
-            <path className={s.scLeft} d={`M${cx - 4},${cy}V${cy - 92}H${cx + 4}V${cy}Z`} />
+            {CASTORS.filter(([, y]) => y < cy).map((at) => (
+                <Castor key={at[0]} at={at} />
+            ))}
+            <path className={s.scLeft} d={`M${cx - 4},${cy - 40}V${cy - 92}H${cx + 4}V${cy - 40}Z`} />
+            <path className={s.scLeft} d={`M${cx - 7},${cy - 10}V${cy - 44}H${cx + 7}V${cy - 10}Q${cx},${cy - 5} ${cx - 7},${cy - 10}Z`} />
+            {CASTORS.filter(([, y]) => y >= cy).map((at) => (
+                <Castor key={at[0]} at={at} />
+            ))}
             <Leg x={PX - 22} look={look} />
             <Prism base={rect(PX - 54, PY - 50, 108, 96, 16)} z={92} h={14} />
             <Leg x={PX + 24} look={look} />
