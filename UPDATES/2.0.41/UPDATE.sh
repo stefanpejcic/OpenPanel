@@ -33,13 +33,7 @@ if [ -e /proc/sys/net/ipv4/tcp_migrate_req ] && ! grep -qs '^[[:space:]]*net.ipv
     sysctl -qw net.ipv4.tcp_migrate_req=1 2>/dev/null || echo "Could not set net.ipv4.tcp_migrate_req, run: sysctl --system"
 fi
 
-# caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, caddy is left alone when that's not possible
-if podman container exists caddy 2>/dev/null && [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
-    if ! timeout 900 /usr/local/opencli/opencli update --caddy --no-downtime </dev/null; then
-        echo "Caddy still runs the old image. To update it, run when it suits you: opencli update --caddy"
-        /usr/local/opencli/opencli sentinel --action=update \
-            --title="Update caddy to use the new WAF version" \
-            --message="Caddy could not be updated without downtime and still runs the old image. The new one has Coraza 3.9.0, which fixes security holes in the WAF (https://openpanel.com/docs/changelog/2.0.41/). When it suits you, run: opencli update --caddy. Websites can be unavailable for a few seconds, and the old image comes back by itself if the new one does not work." \
-            --severity=warning >/dev/null 2>&1 || true
-    fi
+# caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
+if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
+    timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"
 fi
