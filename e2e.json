@@ -482,91 +482,27 @@
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-18T17:13:30.302Z",
-   "duration_s": 1737,
-   "passed": 780,
-   "failed": 19,
+   "started": "2026-12-23T08:52:30.571Z",
+   "duration_s": 1542,
+   "passed": 837,
+   "failed": 3,
    "flaky": 0,
-   "skipped": 128,
-   "total": 927,
-   "commit": "5b01351",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/50346056759",
+   "skipped": 88,
+   "total": 928,
+   "commit": "d1382df",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/51290383653",
    "failed_tests": [
-    {
-     "file": "api.spec.ts",
-     "title": "returns databases/users/assigned_databases"
-    },
-    {
-     "file": "cache.spec.ts",
-     "title": "redis"
-    },
-    {
-     "file": "cache.spec.ts",
-     "title": "elasticsearch"
-    },
-    {
-     "file": "domains_extras.spec.ts",
-     "title": "download the raw access log"
-    },
-    {
-     "file": "domains.spec.ts",
-     "title": "editing a cname keeps an external target absolute"
-    },
-    {
-     "file": "php.spec.ts",
-     "title": "php 8.3"
-    },
-    {
-     "file": "php.spec.ts",
-     "title": "php 7.4"
-    },
-    {
-     "file": "postgresql.spec.ts",
-     "title": "import"
-    },
-    {
-     "file": "ssl.spec.ts",
-     "title": "switch back to Lets Encrypt"
-    },
-    {
-     "file": "lib/cms.ts",
-     "title": "drupal: logs tab"
-    },
-    {
-     "file": "lib/cms.ts",
-     "title": "moodle: logs tab"
-    },
-    {
-     "file": "lib/cms.ts",
-     "title": "nextcloud: maintenance mode on and off"
-    },
     {
      "file": "nodejs.spec.ts",
      "title": "5. stop, start and restart app"
     },
     {
-     "file": "lib/cms.ts",
-     "title": "ojs: logs tab"
+     "file": "domains.spec.ts",
+     "title": "bulk actions on domains"
     },
     {
-     "file": "lib/cms.ts",
-     "title": "prestashop: maintenance mode on and off"
-    },
-    {
-     "file": "wordpress.spec.ts",
-     "title": "wp-admin - install scrollchart plugin"
-    },
-    {
-     "file": "serial/fixpermissions.spec.ts",
-     "title": "fix permissions"
-    },
-    {
-     "file": "serial/mysql_server.spec.ts",
-     "title": "remote access"
-    },
-    {
-     "file": "serial/mysql_server.spec.ts",
-     "title": "bulk remove remote access hosts"
+     "file": "mongodb.spec.ts",
+     "title": "bulk actions"
     }
    ]
   }
