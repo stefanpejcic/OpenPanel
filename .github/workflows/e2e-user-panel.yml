@@ -76,6 +76,25 @@ jobs:
             echo "could not acquire box lock in time"; exit 1
           '
 
+      # the panel image needs the opencli released with it: the broker and file agents are the same binary
+      - name: Update opencli on the test box
+        run: |
+          ssh -i ~/.ssh/id "root@${{ secrets.TEST_SSH_HOST }}" '
+            set -e
+            BIN=/usr/local/opencli/opencli
+            FILE="opencli-$(uname -m | sed "s/x86_64/amd64/; s/aarch64/arm64/")"
+            URL=https://github.com/stefanpejcic/opencli/releases/latest/download
+            TMP=$(mktemp -d); trap "rm -rf $TMP" EXIT; cd "$TMP"
+            curl -fsSL --retry 3 -O "$URL/$FILE" -O "$URL/SHA256SUMS"
+            sha256sum --ignore-missing -c SHA256SUMS
+            if cmp -s "$FILE" "$BIN"; then echo "opencli is already the latest build"; exit 0; fi
+            install -m 755 "$FILE" "$BIN.new" && mv -f "$BIN.new" "$BIN"
+            # running services keep the old binary, the agents start again from their sockets
+            systemctl restart openpanel-broker
+            systemctl stop "openpanel-fsagent@*.service" openpanel-fsagent-system.service 2>/dev/null || true
+            echo "opencli updated"
+          '
+
       - name: Deploy ${{ inputs.image_tag }} to the test box
         run: |
           # mirrors `opencli update` panel step: pull image, pin VERSION, recreate the panel service.
