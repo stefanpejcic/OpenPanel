@@ -132,7 +132,7 @@ jobs:
             cd tests
             # mirrors INSTALL.sh: the tests repo ships no package.json, deps are installed fresh
             npm init -y >/dev/null 2>&1 || true
-            npm install --yes @playwright/test dotenv basic-ftp otplib
+            npm install --yes @playwright/test dotenv basic-ftp otplib jsqr pngjs
             npx --yes playwright install --with-deps chromium
           )
           rc=0; wait "$BASELINE" || rc=$?
