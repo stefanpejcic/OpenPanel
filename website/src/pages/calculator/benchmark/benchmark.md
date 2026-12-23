@@ -108,6 +108,23 @@ An uncached WordPress page takes about **0.1 seconds of one core**. All requests
 
 The slow row is one PHP container doing the work of 9 sites. PHP keeps compiled code in OPcache, 128 MB by default in 2.0.40, and each WordPress site needs about 24 MB. With 9 sites it was full, part of the code was compiled again on each request, and the container reached its limit of 1 core. With `opcache.memory_consumption=256` the 9 sites used 208 MB and the delay was gone. That is the default for new accounts from 2.0.41.
 
+## With Varnish
+
+The account with Nginx, MariaDB and 3 sites, first without and then with [Varnish](/docs/panel/caching/varnish/) on all three, with the default limits of its containers and the memory setting of 2.0.41. The same home pages were requested, so with Varnish they came from its cache.
+
+| Setup | Requested per second | Delivered per second | CPU of the account | CPU of Caddy | Median response |
+|---|---|---|---|---|---|
+| Without Varnish | 9 | 9 | 0.89 cores | 0.06 cores | 108 ms |
+| Without Varnish | 20 | **8** | 1.09 cores | 0.05 cores | 1828 ms |
+| With Varnish | 9 | 9 | 0.02 cores | 0.05 cores | 6 ms |
+| With Varnish | 100 | 100 | 0.15 cores | 0.38 cores | 4 ms |
+| With Varnish | 400 | 400 | 0.51 cores | 0.87 cores | 5 ms |
+| With Varnish | 1500 | **523** | 0.74 cores | 0.96 cores | 25 ms |
+
+- **CPU:** a cached page takes 0.0035-0.0053 seconds of one core together with Caddy, about 20 times less than one WordPress has to build.
+- **RAM:** Varnish added about 25 MB to the account when it started and about 60 MB with 540 different pages in the cache. A page takes about 16 KB. The cache can grow until the container's limit, 512 MB by default.
+- Only pages for visitors who aren't logged in come from the cache. Carts, checkout and the WordPress admin always go to PHP. The calculator counts 80% of the page views as cached, that share is an assumption.
+
 ## Disk
 
 - **Server after the install:** 14.3 GB without the swap file. About 12 GB are images, because the installer downloads all service images on servers with more than 20 GB free.
@@ -131,6 +148,7 @@ Downloaded once and used by all accounts.
 | Caching | `redis:8.6.9-alpine` | 105 MB |
 | PHP (each version) | `openpanel/php-fpm` | 194-264 MB |
 | Cron | `mcuadros/ofelia` | 27 MB |
+| Varnish | `varnish:stable` | 355 MB |
 
 ### System images
 
@@ -151,6 +169,8 @@ RAM  = 1.4 GB system + accounts × (220 MB + 180 MB with MySQL + sites × 15 MB 
 CPU  = system + accounts × 0.01 cores + page views in the busiest hour × 0.1 s ÷ 3600
 Disk = system + selected images + accounts × (180 MB + sites × 145 MB)
 ```
+
+With Varnish, each account gets 60 MB more, and 80% of the page views take 0.005 seconds instead of 0.1. The calculator offers it from 100,000 page views a day.
 
 These are the numbers for 2.0.41. The formula gives 2.47 GB for the server with 15 sites, which used 2.41 GB. On a server that still has transparent huge pages on `always`, count 405 MB per account and 25 MB more with MySQL. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
 

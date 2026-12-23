@@ -19,6 +19,12 @@ const PER_SITE_RAM_MB = 15;
 const PER_PHP_VERSION_RAM_MB = 45; // each version after the first is one more container in the account
 const PER_ACCOUNT_IDLE_CPU = 0.01;
 const CPU_SECONDS_PER_PAGE = 0.1; // a WordPress page without a page cache
+const PER_ACCOUNT_VARNISH_RAM_MB = 60; // with 540 pages in the cache, 16 KB each; its container is limited to 512 MB
+const CPU_SECONDS_PER_CACHED_PAGE = 0.005; // Varnish and Caddy, 0.0035-0.0053 measured
+const VARNISH_HIT_SHARE = 0.8; // assumed: carts, logged-in visitors and expired pages still go to PHP
+// page views a day from which the calculator offers Varnish, and Cloudflare in front of the server
+const VARNISH_FROM_VIEWS = 100000;
+const CLOUDFLARE_FROM_VIEWS = 1000000;
 const PEAK_HOUR_SHARE = 0.1; // assumed: the busiest hour gets a tenth of the day's page views
 const PER_ACCOUNT_DISK_MB = 180;
 const PER_SITE_DISK_MB = 145;
@@ -35,6 +41,7 @@ const SERVICE_IMAGE_MB: Record<string, number> = {
     valkey: 53,
     redis: 105,
     cron: 27,
+    varnish: 355,
 };
 
 // Each selected PHP version is its own shared image (8.x: 208-264 MB), downloaded once regardless of user count.
@@ -46,6 +53,8 @@ const RAM_ICON = "M3 7H21V17H19V15H17V17H15V15H13V17H11V15H9V17H7V15H5V17H3V7ZM2
 const DISK_ICON = "M4.50772 2.87597C4.57028 2.37554 4.99568 2 5.5 2H18.5C19.0043 2 19.4297 2.37554 19.4923 2.87597L20.9923 14.876C20.9974 14.9171 21 14.9585 21 15V21C21 21.5523 20.5523 22 20 22H4C3.44772 22 3 21.5523 3 21V15C3 14.9585 3.00258 14.9171 3.00772 14.876L4.50772 2.87597ZM6.38278 4L5.13278 14H18.8672L17.6172 4H6.38278ZM19 16H5V20H19V16ZM15 17H17V19H15V17ZM13 17H11V19H13V17Z";
 
 const ENTERPRISE_MONTHLY_PRICE = 14.95;
+// more accounts than this belong on several servers
+const MAX_USERS = 500;
 
 interface AddonCost {
     cpu: number;
@@ -152,6 +161,7 @@ const toggleCard = (on: boolean) =>
         "flex items-start gap-3 rounded-md p-3.5 cursor-pointer border border-solid transition-colors",
         on ? "border-[color:var(--np-4a4a4a)] bg-[color:var(--np-141414)]" : "border-[color:var(--np-1c1c1c)] hover:border-[color:var(--np-2a2a2a)]",
     );
+const note = "m-0 rounded-md border border-solid border-[color:var(--np-2a2a2a)] bg-[color:var(--np-141414)] px-4 py-3 text-[14px] leading-[22px] text-[color:var(--np-a1a1a1)]";
 const link = "!text-[color:var(--np-ededed)] underline";
 
 const Calculator: React.FC = () => {
@@ -165,7 +175,10 @@ const Calculator: React.FC = () => {
     const [webserver, setWebserver] = useState("nginx");
     const [phpPerUser, setPhpPerUser] = useState(1);
     const [caching, setCaching] = useState("none");
-    const [cronEnabled, setCronEnabled] = useState(true);
+    const [varnish, setVarnish] = useState(false);
+    // OpenLiteSpeed caches pages itself with LSCache
+    const offerVarnish = pageViews >= VARNISH_FROM_VIEWS && webserver !== "openlitespeed";
+    const varnishOn = varnish && offerVarnish;
 
     const [addons, setAddons] = useState<Record<string, boolean>>({
         openpanelui: true,
@@ -211,7 +224,7 @@ const Calculator: React.FC = () => {
             return value && allowed.includes(value) ? value : fallback;
         };
 
-        setUsers((prev) => getInt("users", prev, 1, 100000));
+        setUsers((prev) => getInt("users", prev, 1, MAX_USERS));
         setSitesPerUser((prev) => getInt("sites", prev, 1, 1000));
         setPageViews((prev) => getInt("views", prev, 0, 100000000));
         setPhpPerUser((prev) => getInt("phpuser", prev, 1, 15));
@@ -234,7 +247,7 @@ const Calculator: React.FC = () => {
                 ["none", "memcached", "valkey", "redis"] as const,
             ),
         );
-        setCronEnabled((prev) => getBool("cron", prev));
+        setVarnish((prev) => getBool("varnish", prev));
         setAddons((prev) => {
             const next = { ...prev };
             Object.keys(ALL_ADDONS).forEach((key) => {
@@ -273,7 +286,7 @@ const Calculator: React.FC = () => {
         params.set("database", database);
         params.set("webserver", webserver);
         params.set("caching", caching);
-        params.set("cron", cronEnabled ? "1" : "0");
+        if (varnishOn) params.set("varnish", "1");
         Object.keys(ALL_ADDONS).forEach((key) => {
             params.set(key, addons[key] ? "1" : "0");
         });
@@ -292,7 +305,7 @@ const Calculator: React.FC = () => {
         database,
         webserver,
         caching,
-        cronEnabled,
+        varnishOn,
         addons,
     ]);
 
@@ -300,7 +313,8 @@ const Calculator: React.FC = () => {
         database,
         webserver,
         ...(caching !== "none" ? [caching] : []),
-        ...(cronEnabled ? ["cron"] : []),
+        "cron", // runs in every account
+        ...(varnishOn ? ["varnish"] : []),
     ];
 
     const sharedImagesMb =
@@ -324,9 +338,12 @@ const Calculator: React.FC = () => {
 
     const extraPhpPerUser = phpPerUser - 1;
     // the RAM limit of its plan is the most an account can take
-    const accountRamGb = (PER_ACCOUNT_RAM_MB + (database === "mysql" ? MYSQL_EXTRA_RAM_MB : 0) + sitesPerUser * PER_SITE_RAM_MB + extraPhpPerUser * PER_PHP_VERSION_RAM_MB) / 1024;
+    const accountRamGb = (PER_ACCOUNT_RAM_MB + (database === "mysql" ? MYSQL_EXTRA_RAM_MB : 0) + sitesPerUser * PER_SITE_RAM_MB + extraPhpPerUser * PER_PHP_VERSION_RAM_MB + (varnishOn ? PER_ACCOUNT_VARNISH_RAM_MB : 0)) / 1024;
     const typicalAccountRamGb = ramPerUser > 0 ? Math.min(accountRamGb, ramPerUser) : accountRamGb;
-    const trafficCpu = (pageViews * PEAK_HOUR_SHARE * CPU_SECONDS_PER_PAGE) / 3600;
+    const peakPagesPerSecond = (pageViews * PEAK_HOUR_SHARE) / 3600;
+    const plainTrafficCpu = peakPagesPerSecond * CPU_SECONDS_PER_PAGE;
+    const varnishTrafficCpu = peakPagesPerSecond * (VARNISH_HIT_SHARE * CPU_SECONDS_PER_CACHED_PAGE + (1 - VARNISH_HIT_SHARE) * CPU_SECONDS_PER_PAGE);
+    const trafficCpu = varnishOn ? varnishTrafficCpu : plainTrafficCpu;
 
     // Caching adds a small CPU/RAM overhead when enabled.
     const cachingCpu = caching !== "none" ? 0.1 : 0;
@@ -480,6 +497,7 @@ const Calculator: React.FC = () => {
                 crumb={{ label: "OpenPanel", to: "/", current: "Resource calculator" }}
                 title="Resource calculator"
                 text="Find the right server size for your hosting business. Estimates are based on real OpenPanel benchmarks, change the options below and the numbers update as you go."
+                wide="full"
             />
             <Container className="pb-28">
                 <div className="flex flex-col gap-4">
@@ -521,11 +539,23 @@ const Calculator: React.FC = () => {
                             <p className={cardLead}>How many hosting accounts, and how big each one's plan is.</p>
                         </div>
                         <div className="grid gap-5 sm:grid-cols-3">
-                            {numberField("users", "Number of users", "Hosting accounts you plan to run.", users, setUsers, 1, 100000)}
+                            {numberField("users", "Number of users", "Hosting accounts you plan to run.", users, setUsers, 1, MAX_USERS)}
                             {numberField("sites-per-user", "Websites / user", "WordPress sites in each account.", sitesPerUser, setSitesPerUser, 1, 1000)}
-                            {numberField("page-views", "Page views / day", "All websites together, pages not served from a cache.", pageViews, setPageViews, 0, 100000000, 1000)}
+                            {numberField("page-views", "Page views / day", "All websites together.", pageViews, setPageViews, 0, 100000000, 1000)}
                             {numberField("cpu-per-user", "CPU cores / user plan", "Cap assigned per user, not typical usage.", cpuPerUser, setCpuPerUser, 0, 16, 0.5)}
                             {numberField("ram-per-user", "RAM (GB) / user plan", "Cap assigned per user, not typical usage.", ramPerUser, setRamPerUser, 0, 16, 0.5)}
+                        </div>
+                        <div aria-live="polite" className={clsx(users < MAX_USERS && "hidden")}>
+                            <p
+                                data-testid="cluster-note"
+                                className={note}
+                            >
+                                {MAX_USERS} is the most we recommend on one server. For more accounts, use a{" "}
+                                <Link to="/features/clustering/" className={link}>
+                                    multi-server cluster
+                                </Link>{" "}
+                                and manage all servers from one OpenAdmin.
+                            </p>
                         </div>
                     </section>
 
@@ -567,20 +597,44 @@ const Calculator: React.FC = () => {
                                 ["valkey", "Valkey"],
                                 ["redis", "Redis"],
                             ])}
-                            <label htmlFor="cron" className={clsx(toggleCard(cronEnabled), "self-start sm:mt-6")}>
+                        </div>
+                        {offerVarnish && (
+                            <label htmlFor="varnish" className={toggleCard(varnishOn)} data-testid="varnish">
                                 <input
                                     type="checkbox"
-                                    id="cron"
-                                    checked={cronEnabled}
-                                    onChange={(e) => setCronEnabled(e.target.checked)}
+                                    id="varnish"
+                                    checked={varnish}
+                                    onChange={(e) => setVarnish(e.target.checked)}
                                     className="mt-1 h-4 w-4 shrink-0 accent-[#ededed]"
                                 />
                                 <span className="flex flex-col gap-1">
-                                    <span className="text-[14px] text-[color:var(--np-ededed)]">Cron</span>
-                                    <span className="text-[13px] text-[color:var(--np-8a8a8a)]">Scheduled jobs for your users.</span>
+                                    <span className="flex items-center gap-2 text-[14px] text-[color:var(--np-ededed)]">
+                                        Varnish for each user
+                                        <span className="rounded-full bg-[color:var(--np-ededed)] px-2 py-px text-[11px] leading-[16px] font-medium text-[color:var(--np-000)]">Recommended</span>
+                                    </span>
+                                    <span className="text-[13px] leading-[20px] text-[color:var(--np-8a8a8a)]">
+                                        Keeps ready pages in memory, so WordPress doesn't build them for every visitor. In our test an
+                                        account went from 8 to more than 500 pages per second.{" "}
+                                        <Link to="/docs/panel/caching/varnish/" className={link}>
+                                            How to turn it on
+                                        </Link>
+                                    </span>
+                                    <span className="text-[11.5px] text-[color:var(--np-6b6b6b)] font-mono">
+                                        -{(plainTrafficCpu - varnishTrafficCpu).toFixed(1)} cores · +{PER_ACCOUNT_VARNISH_RAM_MB} MB RAM / user
+                                    </span>
                                 </span>
                             </label>
-                        </div>
+                        )}
+                        {pageViews >= CLOUDFLARE_FROM_VIEWS && (
+                            <p className={note} data-testid="cloudflare-note">
+                                With this many page views, we also recommend Cloudflare in front of the server. It serves images, CSS and
+                                JavaScript from its own network and stops attacks. Then turn on{" "}
+                                <Link to="/docs/panel/domains/domains/#cloudflare-only-access" className={link}>
+                                    Cloudflare-only access
+                                </Link>
+                                , so nobody can go around it straight to your server.
+                            </p>
+                        )}
                     </section>
 
                     <section className={card}>
@@ -613,7 +667,7 @@ const Calculator: React.FC = () => {
                         <p className="text-[13.5px] leading-[22px] text-[color:var(--np-6b6b6b)] m-0">
                             Measured with the memory settings of OpenPanel 2.0.41 and WordPress on Apache or Nginx, MariaDB and PHP 8.5: ~{PER_ACCOUNT_RAM_MB} MB RAM per
                             account, ~{PER_SITE_RAM_MB} MB for each website in it, ~{PER_PHP_VERSION_RAM_MB} MB for each PHP version after the
-                            first, ~{FILE_AGENT_RAM_MB} MB while its user is in OpenPanel, and ~{CPU_SECONDS_PER_PAGE} seconds of one core per uncached page. MySQL adds ~{MYSQL_EXTRA_RAM_MB} MB per account. OpenLiteSpeed, OpenResty, caching and the
+                            first, ~{FILE_AGENT_RAM_MB} MB while its user is in OpenPanel, and ~{CPU_SECONDS_PER_PAGE} seconds of one core per uncached page. With Varnish, {VARNISH_HIT_SHARE * 100}% of the page views are counted as cached. MySQL adds ~{MYSQL_EXTRA_RAM_MB} MB per account. OpenLiteSpeed, OpenResty, caching and the
                             Enterprise services are estimates, and plugins, WooCommerce and large databases need more. Disk counts only the
                             images you select, servers with more than 20 GB free download all of them (~10 GB).{" "}
                             <Link to="/calculator/benchmark/" className={link}>
