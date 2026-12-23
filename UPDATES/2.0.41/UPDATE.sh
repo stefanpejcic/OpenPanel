@@ -10,6 +10,19 @@ else
     echo "The DNS server of the system containers is not protected yet, sentinel tries again every 5 minutes: opencli sentinel --dns-guard"
 fi
 
+# the running file agent may be from before /etc/bind/zones was there and then sees no zone, the new one notices that by itself
+systemctl try-restart openpanel-fsagent-system.service 2>/dev/null
+
+# addresses with suspended outgoing mail could still send over 465 and 587, from webmail and mail apps
+SEND_LIST="${SEND_LIST:-/usr/local/mail/openmail/docker-data/dms/config/postfix-send-access.cf}"
+if grep -qs REJECT "$SEND_LIST"; then
+    if timeout 60 /usr/local/opencli/opencli email-setup-bg send-access </dev/null; then
+        echo "Addresses with suspended outgoing mail can't send from webmail and mail apps anymore"
+    else
+        echo "Addresses with suspended outgoing mail may still send, start the mail server and run: opencli email-setup-bg send-access"
+    fi
+fi
+
 # CrowdSec also lets the IPs from OpenAdmin's login whitelist through, this copies them now and makes systemd watch the list
 if command -v cscli >/dev/null 2>&1; then
     timeout 120 /usr/local/opencli/opencli crowdsec refresh </dev/null >/dev/null 2>&1 || echo "The login whitelist could not be copied into CrowdSec, run: opencli crowdsec refresh"
