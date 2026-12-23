@@ -84,7 +84,7 @@ chown root:openpanel <file> && chmod 640 <file>
 | `/etc/openpanel/openadmin/config/reseller_template.json` | JSON | Default template applied to new resellers |
 | `/etc/openpanel/openadmin/config/shortcuts.json` | JSON | UI shortcut/menu definitions |
 | `/etc/openpanel/openadmin/config/quick_start.dismissed`, `/etc/openpanel/openadmin/tour.skip` | flag file | Onboarding/tour dismissal flags |
-| `/etc/openpanel/openadmin/ssh_whitelist.conf` | text | SSH login IP whitelist |
+| `/etc/openpanel/openadmin/ssh_whitelist.conf` | text | Login whitelist: IPs that don't trigger SSH and OpenAdmin login notifications and are never blocked by CrowdSec |
 | `/etc/openpanel/openadmin/resellers/<name>.json` | JSON | Per-reseller configuration (allowed plans, etc.) |
 | `/etc/openpanel/openadmin/reseller_plans/<name>.json` | JSON | [Reseller Packages](/docs/admin/plans/reseller_packages) |
 | `/etc/openpanel/openadmin/service/openadmin.service` | systemd unit | Installed as the `admin` systemd service |

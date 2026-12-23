@@ -35,9 +35,9 @@ To block an address yourself, enter an IP or range, pick 4 hours, 24 hours, 7 da
 - the address you are connected from;
 - ranges bigger than /16 for IPv4 or /32 for IPv6.
 
-**Unblock** removes the bans made on this server for that IP. If the IP is also on a CrowdSec blocklist it stays blocked. Add it to the CSF allow list to let it through.
+**Unblock** removes the bans made on this server for that IP. If the IP is also on a CrowdSec blocklist it stays blocked. Add it to the CSF allow list or the [login whitelist](/docs/admin/settings/notifications/#login-whitelist) to let it through.
 
-**Sync CSF allow list** copies the IPs from the CSF allow list and the server's own IPs into CrowdSec, so they are never banned. This also happens on its own when the allow list changes.
+**Sync allow lists** copies the IPs from the CSF allow list, the [login whitelist](/docs/admin/settings/notifications/#login-whitelist) and the server's own IPs into CrowdSec, so they are never banned. This also happens on its own a few seconds after either list changes.
 
 ## Recent detections
 

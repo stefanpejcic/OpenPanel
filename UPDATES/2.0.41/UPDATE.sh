@@ -10,6 +10,11 @@ else
     echo "The DNS server of the system containers is not protected yet, sentinel tries again every 5 minutes: opencli sentinel --dns-guard"
 fi
 
+# CrowdSec also lets the IPs from OpenAdmin's login whitelist through, this copies them now and makes systemd watch the list
+if command -v cscli >/dev/null 2>&1; then
+    timeout 120 /usr/local/opencli/opencli crowdsec refresh </dev/null >/dev/null 2>&1 || echo "The login whitelist could not be copied into CrowdSec, run: opencli crowdsec refresh"
+fi
+
 # Coraza 3.9 answers 400 to a request with more than 100 files, older versions had no limit; written in place, caddy mounts this one file
 RULES="${RULES:-/etc/openpanel/caddy/coraza_rules.conf}"
 if [ -s "$RULES" ] && ! grep -q '^[[:space:]]*SecUploadFileLimit' "$RULES"; then

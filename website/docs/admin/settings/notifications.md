@@ -141,7 +141,7 @@ Receive notifications when specific server-level actions are detected:
 * **Out of Memory (OOM) errors:** Checks journal logs for system services and user processes killed by OOM in the last 24 hours.
 * **DNS issue detected:** Triggered when the panel domain or nameservers are misconfigured or not resolving to this server. Disable if using external nameservers or a Cloudflare proxy.
 * **OpenAdmin login from new IP:** Triggered when the OpenAdmin panel is accessed from an unrecognized IP address.
-* **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. The IP can be whitelisted in the SSH Allowlist section below.
+* **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. The IP can be added to the [Login whitelist](#login-whitelist) below.
 * **New update available:** Triggered when a new version of OpenPanel is available for update.
 * **Blocked outgoing mail on port 25:** Only checked while [SMTP restrictions](/docs/admin/security/smtp-restrictions/) are enabled. Fires when an account tried to connect straight to other mail servers, which is how malware on a hacked website sends spam. The notification lists each account with the number of blocked attempts, and every detection is also written to `/var/log/openpanel/admin/smtp_block.log`. See [Blocked outgoing mail](/docs/opencli/sentinel/#blocked-outgoing-mail).
 
@@ -201,14 +201,19 @@ Actions are grouped into **OpenAdmin**, **Web Firewall**, **Users**, **FTP**, **
 
 ---
 
-## SSH allowlist
+## Login whitelist
 
-Specify IP addresses (or CIDRs) that will be exempt from SSH and OpenAdmin login checks.
+IP addresses or CIDR ranges you trust, one per line. They are used for:
+
+- **SSH and OpenAdmin logins:** a login from these addresses doesn't send a notification.
+- **CrowdSec:** if [CrowdSec](/docs/admin/security/crowdsec/) is installed, it never blocks them, for example after a few failed SSH logins. A change reaches CrowdSec in a few seconds, and an address you remove from the list can be blocked again.
+
+Only add addresses you trust, because attacks from them aren't blocked by CrowdSec either. Sentinel Firewall (CSF) has its own allow list and can still block them.
 
 Below the list, your current IP and the IPs that logged into OpenAdmin before (from `/var/log/openpanel/admin/login.log`, with the usernames and the last login date) are suggested. Click one to add it to the list. IPs already covered by the list aren't suggested.
 
-![SSH Allowlist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh.png#gh-light-mode-only)
-![SSH Allowlist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh_dark.png#gh-dark-mode-only)
+![Login whitelist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh.png#gh-light-mode-only)
+![Login whitelist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh_dark.png#gh-dark-mode-only)
 
 ---
 
