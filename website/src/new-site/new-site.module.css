@@ -856,3 +856,35 @@ html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight {
 .scLabelHigh > div { bottom: 44px; }
 .scLabelHigh > div::after { height: 44px; }
 .scLabel[data-on] > div { opacity: 1; transform: translate(-50%, 0); }
+
+/* the six cards on the homepage (home-card-arts.tsx): still at rest, their story plays on hover or focus, --d is when a part starts */
+.artBar { width: var(--v); }
+.artShow, .artLate, .artMove, .artPacket, .artBefore { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .artBar { transition: width 0.6s ease, background-color 0.6s ease; }
+    .artShow, .artLate, .artOld, .artArrow { transition: opacity 0.25s ease; }
+    .artCard:is(:hover, :focus-visible) .artBar { width: var(--to); transition-delay: var(--d, 0.1s); }
+    .artCard:is(:hover, :focus-visible) .artHot { background-color: #f59e2b; }
+    .artCard:is(:hover, :focus-visible) .artShow { opacity: 1; transition-delay: 0.5s; }
+    .artCard:is(:hover, :focus-visible) .artLate { opacity: 1; transition-delay: var(--d); }
+    .artCard:is(:hover, :focus-visible) .artOld { opacity: 0; transition-delay: var(--d); }
+    .artCard:is(:hover, :focus-visible) .artArrow { opacity: 0.35; }
+    .artCard:is(:hover, :focus-visible) .artPop { animation: artPop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) var(--d) both; }
+    .artCard:is(:hover, :focus-visible) .artRise { animation: artRise 0.35s ease-out var(--d) both; }
+    .artCard:is(:hover, :focus-visible) .artDraw path { stroke-dasharray: 32; animation: artDraw 0.8s ease-out both; }
+    .artCard:is(:hover, :focus-visible) .artBefore { animation: artBefore var(--d) step-end both; }
+    .artCard:is(:hover, :focus-visible) .artMove { animation: artMove 1.2s ease-in-out both; }
+    .artCard:is(:hover, :focus-visible) .artPacket { animation: artPacket 1.35s linear var(--d) infinite both; }
+    .artCard:is(:hover, :focus-visible) .artBump { animation: artBump 0.45s ease-in-out 0.75s infinite; }
+    .artCard:is(:hover, :focus-visible) .artTyping { animation: artTyping 0.6s ease-in-out var(--d) infinite alternate both; }
+    .artCard:is(:hover, :focus-visible) .artWrite { animation: artWrite 0.7s linear var(--d) both; }
+}
+@keyframes artPop { from { opacity: 0; transform: scale(0.5); } }
+@keyframes artRise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes artDraw { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@keyframes artBefore { from { opacity: 1; } to { opacity: 0; } }
+@keyframes artMove { 0% { opacity: 0; transform: translate(-50%, 0); } 20%, 35% { opacity: 1; transform: translate(-50%, 0); } 75%, 85% { opacity: 1; transform: translate(-50%, 35px); } 100% { opacity: 0; transform: translate(-50%, 35px); } }
+@keyframes artPacket { 0% { opacity: 0; transform: translateX(-14px); } 15%, 45% { opacity: 1; } 60%, 100% { opacity: 0; transform: translateX(16px); } }
+@keyframes artBump { 40% { transform: scale(1.08); } }
+@keyframes artTyping { from { opacity: 0.25; } }
+@keyframes artWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

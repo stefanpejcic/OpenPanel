@@ -50,7 +50,7 @@ const INCLUDED: { tag: string; title: string; art: keyof typeof CARD_ARTS; badge
         tag: "Login security",
         title: "Passkeys & 2FA",
         art: "passkeys",
-        body: "Passkeys, enforced two-factor login, IP blocking per user and control over who reaches MySQL remotely.",
+        body: "Passkeys, enforced two-factor login, IP blocking and control over remote MySQL access.",
         to: "/features",
     },
     {
@@ -58,7 +58,7 @@ const INCLUDED: { tag: string; title: string; art: keyof typeof CARD_ARTS; badge
         title: "One admin panel",
         art: "servers",
         badge: "Enterprise",
-        body: "Manage users, settings and services of every server from one place, and move accounts between them.",
+        body: "Manage users and services of all servers in one place, and move accounts between them.",
         to: "/features/clustering/",
     },
     {
@@ -81,7 +81,7 @@ const INCLUDED: { tag: string; title: string; art: keyof typeof CARD_ARTS; badge
         title: "Built-in MCP server",
         art: "assistant",
         badge: "Enterprise",
-        body: "Let AI assistants manage the server through the MCP server, the REST API or 100+ opencli commands.",
+        body: "Let AI assistants manage the server through the MCP server, the REST API or terminal commands.",
         to: "/features/ai",
     },
 ];
@@ -381,7 +381,7 @@ const Included = () => (
                     <Link
                         key={c.title}
                         to={c.to}
-                        className="group flex flex-col rounded-md bg-[color:var(--np-0a0a0a)] p-6 !text-[color:var(--np-ededed)] hover:bg-[color:var(--np-0f0f0f)] transition-colors"
+                        className={clsx(s.artCard, "group flex flex-col rounded-md bg-[color:var(--np-0a0a0a)] p-6 !text-[color:var(--np-ededed)]")}
                     >
                         <div className="flex items-center justify-between">
                             <span className="text-[15px] text-[color:var(--np-a1a1a1)] flex items-center gap-2">

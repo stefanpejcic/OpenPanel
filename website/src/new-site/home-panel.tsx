@@ -29,9 +29,9 @@ const MENU: [string, [string, string][]][] = [
 
 const NEW = "shop.example.com";
 const SITES = [
-    { name: NEW, kind: "WordPress", on: "PHP 8.5", Icon: LandingHeroWordPressIcon },
+    { name: NEW, kind: "WordPress", on: "PHP 8.6", Icon: LandingHeroWordPressIcon },
     { name: "app.example.com", kind: "Node.js", on: "nodejsapp:3000", Icon: LandingHeroNodeJSIcon },
-    { name: "blog.example.com", kind: "WordPress", on: "PHP 8.4", Icon: LandingHeroWordPressIcon },
+    { name: "blog.example.com", kind: "WordPress", on: "PHP 5.6", Icon: LandingHeroWordPressIcon },
 ];
 // icon, before and after the new website: used and percent
 const USAGE: [string, string, string, [string, number], [string, number]][] = [
