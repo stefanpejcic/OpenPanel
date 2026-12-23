@@ -152,7 +152,7 @@ const Hero = () => {
                         Run as root on a fresh server:
                         <Link to="/docs/articles/install-update/system-requirements/" aria-label="Supported systems" className="flex gap-1">
                             {OS_LIST.map((os) => (
-                                <span key={os} title={os} className="flex h-6 w-6 items-center justify-center rounded-full bg-white border border-solid border-[color:var(--np-262626)]">
+                                <span key={os} title={os} className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white border border-solid border-[color:var(--np-262626)] transition-transform duration-200 hover:z-[1] hover:scale-[1.3] motion-reduce:transition-none">
                                     <img src={`/img/os/${os.toLowerCase()}.png`} alt={os} width={14} height={14} />
                                 </span>
                             ))}

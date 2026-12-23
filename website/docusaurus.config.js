@@ -211,6 +211,7 @@ const siteConfig = {
         "./plugins/marketplace-data.js",
         "./plugins/apps-data.js",
         "./plugins/opencli-data.js",
+        "./plugins/api-data.js",
         "./plugins/github-stars.js",
         "./plugins/vulnfeed-data.js",
         "./plugins/ruleset-data.js",

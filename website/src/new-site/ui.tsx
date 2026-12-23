@@ -93,7 +93,7 @@ export const FOOTER = [
             ["OpenPanel", "/docs/panel/intro/"],
             ["OpenAdmin", "/docs/admin/intro/"],
             ["OpenCLI", "/docs/opencli/intro/"],
-            ["REST API", "/docs/admin/api/"],
+            ["REST API", "/features/api/"],
             ["Changelog", "/changelog/"],
         ],
     },
@@ -425,6 +425,7 @@ export const NI = {
     containers: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9",
     cache: "M13 2L4 14h7l-1 8 9-12h-7z",
     cli: "M4 5h16v14H4z M8 10l2.5 2L8 14 M13 14.5h3",
+    api: "M8 5c-2 0-3 1-3 3v1.5c0 1.5-1 2.5-2 2.5 1 0 2 1 2 2.5V16c0 2 1 3 3 3 M16 5c2 0 3 1 3 3v1.5c0 1.5 1 2.5 2 2.5-1 0-2 1-2 2.5V16c0 2-1 3-3 3 M9.5 12h.01 M12 12h.01 M14.5 12h.01",
     mail: "M3 6h18v12H3z M3 7l9 6 9-6",
     transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
     plugins: "M4 7h3a1 1 0 0 0 1-1V5a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a2 2 0 0 0-4 0v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a2 2 0 0 0 0-4H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1",
@@ -470,6 +471,8 @@ export const NAV: NavItem[] = [
             { group: "Features", label: "App Installers", icon: NI.apps, to: "/features/apps/", desc: "One-click apps, Docker templates, any image." },
             { group: "Features", label: "Caching", icon: NI.cache, to: "/features/cache/", desc: "Varnish, Redis and OPcache in every account." },
             { group: "Features", label: "OpenCLI", icon: NI.cli, to: "/features/cli/", desc: "Every click in the panel, also a command." },
+            { group: "Features", label: "REST API", icon: NI.api, to: "/features/api/", badge: "Enterprise", desc: "Every endpoint of both panels, on one page." },
+            { group: "Features", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
         ask: {
@@ -535,7 +538,6 @@ export const NAV: NavItem[] = [
             { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
             { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
             { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
-            { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
     },
