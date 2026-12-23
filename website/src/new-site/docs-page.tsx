@@ -57,8 +57,8 @@ const MAIN = [
 ];
 
 const MORE = [
-    { label: "OpenPanel API", text: "REST API for everything users can do in the panel.", to: "/docs/panel/api/" },
-    { label: "OpenAdmin API", text: "REST API for every action in the admin panel.", to: "/docs/admin/api/" },
+    { label: "OpenPanel API", text: "REST API for everything users can do in the panel.", to: "/features/api/#openpanel" },
+    { label: "OpenAdmin API", text: "REST API for every action in the admin panel.", to: "/features/api/#openadmin" },
     { label: "Changelog", text: "Every release, documented as it ships.", to: "/changelog/" },
     { label: "Install command generator", text: "Pick your options, copy one command.", to: "/install/" },
 ];
