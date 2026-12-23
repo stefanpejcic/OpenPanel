@@ -256,6 +256,7 @@ func handleWebsiteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 			pageData:     basePageData,
 			Container:    container,
 			PM2Data:      pm2Data,
+			BuildFailed:  appBuildFailed(userContext, manifestDir),
 			EnvVars:      envVarsOf(svc),
 			Domains:      userDomains(ctx, a, userID),
 			StartCommand: composeStartCommand(svc),

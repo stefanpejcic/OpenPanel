@@ -20,4 +20,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /nodejs/install", requireLogin(func(w http.ResponseWriter, r *http.Request) {
 		appinstall.HandleInstallPage(appinstall.NodeJS, a, w, r)
 	}))
+	mux.Handle("GET /json/found-apps", requireLogin(func(w http.ResponseWriter, r *http.Request) {
+		appinstall.HandleFoundApps(a, w, r)
+	}))
 }

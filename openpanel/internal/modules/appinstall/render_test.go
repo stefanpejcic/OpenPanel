@@ -40,6 +40,24 @@ func TestRenderInstallPage(t *testing.T) {
 		if err := installPage.Render(w, 200, data); err != nil {
 			t.Fatalf("Render: %v", err)
 		}
+		if !strings.Contains(w.Body.String(), `id="foundAppNotice"`) {
+			t.Error("nodejs form has no found-app prefill")
+		}
+	})
+
+	t.Run("python, with domains", func(t *testing.T) {
+		data := InstallPageData{
+			LayoutData: baseLayout(mgr, "/python/install"), Kind: Python, Display: displayFor(Python),
+			Domains: []appctx.Domain{{DomainID: 1, DomainURL: "example.com", Docroot: "/var/www/html/", PHPVersion: "8.3"}},
+		}
+		w := httptest.NewRecorder()
+		if err := installPage.Render(w, 200, data); err != nil {
+			t.Fatalf("Render: %v", err)
+		}
+		// the scan only knows Node apps so far
+		if strings.Contains(w.Body.String(), `id="foundAppNotice"`) {
+			t.Error("python form got the found-app prefill")
+		}
 	})
 }
 
