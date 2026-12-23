@@ -1296,11 +1296,21 @@ setup_sysctl() {
     sysctl --system >/dev/null 2>&1 && ok "Kernel settings applied from /etc/sysctl.d/9*-openpanel*.conf." || warn "Could not apply the kernel settings, run: sysctl --system"
 }
 
+# before the first account, a database only gives the memory back when it restarts; never and madvise stay as they are
+setup_thp() {
+    local thp=/sys/kernel/mm/transparent_hugepage/enabled conf=/etc/tmpfiles.d/openpanel-thp.conf
+    [[ -w "$thp" && ! -e "$conf" ]] && grep -qF '[always]' "$thp" || return 0
+    install -m 644 "${ETC_DIR}systemd/openpanel-thp.tmpfiles" "$conf"
+    systemd-tmpfiles --create "$conf"
+    grep -qF '[madvise]' "$thp" && ok "Transparent huge pages set to madvise, databases use less RAM." || warn "Could not set transparent huge pages to madvise, run: systemd-tmpfiles --create $conf"
+}
+
 # zswap needs the swap file and the swappiness line needs zswap, so these run in order
 setup_memory() {
     setup_swap
     setup_zswap
     setup_sysctl
+    setup_thp
 }
 
 hetzner_fix() {

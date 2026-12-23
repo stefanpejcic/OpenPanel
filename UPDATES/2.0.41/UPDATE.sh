@@ -58,6 +58,24 @@ if [ -e /proc/sys/net/ipv4/tcp_migrate_req ] && ! grep -qs '^[[:space:]]*net.ipv
     sysctl -qw net.ipv4.tcp_migrate_req=1 2>/dev/null || echo "Could not set net.ipv4.tcp_migrate_req, run: sysctl --system"
 fi
 
+# MariaDB took twice the RAM in every account with transparent huge pages on "always", servers on never or madvise stay as they are
+# the databases aren't restarted for it, each one gives the memory back the next time it restarts
+THP="${THP:-/sys/kernel/mm/transparent_hugepage/enabled}"
+THP_CONF="${THP_CONF:-/etc/tmpfiles.d/openpanel-thp.conf}"
+if [ -w "$THP" ] && [ ! -e "$THP_CONF" ] && grep -qF '[always]' "$THP"; then
+    cat > "$THP_CONF" <<'CONF'
+# with "always" the kernel gives databases 2 MB at a time however little they need, MariaDB took twice the RAM in every account
+# "madvise" leaves that to programs that ask for it, set it back to always here if one large database matters more than RAM
+w /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise
+CONF
+    systemd-tmpfiles --create "$THP_CONF"
+    if grep -qF '[madvise]' "$THP"; then
+        echo "Transparent huge pages set to madvise, databases use less RAM after their next restart"
+    else
+        echo "Could not set transparent huge pages to madvise, run: systemd-tmpfiles --create $THP_CONF"
+    fi
+fi
+
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
     timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"

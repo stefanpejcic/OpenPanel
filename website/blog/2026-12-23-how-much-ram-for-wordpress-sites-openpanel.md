@@ -1,6 +1,6 @@
 ---
 title: "How Much RAM Do 9 WordPress Sites Need? One Account vs Three, One PHP Version vs Three"
-description: "We measured OpenPanel 2.0.40 with 1, 3 and 9 WordPress sites. An account costs about 405 MB of RAM, each site in it about 15 MB. How accounts, PHP versions and OPcache change the server you need."
+description: "We measured OpenPanel 2.0.40 with 1, 3 and 9 WordPress sites. An account cost about 405 MB of RAM, 220 MB from 2.0.41, and each site in it about 15 MB. How accounts, PHP versions and OPcache change the server you need."
 slug: how-much-ram-wordpress-sites-openpanel
 authors: stefanpejcic
 tags: [WordPress, PHP, MariaDB, OpenPanel]
@@ -31,14 +31,25 @@ The CPU was idle in all of them, at most 0.04 of a core for the whole server.
 
 ## You pay for the account, not for the site
 
-Each account has its own containers, so one customer can't reach or slow down another. The price is memory: about **405 MB per account**, and 280-310 MB of that is its MariaDB server.
+Each account has its own containers, so one customer can't reach or slow down another. The price is memory, on 2.0.40 about **405 MB per account**, and 280-310 MB of that is its MariaDB server.
 
 A second site in the same account uses the MariaDB, Apache and PHP that already run. It adds about **15 MB of RAM** and 145 MB of disk.
 
-- **Your own sites** can share one account, and you save about 0.4 GB for every account you don't create.
+- **Your own sites** can share one account, and you save 0.2 to 0.4 GB for every account you don't create.
 - **Customers' sites** belong in separate accounts. That isolation is what the memory buys.
 
 Apache or Nginx doesn't matter here: an account with 3 sites used 439 MB with Apache and 429 MB with Nginx. MySQL instead of MariaDB added about 25 MB.
+
+### OpenPanel 2.0.41 needs about 185 MB less per account
+
+Most of MariaDB's memory was wasted: with the kernel's transparent huge pages on `always`, the default on Debian, it gets RAM in blocks of 2 MB and uses only a small part of each. OpenPanel 2.0.41 sets them to `madvise`:
+
+| Account with 3 sites | 2.0.40 | 2.0.41 |
+|---|---|---|
+| MariaDB | 429 MB | **243 MB** |
+| MySQL | 458 MB | 444 MB |
+
+That makes it about **220 MB per account** with MariaDB. The other tables in this post are from 2.0.40.
 
 ## One PHP version or three
 
@@ -78,13 +89,13 @@ Plugins add their own code, so sites with many of them fill it sooner.
 
 ## How big a server do you need?
 
-Count about **1.5 GB for the system and 0.5 GB for each account**, plus 15 MB for each additional site:
+On 2.0.41 with MariaDB, count about **1.5 GB for the system and 0.25 GB for each account**, plus 15 MB for each additional site. On 2.0.40 it was 0.5 GB for each account:
 
-| Server RAM | Accounts with a website |
-|---|---|
-| 4 GB | up to 5 |
-| 8 GB | up to 13 |
-| 16 GB | up to 30 |
+| Server RAM | Accounts with a website, 2.0.40 | 2.0.41 |
+|---|---|---|
+| 4 GB | up to 5 | up to 10 |
+| 8 GB | up to 13 | up to 25 |
+| 16 GB | up to 30 | up to 55 |
 
 These are small sites with little traffic. WooCommerce, large databases and email need more. We tested up to 3 accounts, the larger numbers are calculated from that.
 

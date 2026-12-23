@@ -1,6 +1,6 @@
 # Benchmark Methodology & Raw Results
 
-The numbers behind the [Resource Calculator](/calculator/) come from a clean OpenPanel 2.0.40 install, measured on December 23, 2026. This page has the setup, the results and what they don't cover.
+The numbers behind the [Resource Calculator](/calculator/) come from a clean OpenPanel 2.0.40 install, measured on December 23, 2026, and from the same server with the [memory setting of 2.0.41](#less-memory-from-2041). This page has the setup, the results and what they don't cover.
 
 ## Test environment
 
@@ -52,9 +52,25 @@ One account per row with 3 sites. All rows were measured with three accounts on 
 
 The web server makes no difference for memory, and MySQL needs about 25 MB more than MariaDB. CPU per page was the same in all three, WordPress spends it in PHP.
 
+## Less memory from 2.0.41
+
+The other tables on this page are from 2.0.40, on a server with the kernel's transparent huge pages on `always`, the default on Debian. The kernel then gives a database 2 MB at a time, even when it needs a few KB. The installer and the update of 2.0.41 set them to `madvise`. The same accounts, idle, after their databases restarted:
+
+| Account | 2.0.40 (`always`) | 2.0.41 (`madvise`) | Database in 2.0.41 |
+|---|---|---|---|
+| Nginx + MariaDB, 3 sites | 429 MB | **243 MB** | 116 MB |
+| Apache + MariaDB, 9 sites | 548 MB | **306 MB** | 131 MB |
+| Apache + MySQL, 3 sites | 458 MB | 444 MB | 306 MB |
+
+MySQL really uses its memory, so it saves little and now needs up to 180-200 MB more than MariaDB. MySQL used 246 MB right after it started and 306 MB after a while under load.
+
+The speed stayed the same: 9 uncached pages per second on 3 sites had a median of 97 ms before and 99-101 ms after, with 0.82 and 0.85 cores.
+
+With the three accounts from this table, 15 sites in total, the whole server used 2.41 GB.
+
 ## What uses the memory of an account
 
-One account with 3 sites, idle:
+One account with 3 sites, idle, on 2.0.40:
 
 | Process | RAM |
 |---|---|
@@ -131,12 +147,12 @@ OpenAdmin (35 MB) and OpenCLI (15 MB) are binaries on the host.
 ## What the calculator does with this
 
 ```
-RAM  = 1.4 GB system + accounts × (405 MB + 25 MB with MySQL + sites × 15 MB + extra PHP versions × 45 MB)
+RAM  = 1.4 GB system + accounts × (220 MB + 180 MB with MySQL + sites × 15 MB + extra PHP versions × 45 MB)
 CPU  = system + accounts × 0.01 cores + page views in the busiest hour × 0.1 s ÷ 3600
 Disk = system + selected images + accounts × (180 MB + sites × 145 MB)
 ```
 
-For the setups above the RAM formula is within 6% of what the server used without the file agents. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
+These are the numbers for 2.0.41. The formula gives 2.47 GB for the server with 15 sites, which used 2.41 GB. On a server that still has transparent huge pages on `always`, count 405 MB per account and 25 MB more with MySQL. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
 
 ## What wasn't tested
 
