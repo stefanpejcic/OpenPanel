@@ -51,6 +51,12 @@ for f in "$PHP_INI_DIR"/*.ini; do
 done
 [ -z "$opcache_changed" ] || echo "OPcache for new accounts raised from 128 to 256 MB, PHP:$opcache_changed"
 
+# lets users change the OPcache size on the PHP options page, a list the admin changed stays as it is
+PHP_OPTIONS="${PHP_OPTIONS:-/etc/openpanel/php/options.txt}"
+if [ "$(md5sum < "$PHP_OPTIONS" 2>/dev/null)" = "ce4a6208c9edbce97e04cfe6112d51a0  -" ]; then
+    sed -i 's/^open_basedir$/opcache.memory_consumption\nopen_basedir/' "$PHP_OPTIONS" && echo "opcache.memory_consumption added to the PHP options users can change"
+fi
+
 # connections waiting on a caddy that stops go to the one that replaces it instead of being reset, new servers have it from the installer
 SYSCTL_CONF="${SYSCTL_CONF:-/etc/sysctl.d/90-openpanel.conf}"
 if [ -e /proc/sys/net/ipv4/tcp_migrate_req ] && ! grep -qs '^[[:space:]]*net.ipv4.tcp_migrate_req' "$SYSCTL_CONF"; then
