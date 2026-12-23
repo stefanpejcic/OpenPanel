@@ -177,7 +177,7 @@ export const SolutionMarketplaceStrip = () => (
     <section className="py-20 landing-lg:py-28">
         <Container>
             <SectionTitle className="m-0">Make the panel yours, then share it</SectionTitle>
-            <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+            <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                 Put your brand on the user panel with a theme, add the tools your customers ask for with a plugin. Each one is its own repository, installed from OpenAdmin.
             </p>
             <div className="mt-12">
@@ -192,7 +192,7 @@ export const SolutionBillingStrip = () => (
     <section className="py-20 landing-lg:py-28">
         <Container>
             <SectionTitle className="m-0">Plugs into the billing system you already run</SectionTitle>
-            <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+            <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
                 Free provisioning modules create, suspend, upgrade and terminate OpenPanel accounts straight from your billing panel.
             </p>
             <div className="mt-12 grid gap-4 grid-cols-2 landing-sm:grid-cols-3 landing-lg:grid-cols-6">
@@ -281,10 +281,19 @@ export const SolutionPage = (props: PageProps) => {
                     <SectionTitle className="m-0">{p.columnsTitle}</SectionTitle>
                     <div className="mt-12 grid gap-4 grid-cols-1 landing-md:grid-cols-3">
                         {p.columns.map((c, i) => (
-                            <div key={c.title} className="rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8">
+                            <div key={c.title} className="flex flex-col rounded-lg bg-[color:var(--np-0a0a0a)] p-7 landing-sm:p-8">
                                 <span className={clsx(s.display, "block text-[40px] leading-none text-[color:var(--np-3a3a3a)]")}>{String(i + 1).padStart(2, "0")}</span>
                                 <h3 className="mt-8 mb-0 text-[19px] font-normal text-[color:var(--np-ededed)]">{c.title}</h3>
-                                <p className="mt-2 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">{c.text}</p>
+                                {c.text.split("\n").map((line) => (
+                                    <p key={line} className="mt-2 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-a1a1a1)]">
+                                        {line}
+                                    </p>
+                                ))}
+                                {c.link && (
+                                    <Link to={c.link.to} className="mt-auto pt-5 text-[13.5px] !text-[color:var(--np-ededed)] hover:underline">
+                                        {c.link.label} &rarr;
+                                    </Link>
+                                )}
                             </div>
                         ))}
                     </div>
@@ -294,7 +303,7 @@ export const SolutionPage = (props: PageProps) => {
             <section className="py-20 landing-lg:py-28">
                 <Container>
                     <SectionTitle className="m-0">{p.compareTitle}</SectionTitle>
-                    <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{p.compareSubtitle}</p>
+                    <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{p.compareSubtitle}</p>
                     <div className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)]">
                         <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-3 px-5 landing-sm:px-8 py-4 text-[12px] landing-sm:text-[13px] uppercase tracking-[0.1em] text-[color:var(--np-6b6b6b)] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
                             <span>What you need</span>
@@ -340,10 +349,6 @@ export const SolutionPage = (props: PageProps) => {
             </CenterCta>
             <p className="-mt-16 mb-24 mx-auto max-w-[1240px] px-5 landing-sm:px-6 text-center text-[15px] leading-[24px] text-[color:var(--np-8a8a8a)]">
                 {p.ctaText}
-                <br />
-                <a href="mailto:info@openpanel.com" className="!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
-                    Prefer to talk first? info@openpanel.com
-                </a>
             </p>
         </PageShell>
     );

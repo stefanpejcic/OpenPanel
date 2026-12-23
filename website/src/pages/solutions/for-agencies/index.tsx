@@ -89,14 +89,17 @@ export default function ForAgencies() {
                 {
                     title: "Fewer emergencies",
                     text: "Isolation, the WAF and malware scans run in the background, so your developers get pulled off client work less often.",
+                    link: { label: "See the security features", to: "/security/" },
                 },
                 {
                     title: "One bad plugin stays on one site",
                     text: "Clients notice when their site is slow or down. With each client isolated, a hacked plugin on one site doesn't affect the others.",
+                    link: { label: "See known vulnerabilities", to: "/security/vulnerabilities/" },
                 },
                 {
-                    title: "Many clients on one server",
-                    text: "Host as many client accounts as the hardware allows for one flat price, which lets you charge for hosting instead of paying for it. The panel itself needs only ~53 MB of RAM at idle and ~324 MB of disk, so almost the whole server goes to your clients' sites.",
+                    title: "One login for all your servers",
+                    text: "When one server isn't enough, connect another and manage both from the same OpenAdmin. Move a client to the new server while their site keeps running. Clustering is part of the licence, with no extra fee.",
+                    link: { label: "See multi-server clustering", to: "/features/clustering/" },
                 },
             ]}
             compareTitle="Everything an agency server needs"

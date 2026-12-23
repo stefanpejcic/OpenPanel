@@ -86,15 +86,18 @@ export default function ForHostingProviders() {
             columns={[
                 {
                     title: "Flat price, no account tiers",
-                    text: "€14.95 per server whether it hosts 10 accounts or 500. There's no higher tier to move to when you grow.",
+                    text: "€14.95 per server whether it hosts 10 accounts or 500. There's no higher tier to move to when you grow.\nOwn an IP range? One NOC partner package covers every IP in it, for €10 per usable IP a month.",
+                    link: { label: "See NOC pricing", to: "/licenses-for-partners/" },
                 },
                 {
                     title: "One vendor, one update cycle",
                     text: "The panel, isolation, WAF, backups and PHP 5.6 to 8.6 all come from us and are tested together, so updates don't break each other and support isn't bounced between vendors.",
+                    link: { label: "See how it's built", to: "/transparency/" },
                 },
                 {
-                    title: "Runs on cheaper hardware",
-                    text: "The panel itself needs only ~53 MB of RAM at idle and ~324 MB of disk (OpenPanel, OpenAdmin and OpenCLI together), and with native ARM (AArch64) support you can use cost-efficient servers and leave the resources to your customers.",
+                    title: "All your servers in one OpenAdmin",
+                    text: "Connect your servers into a cluster and manage their users, settings and services with one login. Change a setting once for all of them, and move accounts between servers while they keep running. Clustering is part of the licence, with no extra fee.",
+                    link: { label: "See multi-server clustering", to: "/features/clustering/" },
                 },
             ]}
             compareTitle="What's in the box"
