@@ -837,6 +837,11 @@ html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight {
 .scApp[data-live] .scRight { fill: var(--sc-green-right); }
 .scApp[data-live] :is(.scTop, .scLeft, .scRight) { stroke: var(--sc-green); transition: fill 0.4s, stroke 0.4s; }
 .scApp[data-live] .scLine { stroke: color-mix(in srgb, var(--sc-green) 45%, transparent); }
+/* our price on the homepage: see-through, white lines on dark and black on light */
+.scOurs .scTop { fill: color-mix(in srgb, var(--np-ededed) 20%, transparent); }
+.scOurs .scLeft { fill: color-mix(in srgb, var(--np-ededed) 12%, transparent); }
+.scOurs .scRight { fill: color-mix(in srgb, var(--np-ededed) 6%, transparent); }
+.scOurs :is(.scTop, .scLeft, .scRight) { stroke: var(--np-ededed); }
 .scGlass { fill: color-mix(in srgb, var(--np-ededed) 4%, transparent); stroke: var(--sc-line); }
 .scGlassBack { fill: none; stroke: var(--sc-soft); }
 .scGlassRim { fill: none; stroke: var(--sc-line); }
