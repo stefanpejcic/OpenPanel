@@ -450,7 +450,7 @@ export const panelEdge = (to: string): React.CSSProperties | undefined => (PANEL
 const NAV_LOGO = "openpanel-logo";
 
 type NavItem =
-    | { label: string; to: string }
+    | { label: string; to: string; strong?: boolean } // strong: brighter than the other links
     | { label: string; items: NavLink[]; all?: { label: string; to: string }; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; ask?: NavAsk; cta: NavLink & { text?: string } };
 
 // "Just ask" card on the right of a dropdown: a prompt typed into a box, the result under it
@@ -523,7 +523,7 @@ export const NAV: NavItem[] = [
         cta: { label: "Compare Community and Enterprise", to: "/pricing/#compare" },
     },
     { label: "Pricing", to: "/pricing/" },
-    { label: "Enterprise", to: "/enterprise/" },
+    { label: "Enterprise", to: "/enterprise/", strong: true },
     { label: "Docs", to: "/docs/" },
     {
         label: "Resources",
@@ -911,7 +911,7 @@ const DesktopNav = () => {
                         </svg>
                     </button>
                 ) : (
-                    <Link key={item.label} to={item.to} onMouseEnter={hide} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] transition-colors">
+                    <Link key={item.label} to={item.to} onMouseEnter={hide} className={clsx("whitespace-nowrap text-[13.5px] transition-colors", item.strong ? "!text-[color:var(--np-ededed)]" : "!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]")}>
                         {item.label}
                     </Link>
                 ),
