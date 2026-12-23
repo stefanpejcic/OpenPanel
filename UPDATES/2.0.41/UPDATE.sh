@@ -18,6 +18,24 @@ else
     echo "The DNS server of the system containers is not protected yet, sentinel tries again every 5 minutes: opencli sentinel --dns-guard"
 fi
 
+# phpMyAdmin login links work once and expire, written in place because the container mounts this one file
+PMA_PHP="${PMA_PHP:-/etc/openpanel/mysql/phpmyadmin/pma.php}"
+PMA_URL=https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/c934ff0d1b24ec652aa480ff0c0b960782737f3b/mysql/phpmyadmin/pma.php
+if [ -f "$PMA_PHP" ] && ! grep -q pmaTokenFirstUse "$PMA_PHP"; then
+    pma_new=$(mktemp)
+    if curl -fsSL --max-time 30 --retry 3 -o "$pma_new" "$PMA_URL" && grep -q pmaTokenFirstUse "$pma_new" && tail -1 "$pma_new" | grep -q '^exit;'; then
+        cat "$pma_new" > "$PMA_PHP" && echo "phpMyAdmin login links work once and expire"
+    else
+        echo "pma.php could not be downloaded, phpMyAdmin login links stay as they were: $PMA_URL"
+    fi
+    rm -f "$pma_new"
+fi
+
+# http://IP:8888 isn't encrypted, servers whose domain serves phpMyAdmin on 2053 don't need it open
+if grep -aq pma-port /usr/local/opencli/opencli 2>/dev/null; then
+    timeout 180 /usr/local/opencli/opencli domain-bg pma-port --no-wait </dev/null
+fi
+
 # the running file agent may be from before /etc/bind/zones was there and then sees no zone, the new one notices that by itself
 systemctl try-restart openpanel-fsagent-system.service 2>/dev/null
 
