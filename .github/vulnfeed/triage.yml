@@ -29,3 +29,44 @@ GHSA-g3hv-75wg-m249|mobile-app|minimatch:
   status: not_affected
   note: minimatch 10 comes in through @expo/fingerprint, a build-time tool that only matches the project's own patterns, never input from users; nothing of it ships in the app
   date: 2026-12-11
+# Podman and crun: accounts run only rootless containers, each under its own Linux user; root podman runs only the images of our own compose files.
+CVE-2026-94603|Podman:
+  status: not_affected
+  note: rootless podman can't run checkpoint images (the advisory says so), and root podman runs only our own images
+  date: 2026-12-23
+CVE-2026-57231|Podman:
+  status: not_affected
+  note: a malicious image gets the environment of the account's own podman service, which has no secrets and nothing of root or other accounts; root podman runs only our own images
+  date: 2026-12-23
+CVE-2026-121885|Podman:
+  status: not_affected
+  note: OpenPanel doesn't use podman auto-update, no container has its label
+  date: 2026-12-23
+CVE-2026-55686|Podman:
+  status: not_affected
+  note: in a rootless container it can only make or chown folders the account's own Linux user already can; root podman runs only our own images
+  date: 2026-12-23
+CVE-2026-19730|Podman:
+  status: not_affected
+  note: OpenPanel doesn't use quadlets
+  date: 2026-12-23
+CVE-2026-133553|crun:
+  status: not_affected
+  note: the host escape needs a rootful container, rootless it reaches only the account's own volumes; no root container has a tmpfs in a folder shared with accounts
+  date: 2026-12-23
+CVE-2026-115521|crun:
+  status: not_affected
+  note: rootless it only makes the account's own read-only rootfs writable; root podman runs only our own images and always mounts /proc
+  date: 2026-12-23
+CVE-2026-88265|crun:
+  status: not_affected
+  note: needs a container without the fresh /dev tmpfs podman always mounts, and rootful crun with an attacker's image
+  date: 2026-12-23
+CVE-2026-115520|crun:
+  status: not_affected
+  note: needs crun checkpoint and restore as root, OpenPanel uses neither
+  date: 2026-12-23
+CVE-2026-84042|crun:
+  status: not_affected
+  note: only the krun handler as root is affected, OpenPanel runs regular crun containers
+  date: 2026-12-23
