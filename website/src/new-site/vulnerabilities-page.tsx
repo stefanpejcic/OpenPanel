@@ -34,6 +34,10 @@ type Finding = {
     first_seen: string;
     status: string;
     advisory?: string;
+    // why a finding with a decision can't be used against OpenPanel
+    reason?: string;
+    // for findings whose version can't be compared: Gemini's daily answer, a decision or a known version always wins
+    ai?: { verdict: "affected" | "not_affected" | "unsure"; note?: string; date: string };
     // a fix we backport into our own builds (EOL PHP), by the versions it covers
     backport?: { versions: string[]; since: string; patch?: string };
 };
@@ -64,10 +68,16 @@ const STATUS: Record<string, [string, Tone]> = {
     fixed: ["Fixed", "ok"],
     patched: ["Patched", "ok"],
     dismissed: ["Not exploitable", "muted"],
-    not_affected: ["Not affected", "muted"],
+    not_affected: ["Not exploitable", "muted"],
     "not affected": ["Not affected", "muted"],
     planned: ["Fix planned", "strong"],
     ignored: ["Accepted risk", "muted"],
+};
+
+const AI_STATUS: Record<string, [string, Tone]> = {
+    affected: ["Likely affected", "warn"],
+    not_affected: ["Likely not affected", "muted"],
+    unsure: ["Unconfirmed", "warn"],
 };
 
 const day = (iso?: string) => (iso ? iso.slice(0, 10) : "");
@@ -75,13 +85,14 @@ const day = (iso?: string) => (iso ? iso.slice(0, 10) : "");
 // what a finding means for OpenPanel today, used by the tabs and the dots
 type Kind = "affects" | "check" | "fixed" | "notaffected" | "other";
 const ACTIVE = ["open", "under review", "planned"];
+const aiVerdict = (f: Finding) => (f.status === "open" && f.affected == null && f.ai ? f.ai.verdict : "");
 const kindOf = (f: Finding): Kind =>
     ["fixed", "patched"].includes(f.status)
         ? "fixed"
-        : f.affected === false || ["not affected", "not_affected", "dismissed"].includes(f.status)
+        : f.affected === false || ["not affected", "not_affected", "dismissed"].includes(f.status) || aiVerdict(f) === "not_affected"
           ? "notaffected"
           : ACTIVE.includes(f.status)
-            ? (f.affected === true ? "affects" : "check")
+            ? (f.affected === true || aiVerdict(f) === "affected" ? "affects" : "check")
             : "other";
 
 /* ------------------------------------------------------------------ */
@@ -191,9 +202,14 @@ const Findings = ({ data }: { data: Data }) => {
                     className="flex-1 min-w-[200px] rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] px-3 py-2 text-[13.5px] text-[color:var(--np-ededed)] outline-none"
                 />
             </div>
+            <p className="mb-4 text-[13.5px] text-[color:var(--np-8a8a8a)]">
+                <strong>Our version</strong> says whether the version we ship is in the vulnerable range (<em>varies</em>: it depends on the server's distribution or on the site).{" "}
+                <strong>Status</strong> says whether it matters for OpenPanel: a finding can be in range and still not be exploitable, the reason is next to it.
+            </p>
             <Table head={["Severity", "Component", "Vulnerability", "Our version", "Status", "First seen"]}>
                 {rows.slice(0, limit).map((f) => {
-                    const [label, tone] = STATUS[f.status] || [f.status, "muted"];
+                    const [label, tone] = AI_STATUS[aiVerdict(f)] || STATUS[f.status] || [f.status, "muted"];
+                    const reason = f.reason || (aiVerdict(f) === "not_affected" && f.ai!.note) || "";
                     return (
                         <Tr key={f.id + f.component} dim={closed(f)}>
                             <Td>
@@ -206,9 +222,10 @@ const Findings = ({ data }: { data: Data }) => {
                             <Td>
                                 <A href={f.url}>{f.id}</A>
                                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                    <span className="font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">{f.detail}</span>
+                                    <span className="font-mono text-[11.5px] text-[color:var(--np-6b6b6b)]">{closed(f) ? f.detail.replace(/^affects /, "in range: ") : f.detail}</span>
                                     {!closed(f) && <Guidance t={byName.get(f.component)} detail={f.detail} />}
                                 </div>
+                                {reason && <div className="mt-1 text-[12.5px] text-[color:var(--np-a1a1a1)]">Why not: {reason}</div>}
                                 {f.backport && (
                                     <div className="mt-1 text-[12px] text-[color:var(--np-3ecf72)]">
                                         Fix backported to our {f.component} {f.backport.versions.map((v) => v.split(".").slice(0, 2).join(".")).join(", ")}{" "}
@@ -217,9 +234,10 @@ const Findings = ({ data }: { data: Data }) => {
                                     </div>
                                 )}
                             </Td>
-                            <Td>{f.affected === true ? <Pill tone="bad">affected</Pill> : f.affected === false ? <Pill tone="ok">not in range</Pill> : <Pill>check</Pill>}</Td>
+                            <Td>{f.affected === true ? <Pill tone={closed(f) ? "muted" : "bad"}>in range</Pill> : f.affected === false ? <Pill tone="ok">not in range</Pill> : <Pill>varies</Pill>}</Td>
                             <Td>
                                 <Pill tone={tone}>{label}</Pill>
+                                {aiVerdict(f) && <div className="mt-1 text-[12px] text-[color:var(--np-8a8a8a)]">AI assessment, {day(f.ai!.date)}</div>}
                                 {f.advisory && (
                                     <div className="mt-1 text-[12px]">
                                         <A href={f.advisory}>advisory</A>

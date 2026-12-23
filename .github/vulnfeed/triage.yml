@@ -1,5 +1,5 @@
 # Decisions about findings, by vulnerability ID (all components) or "ID|component" ("ID|component|package" for npm and Go modules).
-# status: not_affected, planned, ignored, patched; note says why. The page shows the status, not the note.
+# status: not_affected, planned, ignored, patched; note says why. The page shows the status, and the note of not_affected ones as the reason, so keep it readable for admins.
 
 GO-2025-3884:
   status: not_affected
@@ -77,4 +77,113 @@ CVE-2026-119101|runc:
 CVE-2026-35406|aardvark-dns:
   status: planned
   note: opencli blocks accounts from the aardvark-dns of root's networks with an nftables rule (OpenPanel 2.0.41), an account can only hang its own; the fix itself is netavark and aardvark-dns 1.17.1 from the distribution
+  date: 2026-12-23
+# findings from before the versions of the host packages were compared, 2026-12-23
+CVE-2021-20188|Podman:
+  status: not_affected
+  note: fixed in Podman 1.7.0, supported systems have Podman 4.3 or newer
+  date: 2026-12-23
+CVE-2022-1227|Podman:
+  status: not_affected
+  note: fixed in Podman 4.0.0, supported systems have Podman 4.3 or newer
+  date: 2026-12-23
+CVE-2022-2738|Podman:
+  status: not_affected
+  note: only a Podman build of Red Hat Enterprise Linux 7, which OpenPanel doesn't support
+  date: 2026-12-23
+CVE-2022-2739|Podman:
+  status: not_affected
+  note: only a Podman build of Red Hat Enterprise Linux 7, which OpenPanel doesn't support
+  date: 2026-12-23
+CVE-2022-27649|Podman:
+  status: not_affected
+  note: fixed in Podman 4.0.3, supported systems have Podman 4.3 or newer
+  date: 2026-12-23
+CVE-2022-2989|Podman:
+  status: not_affected
+  note: it only gets around group permissions inside a container, an account already controls everything in its own containers
+  date: 2026-12-23
+CVE-2024-3056|Podman:
+  status: not_affected
+  note: the memory it uses up stays inside the account's own limit, containers of different accounts never share IPC
+  date: 2026-12-23
+CVE-2019-25067|Podman:
+  status: not_affected
+  note: about the Varlink API of Podman 1.5.1, supported systems have Podman 4.3 or newer without that API
+  date: 2026-12-23
+CVE-2020-14370|Podman:
+  status: not_affected
+  note: fixed in Podman 2.0.5, supported systems have Podman 4.3 or newer
+  date: 2026-12-23
+CVE-2021-20199|Podman:
+  status: not_affected
+  note: fixed in Podman 3.0, supported systems have Podman 4.3 or newer
+  date: 2026-12-23
+CVE-2021-4024|Podman:
+  status: not_affected
+  note: OpenPanel doesn't use podman machine
+  date: 2026-12-23
+CVE-2022-4122|Podman:
+  status: not_affected
+  note: accounts build images as their own Linux user, so it reads only files the account can read already
+  date: 2026-12-23
+CVE-2022-4123|Podman:
+  status: not_affected
+  note: accounts build images as their own Linux user, the path it shows is the account's own
+  date: 2026-12-23
+CVE-2023-0778|Podman:
+  status: not_affected
+  note: needs a volume export, OpenPanel never exports volumes and an account's own export runs as its own Linux user
+  date: 2026-12-23
+CVE-2026-33414|Podman:
+  status: not_affected
+  note: Hyper-V on Windows only, OpenPanel runs on Linux
+  date: 2026-12-23
+CVE-2019-18837|crun:
+  status: not_affected
+  note: fixed in crun 0.10.5, supported systems have crun 1.8 or newer
+  date: 2026-12-23
+CVE-2022-27650|crun:
+  status: not_affected
+  note: fixed in crun 1.4.4, supported systems have crun 1.8 or newer
+  date: 2026-12-23
+CVE-2026-30892|crun:
+  status: not_affected
+  note: only the -u option of crun exec, Podman passes the user in a process file instead
+  date: 2026-12-23
+CVE-2026-47766|crun:
+  status: not_affected
+  note: needs a container without its own /dev mount, Podman always mounts a fresh one
+  date: 2026-12-23
+CVE-2026-88264|crun:
+  status: not_affected
+  note: needs rootful crun with an attacker's image and no fresh /dev, root runs only OpenPanel's own images and Podman always mounts /dev
+  date: 2026-12-23
+CVE-2024-8418|aardvark-dns:
+  status: not_affected
+  note: only versions 1.12.0 and 1.12.1, and accounts can't reach the DNS server of the system containers
+  date: 2026-12-23
+CVE-2026-135124|Docker Engine:
+  status: not_affected
+  note: OpenPanel runs on Podman, Docker Engine isn't installed
+  date: 2026-12-23
+CVE-2021-21956|ImunifyAV:
+  status: not_affected
+  note: an Imunify360 version from 2021, ImunifyAV is installed from CloudLinux's repository at the current version
+  date: 2026-12-23
+CVE-2025-26262|Linux Malware Detect:
+  status: not_affected
+  note: reported for version 1.6.5 from 2023, the current release is 2.0.1; update an older one with maldet -d
+  date: 2026-12-23
+CVE-2026-43964|Postfix:
+  status: not_affected
+  note: fixed in Postfix 3.10.9, the mail server image has 3.10.13
+  date: 2026-12-23
+GHSA-rf7c-mrj8-qfj9|Fail2ban:
+  status: not_affected
+  note: needs the complain or xarf-login-attack action with a custom filter, the mail server uses neither
+  date: 2026-12-23
+GHSA-wmr3-vx6j-2mwx|Fail2ban:
+  status: not_affected
+  note: only in unreleased Fail2ban code, the mail server has release 1.1.1
   date: 2026-12-23

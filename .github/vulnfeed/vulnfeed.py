@@ -683,8 +683,12 @@ def cmd_run(args):
     by_key = key_status(state)
     for f in findings:
         t = triage.get(f["key"]) or triage.get(f["id"]) or {}
+        f.pop("reason", None)
         if t.get("status"):
             f["status"] = t["status"]
+            # shown on the page, a finding in our version range that is "not affected" makes no sense without it
+            if t["status"] == "not_affected" and t.get("note"):
+                f["reason"] = t["note"]
         elif f["key"] in by_key:
             f["status"] = by_key[f["key"]][0]
             # a draft advisory whose finding no longer matches the default version: fixed by a version bump
@@ -746,7 +750,7 @@ def cmd_run(args):
 
     pub = lambda f, keys: {k: f.get(k) for k in keys if f.get(k) not in (None, "", [])}
     upstream = [pub(f, ("id", "aliases", "component", "source", "title", "severity", "score", "affected", "detail", "url", "published",
-                        "first_seen", "status", "advisory", "backport"))
+                        "first_seen", "status", "reason", "advisory", "backport"))
                 for f in sorted((f for f in findings if f["source"] != "trivy"),
                                 key=lambda f: ({True: 0, None: 1, False: 2}[f["affected"]], SEV.get(f["severity"], 9), f["component"]))]
     img_rows = {}

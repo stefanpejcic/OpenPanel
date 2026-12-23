@@ -101,14 +101,17 @@ module.exports = function vulnfeedData(context) {
             const global = {};
             if (content) {
                 const fixedStatus = ["fixed", "patched"];
-                const notAffected = (f) => !fixedStatus.includes(f.status) && (f.affected === false || ["not affected", "not_affected", "dismissed"].includes(f.status));
+                // the same sorting as kindOf in vulnerabilities-page.tsx, the AI assessment counts only where no version could be compared
+                const ai = (f) => (f.status === "open" && f.affected == null && f.ai ? f.ai.verdict : "");
+                const notAffected = (f) =>
+                    !fixedStatus.includes(f.status) && (f.affected === false || ["not affected", "not_affected", "dismissed"].includes(f.status) || ai(f) === "not_affected");
                 const findings = content.findings || [];
                 const images = Object.values(content.images || {}).filter((i) => !i.error);
                 global.summary = {
                     generated: content.generated,
                     total: findings.length,
-                    open: findings.filter((f) => f.affected === true && !notAffected(f) && ["open", "under review", "planned"].includes(f.status)).length,
-                    check: findings.filter((f) => f.affected == null && !notAffected(f) && ["open", "under review", "planned"].includes(f.status)).length,
+                    open: findings.filter((f) => (f.affected === true || ai(f) === "affected") && !notAffected(f) && ["open", "under review", "planned"].includes(f.status)).length,
+                    check: findings.filter((f) => f.affected == null && ai(f) !== "affected" && !notAffected(f) && ["open", "under review", "planned"].includes(f.status)).length,
                     fixed: findings.filter((f) => fixedStatus.includes(f.status)).length,
                     notAffected: findings.filter(notAffected).length,
                     since: findings.reduce((a, f) => (f.first_seen && f.first_seen < a ? f.first_seen : a), content.generated),
