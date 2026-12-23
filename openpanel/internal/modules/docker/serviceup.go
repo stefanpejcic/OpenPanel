@@ -35,20 +35,34 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 	}
 	pullMissing(ctx, userContext, service, pull)
 	argv = podmanmanager.WithEnvFile(userContext, argv)
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
-	cmd.Dir = dir
-	cmd.Env = podmanmanager.PodmanEnv(userContext)
 	unlock := lockCompose(userContext)
 	if !recreate && !pull && alreadyRunning(ctx, userContext, service) {
 		unlock()
 		return nil, nil
 	}
-	out, err := cmd.CombinedOutput()
+	out, err := composeUp(ctx, userContext, dir, argv)
+	// a container that keeps crashing can be started again by its restart policy between compose's stop and rm, about one time in five
+	for i := 0; i < 2 && err != nil && recreate && strings.Contains(string(out), "is already in use by"); i++ {
+		removeContainer(ctx, userContext, service)
+		out, err = composeUp(ctx, userContext, dir, argv)
+	}
 	unlock()
 	if err == nil {
 		go hurryHealth(userContext, service)
 	}
 	return out, err
+}
+
+// composeUp and removeContainer are swapped out in tests
+var composeUp = func(ctx context.Context, userContext, dir string, argv []string) ([]byte, error) {
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
+	cmd.Dir = dir
+	cmd.Env = podmanmanager.PodmanEnv(userContext)
+	return cmd.CombinedOutput()
+}
+
+var removeContainer = func(ctx context.Context, userContext, name string) {
+	_ = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "rm", "-f", name)).Run()
 }
 
 // ServiceDown stops and removes service's container and nothing else
