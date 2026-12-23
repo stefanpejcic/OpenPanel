@@ -121,6 +121,49 @@ CONF
     fi
 fi
 
+# sockets folders were 777, so another local user could swap an account's database socket for its own
+# opened with O_NOFOLLOW and changed through the fd, a link in place of the folder can't make root chmod something else
+python3 - <<'PYEOF'
+import glob, os, stat
+fixed = 0
+for path in glob.glob(os.environ.get('HOMES', '/home') + '/*/sockets'):
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+    except OSError:
+        continue
+    try:
+        mode = stat.S_IMODE(os.fstat(fd).st_mode)
+        if mode & 0o022:
+            os.fchmod(fd, mode & ~0o022)
+            fixed += 1
+    finally:
+        os.close(fd)
+if fixed:
+    print(f"Sockets folders of {fixed} accounts can only be changed by the account itself")
+PYEOF
+
+# caddy's admin API listened on 127.0.0.1:2019 and every local user could change the configuration, now it's a socket only root can open
+# caddy is recreated with it in the next step
+COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
+if [ -f "$COMPOSE" ] && ! grep -q 'CADDY_ADMIN=' "$COMPOSE"; then
+    python3 - "$COMPOSE" <<'PYEOF'
+import re, sys
+path = sys.argv[1]
+text = open(path).read()
+block = re.search(r'(?m)^  caddy:[ \t]*\n(?:(?:    .*|[ \t]*|[ \t]*#.*)\n)*', text)
+name = '    container_name: caddy\n'
+note = '      # admin API on a socket only root can open, on the default 127.0.0.1:2019 every local user could change the configuration\n'
+if not block or name not in block.group(0) or re.search(r'(?m)^    environment:', block.group(0)):
+    print("Add CADDY_ADMIN=unix//run/caddy-admin.sock to the environment of caddy in " + path + " and run: opencli update --caddy")
+else:
+    new = block.group(0).replace(name, name + '    environment:\n' + note + '      - CADDY_ADMIN=unix//run/caddy-admin.sock\n', 1)
+    # in place, keeps the owner and mode
+    with open(path, 'w') as f:
+        f.write(text[:block.start()] + new + text[block.end():])
+    print("Caddy's admin API moves to a socket only root can open")
+PYEOF
+fi
+
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
     timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"
