@@ -200,9 +200,16 @@ func reloadWebserver(ctx context.Context, userContext, ws string) error {
 	return nil
 }
 
-// WaitListening waits up to a minute for container to have a listening tcp socket, a php-fpm container runs a few seconds before fpm accepts connections
+// listeningScript is true once a tcp port listens or, for accounts whose webserver reaches php over a socket, once /run/php/<container>/www.sock does
+// www.sock is a link to the socket of this start, a link left from an earlier one points to nothing
+const listeningScript = `awk '$4 == "0A"' /proc/net/tcp /proc/net/tcp6 2>/dev/null | grep -q . && exit 0
+s="${SOCK_ROOT:-/run/php}/$1/www.sock"; [ -S "$s" ] || exit 1
+l=$(readlink "$s") || l=$s
+awk '$4 == "00010000" {print $8}' "${UNIX_TABLE:-/proc/net/unix}" | grep -q "/$1/${l##*/}$"`
+
+// WaitListening waits up to a minute for container to accept connections, a php-fpm container runs a few seconds before fpm does
 func WaitListening(ctx context.Context, userContext, container string) bool {
-	argv := podmanmanager.PodmanArgv(userContext, "exec", container, "sh", "-c", `awk '$4 == "0A"' /proc/net/tcp /proc/net/tcp6 2>/dev/null | grep -q .`)
+	argv := podmanmanager.PodmanArgv(userContext, "exec", container, "sh", "-c", listeningScript, "sh", container)
 	deadline := time.Now().Add(time.Minute)
 	for time.Now().Before(deadline) {
 		if podmanmanager.Command(ctx, userContext, argv).Run() == nil {
