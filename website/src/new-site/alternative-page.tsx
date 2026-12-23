@@ -75,7 +75,7 @@ export const AlternativePage = ({
                 wide="full"
                 // wider than the default 900px so "OpenPanel, the production-ready" fits on the first line
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
-                note="30-day free trial · No credit card required · Cancel anytime"
+                note="Free trial: no credit card required, cancel anytime"
             >
                 <PrimaryBtn to={ENTERPRISE_TRIAL_URL} event={`trial_click_hero_${competitor}`} conversion>
                     Start free 30-day trial

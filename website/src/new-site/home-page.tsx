@@ -19,6 +19,7 @@ import {
     Logo,
     Logos,
     Reveal,
+    PrimaryBtn,
     SecondaryBtn,
     useCopy,
     PageShell,
@@ -350,7 +351,7 @@ const FeatureSections = () => (
         ]}
         actions={
             <>
-                <InstallFreeBtn place="section" />
+                <InstallFreeBtn place="section">Install instructions</InstallFreeBtn>
                 <LiveDemoBtn place="section" />
             </>
         }
@@ -579,10 +580,14 @@ const TermVisual = ({ art, links }: { art: React.ReactNode; links: React.ReactNo
     </div>
 );
 
+// the checkout with yearly billing already chosen, the same link as in the top announcement
+const BUY_YEARLY = "https://my.openpanel.com/cart.php?a=add&pid=1&billingcycle=annually&skipconfig=1";
+
 const OnYourTerms = () => (
     <FeatureAccordion
         reverse
         title="Hosting on your terms"
+        wideText
         text="Your server, your brand and a price that doesn't grow with the number of accounts."
         scene={(pos, active) => (
             <>
@@ -601,8 +606,12 @@ const OnYourTerms = () => (
         }))}
         actions={
             <>
-                <InstallFreeBtn place="terms" />
-                <LiveDemoBtn place="terms" />
+                <PrimaryBtn to="/trial" event="trial_click_terms" conversion>
+                    Start free 30-day trial
+                </PrimaryBtn>
+                <SecondaryBtn to={BUY_YEARLY} event="purchase_click_terms" conversion>
+                    Purchase license
+                </SecondaryBtn>
             </>
         }
     />

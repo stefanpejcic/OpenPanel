@@ -176,9 +176,9 @@ export const SecondaryBtn = ({ to, children, className, event, conversion, newTa
 );
 
 // the only two buttons on the homepage: PageShell's `free` puts them in the header, the mobile menu and the closing section too
-export const InstallFreeBtn = ({ place, className }: { place: string; className?: string }) => (
+export const InstallFreeBtn = ({ place, className, children = "Install free" }: { place: string; className?: string; children?: React.ReactNode }) => (
     <PrimaryBtn to="/install/" event={`install_free_${place}`} className={className}>
-        Install free
+        {children}
     </PrimaryBtn>
 );
 export const LiveDemoBtn = ({ place, className }: { place: string; className?: string }) => (
@@ -1634,6 +1634,7 @@ export const FeatureAccordion = ({
     actions,
     autoplay = false,
     scene,
+    wideText = false,
 }: {
     title: React.ReactNode;
     text: React.ReactNode;
@@ -1642,6 +1643,7 @@ export const FeatureAccordion = ({
     interval?: number;
     reverse?: boolean;
     actions?: React.ReactNode; // buttons under the list
+    wideText?: boolean; // the text takes the whole column
     autoplay?: boolean; // always move on by itself on a timer, on every screen and also under the mouse, never pinned to the scroll
 }) => {
     const [active, setActive] = useState(0);
@@ -1709,7 +1711,7 @@ export const FeatureAccordion = ({
                     <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
                         <div className={clsx(reverse && "landing-lg:order-2")}>
                             <SectionTitle>{title}</SectionTitle>
-                            <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{text}</p>
+                            <p className={clsx("mt-6 mb-10 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]", wideText ? "landing-lg:text-[15px] landing-lg:tracking-[-0.01em]" : "max-w-[440px]")}>{text}</p>
                             <div onMouseEnter={() => !autoplay && setPaused(true)} onMouseLeave={() => setPaused(false)}>
                                 {items.map((it, i) => {
                                     const on = i === active;

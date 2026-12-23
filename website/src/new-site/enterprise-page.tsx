@@ -335,7 +335,7 @@ export default function EnterprisePage() {
                 }
                 wide="full"
                 badge="Enterprise Edition"
-                note="No credit card required · Cancel anytime"
+                note="Free trial: no credit card required, cancel anytime"
             >
                 <PrimaryBtn to="/trial" event="trial_click_enterprise_hero" conversion>
                     Start free 30-day trial
