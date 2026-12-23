@@ -79,10 +79,14 @@ type fileInfo struct {
 func newInfo(s stat) *fileInfo {
 	fi := &fileInfo{s: s}
 	fi.st.Uid, fi.st.Gid = uint32(s.UID), uint32(s.GID)
-	fi.st.Nlink, fi.st.Ino, fi.st.Dev, fi.st.Size = s.Nlink, s.Ino, s.Dev, s.Size
+	setUint(&fi.st.Nlink, s.Nlink)
+	fi.st.Ino, fi.st.Dev, fi.st.Size = s.Ino, s.Dev, s.Size
 	fi.st.Mode = unixMode(fs.FileMode(s.Mode))
 	return fi
 }
+
+// setUint fills a Stat_t field that is 64-bit on amd64 and 32-bit on arm64
+func setUint[T uint32 | uint64](p *T, v uint64) { *p = T(v) }
 
 func unixMode(m fs.FileMode) uint32 {
 	t := uint32(syscall.S_IFREG)
