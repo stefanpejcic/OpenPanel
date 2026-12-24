@@ -176,7 +176,7 @@ When disk usage on `/` is over the `du` threshold, Sentinel tries to free space 
 2. Clear the package manager cache (`apt-get clean`, `dnf clean all` or `yum clean all`).
 3. Delete old logs: crashlogs and reports in `/var/log/openpanel/admin/` older than 7 days, update logs in `/var/log/openpanel/updates/` older than 30 days, rotated archives in `/var/log` (`*.gz`, `*.1`, `*.old`, not `wtmp`/`btmp`) older than 7 days, and Sentinel/OpenCLI temp files in `/tmp` older than a day.
 4. Shrink every log in `/var/log` that uses more than 1GB to its last 100MB, in place so Caddy and other services keep writing to it. The journal, `lastlog`, `wtmp` and `btmp` are skipped.
-5. Prune unused podman data older than 24 hours for the server and every user, and remove images from the shared image store `/var/lib/containers/shared-storage` that no container of root or any user uses and that weren't pulled in the last 24 hours. If a container list can't be read, no images are removed.
+5. Remove untagged images older than 24 hours for the server and every user, and images from the shared image store `/var/lib/containers/shared-storage` that no container of root or any user uses and that weren't pulled in the last 24 hours. If a container list can't be read, no images are removed from the shared store. Containers are never deleted, also when they are stopped.
 6. Empty the Trash of every user, same as *Empty Trash* in the File Manager (`/home/USERNAME/.local/share/Trash`, the `.trash_restore` list is kept but emptied). Trash folders that are symlinks are skipped. This is last because it's the only step that deletes user data.
 
 The *Running out of Disk Space!* alert then says how much each step freed, where the disk is now, which logs were shrunk, which images were removed and whose Trash was emptied, e.g. *Disk was 91%, Sentinel freed 3.1GB and it is now at 82% (threshold 85%). Cleaned up systemd journal: 1.2GB, package cache: 300MB, old and rotated logs: 1.6GB. Stopped once the disk was under the threshold.* If the disk is still over the threshold after every step, it also suggests `du -xh / --max-depth=2 | sort -rh | head` to find what is using the space. The cleanup runs at most once every 24 hours, until then only the alert is sent.
@@ -191,7 +191,7 @@ The *Running out of Disk Space!* alert then says how much each step freed, where
 ...
 # opencli sentinel
 ...
-[✘] Disk was 93% > threshold 85%, cleanup freed 1.1GB and it is still at 92%. Cleaned up systemd journal: 200MB, package cache: 0B, old and rotated logs: 100MB, logs over 1GB: 0B, unused podman data and images: 300MB, users' Trash: 512MB. Removed 1 unused image(s) from the shared store: docker.io/library/redis:7.4. Emptied the Trash of 1 user(s): stefan (512MB).
+[✘] Disk was 93% > threshold 85%, cleanup freed 1.1GB and it is still at 92%. Cleaned up systemd journal: 200MB, package cache: 0B, old and rotated logs: 100MB, logs over 1GB: 0B, unused images: 300MB, users' Trash: 512MB. Removed 1 unused image(s) from the shared store: docker.io/library/redis:7.4. Emptied the Trash of 1 user(s): stefan (512MB).
 ...
 ```
 </details>
