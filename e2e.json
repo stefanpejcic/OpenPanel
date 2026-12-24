@@ -3,27 +3,19 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-23T18:29:36.433Z",
-   "duration_s": 2685,
-   "passed": 603,
-   "failed": 3,
+   "started": "2026-12-24T00:11:44.372Z",
+   "duration_s": 2443,
+   "passed": 608,
+   "failed": 1,
    "flaky": 0,
-   "skipped": 39,
+   "skipped": 36,
    "total": 645,
-   "commit": "6afd861",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51406401764",
+   "commit": "234e5c2",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51470167982",
    "failed_tests": [
-    {
-     "file": "services_podman.spec.ts",
-     "title": "disk usage tab shows podman system df output"
-    },
     {
      "file": "tasks.spec.ts",
      "title": "command column sorts both ways and the sort stays in the url"
-    },
-    {
-     "file": "emails_accounts_effect.spec.ts",
-     "title": "a receive restriction refuses mail and lifting it accepts it again"
     }
    ]
   },
