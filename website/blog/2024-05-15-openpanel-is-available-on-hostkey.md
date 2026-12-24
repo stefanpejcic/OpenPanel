@@ -50,4 +50,6 @@ The integration of OpenPanel into HostKey’s marketplace is another step forwar
 
 Whether you’re a developer hosting personal projects, a small business managing multiple websites, or a provider looking for an enterprise-grade solution, OpenPanel on HostKey gives you the **performance, security, and ease of use** you need.  
 
-👉 [Get started with OpenPanel on HostKey today](https://hostkey.com/apps/hosting-control-panels/openpanel/) and experience the future of hosting management.  
+👉 [Get started with OpenPanel on HostKey today](https://hostkey.com/apps/hosting-control-panels/openpanel/) and experience the future of hosting management.
+
+OpenPanel is also available on [LOGICWEB servers](/blog/openpanel-is-available-on-logicweb).

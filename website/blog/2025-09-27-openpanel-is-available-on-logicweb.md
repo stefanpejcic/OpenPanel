@@ -39,3 +39,4 @@ Now, with OpenPanel available as a control panel option, deploying a modern host
 3. Select **OpenPanel** as your control panel.  
 4. Deploy your server and start managing your hosting with OpenPanel immediately.
 
+OpenPanel is also a one-click option on [HostKey VPS and dedicated servers](/blog/openpanel-is-available-on-hostkey).

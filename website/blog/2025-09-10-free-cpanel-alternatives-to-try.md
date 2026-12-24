@@ -56,11 +56,11 @@ CyberPanel uses the OpenLiteSpeed web server, which works well with the LiteSpee
 
 ## 4. OpenPanel Community
 
-![OpenPanel user interface](https://i.postimg.cc/ZJtHVSW-v/slika.png)
+![OpenPanel user interface](/img/blog/openpanel-interface.png)
 
 In OpenPanel every account gets its own containers, with its own database server, PHP versions and choice of web server. If one site is compromised or uses too many resources, the other accounts stay separate. The WordPress Manager, app installer, DNS editor and free SSL are in the free edition.
 
-**Choose it if** you want isolation between a few of your own projects, or want to learn the panel before using it for business.
+**Choose it if** you want isolation between a few of your own projects, or want to learn the panel before using it for business. The source code is public, but the license isn't open source: [what that means](/blog/openpanel-built-in-the-open).
 **Skip it if** you need email or FTP on the server for free, or want to sell hosting. Those need [Enterprise](/enterprise/), at €14.95 per server a month.
 
 Install it on a clean Ubuntu 24.04 server with one command:

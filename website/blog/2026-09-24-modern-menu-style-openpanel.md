@@ -76,3 +76,5 @@ opencli config update menu_style classic
 Users can still pick the other style for themselves from their profile menu at the bottom of the sidebar. Their choice is saved in the browser.
 
 For more details, see the [Menu Style](/docs/panel/dashboard/menu-style/) docs page.
+
+To change the whole look of the panel and not only the menu, see [OpenPanel themes](/blog/openpanel-themes).

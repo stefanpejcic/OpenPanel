@@ -47,7 +47,7 @@ If neither of these bothers you, staying on cPanel is a reasonable choice. It ha
 
 ## 1. OpenPanel: flat price, every account isolated
 
-![OpenPanel user interface](https://i.postimg.cc/ZJtHVSW-v/slika.png)
+![OpenPanel user interface](/img/blog/openpanel-interface.png)
 
 Every account runs in its own rootless Podman containers, with its own database server, PHP versions and web server. One customer can be on Nginx and another on Apache or OpenLiteSpeed, and CPU and memory limits are part of the hosting plan.
 
@@ -59,7 +59,7 @@ See the full [OpenPanel vs cPanel comparison](/cpanel-alternative/), or [try the
 
 ## 2. Plesk: the choice for Windows servers
 
-![Plesk interface](https://i.postimg.cc/ZZWLmR3y/slika.png)
+![Plesk interface](/img/blog/plesk-interface.png)
 
 Plesk is the other big commercial panel and it runs on both Linux and Windows. It has a mature WordPress Toolkit and a large extension catalog.
 
@@ -70,7 +70,7 @@ More in [OpenPanel vs Plesk](/plesk-alternative/).
 
 ## 3. DirectAdmin: the closest to classic cPanel
 
-![DirectAdmin interface](https://i.postimg.cc/m45QmsqZ/slika.png)
+![DirectAdmin interface](/img/blog/directadmin-interface.png)
 
 DirectAdmin has admins, resellers and users, like WHM and cPanel, and the Standard license has no account limit.
 
@@ -113,7 +113,7 @@ CloudPanel is a fast Nginx-based panel for PHP, Node.js, Python and static sites
 
 ## 8. ISPConfig: free, for several servers
 
-![ISPConfig interface](https://i.postimg.cc/F92HJDWv/slika.png)
+![ISPConfig interface](/img/blog/ispconfig-interface.png)
 
 ISPConfig manages websites, email, DNS and databases on one server or spread across many, with separate logins for admins, resellers and clients.
 

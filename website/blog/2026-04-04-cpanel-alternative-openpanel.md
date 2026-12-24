@@ -55,7 +55,7 @@ OpenPanel is a hosting control panel built around containers. That's the core id
 
 In a traditional setup — cPanel, Plesk, DirectAdmin — all your users share the same server environment. The same PHP installation, the same MySQL, often the same web server configuration. Isolation is bolt-on, not built-in.
 
-OpenPanel gives each user their own [rootless Podman instance](/docs/articles/containers/how-does-openpanel-isolate-users/), with their own MySQL server, PHP versions and web server. You can run Nginx for one client and Apache for another on the same machine. None of them can see each other's files or processes, because they're genuinely separated at the container level, not just at the filesystem permission level.
+OpenPanel ([on Podman since 2.0](/blog/podman-switch-openpanel-2)) gives each user their own [rootless Podman instance](/docs/articles/containers/how-does-openpanel-isolate-users/), with their own MySQL server, PHP versions and web server. You can run Nginx for one client and Apache for another on the same machine. None of them can see each other's files or processes, because they're genuinely separated at the container level, not just at the filesystem permission level.
 
 This matters more than most people realize. It means:
 

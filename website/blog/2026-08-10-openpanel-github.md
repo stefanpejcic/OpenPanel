@@ -22,7 +22,7 @@ OpenPanel offers a free **Community edition** for personal, non-commercial use. 
 
 You'll find the full OpenPanel source here: [stefanpejcic/openpanel](https://github.com/stefanpejcic/OpenPanel)
 
-![github](https://i.postimg.cc/TYMXCRg2/openpanel-github.png)
+![github](/img/blog/openpanel-github.png)
 
 Anyone can read the code, see how a feature is actually implemented, flag bugs, track changes over time, or jump in and contribute.
 
@@ -46,7 +46,7 @@ We prefer being explicit about this rather than using "open source" as a vague m
 
 The **Community edition costs nothing, indefinitely**.
 
-[![community](https://i.postimg.cc/qBFL2qf2/openpanel-community.png)](/community/)
+[![community](/img/blog/openpanel-community.png)](/community/)
 
 No trial clock, no card required. It's built for people running their own servers privately — currently capped at **3 user accounts and 50 websites**.
 
@@ -62,7 +62,7 @@ This is where licensing actually changes things.
 
 **Community isn't licensed for commercial hosting.** If you're selling hosting, serving paying customers, or otherwise running OpenPanel as part of a commercial operation, you need **Enterprise**.
 
-[![enterprise](https://i.postimg.cc/wxrVDMKR/openpanel-enterprise.png)](/enterprise/)
+[![enterprise](/img/blog/openpanel-enterprise.png)](/enterprise/)
 
 Enterprise is purpose-built for hosting providers. It drops the Community account and site caps and layers on the tooling a commercial multi-user hosting operation actually needs.
 
@@ -142,4 +142,4 @@ You shouldn't have to take our word for any of this — the source is right ther
 
 Read it, inspect it, file an issue, follow along as it evolves.
 
-Running a personal server? Start with [the free Community edition](/community/). Running a hosting business? [Go Enterprise](/enterprise/), and help keep the project moving forward.
+Running a personal server? Start with [the free Community edition](/community/). Running a hosting business? [Try Enterprise free for a month](/blog/openpanel-enterprise-free-trial) or [go Enterprise](/enterprise/), and help keep the project moving forward.

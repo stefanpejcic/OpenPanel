@@ -146,3 +146,5 @@ The upstream fix doesn't repair the old behavior, it removes it. After the fixed
 - OpenPanel 2.0.34 and new installs set `kernel.panic_on_oops=1`, `kernel.panic=10` and `net.core.optmem_max=81920` to block the public exploits. User namespaces stay on.
 - The settings are temporary. 2.0.35 removes them.
 - The real fix is the patched kernel plus a reboot. Install it as soon as your OS releases it.
+
+Another local root bug followed a few days later, with its own mitigation: [Dirty Wrap (CVE-2026-145930)](/blog/linux-kernel-dirty-wrap-openpanel).

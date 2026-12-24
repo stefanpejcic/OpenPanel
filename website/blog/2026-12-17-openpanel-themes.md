@@ -91,11 +91,11 @@ The choice only applies to their account. Users who don't pick anything keep the
 
 ## Build your own theme
 
-A theme is a folder with a `readme.txt` and only the files you want to change. Every page you don't include comes from OpenPanel, so a small theme can be one template and one CSS file.
+A theme is a folder with a `readme.txt` and only the files you want to change. Every page you don't include comes from OpenPanel, so a small theme can be one template and one CSS file. To change only the sidebar, use the [menu style](/blog/modern-menu-style-openpanel) setting instead.
 
 There are two ways to start:
 
-- **With AI:** paste [this skill](https://pejcic.rs/blog/openpanel/openpanel-minimal-theme/#a-skill-that-builds-your-own-theme) into Claude Code or another assistant that can edit files, and describe the look you want, for example your brand colors and logo. It also knows how to test and submit the theme.
+- **With AI:** (the [docs are available for AI assistants](/blog/openpanel-llms-usage-guide) too) paste [this skill](https://pejcic.rs/blog/openpanel/openpanel-minimal-theme/#a-skill-that-builds-your-own-theme) into Claude Code or another assistant that can edit files, and describe the look you want, for example your brand colors and logo. It also knows how to test and submit the theme.
 - **By hand:** follow [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
 
 You can keep the theme on your own server, or share it: open a pull request that adds it to [`themes.yml`](https://github.com/stefanpejcic/openpanel-configuration/blob/main/openpanel/templates/themes.yml). Once it's merged, it's listed on the [themes page](/themes/) and can be installed from every OpenAdmin.

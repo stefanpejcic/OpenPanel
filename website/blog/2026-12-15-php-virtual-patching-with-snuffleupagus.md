@@ -233,4 +233,4 @@ Our first version of the rules doubled the response time to 240 ms. The upload f
 
 ### Do I still need a malware scanner?
 
-Yes. Snuffleupagus stops a web shell from running commands, the scanner finds and removes the file. They work best together.
+Yes. Snuffleupagus stops a web shell from running commands, the scanner, for example [ImunifyAV](/blog/openpanel-imunifyav-integration), finds and removes the file. They work best together.

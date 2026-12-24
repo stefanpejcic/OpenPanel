@@ -80,3 +80,5 @@ Once your AI has the docs loaded:
 AI assistants are how a growing number of admins troubleshoot and learn. If the model has stale training data, you get wrong answers and wasted time. Publishing an llms.txt and llms-full.txt costs us nothing to maintain (both are generated on every build) and gives you a reliable way to bring any AI up to speed on OpenPanel in one prompt.
 
 Try it: [openpanel.com/llms.txt](https://openpanel.com/llms.txt) or [openpanel.com/llms-full.txt](https://openpanel.com/llms-full.txt)
+
+If you host your own services, see also [what you can self-host with OpenPanel](/blog/selfhosting-with-openpanel).

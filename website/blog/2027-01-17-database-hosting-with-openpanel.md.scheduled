@@ -1,0 +1,110 @@
+---
+title: "How to Offer Database-Only Hosting Plans with OpenPanel"
+description: "Create MySQL and MariaDB hosting plans without website hosting: which modules to turn on, a database-only feature set, limits per plan, remote access from other servers, and how to keep it secure."
+slug: database-hosting-with-openpanel
+authors: radovan_jecmenica
+tags: [OpenPanel, MySQL, MariaDB, Hosting, Tutorial]
+---
+
+Developers often need a database without the rest of a hosting account: for an application on another server, a staging copy or a reporting tool. In OpenPanel you can sell exactly that, a plan where the client sees databases and nothing else.
+
+Every client gets their own MySQL or MariaDB server in their own container, not a database on a shared one. That makes it possible to give each of them different limits and settings.
+
+<!-- truncate -->
+
+## Step 1: Turn on the database modules
+
+In OpenAdmin open [**Settings > Modules**](/docs/admin/settings/modules/) and enable:
+
+| Module | What clients get |
+|---|---|
+| `mysql` | Databases and database users |
+| `remote_mysql` | Connections from other servers |
+| `phpmyadmin` | phpMyAdmin, logged in automatically |
+| `mysql_import` | Import of `.sql` and `.sql.gz` files |
+| `mysql_conf` | Server settings, with suggestions for their data |
+| `mysql_processlist` | Running queries |
+| `change_db` | Switch between MySQL, MariaDB and Percona (Enterprise) |
+
+For database-only hosting `remote_mysql` is the important one, because the client's application runs somewhere else.
+
+## Step 2: Create a database-only feature set
+
+1. Open [**Hosting plans > Feature manager**](/docs/admin/plans/feature-manager/).
+2. Under **Create**, type `db_only` and click **Create**.
+3. Turn on the MySQL features from the table above and leave the rest off.
+4. Click **Save**.
+
+![Feature Manager page with the Create and Manage sections](/img/openadmin-screenshots/plans/feature-manager-index.png#gh-light-mode-only)
+![Feature Manager page with the Create and Manage sections](/img/openadmin-screenshots/plans/feature-manager-index_dark.png#gh-dark-mode-only)
+
+## Step 3: Create the plans
+
+In [**Hosting plans > User packages**](/docs/admin/plans/hosting_plans/) create a plan with `db_only` as the feature set. The fields that matter are **Databases**, **Disk**, **Memory** and **CPU**. For example:
+
+| | DB Start | DB Pro |
+|---|---|---|
+| Databases | 1 | 10 |
+| Memory | 1 GB | 4 GB |
+| CPU | 1 core | 2 cores |
+| Disk | 5 GB | 50 GB |
+
+Memory has the largest effect on speed, because the database keeps its most used data there. Don't go under 1 GB if clients will use MySQL: an empty MySQL 8.4 server took 445 MB in our test, and [MariaDB 88 MB](/blog/mysql-and-mariadb-on-the-same-server).
+
+## Step 4: Create the accounts
+
+Create a user on the new plan in **Accounts > Users**. Under **Advanced** choose MySQL or MariaDB. Billing systems like [WHMCS](/docs/articles/extensions/openpanel-and-whmcs/) and [FOSSBilling](/docs/articles/extensions/openpanel-and-fossbilling/) can create accounts automatically.
+
+## What the client does
+
+### Create a database
+
+The [Database Wizard](/docs/panel/mysql/wizard/) creates a database and a user and connects them in one step. At the end it shows the credentials and ready code for Laravel, Django, Node.js, WordPress and PHP PDO.
+
+![Database Wizard with steps to create a database, create a user with a password, and a preview of the GRANT statement](/img/openpanel-screenshots/mysql/wizard-form.png#gh-light-mode-only)
+![Database Wizard with steps to create a database, create a user with a password, and a preview of the GRANT statement](/img/openpanel-screenshots/mysql/wizard-form_dark.png#gh-dark-mode-only)
+
+### Allow remote access
+
+Remote access is off until the client turns it on in [**MySQL > Remote access**](/docs/panel/mysql/remote/). The page then shows the server's address and the port:
+
+![Remote and Local connection details with the server address and port for each](/img/openpanel-screenshots/mysql/remote-connection.png#gh-light-mode-only)
+![Remote and Local connection details with the server address and port for each](/img/openpanel-screenshots/mysql/remote-connection_dark.png#gh-dark-mode-only)
+
+The port is different for every account and it isn't 3306. A connection from another server looks like this, with the address and port from that page:
+
+```bash
+mysql -h 203.0.113.10 -P 33061 -u shop_user -p shop_db
+```
+
+## Keep remote databases safe
+
+A database that is open to the internet gets login attempts all day. Ask clients to do three things:
+
+1. **Allow only their own server.** In **Per-user access**, set **Allowed from** to the IP address of the application and not to `%`, which means any address.
+2. **Use a long, random password** and a separate user for each application.
+3. **Give only the privileges the application needs.** A reporting tool only needs `SELECT`.
+
+Make backups too. OpenPanel can [back up accounts on a schedule](/docs/admin/backups/user/) for all users, or let each user set up their own.
+
+## FAQ
+
+### Can clients choose the database version?
+
+They can choose between MySQL, MariaDB and Percona if the plan has the **Switch MySQL Type** feature. The administrator sets the default for new accounts. Switching deletes the existing databases, so export them first.
+
+### Can one client slow down the others?
+
+Each account has its own server with its own CPU and memory limit, so a heavy query uses only that client's share.
+
+### Does it work with PostgreSQL?
+
+Yes. Turn on the `postgresql` and `remote_postgresql` modules and add them to the feature set.
+
+### Do I need Enterprise?
+
+The MySQL features are in the free Community edition too, but Community is for personal, non-commercial use with up to 3 accounts. To sell hosting you need [Enterprise](/enterprise/).
+
+## Next steps
+
+Try the plan yourself first: create an account, turn on remote access and connect from another machine. The same method works for [email-only hosting](/blog/email-hosting-with-openpanel) and [file storage hosting](/blog/storage-file-hosting-with-openpanel).

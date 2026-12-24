@@ -1,0 +1,144 @@
+---
+title: "How to Isolate WordPress Sites on the Same Server"
+description: "One hacked WordPress site can infect every other site on the server when they share a user. How to separate them with Linux users, PHP-FPM pools or containers, how to test it, and what isolation doesn't protect."
+slug: isolate-wordpress-sites-on-the-same-server
+authors: stefanpejcic
+tags: [WordPress, Security, Containers, Hosting, OpenPanel, Tutorial]
+---
+
+**Short answer:** give every site, or every client, its own Linux user, PHP processes, database user and files. If two WordPress sites run as the same user, a hacked plugin in one can read the `wp-config.php` of the other and write into its files. Containers add another layer, but they all share the kernel of the server, so they aren't the same as separate virtual machines.
+
+<!-- truncate -->
+
+## How one hacked site infects the others
+
+A typical VPS has ten WordPress sites in `/var/www`, all owned by `www-data`. An outdated plugin on the smallest one lets an attacker upload a PHP file. That file runs as `www-data`, so it can:
+
+- read every other `wp-config.php`, with its database password,
+- add a backdoor to the themes and plugins of all ten sites,
+- log in to the other databases and create administrators.
+
+This is why cleaning one site often doesn't help. The infection comes back from a neighbor you didn't check.
+
+## Test your server now
+
+Put this file on one site and open it in the browser. Change the path to a different site on the same server:
+
+```php
+<?php
+$other = '/var/www/other-site.com/wp-config.php';
+echo is_readable($other) ? 'NOT isolated: I can read it' : 'OK: no access';
+```
+
+Delete the file right after. If it can read the other site, so can malware.
+
+## Which level of isolation do you need?
+
+| Setup | Files | Processes | Database | CPU and RAM limits | Kernel |
+|---|---|---|---|---|---|
+| All sites as `www-data` | Shared | Shared | Often shared | No | Shared |
+| Linux user and PHP-FPM pool per site | Separate | Separate | Same server, separate users | Partly | Shared |
+| Containers per client | Separate | Separate | Separate server | Yes | Shared |
+| Virtual machine per client | Separate | Separate | Separate server | Yes | **Separate** |
+
+For your own small sites, a user per site is a big improvement for little work. For clients who don't know each other, use at least containers. For a client with strict requirements, use a separate server.
+
+## Isolation with one account per client
+
+In [OpenPanel](/) the unit of isolation is the **account**. Each one has its own Linux user and its own rootless Podman containers for the web server, PHP, database and cache. One account can't see the files, processes or databases of another. [How users are isolated](/docs/articles/containers/how-does-openpanel-isolate-users/) describes every layer.
+
+To separate two clients:
+
+1. In OpenAdmin, open **Accounts > Users** and create a user for each client.
+2. Give each a [hosting plan](/docs/admin/plans/hosting_plans/) with its own CPU and memory limits.
+3. Add the domain and install WordPress inside that account.
+
+:::warning
+Websites **inside the same account** aren't isolated from each other. They share the PHP containers and the files of the account, so a hacked site can reach its neighbors there. If two sites shouldn't affect each other, put them in two accounts.
+:::
+
+An additional account costs memory. In our measurements it was [about 220 MB of RAM](/blog/how-much-ram-wordpress-sites-openpanel) for an account with its own web server, PHP and MariaDB, against 15 MB for another site in the same account. A reasonable rule is one account for your own sites that you update together, and one for each client.
+
+## Isolation with Linux users and PHP-FPM pools
+
+Without a panel, start with a user and a home folder for each site:
+
+```bash
+useradd --create-home --shell /usr/sbin/nologin site1
+mkdir -p /home/site1/public
+chown -R site1:site1 /home/site1
+chmod 750 /home/site1
+usermod -aG site1 www-data   # lets Nginx read the static files
+systemctl restart nginx
+```
+
+Then a PHP-FPM pool that runs as that user, in `/etc/php/8.4/fpm/pool.d/site1.conf`:
+
+```ini
+[site1]
+user = site1
+group = site1
+listen = /run/php/site1.sock
+listen.owner = www-data
+listen.group = www-data
+listen.mode = 0660
+pm = ondemand
+pm.max_children = 5
+php_admin_value[open_basedir] = /home/site1/:/tmp/
+```
+
+Reload PHP-FPM and set `fastcgi_pass unix:/run/php/site1.sock;` in the site's Nginx configuration.
+
+The Linux user does the real work here. `open_basedir` is an extra check inside PHP and has been bypassed before, so don't use it alone.
+
+Give each site its own database and a user that can open only that database:
+
+```sql
+CREATE DATABASE site1;
+CREATE USER 'site1'@'localhost' IDENTIFIED BY 'a-long-random-password';
+GRANT ALL PRIVILEGES ON site1.* TO 'site1'@'localhost';
+```
+
+Never put the MySQL `root` user in `wp-config.php`.
+
+## Isolation with containers
+
+With Docker you can give each site its own Compose project, with its own network, volumes and database. Three mistakes remove most of the benefit:
+
+- **One database container for all sites**, with the same user for each.
+- **Mounting `/var/run/docker.sock`** into a site's container. Whoever controls the socket controls the server.
+- **One shared network** for all projects. Every container can then reach every database.
+
+By default Docker runs as root, so an escape from a container is root on the server. In rootless mode it's an unprivileged user, which limits the damage.
+
+## What isolation doesn't protect
+
+**The kernel is shared.** Containers and Linux users all use the kernel of the server, so a bug in it can break the separation. This is not only theory: in December 2026 [Use-After-Rebirth](/blog/linux-kernel-use-after-rebirth-openpanel) and [Dirty Wrap](/blog/linux-kernel-dirty-wrap-openpanel) let a local user become root on most Linux systems, and rootless containers didn't stop them. Install kernel updates and reboot. Only a virtual machine has its own kernel.
+
+**A hacked site is still hacked.** Isolation keeps the problem in one account. You still need updates and backups, and it helps to [stop web shells before they run](/blog/php-virtual-patching-with-snuffleupagus).
+
+**The IP address is shared.** If one site sends spam, the reputation of the IP drops for everybody. Here is [how to find which site it is](/blog/find-which-website-is-sending-spam).
+
+## FAQ
+
+### Does WordPress Multisite isolate sites?
+
+No. All sites in a network share the same files, plugins, database and PHP processes. It's made for managing sites together, not for keeping them apart.
+
+### Is a separate database enough?
+
+No. If the sites run as the same Linux user, a hacked one can read the password of the other database from its `wp-config.php`.
+
+### Are containers as safe as virtual machines?
+
+No. They're lighter and separate files, processes and networks well, but they share one kernel. For most hosting that's a good balance, as long as you install kernel updates on time.
+
+### Can I move an existing site to its own account?
+
+Yes. Create the new account, copy the files, export and import the database, and point the domain to the new account. Scan the site for malware first, or you will move the infection with it.
+
+## Summary
+
+Separate sites by Linux user at least, and by container when they belong to different clients. Test it by trying to read one site's `wp-config.php` from another, and keep the kernel updated, because all of them depend on it.
+
+With [OpenPanel](/) each account is separated from the start, with its own containers, database server and limits. Put one client in one account and a hacked site stays that client's problem.
