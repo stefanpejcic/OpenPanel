@@ -143,6 +143,16 @@ if [ -f "$BC_CONF" ]; then
     rm -f "$bc_old" "$bc_new"
 fi
 
+# the disk usage report ran every 5 minutes together with sentinel, twice an hour is enough; a schedule the admin changed stays
+# written in place, the file keeps its owner and mode
+CRON_FILE="${CRON_FILE:-/etc/cron.d/openpanel}"
+if grep -qs '^\*/5 \* \* \* \* root /usr/local/bin/opencli user-quota' "$CRON_FILE"; then
+    cron_new=$(mktemp)
+    sed 's#^\*/5 \* \* \* \* root /usr/local/bin/opencli user-quota#7,37 * * * * root /usr/local/bin/opencli user-quota#' "$CRON_FILE" > "$cron_new" && grep -q '^7,37 .*user-quota' "$cron_new" \
+        && cat "$cron_new" > "$CRON_FILE" && echo "Disk usage of accounts is now checked every 30 minutes instead of 5"
+    rm -f "$cron_new"
+fi
+
 # MariaDB took twice the RAM in every account with transparent huge pages on "always", servers on never or madvise stay as they are
 # the databases aren't restarted for it, each one gives the memory back the next time it restarts
 THP="${THP:-/sys/kernel/mm/transparent_hugepage/enabled}"
