@@ -69,7 +69,7 @@ By default, Caddy is limited to 1 CPU core and 1GB RAM. Since 2.0.36 that is eno
 If Caddy's memory keeps growing until a restart, check that the rate limit metrics are off. This should print `0`:
 
 ```bash
-podman exec caddy wget -qO- http://127.0.0.1:2019/metrics | grep -c '^caddy_rate_limit_process_time_seconds_count'
+podman exec caddy curl -s --unix-socket /run/caddy-admin.sock http://localhost/metrics | grep -c '^caddy_rate_limit_process_time_seconds_count'
 ```
 
 To increase the limits:

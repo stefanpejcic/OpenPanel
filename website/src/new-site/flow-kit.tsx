@@ -1,5 +1,5 @@
 // Shared parts of the animated panel illustrations on the feature pages (ai-flows, wp-shots,
-// email-shots, cluster-shots, container-shots, solution-shots, security-center-flow). Every illustration loops while it's on
+// email-shots, cluster-shots, container-shots, security-center-flow). Every illustration loops while it's on
 // the screen; reduced motion and the server-rendered page show its initial state, so the
 // initial state of each one is the finished picture.
 import React, { useEffect, useRef } from "react";

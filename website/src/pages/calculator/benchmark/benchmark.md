@@ -1,170 +1,185 @@
 # Benchmark Methodology & Raw Results
 
-The numbers behind the [Resource Calculator](/calculator/) aren't guesses - they come from an actual OpenPanel 2.0 (Podman) install, pushed to real user counts and measured with `opencli`. This page documents exactly how the test was run and what came back, so you can verify the assumptions yourself.
+The numbers behind the [Resource Calculator](/calculator/) come from a clean OpenPanel 2.0.40 install, measured on December 23, 2026, and from the same server with the [memory setting of 2.0.41](#less-memory-from-2041). This page has the setup, the results and what they don't cover.
 
 ## Test environment
 
-- VPS: [AltusHost VM-4](https://altushost.com/vps-hosting/): 8 cores, 9GB RAM
-- Enterprise license, **without** the premium services enabled (no Email/mailserver, no FTP, no DNS)
-- Fresh OpenPanel install, no prior accounts
+- KVM virtual machine: 12 cores (Intel Cascade Lake), 12 GB RAM, 200 GB disk
+- Debian 13, OpenPanel 2.0.40 Community, installed with the default options
+- Accounts on the default services: Apache, MariaDB 13.1 and PHP 8.5 (PHP-FPM `ondemand`), and one account each with Nginx and with MySQL 26.10. Plan limits of 4 cores and 6 GB RAM
+- WordPress installed through OpenPanel, without extra plugins or a page cache
 
 ## How the test was run
 
-1. **Fresh install** of OpenPanel on the VPS above.
-2. Ran [`max_users.sh`](https://github.com/stefanpejcic/openpanel-tests/blob/main/opencli/max_users.sh), which:
-   - Creates hosting accounts **one at a time**, each on the **Standard plan** (2 CPU cores / 2GB RAM cap).
-   - Enables **5 services per account**: MariaDB, Apache, PHP 8.5, Cron, Memcached.
-   - **Waits for every service in the account to report started** before moving on to create the next account - so accounts are never created faster than the server can actually bring them up.
-3. Left the server running **idle for 1 hour** after the last account was created (no synthetic traffic).
-4. Ran `opencli docker-collect_stats --all` to capture actual, per-user resource usage.
-5. Cross-checked against `podman image ls`, `du -sh`, `free -mh`, `df -h`, `uptime`, and `opencli user-list`.
+1. Measured the server without accounts, then with one empty account.
+2. Added 1 WordPress site to it, then 2 more.
+3. Added two accounts with 3 sites each, 9 sites in total.
+4. Gave every account three PHP versions (8.5, 8.4 and 8.3), one per site.
+5. Deleted two accounts and put all 9 sites in the remaining one, first with one PHP version, then with three.
 
-## Run it yourself
+6. Added an account with Nginx and MariaDB, and one with Apache and MySQL, 3 sites each.
 
-Any admin can reproduce this on their own test VPS with the following commands.
+Each step was measured twice: **under load**, with uncached home pages requested over HTTPS at a fixed rate, and **idle**, after the PHP workers had exited.
 
-Fresh install (see [install command generator](/install) for other options):
+- **CPU** is an average over 35-40 seconds, for the server from `/proc/stat` and for each account from its cgroup.
+- **RAM of an account** is the PSS of all its processes, so memory shared between containers isn't counted twice, plus the kernel memory of its cgroup. The disk cache is not included. OpenPanel's file agent is listed on its own: it runs only while the user is in OpenPanel, and stops 10 minutes later.
+- **RAM of the server** is `used` in `free -m`, with 1 GB written for 1000 MB. It was taken shortly after the sites were installed, so it includes the file agents.
 
-```bash
-bash <(curl -sSL https://openpanel.org/) --key=enterprise-xxxx
-```
+## RAM and CPU at idle
 
-Download and run the account-creation script (creates users one at a time on the Standard plan, 5 services each, waiting for each account to finish starting before the next):
+| Setup | RAM per account | RAM of the server | CPU of the server |
+|---|---|---|---|
+| No accounts | - | 1.11 GB | 0.01 cores |
+| 1 account, no website | 10 MB | 1.22 GB | 0.01 cores |
+| 1 account × 1 site | 422 MB | 1.81 GB | 0.01 cores |
+| 1 account × 3 sites | 449 MB | 1.94 GB | 0.02 cores |
+| 3 accounts × 3 sites, 1 PHP version | 439 MB | 2.87 GB | 0.02 cores |
+| 3 accounts × 3 sites, 3 PHP versions each | 526 MB | 3.10 GB | 0.03 cores |
+| 1 account × 9 sites, 1 PHP version | 548 MB | 2.04 GB | 0.02 cores |
+| 1 account × 9 sites, 3 PHP versions | 635 MB | 2.21 GB | 0.04 cores |
 
-```bash
-curl -sSLO https://raw.githubusercontent.com/stefanpejcic/openpanel-tests/main/opencli/max_users.sh
-chmod +x max_users.sh
-./max_users.sh
-```
+OpenPanel starts its own container with the first account, and DNS with the first domain, so part of the server's growth in the first rows is the system.
 
-Let the server sit idle for about an hour, then collect real per-user usage:
+## Nginx or Apache, MySQL or MariaDB
 
-```bash
-opencli docker-collect_stats --all
-```
+One account per row with 3 sites. All rows were measured with three accounts on the server.
 
-And cross-check with the system-level commands used for this test:
+| Services | RAM at idle | Database | Web server |
+|---|---|---|---|
+| Apache + MariaDB | 439 MB | 283 MB | 11 MB |
+| Nginx + MariaDB | 429 MB | 282 MB | 13 MB |
+| Apache + MySQL | 458 MB | 288 MB | 11 MB |
 
-```bash
-opencli user-list
-podman image ls
-du -sh /var/lib/containers/
-du -sh /home
-free -mh
-df -h /
-uptime
-```
+The web server makes no difference for memory, and MySQL needs about 25 MB more than MariaDB. CPU per page was the same in all three, WordPress spends it in PHP.
 
-## Shared images (downloaded once, reused by every user)
+## Less memory from 2.0.41
 
-This is the basis for the calculator's "Services" section - every image below is pulled once, regardless of how many users select that service.
+The other tables on this page are from 2.0.40, on a server with the kernel's transparent huge pages on `always`, the default on Debian. The kernel then gives a database 2 MB at a time, even when it needs a few KB. The installer and the update of 2.0.41 set them to `madvise`. The same accounts, idle, after their databases restarted:
+
+| Account | 2.0.40 (`always`) | 2.0.41 (`madvise`) | Database in 2.0.41 |
+|---|---|---|---|
+| Nginx + MariaDB, 3 sites | 429 MB | **243 MB** | 116 MB |
+| Apache + MariaDB, 9 sites | 548 MB | **306 MB** | 131 MB |
+| Apache + MySQL, 3 sites | 458 MB | 444 MB | 306 MB |
+
+MySQL really uses its memory, so it saves little and now needs up to 180-200 MB more than MariaDB. MySQL used 246 MB right after it started and 306 MB after a while under load.
+
+The speed stayed the same: 9 uncached pages per second on 3 sites had a median of 97 ms before and 99-101 ms after, with 0.82 and 0.85 cores.
+
+With the three accounts from this table, 15 sites in total, the whole server used 2.41 GB.
+
+## What uses the memory of an account
+
+One account with 3 sites, idle, on 2.0.40:
+
+| Process | RAM |
+|---|---|
+| MariaDB | 283 MB |
+| Network of the account: `pasta`, `rootlessport` and `aardvark-dns` | 45 MB |
+| PHP-FPM, without workers | 38 MB |
+| Apache | 11 MB |
+| `conmon` and `fuse-overlayfs` of the containers | 10 MB |
+| systemd | 6 MB |
+| Kernel memory | 55 MB |
+| **Total** | **449 MB** |
+| OpenPanel's file agent, only while the user is in OpenPanel | 59 MB |
+
+43 MB of the file agent is the `podman unshare` process that starts it in the account's user namespace. It shares its code with the other accounts, so with three accounts it was 26 MB in each.
+
+## What uses the memory of the system
+
+With 9 sites on the server: Caddy 142 MB (58 MB without domains), the panel's MariaDB 140 MB, the OpenCLI services 92 MB, BIND 81 MB, OpenPanel 61 MB, OpenAdmin 61 MB, phpMyAdmin 47 MB, the firewall 31 MB and Redis 27 MB. The rest of `used` is the operating system and the kernel.
+
+## Under load
+
+| Setup | Pages per second | CPU of the accounts | RAM per account | Median response | 95th percentile |
+|---|---|---|---|---|---|
+| 1 account × 1 site | 3 | 0.28 cores | 462 MB | 96 ms | 178 ms |
+| 1 account × 3 sites | 9 | 0.81 cores | 541 MB | 90 ms | 158 ms |
+| 1 account × 3 sites, Nginx | 9 | 0.83 cores | 516 MB | 94 ms | 161 ms |
+| 1 account × 3 sites, MySQL | 9 | 0.83 cores | 542 MB | 93 ms | 162 ms |
+| 3 accounts × 3 sites, 1 PHP version | 9 | 0.81 cores | 523 MB | 94 ms | 176 ms |
+| 3 accounts × 3 sites, 3 PHP versions each | 9 | 0.84 cores | 626 MB | 103 ms | 180 ms |
+| 1 account × 9 sites, 3 PHP versions | 9 | 0.92 cores | 1175 MB | 132 ms | 428 ms |
+| 1 account × 9 sites, 1 PHP version | 9 | 1.04 cores | 1059 MB | **3819 ms** | 9801 ms |
+| The same with a 256 MB OPcache | 9 | 0.89 cores | 767 MB | 101 ms | 173 ms |
+
+An uncached WordPress page takes about **0.1 seconds of one core**. All requests in every row were answered with a 200.
+
+The slow row is one PHP container doing the work of 9 sites. PHP keeps compiled code in OPcache, 128 MB by default in 2.0.40, and each WordPress site needs about 24 MB. With 9 sites it was full, part of the code was compiled again on each request, and the container reached its limit of 1 core. With `opcache.memory_consumption=256` the 9 sites used 208 MB and the delay was gone. That is the default for new accounts from 2.0.41.
+
+## With Varnish
+
+The account with Nginx, MariaDB and 3 sites, first without and then with [Varnish](/docs/panel/caching/varnish/) on all three, with the default limits of its containers and the memory setting of 2.0.41. The same home pages were requested, so with Varnish they came from its cache.
+
+| Setup | Requested per second | Delivered per second | CPU of the account | CPU of Caddy | Median response |
+|---|---|---|---|---|---|
+| Without Varnish | 9 | 9 | 0.89 cores | 0.06 cores | 108 ms |
+| Without Varnish | 20 | **8** | 1.09 cores | 0.05 cores | 1828 ms |
+| With Varnish | 9 | 9 | 0.02 cores | 0.05 cores | 6 ms |
+| With Varnish | 100 | 100 | 0.15 cores | 0.38 cores | 4 ms |
+| With Varnish | 400 | 400 | 0.51 cores | 0.87 cores | 5 ms |
+| With Varnish | 1500 | **523** | 0.74 cores | 0.96 cores | 25 ms |
+
+- **CPU:** a cached page takes 0.0035-0.0053 seconds of one core together with Caddy, about 20 times less than one WordPress has to build.
+- **RAM:** Varnish added about 25 MB to the account when it started and about 60 MB with 540 different pages in the cache. A page takes about 16 KB. The cache can grow until the container's limit, 512 MB by default.
+- Only pages for visitors who aren't logged in come from the cache. Carts, checkout and the WordPress admin always go to PHP. The calculator counts 80% of the page views as cached, that share is an assumption.
+
+## Disk
+
+- **Server after the install:** 14.3 GB without the swap file. About 12 GB are images, because the installer downloads all service images on servers with more than 20 GB free.
+- **Account:** about 180 MB, most of it the initial MariaDB files.
+- **WordPress site:** about 145 MB, before uploads.
+
+### Shared images
+
+Downloaded once and used by all accounts.
 
 | Service | Image | Size |
 |---|---|---|
-| Database | `mariadb:10-focal` | 347 MB |
-| Database | `mysql` | 962 MB |
-| Web server | `nginx:stable-alpine` | 64 MB |
-| Web server | `httpd:alpine` (Apache) | 69 MB |
-| Web server | `openlitespeed` | 682 MB |
-| Web server | `openresty:alpine` | 158 MB |
-| Caching | `memcached:1.6.41-alpine` | 13 MB |
-| Caching | `valkey:9.0-alpine` | 44 MB |
-| Caching | `redis:8.6.2-alpine` | 98 MB |
-| PHP (each version) | `shinsenter/php:*-fpm` | ~250-360 MB per version |
-| Cron | `mcuadros/ofelia` | 25 MB |
+| Database | `mariadb:latest` | 382 MB |
+| Database | `mysql:latest` | 754 MB |
+| Web server | `nginx:stable-alpine` | 70 MB |
+| Web server | `httpd:alpine` (Apache) | 70 MB |
+| Web server | `openresty:alpine` | 163 MB |
+| Web server | `litespeedtech/openlitespeed` | 825 MB |
+| Caching | `memcached:1.6.46-alpine` | 14 MB |
+| Caching | `valkey:9.2-alpine` | 53 MB |
+| Caching | `redis:8.6.9-alpine` | 105 MB |
+| PHP (each version) | `openpanel/php-fpm` | 194-264 MB |
+| Cron | `mcuadros/ofelia` | 27 MB |
+| Varnish | `varnish:stable` | 355 MB |
 
-## System images (shared infrastructure, not chosen per user)
-
-These aren't services a user selects - they're the always-on containers every install runs to serve and administer all accounts.
+### System images
 
 | Service | Image | Size |
 |---|---|---|
-| OpenPanel UI | `openpanel/openpanel` | 278 MB (2.0.28, Go; the old `openpanel/openpanel-ui` image used in this benchmark was 2.41 GB with Playwright) |
+| OpenPanel UI | `openpanel/openpanel` | 290 MB |
 | phpMyAdmin | `phpmyadmin` | 589 MB |
-| Caddy | `openpanel/caddy-coraza` | 116 MB |
+| Database of the panel | `mariadb:11.4` | 333 MB |
+| Caddy | `openpanel/caddy-coraza` | 131 MB |
 | DNS | `ubuntu/bind9` | 99 MB |
 
-## Disk usage
+OpenAdmin (35 MB) and OpenCLI (15 MB) are binaries on the host.
 
-With 15 users running the 5 services above:
-
-- **User images (all versions/services combined):** 11.18 GB
-- **System images** (UI, mysql, redis, caddy, phpmyadmin): 4.60 GB - the UI image alone was 2.41GB of that, mostly Playwright. Since 2.0.28 the UI image is 278 MB, which brings this to ~2.47 GB. OpenAdmin (34.5 MB) and OpenCLI (11.4 MB) are binaries on the host, not images
-- **Actual container storage on disk:** `du -sh /var/lib/containers/` → **5.1 GB** - far below the naive 11.18 + 4.60 GB sum, because shared images are stored once and reused
-- **Per-additional-user disk delta observed:** ~100 MB/user (writable layer + account data, on top of the shared images)
-
-## RAM usage
-
-**The panel itself** (measured on 2.0.28): the `openpanel` process ~20 MB and `openadmin` ~33 MB of resident memory at idle, ~0% CPU. The whole OpenPanel container, with the tools it runs, uses ~119 MB.
-
-**Bare/idle account** (no services or domain yet): ~15MB RAM.
-
-**Real account, 5 services running, 1 hour idle** (from `opencli docker-collect_stats --all`, sampled across the test accounts):
-
-```text
-user: testhdcw6lom   memory used: 182.8M   cpu: 0.1 cores (pct: 5)
-user: test8z2c9li0    memory used: 96.2M    cpu: 0.1 cores (pct: 9)
-user: testyldvawbz   memory used: 176.6M   cpu: 0.0 cores (pct: 4)
-user: testm420v4mo   memory used: 189.6M   cpu: 0.0 cores (pct: 3)
-user: testdk4e6qcb   memory used: 180.8M   cpu: 0.1 cores (pct: 5)
-user: testns1hzu92   memory used: 114.2M   cpu: 0.0 cores (pct: 4)
-user: test16bl1nh3   memory used: 192.6M   cpu: 0.1 cores (pct: 5)
-user: testnpz6ktcj   memory used: 26.3M    cpu: 0.0 cores (pct: 0)
-user: testkm20itbn   memory used: 23.9M    cpu: 0.0 cores (pct: 0)
-user: test2yv96x7q   memory used: 23.7M    cpu: 0.0 cores (pct: 0)
-user: testkwzwlkok   memory used: 24.2M    cpu: 0.0 cores (pct: 0)
-user: testybg395dc   memory used: 24.1M    cpu: 0.0 cores (pct: 0)
-user: testy02m4ux5   memory used: 74.5M    cpu: 0.0 cores (pct: 4)
-user: testh7xjd0gv   memory used: 78.4M    cpu: 0.1 cores (pct: 5)
-user: test9xjhqukr   memory used: 89.4M    cpu: 0.1 cores (pct: 6)
-user: testrbgigc7e   memory used: 191.6M   cpu: 0.0 cores (pct: 4)
-user: testu0xdlajh   memory used: 193.3M   cpu: 0.1 cores (pct: 8)
-user: testajuhx8yf   memory used: 193.4M   cpu: 0.0 cores (pct: 4)
-```
-
-That's **18 accounts, ~2.03 GB RAM combined**, averaging **~115MB/account** - some fresh accounts (no site provisioned yet) sat as low as ~24MB, accounts with an actual site running closer to ~180-203MB.
-
-The `cpu` field in that same output is each container's own attributed usage, and only covers the container's own workload - it doesn't include the kernel/scheduling overhead of running 100+ containers on one host (network namespaces, rootless networking proxies, context switching). Real per-user CPU cost is measured system-wide instead, below.
-
-**System containers** (mysql, redis, caddy, UI, phpmyadmin combined): with `free -mh` showing 2.9GB used system-wide against ~2.03GB from the accounts above, that leaves roughly **~0.87GB RAM** for all 5 system containers together - well below the sum of their individually-assumed costs, which is why the calculator's system baseline is set low and treated as a floor, not a hard measured ceiling.
-
-## Real CPU usage (system-wide)
-
-`vmstat 1 5`, sampled ~6 hours after the last account was created, with all 20 accounts idle:
-
-```text
-procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
- r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
-27  1 1045664 489412 269500 5809848    1   33    85 50498 72510  132 39 42 17  2  0  0
-25  1 1045664 497804 269500 5809996    0    0     0 49276 76445 110036 42 43 13  2  0  0
-12  0 1045664 499536 269500 5814108    0    0     0 113760 78239 103005 37 41 15  6  0  0
-17  1 1045664 455716 269500 5814112    0    0     0 49224 75054 107971 40 45 14  2  0  0
-14  2 1045664 472212 269500 5814112    0    0     0 48312 75814 109682 41 43 14  2  0  0
-```
-
-`b` (processes blocked on I/O) sits at 0-2 - this isn't disk contention. `r` (processes runnable, waiting for a CPU) runs 12-27 on an 8-core box, `us`+`sy` average ~82.6% CPU busy, with `sy` (kernel time) nearly matching `us` (actual process time), and context switches running 72k-110k/sec.
-
-That combination - high `sy`, huge context-switch rate, near-zero `wa` - is kernel/scheduling overhead from running 105 containers. Rootless Podman gives each container its own network namespace plus a userspace networking proxy (slirp4netns/pasta), and that cost lands in kernel time and context switches, not in any individual container's own cgroup accounting.
-
-Backing out the real per-user CPU cost from system-wide utilization:
+## What the calculator does with this
 
 ```
-busy cores  = (us% + sy%) × 8 cores       = 0.826 × 8   ≈ 6.6 cores
-per user    = (busy cores − system baseline) ÷ 20 users
-            = (6.6 − 1.5) ÷ 20             ≈ 0.25 cores/user
+RAM  = 1.4 GB system + accounts × (220 MB + 180 MB with MySQL + sites × 15 MB + extra PHP versions × 45 MB)
+CPU  = system + accounts × 0.01 cores + page views in the busiest hour × 0.1 s ÷ 3600
+Disk = system + selected images + accounts × (180 MB + sites × 145 MB)
 ```
 
-**~0.25 cores/user** is what the calculator uses for its idle CPU estimate.
+With Varnish, each account gets 60 MB more, and 80% of the page views take 0.005 seconds instead of 0.1. The calculator offers it for accounts with more than 5 websites, from 100,000 page views a day.
 
-## Scale test
+These are the numbers for 2.0.41. The formula gives 2.47 GB for the server with 15 sites, which used 2.41 GB. On a server that still has transparent huge pages on `always`, count 405 MB per account and 25 MB more with MySQL. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
 
-- **15 users × 5 services:** ran with zero issues on the 8-core/9GB VPS.
-- **20 users × 5 services = 105 containers total** (100 rootless user containers + 5 rootful system containers: mysql, UI, redis, phpmyadmin, caddy).
-- Those 20 users were all on the **Standard plan (2 CPU / 2GB RAM cap each)** - meaning **40 cores / 40GB RAM worth of plan commitments** oversold on an 8-core/9GB box.
-- `uptime` load average stayed at **13.48-24.45 for hours**, including a re-check nearly 6 hours after account creation finished - consistent with the ~6.6 busy cores measured above on an 8-core box.
-- `free -mh` at 20 users: **2.9GiB used / 8.7GiB total**, 454MB free, 5.8GiB in buff/cache.
-- `df -h`: **22GB used / 99GB total** (24%).
+## What wasn't tested
 
-## For comparison: the old Docker-based 1.x release
+- OpenLiteSpeed, OpenResty, Redis, Memcached, email, FTP and malware scanning. Their RAM and CPU in the calculator are estimates.
+- Large databases, WooCommerce and heavy plugins. The sites here were new, with almost no content.
+- More than 3 accounts. Larger numbers in the calculator are calculated from these results.
 
-The same 40-user, 5-services-each scenario on the previous Docker-based OpenPanel 1.x needed **2 cores and 5GB RAM at idle**, with each user costing roughly **~250MB RAM, ~0.1% CPU, and ~1GB storage** at idle - versus the **~15MB RAM and ~100MB disk per user** measured here on Podman/2.0. That difference is the whole reason the [Resource Calculator](/calculator/) recommends dramatically smaller servers than the old 1.x sizing did.
+## Why the numbers changed
+
+Until December 2026 this page said an idle account needs ~15 MB of RAM and 0.25 cores. The 15 MB was an account without a website, whose containers hadn't started. The 0.25 cores came from an overloaded server with 20 accounts on 8 cores and didn't repeat on 2.0.40, where an idle account used less than 0.01 cores.

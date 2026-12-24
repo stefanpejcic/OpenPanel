@@ -1,12 +1,11 @@
 import React from "react";
+import { HOSTING_STATS } from "@site/src/new-site/solution-stats";
 import {
     SolutionAccent,
     SolutionBillingStrip,
     SolutionMarketplaceStrip,
     SolutionPage,
 } from "@site/src/new-site/solution-page";
-import { ContainerLimits } from "@site/src/new-site/container-shots";
-import { BackupDestination, CacheServices, HostUsers, ImportAccount, IpBlocker, Quarantine, Resellers, WafOverview } from "@site/src/new-site/solution-shots";
 
 export default function ForHostingProviders() {
     return (
@@ -32,160 +31,73 @@ export default function ForHostingProviders() {
                     add to the bill.
                 </>
             }
-            heroVisual={<HostUsers />}
-            heroVisualAlt="Illustration of the OpenAdmin user accounts list: a new account is created and memory, CPU and disk usage of every account update live"
-            heroBadges={["Isolated per account", "WAF on", "Scheduled backups"]}
-            stats={[
-                { value: "€14.95", label: "per server per month, flat" },
-                { value: "€0", label: "per-account or per-site fees" },
-                { value: "1", label: "licence instead of an add-on stack" },
-                { value: "30 days", label: "free trial, no credit card" },
-            ]}
-            groups={[
-                {
-                    title: "What's already included",
-                    subtitle:
-                        "The problems that cause the most support tickets on a shared server, and what OpenPanel does about each one.",
-                    items: [
-                        {
-                            title: "One noisy account slows the whole server",
-                            problem:
-                                "A traffic spike or a runaway script on one site eats CPU and RAM, and every other customer on the node opens a ticket.",
-                            solvedBy: ["User contexts", "Service containers", "Hosting plans"],
-                            product: "Isolated users, containerised services",
-                            description:
-                                "Every account runs in its own isolated context, so users can't see or reach each other. Inside it, each service (web server, PHP, database, Redis) runs in its own container on segmented internal networks. CPU, memory, disk and inode limits are set per hosting plan, so one account can never take the server down for the rest.",
-                            instead: "kernel-level account isolation",
-                            outcome:
-                                "Bad neighbours stay contained, other customers never notice",
-                            link: "/docs/articles/containers/how-does-openpanel-isolate-users/",
-                            visual: <ContainerLimits />,
-                            visualAlt: "Illustration of the hosting plan editor: the CPU limit is changed for every account on the plan and one busy account stops at its limit",
-                        },
-                        {
-                            title: "Sites get hacked through vulnerable plugins",
-                            problem:
-                                "SQL injection and XSS attempts hit every WordPress and Joomla site daily, and each successful one becomes a cleanup ticket.",
-                            solvedBy: ["Coraza WAF", "OWASP CRS"],
-                            product: "Web application firewall",
-                            description:
-                                "CorazaWAF with the OWASP Core Rule Set inspects every request before it reaches a site. Protect or monitor-only mode per domain, app profiles for popular CMSs to avoid false blocks, and per-domain logs of what was stopped.",
-                            instead: "a WAF or security suite",
-                            outcome:
-                                "Attacks are blocked at the edge, rules update automatically",
-                            link: "/docs/admin/security/waf/",
-                            visual: <WafOverview />,
-                            visualAlt: "Illustration of the Coraza web firewall overview: stopped requests and the most hit domains",
-                        },
-                        {
-                            title: "Malware spreads before anyone notices",
-                            problem:
-                                "Infected files sit on the server for weeks, then the IP gets blacklisted and the abuse reports start.",
-                            solvedBy: ["ClamAV", "ImunifyAV"],
-                            product: "Malware scanning and quarantine",
-                            description:
-                                "Scheduled ClamAV scans move infected files to quarantine automatically, users can run their own scans, and ImunifyAV is included and pre-wired into OpenAdmin.",
-                            instead: "a malware scanner",
-                            outcome:
-                                "Infections are found and isolated without manual digging",
-                            link: "/docs/panel/security/malware-scanner/",
-                            visual: <Quarantine />,
-                            visualAlt: "Illustration of the malware quarantine: infected files are listed and one of them is deleted",
-                        },
-                        {
-                            title: "Backups are a separate product to buy and babysit",
-                            problem:
-                                "Customers expect restores, but the backup tool is another licence, another dashboard and another thing to keep running.",
-                            solvedBy: ["Account backups", "System backups"],
-                            product: "Built-in account and server backups",
-                            description:
-                                "Back up every account centrally on your schedule, or let customers manage their own backups and restores. Send them to S3-compatible storage, SFTP and other remote destinations, and back up the panel configuration itself for disaster recovery.",
-                            instead: "a backup add-on",
-                            outcome:
-                                "Restores are self-service, fewer \"please restore my site\" tickets",
-                            link: "/docs/admin/backups/user/",
-                            visual: <BackupDestination />,
-                            visualAlt: "Illustration of backup destinations: S3-compatible storage is selected, a backup runs and the customer restores the site",
-                        },
-                    ],
-                },
-                {
-                    title: "For running a hosting business",
-                    subtitle:
-                        "Server security, plus what you need to sell hosting, set up resellers and move customers in.",
-                    items: [
-                        {
-                            title: "Brute force and port scans hit the server around the clock",
-                            problem:
-                                "Without a properly configured firewall, every server is a target for SSH, mail and panel login attacks.",
-                            solvedBy: ["Sentinel Firewall", "IP blocker"],
-                            product: "Server firewall",
-                            description:
-                                "Sentinel Firewall, a maintained fork of CSF, is installed and managed from OpenAdmin. Admins and users can block IPs, and logins support 2FA and passkeys.",
-                            instead: "a firewall add-on",
-                            outcome: "Hardened from the first boot",
-                            link: "/docs/admin/security/firewall/",
-                            visual: <IpBlocker />,
-                            visualAlt: "Illustration of the IP blocker: a range is added and its visits are stopped, while the firewall blocks SSH brute force and 2FA stops a stolen password",
-                        },
-                        {
-                            title: "Slow sites mean unhappy customers",
-                            problem:
-                                "Page speed is what customers compare, and a slow shared server is the first thing they blame.",
-                            solvedBy: ["Varnish", "Redis", "Memcached"],
-                            product: "Per-user web stack and caching",
-                            description:
-                                "Each user picks Nginx, Apache or OpenLiteSpeed, puts Varnish in front, and adds Redis, Valkey or Memcached for object caching. Multiple PHP versions per domain, plus Node.js, Python and more.",
-                            instead: "a caching or acceleration add-on",
-                            outcome: "Fast sites without a premium tier to sell",
-                            link: "/features/cache/",
-                            visual: <CacheServices />,
-                            visualAlt: "Illustration of Redis and Varnish being turned on for an account and the website responding faster",
-                        },
-                        {
-                            title: "Resellers need their own panel and your brand",
-                            problem:
-                                "Reseller hosting usually means a higher licence tier, and white-labelling costs extra on top.",
-                            solvedBy: ["Resellers", "Branding"],
-                            product: "Resellers and white-label",
-                            description:
-                                "Create resellers with their own accounts, packages and disk limits. Set your own brand name, logo and logout URL so customers only ever see your company.",
-                            instead: "a reseller or white-label tier",
-                            outcome: "A new product line from the same servers",
-                            link: "/docs/admin/accounts/resellers/",
-                            visual: <Resellers />,
-                            visualAlt: "Illustration of the resellers list with accounts and storage, and a reseller creating a new account",
-                        },
-                        {
-                            title: "Moving customers in is slow and risky",
-                            problem:
-                                "Migrating from another panel, or between your own servers, is where weekends disappear.",
-                            solvedBy: ["cPanel import", "Account transfer", "Multi-server"],
-                            product: "Migrations and multi-server",
-                            description:
-                                "Import accounts straight from cPanel backups, transfer accounts between OpenPanel servers, and manage several servers as a cluster with DNS clustering.",
-                            instead: "a migration tool",
-                            outcome: "Switch panels without losing a customer",
-                            link: "/docs/admin/backups/cpanel/",
-                            visual: <ImportAccount />,
-                            visualAlt: "Illustration of importing an account from a cPanel backup: files, databases, email and domains",
-                        },
-                    ],
-                },
-            ]}
+            stats={HOSTING_STATS}
+            wrong={{
+                title: "You're probably doing hosting wrong",
+                text: "It's not your fault, it's how the industry sells it: a panel billed by account, then a separate licence for each thing the panel is missing. The bill grows with every customer, and one hacked site can still become everyone's problem.",
+                accounts: 500,
+                licenseText: "cPanel, CloudLinux, Imunify360 and Softaculous, before you pay for the server itself. Most of it is the panel's fee for each account, so every new customer adds to it.",
+                risk: "breach",
+                riskText: "Yours would likely cost far less, but you'd pay it in cleanups, refunds and customers who leave. No panel can promise you won't be hacked. What you can choose is how far it spreads.",
+            }}
+            steps={{
+                story: "hosting",
+                title: "What's already included",
+                text: "One shift at a hosting company, and what OpenPanel takes care of before it becomes a ticket.",
+                items: [
+                    {
+                        title: "A traffic spike stays in one account",
+                        text: "Every account runs in its own containers, with the CPU, memory and disk limits of its plan. A busy website stops at its own limit and the rest of the server stays fast.",
+                        link: "/docs/articles/containers/how-does-openpanel-isolate-users/",
+                        alt: "Illustration of resource usage per account: shop is at its limit, the other accounts and the server are fine",
+                    },
+                    {
+                        title: "Attacks stop before they reach a website",
+                        text: "Sentinel Firewall blocks brute force and port scans. CorazaWAF with the OWASP Core Rule Set checks every request for SQL injection, XSS and other common attacks.",
+                        link: "/docs/admin/security/waf/",
+                        alt: "Illustration of blocked attacks: a port scan and SSH brute force by the firewall, SQL injection and XSS by the web application firewall",
+                    },
+                    {
+                        title: "Infected files go to quarantine",
+                        text: "New and changed files are scanned within seconds, and scheduled scans check the rest. What they find is moved to quarantine, so malware doesn't sit on the server for weeks.",
+                        link: "/docs/panel/security/malware-scanner/",
+                        alt: "Illustration of the malware scanner: an uploaded file is infected and moved to quarantine, the website stays online",
+                    },
+                    {
+                        title: "Customers restore their own websites",
+                        text: "Back up every account on your schedule, or let customers run their own backups, to S3, SFTP and other remote storage. Restoring is a click in their panel, not a ticket in your queue.",
+                        link: "/docs/admin/backups/user/",
+                        alt: "Illustration of the backups list in the customer's panel: yesterday's backup is selected and restored",
+                    },
+                    {
+                        title: "New customers move in from cPanel",
+                        text: "Import accounts from cPanel backups with their files, databases, email and domains. When one server isn't enough, add another and move accounts between them.",
+                        link: "/docs/admin/backups/import/",
+                        alt: "Illustration of an account being imported from a cPanel backup: files, databases, email accounts and domains",
+                    },
+                ],
+                also: [
+                    ["caching", "/features/cache/"],
+                    ["resellers", "/docs/admin/accounts/resellers/"],
+                    ["white-label", "/docs/articles/hosting-business/white-label-openpanel/"],
+                ],
+            }}
             columnsTitle="Why the numbers work"
             columns={[
                 {
                     title: "Flat price, no account tiers",
-                    text: "€14.95 per server whether it hosts 10 accounts or 1,000. There's no higher tier to move to when you grow.",
+                    text: "€14.95 per server whether it hosts 10 accounts or 500. There's no higher tier to move to when you grow.\nOwn an IP range? One NOC partner package covers every IP in it, for €10 per usable IP a month.",
+                    link: { label: "See NOC pricing", to: "/licenses-for-partners/" },
                 },
                 {
                     title: "One vendor, one update cycle",
-                    text: "Isolation, WAF, backups and the panel are released and tested together, so updates don't break each other and support isn't bounced between vendors.",
+                    text: "The panel, isolation, WAF, backups and PHP 5.6 to 8.6 all come from us and are tested together, so updates don't break each other and support isn't bounced between vendors.",
+                    link: { label: "See how it's built", to: "/transparency/" },
                 },
                 {
-                    title: "Runs on cheaper hardware",
-                    text: "The panel itself needs only ~53 MB of RAM at idle and ~324 MB of disk (OpenPanel, OpenAdmin and OpenCLI together), and with native ARM (AArch64) support you can use cost-efficient servers and leave the resources to your customers.",
+                    title: "All your servers in one OpenAdmin",
+                    text: "Connect your servers into a cluster and manage their users, settings and services with one login. Change a setting once for all of them, and move accounts between servers while they keep running. Clustering is part of the licence, with no extra fee.",
+                    link: { label: "See multi-server clustering", to: "/features/clustering/" },
                 },
             ]}
             compareTitle="What's in the box"
@@ -194,6 +106,7 @@ export default function ForHostingProviders() {
                 { feature: "Per-account isolation", typical: "Separate licence" },
                 { feature: "Web application firewall", typical: "Separate licence" },
                 { feature: "Malware scanning", typical: "Separate licence" },
+                { feature: "Security patches for old PHP (5.6 to 8.1)", typical: "Separate licence" },
                 { feature: "Account backups", typical: "Separate licence" },
                 { feature: "WordPress manager", typical: "Paid add-on" },
                 { feature: "App auto-installer", typical: "Paid add-on" },

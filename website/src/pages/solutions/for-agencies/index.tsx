@@ -1,7 +1,6 @@
 import React from "react";
 import { SolutionAccent, SolutionPage } from "@site/src/new-site/solution-page";
-import { AccountBackups, AgencySites, Branding, MalwareScan, PhpVersions, ResourceUsage, WafProfiles } from "@site/src/new-site/solution-shots";
-import { WpClone, WpUpdates } from "@site/src/new-site/wp-shots";
+import { AGENCY_STATS } from "@site/src/new-site/solution-stats";
 
 export default function ForAgencies() {
     return (
@@ -13,170 +12,94 @@ export default function ForAgencies() {
             eyebrow="OpenPanel for agencies"
             heroTitle={
                 <>
-                    Host every client.{" "}
+                    Do the work you love.{" "}
                     <br />
-                    <SolutionAccent>Fix fewer sites.</SolutionAccent>
+                    <SolutionAccent>Automate the rest.</SolutionAccent>
                 </>
             }
             heroText={
                 <>
-                    Hacked plugins, one client's traffic spike taking down
-                    the rest, restores at midnight. With OpenPanel every
-                    client gets their own isolated account, and the firewall,
-                    backups and WordPress manager come with one licence.
+                    You didn't start an agency to update plugins and clean up
+                    hacked sites. Let the panel run the backups, updates,
+                    malware scans and deploys from Git, on your own server,
+                    with every client in their own isolated account.
                 </>
             }
-            heroVisual={<AgencySites />}
-            heroVisualAlt="Illustration of the OpenPanel Site manager: WordPress sites of several clients are selected and updated at once, next to Node.js and Python apps"
-            heroBadges={["Isolated per client", "Malware scan clean", "Staging ready"]}
-            stats={[
-                { value: "€14.95", label: "per server per month, any number of clients" },
-                { value: "1", label: "isolated environment per client" },
-                { value: "0", label: "extra licences for security or backups" },
-                { value: "1 panel", label: "for every WordPress site you manage" },
-            ]}
-            groups={[
-                {
-                    title: "Built for the way agencies work",
-                    subtitle:
-                        "Agencies don't want to be sysadmins. These are the server problems that eat your week, handled inside the panel.",
-                    items: [
-                        {
-                            title: "One client's traffic spike takes everyone down",
-                            problem:
-                                "A campaign launch or a bad plugin on one site maxes out the server, and suddenly every client is calling.",
-                            solvedBy: ["User contexts", "Service containers", "Resource limits"],
-                            product: "An isolated environment per client",
-                            description:
-                                "Give each client their own account in its own isolated context, with every service (web server, PHP, database) in a separate container and its own CPU, memory and disk limits. Their sites, databases and files are separated from every other client.",
-                            instead: "account isolation",
-                            outcome:
-                                "One client's problem stays one client's problem",
-                            link: "/docs/articles/containers/how-does-openpanel-isolate-users/",
-                            visual: <ResourceUsage />,
-                            visualAlt: "Illustration of three client accounts: one has a traffic spike and is held at its own CPU limit, the others are not affected",
-                        },
-                        {
-                            title: "Updating dozens of WordPress sites by hand",
-                            problem:
-                                "Logging in to every wp-admin to update plugins, check versions and toggle debug mode is hours of unbillable work every month.",
-                            solvedBy: ["WordPress Manager"],
-                            product: "WordPress manager",
-                            description:
-                                "Install, update and manage WordPress sites without opening wp-admin. Update plugins and themes, toggle debugging, define plugin and theme sets for new sites, and import existing installs.",
-                            instead: "a WordPress toolkit",
-                            outcome: "Maintenance rounds in minutes, not afternoons",
-                            link: "/docs/panel/applications/wordpress/",
-                            visual: <WpUpdates />,
-                            visualAlt: "Illustration of the WordPress updates tab: core, plugins and themes are selected and updated, then automatic updates are turned on",
-                        },
-                        {
-                            title: "Changes break production",
-                            problem:
-                                "A plugin update or a redesign goes straight to the live site, and you find out from the client.",
-                            solvedBy: ["Clone", "Backups"],
-                            product: "Staging copies and one-click restore",
-                            description:
-                                "Clone a WordPress site to a staging location, test there, and keep scheduled backups of files and databases you can restore from the panel when something goes wrong.",
-                            instead: "a staging or backup plugin",
-                            outcome: "Ship changes without holding your breath",
-                            link: "/docs/articles/websites/wordpress-staging-site/",
-                            visual: <WpClone />,
-                            visualAlt: "Illustration of cloning a WordPress site to a staging subdomain",
-                        },
-                        {
-                            title: "Old client sites you can't safely touch",
-                            problem:
-                                "Legacy sites need an old PHP version while new builds need the latest, and one server has to run both.",
-                            solvedBy: ["PHP per domain", "Node.js", "Python"],
-                            product: "The right stack for every site",
-                            description:
-                                "Pick the PHP version per domain, edit php.ini and extensions, and run Node.js, Python or Ruby apps next to classic PHP sites, with Git deployments for your own builds.",
-                            instead: "a separate dev server",
-                            outcome: "Legacy and modern sites, side by side",
-                            link: "/docs/panel/php/domains/",
-                            visual: <PhpVersions />,
-                            visualAlt: "Illustration of the PHP version per domain page: one old site is changed to PHP 7.4 and the others stay as they are",
-                        },
-                    ],
-                },
-                {
-                    title: "Security is included",
-                    subtitle:
-                        "Every hacked client site costs you a day of cleanup and a little bit of trust. OpenPanel blocks, scans and recovers without extra tools.",
-                    items: [
-                        {
-                            title: "Hacked sites and the cleanup that follows",
-                            problem:
-                                "Vulnerable plugins are the number one way client sites get compromised, and cleanup is never billable.",
-                            solvedBy: ["Coraza WAF", "OWASP CRS"],
-                            product: "Web application firewall",
-                            description:
-                                "CorazaWAF with the OWASP Core Rule Set blocks SQL injection, XSS and other common attacks before they reach WordPress. The WordPress app profile prevents false blocks while editing.",
-                            instead: "a WAF or security plugin",
-                            outcome: "Most attacks never reach the site",
-                            link: "/docs/panel/security/waf/",
-                            visual: <WafProfiles />,
-                            visualAlt: "Illustration of web firewall app profiles: WordPress is turned on, attacks are blocked and saving a post is allowed",
-                        },
-                        {
-                            title: "Malware hiding in uploads and themes",
-                            problem:
-                                "A backdoor in a nulled theme or an upload folder can sit unnoticed until Google flags the site.",
-                            solvedBy: ["ClamAV", "ImunifyAV"],
-                            product: "Malware scanning with quarantine",
-                            description:
-                                "Scheduled scans find infected files and move them to quarantine automatically, and you can scan any folder on demand from the panel.",
-                            instead: "a malware scanner",
-                            outcome: "Infections caught before clients see them",
-                            link: "/docs/panel/security/malware-scanner/",
-                            visual: <MalwareScan />,
-                            visualAlt: "Illustration of malware scan logs: a scheduled scan finds an infected file and moves it to quarantine",
-                        },
-                        {
-                            title: "Clients need access, but not to everything",
-                            problem:
-                                "Sharing one login across clients and freelancers is a security incident waiting to happen.",
-                            solvedBy: ["2FA", "Passkeys", "Branding"],
-                            product: "Separate, secure logins under your brand",
-                            description:
-                                "Every client gets their own login, protected with 2FA or passkeys, with an activity log and active sessions you can review. The panel shows your agency's name and logo.",
-                            instead: "white-label branding",
-                            outcome: "Clients self-serve, you stay in control",
-                            link: "/docs/admin/settings/openpanel/",
-                            visual: <Branding />,
-                            visualAlt: "Illustration of the branding settings: a brand name and logo are set and show on the login page of the panel",
-                        },
-                        {
-                            title: "A full server outage or a bad deploy",
-                            problem:
-                                "When something big goes wrong, you need every client back online, not a restore ticket per site.",
-                            solvedBy: ["Account backups", "Remote storage"],
-                            product: "Automatic off-server backups",
-                            description:
-                                "Back up all client accounts on one schedule to S3-compatible storage, SFTP or another remote destination, and restore whole accounts when you need to.",
-                            instead: "a backup service",
-                            outcome: "A recovery plan that doesn't depend on luck",
-                            link: "/docs/admin/backups/user/",
-                            visual: <AccountBackups />,
-                            visualAlt: "Illustration of daily backups of every client account to S3 storage, and one account being restored",
-                        },
-                    ],
-                },
-            ]}
+            stats={AGENCY_STATS}
+            wrong={{
+                title: "You're probably hosting your clients wrong",
+                text: "Many agencies put every client in one hosting account, or pay for a panel and then for each thing it's missing. The first is cheap until one site gets hacked, the second is never cheap.",
+                accounts: 30,
+                licenseText: "cPanel, CloudLinux, Imunify360 and Softaculous, before you pay for the server itself. Client number 31 moves you to a more expensive cPanel licence.",
+                risk: "updates",
+                riskText: "Keeping plugins and themes updated is the security challenge agencies name most, ahead of cleaning up malware. And the most attacked new WordPress vulnerabilities are exploited within about 5 hours. In OpenPanel you turn on automatic updates once, for every new client site, and the WAF blocks common attacks in the meantime.",
+            }}
+            steps={{
+                story: "agency",
+                title: "Built for the way agencies work",
+                text: "One day at an agency, from the first alert to a new theme on a client's site.",
+                items: [
+                    {
+                        title: "The server tells you first",
+                        text: "Alerts go to Slack, Discord or any webhook, so you hear about a problem from the server and not from the client. This one is a hacked site that tried to send spam, and was stopped.",
+                        link: "/docs/admin/settings/notifications/",
+                        alt: "Illustration of a Slack channel: OpenPanel reports that outgoing spam from the account shop was blocked, and the developer answers that they are on it",
+                    },
+                    {
+                        title: "Restored before the client calls",
+                        text: "Pick a backup from before the problem and restore the files, the database or everything. Every client is isolated in their own account, so the others don't notice.",
+                        link: "/docs/panel/backups/#restore--download",
+                        alt: "Illustration of the backups list: yesterday's clean backup is selected and the website is restored",
+                    },
+                    {
+                        title: "WordPress updates in one go",
+                        text: "Select the sites in WP Manager and update them together. Or turn on automatic updates once in the admin panel, for every new client site.",
+                        link: "/docs/panel/applications/wordpress/",
+                        alt: "Illustration of WP Manager: four websites are selected and updated from WordPress 7.1.3 to 7.1.4",
+                    },
+                    {
+                        title: "A staging copy in one click",
+                        text: "Clone the client's site to a staging address, with its files and database. The live site stays as it is while you work on the copy.",
+                        link: "/docs/articles/websites/wordpress-staging-site/",
+                        alt: "Illustration of cloning shop.com to staging.shop.com",
+                    },
+                    {
+                        title: "Pull the new theme, test it on the copy",
+                        text: "Connect GitHub, GitLab or Bitbucket and deploy your themes and plugins from the branch you choose. If something breaks, it breaks on staging.",
+                        link: "/docs/panel/applications/git/",
+                        alt: "Illustration of the staging branch of a theme being pulled, and the home page, cart and checkout of the staging website being tested",
+                    },
+                    {
+                        title: "Merge to main, and it's live",
+                        text: "The live site follows the main branch. Merge, push, and OpenPanel deploys the theme on its own. Time for coffee.",
+                        link: "/docs/panel/applications/git/#deployment-modes",
+                        alt: "Illustration of a terminal: staging is merged to main and pushed, and OpenPanel deploys the theme to shop.com",
+                    },
+                ],
+                also: [
+                    ["limits per client", "/docs/articles/containers/how-does-openpanel-isolate-users/"],
+                    ["web firewall", "/docs/panel/security/waf/"],
+                    ["malware scanner", "/docs/panel/security/malware-scanner/"],
+                    ["PHP version per domain", "/docs/panel/php/domains/"],
+                    ["your branding", "/docs/admin/settings/openpanel/"],
+                ],
+            }}
             columnsTitle="Spend less time on servers"
             columns={[
                 {
                     title: "Fewer emergencies",
                     text: "Isolation, the WAF and malware scans run in the background, so your developers get pulled off client work less often.",
+                    link: { label: "See the security features", to: "/security/" },
                 },
                 {
                     title: "One bad plugin stays on one site",
                     text: "Clients notice when their site is slow or down. With each client isolated, a hacked plugin on one site doesn't affect the others.",
+                    link: { label: "See known vulnerabilities", to: "/security/vulnerabilities/" },
                 },
                 {
-                    title: "Many clients on one server",
-                    text: "Host as many client accounts as the hardware allows for one flat price, which lets you charge for hosting instead of paying for it. The panel itself needs only ~53 MB of RAM at idle and ~324 MB of disk, so almost the whole server goes to your clients' sites.",
+                    title: "One login for all your servers",
+                    text: "When one server isn't enough, connect another and manage both from the same OpenAdmin. Move a client to the new server while their site keeps running. Clustering is part of the licence, with no extra fee.",
+                    link: { label: "See multi-server clustering", to: "/features/clustering/" },
                 },
             ]}
             compareTitle="Everything an agency server needs"
@@ -185,6 +108,7 @@ export default function ForAgencies() {
                 { feature: "Per-client isolation", typical: "Separate licence" },
                 { feature: "Web application firewall", typical: "Plugin or licence" },
                 { feature: "Malware scanning", typical: "Plugin or licence" },
+                { feature: "Security patches for old PHP (5.6 to 8.1)", typical: "Separate licence" },
                 { feature: "Off-server backups", typical: "Separate service" },
                 { feature: "WordPress manager", typical: "Paid add-on" },
                 { feature: "Staging and cloning", typical: "Paid add-on" },
@@ -206,7 +130,7 @@ export default function ForAgencies() {
                 },
                 {
                     question: "Can I host legacy sites on old PHP versions?",
-                    answer: "Yes. The PHP version is set per domain, so an old client site and a brand new build can run side by side on the same server.",
+                    answer: "Yes. The PHP version is set per domain, so an old client site and a brand new build can run side by side on the same server. We also backport security fixes into PHP 5.6 to 8.1, which php.net no longer patches.",
                 },
                 {
                     question: "How many client sites can I host on one licence?",

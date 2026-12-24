@@ -183,7 +183,8 @@ check_requirements() {
     local ram_mb
     ram_mb=$(( $(grep MemTotal /proc/meminfo | awk '{print $2}') / 1024 ))
     disk_mb=$(( $(df / --output=avail | tail -1) / 1024 ))
-    (( ram_mb  >= 1024 )) || die 1 "At least 1 GB RAM required (detected: ${ram_mb} MB)."
+    # a 2 GB server shows 1.8-1.95 GB here, the kernel and the hypervisor keep the rest
+    (( ram_mb  >= 1700 )) || die 1 "At least 2 GB RAM required (detected: ${ram_mb} MB)."
     (( disk_mb >= 5120 )) || die 1 "At least 5 GB free disk space required (detected: ${disk_mb} MB)."
 }
 
@@ -1296,11 +1297,21 @@ setup_sysctl() {
     sysctl --system >/dev/null 2>&1 && ok "Kernel settings applied from /etc/sysctl.d/9*-openpanel*.conf." || warn "Could not apply the kernel settings, run: sysctl --system"
 }
 
+# before the first account, a database only gives the memory back when it restarts; never and madvise stay as they are
+setup_thp() {
+    local thp=/sys/kernel/mm/transparent_hugepage/enabled conf=/etc/tmpfiles.d/openpanel-thp.conf
+    [[ -w "$thp" && ! -e "$conf" ]] && grep -qF '[always]' "$thp" || return 0
+    install -m 644 "${ETC_DIR}systemd/openpanel-thp.tmpfiles" "$conf"
+    systemd-tmpfiles --create "$conf"
+    grep -qF '[madvise]' "$thp" && ok "Transparent huge pages set to madvise, databases use less RAM." || warn "Could not set transparent huge pages to madvise, run: systemd-tmpfiles --create $conf"
+}
+
 # zswap needs the swap file and the swappiness line needs zswap, so these run in order
 setup_memory() {
     setup_swap
     setup_zswap
     setup_sysctl
+    setup_thp
 }
 
 hetzner_fix() {

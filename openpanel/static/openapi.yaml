@@ -74,10 +74,10 @@ tags:
   description: Requires the `email_deliverability` feature to be enabled on the account's plan.
 - name: Email Filters
   description: Requires the `email_filters` feature to be enabled on the account's plan.
-- name: Email Export
-  description: Requires the `email_export` feature to be enabled on the account's plan.
 - name: Email Track Delivery
   description: Requires the `email_track` feature to be enabled on the account's plan.
+- name: Email Export
+  description: Requires the `email_export` feature to be enabled on the account's plan.
 - name: Email Import
   description: Requires the `email_import` feature to be enabled on the account's plan.
 - name: Email Migration
@@ -118,6 +118,8 @@ tags:
   description: Requires the `php_options` feature to be enabled on the account's plan.
 - name: PHP Extensions
   description: Requires the `php_extensions` feature to be enabled on the account's plan.
+- name: PHP Snuffleupagus
+  description: Requires the `php_snuffleupagus` feature to be enabled on the account's plan.
 - name: PHP App Manager
   description: Requires the `php` feature to be enabled on the account's plan.
 - name: Account
@@ -2763,7 +2765,7 @@ paths:
       - bearerAuth: []
   /api/domains/{domain}/status:
     get:
-      summary: Get SSL/suspend/redirect status for a domain.
+      summary: Get SSL/suspend/redirect/HSTS status for a domain.
       operationId: domains_domain_status
       tags:
       - Domains
@@ -3185,6 +3187,46 @@ paths:
                 private_key: |-
                   -----BEGIN PRIVATE KEY-----
                   ...
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/domains/{domain}/hsts:
+    post:
+      summary: Send the Strict-Transport-Security header for the domain (enabled true), or stop sending
+        it (enabled false). Enabling needs a valid SSL certificate on the domain, otherwise it returns
+        409 with the reason.
+      operationId: domains_domain_hsts
+      tags:
+      - SSL
+      parameters:
+      - name: domain
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  description: true turns HSTS on, false turns it off.
+              required:
+              - enabled
+              example:
+                enabled: true
       responses:
         '200':
           description: Success.
@@ -3969,38 +4011,52 @@ paths:
       parameters:
       - name: search
         in: query
+        required: false
         description: Text in an address, message ID or server answer.
         schema:
           type: string
       - name: direction
         in: query
+        required: false
         description: Only received or only sent emails.
         schema:
           type: string
-          enum: [in, out]
+          enum:
+          - in
+          - out
       - name: status
         in: query
+        required: false
         description: Only emails with this status.
         schema:
           type: string
-          enum: [delivered, queued, failed, rejected, blocked]
+          enum:
+          - delivered
+          - queued
+          - failed
+          - rejected
+          - blocked
       - name: from
         in: query
+        required: false
         description: Only emails since this unix time.
         schema:
           type: integer
       - name: to
         in: query
+        required: false
         description: Only emails until this unix time.
         schema:
           type: integer
       - name: page
         in: query
+        required: false
         description: Page number, 1 by default.
         schema:
           type: integer
       - name: per_page
         in: query
+        required: false
         description: Emails per page, 50 by default and 500 at most.
         schema:
           type: integer
@@ -6599,6 +6655,92 @@ paths:
         required: false
         schema:
           type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/php/snuffleupagus:
+    get:
+      summary: Snuffleupagus state for every PHP version (on/off, mode) and what it caught in the last
+        7 days.
+      operationId: php_snuffleupagus
+      tags:
+      - PHP Snuffleupagus
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/php/{version}/snuffleupagus:
+    get:
+      summary: State of one PHP version, checked in the running container, the OpenPanel rules, your own
+        rules and the calls caught in the last 7 days.
+      operationId: get_php_version_snuffleupagus
+      tags:
+      - PHP Snuffleupagus
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+    post:
+      summary: 'Change Snuffleupagus for one PHP version. action: mode (with mode simulation = Log only
+        or enforce = Block, turns it on and restarts PHP), disable (restarts PHP), rules (checks and saves
+        your own rules, reloads PHP), allow (adds an exception for one file and function from a caught
+        call).'
+      operationId: post_php_version_snuffleupagus
+      tags:
+      - PHP Snuffleupagus
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  example: mode
+                mode:
+                  type: string
+                  example: simulation
+              example:
+                action: mode
+                mode: simulation
       responses:
         '200':
           description: Success.

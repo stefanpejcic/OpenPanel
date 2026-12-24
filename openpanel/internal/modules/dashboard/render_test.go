@@ -47,7 +47,7 @@ func TestRenderDashboardPage(t *testing.T) {
 		TwofaStatusMessage: twofaStatusMessage(mgr.Translator("en"), false),
 		IPAddress:          "1.2.3.4",
 		LastIP:             "5.6.7.8",
-		IPCountyFlag:       "yes",
+		LastCountry:        "rs",
 		UserWebsitesCount:  3,
 		MainDomainsCount:   2,
 		DBUsage:            1,
@@ -74,6 +74,7 @@ func TestRenderDashboardPage(t *testing.T) {
 		`id="dashboard-sortable-area"`,
 		`x-data="usageDashboard()"`,
 		`id="dashboard_info"`,
+		`/static/flags/rs.png`,
 		`id="dashboard_twofa"`,
 		"websites-menu",
 		"mysql-menu",
@@ -143,7 +144,7 @@ func TestRenderDashboardPageUpsellEligible(t *testing.T) {
 	}
 	body = w.Body.String()
 	i := strings.Index(body, upgradeSection)
-	if i < 0 || !strings.Contains(body[i:], `href="/dashboard/upgrade"`) || !strings.Contains(body[i:], "Business</a>") {
+	if i < 0 || !strings.Contains(body[i:], `href="/dashboard/upgrade"`) || !strings.Contains(body[i:], "Business</span></a>") {
 		t.Error("expected the sidebar Upgrade link to Business pointing at /dashboard/upgrade on Enterprise")
 	}
 }

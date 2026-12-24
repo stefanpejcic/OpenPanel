@@ -94,8 +94,13 @@ func socketPathFor(userContext string) string {
 }
 
 func init() {
-	mysql.RegisterDialContext("opuser", func(ctx context.Context, userContext string) (net.Conn, error) {
-		return usersocket.Dial(ctx, userContext, socketRel)
+	// it has to be called unix: only then the driver sends the password as is when MySQL asks for it, for any other name it asks for
+	// an RSA key, which MySQL 26.10 doesn't have anymore
+	mysql.RegisterDialContext("unix", func(ctx context.Context, addr string) (net.Conn, error) {
+		if strings.HasPrefix(addr, "/") {
+			return (&net.Dialer{}).DialContext(ctx, "unix", addr)
+		}
+		return usersocket.Dial(ctx, addr, socketRel)
 	})
 }
 
@@ -113,6 +118,10 @@ func waitForSocket(userContext string) error {
 	}
 }
 
+func dsnFor(user, password, userContext string) string {
+	return fmt.Sprintf("%s:%s@unix(%s)/?parseTime=true&timeout=10s", user, password, userContext)
+}
+
 func openPool(userContext string) (*sql.DB, error) {
 	user, password, err := mycnfCredentials(userContext)
 	if err != nil {
@@ -123,9 +132,7 @@ func openPool(userContext string) (*sql.DB, error) {
 		return nil, err
 	}
 
-	dsn := fmt.Sprintf("%s:%s@opuser(%s)/?parseTime=true&timeout=10s",
-		user, password, userContext)
-	db, err := sql.Open("mysql", dsn)
+	db, err := sql.Open("mysql", dsnFor(user, password, userContext))
 	if err != nil {
 		return nil, err
 	}

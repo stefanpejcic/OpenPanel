@@ -2382,7 +2382,43 @@
       {
         "method": "GET",
         "path": "/api/emails/track",
-        "description": "List sent and received emails with their delivery status, newest first. Optional query parameters: search (text in an address, message ID or server answer), direction (in or out), status (delivered, queued, failed, rejected or blocked), from and to (unix time), page and per_page (50 by default, 500 at most).",
+        "description": "List sent and received emails with their delivery status, newest first.",
+        "query_schema": {
+          "type": "object",
+          "properties": {
+            "search": {
+              "type": "string",
+              "description": "Text in an address, message ID or server answer."
+            },
+            "direction": {
+              "type": "string",
+              "enum": ["in", "out"],
+              "description": "Only received or only sent emails."
+            },
+            "status": {
+              "type": "string",
+              "enum": ["delivered", "queued", "failed", "rejected", "blocked"],
+              "description": "Only emails with this status."
+            },
+            "from": {
+              "type": "integer",
+              "description": "Only emails since this unix time."
+            },
+            "to": {
+              "type": "integer",
+              "description": "Only emails until this unix time."
+            },
+            "page": {
+              "type": "integer",
+              "description": "Page number, 1 by default."
+            },
+            "per_page": {
+              "type": "integer",
+              "description": "Emails per page, 50 by default and 500 at most."
+            }
+          },
+          "required": []
+        },
         "response": {
           "days": 10,
           "total": 1,

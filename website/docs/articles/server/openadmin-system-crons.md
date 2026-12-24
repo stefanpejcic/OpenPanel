@@ -21,7 +21,7 @@ Command `opencli docker-collect_stats --all` collects the container stats for al
 ## user-quota
 Command `opencli user-quota` generates the disk and inodes usage report for all users and saves it to `/etc/openpanel/openpanel/quota_report.json`.
 
-- **Default schedule:** every 5 minutes (`*/5 * * * *`)
+- **Default schedule:** every 30 minutes, at 7 and 37 minutes past the hour (`7,37 * * * *`)
 - **Documentation:** [opencli user-quota](/docs/opencli/user/#quota)
 
 

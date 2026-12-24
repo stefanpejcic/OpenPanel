@@ -2,6 +2,7 @@
   "label": "Introduction",
   "position": 0,
   "link": {
-    "type": "generated-index"
+    "type": "generated-index",
+    "description": "Step-by-step guides for running OpenPanel and the websites on it. Start here, or pick a topic from the menu."
   }
 }

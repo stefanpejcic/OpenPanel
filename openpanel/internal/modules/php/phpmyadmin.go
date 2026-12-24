@@ -3,6 +3,7 @@ package php
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"errors"
 	"log"
@@ -11,6 +12,7 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -30,20 +32,25 @@ const sharedPMAContainer = "phpmyadmin"
 
 // getPMABaseURL builds the base URL phpMyAdmin is reachable at for this user, preferring a configured force-domain with SSL over the raw IP
 func getPMABaseURL(ctx context.Context, a *appctx.App, currentUsername string) string {
-	if a.ForceDomain != "" {
+	// not a.ForceDomain, that one is from when the panel started and 8888 gets closed once a new domain works
+	if domain := sysinfo.GetOpenPanelDomain(ctx, a.Cache); domain != "" {
 		dynamicIP := sysinfo.FetchPublicIP(ctx, a.Cache)
-		if a.ForceDomain != dynamicIP && sysinfo.HasSSL(ctx, a.Cache, a.ForceDomain) {
-			return "https://" + a.ForceDomain + ":2053"
+		if domain != dynamicIP && sysinfo.HasSSL(ctx, a.Cache, domain) {
+			return "https://" + domain + ":2053"
 		}
 	}
 	serverIP := a.GetCachedIPForUserOrPublicIPv4(ctx, currentUsername)
 	return "http://" + serverIP + ":8888"
 }
 
-// pmaTokenReuseWindow bounds how long a just-minted token stays valid for reuse - a second near-simultaneous hit would otherwise overwrite the token file before the first request's redirect is followed, bouncing pma.php to index.php?invalid
-const pmaTokenReuseWindow = 60 * time.Second
+const (
+	// the browser follows the redirect right away
+	pmaTokenTTL = time.Minute
+	// API clients pass the link on to a person
+	pmaAPITokenTTL = 5 * time.Minute
+)
 
-// pmaTokenLocks serializes ensureUserToken per userContext so two near-simultaneous requests can't both mint a token and race each other's redirect URL - pmaTokenReuseWindow alone only shrinks that window, it doesn't close it
+// pmaTokenLocks keeps two requests of one account from overwriting each other's token
 var pmaTokenLocks sync.Map // userContext (string) -> *sync.Mutex
 
 func pmaTokenLockFor(userContext string) *sync.Mutex {
@@ -51,45 +58,57 @@ func pmaTokenLockFor(userContext string) *sync.Mutex {
 	return v.(*sync.Mutex)
 }
 
-// ensureUserToken reuses a recently-written token instead of unconditionally minting a new one, see pmaTokenReuseWindow
-func ensureUserToken(ctx context.Context, a *appctx.App, userContext string) (string, error) {
+// addPMAToken appends "<sha256 of the token> <unix expiry>", every account can read the file and a hash opens nothing, to the lines that are still valid, a link opened in another tab keeps working
+func addPMAToken(old, token string, now time.Time, ttl time.Duration) string {
+	var out strings.Builder
+	for _, l := range strings.Split(old, "\n") {
+		_, exp, _ := strings.Cut(l, " ")
+		if t, err := strconv.ParseInt(exp, 10, 64); err == nil && t >= now.Unix() {
+			out.WriteString(l + "\n")
+		}
+	}
+	sum := sha256.Sum256([]byte(token))
+	return out.String() + hex.EncodeToString(sum[:]) + " " + strconv.FormatInt(now.Add(ttl).Unix(), 10) + "\n"
+}
+
+// newPMAToken makes a login token for one use, pma.php checks the expiry and remembers the used ones
+func newPMAToken(userContext string, ttl time.Duration) (string, error) {
 	lock := pmaTokenLockFor(userContext)
 	lock.Lock()
 	defer lock.Unlock()
-
-	tokenFile := "/home/" + userContext + "/pma.token"
-	if info, err := tenantfs.Stat(tokenFile); err == nil && time.Since(info.ModTime()) < pmaTokenReuseWindow {
-		if existing, err := tenantfs.ReadFile(tokenFile); err == nil && len(existing) == 64 {
-			return string(existing), nil
-		}
-	}
 
 	tokenBytes := make([]byte, 32)
 	if _, err := rand.Read(tokenBytes); err != nil {
 		return "", err
 	}
 	token := hex.EncodeToString(tokenBytes)
-	// os.WriteFile alone leaves the write in this process's page cache - without an explicit fsync the phpMyAdmin container can read a stale token through its bind-mount before the write is visible on the other side
-	f, err := tenantfs.OpenFile(tokenFile, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+	home := "/home/" + userContext
+	old, _ := tenantfs.ReadFile(home + "/pma.token")
+	// renamed over the old file, so pma.php never reads a half written one
+	f, err := tenantfs.CreateTemp(home, ".pma.token.*")
 	if err != nil {
 		return "", err
 	}
-	if _, err := f.Write([]byte(token)); err != nil {
-		f.Close()
-		return "", err
+	tmp := f.Name()
+	_, err = f.WriteString(addPMAToken(string(old), token, time.Now(), ttl))
+	// without a sync the phpMyAdmin container can still see the old content through its mount
+	if err == nil {
+		err = f.Sync()
 	}
-	if err := f.Sync(); err != nil {
-		f.Close()
-		return "", err
+	if cerr := f.Close(); err == nil {
+		err = cerr
 	}
-	if err := f.Close(); err != nil {
-		return "", err
+	// the panel can't give it to the group of phpMyAdmin, so it has to be readable for everyone
+	if err == nil {
+		err = tenantfs.Chmod(tmp, 0o644)
 	}
-	uid, err := a.GetUID(ctx, userContext)
+	if err == nil {
+		err = tenantfs.Rename(tmp, home+"/pma.token")
+	}
 	if err != nil {
+		_ = tenantfs.Remove(tmp)
 		return "", err
 	}
-	_ = tenantfs.Lchown(tokenFile, uid, uid)
 	return token, nil
 }
 
@@ -127,8 +146,8 @@ func isPMAContainerRunning(ctx context.Context) bool {
 // errPMAUnavailable means the shared phpMyAdmin container isn't running
 var errPMAUnavailable = errors.New("phpMyAdmin is not running")
 
-// buildPHPMyAdminAutologinURL mints (or reuses) an autologin token and returns the pma.php URL for it once the user's mysql socket is up
-func buildPHPMyAdminAutologinURL(ctx context.Context, a *appctx.App, currentUsername, userContext, db string) (string, string, error) {
+// buildPHPMyAdminAutologinURL mints an autologin token and returns the pma.php URL for it once the user's mysql socket is up
+func buildPHPMyAdminAutologinURL(ctx context.Context, a *appctx.App, currentUsername, userContext, db string, ttl time.Duration) (string, string, error) {
 	start := time.Now()
 	if !isPMAContainerRunning(ctx) {
 		return "", "", errPMAUnavailable
@@ -139,9 +158,9 @@ func buildPHPMyAdminAutologinURL(ctx context.Context, a *appctx.App, currentUser
 		log.Printf("PHPMYADMIN - DEBUG - mysql socket not ready for context=%s after %s, returning url anyway", userContext, pmaSocketWait)
 	}
 
-	token, err := ensureUserToken(ctx, a, userContext)
+	token, err := newPMAToken(userContext, ttl)
 	if err != nil {
-		log.Printf("PHPMYADMIN - DEBUG - ensureUserToken failed for context=%s: %v", userContext, err)
+		log.Printf("PHPMYADMIN - DEBUG - newPMAToken failed for context=%s: %v", userContext, err)
 		return "", "", err
 	}
 	log.Printf("PHPMYADMIN - DEBUG - wrote token for context=%s in %s", userContext, time.Since(start))
@@ -164,7 +183,7 @@ func handlePHPMyAdminRedirect(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 	log.Printf("PHPMYADMIN - DEBUG - redirect request from %s: user=%s context=%s ua=%q", reqip.ClientIP(r), currentUsername, userContext, r.UserAgent())
 
-	phpmyadminURL, token, err := buildPHPMyAdminAutologinURL(ctx, a, currentUsername, userContext, r.URL.Query().Get("db"))
+	phpmyadminURL, token, err := buildPHPMyAdminAutologinURL(ctx, a, currentUsername, userContext, r.URL.Query().Get("db"), pmaTokenTTL)
 	if errors.Is(err, errPMAUnavailable) {
 		renderPHPMyAdminUnavailablePage(a, w, r, web.Tr(a, r, "Please contact support."), http.StatusServiceUnavailable)
 		return
@@ -195,7 +214,7 @@ func apiPHPMyAdminAutologin(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	phpmyadminURL, _, err := buildPHPMyAdminAutologinURL(ctx, a, currentUsername, userContext, r.URL.Query().Get("db"))
+	phpmyadminURL, _, err := buildPHPMyAdminAutologinURL(ctx, a, currentUsername, userContext, r.URL.Query().Get("db"), pmaAPITokenTTL)
 	if errors.Is(err, errPMAUnavailable) {
 		writeJSONError(w, http.StatusServiceUnavailable, "phpMyAdmin is not available, please contact support")
 		return

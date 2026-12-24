@@ -181,7 +181,7 @@ export const MENU_ITEMS: MenuItemType[] = [
       {
         label: "How-to Guides",
         description: "Step-by-step guides for common tasks.",
-        link: "/docs/articles/intro/",
+        link: "/docs/category/introduction/",
         icon: TutorialIcon,
       },
       {

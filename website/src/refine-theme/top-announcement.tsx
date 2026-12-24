@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import React from "react";
+import { PurpleBadge } from "./purple-badge";
 
 // Docs top bar, styled like the new site (black, #ededed text, pill shapes).
 // Height stays 48px (h-12): common-drawer offsets the mobile drawer by it.
@@ -9,7 +10,6 @@ const CART_URL =
 
 type Message = {
     tag: string;
-    color: string; // tag dot, from the new-site accent palette
     text: React.ReactNode; // desktop
     short: React.ReactNode; // mobile, one line
     href: string;
@@ -25,7 +25,6 @@ const messages: Message[] = [
     {
         id: "multi-server",
         tag: "New",
-        color: "#00add8",
         text: (
             <>
                 <Hi>Multi-server</Hi> in 2.0.20: manage every OpenPanel server from one OpenAdmin.
@@ -38,7 +37,6 @@ const messages: Message[] = [
     {
         id: "free-months",
         tag: "Save 17%",
-        color: "#34d399",
         text: (
             <>
                 <Hi>Enterprise €149.50/year</Hi>: pay for 10 months, get 12. That's €12.46/mo per server.
@@ -51,7 +49,6 @@ const messages: Message[] = [
     {
         id: "trial-30d",
         tag: "Free trial",
-        color: "#a78bfa",
         text: (
             <>
                 Try <Hi>OpenPanel Enterprise free for 30 days</Hi>. Every feature, no card required.
@@ -64,7 +61,6 @@ const messages: Message[] = [
     {
         id: "ce-upgrade",
         tag: "Enterprise",
-        color: "#f97316",
         text: (
             <>
                 On Community? <Hi>Enterprise</Hi> adds email, FTP, resellers, white-label and priority support.
@@ -77,7 +73,6 @@ const messages: Message[] = [
     {
         id: "flat-price",
         tag: "Pricing",
-        color: "#34d399",
         text: (
             <>
                 Tired of per-account pricing? <Hi>One flat price per server</Hi>, unlimited accounts.
@@ -90,7 +85,6 @@ const messages: Message[] = [
     {
         id: "price-lock",
         tag: "Price lock",
-        color: "#00add8",
         text: (
             <>
                 <Hi>Price locked for life</Hi> on annual Enterprise. Today's rate is the one you keep.
@@ -152,15 +146,13 @@ export const TopAnnouncement = () => {
                     }}
                 />
             </div>
-            {/* faint accent glow behind the tag, takes the message's color */}
+            {/* faint glow in the colour of the badge */}
             <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 transition-opacity duration-500"
                 style={{
                     opacity: m ? 1 : 0,
-                    background: m
-                        ? `radial-gradient(420px 48px at 50% 100%, ${m.color}1f, transparent 70%)`
-                        : undefined,
+                    background: "radial-gradient(420px 48px at 50% 100%, #a78bfa1f, transparent 70%)",
                 }}
             />
             <a
@@ -180,13 +172,9 @@ export const TopAnnouncement = () => {
             >
                 {m && (
                     <>
-                        <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-solid border-[#262626] bg-[#111] px-2.5 py-[3px] text-[11px] leading-[16px] font-medium uppercase tracking-[0.08em] text-[#ededed]">
-                            <span
-                                className="w-1.5 h-1.5 rounded-full"
-                                style={{ background: m.color, boxShadow: `0 0 8px ${m.color}` }}
-                            />
-                            {m.tag}
-                        </span>
+                        <PurpleBadge onDark className="hidden sm:inline-flex">
+                            <span className="uppercase tracking-[0.06em]">{m.tag}</span>
+                        </PurpleBadge>
                         <span className="hidden md:inline truncate">{m.text}</span>
                         <span className="md:hidden truncate">{m.short}</span>
                         <span

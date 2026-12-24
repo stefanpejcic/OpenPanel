@@ -33,7 +33,7 @@ const siteConfig = {
                           path: "./docs",
                           sidebarPath: require.resolve("./sidebars.js"),
                           editUrl:
-                              "https://github.com/stefanpejcic/openpanel/tree/master/website",
+                              "https://github.com/stefanpejcic/OpenPanel/edit/main/website",
                           showLastUpdateAuthor: true,
                           showLastUpdateTime: true,
                           disableVersioning:
@@ -180,8 +180,8 @@ const siteConfig = {
         [
             "docusaurus-plugin-copy-page-button",
             {
-                // Rendered manually in doc-header.tsx instead, in the
-                // "Get Support" button's old slot.
+                // Rendered manually in doc-page-actions.tsx instead, next to
+                // the Edit link.
                 injectButton: false,
                 // TEMP disabled: postBuild crashes with EISDIR on some
                 // route (reads a path that's actually a directory). Copy/
@@ -211,6 +211,7 @@ const siteConfig = {
         "./plugins/marketplace-data.js",
         "./plugins/apps-data.js",
         "./plugins/opencli-data.js",
+        "./plugins/api-data.js",
         "./plugins/github-stars.js",
         "./plugins/vulnfeed-data.js",
         "./plugins/ruleset-data.js",

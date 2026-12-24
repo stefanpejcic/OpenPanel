@@ -219,7 +219,7 @@ export default function CommunityPage() {
                 <div className="w-full flex flex-col items-center gap-4">
                     <InstallBar event="install_copy_community" />
                     <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[13px] text-[color:var(--np-8a8a8a)]">
-                        <span>Ubuntu 24.04 · 1GB RAM minimum</span>
+                        <span>Ubuntu 24.04 · 2GB RAM minimum</span>
                         <Link to="/docs/admin/intro/#requirements" className="!text-[color:var(--np-ededed)] hover:underline">
                             Full requirements
                         </Link>

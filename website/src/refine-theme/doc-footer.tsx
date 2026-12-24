@@ -20,7 +20,7 @@ function TagsRow(props) {
     );
 }
 
-function EditMetaRow({ editUrl, lastUpdatedAt, lastUpdatedBy }) {
+function LastUpdatedRow({ lastUpdatedAt, lastUpdatedBy }) {
     const dateTimeFormat = useDateTimeFormat({
         day: "numeric",
         month: "short",
@@ -34,29 +34,15 @@ function EditMetaRow({ editUrl, lastUpdatedAt, lastUpdatedBy }) {
     return (
         <div
             className={clsx(
-                "flex items-start justify-between content-md:items-center",
+                "flex items-start justify-end content-md:items-center",
                 "flex-col content-md:flex-row",
                 "gap-4",
             )}
         >
-            <div className={clsx()}>
-                <a
-                    href={editUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className={clsx(
-                        "text-refine-link-light dark:text-refine-link-dark",
-                        "text-xs content-4xl:text-sm",
-                        "underline",
-                    )}
-                >
-                    Edit this page
-                </a>
-            </div>
             <div
                 className={clsx(
                     "text-gray-500",
-                    "text-xs leading-4 content-4xl:text-base content-4xl:leading-6",
+                    "text-xs leading-4",
                 )}
             >
                 <span>Last updated on </span>
@@ -69,11 +55,11 @@ function EditMetaRow({ editUrl, lastUpdatedAt, lastUpdatedBy }) {
 
 export const DocFooter = () => {
     const { metadata } = useDoc();
-    const { editUrl, lastUpdatedAt, lastUpdatedBy, tags } = metadata;
+    const { lastUpdatedAt, lastUpdatedBy, tags } = metadata;
 
     const canDisplayTagsRow = tags.length > 0;
-    const canDisplayEditMetaRow = !!(editUrl || lastUpdatedAt || lastUpdatedBy);
-    const canDisplayFooter = canDisplayTagsRow || canDisplayEditMetaRow;
+    const canDisplayLastUpdated = !!(lastUpdatedAt || lastUpdatedBy);
+    const canDisplayFooter = canDisplayTagsRow || canDisplayLastUpdated;
 
     if (!canDisplayFooter) {
         return null;
@@ -82,9 +68,8 @@ export const DocFooter = () => {
     return (
         <footer className={clsx("flex", "flex-col", "gap-6", "mt-16", "mb-6")}>
             {canDisplayTagsRow && <TagsRow tags={tags} />}
-            {canDisplayEditMetaRow && (
-                <EditMetaRow
-                    editUrl={editUrl}
+            {canDisplayLastUpdated && (
+                <LastUpdatedRow
                     lastUpdatedAt={lastUpdatedAt}
                     lastUpdatedBy={lastUpdatedBy}
                 />
