@@ -15,7 +15,7 @@ You can use your own service, or another provider, for either of them.
 
 ## Set your own service
 
-In [**OpenAdmin > Settings > OpenPanel > Integrations**](/docs/admin/settings/openpanel/#integrations) set **Public IP service** and **Country lookup service**, or run:
+In [**OpenAdmin > Settings > OpenPanel > Privacy**](/docs/admin/settings/openpanel/#privacy) enter the address under **Public IP lookup** or **Country lookup**, or run:
 
 ```bash
 opencli config update public_ip_url "https://ip.example.com"
@@ -70,3 +70,7 @@ A service has 1 second to answer. If the setting is empty or not valid, or the s
 3. `ifconfig.me` for the public IP, `api.country.is` for the country
 
 If none of them knows the country, `UNKNOWN` is saved. Private addresses, like `192.168.1.10`, are never sent to any of these services.
+
+## Turn it off
+
+To use no service at all, turn off **Public IP lookup** or **Country lookup** in [OpenAdmin > Settings > OpenPanel > Privacy](/docs/admin/settings/openpanel/#privacy). See [all outside services](/docs/articles/security/outside-services/).

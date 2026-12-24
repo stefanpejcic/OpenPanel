@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -25,7 +26,6 @@ const (
 )
 
 var quotedChunkRE = regexp.MustCompile(`"([^"]*)"`)
-
 
 // errNoDKIMKey means the mail server answered and the domain has no key, as opposed to the mail server not being reachable
 var errNoDKIMKey = errors.New("no dkim key for the domain")
@@ -110,6 +110,17 @@ func defaultDMARCRecord(ctx context.Context, a *appctx.App) string {
 	}
 	return "v=DMARC1; p=none;"
 }
+
+// dnsAllowed is false when the DNS module is off or the user doesn't have the feature, DNS records aren't looked up then
+func dnsAllowed(ctx context.Context, a *appctx.App, username string) bool {
+	if !a.ModuleEnabled("dns") {
+		return false
+	}
+	features, err := a.LoadUserFeatures(ctx, username, "")
+	return err == nil && slices.Contains(features, "dns")
+}
+
+const dnsOffMsg = "DNS is turned off for this account, so DNS records aren't checked."
 
 // queryTXTRecords looks up TXT records for name; each returned string is one record's chunks joined together
 func queryTXTRecords(name string) []string {
@@ -234,7 +245,12 @@ func handleEmailsDeliverability(a *appctx.App, w http.ResponseWriter, r *http.Re
 	}
 	domains, _ := a.AllDomainsForUser(ctx, userID)
 
+	dnsOn := dnsAllowed(ctx, a, currentUsername)
 	if r.URL.Query().Get("output") == "json" {
+		if !dnsOn {
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, dnsOffMsg)})
+			return
+		}
 		serverIP := getDedicatedOrSharedIP(ctx, currentUsername)
 
 		results := make([]DeliverabilityCheck, len(domains))
@@ -255,7 +271,7 @@ func handleEmailsDeliverability(a *appctx.App, w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	renderDeliverabilityPage(a, w, r, domains)
+	renderDeliverabilityPage(a, w, r, domains, !dnsOn)
 }
 
 // handleEmailDeliverabilityDomain renders (or, with ?output=json, returns) the deliverability status for a single domain
@@ -274,12 +290,22 @@ func handleEmailDeliverabilityDomain(a *appctx.App, w http.ResponseWriter, r *ht
 		return
 	}
 
+	dnsOn := dnsAllowed(ctx, a, currentUsername)
 	if r.URL.Query().Get("output") == "json" {
+		if !dnsOn {
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, dnsOffMsg)})
+			return
+		}
 		serverIP := getDedicatedOrSharedIP(ctx, currentUsername)
 		web.WriteJSON(w, http.StatusOK, checkDomainDeliverability(ctx, a, domain, serverIP))
 		return
 	}
 
+	if !dnsOn {
+		// the list says why
+		http.Redirect(w, r, "/emails/deliverability", http.StatusFound)
+		return
+	}
 	renderDeliverabilityDomainPage(a, w, r, domain)
 }
 

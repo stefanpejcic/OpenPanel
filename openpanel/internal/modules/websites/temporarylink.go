@@ -11,25 +11,21 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/iplookup"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 const temporaryLinkFallback = "https://preview.openpanel.org/index.php"
 
-// temporaryLinkSetting reads the `temporary_links` config value, memoized for 2 hours since it's rarely changed
-func temporaryLinkSetting(ctx context.Context, a *appctx.App) string {
-	setting, _ := cache.Memoize(ctx, a.Cache, "temporary_links_setting", 2*time.Hour, func() (string, error) {
-		return a.Config.Get("temporary_links", ""), nil
-	})
-	return setting
-}
-
 // temporaryLinkForDomain asks the temporary-links service, cached for 800s, returns the answer and its HTTP status
 func temporaryLinkForDomain(ctx context.Context, a *appctx.App, currentUsername, domain string) (map[string]any, int) {
+	link := a.Config.Get("temporary_links", "")
+	if iplookup.Off(link) {
+		return map[string]any{"error": "Temporary links are turned off by the administrator."}, http.StatusForbidden
+	}
 	cacheKey := "temporary_link:" + currentUsername + ":" + domain
 	result, _ := cache.Memoize(ctx, a.Cache, cacheKey, 800*time.Second, func() (map[string]any, error) {
 		serverIP := a.GetCachedIPForUserOrPublicIPv4(ctx, currentUsername)
-		link := temporaryLinkSetting(ctx, a)
 		if link == "" {
 			link = temporaryLinkFallback
 		}

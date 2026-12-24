@@ -1434,6 +1434,8 @@ Summary: 1 enabled, 1 disabled out of 2 domain(s).
 ```
 </details>
 
+`enable` is refused while [`cloudflare_ranges`](/docs/opencli/config/#cloudflare_ranges) is `no`, `status` and `disable` still work.
+
 To enable Cloudflare-only access for a single domain:
 
 ```bash

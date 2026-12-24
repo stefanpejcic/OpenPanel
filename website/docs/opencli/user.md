@@ -528,7 +528,7 @@ Successfully changed password for user stefan, new random generated password is:
 
 ### Login as User
 
-This command allows you to generate an auto-login link for any OpenPanel user. `support=1` in the link marks the session as an administrator's, so it isn't counted in the [usage stats](/docs/admin/settings/general/#usage-stats).
+This command allows you to generate an auto-login link for any OpenPanel user. `support=1` in the link marks the session as an administrator's, so it isn't counted in the [usage stats](/docs/articles/security/outside-services/#usage-stats).
 
 ```bash
 opencli user-login <USERNAME>
@@ -959,7 +959,7 @@ Sections, in report order:
 | `files` | Disk and inodes quota, biggest volumes and folders, permission problems, trash and auto-purge, FTP accounts and connections, malware scanner and quarantine |
 | `backups` | Backup destination, schedule, retention, encryption, backup service status, last run, full account archives |
 | `domains` | Domains with size, status (active, suspended), docroot or redirect |
-| `dns` | Nameservers, zone validation, where each domain points, SPF/DKIM/DMARC, dynamic DNS |
+| `dns` | Nameservers, zone validation, where each domain points, SPF/DKIM/DMARC, dynamic DNS. Only while the `dns` module is on |
 | `ssl` | Certificate type, issuer and expiry per domain, AutoSSL errors |
 | `waf` | WAF status, level and profiles per domain, blocked requests, top rules and IPs |
 | `webserver` | Web server, Varnish, config test, vhosts and the folders they serve, error log |

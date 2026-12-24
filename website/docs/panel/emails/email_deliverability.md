@@ -6,6 +6,8 @@ sidebar_position: 6
 
 Checks the live DNS records for your domains against the SPF, DKIM, and DMARC records OpenPanel expects, and shows whether email sent from each domain is likely to be trusted by recipient mail servers.
 
+The page needs the DNS feature. If your administrator turned it off, records aren't checked and the page says so.
+
 ## Overview
 
 Go to **OpenPanel > Email > Deliverability** to see a table of all your domains with a status badge for each record:

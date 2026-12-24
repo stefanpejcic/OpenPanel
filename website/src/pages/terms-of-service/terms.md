@@ -54,9 +54,10 @@ OpenPanel runs on your own server, but some features use services we operate:
 - **WordPress vulnerability checks** (`api.openpanel.com`) look up known vulnerabilities for WordPress core, plugin and theme versions.
 - **Website screenshots** (`api.openpanel.com/screenshots`) are the pictures of websites shown in the panel.
 - **License checks** (`api.openpanel.com`) and the **public IP lookup** (`ip.openpanel.com`) confirm your license and the server's public address.
+- **Usage stats** (`api.openpanel.com/usage`) are anonymous totals of module use, sent once a day unless you turn them off.
 - **Country lookup** (`ip.openpanel.com/countrycode`) tells the country of the IP address a user logged in from.
 
-These services are provided as they are, may be rate-limited to keep them available for everyone, and may change or stop. You can use your own service for [temporary links](/docs/articles/dev-experience/selfhosted-temporary-links-api/), [screenshots](/docs/articles/dev-experience/selfhosted-screenshots-api/), and the [public IP and country lookup](/docs/articles/dev-experience/selfhosted-ip-and-country-api/). What data these services receive is described in the [Privacy Policy](/privacy-policy).
+These services are provided as they are, may be rate-limited to keep them available for everyone, and may change or stop. You can use your own service for [temporary links](/docs/articles/dev-experience/selfhosted-temporary-links-api/), [screenshots](/docs/articles/dev-experience/selfhosted-screenshots-api/), and the [public IP and country lookup](/docs/articles/dev-experience/selfhosted-ip-and-country-api/). You can also [turn off](/docs/articles/security/outside-services/) the ones you don't need. What data these services receive is described in the [Privacy Policy](/privacy-policy).
 
 ## Acceptable use
 

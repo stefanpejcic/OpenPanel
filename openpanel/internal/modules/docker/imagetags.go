@@ -3,13 +3,14 @@ package docker
 import (
 	"context"
 	"encoding/json"
-	"errors"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
 	"time"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -131,21 +132,12 @@ func keepTag(tag string) bool {
 
 // fetchDockerHubTags lists up to maxTags of a repo's tags, most recently pushed first
 func fetchDockerHubTags(ctx context.Context, hubRepo string, maxTags int) ([]string, error) {
-	client := &http.Client{Timeout: 8 * time.Second}
 	next := "https://hub.docker.com/v2/repositories/" + hubRepo + "/tags?page_size=100&ordering=last_updated"
 	var tags []string
 	for page := 0; page < 5 && next != "" && len(tags) < maxTags; page++ {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, next, nil)
+		body, err := extdata.Get(ctx, next, 8*time.Second)
 		if err != nil {
 			return nil, err
-		}
-		resp, err := client.Do(req)
-		if err != nil {
-			return nil, err
-		}
-		if resp.StatusCode != http.StatusOK {
-			resp.Body.Close()
-			return nil, errors.New("Docker Hub returned " + resp.Status)
 		}
 		var payload struct {
 			Next    string `json:"next"`
@@ -153,9 +145,7 @@ func fetchDockerHubTags(ctx context.Context, hubRepo string, maxTags int) ([]str
 				Name string `json:"name"`
 			} `json:"results"`
 		}
-		err = json.NewDecoder(resp.Body).Decode(&payload)
-		resp.Body.Close()
-		if err != nil {
+		if err := json.Unmarshal(body, &payload); err != nil {
 			return nil, err
 		}
 		for _, r := range payload.Results {
@@ -203,6 +193,10 @@ func handleContainerImageTags(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	hubRepo, ok := dockerHubRepo(img.Repo)
 	if !ok {
 		writeJSON(w, map[string]any{"tags": []string{}, "repo": img.Repo, "error": web.Tr(a, r, "Tags can only be listed for Docker Hub images.")})
+		return
+	}
+	if extdata.Off("image_versions") {
+		writeJSON(w, map[string]any{"tags": []string{}, "error": web.Tr(a, r, "Version lookups are turned off, type a version.")})
 		return
 	}
 	tags, err := cache.Memoize(r.Context(), a.Cache, "dockerhub_tags:"+hubRepo, 12*time.Hour, func() ([]string, error) {

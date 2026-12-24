@@ -20,6 +20,7 @@ The dashboard page contains widgets:
 - **Latest news** widget: Displays blog articles from the OpenPanel blog.
 - **System information** widget: Displays information about your server configuration: hostname, IPv4 address, OS, OpenPanel version, server time, kernel, CPU type, uptime, number of running processes and available package updates.
 - **Resource usage** widget: Displays a CPU % and RAM % chart for the last hour, with a link to view the full resource usage history.
+- **Help us improve OpenPanel** widget: Shown last until an administrator chooses whether the server sends [anonymous usage stats](/docs/articles/security/outside-services/#usage-stats).
 
 ![OpenAdmin dashboard with the summary bar and the User Activity, Latest News, System Information and Resource Usage widgets](/img/openadmin-screenshots/001_dashboard-window.png#gh-light-mode-only)
 ![OpenAdmin dashboard with the summary bar and the User Activity, Latest News, System Information and Resource Usage widgets](/img/openadmin-screenshots/001_dashboard-window_dark.png#gh-dark-mode-only)

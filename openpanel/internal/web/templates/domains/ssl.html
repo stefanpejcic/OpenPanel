@@ -63,8 +63,7 @@
                                 <div id="certData" class="mt-3 text-sm text-gray-900 [overflow-wrap:anywhere] dark:text-gray-50"></div>
 
 <script type="module">
-  import * as asn1js from "https://esm.sh/asn1js@3.0.4";
-  import * as pkijs from "https://esm.sh/pkijs@3.0.4";
+  import { asn1js, pkijs } from "{{static "vendor/pkijs/pkijs.min.js"}}";
 
   const i18n = {
     status: "{{.T.Get "Status"}}",

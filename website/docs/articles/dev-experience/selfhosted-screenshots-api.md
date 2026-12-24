@@ -20,3 +20,7 @@ To setup your own screenshots API:
    ```
    opencli config update screenshots http://screenshots-v2.openpanel.com/api/screenshot
    ```
+
+## Turn it off
+
+To make no screenshots at all, turn off **Website screenshots** in [OpenAdmin > Settings > OpenPanel > Privacy](/docs/admin/settings/openpanel/#privacy). See [all outside services](/docs/articles/security/outside-services/).

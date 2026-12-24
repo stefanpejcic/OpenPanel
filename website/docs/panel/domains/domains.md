@@ -93,7 +93,7 @@ To turn it off, click **Remove Cloudflare restriction** in the same menu.
 Only restrict domains that are proxied through Cloudflare. If the domain points straight to your server, every visitor gets a 403 error.
 :::
 
-To change several domains at once, use the **Cloudflare** [bulk action](#bulk-actions). Cloudflare-only access is not available for `.onion` domains.
+To change several domains at once, use the **Cloudflare** [bulk action](#bulk-actions). Cloudflare-only access is not available for `.onion` domains, and you can't turn it on if your administrator turned off the Cloudflare IP ranges.
 
 ## HSTS
 

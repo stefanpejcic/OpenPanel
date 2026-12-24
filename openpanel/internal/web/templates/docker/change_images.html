@@ -102,6 +102,12 @@
                 </div>
 
                 <div class="space-y-4 border-t border-gray-200 px-6 py-4 dark:border-gray-900">
+                    {{if serviceOff "image_versions"}}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-900 dark:text-gray-50" for="new_tag">{{.T.Get "New image tag:"}}<span class="text-red-600 dark:text-red-500" aria-hidden="true">*</span></label>
+                        <input type="text" id="new_tag" name="new_tag" x-model.trim="selected" value="{{.CurrentVersion}}" required pattern="[A-Za-z0-9_][A-Za-z0-9_.\-]*" maxlength="128" autocomplete="off" spellcheck="false" class="mt-2 block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 font-mono text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30"/>
+                    </div>
+                    {{else}}
                     <div @click.outside="open = false" class="relative">
                         <label class="block text-sm font-medium text-gray-900 dark:text-gray-50" for="tag_button">{{.T.Get "New image tag:"}}<span class="text-red-600 dark:text-red-500" aria-hidden="true">*</span></label>
 
@@ -133,6 +139,7 @@
 
                         <input type="hidden" id="new_tag" name="new_tag" :value="selected" value="{{.CurrentVersion}}" required/>
                     </div>
+                    {{end}}
 
                     <div class="flex items-start gap-3 rounded-md p-4 text-sm bg-yellow-50 text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500" x-show="cur && cur.data && selected !== cur.tag" x-cloak><i class="ri-alert-line" aria-hidden="true"></i><span>{{.T.Get "Back up the databases first. A newer major version upgrades the data files, and switching back to the old tag won't undo that."}}</span></div>
                     <div class="flex items-start gap-3 rounded-md p-4 text-sm bg-yellow-50 text-yellow-900 dark:bg-yellow-950/70 dark:text-yellow-500" x-show="cur && !cur.data && floating(selected) && selected !== cur.tag" x-cloak><i class="ri-alert-line" aria-hidden="true"></i><span>{{.T.Get "This is a floating tag: the service moves to whatever version it points to on the next pull. Pick a version number to stay put."}}</span></div>
@@ -202,6 +209,7 @@ function imageVersions(rows, openService, openTag, openHub) {
             if (!this.cur.tag && !this.selected && this.tags.length) this.selected = this.tags[0];
         },
         async load(name) {
+            if ({{serviceOff "image_versions"}}) return;
             if (cache[name]) { this.apply(name); return; }
             this.tags = []; this.repo = ''; this.error = ''; this.loading = true;
             try {

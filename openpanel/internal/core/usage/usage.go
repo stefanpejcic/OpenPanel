@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/sys/unix"
@@ -57,8 +58,8 @@ type optOut struct {
 }
 
 type counter struct {
+	on      atomic.Bool
 	mu      sync.Mutex
-	on      bool
 	pending map[string]Day // by date
 	outs    map[string]optOut
 	stop    chan struct{}
@@ -71,29 +72,24 @@ var c = &counter{now: time.Now}
 // Start turns counting on, the returned func writes what's left and has to run before the process ends
 func Start() (stop func()) {
 	c.mu.Lock()
-	c.on, c.pending, c.outs = true, map[string]Day{}, map[string]optOut{}
+	c.pending, c.outs = map[string]Day{}, map[string]optOut{}
 	c.stop, c.done = make(chan struct{}), make(chan struct{})
 	c.mu.Unlock()
+	c.on.Store(true)
 	go c.loop()
 	var once sync.Once
 	return func() {
 		once.Do(func() {
 			close(c.stop)
 			<-c.done
-			c.mu.Lock()
-			c.on = false
-			c.mu.Unlock()
+			c.on.Store(false)
 			c.flush()
 		})
 	}
 }
 
-// Enabled says if usage is counted on this server
-func Enabled() bool {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	return c.on
-}
+// Enabled says if usage is counted on this server, every request asks
+func Enabled() bool { return c.on.Load() }
 
 func (c *counter) loop() {
 	defer close(c.done)

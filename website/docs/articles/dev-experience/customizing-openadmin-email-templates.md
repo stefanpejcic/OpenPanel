@@ -19,9 +19,34 @@ This directory doesn't exist by default. To customize a template, copy the origi
 
 Each file is a standard Go `html/template` file and can use the same `{{.Field}}` placeholders as the built-in template it replaces (e.g. `{{.Title}}`, `{{.Message}}`, `{{.Hostname}}`).
 
+## Password reset email
+
+The email with the link for a new password is sent by OpenPanel, so it's changed in a different place: in your [custom theme](/docs/articles/dev-experience/openpanel-themes/). On the Community edition the built-in one shows our logo from `openpanel.com`, on Enterprise it has no logo.
+
+1. If you don't have a theme, create a folder for it, with a `readme.txt` file:
+
+   ```bash
+   mkdir -p /etc/openpanel/openpanel/templates/mybrand/user
+   echo "Theme Name: My Brand" > /etc/openpanel/openpanel/templates/mybrand/readme.txt
+   ```
+
+2. Copy [the built-in email](https://github.com/stefanpejcic/OpenPanel/blob/main/openpanel/internal/web/templates/user/email_template.html) to `/etc/openpanel/openpanel/templates/mybrand/user/email_template.html` and edit it. To change the logo, replace the address in `<img src="...">` with the full address of your image, or delete that part.
+
+3. Choose the theme in **OpenAdmin > Settings > OpenPanel > Theme & layout**, or run:
+
+   ```bash
+   opencli config update template mybrand
+   ```
+
+The next reset email uses it. If the file can't be used, the built-in email is sent instead. That happens when:
+
+- it doesn't start with `{{define "reset_password_email"}}` and end with `{{end}}`
+- it doesn't contain the link to the reset page
+- it's a link to another file, isn't owned by root, or others can write to it (use `chmod 644`)
+
 ## Applying changes
 
-Overrides are only read once, at `admin` service startup. After adding or editing a file in the override directory, restart the service:
+Files in `/etc/openpanel/openadmin/email_templates/` are only read once, at `admin` service startup. After adding or editing a file in the override directory, restart the service:
 
 ```bash
 systemctl restart admin

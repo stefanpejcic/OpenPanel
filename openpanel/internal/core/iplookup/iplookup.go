@@ -22,6 +22,9 @@ const (
 	DefaultCountryURL = "https://ip.openpanel.com/countrycode/"
 )
 
+// Via asks the master of a cluster for url, answered is false when this server isn't a slave or the master can't help; body is nil when the master has no answer
+var Via func(ctx context.Context, url string, timeout time.Duration) (body []byte, answered bool)
+
 // vars so tests can point them at a local server
 var (
 	defaultIPURL       = DefaultIPURL
@@ -40,6 +43,9 @@ type service struct {
 
 // services is the order to ask in, a setting that isn't a usable url is skipped
 func services(set, ours, public string) []service {
+	if Off(set) {
+		return nil
+	}
 	list := []service{{ours, mainTimeout}, {public, fallbackTimeout}}
 	if set = Clean(set); ValidURL(set) && set != ours {
 		list = append([]service{{set, mainTimeout}}, list...)
@@ -50,6 +56,20 @@ func services(set, ours, public string) []service {
 // Clean drops the quotes and spaces a value can have in openpanel.config
 func Clean(v string) string {
 	return strings.TrimSpace(strings.Trim(strings.TrimSpace(v), `"'`))
+}
+
+// Off is true when the admin turned the lookup off, nothing is sent then
+func Off(v string) bool {
+	v = Clean(v)
+	return strings.EqualFold(v, "off") || strings.EqualFold(v, "no")
+}
+
+// FixedIP is the server's address when it's written in the setting instead of a service
+func FixedIP(set string) string {
+	if ip := net.ParseIP(Clean(set)); ip != nil {
+		return ip.String()
+	}
+	return ""
 }
 
 // ValidURL is true for an http or https address with a host
@@ -63,6 +83,9 @@ func ValidURL(s string) bool {
 
 // PublicIP is the server's public IPv4, or IPv6 on a server without IPv4, empty when no service answers
 func PublicIP(ctx context.Context, set string) string {
+	if ip := FixedIP(set); ip != "" || Off(set) {
+		return ip
+	}
 	network := "tcp4"
 	if c, err := net.Dial("udp4", "1.1.1.1:53"); err != nil {
 		network = "tcp6"
@@ -92,7 +115,7 @@ func Country(ctx context.Context, set, ip string) string {
 		return ""
 	}
 	for _, s := range services(set, defaultCountryURL, fallbackCountryURL) {
-		if body, ok := get(ctx, s, countryURL(s.url, addr.String()), "tcp"); ok {
+		if body, ok := getShared(ctx, s, countryURL(s.url, addr.String())); ok {
 			if code := parseCountry(body); code != "" {
 				return code
 			}
@@ -132,6 +155,16 @@ func parseCountry(body []byte) string {
 		}
 	}
 	return ""
+}
+
+// getShared goes through the master on a slave, only for answers that are the same for every server
+func getShared(ctx context.Context, s service, address string) ([]byte, bool) {
+	if Via != nil {
+		if body, answered := Via(ctx, address, s.timeout+time.Second); answered {
+			return body, body != nil
+		}
+	}
+	return get(ctx, s, address, "tcp")
 }
 
 func get(ctx context.Context, s service, address, network string) ([]byte, bool) {

@@ -8,6 +8,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -42,6 +43,9 @@ func handleDomainCloudflare(a *appctx.App, w http.ResponseWriter, r *http.Reques
 
 // setCloudflareOnly turns the Cloudflare-only restriction on or off, returns the success text or the error
 func setCloudflareOnly(a *appctx.App, r *http.Request, userID int, domainName string, enable bool, logSuffix string) (string, string) {
+	if enable && extdata.Off("cloudflare_ranges") {
+		return "", web.Tr(a, r, "Cloudflare-only access is turned off on this server.")
+	}
 	ctx := r.Context()
 	action, done, logMsg := "disable", "Cloudflare restriction removed for %(domain)s.", "removed Cloudflare-only restriction for "
 	if enable {

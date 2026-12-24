@@ -3,40 +3,48 @@ package php
 import (
 	"context"
 	"encoding/json"
-	"net/http"
 	"path/filepath"
 	"regexp"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 var lsphpRE = regexp.MustCompile(`lsphp(\d)(\d)`)
 
-// fetchLitespeedTags paginates the relevant litespeedtech Docker Hub repo's tags, extracts the lsphpXY suffix from each, and returns the distinct versions sorted desc
+// lsphpVersions is used when the list was never downloaded and lookups are off
+var lsphpVersions = []string{"8.5", "8.4", "8.3", "8.2", "8.1", "8.0", "7.4"}
+
+// fetchLitespeedTags lists the PHP versions of the LiteSpeed images on Docker Hub, the last known ones when it's down or turned off
 func fetchLitespeedTags(ctx context.Context, webServer string) []string {
-	var url string
-	switch webServer {
-	case "openlitespeed":
-		url = "https://hub.docker.com/v2/repositories/litespeedtech/openlitespeed/tags?page_size=10"
-	case "litespeed":
-		url = "https://hub.docker.com/v2/repositories/litespeedtech/litespeed/tags?page_size=10"
-	default:
+	if webServer != "openlitespeed" && webServer != "litespeed" {
 		return nil
 	}
+	versions := extdata.Last(webServer)
+	if !extdata.Off("image_versions") {
+		versions, _ = extdata.Saved(webServer, func() ([]string, error) {
+			return litespeedTags(ctx, "https://hub.docker.com/v2/repositories/litespeedtech/"+webServer+"/tags?page_size=100")
+		})
+	}
+	if len(versions) == 0 {
+		return lsphpVersions
+	}
+	return versions
+}
 
+func litespeedTags(ctx context.Context, url string) ([]string, error) {
 	seen := map[string]bool{}
 	var versions []string
 
-	client := &http.Client{Timeout: 5 * time.Second}
 	for url != "" {
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-		if err != nil {
+		body, err := extdata.Get(ctx, url, 5*time.Second)
+		// Docker Hub refuses pages after the 10th without an account, the ones before are enough
+		if err != nil && len(versions) > 0 {
 			break
 		}
-		resp, err := client.Do(req)
 		if err != nil {
-			break
+			return nil, err
 		}
 		var data struct {
 			Results []struct {
@@ -44,10 +52,8 @@ func fetchLitespeedTags(ctx context.Context, webServer string) []string {
 			} `json:"results"`
 			Next string `json:"next"`
 		}
-		decErr := json.NewDecoder(resp.Body).Decode(&data)
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusOK || decErr != nil {
-			break
+		if err := json.Unmarshal(body, &data); err != nil {
+			return nil, err
 		}
 
 		for _, result := range data.Results {
@@ -63,7 +69,7 @@ func fetchLitespeedTags(ctx context.Context, webServer string) []string {
 	}
 
 	sortVersionsDesc(versions)
-	return versions
+	return versions, nil
 }
 
 // phpAPIVersionsFile is the on-disk cache of the PHP versions API response.
@@ -101,20 +107,14 @@ func fetchPHPVersionsAPI(ctx context.Context) map[string]VersionInfo {
 		}
 	}
 
-	client := &http.Client{Timeout: 3 * time.Second}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.openpanel.com/php-versions/", nil)
-	if err != nil {
-		return map[string]VersionInfo{}
+	// an old answer is better than none
+	last, _ := readVersionsAPICache()
+	if last == nil {
+		last = map[string]VersionInfo{}
 	}
-	resp, err := client.Do(req)
+	raw, err := extdata.Get(ctx, "https://api.openpanel.com/php-versions/", 3*time.Second)
 	if err != nil {
-		tenantfs.Remove(phpAPIVersionsFile)
-		return map[string]VersionInfo{}
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return map[string]VersionInfo{}
+		return last
 	}
 
 	var body struct {
@@ -128,8 +128,8 @@ func fetchPHPVersionsAPI(ctx context.Context) map[string]VersionInfo {
 			IsNextVersion   bool   `json:"isNextVersion"`
 		} `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
-		return map[string]VersionInfo{}
+	if err := json.Unmarshal(raw, &body); err != nil || len(body.Data) == 0 {
+		return last
 	}
 
 	versionsData := make(map[string]VersionInfo, len(body.Data))

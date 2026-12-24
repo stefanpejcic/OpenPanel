@@ -4,13 +4,13 @@ sidebar_position: 36
 
 # Usage report
 
-`opencli usage-report` sends yesterday's anonymous [usage stats](/docs/admin/settings/general/#share-usage-stats-with-the-openpanel-project) to the OpenPanel project. It runs daily from [cron](/docs/admin/advanced/crons/) and sends nothing unless both `usage_stats` and `usage_stats_share` are `on`.
+`opencli usage-report` sends last week's anonymous [usage stats](/docs/articles/security/outside-services/#usage-stats) to the OpenPanel project. It sends one report a week and nothing unless both `usage_stats` and `usage_stats_share` are `on`, which they are by default. Nothing is sent in the week sharing starts, the first report goes out next week.
 
-If the server was off or the report could not be delivered, the next run sends the missed days, up to 7.
+The [cron job](/docs/admin/advanced/crons/) runs daily, so if the server was off on Monday or the report could not be delivered, it goes out on the next day.
 
 ## See the report
 
-`--dry-run` prints the report for yesterday without sending it, also while sharing is off:
+`--dry-run` prints the next report without sending it, with the numbers of this week so far. It also works while sharing is off:
 
 ```bash
 opencli usage-report --dry-run
@@ -24,10 +24,25 @@ opencli usage-report --dry-run
 {
   "schema": 1,
   "install_id": "random, made with the first report",
-  "day": "2026-12-21",
-  "version": "2.0.40",
+  "week": "2026-12-21",
+  "version": "2.0.41",
   "edition": "enterprise",
-  "accounts": "1-20",
+  "totals": {
+    "users": 1,
+    "resellers": 0,
+    "plans": 2,
+    "domains": 1,
+    "websites": 1,
+    "mail_server": true,
+    "mailboxes": 0,
+    "cluster": "standalone",
+    "os": "debian 13",
+    ...
+    "site_types": {
+      "wordpress": 1
+    },
+    ...
+  },
   "active_users": 1,
   "opted_out": 0,
   "enabled": [
@@ -60,7 +75,22 @@ opencli usage-report
 
 ```bash
 # opencli usage-report
-Sent 1 usage report(s).
+Sent the usage report for the week of 2026-12-21.
+```
+</details>
+
+When last week's report is already sent:
+
+```bash
+opencli usage-report
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli usage-report
+The report for the week of 2026-12-21 is already sent, the next one goes out next week.
 ```
 </details>
 

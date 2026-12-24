@@ -6,8 +6,11 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os/exec"
 	"regexp"
 	"strings"
+	"sync/atomic"
+	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -302,7 +305,27 @@ func setDomainProfiles(ctx context.Context, domain string, keys []string, level 
 			return nil, "", errProfileReload
 		}
 	}
+	if strings.Contains(newContent, patchesInclude) && !strings.Contains(string(content), patchesInclude) {
+		fetchPatches()
+	}
 	return parseWAFProfiles(newContent), parseWAFLevel(newContent), nil
+}
+
+var patchesFetching atomic.Bool
+
+// fetchPatches gets the OpenPanel Rule Set in the background, a server without WordPress doesn't have it; swapped in tests
+var fetchPatches = func() {
+	if !patchesFetching.CompareAndSwap(false, true) {
+		return
+	}
+	go func() {
+		defer patchesFetching.Store(false)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+		defer cancel()
+		if out, err := exec.CommandContext(ctx, "opencli", "waf", "ruleset", "update").CombinedOutput(); err != nil {
+			log.Printf("WAF - rule set update failed: %v: %s", err, strings.TrimSpace(string(out)))
+		}
+	}()
 }
 
 func currentProfiles(domain string) []string {

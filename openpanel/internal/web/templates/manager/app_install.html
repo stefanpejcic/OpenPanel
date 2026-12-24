@@ -169,6 +169,24 @@ document.addEventListener('DOMContentLoaded', function() {
             <script>
             let versionsFetched = false;
 
+            // no list: the user types the version
+            function versionAsText(select, message, value) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = select.name; input.id = select.id; input.required = true;
+                input.className = select.className;
+                input.autocomplete = 'off'; input.spellcheck = false;
+                input.pattern = '[A-Za-z0-9_][A-Za-z0-9_.\\-]*';
+                input.value = value || '';
+                select.replaceWith(input);
+                const note = document.createElement('p');
+                note.id = 'version-note';
+                note.className = 'mt-1 text-xs text-gray-500';
+                note.textContent = message;
+                input.setAttribute('aria-describedby', note.id);
+                input.after(note);
+            }
+
             function updateVersionOptions() {
                 if (versionsFetched) return;
                 versionsFetched = true;
@@ -179,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     .then(response => response.json())
                     .then(data => populateVersionSelect(data, versionSelect))
                     .catch(error => {
-                        versionSelect.innerHTML = `<option>{{.T.Get "Error fetching versions:"}} ${error}</option>`;
+                        versionAsText(versionSelect, {{toJSON (.T.Get "The list of versions could not be loaded, type a version.")}});
                     });
             }
 
@@ -187,9 +205,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 versionSelect.innerHTML = '';
 
                 if (data.error) {
-                    const option = document.createElement('option');
-                    option.text = data.error;
-                    versionSelect.add(option);
+                    versionAsText(versionSelect, data.off ? data.error : {{toJSON (.T.Get "The list of versions could not be loaded, type a version.")}});
                 } else {
                     const versions = data.map(item => item.latest);
 

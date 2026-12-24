@@ -52,18 +52,34 @@ To subscribe you have to provide us with your email address. The processing ther
 
 ### Servers running OpenPanel
 
-OpenPanel runs on your own server and we have no access to it, to its websites or to the data of your users. A few features contact services we run, and those receive only the data described here:
+OpenPanel runs on your own server and we have no access to it, to its websites or to the data of your users. A few features contact services we run, and those receive only the data described here. All of them except license checks and downloads can be [turned off](/docs/articles/security/outside-services/):
 
 - **License checks** (`api.openpanel.com`): an Enterprise server sends its license key and public IP address, so we can confirm the license and bind it to that server. We keep license activity and update logs for as long as the license exists, and the server's IP address for as long as it is bound to the license (Article 6.1(b) GDPR).
 - **Public IP lookup** (`ip.openpanel.com`): the server asks for its own public IP address, for example when adding a domain. We see the server's IP address in our access logs. If our service does not answer, the server asks `ifconfig.me`, a third-party service, instead. You can [use your own service](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
 - **Country lookup** (`ip.openpanel.com/countrycode`): to show the country in the login history, on the dashboard and in login notifications, the server sends the IP address a user logged in from. It also looks up the country of its own IP address. We never receive the username or any other account data. We see the looked-up address and the server's IP address in our access logs. If our service does not answer, the server asks `api.country.is`, a third-party service, instead. You can [use your own service](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
 - **WordPress vulnerability checks** (`api.openpanel.com/vulnerability`): the server sends the WordPress core version and the names of installed plugins and themes, never the domain or the content of the website. We see the server's IP address in our access logs.
+- **Support dates** (`api.openpanel.com/eol`): to warn about versions that are no longer supported, the server asks about its operating system, PHP, Node.js and Python. We see the server's IP address in our access logs.
+- **Public lists** (`api.openpanel.com/lists` and `virtual-patching.openpanel.com`): the server downloads the list of domain endings, the IP ranges of Cloudflare and firewall rules. We see the server's IP address in our access logs. The first two can be turned off in **OpenAdmin > Settings > OpenPanel > Privacy**.
+- **Usage stats** (`api.openpanel.com/usage`, on by default): once a week the server sends totals about itself and a random ID: the number of users, resellers, plans, domains, websites and mailboxes, types and versions of websites and services, domain endings, the operating system and hardware size, its OpenPanel version, edition and enabled modules, and how many accounts used each module. Usernames, domains, email addresses, the hostname, IP addresses and the license key are not in the report, and we don't save the IP address with it. We use the reports to decide what to improve and delete them after 2 years. Administrators can [read the report and turn it off](/docs/articles/security/outside-services/#usage-stats), and users can leave their account out.
 - **Website screenshots** (`api.openpanel.com/screenshots`): to show a picture of a website in the panel, the server sends its domain, and the server's IP address when the domain does not point there yet. Our service opens the website like a visitor and returns the image, which is stored on your server and not on ours. We see the domain and the server's IP address in our logs. You can [use your own service](/docs/articles/dev-experience/selfhosted-screenshots-api/).
 - **Temporary links** (`preview.openpanel.org`, on by default): when a user opens a website through a temporary link, the request goes through our server to the OpenPanel server. We process the domain, the server's IP address, and the visitor's IP address and request data, only to deliver the page and protect the service from abuse. You can [use your own service](/docs/articles/dev-experience/selfhosted-temporary-links-api/).
 
 The access logs of these services, including IP addresses, are deleted after at most 30 days. These services run on our servers at United Internet Ltd. in Serbia, behind Cloudflare. The legal basis is our legitimate interest in providing the features you use and keeping them secure (Article 6.1(f) GDPR), except for license checks, which are needed for your license (Article 6.1(b) GDPR).
 
-To install and update OpenPanel, the server downloads software directly from Docker Hub and GitHub, which see the server's IP address under their own privacy policies.
+In a cluster, the other servers ask the master server for this data first, so we usually see only the IP address of the master. License checks and usage stats are sent by each server.
+
+### Third-party services used by OpenPanel
+
+These services are not ours. OpenPanel contacts them directly from your server or from the user's browser, under their own privacy policies. They see the IP address that asks and the data listed here:
+
+- **Google**: domains of websites, for their icons and for PageSpeed scores. Google Safe Browsing receives the addresses of websites only if you add its API key.
+- **Docker Hub, Microsoft, GitHub and WordPress.org**: names of images and apps, for lists of versions, updates and installs.
+- **Have I Been Pwned**: the first 5 characters of the SHA-1 hash of a new password, never the password.
+- **Gravatar**: a hash of the user's email address, if you chose Gravatar for avatars.
+- **Mail blocklists** (Spamhaus, SpamCop, Barracuda and others): the server's IP address, over DNS.
+- **AI providers**: questions to the AI Assistant and the account data needed to answer them, only if you enable the assistant and add an API key.
+
+The administrator of the server can [turn each of them off](/docs/articles/security/outside-services/), except downloads of updates and apps.
 
 ### Support and migrations
 

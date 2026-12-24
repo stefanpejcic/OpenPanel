@@ -307,7 +307,15 @@ Each question sends the matching parts of the documentation along with the conve
 ## Integrations
 
 - **PageSpeed API key:** Used to fetch data from Google PageSpeed Insights. A warning is shown when there are more than 10 sites on the server but no key is set.
-- **Public IP service:** The service that tells the server its public IP address. Default is `https://ip.openpanel.com`.
-- **Country lookup service:** The service that tells the country of an IP address, for the login history and login notifications. Default is `https://ip.openpanel.com/countrycode/`.
 
-If a service you set doesn't answer, ours is used. See [how to self-host them](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
+## Privacy
+
+Services outside your server that OpenPanel uses, what each one receives, and a switch to turn it off. Nothing is sent to a service that is off.
+
+- **Turn off all optional services** switches all of them off, and also Gravatar and the Have I Been Pwned check. Click **Save changes** to apply it.
+- **Address of the service**: public IP lookup, country lookup, screenshots, website icons, temporary links and support dates have a field for the address of your own service. Leave it empty to use the default one, which is shown in the field.
+- **Google PageSpeed** can check all websites, check them only when an API key is set, or be off.
+- **Count module usage** shows you which modules users need. It's on by default, and users can opt out under *Account > Privacy*.
+- **Share anonymous totals with the OpenPanel project** sends us one report a week. It's on by default. Click **See the next report** to read what it has so far.
+
+[All services, what they receive and how to turn them off](/docs/articles/security/outside-services/)

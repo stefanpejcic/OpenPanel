@@ -49,7 +49,7 @@ When the rules are up to date, only the installed version and the time of the la
 
 The [OpenPanel Rule Set](https://openpanel.com/security/ruleset/) has our own rules (virtual patches) that block attacks on known vulnerabilities in WordPress plugins until the site is updated. Each rule covers one CVE that the OWASP rules miss, and is tested against the real exploit before it's published. Every domain with the WordPress [app profile](#app-profiles) uses it.
 
-The section shows if it is on, the installed version, how many domains use it, and the covered CVEs with the plugin and rule IDs. It is on by default and new rules are downloaded once a day.
+The section shows if it is on, the installed version, how many domains use it, and the covered CVEs with the plugin and rule IDs. It is on by default. The rules are downloaded when the first domain gets the WordPress profile, and new ones once a day after that.
 
 - **Check for updates** – downloads new rules right away. If the web server doesn't accept them, the previous ones stay.
 - **Turn off** / **Turn on** – stops or starts using the rules on all domains. Updates don't turn them back on.

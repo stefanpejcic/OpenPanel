@@ -13,7 +13,7 @@ Modules are managed on **Settings > Modules**. They are grouped by the area of O
 - **Enable all** and **Disable all** next to an area turn on or off every module in it. They only touch the modules currently shown, so filter first to change just some of them.
 - Changes are saved together: click **Save changes**, or **Discard** to drop them.
 
-When [usage stats](/docs/admin/settings/general/#usage-stats) are on and you switch off a module that was used in the last 7 days, its row says who used it, for example *This feature was used by 4 users (mark, philip, ana, john) in the last 7 days.* You can still save.
+When [usage stats](/docs/articles/security/outside-services/#usage-stats) are on and you switch off a module that was used in the last 7 days, its row says who used it, for example *This feature was used by 4 users (mark, philip, ana, john) in the last 7 days.* You can still save.
 
 Modules that need an Enterprise license are marked as such and can't be turned on with a Community license.
 
@@ -1359,6 +1359,7 @@ When enabled:
 * Users can access the [**Domains > DNS zone editor** page](/docs/panel/domains/dns/).
 * DNS zone files are created for new domains.
 * Users can manage DNS records.
+* DNS records of domains are checked, for example on the **Email deliverability** page. With the module off, OpenPanel doesn't look them up.
 * 'Edit Zone' links are available for domains under the *OpenPanel > Domains* page.
 * Administrators can access the [**OpenAdmin > Domains > DNS Cluster** page](/docs/admin/domains/dns-cluster/).
 * Administrators can access the [**OpenAdmin > Domains > Zone templates** page](/docs/admin/domains/dns_templates/).

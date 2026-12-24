@@ -198,12 +198,14 @@
         }
 
         function updateAllScreenshots() {
+            {{if not (serviceOff "screenshots")}}
             {{range .Sites}}
                 (function() {
                     var screenshotImage = document.getElementById("screenshot-image-{{.SiteName}}");
                     var screenshotURL = "/json/screenshot/{{.SiteName}}?t=" + new Date().getTime();
                     updateScreenshot(screenshotImage, screenshotURL);
                 })();
+            {{end}}
             {{end}}
         }
 

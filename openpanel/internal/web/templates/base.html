@@ -377,7 +377,7 @@
         <ul data-sidebar="menu" class="flex w-full min-w-0 flex-col gap-1 space-y-2">
 
         {{range .NavGroups}}
-        <li x-cloak data-nav-group data-rail-group x-data="{
+        <li data-nav-group data-rail-group x-data="{
                 open: {{if .Open}}true{{else}}false{{end}},
                 active: {{if .Active}}true{{else}}false{{end}},
                 q: ''
@@ -397,7 +397,7 @@
                     <path d="M12 16L6 10H18L12 16Z"></path>
                 </svg>
             </button>
-            <ul id="{{.MenuID}}" data-title="{{$.T.Get .Label}}" x-show="open || active || q" x-transition class="relative space-y-1 border-l border-transparent">
+            <ul {{if not (or .Open .Active)}}x-cloak {{end}}id="{{.MenuID}}" data-title="{{$.T.Get .Label}}" x-show="open || active || q" x-transition class="relative space-y-1 border-l border-transparent">
                 <div class="absolute inset-y-0 left-4 w-px bg-gray-300 dark:bg-gray-800"></div>
                 {{range .Links}}
                 <li class="relative">

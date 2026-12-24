@@ -21,6 +21,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/iplookup"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
@@ -57,6 +58,9 @@ func isSafeWebsiteSubpath(folder string) bool {
 
 // ---------------------- FAVICON ---------------------- //
 
+// genericFavicon is shown for every site while the admin has favicons off
+const genericFavicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>`
+
 // handleFavicon redirects to a domain's favicon, either through a configured favicon service or Google's fallback.
 func handleFavicon(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _, _, err := auth.Injected(a, r)
@@ -73,6 +77,12 @@ func handleFavicon(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	faviconsSetting := a.Config.Get("favicons", "")
+	if iplookup.Off(faviconsSetting) {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "private, max-age=3600")
+		_, _ = w.Write([]byte(genericFavicon))
+		return
+	}
 	var target string
 	if faviconsSetting != "" && faviconsSetting != "local" {
 		target = faviconsSetting + domain

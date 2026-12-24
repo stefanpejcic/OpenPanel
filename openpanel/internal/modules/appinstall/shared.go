@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	stdpath "path"
 	"regexp"
@@ -16,11 +15,12 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// HandleDockerTags returns the versions for the install forms, cached 24h, from endoflife.date or Docker Hub in the same JSON shape
+// HandleDockerTags returns the versions for the install forms, from the support dates service, Docker Hub or Microsoft in the same JSON shape
 func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	appType := r.PathValue("type")
 	if appType != "nodejs" && appType != "python" && appType != "ruby" && appType != "java" && appType != "dotnet" {
@@ -28,93 +28,90 @@ func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := r.Context()
-
-	// from Docker Hub, java has only suffixed tags so it gets its own filter
-	if appType == "ruby" || appType == "java" || appType == "dotnet" {
-		cacheKey, fetch := "docker_tags_for_ruby", fetchRubyDockerHubVersions
-		switch appType {
-		case "java":
-			cacheKey, fetch = "docker_tags_for_java", fetchJavaDockerHubVersions
-		case "dotnet":
-			cacheKey, fetch = "docker_tags_for_dotnet", fetchDotNetMCRVersions
-		}
-		versions, err := cache.Memoize(ctx, a.Cache, cacheKey, 24*time.Hour, func() ([]string, error) {
-			return fetch(ctx)
-		})
-		if err != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to fetch %(app_type)s versions.", "app_type", appType)})
-			return
-		}
-		type tagEntry struct {
-			Latest string `json:"latest"`
-		}
-		entries := make([]tagEntry, len(versions))
-		for i, v := range versions {
-			entries[i] = tagEntry{Latest: v}
-		}
-		web.WriteJSON(w, http.StatusOK, entries)
+	// the form shows a text field instead of the list
+	if extdata.VersionsOff(appType) {
+		web.WriteJSON(w, http.StatusOK, map[string]any{"off": true, "error": web.Tr(a, r, "Version lookups are turned off, type a version.")})
 		return
 	}
-
-	body, err := cache.Memoize(ctx, a.Cache, "docker_tags_for_py_n_node:"+appType, 24*time.Hour, func() ([]byte, error) {
-		return fetchEndOfLife(appType)
-	})
+	versions, err := appVersions(r.Context(), a, appType)
 	if err != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to fetch %(app_type)s versions.", "app_type", appType)})
 		return
 	}
-
-	w.Header().Set("Content-Type", "application/json")
-	_, _ = w.Write(body)
+	type tagEntry struct {
+		Latest string `json:"latest"`
+	}
+	entries := make([]tagEntry, len(versions))
+	for i, v := range versions {
+		entries[i] = tagEntry{Latest: v}
+	}
+	web.WriteJSON(w, http.StatusOK, entries)
 }
 
-func fetchEndOfLife(appType string) ([]byte, error) {
-	client := &http.Client{Timeout: 5 * time.Second}
-	resp, err := client.Get("https://endoflife.date/api/" + appType + ".json")
+// appVersions is cached for 24h, java has only suffixed tags so it gets its own filter
+func appVersions(ctx context.Context, a *appctx.App, appType string) ([]string, error) {
+	return cache.Memoize(ctx, a.Cache, "app_versions:"+appType, 24*time.Hour, func() ([]string, error) {
+		return extdata.Saved(appType, func() ([]string, error) {
+			switch appType {
+			case "ruby":
+				return fetchRubyDockerHubVersions(ctx)
+			case "java":
+				return fetchJavaDockerHubVersions(ctx)
+			case "dotnet":
+				return fetchDotNetMCRVersions(ctx)
+			}
+			return fetchReleases(ctx, appType)
+		})
+	})
+}
+
+// fetchReleases lists the newest version of each Node.js or Python release
+func fetchReleases(ctx context.Context, appType string) ([]string, error) {
+	body, err := extdata.Get(ctx, extdata.EOLBase()+appType+".json", 5*time.Second)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New("unexpected status code")
+	var releases []struct {
+		Latest string `json:"latest"`
 	}
-	return io.ReadAll(resp.Body)
+	if err := json.Unmarshal(body, &releases); err != nil {
+		return nil, err
+	}
+	var versions []string
+	for _, rel := range releases {
+		if rel.Latest != "" {
+			versions = append(versions, rel.Latest)
+		}
+	}
+	if len(versions) == 0 {
+		return nil, errors.New("no " + appType + " versions in the answer")
+	}
+	return versions, nil
 }
 
 // WarmDockerTags fills the version caches HandleDockerTags reads, so the first install form after a restart doesn't wait ~3s on docker hub
 func WarmDockerTags(ctx context.Context, a *appctx.App) {
-	for _, appType := range []string{"nodejs", "python"} {
-		_, _ = cache.Memoize(ctx, a.Cache, "docker_tags_for_py_n_node:"+appType, 24*time.Hour, func() ([]byte, error) {
-			return fetchEndOfLife(appType)
-		})
+	for _, appType := range []string{"nodejs", "python", "ruby", "java", "dotnet"} {
+		if !extdata.VersionsOff(appType) {
+			_, _ = appVersions(ctx, a, appType)
+		}
 	}
-	_, _ = cache.Memoize(ctx, a.Cache, "docker_tags_for_ruby", 24*time.Hour, func() ([]string, error) {
-		return fetchRubyDockerHubVersions(ctx)
-	})
-	_, _ = cache.Memoize(ctx, a.Cache, "docker_tags_for_java", 24*time.Hour, func() ([]string, error) {
-		return fetchJavaDockerHubVersions(ctx)
-	})
-	_, _ = cache.Memoize(ctx, a.Cache, "docker_tags_for_dotnet", 24*time.Hour, func() ([]string, error) {
-		return fetchDotNetMCRVersions(ctx)
-	})
 }
 
 var rubyCleanTagRE = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
 // fetchRubyDockerHubVersions returns the plain X.Y.Z ruby tags, Docker Hub's ordering isn't by version so it reads every page and sorts here
 func fetchRubyDockerHubVersions(ctx context.Context) ([]string, error) {
-	client := &http.Client{Timeout: 8 * time.Second}
 	seen := make(map[string]bool)
 	var versions []string
 
 	url := "https://hub.docker.com/v2/repositories/library/ruby/tags?page_size=100"
 	for page := 0; page < 25 && url != ""; page++ {
-		req, reqErr := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-		if reqErr != nil {
-			return nil, reqErr
+		body, getErr := extdata.Get(ctx, url, 8*time.Second)
+		// Docker Hub refuses pages after the 10th without an account, the ones before are enough
+		if getErr != nil && len(versions) > 0 {
+			break
 		}
-		resp, getErr := client.Do(req)
 		if getErr != nil {
 			return nil, getErr
 		}
@@ -124,9 +121,7 @@ func fetchRubyDockerHubVersions(ctx context.Context) ([]string, error) {
 				Name string `json:"name"`
 			} `json:"results"`
 		}
-		decodeErr := json.NewDecoder(resp.Body).Decode(&payload)
-		resp.Body.Close()
-		if decodeErr != nil {
+		if decodeErr := json.Unmarshal(body, &payload); decodeErr != nil {
 			return nil, decodeErr
 		}
 		for _, r := range payload.Results {
@@ -164,17 +159,16 @@ var javaCleanTagRE = regexp.MustCompile(`^(\d+)-jdk-jammy$`)
 
 // fetchJavaDockerHubVersions queries Docker Hub's registry API for the official `eclipse-temurin` image's tags, keeping only clean major-version LTS tags (see javaCleanTagRE), newest first
 func fetchJavaDockerHubVersions(ctx context.Context) ([]string, error) {
-	client := &http.Client{Timeout: 8 * time.Second}
 	seen := make(map[string]bool)
 	var versions []string
 
 	url := "https://hub.docker.com/v2/repositories/library/eclipse-temurin/tags?page_size=100"
 	for page := 0; page < 25 && url != ""; page++ {
-		req, reqErr := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-		if reqErr != nil {
-			return nil, reqErr
+		body, getErr := extdata.Get(ctx, url, 8*time.Second)
+		// Docker Hub refuses pages after the 10th without an account, the ones before are enough
+		if getErr != nil && len(versions) > 0 {
+			break
 		}
-		resp, getErr := client.Do(req)
 		if getErr != nil {
 			return nil, getErr
 		}
@@ -184,9 +178,7 @@ func fetchJavaDockerHubVersions(ctx context.Context) ([]string, error) {
 				Name string `json:"name"`
 			} `json:"results"`
 		}
-		decodeErr := json.NewDecoder(resp.Body).Decode(&payload)
-		resp.Body.Close()
-		if decodeErr != nil {
+		if decodeErr := json.Unmarshal(body, &payload); decodeErr != nil {
 			return nil, decodeErr
 		}
 		for _, r := range payload.Results {
@@ -224,23 +216,14 @@ const dotnetMinMajor = 8
 
 // fetchDotNetMCRVersions lists the dotnet/sdk channel tags from Microsoft's registry, newest first
 func fetchDotNetMCRVersions(ctx context.Context) ([]string, error) {
-	client := &http.Client{Timeout: 8 * time.Second}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://mcr.microsoft.com/v2/dotnet/sdk/tags/list", nil)
+	body, err := extdata.Get(ctx, "https://mcr.microsoft.com/v2/dotnet/sdk/tags/list", 8*time.Second)
 	if err != nil {
 		return nil, err
-	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New("unexpected status code from mcr.microsoft.com")
 	}
 	var payload struct {
 		Tags []string `json:"tags"`
 	}
-	if err := json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&payload); err != nil {
+	if err := json.Unmarshal(body, &payload); err != nil {
 		return nil, err
 	}
 	return filterDotNetTags(payload.Tags)

@@ -519,15 +519,17 @@ func renderDefaultAddressPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 type DeliverabilityPageData struct {
 	web.LayoutData
 	Domains []appctx.Domain
+	// DNSOff shows why nothing is checked instead of the list
+	DNSOff bool
 }
 
-func renderDeliverabilityPage(a *appctx.App, w http.ResponseWriter, r *http.Request, domains []appctx.Domain) {
+func renderDeliverabilityPage(a *appctx.App, w http.ResponseWriter, r *http.Request, domains []appctx.Domain, dnsOff bool) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Email deliverability")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := DeliverabilityPageData{LayoutData: layout, Domains: domains}
+	data := DeliverabilityPageData{LayoutData: layout, Domains: domains, DNSOff: dnsOff}
 	if err := deliverabilityPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("EMAILS - deliverability template render error: %v", err)
 	}

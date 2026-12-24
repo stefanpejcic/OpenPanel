@@ -713,6 +713,10 @@ func apiEmailDeliverabilityAll(a *appctx.App, w http.ResponseWriter, r *http.Req
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	if !dnsAllowed(ctx, a, currentUsername) {
+		writeAPIEmailsJSON(w, http.StatusForbidden, map[string]string{"error": dnsOffMsg})
+		return
+	}
 	domains, _ := a.AllDomainsForUser(ctx, userID)
 	serverIP := getDedicatedOrSharedIP(ctx, currentUsername)
 
@@ -743,6 +747,10 @@ func apiEmailDeliverabilityDomain(a *appctx.App, w http.ResponseWriter, r *http.
 	_, currentUsername, _, err := auth.Injected(a, r)
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if !dnsAllowed(ctx, a, currentUsername) {
+		writeAPIEmailsJSON(w, http.StatusForbidden, map[string]string{"error": dnsOffMsg})
 		return
 	}
 	serverIP := getDedicatedOrSharedIP(ctx, currentUsername)

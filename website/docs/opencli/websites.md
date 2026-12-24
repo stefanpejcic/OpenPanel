@@ -218,7 +218,7 @@ All rules removed for example.com
 
 ### Vulnerability
 
-Check WordPress website for WP core, theme and plugin vulnerabilities:
+Check WordPress website for WP core, theme and plugin vulnerabilities (not while [`vulnerability_check`](/docs/opencli/config/#vulnerability_check) is `no`):
 
 ```bash
 opencli websites-vulnerability <WEBSITE>
@@ -277,7 +277,7 @@ With `--all`, which runs every two days from cron, each website owner gets one e
 
 ### PageSpeed
 
-Get Google PageSpeed data for a single website:
+Get Google PageSpeed data for a single website. [`pagespeed_check`](/docs/opencli/config/#pagespeed_check) sets whether websites are checked:
 
 ```bash
 opencli websites-pagespeed <WEBSITE>

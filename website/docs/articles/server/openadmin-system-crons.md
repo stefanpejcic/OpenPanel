@@ -167,7 +167,7 @@ Command `opencli update --wp` updates WP-CLI (`/etc/openpanel/wordpress/wp-cli.p
 
 
 ## domains-cloudflare
-Command `opencli domains-cloudflare` updates the list of Cloudflare IP ranges used for domains that only allow traffic from Cloudflare.
+Command `opencli domains-cloudflare` updates the list of Cloudflare IP ranges used for domains that only allow traffic from Cloudflare. It does nothing while [`cloudflare_ranges`](/docs/opencli/config/#cloudflare_ranges) is `no`.
 
 - **Default schedule:** weekly on Sunday at 00:00 (`0 0 * * 0`)
 - **Documentation:** [opencli domains-cloudflare](/docs/opencli/domains/#cloudflare)

@@ -6,7 +6,7 @@ sidebar_position: 6
 
 Email Deliverability shows which domains need DNS changes so their emails don't end up in spam.
 
-Use **Emails > Email deliverability** to access it.
+Use **Emails > Email deliverability** to access it. It needs the [DNS module](/docs/admin/settings/modules/#dns), without it no records are looked up.
 
 ![Email Deliverability page with the number of domains that need DNS changes and the DKIM, SPF, DMARC and overall status of every domain](/img/openadmin-screenshots/emails/deliverability-list.png#gh-light-mode-only)
 ![Email Deliverability page with the number of domains that need DNS changes and the DKIM, SPF, DMARC and overall status of every domain](/img/openadmin-screenshots/emails/deliverability-list_dark.png#gh-dark-mode-only)

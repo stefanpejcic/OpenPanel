@@ -1,6 +1,3 @@
-// Load Clipboard.js from CDN
-var script = document.createElement("script");
-script.src = "https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.10/clipboard.min.js";
 // adds the copy button and folds a long trail, filemanager.js runs it again after swapping the breadcrumbs
 function fmInitCrumbs() {
     var breadcrumbContainer = document.querySelector("nav[aria-label='FileManager Breadcrumbs'] ol");
@@ -44,7 +41,7 @@ function fmInitCrumbs() {
     }
 }
 
-script.onload = function () {
+(function () {
     fmInitCrumbs();
 
     var clipboard = new ClipboardJS("#copy-button", {
@@ -66,6 +63,4 @@ script.onload = function () {
         const toastMessage = (typeof FM !== "undefined" && FM.i18n.pathCopied) || "Path copied to clipboard!";
         showToast(toastMessage, 'success');
     });
-};
-
-document.head.appendChild(script);
+})();

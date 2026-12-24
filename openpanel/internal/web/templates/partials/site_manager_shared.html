@@ -1,5 +1,5 @@
 {{define "temp_link"}}
-{{if .UserAllowed.temporary_links}}
+{{if and .UserAllowed.temporary_links (not (serviceOff "temporary_links"))}}
 <!-- START templates/partials/temp_link.html -->
 <a href="#" type="button" data-selected-domain="{{.CurrentDomain}}" onclick="sendDataToPreview(event)" data-tooltip-target="tooltip-temporary-link" data-tooltip-placement="left" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600 w-full sm:w-fit">{{.T.Get "Live preview"}}<i class="ri-arrow-right-up-line text-base" aria-hidden="true"></i></a>
 
@@ -51,6 +51,12 @@ function sendDataToPreview(event) {
 
 {{define "screenshot"}}
 <!-- START templates/partials/screenshot.html -->
+{{if serviceOff "screenshots"}}
+<a href="http://{{.CurrentDomain}}" target="_blank" rel="noopener noreferrer" class="flex h-72 w-full flex-col items-center justify-center rounded-md border border-gray-200 bg-gray-50 text-center text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
+  <i class="ri-global-line text-3xl text-gray-400 dark:text-gray-600" aria-hidden="true"></i>
+  <span class="mt-3 font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Open site"}}</span>
+</a>
+{{else}}
 <div x-data="screenshotComponent({{toJSON .CurrentDomain}})" x-init="loadScreenshotWhenIdle()" class="screenshot relative flex overflow-hidden rounded-md border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900" :data-link="'http://' + domain">
 
   <template x-if="loading">
@@ -190,6 +196,7 @@ function sendDataToPreview(event) {
     };
   }
 </script>
+{{end}}
 <!-- END templates/partials/screenshot.html -->
 {{end}}
 
@@ -499,6 +506,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 {{end}}
 
 {{define "pagespeed_panel"}}
+{{if not (serviceOff "pagespeed_check")}}
 <!-- START templates/partials/pagespeed.html -->
 <div id="partials_pagespeed" x-data="{ open: (function () { try { return localStorage.getItem('site_widget_speed') !== 'closed' } catch (e) { return true } })(), toggle() { this.open = !this.open; try { localStorage.setItem('site_widget_speed', this.open ? 'open' : 'closed') } catch (e) {} } }" class="flex flex-col justify-center overflow-hidden rounded-md border border-gray-200 bg-white p-4 dark:border-gray-900 dark:bg-raised xl:col-span-1">
             <div data-panel-head :class="open ? '' : '!border-b-0 !-mb-5'" class="relative mb-3 flex items-start justify-between gap-3" id="partials_pagespeed_title">
@@ -772,6 +780,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     </div>
 </div>
 <!-- END templates/partials/pagespeed.html -->
+{{end}}
 {{end}}
 
 {{/* malware_scan_panel: a self-contained "Scan for malware" section reused

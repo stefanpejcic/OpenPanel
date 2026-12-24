@@ -669,11 +669,29 @@
     </select>
 
     <script>
+            // no list: the user types the version
+            function versionAsText(select, message, value) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = select.name; input.id = select.id; input.required = true;
+                input.className = select.className;
+                input.autocomplete = 'off'; input.spellcheck = false;
+                input.pattern = '[A-Za-z0-9_][A-Za-z0-9_.\\-]*';
+                input.value = value || '';
+                select.replaceWith(input);
+                const note = document.createElement('p');
+                note.id = 'version-note';
+                note.className = 'mt-1 text-xs text-gray-500';
+                note.textContent = message;
+                input.setAttribute('aria-describedby', note.id);
+                input.after(note);
+            }
+
     function updateVersionOptions() {
     const versionSelect = document.getElementById('version');
     const currentVersion = {{toJSON .CurrentVersion}};
     const type = {{toJSON .Type}};
-    const versionI18n = { error: {{toJSON (.T.Get "Error")}} };
+    const versionI18n = { type: {{toJSON (.T.Get "The list of versions could not be loaded, type a version.")}} };
 
     versionSelect.innerHTML = '<option>{{.T.Get "Loading versions..."}}</option>';
 
@@ -683,10 +701,7 @@
             versionSelect.innerHTML = '';
 
             if (data.error) {
-                const option = document.createElement('option');
-                option.value = "";
-                option.textContent = data.error;
-                versionSelect.appendChild(option);
+                versionAsText(versionSelect, data.off ? data.error : versionI18n.type, currentVersion);
                 return;
             }
 
@@ -707,11 +722,7 @@
             });
         })
         .catch(error => {
-            versionSelect.innerHTML = '';
-            const option = document.createElement('option');
-            option.value = "";
-            option.textContent = `${versionI18n.error}: ${error.message}`;
-            versionSelect.appendChild(option);
+            versionAsText(versionSelect, versionI18n.type, currentVersion);
         });
     }
 

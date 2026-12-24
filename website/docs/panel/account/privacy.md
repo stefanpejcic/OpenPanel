@@ -4,7 +4,7 @@ sidebar_position: 7
 
 # Privacy
 
-Some hosting providers count which panel features are used, to know what their customers need. If yours does, there is an **Account > Privacy** page where you can leave your account out. If you don't see the page, nothing is counted.
+Your hosting provider can count which panel features are used, to know what their customers need. While it does, there is an **Account > Privacy** page where you can leave your account out. If you don't see the page, nothing is counted.
 
 To leave your account out, turn off **Include my account** and click **Save**.
 

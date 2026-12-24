@@ -87,7 +87,7 @@ From each mail server's summary report for that day: received, delivered, deferr
 
 ### Module usage
 
-Shown when [usage stats](/docs/admin/settings/general/#usage-stats) are on: how many users were active, the modules they used with the number of users and changes made, and the modules that returned server errors. The daily email has a short version. On a cluster master each server has its own table.
+Shown when [usage stats](/docs/articles/security/outside-services/#usage-stats) are on: how many users were active, the modules they used with the number of users and changes made, and the modules that returned server errors. The daily email has a short version. On a cluster master each server has its own table.
 
 ## When it's shown
 

@@ -76,7 +76,7 @@ if [ -f "$JAVA_RULES.disabled" ]; then
 fi
 
 # OWASP CRS 4.32.0 closes ways around the rules, servers otherwise get it on the 1st of the month; it reloads caddy, sites stay up
-if [ -d /etc/openpanel/caddy/coreruleset/.git ]; then
+if [ -d /etc/openpanel/caddy/coreruleset/.git ] && grep -qE '^enabled_modules=.*[",= ]waf[", ]' /etc/openpanel/openpanel/conf/openpanel.config; then
     if timeout 300 /usr/local/opencli/opencli waf update </dev/null >/tmp/waf-update-2.0.41.log 2>&1; then
         echo "WAF rules (OWASP CRS) updated"
         rm -f /tmp/waf-update-2.0.41.log
@@ -289,9 +289,11 @@ if grep -qE '^filemanager_edit_extensions="?[^"[:space:]]' "$op_config" 2>/dev/n
     fi
 fi
 
-# services that tell the server its public IP and the country of an IP, both can be self-hosted now
+# services outside the server, each can be changed or turned off in Settings > OpenPanel > Privacy; PageSpeed keeps checking all websites here
+# usage stats are on by default, OpenAdmin says it on the dashboard and nothing is sent before next week
 if [ -f "$op_config" ]; then
-    for setting in "country_url=https://ip.openpanel.com/countrycode/" "public_ip_url=https://ip.openpanel.com"; do
+    for setting in "usage_stats_share=on" "usage_stats=on" "cloudflare_ranges=yes" "suffix_list=yes" "image_versions=yes" "vulnerability_check=yes" "pagespeed_check=yes" "eol_url=https://api.openpanel.com/eol/" \
+        "country_url=https://ip.openpanel.com/countrycode/" "public_ip_url=https://ip.openpanel.com"; do
         grep -q "^${setting%%=*}=" "$op_config" && continue
         if grep -q '^temporary_links=' "$op_config"; then
             sed -i "/^temporary_links=/a $setting" "$op_config"
@@ -303,6 +305,24 @@ if [ -f "$op_config" ]; then
         echo "Added $setting to $op_config"
     done
 fi
+
+# the panel saves usage counts and lists of app versions here, it doesn't run as root
+if id openpanel >/dev/null 2>&1; then
+    for d in /etc/openpanel/openpanel/usage /etc/openpanel/openpanel/versions; do
+        mkdir -p "$d" && chown -R openpanel:openpanel "$d"
+    done
+fi
+
+# in place, the file keeps its mode, cron ignores one that a group or everyone can write to
+if [ -f "$CRON_FILE" ] && ! grep -q "opencli usage-report" "$CRON_FILE"; then
+    [ -z "$(tail -c1 "$CRON_FILE")" ] || echo >> "$CRON_FILE"
+    echo '10 5 * * * root /usr/local/bin/opencli usage-report --wait >> /var/log/openpanel/admin/cron.log 2>&1' >> "$CRON_FILE"
+    echo "Added the opencli usage-report cron job to $CRON_FILE"
+fi
+
+# the old description was too long for the Modules page
+FEATURES_JSON="/etc/openpanel/openadmin/config/features.json"
+[ -f "$FEATURES_JSON" ] && sed -i 's/If enabled, users get an AI chat assistant that answers questions using the OpenPanel documentation and, if allowed, looks things up or makes changes in their account\./If enabled, users can ask an AI assistant about OpenPanel and their account./' "$FEATURES_JSON"
 
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then

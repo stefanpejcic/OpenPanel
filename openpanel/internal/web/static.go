@@ -93,6 +93,14 @@ var (
 // StaticURL is the {{static}} template func of the default theme, embedded files get ?v=<content hash> so browsers can keep them for good
 func StaticURL(rel string) string { return themeStaticURL(defaultTheme, rel) }
 
+// StaticFile is StaticURL for a file that may not exist, empty then
+func StaticFile(rel string) string {
+	if themeAssetHash(defaultTheme, rel) == "" {
+		return ""
+	}
+	return StaticURL(rel)
+}
+
 // themeStaticURL is {{static}} for theme d, ?t= names the theme when users can switch so a cached file never comes from another theme
 func themeStaticURL(d *themeDef, rel string) string {
 	u := "/static/" + rel

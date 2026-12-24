@@ -7,6 +7,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
@@ -16,6 +17,10 @@ import (
 
 // domainsBulkActions lists every /domains bulk action, AllowedBulkActions then drops the ones the user's plan doesn't have
 func domainsBulkActions(t i18n.Translator, phpVersions []string) []web.BulkAction {
+	cfOpts := []web.BulkOption{{Value: "enable", Label: t.Get("Restrict to Cloudflare")}, {Value: "disable", Label: t.Get("Unrestrict")}}
+	if extdata.Off("cloudflare_ranges") {
+		cfOpts = cfOpts[1:]
+	}
 	return []web.BulkAction{
 		{Key: "suspend", Label: t.Get("Suspend"), Confirm: t.Get("Suspend the selected domains? Visitors will see a suspended page."), Feature: "domain_suspend"},
 		{Key: "unsuspend", Label: t.Get("Unsuspend"), Confirm: t.Get("Unsuspend the selected domains?"), Feature: "domain_suspend"},
@@ -27,7 +32,7 @@ func domainsBulkActions(t i18n.Translator, phpVersions []string) []web.BulkActio
 		{Key: "waf", Label: t.Get("WAF"), Confirm: t.Get("Set the firewall for the selected domains to:"), Feature: "waf",
 			Input: &web.BulkInput{Type: "select", Options: []web.BulkOption{{Value: "On", Label: t.Get("On")}, {Value: "Off", Label: t.Get("Off")}}}},
 		{Key: "cloudflare", Label: t.Get("Cloudflare"), Confirm: t.Get("Cloudflare-only access for the selected domains, restricted domains not proxied through Cloudflare return 403 to visitors:"),
-			Input: &web.BulkInput{Type: "select", Options: []web.BulkOption{{Value: "enable", Label: t.Get("Restrict to Cloudflare")}, {Value: "disable", Label: t.Get("Unrestrict")}}}},
+			Input: &web.BulkInput{Type: "select", Options: cfOpts}},
 		{Key: "hsts", Label: t.Get("HSTS"), Confirm: t.Get("Set HSTS for the selected domains, domains without a valid SSL certificate are skipped:"), Feature: "ssl",
 			Input: &web.BulkInput{Type: "select", Options: []web.BulkOption{{Value: "enable", Label: t.Get("On")}, {Value: "disable", Label: t.Get("Off")}}}},
 		{Key: "purge", Label: t.Get("Purge cache"), Confirm: t.Get("Purge the server cache for the selected domains?"), Features: cache.PurgeFeatures},

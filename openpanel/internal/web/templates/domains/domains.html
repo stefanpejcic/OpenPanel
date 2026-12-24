@@ -291,6 +291,7 @@
             {{if $root.UserAllowed.waf}}
             <li><a role="menuitem" href="/server/waf/{{$domain.DomainURL}}" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-shield-check-line text-base leading-none text-gray-500" aria-hidden="true"></i>{{$root.T.Get "Manage WAF"}}</a></li>
             {{end}}
+            {{if or $domain.Cloudflare (not (serviceOff "cloudflare_ranges"))}}
             <li>
                 <form method="post" action="/domains/cloudflare">
                     <input type="hidden" name="csrf_token" value="{{$root.CSRFToken}}"/>
@@ -299,6 +300,7 @@
                     <button role="menuitem" type="submit" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-cloud-line text-base leading-none text-gray-500" aria-hidden="true"></i>{{if $domain.Cloudflare}}{{$root.T.Get "Remove Cloudflare restriction"}}{{else}}{{$root.T.Get "Restrict to Cloudflare"}}{{end}}</button>
                 </form>
             </li>
+            {{end}}
             {{if $root.UserAllowed.ssl}}
             <li>
                 {{if or $domain.HSTS (not $domain.HSTSBlocker)}}

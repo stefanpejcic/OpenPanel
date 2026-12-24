@@ -15,6 +15,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"unicode"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
 )
 
 // all: is needed since embed skips _ and . names and partials like user/_login.html use _
@@ -25,6 +27,8 @@ var templateFS embed.FS
 // funcMap holds only stateless helpers - anything request-scoped (the translator, CSRF token, flashes) is passed as template data instead, see internal/core/i18n's Translator doc comment for why.
 var funcMap = template.FuncMap{
 	"static": StaticURL,
+	// serviceOff is true when the admin turned an outside service off in Settings > OpenPanel > Privacy
+	"serviceOff": extdata.Off,
 	// admin custom code from in_header.html/in_footer.html, loaded at startup
 	"customHeader": func() template.HTML { return customHeaderHTML },
 	"customFooter": func() template.HTML { return customFooterHTML },

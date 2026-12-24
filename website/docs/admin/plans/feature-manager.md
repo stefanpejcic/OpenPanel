@@ -18,19 +18,16 @@ Go to **Hosting plans > Feature manager**. The index page has two sections:
 ![Feature Manager page with the Create and Manage sections](/img/openadmin-screenshots/plans/feature-manager-index.png#gh-light-mode-only)
 ![Feature Manager page with the Create and Manage sections](/img/openadmin-screenshots/plans/feature-manager-index_dark.png#gh-dark-mode-only)
 
-Selecting or creating a feature set opens its edit page, where every available feature is listed in a table:
+Selecting or creating a feature set opens its edit page. Features are grouped by area, the same as on [Modules](/docs/admin/settings/modules/), and the menu on the left shows only the area you pick. Each feature has:
 
-| Column     | Description                                                                 |
-| ---------- | ----------------------------------------------------------------------------- |
-| **Status** | Toggle switch to enable/disable the feature for this feature set.             |
-| **Name**   | Feature title and a short description.                                        |
-| **Type**   | `Community`, `Enterprise`, or `Beta`. Enterprise features can only be toggled on when an Enterprise license is active - otherwise the toggle is disabled. |
-| **Page**   | The OpenPanel page/route the feature controls.                                |
-| **Module** | Whether the underlying [module](/docs/admin/settings/modules/) is enabled. If it shows **Disabled**, the feature has no effect for users even when toggled on here - click it to go enable the module. |
+- **Name, page and description:** the page is the OpenPanel route the feature controls.
+- **Enterprise** or **Beta** label. Enterprise features can only be turned on with an Enterprise license.
+- **Module disabled** label when the [module](/docs/admin/settings/modules/) is off. The feature has no effect until the module is on, click the label to go there.
+- **Switch** that turns the feature on or off for this feature set.
 
-When [usage stats](/docs/admin/settings/general/#usage-stats) are on, switching off a feature that was used in the last 7 days shows who used it. Only accounts whose plan has this feature set count.
+When [usage stats](/docs/articles/security/outside-services/#usage-stats) are on, switching off a feature that was used in the last 7 days shows who used it. Only accounts whose plan has this feature set count.
 
-Use the search box to filter features by name or description, and **Enable all** / **Disable all** to toggle every feature at once. Click **Save** to apply your changes - they take effect for users on plans assigned to this feature set right away. The **default** feature set cannot be deleted, and a feature set that is currently assigned to a hosting plan cannot be deleted either.
+Use the search box to filter features by name, page or description. **Enable all** and **Disable all** change every feature, or only the ones shown when you search or pick an area. Click **Save** to apply your changes - they take effect for users on plans assigned to this feature set right away. The **default** feature set cannot be deleted, and a feature set that is currently assigned to a hosting plan cannot be deleted either.
 
 ![Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons](/img/openadmin-screenshots/plans/feature-manager-edit.png#gh-light-mode-only)
 ![Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons](/img/openadmin-screenshots/plans/feature-manager-edit_dark.png#gh-dark-mode-only)

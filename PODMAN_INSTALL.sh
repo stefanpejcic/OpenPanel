@@ -1175,7 +1175,7 @@ setup_broker() {
 # runs last: install_openadmin makes secret.key, setup_compose chmods container_my.cnf 600 and setup_log_dirs makes core/users, all after setup_broker
 grant_panel_secrets() {
     # only the panel writes these, so they are simply its own
-    for d in "${ETC_DIR}"*/archives "${ETC_DIR}matomo/credentials" "${ETC_DIR}wordpress/screenshots" /var/log/openpanel/user; do
+    for d in "${ETC_DIR}"*/archives "${ETC_DIR}matomo/credentials" "${ETC_DIR}wordpress/screenshots" "${ETC_DIR}openpanel/usage" "${ETC_DIR}openpanel/versions" /var/log/openpanel/user; do
         mkdir -p "$d" && chown -R openpanel:openpanel "$d"
     done
     # downloaded lists the panel keeps, an old empty one makes it download them

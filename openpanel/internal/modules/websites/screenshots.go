@@ -23,6 +23,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/iplookup"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"golang.org/x/net/idna"
 )
@@ -41,6 +42,10 @@ func screenshotAPIBase(a *appctx.App) string {
 	}
 	return screenshotFallbackAPI
 }
+
+var errScreenshotsOff = errors.New("screenshots are turned off by the administrator")
+
+func screenshotsOff(a *appctx.App) bool { return iplookup.Off(a.Config.Get("screenshots", "")) }
 
 // screenshotCachePath is named by the MD5 of the domain and its folder
 func screenshotCachePath(domain string) string {
@@ -83,6 +88,9 @@ func blankScreenshot(data []byte) bool {
 
 // fetchAndCacheScreenshot fetches the API's {"base64": "..."} envelope, decodes it, and writes the PNG to the local cache.
 func fetchAndCacheScreenshot(ctx context.Context, a *appctx.App, domain string) error {
+	if screenshotsOff(a) {
+		return errScreenshotsOff
+	}
 	apiURL := screenshotAPIBase(a) + "/" + domain
 	// the API loads the site from this server's IP, so it works before DNS points here, older APIs ignore it
 	if ip := screenshotServerIP(ctx, a, domain); ip != "" {
@@ -152,6 +160,9 @@ func screenshotServerIP(ctx context.Context, a *appctx.App, domain string) strin
 
 // TriggerScreenshotGeneration makes a new site's screenshot in the background, with its own context since the request ends first
 func TriggerScreenshotGeneration(a *appctx.App, domain string) {
+	if screenshotsOff(a) {
+		return
+	}
 	handover.Go(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), screenshotFetchTimeout)
 		defer cancel()
@@ -177,6 +188,10 @@ func handleScreenshot(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if screenshotsOff(a) {
+		http.Error(w, errScreenshotsOff.Error(), http.StatusNotFound)
+		return
+	}
 	cachePath := screenshotCachePath(domain)
 
 	if r.Method == http.MethodPost {

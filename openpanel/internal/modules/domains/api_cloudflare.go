@@ -8,6 +8,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -27,6 +28,10 @@ func apiDomainsCloudflare(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	}
 	if json.NewDecoder(r.Body).Decode(&body) != nil || body.Enabled == nil {
 		writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "enabled (true or false) is required."})
+		return
+	}
+	if *body.Enabled && extdata.Off("cloudflare_ranges") {
+		writeAPIDomainsJSON(w, http.StatusForbidden, map[string]string{"error": "Cloudflare-only access is turned off on this server."})
 		return
 	}
 	done, msg := setCloudflareOnly(a, r, userID, domain, *body.Enabled, " via API")

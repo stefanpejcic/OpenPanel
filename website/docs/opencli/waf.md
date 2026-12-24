@@ -319,6 +319,8 @@ Update OWASP CRS and the CRS plugins, then make Caddy load them:
 opencli waf update
 ```
 
+While the WAF is off, nothing is downloaded, and `opencli waf plugins install` is refused.
+
 Rulesets disabled with a `.conf.disabled` file stay disabled after the update, even if the update brings back the original file.
 
 The updated rules are checked first. If Caddy does not accept them it keeps running the previous ones and the command says so. Otherwise they are loaded in the background with [`opencli waf reload`](#reload), which can take a minute on a server with many domains.
@@ -362,7 +364,7 @@ opencli waf update log
 
 ## OpenPanel Rule Set
 
-The [OpenPanel Rule Set](https://openpanel.com/security/ruleset/) has our own firewall rules (virtual patches) that block attacks on known vulnerabilities in WordPress plugins until the site is updated. Each rule covers one CVE that the OWASP rules miss. Domains with the WordPress [app profile](/docs/panel/security/waf/#app-profiles) use them, other domains don't.
+The [OpenPanel Rule Set](https://openpanel.com/security/ruleset/) has our own firewall rules (virtual patches) that block attacks on known vulnerabilities in WordPress plugins until the site is updated. Each rule covers one CVE that the OWASP rules miss. Domains with the WordPress [app profile](/docs/panel/security/waf/#app-profiles) use them, other domains don't. The rules are downloaded when the first domain gets that profile, and updated daily after that. `update` downloads nothing while no domain has it or while the WAF is off, and `enable` needs the WAF to be on.
 
 It is on by default and stored in `/etc/openpanel/caddy/virtual-patching/`. Rule IDs are between `41000000` and `41099999`.
 

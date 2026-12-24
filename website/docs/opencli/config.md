@@ -299,8 +299,10 @@ Available options:
 - _letter_ - displays a CSS generated icon using the users first letter of the username.
 - _icon_ - displays a placeholder bootstrap icon representing the user.
 
+New servers use `letter`.
+
 ```bash
-avatar_type=gravatar
+avatar_type=letter
 ```
 
 ### logout_url
@@ -1176,7 +1178,7 @@ Updated dev_mode to off
 
 ### usage_stats
 
-The `usage_stats` option counts which OpenPanel features each account uses, see [Usage stats](/docs/admin/settings/general/#usage-stats). The numbers stay on the server. Accepts `on` or `off`.
+The `usage_stats` option counts which OpenPanel features each account uses, see [Usage stats](/docs/articles/security/outside-services/#usage-stats). It's `on` by default. Accepts `on` or `off`.
 
 **Check current status**:
 ```bash
@@ -1188,7 +1190,7 @@ opencli config get usage_stats
 
 ```bash
 # opencli config get usage_stats
-off
+on
 ```
 </details>
 
@@ -1206,7 +1208,7 @@ Updated usage_stats to on
 ```
 </details>
 
-**Disable usage_stats (default)**:
+**Disable usage_stats**:
 ```bash
 opencli config update usage_stats off
 ```
@@ -1222,7 +1224,7 @@ Updated usage_stats to off
 
 ### usage_stats_share
 
-The `usage_stats_share` option sends anonymous daily totals of [usage_stats](#usage_stats) to the OpenPanel project, see [what is sent](/docs/admin/settings/general/#share-usage-stats-with-the-openpanel-project). Accepts `on` or `off`, and nothing is sent while `usage_stats` is off. Setting it to `off` also deletes the random ID of the install.
+The `usage_stats_share` option sends anonymous daily totals of [usage_stats](#usage_stats) to the OpenPanel project, see [what is sent](/docs/articles/security/outside-services/#usage-stats). It's `on` by default. Accepts `on` or `off`, and nothing is sent while `usage_stats` is off. Setting it to `off` also deletes the random ID of the install.
 
 **Enable usage_stats_share**:
 ```bash
@@ -1252,10 +1254,9 @@ Updated usage_stats_share to off
 ```
 </details>
 
-
 ### favicons
 
-The `favicons` option allows you to specify api to use for favicon images.
+The `favicons` option allows you to specify api to use for favicon images. Google is used if it's empty. Set it to `off` to show a generic icon instead.
 
 To set api:
 ```bash
@@ -1392,6 +1393,7 @@ The `screenshots` option allows Aministrator to set a custom screenshots api to 
 
 - If empty or `local`, our remote api (`api.openpanel.com/screenshots`) is used.
 - To define custom screenshots api add it's url as value.
+- With `off` no screenshots are made.
 
 ```bash
 screenshots=http://screenshots-api.openpanel.com/screenshot
@@ -1406,6 +1408,8 @@ The `temporary_links` option allows Aministrator to set a custom domain name to 
 temporary_links=https://preview.openpanel.org/index.php
 ```
 
+Set it to `off` to remove the *Live Preview* button.
+
 ### public_ip_url
 
 The `public_ip_url` option is the service that tells the server its public IP address. If it is empty, not valid or doesn't answer within 1 second, `ip.openpanel.com` and then `ifconfig.me` are used. See [how to self-host it](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
@@ -1414,12 +1418,68 @@ The `public_ip_url` option is the service that tells the server its public IP ad
 public_ip_url=https://ip.openpanel.com
 ```
 
+It can also be the server's IP address, then no service is asked. `off` saves the current address for you. Change it if the server gets a new one.
+
 ### country_url
 
 The `country_url` option is the service that tells the country of an IP address. The IP address is added to the end, or in place of `{ip}`. If it is empty, not valid or doesn't answer within 1 second, `ip.openpanel.com` and then `api.country.is` are used. See [how to self-host it](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
 
 ```bash
 country_url=https://ip.openpanel.com/countrycode/
+```
+
+With `off`, countries aren't looked up and the login history shows none.
+
+### eol_url
+
+The `eol_url` option is the service that tells which versions of the OS, PHP, Node.js and Python are still supported. If it's empty, `api.openpanel.com/eol/` is used. Any service that answers like [endoflife.date](https://endoflife.date/docs/api) works. With `off` there are no warnings about unsupported versions, and users type the Node.js or Python version.
+
+```bash
+eol_url=https://api.openpanel.com/eol/
+```
+
+### pagespeed_check
+
+The `pagespeed_check` option sets which websites get a daily Google PageSpeed check:
+
+- `yes`: all websites
+- `key`: only when an API key is set, the default on new servers
+- `no`: none
+
+```bash
+pagespeed_check=key
+```
+
+### vulnerability_check
+
+The `vulnerability_check` option turns the check of WordPress core, plugins and themes for known vulnerabilities on (`yes`, the default) or off (`no`).
+
+```bash
+vulnerability_check=yes
+```
+
+### image_versions
+
+With `image_versions` set to `yes` (the default), users and administrators pick image and app versions from a list that comes from Docker Hub and Microsoft. With `no` nothing is looked up and they type the version.
+
+```bash
+image_versions=yes
+```
+
+### suffix_list
+
+With `suffix_list` set to `yes` (the default), the list of domain endings is downloaded from `api.openpanel.com` when a domain is added or deleted and the saved copy is older than 7 days. Domains with an ending that isn't on it are refused. With `no` the list isn't downloaded and domains with any ending can be added. The saved copy is then used only to tell a domain from a subdomain, for example with `.co.uk`.
+
+```bash
+suffix_list=yes
+```
+
+### cloudflare_ranges
+
+With `cloudflare_ranges` set to `yes` (the default), the Cloudflare IP ranges for [Cloudflare-only domains](/docs/opencli/domains/#cloudflare) are downloaded from `api.openpanel.com` every week. With `no` they aren't downloaded, and no new domains can be restricted to Cloudflare. Domains that already are keep the last list, and the restriction can be lifted.
+
+```bash
+cloudflare_ranges=yes
 ```
 
 ### blacklist_useragents

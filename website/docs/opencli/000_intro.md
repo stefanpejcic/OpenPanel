@@ -379,7 +379,7 @@ Description: Check if update is available, install updates.
 Usage: opencli update [--check | --force [--no-restart] | --admin | --panel | --cli | --translations | --system | --modules | --compose | --env | --php | --wp | --ols | --litespeed | --apache | --clamav | --phpmyadmin | --postgres | --skeleton | --ssh | --varnish | --cron | --caddy]
 ------------------------
 opencli usage-report
-Description: Send yesterday's anonymous module usage to the OpenPanel project.
+Description: Send last week's anonymous usage totals to the OpenPanel project.
 Usage: opencli usage-report [--dry-run|--wait]
 ------------------------
 opencli user-2fa
