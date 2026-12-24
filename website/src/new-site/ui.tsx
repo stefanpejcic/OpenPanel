@@ -42,7 +42,7 @@ Then connect over SSH and:
 1. Check that the server meets the requirements, and stop and tell me if it doesn't:
    - a clean install of Ubuntu 22.04, 24.04 or 26.04 (24.04 recommended), Debian 10-13, AlmaLinux 9.5 or 10, or Rocky Linux 9.6 or 10
    - no other control panel or web server installed
-   - at least 1 GB RAM (4 GB recommended) and 20 GB disk, with 5 GB free
+   - at least 2 GB RAM (4 GB recommended) and 20 GB disk, with 5 GB free
    - x86_64 or ARM64, a full VM or bare metal (not OpenVZ, LXC or Docker), and a public IPv4 address
 2. Run the installer as root: ${INSTALL_CMD}
 3. When it finishes, give me the OpenAdmin URL (https://SERVER_IP:2087) and the admin username and password that the installer printed.
@@ -53,7 +53,7 @@ export const REPO = "stefanpejcic/OpenPanel";
 // last known GitHub star count (2026-12-07), shown until/unless the live count loads
 // customer area (licences, invoices), same target as the old header's "Account" link
 export const LOGIN_URL = "https://my.openpanel.com/clientarea.php";
-export const STARS_FALLBACK = "796";
+export const STARS_FALLBACK = "800";
 
 
 export const LOGOS = [
@@ -93,7 +93,7 @@ export const FOOTER = [
             ["OpenPanel", "/docs/panel/intro/"],
             ["OpenAdmin", "/docs/admin/intro/"],
             ["OpenCLI", "/docs/opencli/intro/"],
-            ["REST API", "/docs/admin/api/"],
+            ["REST API", "/features/api/"],
             ["Changelog", "/changelog/"],
         ],
     },
@@ -176,9 +176,9 @@ export const SecondaryBtn = ({ to, children, className, event, conversion, newTa
 );
 
 // the only two buttons on the homepage: PageShell's `free` puts them in the header, the mobile menu and the closing section too
-export const InstallFreeBtn = ({ place, className }: { place: string; className?: string }) => (
+export const InstallFreeBtn = ({ place, className, children = "Install free" }: { place: string; className?: string; children?: React.ReactNode }) => (
     <PrimaryBtn to="/install/" event={`install_free_${place}`} className={className}>
-        Install free
+        {children}
     </PrimaryBtn>
 );
 export const LiveDemoBtn = ({ place, className }: { place: string; className?: string }) => (
@@ -425,6 +425,7 @@ export const NI = {
     containers: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9",
     cache: "M13 2L4 14h7l-1 8 9-12h-7z",
     cli: "M4 5h16v14H4z M8 10l2.5 2L8 14 M13 14.5h3",
+    api: "M8 5c-2 0-3 1-3 3v1.5c0 1.5-1 2.5-2 2.5 1 0 2 1 2 2.5V16c0 2 1 3 3 3 M16 5c2 0 3 1 3 3v1.5c0 1.5 1 2.5 2 2.5-1 0-2 1-2 2.5V16c0 2-1 3-3 3 M9.5 12h.01 M12 12h.01 M14.5 12h.01",
     mail: "M3 6h18v12H3z M3 7l9 6 9-6",
     transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
     plugins: "M4 7h3a1 1 0 0 0 1-1V5a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a2 2 0 0 0-4 0v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a2 2 0 0 0 0-4H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1",
@@ -449,7 +450,7 @@ export const panelEdge = (to: string): React.CSSProperties | undefined => (PANEL
 const NAV_LOGO = "openpanel-logo";
 
 type NavItem =
-    | { label: string; to: string }
+    | { label: string; to: string; strong?: boolean } // strong: brighter than the other links
     | { label: string; items: NavLink[]; all?: { label: string; to: string }; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; ask?: NavAsk; cta: NavLink & { text?: string } };
 
 // "Just ask" card on the right of a dropdown: a prompt typed into a box, the result under it
@@ -470,6 +471,8 @@ export const NAV: NavItem[] = [
             { group: "Features", label: "App Installers", icon: NI.apps, to: "/features/apps/", desc: "One-click apps, Docker templates, any image." },
             { group: "Features", label: "Caching", icon: NI.cache, to: "/features/cache/", desc: "Varnish, Redis and OPcache in every account." },
             { group: "Features", label: "OpenCLI", icon: NI.cli, to: "/features/cli/", desc: "Every click in the panel, also a command." },
+            { group: "Features", label: "REST API", icon: NI.api, to: "/features/api/", badge: "Enterprise", desc: "Every endpoint of both panels, on one page." },
+            { group: "Features", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
         ask: {
@@ -520,13 +523,13 @@ export const NAV: NavItem[] = [
         cta: { label: "Compare Community and Enterprise", to: "/pricing/#compare" },
     },
     { label: "Pricing", to: "/pricing/" },
-    { label: "Enterprise", to: "/enterprise/" },
+    { label: "Enterprise", to: "/enterprise/", strong: true },
     { label: "Docs", to: "/docs/" },
     {
         label: "Resources",
         items: [
             { group: "Learn & support", label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
-            { group: "Learn & support", label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
+            { group: "Learn & support", label: "How-to Guides", icon: NI.guides, to: "/docs/category/introduction/", desc: "Step-by-step guides for common tasks." },
             { group: "Learn & support", label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
             { group: "Learn & support", label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
             { group: "Learn & support", label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
@@ -535,7 +538,6 @@ export const NAV: NavItem[] = [
             { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
             { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
             { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
-            { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
     },
@@ -909,7 +911,7 @@ const DesktopNav = () => {
                         </svg>
                     </button>
                 ) : (
-                    <Link key={item.label} to={item.to} onMouseEnter={hide} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] transition-colors">
+                    <Link key={item.label} to={item.to} onMouseEnter={hide} className={clsx("whitespace-nowrap text-[13.5px] transition-colors", item.strong ? "!text-[color:var(--np-ededed)]" : "!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]")}>
                         {item.label}
                     </Link>
                 ),
@@ -1632,6 +1634,7 @@ export const FeatureAccordion = ({
     actions,
     autoplay = false,
     scene,
+    wideText = false,
 }: {
     title: React.ReactNode;
     text: React.ReactNode;
@@ -1640,6 +1643,7 @@ export const FeatureAccordion = ({
     interval?: number;
     reverse?: boolean;
     actions?: React.ReactNode; // buttons under the list
+    wideText?: boolean; // the text takes the whole column
     autoplay?: boolean; // always move on by itself on a timer, on every screen and also under the mouse, never pinned to the scroll
 }) => {
     const [active, setActive] = useState(0);
@@ -1707,7 +1711,7 @@ export const FeatureAccordion = ({
                     <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
                         <div className={clsx(reverse && "landing-lg:order-2")}>
                             <SectionTitle>{title}</SectionTitle>
-                            <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{text}</p>
+                            <p className={clsx("mt-6 mb-10 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]", wideText ? "landing-lg:text-[15px] landing-lg:tracking-[-0.01em]" : "max-w-[440px]")}>{text}</p>
                             <div onMouseEnter={() => !autoplay && setPaused(true)} onMouseLeave={() => setPaused(false)}>
                                 {items.map((it, i) => {
                                     const on = i === active;

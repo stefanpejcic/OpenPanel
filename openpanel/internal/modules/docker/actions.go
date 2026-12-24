@@ -229,7 +229,7 @@ func setContainerEnvLimit(userContext, envVar, value string) string {
 	return ""
 }
 
-// restartCommand builds the recreate command, swapped in tests
+// restartCommand builds the commands that recreate a container, swapped in tests
 var restartCommand = podmanmanager.Command
 
 // restartTimeout bounds one restart now that a restart no longer stops when the request does
@@ -244,13 +244,11 @@ func RestartContainer(ctx context.Context, userContext, containerName string) St
 	if !ok {
 		return StartStopResult{Success: false, Message: "Invalid service name."}
 	}
-	up := restartCommand(ctx, userContext, insertAfter(upArgv, "up", "--force-recreate"))
-	up.Dir = dir
 	// one compose run per account: two recreates of a service at once left its old container running with podman no longer
 	// knowing it (the database kept its port and data files, the new one could never start)
 	pullMissing(ctx, userContext, containerName, false)
 	unlock := lockCompose(userContext)
-	out, err := up.CombinedOutput()
+	out, err := composeUp(ctx, userContext, containerName, dir, insertAfter(upArgv, "up", "--force-recreate"))
 	// the old container's port can stay taken for a few seconds after it's gone, the new one is then created but not
 	// started ("address already in use"), so start it once the port is free
 	for i := 0; i < 5 && err != nil && strings.Contains(string(out), "address already in use"); i++ {

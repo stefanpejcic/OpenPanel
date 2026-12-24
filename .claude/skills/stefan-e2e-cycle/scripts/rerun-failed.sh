@@ -5,7 +5,7 @@ L=$S/e2e-run/run.log
 until grep -qE '^\s+[0-9]+ passed' $L; do sleep 20; done
 cp $S/e2e-run/../e2e-p12/results.json $S/e2e-run/results-full.json 2>/dev/null
 cp ~/openpanel-tests/test-results/.last-run.json $S/e2e-run/last-run-full.json 2>/dev/null
-bash ~/na stefan < "$D/baseline-run.sh" > $S/e2e-run/baseline.out 2>&1
+bash "$D/baseline-run.sh" stefan > $S/e2e-run/baseline.out 2>&1
 grep -q 'baseline ready' $S/e2e-run/baseline.out || { echo "baseline failed"; exit 1; }
 cd ~/openpanel-tests
 for k in BACKUP_SSH_HOST BACKUP_SSH_PORT BACKUP_SSH_USER BACKUP_SSH_KEY BACKUP_SSH_PATH BACKUP_SSH_PASSWORD SERIAL_USERNAME E2E_CPUS; do

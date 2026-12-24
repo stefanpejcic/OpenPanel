@@ -1,5 +1,13 @@
 #!/bin/bash
 
+# a domain and its www name added as two domains make the Caddyfile invalid, caddy then doesn't start again and refuses every reload
+# first here, the steps below reload and replace caddy
+if grep -aq www-pairs /usr/local/opencli/opencli 2>/dev/null; then
+    timeout 300 /usr/local/opencli/opencli domains-add-bg www-pairs </dev/null || echo "Caddy still refuses its configuration, see why with: podman exec caddy caddy validate --config /etc/caddy/Caddyfile"
+else
+    echo "opencli is too old to check for domains added with and without www - run: opencli update --cli"
+fi
+
 # accounts could reach the DNS server of the system containers' networks, opencli blocks that with nft rules of its own
 # and sentinel sets them again every 5 minutes and after a reboot, this only does it right away
 if ! grep -aq openpanel_dns_guard /usr/local/opencli/opencli 2>/dev/null; then
@@ -8,6 +16,37 @@ elif timeout 60 /usr/local/opencli/opencli sentinel --dns-guard </dev/null >/dev
     echo "Accounts can't reach the DNS server of the system containers anymore"
 else
     echo "The DNS server of the system containers is not protected yet, sentinel tries again every 5 minutes: opencli sentinel --dns-guard"
+fi
+
+# phpMyAdmin login links work once and expire, written in place because the container mounts this one file
+PMA_PHP="${PMA_PHP:-/etc/openpanel/mysql/phpmyadmin/pma.php}"
+PMA_URL=https://raw.githubusercontent.com/stefanpejcic/openpanel-configuration/de5716dbbe2bcb98dcc4e69c79cc10176b741097/mysql/phpmyadmin/pma.php
+if [ -f "$PMA_PHP" ] && ! grep -q pmaTokenFirstUse "$PMA_PHP"; then
+    pma_new=$(mktemp)
+    if curl -fsSL --max-time 30 --retry 3 -o "$pma_new" "$PMA_URL" && grep -q pmaTokenFirstUse "$pma_new" && tail -1 "$pma_new" | grep -q '^exit;'; then
+        cat "$pma_new" > "$PMA_PHP" && echo "phpMyAdmin login links work once and expire"
+    else
+        echo "pma.php could not be downloaded, phpMyAdmin login links stay as they were: $PMA_URL"
+    fi
+    rm -f "$pma_new"
+fi
+
+# http://IP:8888 isn't encrypted, servers whose domain serves phpMyAdmin on 2053 don't need it open
+if grep -aq pma-port /usr/local/opencli/opencli 2>/dev/null; then
+    timeout 180 /usr/local/opencli/opencli domain-bg pma-port --no-wait </dev/null
+fi
+
+# the running file agent may be from before /etc/bind/zones was there and then sees no zone, the new one notices that by itself
+systemctl try-restart openpanel-fsagent-system.service 2>/dev/null
+
+# addresses with suspended outgoing mail could still send over 465 and 587, from webmail and mail apps
+SEND_LIST="${SEND_LIST:-/usr/local/mail/openmail/docker-data/dms/config/postfix-send-access.cf}"
+if grep -qs REJECT "$SEND_LIST"; then
+    if timeout 60 /usr/local/opencli/opencli email-setup-bg send-access </dev/null; then
+        echo "Addresses with suspended outgoing mail can't send from webmail and mail apps anymore"
+    else
+        echo "Addresses with suspended outgoing mail may still send, start the mail server and run: opencli email-setup-bg send-access"
+    fi
 fi
 
 # CrowdSec also lets the IPs from OpenAdmin's login whitelist through, this copies them now and makes systemd watch the list
@@ -41,11 +80,138 @@ if [ -d /etc/openpanel/caddy/coreruleset/.git ]; then
     fi
 fi
 
+# OPcache of 256 MB for new accounts, 128 MB was full with 6 WordPress sites on one PHP version. Only the templates that still have
+# the old default, php.ini files of existing accounts stay as they are
+PHP_INI_DIR="${PHP_INI_DIR:-/etc/openpanel/php/ini}"
+opcache_changed=""
+for f in "$PHP_INI_DIR"/*.ini; do
+    grep -qsE '^[[:space:]]*opcache\.memory_consumption[[:space:]]*=[[:space:]]*128[[:space:]]*$' "$f" || continue
+    sed -i -E 's/^([[:space:]]*opcache\.memory_consumption[[:space:]]*=[[:space:]]*)128[[:space:]]*$/\1256/' "$f" && opcache_changed="$opcache_changed $(basename "$f" .ini)"
+done
+[ -z "$opcache_changed" ] || echo "OPcache for new accounts raised from 128 to 256 MB, PHP:$opcache_changed"
+
+# lets users change the OPcache size on the PHP options page, a list the admin changed stays as it is
+PHP_OPTIONS="${PHP_OPTIONS:-/etc/openpanel/php/options.txt}"
+if [ "$(md5sum < "$PHP_OPTIONS" 2>/dev/null)" = "ce4a6208c9edbce97e04cfe6112d51a0  -" ]; then
+    sed -i 's/^open_basedir$/opcache.memory_consumption\nopen_basedir/' "$PHP_OPTIONS" && echo "opcache.memory_consumption added to the PHP options users can change"
+fi
+
 # connections waiting on a caddy that stops go to the one that replaces it instead of being reset, new servers have it from the installer
 SYSCTL_CONF="${SYSCTL_CONF:-/etc/sysctl.d/90-openpanel.conf}"
 if [ -e /proc/sys/net/ipv4/tcp_migrate_req ] && ! grep -qs '^[[:space:]]*net.ipv4.tcp_migrate_req' "$SYSCTL_CONF"; then
     printf '\n# connections waiting on a web server process that stops go to the one that replaces it instead of being reset, used by Caddy updates and reloads\nnet.ipv4.tcp_migrate_req = 1\n' >> "$SYSCTL_CONF"
     sysctl -qw net.ipv4.tcp_migrate_req=1 2>/dev/null || echo "Could not set net.ipv4.tcp_migrate_req, run: sysctl --system"
+fi
+
+# accounts' ports start at 32768, where Linux also picks ports for outgoing connections, a container whose port was taken didn't start after a reboot
+# applies right away without a restart, a list the admin already has is not changed, new servers have it from the installer
+RESERVED_PORTS=32768-36863
+reserved_now=$(sysctl -n net.ipv4.ip_local_reserved_ports 2>/dev/null)
+if [ -z "$reserved_now" ] && ! grep -qs '^[[:space:]]*net.ipv4.ip_local_reserved_ports' "$SYSCTL_CONF"; then
+    printf "\n# accounts' ports (HTTP_PORT, MYSQL_PORT... in their .env) start at 32768, without this an outgoing connection can take one of them and the container doesn't start\nnet.ipv4.ip_local_reserved_ports = %s\n" "$RESERVED_PORTS" >> "$SYSCTL_CONF"
+    if sysctl -qw net.ipv4.ip_local_reserved_ports="$RESERVED_PORTS" 2>/dev/null; then
+        echo "Ports of accounts are reserved, outgoing connections can't take them anymore"
+    else
+        echo "Could not reserve the ports of accounts, run: sysctl --system"
+    fi
+elif [ -n "$reserved_now" ] && [[ ",$reserved_now," != *",$RESERVED_PORTS,"* ]]; then
+    echo "net.ipv4.ip_local_reserved_ports is already set to $reserved_now, add $RESERVED_PORTS to it so outgoing connections can't take the ports of accounts"
+fi
+
+# Meta's search crawler for Meta AI was not on the list of AI crawlers, and the rate limit counted every variant of a crawler's User-Agent separately
+# only lines that are still the default change, the policies of domains and the limit the admin set stay; caddy goes back to the old file if it refuses the new one
+BC_CONF="${BC_CONF:-/etc/openpanel/caddy/botcontrol.conf}"
+if [ -f "$BC_CONF" ]; then
+    bc_old=$(mktemp)
+    bc_new=$(mktemp)
+    cat "$BC_CONF" > "$bc_old"
+    sed -E '/header_regexp ai_ua User-Agent/{/Meta-WebIndexer/I!s/Meta-ExternalFetcher\|/&Meta-WebIndexer|/}' "$BC_CONF" > "$bc_new"
+    if grep -q 'header_regexp ai_ua User-Agent (?i)(' "$bc_new"; then
+        sed -i -e 's/key {http\.request\.header\.User-Agent}/key {re.ai_ua.1}/' -e "s/^# keyed on the User-Agent, not the IP: .*/# keyed on the crawler's name from the User-Agent, not the IP: crawlers spread over hundreds of addresses, and one crawler sends many different User-Agents/" "$bc_new"
+    fi
+    if ! cmp -s "$bc_old" "$bc_new"; then
+        cat "$bc_new" > "$BC_CONF"
+        if [ "$(podman inspect --format '{{.State.Running}}' caddy 2>/dev/null)" != true ]; then
+            echo "Meta-WebIndexer added to AI & Bot Control, Caddy uses it when it starts"
+        elif timeout 120 podman exec caddy caddy reload --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1; then
+            echo "Meta-WebIndexer added to AI & Bot Control, the rate limit now counts each crawler once"
+        else
+            cat "$bc_old" > "$BC_CONF"
+            echo "Caddy refused the new list of AI crawlers, $BC_CONF stays as it was"
+        fi
+    fi
+    rm -f "$bc_old" "$bc_new"
+fi
+
+# the disk usage report ran every 5 minutes together with sentinel, twice an hour is enough; a schedule the admin changed stays
+# written in place, the file keeps its owner and mode
+CRON_FILE="${CRON_FILE:-/etc/cron.d/openpanel}"
+if grep -qs '^\*/5 \* \* \* \* root /usr/local/bin/opencli user-quota' "$CRON_FILE"; then
+    cron_new=$(mktemp)
+    sed 's#^\*/5 \* \* \* \* root /usr/local/bin/opencli user-quota#7,37 * * * * root /usr/local/bin/opencli user-quota#' "$CRON_FILE" > "$cron_new" && grep -q '^7,37 .*user-quota' "$cron_new" \
+        && cat "$cron_new" > "$CRON_FILE" && echo "Disk usage of accounts is now checked every 30 minutes instead of 5"
+    rm -f "$cron_new"
+fi
+
+# MariaDB took twice the RAM in every account with transparent huge pages on "always", servers on never or madvise stay as they are
+# the databases aren't restarted for it, each one gives the memory back the next time it restarts
+THP="${THP:-/sys/kernel/mm/transparent_hugepage/enabled}"
+THP_CONF="${THP_CONF:-/etc/tmpfiles.d/openpanel-thp.conf}"
+if [ -w "$THP" ] && [ ! -e "$THP_CONF" ] && grep -qF '[always]' "$THP"; then
+    cat > "$THP_CONF" <<'CONF'
+# with "always" the kernel gives databases 2 MB at a time however little they need, MariaDB took twice the RAM in every account
+# "madvise" leaves that to programs that ask for it, set it back to always here if one large database matters more than RAM
+w /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise
+CONF
+    systemd-tmpfiles --create "$THP_CONF"
+    if grep -qF '[madvise]' "$THP"; then
+        echo "Transparent huge pages set to madvise, databases use less RAM after their next restart"
+    else
+        echo "Could not set transparent huge pages to madvise, run: systemd-tmpfiles --create $THP_CONF"
+    fi
+fi
+
+# sockets folders were 777, so another local user could swap an account's database socket for its own
+# opened with O_NOFOLLOW and changed through the fd, a link in place of the folder can't make root chmod something else
+python3 - <<'PYEOF'
+import glob, os, stat
+fixed = 0
+for path in glob.glob(os.environ.get('HOMES', '/home') + '/*/sockets'):
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+    except OSError:
+        continue
+    try:
+        mode = stat.S_IMODE(os.fstat(fd).st_mode)
+        if mode & 0o022:
+            os.fchmod(fd, mode & ~0o022)
+            fixed += 1
+    finally:
+        os.close(fd)
+if fixed:
+    print(f"Sockets folders of {fixed} accounts can only be changed by the account itself")
+PYEOF
+
+# caddy's admin API listened on 127.0.0.1:2019 and every local user could change the configuration, now it's a socket only root can open
+# caddy is recreated with it in the next step
+COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
+if [ -f "$COMPOSE" ] && ! grep -q 'CADDY_ADMIN=' "$COMPOSE"; then
+    python3 - "$COMPOSE" <<'PYEOF'
+import re, sys
+path = sys.argv[1]
+text = open(path).read()
+block = re.search(r'(?m)^  caddy:[ \t]*\n(?:(?:    .*|[ \t]*|[ \t]*#.*)\n)*', text)
+name = '    container_name: caddy\n'
+note = '      # admin API on a socket only root can open, on the default 127.0.0.1:2019 every local user could change the configuration\n'
+if not block or name not in block.group(0) or re.search(r'(?m)^    environment:', block.group(0)):
+    print("Add CADDY_ADMIN=unix//run/caddy-admin.sock to the environment of caddy in " + path + " and run: opencli update --caddy")
+else:
+    new = block.group(0).replace(name, name + '    environment:\n' + note + '      - CADDY_ADMIN=unix//run/caddy-admin.sock\n', 1)
+    # in place, keeps the owner and mode
+    with open(path, 'w') as f:
+        f.write(text[:block.start()] + new + text[block.end():])
+    print("Caddy's admin API moves to a socket only root can open")
+PYEOF
 fi
 
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work

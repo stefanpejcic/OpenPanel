@@ -7,7 +7,7 @@ type PanelKey = "openpanel" | "cpanel" | "plesk" | "directadmin" | "cyberpanel" 
 
 // minimum RAM from each vendor's own install requirements, checked November 2026
 const PANELS: { key: PanelKey; name: string; ramGb: number; note?: string; source: string }[] = [
-    { key: "openpanel", name: "OpenPanel", ramGb: 1, source: "/docs/articles/install-update/system-requirements/" },
+    { key: "openpanel", name: "OpenPanel", ramGb: 2, source: "/docs/articles/install-update/system-requirements/" },
     { key: "plesk", name: "Plesk", ramGb: 1, note: "plus 1 GB swap", source: "https://docs.plesk.com/release-notes/obsidian/hardware-requirements/" },
     { key: "cyberpanel", name: "CyberPanel", ramGb: 1, source: "https://cyberpanel.net/KnowledgeBase/home/install-cyberpanel/" },
     { key: "cpanel", name: "cPanel & WHM", ramGb: 2, note: "4 GB recommended", source: "https://docs.cpanel.net/installation-guide/system-requirements/" },
@@ -30,13 +30,13 @@ export const ResourceComparison = ({ competitor }: { competitor: PanelKey; class
                         OpenPanel vs {rival.name}
                     </h2>
                     <p className="mt-6 mb-0 max-w-[460px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
-                        OpenPanel uses about <span className="text-[color:var(--np-ededed)]">53 MB of RAM</span> at idle (user panel ~20 MB, admin panel ~33 MB)
-                        and about 324 MB of disk, so almost all of the server's memory goes to your users' websites.
+                        OpenPanel uses about <span className="text-[color:var(--np-ededed)]">120 MB of RAM</span> at idle (user panel ~60 MB, admin panel ~62 MB)
+                        and about 340 MB of disk. The rest of the memory goes to your users' containers and websites.
                     </p>
                     <div className="mt-10 grid grid-cols-2 border-0 border-t border-solid border-[color:var(--np-1c1c1c)]">
                         {[
-                            ["~53 MB", "Panel RAM at idle"],
-                            ["~15 MB", "RAM per idle account"],
+                            ["~120 MB", "Panel RAM at idle"],
+                            ["~15 MB", "RAM for each WordPress site added to an account"],
                         ].map(([v, l], i) => (
                             <div key={l} className={clsx("pt-6", i === 1 && "pl-6 border-0 border-l border-solid border-[color:var(--np-1c1c1c)]")}>
                                 <div className={clsx(s.display, "text-[44px] text-[color:var(--np-ededed)]")}>{v}</div>

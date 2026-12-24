@@ -113,6 +113,18 @@ const AFTER: Tip[] = [
     },
 ];
 
+// the look of the hover card, also used by the price bar on /solutions/ (doing-it-wrong.tsx)
+export const TIP_ARROW = "absolute w-3 h-3 rotate-45 border-0 border-solid border-gray-200 dark:border-gray-700 bg-gray-0 dark:bg-gray-800";
+export const TipCard = ({ name, to, linkText = "Read the docs", tabIndex, children }: { name: string; to: string; linkText?: string; tabIndex?: number; children: React.ReactNode }) => (
+    <div className="relative flex flex-col p-4 rounded-xl border border-solid border-gray-200 dark:border-gray-700 bg-gray-0 dark:bg-gray-800 shadow-lg text-sm">
+        <span className="text-xs font-semibold uppercase tracking-wide text-refine-blue dark:text-refine-cyan-alt">{name}</span>
+        {children}
+        <Link to={to} tabIndex={tabIndex} className="inline-block mt-2 font-semibold !text-refine-blue dark:!text-refine-cyan-alt">
+            {linkText} →
+        </Link>
+    </div>
+);
+
 // the hover card of the compare table on /pricing/ (FeatureTooltip), but always in the page instead of a portal
 const TipItem = ({ it, icon, textClass }: { it: Tip; icon: React.ReactNode; textClass: string }) => (
     <li className="group relative">
@@ -124,14 +136,10 @@ const TipItem = ({ it, icon, textClass }: { it: Tip; icon: React.ReactNode; text
             role="tooltip"
             className="absolute left-0 top-full z-30 pt-2 w-[320px] max-w-[calc(100vw-48px)] invisible opacity-0 translate-y-1 transition duration-150 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0"
         >
-            <div className="relative flex flex-col p-4 rounded-xl border border-solid border-gray-200 dark:border-gray-700 bg-gray-0 dark:bg-gray-800 shadow-lg text-sm">
-                <span className="absolute left-[18px] -top-[7px] w-3 h-3 rotate-45 border-0 border-l border-t border-solid border-gray-200 dark:border-gray-700 bg-gray-0 dark:bg-gray-800" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-refine-blue dark:text-refine-cyan-alt">{it.name}</span>
+            <TipCard name={it.name} to={it.to}>
                 <p className="mt-1 mb-0 text-gray-700 dark:text-gray-300">{it.a}</p>
-                <Link to={it.to} className="inline-block mt-2 font-semibold !text-refine-blue dark:!text-refine-cyan-alt">
-                    Read the docs →
-                </Link>
-            </div>
+            </TipCard>
+            <span className={clsx(TIP_ARROW, "left-[18px] top-[2px] border-l border-t")} />
         </div>
     </li>
 );

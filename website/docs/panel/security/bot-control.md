@@ -6,7 +6,7 @@ sidebar_position: 1.5
 
 The **AI & bot control** page lets you decide what known AI crawlers can do on each of your websites, and shows who is hitting a website. Normal visitors and search engines like Googlebot and Bingbot are never affected.
 
-The crawlers it recognizes are GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Perplexity-User, Bytespider, CCBot, Amazonbot, Meta-ExternalAgent, Meta-ExternalFetcher, FacebookBot, Diffbot, Omgilibot, cohere-ai, YouBot, DuckAssistBot, Timpibot and Scrapy.
+The crawlers it recognizes are GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Perplexity-User, Bytespider, CCBot, Amazonbot, Meta-ExternalAgent, Meta-ExternalFetcher, Meta-WebIndexer, FacebookBot, Diffbot, Omgilibot, cohere-ai, YouBot, DuckAssistBot, Timpibot and Scrapy.
 
 The page is available when the `bot_control` feature is enabled on your hosting plan.
 

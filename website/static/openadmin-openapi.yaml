@@ -5495,8 +5495,8 @@ paths:
       summary: 'CrowdSec actions. action=ban blocks ip (an IP or CIDR range) for duration 4h, 24h, 7d
         or 30d with an optional reason, your own IP and the server''s are refused. action=unban removes
         this server''s bans of ip. action=sharing with sharing on/off reports attacker IPs to CrowdSec.
-        action=start starts CrowdSec. action=refresh copies the CSF allow list and the server IPs into
-        CrowdSec. Errors come back as {"error": "..."} with status 400.'
+        action=start starts CrowdSec. action=refresh copies the CSF allow list, the login whitelist and
+        the server IPs into CrowdSec. Errors come back as {"error": "..."} with status 400.'
       description: '**Access:** Administrator or user role (the reseller role is blocked).'
       operationId: post_security_crowdsec
       tags:
@@ -5728,12 +5728,12 @@ paths:
                     example: true
                   message:
                     type: string
-                    example: Outgoing port 25 is now blocked for every account. Websites can still send
-                      through the mail server, and on ports 465 and 587.
+                    example: SMTP restrictions enabled. User accounts can no longer connect to remote
+                      mail servers on port 25.
                 example:
                   success: true
-                  message: Outgoing port 25 is now blocked for every account. Websites can still send
-                    through the mail server, and on ports 465 and 587.
+                  message: SMTP restrictions enabled. User accounts can no longer connect to remote mail
+                    servers on port 25.
         default:
           $ref: '#/components/responses/Error'
       security:
@@ -8616,35 +8616,6 @@ paths:
                 type: object
                 properties: {}
                 example: {}
-        default:
-          $ref: '#/components/responses/Error'
-      security:
-      - bearerAuth: []
-  /api/server/demo-mode:
-    post:
-      summary: Turns on demo mode, which blocks changes in OpenPanel and OpenAdmin. Restart the OpenPanel
-        and OpenAdmin services to apply it.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
-      operationId: server_demo_mode
-      tags:
-      - Server
-      responses:
-        '200':
-          description: Success.
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  message:
-                    type: string
-                    example: Demo mode is enabled. Restart OpenPanel and OpenAdmin services to apply.
-                example:
-                  success: true
-                  message: Demo mode is enabled. Restart OpenPanel and OpenAdmin services to apply.
         default:
           $ref: '#/components/responses/Error'
       security:

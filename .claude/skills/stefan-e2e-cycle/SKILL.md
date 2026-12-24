@@ -5,16 +5,17 @@ description: Build a local OpenPanel image + opencli, put them on the stefan tes
 
 # Build, deploy and test on stefan
 
-## Picking up the root hardening work (another computer, or a new session)
-The work is on the `root-hardening` branch in three repos, not on main/go. Read `PLAN.md` next to this file for the state and the next steps.
+## Picking up the work (another computer, or a new session)
+Work goes on `main` in OpenPanel and openpanel-configuration, and on `go` in opencli. Root hardening is merged and its `root-hardening` branches were deleted on 2026-12-23. `PLAN.md` next to this file is its history.
 ```
-for r in OpenPanel:https://github.com/stefanpejcic/OpenPanel opencli:https://github.com/stefanpejcic/opencli openpanel-configuration:https://github.com/stefanpejcic/openpanel-configuration; do
-  d=~/${r%%:*}; [ -d $d ] || git clone -q ${r#*:} $d
-  git -C $d fetch -q origin root-hardening && git -C $d switch root-hardening
+for r in OpenPanel:main opencli:go openpanel-configuration:main; do
+  d=~/${r%%:*}; b=${r#*:}; [ -d $d ] || git clone -q https://github.com/stefanpejcic/${r%%:*} $d
+  git -C $d switch $b && git -C $d pull -q --ff-only https://github.com/stefanpejcic/${r%%:*}.git $b
 done
 cp -r ~/OpenPanel/.claude/skills/stefan-e2e-cycle ~/.claude/skills/   # also loads it outside the OpenPanel folder
 ```
-- Commit on `root-hardening` without a Co-Authored-By trailer. Push only that branch, over https: `git -c credential.helper='!gh auth git-credential' push https://github.com/stefanpejcic/<repo>.git root-hardening`. Never push main/go, and never merge until the user says so.
+- Commit without a Co-Authored-By trailer. Push only when the user says so, over https: `git -c credential.helper='!gh auth git-credential' push https://github.com/stefanpejcic/<repo>.git HEAD:<main or go>`. A push to opencli `go` publishes a release and moves `latest`, a push to OpenPanel `main` can rebuild the website.
+- Fetch before a build: a binary from an old checkout takes newer fixes off the server.
 - `~/na` (the server list with passwords) is not in any repo. Copy it to the new computer by hand, or `up.sh` and `bash ~/na stefan` won't work.
 - `~/openpanel-tests` is a separate repo: clone it and set `openpanel/.env` (BASE_URL, PANEL_USERNAME, PANEL_PASSWORD). The baseline adds the rest.
 
@@ -43,7 +44,7 @@ Run `bash ~/na stefan <<<'cat /root/.e2e-box.lock/owner'`. A CI owner (`stefanpe
 - Check: `podman inspect openpanel --format '{{.Config.User}} {{.EffectiveCaps}}'`, and that `curl -sk https://127.0.0.1:2083/login` answers 200.
 
 ## 3. Suite
-- Before every full run: `bash ~/na stefan < scripts/baseline-run.sh`. It recreates testinguser, and without it leftover sites make installs fail with "already exists". Copy its `BACKUP_SSH_*` and `SERIAL_USERNAME` lines into `~/openpanel-tests/openpanel/.env`; `rerun-failed.sh` does this itself.
+- Before every full run: `bash scripts/baseline-run.sh stefan`, it runs `~/openpanel-tests/openpanel/e2e-baseline.sh`, the same script as CI, so pull that repo first and make baseline changes there. It recreates testinguser, and without it leftover sites make installs fail with "already exists". Copy its `BACKUP_SSH_*` and `SERIAL_USERNAME` lines into `~/openpanel-tests/openpanel/.env`; `rerun-failed.sh` does this itself.
 - Full run, about 70 minutes, in the background:
   `cd ~/openpanel-tests; PLAYWRIGHT_JSON_OUTPUT_NAME=$S/e2e-run/results.json npx playwright test -c openpanel/playwright.config.ts --project=tests --project=installers --project=serial --workers=9 --reporter=list,json > $S/e2e-run/run.log`
 - Progress: count `^\s+✓` and `^\s+✘` in run.log, 927 tests in all.
@@ -59,4 +60,4 @@ Run `bash ~/na stefan <<<'cat /root/.e2e-box.lock/owner'`. A CI owner (`stefanpe
 - Fixing a test is allowed: commit and push in ~/openpanel-tests with `git -c credential.helper='!gh auth git-credential' push https://github.com/stefanpejcic/openpanel-tests.git HEAD:main`, without security/ and .claude/.
 
 ## 5. After a phase
-Commit per repo without a Co-Authored-By trailer and NEVER push (OpenPanel, opencli, openpanel-configuration). When a file mixes phases, stage the right version with `git hash-object -w <file> && git update-index --cacheinfo 100644,<sha>,<path>`, then check that the commit builds in a `git worktree`.
+Commit per repo without a Co-Authored-By trailer and push only when the user says so (OpenPanel and openpanel-configuration to `main`, opencli to `go`). When a file mixes phases, stage the right version with `git hash-object -w <file> && git update-index --cacheinfo 100644,<sha>,<path>`, then check that the commit builds in a `git worktree`.

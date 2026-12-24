@@ -54,7 +54,7 @@ OpenPanel runs on your own server, but some features use services we operate:
 - **WordPress vulnerability checks** (`api.openpanel.com`) look up known vulnerabilities for WordPress core, plugin and theme versions.
 - **License checks** (`api.openpanel.com`) and the **public IP lookup** (`ip.openpanel.com`) confirm your license and the server's public address.
 
-These services are provided as they are, may be rate-limited to keep them available for everyone, and may change or stop. Temporary links and screenshots can also be self-hosted, as described in our [how-to guides](/docs/articles/intro/). What data these services receive is described in the [Privacy Policy](/privacy-policy).
+These services are provided as they are, may be rate-limited to keep them available for everyone, and may change or stop. Temporary links and screenshots can also be self-hosted, as described in our [how-to guides](/docs/category/introduction/). What data these services receive is described in the [Privacy Policy](/privacy-policy).
 
 ## Acceptable use
 

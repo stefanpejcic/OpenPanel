@@ -8,6 +8,7 @@ import { BrandMark, BRANDS } from "./brand-logos";
 import { along, clamp, ease, iso, mix, path, Prism, pts, rect, WallText, type P2, type P3 } from "./container-scene";
 import { aim, follow, move, show, type Draw } from "./home-scene";
 import { flight } from "./home-flight-state";
+import { LICENSE_COSTS } from "./license-costs";
 import { Logo } from "./ui";
 import s from "./new-site.module.css";
 
@@ -142,20 +143,13 @@ const bar = (y: number, h: number) => {
         top: path(rect(BX, y, 110, 110).map(([a, b]) => [a, b, h] as P3), true),
     };
 };
-// monthly list prices for one server with n accounts, from the vendors' pricing pages on 2026-12-22:
-// cPanel Pro up to 30, Premier 100 and $0.55 for each above; CloudLinux Unlimited; Imunify360 by users, a year's price / 12; Softaculous for one server
-const COSTS: [string, (n: number) => number][] = [
-    ["cPanel", (n) => (n <= 30 ? 58.99 : 76.99 + Math.max(0, n - 100) * 0.55)],
-    ["CloudLinux", () => 18],
-    ["Imunify360", (n) => (n <= 30 ? 25 : n <= 250 ? 35 : 45)],
-    ["Softaculous", () => 4],
-];
-const TALL = 340 / 363.99; // px for a dollar, the bar at 500 accounts
+const TALL = 340 / 4344; // px for a dollar, the bar at 500 accounts
 const THEIRS = 330;
 const OURS = 560;
 const FLAT = 44;
 const tag = "font-mono text-[12px] leading-[16px] whitespace-nowrap rounded border border-solid px-2 py-1 bg-[color:var(--np-000)]";
 const green = clsx(tag, "border-[color:var(--np-3ecf72)] text-[color:var(--np-3ecf72)]");
+const ink = "font-mono text-[12px] leading-[16px] whitespace-nowrap rounded border border-solid px-2 py-1 border-[color:var(--np-ededed)] bg-[color:var(--np-ededed)] text-[color:var(--np-000)]";
 const plain = clsx(tag, "border-[color:var(--np-3a3a3a)] text-[color:var(--np-ededed)]");
 
 const LABELS: { id: string; at: P3; from: number; to: number; cls: string; text: string }[] = [
@@ -163,7 +157,7 @@ const LABELS: { id: string; at: P3; from: number; to: number; cls: string; text:
     { id: "asks", at: [480, 0, 46], from: -1, to: 0.8, cls: plain, text: "updates, license, PHP versions" },
     { id: "count", at: [FX + 300, FY + 180, 26], from: 2.02, to: 9, cls: plain, text: "" },
     { id: "theirs", at: [BX + 55, THEIRS + 55, 0], from: 2.08, to: 9, cls: plain, text: "" },
-    { id: "ours", at: [BX, OURS, FLAT], from: 2.08, to: 9, cls: green, text: "OpenPanel €14.95" },
+    { id: "ours", at: [BX, OURS, FLAT], from: 2.08, to: 9, cls: ink, text: "OpenPanel €149.50 a year" },
 ];
 
 export const VIEWS = [
@@ -174,13 +168,13 @@ export const VIEWS = [
 
 const Bill = () => (
     <div className={clsx(plain, "grid grid-cols-[auto_auto] gap-x-5 leading-[19px]")}>
-        {[...COSTS.map(([name]) => name), "a month"].map((name, i) => (
+        {[...LICENSE_COSTS.map(([name]) => name), "a year"].map((name, i) => (
             <React.Fragment key={name}>
-                <span className={clsx(i === COSTS.length ? "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]" : "text-[color:var(--np-a1a1a1)]")}>
-                    {i > 0 && i < COSTS.length && "+ "}
+                <span className={clsx(i === LICENSE_COSTS.length ? "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]" : "text-[color:var(--np-a1a1a1)]")}>
+                    {i > 0 && i < LICENSE_COSTS.length && "+ "}
                     {name}
                 </span>
-                <span data-cost="" className={clsx("text-right", i === COSTS.length && "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]")} />
+                <span data-cost="" className={clsx("text-right", i === LICENSE_COSTS.length && "border-0 border-t border-solid border-[color:var(--np-3a3a3a)]")} />
             </React.Fragment>
         ))}
     </div>
@@ -239,16 +233,16 @@ const mount = (stage: HTMLElement, pos: React.MutableRefObject<number>) => {
             move(el, [0, -(1 - v) * 40]);
         });
         const n = Math.round(mix(10, 500, grow) / 10) * 10;
-        count.textContent = `${n} accounts`;
+        count.textContent = `${n} accounts, ${(n * 2).toLocaleString("en-US")} websites`;
         let sum = 0;
-        COSTS.forEach(([, price], i) => {
-            const c = price(n);
+        LICENSE_COSTS.forEach(([, price], i) => {
+            const c = Math.round(price(n));
             sum += c;
-            costs[i].textContent = `$${c.toFixed(2)}`;
+            costs[i].textContent = `$${c.toLocaleString("en-US")}`;
             const z = FLOOR + sum * TALL;
             cuts[i]?.setAttribute("d", path([[BX, THEIRS + 110, z], [BX + 110, THEIRS + 110, z], [BX + 110, THEIRS, z]]));
         });
-        costs[COSTS.length].textContent = `$${sum.toFixed(2)}`;
+        costs[LICENSE_COSTS.length].textContent = `$${sum.toLocaleString("en-US")}`;
         const h = FLOOR + sum * TALL;
         const b = bar(THEIRS, h);
         [b.left, b.right, b.top].forEach((d, n) => theirs[n].setAttribute("d", d));
@@ -277,7 +271,7 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
             data-scene="terms"
             className={clsx(s.scStage, s.scStageHome, s.scStageLeft)}
             role="img"
-            aria-label="Drawing of your server behind its own walls, then its login page under the brands OpenPanel, UNLIMITED.RS and AltusHost, then accounts filling up while the price of cPanel with CloudLinux, Imunify360 and Softaculous grows to $363.99 a month and the OpenPanel price stays the same."
+            aria-label="Drawing of your server behind its own walls, then its login page under the brands OpenPanel, UNLIMITED.RS and AltusHost, then accounts filling up while the price of cPanel with CloudLinux, Imunify360 and Softaculous grows to $4,344 a year and the OpenPanel price stays the same."
         >
             <svg aria-hidden="true" width="100%" height="100%">
                 <g data-part="camera">
@@ -309,10 +303,10 @@ export const HomeTermsScene = ({ pos }: { pos: React.MutableRefObject<number> })
                         <path data-bar="left" className={s.scLeft} />
                         <path data-bar="right" className={s.scRight} />
                         <path data-bar="top" className={s.scTop} />
-                        {COSTS.slice(1).map(([name]) => (
+                        {LICENSE_COSTS.slice(1).map(([name]) => (
                             <path key={name} data-cut="" className={s.scCut} />
                         ))}
-                        <g className={s.scApp} data-live="">
+                        <g className={s.scOurs}>
                             <path className={s.scLeft} d={ours.left} />
                             <path className={s.scRight} d={ours.right} />
                             <path className={s.scTop} d={ours.top} />

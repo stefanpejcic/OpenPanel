@@ -181,6 +181,12 @@ const SITE_PAGES = [
             "opencli manages OpenPanel from the terminal: accounts, domains, email, PHP, plans, security and updates, with tab completion, hooks, JSON output and cluster-wide commands.",
     },
     {
+        permalink: "/features/api/",
+        title: "OpenPanel API | Every endpoint of OpenPanel and OpenAdmin",
+        description:
+            "Every REST API endpoint of OpenPanel and OpenAdmin on one page: search by path or action, see the fields and copy a ready curl request. OpenAPI files to download.",
+    },
+    {
         permalink: "/features/mobile/",
         title: "OpenPanel Mobile App | Manage your servers from your phone",
         description:
@@ -377,7 +383,7 @@ const PAGE_OG = {
     "/plesk-alternative/": { label: "Compare", heading: "OpenPanel, the all-included Plesk alternative" },
     "/directadmin-alternative/": { label: "Compare", heading: "OpenPanel, the isolated DirectAdmin alternative" },
     "/cyberpanel-alternative/": { label: "Compare", heading: "OpenPanel, the production-ready CyberPanel alternative" },
-    "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the lighter Enhance alternative" },
+    "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the flat-rate Enhance alternative" },
     "/about/": { label: "Company", heading: "About OpenPanel" },
     "/features/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
     "/features/wordpress/": { label: "WordPress hosting", heading: "All your WordPress sites, managed from one screen" },
@@ -385,6 +391,7 @@ const PAGE_OG = {
     "/features/cache/": { label: "Caching", heading: "Three cache layers, one switch each" },
     "/features/email/": { label: "Email hosting", heading: "Email that reaches the inbox, not the spam folder" },
     "/features/ai/": { label: "AI", heading: "Web hosting you can manage by asking" },
+    "/features/api/": { label: "API", heading: "Everything the panel does, over the API" },
     "/features/cli/": { label: "OpenCLI", heading: "Every click in the panel, also a command" },
     "/changelog/": { label: "Changelog", heading: "What's new in OpenPanel" },
     "/transparency/": { label: "Transparency", heading: "Built in the open, tested every day" },

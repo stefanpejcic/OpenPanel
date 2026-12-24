@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"log"
-	"os/exec"
+	"slices"
 	"strings"
 	"time"
 
@@ -34,18 +34,20 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 		argv = insertAfter(argv, "up", "--force-recreate")
 	}
 	pullMissing(ctx, userContext, service, pull)
-	argv = podmanmanager.WithEnvFile(userContext, argv)
 	unlock := lockCompose(userContext)
 	if !recreate && !pull && alreadyRunning(ctx, userContext, service) {
 		unlock()
 		return nil, nil
 	}
-	out, err := composeUp(ctx, userContext, dir, argv)
-	// a container that keeps crashing can be started again by its restart policy between compose's stop and rm, about one time in five
-	for i := 0; i < 2 && err != nil && recreate && strings.Contains(string(out), "is already in use by"); i++ {
-		removeContainer(ctx, userContext, service)
-		out, err = composeUp(ctx, userContext, dir, argv)
+	// the client left before anything was touched, what runs now stays
+	if err := ctx.Err(); err != nil {
+		unlock()
+		return nil, err
 	}
+	// from here on it finishes without the client, one that leaves between compose's rm and create would leave no container
+	upCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), restartTimeout)
+	defer cancel()
+	out, err := composeUp(upCtx, userContext, service, dir, argv)
 	unlock()
 	if err == nil {
 		go hurryHealth(userContext, service)
@@ -53,16 +55,20 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 	return out, err
 }
 
-// composeUp and removeContainer are swapped out in tests
-var composeUp = func(ctx context.Context, userContext, dir string, argv []string) ([]byte, error) {
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
-	cmd.Dir = dir
-	cmd.Env = podmanmanager.PodmanEnv(userContext)
-	return cmd.CombinedOutput()
-}
-
-var removeContainer = func(ctx context.Context, userContext, name string) {
-	_ = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "rm", "-f", name)).Run()
+// composeUp runs argv, the account's `podman-compose up` for service. When it recreates a container that keeps crashing, the
+// restart policy can start that one again between compose's stop and rm, so it's removed and compose runs again
+func composeUp(ctx context.Context, userContext, service, dir string, argv []string) ([]byte, error) {
+	run := func() ([]byte, error) {
+		up := restartCommand(ctx, userContext, argv)
+		up.Dir = dir
+		return up.CombinedOutput()
+	}
+	out, err := run()
+	for i := 0; i < 2 && err != nil && slices.Contains(argv, "--force-recreate") && strings.Contains(string(out), "is already in use by"); i++ {
+		_ = restartCommand(ctx, userContext, podmanmanager.PodmanArgv(userContext, "rm", "-f", service)).Run()
+		out, err = run()
+	}
+	return out, err
 }
 
 // ServiceDown stops and removes service's container and nothing else

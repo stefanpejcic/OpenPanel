@@ -67,7 +67,7 @@ blog.example.com	/var/www/html/blog.example.com
 Add a domain name for a user. Add `--debug` to see every step (checks, DNS zone, vhost, Caddy):
 
 ```bash
-opencli domains-add <DOMAIN_NAME> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY] [--debug]
+opencli domains-add <DOMAIN_NAME> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY] [--debug]
 ```
 
 <details>
@@ -87,6 +87,33 @@ On the Community edition (no `key` in the panel config) a server can have 50 dom
 ```bash
 # opencli domains-add example.com stefan
 ERROR: Community edition is limited to 50 domains. Upgrade to Enterprise for unlimited domains.
+```
+</details>
+
+A domain is always served with its `www` name, so `www.example.com` can't be added when `example.com` is already on the server, or the other way around:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-add www.example.com stefan
+ERROR: www.example.com already works, example.com includes its www name.
+```
+
+```bash
+# opencli domains-add example.com stefan
+ERROR: www.example.com is already added. Delete it first, example.com includes its www name.
+```
+</details>
+
+Caddy checks its configuration with the new domain before the domain is saved. If it refuses it, nothing is added and the reason is in the system log (`journalctl -t openpanel`):
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-add example.com stefan
+ERROR: The web server doesn't accept example.com, it was not added. The administrator can see the reason with: journalctl -t openpanel
 ```
 </details>
 
@@ -168,6 +195,12 @@ Domain example.com added successfully
 
   ```bash
   opencli domains-add <DOMAIN_NAME> <USERNAME> --keep-permissions
+  ```
+
+* **With www** – Allow a domain and its `www` name as two domains of the same user. `www` is then taken out of the main domain's Caddy file and served only from its own. `opencli user-restore` and `opencli user-transfer` use it for accounts that have both from versions before 2.0.41:
+
+  ```bash
+  opencli domains-add <DOMAIN_NAME> <USERNAME> --with-www
   ```
 
 The output is the same with any of the skip flags:

@@ -12,6 +12,12 @@ import { Window } from "./flow-kit";
 import { EditionPill } from "./feature-page";
 import s from "./new-site.module.css";
 
+const ApiLink = ({ children }: React.PropsWithChildren) => (
+    <Link to="/features/api/" className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)] underline">
+        {children}
+    </Link>
+);
+
 const features = [
     {
         eyebrow: "AI Assistant",
@@ -35,7 +41,9 @@ const features = [
         badges: ["Read-only tokens", "Pick features per token", "Revoke any time"],
         title: "Manage your hosting from Claude, Cursor or Codex",
         description:
-            "OpenPanel Enterprise has an MCP server at /mcp. Generate a token on Account > AI Assistant (MCP), paste one line into your AI client, and it can manage domains, DNS records, databases, cron jobs, email accounts and everything else the OpenPanel API offers.",
+            <>
+                OpenPanel Enterprise has an MCP server at /mcp. Generate a token on Account &gt; AI Assistant (MCP), paste one line into your AI client, and it can manage domains, DNS records, databases, cron jobs, email accounts and everything else the <ApiLink>OpenPanel API</ApiLink> offers.
+            </>,
         points: [
             "Setup shown for Claude Code, Claude Desktop, Codex, Cursor, VS Code and Gemini CLI",
             "Deploy a public git repository in one call: Next.js, Nuxt, Django, FastAPI, Rails, Spring Boot and more",
@@ -56,7 +64,9 @@ const features = [
         points: [
             "Per-site policy: allow, rate-limit (429) or block (403)",
             "See which bots hit each site, from where and on which URLs",
-            "Available to users, resellers and admins, and through the API",
+            <>
+                Available to users, resellers and admins, and through <ApiLink>the API</ApiLink>
+            </>,
         ],
         link: "/docs/admin/security/bot-control/",
         linkLabel: "Set up AI & Bot Control",

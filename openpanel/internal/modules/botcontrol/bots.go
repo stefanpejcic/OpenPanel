@@ -38,6 +38,7 @@ var knownBots = []BotSignature{
 	{ID: "amazonbot", Name: "Amazonbot", Operator: "Amazon", Category: CatAITraining, Token: "amazonbot"},
 	{ID: "meta-externalagent", Name: "Meta-ExternalAgent", Operator: "Meta", Category: CatAITraining, Token: "meta-externalagent"},
 	{ID: "meta-externalfetcher", Name: "Meta-ExternalFetcher", Operator: "Meta", Category: CatAISearch, Token: "meta-externalfetcher"},
+	{ID: "meta-webindexer", Name: "Meta-WebIndexer", Operator: "Meta", Category: CatAISearch, Token: "meta-webindexer"},
 	{ID: "facebookbot", Name: "FacebookBot", Operator: "Meta", Category: CatAITraining, Token: "facebookbot"},
 	{ID: "diffbot", Name: "Diffbot", Operator: "Diffbot", Category: CatScraper, Token: "diffbot"},
 	{ID: "omgilibot", Name: "Omgilibot", Operator: "Webz.io", Category: CatScraper, Token: "omgilibot"},

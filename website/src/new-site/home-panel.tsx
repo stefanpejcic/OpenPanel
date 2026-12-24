@@ -13,6 +13,7 @@ import { I, Ico, Logo, track } from "./ui";
 import { LandingHeroNodeJSIcon } from "../refine-theme/icons/landing-hero/nodejs";
 import { LandingHeroPythonIcon } from "../refine-theme/icons/landing-hero/python";
 import { LandingHeroWordPressIcon } from "../refine-theme/icons/landing-hero/wordpress";
+import { cloudflareTrace, sampleCountry } from "./visitor";
 import s from "./new-site.module.css";
 
 const FOLDER = "M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z";
@@ -29,9 +30,9 @@ const MENU: [string, [string, string][]][] = [
 
 const NEW = "shop.example.com";
 const SITES = [
-    { name: NEW, kind: "WordPress", on: "PHP 8.5", Icon: LandingHeroWordPressIcon },
+    { name: NEW, kind: "WordPress", on: "PHP 8.6", Icon: LandingHeroWordPressIcon },
     { name: "app.example.com", kind: "Node.js", on: "nodejsapp:3000", Icon: LandingHeroNodeJSIcon },
-    { name: "blog.example.com", kind: "WordPress", on: "PHP 8.4", Icon: LandingHeroWordPressIcon },
+    { name: "blog.example.com", kind: "WordPress", on: "PHP 5.6", Icon: LandingHeroWordPressIcon },
 ];
 // icon, before and after the new website: used and percent
 const USAGE: [string, string, string, [string, number], [string, number]][] = [
@@ -40,25 +41,15 @@ const USAGE: [string, string, string, [string, number], [string, number]][] = [
     ["CPU", "M6 6h12v12H6zM10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3", "2.0 cores", ["0.3 cores", 15], ["0.4 cores", 20]],
     ["Memory", "M3 7h18v10H3zM7 10v3M11 10v3M15 10v3M7 17v2M12 17v2M17 17v2", "4.0 GB", ["1.2 GB", 30], ["1.4 GB", 35]],
 ];
-const FLAGS = ["de", "nl", "fr", "it", "es", "pl", "gb", "us", "rs"]; // when Cloudflare doesn't answer, as on localhost
-// the last login: the visitor's own IP address and country, some minutes ago, another time on each visit
+// the last login: the visitor's own IP address and country
 const useLastLogin = () => {
-    const [login, setLogin] = useState({ ip: "", flag: "", minutes: 12 });
+    const [login, setLogin] = useState({ ip: "", flag: "" });
     useEffect(() => {
         if (!window.matchMedia("(min-width: 1296px)").matches) return; // the panel isn't on narrower screens
         let on = true;
-        const done = (ip: string, flag: string) => on && setLogin({ ip, flag, minutes: 2 + Math.floor(Math.random() * 57) });
-        const random = () => done("203.0.113.11", FLAGS[Math.floor(Math.random() * FLAGS.length)]);
-        // Cloudflare answers this on our own domain with the visitor's IP address and its country; they are only shown, nothing is stored
-        fetch("/cdn-cgi/trace")
-            .then((r) => (r.ok ? r.text() : ""))
-            .then((text) => {
-                const ip = /^ip=([\da-f.:]+)$/im.exec(text)?.[1];
-                const country = /^loc=([A-Z]{2})$/m.exec(text)?.[1];
-                if (ip) done(ip, country && country !== "XX" ? country.toLowerCase() : "");
-                else random();
-            })
-            .catch(random);
+        const done = (ip: string, flag: string) => on && setLogin({ ip, flag });
+        // an example when Cloudflare doesn't answer, as on localhost
+        cloudflareTrace().then(({ ip, country }) => (ip ? done(ip, country) : done("203.0.113.11", sampleCountry())));
         return () => {
             on = false;
         };
@@ -215,7 +206,7 @@ export const HomePanel = () => {
             <span key="ip" title={login.ip} className="max-w-full truncate">{login.ip || "\u00a0"}</span>,
             <span key="l" className={clsx("flex items-center gap-1.5 text-[11px] whitespace-nowrap transition-opacity duration-300", dim, !login.ip && "opacity-0")}>
                 {login.flag && <img src={`/img/flags/${login.flag}.png`} alt="" width={16} height={12} className="rounded-[2px]" onError={(e) => (e.currentTarget.style.display = "none")} />}
-                {login.minutes} minutes ago
+                2 hours ago
             </span>,
         ],
         ["Nameservers", <span key="n" className="block">ns1.example.com<br />ns2.example.com</span>, copy],
