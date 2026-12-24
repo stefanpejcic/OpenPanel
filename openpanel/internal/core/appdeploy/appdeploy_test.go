@@ -75,6 +75,20 @@ func TestMarks(t *testing.T) {
 	}
 }
 
+func TestForgetAll(t *testing.T) {
+	packed := "# pack-refs with: peeled\n" + hash + " refs/heads/main\n"
+	d, root := folder(t, map[string]string{".git/packed-refs": packed + hash + " refs/op/good\n"})
+	_ = d.SetLastGood(hash)
+	_ = d.MarkBad(hash)
+	d.ForgetAll()
+	if d.LastGood() != "" || d.readHash(badFile) != "" {
+		t.Errorf("still there: good %q, bad %q", d.LastGood(), d.readHash(badFile))
+	}
+	if b, _ := os.ReadFile(filepath.Join(root, ".git/packed-refs")); string(b) != packed {
+		t.Errorf("packed-refs = %q", b)
+	}
+}
+
 func TestLoad(t *testing.T) {
 	d, root := folder(t, map[string]string{".git/x": ""})
 	want := State{ID: "x", Status: RolledBack, Commit: hash, LastGood: hash, Logs: []string{"a"}, StartedAt: time.Now().Add(-48 * time.Hour)}

@@ -211,6 +211,23 @@ func (d Dir) Forget() {
 	_ = tenantfs.Remove(d.path + stateFile)
 }
 
+// ForgetAll also drops the last working commit, for a new app in a folder that had another one
+func (d Dir) ForgetAll() {
+	d.Forget()
+	_ = tenantfs.Remove(d.path + goodRef)
+	if d.LastGood() == "" {
+		return
+	}
+	// git gc moved it to packed-refs
+	var keep []string
+	for _, line := range strings.Split(d.read("/.git/packed-refs"), "\n") {
+		if !strings.HasSuffix(strings.TrimSpace(line), " refs/op/good") {
+			keep = append(keep, line)
+		}
+	}
+	_ = d.write("/.git/packed-refs", []byte(strings.Join(keep, "\n")))
+}
+
 // Load is the last restart, ok is false when there is none worth showing
 func (d Dir) Load() (State, bool) {
 	var s State

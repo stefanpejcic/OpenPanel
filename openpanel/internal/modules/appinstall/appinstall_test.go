@@ -3,6 +3,9 @@ package appinstall
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -196,8 +199,8 @@ func TestBuildAppRunCommand(t *testing.T) {
 		{
 			NodeJS, "1", "", "", "https://github.com/user/repo.git",
 			"(command -v git >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq git)) && " +
-				"(git rev-parse --is-inside-work-tree >/dev/null 2>&1 || git init -q) && " +
-				"(git remote get-url origin >/dev/null 2>&1 || git remote add origin 'https://github.com/user/repo.git') && " +
+				"(test -e .git || git init -q) && " +
+				"(git remote set-url origin 'https://github.com/user/repo.git' 2>/dev/null || git remote add origin 'https://github.com/user/repo.git') && " +
 				appdeploy.StartCheck + " && " +
 				"npm install && node index.js",
 		},
@@ -276,5 +279,43 @@ func TestMavenInstallCmdFitsComposeCommand(t *testing.T) {
 	}
 	if !strings.Contains(websites.MavenInstallCmd, "mvn install") || !strings.Contains(websites.MavenInstallCmd, "./mvnw install") {
 		t.Errorf("MavenInstallCmd should run ./mvnw or mvn install: %q", websites.MavenInstallCmd)
+	}
+}
+
+// https://github.com/stefanpejcic/OpenPanel/issues/1522
+func TestStartCommandFollowsTheGitURL(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("no git")
+	}
+	sh := func(dir, script string) string {
+		t.Helper()
+		cmd := exec.Command("sh", "-c", script)
+		cmd.Dir = dir
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.com", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.com")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("%s: %v %s", script, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	repo := func(name string) string {
+		dir := t.TempDir()
+		sh(dir, "git init -q && echo "+name+" > app.txt && git add . && git commit -qm "+name)
+		return dir
+	}
+	site, first, second := repo("site"), repo("first"), repo("second")
+	app := filepath.Join(site, "app")
+	if err := os.Mkdir(app, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range []struct{ url, want string }{{first, "first"}, {second, "second"}, {second, "second"}} {
+		sh(app, gitBootstrapCmd(r.url)+"true")
+		if got := sh(app, "cat app.txt"); got != r.want {
+			t.Errorf("the app runs %q, want %q", got, r.want)
+		}
+	}
+	// the site around the app has its own repo
+	if got := sh(site, "cat app.txt; git remote"); got != "site" {
+		t.Errorf("the site's own repo was changed: %q", got)
 	}
 }
