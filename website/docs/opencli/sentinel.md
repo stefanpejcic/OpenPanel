@@ -126,6 +126,7 @@ Once an hour Sentinel starts any stopped containers for root and every non-suspe
 - `backup` and `docker-proxy` run while `backup.env` has a remote backup destination set. `docker-proxy` is left running while a backup from `opencli docker-backup` is in progress.
 - `mysql` or `mariadb` (the one set in `MYSQL_TYPE` in the user's `.env`) runs while the user has at least one database. Databases are counted from folders in the user's MySQL data volume, so Sentinel never connects to the user's MySQL to check. If there are no databases and the account is older than 2 hours, it's stopped. It's started again when the user opens the Databases page. The type the account doesn't use is never started, since both share the same data volume.
 - For root, `openadmin_ftp` runs only while at least one FTP account exists (a line in any `/etc/openpanel/ftp/users/<user>/users.list`). Without FTP accounts it's stopped and not started again, `opencli ftp-add` starts it when the first account is added.
+- For root, a stopped container with the restart policy `no` stays off. To turn off a system container, for example OpenPanel itself: `podman update --restart=no openpanel && podman stop openpanel`. The service checks report it as turned off instead of starting it, and `opencli update` doesn't start OpenPanel either. To turn it on again: `podman update --restart=always openpanel && podman start openpanel`.
 
 Containers Sentinel stopped this way aren't counted or emailed to the user as restarted.
 
