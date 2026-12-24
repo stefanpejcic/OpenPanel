@@ -255,6 +255,22 @@ CONF
     echo "The server doesn't wait 2 minutes for systemd-networkd on boot anymore, ifupdown brings the network up here"
 fi
 
+# .jsonl in the File Manager's editable extensions, an empty or missing list is left alone (missing means the panel's own default, which has it)
+op_config="${op_config:-/etc/openpanel/openpanel/conf/openpanel.config}"
+if grep -qE '^filemanager_edit_extensions="?[^"[:space:]]' "$op_config" 2>/dev/null; then
+    current=$(grep -m1 '^filemanager_edit_extensions=' "$op_config" | cut -d= -f2- | tr -d '"\r')
+    if [[ " $current " != *" .jsonl "* ]]; then
+        tmp=$(mktemp)
+        if sed -E "s/^(filemanager_edit_extensions=\"?[^\"]*[^\"[:space:]])([\"[:space:]]*)$/\1 .jsonl\2/" "$op_config" > "$tmp" && [ -s "$tmp" ] && ! cmp -s "$tmp" "$op_config"; then
+            cat "$tmp" > "$op_config"
+            echo "Added .jsonl to filemanager_edit_extensions in $op_config"
+        else
+            echo "Could not add .jsonl to filemanager_edit_extensions in $op_config, add it in OpenAdmin > Settings > OpenPanel."
+        fi
+        rm -f "$tmp"
+    fi
+fi
+
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
     timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"

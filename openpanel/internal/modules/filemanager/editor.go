@@ -52,7 +52,7 @@ func isEditableFile(root *paths.UserRoot, rel string) bool {
 }
 
 // defaultEditExtensions is used when openpanel.config has no filemanager_edit_extensions, keep it equal to the shipped config
-const defaultEditExtensions = ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java .cs .csproj"
+const defaultEditExtensions = ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java .cs .csproj"
 
 func editExtensions(a *appctx.App) []string {
 	raw := stripQuotes(a.Config.Get("filemanager_edit_extensions", defaultEditExtensions))
@@ -123,7 +123,7 @@ func containsString(list []string, s string) bool {
 
 // unixLineEndingExts lists file types that get \r\n -> \n normalization and a stripped BOM on save
 var unixLineEndingExts = []string{
-	".sh", ".bash", ".zsh", ".py", ".conf", ".service", ".env", ".ini", ".cfg", ".json", ".php",
+	".sh", ".bash", ".zsh", ".py", ".conf", ".service", ".env", ".ini", ".cfg", ".json", ".jsonl", ".php",
 	".html", ".htm", ".css", ".js", ".sql", ".xml", ".txt", ".md", ".htaccess", ".log", "error_log",
 }
 

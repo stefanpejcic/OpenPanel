@@ -2264,21 +2264,21 @@ opencli config get filemanager_edit_extensions
 
 ```bash
 # opencli config get filemanager_edit_extensions
-".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java"
+".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java"
 ```
 </details>
 
 **Set new value**:
 ```bash
-opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
+opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
 ```
 
 <details>
   <summary>Example output</summary>
 
 ```bash
-# opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
-Updated filemanager_edit_extensions to .txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf
+# opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
+Updated filemanager_edit_extensions to .txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf
 ```
 </details>
 
