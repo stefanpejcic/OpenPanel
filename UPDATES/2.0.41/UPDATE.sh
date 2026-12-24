@@ -289,6 +289,21 @@ if grep -qE '^filemanager_edit_extensions="?[^"[:space:]]' "$op_config" 2>/dev/n
     fi
 fi
 
+# services that tell the server its public IP and the country of an IP, both can be self-hosted now
+if [ -f "$op_config" ]; then
+    for setting in "country_url=https://ip.openpanel.com/countrycode/" "public_ip_url=https://ip.openpanel.com"; do
+        grep -q "^${setting%%=*}=" "$op_config" && continue
+        if grep -q '^temporary_links=' "$op_config"; then
+            sed -i "/^temporary_links=/a $setting" "$op_config"
+        elif grep -q '^\[PANEL\]' "$op_config"; then
+            sed -i "/^\[PANEL\]/a $setting" "$op_config"
+        else
+            printf '\n[PANEL]\n%s\n' "$setting" >> "$op_config"
+        fi
+        echo "Added $setting to $op_config"
+    done
+fi
+
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
     timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"

@@ -26,6 +26,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/iplookup"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
@@ -353,17 +354,9 @@ func getDedicatedOrSharedIP(ctx context.Context, currentUsername string) string 
 	if publicIPCache.ip != "" && time.Since(publicIPCache.at) < publicIPTTL {
 		return publicIPCache.ip
 	}
-	// ours gets 1 second, then ifconfig.me
-	for _, l := range []struct{ url, maxTime string }{{"https://ip.openpanel.com", "1"}, {"https://ifconfig.me/ip", "3"}} {
-		out, err := exec.CommandContext(ctx, "curl", "-4", "-sf", "--max-time", l.maxTime, l.url).Output()
-		if err != nil {
-			continue
-		}
-		// an error page or a captive portal is not an address
-		if ip := net.ParseIP(strings.TrimSpace(string(out))); ip != nil && ip.To4() != nil {
-			publicIPCache.ip, publicIPCache.at = ip.String(), time.Now()
-			return publicIPCache.ip
-		}
+	if ip := net.ParseIP(iplookup.PublicIP(ctx, sysinfo.Setting(iplookup.IPKey))); ip != nil && ip.To4() != nil {
+		publicIPCache.ip, publicIPCache.at = ip.String(), time.Now()
+		return publicIPCache.ip
 	}
 	return "mail.example.com"
 }

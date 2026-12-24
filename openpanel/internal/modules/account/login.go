@@ -4,9 +4,7 @@ package account
 import (
 	"context"
 	"crypto/hmac"
-	"encoding/json"
 	"fmt"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"html/template"
 	"log"
 	"net/http"
@@ -16,13 +14,15 @@ import (
 	"sync"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/sysinfo"
+
 	"github.com/google/uuid"
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/captcha"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
@@ -395,27 +395,8 @@ func appendLastLogin(a *appctx.App, lastLoginFile, ip string, loginTime time.Tim
 	}
 }
 
-// getCountryCode looks up the country for an IP via a public geolocation API, cached for 6 minutes to avoid hitting it on every login
 func getCountryCode(a *appctx.App, ctx context.Context, ip string) string {
-	code, _ := cache.Memoize(ctx, a.Cache, "get_country_code:"+ip, 6*time.Minute, func() (string, error) {
-		client := &http.Client{Timeout: 5 * time.Second}
-		resp, err := client.Get("https://api.country.is/" + ip)
-		if err != nil {
-			return "UNKNOWN", nil //nolint:nilerr // request failure shouldn't fail the login; fall back to UNKNOWN
-		}
-		defer resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			return "UNKNOWN", nil
-		}
-		var body struct {
-			Country string `json:"country"`
-		}
-		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil || body.Country == "" {
-			return "UNKNOWN", nil
-		}
-		return body.Country, nil
-	})
-	return code
+	return sysinfo.Country(ctx, a.Cache, ip)
 }
 
 func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {

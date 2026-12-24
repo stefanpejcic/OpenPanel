@@ -262,7 +262,7 @@ detect_os_and_package_manager() {
 
 get_server_ipv4() {
     local ip
-    ip=$(curl --silent --max-time 2 -4 "https://ip.openpanel.com" || curl --silent --max-time 2 -4 "https://ifconfig.me/ip")
+    ip=$(curl -sf --max-time 1 -4 "https://ip.openpanel.com" || curl -sf --max-time 3 -4 "https://ifconfig.me/ip")
     [[ -z "$ip" ]] && ip=$(ip -4 addr show scope global | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
     [[ "$ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || warn "Could not determine a valid public IPv4 address."
     SERVER_IPV4_ADDRESS="$ip"

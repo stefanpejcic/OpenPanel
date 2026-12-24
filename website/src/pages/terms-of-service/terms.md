@@ -52,9 +52,11 @@ OpenPanel runs on your own server, but some features use services we operate:
 
 - **Temporary links** (`preview.openpanel.org`) let you open a website on your server before its DNS points there. They are meant for testing, not for serving a live website.
 - **WordPress vulnerability checks** (`api.openpanel.com`) look up known vulnerabilities for WordPress core, plugin and theme versions.
+- **Website screenshots** (`api.openpanel.com/screenshots`) are the pictures of websites shown in the panel.
 - **License checks** (`api.openpanel.com`) and the **public IP lookup** (`ip.openpanel.com`) confirm your license and the server's public address.
+- **Country lookup** (`ip.openpanel.com/countrycode`) tells the country of the IP address a user logged in from.
 
-These services are provided as they are, may be rate-limited to keep them available for everyone, and may change or stop. Temporary links and screenshots can also be self-hosted, as described in our [how-to guides](/docs/category/introduction/). What data these services receive is described in the [Privacy Policy](/privacy-policy).
+These services are provided as they are, may be rate-limited to keep them available for everyone, and may change or stop. You can use your own service for [temporary links](/docs/articles/dev-experience/selfhosted-temporary-links-api/), [screenshots](/docs/articles/dev-experience/selfhosted-screenshots-api/), and the [public IP and country lookup](/docs/articles/dev-experience/selfhosted-ip-and-country-api/). What data these services receive is described in the [Privacy Policy](/privacy-policy).
 
 ## Acceptable use
 

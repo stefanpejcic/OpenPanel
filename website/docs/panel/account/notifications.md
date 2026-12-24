@@ -23,7 +23,7 @@ Emails about changes to the account (logins, password, email address, 2FA, passk
 
 ### New login
 
-Sends an email every time someone logs in to the account, from the panel or the API. Besides the details above, it shows how they logged in: password, password and 2FA code, passkey or the API. The country is looked up from the IP address and shows `UNKNOWN` if the lookup fails.
+Sends an email every time someone logs in to the account, from the panel or the API. Besides the details above, it shows how they logged in: password, password and 2FA code, passkey or the API. The country is [looked up from the IP address](/docs/articles/dev-experience/selfhosted-ip-and-country-api/) and shows `UNKNOWN` if the lookup fails.
 
 ![New login card with the Email me switch on and its two extra options, also for known IP addresses and email me if login alerts get turned off](/img/openpanel-screenshots/account/notifications-login.png#gh-light-mode-only)
 ![New login card with the Email me switch on and its two extra options, also for known IP addresses and email me if login alerts get turned off](/img/openpanel-screenshots/account/notifications-login_dark.png#gh-dark-mode-only)

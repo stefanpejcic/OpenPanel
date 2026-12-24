@@ -307,3 +307,7 @@ Each question sends the matching parts of the documentation along with the conve
 ## Integrations
 
 - **PageSpeed API key:** Used to fetch data from Google PageSpeed Insights. A warning is shown when there are more than 10 sites on the server but no key is set.
+- **Public IP service:** The service that tells the server its public IP address. Default is `https://ip.openpanel.com`.
+- **Country lookup service:** The service that tells the country of an IP address, for the login history and login notifications. Default is `https://ip.openpanel.com/countrycode/`.
+
+If a service you set doesn't answer, ours is used. See [how to self-host them](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).

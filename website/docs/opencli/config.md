@@ -1311,8 +1311,7 @@ Updated max_cpu to 95
 ### screenshots
 The `screenshots` option allows Aministrator to set a custom screenshots api to be used for generating website screenshots. 
 
-- If 'local' is defined then screenshots will be generated locally on the server.
-- If left empty, default is our remote api
+- If empty or `local`, our remote api (`api.openpanel.com/screenshots`) is used.
 - To define custom screenshots api add it's url as value.
 
 ```bash
@@ -1326,6 +1325,22 @@ The `temporary_links` option allows Aministrator to set a custom domain name to 
 
 ```bash
 temporary_links=https://preview.openpanel.org/index.php
+```
+
+### public_ip_url
+
+The `public_ip_url` option is the service that tells the server its public IP address. If it is empty, not valid or doesn't answer within 1 second, `ip.openpanel.com` and then `ifconfig.me` are used. See [how to self-host it](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
+
+```bash
+public_ip_url=https://ip.openpanel.com
+```
+
+### country_url
+
+The `country_url` option is the service that tells the country of an IP address. The IP address is added to the end, or in place of `{ip}`. If it is empty, not valid or doesn't answer within 1 second, `ip.openpanel.com` and then `api.country.is` are used. See [how to self-host it](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
+
+```bash
+country_url=https://ip.openpanel.com/countrycode/
 ```
 
 ### blacklist_useragents

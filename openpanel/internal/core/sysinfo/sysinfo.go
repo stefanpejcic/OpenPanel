@@ -3,32 +3,38 @@ package sysinfo
 
 import (
 	"context"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
-	"io"
-	"net/http"
 	"os"
 	"os/exec"
 	"regexp"
 	"strings"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/config"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/iplookup"
 )
 
 const CaddyfilePath = "/etc/openpanel/caddy/Caddyfile"
 
 var defaultBindRegex = regexp.MustCompile(`default_bind\s+([\d.]+)`)
 
-var httpClient = &http.Client{Timeout: time.Second}
+// ConfigPath is read on every lookup, so a changed service applies right away
+var ConfigPath = "/etc/openpanel/openpanel/conf/openpanel.config"
 
-// FetchPublicIP tries two IP-echo services, then Caddy's default_bind, then "Unknown". Cached for 1h.
+// Setting reads one value from openpanel.config
+func Setting(key string) string {
+	cfg, _ := config.Load(ConfigPath)
+	return iplookup.Clean(cfg.Get(key, ""))
+}
+
+// FetchPublicIP asks the IP services, then reads Caddy's default_bind, then gives up with "Unknown". Cached for 1h per configured service.
 func FetchPublicIP(ctx context.Context, c *cache.Cache) string {
-	ip, _ := cache.Memoize(ctx, c, "app.fetch_public_ip", time.Hour, func() (string, error) {
-		urls := []string{"https://ip.openpanel.com", "https://ifconfig.me/ip"}
-		for _, url := range urls {
-			if ip, ok := fetchIPFrom(url); ok {
-				return ip, nil
-			}
+	service := Setting(iplookup.IPKey)
+	ip, _ := cache.Memoize(ctx, c, "app.fetch_public_ip:"+service, time.Hour, func() (string, error) {
+		if ip := iplookup.PublicIP(ctx, service); ip != "" {
+			return ip, nil
 		}
 
 		if data, err := os.ReadFile(CaddyfilePath); err == nil {
@@ -44,20 +50,16 @@ func FetchPublicIP(ctx context.Context, c *cache.Cache) string {
 	return ip
 }
 
-func fetchIPFrom(url string) (string, bool) {
-	resp, err := httpClient.Get(url)
-	if err != nil {
-		return "", false
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return "", false
-	}
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", false
-	}
-	return strings.TrimSpace(string(body)), true
+// Country is the two-letter country code of an IP or "UNKNOWN", cached for 6 minutes per configured service
+func Country(ctx context.Context, c *cache.Cache, ip string) string {
+	service := Setting(iplookup.CountryKey)
+	code, _ := cache.Memoize(ctx, c, "get_country_code:"+service+":"+ip, 6*time.Minute, func() (string, error) {
+		if code := iplookup.Country(ctx, service, ip); code != "" {
+			return code, nil
+		}
+		return "UNKNOWN", nil
+	})
+	return code
 }
 
 func runOpencli(args ...string) (string, error) {
