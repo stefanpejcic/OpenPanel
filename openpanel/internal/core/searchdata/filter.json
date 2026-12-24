@@ -468,6 +468,12 @@
       "name": "Notification Preferences"
     },
     {
+      "description": "Choose if your account is counted in usage stats.",
+      "link": "/account/privacy",
+      "module": "privacy",
+      "name": "Privacy"
+    },
+    {
       "description": "View and manage Favorites.", 
       "link": "/account/favorites", 
       "module": "favorites", 

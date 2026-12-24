@@ -13,6 +13,8 @@ Modules are managed on **Settings > Modules**. They are grouped by the area of O
 - **Enable all** and **Disable all** next to an area turn on or off every module in it. They only touch the modules currently shown, so filter first to change just some of them.
 - Changes are saved together: click **Save changes**, or **Discard** to drop them.
 
+When [usage stats](/docs/admin/settings/general/#usage-stats) are on and you switch off a module that was used in the last 7 days, its row says who used it, for example *This feature was used by 4 users (mark, philip, ana, john) in the last 7 days.* You can still save.
+
 Modules that need an Enterprise license are marked as such and can't be turned on with a Community license.
 
 ![Modules page with the areas in a side list and one row per module with its path, edition and switch](/img/openadmin-screenshots/settings/modules-page.png#gh-light-mode-only)

@@ -28,6 +28,8 @@ Selecting or creating a feature set opens its edit page, where every available f
 | **Page**   | The OpenPanel page/route the feature controls.                                |
 | **Module** | Whether the underlying [module](/docs/admin/settings/modules/) is enabled. If it shows **Disabled**, the feature has no effect for users even when toggled on here - click it to go enable the module. |
 
+When [usage stats](/docs/admin/settings/general/#usage-stats) are on, switching off a feature that was used in the last 7 days shows who used it. Only accounts whose plan has this feature set count.
+
 Use the search box to filter features by name or description, and **Enable all** / **Disable all** to toggle every feature at once. Click **Save** to apply your changes - they take effect for users on plans assigned to this feature set right away. The **default** feature set cannot be deleted, and a feature set that is currently assigned to a hosting plan cannot be deleted either.
 
 ![Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons](/img/openadmin-screenshots/plans/feature-manager-edit.png#gh-light-mode-only)

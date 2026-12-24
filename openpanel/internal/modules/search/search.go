@@ -119,7 +119,7 @@ func HandleSearch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case "folders":
 		searchFolders(a, w, r, userContext)
 	case "features":
-		searchFeatures(w, userAllowed)
+		searchFeatures(w, web.WithPrivacy(userAllowed))
 	case "websites":
 		searchWebsites(a, w, r, userID)
 	case "mysql_databases":

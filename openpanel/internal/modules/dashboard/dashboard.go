@@ -160,10 +160,10 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		navTrail  []web.NavLink
 	)
 	if menuStyle == "modern" {
-		navItems = web.BuildSidebarNavKit(userAllowed, upsellAllowed, web.NavPath(r), web.Theme(r))
+		navItems = web.BuildSidebarNavKit(web.WithPrivacy(userAllowed), upsellAllowed, web.NavPath(r), web.Theme(r))
 		navTrail = []web.NavLink{{Label: "Dashboard"}}
 	} else {
-		navGroups = web.BuildClassicSidebarNavKit(userAllowed, upsellAllowed, web.NavPath(r), web.Theme(r))
+		navGroups = web.BuildClassicSidebarNavKit(web.WithPrivacy(userAllowed), upsellAllowed, web.NavPath(r), web.Theme(r))
 	}
 
 	layout := web.LayoutData{
@@ -225,7 +225,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	return DashboardPageData{
 		LayoutData:            layout,
 		View:                  dashboardView(r),
-		Sections:              buildDashboardSections(t, userAllowed, upsellAllowed, menuStyle, dashboardAppKeys, web.Theme(r)),
+		Sections:              buildDashboardSections(t, web.WithPrivacy(userAllowed), upsellAllowed, menuStyle, dashboardAppKeys, web.Theme(r)),
 		TourShow:              d.TourShow,
 		OnboardingShow:        d.OnboardingShow,
 		OnboardingSkip:        d.OnboardingSkip,

@@ -19,7 +19,7 @@ Nothing is worked out when you open the page, it only reads a file saved earlier
 | 06:15 | `opencli user-daily_summary --all` | each account's summary in `/etc/openpanel/openpanel/core/users/<user>/summaries/<date>.json` |
 | 06:45 | `openadmin daily-summary` | the admin summary of the previous day in `/etc/openpanel/openadmin/summaries/<date>.json` |
 
-`openadmin daily-summary` adds up the account summaries and reads the server's own logs for that day: the 5 minute Sentinel checks, the notifications, the mail report, the backup log (also after logrotate moved it), the PageSpeed copies and the web firewall logs. On a cluster master it asks every server for its part and saves the combined day. The files are kept for 30 days.
+`openadmin daily-summary` adds up the account summaries and reads the server's own logs for that day: the 5 minute Sentinel checks, the notifications, the mail report, the backup log (also after logrotate moved it), the PageSpeed copies, the web firewall logs and the OpenPanel access log. On a cluster master it asks every server for its part and saves the combined day. The files are kept for 30 days.
 
 To make or remake a day by hand, for example after fixing something:
 
@@ -71,6 +71,12 @@ Shown when the [web firewall](/docs/admin/security/waf/) blocked something that 
 
 Peaks from the 5 minute Sentinel checks (load against the CPU cores, CPU, RAM, disk) and the alerts raised that day. The same alert for several IPs, like an admin logging in from new IPs, is one row with the addresses under it, and several admins logging in from the same new IP are one row too.
 
+### Panel errors
+
+Shown when OpenPanel answered a request with a 5xx error that day: how many requests failed and for how many accounts, then the pages and API calls that failed the most, with the error code, how often, the time of the last one and which accounts ran into it. The same page opened for different domains, files or ids is one row, with a `*` in place of the changing part. The link under the list opens the OpenPanel error log on that server.
+
+It comes from the OpenPanel access log (`/var/log/openpanel/user/access.log`), also after logrotate moved it. Errors on the websites themselves are not counted here, those are under **Server errors** in the totals.
+
 ### Backups
 
 When account backups are [configured centrally](/docs/admin/backups/), the result of that day's run: how many accounts were backed up, failed or skipped, how long it took, the size and the largest archives. A schedule set from **Scheduled actions** (for example `0 22 * * *`) shows as *Custom*.
@@ -78,6 +84,10 @@ When account backups are [configured centrally](/docs/admin/backups/), the resul
 ### Mail
 
 From each mail server's summary report for that day: received, delivered, deferred, bounced and rejected messages. Deferrals count delivery retries, not messages.
+
+### Module usage
+
+Shown when [usage stats](/docs/admin/settings/general/#usage-stats) are on: how many users were active, the modules they used with the number of users and changes made, and the modules that returned server errors. The daily email has a short version. On a cluster master each server has its own table.
 
 ## When it's shown
 

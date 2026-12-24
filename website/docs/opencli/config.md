@@ -1174,6 +1174,85 @@ Updated dev_mode to off
 </details>
 
 
+### usage_stats
+
+The `usage_stats` option counts which OpenPanel features each account uses, see [Usage stats](/docs/admin/settings/general/#usage-stats). The numbers stay on the server. Accepts `on` or `off`.
+
+**Check current status**:
+```bash
+opencli config get usage_stats
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get usage_stats
+off
+```
+</details>
+
+**Enable usage_stats**:
+```bash
+opencli config update usage_stats on
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats on
+Updated usage_stats to on
+```
+</details>
+
+**Disable usage_stats (default)**:
+```bash
+opencli config update usage_stats off
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats off
+Updated usage_stats to off
+```
+</details>
+
+### usage_stats_share
+
+The `usage_stats_share` option sends anonymous daily totals of [usage_stats](#usage_stats) to the OpenPanel project, see [what is sent](/docs/admin/settings/general/#share-usage-stats-with-the-openpanel-project). Accepts `on` or `off`, and nothing is sent while `usage_stats` is off. Setting it to `off` also deletes the random ID of the install.
+
+**Enable usage_stats_share**:
+```bash
+opencli config update usage_stats_share on
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats_share on
+Updated usage_stats_share to on
+```
+</details>
+
+**Disable usage_stats_share**:
+```bash
+opencli config update usage_stats_share off
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats_share off
+Updated usage_stats_share to off
+```
+</details>
+
+
 ### favicons
 
 The `favicons` option allows you to specify api to use for favicon images.

@@ -122,7 +122,7 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 		logo, logoDark = resellerLogo, ""
 	}
 
-	menuStyle := ReadMenuStyle(a, r)
+	menuStyle, navAllowed := ReadMenuStyle(a, r), WithPrivacy(userAllowed)
 	theme := userTheme(userContext)
 	kit := theme.kit()
 	var (
@@ -138,14 +138,14 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 			tabCtx.BackupsAdminManaged = BackupsAdminManaged(userContext)
 		}
 		serviceTool = tabCtx.ActiveTool
-		pageTabs = BuildPageTabs(userAllowed, upsellAllowed, navPath, tabCtx)
+		pageTabs = BuildPageTabs(navAllowed, upsellAllowed, navPath, tabCtx)
 		if strings.HasPrefix(navPath, "/dashboard") {
 			pageTabs = DashboardTabs(navPath, upsellPlanName != "" && upsellURL != "")
 		}
-		navItems = BuildSidebarNavKit(userAllowed, upsellAllowed, navPath, kit)
-		navTrail = BuildNavTrail(userAllowed, upsellAllowed, navPath, r.URL.Path, t.Get(title), pageTabs)
+		navItems = BuildSidebarNavKit(navAllowed, upsellAllowed, navPath, kit)
+		navTrail = BuildNavTrail(navAllowed, upsellAllowed, navPath, r.URL.Path, t.Get(title), pageTabs)
 	} else {
-		navGroups = BuildClassicSidebarNavKit(userAllowed, upsellAllowed, NavPath(r), kit)
+		navGroups = BuildClassicSidebarNavKit(navAllowed, upsellAllowed, NavPath(r), kit)
 		// the Dashboard/Upgrade tabs belong to the upgrade page, not the menu, so classic keeps them too
 		if strings.HasPrefix(r.URL.Path, "/dashboard") {
 			pageTabs = DashboardTabs(r.URL.Path, upsellPlanName != "" && upsellURL != "")

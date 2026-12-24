@@ -15813,3 +15813,43 @@ msgstr ""
 #: templates/dashboard/usage.html:62
 msgid "Not collected yet"
 msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Usage stats"
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Your hosting provider counts which panel features are used."
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Include my account"
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Only the feature and how often it was used are saved, never your files, domains or what you typed."
+msgstr ""
+
+#: internal/modules/account/privacy.go
+msgid "Could not save the usage stats setting."
+msgstr ""
+
+#: internal/modules/account/privacy.go
+msgid "Your account is included in usage stats."
+msgstr ""
+
+#: internal/modules/account/privacy.go
+msgid "Your account is no longer included in usage stats."
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Privacy"
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Choose if what you use in the panel is counted."
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Your provider may share totals for the whole server with the OpenPanel project. They never include your name or domains, and nothing you did is in them while this is off."
+msgstr ""

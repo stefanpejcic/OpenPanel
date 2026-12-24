@@ -131,13 +131,19 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 				return
 			}
 			// no feature names means any logged-in user, like the plugin icons in the sidebar
-			if len(featureNames) > 0 && !containsAny(userFeatures, featureNames) {
+			used := firstOf(userFeatures, featureNames)
+			if len(featureNames) > 0 && used == "" {
 				log.Printf("APP - user %d (%s): access denied to %s (none of %q enabled for this account)", userID, details.Username, r.URL.Path, featureNames)
 				http.Error(w, "Forbidden", http.StatusForbidden)
 				return
 			}
 
-			next.ServeHTTP(w, r.WithContext(context.WithValue(ctx, userContextKey{}, details.Context)))
+			r = r.WithContext(context.WithValue(ctx, userContextKey{}, details.Context))
+			// an admin who logged in as the user isn't the user using it
+			if support, _ := sess.Values[session.SupportKey].(bool); support {
+				r = withoutUsage(r)
+			}
+			countUsage(next, w, r, used, userID, details.Context)
 		})
 	}
 }
@@ -178,13 +184,14 @@ func redirectToLogin(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/login", http.StatusFound)
 }
 
-func containsAny(list []string, wants []string) bool {
+// firstOf is the first of wants that's in list, empty when none is
+func firstOf(list []string, wants []string) string {
 	for _, want := range wants {
 		if contains(list, want) {
-			return true
+			return want
 		}
 	}
-	return false
+	return ""
 }
 
 func contains(list []string, want string) bool {
@@ -321,7 +328,7 @@ func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) htt
 				_ = logger.RecordUserAction(a.Config, details.Username, fmt.Sprintf("used MCP token \"%s\" (#%d) for %s %s", tok.Name, tok.ID, r.Method, r.URL.Path), reqip.ClientIP(r))
 			}
 
-			next.ServeHTTP(w, r)
+			countUsage(next, w, r, featureName, userID, details.Context)
 		})
 	}
 }
@@ -362,8 +369,11 @@ func FeatureBlock(a *appctx.App, r *http.Request, feature string) (string, strin
 		return "This account doesn't have the '" + feature + "' feature", "Ask your hosting provider to add '" + feature + "' to your plan"
 	}
 	if tok, ok := MCPTokenInfo(r); ok && Via(r) == ViaMCP {
-		return MCPScopeBlock(tok.Scope, feature, r)
+		if msg, hint := MCPScopeBlock(tok.Scope, feature, r); msg != "" {
+			return msg, hint
+		}
 	}
+	setUsedFeature(r, feature)
 	return "", ""
 }
 

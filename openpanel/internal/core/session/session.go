@@ -10,6 +10,9 @@ import (
 
 const CookieName = "OPENPANEL"
 
+// SupportKey marks a session an admin opened for the user, usage stats skip it
+const SupportKey = "support"
+
 // Lifetime is the session max age: 300 minutes.
 const Lifetime = 300 * time.Minute
 

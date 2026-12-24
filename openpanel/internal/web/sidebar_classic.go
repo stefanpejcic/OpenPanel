@@ -280,11 +280,12 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// Account group
-	if has("account", "twofa", "passkeys", "favorites", "login_history", "notifications", "locale", "sessions", "activity", "mcp") {
+	if has("account", "twofa", "passkeys", "favorites", "login_history", "notifications", "locale", "sessions", "activity", "mcp", "privacy") {
 		var links []NavLink
 		links = add(links, "account", "/account", "Email & password", path == "/account", "")
 		links = add(links, "locale", "/account/language", "Change language", strings.HasPrefix(path, "/account/language"), "")
 		links = add(links, "notifications", "/account/notifications", "Email notifications", strings.HasPrefix(path, "/account/notifications"), "")
+		links = add(links, "privacy", "/account/privacy", "Privacy", strings.HasPrefix(path, "/account/privacy"), "")
 		links = add(links, "twofa", "/account/2fa", "2FA", strings.HasPrefix(path, "/account/2fa"), "")
 		links = add(links, "passkeys", "/account/passkeys", "Passkeys", strings.HasPrefix(path, "/account/passkeys"), "")
 		links = add(links, "sessions", "/account/sessions", "Active sessions", strings.HasPrefix(path, "/account/sessions"), "")

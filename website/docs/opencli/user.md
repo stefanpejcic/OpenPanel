@@ -528,7 +528,7 @@ Successfully changed password for user stefan, new random generated password is:
 
 ### Login as User
 
-This command allows you to generate an auto-login link for any OpenPanel user.
+This command allows you to generate an auto-login link for any OpenPanel user. `support=1` in the link marks the session as an administrator's, so it isn't counted in the [usage stats](/docs/admin/settings/general/#usage-stats).
 
 ```bash
 opencli user-login <USERNAME>
@@ -539,7 +539,7 @@ opencli user-login <USERNAME>
 
 ```bash
 # opencli user-login demouser --open
-https://demo.openpanel.org:2083/login_autologin?admin_token=RMWvZK1cdeRkZQJGVQv682qby9XIPr&username=demouser
+https://demo.openpanel.org:2083/login_autologin?admin_token=RMWvZK1cdeRkZQJGVQv682qby9XIPr&username=demouser&support=1
 ```
 </details>
 
@@ -567,7 +567,7 @@ opencli user-login <USERNAME> --open
 
 ```bash
 # opencli user-login demouser --open
-https://srv.example.com:2083/login_autologin?admin_token=b7f3c9e2a1d84f06&username=demouser
+https://srv.example.com:2083/login_autologin?admin_token=b7f3c9e2a1d84f06&username=demouser&support=1
 ```
 </details>
 

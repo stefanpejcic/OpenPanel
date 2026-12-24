@@ -270,4 +270,6 @@ func RegisterSettings(mux *http.ServeMux, a *appctx.App) {
 	}
 	mux.Handle("/settings", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleAccountSettings(a, w, r) }))
 	mux.Handle("/account", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleAccountSettings(a, w, r) }))
+	// leaving usage stats shouldn't depend on the plan having "account"
+	mux.Handle("/account/privacy", auth.RequireLogin(a, "account", "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handlePrivacy(a, w, r) })))
 }
