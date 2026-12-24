@@ -67,7 +67,7 @@ func PublicIP(ctx context.Context, set string) string {
 	if c, err := net.Dial("udp4", "1.1.1.1:53"); err != nil {
 		network = "tcp6"
 	} else {
-		c.Close()
+		_ = c.Close()
 	}
 	return publicIP(ctx, set, network)
 }
@@ -150,7 +150,7 @@ func get(ctx context.Context, s service, address, network string) ([]byte, bool)
 	if err != nil {
 		return nil, false
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusOK {
 		return nil, false
 	}
