@@ -2,7 +2,7 @@ package docker
 
 import (
 	"context"
-	"os/exec"
+	"errors"
 	"strings"
 	"testing"
 )
@@ -11,16 +11,16 @@ import (
 func TestRestartContainerOutlivesRequest(t *testing.T) {
 	var calls []string
 	var ctxErrs []error
-	orig := restartCommand
-	restartCommand = func(ctx context.Context, userContext string, argv []string) *exec.Cmd {
+	orig := composeUp
+	composeUp = func(ctx context.Context, userContext, dir string, argv []string) ([]byte, error) {
 		calls = append(calls, strings.Join(argv, " "))
 		ctxErrs = append(ctxErrs, ctx.Err())
 		if _, ok := ctx.Deadline(); !ok {
 			t.Error("restart commands should have a deadline")
 		}
-		return exec.CommandContext(ctx, "true")
+		return nil, nil
 	}
-	t.Cleanup(func() { restartCommand = orig })
+	t.Cleanup(func() { composeUp = orig })
 
 	reqCtx, cancel := context.WithCancel(context.Background())
 	cancel()
@@ -37,5 +37,42 @@ func TestRestartContainerOutlivesRequest(t *testing.T) {
 		if err != nil {
 			t.Errorf("command %d (%s) got a canceled context: %v", i, calls[i], err)
 		}
+	}
+}
+
+// Restart on the Containers page hits the same name collision as an app's restart
+func TestRestartContainerRemovesACrashLoopingContainer(t *testing.T) {
+	up, remove := composeUp, removeContainer
+	t.Cleanup(func() { composeUp, removeContainer = up, remove })
+	var ups, removes int
+	composeUp = func(context.Context, string, string, []string) ([]byte, error) {
+		if ups++; ups == 1 {
+			return []byte(`the container name "shop" is already in use by 8c29ad38`), errors.New("exit status 125")
+		}
+		return nil, nil
+	}
+	removeContainer = func(context.Context, string, string) { removes++ }
+	if res := RestartContainer(context.Background(), ".."+t.TempDir(), "shop"); !res.Success || ups != 2 || removes != 1 {
+		t.Errorf("%d ups, %d removes, %+v", ups, removes, res)
+	}
+}
+
+func TestRecreateContainerWaitsForThePort(t *testing.T) {
+	up, start, wait := composeUp, startContainer, portRetryWait
+	t.Cleanup(func() { composeUp, startContainer, portRetryWait = up, start, wait })
+	portRetryWait = 0
+	busy := []byte("listen tcp 127.0.0.1:3000: bind: address already in use")
+	composeUp = func(context.Context, string, string, []string) ([]byte, error) {
+		return busy, errors.New("exit status 126")
+	}
+	starts := 0
+	startContainer = func(context.Context, string, string) ([]byte, error) {
+		if starts++; starts < 3 {
+			return busy, errors.New("exit status 126")
+		}
+		return nil, nil
+	}
+	if _, err := recreateContainer(context.Background(), "nobody", "shop", "", nil); err != nil || starts != 3 {
+		t.Errorf("%d starts, %v", starts, err)
 	}
 }

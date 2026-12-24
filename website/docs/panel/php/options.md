@@ -40,6 +40,7 @@ Suggestions are based on:
 
 - **The PHP service**: its memory limit and whether it was stopped for running out of memory. For example `memory_limit` is lowered when a single script may use more memory than the whole service has, or when it's unlimited (`-1`).
 - **Your domains**: how many use this PHP version and how many of them are WordPress sites. WordPress sites get suggestions such as `memory_limit = 256M`, `upload_max_filesize = 64M` and `max_input_vars = 3000`.
+- **OPcache**: a WordPress site needs about 24 MB of it for its compiled code. With more than 5 sites on 128 MB, a higher `opcache.memory_consumption` is suggested, up to half of the memory of the PHP service. The value is in megabytes, without a unit. You also see a note if OPcache is turned off.
 - **Your settings**: for example `post_max_size` smaller than `upload_max_filesize`, `max_execution_time = 0`, `display_errors` on, `log_errors` off or an empty `date.timezone`.
 - **The PHP-FPM log**: *Allowed memory size exhausted*, *Maximum execution time exceeded*, *POST Content-Length exceeds the limit* and *Input variables exceeded* errors raise the matching option. Running out of PHP workers is shown as a note.
 
@@ -66,6 +67,7 @@ The list of configurable PHP options is determined by the system administrator. 
 - `max_input_time`
 - `max_input_vars`
 - `memory_limit`
+- `opcache.memory_consumption`
 - `open_basedir`
 - `output_buffering`
 - `post_max_size`

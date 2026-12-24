@@ -6,7 +6,7 @@ sidebar_position: 2.5
 
 The **Security > AI & Bot Control** page lets you allow, rate-limit or block known AI crawlers on every website on the server, and shows who is hitting the server: which bots, from which networks and on which URLs.
 
-Search engines like Googlebot and Bingbot and normal visitors are never affected, the rules only match the user agents of known AI crawlers: GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Perplexity-User, Bytespider, CCBot, Amazonbot, Meta-ExternalAgent, Meta-ExternalFetcher, FacebookBot, Diffbot, Omgilibot, cohere-ai, YouBot, DuckAssistBot, Timpibot and Scrapy.
+Search engines like Googlebot and Bingbot and normal visitors are never affected, the rules only match the user agents of known AI crawlers: GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Perplexity-User, Bytespider, CCBot, Amazonbot, Meta-ExternalAgent, Meta-ExternalFetcher, Meta-WebIndexer, FacebookBot, Diffbot, Omgilibot, cohere-ai, YouBot, DuckAssistBot, Timpibot and Scrapy.
 
 The page needs the `bot_control` module. While it's off, a box at the top of the page says so, with an **Enable module** button. Turning the module on also shows the [AI & bot control page](/docs/panel/security/bot-control/) to users whose plan has the `bot_control` feature.
 
@@ -39,7 +39,7 @@ The **Rate limit for AI crawlers** box sets how many requests per minute each AI
 ![Rate limit for AI crawlers box with the requests per minute field and the Save button](/img/openadmin-screenshots/security/bot-control-rate-limit.png#gh-light-mode-only)
 ![Rate limit for AI crawlers box with the requests per minute field and the Save button](/img/openadmin-screenshots/security/bot-control-rate-limit_dark.png#gh-dark-mode-only)
 
-The limit is counted separately for every crawler on every domain, so GPTBot hitting its limit on one site doesn't slow down ClaudeBot or GPTBot on other sites. It's keyed on the User-Agent instead of the IP address, because crawlers come from hundreds of addresses.
+The limit is counted separately for every crawler on every domain, so GPTBot hitting its limit on one site doesn't slow down ClaudeBot or GPTBot on other sites. It's keyed on the crawler's name instead of the IP address, because crawlers come from hundreds of addresses and one crawler can send many different User-Agents.
 
 The value is saved as `events` in the `botcontrol_ratelimit` snippet in `/etc/openpanel/caddy/botcontrol.conf` and Caddy is reloaded. If Caddy rejects it, the previous value is put back. Only administrators can change it: resellers and users see the current value but can't edit it.
 

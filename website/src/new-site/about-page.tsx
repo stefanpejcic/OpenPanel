@@ -126,7 +126,7 @@ const beliefs = [
         icon: I.shield,
         title: "Security is on after install",
         description:
-            "The WAF, malware scanner, two-factor login and IP blocking are part of the panel. You don't have to install them separately after setup.",
+            "The WAF, malware scanner, two-factor login and IP blocking are part of the panel. You don't have to install them separately after setup. The user panel itself is rootless: it runs without root access to your server.",
     },
     {
         icon: I.gear,
@@ -356,12 +356,6 @@ export default function AboutPage() {
                 </SecondaryBtn>
             </CenterCta>
             <p className="-mt-16 mb-24 text-center text-[14px] text-[color:var(--np-8a8a8a)]">
-                Or just say hello at{" "}
-                <a href="mailto:info@openpanel.com" className="!text-[color:var(--np-ededed)] underline">
-                    info@openpanel.com
-                </a>
-                .
-                <br />
                 Writing about OpenPanel? Logos, colors and screenshots are in our{" "}
                 <Link to="/assets/" className="!text-[color:var(--np-ededed)] underline">
                     brand assets

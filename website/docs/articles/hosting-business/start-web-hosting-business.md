@@ -11,7 +11,7 @@ Starting a hosting company has never been cheaper: a rented server, a control pa
 
 ## Why OpenPanel for a Hosting Business
 
-- **Flat price per server** - [OpenPanel Enterprise](/enterprise) costs the same for 10 or 1,000 accounts. Your panel cost per customer drops as you grow - unlike per-account licensing.
+- **Flat price per server** - [OpenPanel Enterprise](/enterprise) costs the same for 10 or 500 accounts. Your panel cost per customer drops as you grow - unlike per-account licensing.
 - **Real isolation** - every customer's web server, PHP and database run in their own containers with their own CPU and RAM limits. One hacked or busy site doesn't take down the others.
 - **Everything included** - one-click apps (WordPress and 20+ others), free SSL, email, DNS, backups, reseller accounts, API and billing integrations.
 - **Easy migration** - import customers from cPanel backups.

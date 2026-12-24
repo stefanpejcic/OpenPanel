@@ -260,6 +260,15 @@ func (c *Client) dial() (*net.UnixConn, error) {
 	return nil, last
 }
 
+func (c *Client) dropIdle() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	for _, uc := range c.idle {
+		uc.Close()
+	}
+	c.idle = nil
+}
+
 func (c *Client) put(uc *net.UnixConn) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -304,6 +313,10 @@ func (c *Client) call1(r request, fds ...int) (response, *os.File, error) {
 	var resp response
 	// one retry on a fresh connection, a kept one may belong to an agent that quit while idle
 	for attempt := 0; attempt < 2; attempt++ {
+		if attempt > 0 {
+			// the agent restarted, the other kept ones are dead too
+			c.dropIdle()
+		}
 		uc, err := c.conn()
 		if err != nil {
 			return resp, nil, &fs.PathError{Op: r.Op, Path: r.Path, Err: err}

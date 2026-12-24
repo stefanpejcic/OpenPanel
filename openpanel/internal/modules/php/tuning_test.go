@@ -15,12 +15,9 @@ func basePHPStats() PHPTuningStats {
 			"max_input_vars": "3000", "display_errors": "Off", "log_errors": "On", "date.timezone": "Europe/Belgrade",
 		},
 		Domains:       []string{"example.com"},
-		AvailableKeys: loadKeysFromFile("nobody-" + t0),
+		AvailableKeys: defaultOptionKeys,
 	}
 }
-
-// t0 keeps loadKeysFromFile from finding a per-user override on the test machine
-const t0 = "phptuningtest"
 
 func phpRec(r dbtuning.Report, key string) *dbtuning.Recommendation {
 	for i := range r.Recommendations {
@@ -177,5 +174,53 @@ func TestPHPTooManyWorkersIsANoteNotALowerLimit(t *testing.T) {
 	}
 	if len(r.Notes) == 0 || !strings.Contains(r.Notes[0], "20 PHP workers") {
 		t.Errorf("notes: %v", r.Notes)
+	}
+}
+
+func TestPHPOpcacheFitsTheWordPressSites(t *testing.T) {
+	for _, c := range []struct {
+		sites     int
+		cur, want string
+		ram       int64
+	}{
+		{5, "128", "", gb},
+		{6, "128", "256", gb},
+		{9, "128", "256", gb},
+		{10, "256", "", gb},
+		{11, "256", "384", gb},
+		{40, "256", "512", gb},
+		{9, "128", "256", 512 * mb},
+		{9, "128", "256", 0},
+	} {
+		s := basePHPStats()
+		s.WordPressSites, s.WordPressInstalls, s.RAMLimit = c.sites, c.sites, c.ram
+		s.Settings["opcache.enable"], s.Settings["opcache.memory_consumption"] = "1", c.cur
+		got := ""
+		if rec := phpRec(BuildPHPRecommendations(s), "opcache.memory_consumption"); rec != nil {
+			got = rec.Recommended
+		}
+		if got != c.want {
+			t.Errorf("%d sites, %s MB, ram %d: got %q, want %q", c.sites, c.cur, c.ram, got, c.want)
+		}
+	}
+}
+
+func TestPHPOpcacheNotes(t *testing.T) {
+	for name, c := range map[string]struct {
+		change func(*PHPTuningStats)
+		want   string
+	}{
+		"off":             {func(s *PHPTuningStats) { s.Settings["opcache.enable"] = "0" }, "OPcache is turned off"},
+		"not on the page": {func(s *PHPTuningStats) { s.AvailableKeys = []string{"memory_limit"} }, "opcache.memory_consumption = 256 in the PHP.INI Editor"},
+		"no memory left":  {func(s *PHPTuningStats) { s.RAMLimit = 256 * mb }, "Give the PHP service more memory"},
+	} {
+		s := basePHPStats()
+		s.WordPressInstalls = 9
+		s.Settings["opcache.enable"], s.Settings["opcache.memory_consumption"] = "1", "128"
+		c.change(&s)
+		r := BuildPHPRecommendations(s)
+		if phpRec(r, "opcache.memory_consumption") != nil || !strings.Contains(strings.Join(r.Notes, "\n"), c.want) {
+			t.Errorf("%s: %+v", name, r)
+		}
 	}
 }

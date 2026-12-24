@@ -18,6 +18,8 @@ import (
 // ServiceUp starts the dependencies of service that aren't running, one by one, then runs `up -d --no-deps` for
 // service alone, --force-recreate when recreate is set. The output is what compose printed for service.
 func ServiceUp(ctx context.Context, userContext, service string, recreate, pull bool) ([]byte, error) {
+	// detached from the request: a client that leaves between the remove and the create would leave the app without a container
+	ctx = context.WithoutCancel(ctx)
 	for _, dep := range serviceDeps(userContext, service) {
 		if GetContainerStatus(ctx, userContext, dep).State != "running" {
 			StartOrStopContainer(ctx, userContext, dep, "activate", "")
@@ -40,10 +42,14 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 		unlock()
 		return nil, nil
 	}
-	out, err := composeUp(ctx, userContext, dir, argv)
-	// a container that keeps crashing can be started again by its restart policy between compose's stop and rm, about one time in five
-	for i := 0; i < 2 && err != nil && recreate && strings.Contains(string(out), "is already in use by"); i++ {
-		removeContainer(ctx, userContext, service)
+	// counted from here, waiting for the pull and the lock must not use up the time of the start itself
+	ctx, cancel := context.WithTimeout(ctx, restartTimeout)
+	defer cancel()
+	var out []byte
+	var err error
+	if recreate {
+		out, err = recreateContainer(ctx, userContext, service, dir, argv)
+	} else {
 		out, err = composeUp(ctx, userContext, dir, argv)
 	}
 	unlock()
@@ -53,7 +59,26 @@ func ServiceUp(ctx context.Context, userContext, service string, recreate, pull 
 	return out, err
 }
 
-// composeUp and removeContainer are swapped out in tests
+// recreateContainer runs an `up --force-recreate` and retries what podman gets wrong while it swaps the containers, call it with the account's compose lock held
+func recreateContainer(ctx context.Context, userContext, service, dir string, argv []string) ([]byte, error) {
+	out, err := composeUp(ctx, userContext, dir, argv)
+	// a container that keeps crashing can be started again by its restart policy between compose's stop and rm, about one time in five
+	for i := 0; i < 2 && err != nil && strings.Contains(string(out), "is already in use by"); i++ {
+		removeContainer(ctx, userContext, service)
+		out, err = composeUp(ctx, userContext, dir, argv)
+	}
+	// the old container's port can stay taken for a few seconds, the new one is then created but not started
+	for i := 0; i < 5 && err != nil && strings.Contains(string(out), "address already in use"); i++ {
+		time.Sleep(portRetryWait)
+		out, err = startContainer(ctx, userContext, service)
+	}
+	return out, err
+}
+
+// portRetryWait is shorter in tests
+var portRetryWait = 2 * time.Second
+
+// composeUp, removeContainer and startContainer are swapped out in tests
 var composeUp = func(ctx context.Context, userContext, dir string, argv []string) ([]byte, error) {
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Dir = dir
@@ -63,6 +88,10 @@ var composeUp = func(ctx context.Context, userContext, dir string, argv []string
 
 var removeContainer = func(ctx context.Context, userContext, name string) {
 	_ = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "rm", "-f", name)).Run()
+}
+
+var startContainer = func(ctx context.Context, userContext, name string) ([]byte, error) {
+	return podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "start", name)).CombinedOutput()
 }
 
 // ServiceDown stops and removes service's container and nothing else

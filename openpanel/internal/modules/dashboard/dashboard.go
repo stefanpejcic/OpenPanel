@@ -242,6 +242,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		LastLoginAgo:          timeAgo(t, d.LastLoginTime, time.Now()),
 		LastLoginTime:         d.LastLoginTime,
 		IPCountyFlag:          d.IPCountyFlag,
+		LastCountry:           d.LastCountry,
 		NS1:                   d.NS1,
 		NS2:                   d.NS2,
 		NS3:                   d.NS3,
@@ -430,6 +431,7 @@ type DashboardData struct {
 	CustomSectionPosition string
 	LastIP                string
 	LastLoginTime         string
+	LastCountry           string
 	NS1, NS2, NS3, NS4    string
 	Plan                  appctx.PlanDetails
 	CPULimit              int
@@ -540,10 +542,14 @@ func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected
 	if err != nil {
 		return DashboardData{}, err
 	}
-	if len(lastLogins) >= 2 {
-		d.LastIP, d.LastLoginTime = lastLogins[len(lastLogins)-2].IP, lastLogins[len(lastLogins)-2].LoginTime
-	} else if len(lastLogins) == 1 {
-		d.LastIP, d.LastLoginTime = lastLogins[0].IP, lastLogins[0].LoginTime
+	if n := len(lastLogins); n > 0 {
+		// the newest entry is this login, show the one before it
+		last := lastLogins[max(n-2, 0)]
+		d.LastIP, d.LastLoginTime = last.IP, last.LoginTime
+		// failed lookups are saved as UNKNOWN
+		if d.IPCountyFlag == "yes" && len(last.CountryCode) == 2 {
+			d.LastCountry = strings.ToLower(last.CountryCode)
+		}
 	}
 
 	// template only checks for non-empty, so "no" has to become ""

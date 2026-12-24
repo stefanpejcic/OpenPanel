@@ -116,7 +116,7 @@ Services in the `services` option of `notifications.ini` that have no switch on 
 
 Get alerts when resource usage exceeds thresholds (checked every 5 minutes):
 
-* **Load average** - recommended at least 2× the number of CPU cores (max 100).
+* **Load average** - recommended at least 2× the number of CPU cores (max 100). No email is sent when only accounts at their own CPU limit raise the load and the server has free CPU, that is only listed on the **Notifications** page.
 * **CPU %** - recommended 85-95%.
 * **RAM %** - recommended 85-95%, cache isn't counted as used.
 * **Disk Usage %** - recommended 85-95% of the `/` disk, leaving at least 5 GB (or 10% on small disks) when the alert fires.

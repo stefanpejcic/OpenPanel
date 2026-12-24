@@ -187,12 +187,12 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "billing",
-        pages: [{ label: "Billing integrations", to: "/features/billing/" }, { label: "AI & MCP", to: "/features/ai/" }],
+        pages: [{ label: "Billing integrations", to: "/features/billing/" }, { label: "REST API", to: "/features/api/" }, { label: "AI & MCP", to: "/features/ai/" }],
         title: "Billing & API",
         lead: "Sell hosting with the billing software you already use, or build on the API and MCP server.",
         points: [
             "Modules for WHMCS, Blesta, FOSSBilling, ClientExec, WISECP and ClientFence",
-            "REST API for everything in OpenAdmin",
+            "REST API for everything in OpenPanel and OpenAdmin",
             "MCP server for AI agents",
         ],
         screenshot: "/img/openadmin-screenshots/settings/api_server-enabled.png",

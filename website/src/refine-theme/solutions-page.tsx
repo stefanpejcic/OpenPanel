@@ -28,7 +28,7 @@ export type SolutionChallenge = {
 };
 
 export type SolutionStat = { value: string; label: string };
-export type SolutionColumn = { title: string; text: string };
+export type SolutionColumn = { title: string; text: string; link?: { label: string; to: string } };
 export type SolutionFaq = {
     question: string;
     // plain text, also used for the FAQPage structured data

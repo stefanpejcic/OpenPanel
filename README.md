@@ -101,7 +101,7 @@ The control panels stay small on the host, using roughly **53 MB of RAM at idle*
 
 ## Installation
 
-Install on any supported Linux VPS or dedicated server (`x86_64` or `ARM64`, 1 GB+ RAM, 20 GB+ disk) with a single command:
+Install on any supported Linux VPS or dedicated server (`x86_64` or `ARM64`, 2 GB+ RAM, 20 GB+ disk) with a single command:
 
 ```bash
 bash <(curl -sSL https://openpanel.org)
@@ -277,13 +277,13 @@ The install script is automatically tested against each distribution below:
 | Ubuntu | 26 | 2026-12-23 07:38 UTC | ✅ Pass | 4m28s |  |
 | Debian | 12 | 2026-12-23 07:56 UTC | ✅ Pass | 2m42s |  |
 | Debian | 13 | 2026-12-23 08:05 UTC | ✅ Pass | 2m37s |  |
-| AlmaLinux | 9.7 | 2026-12-23 07:11 UTC | ✅ Pass | 7m33s | **recommended for ARM CPU** |
-| AlmaLinux | 10 | 2026-12-23 06:56 UTC | ✅ Pass | 10m41s |  |
+| AlmaLinux | 9.7 | 2026-12-24 07:22 UTC | ✅ Pass | 7m26s | **recommended for ARM CPU** |
+| AlmaLinux | 10 | 2026-12-24 07:07 UTC | ✅ Pass | 10m30s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
 | RockyLinux | 10 | 2026-12-23 08:12 UTC | ✅ Pass | 11m37s |  |
 | CentOS | 9.5 | | | |  |
-| CentOS | 10 | 2026-12-23 07:23 UTC | ✅ Pass | 9m32s |  |
+| CentOS | 10 | 2026-12-24 07:35 UTC | ✅ Pass | 9m6s |  |
 
 <!-- OS_TEST_RESULTS_END -->
 
@@ -365,7 +365,7 @@ More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).
 |---|---|
 | [OpenAdmin](https://openpanel.com/docs/admin/intro/) | Administrator panel setup, plans and user management |
 | [OpenPanel](https://openpanel.com/docs/panel/intro/) | End-user panel guide for domains, apps, PHP and backups |
-| [Guides and How-to](https://openpanel.com/docs/articles/intro/) | Step-by-step tutorials, security hardening and migrations |
+| [Guides and How-to](https://openpanel.com/docs/category/introduction/) | Step-by-step tutorials, security hardening and migrations |
 | [OpenCLI](https://openpanel.com/docs/opencli/intro/) | Terminal commands and server administration |
 
 ## Version

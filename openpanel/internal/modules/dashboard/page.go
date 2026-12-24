@@ -54,9 +54,12 @@ type DashboardPageData struct {
 	TwofaNag           string
 	TwofaStatusMessage template.HTML
 
-	IPAddress    string
-	LastIP       string
+	IPAddress string
+	LastIP    string
+	// IPCountyFlag is only read by the external themes
 	IPCountyFlag string
+	// LastCountry is the flag file name, empty when unknown or flags are off
+	LastCountry string
 	// LastLoginAgo is LastLoginTime as "2 hours ago"
 	LastLoginAgo, LastLoginTime string
 	NS1, NS2, NS3, NS4          string

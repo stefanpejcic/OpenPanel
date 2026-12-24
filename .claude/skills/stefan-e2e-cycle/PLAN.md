@@ -1,5 +1,7 @@
 # Root hardening of the OpenPanel container: state and what is left
 
+**2026-12-23: merged.** The `root-hardening` branches are deleted in OpenPanel, opencli and openpanel-configuration. Work goes on `main` (OpenPanel, configuration) and `go` (opencli), pushed when the user says so. Everything below is history: where it says to commit or push to `root-hardening`, or to keep things out of main/go, that no longer applies.
+
 
 Goal: the OpenPanel container runs without root and without the root podman socket, so a hacked panel can't reach host root. Test procedure: skill `stefan-e2e-cycle`. Commit each phase without a trailer, NEVER push OpenPanel, opencli or configuration until the user says so. Pushing ~/openpanel-tests is allowed for test fixes.
 
@@ -29,7 +31,7 @@ Goal: the OpenPanel container runs without root and without the root podman sock
 - On stefan: opencli 2.0.38-903 (backup /root/opencli.bak-p3build), compose backup /root/docker-compose.yml.pre-p3, panel 995:983 caps [] up. Full suite started 2026-12-21 ~18:20, log scratchpad e2e-run/run.log.
 - LEFT: triage the suite, fix, commit phase 3 + changelog + THREAT-MODEL (already written), push root-hardening only. Fresh install: check setup_broker runs after the secrets exist (chgrp loop).
 
-## State 2026-12-22 afternoon (read this first)
+## State 2026-12-22 afternoon
 - Production 185.119.90.100 runs 2.0.40 since 12:15 UTC (panel 934 + opencli 935, image built there). OpenAdmin stays 2.0.39 until released.
   Backups /root/pre-2.0.40 and -b, rollback: /root/op-2.0.40/rollback.sh. Remove both once 2.0.40 is released and healthy.
   When 2.0.40 is released it won't take it by itself (same version), so replace opencli and the image there by hand.

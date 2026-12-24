@@ -13,13 +13,13 @@ type FaqItem = { question: string; answer: React.ReactNode; schemaAnswer?: strin
 
 // One word in each hero title, aimed at that panel's most common complaint
 // (the hyphen is swapped for a non-breaking one so "production-ready" never splits).
-// enhance: "lighter" is backed by the RAM bars in ResourceComparison (1 GB vs 2 GB).
+// enhance: it bills for every website, OpenPanel has one price per server.
 const HERO_ADJECTIVE: Record<"cpanel" | "plesk" | "directadmin" | "cyberpanel" | "enhance", string> = {
     cpanel: "fixed-price",
     plesk: "all-included",
     directadmin: "isolated",
     cyberpanel: "production-ready",
-    enhance: "lighter",
+    enhance: "flat-rate",
 };
 
 // Shared template for the /<panel>-alternative pages: hero, comparison table,
@@ -75,7 +75,7 @@ export const AlternativePage = ({
                 wide="full"
                 // wider than the default 900px so "OpenPanel, the production-ready" fits on the first line
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
-                note="30-day free trial · No credit card required · Cancel anytime"
+                note="Free trial: no credit card required, cancel anytime"
             >
                 <PrimaryBtn to={ENTERPRISE_TRIAL_URL} event={`trial_click_hero_${competitor}`} conversion>
                     Start free 30-day trial

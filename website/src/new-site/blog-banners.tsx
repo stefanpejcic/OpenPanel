@@ -50,7 +50,7 @@ const anim = "motion-reduce:!transition-none motion-reduce:!delay-0";
 
 // per-account pricing climbs with every account, OpenPanel stays flat:
 // the bars grow one by one, then the flat €14.95 line draws across
-export const PriceArt = ({ play }: { play: boolean }) => {
+export const PriceArt = ({ play, price = "€14.95 flat" }: { play: boolean; price?: string }) => {
     const bars = [16, 26, 38, 52, 68, 86];
     const lineAt = bars.length * 140 + 200;
     return (
@@ -71,7 +71,7 @@ export const PriceArt = ({ play }: { play: boolean }) => {
                     className={clsx("absolute right-0 bottom-[20px] text-[11px] font-medium text-[color:var(--np-ededed)] bg-[color:var(--np-0a0a0a)] pl-1.5 transition-opacity duration-300", anim)}
                     style={{ opacity: play ? 1 : 0, transitionDelay: `${lineAt + 600}ms` }}
                 >
-                    €14.95 flat
+                    {price}
                 </span>
             </div>
             <div className="mt-2 flex justify-between text-[10.5px] text-[color:var(--np-6b6b6b)]">

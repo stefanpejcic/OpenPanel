@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -67,13 +68,22 @@ func envSize(v string) int64 {
 	return int64(f * float64(mult))
 }
 
+// opcacheKeys are checked even when the admin leaves them off the options page
+var opcacheKeys = []string{"opcache.enable", "opcache.memory_consumption"}
+
 // gatherPHPTuningStats collects everything BuildPHPRecommendations needs for one PHP version
 func gatherPHPTuningStats(ctx context.Context, a *appctx.App, userID int, userContext, version string) PHPTuningStats {
 	s := PHPTuningStats{Version: version, Settings: map[string]string{}, AvailableKeys: loadKeysFromFile(userContext)}
+	keys := slices.Clone(s.AvailableKeys)
+	for _, k := range opcacheKeys {
+		if !slices.Contains(keys, k) {
+			keys = append(keys, k)
+		}
+	}
 
 	if content, err := tenantfs.ReadFile("/home/" + userContext + "/php.ini/" + version + ".ini"); err == nil {
 		file := configEntriesToMap(parseConfigContent(string(content)))
-		for _, k := range s.AvailableKeys {
+		for _, k := range keys {
 			if v, ok := file[k]; ok {
 				s.Settings[k] = strings.Trim(v, `"`)
 			}
@@ -83,7 +93,7 @@ func gatherPHPTuningStats(ctx context.Context, a *appctx.App, userID int, userCo
 	container := phpContainer(userContext, version)
 	s.Running = docker.IsServiceRunning(ctx, userContext, container)
 	if s.Running {
-		for k, v := range effectiveIni(ctx, userContext, container, s.AvailableKeys) {
+		for k, v := range effectiveIni(ctx, userContext, container, keys) {
 			if _, set := s.Settings[k]; !set {
 				s.Settings[k] = v
 			}
@@ -123,6 +133,7 @@ func gatherPHPTuningStats(ctx context.Context, a *appctx.App, userID int, userCo
 		docroots[d.DomainURL] = d.Docroot
 	}
 	htmlRoot := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data"
+	wpRoots := map[string]bool{}
 	for _, row := range rows {
 		if row.PHPVersion != version {
 			continue
@@ -131,9 +142,11 @@ func gatherPHPTuningStats(ctx context.Context, a *appctx.App, userID int, userCo
 		if rel, err := filepath.Rel("/var/www/html", filepath.Clean(docroots[row.DomainURL])); err == nil && !strings.HasPrefix(rel, "..") {
 			if _, err := tenantfs.Stat(filepath.Join(htmlRoot, rel, "wp-config.php")); err == nil {
 				s.WordPressSites++
+				wpRoots[rel] = true
 			}
 		}
 	}
+	s.WordPressInstalls = len(wpRoots)
 	return s
 }
 

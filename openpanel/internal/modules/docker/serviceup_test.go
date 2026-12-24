@@ -37,3 +37,21 @@ func TestServiceUpRemovesACrashLoopingContainer(t *testing.T) {
 		t.Errorf("a start removed the container %d times", removes)
 	}
 }
+
+// a page closed halfway must not leave the app without a container
+func TestServiceUpOutlivesRequest(t *testing.T) {
+	up := composeUp
+	t.Cleanup(func() { composeUp = up })
+	var ctxErr error
+	deadline := false
+	composeUp = func(ctx context.Context, _, _ string, _ []string) ([]byte, error) {
+		ctxErr = ctx.Err()
+		_, deadline = ctx.Deadline()
+		return nil, nil
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := ServiceUp(ctx, "nobody", "shop", true, false); err != nil || ctxErr != nil || !deadline {
+		t.Errorf("err %v, context %v, deadline %v", err, ctxErr, deadline)
+	}
+}

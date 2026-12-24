@@ -89,4 +89,8 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         icon: <SecurityIcon />,
         title: "Require a password change at next login: admins mark an account, the user sets a new password before they can use the panel",
     },
+    {
+        icon: <SelfHostedIcon />,
+        title: "Less memory per account: the MariaDB, MySQL and PostgreSQL port opens only when remote access is turned on",
+    },
 ];
