@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os/exec"
@@ -352,16 +353,19 @@ func getDedicatedOrSharedIP(ctx context.Context, currentUsername string) string 
 	if publicIPCache.ip != "" && time.Since(publicIPCache.at) < publicIPTTL {
 		return publicIPCache.ip
 	}
-	out, err := exec.CommandContext(ctx, "curl", "-4", "https://ip.openpanel.com").Output()
-	if err != nil {
-		return "mail.example.com"
+	// ours gets 1 second, then ifconfig.me
+	for _, l := range []struct{ url, maxTime string }{{"https://ip.openpanel.com", "1"}, {"https://ifconfig.me/ip", "3"}} {
+		out, err := exec.CommandContext(ctx, "curl", "-4", "-sf", "--max-time", l.maxTime, l.url).Output()
+		if err != nil {
+			continue
+		}
+		// an error page or a captive portal is not an address
+		if ip := net.ParseIP(strings.TrimSpace(string(out))); ip != nil && ip.To4() != nil {
+			publicIPCache.ip, publicIPCache.at = ip.String(), time.Now()
+			return publicIPCache.ip
+		}
 	}
-	ipStr := strings.TrimSpace(string(out))
-	if ipStr == "" {
-		return "mail.example.com"
-	}
-	publicIPCache.ip, publicIPCache.at = ipStr, time.Now()
-	return ipStr
+	return "mail.example.com"
 }
 
 // the shared public ip was fetched with curl on every email page load, it practically never changes
