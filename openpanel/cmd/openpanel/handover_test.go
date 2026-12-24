@@ -164,11 +164,12 @@ func TestSwitchWithoutRestart(t *testing.T) {
 			}
 		}()
 	}
+	// before the restore, copying the binary can take longer than it on a slow machine
+	replace()
 	if get("/restore") != "true" {
 		t.Fatal("restore should start")
 	}
 	slow := make(chan string, 1)
-	replace()
 	cmd.Process.Signal(syscall.SIGHUP)
 	status("waiting 0")
 	time.Sleep(700 * time.Millisecond)
