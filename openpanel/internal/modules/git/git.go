@@ -120,8 +120,8 @@ func ensureAccountRoot(userContext string) error {
 	return root.Chmod(".", 0o700)
 }
 
-// gitDirByRoot has opencli make the account's git dir the panel user's, see panel-svc git-dir
-func gitDirByRoot(userContext string) error {
+// gitDirByRoot has opencli make the account's git dir the panel user's, see panel-svc git-dir, a var so tests can swap it
+var gitDirByRoot = func(userContext string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	if out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "git-dir", userContext).CombinedOutput(); err != nil {
