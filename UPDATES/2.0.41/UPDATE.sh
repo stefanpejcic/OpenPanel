@@ -214,6 +214,24 @@ else:
 PYEOF
 fi
 
+# podman starts only containers with restart: always by itself after a reboot, caddy waited for sentinel and the websites were down longer
+# caddy gets it when it's recreated in the next step
+if [ -f "$COMPOSE" ]; then
+    python3 - "$COMPOSE" <<'PYEOF'
+import re, sys
+path = sys.argv[1]
+text = open(path).read()
+block = re.search(r'(?m)^  caddy:[ \t]*\n(?:(?:    .*|[ \t]*|[ \t]*#.*)\n)*', text)
+if block:
+    new = re.sub(r'(?m)^    restart:[ \t]*["\']?unless-stopped["\']?[ \t]*$', '    restart: always', block.group(0))
+    if new != block.group(0):
+        # in place, keeps the owner and mode
+        with open(path, 'w') as f:
+            f.write(text[:block.start()] + new + text[block.end():])
+        print("Caddy starts right away after a reboot")
+PYEOF
+fi
+
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
     timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"
