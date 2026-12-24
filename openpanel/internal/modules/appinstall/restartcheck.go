@@ -103,6 +103,19 @@ func beginRestartCheck(ctx context.Context, a *appctx.App, userContext, service,
 	return c
 }
 
+// beginStartCheck is beginRestartCheck for a start, which leaves an app that already runs alone: forgetting its failed commit would bring that one back on the next reboot
+func beginStartCheck(ctx context.Context, a *appctx.App, userContext, service, siteName string, kind Kind) *restartCheck {
+	if serviceState(ctx, userContext, service) == "running" {
+		return nil
+	}
+	return beginRestartCheck(ctx, a, userContext, service, siteName, kind)
+}
+
+// serviceState is swapped out in tests
+var serviceState = func(ctx context.Context, userContext, service string) string {
+	return docker.GetContainerStatus(ctx, userContext, service).State
+}
+
 func (c *restartCheck) begin(ctx context.Context) {
 	c.lock.Lock()
 	defer c.lock.Unlock()

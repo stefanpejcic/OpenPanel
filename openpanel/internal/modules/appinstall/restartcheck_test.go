@@ -263,3 +263,13 @@ func TestRestartMessage(t *testing.T) {
 		t.Errorf("message = %q", got)
 	}
 }
+
+// Start on an app that already runs must not forget the commit that failed
+func TestStartOfARunningAppIsNotChecked(t *testing.T) {
+	orig := serviceState
+	t.Cleanup(func() { serviceState = orig })
+	serviceState = func(context.Context, string, string) string { return "running" }
+	if c := beginStartCheck(context.Background(), nil, "nobody", "shop", "example.com", NodeJS); c != nil {
+		t.Error("a running app got a new check")
+	}
+}

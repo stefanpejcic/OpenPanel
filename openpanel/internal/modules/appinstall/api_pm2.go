@@ -183,23 +183,22 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 	// a site that isn't an app the panel starts has nothing to check
 	kind, isApp := kindByAppType(appType)
 	var check *restartCheck
-	begin := func() {
-		if isApp {
-			check = beginRestartCheck(ctx, a, userContext, service, siteName, kind)
-		}
-	}
 	switch action {
 	case "stop":
 		endRestartCheck(userContext, service, kind, func() { out, runErr = docker.ServiceDown(ctx, userContext, service) })
 	case "start":
-		begin()
+		if isApp {
+			check = beginStartCheck(ctx, a, userContext, service, siteName, kind)
+		}
 		out, runErr = docker.ServiceUp(ctx, userContext, service, false, false)
 	case "restart":
 		if !opts.NoPull {
 			out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "pull", service))
 		}
 		if runErr == nil {
-			begin()
+			if isApp {
+				check = beginRestartCheck(ctx, a, userContext, service, siteName, kind)
+			}
 			out, runErr = docker.ServiceUp(ctx, userContext, service, true, false)
 		}
 	}

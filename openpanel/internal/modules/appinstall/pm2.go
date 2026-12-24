@@ -187,7 +187,7 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 
 	case "start":
-		check := beginRestartCheck(ctx, a, userContext, siteName, lookup.SiteName, kind)
+		check := beginStartCheck(ctx, a, userContext, siteName, lookup.SiteName, kind)
 		if _, runErr := docker.ServiceUp(ctx, userContext, siteName, false, false); runErr != nil {
 			check.failedToStart()
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to start container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
