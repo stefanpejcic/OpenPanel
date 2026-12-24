@@ -14,6 +14,8 @@ The checks run side by side and take 5 to 20 seconds, most of it for the list of
 opencli security status
 ```
 
+Add `--only` to check just some of the layers, for example `opencli security status --only=waf,firewall`.
+
 Prints one line per layer, the ones that need attention first, with the numbers each check found.
 
 <details>

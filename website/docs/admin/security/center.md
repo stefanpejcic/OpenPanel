@@ -26,6 +26,8 @@ Each feature has one of these statuses:
 
 Features marked **Disabled**, **Not installed**, **Review** or **At risk** are counted under **Needs attention**. All areas are shown on the page one under the other, and the list on the left jumps to an area and follows as you scroll. Use the filters at the top of the page (**All**, **Needs attention**) to narrow the list to the areas with problems.
 
+After you save a setting on one of the linked pages, the features it affects are checked again, so the new status is there the next time you open the Security center.
+
 Click a row to see why the feature matters, what we recommend, with links to the page where it is configured, and recent activity such as blocked requests or logins.
 
 ![Security updates row opened, with why it matters, what we recommend and the pending packages](/img/openadmin-screenshots/security/center-row.png#gh-light-mode-only)
@@ -56,7 +58,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 - **phpMyAdmin image:** whether a newer image is available and the last vulnerability check from [Podman](/docs/admin/services/podman/).
 
 **Malware**
-- **Real-time file scanning:** [ImunifyAV](/docs/admin/security/imunify/) real-time scanning.
+- **Real-time file scanning:** new and changed files are scanned as they are written, with ImunifyAV, ClamAV or maldet. Turn it on or off with the button in this row, or with [`opencli malware-realtime`](/docs/opencli/malware-realtime/).
 - **Malware scanner:** scheduled scans with ImunifyAV or ClamAV and their results.
 
 **Email**
