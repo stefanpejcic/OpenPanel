@@ -1,9 +1,7 @@
 package summary
 
 import (
-	"encoding/json"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -20,20 +18,6 @@ func testLayout(mgr *i18n.Manager) web.LayoutData {
 		UserAllowedJSON: web.UserAllowedList(userAllowed), CurrentUsername: "stefan",
 		RequestPath: "/summary", AdminPort: "2087", T: mgr.Translator("en"),
 	}
-}
-
-// realSummary is one of testinguser's saved days from the test VM
-func realSummary(t *testing.T, date string) Summary {
-	t.Helper()
-	raw, err := os.ReadFile("testdata/" + date + ".json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var s Summary
-	if err := json.Unmarshal(raw, &s); err != nil {
-		t.Fatal(err)
-	}
-	return s
 }
 
 func render(t *testing.T, data PageData) string {

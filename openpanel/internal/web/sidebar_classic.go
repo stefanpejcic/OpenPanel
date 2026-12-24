@@ -15,7 +15,7 @@ type NavGroup struct {
 	Active bool
 }
 
-// BuildClassicSidebarNav builds the classic (menu_style=classic) sidebar's feature-conditional menu groups from user_allowed/user_upsell_allowed and the current request path, one group per feature area, each included only when the user has access to (or could upsell into) at least one feature in it.
+// BuildClassicSidebarNav builds the classic menu, a group shows when the user has at least one of its features
 func BuildClassicSidebarNav(allowed, upsellAllowed map[string]bool, path string) []NavGroup {
 	return BuildClassicSidebarNavKit(allowed, upsellAllowed, path, defaultTheme.kit())
 }

@@ -29,7 +29,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the WordPress API routes onto mux - several sub-resources share a <domain> prefix with a literal suffix, so GET/POST get a "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand to recover per-suffix routing.
+// RegisterAPI wires the WordPress API, the dispatch functions strip the suffix after the domain themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "wordpress", "GET /api/wordpress", func(w http.ResponseWriter, r *http.Request) { apiWordPressList(a, w, r) })
 	apiregistry.Handle(mux, a, "wordpress", "GET /api/wordpress/secure", func(w http.ResponseWriter, r *http.Request) { apiWordPressSecureRules(a, w, r) })
@@ -103,7 +103,6 @@ func apiWordPressPutDispatch(a *appctx.App, w http.ResponseWriter, r *http.Reque
 
 // ── List ─────────────────────────────────────────────────────────────────
 
-// apiWordPressList mirrors api_wordpress_list().
 func apiWordPressList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -161,12 +160,16 @@ func apiWordPressList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 		sites = append(sites, entry)
 	}
+	if rows.Err() != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
 	writeAPIWPJSON(w, http.StatusOK, map[string]any{"sites": sites, "count": len(sites)})
 }
 
 // ── Backups ──────────────────────────────────────────────────────────────
 
-// apiWordPressBackupList mirrors api_wordpress_backup_list(): reuses handleGetBackupDates's directory-scan logic via the capture writer, since its bare-array response shape differs from the API's {domain, backups} envelope.
+// apiWordPressBackupList wraps handleGetBackupDates's bare array into {domain, backups}
 func apiWordPressBackupList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domain := r.PathValue("domain")
@@ -191,7 +194,7 @@ func apiWordPressBackupList(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	writeAPIWPJSON(w, http.StatusOK, map[string]any{"domain": domain, "backups": dates})
 }
 
-// apiWordPressBackupRun mirrors api_wordpress_backup_run(): resolves docroot when not provided, then delegates to handleRunBackup, copying docroot/backup_database/backup_files from the JSON body into the query string it reads from.
+// apiWordPressBackupRun fills in the docroot and passes the JSON body to handleRunBackup as query parameters
 func apiWordPressBackupRun(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -261,7 +264,7 @@ func boolStr(b bool) string {
 	return "false"
 }
 
-// apiCaptureWriter buffers a reused UI handler's response instead of streaming it to the client, so the API wrapper can inspect the outcome and translate it into the proper JSON envelope instead of letting the UI handler's plain-text body leak through.
+// apiCaptureWriter keeps a UI handler's answer so the API can turn it into JSON
 type apiCaptureWriter struct {
 	header http.Header
 	status int
@@ -276,7 +279,7 @@ func (c *apiCaptureWriter) Header() http.Header         { return c.header }
 func (c *apiCaptureWriter) WriteHeader(status int)      { c.status = status }
 func (c *apiCaptureWriter) Write(b []byte) (int, error) { return c.body.Write(b) }
 
-// apiWordPressRestore mirrors api_wordpress_restore(): resolves docroot/php_version when not provided, then delegates to handleRestoreBackup, which reads backup_date/docroot/php_version from the query string.
+// apiWordPressRestore fills in docroot and php_version and passes everything to handleRestoreBackup as query parameters
 func apiWordPressRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -333,7 +336,7 @@ func apiWordPressRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// handleRestoreBackup writes a plain-text summary since it's shared with the UI, so translate it into the {message, restored} / {error} shapes api_wordpress_restore() returns
+	// handleRestoreBackup writes plain text for the page, the API answers with {message, restored} or {error}
 	text := rec.body.String()
 	if strings.HasPrefix(text, "No files to restore") {
 		writeAPIWPJSON(w, http.StatusNotFound, map[string]string{"error": "No backup files found to restore"})
@@ -354,7 +357,6 @@ func apiWordPressRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 // ── Secure / Hardening ───────────────────────────────────────────────────
 
-// apiWordPressSecureRules mirrors api_wordpress_secure_rules().
 func apiWordPressSecureRules(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	out, runErr := exec.CommandContext(r.Context(), "opencli", "websites-secure", "--list-available-rules").CombinedOutput()
 	if runErr != nil {
@@ -369,7 +371,6 @@ func apiWordPressSecureRules(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	writeAPIWPJSON(w, http.StatusOK, map[string][]string{"rules": rules})
 }
 
-// apiWordPressSecureGet mirrors api_wordpress_secure_get().
 func apiWordPressSecureGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domain := r.PathValue("domain")
@@ -400,7 +401,6 @@ func apiWordPressSecureGet(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 var apiWPManagerRuleFullRE = regexp.MustCompile(`^wp_manager_\w+$`)
 
-// apiWordPressSecureSet mirrors api_wordpress_secure_set().
 func apiWordPressSecureSet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -449,7 +449,7 @@ func apiWordPressSecureSet(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 // ── Remove / Detach ──────────────────────────────────────────────────────
 
-// apiWordPressRemove doesn't reuse the UI's handleRemoveWordPress, since that one flash-and-redirects while this needs its own 403/404/500 status contract, so it reimplements the same DB lookup/wp-config.php scrape/DB+user drop/file cleanup sequence directly, reusing only the low-level pieces.
+// apiWordPressRemove removes the site, its database and files, with proper status codes instead of the UI's redirect
 func apiWordPressRemove(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -526,7 +526,7 @@ func apiWordPressRemove(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIWPJSON(w, http.StatusOK, map[string]string{"message": "WordPress uninstalled successfully"})
 }
 
-// apiWordPressDetach mirrors api_wordpress_detach(): standalone for the same reason as apiWordPressRemove above.
+// apiWordPressDetach is separate for the same reason as apiWordPressRemove above
 func apiWordPressDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -564,7 +564,7 @@ func apiWordPressDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 // ── Reload ───────────────────────────────────────────────────────────────
 
-// apiWordPressReload mirrors api_wordpress_reload(): standalone rather than reusing handleReloadWordPressData, since that one only writes a fixed plain-text banner while the API needs the full `updated` list, but built on the same walkForWPConfig/checkSiteAlreadyExistsForUser/phpContainerForUser helpers.
+// apiWordPressReload doesn't reuse handleReloadWordPressData, that one only writes a text banner and the API returns the full `updated` list
 func apiWordPressReload(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -658,7 +658,6 @@ func truthy(v any) bool {
 
 var apiWPCLISafeRE = regexp.MustCompile(`^[A-Za-z0-9_\-./]+$`)
 
-// apiWPCLI mirrors api_wp_cli().
 func apiWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -863,7 +862,7 @@ func apiWordPressClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	handleCloneWordPress(a, w, web.WithForm(r, form))
 }
 
-// apiWordPressScan mirrors handleScanWordPress's filesystem walk, finding WP installs not yet tracked in the sites table and inserting them (the checkSiteAlreadyExistsForUser gate inverted from apiWordPressReload's), returning a structured JSON list instead of a plain-text summary.
+// apiWordPressScan adds the WordPress installs that aren't listed yet and returns them
 func apiWordPressScan(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

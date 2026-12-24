@@ -57,7 +57,7 @@ func FilterUserServices(userContext string, services map[string]any) map[string]
 	return filterContainerServices(services, webserver, mysqlType)
 }
 
-// filterContainerServices drops every OTHER webserver's service (per webserverHideFilters) and the inactive MySQL/MariaDB variant, using exact name matches - not strings.Contains, which would make "openlitespeed" hide itself since it contains "litespeed"
+// filterContainerServices drops the other webservers and the inactive mysql/mariadb, exact names since "openlitespeed" contains "litespeed"
 func filterContainerServices(services map[string]any, webserver, mysqlType string) map[string]any {
 	filtered := map[string]any{}
 	hide := webserverHideFilters[webserver]

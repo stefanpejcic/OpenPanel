@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleDokuwikiUpdate downloads the stable tarball, compares VERSION against the installed one, and if newer extracts it over the install while preserving conf/, data/ and lib/plugins/ - no CLI updater exists so check-then-update runs as one NDJSON-streamed request (unlike flarum's separate check-first call); dated version codenames like "2026-07-14b" still compare fine as plain strings since the format is always YYYY-MM-DD[letter]
+// handleDokuwikiUpdate installs the stable tarball if it's newer and keeps conf/, data/ and lib/plugins/, dated versions compare fine as strings
 func handleDokuwikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

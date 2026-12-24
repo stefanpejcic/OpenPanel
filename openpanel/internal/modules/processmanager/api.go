@@ -36,7 +36,7 @@ func apiProcessList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.WriteJSON(w, http.StatusOK, map[string]any{"processes": processes, "count": len(processes)})
 }
 
-// apiProcessKill terminates a process by PID using the container-scoped `podman exec <container> kill -9 <pid>` also used by the UI route, since these are container-namespaced PIDs a bare host-level kill wouldn't hit the right process
+// apiProcessKill kills a process inside the container, the PID is the container's own
 func apiProcessKill(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, username, userContext, err := auth.Injected(a, r)

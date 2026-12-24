@@ -42,7 +42,7 @@ func handlePrestashopCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Re
 	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
-// handlePrestashopLogin generates a one-time admin login link, mirrors joomla/opencart's approach with a lazily-created token table plus the login helper PHP deployed into the randomly-named admin directory at install time (see login_php.go)
+// handlePrestashopLogin makes a one-time login link, a token in our own table that the login helper checks
 func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -116,7 +116,7 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 	web.WriteJSON(w, http.StatusOK, map[string]string{"login_link": loginLink})
 }
 
-// mappedDocroot converts a container docroot path into its host-side equivalent under the user's html_data volume - same mapping install.go computes as hostOSPath, needed here since findAdminDir reads the directory listing straight off disk rather than through podman exec
+// mappedDocroot returns the docroot's path on the host
 func mappedDocroot(userContext, docroot string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + strings.TrimPrefix(docroot, "/var/www/html/")
 }

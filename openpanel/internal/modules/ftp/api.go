@@ -15,7 +15,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
 
-// RegisterAPI wires the FTP module's API routes onto mux - PATCH .../password and .../path share a username prefix with a literal suffix, so since Go's ServeMux requires a "{...}" wildcard to be the final segment, both are merged into one "{rest...}" catch-all and apiFTPPatchDispatch strips the known suffix by hand to recover the username, while apiregistry.Add still records each logical route separately for /api/endpoints
+// RegisterAPI wires the FTP API, a ServeMux wildcard has to be last so apiFTPPatchDispatch strips the /password and /path suffix itself
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "ftp", "GET /api/ftp", func(w http.ResponseWriter, r *http.Request) { apiFTPList(a, w, r) })
 	apiregistry.Handle(mux, a, "ftp", "POST /api/ftp", func(w http.ResponseWriter, r *http.Request) { apiFTPCreate(a, w, r) })
@@ -200,7 +200,6 @@ func apiFTPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIFTPJSON(w, http.StatusCreated, map[string]string{"message": "FTP account " + fullUsername + " created", "username": fullUsername})
 }
 
-// apiFTPDelete removes an FTP account.
 func apiFTPDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if !apiFTPServiceCheck(w, r) {
 		return

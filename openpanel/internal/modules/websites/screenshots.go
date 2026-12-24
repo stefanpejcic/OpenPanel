@@ -1,4 +1,4 @@
-// Package websites (this file) fetches site screenshots from a remote screenshot API rather than rendering them locally - there's no local headless-Chromium pipeline here, so a `screenshots` config value that isn't a remote URL falls back to OpenPanel's own hosted API. The API returns a base64 PNG, decoded once and cached to disk under screenshotCacheDir; that cached file is served on every view (indefinitely, no TTL) until the user regenerates it via the "screenshot" partial's refresh button.
+// screenshots come from a remote API and stay on disk until the user refreshes them
 package websites
 
 import (
@@ -42,7 +42,7 @@ func screenshotAPIBase(a *appctx.App) string {
 	return screenshotFallbackAPI
 }
 
-// screenshotCachePath is the MD5-hash-named cache file for a domain, keyed on the raw domain (+ optional /subfolder) path segment rather than a scheme-qualified URL, since the remote API decides how to fetch the page, not this process.
+// screenshotCachePath is named by the MD5 of the domain and its folder
 func screenshotCachePath(domain string) string {
 	sum := md5.Sum([]byte(domain)) //nolint:gosec // content-addressed cache key, not a security boundary
 	return filepath.Join(screenshotCacheDir, hex.EncodeToString(sum[:])+".png")
@@ -150,7 +150,7 @@ func screenshotServerIP(ctx context.Context, a *appctx.App, domain string) strin
 	return a.GetCachedIPForUserOrPublicIPv4(ctx, username)
 }
 
-// TriggerScreenshotGeneration kicks off screenshot generation for a freshly installed site in the background and returns immediately - every CMS/app install.go calls this right after its own "INSERT INTO sites" succeeds, so the screenshot is already cached by the time the install-complete redirect lands the user on /website. Uses a detached context (screenshotFetchTimeout cap) instead of the request's own, since the install's HTTP response has already been sent by the time that would get cancelled - a slow/unreachable API just falls back to the page's own on-demand fetch.
+// TriggerScreenshotGeneration makes a new site's screenshot in the background, with its own context since the request ends first
 func TriggerScreenshotGeneration(a *appctx.App, domain string) {
 	handover.Go(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), screenshotFetchTimeout)
@@ -161,7 +161,7 @@ func TriggerScreenshotGeneration(a *appctx.App, domain string) {
 	})
 }
 
-// handleScreenshot: GET serves the cached screenshot (generating it first on a cache miss), POST always regenerates it - the screenshot partial's refresh button POSTs then re-fetches the GET URL with a cache-busting query string.
+// handleScreenshot serves the cached screenshot on GET and makes a new one on POST
 func handleScreenshot(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, _, err := auth.Injected(a, r)

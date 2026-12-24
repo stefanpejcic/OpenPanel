@@ -263,7 +263,7 @@ func handlePasskeysLoginBegin(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	writeJSONPasskeys(w, http.StatusOK, assertion.Response)
 }
 
-// handlePasskeysLoginComplete verifies a WebAuthn login assertion and establishes the session (unauthenticated). Uses the same finishLoginSession tail as login.go, but responds with JSON since this is called via fetch(), not a form submit.
+// handlePasskeysLoginComplete checks the passkey and logs the user in, answers in JSON since the page uses fetch
 func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 

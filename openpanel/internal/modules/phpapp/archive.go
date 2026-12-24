@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// isSafeMember reports whether an extracted member resolves to somewhere inside destinationPath - a zip-slip/tar-slip guard, duplicated from filemanager/archive.go's isSafeMember since it's unexported there
+// isSafeMember stops an archive from writing outside destinationPath
 func isSafeMember(destinationPath, memberName string) bool {
 	target := filepath.Join(destinationPath, memberName)
 	rel, err := filepath.Rel(destinationPath, target)
@@ -175,7 +175,7 @@ func archiveExt(url string) string {
 	}
 }
 
-// downloadAndExtractInitialProject downloads an archive URL and extracts it into hostDestPath - a host-filesystem path where the html_data volume is bind-mounted, so no podman exec is needed here; only Composer needs to run inside the php-fpm container since only it has PHP
+// downloadAndExtractInitialProject downloads an archive and extracts it on the host, into the mounted volume
 func downloadAndExtractInitialProject(ctx context.Context, url, hostDestPath string) error {
 	ext := archiveExt(url)
 	tmpDir := os.TempDir()

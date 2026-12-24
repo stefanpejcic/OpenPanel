@@ -49,13 +49,11 @@ func handleDatabases(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case status.State != "running":
 		web.Flash(a, w, r, "warning", "Postgres container is not running. Please allow a few moments for the initialization..")
 	default:
-		dbWhere, assignedWhere := "", ""
+		dbWhere := ""
 		if !showAll {
 			dbWhere = "WHERE datname NOT IN ('postgres','template0','template1')"
-			assignedWhere = "WHERE d.datistemplate = false AND acl_item IS NOT NULL AND split_part(acl_item::text, '=', 1) <> ''"
-		} else {
-			assignedWhere = "WHERE d.datistemplate = false AND acl_item IS NOT NULL AND split_part(acl_item::text, '=', 1) <> ''"
 		}
+		const assignedWhere = "WHERE d.datistemplate = false AND acl_item IS NOT NULL AND split_part(acl_item::text, '=', 1) <> ''"
 
 		userDatabasesSQL := "SELECT datname FROM pg_database " + dbWhere + " ORDER BY datname"
 		rows, execErr := postgresmanager.Exec(ctx, userContext, userDatabasesSQL, "postgres")
@@ -149,10 +147,8 @@ func handleDatabasesNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		injectedData, _ := a.InjectData(ctx, userID)
 		planID, _ := injectedData["hosting_plan"].(int)
 		plan, _ := a.QueryPlanDetailsByID(ctx, planID)
-		dbLimit := 100
-		if v := web.AtoiDefault(plan.DBLimit, 0); v != 0 {
-			dbLimit = v
-		} else {
+		dbLimit := web.AtoiDefault(plan.DBLimit, 0)
+		if dbLimit == 0 {
 			dbLimit = 1000000
 		}
 

@@ -58,7 +58,7 @@ func (m *Manager) foldedIndex(lang string) map[string]string {
 	return idx
 }
 
-// AvailableLocales returns every subdirectory of dir with LC_MESSAGES/messages.po, plus "en", cached for 1h - `opencli locale` busts its own cache after installing a locale but not this one, so a new locale won't show up here until the TTL expires
+// AvailableLocales returns the installed languages and "en", cached 1h so a new one can take that long to show
 func (m *Manager) AvailableLocales(ctx context.Context) []string {
 	locales, _ := cache.Memoize(ctx, m.cache, "app.get_available_locales", time.Hour, func() ([]string, error) {
 		return m.scanLocales(), nil

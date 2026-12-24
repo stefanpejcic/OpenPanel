@@ -23,7 +23,6 @@ type Rule struct {
 	Value string `json:"value"`
 }
 
-// AutoresponderValue is the structured value of an "autoresponder" action.
 type AutoresponderValue struct {
 	Subject string `json:"subject"`
 	Message string `json:"message"`

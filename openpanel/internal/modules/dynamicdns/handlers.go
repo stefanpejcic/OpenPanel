@@ -155,7 +155,7 @@ func handleDynamicDNS(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderDynamicDNSPage(a, w, r, hosts, userDomains)
 }
 
-// handleDynamicDNSUpdate is the public, unauthenticated webcall a router/IoT device hits with just its token to push its current IP - not wrapped in auth.RequireLogin, and needs no CSRF exemption since it's GET-only and gorilla/csrf only enforces the token on unsafe methods
+// handleDynamicDNSUpdate is the public URL a router calls with its token, no login and GET only
 func handleDynamicDNSUpdate(w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	if token == "" {

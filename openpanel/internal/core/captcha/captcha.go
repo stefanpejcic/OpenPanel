@@ -1,8 +1,4 @@
-// Package captcha implements the login page's CAPTCHA: resolving the
-// configured provider's widget info and verifying a submitted response
-// token against Google reCAPTCHA or Cloudflare Turnstile. This is built
-// directly into the panel - not an external plugin - so it needs no
-// separate install step and nothing to exec.
+// Package captcha has the login page's CAPTCHA, reCAPTCHA or Turnstile
 package captcha
 
 import (
@@ -39,7 +35,7 @@ func GetWidget(cfg config.Config) Widget {
 
 var httpClient = &http.Client{Timeout: 5 * time.Second}
 
-// Verify checks a submitted response token against the configured provider. Returns true when no provider is configured - nothing to enforce - or, for google/turnstile, false on a network/provider failure (fail closed, matching each provider's own siteverify contract).
+// Verify checks the captcha token, true when no provider is set and false when the provider can't be reached
 func Verify(ctx context.Context, cfg config.Config, token, ip string) bool {
 	switch cfg.Get("captcha_provider", "") {
 	case "google":

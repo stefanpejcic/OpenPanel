@@ -60,7 +60,6 @@ func handleSuspendDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	renderSuspendPage(a, w, r, domainName, domainsList)
 }
 
-// handleUnsuspendDomain reactivates a suspended domain.
 func handleUnsuspendDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

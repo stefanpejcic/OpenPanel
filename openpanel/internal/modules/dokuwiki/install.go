@@ -25,7 +25,7 @@ import (
 // dokuwikiStableTarball is DokuWiki's version-agnostic "always current stable" download, wrapped in a single top-level dokuwiki-<version>/ dir inside the tarball
 const dokuwikiStableTarball = "https://download.dokuwiki.org/src/dokuwiki/dokuwiki-stable.tgz"
 
-// phpVersionBelow reports whether version (e.g. "7.2") is older than wantMajor.wantMinor, opposite of sofawiki's ceiling check - an unparseable version fails safe as "too old"
+// phpVersionBelow is true when version is older than wanted or can't be read
 func phpVersionBelow(version string, wantMajor, wantMinor int) bool {
 	major, minor := 0, 0
 	if _, err := fmt.Sscanf(version, "%d.%d", &major, &minor); err != nil {
@@ -37,7 +37,7 @@ func phpVersionBelow(version string, wantMajor, wantMinor int) bool {
 	return minor < wantMinor
 }
 
-// hashDokuwikiPassword shells out to php's password_hash() in the site's own php-fpm container instead of reimplementing bcrypt in Go, so the hash format always matches what install.php would produce - password is passed as a separate argv element, not interpolated into the shell string
+// hashDokuwikiPassword hashes with the site's own PHP so the format matches install.php, the password is its own argv element and never part of the shell string
 func hashDokuwikiPassword(ctx context.Context, userContext, phpContainer, password string) (string, error) {
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", "-r",
 		"echo password_hash($argv[1], PASSWORD_BCRYPT);", "--", password)
@@ -172,7 +172,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("DokuWiki installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/doku.php?do=login", AdminUsername: adminUser, AdminEmail: adminEmail}))
 }
 
-// runDokuwikiExtract downloads and extracts the stable tarball to a scratch dir then copies its top-level dokuwiki-<version>/ contents into installPath with cp -a (installPath may already exist as the docroot, even if empty, so mv won't work - same as sofawiki's runSofawikiExtract), returning the version read from VERSION
+// runDokuwikiExtract extracts the stable tarball into installPath and returns its version, cp -a since the folder already exists
 func runDokuwikiExtract(ctx context.Context, userContext, phpContainer, installPath string) (version string, out []byte, err error) {
 	scratch := "/tmp/openpanel-dokuwiki-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	script := `set -e
@@ -207,7 +207,7 @@ type dokuwikiConfigParams struct {
 	AdminEmail string
 }
 
-// writeDokuwikiConfig writes conf/local.php, users.auth.php and acl.auth.php directly, matching what install.php's wizard writes for a single-admin ACL-enabled wiki - AdminHash must already be hashed (see hashDokuwikiPassword), this never touches a clear-text password
+// writeDokuwikiConfig writes what the install wizard would for one admin, AdminHash is already hashed
 func writeDokuwikiConfig(ctx context.Context, userContext, phpContainer, installPath string, p dokuwikiConfigParams) error {
 	localPHP := "<?php\n" +
 		"$conf['title'] = '" + cmsapp.EscapePHPSingleQuoted(p.Title) + "';\n" +

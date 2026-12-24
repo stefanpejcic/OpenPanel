@@ -22,7 +22,7 @@ type containerStatEntry struct {
 	PIDs     string `json:"PIDs"`
 }
 
-// podmanStatsRow is one element of `podman stats --format json`'s output - podman's CLI already computes and formats every field this route needs, so there's no need to hit the lower-level /libpod/containers/stats endpoint and format the numbers by hand. Keeps this consistent with the rest of the package (podmanmanager.Command) instead of adding a REST client dependency for one route.
+// podmanStatsRow is one row of podman stats --format json, already formatted by podman
 type podmanStatsRow struct {
 	ID         string `json:"id"`
 	Name       string `json:"name"`

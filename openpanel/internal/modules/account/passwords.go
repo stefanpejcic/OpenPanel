@@ -22,7 +22,7 @@ type loginResult struct {
 	Grant string
 }
 
-// verifyPassword looks up the user and verifies their password against whichever hash scheme is stored (cPanel, CyberPanel, or werkzeugpw), transparently upgrading legacy hashes on success. Returns a translated errMsg on any failure.
+// verifyPassword checks the password with whatever hash is stored and upgrades old cPanel and CyberPanel ones
 func verifyPassword(a *appctx.App, ctx context.Context, username, password string, t i18n.Translator) (loginResult, string) {
 	var (
 		userID int
@@ -65,7 +65,7 @@ func verifyPassword(a *appctx.App, ctx context.Context, username, password strin
 		log.Printf("LOGIN - database error reading the password of %q: %v", username, err)
 		return loginResult{}, t.Get("Unable to connect to database.")
 	}
-	valid := false
+	var valid bool
 
 	switch {
 	case strings.HasPrefix(pwHash, "$6$"):

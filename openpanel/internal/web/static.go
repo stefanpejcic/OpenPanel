@@ -24,7 +24,7 @@ type StaticAssets struct {
 	CustomJS  bool
 }
 
-// NewStaticAssets builds a StaticAssets serving fsys (already rooted at the static content root, e.g. fs.Sub(assets.Static, "static")) with disk overrides read from overrideDir - overrideDir may be "" to disable overrides entirely.
+// NewStaticAssets serves fsys, files in overrideDir win, "" turns that off
 func NewStaticAssets(fsys fs.FS, overrideDir string, customCode bool) (*StaticAssets, error) {
 	overrides := map[string]string{}
 	if overrideDir != "" {
@@ -128,9 +128,6 @@ func isStaticDir(d *themeDef, rel string) bool {
 	info, err := fs.Stat(assetFS, rel)
 	return err == nil && info.IsDir()
 }
-
-// assetHash is themeAssetHash for the default theme
-func assetHash(rel string) string { return themeAssetHash(defaultTheme, rel) }
 
 // themeAssetHash is a short content hash of an embedded or theme file, "" for overridable files, directories and missing files
 func themeAssetHash(d *themeDef, rel string) string {

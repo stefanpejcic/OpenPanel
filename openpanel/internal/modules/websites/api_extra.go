@@ -1,4 +1,4 @@
-// Package websites (this file) exposes the /api/sites API equivalents of three UI-only routes: the temporary preview link generator (temporarylink.go), the live-visitors counter (visitors.go), and the WordPress info panel (websites.go's handleWebsiteWPInfo). Each is wired as a literal-suffix case in api_sites.go's apiSitesGetDispatch, alongside safebrowsing/pagespeed/wp-vulnerability - see RegisterSitesAPI's doc comment for why a single {rest...} wildcard is used instead of separate mux patterns.
+// API versions of the temporary link, visitors and WordPress info
 package websites
 
 import (
@@ -9,7 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// apiTemporaryLink is the /api/sites/{domain}/temporary-link equivalent of handleTemporaryLink, taking the domain from the path instead of a query param - GET, not POST, since the result is memoized/idempotent within its 800s cache window, same as GET /api/sites/{domain}/pagespeed.
+// apiTemporaryLink is a GET since the link is cached for 800s
 func apiTemporaryLink(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -29,7 +29,7 @@ func apiTemporaryLink(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.WriteJSON(w, status, result)
 }
 
-// apiVisitors is the /api/sites/{domain}/visitors equivalent of handleVisitors - unlike the UI route, this enforces domain ownership, since handleVisitors deliberately skips that check but every other /api/sites/{domain}/... route requires it and this API follows that convention.
+// apiVisitors also checks the domain's owner, handleVisitors doesn't
 func apiVisitors(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -44,7 +44,7 @@ func apiVisitors(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.WriteJSON(w, http.StatusOK, visitorsForDomain(domain, visitorsSeconds(r)))
 }
 
-// apiWPInfo is the /api/sites/{domain}/wp-info equivalent of handleWebsiteWPInfo (database credentials, WP/PHP/MySQL versions for the site-manager info panel) - the path segment may include a subfolder, matching the original /website/wp_info/{site_name...} wildcard behavior.
+// apiWPInfo returns the database settings and versions, the path can include a subfolder
 func apiWPInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)

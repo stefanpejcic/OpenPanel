@@ -141,15 +141,6 @@ func gzOutputName(selectedFile string) string {
 	return path.Base(name)
 }
 
-// memberRel maps an archive member name to a path under destRel, false if it would climb out of it
-func memberRel(destRel, name string) (string, bool) {
-	clean, ok := paths.MemberName(name)
-	if !ok {
-		return "", false
-	}
-	return path.Join(destRel, clean), true
-}
-
 // isSafeMember reports whether a member stays inside destRel and doesn't pass through a symlink that's already there
 func isSafeMember(root *paths.UserRoot, destRel, name string) bool {
 	clean, ok := paths.MemberName(name)

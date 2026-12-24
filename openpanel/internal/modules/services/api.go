@@ -14,7 +14,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// RegisterAPI wires the services API routes onto mux.
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "services", "GET /api/services", func(w http.ResponseWriter, r *http.Request) { apiServicesList(a, w, r) })
 	apiregistry.Handle(mux, a, "services", "GET /api/services/{service}", func(w http.ResponseWriter, r *http.Request) { apiServiceGet(a, w, r) })

@@ -29,13 +29,13 @@ func userDatabaseCount(ctx context.Context, a *appctx.App, userContext string) (
 	return mysqlmanager.ToInt(rows[0][0]), true
 }
 
-// hasOnlyRestrictedDatabases reports whether the active mysql/mariadb server has no real user-created databases, only the system ones every fresh install ships with, in which case it's safe to force a type switch. Any failure to check returns false, falling back to the safe "must stop it manually" path rather than risking a silent wipe.
+// hasOnlyRestrictedDatabases is true when there are only system databases, so the type switch can't wipe anything, any error counts as false
 func hasOnlyRestrictedDatabases(ctx context.Context, a *appctx.App, userContext string) bool {
 	count, ok := userDatabaseCount(ctx, a, userContext)
 	return ok && count == 0
 }
 
-// handleContainersMySQL swaps between mysql/mariadb, wiping the old data volume. Every failure branch (stop failed, start failed) returns immediately with a redirect carrying the specific error message, rather than falling through to a generic "Invalid mysql server selected" flash that would bury the real cause.
+// handleContainersMySQL swaps between mysql and mariadb and wipes the old data volume
 func handleContainersMySQL(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -79,7 +79,7 @@ func handleContainersMySQL(a *appctx.App, w http.ResponseWriter, r *http.Request
 			return
 		}
 		if newSQL == "mysql" || newSQL == "mariadb" || newSQL == "percona" {
-			// Percona isn't a separate compose service the way mariadb is - it's drop-in compatible with the "mysql" service, just a different image (see setComposePerconaConfig)
+			// Percona is the "mysql" service with another image
 			targetService := newSQL
 			if newSQL == "percona" {
 				targetService = "mysql"
@@ -210,7 +210,7 @@ func handleContainersWebserver(a *appctx.App, w http.ResponseWriter, r *http.Req
 		_ = r.ParseForm()
 		newWebserver := r.Form.Get("new_ws")
 		if newWebserver != "" && containsString(available, newWebserver) {
-			// varnish only ever proxies to whichever webserver is active, so its compose block is the only one kept on PROXY_HTTP_PORT (see SwapWebserverComposePort) - without re-pointing that swap at the new webserver here, varnish and the new webserver would both try to bind the same public port
+			// move PROXY_HTTP_PORT to the new webserver, otherwise it and varnish fight for the same port
 			varnishRunning := IsServiceRunning(ctx, userContext, "varnish")
 			if varnishRunning {
 				_ = SwapWebserverComposePort(userContext, newWebserver, "on")
@@ -244,7 +244,7 @@ func handleContainersWebserver(a *appctx.App, w http.ResponseWriter, r *http.Req
 			removeImage(ctx, userContext, webserver)
 
 			if varnishRunning {
-				// varnish's backend host gets baked into its container env (and VCL) from WEB_SERVER at creation time - `podman-compose restart` reuses the existing container as-is and doesn't re-resolve ${WEB_SERVER}, so it has to be torn down and recreated instead, same as every other swap in this file
+				// WEB_SERVER is baked into the varnish container when it's created, a restart isn't enough
 				StartOrStopContainer(ctx, userContext, "varnish", "deactivate", "")
 				StartOrStopContainer(ctx, userContext, "varnish", "activate", "run")
 			}

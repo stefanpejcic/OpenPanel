@@ -1,4 +1,4 @@
-// Package backups implements the backup destination/settings wizard (env-file-based credentials for S3/WebDAV/SSH/Azure/Dropbox targets, backed by the "backup" service container) plus SSH-based remote backup reindexing, restore, and download.
+// Package backups has the backup destinations and settings, plus reindex, restore and download
 package backups
 
 import (
@@ -8,7 +8,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 )
 
-// sectionOrder/sectionKeys define the backup target sections in a fixed order, used everywhere the route handlers build matched_sections/targets lists or JSON output - order matters for API responses, so a plain Go map isn't a substitute
+// fixed order, API responses depend on it
 var sectionOrder = []string{"s3", "webdav", "ssh", "azure", "dropbox"}
 
 var sectionKeys = map[string][]string{

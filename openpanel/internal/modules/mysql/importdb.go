@@ -101,7 +101,7 @@ func handleMySQLImportDB(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 				return
 			}
 			web.Flash(a, w, r, "error", web.Tr(a, r, "Import into '%(db_name)s' failed: %(err_detail)s", "db_name", dbName, "err_detail", errDetail))
-			// falls through to the shared bottom render below, using the URL's dbname (not the form's dbName) - the failure page should reflect what page the admin was already on
+			// shows the page of the database from the URL again
 		} else {
 			web.Flash(a, w, r, "error", "No database file uploaded!")
 			renderImportPage(a, w, r, mysqlVersion, urlDBName, http.StatusOK)
@@ -116,7 +116,7 @@ func handleMySQLImportDB(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	renderImportPage(a, w, r, mysqlVersion, urlDBName, http.StatusOK)
 }
 
-// importDatabaseDump saves the uploaded dump, chowns it to the account's UID, then streams it into the target database via `podman exec -i <mysql> <mysql> <dbname>` (mysql/mariadb CLI reads a plain .sql dump on stdin), returns (ok, stderr-detail-on-failure)
+// importDatabaseDump saves the dump and streams it into the database, returns stderr on failure
 func importDatabaseDump(ctx context.Context, userContext, mysqlVersion, dbName, targetDir, tempFilePath string, uploaded io.Reader) (bool, string) {
 	if mkErr := tenantfs.MkdirAll(targetDir, 0o755); mkErr != nil {
 		return false, mkErr.Error()

@@ -22,7 +22,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleInstallStream drives a Joomla install end to end over NDJSON: download the release archive from GitHub (mirrors wordpress/install.go's wordpress.org download), extract it directly into the docroot (Joomla's own webroot, no separate web/ subdirectory to reconcile like Drupal), create a MySQL database, then run Joomla's own `installation/joomla.php install` CLI installer, which detects its own install path from the invoked script's location, needs no --root/--uri flags, and self-deletes the installation/ folder on success
+// handleInstallStream installs Joomla with its CLI installer, which deletes installation/ itself, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -137,7 +137,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// host-side chown, not `podman exec ... chown` - the archive was extracted host-side, so the files are owned by this process's own unmapped UID, and a rootless container's "root" can't chown files outside its own user-namespace mapping (fails silently with "Operation not permitted", leaving the docroot unwritable and triggering a known upstream Joomla infinite-recursion bug in its language-cache error logging) - wordpress/install.go's chown uses this same host-side form for the same reason
+	// chown on the host, the container's root can't touch these files and Joomla loops forever on an unwritable docroot
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {

@@ -1,4 +1,4 @@
-// Package dynamicdns implements a CRUD panel for token-authenticated dynamic DNS entries (stored as specially-tagged comments on ordinary A/AAAA records in the same BIND zone files the dns package manages) plus the public, unauthenticated webcall endpoint routers/IoT devices hit to push their current IP
+// Package dynamicdns manages dynamic DNS entries, kept as tagged comments on A/AAAA records in the zone files, and the public update URL
 package dynamicdns
 
 import (
@@ -120,15 +120,6 @@ func recordTypeOf(fields []string) string {
 		return u
 	}
 	return ""
-}
-
-// hostConflictInZone is hostConflict on a domain's zone file
-func hostConflictInZone(domain, sub string, skipLine int) string {
-	content, err := tenantfs.ReadFile(zoneFilePath(domain))
-	if err != nil {
-		return conflictNone
-	}
-	return hostConflict(string(content), domain, sub, skipLine)
 }
 
 // entryAt returns the dynamic DNS entry on a zone line, so edit and delete can't touch ordinary records

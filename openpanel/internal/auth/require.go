@@ -25,7 +25,7 @@ import (
 // same format account/login.go writes for created_at/last_active, always UTC since time.Parse reads zone-less as UTC and local time logged people out west of UTC
 const isoLayout = "2006-01-02T15:04:05.999999"
 
-// RequireLogin is middleware that enforces an authenticated session (existence, max lifetime, IP binding, 2FA) and gates access by feature - granted if the caller has any one of featureNames, so a route shared by two modules passes both
+// RequireLogin checks the session (lifetime, IP, 2FA) and that the user has at least one of featureNames
 func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

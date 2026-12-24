@@ -27,7 +27,7 @@ func PublicBaseURL(ctx context.Context, a *appctx.App, r *http.Request) string {
 		scheme = "https"
 	}
 
-	// a.ForcePort comes from `opencli port`, which can fail to resolve in some deployments - fall back to the port this request came in on rather than omitting it, since that's the port actually in use right now
+	// opencli port can fail, then use the port of this request
 	portSuffix := ""
 	switch {
 	case a.ForcePort != "":

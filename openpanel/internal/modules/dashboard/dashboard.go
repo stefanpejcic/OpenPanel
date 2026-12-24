@@ -63,7 +63,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.HandleFunc("/openpanel", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusFound)
 	})
-	// http.ServeMux's "/" pattern catches any path nothing else matches, so we need an explicit check to 404 anything that isn't the literal root - and that check has to come before RequireLogin, or an unknown route would redirect an unauthenticated visitor to /login instead of 404ing
+	// "/" catches every unknown path, 404 it here before RequireLogin sends it to /login
 	rootHandler := auth.RequireLogin(a, "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/dashboard", http.StatusFound)
 	}))
@@ -295,7 +295,6 @@ func upsellImprovesReachedLimit(d DashboardData) bool {
 		reachedAndImproved(d.FTPCount, d.Plan.FTPLimit, d.Plan.UpsellFTPLimit)
 }
 
-// i18nUserLocale mirrors get_locale()'s per-account locale-file tier, reading /home/<context>/locale via i18n.UserLocale
 func i18nUserLocale(injected map[string]any) string {
 	userContext, _ := injected["context"].(string)
 	return i18n.UserLocale(userContext)
@@ -388,7 +387,7 @@ func handleTourComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(map[string]bool{"ok": true})
 }
 
-// handleOnboardingComplete marks the onboarding wizard dismissed for good (finished, skipped, or closed - all treated the same, matching handleTourComplete's skip.tour semantics above), so it won't be offered again on a later dashboard load
+// handleOnboardingComplete hides the onboarding wizard for good
 func handleOnboardingComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	data, err := a.InjectData(r.Context(), userID)
@@ -479,7 +478,6 @@ func countedSites(sites []UserWebsite) int {
 	return n
 }
 
-// buildDashboardData mirrors dashboard()'s full body, everything up through the render_template call
 func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected map[string]any) (DashboardData, error) {
 	currentUsername, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
@@ -744,7 +742,6 @@ func loadQuotaReport(a *appctx.App, ctx context.Context) (*quotaReport, error) {
 	})
 }
 
-// DiskInodes mirrors get_disk_and_inodes_for_user()'s dict shape.
 type DiskInodes struct {
 	InodesUsed int64  `json:"inodes_used"`
 	InodesSoft int64  `json:"inodes_soft"`

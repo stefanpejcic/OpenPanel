@@ -177,7 +177,7 @@ func withSentinelFirst(ids []string) []string {
 	return rest
 }
 
-// rewriteDirectivesBlock mirrors the line-buffering loop in server_settings_waf_for_domain(): finds the directives block in a Caddy per-domain conf, strips existing SecRuleRemoveById/SecRuleRemoveByTag lines, and appends fresh ones built from removedRules/removedTags
+// rewriteDirectivesBlock replaces the SecRuleRemoveById and SecRuleRemoveByTag lines in a domain conf's directives block
 func rewriteDirectivesBlock(content string, removedRules, removedTags []string) string {
 	lines := readLinesKeepEnds(content)
 	var newLines []string

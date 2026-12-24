@@ -69,5 +69,8 @@ func Memoize[T any](ctx context.Context, c *Cache, key string, ttl time.Duration
 
 // Delete removes a memoized key.
 func (c *Cache) Delete(ctx context.Context, key string) error {
+	if m := memoFrom(ctx); m != nil {
+		m.delete(key)
+	}
 	return c.rdb.Del(ctx, KeyPrefix+key).Err()
 }

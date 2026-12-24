@@ -1,4 +1,4 @@
-// Package drupal installs and manages a Composer-based Drupal site (`composer create-project drupal/recommended-project` + `drush site:install`) inside an existing domain's docroot, same shape as phpapp not wordpress - deliberately minimal, just install, a small read-only manage page, a one-time admin login link via Drush's `user:login`, and uninstall, MySQL/MariaDB only
+// Package drupal installs and manages Drupal with composer and drush, MySQL/MariaDB only
 package drupal
 
 import (

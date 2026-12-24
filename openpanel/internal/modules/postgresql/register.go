@@ -14,14 +14,14 @@ import (
 
 var initOnce sync.Once
 
-// ensureInit lazily loads the config-derived package state (available config keys) exactly once, regardless of which Register* function - or what order RegisterAll calls them in - triggers it first
+// ensureInit loads the config once, whichever Register function comes first
 func ensureInit() {
 	initOnce.Do(func() {
 		loadConfKeys()
 	})
 }
 
-// Register wires the postgresql module's routes onto mux, plus the always-on /json/postgresql-size route (login-only, no enabled_modules gate) since it has no registrar of its own - same pragmatic stashing as /json/mysql-size in the mysql package
+// Register wires the module and /json/postgresql-size, which only needs a login
 func Register(mux *http.ServeMux, a *appctx.App) {
 	ensureInit()
 	requireLogin := func(h http.HandlerFunc) http.Handler {
@@ -62,7 +62,6 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	}))
 }
 
-// RegisterConf wires the postgresql_conf module's route onto mux.
 func RegisterConf(mux *http.ServeMux, a *appctx.App) {
 	ensureInit()
 	requireLogin := func(h http.HandlerFunc) http.Handler {
@@ -78,7 +77,6 @@ func RegisterConf(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "postgresql_conf", "GET /api/postgresql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handlePgConfigRecommendations(a, w, r) })
 }
 
-// RegisterImport wires the postgresql_import module's routes onto mux.
 func RegisterImport(mux *http.ServeMux, a *appctx.App) {
 	ensureInit()
 	requireLogin := func(h http.HandlerFunc) http.Handler {
@@ -93,7 +91,6 @@ func RegisterImport(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "postgresql_import", "POST /api/postgresql/databases/{db_name}/import", func(w http.ResponseWriter, r *http.Request) { apiPsqlImportDatabase(a, w, r) })
 }
 
-// RegisterRemote wires the remote_postgresql module's route onto mux.
 func RegisterRemote(mux *http.ServeMux, a *appctx.App) {
 	ensureInit()
 	requireLogin := func(h http.HandlerFunc) http.Handler {

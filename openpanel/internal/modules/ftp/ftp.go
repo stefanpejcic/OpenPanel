@@ -122,7 +122,6 @@ func ftpPathInput(p string) string {
 	return ftpRoot + strings.TrimLeft(p, "/")
 }
 
-// isFTPContainerRunning reports whether the FTP container is currently running
 func isFTPContainerRunning(ctx context.Context, containerName string) bool {
 	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "running", containerName).Output()
 	return err == nil && strings.TrimSpace(string(out)) == "true"
@@ -335,7 +334,6 @@ func handleAddFTPAccount(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	renderNewFTPAccountPage(a, w, r, userDomains, newFTPForm(a, r, currentUsername, userDomains, loadAccounts(usersListFile)))
 }
 
-// handleDeleteFTPAccount deletes an FTP account by username.
 func handleDeleteFTPAccount(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {

@@ -13,7 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleMediaWikiVersions backs mediawiki_install.html's version dropdown and mediawiki_app.html's Update tab - there's no GitHub releases API to hit client-side (releases.wikimedia.org sends no CORS headers either), so this exposes the server-side HTML-scrape result (version.go) as JSON instead
+// handleMediaWikiVersions returns the versions for the install form and the Update tab
 func handleMediaWikiVersions(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	// the scrape hits every branch listing on releases.wikimedia.org, so share one result across all users for a day
 	versions, err := cache.Memoize(r.Context(), a.Cache, "mediawiki_versions", 24*time.Hour, func() ([]string, error) {

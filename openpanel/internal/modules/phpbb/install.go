@@ -25,13 +25,13 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// phpbbVersion is the fallback used when the install form doesn't supply one (e.g. a direct API call) - the install page itself offers a real version picker populated from the GitHub tags API, so this only matters as a last-resort default
+// phpbbVersion is used when the request has no version
 const phpbbVersion = "3.3.17"
 
 // phpbbVersionRE validates a user-supplied phpbb_version form value before it's interpolated into the download URL/extract shell script - phpBB releases are plain x.y.z, no "v" prefix or pre-release suffixes
 var phpbbVersionRE = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
-// phpbbSourceZip builds the release download URL for version - zip since the php images have no bzip2 and phpBB has no .tar.gz, the archive's top-level directory is always literally "phpBB3/", not version-suffixed, regardless of release
+// phpbbSourceZip is the download URL, a zip since the php images have no bzip2
 func phpbbSourceZip(version string) string {
 	majorMinor := version
 	if idx := strings.LastIndex(version, "."); idx != -1 {
@@ -40,7 +40,7 @@ func phpbbSourceZip(version string) string {
 	return "https://download.phpbb.com/pub/release/" + majorMinor + "/" + version + "/phpBB-" + version + ".zip"
 }
 
-// handleInstallStream drives a phpBB install end to end over NDJSON: download+extract, create the DB, run install/phpbbcli.php install against it, delete the install/ directory (phpBB's documented post-install security step), then record the site
+// handleInstallStream installs phpBB and deletes install/, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -222,7 +222,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("phpBB installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/ucp.php?mode=login", AdminUsername: adminUsername, AdminEmail: adminEmail, DBName: dbName, DBUser: dbUser}))
 }
 
-// runPhpbbExtract downloads the release zip and extracts it into installPath - the zip wraps everything in a fixed "phpBB3/" directory, so this extracts to a scratch location first and cp -a's that directory's contents into installPath, same reasoning as every other module here
+// runPhpbbExtract extracts the zip's phpBB3/ folder into installPath
 func runPhpbbExtract(ctx context.Context, userContext, phpContainer, installPath, version string) ([]byte, error) {
 	scratch := "/tmp/openpanel-phpbb-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	script := `set -e
@@ -250,7 +250,7 @@ func escapeYAMLSingleQuoted(value string) string {
 	return strings.ReplaceAll(value, "'", "''")
 }
 
-// runPhpbbInstaller finishes a phpBB install via install/phpbbcli.php's "install" command (not the regular bin/phpbbcli.php, which refuses to run until phpBB is already installed) - a full non-interactive equivalent of the browser setup wizard, taking a YAML config matching phpbb\install\installer_configuration's schema
+// runPhpbbInstaller runs phpBB's CLI installer with a YAML config
 func runPhpbbInstaller(ctx context.Context, userContext, phpContainer, installPath string, p phpbbInstallParams) ([]byte, error) {
 	yamlConfig := "installer:\n" +
 		"    admin:\n" +

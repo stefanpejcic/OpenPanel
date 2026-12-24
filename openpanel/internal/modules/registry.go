@@ -1,4 +1,4 @@
-// Package modules resolves openpanel.config's enabled_modules list to Go packages: every module is a normal compiled-in Go package exposing a Register(mux, app) function, and a small static map resolves config names to those functions.
+// Package modules maps the names in enabled_modules to the Register functions of the compiled-in packages
 package modules
 
 import (
@@ -74,7 +74,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// Registrar wires one feature module's routes onto mux.
 type Registrar func(mux *http.ServeMux, a *appctx.App)
 
 // alwaysOn is the set of routes that register regardless of enabled_modules (core login/dashboard/search/etc.), unlike everything dispatched through the for-loop below
@@ -351,7 +350,7 @@ func RegisterAll(mux *http.ServeMux, a *appctx.App) {
 		log.Printf("APP - Registered module: %s", name)
 	}
 
-	// /json/services backs base.html's site-wide fetchServiceData helper, used by containers.html, the services module's own service cards, and cache's redis/memcached widgets, so it must work whenever either "docker" or "services" is enabled - registered once here, outside the configured map, so it isn't missed when only one is enabled and isn't double-registered (which would panic) when both are
+	// used by both the docker and services modules, so registered once here for either of them
 	if a.ModuleEnabled("docker") || a.ModuleEnabled("services") {
 		docker.RegisterServicesJSON(mux, a)
 	}

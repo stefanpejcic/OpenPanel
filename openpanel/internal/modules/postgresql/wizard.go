@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleDatabasesWizard creates a database, a user, and grants that user access to the database in one step, all server-side - it used to do this via three sequential client-side fetch() calls, but those handlers always redirect and fetch() treats a redirect as success, so the wizard always reported success even when nothing was created
+// handleDatabasesWizard creates a database and a user and grants access in one request, three calls from the browser reported success even when they failed
 func handleDatabasesWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -78,10 +78,8 @@ func runWizard(r *http.Request, a *appctx.App, userContext, databaseName, dbUser
 	injectedData, _ := a.InjectData(ctx, userID)
 	planID, _ := injectedData["hosting_plan"].(int)
 	plan, _ := a.QueryPlanDetailsByID(ctx, planID)
-	dbLimit := 100
-	if v := web.AtoiDefault(plan.DBLimit, 0); v != 0 {
-		dbLimit = v
-	} else {
+	dbLimit := web.AtoiDefault(plan.DBLimit, 0)
+	if dbLimit == 0 {
 		dbLimit = 1000000
 	}
 

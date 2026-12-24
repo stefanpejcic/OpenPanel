@@ -143,7 +143,7 @@ func handleComposerLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(content)
 }
 
-// handleDelete removes a PHP app's `sites` row and its .env settings - docroot files and any database are left untouched, same as the NodeJS/Python delete flow, since there's no dedicated container to tear down
+// handleDelete removes the site and its settings, files and databases stay
 func handleDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

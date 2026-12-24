@@ -23,7 +23,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleInstallStream drives a MediaWiki install end to end over NDJSON: download the packaged tarball from releases.wikimedia.org, extract it directly into the docroot (flat, like Joomla - no separate web/ or public/ subdirectory to reconcile), create a MySQL database, run MediaWiki's own `maintenance/install.php` non-interactive CLI installer, deploy the admin login helper, then register a per-minute `maintenance/runJobs.php` job via crons.AddJob (MediaWiki's job queue - link tables, search index, email - does not run without it)
+// handleInstallStream installs MediaWiki with its CLI installer and adds the runJobs cron job, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -142,14 +142,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// MediaWiki's minimum required PHP version climbs across branches (1.39 LTS wants 7.4.3+, 1.46 wants 8.3+) - without this check an incompatible domain PHP version fails deep inside install.php with an opaque parse error instead of a clear message
+	// an old PHP would fail inside install.php with a parse error
 	if minPHP := minPHPVersionFromComposerJSON(hostOSPath); minPHP != "" && cmsapp.CompareVersions(phpVersion, minPHP) < 0 {
 		emit(map[string]any{"error": web.Tr(a, r, "MediaWiki %(version)s requires PHP %(min_php)s or newer, but this domain is set to PHP %(php_version)s. Change the domain's PHP version (PHP Settings) or pick an older MediaWiki version, then try again.", "version", version, "min_php", minPHP, "php_version", phpVersion)})
 		emitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 
-	// host-side chown, not `podman exec ... chown` - the archive was extracted host-side, so the files are owned by this process's own real unmapped UID, and a rootless container's "root" cannot chown files outside its own user-namespace UID mapping
+	// chown on the host, the files belong to a uid the container's root can't touch
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
@@ -260,7 +260,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("MediaWiki installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/index.php?title=Special:UserLogin", AdminUsername: adminUsername, AdminEmail: adminEmail, DBName: dbName, DBUser: dbUser}))
 }
 
-// emitCleanupFiles clears the failed install's files but leaves installPath itself - it's the domain's docroot, not ours to delete. Host-side removal, not `podman exec ... rm`, since once the archive is extracted host-side (owned by this process's own real UID) a rootless container's "root" can't write into a directory it doesn't own outside its user-namespace mapping, so `podman exec rm -rf` would silently fail
+// emitCleanupFiles empties the docroot but keeps the folder, on the host since the container's root can't delete these files
 func emitCleanupFiles(_ context.Context, userContext, _, installPath string, emit func(map[string]any)) {
 	htmlVolume := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/"
 	docrootWithoutWWW := strings.TrimPrefix(strings.TrimPrefix(installPath, "/var/www/html/"), "/")

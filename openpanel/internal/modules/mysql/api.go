@@ -21,7 +21,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the MySQL REST endpoints onto mux - the /databases/{db_name} and /users/{db_user} sub-resources share their prefix with a literal suffix, so since Go's ServeMux requires a "{...}" wildcard to be the final segment, each verb gets a "{rest...}" catch-all where needed and the dispatch funcs below strip the known suffix by hand to route to the right handler
+// RegisterAPI wires the MySQL API, the dispatch functions strip the suffix after the name themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/databases", func(w http.ResponseWriter, r *http.Request) { apiMySQLListDatabases(a, w, r) })
 	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/databases", func(w http.ResponseWriter, r *http.Request) { apiMySQLCreateDatabase(a, w, r) })
@@ -153,7 +153,6 @@ func apiMySQLListDatabases(a *appctx.App, w http.ResponseWriter, r *http.Request
 	writeAPIMySQLJSON(w, http.StatusOK, map[string]any{"databases": databases, "total": len(databases)})
 }
 
-// apiMySQLCreateDatabase creates a new database.
 func apiMySQLCreateDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -211,7 +210,6 @@ func apiMySQLCreateDatabase(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	writeAPIMySQLJSON(w, http.StatusCreated, map[string]string{"name": name})
 }
 
-// apiMySQLDeleteDatabase drops a database.
 func apiMySQLDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -398,7 +396,7 @@ func apiMySQLExportDatabase(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	_ = logger.RecordUserAction(a.Config, currentUsername, "exported MySQL database "+dbName+" via API", reqip.ClientIP(r))
 }
 
-// apiMySQLDatabasesSize returns per-database disk usage (data_length + index_length, summed across every table) in a configurable unit - the API equivalent of GET /json/mysql-size, distinct from GET /api/mysql/databases (names + assigned users, no size) and GET /api/mysql/databases/{db_name}/tables (per-table size for one db)
+// apiMySQLDatabasesSize returns the size of every database in the chosen unit
 func apiMySQLDatabasesSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -631,7 +629,6 @@ func apiMySQLChangeUserPassword(a *appctx.App, w http.ResponseWriter, r *http.Re
 
 // ── Grants ───────────────────────────────────────────────────────────────
 
-// apiMySQLUserPrivileges returns a user's privileges on a database.
 func apiMySQLUserPrivileges(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)

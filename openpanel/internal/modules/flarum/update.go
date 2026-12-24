@@ -17,7 +17,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// parseFlarumCoreVersion reads flarum/core's resolved version out of composer.lock content already fetched via podman exec cat, mirroring websites.go's getFlarumVersion (which reads the same file from the host bind mount) without needing this package to import that one
+// parseFlarumCoreVersion reads flarum/core's version from composer.lock
 func parseFlarumCoreVersion(lockContent []byte) string {
 	var lock struct {
 		Packages []struct {
@@ -36,7 +36,7 @@ func parseFlarumCoreVersion(lockContent []byte) string {
 	return "Unknown"
 }
 
-// handleFlarumUpdate updates an existing Flarum install in place: composer update of flarum/core and its deps, then `php flarum migrate` and `php flarum cache:clear`, matching Flarum's documented Composer update procedure, streaming NDJSON like install does - reuses the same absolute-flarum-script-path workaround install.go needs since the PHP wrapper doesn't reliably resolve relative script paths
+// handleFlarumUpdate runs composer, then flarum migrate and cache:clear, streams NDJSON
 func handleFlarumUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -90,20 +90,20 @@ func handleFlarumUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		currentVersion = parseFlarumCoreVersion(lockOut)
 	}
 
-	// only flarum/core 2.x requires PHP 8.1+ (see install.go's identical guard) - an install already sitting on the 1.x line (the common case) must still be able to take routine 1.x patch updates on older PHP
+	// only 2.x needs PHP 8.1, 1.x sites on older PHP still get their updates
 	if !isLitespeed && strings.HasPrefix(currentVersion, "2.") && phpVersionBelow(phpVersion, 8, 1) {
 		emit(map[string]any{"error": web.Tr(a, r, "Flarum 2.x requires PHP 8.1 or newer, but this domain is set to PHP %(php_version)s. Change the domain's PHP version and try again.", "php_version", phpVersion)})
 		return
 	}
 
-	// pin to the latest *stable* numeric release explicitly rather than an unconstrained "flarum/core" bump - composer.json's minimum-stability:beta would otherwise let this silently jump to a 2.0.0 pre-release the moment one ships
+	// a fixed stable version, composer.json allows beta and would jump to a 2.0 pre-release
 	updateTarget := "flarum/core"
 	if latestVersion, verErr := latestFlarumVersion(ctx); verErr == nil {
 		updateTarget = "flarum/core:^" + latestVersion
 	}
 
 	emit(map[string]any{"status": "Running composer require (" + updateTarget + ")"})
-	// flarum/core is a transitive dependency pulled in by flarum/flarum, not a direct "require" entry in composer.json, so "composer update flarum/core" refuses to touch it ("Run composer require flarum/core instead") - "composer require" both adds/bumps the constraint and installs it in one step, which is what's needed here
+	// composer update refuses flarum/core since it isn't in composer.json itself, require does both
 	composerArgv := append(composerExec(userContext, phpContainer, updateTarget),
 		"--working-dir="+docroot, "require", updateTarget, "--with-all-dependencies", "--no-interaction")
 	out, runErr := podmanmanager.Command(ctx, userContext, composerArgv).CombinedOutput()

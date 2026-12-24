@@ -36,6 +36,11 @@ if grep -aq pma-port /usr/local/opencli/opencli 2>/dev/null; then
     timeout 180 /usr/local/opencli/opencli domain-bg pma-port --no-wait </dev/null
 fi
 
+# the same for webmail on http://IP:8080, once its domain works
+if grep -aq webmail-port /usr/local/opencli/opencli 2>/dev/null; then
+    timeout 180 /usr/local/opencli/opencli domain-bg webmail-port --no-wait </dev/null
+fi
+
 # the running file agent may be from before /etc/bind/zones was there and then sees no zone, the new one notices that by itself
 systemctl try-restart openpanel-fsagent-system.service 2>/dev/null
 

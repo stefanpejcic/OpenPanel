@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// mirrors drupal/clone.go's overall shape (site-limit check, DB create+dump-pipe, config rewrite, sites-table insert, cron registration) via internal/core/cmsclone, but the file-copy step here is NOT a plain "copy the docroot" like every other module's clone (see install.go's package doc comment and its approotHostPath/datarootHostPath/symlink construction) - Moodle's docroot is a symlink, not a real directory: the actual code lives in a sibling "<slug>_moodleapp/" directory and user data lives in a separate sibling "<slug>_moodledata/" directory, so this clone resolves both sibling directories itself from the source domain name using the same appkit.SiteSlug() call install.go used to create them, and cmsclone.ValidDocroot is never called here since there's no source_folder/docroot form field to validate
+// the docroot is a symlink, so the clone copies the _moodleapp and _moodledata folders instead of it
 
 var (
 	cloneMoodleDBNameRE     = regexp.MustCompile(`CFG->dbname\s*=\s*'[^']*'`)
@@ -65,7 +65,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	srcDomain := strings.Split(providedDomain, "/")[0]
 
-	// subdirectory is joined onto the destination docroot in ResolveDestination, so a "../.." in it can climb out of /var/www/html entirely - validate the resolved docroot the same way the shared cmsapp clone does
+	// a "../.." in subdirectory could leave /var/www/html, so check the final path
 	if !cmsclone.ValidDomain(srcDomain) || !cmsclone.ValidDomain(dstDomain) || !cmsclone.ValidDB(srcDB) || !cmsclone.ValidDB(dstDB) || !cmsclone.ValidDB(dstDBUser) || !cmsclone.ValidDocroot(docroot) {
 		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid input or unsafe docroot")})
 		return
@@ -116,7 +116,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	cmsclone.ChownRecursive(ctx, userContext, dstApprootHostPath, dstDatarootHostPath)
 	_ = tenantfs.ChmodR(dstDatarootHostPath, 0o777)
 
-	// the symlink target must be the container-visible path (/var/www/html/...), not the host filesystem path - same gotcha install.go's own symlink call documents, since a host-path symlink resolves fine via `ls` on the host but is broken from inside the php-fpm container, which only sees its own /var/www/html/ bind mount
+	// container path, a host path would be broken inside php-fpm
 	const wwwBaseDirectory = "/var/www/html/"
 	dstHostOSPath := strings.Replace(filepath.Clean(docroot), wwwBaseDirectory, htmlVolume, 1)
 	if _, statErr := tenantfs.Lstat(dstHostOSPath); statErr == nil {
@@ -175,7 +175,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	adminEmail := web.FormOr(r, "admin_email", "admin@"+dstDomain)
 	moodleVersion := web.FormOr(r, "moodle_version", "latest")
-	// Rewrites hardcoded source-domain URLs left in page/content body text (the config-file rewrite above only fixes the DB connection settings, not application data) - the generic equivalent of wp-cli's search-replace, which this CMS's own CLI has no built-in version of.
+	// links to the old domain inside the content
 	cmsclone.SearchReplaceDatabase(ctx, userContext, dstDB, "https://"+providedDomain, "https://"+dstDomainWithSubdir)
 
 	cmsclone.FinalizeSite(ctx, w, r, cmsclone.FinalizeParams{

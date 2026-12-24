@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// RegisterPM2API wires the pm2 API routes onto mux, open to any runtime feature, then each handler checks the app's own. GET .../logs and the three POST .../start|stop|restart routes share a site-name prefix with a literal suffix, but http.ServeMux needs a "{...}" wildcard to be the final segment - so each method gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand. apiregistry.Add still records each logical route separately.
+// RegisterPM2API wires the pm2 API for any runtime feature, each handler checks the app's own, one "{rest...}" route per method strips the suffixes itself
 func RegisterPM2API(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Add("GET /api/pm2/{site_name}/logs")
 	mux.Handle("GET /api/pm2/{rest...}", auth.RequireAPIAny(a, runtimeFeatures...)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPM2GetDispatch(a, w, r) })))
@@ -95,7 +95,6 @@ func writeAPIPM2JSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// apiPM2Logs mirrors api_pm2_logs().
 func apiPM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -137,7 +136,6 @@ func apiPM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIPM2JSON(w, http.StatusOK, map[string]any{"container": containerName, "lines": strings.Split(body, "\n")})
 }
 
-// apiPM2Action mirrors _pm2_action().
 func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action string) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -220,7 +218,6 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 	writeAPIPM2JSON(w, http.StatusOK, answer)
 }
 
-// apiPM2Update mirrors api_pm2_update().
 func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -347,7 +344,6 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Settings saved. Restart the application for changes to take effect."})
 }
 
-// apiPM2Delete mirrors api_pm2_delete().
 func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

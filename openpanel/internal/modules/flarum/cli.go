@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleFlarumCacheClear runs `php flarum cache:clear` - Flarum's console does have this command (Flarum\Foundation\Console\CacheClearCommand, registered in ConsoleServiceProvider), unlike the install/login commands this module can't use, see flarum.go's package doc comment
+// handleFlarumCacheClear runs php flarum cache:clear
 func handleFlarumCacheClear(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -42,7 +42,7 @@ func handleFlarumCacheClear(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
-// handleFlarumLogs returns the tail of storage/logs/flarum.log as plain text - Flarum has no `watchdog:show`-style console command like Drupal, so this reads its Laravel-style daily log file directly off the host filesystem instead of exec-ing into the container, same live-read-from-disk approach internal/modules/websites uses for every other CMS's version/DB info
+// handleFlarumLogs returns the end of storage/logs/flarum.log
 func handleFlarumLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)

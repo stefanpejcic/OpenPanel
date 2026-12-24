@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// topDescriptors are the fields requested from `podman top` - "user", not "uid", since "uid" isn't a recognized AIX format descriptor and including it makes podman exec ps(1) inside the container instead, which fails on busybox/Alpine's ps and always showed "No processes"
+// topDescriptors are the columns of podman top, "user" and not "uid" or podman runs ps in the container and busybox fails
 var topDescriptors = []string{"user", "pid", "ppid", "pcpu", "stime", "tty", "time", "args"}
 
 // timeFieldRE matches the elapsed-TIME field ("7s", "23m13s", "1h2m3s") or classic "HH:MM:SS" - used to re-anchor field parsing since STIME isn't reliably a single token (see getPodmanProcesses)

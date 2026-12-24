@@ -1,5 +1,4 @@
-// Package mongodb implements database/user CRUD, the creation wizard, role assignment, and
-// import - all built on internal/core/mongomanager's per-user Mongo client.
+// Package mongodb has databases, users, roles and import
 package mongodb
 
 import (

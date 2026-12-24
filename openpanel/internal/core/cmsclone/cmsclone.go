@@ -1,4 +1,4 @@
-// Package cmsclone holds the clone-workflow steps shared by every CMS's clone.go (validation, site-limit check, destination lookup, DB dump/create, chown, and the finalize tail) - each CMS package still owns its own file-copy and config-rewrite steps since those genuinely differ per CMS.
+// Package cmsclone has the clone steps every app shares, copying files and editing the config is in each app's clone.go
 package cmsclone
 
 import (
@@ -108,7 +108,7 @@ type dumpStageError struct{ err error }
 func (e *dumpStageError) Error() string { return e.err.Error() }
 func (e *dumpStageError) Unwrap() error { return e.err }
 
-// CreateDatabaseAndDump creates dstDB/dstDBUser, grants privileges, and pipes a dump of srcDB into dstDB - escapedPassword is returned for callers that need it for a config-file rewrite step, use DumpStageFailed(err) to tell which error response shape to write
+// CreateDatabaseAndDump creates the new database and user and copies srcDB into it, DumpStageFailed(err) tells which step failed
 func CreateDatabaseAndDump(ctx context.Context, userContext, mysqlVersion, dumpCmd, srcDB, dstDB, dstDBUser, dstDBUserPassword string) (escapedPassword string, err error) {
 	escapedPassword = strings.ReplaceAll(dstDBUserPassword, `\`, `\\`)
 	escapedPassword = strings.ReplaceAll(escapedPassword, `'`, `\'`)

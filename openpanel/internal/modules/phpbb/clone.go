@@ -8,7 +8,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
 
-// mirrors flarum/clone.go's shape (file copy, DB create+dump, config rewrite, sites insert) - config.php's dbname/dbuser/dbpasswd need rewriting, but phpBB derives its base URL from $_SERVER at runtime like Drupal rather than storing it, so only SearchReplaceDatabase handles that side, same limitation drupal/clone.go documents
+// only the database settings change, phpBB takes its URL from the request
 
 var (
 	clonePhpbbDatabaseRE = regexp.MustCompile(`\$dbname\s*=\s*'.*?';`)

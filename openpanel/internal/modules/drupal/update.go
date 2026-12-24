@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleDrupalUpdate updates an existing Drupal install in place: composer update of drupal/core-recommended and its deps, then drush's database-schema-update and cache-rebuild steps, matching Drupal's documented Composer-based update procedure, streaming NDJSON like install does - no automatic backup, the UI tells the user to take one from the Backups tab first since running that silently would hide how slow it can be
+// handleDrupalUpdate runs composer, then drush updatedb and cache rebuild, streams NDJSON, the UI tells the user to back up first
 func handleDrupalUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

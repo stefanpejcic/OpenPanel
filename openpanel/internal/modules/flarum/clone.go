@@ -8,7 +8,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
 
-// mirrors drupal/clone.go's shape (site-limit check, file copy, DB create+dump-pipe, config rewrite, sites-table insert) via internal/core/cmsclone - unlike Drupal's request-derived URL, Flarum's config.php stores its base URL explicitly, so a clone must also rewrite the 'url' key or the cloned forum keeps pointing at the source domain, handled below
+// config.php keeps the site's URL, so the clone needs it rewritten or it points at the old domain
 
 var (
 	cloneFlarumDatabaseRE = regexp.MustCompile(`'database'\s*=>\s*'.*?',`)

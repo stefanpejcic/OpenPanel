@@ -43,7 +43,7 @@ func handleJoomlaCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
-// handleJoomlaLogin generates a one-time admin login link - unlike Drupal's drush user:login, Joomla core ships no CLI command for this, so this mirrors WordPress's approach instead: a small token table (created here lazily, isolated from Joomla's own schema) plus a login helper PHP file deployed into the docroot at install time (see openpanel-login.php below) that verifies the token then binds an admin User to the Joomla session through the CMS's own Session/User APIs
+// handleJoomlaLogin makes a one-time login link, a token in our own table that openpanel-login.php checks
 func handleJoomlaLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

@@ -1,9 +1,9 @@
 package joomla
 
-// openpanelLoginFileName is the login helper's filename inside the Joomla docroot - deployed once at install time (install.go) and read by handleJoomlaLogin (cli.go) to build the link the browser opens
+// openpanelLoginFileName is the login helper in the docroot
 const openpanelLoginFileName = "openpanel-login.php"
 
-// openpanelLoginPHP mirrors wordpress/wpcli.go's mu-plugin technique: Joomla core ships no CLI equivalent of `wp login create`/drush's `user:login`, so a one-time login has to happen through an actual HTTP request since Joomla's Session/User APIs only work once the full AdministratorApplication is bootstrapped with a real request context - the redirect deliberately builds its own absolute URL from $_SERVER rather than $app->redirect() with a relative path, since that resolves through Joomla's own base-URI detection and silently drops the docroot's subdirectory prefix for sites not installed at the domain root
+// openpanelLoginPHP logs in by token over HTTP since Joomla has no CLI for it, the redirect is absolute because $app->redirect() drops the subfolder
 const openpanelLoginPHP = `<?php
 /**
  * OpenPanel one-time admin login handler.

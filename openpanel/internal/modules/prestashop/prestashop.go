@@ -1,4 +1,4 @@
-// Package prestashop installs and manages a PrestaShop site via install/index_cli.php inside an existing domain's docroot and php-fpm container - same shape as internal/modules/opencart and internal/modules/nextcloud, MySQL/MariaDB only
+// Package prestashop installs and manages PrestaShop with its CLI installer, MySQL/MariaDB only
 package prestashop
 
 import (
@@ -11,7 +11,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
 
-// findAdminDir locates the single admin*/ directory under a PrestaShop install - install.go renames it to a random name right after install, but every later operation (login link generation, uninstall) still needs to resolve whatever that current name is, in case it was renamed again by hand
+// findAdminDir finds the admin folder, the install gives it a random name and the user can rename it
 func findAdminDir(hostOSPath string) (string, error) {
 	matches, err := tenantfs.Glob(filepath.Join(hostOSPath, "admin*"))
 	if err != nil {

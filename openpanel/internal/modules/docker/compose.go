@@ -380,10 +380,10 @@ func dumpYAML(v any) string {
 	return string(out)
 }
 
-// perconaImage is the Percona Server for MySQL image used when a user picks "percona" - drop-in compatible with the "mysql" service, just a different image, not a separate compose service the way mariadb is
+// perconaImage replaces the image of the "mysql" service, Percona has no service of its own
 const perconaImage = "percona/percona-server:8.0"
 
-// setComposePerconaConfig switches the mysql service between its default (official mysql image, same as mariadb) and Percona Server. Percona's image bakes in a non-root "USER mysql" and mysqld refuses to start as root unless told to, so switching it on needs a "user: root" override (rootless podman maps that straight to the account's own UID, same as mysql/mariadb) plus a "command" passing --user=root and the socket/pid-file path back to the shared /var/run/mysqld every other service expects.
+// setComposePerconaConfig switches mysql between the official image and Percona, whose image isn't root and needs a user override plus the shared socket path
 func setComposePerconaConfig(userContext string, percona bool) error {
 	composeData, err := LoadCompose(userContext)
 	if err != nil {
@@ -433,7 +433,7 @@ func databaseFlavor(userContext, mysqlType string) string {
 	return mysqlType
 }
 
-// ensureMyCnfClientSocket adds an explicit "socket=" line to my.cnf's [client] section, pointing CLI tools like mysql/mysqldump at the shared /var/run/mysqld/mysqld.sock this compose file bind-mounts into every mysql-adjacent container - needed only for Percona, since mysql/mariadb's Debian-based images already default to that socket path but Percona's RPM-based image defaults to /var/lib/mysql/mysql.sock instead, which breaks import/export without this override.
+// ensureMyCnfClientSocket points mysql/mysqldump at the shared socket, Percona's default path is different and breaks import/export
 func ensureMyCnfClientSocket(userContext string) error {
 	path := homePath(userContext, "my.cnf")
 	data, err := tenantfs.ReadFile(path)

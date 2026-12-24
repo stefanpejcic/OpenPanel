@@ -39,7 +39,7 @@ func SetAccountWAFEnabled(userContext string, enabled bool) error {
 	return tenantfs.WriteFile(path, nil, 0o644)
 }
 
-// injectedContext is like injected() (waf.go) but also returns the account's context, needed for /home/<context>/-rooted paths like wafDisabledMarkerPath - injected() only returns current_username since none of its other callers need context
+// injectedContext is injected() plus the account's context
 func injectedContext(a *appctx.App, r *http.Request) (username, userContext string, err error) {
 	userID, _ := auth.UserID(r)
 	data, err := a.InjectData(r.Context(), userID)

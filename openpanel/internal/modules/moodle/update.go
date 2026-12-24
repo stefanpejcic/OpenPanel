@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// unpackMoodleUpdateArchive is unpackMoodleArchive's update-time sibling: extracts the new packaged tarball to a scratch dir, then replaces every top-level entry in approotHostPath except config.php - the tarball only ships config-dist.php (a template), never a real config.php, but the update path must still not overwrite the live one install.go itself wrote to approot's root
+// unpackMoodleUpdateArchive replaces everything in the app folder except config.php
 func unpackMoodleUpdateArchive(ctx context.Context, archivePath, approotHostPath string) error {
 	tmpDir := approotHostPath + ".update-tmp"
 	defer tenantfs.RemoveAll(tmpDir)
@@ -33,7 +33,7 @@ func unpackMoodleUpdateArchive(ctx context.Context, archivePath, approotHostPath
 	return tenantfs.ReplaceContents(tmpDir, approotHostPath, "config.php")
 }
 
-// handleMoodleUpdate updates an existing Moodle install in place: maintenance mode on, download+replace the packaged tarball's code (preserving config.php), then run admin/cli/upgrade.php - Moodle's own documented manual-update procedure, streaming NDJSON progress like install does
+// handleMoodleUpdate turns maintenance on, replaces the code and runs admin/cli/upgrade.php, streams NDJSON
 func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

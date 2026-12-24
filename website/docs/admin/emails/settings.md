@@ -42,6 +42,8 @@ Users open either client from **Emails > Webmail** in OpenPanel without typing a
 
 The webmail domain needs a DNS A record that points at the server. While it has none, the settings page shows a warning and those webmail links open `http://<server IP>:8080` instead, so webmail keeps working. They switch to the domain within a minute of the record showing up. The `/webmail` path on user domains is a plain redirect and still goes to the domain.
 
+Port 8080 is closed in CSF once the webmail domain works over `https://`, and opened again when webmail has no domain. To reach it from your own IP address anyway, add the address to `csf.allow`.
+
 The same switch from the terminal:
 
 ```bash

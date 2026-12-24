@@ -65,7 +65,6 @@ func handleDatabasesUsers(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	renderUsersPage(a, w, r, status, mysqlVersion, usersOutput, showAll, grants)
 }
 
-// handleDatabasesUser creates a new database user.
 func handleDatabasesUser(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)

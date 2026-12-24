@@ -153,7 +153,7 @@ func filenameFromURL(rawURL string) string {
 	return name
 }
 
-// validateWgetURL only allows http/https, and requires the resolved host to not be a private/loopback/link-local/reserved/multicast/unspecified address - an SSRF guard against http://localhost:6379/ or the AWS metadata endpoint, worthless unless actually called from the download path
+// validateWgetURL allows http/https to public addresses only, so nobody reaches Redis or the cloud metadata
 func validateWgetURL(rawURL string) error {
 	parsed, err := url.Parse(rawURL)
 	if err != nil {
@@ -181,7 +181,7 @@ func validateWgetURL(rawURL string) error {
 
 // handleWgetFiles validates the submitted URL and destination, then kicks off an asynchronous download and returns its download ID for polling
 func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
-	// the form is submitted as multipart/form-data (a JS FormData body), not urlencoded - ParseForm() alone doesn't read multipart bodies, which left every field empty
+	// the form is multipart, ParseForm alone would leave every field empty
 	_ = r.ParseMultipartForm(1 << 20)
 	rawURL := strings.TrimSpace(r.Form.Get("url"))
 	pathParam := strings.TrimSpace(r.Form.Get("path_param"))

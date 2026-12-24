@@ -10,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleMatomoVersions backs matomo_install.html's version dropdown - GitHub's releases API is CORS-open and could be hit client-side, but filtering out versions with no downloadable asset (see version.go) needs server-side logic, so this exposes the already-filtered list as JSON instead, matching nextcloud/prestashop's identical approach
+// handleMatomoVersions returns the versions that have a zip, for the install form
 func handleMatomoVersions(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	versions, err := listMatomoVersions(r.Context())
 	if err != nil {

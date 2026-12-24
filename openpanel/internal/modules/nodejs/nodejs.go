@@ -9,7 +9,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/appinstall"
 )
 
-// Register wires the /nodejs/install route onto mux.
 func Register(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "nodejs")(h)

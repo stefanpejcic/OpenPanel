@@ -7,7 +7,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// SectionItem mirrors one icon-link dict in dashboard.html's `sections` Jinja literal (e.g. {"key": "filemanager", "href": "/files", ...})
+// SectionItem is one icon link on the dashboard
 type SectionItem struct {
 	Key    string
 	Href   string
@@ -27,7 +27,7 @@ type Section struct {
 	Items []SectionItem
 }
 
-// buildDashboardSections builds the dashboard's section/item list, keeping only items whose key is in allowed (or in upsellAllowed, marked Disabled), for dashboard.html's {{range .Sections}}. Section order matches this slice's literal order. Titles/Labels are run through t.Get so the icon grid picks up the same catalog as the sidebar, instead of staying hardcoded English.
+// buildDashboardSections returns the sections in this order, with allowed items and the upsell ones marked Disabled
 func buildDashboardSections(t i18n.Translator, allowed, upsellAllowed map[string]bool, menuStyle string, appKeys []string, kit string) []Section {
 	all := classicSections()
 	if menuStyle == "modern" {
@@ -74,7 +74,7 @@ func buildDashboardSections(t i18n.Translator, allowed, upsellAllowed map[string
 	return result
 }
 
-// allSections is the modern (menu_style=modern) dashboard: sections and icons follow the sidebar's areas and tab order, single-page areas (Cron Jobs, Server Info) join a neighbouring section instead of standing alone, keys stay the old ones where a section survived so saved orders and custom_dashboard_section.json's before_<key> keep working
+// allSections is the modern dashboard in the sidebar's order, keys don't change so saved orders and custom sections still work
 func allSections() []Section {
 	return []Section{
 		// mautic/flarum omitted: legacy code slated for removal entirely, not ported here (per user decision)

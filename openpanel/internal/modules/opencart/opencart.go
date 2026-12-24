@@ -1,4 +1,4 @@
-// Package opencart installs and manages an OpenCart site via install/cli_install.php inside an existing domain's docroot and php-fpm container - same shape as internal/modules/joomla, MySQL/MariaDB only
+// Package opencart installs and manages OpenCart with its CLI installer, MySQL/MariaDB only
 package opencart
 
 import (

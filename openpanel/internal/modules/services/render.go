@@ -57,7 +57,7 @@ type ServicesPageData struct {
 // statusEntry pairs a Tailwind color class with the (untranslated) message-catalog key for its label
 type statusEntry struct{ Color, MsgID string }
 
-// serviceStatusMap maps a container status key to its display color and translatable label - "stopping" is libpod's real State.Status during shutdown, distinct from "exited"/"removing"; keep static/js/service-status.js's SERVICE_STATUS_TRANSITIONAL list in sync with this one or the badge gets stuck on "Unknown" mid-shutdown
+// serviceStatusMap maps a container status to its color and label, keep SERVICE_STATUS_TRANSITIONAL in static/js/service-status.js the same
 var serviceStatusMap = map[string]statusEntry{
 	"running":    {"emerald-500", "Running"},
 	"healthy":    {"emerald-500", "Running"},
@@ -108,7 +108,6 @@ func StatusMapJSON(t i18n.Translator) template.JS {
 	return template.JS(b) //nolint:gosec // server-computed status labels/colors, not user input
 }
 
-// ServiceRow is one line of the services list
 type ServiceRow struct {
 	Name        string
 	Kind        string

@@ -14,7 +14,7 @@ import (
 
 const trashRel = ".local/share/Trash"
 
-// moveItemToTrash moves a file or folder into the user's trash directory, picking a unique name if one already exists there - this is the piece handleDeleteFile depends on directly, the /trash list/restore/empty page is a separate later phase
+// moveItemToTrash moves a file or folder to the trash under a name that's free
 func moveItemToTrash(ctx context.Context, a *appctx.App, root *paths.UserRoot, rel, itemName, userContext string) (string, error) {
 	home, err := paths.OpenRoot("/home/" + userContext)
 	if err != nil {

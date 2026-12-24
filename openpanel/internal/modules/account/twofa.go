@@ -28,7 +28,7 @@ func invalidate2FAStatus(a *appctx.App, r *http.Request, userID int) {
 	_ = a.Cache.Delete(r.Context(), "get_2fa_status_for_user:"+strconv.Itoa(userID))
 }
 
-// randomBase32Secret generates a 20-byte (160-bit) TOTP secret - stronger than the common 80-bit default, since some client-side TOTP libraries reject anything under RFC 4226's 128-bit minimum. Encodes to exactly 32 base32 chars, no padding needed.
+// randomBase32Secret makes a 160-bit secret, some apps refuse less than 128
 func randomBase32Secret() (string, error) {
 	b := make([]byte, 20)
 	if _, err := rand.Read(b); err != nil {

@@ -29,7 +29,7 @@ type UserDetails struct {
 // GetUserDetailsWithPlan looks up the user's details and plan, cached for 1h - should be evicted on email/username change, but that flow doesn't exist yet
 func (a *App) GetUserDetailsWithPlan(ctx context.Context, userID int) (UserDetails, error) {
 	key := "get_user_details_with_plan:" + strconv.Itoa(userID)
-	return cache.Memoize(ctx, a.Cache, key, time.Hour, func() (UserDetails, error) {
+	return cache.MemoizeRequest(ctx, a.Cache, key, time.Hour, func() (UserDetails, error) {
 		var (
 			d       UserDetails
 			context sql.NullString // users.server: NULL until a container/domain is provisioned
@@ -128,10 +128,10 @@ func (a *App) GetFeatureSetNameByPlanID(ctx context.Context, planID int) (string
 	})
 }
 
-// LoadFeaturesForPlanID returns the feature list for a plan id (its feature_set file, falling back to default.txt), used to check if an upsell target plan includes a module - skips the user-specific features.txt override since there's no requesting user here
+// LoadFeaturesForPlanID returns a plan's features without anyone's own features.txt
 func (a *App) LoadFeaturesForPlanID(ctx context.Context, planID int) ([]string, error) {
 	key := "load_features_for_plan_id:" + strconv.Itoa(planID)
-	return cache.Memoize(ctx, a.Cache, key, 24*time.Hour, func() ([]string, error) {
+	return cache.MemoizeRequest(ctx, a.Cache, key, 24*time.Hour, func() ([]string, error) {
 		planFeatureSet, err := a.GetFeatureSetNameByPlanID(ctx, planID)
 		if err != nil {
 			return nil, err
@@ -195,7 +195,7 @@ func (a *App) LoadUserFeatures(ctx context.Context, username, userContext string
 	}
 
 	key := "load_user_features:" + username + ":" + userContext
-	features, err := cache.Memoize(ctx, a.Cache, key, 24*time.Hour, func() ([]string, error) {
+	features, err := cache.MemoizeRequest(ctx, a.Cache, key, 24*time.Hour, func() ([]string, error) {
 		features, _ := loadFeaturesFromFile(fmt.Sprintf("/home/%s/features.txt", userContext))
 
 		if features == nil {

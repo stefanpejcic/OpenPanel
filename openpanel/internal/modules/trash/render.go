@@ -30,7 +30,7 @@ type Row struct {
 	DisplayOriginalPath string
 }
 
-// displayOriginalPath splits the original path on the first "_data/" substring, which for the usual "<context>_html_data/_data/<name>" shape actually falls inside "..._html_data/" rather than the later trash-volume "_data" folder - keeps a redundant "_data/" prefix, preserving existing display behavior exactly rather than "fixing" it
+// displayOriginalPath cuts at the first "_data/", which leaves an extra "_data/" in front, kept as it always was
 func displayOriginalPath(original string) string {
 	if original == "" {
 		return ""

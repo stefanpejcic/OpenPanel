@@ -14,7 +14,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleDatabasesWizard creates a database and a user for it in one step - unlike most other handlers in this package, validation/creation failures here re-render the same form (preserving the typed database/user names) rather than redirecting, so the admin doesn't have to retype everything
+// handleDatabasesWizard creates a database and its user, an error shows the form again with the names kept
 func handleDatabasesWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)

@@ -22,10 +22,10 @@ import (
 // tinyPhotoGallerySourceFile is the only source TinyPhotoGallery ships: a single PHP file on the main branch, no tagged releases and no composer.json
 const tinyPhotoGallerySourceFile = "https://raw.githubusercontent.com/stefanpejcic/tinyphotogallery/main/index.php"
 
-// tinyPhotoGalleryVersion is a static placeholder recorded in the sites table - no real versioning upstream, same convention sofawiki uses for its own "master" branch install
+// tinyPhotoGalleryVersion is a placeholder, there are no releases
 const tinyPhotoGalleryVersion = "main"
 
-// handleInstallStream drives a TinyPhotoGallery install end to end over NDJSON: download index.php, create an empty photos/ folder next to it, fix ownership, record the site - no database, no admin account, no CLI installer; install is complete the moment the two filesystem items exist
+// handleInstallStream downloads index.php, creates photos/ and adds the site, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -104,7 +104,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("TinyPhotoGallery installation completed! Visit the site to start uploading photos.", selectedDomain, appkit.InstallInfo{}))
 }
 
-// runTinyPhotoGalleryInstall downloads index.php from the main branch into installPath and creates an empty photos/ folder next to it - that's the entire upstream install procedure
+// runTinyPhotoGalleryInstall downloads index.php and creates photos/
 func runTinyPhotoGalleryInstall(ctx context.Context, userContext, phpContainer, installPath string) ([]byte, error) {
 	script := `set -e
 mkdir -p ` + installPath + `

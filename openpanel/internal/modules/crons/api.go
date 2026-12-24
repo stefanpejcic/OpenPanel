@@ -17,7 +17,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// RegisterAPI wires the crons API routes onto mux.
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "crons", "GET /api/crons", func(w http.ResponseWriter, r *http.Request) { apiCronsList(a, w, r) })
 	apiregistry.Handle(mux, a, "crons", "POST /api/crons", func(w http.ResponseWriter, r *http.Request) { apiCronsCreate(a, w, r) })
@@ -46,7 +45,6 @@ func apiCronPath(userContext string) (path string, ok bool) {
 	return resolvedPath, true
 }
 
-// apiCronsList mirrors api_crons_list().
 func apiCronsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -93,7 +91,7 @@ func apiCronsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// crJob is the API's job JSON shape (matches _parse_cron_file()'s dict).
+// crJob is a job as the API returns it
 type crJob struct {
 	Comment   string `json:"comment"`
 	Schedule  string `json:"schedule"`
@@ -106,12 +104,11 @@ type crJob struct {
 func toAPIJobs(jobs []CronJob) []crJob {
 	out := make([]crJob, 0, len(jobs))
 	for _, j := range jobs {
-		out = append(out, crJob{Comment: j.Comment, Schedule: j.Schedule, Container: j.Container, Command: j.Command, NoOverlap: j.NoOverlap, Disabled: j.Disabled})
+		out = append(out, crJob(j))
 	}
 	return out
 }
 
-// apiCronsRawGet mirrors api_crons_raw()'s GET branch.
 func apiCronsRawGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, _, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -131,7 +128,6 @@ func apiCronsRawGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPICronsJSON(w, http.StatusOK, map[string]string{"content": content})
 }
 
-// apiCronsRawPut mirrors api_crons_raw()'s PUT branch.
 func apiCronsRawPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -187,7 +183,6 @@ func apiCronsRawPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPICronsJSON(w, http.StatusOK, map[string]string{"message": "Cron file saved"})
 }
 
-// apiCronsCreate mirrors api_crons_create().
 func apiCronsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -275,7 +270,6 @@ func apiCronsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// apiCronsEdit mirrors api_crons_edit().
 func apiCronsEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -368,7 +362,6 @@ func apiCronsEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPICronsJSON(w, http.StatusOK, map[string]string{"message": "Cron job updated"})
 }
 
-// apiCronsDelete mirrors api_crons_delete().
 func apiCronsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -428,7 +421,6 @@ func apiCronsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPICronsJSON(w, http.StatusOK, map[string]string{"message": "Cron job \"" + comment + "\" deleted"})
 }
 
-// apiCronsLog mirrors api_crons_log().
 func apiCronsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)

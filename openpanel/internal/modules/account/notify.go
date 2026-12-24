@@ -246,7 +246,7 @@ func notifyLogin(a *appctx.App, ctx context.Context, userID int, username string
 	checkIfUserShouldBeNotified(a, ctx, userID, username, "notify_account_login", message)
 }
 
-// checkIfUserShouldBeNotified fires an async notification email if "notifications" is enabled and the user opted into key (or key is the always-on "notify_always"). username is passed by the caller rather than re-derived, since some callers (like the username-change flow) already know a value that may not match InjectData's cached current_username yet.
+// checkIfUserShouldBeNotified sends the email in the background if it's on and the user wants it, username is passed in since the cached one can be old after a rename
 func checkIfUserShouldBeNotified(a *appctx.App, ctx context.Context, userID int, username, key string, message userEmail) {
 	data, err := a.InjectData(ctx, userID)
 	if err != nil {

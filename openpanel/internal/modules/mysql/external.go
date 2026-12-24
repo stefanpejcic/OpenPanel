@@ -7,7 +7,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// DatabaseLimitReached checks the current user's plan db_limit against their actual database count (same source getDatabaseCount/dbLimit checks already use for /mysql/new and the setup wizard), exported so an app installer (any CMS module's install.go, about to CREATE DATABASE + CREATE USER on the user's behalf) can refuse up front instead of letting a database-limit failure surface later, mid-install, as a raw SQL error
+// DatabaseLimitReached lets an app installer stop at the plan's limit before it starts
 func DatabaseLimitReached(ctx context.Context, a *appctx.App, userID int, currentUsername, userContext string) bool {
 	injectedData, _ := a.InjectData(ctx, userID)
 	planID, _ := injectedData["hosting_plan"].(int)

@@ -23,7 +23,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// ensureContainerTmpOnSameFilesystem makes the given PHP container's own /tmp resolve onto the same filesystem as /var/www/html - identical fix to prestashop/install.go's helper of the same name (sys_temp_dir can't be overridden per-directory, so redirecting /tmp at the filesystem level is the only mechanism that works), applied here too since Matomo's installer also writes temp files during the DB setup step
+// ensureContainerTmpOnSameFilesystem moves the container's /tmp next to the site files, same fix as in prestashop/install.go
 func ensureContainerTmpOnSameFilesystem(ctx context.Context, userContext, phpContainer string) {
 	script := `set -e
 if [ -L /tmp ]; then exit 0; fi
@@ -36,20 +36,12 @@ ln -s /var/www/html/.php-tmp /tmp
 	_ = podmanmanager.Command(ctx, userContext, argv).Run()
 }
 
-// unpackMatomoArchive extracts a matomo-X.Y.Z.zip release asset, which wraps the actual flat application in a single top-level "matomo/" directory - same shape as OpenCart's upload/ or Nextcloud's nextcloud/ subtree (not PrestaShop's double-zip layout) - unzips to a throwaway sibling directory then copies that wrapper directory's contents into destDir (already created empty by the caller)
+// unpackMatomoArchive extracts the zip's matomo/ folder into destDir
 func unpackMatomoArchive(ctx context.Context, archivePath, destDir string) error {
 	return tenantfs.ExtractZipSubdir(ctx, archivePath, "matomo", destDir)
 }
 
-type execError struct {
-	msg string
-	err error
-}
-
-func (e *execError) Error() string { return e.msg }
-func (e *execError) Unwrap() error { return e.err }
-
-// handleInstallStream drives a Matomo install end to end over NDJSON: download the release asset from GitHub, extract it into the docroot, create a MySQL database, then drive Matomo's own browser installation wizard (plugins/Installation/Controller.php) as a plain HTTP request sequence - Matomo ships no non-interactive CLI installer, so this replicates exactly what a browser would submit at each step, field-for-field matched against that controller's source; see wizard.go for the step-by-step implementation
+// handleInstallStream installs Matomo through its web wizard, see wizard.go, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -161,7 +153,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// host-side chown, not `podman exec ... chown` - the archive was extracted host-side, so the files are owned by this process's own real unmapped UID, and a rootless container's "root" cannot chown files outside its own subuid mapping range (established while building the Joomla/PrestaShop modules)
+	// chown on the host, the files belong to a uid the container's root can't touch
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
@@ -175,7 +167,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// Matomo's installer and runtime write cache/session/log files under tmp/ and (once) config/config.ini.php - these must be writable by the PHP-FPM worker uid, which is NOT the uid the docroot was just chowned to (that's the container's own mapped "root", only for podman-exec'd commands) - world-writable on just these two known-writable directories mirrors the same scoped-chmod approach used for PrestaShop/OpenCart's writable dirs, never the PHP source tree itself
+	// php-fpm runs as another uid and has to write to these two folders
 	emit(map[string]any{"status": "Setting permissions on writable directories"})
 	_ = tenantfs.ChmodR(filepath.Join(hostOSPath, "tmp"), 0o777)
 	_ = tenantfs.ChmodR(filepath.Join(hostOSPath, "config"), 0o777)

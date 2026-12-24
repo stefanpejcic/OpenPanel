@@ -166,7 +166,7 @@ func restoreDatabasesFromTar(ctx context.Context, userContext string, archive io
 	return restored, nil
 }
 
-// chownAncestors chowns dir and every parent directory up to (but not including) root - root is already correctly owned, this just fixes up new subdirectories os.MkdirAll created as real host root beneath it
+// chownAncestors gives the user the folders MkdirAll made as root, up to but not including root
 func chownAncestors(dir, root string, uid int) {
 	for dir != root && dir != "." && dir != string(filepath.Separator) && strings.HasPrefix(dir, root) {
 		_ = tenantfs.Lchown(dir, uid, uid)
@@ -276,7 +276,7 @@ func handleListBackupsFromDestination(a *appctx.App, w http.ResponseWriter, r *h
 	backups, reindexErr := loadOwnBackups(userContext, config)
 
 	if r.URL.Query().Get("output") == "json" {
-		// status=1 is the polling shape (onboarding wizard's destination test), which needs "reindexing" to tell an in-progress run apart from a finished one - kept opt-in so the existing Array.isArray() poller keeps working unchanged
+		// status=1 also returns "reindexing", opt-in so the old poller still gets an array
 		if r.URL.Query().Get("status") == "1" {
 			web.WriteJSON(w, http.StatusOK, map[string]any{"reindexing": reindexing, "error": reindexErr, "count": len(backups)})
 			return

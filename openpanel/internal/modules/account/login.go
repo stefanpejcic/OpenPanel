@@ -312,13 +312,13 @@ func browserFromUserAgent(ua string) string {
 	return browser
 }
 
-// completeLogin establishes the session, logs/notifies, and redirects to the dashboard - shared by password, 2FA, and browser-redirect passkey login. The fetch()-based passkey endpoint needs the same work but a JSON response, hence finishLoginSession below.
+// completeLogin finishes a login and redirects to the dashboard
 func completeLogin(a *appctx.App, w http.ResponseWriter, r *http.Request, sess *sessions.Session, userID int, username, action, notifyKind string) {
 	finishLoginSession(a, w, r, sess, userID, username, action, notifyKind)
 	http.Redirect(w, r, "/dashboard", http.StatusFound)
 }
 
-// finishLoginSession is the common tail for all three success paths: establish the session, append to .lastlogin, log the activity, clear rate-limit state, and fire the login notification. Writes no HTTP response - callers do that themselves.
+// finishLoginSession is what every login does at the end: session, .lastlogin, activity log, rate limit and email, the caller answers
 func finishLoginSession(a *appctx.App, w http.ResponseWriter, r *http.Request, sess *sessions.Session, userID int, username, action, notifyKind string) {
 	ip := reqip.ClientIP(r)
 	knownIP := loginIPIsKnown(username, ip)
@@ -505,7 +505,7 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, next, http.StatusFound)
 }
 
-// handleLogout only clears the browser-side session cookie - the server-side Redis record is left to expire on its own TTL instead of being deleted immediately
+// handleLogout clears the cookie, the Redis record expires on its own
 func handleLogout(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 
@@ -575,7 +575,7 @@ func renderLogin(w http.ResponseWriter, status int, data loginPageData) {
 	}
 }
 
-// resolveLocale determines the locale for the pre-auth login page: session value first, then Accept-Language/default - no per-account locale file yet since there's no logged-in user
+// resolveLocale picks the login page's language from the session or Accept-Language
 func resolveLocale(a *appctx.App, r *http.Request, sess *sessions.Session) string {
 	sessionLocale, _ := sess.Values["locale"].(string)
 	return a.I18n.ResolveLocale(r.Context(), sessionLocale, "", r.Header.Get("Accept-Language"))

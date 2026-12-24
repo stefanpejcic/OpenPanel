@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 )
 
-// rpIDAndOrigin computes the WebAuthn Relying Party ID (host without port) and origin (scheme+host), which must match the browser's clientDataJSON.origin byte-for-byte. Trusts X-Forwarded-Proto first since this backend usually sits behind a Caddy TLS-terminating proxy.
+// rpIDAndOrigin returns the host and origin, they have to match the browser's exactly, X-Forwarded-Proto first since Caddy ends the TLS
 func rpIDAndOrigin(r *http.Request) (rpID, origin string) {
 	host := r.Host
 	rpID = host
@@ -41,7 +41,7 @@ func isIPHost(host string) bool {
 	return net.ParseIP(host) != nil
 }
 
-// webAuthnUnavailableReason reports why WebAuthn won't work for this request, or "" if it should work fine - browsers only expose navigator.credentials over HTTPS/localhost, and refuse an IP-address domain, so we explain that up front instead of a cryptic "navigator.credentials is undefined" in the console
+// webAuthnUnavailableReason says why passkeys can't work here (no HTTPS or an IP address), "" when they can
 func webAuthnUnavailableReason(r *http.Request) string {
 	rpID, origin := rpIDAndOrigin(r)
 	switch {
@@ -101,7 +101,7 @@ func takePasskeyCeremony(ctx context.Context, a *appctx.App, kind, id string) st
 	return raw
 }
 
-// passkeyUser adapts a user row to go-webauthn's webauthn.User interface. WebAuthnID returns the decimal-ASCII user id rather than a random opaque handle - changing this would break every already-registered passkey.
+// passkeyUser is the webauthn.User, its id is the plain user id and changing that breaks every saved passkey
 type passkeyUser struct {
 	userID      int
 	username    string
@@ -113,7 +113,6 @@ func (u *passkeyUser) WebAuthnName() string                       { return u.use
 func (u *passkeyUser) WebAuthnDisplayName() string                { return u.username }
 func (u *passkeyUser) WebAuthnCredentials() []webauthn.Credential { return u.credentials }
 
-// passkeyRow is one row of user_passkeys.
 type passkeyRow struct {
 	ID           int
 	Name         string

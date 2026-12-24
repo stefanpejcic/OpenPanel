@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// unpackMatomoUpdateArchive is unpackMatomoArchive's update-time sibling: replaces every top-level entry from the new release except config/ (config.ini.php holds live DB credentials), matching how nextcloud/update.go's unpackNextcloudUpdateArchive preserves config/data
+// unpackMatomoUpdateArchive replaces everything except config/
 func unpackMatomoUpdateArchive(ctx context.Context, archivePath, destDir string) error {
 	tmpDir := destDir + ".update-tmp"
 	defer tenantfs.RemoveAll(tmpDir)
@@ -31,7 +31,7 @@ func unpackMatomoUpdateArchive(ctx context.Context, archivePath, destDir string)
 	return tenantfs.ReplaceContents(tmpDir, destDir, "config")
 }
 
-// handleMatomoUpdate updates an existing Matomo install in place: downloads the latest release, replaces core files (preserving config/), then runs `console core:update -n` to bring the database schema up to date - Matomo's documented manual-update procedure (unlike a fresh install which has no CLI equivalent, an existing install can be updated via console since core:update doesn't need the interactive wizard), streaming NDJSON progress like install does
+// handleMatomoUpdate replaces the core files except config/ and runs console core:update, streams NDJSON
 func handleMatomoUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -58,7 +58,7 @@ func handleMatomoUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
-	// docroot becomes a host path (hostOSPath below) that ReplaceContents and ChownR write to, so a "../.." in it could climb out of the account volume - reject anything that isn't a plain path under /var/www/html
+	// a "../.." in docroot could leave the account's volume
 	if !appkit.SafeDocroot(docroot) {
 		emit(map[string]any{"error": "invalid docroot"})
 		return

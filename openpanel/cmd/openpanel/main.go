@@ -140,7 +140,9 @@ func main() {
 		renderLicenseError(a, w, r)
 	})(handler)
 	handler = auth.LoadUser(a)(handler)
-	handler = exemptAPIFromCSRF(csrfMiddleware, handler)
+	handler = exemptAPIFromCSRF(func(next http.Handler) http.Handler {
+		return limitAnonymousBody(a.Sessions, csrfMiddleware(next))
+	}, handler)
 
 	// static files skip the session and csrf work so they don't get a cookie and can be cached
 	root := http.NewServeMux()

@@ -11,6 +11,8 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
+var lsphpRE = regexp.MustCompile(`lsphp(\d)(\d)`)
+
 // fetchLitespeedTags paginates the relevant litespeedtech Docker Hub repo's tags, extracts the lsphpXY suffix from each, and returns the distinct versions sorted desc
 func fetchLitespeedTags(ctx context.Context, webServer string) []string {
 	var url string
@@ -23,7 +25,6 @@ func fetchLitespeedTags(ctx context.Context, webServer string) []string {
 		return nil
 	}
 
-	lsphpRE := regexp.MustCompile(`lsphp(\d)(\d)`)
 	seen := map[string]bool{}
 	var versions []string
 

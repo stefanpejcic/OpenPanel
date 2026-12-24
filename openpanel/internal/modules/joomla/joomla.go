@@ -1,4 +1,4 @@
-// Package joomla installs and manages a Joomla site (downloaded from GitHub releases + Joomla's own CLI installer, `installation/joomla.php install`) inside an existing domain's docroot, same shape as internal/modules/drupal - deliberately minimal matching drupal's scope: just install, a small read-only manage/overview page, a Logs tab, cache clearing, a one-time admin login link, and uninstall, MySQL/MariaDB only
+// Package joomla installs and manages Joomla, MySQL/MariaDB only
 package joomla
 
 import (

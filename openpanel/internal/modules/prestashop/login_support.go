@@ -9,6 +9,11 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
+var (
+	dbNameRE   = regexp.MustCompile(`'database_name'\s*=>\s*'([^']*)'`)
+	dbPrefixRE = regexp.MustCompile(`'database_prefix'\s*=>\s*'([^']*)'`)
+)
+
 // extractPrestashopDatabaseInfoForLogin is a local copy of websites.extractPrestashopDatabaseInfo (unexported there, duplicated here like the other CMS modules do), only populates the fields handlePrestashopLogin needs
 func extractPrestashopDatabaseInfoForLogin(userContext, directory string) map[string]string {
 	const wwwPrefix = "/var/www/html/"
@@ -22,14 +27,12 @@ func extractPrestashopDatabaseInfoForLogin(userContext, directory string) map[st
 	}
 	text := string(content)
 
-	nameRE := regexp.MustCompile(`'database_name'\s*=>\s*'([^']*)'`)
-	prefixRE := regexp.MustCompile(`'database_prefix'\s*=>\s*'([^']*)'`)
-	nameMatch := nameRE.FindStringSubmatch(text)
+	nameMatch := dbNameRE.FindStringSubmatch(text)
 	if nameMatch == nil {
 		return map[string]string{"error": "No database information found in app/config/parameters.php"}
 	}
 	info := map[string]string{"database_name": nameMatch[1], "database_prefix": "ps_"}
-	if prefixMatch := prefixRE.FindStringSubmatch(text); prefixMatch != nil {
+	if prefixMatch := dbPrefixRE.FindStringSubmatch(text); prefixMatch != nil {
 		info["database_prefix"] = prefixMatch[1]
 	}
 	return info

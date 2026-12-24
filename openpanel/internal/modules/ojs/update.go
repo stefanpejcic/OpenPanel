@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleOJSUpdate extracts the new version into a fresh sibling directory, copies the old config.inc.php across unmodified, atomically repoints the docroot symlink, then runs tools/upgrade.php upgrade - on failure the symlink is pointed back at the untouched old tree so a bad upgrade never leaves the site down
+// handleOJSUpdate puts the new version next to the old one and moves the symlink, back again if the upgrade fails
 func handleOJSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

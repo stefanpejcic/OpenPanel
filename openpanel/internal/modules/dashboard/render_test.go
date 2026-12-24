@@ -9,7 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// exercises the full base.html + partials + dashboard.html + includes template tree through html/template's real executor - the only way to catch a broken {{template}} wiring, a mismatched field name, or a nil-map access before a real request hits it. Covers a user with a broad, representative feature set so most conditional branches actually render.
+// renders the whole page with real templates, catches a missing field or template before a user does
 func TestRenderDashboardPage(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 
@@ -87,7 +87,7 @@ func TestRenderDashboardPage(t *testing.T) {
 	}
 }
 
-// covers a plan with an upsell target: features the plan doesn't grant but the upsell plan does should render greyed-out (sidebar link + dashboard icon) with an upgrade prompt, instead of being omitted like a plain non-upsell-eligible feature
+// features only the upsell plan has should show greyed out with an upgrade prompt
 func TestRenderDashboardPageUpsellEligible(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 

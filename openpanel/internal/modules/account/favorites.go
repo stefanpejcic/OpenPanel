@@ -63,7 +63,6 @@ func validFavoriteLink(link string) bool {
 	return len(link) <= 512 && !strings.Contains(link, "..") && favoriteLinkRe.MatchString(link)
 }
 
-// addFavorite appends a new favorite link for a user.
 func addFavorite(a *appctx.App, ctx context.Context, path, username, link, title, ip string) ([]Favorite, *favoriteErr) {
 	newLink := strings.TrimLeft(link, "/")
 	if newLink == "" || title == "" {
@@ -99,7 +98,6 @@ func addFavorite(a *appctx.App, ctx context.Context, path, username, link, title
 	return favorites, nil
 }
 
-// deleteFavorite removes a favorite link for a user.
 func deleteFavorite(a *appctx.App, ctx context.Context, path, username, link, ip string) ([]Favorite, *favoriteErr) {
 	linkToRemove := strings.TrimLeft(link, "/")
 	if linkToRemove == "" {
@@ -187,7 +185,7 @@ func writeJSONFavorites(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// FavoriteRow is user/favorites.html's per-row template shape (title renamed to "name", matching edit_favorites_user()'s in-place rename)
+// FavoriteRow is one row of user/favorites.html
 type FavoriteRow struct {
 	Name string
 	Link string

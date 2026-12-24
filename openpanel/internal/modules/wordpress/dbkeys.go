@@ -9,7 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// highPerformanceKeys are the ALTERs the Index WP MySQL For Speed plugin (1.5.x, Barracuda/DYNAMIC rows) runs on a fresh install's standard keys, unique keys come before the primary key swap so the auto-increment column always stays indexed
+// highPerformanceKeys are the ALTERs of the Index WP MySQL For Speed plugin, unique keys first so the auto-increment column always has an index
 var highPerformanceKeys = []struct{ table, alter string }{
 	{"options", "ADD UNIQUE KEY option_id (option_id), DROP PRIMARY KEY, ADD PRIMARY KEY (option_name), DROP KEY option_name"},
 	{"comments", "ADD UNIQUE KEY comment_ID (comment_ID), DROP PRIMARY KEY, ADD PRIMARY KEY (comment_post_ID, comment_ID), DROP KEY comment_approved_date_gmt, ADD KEY comment_approved_date_gmt (comment_approved, comment_date_gmt, comment_ID), DROP KEY comment_date_gmt, ADD KEY comment_date_gmt (comment_date_gmt, comment_ID), DROP KEY comment_parent, ADD KEY comment_parent (comment_parent, comment_ID), DROP KEY comment_author_email, ADD KEY comment_author_email (comment_author_email, comment_post_ID, comment_ID), ADD KEY comment_post_parent_approved (comment_post_ID, comment_parent, comment_approved, comment_type, user_id, comment_date_gmt, comment_ID), DROP KEY comment_post_ID"},

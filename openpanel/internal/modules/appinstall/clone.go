@@ -17,7 +17,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterPM2Clone wires the /pm2/clone route onto mux.
 func RegisterPM2Clone(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "helpers")(h)
@@ -47,7 +46,7 @@ func readPrefixedEnvValues(envFile, prefix string) map[string]string {
 	return values
 }
 
-// handlePM2Clone copies an existing app's files and settings onto a new domain/subdirectory, for quick clone/staging copies. Reuses HandleInstall (a direct Go call, not a network request) to create the new container/compose entry/proxy/DB row exactly like a fresh install, then copies the source docroot's files in - HandleInstall never touches docroot files itself, so this can run right after without racing anything it wrote.
+// handlePM2Clone copies an app to another domain, HandleInstall makes the new container like for a fresh install
 func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -129,7 +128,7 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	srcHostPath := strings.Replace(srcPath, wwwBase, hostBase, 1)
 	dstHostPath := strings.Replace(targetPath, wwwBase, hostBase, 1)
 
-	// copy the source app's files into place *before* triggering the install below - HandleInstall only considers it successful once the container is observed running, and the container immediately exits if its startup file doesn't exist yet, which HandleInstall would treat as a failed install and roll back. A fresh install avoids this via git_repo_url or a later file upload, but a clone needs its real files to land before the container-start check runs.
+	// files first, the container exits without its startup file and HandleInstall would roll back
 	if info, statErr := tenantfs.Stat(srcHostPath); statErr != nil || !info.IsDir() {
 		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Source folder not found on disk: %(path)s", "path", srcPath)})
 		return

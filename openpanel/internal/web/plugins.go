@@ -232,7 +232,6 @@ func (a PluginAction) Args(values url.Values, username string) (cmd []string, wo
 // TimeoutDuration is how long the action may run
 func (a PluginAction) TimeoutDuration() time.Duration { return time.Duration(a.Timeout) * time.Second }
 
-// Plugins is every loaded plugin
 func Plugins() []*Plugin {
 	pluginsMu.RLock()
 	defer pluginsMu.RUnlock()
@@ -313,7 +312,6 @@ func pluginAreas() []navArea {
 	var out []navArea
 	last := ""
 	for _, p := range Plugins() {
-		p := p
 		a := navArea{label: p.MenuLabel, icon: p.icon(), menuID: "plugin-" + p.Name + "-menu", keys: []string{p.Name},
 			match: p.matchPath,
 			tabs:  func(g navGate, path string, _ TabContext) []NavLink { return p.tabs(g, path) }}

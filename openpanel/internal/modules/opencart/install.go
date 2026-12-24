@@ -28,15 +28,7 @@ func unpackOpenCartArchive(ctx context.Context, archivePath, destDir string) err
 	return tenantfs.ExtractZipSubdir(ctx, archivePath, "upload", destDir)
 }
 
-type execError struct {
-	msg string
-	err error
-}
-
-func (e *execError) Error() string { return e.msg }
-func (e *execError) Unwrap() error { return e.err }
-
-// handleInstallStream drives an OpenCart install end to end over NDJSON: download from GitHub, extract upload/ into the docroot, create the DB, copy config-dist.php to config.php (both root and admin/, since the CLI installer needs them to already exist), then run install/cli_install.php and remove the install/ folder afterward
+// handleInstallStream installs OpenCart with its CLI installer, which wants both config.php files to exist, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -160,7 +152,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// host-side chown, not podman exec chown - a rootless container's root can't chown files outside its UID mapping (silently failed with "Operation not permitted" when building Joomla)
+	// chown on the host, the container's root can't touch these files
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {

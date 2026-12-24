@@ -2,7 +2,6 @@ package websites
 
 import (
 	"context"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -11,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// this file holds the eight walkers handleSitesScan (scan.go) calls, one per CMS type - each mirrors wordpress/manage.go's walkForWPConfig + handleScanWordPress shape: walk the user's html_data volume for that type's marker config file, skip anything already tracked, extract the DB name/host, repair the host if it's empty/localhost/127.0.0.1 (localhost is kept when the user's PHP can reach the mysql socket), verify connectivity, then insert (see scan.go for why the host-repair step is needed here but not by WordPress's original wp-cli-mediated scan)
+// one function per app type: find its config file, skip sites already listed, fix an empty or localhost DB host, check the database, add the site
 
 // ---------------------- WordPress ---------------------- //
 
@@ -20,57 +19,44 @@ var (
 	scanWPDBNameRE = regexp.MustCompile(`define\(\s*'DB_NAME'\s*,\s*'([^']*)'\s*\)`)
 )
 
-func scanWordPress(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "wp-config.php" {
-			return nil
-		}
+func scanWordPress(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("wp-config.php", func(path string) {
 		root := filepath.Dir(path)
 		containerRoot := strings.Replace(root, baseDirectory, wwwBaseDirectory, 1)
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		configFile := path
 		content, readErr := tenantfs.ReadFile(configFile)
 		if readErr != nil {
-			return nil
+			return
 		}
 		text := string(content)
 		nameMatch := scanWPDBNameRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(configFile, text, scanWPDBHostRE, "define('DB_HOST', '"+dbHost+"')"); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in wp-config.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
-		version := scanReadVersionSimple(filepath.Join(root, "wp-includes", "version.php"), regexp.MustCompile(`\$wp_version\s*=\s*'([^']*)'`))
+		version := scanReadVersionSimple(filepath.Join(root, "wp-includes", "version.php"), wpScanVersionRE)
 		if insertErr := insertScannedSite(ctx, a, siteName, domainName, "wordpress", version); insertErr != nil {
 			outcome.skipped = append(outcome.skipped, siteName+" (insert failed: "+insertErr.Error()+")")
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "wordpress", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
@@ -81,47 +67,35 @@ var (
 	scanJoomlaDBNameRE = regexp.MustCompile(`\$db\s*=\s*'([^']*)'`)
 )
 
-func scanJoomla(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "configuration.php" {
-			return nil
-		}
+func scanJoomla(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("configuration.php", func(path string) {
 		root := filepath.Dir(path)
 		containerRoot := strings.Replace(root, baseDirectory, wwwBaseDirectory, 1)
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil {
-			return nil
+			return
 		}
 		text := string(content)
 		nameMatch := scanJoomlaDBNameRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(path, text, scanJoomlaHostRE, "$$host = '"+dbHost+"'"); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in configuration.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
 		version := scanJoomlaVersion(root)
@@ -130,7 +104,6 @@ func scanJoomla(ctx context.Context, a *appctx.App, userID int, userContext, bas
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "joomla", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
@@ -140,9 +113,9 @@ func scanJoomlaVersion(root string) string {
 		return "Unknown"
 	}
 	text := string(content)
-	major := regexp.MustCompile(`MAJOR_VERSION\s*=\s*(\d+)`).FindStringSubmatch(text)
-	minor := regexp.MustCompile(`MINOR_VERSION\s*=\s*(\d+)`).FindStringSubmatch(text)
-	patch := regexp.MustCompile(`PATCH_VERSION\s*=\s*(\d+)`).FindStringSubmatch(text)
+	major := joomlaMajorRE.FindStringSubmatch(text)
+	minor := joomlaMinorRE.FindStringSubmatch(text)
+	patch := joomlaPatchRE.FindStringSubmatch(text)
 	if major == nil || minor == nil || patch == nil {
 		return "Unknown"
 	}
@@ -156,66 +129,53 @@ var (
 	scanOCDBDatabaseRE = regexp.MustCompile(`define\('DB_DATABASE',\s*'([^']*)'\)`)
 )
 
-func scanOpenCart(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "config.php" {
-			return nil
-		}
+func scanOpenCart(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("config.php", func(path string) {
 		root := filepath.Dir(path)
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil || !scanOCDBHostnameRE.Match(content) {
-			return nil
+			return
 		}
 		if info, statErr := tenantfs.Stat(filepath.Join(root, "admin", "config.php")); statErr != nil || info.IsDir() {
-			return nil
+			return
 		}
 
 		containerRoot := strings.Replace(root, baseDirectory, wwwBaseDirectory, 1)
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		text := string(content)
 		nameMatch := scanOCDBDatabaseRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(path, text, scanOCDBHostnameRE, "define('DB_HOSTNAME', '"+dbHost+"')"); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in config.php)")
-			return nil
+			return
 		}
 		adminConfigPath := filepath.Join(root, "admin", "config.php")
 		adminContent, _ := tenantfs.ReadFile(adminConfigPath)
 		if _, ok := scanRepairHostInFile(adminConfigPath, string(adminContent), scanOCDBHostnameRE, "define('DB_HOSTNAME', '"+dbHost+"')"); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in admin/config.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
-		version := scanReadVersionSimple(filepath.Join(root, "index.php"), regexp.MustCompile(`VERSION'\s*,\s*'([^']*)'`))
+		version := scanReadVersionSimple(filepath.Join(root, "index.php"), openCartVersionRE)
 		if insertErr := insertScannedSite(ctx, a, siteName, domainName, "opencart", version); insertErr != nil {
 			outcome.skipped = append(outcome.skipped, siteName+" (insert failed: "+insertErr.Error()+")")
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "opencart", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
@@ -226,56 +186,46 @@ var (
 	scanNCDBNameRE = regexp.MustCompile(`'dbname'\s*=>\s*'([^']*)'`)
 )
 
-func scanNextcloud(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "config.php" || filepath.Base(filepath.Dir(path)) != "config" {
-			return nil
+func scanNextcloud(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("config.php", func(path string) {
+		if filepath.Base(filepath.Dir(path)) != "config" {
+			return
 		}
 		root := filepath.Dir(filepath.Dir(path))
 		containerRoot := strings.Replace(root, baseDirectory, wwwBaseDirectory, 1)
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil {
-			return nil
+			return
 		}
 		text := string(content)
 		nameMatch := scanNCDBNameRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(path, text, scanNCDBHostRE, "'dbhost' => '"+dbHost+"'"); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in config/config.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
-		version := scanReadVersionSimple(filepath.Join(root, "version.php"), regexp.MustCompile(`OC_VersionString\s*=\s*'([^']*)'`))
+		version := scanReadVersionSimple(filepath.Join(root, "version.php"), nextcloudVersionRE)
 		if insertErr := insertScannedSite(ctx, a, siteName, domainName, "nextcloud", version); insertErr != nil {
 			outcome.skipped = append(outcome.skipped, siteName+" (insert failed: "+insertErr.Error()+")")
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "nextcloud", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
@@ -286,64 +236,54 @@ var (
 	scanPSDBNameRE = regexp.MustCompile(`'database_name'\s*=>\s*'([^']*)'`)
 )
 
-func scanPrestashop(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "parameters.php" || filepath.Base(filepath.Dir(path)) != "config" {
-			return nil
+func scanPrestashop(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("parameters.php", func(path string) {
+		if filepath.Base(filepath.Dir(path)) != "config" {
+			return
 		}
 		appDir := filepath.Dir(filepath.Dir(path))
 		if filepath.Base(appDir) != "app" {
-			return nil
+			return
 		}
 		root := filepath.Dir(appDir)
 		containerRoot := strings.Replace(root, baseDirectory, wwwBaseDirectory, 1)
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil {
-			return nil
+			return
 		}
 		text := string(content)
 		nameMatch := scanPSDBNameRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(path, text, scanPSDBHostRE, "'database_host' => '"+dbHost+"'"); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in app/config/parameters.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
-		// PrestaShop's compiled Symfony cache bakes in DB credentials - clear it after any repair so a stale container config doesn't 500 the front-end even though parameters.php is now correct, same fix applied by prestashop/clone.go
+		// the cache keeps the old database host and the site would answer 500
 		_ = tenantfs.RemoveAll(filepath.Join(root, "var", "cache", "prod"))
 		_ = tenantfs.RemoveAll(filepath.Join(root, "var", "cache", "dev"))
 
-		version := scanReadVersionSimple(filepath.Join(root, "src", "Core", "Version.php"), regexp.MustCompile(`const VERSION\s*=\s*'([^']*)'`))
+		version := scanReadVersionSimple(filepath.Join(root, "src", "Core", "Version.php"), prestashopVersionRE)
 		if insertErr := insertScannedSite(ctx, a, siteName, domainName, "prestashop", version); insertErr != nil {
 			outcome.skipped = append(outcome.skipped, siteName+" (insert failed: "+insertErr.Error()+")")
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "prestashop", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
@@ -355,7 +295,7 @@ var (
 	scanDrupalVerRE    = regexp.MustCompile(`"version":\s*"([^"]*)"`)
 )
 
-// stripPHPCommentLinesForScan drops lines whose first non-whitespace character is "*" - settings.php's leading documentation block has placeholder 'database' => 'database_name' example lines that would otherwise match before the real, appended $databases array, same technique drupal/backups.go's extractDrupalDatabaseInfoForBackup uses.
+// stripPHPCommentLinesForScan drops lines starting with *, the examples in settings.php would match before the real values
 func stripPHPCommentLinesForScan(content string) string {
 	var codeLines []string
 	for _, line := range strings.Split(content, "\n") {
@@ -367,26 +307,17 @@ func stripPHPCommentLinesForScan(content string) string {
 	return strings.Join(codeLines, "\n")
 }
 
-func scanDrupal(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "settings.php" || filepath.Base(filepath.Dir(path)) != "default" {
-			return nil
+func scanDrupal(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("settings.php", func(path string) {
+		if filepath.Base(filepath.Dir(path)) != "default" {
+			return
 		}
 		sitesDir := filepath.Dir(filepath.Dir(path))
 		if filepath.Base(sitesDir) != "sites" {
-			return nil
+			return
 		}
 		root := filepath.Dir(sitesDir)
-		// drupal/recommended-project puts the real document root in a "web" subdirectory one level below the actual site root, with the top-level docroot symlinked into it - so a site root ending in "web" needs its parent used for the site name/version lookup, matching how install.go registers the domain's docroot without "/web"; skip this and a found site gets a bogus "/web" appended, mismatching the already-tracked row
+		// the real docroot is web/ one level below the site, without this the site is added again as "<site>/web"
 		if filepath.Base(root) == "web" {
 			root = filepath.Dir(root)
 		}
@@ -394,18 +325,18 @@ func scanDrupal(ctx context.Context, a *appctx.App, userID int, userContext, bas
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil {
-			return nil
+			return
 		}
 		fullText := string(content)
 		codeOnly := stripPHPCommentLinesForScan(fullText)
 		nameMatch := scanDrupalDBNameRE.FindStringSubmatch(codeOnly)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
@@ -419,14 +350,14 @@ func scanDrupal(ctx context.Context, a *appctx.App, userID int, userContext, bas
 			if newContent != fullText {
 				if writeErr := tenantfs.WriteFile(path, []byte(newContent), 0o644); writeErr != nil {
 					outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in sites/default/settings.php)")
-					return nil
+					return
 				}
 			}
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
 		version := scanDrupalVersion(root)
@@ -435,7 +366,6 @@ func scanDrupal(ctx context.Context, a *appctx.App, userID int, userContext, bas
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "drupal", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
@@ -464,50 +394,41 @@ func scanDrupalVersion(root string) string {
 var (
 	scanMatomoDBHostRE = regexp.MustCompile(`(?m)^host\s*=\s*"([^"]*)"`)
 	scanMatomoDBNameRE = regexp.MustCompile(`(?m)^dbname\s*=\s*"([^"]*)"`)
-	scanMatomoVerRE    = regexp.MustCompile(`VERSION\s*=\s*'([^']*)'`)
+	scanMatomoVerRE    = matomoVersionRE
 )
 
-func scanMatomo(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "config.ini.php" || filepath.Base(filepath.Dir(path)) != "config" {
-			return nil
+func scanMatomo(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("config.ini.php", func(path string) {
+		if filepath.Base(filepath.Dir(path)) != "config" {
+			return
 		}
 		root := filepath.Dir(filepath.Dir(path))
 		containerRoot := strings.Replace(root, baseDirectory, wwwBaseDirectory, 1)
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil {
-			return nil
+			return
 		}
 		text := string(content)
 		nameMatch := scanMatomoDBNameRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(path, text, scanMatomoDBHostRE, `host = "`+dbHost+`"`); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in config/config.ini.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
 		version := scanReadVersionSimple(filepath.Join(root, "core", "Version.php"), scanMatomoVerRE)
@@ -516,7 +437,6 @@ func scanMatomo(ctx context.Context, a *appctx.App, userID int, userContext, bas
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "matomo", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
@@ -526,34 +446,22 @@ var (
 	scanMoodleDBHostRE  = regexp.MustCompile(`CFG->dbhost\s*=\s*'([^']*)'`)
 	scanMoodleDBNameRE  = regexp.MustCompile(`CFG->dbname\s*=\s*'([^']*)'`)
 	scanMoodleWwwrootRE = regexp.MustCompile(`CFG->wwwroot\s*=\s*'https?://([^']*)'`)
-	// captures only the leading numeric portion (e.g. "5.2.1+") of version.php's $release, not the full human-friendly string, since the full string overflows the sites table's version column ("Data too long for column 'version'") and install.go itself only ever stores the short form anyway
+	// only the number, the full string doesn't fit the version column
 	scanMoodleReleaseRE = regexp.MustCompile(`\$release\s*=\s*'([\d.]+\+?)`)
 )
 
-// scanMoodle differs from every other detector: Moodle's config.php doesn't live under any domain's docroot (docroot is a symlink to <approot>/public, see the moodle package), so instead of walking under each domain's directory, this walks the whole html_data root for any config.php with the "$CFG->dbhost" marker and derives the domain from the config's own $CFG->wwwroot rather than the file's path - generalizes to both this panel's "<slug>_moodleapp" convention and a hypothetical migrated Moodle layout placed directly under a domain's docroot.
-func scanMoodle(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "config.php" {
-			return nil
-		}
+// scanMoodle takes the domain from the config's wwwroot, config.php isn't under the domain's docroot
+func scanMoodle(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, dbHost string, outcome *scanOutcome) {
+	files.each("config.php", func(path string) {
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil || !scanMoodleDBHostRE.Match(content) {
-			return nil
+			return
 		}
 		text := string(content)
 
 		wwwrootMatch := scanMoodleWwwrootRE.FindStringSubmatch(text)
 		if wwwrootMatch == nil {
-			return nil
+			return
 		}
 		siteName := strings.TrimSuffix(wwwrootMatch[1], "/")
 		domainName := siteName
@@ -562,23 +470,23 @@ func scanMoodle(ctx context.Context, a *appctx.App, userID int, userContext, bas
 		}
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		nameMatch := scanMoodleDBNameRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(path, text, scanMoodleDBHostRE, "CFG->dbhost = '"+dbHost+"'"); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in config.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
 		root := filepath.Dir(path)
@@ -588,13 +496,12 @@ func scanMoodle(ctx context.Context, a *appctx.App, userID int, userContext, bas
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "moodle", path: siteName, version: version})
 		}
-		return nil
 	})
 }
 
 // ---------------------- SHARED HELPERS ---------------------- //
 
-// scanReadVersionSimple reads path and applies re, returning "Unknown" on any failure - the common shape of every getXVersion-style function elsewhere, duplicated here per this package's local-helper convention.
+// scanReadVersionSimple returns re's first group from the file, "Unknown" when it can't
 func scanReadVersionSimple(path string, re *regexp.Regexp) string {
 	content, err := tenantfs.ReadFile(path)
 	if err != nil {
@@ -614,60 +521,47 @@ var (
 	scanMediaWikiDBNameRE = regexp.MustCompile(`\$wgDBname\s*=\s*"([^"]*)"`)
 )
 
-func scanMediaWiki(ctx context.Context, a *appctx.App, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
-	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() {
-			if scanSkipDirs[d.Name()] {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.Name() != "LocalSettings.php" {
-			return nil
-		}
+func scanMediaWiki(ctx context.Context, a *appctx.App, files scanFiles, userID int, userContext, baseDirectory, wwwBaseDirectory, dbHost string, outcome *scanOutcome) {
+	files.each("LocalSettings.php", func(path string) {
 		root := filepath.Dir(path)
 		containerRoot := strings.Replace(root, baseDirectory, wwwBaseDirectory, 1)
 		siteName, domainName := siteNameAndDomain(containerRoot, wwwBaseDirectory)
 
 		if !a.CheckDomainBelongsToUser(ctx, userID, domainName) || scanCheckSiteExists(a, siteName) {
-			return nil
+			return
 		}
 
 		content, readErr := tenantfs.ReadFile(path)
 		if readErr != nil {
-			return nil
+			return
 		}
 		text := string(content)
 		nameMatch := scanMediaWikiDBNameRE.FindStringSubmatch(text)
 		if nameMatch == nil {
-			return nil
+			return
 		}
 		dbName := nameMatch[1]
 
 		if _, ok := scanRepairHostInFile(path, text, scanMediaWikiHostRE, `$$wgDBserver = "`+dbHost+`"`); !ok {
 			outcome.skipped = append(outcome.skipped, siteName+" (could not repair DB host in LocalSettings.php)")
-			return nil
+			return
 		}
 
 		if !scanVerifyDB(ctx, userContext, dbName) {
 			outcome.skipped = append(outcome.skipped, siteName+" (database '"+dbName+"' not reachable)")
-			return nil
+			return
 		}
 
-		version := scanReadVersionSimple(filepath.Join(root, "includes", "Defines.php"), regexp.MustCompile(`define\(\s*'MW_VERSION',\s*'([^']*)'\s*\)`))
+		version := scanReadVersionSimple(filepath.Join(root, "includes", "Defines.php"), mediaWikiVersionRE)
 		if insertErr := insertScannedSite(ctx, a, siteName, domainName, "mediawiki", version); insertErr != nil {
 			outcome.skipped = append(outcome.skipped, siteName+" (insert failed: "+insertErr.Error()+")")
 		} else {
 			outcome.found = append(outcome.found, scanFound{cmsType: "mediawiki", path: strings.TrimPrefix(containerRoot, wwwBaseDirectory), version: version})
 		}
-		return nil
 	})
 }
 
-// two live bugs came from getting this wrong in opposite directions: Joomla's hostRE includes the "$" in the match so the replacement needs its own escaped "$$host" (an unescaped "$host" ate the whole token), while Moodle's hostRE doesn't include the "$" so its replacement must NOT add another "$" prefix (an over-cautious "$$CFG->dbhost" doubled up into a literal string) - always check whether hostRE's pattern starts with `\$` before deciding
+// check if hostRE starts with \$ first: Joomla's does and needs "$$host" here, Moodle's doesn't and must not get another $
 func scanRepairHostInFile(path, currentText string, hostRE *regexp.Regexp, replacement string) (bool, bool) {
 	hostMatch := hostRE.FindStringSubmatch(currentText)
 	host := ""

@@ -18,7 +18,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterExtensionsAPI wires the PHP extensions API routes onto mux.
 func RegisterExtensionsAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "php_extensions", "GET /api/php/{version}/extensions", func(w http.ResponseWriter, r *http.Request) { apiPHPExtensionsList(a, w, r) })
 	apiregistry.Handle(mux, a, "php_extensions", "POST /api/php/{version}/extensions", func(w http.ResponseWriter, r *http.Request) { apiPHPExtensionToggle(a, w, r) })

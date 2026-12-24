@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleNextcloudCacheClean clears the preview cache and distributed memcache if configured - no single "clear all" CLI command exists and APCu can't be cleared without restarting php-fpm, so this is what's actually safe to act on
+// handleNextcloudCacheClean clears previews and memcache, APCu would need a php-fpm restart
 func handleNextcloudCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

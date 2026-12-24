@@ -1,7 +1,4 @@
-// Package mongomanager maintains a per-user *mongo.Client, connected over that account's own
-// mongod unix socket - separate from the panel's own DB. Unlike Postgres/MySQL a Mongo client
-// isn't bound to one database, so the cache key is just the userContext, and callers select a
-// database per call via client.Database(name).
+// Package mongomanager keeps one mongo client per account over its unix socket, pick the database with client.Database(name)
 package mongomanager
 
 import (
@@ -142,7 +139,6 @@ func GetClient(ctx context.Context, userContext string) (*mongo.Client, error) {
 	return getClient(ctx, userContext)
 }
 
-// DatabaseInfo is one entry of ListDatabases.
 type DatabaseInfo struct {
 	Name      string
 	SizeBytes int64
@@ -179,7 +175,6 @@ func CreateDatabase(ctx context.Context, userContext, name string) error {
 	return client.Database(name).CreateCollection(ctx, "_init")
 }
 
-// DropDatabase drops a database entirely.
 func DropDatabase(ctx context.Context, userContext, name string) error {
 	client, err := GetClient(ctx, userContext)
 	if err != nil {
@@ -194,7 +189,6 @@ type UserRole struct {
 	DB   string `bson:"db"`
 }
 
-// UserInfo is one entry of ListUsers.
 type UserInfo struct {
 	Username string     `bson:"user"`
 	Roles    []UserRole `bson:"roles"`

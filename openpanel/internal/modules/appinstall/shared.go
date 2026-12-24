@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// HandleDockerTags proxies endoflife.date's release feed for the "version" dropdown on the nodejs/python install forms (cached 24h). For ruby it queries Docker Hub's own tag list directly instead, reshaped into the same [{"latest": "X.Y.Z"}, ...] shape so the frontend doesn't need a ruby-specific branch.
+// HandleDockerTags returns the versions for the install forms, cached 24h, from endoflife.date or Docker Hub in the same JSON shape
 func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	appType := r.PathValue("type")
 	if appType != "nodejs" && appType != "python" && appType != "ruby" && appType != "java" && appType != "dotnet" {
@@ -30,7 +30,7 @@ func HandleDockerTags(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 
-	// ruby and java both come straight from Docker Hub's tag list. Java has no plain "X.Y.Z" tags at all (eclipse-temurin only ships suffixed tags like "21-jdk-jammy"), so it gets its own cache key and filter, reshaped into the same [{"latest": "X"}, ...] shape - no java-specific branch needed in the frontend.
+	// from Docker Hub, java has only suffixed tags so it gets its own filter
 	if appType == "ruby" || appType == "java" || appType == "dotnet" {
 		cacheKey, fetch := "docker_tags_for_ruby", fetchRubyDockerHubVersions
 		switch appType {
@@ -102,7 +102,7 @@ func WarmDockerTags(ctx context.Context, a *appctx.App) {
 
 var rubyCleanTagRE = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
-// fetchRubyDockerHubVersions queries Docker Hub's registry API for the official `ruby` image's tags, keeping only plain "X.Y.Z" ones - variant tags like "3.3.6-slim" are excluded since the compose template substitutes this value as-is into `ruby:${...TAG}`. Doesn't rely on the API's `ordering` param since neither -name nor -last_updated actually sorts by version in practice, so this pages through all ~1700 tags and sorts properly in Go.
+// fetchRubyDockerHubVersions returns the plain X.Y.Z ruby tags, Docker Hub's ordering isn't by version so it reads every page and sorts here
 func fetchRubyDockerHubVersions(ctx context.Context) ([]string, error) {
 	client := &http.Client{Timeout: 8 * time.Second}
 	seen := make(map[string]bool)
@@ -159,7 +159,7 @@ func compareRubyVersions(a, b string) int {
 	return 0
 }
 
-// javaCleanTagRE matches eclipse-temurin's plain major-version LTS tags ("8-jdk-jammy", "17-jdk-jammy", ...) - eclipse-temurin ships no bare "X.Y.Z" tags at all, only ones suffixed with a JVM variant and base OS, and "-jdk-jammy" is the one the compose template actually substitutes, same reasoning as rubyCleanTagRE.
+// javaCleanTagRE matches "21-jdk-jammy" style tags, the ones the compose template uses
 var javaCleanTagRE = regexp.MustCompile(`^(\d+)-jdk-jammy$`)
 
 // fetchJavaDockerHubVersions queries Docker Hub's registry API for the official `eclipse-temurin` image's tags, keeping only clean major-version LTS tags (see javaCleanTagRE), newest first
@@ -273,7 +273,7 @@ func filterDotNetTags(tags []string) ([]string, error) {
 	return versions, nil
 }
 
-// HandleCheckFileExists mirrors helpers.check_file_exists(), used by both install forms' startup-file input to show a live exists/does-not-exist indicator
+// HandleCheckFileExists tells the install forms whether the startup file exists
 func HandleCheckFileExists(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, userContext, err := injectedContext(a, r)
 	if err != nil {

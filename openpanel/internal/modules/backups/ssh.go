@@ -17,7 +17,7 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-// loadPrivateKey auto-detects the key algorithm (Ed25519/ECDSA/RSA/DSA) from the PEM headers via ssh.ParsePrivateKey, and is used uniformly everywhere an SSH connection is opened - a restore shouldn't need a different key type than a reindex against the same destination
+// loadPrivateKey accepts Ed25519, ECDSA, RSA and DSA keys
 func loadPrivateKey(path, passphrase string) (ssh.Signer, error) {
 	pemBytes, err := tenantfs.ReadFile(path)
 	if err != nil {
@@ -225,7 +225,7 @@ func runSSHCommand(client *ssh.Client, command string) (string, error) {
 	return string(out), session.Wait()
 }
 
-// sshStore is the remoteStore implementation for the "ssh" backup.env section. Each method opens its own short-lived connection rather than sharing one across a doReindex run - simpler than plumbing connection lifetime through the remoteStore interface for a destination that's only reindexed manually.
+// sshStore reads backups over SSH, every call opens its own connection
 type sshStore struct {
 	config map[string]string
 }

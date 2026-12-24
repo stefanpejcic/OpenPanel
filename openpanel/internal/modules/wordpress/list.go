@@ -18,7 +18,6 @@ type SiteRow struct {
 	ID          int
 }
 
-// handleListWordPress mirrors list_wordpress().
 func handleListWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -53,6 +52,10 @@ func handleListWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			return
 		}
 		sites = append(sites, s)
+	}
+	if rows.Err() != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
 	}
 
 	renderListPage(a, w, r, domains, sites, viewMode)

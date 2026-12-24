@@ -124,12 +124,12 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// composer doesn't reliably leave vendor/bin/* executable here (came out 644 not 755, breaking every later drush call including the manager page's autologin button), so force chmod the whole dir plus drush's real binary rather than trusting composer's bin-dir handling
+	// composer sometimes leaves vendor/bin not executable, which breaks drush later
 	chmodDrushArgv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "find",
 		installPath+"/vendor/bin", installPath+"/vendor/drush/drush/drush", "-type", "f", "-exec", "chmod", "+x", "{}", "+")
 	_, _ = podmanmanager.Command(ctx, userContext, chmodDrushArgv).CombinedOutput()
 
-	// drupal/recommended-project's docroot is web/, not the project root, but OpenPanel's docroot always maps to installPath - symlinking web/'s entries up into installPath (rather than moving them) makes it servable without breaking web/'s own relative includes, since PHP resolves __DIR__/__FILE__ against the symlink target
+	// the docroot is web/, symlinks to its entries keep Drupal's relative includes working
 	emit(map[string]any{"status": "Linking web root into docroot"})
 	linkScript := `cd "$1/web" && for f in .[!.]* ..?* *; do [ -e "$f" ] || continue; ln -sfn "web/$f" "$1/$f"; done`
 	linkArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", linkScript, "sh"), installPath)

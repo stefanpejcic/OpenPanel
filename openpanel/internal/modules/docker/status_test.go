@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// these tests run without a real podman installation (this sandbox has none), so they only exercise the "podman unavailable/container doesn't exist" failure paths - real, meaningful behavior (e.g. a freshly-provisioned account with no mysqld container yet)
+// there's no podman here, so only the failure paths are tested
 
 func TestGetContainerStatusNoPodman(t *testing.T) {
 	status := GetContainerStatus(context.Background(), "someuser", "mysql")

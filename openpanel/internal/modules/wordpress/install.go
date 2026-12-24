@@ -30,7 +30,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleInstallPage renders the WordPress install form - when the user is over their site limit, it still falls through to render the form with a warning flash, just skipping the MySQL-ensure-running step and the POST handoff.
+// handleInstallPage renders the form, over the site limit only with a warning
 func handleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)
@@ -457,7 +457,6 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 var tablePrefixRE = regexp.MustCompile(`(\$table_prefix\s*=\s*')[^']*(';)`)
 
-// escapeMySQLString mirrors escape_mysql_string() (duplicated per-package, same as mysql.escapeMySQLString - see that function's doc comment)
 func escapeMySQLString(value string) string {
 	value = strings.ReplaceAll(value, `\`, `\\`)
 	value = strings.ReplaceAll(value, `'`, `\'`)
@@ -482,7 +481,7 @@ func validateInstallInputs(version, dbName, dbUser, prefix string) string {
 	return ""
 }
 
-// installBlockedReason says why this release can't be installed here, empty when it can. Without it an old PHP ended in "exit status 255" after everything was unpacked, and a nearly full account went over its quota, which stops the account's containers from answering.
+// installBlockedReason says why this release can't be installed (old PHP, no space), checked before anything is unpacked
 func installBlockedReason(a *appctx.App, r *http.Request, facts archiveFacts, phpVersion string, freeKB, freeInodes int64) string {
 	switch installBlock(facts, phpVersion, freeKB, freeInodes) {
 	case blockPHP:

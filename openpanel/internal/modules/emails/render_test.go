@@ -60,19 +60,6 @@ func TestRenderAccountsPageEmpty(t *testing.T) {
 	}
 }
 
-func newEmailData(mgr *i18n.Manager, maxGB float64, count, limit int) NewEmailPageData {
-	data := NewEmailPageData{
-		LayoutData:           baseLayout(mgr, "/emails/new"),
-		Domains:              []appctx.Domain{{DomainURL: "example.com"}, {DomainURL: "shop.example.org"}},
-		MaxEmailQuotaNumeric: maxGB, AllocatedUnit: "G", MaxQuotaBytes: maxGB * (1 << 30),
-		EmailCount: count, EmailLimit: limit, Taken: []string{"Info@example.com"},
-		MailHost: "panel.example.com", MailSecure: true, Wait: maxGB > 0,
-	}
-	data.HostingPlanName = "Developer plus"
-	data.fill()
-	return data
-}
-
 func TestRenderNewEmailPage(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 	data := NewEmailPageData{

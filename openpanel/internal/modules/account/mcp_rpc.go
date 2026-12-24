@@ -26,7 +26,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// This file implements the /mcp JSON-RPC endpoint (initialize, tools/list, tools/call). One tool is generated per documented /api/ route+method (apidocs.EndpointsJSON), and calling a tool just replays the equivalent HTTP request through the app's own mux, forwarding the caller's Authorization header - no business logic gets duplicated here.
+// /mcp JSON-RPC: one tool per documented /api/ route, calling it runs the same request through the mux with the caller's Authorization header
 
 // newest first, initialize echoes the client's version when it's one of these
 var mcpProtocolVersions = []string{"2025-06-18", "2025-03-26", "2024-11-05"}
@@ -460,7 +460,6 @@ func mcpFeatureOptions(allowed map[string]bool) []mcpFeatureOption {
 	return out
 }
 
-// mcpFeatureLabels maps feature to label for the token list
 func mcpFeatureLabels() map[string]string {
 	labels := map[string]string{}
 	for _, o := range mcpFeatureOptions(nil) {
@@ -571,7 +570,7 @@ func mcpParseStream(raw []byte) ([]any, bool) {
 	return events, len(events) > 1
 }
 
-// mcpCallTool substitutes path params, then dispatches the equivalent HTTP request through dispatcher (mux wrapped in auth.LoadUser, so the replayed Authorization header actually resolves to a user - raw mux.ServeHTTP would skip that)
+// mcpCallTool fills the path and sends the request through dispatcher, which includes auth.LoadUser
 func mcpCallTool(dispatcher http.Handler, tool *mcpTool, arguments map[string]any, orig *http.Request) (any, bool) {
 	body, hasBody := arguments["body"]
 	query, hasQuery := arguments["query"]
@@ -663,7 +662,7 @@ func toStringArg(v any) string {
 	}
 }
 
-// mcpRateLimiter is a fixed-window limit keyed per-account (mcp:<user_id>) rather than per-IP, since one /mcp call can fan out into any /api/ action - a shared IP shouldn't throttle everyone on it
+// mcpRateLimiter counts per account, not per IP
 type mcpRateLimiter struct {
 	limit int
 	mu    sync.Mutex
@@ -882,7 +881,7 @@ func mcpAccountFeatures(a *appctx.App, r *http.Request) map[string]bool {
 	return set
 }
 
-// RegisterMCPEndpoint wires the POST /mcp route onto mux, separate from RegisterMCP (the /account/mcp token-management pages) so the two can be reasoned about independently - tools/call replays go through mux wrapped in auth.LoadUser since the live server only runs LoadUser as part of main.go's outer middleware chain, without it every replayed call would 401
+// RegisterMCPEndpoint wires POST /mcp, calls go through auth.LoadUser or every one of them would get 401
 func RegisterMCPEndpoint(mux *http.ServeMux, a *appctx.App) {
 	// mcp_tool_search=off lists every tool again instead of search_tools plus a short list
 	search := true

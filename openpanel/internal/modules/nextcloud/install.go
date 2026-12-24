@@ -28,15 +28,7 @@ func unpackNextcloudArchive(ctx context.Context, archivePath, destDir string) er
 	return tenantfs.ExtractZipSubdir(ctx, archivePath, "nextcloud", destDir)
 }
 
-type execError struct {
-	msg string
-	err error
-}
-
-func (e *execError) Error() string { return e.msg }
-func (e *execError) Unwrap() error { return e.err }
-
-// handleInstallStream drives a Nextcloud install end to end over NDJSON: download, extract, create the DB, then run occ maintenance:install (unlike Joomla/OpenCart's web-form installers) - trusted_domains must be set afterward or the site 400s with "Access through untrusted domain"
+// handleInstallStream installs Nextcloud with occ and streams NDJSON, trusted_domains is set after it or the site answers 400
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -148,7 +140,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// host-side chown, not podman exec chown - a rootless container's root can't chown files outside its UID mapping (silently failed with "Operation not permitted" when building Joomla)
+	// chown on the host, the container's root can't touch these files
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {

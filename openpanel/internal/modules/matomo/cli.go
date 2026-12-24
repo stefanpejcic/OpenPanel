@@ -40,7 +40,7 @@ func handleMatomoCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
-// handleMatomoLogin returns a one-time login link pointing at the openpanel-login.php helper deployed at install time (see login_php.go) - unlike the other CMS modules, no per-request DB token is minted here, since the helper's own baked-in secret token (generated once at install, see login_support.go's saveMatomoCredentials) already gates it
+// handleMatomoLogin returns the link to the login helper, its token is made once at install
 func handleMatomoLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)

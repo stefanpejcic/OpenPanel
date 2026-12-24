@@ -46,7 +46,7 @@ func HandleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderInstallPage(a, w, r, domains)
 }
 
-// HandleInstall drives the NDJSON-streamed install of a PHP/Composer project into an existing domain's docroot - unlike appinstall.HandleInstall this never touches docker-compose.yml, .env container variables, or reverse-proxy config, since the domain's existing vhost already routes to the php-fpm container this uses
+// HandleInstall installs a composer project and streams NDJSON, the domain's vhost already points to the right container
 func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -153,7 +153,7 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	docrootWithoutWWW := strings.TrimPrefix(strings.TrimPrefix(installPath, "/var/www/html/"), "/")
 	hostOSPath := filepath.Join(htmlVolume, docrootWithoutWWW)
 
-	// composer's own --working-dir flag, not podman exec -w - the vendored composer binary's in-app wrapper resets the working dir regardless of -w, but --working-dir is untouched by that wrapper
+	// the php wrapper in the image ignores podman exec -w
 	composerBase := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "composer"), "--working-dir="+installPath)
 
 	if initialProject != "" {
@@ -180,7 +180,7 @@ func HandleInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		} else {
-			// deliberately not pre-creating hostOSPath here - a host-side mkdir just before composer create-project raced its container-side mkdir over the rootless bind mount, intermittently breaking vendor/ creation, so let composer own the whole path
+			// composer creates the folder, doing it here first sometimes broke vendor/
 			emit(map[string]any{"status": "Creating Composer project " + initialProject})
 			argv := append(append([]string{}, podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "composer")...),
 				"create-project", initialProject, installPath, "--no-interaction")
@@ -250,7 +250,7 @@ func boolEnvValue(b bool) string {
 	return ""
 }
 
-// phpAppEnvPrefix derives the .env key prefix for a PHP app's settings from its site name - there's no dedicated container to key these off like appinstall does with CPU/RAM, so this is a synthetic key namespace instead
+// phpAppEnvPrefix is the site's prefix in .env, there's no container to name it after
 func phpAppEnvPrefix(siteName string) string {
 	return docker.ServiceKeyPrefix(strings.ReplaceAll(siteName, "/", "_")) + "_PHP_"
 }

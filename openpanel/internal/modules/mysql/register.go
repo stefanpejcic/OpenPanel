@@ -15,7 +15,7 @@ import (
 
 var initOnce sync.Once
 
-// ensureInit lazily loads the config-derived package state (restricted user/database lists, tuning knobs, available conf keys) exactly once, regardless of which Register* function - or which order they're called in by RegisterAll - triggers it first
+// ensureInit loads the config once, whichever Register function comes first
 func ensureInit(a *appctx.App) {
 	initOnce.Do(func() {
 		loadRestrictedNames(a)
@@ -78,7 +78,6 @@ func RegisterConf(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql_conf", "GET /api/mysql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handleMySQLConfigRecommendations(a, w, r) })
 }
 
-// RegisterImport wires the database-import routes onto mux.
 func RegisterImport(mux *http.ServeMux, a *appctx.App) {
 	ensureInit(a)
 	requireLogin := func(h http.HandlerFunc) http.Handler {

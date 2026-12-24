@@ -1,4 +1,4 @@
-// Package websites implements the /sites listing page, the /website CMS-type dispatcher, and the side JSON endpoints (safebrowsing, PageSpeed, WP vulnerability scan, pm2 package installs, WP info, and the distinct /wordpress/wp-cli/<action> passthrough used by the site-manager UI). Mautic is not a supported CMS type.
+// Package websites has the /sites list, the /website page of every app type and the JSON endpoints they use
 package websites
 
 import (
@@ -39,7 +39,7 @@ func splitDomainAndFolder(param string) (domain, folder string) {
 	return param, ""
 }
 
-// isSafeWebsiteSubpath reports whether folder is free of path-traversal segments and unsafe characters - used to gate the optional "/subpath" suffix on a website param before it's forwarded to opencli, since the domain part alone being owned by the caller doesn't make an attacker-appended "../../etc" suffix safe
+// isSafeWebsiteSubpath checks the folder after the domain before it goes to opencli, owning the domain doesn't make "../../etc" safe
 func isSafeWebsiteSubpath(folder string) bool {
 	if folder == "" {
 		return true
@@ -578,7 +578,7 @@ func readCMSConfig(configPath, label string, fields []cmsDBField, preprocess fun
 
 // ---------------------- WP INFO ---------------------- //
 
-// wpDBFieldSets holds the DB_NAME/DB_USER/DB_PASSWORD/DB_HOST and $table_prefix patterns for wp-config.php, once per quote style - Go's RE2 has no backreferences to tie opening/closing quotes together, so each style is tried separately, single-quote fields win when both are present.
+// wpDBFieldSets has the wp-config.php patterns once per quote style, RE2 has no backreferences, single quotes win
 var wpDBFieldSets = [2][]cmsDBField{
 	{
 		{"database_name", regexp.MustCompile(`define\(\s*'DB_NAME'\s*,\s*'(.+?)'\s*\)`)},
@@ -646,7 +646,7 @@ var drupalDBFields = []cmsDBField{
 	{"database_host", regexp.MustCompile(`'host'\s*=>\s*'([^']*)'`)},
 }
 
-// stripPHPStarCommentLines drops every line whose trimmed form starts with '*' - Drupal's stock settings.php has a doc block near the top with placeholder 'database' => 'database_name' style examples that would otherwise match before the real $databases['default'] array drush appends near the end.
+// stripPHPStarCommentLines drops lines starting with *, the examples in settings.php's doc block would match before the real values
 func stripPHPStarCommentLines(text string) string {
 	var codeLines []string
 	for _, line := range strings.Split(text, "\n") {
@@ -658,7 +658,7 @@ func stripPHPStarCommentLines(text string) string {
 	return strings.Join(codeLines, "\n")
 }
 
-// extractDrupalDatabaseInfo parses the $databases['default']['default'] array out of settings.php, live-read-from-config same as extractDatabaseInfo does for wp-config.php, so no DB credentials need to be persisted anywhere else.
+// extractDrupalDatabaseInfo reads the database settings from settings.php
 func extractDrupalDatabaseInfo(userContext, directory string) map[string]string {
 	mappedDir, ok := cmsMappedDir(userContext, directory)
 	if !ok {
@@ -668,7 +668,7 @@ func extractDrupalDatabaseInfo(userContext, directory string) map[string]string 
 	return readCMSConfig(configPath, "settings.php", drupalDBFields, stripPHPStarCommentLines)
 }
 
-// getDrupalVersion reads drupal/core-recommended's resolved version out of composer.lock, mirroring getWPVersion's live-read-from-disk approach.
+// getDrupalVersion reads drupal/core-recommended's resolved version out of composer.lock.
 func getDrupalVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "composer.lock")
@@ -695,7 +695,25 @@ func getDrupalVersion(userContext, realPath string) string {
 
 // ---------------------- FLARUM INFO ---------------------- //
 
-// flarumDBFields matches config.php's 'database' => [...] array - unlike Drupal's settings.php, Flarum's config.php is a plain generated PHP array with no preceding documentation/placeholder block to strip first.
+// version numbers and wp-config values the app managers and the scan read out of PHP files
+var (
+	openCartVersionRE     = regexp.MustCompile(`VERSION'\s*,\s*'([^']*)'`)
+	nextcloudVersionRE    = regexp.MustCompile(`OC_VersionString\s*=\s*'([^']*)'`)
+	prestashopVersionRE   = regexp.MustCompile(`const VERSION\s*=\s*'([^']*)'`)
+	matomoVersionRE       = regexp.MustCompile(`VERSION\s*=\s*'([^']*)'`)
+	moodleVersionRE       = regexp.MustCompile(`\$release\s*=\s*'([^']*)'`)
+	mediaWikiVersionRE    = regexp.MustCompile(`define\(\s*'MW_VERSION',\s*'([^']*)'\s*\)`)
+	joomlaMajorRE         = regexp.MustCompile(`MAJOR_VERSION\s*=\s*(\d+)`)
+	joomlaMinorRE         = regexp.MustCompile(`MINOR_VERSION\s*=\s*(\d+)`)
+	joomlaPatchRE         = regexp.MustCompile(`PATCH_VERSION\s*=\s*(\d+)`)
+	wpScanVersionRE       = regexp.MustCompile(`\$wp_version\s*=\s*'([^']*)'`)
+	dbVersionRE           = regexp.MustCompile(`\d+\.\d+\.\d+`)
+	mariaDBVersionRE      = regexp.MustCompile(`(?i)mariadb from (\d+\.\d+\.\d+)`)
+	wpConfigDBNameRE      = regexp.MustCompile(`define\(\s*['"]DB_NAME['"]\s*,\s*['"]([^'"]+)['"]`)
+	wpConfigTablePrefixRE = regexp.MustCompile(`\$table_prefix\s*=\s*['"]([^'"]+)['"]`)
+)
+
+// flarumDBFields match the 'database' array of config.php
 var flarumDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`'database'\s*=>\s*'([^']*)'`)},
 	{"database_user", regexp.MustCompile(`'username'\s*=>\s*'([^']*)'`)},
@@ -703,7 +721,7 @@ var flarumDBFields = []cmsDBField{
 	{"database_host", regexp.MustCompile(`'host'\s*=>\s*'([^']*)'`)},
 }
 
-// extractFlarumDatabaseInfo parses the 'database' array out of config.php - it lives directly at the docroot's base (unlike Drupal's nested sites/default/settings.php), since Flarum's own Paths value object writes it to $paths->base, not $paths->public.
+// extractFlarumDatabaseInfo reads the database settings from config.php
 func extractFlarumDatabaseInfo(userContext, directory string) map[string]string {
 	mappedDir, ok := cmsMappedDir(userContext, directory)
 	if !ok {
@@ -713,7 +731,7 @@ func extractFlarumDatabaseInfo(userContext, directory string) map[string]string 
 	return readCMSConfig(configPath, "config.php", flarumDBFields, nil)
 }
 
-// getFlarumVersion reads flarum/core's resolved version out of composer.lock, mirroring getDrupalVersion's live-read-from-disk approach.
+// getFlarumVersion reads flarum/core's resolved version out of composer.lock.
 func getFlarumVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "composer.lock")
@@ -738,7 +756,7 @@ func getFlarumVersion(userContext, realPath string) string {
 	return "Unknown"
 }
 
-// getDokuwikiVersion reads the installed release string out of the site's VERSION file - dated codenames (e.g. "2026-07-14b"), not semver, written by dokuwiki/install.go and refreshed by dokuwiki/update.go.
+// getDokuwikiVersion reads the VERSION file, a dated name like "2026-07-14b"
 func getDokuwikiVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "VERSION")
@@ -751,7 +769,7 @@ func getDokuwikiVersion(userContext, realPath string) string {
 
 // ---------------------- PHPBB INFO ---------------------- //
 
-// phpbbDBFields matches config.php's plain $dbname/$dbuser/$dbpasswd/$dbhost assignments - not a PHP array like Flarum's config.php, but the same shape of "no preceding documentation block to strip first".
+// phpbbDBFields match the $db variables of config.php
 var phpbbDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`\$dbname\s*=\s*'([^']*)'`)},
 	{"database_user", regexp.MustCompile(`\$dbuser\s*=\s*'([^']*)'`)},
@@ -770,7 +788,7 @@ func extractPhpbbDatabaseInfo(userContext, directory string) map[string]string {
 
 var phpbbVersionRE = regexp.MustCompile(`PHPBB_VERSION',\s*'([^']*)'`)
 
-// getPhpbbVersion reads the installed PHPBB_VERSION constant straight out of includes/constants.php - phpBB writes no separate VERSION file the way DokuWiki does.
+// getPhpbbVersion reads includes/constants.php, phpBB has no VERSION file
 func getPhpbbVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "includes", "constants.php")
@@ -784,7 +802,7 @@ func getPhpbbVersion(userContext, realPath string) string {
 	return "Unknown"
 }
 
-// extractJoomlaDatabaseInfo parses the $host/$user/$password/$db/$dbprefix properties out of configuration.php - much simpler than extractDrupalDatabaseInfo's settings.php scrape, since Joomla's installer writes a plain generated PHP class with no preceding documentation/placeholder block to accidentally match first.
+// joomlaDBFields match the properties in configuration.php
 var joomlaDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`\$db\s*=\s*'([^']*)'`)},
 	{"database_user", regexp.MustCompile(`\$user\s*=\s*'([^']*)'`)},
@@ -801,25 +819,13 @@ func extractJoomlaDatabaseInfo(userContext, directory string) map[string]string 
 	return readCMSConfig(filepath.Join(mappedDir, "configuration.php"), "configuration.php", joomlaDBFields, nil)
 }
 
-// getJoomlaVersion reads the MAJOR/MINOR/PATCH version constants out of libraries/src/Version.php, mirroring getDrupalVersion's live-read-from-disk approach.
+// getJoomlaVersion reads the MAJOR/MINOR/PATCH version constants out of libraries/src/Version.php.
 func getJoomlaVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
-	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "libraries", "src", "Version.php")
-	content, err := tenantfs.ReadFile(filePath)
-	if err != nil {
-		return "Unknown"
-	}
-	text := string(content)
-	major := regexp.MustCompile(`MAJOR_VERSION\s*=\s*(\d+)`).FindStringSubmatch(text)
-	minor := regexp.MustCompile(`MINOR_VERSION\s*=\s*(\d+)`).FindStringSubmatch(text)
-	patch := regexp.MustCompile(`PATCH_VERSION\s*=\s*(\d+)`).FindStringSubmatch(text)
-	if major == nil || minor == nil || patch == nil {
-		return "Unknown"
-	}
-	return major[1] + "." + minor[1] + "." + patch[1]
+	return scanJoomlaVersion(filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath))
 }
 
-// extractOpenCartDatabaseInfo parses the DB_HOSTNAME/DB_USERNAME/DB_PASSWORD/DB_DATABASE/DB_PREFIX constants out of config.php - same plain-define()-list shape as Joomla's configuration.php, no comment-block gotcha to work around.
+// openCartDBFields match the constants in config.php
 var openCartDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`DB_DATABASE'\s*,\s*'([^']*)'`)},
 	{"database_user", regexp.MustCompile(`DB_USERNAME'\s*,\s*'([^']*)'`)},
@@ -836,22 +842,14 @@ func extractOpenCartDatabaseInfo(userContext, directory string) map[string]strin
 	return readCMSConfig(filepath.Join(mappedDir, "config.php"), "config.php", openCartDBFields, nil)
 }
 
-// getOpenCartVersion reads the VERSION constant out of the top-level index.php, mirroring getJoomlaVersion/getDrupalVersion's live-read-from-disk approach.
+// getOpenCartVersion reads the VERSION constant out of the top-level index.php.
 func getOpenCartVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "index.php")
-	content, err := tenantfs.ReadFile(filePath)
-	if err != nil {
-		return "Unknown"
-	}
-	m := regexp.MustCompile(`VERSION'\s*,\s*'([^']*)'`).FindStringSubmatch(string(content))
-	if m == nil {
-		return "Unknown"
-	}
-	return m[1]
+	return scanReadVersionSimple(filePath, openCartVersionRE)
 }
 
-// extractNextcloudDatabaseInfo parses the dbname/dbuser/dbpassword/dbhost/dbtableprefix entries out of config/config.php's `$CONFIG = array(...)` literal.
+// nextcloudDBFields match the entries in config/config.php
 var nextcloudDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`'dbname'\s*=>\s*'([^']*)'`)},
 	{"database_user", regexp.MustCompile(`'dbuser'\s*=>\s*'([^']*)'`)},
@@ -868,22 +866,14 @@ func extractNextcloudDatabaseInfo(userContext, directory string) map[string]stri
 	return readCMSConfig(filepath.Join(mappedDir, "config", "config.php"), "config/config.php", nextcloudDBFields, nil)
 }
 
-// getNextcloudVersion reads $OC_VersionString out of version.php, mirroring getOpenCartVersion/getJoomlaVersion's live-read-from-disk approach.
+// getNextcloudVersion reads $OC_VersionString out of version.php.
 func getNextcloudVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "version.php")
-	content, err := tenantfs.ReadFile(filePath)
-	if err != nil {
-		return "Unknown"
-	}
-	m := regexp.MustCompile(`OC_VersionString\s*=\s*'([^']*)'`).FindStringSubmatch(string(content))
-	if m == nil {
-		return "Unknown"
-	}
-	return m[1]
+	return scanReadVersionSimple(filePath, nextcloudVersionRE)
 }
 
-// extractPrestashopDatabaseInfo parses the database_name/database_user/database_password/database_host/database_prefix entries out of app/config/parameters.php's `<?php return array('parameters' => array(...))` literal.
+// prestashopDBFields match the entries in app/config/parameters.php
 var prestashopDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`'database_name'\s*=>\s*'([^']*)'`)},
 	{"database_user", regexp.MustCompile(`'database_user'\s*=>\s*'([^']*)'`)},
@@ -900,22 +890,14 @@ func extractPrestashopDatabaseInfo(userContext, directory string) map[string]str
 	return readCMSConfig(filepath.Join(mappedDir, "app", "config", "parameters.php"), "app/config/parameters.php", prestashopDBFields, nil)
 }
 
-// getPrestashopVersion reads the VERSION const out of src/Core/Version.php, mirroring getNextcloudVersion/getOpenCartVersion's live-read-from-disk approach.
+// getPrestashopVersion reads the VERSION const out of src/Core/Version.php.
 func getPrestashopVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "src", "Core", "Version.php")
-	content, err := tenantfs.ReadFile(filePath)
-	if err != nil {
-		return "Unknown"
-	}
-	m := regexp.MustCompile(`const VERSION\s*=\s*'([^']*)'`).FindStringSubmatch(string(content))
-	if m == nil {
-		return "Unknown"
-	}
-	return m[1]
+	return scanReadVersionSimple(filePath, prestashopVersionRE)
 }
 
-// extractMatomoDatabaseInfo parses the dbname/username/password/host/tables_prefix entries out of config/config.ini.php's [database] section - Matomo's own generated config is an INI file, not a PHP array/define() list like every other CMS here, so this matches on `key = "value"` lines instead.
+// matomoDBFields match config/config.ini.php, which is INI and not PHP
 var matomoDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`(?m)^dbname\s*=\s*"([^"]*)"`)},
 	{"database_user", regexp.MustCompile(`(?m)^username\s*=\s*"([^"]*)"`)},
@@ -932,22 +914,14 @@ func extractMatomoDatabaseInfo(userContext, directory string) map[string]string 
 	return readCMSConfig(filepath.Join(mappedDir, "config", "config.ini.php"), "config/config.ini.php", matomoDBFields, nil)
 }
 
-// getMatomoVersion reads the VERSION const out of core/Version.php, mirroring getPrestashopVersion/getNextcloudVersion's live-read-from-disk approach.
+// getMatomoVersion reads the VERSION const out of core/Version.php.
 func getMatomoVersion(userContext, realPath string) string {
 	relPath := strings.TrimPrefix(realPath, "/var/www/html/")
 	filePath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", relPath, "core", "Version.php")
-	content, err := tenantfs.ReadFile(filePath)
-	if err != nil {
-		return "Unknown"
-	}
-	m := regexp.MustCompile(`VERSION\s*=\s*'([^']*)'`).FindStringSubmatch(string(content))
-	if m == nil {
-		return "Unknown"
-	}
-	return m[1]
+	return scanReadVersionSimple(filePath, matomoVersionRE)
 }
 
-// moodleApprootDir maps a Moodle site's docroot (a symlink to <approot>/public, see internal/modules/moodle) to its backing app-root directory where config.php/admin/lib/ actually live, by reapplying moodle.siteSlug's domain/dot -> underscore substitution to find the sibling "<slug>_moodleapp" directory install.go created, without needing to resolve the symlink.
+// moodleApprootDir is the "<slug>_moodleapp" folder with config.php, the docroot is only a symlink to its public/
 func moodleApprootDir(userContext, directory string) string {
 	const wwwPrefix = "/var/www/html/"
 	relPath := strings.TrimPrefix(directory, wwwPrefix)
@@ -955,7 +929,7 @@ func moodleApprootDir(userContext, directory string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + slug + "_moodleapp"
 }
 
-// extractMoodleDatabaseInfo parses the $CFG->dbname/dbuser/dbpass/dbhost/prefix plain-variable assignments out of the approot's config.php - not reachable via the docroot symlink, which only leads to public/config.php, a thin shim, not the real one.
+// moodleDBFields match the $CFG values in the app folder's config.php
 var moodleDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`CFG->dbname\s*=\s*'([^']*)'`)},
 	{"database_user", regexp.MustCompile(`CFG->dbuser\s*=\s*'([^']*)'`)},
@@ -973,7 +947,7 @@ func extractMoodleDatabaseInfo(userContext, directory string) map[string]string 
 	return readCMSConfig(configPath, "config.php", moodleDBFields, nil)
 }
 
-// ojsApprootDir maps an OJS site's docroot (a symlink to a sibling "<slug>_ojsapp" dir, see internal/modules/ojs) to that backing app-root directory where config.inc.php lives - duplicated locally from ojs.ojsApprootDir/siteSlug (unexported there) per this codebase's per-module-helper-duplication convention.
+// ojsApprootDir is the "<slug>_ojsapp" folder the docroot points to
 func ojsApprootDir(userContext, directory string) string {
 	const wwwPrefix = "/var/www/html/"
 	relPath := strings.TrimPrefix(directory, wwwPrefix)
@@ -981,7 +955,7 @@ func ojsApprootDir(userContext, directory string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + slug + "_ojsapp"
 }
 
-// ojsDBFields parses the INI-style "key = value" lines under config.inc.php's [database] section, not a PHP $CFG->/$wgDB-style assignment file like every other CMS module - values may or may not be double-quoted depending on how the CLI installer wrote them, so the pattern strips the optional trailing quotes itself.
+// ojsDBFields match config.inc.php, which is INI with optional quotes
 var ojsDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`(?m)^name\s*=\s*"?([^"\r\n]*)"?\s*$`)},
 	{"database_user", regexp.MustCompile(`(?m)^username\s*=\s*"?([^"\r\n]*)"?\s*$`)},
@@ -998,20 +972,12 @@ func extractOJSDatabaseInfo(userContext, directory string) map[string]string {
 	return readCMSConfig(configPath, "config.inc.php", ojsDBFields, nil)
 }
 
-// getMoodleVersion reads $release out of public/version.php, the human-readable "5.2.1+ (Build: 20260807)"-style string every Moodle release ships - $version is the internal numeric build timestamp, not a human version, and version.php lives under public/, unlike config.php.
+// getMoodleVersion reads $release from public/version.php, $version there is only a build number
 func getMoodleVersion(userContext, directory string) string {
-	content, err := tenantfs.ReadFile(filepath.Join(moodleApprootDir(userContext, directory), "public", "version.php"))
-	if err != nil {
-		return "Unknown"
-	}
-	m := regexp.MustCompile(`\$release\s*=\s*'([^']*)'`).FindStringSubmatch(string(content))
-	if m == nil {
-		return "Unknown"
-	}
-	return m[1]
+	return scanReadVersionSimple(filepath.Join(moodleApprootDir(userContext, directory), "public", "version.php"), moodleVersionRE)
 }
 
-// extractMediaWikiDatabaseInfo parses the $wgDBname/$wgDBuser/$wgDBpassword/$wgDBserver/$wgDBprefix plain-variable assignments out of the docroot's LocalSettings.php - MediaWiki is installed flat (no approot/public split like Moodle), so this reads directly from directory, mirroring extractJoomlaDatabaseInfo's shape.
+// mediaWikiDBFields match the $wgDB values in LocalSettings.php
 var mediaWikiDBFields = []cmsDBField{
 	{"database_name", regexp.MustCompile(`\$wgDBname\s*=\s*"([^"]*)"`)},
 	{"database_user", regexp.MustCompile(`\$wgDBuser\s*=\s*"([^"]*)"`)},
@@ -1032,15 +998,7 @@ func extractMediaWikiDatabaseInfo(userContext, directory string) map[string]stri
 func getMediaWikiVersion(userContext, directory string) string {
 	const wwwPrefix = "/var/www/html/"
 	mappedDir := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + strings.TrimPrefix(directory, wwwPrefix)
-	content, err := tenantfs.ReadFile(filepath.Join(mappedDir, "includes", "Defines.php"))
-	if err != nil {
-		return "Unknown"
-	}
-	m := regexp.MustCompile(`define\(\s*'MW_VERSION',\s*'([^']*)'\s*\)`).FindStringSubmatch(string(content))
-	if m == nil {
-		return "Unknown"
-	}
-	return m[1]
+	return scanReadVersionSimple(filepath.Join(mappedDir, "includes", "Defines.php"), mediaWikiVersionRE)
 }
 
 // getMySQLVersion resolves the running MySQL/MariaDB version, memoized for 1 hour since it changes only on upgrade; a failed lookup isn't cached, the database container may just not be up yet
@@ -1073,16 +1031,16 @@ func getMySQLVersion(a *appctx.App, r *http.Request, userContext string) string 
 
 // parseDBVersion pulls the server version out of `mysql -V` or `mariadb -V`
 func parseDBVersion(out string) string {
-	if m := regexp.MustCompile(`\d+\.\d+\.\d+`).FindString(out); m != "" {
+	if m := dbVersionRE.FindString(out); m != "" {
 		return m
 	}
-	if m := regexp.MustCompile(`(?i)mariadb from (\d+\.\d+\.\d+)`).FindStringSubmatch(out); m != nil {
+	if m := mariaDBVersionRE.FindStringSubmatch(out); m != nil {
 		return "MariaDB " + m[1]
 	}
 	return ""
 }
 
-// wpInfoForSite resolves a WordPress site's database credentials, WP version, PHP version, and MySQL version - shared by handleWebsiteWPInfo and apiWPInfo, returns ok=false if the domain's docroot couldn't be found.
+// wpInfoForSite returns a WordPress site's database settings and versions, false when it has no docroot
 func wpInfoForSite(a *appctx.App, r *http.Request, userContext, siteName string) (map[string]any, bool) {
 	ctx := r.Context()
 	domainNameUsed, folderParam := splitDomainAndFolder(siteName)
@@ -1225,8 +1183,8 @@ var wpGeneralOptions = []string{"siteurl", "home", "blogname", "blogdescription"
 
 // readWPGeneralOptions reads wpGeneralOptions straight from the site's database, one query instead of a wp-cli boot per option
 func readWPGeneralOptions(ctx context.Context, userContext, wpConfig string) (map[string]string, int, string) {
-	dbNameMatch := regexp.MustCompile(`define\(\s*['"]DB_NAME['"]\s*,\s*['"]([^'"]+)['"]`).FindStringSubmatch(wpConfig)
-	tablePrefixMatch := regexp.MustCompile(`\$table_prefix\s*=\s*['"]([^'"]+)['"]`).FindStringSubmatch(wpConfig)
+	dbNameMatch := wpConfigDBNameRE.FindStringSubmatch(wpConfig)
+	tablePrefixMatch := wpConfigTablePrefixRE.FindStringSubmatch(wpConfig)
 	if dbNameMatch == nil || tablePrefixMatch == nil {
 		return nil, http.StatusInternalServerError, "wp-config parse error"
 	}

@@ -40,7 +40,7 @@ type execError struct {
 func (e *execError) Error() string { return e.msg }
 func (e *execError) Unwrap() error { return e.err }
 
-// buildOJSInstallAnswers builds the newline-joined stdin block tools/install.php expects, in prompt order - there's no --flag CLI form like Moodle/WordPress's installers, only interactive stdin, and no timeZone prompt exists here even though the web form has one
+// buildOJSInstallAnswers is the stdin for tools/install.php in the order it asks, it has no flags
 func buildOJSInstallAnswers(filesDirContainerPath, adminUsername, adminPassword, adminEmail, dbHost, dbUser, dbPassword, dbName, oaiRepositoryID string) string {
 	lines := []string{
 		"en",                  // locale
@@ -71,7 +71,7 @@ func runOJSInstaller(ctx context.Context, userContext, phpContainer, approotCont
 	return string(out), err
 }
 
-// fixUpOJSConfig rewrites base_url and time_zone in the freshly-installed config.inc.php - both are left wrong/blank by tools/install.php when run non-interactively (base_url has no real HTTP request to derive from, timeZone is never prompted for on the CLI path)
+// fixUpOJSConfig sets base_url and time_zone, the CLI installer leaves them wrong
 func fixUpOJSConfig(configPath, selectedDomain string) error {
 	content, err := tenantfs.ReadFile(configPath)
 	if err != nil {
@@ -85,7 +85,7 @@ func fixUpOJSConfig(configPath, selectedDomain string) error {
 	return tenantfs.WriteFile(configPath, []byte(text), 0o644)
 }
 
-// handleInstallStream drives an OJS install end to end over NDJSON: download the tarball, extract into a sibling app-root dir (see ojs.go), symlink docroot to it, create a sibling files dir, create the DB, run tools/install.php via piped stdin, fix up base_url/time_zone, deploy the autologin helper, and register the per-minute scheduler.php cron job
+// handleInstallStream installs OJS and streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -237,7 +237,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	_ = tenantfs.Lchown(filepath.Dir(hostOSPath), uid, uid)
-	// the symlink target must be the container-visible path, not the host filesystem path, since php-fpm only sees its own /var/www/html/ bind mount - same gotcha as moodle/install.go
+	// container path, a host path would be broken inside php-fpm
 	if symErr := cmsapp.SymlinkDocroot(userContext, approotContainerPath, hostOSPath); symErr != nil {
 		emit(map[string]any{"error": web.Tr(a, r, "Error creating web root symlink: %(error)s", "error", symErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)

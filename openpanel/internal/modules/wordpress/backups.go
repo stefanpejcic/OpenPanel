@@ -48,7 +48,6 @@ type backupDateInfo struct {
 	Auto           bool   `json:"auto"`
 }
 
-// handleGetBackupDates mirrors get_backup_dates().
 func handleGetBackupDates(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	selectedDomain := r.PathValue("selected_domain")
 
@@ -113,7 +112,6 @@ func handleGetBackupDates(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 var backupDateRE = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$`)
 
-// handleRestoreBackup mirrors restore_backup().
 func handleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	selectedDomain := r.PathValue("selected_domain")
@@ -162,10 +160,8 @@ func handleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Domain not found.")})
 			return
 		}
-		domain = dom.DomainURL
 		docroot = strings.TrimPrefix(dom.Docroot.String, "/var/www/html/")
 		docroot = strings.TrimPrefix(docroot, "/")
-		phpVersion = dom.PHPVersion.String
 	}
 
 	docrootOnHostOS := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + docroot + "/"
@@ -297,7 +293,6 @@ func filesBackupArgv(userContext, phpContainer, docroot, backupDir string) []str
 	return podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "tar", "-czf", backupDir+"/files.tar.gz", "-C", docroot, ".")
 }
 
-// handleRunBackup mirrors run_wordpress_backup().
 func handleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	selectedDomain := r.PathValue("selected_domain")

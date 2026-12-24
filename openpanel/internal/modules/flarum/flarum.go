@@ -1,4 +1,4 @@
-// Package flarum installs and manages a Composer-based Flarum forum (`composer create-project flarum/flarum`) inside an existing domain's docroot, same shape as internal/modules/drupal - the non-interactive installer is `php <installPath>/flarum install --file=<json> --config=<path>` (see install.go's doc comment for details that don't match docs.flarum.org's browser-wizard-only docs), and two Drupal-parity features are deliberately NOT implemented since Flarum has no equivalent: maintenance mode (Flarum core has no "site offline" concept) and admin auto-login (Flarum's console has no session/login command, and forging a session against access_tokens directly would be working around undocumented internals)
+// Package flarum installs and manages Flarum with composer, there's no maintenance mode or admin login link since Flarum has neither
 package flarum
 
 import (

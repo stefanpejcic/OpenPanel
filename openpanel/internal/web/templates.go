@@ -1,5 +1,5 @@
 // Package web renders the panel's pages. Templates live under web/templates/ (Go html/template syntax) and are embedded into the binary via go:embed, independent of the top-level templates/ directory.
-// Each "page" is its own *template.Template combining a shared layout with that page's content block, parsed on first use and cached - parsing per request would be wasteful and, since template.Funcs()/re-parsing mutates a template in place, unsafe to share across concurrent requests.
+// every page is its own template set, parsed on first use, sharing one across requests isn't safe
 package web
 
 import (
@@ -49,7 +49,7 @@ var funcMap = template.FuncMap{
 		return strings.ToUpper(string(r[0])) + string(r[1:])
 	},
 	// replace replaces every occurrence of old with newStr in s, not just the first
-	"replace":   func(s, old, newStr string) string { return strings.ReplaceAll(s, old, newStr) },
+	"replace":   strings.ReplaceAll,
 	"split":     strings.Split,
 	"trimSpace": strings.TrimSpace,
 	"join":      strings.Join,
@@ -127,7 +127,7 @@ var (
 	pageClock   atomic.Int64
 )
 
-// MustLoadPage registers files (relative to web/templates/) as one template set - by convention the layout file among them defines a top-level {{define "layout"}} that Render executes. Parsing waits for the first Render, ParseAllPages covers broken templates in tests.
+// MustLoadPage registers a page's files, one of them has to define "layout", parsing waits for the first Render
 func MustLoadPage(files ...string) *Page {
 	p := &Page{paths: pageFiles(files...)}
 	pagesMu.Lock()

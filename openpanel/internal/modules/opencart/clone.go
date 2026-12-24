@@ -9,7 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/mysql"
 )
 
-// mirrors wordpress/manage.go's handleCloneWordPress in shape (file copy, DB create+dump, config rewrite, sites insert), sharing everything but docroot copy and config rewrite with every other CMS via internal/core/cmsclone; OpenCart hardcodes its URL and filesystem path in two files, config.php and admin/config.php, so only HTTP_SERVER/HTTP_CATALOG and DIR_OPENCART need rewriting since every other DIR_* constant derives from DIR_OPENCART, and oc_setting stores no url-related key so no DB-side fix is needed
+// OpenCart keeps its URL and path in config.php and admin/config.php, HTTP_SERVER, HTTP_CATALOG and DIR_OPENCART are enough since the other DIR_* come from it
 
 var (
 	cloneOCHTTPServerRE  = regexp.MustCompile(`define\('HTTP_SERVER',\s*'.*?'\);`)

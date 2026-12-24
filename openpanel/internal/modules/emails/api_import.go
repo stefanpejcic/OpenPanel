@@ -27,7 +27,7 @@ func apiImportCacheKey(userID int, token string) string {
 	return fmt.Sprintf("email_import:%d:%s", userID, token)
 }
 
-// apiEmailImportPreview validates an uploaded CSV of mailboxes (email, password, quota columns) and stages the valid/invalid rows for confirmation before any accounts are created - unlike the web UI, which keys the staged import off a token in the session cookie, the API is stateless so the token is returned in the response body instead, and the caller passes it back to /api/emails/import/confirm
+// apiEmailImportPreview checks the CSV and returns a token for /api/emails/import/confirm, nothing is created yet
 func apiEmailImportPreview(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

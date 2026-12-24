@@ -31,7 +31,7 @@ type NavItem struct {
 	Section string
 }
 
-// NavPath derives BuildSidebarNav's path argument from a request: r.URL.Path, with "?method=download" appended for the file-manager upload page's download-from-URL variant - the one nav item whose active state depends on a query param rather than the path alone.
+// NavPath is the URL path, plus ?method=download which has its own menu item
 func NavPath(r *http.Request) string {
 	path := r.URL.Path
 	if path == "/file-manager/upload" && r.URL.Query().Get("method") == "download" {

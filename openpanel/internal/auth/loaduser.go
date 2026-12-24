@@ -15,6 +15,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mcptokens"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/sysinfo"
@@ -33,7 +34,7 @@ const (
 func LoadUser(a *appctx.App) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			r = resolveIdentity(a, r)
+			r = resolveIdentity(a, r.WithContext(cache.WithRequest(r.Context())))
 
 			if redirected := enforceAccessDomain(a, w, r); redirected {
 				return

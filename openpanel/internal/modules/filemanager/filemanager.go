@@ -21,7 +21,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	}
 
 	mux.Handle("GET /files", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleFiles(a, w, r, "") }))
-	// "GET /files/{path_param...}" already covers the bare "/files/" case too (path_param resolves to "" there), so no separate registration is needed - ServeMux would refuse to register both anyway (ambiguous conflict)
+	// also matches "/files/", registering both would panic
 	mux.Handle("GET /files/{path_param...}", requireLogin(func(w http.ResponseWriter, r *http.Request) {
 		handleFiles(a, w, r, r.PathValue("path_param"))
 	}))

@@ -29,7 +29,6 @@ import (
 
 // ---------------------- CLONE ---------------------- //
 
-// handleCloneWordPress mirrors clone_wordpress().
 func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -287,7 +286,6 @@ var (
 
 // ---------------------- REMOVE ---------------------- //
 
-// handleRemoveWordPress mirrors remove_wordpress().
 func handleRemoveWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -381,7 +379,6 @@ var (
 
 // ---------------------- DETACH ---------------------- //
 
-// handleDetachWordPress mirrors detach_wordpress().
 func handleDetachWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -443,7 +440,7 @@ func checkSiteAlreadyExistsForUser(ctx context.Context, a *appctx.App, siteName 
 	return row.Scan(&id) == nil
 }
 
-// walkForWPConfig walks base looking for wp-config.php files, never descending into skipDirs - mirrors os.walk(base_directory) with dirs[:] = [d for d in dirs if d not in SKIP_DIRS].
+// walkForWPConfig finds wp-config.php files under base, without going into skipDirs
 func walkForWPConfig(base string, onFound func(dir string)) {
 	_ = tenantfs.WalkDir(base, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
@@ -485,7 +482,6 @@ func phpContainerForUser(userContext string) string {
 
 // ---------------------- RELOAD DATA ---------------------- //
 
-// handleReloadWordPressData mirrors reload_wordpress_data_in_wpmanager().
 func handleReloadWordPressData(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)
@@ -541,7 +537,6 @@ func handleReloadWordPressData(a *appctx.App, w http.ResponseWriter, r *http.Req
 
 // ---------------------- SCAN ---------------------- //
 
-// handleScanWordPress mirrors scan_wordpress().
 func handleScanWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -635,7 +630,6 @@ func handleScanWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 var wpManagerRuleRE = regexp.MustCompile(`\bwp_manager_\w+\b`)
 
-// handleWordPressSecure mirrors wordpress_secure().
 func handleWordPressSecure(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)

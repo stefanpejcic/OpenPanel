@@ -21,7 +21,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterVarnish wires the varnish page and stats routes onto mux.
 func RegisterVarnish(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "varnish")(h)
@@ -30,7 +29,7 @@ func RegisterVarnish(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /cache/varnish/stats", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleVarnishStats(a, w, r) }))
 }
 
-// getVarnishStats caches parsed varnishstat output for 5s, keyed per userContext - a single shared cache key would let two different hosting accounts' varnish containers serve each other's cached stats
+// getVarnishStats caches varnishstat for 5s, per account
 func getVarnishStats(ctx context.Context, a *appctx.App, userContext string) map[string]float64 {
 	stats, _ := cache.Memoize(ctx, a.Cache, "varnish_stats:"+userContext, 5*time.Second, func() (map[string]float64, error) {
 		stats := computeVarnishStats(ctx, userContext)
@@ -165,7 +164,7 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		ipAddress := reqip.ClientIP(r)
 		outputJSON := r.URL.Query().Get("output") == "json"
 
-		// enable/disable run several sequential podman operations that can outlast an impatient client, and r.Context() cancels the moment the client gives up - which would SIGKILL whatever podman command is running via exec.CommandContext, abandoning the operation mid-way (this is exactly how a webserver was once left permanently missing after a Varnish disable that reported success). A background context with its own generous timeout keeps this running to completion regardless of the client.
+		// own context, a client that gives up would kill podman halfway and leave the account without a webserver
 		opCtx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 		defer cancel()
 

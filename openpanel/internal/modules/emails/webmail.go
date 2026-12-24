@@ -48,7 +48,7 @@ func isIPv4(value string) bool {
 	return true
 }
 
-// GetWebmailDomain mirrors get_webmail_domain(), memoized 1h per username.
+// GetWebmailDomain is cached for 1h per username
 func GetWebmailDomain(ctx context.Context, a *appctx.App, currentUsername string) string {
 	domain, _ := cache.Memoize(ctx, a.Cache, "get_webmail_domain:"+currentUsername, time.Hour, func() (string, error) {
 		out, err := exec.CommandContext(ctx, "opencli", "email-webmail").Output()
@@ -113,7 +113,6 @@ func webmailFromNames(names string) string {
 	return ""
 }
 
-// isWebmailRunning mirrors _is_webmail_running().
 func isWebmailRunning(ctx context.Context) bool {
 	return runningWebmail(ctx) != ""
 }
@@ -137,7 +136,6 @@ func webmailAutologin(ctx context.Context, client, webmailURL, email string) (st
 	return base + "/autologin.php?token=" + token, token, nil
 }
 
-// mailserverExistsAndRunning mirrors mailserver_exists_and_running().
 func mailserverExistsAndRunning(ctx context.Context) bool {
 	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "containers", "-a").Output()
 	if err != nil {
@@ -188,7 +186,6 @@ func createWebmailToken(ctx context.Context, email string) (string, error) {
 	return token, nil
 }
 
-// handleWebmailLogin mirrors webmail_login().
 func handleWebmailLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

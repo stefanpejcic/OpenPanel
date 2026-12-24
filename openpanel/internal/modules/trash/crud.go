@@ -258,7 +258,7 @@ func handleDeleteAll(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	flashAndRedirectToTrash(a, w, r, "success", "Trash emptied successfully")
 }
 
-// handleRestoreAll restores every item listed in .trash_restore back to its original path - the containment check here uses plain abspath (no symlink resolution), unlike handleRestoreFile's resolveOrSelf, an intentional asymmetry not an oversight
+// handleRestoreAll restores everything in .trash_restore, the path check doesn't resolve symlinks on purpose
 func handleRestoreAll(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, username, userContext, err := auth.Injected(a, r)
 	if err != nil {

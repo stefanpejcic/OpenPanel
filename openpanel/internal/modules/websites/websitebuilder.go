@@ -1,4 +1,4 @@
-// Package websites (this file) implements the GrapesJS drag-and-drop HTML site builder's install/edit/detach/remove routes. Kept in this package (rather than its own) so it can reuse getContainerFromDatabase/ContainerInfo/splitDomainAndFolder without exporting them.
+// the GrapesJS website builder: install, edit, detach and remove
 package websites
 
 import (
@@ -302,7 +302,6 @@ func builderFormContainerPath(site string) string {
 	return "/var/www/html/.websitebuilder/" + builderFormKey(site) + ".php"
 }
 
-// RegisterWebsiteBuilder wires the website builder's routes onto mux.
 func RegisterWebsiteBuilder(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "website_builder")(h)

@@ -10,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// ComposeContainer is a small start/stop/status/restart helper other modules use directly on the shared services (redis, memcached, mysql, postgres, phpmyadmin, valkey) rather than through the docker-compose.yml edit/save flow the rest of this package uses, exported here since internal/app can't import this package - "restart" is fire-and-forget, so this reports whether it launched, not whether it finished.
+// ComposeContainer starts, stops, restarts or checks a shared service for other modules, restart only reports whether it launched
 func ComposeContainer(ctx context.Context, userContext, name, action string) bool {
 	switch action {
 	case "stop":
@@ -37,7 +37,7 @@ func ComposeContainer(ctx context.Context, userContext, name, action string) boo
 	}
 }
 
-// StartComposeServiceIfNotRunning resolves the "sql"/"ws" meta-names to the actual configured MySQL/webserver service (also syncing the MySQL root password into my.cnf when starting "sql"), then activates it via StartOrStopContainer - but only when it isn't already running. `podman-compose up -d` on an already-running container isn't always a no-op, and needlessly recreating a live database container drops its unix socket for a few seconds, breaking any query issued in that window - see the "postgres socket not found" class of bug this guards against.
+// StartComposeServiceIfNotRunning resolves "sql"/"ws" to the real service and starts it only when it's down, up -d on a running database can recreate it and drop its socket
 func StartComposeServiceIfNotRunning(ctx context.Context, userContext, serviceName string) {
 	switch serviceName {
 	case "sql":

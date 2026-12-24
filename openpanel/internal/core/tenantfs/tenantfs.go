@@ -1,4 +1,4 @@
-// Package tenantfs mirrors the os file calls for host paths, anything inside an account's podman volume goes through an os.Root on that volume so a symlink or .. planted by the account can't send a root-run op outside it. Paths outside volumes pass straight through to os.
+// Package tenantfs is os for paths on the host, inside an account's volume it goes through os.Root so a symlink can't lead a root operation out
 package tenantfs
 
 import (
@@ -123,7 +123,6 @@ func open(p string) (paths.Root, string, error) {
 	return root, rel, nil
 }
 
-// IsVolumePath reports whether p is inside an account volume
 func IsVolumePath(p string) bool {
 	_, _, ok, err := volumeOf(p)
 	return ok || err != nil
@@ -198,7 +197,7 @@ func Mkdir(p string, perm os.FileMode) error {
 
 func Remove(p string) error {
 	return do(p, func(r paths.Root, rel string) error { return r.Remove(rel) },
-		func(base, rel string) error { return homeRemove(base, rel) },
+		homeRemove,
 		func() error { return os.Remove(p) })
 }
 
@@ -209,7 +208,7 @@ func RemoveAll(p string) error {
 		}
 		return r.RemoveAll(rel)
 	},
-		func(base, rel string) error { return homeRemoveAll(base, rel) },
+		homeRemoveAll,
 		func() error { return os.RemoveAll(p) })
 }
 

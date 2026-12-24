@@ -65,10 +65,7 @@ func New() (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	// openpanel.config holds secrets (license key, mail security token, captcha secret keys).
-	// It is only ever read by root-run processes (panel, OpenAdmin, opencli), so keep it root-only -
-	// a world-readable copy lets any local account read the mail token and forge /send_email requests.
-	// Enforce it at every boot so new installs are correct from first start and older 0644 installs self-heal.
+	// root-only since it has the license key and mail token, checked at every boot because old installs had 0644
 	if err := os.Chmod(ConfigPath, 0o600); err != nil && !os.IsNotExist(err) {
 		log.Printf("BOOTSTRAP - could not tighten %s to 0600: %v", ConfigPath, err)
 	}

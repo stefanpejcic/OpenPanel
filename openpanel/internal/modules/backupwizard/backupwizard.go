@@ -41,7 +41,6 @@ func backupDir(userContext string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/_backups"
 }
 
-// isBackupInProgress mirrors _is_backup_in_progress().
 func isBackupInProgress(ctx context.Context, currentUsername string) bool {
 	err := exec.CommandContext(ctx, "pgrep", "-f", backupProcessPattern(currentUsername)).Run()
 	return err == nil
@@ -52,7 +51,6 @@ func backupProcessPattern(username string) string {
 	return "user-backup.*--account " + regexp.QuoteMeta(username) + "( |$)"
 }
 
-// formatSize mirrors _format_size().
 func formatSize(numBytes float64) string {
 	for _, unit := range []string{"B", "KB", "MB", "GB"} {
 		if numBytes < 1024.0 {
@@ -65,7 +63,7 @@ func formatSize(numBytes float64) string {
 
 var inProgressLogNameRE = regexp.MustCompile(`_backup_(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})\.log$`)
 
-// inProgressInfo mirrors _in_progress_info(): (started, currentSize, inProgressFilename) for the currently-running backup, best-effort from the newest matching log file and the newest .tar.gz on disk
+// inProgressInfo is about the running backup, best effort from the newest matching log and the newest .tar.gz
 func inProgressInfo(currentUsername, userContext string) (started, currentSize, inProgressFile string) {
 	logDir := "/var/log/openpanel/admin/backups"
 	if entries, err := tenantfs.ReadDir(logDir); err == nil {
@@ -131,7 +129,6 @@ type BackupFile struct {
 	InProgress bool   `json:"in_progress"`
 }
 
-// listBackups mirrors _list_backups().
 func listBackups(userContext, inProgressFile string) []BackupFile {
 	dir := backupDir(userContext)
 	entries, err := tenantfs.ReadDir(dir)
@@ -177,7 +174,6 @@ func flashAndRedirectToWizard(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	http.Redirect(w, r, "/backup-wizard", http.StatusFound)
 }
 
-// handleBackupWizard mirrors backup_wizard().
 func handleBackupWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -200,7 +196,6 @@ func handleBackupWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderBackupWizardPage(a, w, r, inProgress, started, size, backups)
 }
 
-// handleBackupWizardStatus mirrors backup_wizard_status().
 func handleBackupWizardStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -257,7 +252,6 @@ func handleBackupWizardCreate(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	flashAndRedirectToWizard(a, w, r, "success", "Backup started. It will appear in the list below once complete.")
 }
 
-// handleBackupWizardDownload mirrors backup_wizard_download().
 func handleBackupWizardDownload(a *appctx.App, w http.ResponseWriter, r *http.Request, filename string) {
 	_, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {

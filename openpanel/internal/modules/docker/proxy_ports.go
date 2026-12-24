@@ -54,7 +54,7 @@ func ProxyPortSwapPair(state string) (old, replacement string, err error) {
 	}
 }
 
-// SwapWebserverComposePort swaps one webserver's port-mapping variable in place. podman-compose can't resolve a ${VAR} nested inside another ${VAR:-default}, so docker-compose.yml keeps each webserver's port mapping flat - the swap is scoped to the block between the webserver's `container_name:` line and its `HTTPS_PORT` line, so only that service's mapping is touched. Callers must keep exactly one webserver's block on PROXY_HTTP_PORT ("on") at a time when varnish is running, so both toggling varnish and switching the active webserver need to call this.
+// SwapWebserverComposePort swaps the port variable in one webserver's block, only one block may use PROXY_HTTP_PORT, podman-compose can't resolve nested ${VAR:-${VAR}}
 func SwapWebserverComposePort(userContext, webserver, state string) error {
 	old, replacement, err := ProxyPortSwapPair(state)
 	if err != nil {
@@ -69,7 +69,7 @@ func SwapWebserverComposePort(userContext, webserver, state string) error {
 	return tenantfs.WriteFile(path, []byte(RewriteComposePortBlock(string(content), webserver, old, replacement)), 0o644)
 }
 
-// composeWebservers lists every webserver service whose ports line in docker-compose.yml can use the varnish port variable. Only one runs per account at a time, but the admin can switch it later without re-toggling Varnish, so all their blocks need to agree on whether Varnish is on or off.
+// composeWebservers are the services that can use the varnish port, all their blocks have to agree since the admin can switch webserver later
 var composeWebservers = []string{"openlitespeed", "litespeed", "openresty", "nginx", "apache"}
 
 // SwapAllWebserversComposePort applies SwapWebserverComposePort to every webserver block in one pass, so enabling/disabling Varnish keeps the compose file consistent regardless of which webserver ends up active

@@ -16,6 +16,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -56,14 +57,16 @@ func handleDomainCustomSSL(a *appctx.App, w http.ResponseWriter, r *http.Request
 		domainName = r.URL.Query().Get("domain_name")
 		if domainName == "" {
 			// overview of every domain's certificate, same reads as the domains list
-			certs := make([]SSLRow, 0, len(domainsList))
+			withCert := make([]string, 0, len(domainsList))
 			for _, d := range domainsList {
-				if strings.HasSuffix(d.DomainURL, ".onion") {
-					continue
+				if !strings.HasSuffix(d.DomainURL, ".onion") {
+					withCert = append(withCert, d.DomainURL)
 				}
-				https := isRewriteCondEnabled(ctx, a, d.DomainURL).HTTPS
-				certs = append(certs, SSLRow{Domain: d.DomainURL, HTTPS: https, SSL: readSSLCertInfo(d.DomainURL, https)})
 			}
+			certs := parallel.Map(withCert, func(domain string) SSLRow {
+				https := isRewriteCondEnabled(ctx, a, domain).HTTPS
+				return SSLRow{Domain: domain, HTTPS: https, SSL: readSSLCertInfo(domain, https)}
+			})
 			renderSSLPage(a, w, r, "", "", "", domainsList, certs)
 			return
 		}
@@ -204,7 +207,7 @@ func handleGetTLSAHash(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	customCert := "/etc/openpanel/caddy/ssl/custom/" + domain + "/fullchain.pem"
 	leCert := "/etc/openpanel/caddy/ssl/acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt"
 
-	certPath, certType := "", ""
+	var certPath, certType string
 	if _, err := tenantfs.Stat(customCert); err == nil {
 		certPath, certType = customCert, "custom"
 	} else if _, err := tenantfs.Stat(leCert); err == nil {

@@ -34,7 +34,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// emailRegex mirrors EMAIL_REGEX.
 var emailRegex = regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
 
 func isValidEmail(s string) bool {
@@ -54,7 +53,7 @@ var baseMailPath = readEmailStorageLocation()
 
 const adminIniPath = "/etc/openpanel/openadmin/config/admin.ini"
 
-// readEmailStorageLocation reads admin.ini's [EMAIL] email_storage_location value (default "/var/mail") - a minimal single-purpose INI reader since this is the only place that needs admin.ini's [EMAIL] section
+// readEmailStorageLocation reads email_storage_location from admin.ini, /var/mail by default
 func readEmailStorageLocation() string {
 	const fallback = "/var/mail"
 	data, err := tenantfs.ReadFile(adminIniPath)
@@ -144,7 +143,7 @@ func cachedEmailsFile(username string) string {
 	return "/etc/openpanel/openpanel/core/users/" + username + "/emails.yml"
 }
 
-// readEmailsFile mirrors _read_emails_file(): lines starting with '*' whose domain (the part after '@' up to the next space) is in userDomains
+// readEmailsFile returns the lines starting with '*' whose domain is in userDomains
 func readEmailsFile(username string, userDomains map[string]bool) []string {
 	data, err := tenantfs.ReadFile(cachedEmailsFile(username))
 	if err != nil {
@@ -171,7 +170,7 @@ func readEmailsFile(username string, userDomains map[string]bool) []string {
 	return out
 }
 
-// GetEmailList mirrors get_email_list(), cached 1h.
+// GetEmailList is cached for 1h
 func GetEmailList(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) []string {
 	mu := listLock("email:" + username)
 	mu.RLock()
@@ -202,12 +201,10 @@ func domainSet(domains []appctx.Domain) map[string]bool {
 	return set
 }
 
-// GetEmailCount mirrors get_email_count().
 func GetEmailCount(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) int {
 	return len(GetEmailList(ctx, a, userID, username, userDomains))
 }
 
-// InvalidateEmailCache mirrors invalidate_email_cache().
 func InvalidateEmailCache(ctx context.Context, a *appctx.App, userID int, username string) {
 	// the browser may leave the page meanwhile, a canceled refresh would leave the old list cached
 	ctx = context.WithoutCancel(ctx)
@@ -229,7 +226,7 @@ func refreshEmails(ctx context.Context, a *appctx.App, userID int, username stri
 	return markList("email:"+username, err)
 }
 
-// ImportUserEmails mirrors import_user_emails(): (re)writes the per-user on-disk email cache file from `opencli email-setup email list`
+// ImportUserEmails rewrites the per-user email cache file from `opencli email-setup email list`
 func ImportUserEmails(ctx context.Context, currentUsername string, userDomains map[string]bool) error {
 	path := cachedEmailsFile(currentUsername)
 	out, err := mailList(ctx, "email")
@@ -264,7 +261,6 @@ func ImportUserEmails(ctx context.Context, currentUsername string, userDomains m
 
 var quotaUnitMultipliers = map[byte]float64{'B': 1, 'K': 1024, 'M': 1024 * 1024, 'G': 1024 * 1024 * 1024, 'T': 1024 * 1024 * 1024 * 1024}
 
-// quotaToBytes mirrors quota_to_bytes().
 func quotaToBytes(value string) (float64, error) {
 	value = strings.ToUpper(strings.TrimSpace(value))
 	if value == "" {
@@ -334,7 +330,6 @@ func trimFloat(f float64) string {
 
 var maxQuotaRE = regexp.MustCompile(`(?i)^([\d.]+)([BKMGTP])`)
 
-// parseMaxQuota mirrors _parse_max_quota().
 func parseMaxQuota(maxEmailQuota string) (float64, string) {
 	if maxEmailQuota == "0" {
 		return 0, "T"
@@ -347,7 +342,7 @@ func parseMaxQuota(maxEmailQuota string) (float64, string) {
 	return n, "G"
 }
 
-// getDedicatedOrSharedIP mirrors _get_dedicated_or_shared_ip(): a standalone, uncached IP lookup distinct from appctx.GetCachedIPForUserOrPublicIPv4 (its own fresh curl call, not the shared 1h-cached fallback chain)
+// getDedicatedOrSharedIP is a fresh lookup, unlike appctx.GetCachedIPForUserOrPublicIPv4
 func getDedicatedOrSharedIP(ctx context.Context, currentUsername string) string {
 	if ip, ok := appctx.ReadDedicatedIPFromFile(currentUsername); ok {
 		return ip
@@ -484,7 +479,6 @@ func emailAddFailure(cmdErr error, stdout, stderr string) (string, bool) {
 	return "command failed", true
 }
 
-// handleEmailsNew mirrors emails_new().
 func handleEmailsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -605,7 +599,7 @@ func handleEmailsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// quota-line parsing (mirrors accounts.html's and single_account.html's inline Jinja parsing of one `opencli email-setup email list` line, e.g. "* info@demo.rs ( 0 / 2.0G ) [0%]")
+// quota part of one `opencli email-setup email list` line, like "* info@demo.rs ( 0 / 2.0G ) [0%]"
 
 func isAllDigits(s string) bool {
 	if s == "" {
@@ -1065,7 +1059,6 @@ func deleteSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, em
 
 // DELETE (select-then-confirm page)
 
-// handleEmailsDelete mirrors emails_delete().
 func handleEmailsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -1090,7 +1083,6 @@ func handleEmailsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 // SERVER INFO
 
-// handleEmailsServerInfo mirrors emails_server_info().
 func handleEmailsServerInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	address := r.PathValue("address")
 	if !isValidEmail(address) {
@@ -1152,7 +1144,6 @@ func (c MailConnection) appleSSLValue() string {
 	return "<false />"
 }
 
-// handleEmailConfiguration mirrors email_configuration().
 func handleEmailConfiguration(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, _, err := auth.Injected(a, r)

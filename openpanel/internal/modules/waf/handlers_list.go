@@ -9,6 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
@@ -28,10 +29,15 @@ type WAFIssue struct {
 // StatusForDomain is the domain's SecRuleEngine value, "Not Found" when it has no conf
 func StatusForDomain(domainName string) string {
 	content, err := tenantfs.ReadFile(domainConfigPath(domainName))
+	return StatusFromConfig(string(content), err)
+}
+
+// StatusFromConfig is StatusForDomain for a caller that already read the domain's conf
+func StatusFromConfig(content string, err error) string {
 	if err != nil {
 		return "Not Found"
 	}
-	return engineStatus(string(content))
+	return engineStatus(content)
 }
 
 // notifySentinel fires off `opencli sentinel` without blocking the caller, Wait runs in a goroutine so the finished child doesn't stay a zombie
@@ -44,7 +50,7 @@ func notifySentinel(domainName, statusText string) {
 	}
 }
 
-// handleWAFList handles the per-domain enable/disable toggle (POST) and the domain list/single domain status lookup (GET) - a POST here does not redirect, it flashes and falls straight through to the GET rendering below in the same response
+// handleWAFList shows the list and handles the toggle, a POST renders the page in the same response instead of redirecting
 func handleWAFList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	_, username, _, err := auth.Injected(a, r)
@@ -54,7 +60,7 @@ func handleWAFList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method == http.MethodPost {
-		// ParseMultipartForm since the WAF panel widget POSTs a FormData body, always encoded multipart/form-data - ParseForm alone can't see those fields and silently leaves domain_name empty
+		// the WAF panel sends multipart, ParseForm alone would leave domain_name empty
 		_ = r.ParseMultipartForm(32 << 20)
 		domainName := firstPathSegment(r.Form.Get("domain_name"))
 		newStatus := r.Form.Get("modsec_action")
@@ -120,8 +126,9 @@ func handleWAFList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	rows := make(map[string]DomainWAFRow, len(domains))
 	detected := detectProfilesForUser(r.Context(), a, userID)
 	var disabledDomains []string
-	for _, d := range domains {
-		row := domainWAFRow(d.DomainURL, detected[d.DomainURL])
+	wafRows := parallel.Map(domains, func(d appctx.Domain) DomainWAFRow { return domainWAFRow(d.DomainURL, detected[d.DomainURL]) })
+	for i, d := range domains {
+		row := wafRows[i]
 		rows[d.DomainURL] = row
 		status := row.Status
 		modsecStatus[d.DomainURL] = status

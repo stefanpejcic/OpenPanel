@@ -14,12 +14,12 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// moodleApprootContainerPath returns the approot's container-visible path for a given site (domain), derived the same way install.go computed it - docroot itself is a symlink into <approot>/public, but admin/cli/* scripts live one level up in approot, so cache-clear/logs/cron all need this path instead of docroot
+// moodleApprootContainerPath is the app folder inside the container, admin/cli scripts are there and not in the docroot
 func moodleApprootContainerPath(domain string) string {
 	return "/var/www/html/" + appkit.SiteSlug(domain) + "_moodleapp"
 }
 
-// handleMoodleCacheClean purges all Moodle caches via its own bundled CLI script (admin/cli/purge_caches.php - the standard, documented way to do this without a browser)
+// handleMoodleCacheClean runs admin/cli/purge_caches.php
 func handleMoodleCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -46,7 +46,7 @@ func handleMoodleCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Caches purged successfully.")})
 }
 
-// handleMoodleLogs tails Moodle's PHP error log if one exists under moodledata (Moodle itself logs most events to its DB, readable only through its own admin UI - there's no simple flat application log file the way Joomla/PrestaShop have, so this surfaces PHP-level errors instead, consistent in spirit with every other module's Logs tab)
+// handleMoodleLogs tails the PHP error log, Moodle keeps its own events in the database
 func handleMoodleLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)

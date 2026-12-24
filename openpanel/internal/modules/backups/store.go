@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// remoteStore abstracts listing and fetching backup archives from whichever destination is currently configured in backup.env. doReindex, handleRestoreFromBackup and handleDownloadBackup all go through this interface, so adding a new destination type only means adding one more implementation here.
+// remoteStore lists and fetches backups, a new destination only needs one more implementation
 type remoteStore interface {
 	// List returns the backup files present at the configured remote path (or bucket/container/folder, depending on the backend)
 	List(ctx context.Context) ([]remoteFile, error)
@@ -35,7 +35,7 @@ type memberLister interface {
 	ListMembers(ctx context.Context, filename string) (string, error)
 }
 
-// detectActiveTarget reports which backup.env section the given config map belongs to, the same way handleBackupTarget/handleBackupsPage's grouped.MatchedSections check does, just against the flat map readBackupEnv returns instead of re-parsing the file
+// detectActiveTarget returns which destination the config belongs to
 func detectActiveTarget(config map[string]string) string {
 	for _, section := range sectionOrder {
 		for _, key := range sectionKeys[section] {

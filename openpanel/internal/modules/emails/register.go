@@ -11,7 +11,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAccounts wires the email account routes onto mux.
 func RegisterAccounts(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "emails")(h)
@@ -40,7 +39,6 @@ func RegisterAccounts(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /emails/configuration/{type}/{account}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleEmailConfiguration(a, w, r) }))
 }
 
-// RegisterAliases wires the email alias routes onto mux.
 func RegisterAliases(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "email_aliases")(h)
@@ -82,7 +80,6 @@ func RegisterDefault(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "email_default", "PUT /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultPut(a, w, r) })
 }
 
-// RegisterDeliverability wires the email deliverability routes onto mux.
 func RegisterDeliverability(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "email_deliverability")(h)
@@ -98,7 +95,6 @@ func RegisterDeliverability(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "email_deliverability", "POST /api/emails/deliverability/{domain}/dkim", func(w http.ResponseWriter, r *http.Request) { handleGenerateDKIM(a, w, r) })
 }
 
-// RegisterExport wires the email export route onto mux.
 func RegisterExport(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "email_export")(h)
@@ -125,7 +121,6 @@ func RegisterFilters(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "email_filters", "PUT /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterPut(a, w, r) })
 }
 
-// RegisterImport wires the email import routes onto mux.
 func RegisterImport(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "email_import")(h)

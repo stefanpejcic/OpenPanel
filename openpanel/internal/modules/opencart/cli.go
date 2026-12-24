@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleOpenCartCacheClean deletes every cache.* file under system/storage/cache/ - OpenCart has no CLI cache-clear command, this is what the admin "Refresh Cache" button does under the hood
+// handleOpenCartCacheClean deletes the cache files like the admin's Refresh Cache button does
 func handleOpenCartCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

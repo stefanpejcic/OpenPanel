@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 )
 
-// DashboardIconViewCookie is the browser cookie storing the user's chosen dashboard icon-section layout ("icon" or "list"), set client-side by the sidebar's layout toggle and read server-side by ReadDashboardIconView so the dashboard renders the saved layout on first paint with no flicker.
+// DashboardIconViewCookie keeps the chosen dashboard layout, "icon" or "list"
 const DashboardIconViewCookie = "dashboard_icon_view"
 
 // ReadDashboardIconView reads the dashboard_icon_view cookie, a missing or unknown value falls back to the theme's default
@@ -31,10 +31,10 @@ func ReadDashboardIconView(r *http.Request) string {
 	return "list"
 }
 
-// FilemanagerViewCookie is the browser cookie storing the user's chosen filemanager button style ("classic" or "modern"), set client-side by the account menu's style toggle (only shown on /files) and read server-side by ReadFilemanagerView so /files renders the saved style on first paint with no flicker.
+// FilemanagerViewCookie keeps the chosen file manager style, "classic" or "modern"
 const FilemanagerViewCookie = "filemanager_view"
 
-// ReadFilemanagerView resolves the filemanager button style: an explicit ?view= query param wins (it's how the choice propagates across breadcrumb/pagination links), then the filemanager_view cookie, then the admin-configured filemanager_buttons_style default.
+// ReadFilemanagerView takes ?view= first, then the cookie, then the admin's default
 func ReadFilemanagerView(a *appctx.App, r *http.Request) string {
 	if v := r.URL.Query().Get("view"); v == "classic" || v == "modern" {
 		return v
@@ -69,7 +69,7 @@ func resolveMenuStyle(cookie, configured string) string {
 	return "classic"
 }
 
-// BuildLayoutData assembles the shared app-shell data every authenticated page needs (nav, flashes, branding, translator, ...), factored out so each module doesn't reimplement it - also returns the injected user-context map since callers need fields like current_username/context/hosting_plan for their own page-specific data.
+// BuildLayoutData returns what every page needs (menu, flashes, branding, translations) and the user's data map
 func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, title string) (LayoutData, map[string]any, error) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

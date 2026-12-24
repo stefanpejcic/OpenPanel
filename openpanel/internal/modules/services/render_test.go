@@ -94,7 +94,7 @@ func TestStatusKeyFor(t *testing.T) {
 	}
 }
 
-// TestStatusColorLabelStopping guards against "stopping" (libpod's real State.Status mid-shutdown) falling through to the generic "Unknown" fallback - used to happen for real when a render landed before the container reached "exited"/"removing"
+// "stopping" used to show as "Unknown" when the page loaded before the container exited
 func TestStatusColorLabelStopping(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 	_, label := StatusColorLabel(mgr.Translator("en"), StatusKeyFor("stopping", "none"))

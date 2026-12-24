@@ -130,15 +130,6 @@ func gitDirByRoot(userContext string) error {
 	return nil
 }
 
-// checkAccountRoot refuses a git dir the account could have planted, since the parent home is theirs and git runs as root in here
-func checkAccountRoot(userContext string) error {
-	root, err := openAccountStore(userContext)
-	if err != nil {
-		return err
-	}
-	return root.Close()
-}
-
 // pinGitRoot hands back a /proc path to an open handle on the git dir, so git and ssh running as root stay in that dir even if the account renames things in its home meanwhile
 func pinGitRoot(userContext string) (dir string, done func(), err error) {
 	root, err := openAccountStore(userContext)

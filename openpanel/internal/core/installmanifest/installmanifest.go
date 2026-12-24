@@ -1,7 +1,4 @@
-// Package installmanifest lets an autoinstaller (WordPress, Joomla, Drupal, ...) record exactly which
-// top-level entries it created inside a site's docroot, so a later uninstall or failed-install rollback
-// can delete precisely those entries instead of the whole docroot directory - the docroot itself belongs
-// to the domain, not the app, and removing it forces the user to manually recreate it before reinstalling.
+// Package installmanifest records what an installer created in the docroot, so uninstall deletes only that and not the domain's folder
 package installmanifest
 
 import (

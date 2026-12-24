@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the DNS REST endpoints onto mux. Several routes share a domain prefix with a literal suffix (e.g. /api/dns/<domain>/raw), but http.ServeMux needs a "{...}" wildcard to be the final segment - so each verb gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand. apiregistry.Add still records each logical route separately.
+// RegisterAPI wires the DNS API, the dispatch functions strip the suffix after the domain themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "dns", "GET /api/dns", func(w http.ResponseWriter, r *http.Request) { apiDNSList(a, w, r) })
 

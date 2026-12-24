@@ -180,7 +180,7 @@ func Generate(filters []Filter) string {
 		for i, r := range f.Rules {
 			conds[i] = match(r)
 		}
-		cond := ""
+		var cond string
 		if len(conds) == 1 {
 			cond = conds[0]
 		} else {

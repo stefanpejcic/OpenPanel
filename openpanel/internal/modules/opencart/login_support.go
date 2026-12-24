@@ -9,6 +9,8 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
+var dbNameRE = regexp.MustCompile(`DB_DATABASE'\s*,\s*'([^']*)'`)
+
 // extractOpenCartDatabaseInfoForLogin is a local copy of websites.extractOpenCartDatabaseInfo (unexported there, duplicated here like the other CMS modules do), only populates the field handleOpenCartLogin needs
 func extractOpenCartDatabaseInfoForLogin(userContext, directory string) map[string]string {
 	const wwwPrefix = "/var/www/html/"
@@ -22,8 +24,7 @@ func extractOpenCartDatabaseInfoForLogin(userContext, directory string) map[stri
 	}
 	text := string(content)
 
-	re := regexp.MustCompile(`DB_DATABASE'\s*,\s*'([^']*)'`)
-	m := re.FindStringSubmatch(text)
+	m := dbNameRE.FindStringSubmatch(text)
 	if m == nil {
 		return map[string]string{"error": "No database information found in config.php"}
 	}

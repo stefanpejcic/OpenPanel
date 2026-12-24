@@ -13,6 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
@@ -20,7 +21,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the domains REST endpoints onto mux - since Go's ServeMux requires a "{...}" wildcard to be the final segment, each verb gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand, while apiregistry.Add still records each logical route separately for /api/endpoints
+// RegisterAPI wires the domains API, the dispatch functions strip the suffix after the domain themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "domains", "GET /api/domains", func(w http.ResponseWriter, r *http.Request) { apiDomainsList(a, w, r) })
 	apiregistry.Handle(mux, a, "domains", "POST /api/domains", func(w http.ResponseWriter, r *http.Request) { apiDomainsCreate(a, w, r) })
@@ -259,7 +260,6 @@ func apiDomainsDeleteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Requ
 
 // ── List & create ────────────────────────────────────────────────────────
 
-// apiDomainsList lists all domains for this account.
 func apiDomainsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -283,19 +283,17 @@ func apiDomainsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		HasDNSZone     bool   `json:"has_dns_zone"`
 	}
 
-	result := make([]apiDomainEntry, 0, len(domainData))
-	for _, d := range domainData {
+	result := parallel.Map(domainData, func(d DomainWithSite) apiDomainEntry {
 		status := isRewriteCondEnabled(ctx, a, d.DomainURL)
-		result = append(result, apiDomainEntry{
+		return apiDomainEntry{
 			Domain: d.DomainURL, Docroot: d.Docroot, PHPVersion: d.PHPVersion, SiteCount: d.SiteCount,
 			RedirectURL: getRedirectURL(d.DomainURL), SSL: status.HTTPS, Status: status.Suspended,
 			SuspendComment: status.SuspendComment, SuspendedBy: status.SuspendedBy, SuspendReason: status.SuspendReason, HasDNSZone: apiFileExists("/etc/bind/zones/" + d.DomainURL + ".zone"),
-		})
-	}
+		}
+	})
 	writeAPIDomainsJSON(w, http.StatusOK, map[string]any{"domains": result, "total": len(result)})
 }
 
-// apiDomainsCreate adds a new domain.
 func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -387,7 +385,6 @@ func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIDomainsJSON(w, http.StatusCreated, map[string]string{"domain": domainURL, "docroot": resolved, "output": strings.TrimSpace(string(out))})
 }
 
-// apiDomainsDelete removes a domain.
 func apiDomainsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -438,7 +435,6 @@ func apiDomainsStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 // ── Suspend / unsuspend ─────────────────────────────────────────────────
 
-// apiDomainsSuspend suspends a domain.
 func apiDomainsSuspend(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -551,7 +547,6 @@ func apiDomainsSetDocroot(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 // ── Redirects ────────────────────────────────────────────────────────────
 
-// apiDomainsGetRedirect returns a domain's redirect rule, if any.
 func apiDomainsGetRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domain := r.PathValue("domain")
@@ -560,9 +555,6 @@ func apiDomainsGetRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 	writeAPIDomainsJSON(w, http.StatusOK, map[string]string{"domain": domain, "redirect_url": getRedirectURL(domain)})
 }
-
-// apiHTTPURLRE is the same check as httpURLRE in redirect.go
-var apiHTTPURLRE = httpURLRE
 
 // apiDomainsSetRedirect sets or replaces a domain's redirect rule.
 func apiDomainsSetRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request) {

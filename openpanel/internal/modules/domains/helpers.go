@@ -2,6 +2,7 @@ package domains
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"strings"
 	"time"
@@ -53,13 +54,15 @@ func getRedirectURL(domainURL string) string {
 
 // getRedirectRule reads the redirect the panel wrote into a domain's conf, ok is false when there's none
 func getRedirectRule(domainURL string) (redirectRule, bool) {
-	f, err := tenantfs.Open("/etc/openpanel/caddy/domains/" + domainURL + ".conf")
+	content, err := tenantfs.ReadFile(domainConfPath(domainURL))
 	if err != nil {
 		return redirectRule{}, false
 	}
-	defer f.Close()
+	return redirectRuleIn(content)
+}
 
-	scanner := bufio.NewScanner(f)
+func redirectRuleIn(conf []byte) (redirectRule, bool) {
+	scanner := bufio.NewScanner(bytes.NewReader(conf))
 	for scanner.Scan() {
 		if rule, ok := parseRedirectLine(scanner.Text()); ok {
 			return rule, true
@@ -93,22 +96,21 @@ func SiteStatus(ctx context.Context, a *appctx.App, domainURL string) (suspended
 // isRewriteCondEnabled reads a domain's SSL/suspend status from its Caddy config, cached 30s
 func isRewriteCondEnabled(ctx context.Context, a *appctx.App, domainURL string) SSLStatus {
 	status, _ := cache.Memoize(ctx, a.Cache, "is_rewrite_cond_enabled:"+domainURL, 30*time.Second, func() (SSLStatus, error) {
-		return computeRewriteCondEnabled(domainURL), nil
+		conf, err := tenantfs.ReadFile(domainConfPath(domainURL))
+		return sslStatusIn(conf, err), nil
 	})
 	return status
 }
 
-func computeRewriteCondEnabled(domainURL string) SSLStatus {
+// sslStatusIn reads the state out of a domain's conf, err is what reading it gave
+func sslStatusIn(conf []byte, err error) SSLStatus {
 	status := SSLStatus{HTTPS: "Unknown", Suspended: "Not Suspended"}
-
-	f, err := tenantfs.Open("/etc/openpanel/caddy/domains/" + domainURL + ".conf")
 	if err != nil {
 		return status
 	}
-	defer f.Close()
 
 	onDemandFound := false
-	scanner := bufio.NewScanner(f)
+	scanner := bufio.NewScanner(bytes.NewReader(conf))
 	lineNum := 0
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())

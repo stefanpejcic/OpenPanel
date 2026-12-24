@@ -18,7 +18,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterVarnishAPI wires the varnish JSON API routes onto mux.
 func RegisterVarnishAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "varnish", "GET /api/cache/varnish", func(w http.ResponseWriter, r *http.Request) { apiVarnishStatus(a, w, r) })
 	apiregistry.Handle(mux, a, "varnish", "POST /api/cache/varnish", func(w http.ResponseWriter, r *http.Request) { apiVarnishAction(a, w, r) })
@@ -91,7 +90,7 @@ func apiVarnishAction(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = json.NewDecoder(r.Body).Decode(&body)
 	action := strings.ToLower(strings.TrimSpace(body.Action))
 
-	// enable/disable run several sequential podman operations (remove + recreate two containers, with a retry on either) that can outlast an impatient client - see the identical opCtx comment in handleVarnish (varnish.go) for why that's dangerous with r.Context() specifically
+	// own context, same reason as in handleVarnish
 	opCtx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 

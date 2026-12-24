@@ -45,7 +45,7 @@ func envFilePath(userContext string) string {
 	return homeRoot + userContext + "/backup.env"
 }
 
-// parseFormGroups pulls out every "values[KEY]"/"settings[KEY]" field into key->value. PostForm is a map and doesn't preserve field order, so callers needing stable ordering read the updated keys off the env file's own line order instead.
+// parseFormGroups collects the "values[KEY]" and "settings[KEY]" fields, the order comes from the env file since a form map has none
 func parseFormGroups(r *http.Request, group string) map[string]string {
 	out := map[string]string{}
 	prefix := group + "["

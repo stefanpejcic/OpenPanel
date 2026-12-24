@@ -63,7 +63,7 @@ func gitAllowed(a *appctx.App, r *http.Request) bool {
 	return false
 }
 
-// nodeEntryCandidates/pythonEntryCandidates/rubyEntryCandidates/javaEntryCandidates are checked in order when there's no manifest to read (or package.json has no "main"), matching the default filenames buildAppRunCommand() falls back to
+// tried in order when no manifest says which file starts the app
 var (
 	nodeEntryCandidates   = []string{"index.js", "server.js", "app.js", "main.js"}
 	pythonEntryCandidates = []string{"app.py", "main.py", "manage.py", "run.py"}
@@ -76,7 +76,7 @@ func isDetectableAppType(appType string) bool {
 	return appType == "nodejs" || appType == "python" || appType == "ruby" || appType == "java" || appType == "dotnet"
 }
 
-// detectStartupFile shallow-clones gitURL into a throwaway temp dir just to guess the entry point file, then discards it - never touches a user's actual app container or docroot. appType picks the candidate list/manifest format. Returns the full /var/www/html/ path, or "" if nothing matched.
+// detectStartupFile clones the repo to a temp folder only to guess the startup file, "" when nothing matched
 func detectStartupFile(ctx context.Context, gitURL string, appType string) (string, error) {
 	file, err := detectEntryFile(ctx, gitURL, appType)
 	if err != nil || file == "" {

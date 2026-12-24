@@ -8,7 +8,6 @@ import (
 	"github.com/gorilla/sessions"
 )
 
-// CookieName is the session cookie name
 const CookieName = "OPENPANEL"
 
 // Lifetime is the session max age: 300 minutes.

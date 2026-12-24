@@ -1,4 +1,4 @@
-// Package matomo installs and manages a Matomo (self-hosted web analytics) site downloaded from GitHub releases inside an existing domain's docroot, same shape as internal/modules/opencart, nextcloud and prestashop - unlike those, Matomo ships no non-interactive CLI installer, so install.go instead drives Matomo's own browser installation wizard (plugins/Installation/Controller.php) as a sequence of plain HTTP requests matching what a real browser would submit (DB setup -> table creation -> superuser -> first site -> finish -> login) - no maintenance-mode toggle exists here since Matomo has no offline-mode primitive, but backups.go is included (pure DB dump + file tar, no CMS-specific dependency beyond DB name/prefix)
+// Package matomo installs and manages Matomo, it has no CLI installer so the install goes through its web wizard over HTTP
 package matomo
 
 import (

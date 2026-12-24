@@ -24,7 +24,7 @@ import (
 // sofawikiSourceZip is the only source SofaWiki ships: a plain branch archive, no tagged releases and no composer.json
 const sofawikiSourceZip = "https://github.com/bellenuit/sofawiki/archive/refs/heads/master.zip"
 
-// phpVersionAbove reports whether version is newer than maxMajor.maxMinor - an unparseable version is treated as too new, so an unexpected format fails safe rather than silently proceeding
+// phpVersionAbove is true when version is newer than allowed or can't be read
 func phpVersionAbove(version string, maxMajor, maxMinor int) bool {
 	major, minor := 0, 0
 	if _, err := fmt.Sscanf(version, "%d.%d", &major, &minor); err != nil {
@@ -36,7 +36,7 @@ func phpVersionAbove(version string, maxMajor, maxMinor int) bool {
 	return minor > maxMinor
 }
 
-// handleInstallStream drives a SofaWiki install end to end over NDJSON: download+extract the master branch archive into the docroot, fix ownership, record the site - no database and no CLI installer, see sofawiki.go's package doc comment for why the setup wizard is left to the site owner
+// handleInstallStream downloads SofaWiki and adds the site, the owner finishes the setup in the browser, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
@@ -68,7 +68,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		phpContainer = "php-fpm-" + phpVersion
 	}
 
-	// inc/async.php's fsockopen self-check fails here since $swBaseHrefFolder never gets populated on this Apache+PHP-FPM/mod_proxy_fcgi setup - fwrite(false, ...) is just a warning on PHP <=7.4 but a fatal TypeError on PHP 8+
+	// inc/async.php writes to a failed socket, a warning on PHP 7.4 and a fatal error on 8
 	if !isLitespeed && phpVersionAbove(phpVersion, 7, 4) {
 		emit(map[string]any{"error": web.Tr(a, r, "SofaWiki requires PHP 7.4 or older on this server (it fatal-errors on PHP 8+ due to a self-check in inc/async.php), but this domain is set to PHP %(php_version)s. Change the domain's PHP version (or install into a subdirectory using PHP 7.4 or older) and try again.", "php_version", phpVersion)})
 		return

@@ -1,4 +1,4 @@
-// Package docker handles container list/create/edit/delete, image management, and logs, built on the podmanmanager CLI layer and this package's own status.go/compose.go helpers. MySQL/webserver switching, changing a service's image tag, and the interactive web terminal live here too but are wired up by their own Register* functions, each gated behind its own feature flag independently of "docker" - see registry.go.
+// Package docker handles containers, images, logs, the mysql/webserver switch, image tags and the web terminal, the last three behind their own feature flags
 package docker
 
 import (
@@ -45,21 +45,20 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 		handleContainerImages(a, w, r)
 	}))
 	for _, action := range []string{"start", "stop", "restart", "cpu", "ram", "pids"} {
-		action := action
 		mux.Handle("POST /containers/"+action+"/{container_name}", requireLogin(func(w http.ResponseWriter, r *http.Request) {
 			handleManageContainer(a, w, r, action)
 		}))
 	}
 }
 
-// RegisterServicesJSON wires GET /json/services onto mux. It backs containers.html plus base.html's site-wide fetchServiceData helper, which the services module's own cards and cache's widgets also call - so it must work whenever either "docker" or "services" is enabled. That's why it's split out from Register, gated on both feature names, and registered once from modules.RegisterAll rather than from either module's own Register (which would either miss the other module, or double-register and panic if both are enabled).
+// RegisterServicesJSON wires GET /json/services, needed when either docker or services is on, so RegisterAll registers it once
 func RegisterServicesJSON(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /json/services", auth.RequireLogin(a, "docker", "services")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handleServicesStats(a, w, r)
 	})))
 }
 
-// RegisterTerminal wires the interactive web terminal's routes onto mux, gated behind its own "terminal" feature flag rather than "docker" - it grants shell access inside a user's containers, a materially bigger privilege than the rest of the module, so admins can enable/disable it independently
+// RegisterTerminal has its own feature flag, a shell in the containers is a bigger privilege than the rest of the module
 func RegisterTerminal(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "terminal")(h)
@@ -126,7 +125,7 @@ func writeJSON(w http.ResponseWriter, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// redirectWithFlashes is like flashAndRedirect but for handlers that queue more than one flash message before their final redirect (e.g. a "container stopped with a warning" message followed by a separate success/error message once the rest of the operation finishes)
+// redirectWithFlashes is flashAndRedirect for more than one message
 func redirectWithFlashes(a *appctx.App, w http.ResponseWriter, r *http.Request, path string, flashes ...[2]string) {
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 	for _, f := range flashes {

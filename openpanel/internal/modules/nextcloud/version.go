@@ -14,7 +14,7 @@ import (
 
 var nextcloudArchiveNameRE = regexp.MustCompile(`nextcloud-(\d+\.\d+\.\d+)\.zip`)
 
-// listNextcloudVersions scrapes the HTML directory listing at download.nextcloud.com/server/releases/ since there's no release-assets JSON API like Joomla/OpenCart's GitHub releases - returns versions sorted newest first
+// listNextcloudVersions reads the folder list on download.nextcloud.com, newest first
 func listNextcloudVersions(ctx context.Context) ([]string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://download.nextcloud.com/server/releases/", nil)
 	if err != nil {

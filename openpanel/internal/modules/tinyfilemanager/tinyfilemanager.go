@@ -1,6 +1,4 @@
-// Package tinyfilemanager installs and manages TinyFileManager (github.com/prasathmani/tinyfilemanager) inside an existing domain's docroot and php-fpm container - same shape as internal/modules/tinyphotogallery, but with one extra concern: it's a single PHP file that carries its own auth as a $auth_users = array(...) literal, so install has to bake the admin username/password into that array (see install.go). No database, no CLI installer, no tagged releases upstream (always installs current master), no update mechanism, no maintenance mode, no auto-login
-// install downloads tinyfilemanager.php from the master branch, hashes the admin password with password_hash() run inside the target php-fpm container, then rewrites the default sample $auth_users array to contain only the one admin account provided
-// no maintenance mode, auto-login, cache-clear, version tracking, or clone here - version recorded in the sites table is a static "latest" placeholder, and only install/remove/backup-restore/manage are implemented
+// Package tinyfilemanager installs and manages TinyFileManager, one PHP file with the admin login written into it
 package tinyfilemanager
 
 import (

@@ -18,7 +18,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// Register wires the pages onto mux
 func Register(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler { return auth.RequireLogin(a, Feature)(h) }
 	mux.Handle("GET /php/snuffleupagus", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleOverview(a, w, r) }))
@@ -26,7 +25,6 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("/php/{phpversion}/snuffleupagus", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleVersion(a, w, r) }))
 }
 
-// RegisterAPI wires the API routes onto mux
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, Feature, "GET /api/php/snuffleupagus", func(w http.ResponseWriter, r *http.Request) { apiOverview(a, w, r) })
 	apiregistry.Handle(mux, a, Feature, "GET /api/php/{version}/snuffleupagus", func(w http.ResponseWriter, r *http.Request) { apiVersion(a, w, r) })

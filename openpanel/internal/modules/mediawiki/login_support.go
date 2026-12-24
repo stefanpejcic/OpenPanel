@@ -15,7 +15,7 @@ var (
 	mediawikiDBPrefixRE = regexp.MustCompile(`\$wgDBprefix\s*=\s*"([^"]*)"`)
 )
 
-// extractMediaWikiDatabaseInfoForLogin is a local copy of websites.extractMediaWikiDatabaseInfo (unexported in another package, so duplicated here, same pattern every other CMS module already uses rather than sharing across module packages) - reads LocalSettings.php directly, keyed off the docroot the same way install.go/manage.go derive it
+// extractMediaWikiDatabaseInfoForLogin reads the database settings from LocalSettings.php
 func extractMediaWikiDatabaseInfoForLogin(userContext, directory string) map[string]string {
 	const wwwPrefix = "/var/www/html/"
 	if !appkit.SafeDocroot(directory) {

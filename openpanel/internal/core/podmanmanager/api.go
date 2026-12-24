@@ -180,7 +180,6 @@ func (i *Inspect) HealthStatus() string {
 	return i.State.Health.Status
 }
 
-// InspectContainer is `podman inspect` for one container
 func InspectContainer(ctx context.Context, userContext, name string) (*Inspect, error) {
 	if !ValidName(name) {
 		return nil, ErrNoSuchContainer

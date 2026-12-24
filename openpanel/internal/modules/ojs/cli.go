@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// ojsApprootContainerPath returns the approot's container path for a site - docroot is a symlink into it (see ojs.go), but tools/*.php live at its root so cache-clear/logs/update need this path instead
+// ojsApprootContainerPath is the app folder inside the container, where tools/*.php are
 func ojsApprootContainerPath(domain string) string {
 	return "/var/www/html/" + appkit.SiteSlug(domain) + "_ojsapp"
 }
@@ -25,7 +25,7 @@ func ojsFilesContainerPath(domain string) string {
 	return "/var/www/html/" + appkit.SiteSlug(domain) + "_ojsfiles"
 }
 
-// handleOJSCacheClean empties the approot's cache/ directory directly, since OJS has no CLI cache-purge command like Moodle/Joomla - same technique the PKP community documents for a stuck install
+// handleOJSCacheClean empties cache/, OJS has no command for it
 func handleOJSCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

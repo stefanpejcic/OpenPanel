@@ -16,7 +16,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterOptionsAPI wires the PHP options API route onto mux.
 func RegisterOptionsAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "php_options", "GET /api/php/{version}/options", func(w http.ResponseWriter, r *http.Request) { apiPHPOptions(a, w, r) })
 	apiregistry.Handle(mux, a, "php_options", "PUT /api/php/{version}/options", func(w http.ResponseWriter, r *http.Request) { apiPHPOptions(a, w, r) })

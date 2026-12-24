@@ -30,7 +30,6 @@ type PageData struct {
 	Email      string
 }
 
-// Register wires the summary pages onto mux.
 func Register(mux *http.ServeMux, a *appctx.App) {
 	h := auth.RequireLogin(a, "summary")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handlePage(a, w, r) }))
 	mux.Handle("GET /summary", h)

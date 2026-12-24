@@ -11,7 +11,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the inodes API route onto mux.
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	h := func(w http.ResponseWriter, r *http.Request) { apiHandleInodes(a, w, r) }
 	// the documented path without a trailing slash used to get a redirect to the {directory...} route

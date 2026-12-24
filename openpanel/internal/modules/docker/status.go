@@ -69,7 +69,7 @@ const (
 	waitForServiceRunningInterval = 2 * time.Second
 )
 
-// WaitForServiceRunning polls IsServiceRunning until it's true or the poll budget runs out. A container whose entrypoint does setup work before the real process starts (e.g. varnish rewrites its VCL before exec'ing varnishd), or whose image still needs pulling, can take a few seconds to reach State.Running=true after `podman-compose up` returns - checking only once would give a false negative.
+// WaitForServiceRunning polls until the service runs or the time is up, an image pull or a slow entrypoint can take a few seconds
 func WaitForServiceRunning(ctx context.Context, userContext, serviceName string) bool {
 	if IsServiceRunning(ctx, userContext, serviceName) {
 		return true
@@ -112,7 +112,7 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	// the image is pulled before the lock, an explicit pull too
 
 	if flag == "detached" {
-		// deliberately not exec.CommandContext(ctx, ...): ctx is the HTTP request's context, canceled once the response is written, which would SIGKILL the compose-up moments after starting - plain exec.Command decouples the child from the request lifecycle so it actually runs in the background
+		// not CommandContext, the request ends before compose up does and would kill it
 		argv = podmanmanager.WithEnvFile(userContext, argv)
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = dir
@@ -225,7 +225,7 @@ func mapToHostID(entries []idMapEntry, id int) (hostID int, ok bool) {
 	return 0, false
 }
 
-// fixSearchEngineOwnership works around a shared-image-store limitation that leaves elasticsearch/opensearch stuck crash-looping in "starting": rootless podman pulls each image once into a store shared across every tenant, so it can't be UID-shifted per tenant, and the image-baked non-root uid gets a flat permission denied in every tenant's namespace. The compose template gives both services dedicated data/config/logs volumes, which are plain host directories, so this resolves the tenant's container-uid -> host-uid mapping via `podman info`, finds each volume's real host path via `podman volume inspect`, and chowns it directly over the remote API, no unshare or local execution involved.
+// fixSearchEngineOwnership chowns the elasticsearch/opensearch volumes from the host, the shared image store can't shift their uid per account and they crash-loop without it
 func fixSearchEngineOwnership(ctx context.Context, userContext, containerName string) {
 	fix, ok := searchEngineFix[containerName]
 	if !ok {
@@ -307,7 +307,7 @@ var removeStopped = func(ctx context.Context, userContext, containerName string)
 	return podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "rm", "-f", "--ignore", containerName)).Run()
 }
 
-// ForceRemoveContainer stops and removes exactly one container by name via plain `podman rm -f`, deliberately bypassing `podman-compose down` - that subcommand tears down the whole depends_on chain too. The vendored template chains varnish -> webserver -> php-fpm, so `podman-compose down varnish` also removes php-fpm, and since the recreate step uses `up -d --no-deps` it never comes back, breaking the webserver's own recreation. Plain `podman rm -f` doesn't know about compose dependencies, so it only touches the one container named.
+// ForceRemoveContainer uses plain podman rm -f, podman-compose down would also remove the containers it depends on
 func ForceRemoveContainer(ctx context.Context, userContext, containerName string) {
 	argv := podmanmanager.PodmanArgv(userContext, "rm", "-f", containerName)
 	_ = podmanmanager.Command(ctx, userContext, argv).Run()

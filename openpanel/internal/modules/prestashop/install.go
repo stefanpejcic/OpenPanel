@@ -24,7 +24,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// ensureContainerTmpOnSameFilesystem makes the container's /tmp resolve onto the same filesystem as /var/www/html by symlinking it into a shared sticky-bit dir there (idempotent) - PHP's sys_temp_dir can't be overridden per-directory (PHP_INI_SYSTEM scope, .user.ini ignored), so a filesystem-level redirect of /tmp itself is the only thing that works; applies container-wide, which is intentional and safe
+// ensureContainerTmpOnSameFilesystem moves the container's /tmp next to the site files with a symlink, sys_temp_dir can't be set per folder
 func ensureContainerTmpOnSameFilesystem(ctx context.Context, userContext, phpContainer string) {
 	script := `set -e
 if [ -L /tmp ]; then exit 0; fi
@@ -37,21 +37,13 @@ ln -s /var/www/html/.php-tmp /tmp
 	_ = podmanmanager.Command(ctx, userContext, argv).Run()
 }
 
-// unpackPrestashopArchive extracts the real application from a GitHub release asset, which is a two-layer package: prestashop_<version>.zip contains an inner prestashop.zip, itself the actual flat-root application (no wrapper folder) - this extracts the inner zip to a temp file, then unzips that directly into destDir
+// unpackPrestashopArchive extracts the zip inside the release zip into destDir
 func unpackPrestashopArchive(ctx context.Context, archivePath, destDir string) error {
 	if err := tenantfs.MkdirAll(destDir, 0o755); err != nil {
 		return err
 	}
 	return tenantfs.ExtractNestedZip(ctx, archivePath, "prestashop.zip", destDir)
 }
-
-type execError struct {
-	msg string
-	err error
-}
-
-func (e *execError) Error() string { return e.msg }
-func (e *execError) Unwrap() error { return e.err }
 
 // downloads, unzips the inner prestashop.zip, creates the DB and runs index_cli.php with --flag=value args, then renames admin/ and removes install/ like PrestaShop wants
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
@@ -174,7 +166,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// host-side chown, not podman exec chown - a rootless container's root can't chown files outside its UID mapping (silently failed with "Operation not permitted" when building Joomla)
+	// chown on the host, the container's root can't touch these files
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
@@ -188,7 +180,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// PrestaShop's Symfony Filesystem component writes cache files via tmp-file-then-rename(), which fails with EXDEV since the container's /tmp is a different filesystem than the docroot's bind mount - sys_temp_dir can't fix this (PHP_INI_SYSTEM scope), so ensureContainerTmpOnSameFilesystem redirects /tmp itself at the kernel level instead
+	// cache files are renamed from /tmp to the docroot, which fails across filesystems
 	emit(map[string]any{"status": "Ensuring PHP container temp directory is writable across filesystems"})
 	ensureContainerTmpOnSameFilesystem(ctx, userContext, phpContainer)
 
@@ -263,7 +255,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 
 	emit(map[string]any{"status": "Warming up production cache"})
-	// the CLI installer doesn't warm the Symfony prod cache the way the browser installer's final redirect does - without this, the first real HTTP request fatals opening var/cache/prod/appParameters.php, and a stray concurrent request during that window can leave the cache half-written and permanently broken, so warm it here once in a controlled step
+	// warm the cache once here, otherwise the first visit fails and two at once can leave it broken for good
 	warmupArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php"),
 		"-d", "sys_temp_dir="+installPath+"/var/tmp",
 		installPath+"/bin/console", "cache:warmup", "--env=prod")
@@ -272,7 +264,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Removing installer folder"})
 	_ = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "rm", "-rf", installPath+"/install")).Run()
 
-	// the front/admin controllers need runtime write access to cache/asset dirs, written by the php-fpm worker's uid rather than the mapped root the docroot is chowned to - applied after the installer runs since the installer recreates these dirs with restrictive permissions, undoing an earlier chmod; world-write on just these known-writable folders is what PrestaShop's own hosting docs recommend
+	// php-fpm runs as another uid and has to write to these folders, after the install since it resets their permissions
 	emit(map[string]any{"status": "Setting permissions on writable directories"})
 	writableDirs := []string{"var", "config", "img", "mails", "modules", "translations", "upload", "download", "themes"}
 	for _, d := range writableDirs {

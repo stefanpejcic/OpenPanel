@@ -1,4 +1,4 @@
-// Package trash implements the standalone /files.trash list/restore/empty-trash page - the minimal subset needed by filemanager's delete-to-trash action already lives in internal/modules/filemanager/trash.go, duplicated here rather than shared to keep the two features independent.
+// Package trash has the /files.trash page, moving files there is in the filemanager package
 package trash
 
 import (
@@ -23,7 +23,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	}
 
 	mux.Handle("GET /files.trash", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleFilesInTrash(a, w, r, "") }))
-	// "GET /files.trash/{path_param...}" already covers the bare "/files.trash/" case (path_param resolves to ""), so no separate registration is needed - see filemanager.go's identical note
+	// also matches "/files.trash/", registering both would panic
 	mux.Handle("GET /files.trash/{path_param...}", requireLogin(func(w http.ResponseWriter, r *http.Request) {
 		handleFilesInTrash(a, w, r, r.PathValue("path_param"))
 	}))

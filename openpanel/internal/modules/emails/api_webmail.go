@@ -12,7 +12,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterWebmailAPI registers the webmail API routes onto mux.
 func RegisterWebmailAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "webmail", "GET /api/webmail", func(w http.ResponseWriter, r *http.Request) { apiWebmailInfo(a, w, r) })
 	apiregistry.Handle(mux, a, "webmail", "POST /api/webmail/{email}", func(w http.ResponseWriter, r *http.Request) { apiWebmailToken(a, w, r) })

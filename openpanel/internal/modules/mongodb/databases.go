@@ -116,10 +116,8 @@ func handleDatabasesNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		injectedData, _ := a.InjectData(ctx, userID)
 		planID, _ := injectedData["hosting_plan"].(int)
 		plan, _ := a.QueryPlanDetailsByID(ctx, planID)
-		dbLimit := 100
-		if v := web.AtoiDefault(plan.DBLimit, 0); v != 0 {
-			dbLimit = v
-		} else {
+		dbLimit := web.AtoiDefault(plan.DBLimit, 0)
+		if dbLimit == 0 {
 			dbLimit = 1000000
 		}
 

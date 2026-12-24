@@ -85,7 +85,7 @@ type DashboardPageData struct {
 	EmailLimit    int
 	FTPLimit      int
 
-	// LimitReached is set when any resource above is at/over its plan limit, so the dashboard can surface an upgrade prompt. UpgradePlanName/UpgradeURL are only non-empty when the current plan has an upsell plan configured in openadmin.
+	// LimitReached is true when something is at its plan limit, the upgrade fields are only set when there's an upsell plan
 	LimitReached    bool
 	UpgradePlanName string
 	UpgradeURL      string

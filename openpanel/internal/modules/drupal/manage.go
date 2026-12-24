@@ -10,7 +10,7 @@ var (
 	removeDBUserRE = regexp.MustCompile(`'username'\s*=>\s*'([^']*)'`)
 )
 
-// stripPHPCommentLines drops every line starting with "*" - settings.php ships a doc comment block with placeholder 'database' => 'database_name' lines that would otherwise match removeDBNameRE/removeDBUserRE before the real array drush appends
+// stripPHPCommentLines drops lines starting with *, the examples in settings.php would match before the real values
 func stripPHPCommentLines(content string) string {
 	var codeLines []string
 	for _, line := range strings.Split(content, "\n") {

@@ -32,7 +32,7 @@ func generateRandomString(length int) string {
 	return generateRandomStringFromAlphabet(length, randomStringAlphabet)
 }
 
-// generateRandomStringFromAlphabet is generateRandomString() parameterized over the character set - used by generateSaltsLocally() with WordPress's much wider salt alphabet (including punctuation).
+// generateRandomStringFromAlphabet picks from the given characters, salts use more of them
 func generateRandomStringFromAlphabet(length int, alphabet string) string {
 	b := make([]byte, length)
 	for i := range b {

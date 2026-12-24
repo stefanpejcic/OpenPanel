@@ -58,7 +58,8 @@ func handleAPILogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIJSON(w, http.StatusUnsupportedMediaType, map[string]any{"error": "Content-Type must be application/json"})
 		return
 	}
-	_ = json.NewDecoder(r.Body).Decode(&body)
+	// nobody is logged in yet, so don't read more than a login needs
+	_ = json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body)
 
 	if body.Username == "" || body.Password == "" {
 		writeAPIJSON(w, http.StatusBadRequest, map[string]any{"error": t.Get("Username and password are required.")})

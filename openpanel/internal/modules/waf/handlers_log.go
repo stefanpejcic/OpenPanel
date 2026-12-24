@@ -61,7 +61,6 @@ func handleWAFLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		if itemsPerPage <= 0 {
 			itemsPerPage = 1
 		}
-		totalPages = 1
 	} else {
 		totalPages = totalLogs / itemsPerPage
 		if totalLogs%itemsPerPage != 0 {

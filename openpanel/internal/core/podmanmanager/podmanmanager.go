@@ -88,7 +88,7 @@ func PodmanArgv(userContext string, args ...string) []string {
 	return append([]string{"podman", "--remote"}, args...)
 }
 
-// PodmanComposeArgv returns argv for a `podman-compose` call, never with --remote - podman-compose puts extra podman-args after the subcommand, which breaks a global-only flag like --remote, so CONTAINER_HOST via PodmanEnv() carries it instead
+// PodmanComposeArgv never uses --remote, podman-compose puts it in the wrong place, CONTAINER_HOST does the job
 func PodmanComposeArgv(args ...string) []string {
 	return append([]string{"podman-compose"}, args...)
 }
@@ -187,15 +187,40 @@ func Command(ctx context.Context, userContext string, argv []string) *exec.Cmd {
 
 // LoadComposeConfig runs `podman-compose config` for <context> and returns the merged compose file, parsing its default YAML output since it has no --format flag like docker-compose does
 func LoadComposeConfig(ctx context.Context, userContext string) (map[string]any, error) {
-	out, err := composeConfigOutput(ctx, userContext)
+	cfg, err := composeConfig(ctx, userContext)
 	if err != nil {
 		return nil, err
 	}
-	var result map[string]any
-	if err := yaml.Unmarshal(out, &result); err != nil {
-		return nil, err
-	}
+	// callers filter the services in place, so everyone gets their own copy
+	result, _ := copyYAML(cfg).(map[string]any)
 	return result, nil
+}
+
+func copyYAML(v any) any {
+	switch t := v.(type) {
+	case map[string]any:
+		if t == nil {
+			return t
+		}
+		out := make(map[string]any, len(t))
+		for k, e := range t {
+			out[k] = copyYAML(e)
+		}
+		return out
+	case map[any]any:
+		out := make(map[any]any, len(t))
+		for k, e := range t {
+			out[k] = copyYAML(e)
+		}
+		return out
+	case []any:
+		out := make([]any, len(t))
+		for i, e := range t {
+			out[i] = copyYAML(e)
+		}
+		return out
+	}
+	return v
 }
 
 // BuildWPCLIBaseCommand returns the `podman exec ... php ... /usr/local/bin/wp` argv prefix shared by all WP-CLI calls; run it via Command(ctx, userContext, argv) to reach the right socket
@@ -211,7 +236,7 @@ func BuildWPCLIBaseCommand(userContext, phpContainer string) []string {
 	)
 }
 
-// BuildComposeUpDownCommand returns the `podman-compose up -d`/`stop` argv and working directory for a container (ok is false for an unrecognized action) - "up" always passes --no-deps since callers already start real dependencies themselves, and the vendored podman-compose crashes with a KeyError resolving a `${VAR:-default}` depends_on entry otherwise, which looks like activate silently failed
+// BuildComposeUpDownCommand returns the up or stop command and its folder, --no-deps since podman-compose crashes on ${VAR:-default} in depends_on
 func BuildComposeUpDownCommand(userContext, containerName, action string) (argv []string, dir string, ok bool) {
 	dir = "/home/" + userContext
 	if !ValidName(containerName) {
@@ -234,7 +259,7 @@ const composeConfigTTL = 10 * time.Minute
 type composeConfigEntry struct {
 	stamp string
 	at    time.Time
-	out   []byte
+	cfg   map[string]any
 }
 
 var (
@@ -263,14 +288,14 @@ func composeFilesStamp(userContext string) string {
 	return stamp
 }
 
-// composeConfigOutput caches `podman-compose config`, it's a python process that takes ~0.5s and the containers, logs, cron and process pages all need it
-func composeConfigOutput(ctx context.Context, userContext string) ([]byte, error) {
+// composeConfig caches `podman-compose config`, it's a python process that takes ~0.5s and the containers, logs, cron and process pages all need it
+func composeConfig(ctx context.Context, userContext string) (map[string]any, error) {
 	stamp := composeFilesStamp(userContext)
 	composeConfigMu.Lock()
 	e, ok := composeConfigCache[userContext]
 	composeConfigMu.Unlock()
 	if ok && e.stamp == stamp && time.Since(e.at) < composeConfigTTL {
-		return e.out, nil
+		return e.cfg, nil
 	}
 	argv := PodmanComposeArgv("-f", "/home/"+userContext+"/docker-compose.yml", "config")
 	var out []byte
@@ -292,10 +317,14 @@ func composeConfigOutput(ctx context.Context, userContext string) ([]byte, error
 	if err != nil {
 		return nil, err
 	}
+	var cfg map[string]any
+	if err := yaml.Unmarshal(out, &cfg); err != nil {
+		return nil, err
+	}
 	composeConfigMu.Lock()
-	composeConfigCache[userContext] = composeConfigEntry{stamp: stamp, at: time.Now(), out: out}
+	composeConfigCache[userContext] = composeConfigEntry{stamp: stamp, at: time.Now(), cfg: cfg}
 	composeConfigMu.Unlock()
-	return out, nil
+	return cfg, nil
 }
 
 // CopyIn streams src into dst inside the account's container, src should be an already opened no-follow handle, `podman cp` would re-resolve a path the account can swap for a symlink

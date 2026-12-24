@@ -66,7 +66,7 @@ func canRestoreDefault(entry webserverConfEntry) bool {
 	return hasDefault && fileExists(defaultConfPath)
 }
 
-// handleSaveOrRestore performs the POST action - either "restore_default" or the normal save-and-validate path, followed by a service reload - returns false once it has written a response (redirect or rejected edit), so the caller should stop
+// handleSaveOrRestore restores the default or saves the config and reloads, false means it already answered
 func handleSaveOrRestore(a *appctx.App, w http.ResponseWriter, r *http.Request, username, userContext, webServer string, entry webserverConfEntry, configFilePath string) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, web.MaxConfigBody)
 	_ = r.ParseForm()
@@ -123,7 +123,7 @@ func handleSaveOrRestore(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 		actionDescription = "edited " + entry.ConfFile
 	}
 
-	// reload service - unlike the early-exit error branches above, every path from here on falls through to re-read the file and render the page directly, it does not redirect
+	// from here on the page is rendered again, no redirect
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 	if docker.IsServiceRunning(r.Context(), userContext, entry.ServiceName) {
 		if reloadErr := webserver.ReloadWebserver(r.Context(), userContext, entry.ServiceName); reloadErr != nil {

@@ -569,7 +569,6 @@ func migrationStatus(ctx context.Context, userContext string) (MigrateStatus, er
 	return st, nil
 }
 
-// readJobLog returns the end of one job's log
 func readJobLog(userContext, id string) (string, error) {
 	if !migrateJobIDRE.MatchString(id) {
 		return "", &migrateError{http.StatusNotFound, "Log not found."}

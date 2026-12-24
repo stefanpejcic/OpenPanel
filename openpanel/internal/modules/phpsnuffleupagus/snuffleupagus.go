@@ -19,7 +19,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// Feature is the module and feature key
 const Feature = "php_snuffleupagus"
 
 // sharedDir is shipped by openpanel-configuration and mounted read-only into every php-fpm service that has it on

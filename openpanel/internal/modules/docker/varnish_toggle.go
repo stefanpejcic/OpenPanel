@@ -10,7 +10,7 @@ const varnishToggleTimeout = 90 * time.Second
 
 const varnishService = "varnish"
 
-// StartWebserverVerified brings the webserver back up after a Varnish enable/disable removed it, verifying it's actually running rather than trusting `podman-compose up`'s exit code alone - that command can exit 0 while the webserver still isn't running, since podman-compose's config-hash reconciliation touches every stale-hash service on each invocation and a transient "container name already in use" elsewhere can leave the requested one never created. One retry clears that; only report failure if it's still not up after that.
+// StartWebserverVerified brings the webserver back and checks that it runs, podman-compose up can exit 0 without creating it, one retry usually helps
 func StartWebserverVerified(ctx context.Context, userContext, webserver string) StartStopResult {
 	result := StartOrStopContainer(ctx, userContext, webserver, "activate", "run")
 	if result.Success && WaitForServiceRunning(ctx, userContext, webserver) {
@@ -40,16 +40,16 @@ func EnableVarnish(ctx context.Context, userContext, flag string) (webserverFail
 	}
 	// one that failed to start earlier is still there as "Created"
 	ForceRemoveContainer(ctx, userContext, varnishService)
-	// not ComposeContainer(webserver, "stop") - see ForceRemoveContainer's doc comment for why "podman-compose down" isn't safe here (it cascades through depends_on and takes php-fpm down with it)
+	// compose down would take php-fpm down too, see ForceRemoveContainer
 	ForceRemoveContainer(ctx, userContext, webserver)
 
-	// the webserver has to come up BEFORE varnish, not after: varnish's VCL resolves the webserver's container-network hostname at startup, and if that name isn't registered yet the VCL compile fails and it exits ("Backend host could not be resolved", exit code 2). It recovers via restart:unless-stopped once the webserver is up, but a crash-looping container responds slowly to a later `podman rm -f` (~10s stall), long enough to blow past the request and abandon the webserver recreation mid-flight.
+	// webserver first: varnish resolves its hostname at startup and crash-loops when it isn't there, which then stalls podman rm -f
 	if !StartWebserverVerified(ctx, userContext, webserver).Success {
 		rollback()
 		return true, "could not bring " + webserver + " back up with the Varnish proxy port"
 	}
 
-	// checks the actual running state rather than sniffing the activate command's stdout for "started" - real podman-compose output doesn't reliably contain it (see the identical fix in php/extensions.go). Polls instead of checking once: varnish's entrypoint rewrites its VCL before exec'ing varnishd, and the image may still need pulling on a first run, both can take a few seconds longer than `podman-compose up` takes to return - a single immediate check misreported that as a start failure (issue #1091).
+	// podman-compose output doesn't reliably say "started" and varnish can need a few seconds or an image pull, so poll the real state (#1091)
 	result := StartOrStopContainer(ctx, userContext, varnishService, "activate", flag)
 	if !result.Success || !WaitForServiceRunning(ctx, userContext, varnishService) {
 		rollback()
@@ -85,7 +85,7 @@ func varnishStep(service, action string, proxyOn bool) string {
 	return ""
 }
 
-// ManageContainer is StartOrStopContainer/RestartContainer for an action the user picked (Containers, Services, API): starting varnish while it's off would collide with the webserver on the HTTP port, and stopping it while it's on would leave nothing on that port, so those two switch varnish on or off like the Varnish page does. action is "activate", "deactivate" or "restart"
+// ManageContainer runs activate, deactivate or restart for the user, starting or stopping varnish has to switch the HTTP port too, like the Varnish page does
 func ManageContainer(ctx context.Context, userContext, service, action, flag string) StartStopResult {
 	if step := varnishStep(service, action, ProxyHTTPPortOn(userContext)); step != "" {
 		// a client that leaves must not stop it halfway, with the webserver removed

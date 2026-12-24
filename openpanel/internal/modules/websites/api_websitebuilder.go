@@ -21,7 +21,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterWebsiteBuilderAPI wires the website builder API routes onto mux.
 func RegisterWebsiteBuilderAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "website_builder", "GET /api/website-builder/{domain...}", func(w http.ResponseWriter, r *http.Request) { apiWebsiteBuilderGet(a, w, r) })
 	apiregistry.Handle(mux, a, "website_builder", "PUT /api/website-builder/{domain...}", func(w http.ResponseWriter, r *http.Request) { apiWebsiteBuilderSave(a, w, r) })

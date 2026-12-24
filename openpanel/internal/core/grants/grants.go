@@ -248,13 +248,6 @@ func Register(ctx context.Context, g string) error {
 	return nil
 }
 
-// Forget drops what Register remembered, the broker restarted and lost it
-func Forget() {
-	store.Lock()
-	store.registered = map[string]bool{}
-	store.Unlock()
-}
-
 // pruneLocked drops user's expired grants
 func pruneLocked(user string) {
 	now := time.Now().Unix()

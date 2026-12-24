@@ -45,7 +45,7 @@ func isFolder(p string) bool {
 	return err == nil && info.IsDir()
 }
 
-// resolveUnderHome resolves directory (a user-supplied relative or absolute-looking path) under /home/<context>/, rejecting any escape. Unlike filemanager's secure_user_path, the volume root here is the raw account home directory, not the docroot volume - deliberately simpler since this browser only needs to stay within the home dir.
+// resolveUnderHome keeps the path inside /home/<context>/, not only the docroot volume
 func resolveUnderHome(userContext, directory string) (string, error) {
 	volume := "/home/" + userContext + "/"
 	target := filepath.Join(volume, strings.TrimPrefix(directory, "/"))

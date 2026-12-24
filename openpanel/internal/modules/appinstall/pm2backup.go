@@ -19,7 +19,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// pm2BackupManifest is what settings.json in a backup folder holds - the same fields the Update tab manages, plus the Env Vars tab's KEY=VALUE list. No container_name/image/volumes/networks field on purpose: applyPM2Settings only ever writes into the site's own already-verified container, so a hand-edited file has no way to repoint a restore at a different container or network.
+// pm2BackupManifest is a backup's settings.json, without container, image, volumes or networks so an edited file can't point the restore elsewhere
 type pm2BackupManifest struct {
 	pm2Settings
 	EnvVars string `json:"env_vars"`
@@ -27,7 +27,6 @@ type pm2BackupManifest struct {
 
 var pm2BackupDateRE = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$`)
 
-// RegisterPM2Backup wires the three /pm2/backup* routes onto mux.
 func RegisterPM2Backup(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "helpers")(h)
@@ -72,7 +71,7 @@ func pm2BackupsDir(userContext, siteName string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/backups/" + siteName
 }
 
-// getCurrentPM2EnvVars mirrors websites.getCurrentEnvVars (unreachable from here since that package imports this one) closely enough for a backup: the service's current `environment:` list, one "KEY=VALUE" per line
+// getCurrentPM2EnvVars returns the service's environment list, one KEY=VALUE per line
 func getCurrentPM2EnvVars(userContext, containerName string) string {
 	composeData, err := docker.LoadCompose(userContext)
 	if err != nil {
@@ -99,7 +98,7 @@ func getCurrentPM2EnvVars(userContext, containerName string) string {
 	return strings.Join(lines, "\n")
 }
 
-// handlePM2CreateBackup archives the app's docroot and records its current Update-tab settings + custom env vars into settings.json - mirrors every CMS backups.go's directory layout (backups/<site_name>/<timestamp>/...) so the same restore/list UI works here too
+// handlePM2CreateBackup archives the docroot and saves the settings and env vars in settings.json
 func handlePM2CreateBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -191,7 +190,7 @@ func handlePM2ListBackups(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	web.WriteJSON(w, http.StatusOK, dates)
 }
 
-// handlePM2RestoreBackup extracts a backup's files and re-applies its settings.json through the exact same validatePM2Settings/applyPM2Settings path a live Update-tab submission uses, and the env_vars list gets the same per-line check handlePM2EnvVars enforces. The whole restore is rejected up front if anything fails validation - nothing is extracted or written until it passes.
+// handlePM2RestoreBackup restores files and settings, everything is checked like a form submit before anything is written
 func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

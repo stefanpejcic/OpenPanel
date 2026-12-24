@@ -23,15 +23,12 @@ var pageFS fs.FS = templateFS
 // customTemplateDir is the dir from template=, "" when the built-in templates are used
 var customTemplateDir string
 
-// themePartials are partials/*.html the theme adds that the binary doesn't have, every base.html page gets them
-var themePartials []string
-
 // ThemesDir holds one folder per user panel theme, template= names one of them
 var ThemesDir = "/etc/openpanel/openpanel/templates"
 
 // SetTheme switches pages to the theme folder named by openpanel.config's template=, empty or invalid keeps the built-in templates
 func SetTheme(name string) {
-	pageFS, customTemplateDir, themePartials = templateFS, "", nil
+	pageFS, customTemplateDir = templateFS, ""
 	defaultTheme = builtinTheme
 	themeCache.Range(func(k, _ any) bool { themeCache.Delete(k); return true })
 	name = strings.TrimSpace(strings.Trim(strings.TrimSpace(name), `"'`))
@@ -44,7 +41,7 @@ func SetTheme(name string) {
 		return
 	}
 	defaultTheme = def
-	pageFS, customTemplateDir, themePartials = def.fsys, def.dir, def.partials
+	pageFS, customTemplateDir = def.fsys, def.dir
 	themeLog.Printf("BOOTSTRAP - using theme %s from %s, missing files fall back to the built-in ones", name, def.dir)
 }
 
@@ -223,10 +220,7 @@ func (d *themeDef) pageHas(rel, text string) bool {
 	return err == nil && bytes.Contains(b, []byte(text))
 }
 
-// ByTheme picks the classic value when r's page uses the built-in templates, for icons and other markup the two draw differently
-func ByTheme(r *http.Request, modern, classic string) string { return ByKit(Theme(r), modern, classic) }
-
-// ByKit is ByTheme for code that already has the kit, like LayoutData.ThemeKit
+// ByKit picks by the theme kit, like LayoutData.ThemeKit
 func ByKit(kit, modern, classic string) string {
 	if kit == ThemeClassic {
 		return classic

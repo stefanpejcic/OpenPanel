@@ -15,7 +15,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/sysinfo"
 )
 
-// RegisterTwofaAPI wires the /api/account/2fa routes onto mux, gated behind "twofa". Setup is two calls, mirroring the web flow: .../setup stores a pending secret (2FA still off), then .../confirm validates a code and turns it on.
+// RegisterTwofaAPI wires 2FA in two calls, setup saves the secret and confirm turns it on
 func RegisterTwofaAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "twofa", "GET /api/account/2fa", func(w http.ResponseWriter, r *http.Request) { apiTwofaStatus(a, w, r) })
 	apiregistry.Handle(mux, a, "twofa", "POST /api/account/2fa/setup", func(w http.ResponseWriter, r *http.Request) { apiTwofaSetup(a, w, r) })

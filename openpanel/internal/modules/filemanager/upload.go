@@ -208,7 +208,7 @@ func handleUploadFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderUploadPage(a, w, r, pathParam, fileLimitMB)
 }
 
-// flashOnlySession queues a flash and saves the session immediately - unlike most POST handlers here, upload_files() always falls through to re-rendering the upload form instead of redirecting, so the flash has to be persisted right away instead of piggybacking on a later redirect's Set-Cookie write
+// flashOnlySession saves the flash right away, the upload form renders again without a redirect that would save it
 func flashOnlySession(a *appctx.App, r *http.Request, w http.ResponseWriter, category, message string) {
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 	flash.Add(sess, category, message)

@@ -14,7 +14,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// pageData is embedded by every /website dispatcher page's data struct so the shared partials (temp_link, screenshot, visitors, waf_panel, pagespeed_panel) can rely on a consistent field set regardless of which CMS type is being rendered.
+// pageData has the fields the shared partials need on every app type
 type pageData struct {
 	web.LayoutData
 	CurrentDomain        string
@@ -285,7 +285,7 @@ func renderPythonNodeAppsPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	data.StartupFile = pm2val("STARTUP_FILE")
 	data.SavedStartupFile = data.StartupFile
 	if data.StartupFile == "" {
-		// an empty STARTUP_FILE is a valid, common install-time choice (see appinstall/install.go's defaultStartupFile) - the docker-compose template substitutes the same per-type default at runtime, so show that default here instead of a blank field
+		// empty means the compose template's default, so show that
 		switch data.Type {
 		case "nodejs":
 			data.StartupFile = "index.js"

@@ -84,7 +84,7 @@ func dial(ctx context.Context, addr string, connect func(context.Context, string
 	return c, err
 }
 
-// Open builds a *sql.DB pool from optionFile's [client] section, matching connect_to_database()'s pool_size=10 / database=panel setup
+// Open builds a *sql.DB pool from optionFile's [client] section
 func Open(optionFile string) (*sql.DB, error) {
 	opts, err := clientOptions(optionFile)
 	if err != nil {

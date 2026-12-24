@@ -47,7 +47,6 @@ func handleMCPSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderMCPPage(a, w, r, tokens, mcpURL, newToken)
 }
 
-// handleMCPCreateToken mints a new MCP token for this account.
 func handleMCPCreateToken(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()
@@ -150,7 +149,6 @@ func mcpUserFeatures(a *appctx.App, ctx context.Context, userID int) (string, []
 	return details.Username, features, err
 }
 
-// handleMCPRevokeToken revokes one of this account's MCP tokens.
 func handleMCPRevokeToken(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()

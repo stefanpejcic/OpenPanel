@@ -1,4 +1,4 @@
-// This file handles the generic PM2-style app management routes (/pm2/logs, /pm2/<action>, /pm2/delete) - these work identically regardless of whether the app is Python or NodeJS, so they're grouped here rather than under either install type
+// logs, start/stop/restart and delete, the same for every app type
 package appinstall
 
 import (
@@ -55,7 +55,6 @@ func RegisterPM2(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /pm2/{action}/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Action(a, w, r) }))
 }
 
-// handlePM2Logs mirrors app_container_logs().
 func handlePM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	siteName := r.PathValue("site_name")
 	_, userContext, err := injectedContext(a, r)
@@ -90,7 +89,7 @@ func handlePM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// `podman logs` itself, not a raw json-file-log-driver path on the host - that assumed Docker's default logging layout, which doesn't exist under podman. `podman logs` works regardless of log driver and rootless/remote setup, matching how every other container op here goes through podmanmanager.
+	// podman logs works with any log driver, there's no json log file on the host to read
 	logsArgv := podmanmanager.PodmanArgv(userContext, "logs", "--tail", strconv.Itoa(lines), "--timestamps", containerID)
 	out, logsErr := podmanmanager.Command(r.Context(), userContext, logsArgv).CombinedOutput()
 	if logsErr != nil {
@@ -125,12 +124,12 @@ func handlePM2LastRestart(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	web.WriteJSON(w, http.StatusOK, map[string]string{"status": status})
 }
 
-// pm2SiteLookup mirrors the "find the app type for this site" query shared by app_actions() and app_delete() (each with its own slightly different WHERE clause)
+// pm2SiteLookup finds the app type of a site
 type pm2SiteLookup struct {
 	Type, SiteName, Container string
 }
 
-// handlePM2Action mirrors app_actions(): start/stop/update/restart.
+// handlePM2Action does start, stop, update and restart
 func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -229,7 +228,7 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 var envVarLineRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=.*$`)
 
-// handlePM2EnvVars saves the Env Vars tab's textarea (one KEY=VALUE per line, blank/#-comment lines ignored) as the service's docker-compose.yml `environment:` list, via the same LoadCompose/SaveCompose round-trip handlePM2Update uses - never hand-edits YAML text. A full replace, not a merge, since the textarea is the only source of truth for these vars.
+// handlePM2EnvVars replaces the app's environment list with the KEY=VALUE lines from the textarea
 func handlePM2EnvVars(a *appctx.App, w http.ResponseWriter, r *http.Request, currentUsername, userContext, containerName, nameForManager string) {
 	_ = r.ParseForm()
 	redirectPath := "/website?domain=" + nameForManager
@@ -281,7 +280,7 @@ func handlePM2EnvVars(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 	flashAndRedirectApp(a, w, r, "success", "Environment variables saved, make sure to restart the application for changes to take effect.", redirectPath)
 }
 
-// pm2Settings is every field the Update tab lets a user change, and the only shape a PM2 app's .env/docker-compose.yml service ever gets written from - both handlePM2Update and handlePM2RestoreBackup go through validatePM2Settings/applyPM2Settings below, so a hand-edited backup file gets the same scrutiny as a live form. Container name, image, ports, volumes, and networks are never fields here, which is what actually stops a restored backup from repointing the service at something it shouldn't.
+// pm2Settings is all a user or a restored backup can change, container name, image, ports, volumes and networks are left out on purpose
 type pm2Settings struct {
 	Version      string `json:"version"`
 	Requirements string `json:"requirements"`
@@ -328,7 +327,7 @@ func validatePM2Settings(s pm2Settings) []string {
 	return errs
 }
 
-// applyPM2Settings writes an already-validated s into containerName's .env entries and docker-compose.yml command/pids-limit - factored out so handlePM2RestoreBackup can reach the identical apply step. Callers must run validatePM2Settings first; this doesn't re-validate.
+// applyPM2Settings writes the settings to .env and docker-compose.yml, call validatePM2Settings first
 func applyPM2Settings(a *appctx.App, ctx context.Context, userContext, containerName string, kind Kind, s pm2Settings) error {
 	prefix := strings.ToUpper(containerName) + "_" + kind.PyOrNode + "_"
 	envFile := "/home/" + userContext + "/.env"
@@ -393,7 +392,7 @@ func validatePM2SettingsSimple(s pm2Settings) []string {
 	return errs
 }
 
-// applyPM2SettingsSimple is applyPM2Settings' counterpart for Simple kinds - it deliberately never touches the compose service's `command:` field (unlike applyPM2Settings, which always rewrites it from kind's install/run tokens), since a Simple kind's compose template has no such placeholder and overwriting it would break the container's own entrypoint.
+// applyPM2SettingsSimple leaves the compose command alone, for these apps it's the container's own entrypoint
 func applyPM2SettingsSimple(a *appctx.App, ctx context.Context, userContext, containerName string, kind Kind, s pm2Settings) error {
 	prefix := strings.ToUpper(containerName) + "_" + kind.PyOrNode + "_"
 	envFile := "/home/" + userContext + "/.env"
@@ -497,7 +496,6 @@ func handlePM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request, curr
 	_ = logger.RecordUserAction(a.Config, currentUsername, "edited container for application "+siteNameUp, reqip.ClientIP(r))
 }
 
-// handlePM2Delete mirrors app_delete().
 func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -556,7 +554,7 @@ func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				}
 				_ = docker.SaveCompose(userContext, composeData)
 				if kind.DataVolume {
-					// podman-compose prefixes every named volume it creates with the compose project name (== userContext here, e.g. "testinguser_myn8n_data") - the bare "{service}_data" name used in the compose file's volumes: section doesn't exist as an actual podman volume
+					// podman-compose puts the project name in front of volume names
 					rmVolArgv := podmanmanager.PodmanArgv(userContext, "volume", "rm", "-f", userContext+"_"+serviceKey+"_data")
 					_ = podmanmanager.Command(ctx, userContext, rmVolArgv).Run()
 				}

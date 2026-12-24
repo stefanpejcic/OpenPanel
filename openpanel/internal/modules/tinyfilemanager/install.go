@@ -23,16 +23,16 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// tinyFileManagerSourceFile is the only source TinyFileManager ships: a single PHP file on the master branch, no tagged releases and no composer.json - always installs current master
+// tinyFileManagerSourceFile is the whole app, there are no releases
 const tinyFileManagerSourceFile = "https://raw.githubusercontent.com/prasathmani/tinyfilemanager/master/tinyfilemanager.php"
 
-// tinyFileManagerVersion is a static placeholder recorded in the sites table - no real versioning upstream, same convention tinyphotogallery uses for its own "main" branch install
+// tinyFileManagerVersion is a placeholder, there are no releases
 const tinyFileManagerVersion = "latest"
 
-// tinyFileManagerAuthUsersRE matches the entire default $auth_users = array( ... ); block near the top of the downloaded file, from the literal opener through the first ");" that follows - neither a bcrypt hash nor the trailing comments upstream ever contain ");", so the non-greedy match is safe
+// tinyFileManagerAuthUsersRE matches the default $auth_users block up to the first ");"
 var tinyFileManagerAuthUsersRE = regexp.MustCompile(`(?s)\$auth_users\s*=\s*array\(.*?\);`)
 
-// handleInstallStream drives a TinyFileManager install end to end over NDJSON: download tinyfilemanager.php, hash the admin password inside the target php container (matching that container's own password_verify()), rewrite the default $auth_users array down to just the one admin account, fix ownership, record the site - no database and no CLI installer
+// handleInstallStream downloads tinyfilemanager.php, leaves just the one admin in $auth_users and records the site, there's no database or CLI installer
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -174,7 +174,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("TinyFileManager installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/tinyfilemanager.php", AdminUsername: adminUsername}))
 }
 
-// runTinyFileManagerInstall downloads tinyfilemanager.php from the master branch into installPath - that's the entire upstream install procedure for a single-file app with no build step
+// runTinyFileManagerInstall downloads the file into installPath
 func runTinyFileManagerInstall(ctx context.Context, userContext, phpContainer, installPath string) ([]byte, error) {
 	script := `set -e
 mkdir -p ` + installPath + `
@@ -184,7 +184,7 @@ curl -sL -o ` + installPath + `/tinyfilemanager.php ` + tinyFileManagerSourceFil
 	return podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 }
 
-// hashTinyFileManagerPassword shells out to password_hash() inside the same php-fpm container the site will run in, rather than reimplementing bcrypt in Go, guaranteeing the same hash format that container's password_verify() will accept - same technique dokuwiki/install.go uses; the password is passed as a separate argv element, not interpolated into a shell string
+// hashTinyFileManagerPassword hashes with the site's own PHP so its password_verify accepts it, the password is its own argv element and never part of the shell string
 func hashTinyFileManagerPassword(ctx context.Context, userContext, phpContainer, password string) (string, error) {
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", "-r",
 		"echo password_hash($argv[1], PASSWORD_DEFAULT);", "--", password)
@@ -199,7 +199,7 @@ func hashTinyFileManagerPassword(ctx context.Context, userContext, phpContainer,
 	return hash, nil
 }
 
-// writeTinyFileManagerAuthUsers reads the just-downloaded tinyfilemanager.php from the host OS path, replaces its default $auth_users block with a single admin entry, and writes it back - runs host-side, mirroring the htmlVolume-prefix pattern tinyphotogallery/sofawiki use
+// writeTinyFileManagerAuthUsers replaces the default users with one admin
 func writeTinyFileManagerAuthUsers(filePath, adminUsername, passwordHash string) error {
 	content, readErr := tenantfs.ReadFile(filePath)
 	if readErr != nil {

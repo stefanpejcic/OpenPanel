@@ -90,7 +90,7 @@ var (
 	wpCLIPathRE = regexp.MustCompile(`^[A-Za-z0-9_\-/.]+$`)
 )
 
-// sanitizeName/sanitizePath/sanitizePHPVersion/sanitizeAdminUser validate input before it's used to build shelled-out wp-cli/podman commands - the ported-from logic had a no-op equivalent check that let tainted values through unsanitized, not a behavior worth preserving.
+// checks for everything that ends up in a wp-cli or podman command
 func sanitizeName(name string) (string, bool) {
 	if name == "" || !wpCLINameRE.MatchString(name) {
 		return "", false
@@ -185,7 +185,6 @@ func findWPConfig(htmlVolume, realPath string) string {
 	return filepath.Join(parent, "wp-config.php")
 }
 
-// getWPConfigDBInfo mirrors get_wp_config_db_info().
 func getWPConfigDBInfo(htmlVolume, realPath string) (dbName, tablePrefix string, err error) {
 	content, readErr := tenantfs.ReadFile(findWPConfig(htmlVolume, realPath))
 	if readErr != nil {
@@ -211,7 +210,7 @@ type wpUser struct {
 	Role       string `json:"role"`
 }
 
-// getWPUsers mirrors get_wp_users(): reads users/usermeta directly, no wp-cli round trip.
+// getWPUsers reads users and usermeta directly, without wp-cli
 func getWPUsers(ctx context.Context, userContext, realPath, roleFilter string) ([]wpUser, error) {
 	dbName, tablePrefix, err := getWPConfigDBInfo(wpHTMLVolume(userContext), realPath)
 	if err != nil {
@@ -273,7 +272,7 @@ func getWPUsers(ctx context.Context, userContext, realPath, roleFilter string) (
 	return users, nil
 }
 
-// phpSerializeAssoc mirrors php_serialize_assoc(): only string/int/bool values, matching the Go call sites (user_id, expires) exactly.
+// phpSerializeAssoc knows only string, int and bool values
 func phpSerializeAssoc(d map[string]any, order []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "a:%d:{", len(d))
@@ -303,7 +302,6 @@ func safeRunWPCLI(ctx context.Context, userContext string, argv []string) (stdou
 	return string(out), runErr
 }
 
-// handleWPCLI mirrors wp_cli().
 func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	action := strings.ToLower(r.PathValue("action"))
@@ -618,7 +616,7 @@ func loginBaseURL(storedSiteURL, site string) string {
 	return "https://" + strings.TrimSuffix(site, "/")
 }
 
-// handleWPCLILogin mirrors the "login" action branch of wp_cli(): generates a one-time autologin link for an administrator via the mu-plugin above.
+// handleWPCLILogin makes a one-time login link for an administrator through the mu-plugin above
 func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, currentUsername, userContext, site, realPath, adminUsername string) {
 	ctx := r.Context()
 
@@ -704,11 +702,9 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 	}
 
 	loginLink := siteURL + "/?op_login=" + token
-	maskedLink := loginLink
+	maskedLink := "*****"
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"
-	} else {
-		maskedLink = "*****"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "generated auto-login link for wp-admin: "+maskedLink, reqip.ClientIP(r))
 	web.WriteJSON(w, http.StatusOK, map[string]string{"login_link": loginLink})

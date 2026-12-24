@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// readBackupEnv returns the full backup.env key/value map (commented lines excluded, quotes stripped), with SSH_IDENTITY_FILE rewritten from its /var/www/html/ docroot-relative form to the real host path - it's absent entirely for any non-SSH destination, and a Go map just returns "" for a missing key so the "ok" check below handles that without special-casing
+// readBackupEnv returns backup.env as a map, with SSH_IDENTITY_FILE changed to its path on the host
 func readBackupEnv(username string) (map[string]string, string) {
 	userHome := "/home/" + username
 

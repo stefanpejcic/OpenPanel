@@ -61,7 +61,7 @@ func RegisterPasswordReset(mux *http.ServeMux, a *appctx.App) {
 	})
 }
 
-// signResetToken produces a tamper-evident, timestamped token embedding the user ID - nothing outside this app ever parses it, just sign/verify round-trip, so an HMAC-SHA256 payload+signature pair is enough
+// signResetToken makes a signed token with the user ID and time
 func signResetToken(secretKey []byte, userID int) string {
 	payload := fmt.Sprintf("%d.%d", userID, time.Now().Unix())
 	mac := hmac.New(sha256.New, secretKey)
@@ -196,7 +196,7 @@ func handleForgotPassword(a *appctx.App, w http.ResponseWriter, r *http.Request)
 // errSMTPNotConfigured is returned when openpanel.config has no [SMTP] mail_server set - handleForgotPassword surfaces this instead of silently pretending the email was sent
 var errSMTPNotConfigured = errors.New("smtp is not configured")
 
-// sendPasswordResetEmail stashes the token in Redis (default TTL 5m, shorter than the token's own 15-minute window - a known quirk, not a bug), then emails the reset link via the same SMTP relay OpenAdmin uses (see loadSMTPConfig)
+// sendPasswordResetEmail keeps the token in Redis for 5 minutes and emails the link
 func sendPasswordResetEmail(a *appctx.App, ctx context.Context, t i18n.Translator, userID int, username, email string) error {
 	cfg, ok := loadSMTPConfig(a)
 	if !ok {
@@ -244,7 +244,7 @@ type smtpConfig struct {
 	UseTLS   bool
 }
 
-// loadSMTPConfig reads openpanel.config for mail_server et al. Config.Load has no notion of [section] headers, but its key=value parser picks these up anyway since a "[SMTP]" line just doesn't match the regex and gets skipped. Returns ok=false if nobody's configured SMTP yet.
+// loadSMTPConfig reads the SMTP settings from openpanel.config, false when there are none
 func loadSMTPConfig(a *appctx.App) (smtpConfig, bool) {
 	host := a.Config.Get("mail_server", "")
 	if host == "" {
@@ -269,7 +269,7 @@ func loadSMTPConfig(a *appctx.App) (smtpConfig, bool) {
 	}, true
 }
 
-// sendMail sends an HTML email over cfg's relay: implicit TLS if UseSSL, STARTTLS if UseTLS and the server advertises it, plaintext otherwise - mirrors OpenAdmin's own mailerSendRun
+// sendMail sends an HTML email over SSL, STARTTLS or plain, like OpenAdmin does
 func sendMail(cfg smtpConfig, to, subject, htmlBody string) error {
 	msg := "From: " + cfg.From + "\r\n" +
 		"To: " + to + "\r\n" +

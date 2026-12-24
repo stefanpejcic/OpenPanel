@@ -17,7 +17,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// mirrors moodle/clone.go's shape (site-limit check, DB create+dump via internal/core/cmsclone, sites insert, cron registration), but docroot is a symlink so this resolves the approot/files siblings itself via appkit.SiteSlug(), and config.inc.php's INI syntax needs line-based regex instead of Moodle's $CFG-> assignments
+// the docroot is a symlink, so the app and files folders are copied instead
 
 // handleOJSClone mirrors moodle/clone.go's handleMoodleClone, adapted for OJS's approot/files/symlink layout (see install.go) and config.inc.php's INI format
 func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {

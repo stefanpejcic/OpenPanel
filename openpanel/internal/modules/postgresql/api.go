@@ -23,7 +23,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the postgresql API routes onto mux - /databases/{db_name} and /users/{db_user} share their prefix with a literal suffix, so since ServeMux requires a wildcard to be the final segment, GET/POST get a "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand
+// RegisterAPI wires the PostgreSQL API, the dispatch functions strip the suffix after the name themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/databases", func(w http.ResponseWriter, r *http.Request) { apiPsqlListDatabases(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/databases", func(w http.ResponseWriter, r *http.Request) { apiPsqlCreateDatabase(a, w, r) })
@@ -184,7 +184,6 @@ func apiPsqlCreateDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request
 	writeAPIPsqlJSON(w, http.StatusCreated, map[string]string{"name": name})
 }
 
-// apiPsqlDeleteDatabase drops a database.
 func apiPsqlDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)

@@ -1,4 +1,4 @@
-// Package ojs installs and manages Open Journal Systems (OJS, pkp/ojs) sites inside an existing domain's docroot and php-fpm container, same overall shape as internal/modules/moodle; OJS ships no ready-made GitHub release tarball since the repo uses git submodules a plain archive/zip silently omits, so releases are pulled from https://pkp.sfu.ca/ojs/download/ instead (see version.go); unlike Moodle's approot+public/ split, OJS's tarball root is itself the full web root, so this module still uses a sibling app-root dir + docroot symlink anyway, just to give update.go an atomic swap-and-rollback target, plus a separate "_ojsfiles" sibling dir for files_dir kept outside the web-accessible tree
+// Package ojs installs and manages OJS from pkp.sfu.ca (GitHub archives miss the submodules), the docroot is a symlink to an app folder so updates can swap and roll back
 package ojs
 
 import (
@@ -13,7 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/crons"
 )
 
-// ojsCronComment is the crons.ini comment shared by install.go's AddJob and manage.go's RemoveJobByComment calls - must be derived identically in both to find/remove the same job later
+// ojsCronComment names the cron job, install adds it and uninstall finds it by this
 func ojsCronComment(selectedDomain string) string {
 	return "ojs-" + appkit.SiteSlug(selectedDomain)
 }

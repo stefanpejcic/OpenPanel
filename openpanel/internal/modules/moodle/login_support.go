@@ -13,7 +13,7 @@ var (
 	moodleDBPrefixRE = regexp.MustCompile(`CFG->prefix\s*=\s*'([^']*)'`)
 )
 
-// extractMoodleDatabaseInfoForBackup is a local copy of websites.extractMoodleDatabaseInfo (unexported in another package, so duplicated here, same pattern every other CMS module already uses rather than sharing across module packages) - reads the approot's config.php directly (docroot is a symlink to <approot>/public, not where config.php lives, see moodle.go's package doc comment), keyed off domain the same way install.go/manage.go derive the approot directory
+// extractMoodleDatabaseInfoForBackup reads config.php from the app folder, the docroot is only a symlink to its public/
 func extractMoodleDatabaseInfoForBackup(userContext, domain string) map[string]string {
 	approotHostPath := filepath.Join("/home/"+userContext+"/docker-data/volumes", userContext+"_html_data/_data", appkit.SiteSlug(domain)+"_moodleapp")
 	content, err := tenantfs.ReadFile(filepath.Join(approotHostPath, "config.php"))

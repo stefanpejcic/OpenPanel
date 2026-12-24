@@ -15,7 +15,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 )
 
-// RegisterContainerManageAPI wires up create/edit/delete for a compose service, split out from RegisterAPI (api.go) since it covers a different slice of routes (new/edit/delete) rather than status/start/stop/logs, though it's gated on the same "docker" flag - the MySQL/webserver-swap and change-image-tag twins are registered separately below, each behind its own feature flag instead of "docker".
+// RegisterContainerManageAPI wires create/edit/delete of a compose service, the mysql/webserver switch and image tag have their own feature flags
 func RegisterContainerManageAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "docker", "POST /api/containers", func(w http.ResponseWriter, r *http.Request) { apiContainerCreate(a, w, r) })
 	apiregistry.Handle(mux, a, "docker", "PATCH /api/containers/{service}", func(w http.ResponseWriter, r *http.Request) { apiContainerEdit(a, w, r) })
@@ -57,7 +57,7 @@ type containerServiceBody struct {
 	Volumes     []containerVolumeInput `json:"volumes"`
 }
 
-// decodeContainerServiceBody decodes a JSON containerServiceBody, falling back to form fields (matching the HTML add/edit-service forms) if the body isn't valid JSON. Also returns the volume fields as the parallel slices ParseVolumeEntries expects.
+// decodeContainerServiceBody reads JSON or falls back to form fields, volumes come back as the parallel slices ParseVolumeEntries expects
 func decodeContainerServiceBody(r *http.Request) (body containerServiceBody, volNames, volMounts, volReadonly []string) {
 	if jsonErr := json.NewDecoder(r.Body).Decode(&body); jsonErr == nil {
 		for _, v := range body.Volumes {
@@ -83,7 +83,7 @@ func decodeContainerServiceBody(r *http.Request) (body containerServiceBody, vol
 	return body, r.Form["volume_name"], r.Form["volume_mount"], r.Form["volume_readonly"]
 }
 
-// apiContainerCreate adds a new service to docker-compose.yml - same logic as handleAddContainer's POST branch (containers.go), but returns JSON instead of a flash+redirect
+// apiContainerCreate adds a service to docker-compose.yml
 func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	currentUsername, userContext, err := apiInjected(a, r)
 	if err != nil {
@@ -186,7 +186,7 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIDockerJSON(w, http.StatusCreated, map[string]any{"message": fmt.Sprintf("Container %s created successfully!", serviceName), "service": serviceName})
 }
 
-// apiContainerEdit updates an existing service's compose definition, same as handleEditContainer's POST branch (containers.go). If service_name is present in the body it must match the {service} path value - renaming isn't supported here either.
+// apiContainerEdit updates a service, service_name in the body must match the path since renaming isn't supported
 func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	service := r.PathValue("service")
 	if !podmanmanager.ValidName(service) {
@@ -322,7 +322,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIDockerJSON(w, http.StatusOK, map[string]any{"message": "Container updated successfully.", "service": service, "restarted": restarted})
 }
 
-// apiContainerDelete stops and removes a service, its image, and its per-service env vars - same as handleDeleteContainer's POST branch (containers.go). No confirmation step here; DELETE is the confirmation.
+// apiContainerDelete removes a service with its image and env vars
 func apiContainerDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	service := r.PathValue("service")
@@ -385,7 +385,7 @@ func apiContainerSwitchMySQL(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// Percona isn't a separate compose service the way mariadb is - it's drop-in compatible with the "mysql" service, just a different image (see setComposePerconaConfig)
+	// Percona is the "mysql" service with another image
 	targetService := newSQL
 	if newSQL == "percona" {
 		targetService = "mysql"
@@ -491,7 +491,7 @@ func apiContainerSwitchWebserver(a *appctx.App, w http.ResponseWriter, r *http.R
 	writeAPIDockerJSON(w, http.StatusOK, map[string]string{"message": fmt.Sprintf("Successfully switched to %s!", newWebserver)})
 }
 
-// apiContainerChangeImage changes a service's image tag/version (the SERVICE_VERSION env var), stopping the container first so the old image can be pruned later - same as handleContainersChangeImage's POST branch (images.go)
+// apiContainerChangeImage changes a service's image tag, the container is stopped first so the old image can be pruned
 func apiContainerChangeImage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	service := r.PathValue("service")

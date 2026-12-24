@@ -17,12 +17,12 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI registers the WAF API routes onto mux.
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "waf", "GET /api/waf", func(w http.ResponseWriter, r *http.Request) { apiWAFList(a, w, r) })
 	apiregistry.Handle(mux, a, "waf", "GET /api/waf/{domain}", func(w http.ResponseWriter, r *http.Request) { apiWAFDomainGet(a, w, r) })
@@ -57,8 +57,9 @@ func apiWAFList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domains, _ := a.AllDomainsForUser(r.Context(), userID)
 	result := make(map[string]string, len(domains))
-	for _, d := range domains {
-		result[d.DomainURL] = StatusForDomain(d.DomainURL)
+	statuses := parallel.Map(domains, func(d appctx.Domain) string { return StatusForDomain(d.DomainURL) })
+	for i, d := range domains {
+		result[d.DomainURL] = statuses[i]
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{"domains": result})
 }

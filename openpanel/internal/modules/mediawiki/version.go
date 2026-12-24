@@ -126,10 +126,10 @@ func mediawikiBranchForVersion(version string) string {
 	return parts[0] + "." + parts[1]
 }
 
-// mediawikiComposerPHPRequirementRE pulls the minimum PHP version out of a downloaded release's own composer.json ("php": ">=8.3.0") - read straight from the archive rather than hardcoding a branch->PHP table, since the minimum climbs across branches (1.39 LTS wants 7.4.3+, 1.46 wants 8.3+)
+// mediawikiComposerPHPRequirementRE finds the minimum PHP in the release's composer.json, it goes up with every branch
 var mediawikiComposerPHPRequirementRE = regexp.MustCompile(`"php"\s*:\s*"[^0-9]*(\d+\.\d+(?:\.\d+)?)`)
 
-// minPHPVersionFromComposerJSON reads composer.json's require.php constraint out of an already-extracted MediaWiki tree, returns "" if it can't be determined (e.g. some future release restructures composer.json) - the caller treats that as "unknown, don't block the install"
+// minPHPVersionFromComposerJSON returns the release's minimum PHP, "" when unknown and then the install isn't blocked
 func minPHPVersionFromComposerJSON(installDir string) string {
 	content, err := tenantfs.ReadFile(filepath.Join(installDir, "composer.json"))
 	if err != nil {

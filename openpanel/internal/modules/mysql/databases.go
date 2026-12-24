@@ -23,7 +23,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// invalidateDatabasesInfo busts the per-account databases_info cache entry - keyed per userContext, not a single global entry, so invalidating one account's cache never affects another's
+// invalidateDatabasesInfo clears the account's databases_info cache
 func invalidateDatabasesInfo(ctx context.Context, a *appctx.App, userContext string) {
 	_ = a.Cache.Delete(ctx, "databases_info:"+userContext)
 }
@@ -265,7 +265,6 @@ func handleDatabasesNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderNewDatabasePage(a, w, r, mysqlVersion, "", web.CreatedDBName(r))
 }
 
-// handleDeleteDatabase drops a database.
 func handleDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)

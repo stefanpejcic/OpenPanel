@@ -123,13 +123,7 @@ func handleWebsiteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	lookupKey := domainParam
-	if folderParam == "" {
-		lookupKey = domainParam
-	} else {
-		lookupKey = websiteParam
-	}
-	container, found := getContainerFromDatabase(a, r, lookupKey)
+	container, found := getContainerFromDatabase(a, r, domainParam)
 	if !found {
 		http.NotFound(w, r)
 		return
@@ -322,7 +316,7 @@ type phpAppSettings struct {
 	composerOptimizeAutoloader bool
 }
 
-// getPHPAppSettings reads a PHP app's settings from .env - there's no dedicated container to key them off (unlike NodeJS/Python's getPM2ForApplication keyed by container name), so php apps use a synthetic prefix derived from the site name instead (see internal/modules/phpapp/install.go's phpAppEnvPrefix, duplicated here).
+// getPHPAppSettings reads a PHP app's settings from .env, keyed by a prefix from the site name since it has no container of its own
 func getPHPAppSettings(userContext, siteName string) phpAppSettings {
 	prefix := docker.ServiceKeyPrefix(strings.ReplaceAll(siteName, "/", "_")) + "_PHP_"
 	initialProject, _ := docker.GetEnvValue(userContext, prefix+"INITIAL_PROJECT")
@@ -366,11 +360,6 @@ func getPM2ForApplication(a *appctx.App, r *http.Request, userContext, prefix, a
 		}
 	}
 	return data
-}
-
-// getCurrentEnvVars reads a runtime app's compose `environment:` list for the Env Vars textarea, empty if none set yet
-func getCurrentEnvVars(userContext, containerName string) string {
-	return envVarsOf(composeServiceFor(userContext, containerName))
 }
 
 // userDomains is every domain on the account, nil on a lookup error

@@ -22,7 +22,7 @@ type githubRelease struct {
 	} `json:"assets"`
 }
 
-// listPrestashopVersions hits the GitHub releases API and returns every stable version that actually ships a prestashop_X.Y.Z.zip release asset, newest first - PrestaShop stopped attaching that asset starting with 9.x, so filtering on its presence naturally limits the list to installable versions
+// listPrestashopVersions returns the stable releases that have a zip on GitHub, 9.x has none
 func listPrestashopVersions(ctx context.Context) ([]string, error) {
 	body, err := githubapi.Get(ctx, "https://api.github.com/repos/PrestaShop/PrestaShop/releases?per_page=40", 15*time.Second)
 	if err != nil {

@@ -346,7 +346,6 @@ func handleQueueRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.WriteJSON(w, http.StatusOK, map[string]any{"queued": true, "id": job.ID})
 }
 
-// handleCancelRestore cancels a queued or running restore of the account
 func handleCancelRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, username, userContext, err := auth.Injected(a, r)
 	if err != nil {

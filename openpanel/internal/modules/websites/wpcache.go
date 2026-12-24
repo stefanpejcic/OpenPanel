@@ -778,10 +778,6 @@ func setRedisForSite(ctx context.Context, s *wpCacheSite, on bool) (string, erro
 	return "Redis object cache is now disabled.", nil
 }
 
-func flushRedisForSite(ctx context.Context, s *wpCacheSite) {
-	cache.FlushRedisPrefix(ctx, s.UserContext, s.redisPrefix())
-}
-
 // setUserIniOpcache adds/removes our opcache.enable=0 lines in the site's .user.ini, keeping whatever else the user has there
 func setUserIniOpcache(content string, on bool) string {
 	lines := strings.Split(content, "\n")

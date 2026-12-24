@@ -31,7 +31,7 @@ func unpackNextcloudUpdateArchive(ctx context.Context, archivePath, destDir stri
 	return tenantfs.ReplaceContents(tmpDir, destDir, "config", "data")
 }
 
-// handleNextcloudUpdate updates an install in place: downloads the latest release, replaces core files, then runs occ upgrade wrapped in maintenance mode - streams NDJSON progress like install does
+// handleNextcloudUpdate replaces the core files and runs occ upgrade in maintenance mode, streams NDJSON
 func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -58,7 +58,7 @@ func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
-	// docroot becomes a host path (hostOSPath below) that ReplaceContents and ChownR write to, so a "../.." in it could climb out of the account volume - reject anything that isn't a plain path under /var/www/html
+	// a "../.." in docroot could leave the account's volume
 	if !appkit.SafeDocroot(docroot) {
 		emit(map[string]any{"error": "invalid docroot"})
 		return

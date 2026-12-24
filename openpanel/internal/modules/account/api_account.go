@@ -19,7 +19,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
 
-// RegisterAccountAPI wires the /api/account routes onto mux.
 func RegisterAccountAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "account", "GET /api/account", func(w http.ResponseWriter, r *http.Request) { apiAccountGet(a, w, r) })
 	apiregistry.Handle(mux, a, "account", "PATCH /api/account", func(w http.ResponseWriter, r *http.Request) { apiAccountUpdate(a, w, r) })

@@ -53,7 +53,6 @@ func insideBackups(cleaned string) bool {
 
 const backupsDocrootError = "Docroot can't be the backups folder, it holds database dumps and copies of wp-config.php."
 
-// handleDomainsNew adds a new domain for this account.
 func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		renderNewDomainPage(a, w, r)
@@ -75,10 +74,6 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	domainName := r.Form.Get("domain_name")
-	if domainName == "" {
-		domainName = domainURL
-	}
 	skipContainers := r.Form.Get("skip_containers")
 	providedDocroot := r.Form.Get("docroot")
 	if providedDocroot == "" {

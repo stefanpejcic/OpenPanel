@@ -27,6 +27,14 @@ func parseLicenseResponse(body string) map[string]string {
 	return result
 }
 
+// maskKey keeps only the start of the license key, the log is readable by more people than the config
+func maskKey(key string) string {
+	if len(key) <= 12 {
+		return "***"
+	}
+	return key[:8] + "***"
+}
+
 // checkLicenseStartup does one remote license check at boot; network/parse failures just count as "not valid"
 func (a *App) checkLicenseStartup(ctx context.Context) bool {
 	if a.LicenseKey == "" {
@@ -34,7 +42,7 @@ func (a *App) checkLicenseStartup(ctx context.Context) bool {
 	}
 
 	dynamicIP := sysinfo.FetchPublicIP(ctx, a.Cache)
-	log.Printf("BOOTSTRAP - validating license key: %s", a.LicenseKey)
+	log.Printf("BOOTSTRAP - validating license key: %s", maskKey(a.LicenseKey))
 
 	form := url.Values{"licensekey": {a.LicenseKey}, "ip": {dynamicIP}}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost,

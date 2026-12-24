@@ -1,4 +1,4 @@
-// Package nextcloud installs and manages a Nextcloud site via occ maintenance:install inside an existing domain's docroot and php-fpm container - same shape as internal/modules/opencart, MySQL/MariaDB only
+// Package nextcloud installs and manages Nextcloud with occ, MySQL/MariaDB only
 package nextcloud
 
 import (

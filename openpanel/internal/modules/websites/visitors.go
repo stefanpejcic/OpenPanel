@@ -24,7 +24,7 @@ type visitorsLogEntry struct {
 	Request visitorsLogRequest `json:"request"`
 }
 
-// readRecentVisitorIPs reads the log file backwards in 1KB blocks (newest entries first) so a short recent window on a huge log file doesn't require reading the whole thing, stopping as soon as an entry older than the window is seen.
+// readRecentVisitorIPs reads the log from the end and stops at the first entry older than the window
 func readRecentVisitorIPs(logFile string, seconds int) []string {
 	f, err := tenantfs.Open(logFile)
 	if err != nil {

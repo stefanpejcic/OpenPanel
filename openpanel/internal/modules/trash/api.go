@@ -14,7 +14,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the /api/trash routes onto mux, gated behind the "trash" feature flag - handleRestoreFile and handleDeleteTrash already speak pure JSON and are reused unmodified; handleFilesInTrash supports "?output=json" forced on here, matching filemanager's own pattern; restore-all/empty-trash needed a JSON variant since the web handlers only flash+redirect
+// RegisterAPI wires /api/trash, restore-all and empty have their own handlers since the page ones redirect
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "trash", "GET /api/trash", func(w http.ResponseWriter, r *http.Request) {
 		handleFilesInTrash(a, w, forceJSONOutput(r), "")

@@ -1,4 +1,4 @@
-// Package mysql implements database/user CRUD, the creation wizard, privilege management, export/import, table optimize/repair, per-service configuration, remote access, and the process list - all built on internal/core/mysqlmanager's per-user connection pool
+// Package mysql has databases, users, privileges, import/export, configuration, remote access and the process list
 package mysql
 
 import (
@@ -129,7 +129,7 @@ func CheckMySQLInsideContainer(ctx context.Context, userContext string, retry bo
 	}
 }
 
-// CheckMySQLNotTemporary is the fallback check once CheckMySQLInsideContainer's own retries are exhausted: it just keeps polling SELECT 1 a bit longer (up to 30s) and uses the database as soon as it answers - previously this scraped the container's logs for mysqld's "Temporary server stopped" line, dropped because a container that's simply been up and healthy for a while never logs that line at all, producing a false "not ready" - mysqlVersion is unused now but kept in the signature to avoid churning every CMS installer's call site
+// CheckMySQLNotTemporary keeps trying SELECT 1 for up to 30s more, mysqlVersion is unused
 func CheckMySQLNotTemporary(ctx context.Context, userContext, mysqlVersion string) bool {
 	const attempts = 6
 	for i := 0; i < attempts; i++ {
@@ -141,7 +141,7 @@ func CheckMySQLNotTemporary(ctx context.Context, userContext, mysqlVersion strin
 	return false
 }
 
-// resolveContainerHealth wraps docker.GetContainerStatus()'s Health field to patch over one staleness window: Podman's HEALTHCHECK only re-runs on its own interval, so a container can already be answering queries fine while the cached health status still reads "starting"/"unhealthy" for a few more seconds - rather than trust that stale field, do one live SELECT 1 and treat that as authoritative, the same "check real runtime state instead of a racy signal" pattern used for the PHP extensions/info start-check and Varnish's enable-action check
+// resolveContainerHealth does a live SELECT 1 when podman says unhealthy, its health status can be a few seconds old
 func resolveContainerHealth(ctx context.Context, userContext string, status docker.ContainerStatus) string {
 	// without the socket a query waits up to 15s for it to show up
 	if status.Health == "healthy" || status.State != "running" || !mysqlmanager.SocketExists(userContext) {
@@ -153,7 +153,7 @@ func resolveContainerHealth(ctx context.Context, userContext string, status dock
 	return status.Health
 }
 
-// toStringCell converts one mysqlmanager.Exec result cell to a string - the MySQL driver hands back []byte for VARCHAR/TEXT columns when scanned into `any` (not string), so every textual column read via Exec needs this rather than a bare type assertion
+// toStringCell turns a result cell into a string, the driver gives []byte for text columns
 func toStringCell(v any) string {
 	switch t := v.(type) {
 	case nil:
@@ -191,7 +191,7 @@ func toFloatCell(v any) float64 {
 	}
 }
 
-// mysqlContainerStatusDetail builds the explanatory text shown in the databases/users table's empty-state row while the service isn't running/healthy - computed once server-side instead of duplicating a 9-branch chain in two templates, returns "" for the running+healthy case where the real table rows render instead - plain untranslated English text, matching every flash message in this codebase since translation isn't wired up for either yet
+// mysqlContainerStatusDetail is the text in the empty table while the service isn't ready, "" when it is
 func mysqlContainerStatusDetail(containerState, healthStatus string) string {
 	switch containerState {
 	case "not_found":
@@ -224,7 +224,7 @@ func mysqlContainerStatusDetail(containerState, healthStatus string) string {
 	}
 }
 
-// isSystemMySQLDatabase reports whether name is a built-in system database: these get a "System database" badge instead of import/export/optimize/repair/delete actions, and are excluded from the zero-user-databases health-toast warning
+// isSystemMySQLDatabase is true for built-in databases, they get a badge instead of actions
 func isSystemMySQLDatabase(name string) bool {
 	switch name {
 	case "information_schema", "mysql", "phpmyadmin", "performance_schema", "sys", "mariadb.sys":
@@ -234,7 +234,7 @@ func isSystemMySQLDatabase(name string) bool {
 	}
 }
 
-// mysqlWarningFlashMessage builds the shorter flash message as a catalog template with %(service)s and %(state)s placeholders, shown above the databases/users table - distinct from mysqlContainerStatusDetail()'s longer table-body text, even though both branch on the same two fields
+// mysqlWarningFlashMessage is the short message above the table, with %(service)s and %(state)s
 func mysqlWarningFlashMessage(mysqlVersion, containerState, healthStatus string) string {
 	switch {
 	case containerState == "not_found":

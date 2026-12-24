@@ -15,7 +15,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterDefaultAPI wires the PHP default-version API route onto mux.
 func RegisterDefaultAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "php", "GET /api/php/default", func(w http.ResponseWriter, r *http.Request) { apiPHPDefault(a, w, r) })
 	apiregistry.Handle(mux, a, "php", "PUT /api/php/default", func(w http.ResponseWriter, r *http.Request) { apiPHPDefault(a, w, r) })

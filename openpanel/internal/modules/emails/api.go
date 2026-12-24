@@ -87,7 +87,6 @@ func apiEmailsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"emails": entries})
 }
 
-// apiEmailsCreate creates a new mailbox for the current user.
 func apiEmailsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -330,7 +329,6 @@ func apiEmailDetailPatch(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"message": "Updated", "actions": actions})
 }
 
-// apiEmailDetailDelete deletes one email account.
 func apiEmailDetailDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -361,7 +359,7 @@ func apiEmailDetailDelete(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 // Client configuration download
 
-// apiEmailConfiguration generates a downloadable mail-client config file (Thunderbird, Outlook, or Apple mobileconfig) for one email account - deliberately its own, simpler templates distinct from the richer ones handleEmailConfiguration (the UI's /emails/configuration route) generates
+// apiEmailConfiguration makes a config file for Thunderbird, Outlook or Apple Mail, simpler than the one in the UI
 func apiEmailConfiguration(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	account := r.PathValue("account")
@@ -461,7 +459,6 @@ func apiEmailAliasesList(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"aliases": GetAliasList(ctx, a, userID, currentUsername, domainSet(domains))})
 }
 
-// apiEmailAliasesCreate creates a new email alias.
 func apiEmailAliasesCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -736,7 +733,6 @@ func apiEmailDeliverabilityAll(a *appctx.App, w http.ResponseWriter, r *http.Req
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"domains": results})
 }
 
-// apiEmailDeliverabilityDomain checks deliverability for a single domain.
 func apiEmailDeliverabilityDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -784,7 +780,6 @@ func apiEmailFilterGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"email": email, "raw": raw, "parsed": sieveparser.Parse(raw)})
 }
 
-// apiEmailFilterPut writes a new Sieve filter for an email account.
 func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

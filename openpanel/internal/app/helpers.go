@@ -166,7 +166,7 @@ type PlanDetails struct {
 	UpsellFTPLimit      string
 }
 
-// HasHigherLimit reports whether the upsell plan actually raises the given resource's limit over current, so callers don't offer an "upgrade" that wouldn't change anything; limit strings follow the plans table convention where "0" or non-numeric means unlimited
+// HasHigherLimit is true when the upsell plan really gives more, "0" or text means unlimited
 func (p PlanDetails) HasHigherLimit(current, upsell string) bool {
 	if !p.HasUpsell() {
 		return false
@@ -245,7 +245,7 @@ func (a *App) WebsitesLimitErrorPending(ctx context.Context, userID, pending int
 
 // QueryPlanDetailsByID returns the full plans row for planID, cached 5 minutes; columns are nullable so a NULL doesn't fail the scan, just comes back empty
 func (a *App) QueryPlanDetailsByID(ctx context.Context, planID int) (PlanDetails, error) {
-	return cache.Memoize(ctx, a.Cache, fmt.Sprintf("query_plan_details_by_id:%d", planID), 300*time.Second, func() (PlanDetails, error) {
+	return cache.MemoizeRequest(ctx, a.Cache, fmt.Sprintf("query_plan_details_by_id:%d", planID), 300*time.Second, func() (PlanDetails, error) {
 		var (
 			description, domainsLimit, websitesLimit, dbLimit sql.NullString
 			cpu, ram, emailLimit, ftpLimit, diskLimit         sql.NullString

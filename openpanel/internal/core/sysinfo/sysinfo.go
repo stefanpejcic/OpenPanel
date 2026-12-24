@@ -67,7 +67,7 @@ func runOpencli(args ...string) (string, error) {
 
 // GetOpenPanelVersion returns the installed panel version, cached for 2h.
 func GetOpenPanelVersion(ctx context.Context, c *cache.Cache) string {
-	v, _ := cache.Memoize(ctx, c, "app.get_openpanel_version", 2*time.Hour, func() (string, error) {
+	v, _ := cache.MemoizeRequest(ctx, c, "app.get_openpanel_version", 2*time.Hour, func() (string, error) {
 		out, err := runOpencli("version")
 		if err != nil || out == "" {
 			return "latest", nil

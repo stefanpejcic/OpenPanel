@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// unpackMediaWikiUpdateArchive extracts the new release tarball to a scratch dir, then replaces every top-level entry in installPath except LocalSettings.php (the live config maintenance/install.php wrote) and images/ (uploaded files) - MediaWiki's own documented manual-update procedure copies those two forward from the old tree into the new one, equivalent to just never touching them in place here
+// unpackMediaWikiUpdateArchive replaces everything except LocalSettings.php and images/
 func unpackMediaWikiUpdateArchive(ctx context.Context, archivePath, installPath string) error {
 	tmpDir := installPath + ".update-tmp"
 	defer tenantfs.RemoveAll(tmpDir)
@@ -33,7 +33,7 @@ func unpackMediaWikiUpdateArchive(ctx context.Context, archivePath, installPath 
 	return tenantfs.ReplaceContents(tmpDir, installPath, "LocalSettings.php", "images")
 }
 
-// handleMediaWikiUpdate updates an existing MediaWiki install in place: download+replace the release tarball's code (preserving LocalSettings.php and images/), then run maintenance/update.php --quick - MediaWiki's own documented manual-update procedure, streaming NDJSON progress like install does
+// handleMediaWikiUpdate replaces the code and runs maintenance/update.php --quick, streams NDJSON
 func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -60,7 +60,7 @@ func handleMediaWikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
-	// docroot becomes a host path (hostOSPath below) that ReplaceContents and ChownR write to, so a "../.." in it could climb out of the account volume - reject anything that isn't a plain path under /var/www/html
+	// a "../.." in docroot could leave the account's volume
 	if !appkit.SafeDocroot(docroot) {
 		emit(map[string]any{"error": "invalid docroot"})
 		return

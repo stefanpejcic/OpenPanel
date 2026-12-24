@@ -35,7 +35,7 @@ type bulkResult struct {
 	Message  string `json:"message"`
 }
 
-// cmsRemoveTypes covers every type with its own per-type uninstall route (POST /<type>/remove, form field "id") - the same set $isCMS uses in sites.html, since every CMS there already has a working Delete tab.
+// cmsRemoveTypes are the types with their own POST /<type>/remove, same as $isCMS in sites.html
 var cmsRemoveTypes = map[string]bool{
 	"wordpress": true, "joomla": true, "opencart": true, "nextcloud": true,
 	"prestashop": true, "drupal": true, "matomo": true, "moodle": true,
@@ -55,7 +55,7 @@ func isPM2Type(typeLower string) bool {
 	return strings.Contains(typeLower, "nodejs") || strings.Contains(typeLower, "python") || strings.Contains(typeLower, "ruby") || strings.Contains(typeLower, "java") || strings.Contains(typeLower, "dotnet")
 }
 
-// handleSitesBulk runs Update/Backup/Detach/Delete across multiple selected sites at once, dispatching to the exact same per-type routes each manager page's own buttons already call - one internal, in-process HTTP call per site, reusing the current request's authenticated session/CSRF, no new per-type logic duplicated here.
+// handleSitesBulk runs an action on many sites through the same routes their own buttons call
 func handleSitesBulk(a *appctx.App, mux *http.ServeMux, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -89,7 +89,7 @@ func handleSitesBulk(a *appctx.App, mux *http.ServeMux, w http.ResponseWriter, r
 	web.WriteJSON(w, http.StatusOK, map[string]any{"results": results})
 }
 
-// dispatchBulkItem routes one selected site's action to the existing per-type handler already registered on mux, by replaying the current already-authenticated request into a synthetic in-process request - never leaves the process, never touches the network.
+// dispatchBulkItem runs the action on one site through its type's route
 func dispatchBulkItem(a *appctx.App, mux *http.ServeMux, r *http.Request, action string, item bulkItem) bulkResult {
 	typeLower := strings.ToLower(item.Type)
 
@@ -138,7 +138,7 @@ func dispatchBulkItem(a *appctx.App, mux *http.ServeMux, r *http.Request, action
 	}
 }
 
-// bulkFlashCategory/bulkFlashMessage turn a batch of per-site results into the one flash banner shown after the page reload that follows a bulk action - "success"/"warning"/"danger" drive the same flash styling every other redirect-based action already uses.
+// the results of all sites as one flash message
 func bulkFlashCategory(results []bulkResult) string {
 	failed := 0
 	for _, res := range results {
@@ -175,10 +175,10 @@ func bulkFlashMessage(a *appctx.App, r *http.Request, action string, results []b
 	return msg
 }
 
-// ndjsonErrorRE pulls the value out of a `{"error":"..."}` line from one of the streamed-ndjson update handlers (drupal/nextcloud/matomo/moodle/mediawiki/flarum's update.go) - good enough for the single-line JSON objects those handlers emit, without pulling in a JSON decoder per line.
+// ndjsonErrorRE finds the error in the update handlers' one-line JSON
 var ndjsonErrorRE = regexp.MustCompile(`"error"\s*:\s*"((?:[^"\\]|\\.)*)"`)
 
-// summarizeResult extracts the one line worth showing a human for a dispatched action's raw response body: the actual error message from an ndjson status/error stream if one was reported, otherwise just the first line (e.g. a redirect target or a plain-text success message).
+// summarizeResult returns the error from an NDJSON answer, otherwise its first line
 func summarizeResult(body string) string {
 	if m := ndjsonErrorRE.FindStringSubmatch(body); m != nil {
 		msg := strings.ReplaceAll(m[1], `\"`, `"`)
@@ -198,7 +198,7 @@ func summarizeResult(body string) string {
 	return line
 }
 
-// internalDispatch replays r's already-authenticated session (cookie, context, remote address) into a brand-new in-process request against path, served directly by mux - never leaves the process, never touches the network. form is sent as an application/x-www-form-urlencoded body (for r.FormValue routes), query is appended to the URL (for r.URL.Query() routes); either may be nil.
+// internalDispatch calls another route in-process with r's session, form goes as the body and query to the URL, either may be nil
 func internalDispatch(mux *http.ServeMux, r *http.Request, siteName, method, path string, form, query url.Values) bulkResult {
 	target := path
 	if len(query) > 0 {
@@ -232,7 +232,7 @@ func internalDispatch(mux *http.ServeMux, r *http.Request, siteName, method, pat
 	}
 
 	raw := strings.TrimSpace(rec.Body.String())
-	// routes that succeed via flashAndRedirect (302 to /sites or /website) carry the real status in the flash cookie, not the body - treat any non-login redirect or 2xx as success unless the body is an ndjson stream that reported an "error" key itself
+	// a redirect keeps its real status in the flash cookie, so anything but a login redirect counts as success unless the stream has an error
 	ok := rec.Code < 400 && !strings.Contains(raw, `"error"`)
 	msg := summarizeResult(raw)
 	if ok && msg == "" {
@@ -241,7 +241,7 @@ func internalDispatch(mux *http.ServeMux, r *http.Request, siteName, method, pat
 	return bulkResult{SiteName: siteName, OK: ok, Message: msg}
 }
 
-// handleSitesBulkAPI is the /api/sites/bulk entry point - Update/Backup/Delete reuse per-type routes gated by session login (not API bearer tokens), so only Detach (already session-free, a plain DB-row deletion) works here; the others report a clear per-item error instead of silently failing.
+// handleSitesBulkAPI only does Detach, the other actions need a login session and return an error per site
 func handleSitesBulkAPI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

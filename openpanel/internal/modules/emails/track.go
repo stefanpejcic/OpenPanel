@@ -20,7 +20,6 @@ import (
 // 500 is also the most opencli gives at once
 const trackPerPage, trackMaxPerPage = 50, 500
 
-// RegisterTrack wires the Track delivery routes onto mux.
 func RegisterTrack(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "email_track")(h)

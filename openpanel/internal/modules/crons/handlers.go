@@ -20,7 +20,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleCronjobsLog mirrors cronjobs_log().
 func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -159,7 +158,6 @@ func handleCronjobsView(a *appctx.App, w http.ResponseWriter, r *http.Request, v
 	}
 }
 
-// handleCronjobsNew mirrors cronjobs_new().
 func handleCronjobsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -197,7 +195,6 @@ func handleCronjobsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderCronjobsNewPage(a, w, r, serviceNames, phpContainer, dbContainer, names, cronTimeZone(userContext).String())
 }
 
-// writeCronFile mirrors write_cron_file().
 func writeCronFile(path, content string, truncate bool) error {
 	flags := os.O_CREATE | os.O_WRONLY
 	if truncate {
@@ -222,7 +219,6 @@ func stopIdleCron(ctx context.Context, userContext string) {
 	}
 }
 
-// restartOrActivateCron mirrors the repeated "activate if not running, else restart" block in save_cronjob(), edit_cronjob(), and delete_cronjob()
 func restartOrActivateCron(ctx context.Context, userContext string) {
 	if !docker.IsServiceRunning(ctx, userContext, "cron") {
 		docker.StartOrStopContainer(ctx, userContext, "cron", "activate", "detached")
@@ -231,7 +227,6 @@ func restartOrActivateCron(ctx context.Context, userContext string) {
 	}
 }
 
-// handleSaveCronjob mirrors save_cronjob().
 func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -358,7 +353,6 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.FlashRedirect(a, w, r, "success", "Crons file saved successfully!", "/cronjobs/editor")
 }
 
-// handleEditCronjob mirrors edit_cronjob().
 func handleEditCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -442,7 +436,6 @@ func handleEditCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.FlashRedirect(a, w, r, "success", "Cron job was successfully edited.", "/cronjobs")
 }
 
-// handleDeleteCronjob mirrors delete_cronjob().
 func handleDeleteCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)

@@ -10,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// HandleDirectorySize serves `/json/directory-size`, used by both the file manager table's "Calculate" links and various app single-page views - feature "helpers" is unconditionally granted to every user (see baselineFeatures), so like /docker/tags and /json/check_if_file_exists this is registered unconditionally rather than gated behind "filemanager"
+// HandleDirectorySize is always registered, other app pages use it too
 func HandleDirectorySize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	user, err := currentUser(r.Context(), a, r)
 	if err != nil {

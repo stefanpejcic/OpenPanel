@@ -108,7 +108,7 @@ func handleUpdateDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 	web.WriteJSON(w, http.StatusOK, map[string]string{"updated_row": newContent, "message": fmt.Sprintf("Row with ID %d updated successfully", rowID)})
 }
 
-// handleDeleteDNSRecord deletes a zone record by line number. rowId in the URL is 0-indexed (the JS caller sends item.line_number - 1), unlike handleUpdateDNSRecord's 1-indexed row_id - an inconsistency kept for compatibility with the existing frontend.
+// handleDeleteDNSRecord deletes a record by line, rowId counts from 0 here and from 1 in handleUpdateDNSRecord, the frontend expects that
 func handleDeleteDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)

@@ -17,7 +17,7 @@ import (
 
 var maintenancePrefixRE = regexp.MustCompile(`DB_PREFIX'\s*,\s*'([^']*)'`)
 
-// handleOpenCartMaintenance reads (GET) or toggles (POST) the config_maintenance flag in {prefix}setting, the same one OpenCart's admin Design settings page writes - mirrors prestashop/maintenance.go's DB-flag approach since OpenCart has no CLI tool like drush/occ
+// handleOpenCartMaintenance reads or sets config_maintenance in the database, OpenCart has no CLI for it
 func handleOpenCartMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)

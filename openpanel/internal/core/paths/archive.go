@@ -139,16 +139,6 @@ func ExtractTar(ctx context.Context, root Root, destRel string, tr *tar.Reader, 
 	}
 }
 
-// ExtractTarFile unpacks a .tar/.tar.gz the panel owns (like a cached app download) under destRel through root
-func ExtractTarFile(ctx context.Context, root Root, destRel, archivePath string, strip int) error {
-	f, err := os.Open(archivePath)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	return ExtractTarReader(ctx, root, destRel, f, archivePath, strip)
-}
-
 // ExtractTarReader is ExtractTar for a raw stream, gunzipping when name ends in .gz/.tgz
 func ExtractTarReader(ctx context.Context, root Root, destRel string, r io.Reader, name string, strip int) error {
 	if ar, ok := root.(*fsagent.Root); ok {
@@ -214,24 +204,6 @@ func ExtractZip(ctx context.Context, root Root, destRel string, zr *zip.Reader, 
 		}
 	}
 	return nil
-}
-
-// ExtractZipFile is ExtractZip for a zip the panel owns
-func ExtractZipFile(ctx context.Context, root Root, destRel, archivePath string, strip int) error {
-	if ar, ok := root.(*fsagent.Root); ok {
-		f, err := os.Open(archivePath)
-		if err != nil {
-			return err
-		}
-		defer f.Close()
-		return agentExtract(ctx, ar, destRel, f, "zip", strip)
-	}
-	zr, err := zip.OpenReader(archivePath)
-	if err != nil {
-		return err
-	}
-	defer zr.Close()
-	return ExtractZip(ctx, root, destRel, &zr.Reader, strip)
 }
 
 // AgentExtract unpacks src under destRel of an agent root in one request, a zip has to be a real file, tar can be any stream

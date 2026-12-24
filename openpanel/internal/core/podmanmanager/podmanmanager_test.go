@@ -116,6 +116,9 @@ func TestComposeConfigIsCached(t *testing.T) {
 		if _, ok := cfg["services"]; !ok {
 			t.Fatalf("services missing: %v", cfg)
 		}
+		// the next caller must not see this
+		cfg["services"].(map[string]any)["web"].(map[string]any)["image"] = "changed"
+		delete(cfg, "services")
 	}
 	b, _ := os.ReadFile(calls)
 	if n := strings.Count(string(b), "x"); n != 1 {

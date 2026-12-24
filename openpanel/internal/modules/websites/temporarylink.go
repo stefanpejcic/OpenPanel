@@ -24,7 +24,7 @@ func temporaryLinkSetting(ctx context.Context, a *appctx.App) string {
 	return setting
 }
 
-// temporaryLinkForDomain requests a preview link from the temporary-links service for the given domain, memoized for 800s per user+domain since the upstream link rarely changes and the request is expensive - returns the response payload and the HTTP status to write it with, shared by handleTemporaryLink and apiTemporaryLink.
+// temporaryLinkForDomain asks the temporary-links service, cached for 800s, returns the answer and its HTTP status
 func temporaryLinkForDomain(ctx context.Context, a *appctx.App, currentUsername, domain string) (map[string]any, int) {
 	cacheKey := "temporary_link:" + currentUsername + ":" + domain
 	result, _ := cache.Memoize(ctx, a.Cache, cacheKey, 800*time.Second, func() (map[string]any, error) {

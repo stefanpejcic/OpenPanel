@@ -732,9 +732,3 @@ func blankPage(src string) bool {
 	}
 	return strings.TrimSpace(blankTagRE.ReplaceAllString(body, "")) == ""
 }
-
-// svcString is a plain string key of a compose service
-func svcString(svc map[string]any, key string) string {
-	v, _ := svc[key].(string)
-	return v
-}

@@ -10,9 +10,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// fakeToken repeats a word to token length, so fixtures never look like real secrets
-func fakeToken(word string) string { return strings.Repeat(word, 16)[:16] }
-
 func baseLayout(mgr *i18n.Manager, path string) web.LayoutData {
 	userAllowed := map[string]bool{"dashboard": true, "domains": true, "dns": true, "dynamic_dns": true, "ssl": true, "redirects": true}
 	return web.LayoutData{
