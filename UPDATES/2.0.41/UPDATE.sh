@@ -224,7 +224,16 @@ fi
 # the service that does it is off by default on some systems, Ubuntu 26.04 for example
 systemctl enable podman-restart.service >/dev/null 2>&1 || echo "Could not enable podman-restart.service, Caddy starts with opencli sentinel after a reboot"
 
-# csfpost.sh runs podman network reload --all, containers that start at the same moment on boot are left without a network
+# every csf restart ran podman network reload --all, on podman 6.1 that takes the network away from running containers and the panel can't reach
+# its database. netavark's rules are in its own nftables table, csf doesn't touch it, so the reload is only needed when they are in iptables
+for csfpost in ${CSFPOST_FILES:-/usr/local/csf/bin/csfpost.sh /etc/openpanel/csf/csfpost.sh}; do
+    if grep -qs '^podman network reload --all$' "$csfpost"; then
+        sed -i 's/^podman network reload --all$/# only when they are there, with nftables they have their own table and the reload can leave containers without a network\nnft list table inet netavark >\/dev\/null 2>\&1 || podman network reload --all/' "$csfpost" \
+            && echo "Restarting the firewall doesn't touch the network of running containers anymore ($csfpost)"
+    fi
+done
+
+# where csfpost.sh still runs podman network reload --all, containers that start at the same moment on boot can be left without a network
 # After= does nothing when csf isn't installed
 RESTART_DIR="${RESTART_DIR:-/etc/systemd/system/podman-restart.service.d}"
 if ! grep -qs '^After=csf.service$' "$RESTART_DIR/openpanel.conf"; then

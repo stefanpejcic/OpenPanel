@@ -668,7 +668,7 @@ podman_setup() {
     command -v podman &>/dev/null && ok "Podman ... ready." || die 1 "Podman is not installed."
 }
 
-# csfpost.sh runs podman network reload --all, containers that start at the same moment on boot are left without a network
+# csfpost.sh can run podman network reload --all, containers that start at the same moment on boot can be left without a network
 # After= does nothing when csf isn't installed
 start_containers_after_csf() {
     local dir=/etc/systemd/system/podman-restart.service.d
