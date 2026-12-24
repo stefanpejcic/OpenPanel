@@ -93,4 +93,9 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         icon: <SelfHostedIcon />,
         title: "Less memory per account: the MariaDB, MySQL and PostgreSQL port opens only when remote access is turned on",
     },
+    {
+        icon: <SelfHostedIcon />,
+        title: "Zero-downtime app deploys: a new commit is built and checked in a second container and its own folder while the site keeps running, so a commit that fails never takes it down",
+        link: "https://github.com/stefanpejcic/OpenPanel/pull/1518#issuecomment-7998755847",
+    },
 ];
