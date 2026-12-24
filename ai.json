@@ -1,4 +1,22 @@
 {
+"CVE-2026-133059|Moodle": {
+"date": "2026-12-24",
+"hash": "dccd6b4703d8bd28",
+"note": "Moodle is not part of OpenPanel's fixed core containers and web applications are managed by individual users, making this Moodle grade feedback vulnerability inapplicable as a general server-level flaw.",
+"verdict": "not_affected"
+},
+"CVE-2026-133061|Moodle": {
+"date": "2026-12-24",
+"hash": "2c305830121c3b78",
+"note": "Moodle is not part of OpenPanel's core services, and web applications are managed and updated independently by their site owners.",
+"verdict": "not_affected"
+},
+"CVE-2026-133062|Moodle": {
+"date": "2026-12-24",
+"hash": "ac66c2b19b3984bc",
+"note": "OpenPanel uses Moodle only as a user-managed web application updated by its owner, making the infrastructure unaffected by Moodle plugin flaws.",
+"verdict": "not_affected"
+},
 "CVE-2026-154269|Drupal": {
 "date": "2026-12-23",
 "hash": "69da87c4cd813a3f",
