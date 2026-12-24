@@ -56,6 +56,15 @@ func configEntriesToMap(entries []ConfigEntry) map[string]string {
 	return m
 }
 
+// defaultOptionKeys is what users can change when the server has no list of its own
+var defaultOptionKeys = []string{
+	"allow_url_fopen", "date.timezone", "disable_functions", "display_errors",
+	"error_reporting", "file_uploads", "log_errors", "max_execution_time",
+	"max_input_time", "max_input_vars", "memory_limit", "opcache.memory_consumption",
+	"open_basedir", "output_buffering", "post_max_size", "short_open_tag", "upload_max_filesize",
+	"zlib.output_compression",
+}
+
 // loadKeysFromFile returns the editable option keys: a per-user override file, else a global override file, else the built-in default key list
 func loadKeysFromFile(userContext string) []string {
 	userFilePath := "/home/" + userContext + "/php.ini/options.txt"
@@ -65,13 +74,7 @@ func loadKeysFromFile(userContext string) []string {
 	if content, err := tenantfs.ReadFile("/etc/openpanel/php/options.txt"); err == nil {
 		return splitNonEmptyLines(content)
 	}
-	return []string{
-		"allow_url_fopen", "date.timezone", "disable_functions", "display_errors",
-		"error_reporting", "file_uploads", "log_errors", "max_execution_time",
-		"max_input_time", "max_input_vars", "memory_limit", "opcache.memory_consumption",
-		"open_basedir", "output_buffering", "post_max_size", "short_open_tag", "upload_max_filesize",
-		"zlib.output_compression",
-	}
+	return defaultOptionKeys
 }
 
 func splitNonEmptyLines(content []byte) []string {

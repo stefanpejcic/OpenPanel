@@ -15,12 +15,9 @@ func basePHPStats() PHPTuningStats {
 			"max_input_vars": "3000", "display_errors": "Off", "log_errors": "On", "date.timezone": "Europe/Belgrade",
 		},
 		Domains:       []string{"example.com"},
-		AvailableKeys: loadKeysFromFile("nobody-" + t0),
+		AvailableKeys: defaultOptionKeys,
 	}
 }
-
-// t0 keeps loadKeysFromFile from finding a per-user override on the test machine
-const t0 = "phptuningtest"
 
 func phpRec(r dbtuning.Report, key string) *dbtuning.Recommendation {
 	for i := range r.Recommendations {

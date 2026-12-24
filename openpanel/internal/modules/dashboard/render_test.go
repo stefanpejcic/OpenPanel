@@ -144,7 +144,7 @@ func TestRenderDashboardPageUpsellEligible(t *testing.T) {
 	}
 	body = w.Body.String()
 	i := strings.Index(body, upgradeSection)
-	if i < 0 || !strings.Contains(body[i:], `href="/dashboard/upgrade"`) || !strings.Contains(body[i:], "Business</a>") {
+	if i < 0 || !strings.Contains(body[i:], `href="/dashboard/upgrade"`) || !strings.Contains(body[i:], "Business</span></a>") {
 		t.Error("expected the sidebar Upgrade link to Business pointing at /dashboard/upgrade on Enterprise")
 	}
 }
