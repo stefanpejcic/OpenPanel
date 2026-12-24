@@ -216,6 +216,8 @@ fi
 
 # podman starts only containers with restart: always by itself after a reboot, caddy waited for sentinel and the websites were down longer
 # caddy gets it when it's recreated in the next step
+# the service that does it is off by default on some systems, Ubuntu 26.04 for example
+systemctl enable podman-restart.service >/dev/null 2>&1 || echo "Could not enable podman-restart.service, Caddy starts with opencli sentinel after a reboot"
 if [ -f "$COMPOSE" ]; then
     python3 - "$COMPOSE" <<'PYEOF'
 import re, sys

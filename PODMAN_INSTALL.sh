@@ -661,6 +661,7 @@ podman_setup() {
     fi
 
     run systemctl enable --now podman.socket   # now safe: storage.conf already in place
+    run systemctl enable podman-restart.service   # starts restart: always containers on boot, off by default on Ubuntu 26.04
 
     command -v podman &>/dev/null && ok "Podman ... ready." || die 1 "Podman is not installed."
 }
