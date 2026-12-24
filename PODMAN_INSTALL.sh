@@ -662,8 +662,25 @@ podman_setup() {
 
     run systemctl enable --now podman.socket   # now safe: storage.conf already in place
     run systemctl enable podman-restart.service   # starts restart: always containers on boot, off by default on Ubuntu 26.04
+    skip_networkd_wait
 
     command -v podman &>/dev/null && ok "Podman ... ready." || die 1 "Podman is not installed."
+}
+
+# networkd's wait for the network can only time out after 2 minutes when it has no card to manage, podman-restart.service waits for it on boot
+# only where ifupdown brings the network up, network-online.target still waits for that
+skip_networkd_wait() {
+    local links dir=/etc/systemd/system/systemd-networkd-wait-online.service.d
+    systemctl is-enabled --quiet systemd-networkd-wait-online.service 2>/dev/null && systemctl is-enabled --quiet networking.service 2>/dev/null \
+        && systemctl is-active --quiet networking.service && ! compgen -G '/etc/systemd/network/*.network' >/dev/null && ! compgen -G '/run/systemd/network/*.network' >/dev/null \
+        && links=$(networkctl list --no-pager --no-legend 2>/dev/null) && [ -n "$links" ] && ! awk '$NF != "unmanaged"' <<< "$links" | grep -q . || return 0
+    mkdir -p "$dir"
+    cat > "$dir/openpanel.conf" <<'CONF'
+[Service]
+# checked on every boot, with a network configuration for networkd it waits like before
+ExecCondition=/bin/sh -c 'for f in /etc/systemd/network/*.network /run/systemd/network/*.network; do [ -e "$$f" ] && exit 0; done; exit 1'
+CONF
+    run systemctl daemon-reload
 }
 
 # https://pejcic.rs/blog/podman/podman-shared-image-store-permissions-rootless/

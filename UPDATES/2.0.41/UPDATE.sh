@@ -234,6 +234,22 @@ if block:
 PYEOF
 fi
 
+# networkd's wait for the network can only time out after 2 minutes when it has no card to manage, podman-restart.service and caddy waited for it
+# only where ifupdown brings the network up, network-online.target still waits for that
+WAIT_DIR="${WAIT_DIR:-/etc/systemd/system/systemd-networkd-wait-online.service.d}"
+if systemctl is-enabled --quiet systemd-networkd-wait-online.service 2>/dev/null && systemctl is-enabled --quiet networking.service 2>/dev/null \
+    && systemctl is-active --quiet networking.service && ! compgen -G '/etc/systemd/network/*.network' >/dev/null && ! compgen -G '/run/systemd/network/*.network' >/dev/null \
+    && links=$(networkctl list --no-pager --no-legend 2>/dev/null) && [ -n "$links" ] && ! awk '$NF != "unmanaged"' <<< "$links" | grep -q .; then
+    mkdir -p "$WAIT_DIR"
+    cat > "$WAIT_DIR/openpanel.conf" <<'CONF'
+[Service]
+# checked on every boot, with a network configuration for networkd it waits like before
+ExecCondition=/bin/sh -c 'for f in /etc/systemd/network/*.network /run/systemd/network/*.network; do [ -e "$$f" ] && exit 0; done; exit 1'
+CONF
+    systemctl daemon-reload
+    echo "The server doesn't wait 2 minutes for systemd-networkd on boot anymore, ifupdown brings the network up here"
+fi
+
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
     timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"
