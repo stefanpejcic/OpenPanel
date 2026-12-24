@@ -1,0 +1,177 @@
+---
+title: "Multiple PHP Versions on One Ubuntu Server (24.04 and 26.04)"
+description: "Run PHP 7.4, 8.4 and other versions side by side on Ubuntu 24.04 and 26.04, with a different version for each website. Tested with the ondrej/php repository, with containers and with a panel, including what to do when the repository has no packages."
+slug: multiple-php-versions-ubuntu
+authors: stefanpejcic
+tags: [PHP, PHP-FPM, Linux, Docker, OpenPanel, Tutorial]
+---
+
+You can run several PHP versions on one Ubuntu server, because each has its own PHP-FPM service. The web server then sends each website to the version it needs. There are three ways:
+
+| | Ubuntu 24.04 | Ubuntu 26.04 | Good for |
+|---|---|---|---|
+| `ondrej/php` repository | PHP 5.6 to 8.6 | No packages yet | A few sites of your own |
+| Containers | Any version | Any version | One project, or old PHP on a new system |
+| A panel | Any version | Any version | Many sites, or sites of other people |
+
+**On Ubuntu 26.04 the usual `apt` way didn't work** when we tested it on December 24, 2026. The repository can be added without an error, but it's empty for this release, and `apt` says `Couldn't find any package by glob 'php8.4-fpm'`. Containers work on both.
+
+<!-- truncate -->
+
+## With a panel: choose the version for each domain
+
+[OpenPanel](/) keeps every PHP version in its own container, so it doesn't matter what the server's system has in its repositories. Open **PHP > Version per domain** and pick a version from the list:
+
+![Version per domain page with a PHP version selected for each website](/img/openpanel-screenshots/php/domains-list.png#gh-light-mode-only)
+![Version per domain page with a PHP version selected for each website](/img/openpanel-screenshots/php/domains-list_dark.png#gh-dark-mode-only)
+
+The container with that version starts when the first domain needs it. Settings and extensions are separate for each version, and other users on the server aren't affected. If the site breaks, switch back in the same place. See [how to change the PHP version per domain](/docs/articles/websites/change-php-version-per-domain/).
+
+## Ubuntu 24.04: the ondrej/php repository
+
+Ubuntu 24.04 has only PHP 8.3. The [repository by Ondřej Surý](https://launchpad.net/~ondrej/+archive/ubuntu/php) adds the others:
+
+```bash
+apt update && apt install -y software-properties-common
+add-apt-repository -y ppa:ondrej/php
+apt update
+apt install -y php7.4-fpm php7.4-mysql php8.4-fpm php8.4-mysql
+```
+
+Install the extensions for each version separately. `php8.4-mysql` does nothing for PHP 7.4.
+
+Each version now has its own socket:
+
+```bash
+ls /run/php/*.sock
+```
+
+```
+/run/php/php7.4-fpm.sock
+/run/php/php8.4-fpm.sock
+```
+
+### Choose the version in Nginx
+
+The `fastcgi_pass` line decides which version a site uses:
+
+```nginx
+server {
+    listen 80;
+    server_name old.example.com;
+    root /var/www/old;
+    index index.php;
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php7.4-fpm.sock;
+    }
+}
+```
+
+For the other site use `php8.4-fpm.sock`. Run `nginx -t && systemctl reload nginx`, and check each site with a file that has `<?php echo PHP_VERSION;` in it. Ours returned `7.4.33` and `8.4.28`. Delete the file afterwards.
+
+### The php command is a different setting
+
+`php` in the terminal and in cron jobs doesn't follow the web server. After the installation it was the newest version. To change it:
+
+```bash
+update-alternatives --set php /usr/bin/php7.4
+```
+
+For one command or one cron job, write the version instead: `php7.4 script.php`.
+
+## Ubuntu 26.04: containers
+
+Ubuntu 26.04 comes with PHP 8.5 and nothing else. To see whether the repository has packages by the time you read this, add it and run `apt-cache policy php8.4-fpm`. If there's no *Candidate* line, use containers.
+
+This `compose.yml` runs one Nginx and two PHP versions, and works on any system with Docker or Podman:
+
+```yaml
+services:
+  nginx:
+    image: docker.io/library/nginx:stable
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./old:/var/www/old:ro
+      - ./new:/var/www/new:ro
+    restart: unless-stopped
+
+  php74:
+    image: docker.io/openpanel/php-fpm:7.4
+    mem_limit: 512m
+    volumes:
+      - ./old:/var/www/old
+    restart: unless-stopped
+
+  php84:
+    image: docker.io/openpanel/php-fpm:8.4
+    mem_limit: 512m
+    volumes:
+      - ./new:/var/www/new
+    restart: unless-stopped
+```
+
+In `nginx.conf` the name of the service replaces the socket:
+
+```nginx
+server {
+    listen 80;
+    server_name old.example.com;
+    root /var/www/old;
+    index index.php;
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass php74:9000;
+    }
+}
+
+server {
+    listen 80;
+    server_name new.example.com;
+    root /var/www/new;
+    index index.php;
+
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass php84:9000;
+    }
+}
+```
+
+Start it with `docker compose up -d`. In our test the two PHP containers used 9 and 11 MB of RAM without visitors. Each site only sees its own folder, so a hacked site on PHP 7.4 can't read the files of the other one.
+
+If you get `File not found`, the path of the site isn't the same in the Nginx and in the PHP container.
+
+## Is it safe to keep an old version?
+
+PHP 8.1 and older don't get security updates from the PHP project any more. If a site can't be moved yet:
+
+- **Keep it separate** from other sites, in its own container or at least with its own system user.
+- **Use a build with backported fixes.** The `openpanel/php-fpm` images for old versions get [security patches](https://github.com/stefanpejcic/php-fpm#security-patches-for-eol-php) that php.net doesn't release.
+- **Set a date** for the upgrade. Test on a copy of the site first.
+
+If nobody needs the old versions, [turn them off](/blog/remove-old-php-versions-openpanel).
+
+## FAQ
+
+### Can one website use two PHP versions?
+
+Yes, for example for an old shop in `/shop`. Add a second `location` with a different `fastcgi_pass`. A subdomain is easier to manage.
+
+### Does each version need more memory?
+
+Yes, each has its own workers and its own OPcache. In [our test with WordPress sites](/blog/how-much-ram-wordpress-sites-openpanel) we compared one PHP version with three.
+
+### Does it work with Apache?
+
+Yes, with PHP-FPM and `SetHandler "proxy:unix:/run/php/php7.4-fpm.sock|fcgi://localhost"` in each virtual host. The old `mod_php` can load only one version.
+
+## Summary
+
+On Ubuntu 24.04, add the `ondrej/php` repository and point each site to its socket. On 26.04, use containers until the packages are there. If you host many sites, or your users should choose the version themselves, [install OpenPanel](/docs/admin/intro/) and pick it from a list.

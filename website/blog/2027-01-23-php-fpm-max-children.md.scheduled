@@ -1,0 +1,142 @@
+---
+title: "PHP-FPM \"server reached pm.max_children\": How to Calculate It"
+description: "What the warning \"server reached pm.max_children setting, consider raising it\" means, how to calculate the right number from RAM, what happens to visitors in the meantime, and when raising it makes things worse."
+slug: php-fpm-max-children
+authors: stefanpejcic
+tags: [PHP, PHP-FPM, Performance, WordPress, OpenPanel, Tutorial]
+---
+
+```
+WARNING: [pool www] server reached pm.max_children setting (5), consider raising it
+```
+
+This means that all PHP workers were busy and new requests had to wait. One worker handles one request at a time, so with `pm.max_children = 5` the sixth visitor waits for one of the first five.
+
+**The formula:** `pm.max_children` = memory you can give to PHP ÷ memory of one worker. With 2,560 MB for PHP and 80 MB per worker, that's 32. But before you raise it, check whether the workers are busy because of many visitors or because of slow pages.
+
+<!-- truncate -->
+
+## What the visitor sees
+
+We sent 8 requests at once to a PHP 8.4 page that takes 0.8 seconds:
+
+| `pm.max_children` | All 8 finished after | Most requests waiting |
+|---|---|---|
+| 2 | 3.2 s | 4 |
+| 10 | 0.8 s | 0 |
+
+Nothing failed, the site was only slow. If the wait gets longer than the web server's timeout, visitors get a `504 Gateway Timeout`. If the queue fills up, they get `502`.
+
+The default in PHP's own image and in the Ubuntu packages is **5**, which is low for a server with a few gigabytes of RAM.
+
+## Let the memory decide
+
+In [OpenPanel](/) you don't set this number. Every PHP version of every user runs in its own container, and when it starts, it calculates the workers from the container's memory: 64 MB are kept for PHP itself, and each worker gets 64 MB.
+
+| RAM of the PHP container | `pm.max_children` |
+|---|---|
+| 512 MB | 7 |
+| 1 GB | 15 |
+| 2 GB | 31 |
+
+To get more workers, raise the RAM of the PHP service in [**Containers**](/docs/panel/containers/containers/). The number follows, and it can't grow over what the memory allows.
+
+**PHP > Options** also reads the PHP-FPM log. If the workers ran out, you see a note there, next to suggestions for `memory_limit` and OPcache:
+
+![PHP Options page with the settings of the selected PHP version](/img/openpanel-screenshots/php/options-page.png#gh-light-mode-only)
+![PHP Options page with the settings of the selected PHP version](/img/openpanel-screenshots/php/options-page_dark.png#gh-dark-mode-only)
+
+The [same image](https://github.com/stefanpejcic/php-fpm) works outside of OpenPanel too:
+
+```bash
+docker run -d --name php -m 1g -v ./site:/var/www/html openpanel/php-fpm:8.4
+docker logs php 2>&1 | grep max_children
+```
+
+```
+[openpanel] PHP 8.4.29 | 1024MB | user root | listen 9000 | max_children=15 start=3 spare=1-7
+```
+
+## Calculate it by hand
+
+**1. Measure one worker** while the site has visitors. A worker that has just started uses only about 8 MB, so an idle server gives you a number that is far too low:
+
+```bash
+ps --no-headers -o rss,cmd -C php-fpm8.3 | awk '/pool/ {s+=$1; n++} END {printf "%d workers, %.0f MB each\n", n, s/n/1024}'
+```
+
+Use your own version instead of `8.3`. WordPress with several plugins is often between 50 and 120 MB.
+
+**2. Decide how much memory PHP can have.** Take the RAM of the server and subtract the database, the web server, the system and some reserve. On a server with 4 GB, that can leave about 2.5 GB.
+
+**3. Divide:** 2,560 MB ÷ 80 MB = **32**.
+
+**4. Write it** in `/etc/php/8.3/fpm/pool.d/www.conf`:
+
+```ini
+pm = dynamic
+pm.max_children = 32
+pm.start_servers = 8
+pm.min_spare_servers = 4
+pm.max_spare_servers = 16
+pm.max_requests = 500
+```
+
+**5. Test and reload:**
+
+```bash
+php-fpm8.3 -t && systemctl reload php8.3-fpm
+```
+
+If you have more than one pool or PHP version, the memory is for **all of them together**. Five pools with 32 workers each are 160 workers.
+
+## When raising it makes things worse
+
+- **There's no memory for it.** When the workers don't fit in RAM, the server starts to swap or the kernel kills processes, often the database. A short queue is better than that.
+- **The pages are slow.** 20 workers with pages of 0.5 seconds can serve 40 requests per second. If a slow query makes the pages take 5 seconds, it's only 4 per second. More workers then send even more queries to the same slow database.
+- **The CPU is already full.** More workers only share the same cores.
+
+To find slow pages, turn on the slow log in the pool. It writes down which PHP function was running:
+
+```ini
+slowlog = /var/log/php8.3-fpm-slow.log
+request_slowlog_timeout = 5s
+```
+
+## Get the same traffic with fewer workers
+
+- **Page cache.** A page from the cache doesn't use a PHP worker. In our [test with WordPress and Varnish](/blog/how-much-ram-wordpress-sites-openpanel) one account went from 8 to 523 pages per second.
+- **Block bots that crawl too fast.** They take workers just like visitors. See [how to block AI bots](/blog/block-ai-bots-nginx-apache-wordpress).
+- **Look at calls to other servers.** A plugin that waits 10 seconds for an external API holds a worker the whole time.
+
+## Check how many workers you use
+
+Add `pm.status_path = /status` to the pool, and make that address available only to yourself in the web server. These lines matter:
+
+```
+listen queue:         0
+max listen queue:     4
+total processes:      2
+max active processes: 2
+max children reached: 1
+```
+
+`max listen queue` is the most requests that ever waited, and `max active processes` is the most workers you needed at once. If it's far below `pm.max_children`, the setting is fine and the problem is somewhere else.
+
+## FAQ
+
+### Which is better: dynamic, static or ondemand?
+
+`dynamic` is a good default for one site. `ondemand` starts workers only when a request comes, which saves memory with many small sites, so OpenPanel uses it for its users. `static` keeps all of them running, for a server with one busy site.
+
+### Is one warning in the log a problem?
+
+One a week, during a busy minute, isn't. PHP-FPM writes it when the limit is reached, so if it's there every hour, visitors are waiting.
+
+### Does memory_limit change the calculation?
+
+`memory_limit` is the most one request may use, not what it normally uses. Calculate with the measured average, and keep some reserve for the big ones.
+
+## Summary
+
+The warning means that requests are waiting. Measure a worker on a busy site, divide the memory PHP can have by it, and look for slow pages before you raise the number. In [OpenPanel](/features/) the number follows the memory of the PHP container, so there's nothing to calculate.
