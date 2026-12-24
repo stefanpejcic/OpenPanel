@@ -108,6 +108,8 @@ We put the measured numbers in the [resource calculator](/calculator/). Each use
 
 Ten times more users need about six times more RAM, because the system itself takes the same 1.5 GB. Three times more sites add only about 10%. The disk is for new sites, before uploads, databases and backups.
 
+If one server is no longer enough, you can [manage several from one OpenAdmin](/blog/multi-server-openpanel).
+
 What you choose for each account matters more with 100 users than with 10:
 
 ![RAM of the server for 10 and 100 users with 3 WordPress sites each: 4.5 and 27.5 GB with MariaDB, 5.5 and 28.5 GB with email, 5.5 and 36.5 GB with 3 PHP versions, 6 and 45.5 GB with MySQL](/img/blog/wordpress-ram-10-and-100-users.png#gh-light-mode-only)

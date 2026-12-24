@@ -19,7 +19,7 @@ Hosting providers move customers from cPanel, Plesk and older servers every day,
 
 An old version that nobody uses costs nothing. Every PHP version is a separate `php-fpm-X.Y` service in the user's own stack, and it only starts when one of the user's domains uses it. There is no shared PHP install on the server, so an old version in one account doesn't affect other accounts.
 
-But a version that *is* used is a risk. PHP 8.1 and older get no security fixes anymore, and PHP 8.2 reaches end of life on **December 31, 2026**. If your policy is to support only patched versions, users shouldn't be able to select the others.
+But a version that *is* used is a risk. PHP 8.1 and older get no security fixes anymore ([the December 2026 PHP releases](/blog/php-security-update-december-2026) fixed 15 vulnerabilities in newer versions), and PHP 8.2 reaches end of life on **December 31, 2026**. If your policy is to support only patched versions, users shouldn't be able to select the others.
 
 ## The list of PHP versions comes from the user's stack
 
@@ -74,3 +74,5 @@ One thing to keep in mind: the `docker` module lets users add their own services
 | Prevent custom containers | Disable the `docker` module |
 
 If you have questions, or ideas for making this easier from OpenAdmin, let us know on [Discord](https://discord.openpanel.com/).
+
+For sites that have to stay on an old version for now, [virtual patching with Snuffleupagus](/blog/php-virtual-patching-with-snuffleupagus) blocks what web shells usually do.

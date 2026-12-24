@@ -275,6 +275,6 @@ Most problems don't show to visitors. A plugin with a known vulnerability, an ex
 
 ## Summary
 
-To check your website's security, scan it from the outside, start with the critical findings, then the warnings, and scan again to see the score go up. Most sites need the same few fixes: update vulnerable plugins and libraries, turn off TLS 1.0 and 1.1, add the security headers, block exposed files, set SPF, DKIM and DMARC, and close database ports.
+To check your website's security, scan it from the outside, start with the critical findings, then the warnings, and scan again to see the score go up. Most sites need the same few fixes: update vulnerable plugins and libraries, turn off TLS 1.0 and 1.1, add the security headers, block exposed files, set SPF, DKIM and DMARC, and close database ports. For sites on PHP, [virtual patching](/blog/php-virtual-patching-with-snuffleupagus) stops web shells that get past the rest.
 
 [Check your site now](/security/audit/), it takes about 10 seconds. With [OpenPanel](/), most of these fixes are already done by default or are one toggle away: AutoSSL, HSTS, WordPress vulnerability scans and automatic updates, security measures for WordPress, email records for every domain and a firewall that is on from the start.

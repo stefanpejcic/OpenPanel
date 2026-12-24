@@ -3,6 +3,8 @@ title: "Critical PHP Vulnerabilities (CVE-2026-109618, CVE-2026-109619): How to 
 description: "PHP 8.5.12, 8.4.27, 8.3.36 and 8.2.35 fix two critical remote code execution bugs that affect PHP-FPM. OpenPanel 2.0.16 updates every PHP version in use on the server automatically, here is what it does and how to update PHP yourself."
 slug: php-security-update-openpanel
 authors: stefanpejcic
+last_update:
+  date: 2026-12-24
 tags: [PHP, Security, PHP-FPM, Docker, OpenPanel, Updates]
 hide_table_of_contents: false
 ---
@@ -13,8 +15,12 @@ Both bugs affect every PHP installation that serves web requests, PHP-FPM includ
 
 <!-- truncate -->
 
+:::info Newer PHP releases are out
+PHP has had more security releases since this post. See [the December 17, 2026 releases](/blog/php-security-update-december-2026) for the versions you should run now. The commands below are updated for the `openpanel/php-fpm` images, which OpenPanel uses since 2.0.26.
+:::
+
 :::warning Update, October 21, 2026
-When 2.0.16 was released, the `shinsenter/php` images for 8.3 and 8.2 were not rebuilt yet, and servers that updated before 17:23 UTC also got the old 8.5 and 8.4 images. phpMyAdmin and Roundcube, which run PHP too, were not covered ([#1203](https://github.com/stefanpejcic/OpenPanel/issues/1203)).
+When 2.0.16 was released, the PHP images for 8.3 and 8.2 were not rebuilt yet, and servers that updated before 17:23 UTC also got the old 8.5 and 8.4 images. phpMyAdmin and Roundcube, which run PHP too, were not covered ([#1203](https://github.com/stefanpejcic/OpenPanel/issues/1203)).
 
 **OpenPanel 2.0.17** pulls every PHP version again and only recreates containers on images that have the fixed PHP, updates phpMyAdmin and Roundcube, and keeps the Roundcube database when it's recreated. Until then, check the PHP version your server actually runs:
 
@@ -22,7 +28,7 @@ When 2.0.16 was released, the `shinsenter/php` images for 8.3 and 8.2 were not r
 podman exec phpmyadmin php -r 'echo PHP_VERSION, PHP_EOL;'
 podman exec openadmin_roundcube php -r 'echo PHP_VERSION, PHP_EOL;'
 for v in 8.2 8.3 8.4 8.5; do
-  echo -n "$v: "; podman run --rm --entrypoint php docker.io/shinsenter/php:$v-fpm -r 'echo PHP_VERSION, PHP_EOL;'
+  echo -n "$v: "; podman run --rm --entrypoint php docker.io/openpanel/php-fpm:$v -r 'echo PHP_VERSION, PHP_EOL;'
 done
 ```
 
@@ -54,7 +60,7 @@ This is not the only security release this year. PHP 8.5.11 (September 24) alone
 
 ## How PHP is updated on OpenPanel
 
-Every OpenPanel user runs PHP in their own php-fpm container, one per PHP version their websites use. The containers are built from the [shinsenter/php](https://hub.docker.com/r/shinsenter/php) images (`shinsenter/php:8.5-fpm`, `shinsenter/php:8.4-fpm` and so on), which are rebuilt when PHP publishes a new release.
+Every OpenPanel user runs PHP in their own php-fpm container, one per PHP version their websites use. The containers run the [openpanel/php-fpm](https://github.com/stefanpejcic/php-fpm) images (`openpanel/php-fpm:8.5`, `openpanel/php-fpm:8.4` and so on), which are rebuilt every night with the latest PHP patch release.
 
 So updating PHP means two things:
 
@@ -67,7 +73,7 @@ Since 2.0.16, `opencli docker-update` does both for a single image. It pulls the
 
 If **autopatch** is enabled on your server ([OpenAdmin > Settings > Updates](/docs/admin/settings/updates), or `opencli config get autopatch`), 2.0.16 is installed automatically. As part of the update, it:
 
-- finds every PHP version (`shinsenter/php:*-fpm`) used in the default stack and in each user's stack,
+- finds every PHP version used in the default stack and in each user's stack,
 - runs `opencli docker-update <image> -y` for each of them,
 - recreates the running php-fpm containers on the new image and reloads each user's web server.
 
@@ -94,47 +100,27 @@ This checks every image used on the server against its registry and lists which 
 **2. Update one PHP version:**
 
 ```bash
-opencli docker-update shinsenter/php:8.4-fpm -y
+opencli docker-update openpanel/php-fpm:8.4 -y
 ```
 
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli docker-update shinsenter/php:8.5-fpm -y
-shinsenter/php:8.5-fpm
-  registry: sha256:9acaa2a26e7aa41cb873c7766fb68b480c18fff118627070c8fee952d3f33f7d
-  shared store: newer image available, will be pulled
-  recreate: user: stefan: php-fpm-8.5, then reload its webserver
-  recreate: user: demo: php-fpm-8.5, then reload its webserver
-  not running, left alone: user: test: php-fpm-8.5
-1 pull(s), 2 container(s) to recreate.
-2026-10-21 15:54:07 : === Update run started ===
-2026-10-21 15:54:07 : pull shinsenter/php:8.5-fpm into the shared store
-2026-10-21 15:54:17 : recreating php-fpm-8.5 for user: stefan
-2026-10-21 15:54:30 :   reloaded apache (USR1) for user: stefan
-2026-10-21 15:54:30 : recreating php-fpm-8.5 for user: demo
-2026-10-21 15:54:45 :   reloaded apache (USR1) for user: demo
-2026-10-21 15:54:45 : === Update run finished ===
-```
-</details>
+It lists what will be pulled and recreated, then recreates the running php-fpm containers and reloads each user's web server. See the [example output](/docs/opencli/docker/) in the docs.
 
 **3. Update every PHP version on the server** in one go:
 
 ```bash
 for v in 5.6 7.0 7.1 7.2 7.3 7.4 8.0 8.1 8.2 8.3 8.4 8.5; do
-  opencli docker-update shinsenter/php:${v}-fpm -y
+  opencli docker-update openpanel/php-fpm:${v} -y
 done
 ```
 
-Versions nobody uses print `No stack uses shinsenter/php:X-fpm.` and are skipped.
+Versions nobody uses print `No stack uses openpanel/php-fpm:X.` and are skipped.
 
 Without `-y`, the command lists the changes and asks for confirmation for 10 seconds, then exits without changing anything if there's no answer. Everything it does is logged to `/var/log/openpanel/admin/docker/<date>.log`.
 
 **4. Check the PHP version** the new image has:
 
 ```bash
-podman --root /var/lib/containers/shared-storage run --rm --entrypoint php shinsenter/php:8.4-fpm -v
+podman --root /var/lib/containers/shared-storage run --rm --entrypoint php openpanel/php-fpm:8.4 -v
 ```
 
 It should show 8.5.12, 8.4.27, 8.3.36 or 8.2.35 (or newer) for the supported branches.
@@ -160,4 +146,4 @@ If any of your users are still on **PHP 8.1 or older**, this is a good time to m
 - [PHP security advisory, October 21, 2026](https://www.php.net/archive/2026.php#2026-10-21-5)
 - [PHP 8 changelog](https://www.php.net/ChangeLog-8.php)
 - [OpenPanel 2.0.16 changelog](/docs/changelog/2.0.16)
-- [`opencli docker-update`](/docs/articles/opencli/docker)
+- [`opencli docker-update`](/docs/opencli/docker/)

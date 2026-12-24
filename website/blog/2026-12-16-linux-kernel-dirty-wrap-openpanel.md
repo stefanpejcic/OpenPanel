@@ -186,3 +186,5 @@ The bug is in the Linux kernel, not in OpenPanel. OpenPanel's job here is to app
 - On an OpenPanel server it is reachable from a **rootless container** through a user namespace, so one hacked site is enough, even on Ubuntu 26.04 where a plain user can't load the module.
 - **OpenPanel 2.0.36** blocks the vulnerable `tls` module from loading (`install tls /bin/false`), skips servers that use network bonding, and does the same on new installs.
 - The real fix is the patched kernel plus a reboot. Install it as soon as your OS releases it (Debian 12 and 13 already have it), then remove the file.
+
+For the previous kernel bug, see [Use-After-Rebirth](/blog/linux-kernel-use-after-rebirth-openpanel).

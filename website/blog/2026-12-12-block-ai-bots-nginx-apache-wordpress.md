@@ -267,3 +267,5 @@ In Nginx and Caddy, put the rule in a shared include that every site imports. In
 To control AI bots, check your access log first, ask them to stay away in `robots.txt`, and enforce it in the web server with a `403` block or a `429` rate limit. Block the training crawlers if you don't want your content in AI models, keep the search crawlers if you want to show up in AI answers, and test with `curl` that real visitors and Googlebot still get in.
 
 With [OpenPanel](/), all of it is one dropdown per website: **Allow**, **Rate-limit** or **Block**, with a report that shows which bots, networks and URLs are hitting each site. No config files to edit, and it works the same for every site on the server.
+
+If your site is behind Cloudflare, also make sure bots can't go around it: [is your origin IP leaking?](/blog/cloudflare-origin-ip-leak)

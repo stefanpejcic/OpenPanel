@@ -102,4 +102,4 @@ The editor follows the language you chose in OpenPanel, and full details on ever
 
 ## When to use something else
 
-The website builder is made for one-page websites: a small business, a portfolio, an event or a landing page. If you need a blog with many posts, an online shop or user accounts, install [WordPress](/docs/panel/applications/wordpress/) from the same **Install app** tab instead.
+The website builder is made for one-page websites: a small business, a portfolio, an event or a landing page. If you need a blog with many posts, an online shop or user accounts, install [WordPress](/docs/panel/applications/wordpress/) or one of the [other apps in the auto installer](/blog/new-app-installers-in-openpanel) from the same **Install app** tab instead.

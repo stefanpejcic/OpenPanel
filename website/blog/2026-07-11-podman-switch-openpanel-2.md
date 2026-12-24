@@ -1,18 +1,20 @@
 ---
-title: Why OpenPanel 2.0 Is Switching to Podman
-description: OpenPanel 2.0 moves new installations from Docker to Podman - here's the real RAM, disk, and image-storage math behind the switch.
+title: Why OpenPanel 2.0 Switched to Podman
+description: OpenPanel 2.0 runs on Podman instead of Docker - here's the real RAM, disk, and image-storage math behind the switch.
 slug: podman-switch-openpanel-2
 authors: stefanpejcic
+last_update:
+  date: 2026-12-24
 tags: [OpenPanel, podman, docker, containers, performance]
 hide_table_of_contents: true
 is_featured: false
 ---
 
-OpenPanel 2.0, scheduled for the end of this year, changes the container engine under the hood: **new installations will run on Podman instead of Docker.**
+OpenPanel 2.0, released in August 2026, changed the container engine under the hood: **new installations run on Podman instead of Docker.**
 
 <!--truncate-->
 
-Existing installations are not affected. If you're already running OpenPanel on Docker, you stay on Docker - there is no forced migration. This is purely a change for fresh installs going forward, and it's the single biggest performance change we've shipped since launch.
+Existing 1.x installations are not affected. If you're already running OpenPanel 1.x on Docker, you stay on Docker - there is no forced migration, and 1.x keeps getting updates. It's the single biggest performance change we've shipped since launch.
 
 The short version: Podman gets rid of the Docker daemon overhead, and that overhead was being paid **per user, on every server, all the time.**
 
@@ -20,7 +22,7 @@ The short version: Podman gets rid of the Docker daemon overhead, and that overh
 
 ## Why we're doing this
 
-Docker's architecture assumes one daemon (`dockerd`) per host, running as root, managing every container for every user through a single long-lived process. OpenPanel runs Docker rootless per user to keep tenants isolated, which means every single user account on a server gets its own `dockerd` instance, its own containerd shim, and its own copy of every image it needs.
+Docker's architecture assumes one daemon (`dockerd`) per host, running as root, managing every container for every user through a single long-lived process. OpenPanel 1.x runs Docker rootless per user to keep tenants isolated, which means every single user account on a server gets its own `dockerd` instance, its own containerd shim, and its own copy of every image it needs.
 
 That's a lot of duplicated weight for a hosting panel where a server might have 10, 100, or 200+ user accounts, each running a handful of lightweight services.
 
@@ -123,8 +125,10 @@ For a panel where hundreds of independent user accounts share one host, "no shar
 
 ---
 
-## Still in beta
+## Moving from 1.x to 2.0
 
-To be upfront: Podman support in OpenPanel is still in **beta**. It's what new installations will default to once OpenPanel 2.0 ships at the end of the year, but we're actively hardening it against edge cases before then.
+Podman is the default and only container engine in [OpenPanel 2.0](/docs/changelog/2.0.0). It was in beta when we first published these numbers in July 2026, and 2.0 shipped with it in August.
 
-Existing OpenPanel installations keep running on Docker - nothing changes for you, and there's no forced migration path being pushed on current servers. If you want to try Podman ahead of the 2.0 release to kick the tires, or you hit something that doesn't behave the way Docker did, we want to hear about it. That feedback loop is exactly how we get this out of beta.
+There is no update path from 1.x: 2.0 needs a clean install on a new server. Installations on 1.x keep running on Docker and keep getting updates, but new features are only added to 2.x.
+
+For the memory an account needs once it hosts websites, see [how much RAM WordPress sites need](/blog/how-much-ram-wordpress-sites-openpanel), measured on OpenPanel 2.0 with Podman.

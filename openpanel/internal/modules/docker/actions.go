@@ -229,13 +229,17 @@ func setContainerEnvLimit(userContext, envVar, value string) string {
 	return ""
 }
 
+// restartCommand builds the commands that recreate a container, swapped in tests
+var restartCommand = podmanmanager.Command
+
 // restartTimeout bounds one restart now that a restart no longer stops when the request does
 const restartTimeout = 5 * time.Minute
 
 // RestartContainer recreates a single compose service, so it picks up the current .env and compose file, and leaves the ones it depends on running
 func RestartContainer(ctx context.Context, userContext, containerName string) StartStopResult {
 	// detached from the request: a client that leaves halfway would otherwise leave the service stopped
-	ctx = context.WithoutCancel(ctx)
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), restartTimeout)
+	defer cancel()
 	upArgv, dir, ok := podmanmanager.BuildComposeUpDownCommand(userContext, containerName, "activate")
 	if !ok {
 		return StartStopResult{Success: false, Message: "Invalid service name."}
@@ -244,10 +248,13 @@ func RestartContainer(ctx context.Context, userContext, containerName string) St
 	// knowing it (the database kept its port and data files, the new one could never start)
 	pullMissing(ctx, userContext, containerName, false)
 	unlock := lockCompose(userContext)
-	// counted from here, waiting for the pull and the lock must not use up the time of the restart itself
-	upCtx, cancel := context.WithTimeout(ctx, restartTimeout)
-	defer cancel()
-	out, err := recreateContainer(upCtx, userContext, containerName, dir, podmanmanager.WithEnvFile(userContext, insertAfter(upArgv, "up", "--force-recreate")))
+	out, err := composeUp(ctx, userContext, containerName, dir, insertAfter(upArgv, "up", "--force-recreate"))
+	// the old container's port can stay taken for a few seconds after it's gone, the new one is then created but not
+	// started ("address already in use"), so start it once the port is free
+	for i := 0; i < 5 && err != nil && strings.Contains(string(out), "address already in use"); i++ {
+		time.Sleep(2 * time.Second)
+		out, err = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "start", containerName)).CombinedOutput()
+	}
 	unlock()
 	if err != nil {
 		log.Printf("DOCKER - restart of %s for %s failed: %v %s", containerName, userContext, err, lastLines(string(out), 3))

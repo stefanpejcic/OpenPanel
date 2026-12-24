@@ -1,0 +1,122 @@
+---
+title: "How to Offer Email-Only Hosting Plans with OpenPanel"
+description: "Sell mailboxes without website hosting: install the mail server, turn on the email modules, make an email-only feature set and plan, and give clients webmail, filters, aliases and an hourly sending limit."
+slug: email-hosting-with-openpanel
+authors: stefanpejcic
+tags: [OpenPanel, Email, Hosting, Enterprise, Tutorial]
+---
+
+Some clients only need email addresses on their domain. Their website is somewhere else, or they don't have one. With **OpenPanel Enterprise** you can sell them a plan where they see domains and email and nothing else.
+
+It takes four steps: install the mail server, turn on the email modules, create a feature set, and create a plan that uses it.
+
+<!-- truncate -->
+
+## Before you start
+
+- Email needs an [Enterprise license](/enterprise/).
+- The server needs a hostname with an SSL certificate, set in [OpenAdmin > Settings > General](/docs/admin/settings/general/).
+- Outgoing port 25 has to be open. Many cloud providers block it for new accounts. If yours does, ask them to open it or [use an SMTP relay](/docs/articles/email/port-25-blocked-smtp-relay/).
+- The IP address needs a [reverse DNS (PTR) record](/docs/articles/email/reverse-dns-ptr-record/) with the server's hostname.
+
+## Step 1: Install and set up the mail server
+
+Install it from OpenAdmin, or from the terminal:
+
+```bash
+opencli email-server install
+```
+
+Then open [**Emails > Settings**](/docs/admin/emails/settings/) and check:
+
+- **Webmail:** choose Roundcube or Golub, and set the domain for it, for example `webmail.example.com`.
+- **Storage:** choose where mailboxes are stored. This can't be changed once accounts exist.
+- **Services:** turn on Rspamd or SpamAssassin against spam, ClamAV against viruses, and Postfwd, which enforces the hourly limits.
+
+![Services section with toggles for the mail server services](/img/openadmin-screenshots/emails/settings-services.png#gh-light-mode-only)
+![Services section with toggles for the mail server services](/img/openadmin-screenshots/emails/settings-services_dark.png#gh-dark-mode-only)
+
+ClamAV uses a lot of memory, so leave it off on a small server.
+
+## Step 2: Turn on the email modules
+
+In [**Settings > Modules**](/docs/admin/settings/modules/) enable what the plan should offer:
+
+| Module | What clients get |
+|---|---|
+| `emails` | Create and manage email accounts |
+| `webmail` | Open webmail without typing the password |
+| `email_filters` | Rules that sort or forward emails |
+| `email_aliases` | Addresses that forward to other mailboxes |
+| `email_import` | Create many accounts from a CSV file |
+| `email_migrate` | Copy old emails from another IMAP server |
+| `email_deliverability` | Check the SPF, DKIM and DMARC records |
+| `email_track` | See what happened to each sent and received email |
+
+## Step 3: Create an email-only feature set
+
+A feature set decides which pages a user sees.
+
+1. Open [**Hosting plans > Feature manager**](/docs/admin/plans/feature-manager/).
+2. Under **Create**, type `email_only` and click **Create**.
+3. Turn on the domains feature and the email features from the table above. Leave websites, databases, PHP and FTP off.
+4. Click **Save**.
+
+![Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons](/img/openadmin-screenshots/plans/feature-manager-edit.png#gh-light-mode-only)
+![Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons](/img/openadmin-screenshots/plans/feature-manager-edit_dark.png#gh-dark-mode-only)
+
+Clients need the domains page because a mailbox belongs to a domain. If you want them to edit DNS records themselves, turn on DNS too.
+
+## Step 4: Create the plans
+
+In [**Hosting plans > User packages**](/docs/admin/plans/hosting_plans/) create a plan and select `email_only` as its feature set. These fields matter for email:
+
+- **Email accounts:** how many mailboxes the client can create
+- **Mailbox quota:** the largest size of one mailbox
+- **Max hourly emails:** how many emails the whole account can send in an hour
+- **Domains:** how many domains they can use
+- **Disk:** the space for the account
+
+For example:
+
+| | Email Start | Email Business |
+|---|---|---|
+| Domains | 1 | 5 |
+| Email accounts | 5 | 50 |
+| Mailbox quota | 2 GB | 10 GB |
+| Max hourly emails | 100 | 500 |
+
+Always set the hourly limit. It's what keeps one stolen password from ruining the reputation of your IP address. If it does happen, here is [how to find who is sending spam](/blog/find-which-website-is-sending-spam).
+
+Then create the user on that plan in **Accounts > Users**, or let your billing system do it. OpenPanel works with [WHMCS](/docs/articles/extensions/openpanel-and-whmcs/), [FOSSBilling](/docs/articles/extensions/openpanel-and-fossbilling/) and [others](/features/billing/).
+
+## What the client does
+
+1. Adds the domain in **Domains**.
+2. Points it to your nameservers. If the DNS stays with another provider, they add the MX, SPF, DKIM and DMARC records there. **Email > Deliverability** shows the expected SPF, DKIM and DMARC values.
+3. Creates mailboxes in **Email > Accounts**.
+
+![Email Accounts page listing mailboxes with their storage usage and the Webmail, Manage and Connect Devices buttons](/img/openpanel-screenshots/emails/emails-list.png#gh-light-mode-only)
+![Email Accounts page listing mailboxes with their storage usage and the Webmail, Manage and Connect Devices buttons](/img/openpanel-screenshots/emails/emails-list_dark.png#gh-dark-mode-only)
+
+**Connect devices** gives the settings for Outlook, Thunderbird, iPhone and Android. Clients who come from another provider can copy their old emails in [**Email > Migrate**](/docs/panel/emails/migrate/).
+
+If the client's website is on another server, only the MX record has to point to yours. The A record stays where it is.
+
+## FAQ
+
+### Can a client have email here and the website somewhere else?
+
+Yes. Mail follows the MX record and the website follows the A record, so they can be on different servers.
+
+### Can I import many mailboxes at once?
+
+Yes, in **Email > Import**, from a CSV file with the columns `email`, `password` and an optional `quota`.
+
+### Is there a price per mailbox?
+
+No. The Enterprise license is priced per server, and the number of mailboxes is limited only by your plans and disk.
+
+## Next steps
+
+Before the first client, send a test email and [check it with Mail Tester](/docs/articles/email/test-email-with-mail-tester/). The same method works for other plans, like [file storage hosting](/blog/storage-file-hosting-with-openpanel) and [WordPress hosting](/blog/wordpress-hosting-with-openpanel).

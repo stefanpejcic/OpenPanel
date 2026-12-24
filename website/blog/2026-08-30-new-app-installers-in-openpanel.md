@@ -68,6 +68,8 @@ Every new installer follows the same shape the existing ones already set: pick a
 
 Not every platform supports every one of these — a few flat-file tools like TinyPhotoGallery keep things intentionally minimal — but the CMS installers (Drupal, Joomla, Moodle, MediaWiki, Flarum, DokuWiki, OJS, and more) support the full set.
 
+If you don't need a CMS at all, you can also [build a one-page website in the Website Builder](/blog/build-a-website-with-the-openpanel-website-builder).
+
 ## Feedback and bug reports
 
 This is a big batch of new installers landing at once, and we'd rather hear about rough edges from you than not hear about them at all. If you run into a bug, or an app you'd like to see supported isn't here yet, open an issue on [GitHub](https://github.com/stefanpejcic/OpenPanel/issues) — that's where we track it and where you can follow progress.
