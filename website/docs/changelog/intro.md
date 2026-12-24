@@ -4,6 +4,7 @@
 
 | Version| Release date | 
 |---|---|
+|__[2.0.41](/docs/changelog/2.0.41)__| December 29, 2026 |
 |__[1.7.67](/docs/changelog/1.7.67)__|  |
 
 ### Latest
