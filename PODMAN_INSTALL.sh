@@ -662,9 +662,19 @@ podman_setup() {
 
     run systemctl enable --now podman.socket   # now safe: storage.conf already in place
     run systemctl enable podman-restart.service   # starts restart: always containers on boot, off by default on Ubuntu 26.04
+    start_containers_after_csf
     skip_networkd_wait
 
     command -v podman &>/dev/null && ok "Podman ... ready." || die 1 "Podman is not installed."
+}
+
+# csfpost.sh runs podman network reload --all, containers that start at the same moment on boot are left without a network
+# After= does nothing when csf isn't installed
+start_containers_after_csf() {
+    local dir=/etc/systemd/system/podman-restart.service.d
+    mkdir -p "$dir"
+    printf '[Unit]\nAfter=csf.service\n' > "$dir/openpanel.conf"
+    run systemctl daemon-reload
 }
 
 # networkd's wait for the network can only time out after 2 minutes when it has no card to manage, podman-restart.service waits for it on boot

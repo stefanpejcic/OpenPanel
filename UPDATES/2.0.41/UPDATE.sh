@@ -223,6 +223,15 @@ fi
 # caddy gets it when it's recreated in the next step
 # the service that does it is off by default on some systems, Ubuntu 26.04 for example
 systemctl enable podman-restart.service >/dev/null 2>&1 || echo "Could not enable podman-restart.service, Caddy starts with opencli sentinel after a reboot"
+
+# csfpost.sh runs podman network reload --all, containers that start at the same moment on boot are left without a network
+# After= does nothing when csf isn't installed
+RESTART_DIR="${RESTART_DIR:-/etc/systemd/system/podman-restart.service.d}"
+if ! grep -qs '^After=csf.service$' "$RESTART_DIR/openpanel.conf"; then
+    mkdir -p "$RESTART_DIR" && printf '[Unit]\nAfter=csf.service\n' > "$RESTART_DIR/openpanel.conf" && systemctl daemon-reload \
+        && echo "Containers start after the firewall on boot"
+fi
+
 if [ -f "$COMPOSE" ]; then
     python3 - "$COMPOSE" <<'PYEOF'
 import re, sys
