@@ -15854,6 +15854,7 @@ msgstr ""
 msgid "Your provider may share totals for the whole server with the OpenPanel project. They never include your name or domains, and nothing you did is in them while this is off."
 msgstr ""
 
+
 #: internal/web/templates/domains/domains.html
 msgid "Requests (24h)"
 msgstr ""
@@ -15880,4 +15881,72 @@ msgstr ""
 
 #: internal/web/templates/system/summary.html
 msgid "Busiest at {hour} with {count} requests in an hour, quietest at {quiet}."
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "There is no disk space left for the app."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "The app needs another version of Node.js."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "The packages in package.json need versions that don't work together."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "package.json has no script named %(script)s."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "The startup file %(file)s doesn't exist."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "The app needs the package %(module)s, but it isn't installed."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "The app needs the Python module %(module)s, but Python can't find it."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "pip can't find a version of %(package)s that fits this Python version."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "The environment variable %(name)s isn't set."
+msgstr ""
+
+#: failure_rules.yml (openpanel-configuration)
+msgid "The app ran out of memory."
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Raise the memory limit"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Change the version"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Change the startup command"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Install packages before startup"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Set environment variables"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Fix the code and restart"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "See what uses disk space"
+
 msgstr ""

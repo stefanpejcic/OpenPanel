@@ -161,6 +161,7 @@ type Inspect struct {
 		Status    string    `json:"Status"`
 		Running   bool      `json:"Running"`
 		OOMKilled bool      `json:"OOMKilled"`
+		ExitCode  int       `json:"ExitCode"`
 		StartedAt time.Time `json:"StartedAt"`
 		Health    *struct {
 			Status string `json:"Status"`

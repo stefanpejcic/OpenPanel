@@ -257,18 +257,17 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	var body struct {
-		Version      string `json:"version"`
-		Requirements string `json:"requirements"`
-		StartupFile  string `json:"startup_file"`
-		CustomCmd    string `json:"custom_cmd"`
-		Workdir      string `json:"workdir"`
-		CPU          string `json:"cpu"`
-		RAM          string `json:"ram"`
+		Version      string  `json:"version"`
+		Requirements *string `json:"requirements"`
+		StartupFile  string  `json:"startup_file"`
+		CustomCmd    string  `json:"custom_cmd"`
+		Workdir      string  `json:"workdir"`
+		CPU          string  `json:"cpu"`
+		RAM          string  `json:"ram"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&body)
 
 	version := strings.TrimSpace(body.Version)
-	requirements := normalizeRequirements(body.Requirements)
 	startupFile := strings.TrimSpace(body.StartupFile)
 	customCmd := strings.TrimSpace(body.CustomCmd)
 	workdir := strings.TrimSpace(body.Workdir)
@@ -278,9 +277,6 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var errs []string
 	if version != "" && !isValidVersion(version) {
 		errs = append(errs, "Invalid version format")
-	}
-	if !isValidRequirements(requirements) {
-		errs = append(errs, `Requirements must be empty or "1"`)
 	}
 	if startupFile != "" && !isValidStartupFile(startupFile) {
 		errs = append(errs, "Invalid startup file path")
@@ -314,34 +310,37 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	content, _ := tenantfs.ReadFile(envFile)
-	lines := strings.Split(string(content), "\n")
-	newLines := make([]string, 0, len(lines))
-	for _, line := range lines {
-		switch {
-		case version != "" && strings.HasPrefix(line, prefix+"TAG="):
-			newLines = append(newLines, prefix+`TAG="`+version+`"`)
-			_, _ = a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ?", version, siteNameLower)
-		case strings.HasPrefix(line, prefix+"REQUIREMENTS="):
-			newLines = append(newLines, prefix+`REQUIREMENTS="`+requirements+`"`)
-		case startupFile != "" && strings.HasPrefix(line, prefix+"STARTUP_FILE="):
-			newLines = append(newLines, prefix+`STARTUP_FILE="`+startupFile+`"`)
-		case workdir != "" && strings.HasPrefix(line, prefix+"WORKDIR="):
-			newLines = append(newLines, prefix+`WORKDIR="`+workdir+`"`)
-		case cpu != "" && strings.HasPrefix(line, prefix+"CPU="):
-			newLines = append(newLines, prefix+`CPU="`+cpu+`"`)
-		case ram != "" && strings.HasPrefix(line, prefix+"RAM="):
-			newLines = append(newLines, prefix+`RAM="`+ramValue+`"`)
-		case customCmd != "" && strings.HasPrefix(line, prefix+"CUSTOM_CMD="):
-			newLines = append(newLines, prefix+`CUSTOM_CMD="`+customCmd+`"`)
-		default:
-			newLines = append(newLines, line)
+	set := map[string]string{}
+	for key, value := range map[string]string{"TAG": version, "STARTUP_FILE": startupFile, "WORKDIR": workdir, "CPU": cpu, "RAM": ramValue, "CUSTOM_CMD": customCmd} {
+		if value != "" {
+			set[key] = value
 		}
 	}
-	_ = tenantfs.WriteFile(envFile, []byte(strings.Join(newLines, "\n")), 0o644)
+	// the only setting that can be saved empty, and left out it keeps its value: a new memory limit shouldn't turn off installing dependencies
+	if body.Requirements != nil {
+		set["REQUIREMENTS"] = normalizeRequirements(*body.Requirements)
+	}
+	content, _ := tenantfs.ReadFile(envFile)
+	if version != "" && strings.Contains("\n"+string(content), "\n"+prefix+"TAG=") {
+		_, _ = a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ?", version, siteNameLower)
+	}
+	_ = tenantfs.WriteFile(envFile, []byte(setAppEnv(string(content), prefix, set)), 0o644)
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated PM2 application settings for "+siteNameLower, reqip.ClientIP(r))
 	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Settings saved. Restart the application for changes to take effect."})
+}
+
+// setAppEnv gives the app's lines in .env new values, settings that aren't in set and lines the file doesn't have stay as they are
+func setAppEnv(content, prefix string, set map[string]string) string {
+	lines := strings.Split(content, "\n")
+	for i, line := range lines {
+		key, _, ok := strings.Cut(line, "=")
+		name, isApp := strings.CutPrefix(key, prefix)
+		if value, change := set[name]; ok && isApp && change {
+			lines[i] = key + `="` + value + `"`
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {

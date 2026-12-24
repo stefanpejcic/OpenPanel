@@ -130,3 +130,7 @@ An app with a **Git repository URL** starts from the newest commit, so push your
 - OpenPanel only goes back to a commit it has seen working: the app has to answer when you click **Restart**, or have come up after an earlier restart. An app without a port isn't checked for answers, so there is no commit to go back to.
 
 If the repository can't be reached when the container starts, the app starts from the code it already has.
+
+### Why the app doesn't start
+
+When the app doesn't build or start and OpenPanel knows the error in its log, **Overview** says what went wrong, with a button to the setting that fixes it. For example *The app ran out of memory* links to the memory limit. For other errors, open **Logs**.

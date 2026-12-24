@@ -18,6 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/explain"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -161,6 +162,8 @@ type installOutcome struct {
 	Error string   `json:"error,omitempty"`
 	Hint  string   `json:"hint,omitempty"`
 	Steps []string `json:"steps"`
+	// Failure goes next to the logs in the answer, where every other one has it
+	Failure any `json:"-"`
 }
 
 func parseInstallStream(raw []byte, status int) installOutcome {
@@ -183,7 +186,7 @@ func parseInstallStream(raw []byte, status int) installOutcome {
 			continue
 		}
 		if msg, _ := ev["error"].(string); msg != "" {
-			out.Error = msg
+			out.Error, out.Failure = msg, ev["failure"]
 		}
 		if msg, _ := ev["status"].(string); msg != "" {
 			out.Steps = append(out.Steps, msg)
@@ -430,6 +433,9 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 	resp := map[string]any{"site": site, "service": service, "plan": plan, "install": install}
 	if !install.OK {
 		resp["logs"] = recentLogs(ctx, userContext, service, 30)
+		if install.Failure != nil {
+			resp["failure"] = install.Failure
+		}
 		writeDeployJSON(w, http.StatusUnprocessableEntity, resp)
 		return
 	}
@@ -437,7 +443,12 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 
 	health := waitForApp(ctx, userContext, service, plan.AppType, plan.Port, time.Duration(wait)*time.Second)
 	if !health.Listening || health.Problem != "" {
-		health.Logs = recentLogs(ctx, userContext, service, 30)
+		logs := recentLogs(ctx, userContext, service, explain.LogLines)
+		health.Logs = lastLines(logs, 30)
+		kind := kindsByAppType[plan.AppType]
+		if f := newFailure(a, r, explainApp(ctx, userContext, service, kind, plan.Port, health, logs), installedApp(userContext, service, site, kind)); f != nil {
+			resp["failure"] = f
+		}
 	}
 	resp["health"] = health
 	status, next := deployVerdict(site, health)
@@ -497,14 +508,22 @@ func apiDeployStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if v, err := strconv.Atoi(r.URL.Query().Get("lines")); err == nil && v > 0 && v <= 500 {
 		lines = v
 	}
-	h.Logs = recentLogs(ctx, userContext, container, lines)
+	logs := recentLogs(ctx, userContext, container, max(lines, explain.LogLines))
+	h.Logs = lastLines(logs, lines)
 	resp := map[string]any{"site": site, "service": container, "app_type": kind.AppType, "port": port, "health": h}
+	app := installedApp(userContext, container, site, kind)
+	if f := newFailure(a, r, explainApp(ctx, userContext, container, kind, port, h, logs), app); f != nil {
+		resp["failure"] = f
+	}
 	if dir, ok := appFolder(userContext, container, kind); ok {
 		if last, ok := dir.Load(); ok {
+			cause := newFailure(a, r, lastRestartCause(last, kind), app)
+			last.Cause = nil
 			resp["last_restart"] = struct {
 				appdeploy.State
-				Message string `json:"message"`
-			}{last, restartMessage(last)}
+				Message string   `json:"message"`
+				Failure *failure `json:"failure,omitempty"`
+			}{last, restartMessage(last), cause}
 		}
 	}
 	writeDeployJSON(w, http.StatusOK, resp)

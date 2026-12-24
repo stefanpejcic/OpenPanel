@@ -12,6 +12,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/explain"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
@@ -41,6 +42,7 @@ type restartOps struct {
 	crashes  func(ctx context.Context) int
 	recreate func(ctx context.Context) ([]byte, error)
 	logs     func(ctx context.Context) []string
+	oom      func(ctx context.Context) bool
 	now      func() time.Time
 	sleep    func(time.Duration)
 }
@@ -48,6 +50,7 @@ type restartOps struct {
 type restartCheck struct {
 	dir   appdeploy.Dir
 	state appdeploy.State
+	kind  string
 	// canProbe is false for an app that can't be asked over HTTP
 	canProbe bool
 	lock     *sync.Mutex
@@ -78,12 +81,10 @@ func beginRestartCheck(ctx context.Context, a *appctx.App, userContext, service,
 	if !ok {
 		return nil
 	}
-	var ports sql.NullInt64
-	_ = a.DB.QueryRowContext(ctx, "SELECT ports FROM sites WHERE site_name = ?", siteName).Scan(&ports)
-	port := int(ports.Int64)
+	port := sitePort(ctx, a, siteName)
 	upgradeStartCommand(userContext, service)
 	c := &restartCheck{
-		dir: dir, canProbe: port > 0 && probeCommand(kind.AppType, port) != nil, lock: restartLock(userContext, service),
+		dir: dir, kind: kind.AppType, canProbe: port > 0 && probeCommand(kind.AppType, port) != nil, lock: restartLock(userContext, service),
 		ops: restartOps{
 			probe:   func(ctx context.Context) appHealth { return probeApp(ctx, userContext, service, kind.AppType, port) },
 			crashes: func(ctx context.Context) int { return containerRestarts(ctx, userContext, service) },
@@ -94,13 +95,21 @@ func beginRestartCheck(ctx context.Context, a *appctx.App, userContext, service,
 				}
 				return out, err
 			},
-			logs:  func(ctx context.Context) []string { return recentLogs(ctx, userContext, service, restartLogLines) },
+			logs:  func(ctx context.Context) []string { return recentLogs(ctx, userContext, service, explain.LogLines) },
+			oom:   func(ctx context.Context) bool { return killedForMemory(ctx, userContext, service) },
 			now:   time.Now,
 			sleep: time.Sleep,
 		},
 	}
 	c.begin(ctx)
 	return c
+}
+
+// sitePort is the port an app listens on, 0 when none was recorded
+func sitePort(ctx context.Context, a *appctx.App, siteName string) int {
+	var ports sql.NullInt64
+	_ = a.DB.QueryRowContext(ctx, "SELECT ports FROM sites WHERE site_name = ?", siteName).Scan(&ports)
+	return int(ports.Int64)
 }
 
 // beginStartCheck is beginRestartCheck for a start, which leaves an app that already runs alone: forgetting its failed commit would bring that one back on the next reboot
@@ -189,7 +198,11 @@ func (c *restartCheck) run(ctx context.Context) {
 		c.finish(appdeploy.OK)
 		return
 	}
-	c.state.Reason, c.state.HTTPStatus, c.state.Logs = reason, httpStatus, c.ops.logs(ctx)
+	logs := c.ops.logs(ctx)
+	c.state.Reason, c.state.HTTPStatus, c.state.Logs = reason, httpStatus, lastLines(logs, restartLogLines)
+	if f := explain.Explain(c.kind, strings.Join(logs, "\n"), c.ops.oom(ctx)); f != nil {
+		c.state.Cause = &appdeploy.Cause{Code: f.Code, Facts: f.Facts}
+	}
 	if c.state.LastGood == "" || c.state.Commit == "" || c.state.Commit == c.state.LastGood {
 		c.finish(appdeploy.Failed)
 		return

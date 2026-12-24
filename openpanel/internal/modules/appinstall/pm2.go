@@ -51,6 +51,7 @@ func RegisterPM2(mux *http.ServeMux, a *appctx.App) {
 	}
 	mux.Handle("GET /pm2/logs/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Logs(a, w, r) }))
 	mux.Handle("GET /pm2/last-restart/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2LastRestart(a, w, r) }))
+	mux.Handle("GET /pm2/failure/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Failure(a, w, r) }))
 	mux.Handle("POST /pm2/delete/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Delete(a, w, r) }))
 	mux.Handle("POST /pm2/{action}/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Action(a, w, r) }))
 }

@@ -355,6 +355,20 @@ func quoteFeatures(names []string) string {
 
 // FeatureBlock says why this API request can't use feature, for handlers that only learn the feature from the request itself, empty when it can
 func FeatureBlock(a *appctx.App, r *http.Request, feature string) (string, string) {
+	msg, hint := featureBlock(a, r, feature)
+	if msg == "" {
+		setUsedFeature(r, feature)
+	}
+	return msg, hint
+}
+
+// CanUseFeature is FeatureBlock for a handler that only wants to know, the request doesn't count as a use of feature
+func CanUseFeature(a *appctx.App, r *http.Request, feature string) bool {
+	msg, _ := featureBlock(a, r, feature)
+	return msg == ""
+}
+
+func featureBlock(a *appctx.App, r *http.Request, feature string) (string, string) {
 	ctx := r.Context()
 	userID, _ := UserID(r)
 	details, err := a.GetUserDetailsWithPlan(ctx, userID)
@@ -373,7 +387,6 @@ func FeatureBlock(a *appctx.App, r *http.Request, feature string) (string, strin
 			return msg, hint
 		}
 	}
-	setUsedFeature(r, feature)
 	return "", ""
 }
 
