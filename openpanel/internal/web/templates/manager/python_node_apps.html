@@ -153,6 +153,51 @@
 
                 <div class="hidden" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
 
+        {{with .LastRestart}}
+        <div id="last-restart" role="status" class="border-b border-gray-200 px-4 py-4 sm:px-6 lg:px-8 dark:border-gray-800">
+            <p class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-50">
+                <span class="size-2 shrink-0 rounded-full {{if .Running}}bg-blue-500 animate-pulse{{else if eq .Status "rolled_back"}}bg-yellow-500{{else}}bg-red-500{{end}}" aria-hidden="true"></span>
+                {{if eq .Status "checking"}}{{$.T.Get "Checking the last restart"}}
+                {{else if eq .Status "rolling_back"}}{{$.T.Get "Going back to the last working commit"}}
+                {{else if eq .Status "rolled_back"}}{{$.T.Get "The newest commit didn't work, the last working one is running"}}
+                {{else if eq .Status "rollback_failed"}}{{$.T.Get "Neither the newest commit nor the last working one starts"}}
+                {{else}}{{$.T.Get "The app didn't come up after its last restart"}}{{end}}
+            </p>
+            <p class="mt-1 text-sm/6 text-gray-500">
+                {{if eq .Status "checking"}}{{$.T.Get "The app is starting from the newest commit. If it doesn't come up, the last working commit is started again."}}
+                {{else}}
+                {{if .Commit}}{{$.T.Get "Commit"}} <code>{{.Short}}</code>: {{end}}{{if eq .Reason "crashed"}}{{$.T.Get "the app kept crashing."}}{{else if eq .Reason "server_error"}}{{$.T.Get "the app only answered with server errors."}}{{else if eq .Reason "no_answer"}}{{$.T.Get "the app didn't answer within 15 minutes."}}{{else}}{{$.T.Get "the container could not be started."}}{{end}}
+                {{if eq .Status "rolled_back"}}{{$.T.Get "Running now:"}} <code>{{.ShortGood}}</code>. {{$.T.Get "Push a fix and restart. Restart also tries the same commit again, for example after you changed an environment variable."}}
+                {{else if eq .Status "rollback_failed"}}{{$.T.Get "The cause is probably not in the commit. Check the environment variables, the database and the memory limit."}}{{end}}
+                {{end}}
+            </p>
+            {{if .Logs}}
+            <details class="mt-2 text-sm">
+                <summary class="cursor-pointer text-blue-500 hover:underline hover:underline-offset-4">{{$.T.Get "Log of the failed start"}}</summary>
+                <pre class="mt-2 max-h-80 overflow-auto rounded-md border border-gray-200 bg-gray-50 p-3 font-mono text-xs text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-50">{{range .Logs}}{{.}}
+{{end}}</pre>
+            </details>
+            {{end}}
+            {{if .Running}}<button type="button" hidden onclick="location.reload()" class="mt-2 text-sm text-blue-500 hover:underline hover:underline-offset-4">{{$.T.Get "Show the result"}}</button>{{end}}
+        </div>
+        {{if .Running}}
+        <script>
+            (function () {
+                const box = document.getElementById('last-restart');
+                const was = {{toJSON .Status}};
+                const timer = setInterval(async () => {
+                    try {
+                        const res = await fetch('/pm2/last-restart/' + {{toJSON $.Service}});
+                        if (!res.ok || (await res.json()).status === was) return;
+                    } catch (e) { return; }
+                    clearInterval(timer);
+                    box.querySelector('button').hidden = false;
+                }, 5000);
+            })();
+        </script>
+        {{end}}
+        {{end}}
+
         <dl class="grid grid-cols-2 gap-x-8 gap-y-5 px-4 py-6 sm:grid-cols-4 sm:px-6 lg:px-8">
             <div><dt class="text-sm text-gray-500">{{.T.Get "Status"}}</dt><dd class="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 shrink-0 rounded-full {{if eq .PM2Status "true"}}bg-emerald-500{{else if eq .PM2Status "false"}}bg-red-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{if eq .PM2Status "true"}}{{.T.Get "Active"}}{{else if eq .PM2Status "false"}}{{.T.Get "Inactive"}}{{else}}{{.T.Get "Unknown"}}{{end}}</dd></div>
             <div><dt class="text-sm text-gray-500">{{if eq .Type "nodejs"}}{{.T.Get "Node.js"}}{{else if eq .Type "python"}}{{.T.Get "Python"}}{{else if eq .Type "ruby"}}{{.T.Get "Ruby"}}{{else if eq .Type "java"}}{{.T.Get "Java"}}{{else if eq .Type "dotnet"}}{{.T.Get ".NET"}}{{end}} {{.T.Get "version"}}</dt><dd class="mt-1 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">{{.Container.Version}}</dd></div>

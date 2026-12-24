@@ -4,7 +4,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -179,6 +181,44 @@ func TestWPDebuggingErrorLogs(t *testing.T) {
 		}
 		if on && strings.Index(body, "exact: 1, limit: 10") < strings.Index(body, `x-data="wpDebugLog()"`) {
 			t.Error("error logs block should come after the debug.log card")
+		}
+	}
+}
+
+func TestAppPageShowsLastRestart(t *testing.T) {
+	now := time.Now()
+	hash := strings.Repeat("ab", 20)
+	for status, want := range map[string]string{
+		"":                       "",
+		appdeploy.Checking:       "Checking the last restart",
+		appdeploy.RollingBack:    "Going back to the last working commit",
+		appdeploy.RolledBack:     "the last working one is running",
+		appdeploy.RollbackFailed: "Neither the newest commit",
+		appdeploy.Failed:         "The app didn&#39;t come up",
+	} {
+		data := runtimeData(t, "nodejs", "example.com", "shop", true)
+		if status != "" {
+			data.LastRestart = &appdeploy.State{ID: "x", Status: status, Reason: appdeploy.Crashed, Commit: hash, LastGood: hash, Logs: []string{"<b>boom</b>"}, StartedAt: now}
+		}
+		w := httptest.NewRecorder()
+		if err := pythonNodeAppsPage.Render(w, 200, data); err != nil {
+			t.Fatalf("%s: %v", status, err)
+		}
+		body := w.Body.String()
+		if status == "" {
+			if strings.Contains(body, `id="last-restart"`) {
+				t.Error("notice without a restart to tell about")
+			}
+			continue
+		}
+		if !strings.Contains(strings.ReplaceAll(body, "didn't", "didn&#39;t"), want) {
+			t.Errorf("%s: %q is missing", status, want)
+		}
+		if strings.Contains(body, "<b>boom") {
+			t.Errorf("%s: log lines aren't escaped", status)
+		}
+		if polls := strings.Contains(body, "/pm2/last-restart/"); polls != data.LastRestart.Running() {
+			t.Errorf("%s: polls = %v", status, polls)
 		}
 	}
 }

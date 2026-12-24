@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/websites"
 	"gopkg.in/yaml.v3"
@@ -197,7 +198,7 @@ func TestBuildAppRunCommand(t *testing.T) {
 			"(command -v git >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq git)) && " +
 				"(git rev-parse --is-inside-work-tree >/dev/null 2>&1 || git init -q) && " +
 				"(git remote get-url origin >/dev/null 2>&1 || git remote add origin 'https://github.com/user/repo.git') && " +
-				"git fetch --depth 1 origin HEAD && git reset --hard FETCH_HEAD && " +
+				appdeploy.StartCheck + " && " +
 				"npm install && node index.js",
 		},
 		{Ruby, "1", "", "", "", "bundle install && ruby app.rb"},

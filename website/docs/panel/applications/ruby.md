@@ -95,3 +95,15 @@ You also have several management options:
 * **Logs** – View container logs for troubleshooting, formatted or raw.
 * **Security** – Malware scan of the application's files, if your plan includes it.
 * **Remove** – Stops the application, deletes its container and removes it from Site Manager. Files and databases are kept.
+
+### When a new commit doesn't work
+
+An app with a **Git repository URL** starts from the newest commit, so push your changes and click **Restart** to deploy them. OpenPanel then checks whether the app comes up. If the app keeps crashing, only answers with server errors (5xx), or doesn't answer within 15 minutes, OpenPanel starts it again from the last commit that worked. **Overview** shows both commits, the reason and the log of the failed start.
+
+- The commit that failed is skipped when the container starts again, also after a server reboot, until you push a new one.
+- **Restart** tries the same commit again. Use it when the cause was outside the code, for example a missing environment variable.
+- The app is unavailable while the new commit fails and the previous one is installed and built again.
+- Only the code goes back. If the new commit already changed the database, the previous code runs with the changed database.
+- OpenPanel only goes back to a commit it has seen working: the app has to answer when you click **Restart**, or have come up after an earlier restart. An app without a port isn't checked for answers, so there is no commit to go back to.
+
+If the repository can't be reached when the container starts, the app starts from the code it already has.

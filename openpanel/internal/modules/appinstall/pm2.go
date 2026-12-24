@@ -50,6 +50,7 @@ func RegisterPM2(mux *http.ServeMux, a *appctx.App) {
 		return auth.RequireLogin(a, "helpers")(h)
 	}
 	mux.Handle("GET /pm2/logs/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Logs(a, w, r) }))
+	mux.Handle("GET /pm2/last-restart/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2LastRestart(a, w, r) }))
 	mux.Handle("POST /pm2/delete/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Delete(a, w, r) }))
 	mux.Handle("POST /pm2/{action}/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Action(a, w, r) }))
 }
@@ -100,6 +101,28 @@ func handlePM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	_, _ = w.Write(out)
+}
+
+// handlePM2LastRestart is what the app page asks while a restart is being checked
+func handlePM2LastRestart(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	userID, _ := auth.UserID(r)
+	_, userContext, err := injectedContext(a, r)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	lookup, kind, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
+	if !ok {
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
+		return
+	}
+	status := ""
+	if dir, ok := appFolder(userContext, strings.ToLower(lookup.Container), kind); ok {
+		if last, ok := dir.Load(); ok {
+			status = last.Status
+		}
+	}
+	web.WriteJSON(w, http.StatusOK, map[string]string{"status": status})
 }
 
 // pm2SiteLookup mirrors the "find the app type for this site" query shared by app_actions() and app_delete() (each with its own slightly different WHERE clause)
@@ -153,7 +176,9 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	switch action {
 	case "stop":
 		// only this container: compose down also stopped every service it depends on, the account's database included
-		if _, runErr := docker.ServiceDown(ctx, userContext, siteName); runErr != nil {
+		var runErr error
+		endRestartCheck(userContext, siteName, kind, func() { _, runErr = docker.ServiceDown(ctx, userContext, siteName) })
+		if runErr != nil {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to stop container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
@@ -162,11 +187,14 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 
 	case "start":
+		check := beginStartCheck(ctx, a, userContext, siteName, lookup.SiteName, kind)
 		if _, runErr := docker.ServiceUp(ctx, userContext, siteName, false, false); runErr != nil {
+			check.failedToStart()
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to start container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
 		refreshProxyUpstreams(ctx, userContext)
+		check.watch()
 		flashAndRedirectApp(a, w, r, "success", web.Tr(a, r, "Started container for application '%(site_name)s'.", "site_name", siteName), "/website?domain="+nameForManager)
 		_ = logger.RecordUserAction(a.Config, currentUsername, "started container for application "+siteName, ip)
 		return
@@ -177,11 +205,14 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
+		check := beginRestartCheck(ctx, a, userContext, siteName, lookup.SiteName, kind)
 		if _, runErr := docker.ServiceUp(ctx, userContext, siteName, true, false); runErr != nil {
+			check.failedToStart()
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
 		refreshProxyUpstreams(ctx, userContext)
+		check.watch()
 		_ = logger.RecordUserAction(a.Config, currentUsername, "restarted container for application "+siteName, ip)
 		flashAndRedirectApp(a, w, r, "success", web.Tr(a, r, "Re-downloaded image and started container for application '%(site_name)s'.", "site_name", siteName), "/website?domain="+nameForManager)
 		return
@@ -497,7 +528,9 @@ func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName), "deactivate", "")
+	endRestartCheck(userContext, strings.ToLower(serviceName), kind, func() {
+		docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName), "deactivate", "")
+	})
 
 	webServerType, _ := docker.GetEnvValue(userContext, "WEB_SERVER")
 	switch {

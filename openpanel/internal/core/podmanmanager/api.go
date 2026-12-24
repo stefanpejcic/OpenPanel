@@ -155,8 +155,9 @@ func ContainerNames(ctx context.Context, userContext string, all bool) ([]string
 
 // Inspect holds the parts of `podman inspect` the panel reads
 type Inspect struct {
-	ID    string `json:"Id"`
-	State struct {
+	ID           string `json:"Id"`
+	RestartCount int    `json:"RestartCount"`
+	State        struct {
 		Status    string    `json:"Status"`
 		Running   bool      `json:"Running"`
 		OOMKilled bool      `json:"OOMKilled"`

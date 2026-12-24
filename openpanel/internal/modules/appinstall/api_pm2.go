@@ -180,29 +180,44 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 
 	var out []byte
 	var runErr error
+	// a site that isn't an app the panel starts has nothing to check
+	kind, isApp := kindByAppType(appType)
+	var check *restartCheck
 	switch action {
 	case "stop":
-		out, runErr = docker.ServiceDown(ctx, userContext, service)
+		endRestartCheck(userContext, service, kind, func() { out, runErr = docker.ServiceDown(ctx, userContext, service) })
 	case "start":
+		if isApp {
+			check = beginStartCheck(ctx, a, userContext, service, siteName, kind)
+		}
 		out, runErr = docker.ServiceUp(ctx, userContext, service, false, false)
 	case "restart":
 		if !opts.NoPull {
 			out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "pull", service))
 		}
 		if runErr == nil {
+			if isApp {
+				check = beginRestartCheck(ctx, a, userContext, service, siteName, kind)
+			}
 			out, runErr = docker.ServiceUp(ctx, userContext, service, true, false)
 		}
 	}
 	if runErr != nil {
+		check.failedToStart()
 		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": strings.TrimSpace(string(out))})
 		return
 	}
 
 	if action != "stop" {
 		refreshProxyUpstreams(ctx, userContext)
+		check.watch()
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, action+"ed PM2 application "+siteName, reqip.ClientIP(r))
-	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " " + action + "ed successfully"})
+	answer := map[string]string{"message": "Application " + siteName + " " + action + "ed successfully"}
+	if check != nil {
+		answer["next"] = "The app starts from the newest commit now. Poll GET /api/deploy/status?site=" + siteName + ", last_restart there says whether it came up or went back to the last working commit."
+	}
+	writeAPIPM2JSON(w, http.StatusOK, answer)
 }
 
 // apiPM2Update mirrors api_pm2_update().
@@ -365,7 +380,9 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName.String), "deactivate", "")
+	endRestartCheck(userContext, strings.ToLower(serviceName.String), kind, func() {
+		docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName.String), "deactivate", "")
+	})
 
 	webServerType, _ := docker.GetEnvValue(userContext, "WEB_SERVER")
 	if webServerType == "apache" || webServerType == "openresty" || webServerType == "nginx" ||
