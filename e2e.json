@@ -3,19 +3,43 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-24T00:11:44.372Z",
-   "duration_s": 2443,
-   "passed": 608,
-   "failed": 1,
+   "started": "2026-12-24T07:38:27.865Z",
+   "duration_s": 3050,
+   "passed": 583,
+   "failed": 7,
    "flaky": 0,
-   "skipped": 36,
+   "skipped": 55,
    "total": 645,
-   "commit": "234e5c2",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51470167982",
+   "commit": "26713d6",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51537239536",
    "failed_tests": [
     {
-     "file": "tasks.spec.ts",
-     "title": "command column sorts both ways and the sort stays in the url"
+     "file": "settings_modules.spec.ts",
+     "title": "switching off a feature-only module takes it away from users"
+    },
+    {
+     "file": "settings_modules.spec.ts",
+     "title": "enable all / disable all bulk buttons affect toggle states"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "brand name, logo and favicon"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "domains per page"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "forbidden usernames can not be used for new accounts"
+    },
+    {
+     "file": "settings_openpanel.spec.ts",
+     "title": "assistant name and limits reach the user panel"
+    },
+    {
+     "file": "settings_resellers.spec.ts",
+     "title": "activity log of a reseller loads"
     }
    ]
   },
