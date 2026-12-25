@@ -3,41 +3,70 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-24T18:27:13.917Z",
-   "duration_s": 3218,
-   "passed": 639,
-   "failed": 0,
+   "started": "2026-12-25T15:54:39.857Z",
+   "duration_s": 3499,
+   "passed": 642,
+   "failed": 4,
    "flaky": 0,
-   "skipped": 34,
-   "total": 673,
-   "commit": "8c95ce8",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51643011484",
-   "failed_tests": []
+   "skipped": 35,
+   "total": 681,
+   "commit": "aab4f48",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51810076800",
+   "failed_tests": [
+    {
+     "file": "reboot.spec.ts",
+     "title": "reboot"
+    },
+    {
+     "file": "terminal.spec.ts",
+     "title": "terminal page loads for an admin user with expected UI elements"
+    },
+    {
+     "file": "terminal.spec.ts",
+     "title": "wrong password is rejected and keeps the terminal closed"
+    },
+    {
+     "file": "terminal.spec.ts",
+     "title": "correct password opens the terminal"
+    }
+   ]
   },
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-23T08:52:30.571Z",
-   "duration_s": 1542,
-   "passed": 837,
-   "failed": 3,
+   "started": "2026-12-25T17:42:04.500Z",
+   "duration_s": 1722,
+   "passed": 857,
+   "failed": 6,
    "flaky": 0,
-   "skipped": 88,
-   "total": 928,
-   "commit": "d1382df",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/51290383653",
+   "skipped": 84,
+   "total": 947,
+   "commit": "299ca59",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/51821284716",
    "failed_tests": [
     {
-     "file": "nodejs.spec.ts",
-     "title": "5. stop, start and restart app"
+     "file": "serial/docker.spec.ts",
+     "title": "edit cpu, ram and toggle container state for all rows"
     },
     {
-     "file": "domains.spec.ts",
-     "title": "bulk actions on domains"
+     "file": "serial/docker.spec.ts",
+     "title": "add new service form loads"
     },
     {
-     "file": "mongodb.spec.ts",
-     "title": "bulk actions"
+     "file": "serial/docker.spec.ts",
+     "title": "add new service - Back to Containers link works"
+    },
+    {
+     "file": "serial/php_config.spec.ts",
+     "title": "edit php options"
+    },
+    {
+     "file": "drupal.spec.ts",
+     "title": "1. install app"
+    },
+    {
+     "file": "api.spec.ts",
+     "title": "returns extension list"
     }
    ]
   }
