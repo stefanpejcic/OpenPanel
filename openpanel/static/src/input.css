@@ -360,21 +360,21 @@ html.dark :is(a, button).bg-white.border-gray-300:not(:disabled):not([aria-disab
 html.dark :is(a, button).bg-white.border-gray-300:not(:disabled):not([aria-disabled="true"]):hover { background-color: #1f1f1f; }
 html.dark #sidebar a[data-active="true"] { background-color: #141414; color: #fff; box-shadow: none; --tw-ring-color: transparent; }
 html.dark #sidebar a[data-active="true"] i { color: #fff; }
-html.dark .bg-blue-50.text-blue-500 { background-color: rgb(74 168 255 / 0.1); color: #4aa8ff; }
+html.dark .bg-blue-50.text-blue-500 { background-color: color-mix(in srgb, var(--dark-accent, #4aa8ff) 10%, transparent); color: var(--dark-accent, #4aa8ff); }
 /* links and active tabs take the website's blue in dark mode */
-html.dark a:is(.text-blue-500, .text-blue-600, .dark\:text-blue-500, .dark\:text-blue-400), html.dark button:is(.text-blue-500, .text-blue-600), html.dark [role="tab"].text-blue-500 { color: #4aa8ff; }
-html.dark :is(a, [role="tab"]).border-blue-500 { border-color: #4aa8ff; }
+html.dark a:is(.text-blue-500, .text-blue-600, .dark\:text-blue-500, .dark\:text-blue-400), html.dark button:is(.text-blue-500, .text-blue-600), html.dark [role="tab"].text-blue-500 { color: var(--dark-accent, #4aa8ff); }
+html.dark :is(a, [role="tab"]).border-blue-500 { border-color: var(--dark-accent, #4aa8ff); }
 /* AI button and panel in dark mode: neutral pill, light while the panel is open */
 html.dark #ai-assistant-btn { height: 28px; min-width: 34px; border-radius: 9999px; background-color: #141414; color: #ededed; font-size: 11px; font-weight: 700; box-shadow: inset 0 0 0 1px #262626; }
 html.dark #ai-assistant-btn:hover { background-color: #1f1f1f; color: #fff; }
 html.dark #ai-assistant-btn[aria-expanded="true"] { background-color: #ededed; color: #000; box-shadow: none; }
 html.dark .ai-drawer { background-color: #0a0a0a; }
 html.dark .ai-badge, html.dark .ai-form button, html.dark .ai-msg-user { background-color: #ededed; color: #000; }
-html.dark .ai-form textarea:focus { border-color: #4aa8ff; box-shadow: 0 0 0 2px rgb(74 168 255 / 0.2); }
-html.dark .ai-msg-assistant a { color: #4aa8ff; }
+html.dark .ai-form textarea:focus { border-color: var(--dark-accent, #4aa8ff); box-shadow: 0 0 0 2px color-mix(in srgb, var(--dark-accent, #4aa8ff) 20%, transparent); }
+html.dark .ai-msg-assistant a { color: var(--dark-accent, #4aa8ff); }
 html.dark .ai-suggestions button:hover { border-color: #333; color: #fff; }
 html.dark #dashboard_twofa[data-off] { position: relative; overflow: hidden; }
-html.dark #dashboard_twofa[data-off]::before { content: ""; position: absolute; right: -240px; top: -280px; width: 480px; height: 480px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgb(74 168 255 / 0.12), transparent); }
+html.dark #dashboard_twofa[data-off]::before { content: ""; position: absolute; right: -240px; top: -280px; width: 480px; height: 480px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--dark-accent, #4aa8ff) 12%, transparent), transparent); }
 html.dark #dashboard_twofa[data-off] > * { position: relative; }
 
 /* outside the layers on purpose: beats the line-height text-base puts on an icon, so an icon never makes its button taller */
@@ -383,3 +383,79 @@ html.dark #dashboard_twofa[data-off] > * { position: relative; }
 /* the upstream e2e reads bg-slate-700 as the active footer toggle; keep the brandbook white pill */
 .footer-toggle.bg-slate-700 { background-color: var(--color-white); }
 .dark .footer-toggle.bg-slate-700 { background-color: var(--color-gray-950); }
+
+/* our logo in the sidebar: the open side of the box swings shut on hover, same as on openpanel.com */
+.brand-lid { transform-box: view-box; transform-origin: 105px 130px; transform: scaleX(0); transition: transform 0.35s cubic-bezier(0.34, 1.3, 0.64, 1); }
+.brand:hover .brand-lid, .brand:focus-within .brand-lid { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .brand-lid { transition: none; } }
+
+/* the built-in theme has the colors of openpanel.com: neutral grays and a black accent, color is only for statuses and usage.
+   only its base.html has op-ink, Saturn, Modern and Minimal keep their own colors */
+.op-ink {
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f5f5f5;
+  --color-gray-200: #e5e5e5;
+  --color-gray-300: #d4d4d4;
+  --color-gray-400: #a1a1a1;
+  --color-gray-500: #6b6b6b;
+  --color-gray-600: #525252;
+  --color-gray-700: #404040;
+  --color-gray-800: #262626;
+  --color-gray-900: #171717;
+  --color-gray-925: #0a0a0a;
+  --color-gray-950: #000;
+  --color-raised: #0f0f0f;
+  --color-blue-50: #f5f5f5;
+  --color-blue-100: #ebebeb;
+  --color-blue-200: #d4d4d4;
+  --color-blue-300: #a1a1a1;
+  --color-blue-400: #6b6b6b;
+  --color-blue-500: #171717;
+  --color-blue-600: #171717;
+  --color-blue-700: #171717;
+  --color-blue-800: #171717;
+  --color-blue-900: #171717;
+  --color-blue-950: #0a0a0a;
+  --color-on-accent: #fff;
+  --color-usage-500: #2b7fff;
+}
+.op-ink.dark, .op-ink .dark {
+  --dark-accent: #ededed;
+  --color-gray-500: #8a8a8a;
+  --color-blue-50: #1c1c1c;
+  --color-blue-100: #262626;
+  --color-blue-200: #333;
+  --color-blue-300: #d4d4d4;
+  --color-blue-400: #ededed;
+  --color-blue-500: #ededed;
+  --color-blue-600: #ededed;
+  --color-blue-700: #8a8a8a;
+  --color-blue-800: #404040;
+  --color-blue-900: #404040;
+  --color-blue-950: #262626;
+  --color-on-accent: #000;
+}
+#main_header:has(#page-tabs) #headerTrail { display: none; }
+
+/* links have no color of their own, a thin underline tells them from text */
+.op-ink :is(a, button):is(.text-blue-500, .text-blue-600):not(.border-b-2, [data-active]) { text-decoration: underline; text-decoration-color: var(--color-gray-300); text-underline-offset: 4px; }
+.op-ink :is(a, button):is(.text-blue-500, .text-blue-600):hover { text-decoration-color: currentColor; }
+.op-ink.dark :is(a, button):is(.text-blue-500, .text-blue-600) { text-decoration-color: var(--color-gray-700); }
+
+/* usage stays blue */
+.op-ink .stroke-blue-500 { stroke: var(--color-usage-500); }
+.op-ink :is(.bg-blue-500.rounded-full.h-full, .bg-blue-500[role="progressbar"], .usage-meter.bg-blue-500, .bg-blue-500.h-0\.5) { background-color: var(--color-usage-500); }
+
+/* the accent is white in dark mode, so what sits on it is black */
+.op-ink.dark :is(.bg-blue-500, .bg-blue-600).text-white { color: var(--color-on-accent); }
+.op-ink.dark [role="switch"].bg-blue-500 > span { background-color: var(--color-on-accent); }
+.op-ink.dark .bg-black.text-white:not(:disabled) { background-color: var(--color-blue-500); border-color: transparent; color: var(--color-on-accent); }
+.op-ink.dark .bg-black.text-white:not(:disabled):hover { background-color: #fff; }
+
+/* a black frame around the focused field is too much, gray with the ring is enough */
+.op-ink :is(input, select, textarea):is(.focus\:border-blue-500):focus { border-color: var(--color-gray-400); }
+.op-ink.dark :is(input, select, textarea):is(.focus\:border-blue-500):focus { border-color: var(--color-gray-600); }
+.op-ink.dark input[type="checkbox"]:not([role="switch"]):not(.peer):not(.sr-only):checked { background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='black' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e"); }
+.op-ink.dark input[type="checkbox"]:not([role="switch"]):not(.peer):not(.sr-only):indeterminate { background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath stroke='black' stroke-linecap='round' stroke-width='2' d='M4.5 8h7'/%3e%3c/svg%3e"); }
+.op-ink.dark input[type="radio"]:not(.peer):not(.sr-only):checked { background-color: var(--color-on-accent); }
+.op-ink.dark input[type="checkbox"][role="switch"]:not(.peer):not(.sr-only):checked:not(:disabled)::before { background-color: var(--color-on-accent); }

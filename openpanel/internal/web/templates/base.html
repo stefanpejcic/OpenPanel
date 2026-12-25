@@ -5,7 +5,7 @@
 * Copyright 2023-2026 Stefan Pejcic <stefan@pejcic.rs>
 * Licensed under MIT
 -->
-<html lang="{{if .Lang}}{{.Lang}}{{else}}en{{end}}" class="h-full" style="color-scheme: " dir="{{.PanelDir}}">
+<html lang="{{if .Lang}}{{.Lang}}{{else}}en{{end}}" class="op-ink h-full" style="color-scheme: " dir="{{.PanelDir}}">
 
 <head>
     <meta charset="utf-8" />
@@ -254,8 +254,8 @@
                      <!-- END logo -->
                      {{else}}
                      <!-- text logo -->
-                     <div class="flex min-w-0 items-center gap-2">
-                        <a href="/dashboard" id="logo_openpanel_icon" aria-label="{{.T.Get "Dashboard"}}" class="flex shrink-0 text-gray-900 dark:text-gray-50"><svg version="1.0" class="size-7 shrink-0" style="vertical-align:middle;" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 213.000000 215.000000" preserveAspectRatio="xMidYMid meet"><g transform="translate(0.000000,215.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none"><path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z"></path></g></svg></a>
+                     <div class="brand flex min-w-0 items-center gap-2">
+                        <a href="/dashboard" id="logo_openpanel_icon" aria-label="{{.T.Get "Dashboard"}}" class="flex shrink-0 text-gray-900 dark:text-gray-50"><svg width="28" height="28" class="size-7 shrink-0" viewBox="0 0 213 215" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><mask id="brand-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="213" height="215"><path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z" transform="translate(0,215) scale(0.1,-0.1)" fill="#fff"/><path d="M1195 1510 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z" transform="translate(0,215) scale(0.1,-0.1)" fill="#000"/><polygon class="brand-lid" points="63.5,88 102.5,111 102.5,155.5 63.5,132.5" fill="#000"/></mask><rect width="213" height="215" fill="currentColor" mask="url(#brand-mask)"/></svg></a>
                         <div id="logo_brand_name" class="min-w-0"><span class="block truncate leading-none font-bold text-gray-900 dark:text-gray-50" style="font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; font-size: 19px;">
                           <a href="/" id="hostname" style="text-decoration:none;">{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}</a>
 </span></div>
@@ -503,23 +503,6 @@
 {{end}}
 <!-- END flash messages -->
 
-{{if and (not .Bare) (or .PageTabs (eq .RequestPath "/dashboard"))}}
-<nav id="page-tabs" aria-label="{{.T.Get "Page sections"}}" class="flex items-center justify-between gap-4 border-b border-gray-200 bg-white px-4 dark:border-gray-800 dark:bg-gray-950 sm:px-6 lg:px-8">
-    <ul class="-mb-px flex min-h-11 gap-x-6 overflow-x-auto text-sm">
-        {{range .PageTabs}}
-        <li class="shrink-0">
-            {{if .Disabled}}
-            <a class="inline-flex items-center gap-1 border-b-2 border-transparent py-3 font-medium text-gray-300 dark:text-gray-700 cursor-not-allowed" title="{{if $.UpsellPlanName}}{{$.T.Get "Upgrade to"}} {{$.UpsellPlanName}} {{$.T.Get "to use this feature."}}{{else}}{{$.T.Get "Not included in your plan. Contact your administrator to enable it."}}{{end}}" {{if $.UpsellURL}}href="/dashboard/upgrade"{{else}}href="#" onclick="return false;"{{end}}>{{$.T.Get .Label}}</a>
-            {{else}}
-            <a href="{{.Href}}" {{if .Target}}target="{{.Target}}"{{end}} {{if .Active}}aria-current="page"{{end}}
-               class="inline-flex items-center gap-1 border-b-2 py-3 font-medium transition {{if .Active}}border-blue-500 text-blue-500{{else}}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300{{end}}">{{$.T.Get .Label}}{{if eq .Target "_blank"}}<i class="ri-arrow-right-up-line shrink-0 text-xs leading-none" aria-label="{{$.T.Get "Opens in a new tab"}}"></i>{{end}}</a>
-            {{end}}
-        </li>
-        {{end}}
-    </ul>
-    {{block "page_tabs_right" .}}{{end}}
-</nav>
-{{end}}
 
 <!-- START individual template file -->
 {{template "content" .}}
@@ -716,3 +699,26 @@
 {{end}}
 
 {{define "flowbite_js"}}{{end}}
+
+{{/* tabs in the top bar, a theme with its own base.html draws its own tabs and doesn't get these */}}
+{{define "header_tabs"}}
+{{if and (not .Bare) (or .PageTabs (eq .RequestPath "/dashboard"))}}
+<nav id="page-tabs" aria-label="{{.T.Get "Page sections"}}" class="ml-1 flex min-w-0 flex-1 items-center gap-5 self-stretch">
+    {{if eq .RequestPath "/dashboard"}}{{block "page_tabs_right" .}}{{end}}{{end}}
+    <ul class="-mb-px flex min-w-0 gap-x-5 self-stretch overflow-x-auto overflow-y-hidden text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {{range .PageTabs}}{{if not (and .Active (eq .Href "/dashboard"))}}
+        <li class="flex shrink-0">
+            {{if .Disabled}}
+            <a class="inline-flex items-center gap-1 border-b-2 border-transparent font-medium text-gray-300 dark:text-gray-700 cursor-not-allowed" title="{{if $.UpsellPlanName}}{{$.T.Get "Upgrade to"}} {{$.UpsellPlanName}} {{$.T.Get "to use this feature."}}{{else}}{{$.T.Get "Not included in your plan. Contact your administrator to enable it."}}{{end}}" {{if $.UpsellURL}}href="/dashboard/upgrade"{{else}}href="#" onclick="return false;"{{end}}>{{$.T.Get .Label}}</a>
+            {{else}}
+            <a href="{{.Href}}" {{if .Target}}target="{{.Target}}"{{end}} {{if .Active}}aria-current="page"{{end}}
+               class="inline-flex items-center gap-1 border-b-2 font-medium transition {{if .Active}}border-blue-500 text-blue-500{{else}}border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300{{end}}">{{$.T.Get .Label}}{{if eq .Target "_blank"}}<i class="ri-arrow-right-up-line shrink-0 text-xs leading-none" aria-label="{{$.T.Get "Opens in a new tab"}}"></i>{{end}}</a>
+            {{end}}
+        </li>
+        {{end}}{{end}}
+    </ul>
+    {{if ne .RequestPath "/dashboard"}}{{template "page_tabs_right" .}}{{end}}
+</nav>
+<script>document.querySelector('#page-tabs [aria-current=page]')?.scrollIntoView({ block: 'nearest', inline: 'center' });</script>
+{{end}}
+{{end}}

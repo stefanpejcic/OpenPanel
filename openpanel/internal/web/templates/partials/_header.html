@@ -3,12 +3,13 @@
 
 
                   <!-- Left Section -->
-                  <div class="flex items-center justify-center gap-2">
+                  <div class="flex min-w-0 flex-1 items-center gap-2 self-stretch">
                     <button id="sidebar_toggle_button" onclick="toggleSidebar()" class="group inline-flex rounded-md p-1.5 hover:bg-gray-100 hover:dark:bg-gray-800/80 outline outline-offset-2 outline-0 focus-visible:outline-2 outline-blue-500 dark:outline-blue-500">
                     <i class="ri-layout-left-line shrink-0 text-gray-700 dark:text-gray-300 text-lg leading-none" aria-hidden="true"></i>
                     <span class="sr-only">{{.T.Get "Toggle sidebar"}}</span>
                     </button>
-                    <div class="mr-2 h-4 w-px bg-gray-200 dark:bg-gray-800"></div>
+                    <div class="mr-2 h-4 w-px shrink-0 bg-gray-200 dark:bg-gray-800"></div>
+                    {{block "header_tabs" .}}{{end}}
                     {{if eq .MenuStyle "modern"}}
                     <nav aria-label="{{.T.Get "Breadcrumb"}}" class="ml-2" id="headerTrail">
                         {{if .NavTrail}}
@@ -170,7 +171,7 @@
                   <!-- END Left Section -->
 
                   <!-- Right Section -->
-                  <div class="flex items-center gap-2">
+                  <div class="flex shrink-0 items-center gap-2">
 
                     {{if and .UserAllowed.services (not (hasPrefix .RequestPath "/services"))}}
                         {{template "service" .}}

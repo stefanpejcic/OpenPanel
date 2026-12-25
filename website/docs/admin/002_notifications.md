@@ -33,6 +33,14 @@ Click the bell icon next to the search box to pause email/webhook alerts for a s
 
 To manage notification settings, click the **Edit settings** button on the Notifications page or navigate to: [Settings > Notifications](/docs/admin/settings/notifications).
 
+## Acknowledging a notification
+
+Click the check mark on an unread notification, or keep the mouse on it for 3 seconds. A line under the row shows how much time is left, moving the mouse away cancels it, and **Undo** marks the notification as unread again. **Acknowledge all** does it for every unread notification.
+
+A *critical* or *warning* notification about a problem that lasts, like a full disk or a stopped service, is also muted for 24 hours. While the problem is still there, only its count and last seen time change, without a new notification or email. It's reported sooner if it becomes *critical*, if the usage grows by 5% or more, or if it comes back after it was resolved. Click **Snoozed until …** in its row to end this earlier.
+
+Security alerts, reboots, OOM kills, reached rate limits, updates and account actions are never muted by acknowledging them.
+
 ## Bulk actions
 
 Tick the checkbox of one or more notifications, or the checkbox in the table header to select all notifications on the current page. A bar appears at the bottom of the page with the number selected, a **Clear** link and these actions:
@@ -42,7 +50,7 @@ Tick the checkbox of one or more notifications, or the checkbox in the table hea
 
 | Action | What it does |
 |---|---|
-| **Mark as read** | Marks the selected unread notifications as read. |
+| **Mark as read** | Acknowledges the selected unread notifications. |
 | **Delete** | Deletes the selected notifications. |
 
 Click an action, confirm it, and it runs on the selected notifications one after another. When it's done the page reloads with a notice listing the notifications it worked for, or which ones failed and why.
