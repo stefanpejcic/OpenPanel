@@ -43,14 +43,15 @@ The account is copied while it keeps running on the source. Large accounts are c
 - **Live** moves the visitors too. The old server answers until the new one is ready, then forwards all websites to it, and its DNS points there. Requests in the last few seconds wait for the last changes in the database instead of getting an error. The account is suspended on the old server afterwards. If the websites don't answer on the new server, nothing is switched.
   - Redis, Valkey and Memcached are copied with what they have in memory. Varnish starts empty and fills up with the first visits.
   - DNS records get a 5 minute TTL at the start. Whoever asked before that can keep the old address for as long as the old TTL, 4 hours by default. This only works when this server answers for the domain, not with Cloudflare or other DNS.
-  - FTP, remote MySQL and email connections aren't forwarded, they use the new server once DNS changes.
+  - Mail programs that still connect to the old server with IMAP or POP3 open the mailbox on the new one. Mailboxes that are missing there or have another password there aren't forwarded, the log shows how many. The new server has to accept connections from the old one on ports 143 and 110.
+  - FTP and remote MySQL connections aren't forwarded, they use the new server once DNS changes. FTP accounts are locked on the old server.
 - Without **Live** the account is only copied. It keeps running on the old server without any interruption, and nothing is forwarded.
 
 Without **Live**, changes made on the old server after the copy stay there, like new orders. Use **Live** for shops and other sites that change often.
 
 When the copy is done the move waits for you:
 
-- Email that still reaches the old server is copied every 10 minutes, without touching what users read, moved or deleted on the new one. The time of the last copy is next to the move.
+- Email that still reaches the old server is copied every 10 minutes, or every 2 minutes on the first day after a **Live** move, without touching what users read, moved or deleted on the new one. The time of the last copy is next to the move.
 - **Delete from source** copies new email once more and then removes the account from the old server. Do this once DNS points to the new server.
 - **Cancel, delete copy** removes the copy and puts the account back on the source, websites included.
 
