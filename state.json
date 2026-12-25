@@ -93,7 +93,7 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-rmc5-m4r2-f92c"
 }
 },
-"last_run": "2026-12-24T12:31:04+00:00",
+"last_run": "2026-12-25T12:17:06+00:00",
 "products": [
 "Apache httpd",
 "BIND 9",
@@ -26160,6 +26160,8 @@
 "detail": "libcrypto3 3.5.9-r0, fixed in 3.5.10-r0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "3.5.10-r0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-107494",
 "installed": "3.5.9-r0",
 "key": "CVE-2026-107494|offen/docker-volume-backup:v2|libcrypto3",
@@ -26177,6 +26179,8 @@
 "detail": "libssl3 3.5.9-r0, fixed in 3.5.10-r0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "3.5.10-r0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-107494",
 "installed": "3.5.9-r0",
 "key": "CVE-2026-107494|offen/docker-volume-backup:v2|libssl3",
@@ -28931,11 +28935,11 @@
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.10, 1.27.3",
+"detail": "stdlib v1.27.1, fixed in 1.26.10, 1.27.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.26.10, 1.27.3",
 "id": "CVE-2026-111943",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-111943|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-10-21T01:17:20.797Z",
@@ -42563,6 +42567,8 @@
 "detail": "libcrypto3 3.5.9-r0, fixed in 3.5.9-r2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "3.5.9-r2",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-124709",
 "installed": "3.5.9-r0",
 "key": "CVE-2026-124709|offen/docker-volume-backup:v2|libcrypto3",
@@ -42580,6 +42586,8 @@
 "detail": "libssl3 3.5.9-r0, fixed in 3.5.9-r2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "3.5.9-r2",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-124709",
 "installed": "3.5.9-r0",
 "key": "CVE-2026-124709|offen/docker-volume-backup:v2|libssl3",
@@ -43963,11 +43971,11 @@
 "affected": true,
 "aliases": [],
 "component": "offen/docker-volume-backup:v2",
-"detail": "busybox 1.37.0-r31, fixed in 1.37.0-r35",
+"detail": "busybox 1.38.0-r9, fixed in 1.38.0-r12",
 "first_seen": "2026-12-18T11:22:50+00:00",
-"fixed": "1.37.0-r35",
+"fixed": "1.38.0-r12",
 "id": "CVE-2026-124747",
-"installed": "1.37.0-r31",
+"installed": "1.38.0-r9",
 "key": "CVE-2026-124747|offen/docker-volume-backup:v2|busybox",
 "pkg": "busybox",
 "published": "2026-11-10T13:18:22.343Z",
@@ -43980,11 +43988,11 @@
 "affected": true,
 "aliases": [],
 "component": "offen/docker-volume-backup:v2",
-"detail": "busybox-binsh 1.37.0-r31, fixed in 1.37.0-r35",
+"detail": "busybox-binsh 1.38.0-r9, fixed in 1.38.0-r12",
 "first_seen": "2026-12-18T11:22:50+00:00",
-"fixed": "1.37.0-r35",
+"fixed": "1.38.0-r12",
 "id": "CVE-2026-124747",
-"installed": "1.37.0-r31",
+"installed": "1.38.0-r9",
 "key": "CVE-2026-124747|offen/docker-volume-backup:v2|busybox-binsh",
 "pkg": "busybox-binsh",
 "published": "2026-11-10T13:18:22.343Z",
@@ -43997,11 +44005,11 @@
 "affected": true,
 "aliases": [],
 "component": "offen/docker-volume-backup:v2",
-"detail": "ssl_client 1.37.0-r31, fixed in 1.37.0-r35",
+"detail": "ssl_client 1.38.0-r9, fixed in 1.38.0-r12",
 "first_seen": "2026-12-18T11:22:50+00:00",
-"fixed": "1.37.0-r35",
+"fixed": "1.38.0-r12",
 "id": "CVE-2026-124747",
-"installed": "1.37.0-r31",
+"installed": "1.38.0-r9",
 "key": "CVE-2026-124747|offen/docker-volume-backup:v2|ssl_client",
 "pkg": "ssl_client",
 "published": "2026-11-10T13:18:22.343Z",
@@ -52455,6 +52463,416 @@ null
 "title": "A flaw was found in Moodle's external database enrolment plugin. Insufficient sanitization of data passed to queries against the external database allows an authenticated user with course editing permissions to perform a Structured Query La",
 "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133062"
 },
+"CVE-2026-133063|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133063",
+"key": "CVE-2026-133063|Moodle",
+"published": "2026-11-19T16:21:19.993",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 4.3,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to insufficient validation when saving activity settings, an authenticated user with teacher privileges can modify activities in courses they are not authorized to access. This flaw allows unauthorized change",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133063"
+},
+"CVE-2026-133064|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133064",
+"key": "CVE-2026-133064|Moodle",
+"published": "2026-11-19T16:21:20.117",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 4.6,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Insufficient sanitization of objective identifiers in the SCORM (Sharable Content Object Reference Model) objectives report allows an authenticated user with content upload permissions to inject malicious scripts",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133064"
+},
+"CVE-2026-133065|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133065",
+"key": "CVE-2026-133065|Moodle",
+"published": "2026-11-19T16:21:20.240",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 4.3,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to insufficient permission checks and input validation in the quiz question bank callback, an authenticated user can access and view questions from question banks they do not have permission to access. Furthe",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133065"
+},
+"CVE-2026-133066|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133066",
+"key": "CVE-2026-133066|Moodle",
+"published": "2026-11-19T16:21:20.367",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 5.4,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Missing ownership verification in Feedback activity templates allows an authenticated teacher to view, use, or delete templates associated with courses other than their own. This can result in unauthorized access",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133066"
+},
+"CVE-2026-133067|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133067",
+"key": "CVE-2026-133067|Moodle",
+"published": "2026-11-19T16:21:20.497",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 5.4,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to missing ownership checks in badge alignments, an authenticated user with badge management privileges can view and modify alignments associated with badges they do not own. This vulnerability can lead to un",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133067"
+},
+"CVE-2026-133068|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133068",
+"key": "CVE-2026-133068|Moodle",
+"published": "2026-11-19T16:21:20.623",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 4.3,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. An improper authorization check when displaying individual glossary entries allows an authenticated user to view approved glossary items from courses they do not have permission to access. This vulnerability lead",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133068"
+},
+"CVE-2026-133069|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133069",
+"key": "CVE-2026-133069|Moodle",
+"published": "2026-11-19T16:21:20.750",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 5.4,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Missing authorization checks in the forum discussion web services allow authenticated users to view discussion information in courses they do not have permission to access. In addition, users with teacher privile",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133069"
+},
+"CVE-2026-133070|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133070",
+"key": "CVE-2026-133070|Moodle",
+"published": "2026-11-19T16:21:20.877",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 4.3,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to a missing authorization check when viewing and restoring wiki page versions, an authenticated user can access content from courses they are not permitted to view. This issue allows an attacker to inspect r",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133070"
+},
+"CVE-2026-133071|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133071",
+"key": "CVE-2026-133071|Moodle",
+"published": "2026-11-19T16:21:21.003",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 5.4,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to a missing authorization check when editing Lesson activity pages, authenticated users with teacher privileges can view and move lesson pages from courses they are not permitted to access into their own les",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133071"
+},
+"CVE-2026-133072|Moodle": {
+"affected": null,
+"aliases": [],
+"component": "Moodle",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "CVE-2026-133072",
+"key": "CVE-2026-133072|Moodle",
+"published": "2026-11-19T16:21:21.140",
+"ranges": [
+{
+"ee": "4.5.16",
+"v": "*"
+},
+{
+"ee": "5.1.0",
+"si": "5.0.0",
+"v": "*"
+},
+{
+"ee": "5.1.9",
+"se": "5.1.0",
+"v": "*"
+},
+{
+"ee": "5.2.5",
+"si": "5.2.0",
+"v": "*"
+},
+{
+"ee": "5.3.1",
+"si": "5.3.0",
+"v": "*"
+}
+],
+"score": 5.4,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Insufficient authorization checks in the quiz editing functionality allow an authenticated user with teacher privileges to view slot details and modify sections of quizzes they do not have permission to manage. A",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133072"
+},
 "CVE-2026-133245|flowiseai/flowise:latest|parse5": {
 "affected": true,
 "aliases": [],
@@ -53939,6 +54357,8 @@ null
 "detail": "glibc-2.44 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-19T10:48:54+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-136270",
 "installed": "2.44-r31",
 "key": "CVE-2026-136270|ghcr.io/berriai/litellm:main-stable|glibc-2.44",
@@ -53956,6 +54376,8 @@ null
 "detail": "glibc-2.44-locale-posix 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-19T10:48:54+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-136270",
 "installed": "2.44-r31",
 "key": "CVE-2026-136270|ghcr.io/berriai/litellm:main-stable|glibc-2.44-locale-posix",
@@ -53973,6 +54395,8 @@ null
 "detail": "ld-linux-2.44 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-19T10:48:54+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-136270",
 "installed": "2.44-r31",
 "key": "CVE-2026-136270|ghcr.io/berriai/litellm:main-stable|ld-linux-2.44",
@@ -53990,6 +54414,8 @@ null
 "detail": "libcrypt1-2.44 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-19T10:48:54+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-136270",
 "installed": "2.44-r31",
 "key": "CVE-2026-136270|ghcr.io/berriai/litellm:main-stable|libcrypt1-2.44",
@@ -55667,7 +56093,7 @@ null
 "published": "2026-11-30T21:17:25.223Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+"title": "cross-spawn: cross-spawn: arbitrary command execution via improper argument escaping on Windows",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137197"
 },
 "CVE-2026-137197|ghcr.io/actualbudget/actual:latest|cross-spawn": {
@@ -55684,7 +56110,7 @@ null
 "published": "2026-11-30T21:17:25.223Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+"title": "cross-spawn: cross-spawn: arbitrary command execution via improper argument escaping on Windows",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137197"
 },
 "CVE-2026-137197|ghost:6-alpine|cross-spawn": {
@@ -55720,7 +56146,7 @@ null
 "published": "2026-11-30T21:17:25.223Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+"title": "cross-spawn: cross-spawn: arbitrary command execution via improper argument escaping on Windows",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137197"
 },
 "CVE-2026-137197|joplin/server:latest|cross-spawn": {
@@ -55737,7 +56163,7 @@ null
 "published": "2026-11-30T21:17:25.223Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+"title": "cross-spawn: cross-spawn: arbitrary command execution via improper argument escaping on Windows",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137197"
 },
 "CVE-2026-137197|louislam/uptime-kuma:2|cross-spawn": {
@@ -55754,7 +56180,7 @@ null
 "published": "2026-11-30T21:17:25.223Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+"title": "cross-spawn: cross-spawn: arbitrary command execution via improper argument escaping on Windows",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137197"
 },
 "CVE-2026-137197|mintplexlabs/anythingllm:latest|cross-spawn": {
@@ -55771,7 +56197,7 @@ null
 "published": "2026-11-30T21:17:25.223Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+"title": "cross-spawn: cross-spawn: arbitrary command execution via improper argument escaping on Windows",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137197"
 },
 "CVE-2026-137197|nocodb/nocodb:latest|cross-spawn": {
@@ -55826,7 +56252,7 @@ null
 "published": "2026-11-30T21:17:25.223Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path",
+"title": "cross-spawn: cross-spawn: arbitrary command execution via improper argument escaping on Windows",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137197"
 },
 "CVE-2026-137198|flowiseai/flowise:3.1.3|cross-spawn": {
@@ -55862,7 +56288,7 @@ null
 "published": "2026-11-30T21:17:25.383Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+"title": "cross-spawn: cross-spawn: Command argument injection via improper backslash escaping",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137198"
 },
 "CVE-2026-137198|ghcr.io/actualbudget/actual:latest|cross-spawn": {
@@ -55879,7 +56305,7 @@ null
 "published": "2026-11-30T21:17:25.383Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+"title": "cross-spawn: cross-spawn: Command argument injection via improper backslash escaping",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137198"
 },
 "CVE-2026-137198|ghost:6-alpine|cross-spawn": {
@@ -55915,7 +56341,7 @@ null
 "published": "2026-11-30T21:17:25.383Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+"title": "cross-spawn: cross-spawn: Command argument injection via improper backslash escaping",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137198"
 },
 "CVE-2026-137198|joplin/server:latest|cross-spawn": {
@@ -55932,7 +56358,7 @@ null
 "published": "2026-11-30T21:17:25.383Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+"title": "cross-spawn: cross-spawn: Command argument injection via improper backslash escaping",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137198"
 },
 "CVE-2026-137198|louislam/uptime-kuma:2|cross-spawn": {
@@ -55949,7 +56375,7 @@ null
 "published": "2026-11-30T21:17:25.383Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+"title": "cross-spawn: cross-spawn: Command argument injection via improper backslash escaping",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137198"
 },
 "CVE-2026-137198|mintplexlabs/anythingllm:latest|cross-spawn": {
@@ -55966,7 +56392,7 @@ null
 "published": "2026-11-30T21:17:25.383Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "cross-spawn: Argument injection on Windows via backslashes before a double quote",
+"title": "cross-spawn: cross-spawn: Command argument injection via improper backslash escaping",
 "url": "https://avd.aquasec.com/nvd/cve-2026-137198"
 },
 "CVE-2026-137198|nocodb/nocodb:latest|cross-spawn": {
@@ -62661,6 +63087,8 @@ null
 "detail": "busybox 1.37.0-r31, fixed in 1.37.0-r32",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.37.0-r32",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-140044",
 "installed": "1.37.0-r31",
 "key": "CVE-2026-140044|offen/docker-volume-backup:v2|busybox",
@@ -62678,6 +63106,8 @@ null
 "detail": "busybox-binsh 1.37.0-r31, fixed in 1.37.0-r32",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.37.0-r32",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-140044",
 "installed": "1.37.0-r31",
 "key": "CVE-2026-140044|offen/docker-volume-backup:v2|busybox-binsh",
@@ -62695,6 +63125,8 @@ null
 "detail": "ssl_client 1.37.0-r31, fixed in 1.37.0-r32",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.37.0-r32",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-140044",
 "installed": "1.37.0-r31",
 "key": "CVE-2026-140044|offen/docker-volume-backup:v2|ssl_client",
@@ -69528,7 +69960,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|ghcr.io/actualbudget/actual:latest|tar": {
@@ -69545,7 +69977,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|ghcr.io/umami-software/umami:postgresql-latest|tar": {
@@ -69562,7 +69994,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|ghost:6-alpine|tar": {
@@ -69598,7 +70030,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|huginn/huginn:latest|tar": {
@@ -69615,7 +70047,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|joplin/server:latest|tar": {
@@ -69632,7 +70064,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|langflowai/langflow:latest|tar": {
@@ -69649,7 +70081,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|louislam/uptime-kuma:2|tar": {
@@ -69666,7 +70098,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|mintplexlabs/anythingllm:latest|tar": {
@@ -69683,7 +70115,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|n8nio/n8n:latest|tar": {
@@ -69719,7 +70151,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|node:24-slim|tar": {
@@ -69736,7 +70168,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140250|qdrant/qdrant:latest|tar": {
@@ -69772,7 +70204,7 @@ null
 "published": "2026-12-01T19:17:14.76Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "node-tar is a tar archive manipulation library for Node.js. From 7.5.5 ...",
+"title": "tar: node-tar: Unauthorized file access via improper chained symlink validation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-140250"
 },
 "CVE-2026-140251|diygod/rsshub:latest|tar": {
@@ -85825,6 +86257,8 @@ null
 "detail": "glibc-2.44 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-22T12:44:16+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-146838",
 "installed": "2.44-r31",
 "key": "CVE-2026-146838|ghcr.io/berriai/litellm:main-stable|glibc-2.44",
@@ -85842,6 +86276,8 @@ null
 "detail": "glibc-2.44-locale-posix 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-22T12:44:16+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-146838",
 "installed": "2.44-r31",
 "key": "CVE-2026-146838|ghcr.io/berriai/litellm:main-stable|glibc-2.44-locale-posix",
@@ -85859,6 +86295,8 @@ null
 "detail": "ld-linux-2.44 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-22T12:44:16+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-146838",
 "installed": "2.44-r31",
 "key": "CVE-2026-146838|ghcr.io/berriai/litellm:main-stable|ld-linux-2.44",
@@ -85876,6 +86314,8 @@ null
 "detail": "libcrypt1-2.44 2.44-r31, fixed in 2.44-r34",
 "first_seen": "2026-12-22T12:44:16+00:00",
 "fixed": "2.44-r34",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/berriai/litellm:main-stable",
 "id": "CVE-2026-146838",
 "installed": "2.44-r31",
 "key": "CVE-2026-146838|ghcr.io/berriai/litellm:main-stable|libcrypt1-2.44",
@@ -88200,6 +88640,8 @@ null
 "detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
 "first_seen": "2026-12-23T08:23:37+00:00",
 "fixed": ">= 2.17.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of huginn/huginn:latest",
 "id": "CVE-2026-155158",
 "installed": "2.16.0",
 "key": "CVE-2026-155158|huginn/huginn:latest|pdf-reader",
@@ -88217,6 +88659,8 @@ null
 "detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
 "first_seen": "2026-12-23T08:23:37+00:00",
 "fixed": ">= 2.17.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of huginn/huginn:latest",
 "id": "CVE-2026-155159",
 "installed": "2.16.0",
 "key": "CVE-2026-155159|huginn/huginn:latest|pdf-reader",
@@ -88506,6 +88950,8 @@ null
 "detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
 "first_seen": "2026-12-23T08:23:37+00:00",
 "fixed": ">= 2.17.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of huginn/huginn:latest",
 "id": "CVE-2026-155649",
 "installed": "2.16.0",
 "key": "CVE-2026-155649|huginn/huginn:latest|pdf-reader",
@@ -88523,6 +88969,8 @@ null
 "detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
 "first_seen": "2026-12-23T08:23:37+00:00",
 "fixed": ">= 2.17.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of huginn/huginn:latest",
 "id": "CVE-2026-155650",
 "installed": "2.16.0",
 "key": "CVE-2026-155650|huginn/huginn:latest|pdf-reader",
@@ -88540,6 +88988,8 @@ null
 "detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
 "first_seen": "2026-12-23T08:23:37+00:00",
 "fixed": ">= 2.17.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of huginn/huginn:latest",
 "id": "CVE-2026-155651",
 "installed": "2.16.0",
 "key": "CVE-2026-155651|huginn/huginn:latest|pdf-reader",
@@ -88557,6 +89007,8 @@ null
 "detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
 "first_seen": "2026-12-23T08:23:37+00:00",
 "fixed": ">= 2.17.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of huginn/huginn:latest",
 "id": "CVE-2026-155652",
 "installed": "2.16.0",
 "key": "CVE-2026-155652|huginn/huginn:latest|pdf-reader",
@@ -90408,9 +90860,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.26.0",
+"detail": "twig/twig v3.11.3, fixed in 3.26.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.0.0, 3.26.0",
+"fixed": "3.26.0, 3.0.0",
 "id": "CVE-2026-24425",
 "installed": "v3.11.3",
 "key": "CVE-2026-24425|phpmyadmin:latest|twig/twig",
@@ -95395,6 +95847,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.13, 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-33818",
 "installed": "v1.26.4",
 "key": "CVE-2026-33818|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -97257,6 +97711,8 @@ null
 "detail": "busybox 1.37.0-r31, fixed in 1.37.0-r33",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.37.0-r33",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r31",
 "key": "CVE-2026-38754|offen/docker-volume-backup:v2|busybox",
@@ -97274,6 +97730,8 @@ null
 "detail": "busybox-binsh 1.37.0-r31, fixed in 1.37.0-r33",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.37.0-r33",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r31",
 "key": "CVE-2026-38754|offen/docker-volume-backup:v2|busybox-binsh",
@@ -97291,6 +97749,8 @@ null
 "detail": "ssl_client 1.37.0-r31, fixed in 1.37.0-r33",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.37.0-r33",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r31",
 "key": "CVE-2026-38754|offen/docker-volume-backup:v2|ssl_client",
@@ -98117,6 +98577,8 @@ null
 "detail": "golang.org/x/net v0.55.0, fixed in 0.57.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.57.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-39821",
 "installed": "v0.55.0",
 "key": "CVE-2026-39821|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net",
@@ -98134,6 +98596,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.13, 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-39821",
 "installed": "v1.26.4",
 "key": "CVE-2026-39821|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -98482,6 +98946,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.12, 1.26.5, 1.27.0-rc.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.12, 1.26.5, 1.27.0-rc.2",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-39822",
 "installed": "v1.26.4",
 "key": "CVE-2026-39822|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -103168,9 +103634,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "symfony/cache v5.4.46, fixed in 4.0.0, 5.2.0, 7.2.0, 5.0.0, 5.4.0, 6.1.0, 6.4.40, 7.1.0, 7.3.0, 7.4.0, 3.0.0, 5.1.0, 6.3.0, 8.0.12, 5.3.0, 5.4.52, 6.2.0, 6.4.0, 7.4.12",
+"detail": "symfony/cache v5.4.46, fixed in 3.0.0, 5.3.0, 6.1.0, 6.4.0, 6.4.40, 7.1.0, 7.2.0, 7.3.0, 5.0.0, 5.2.0, 5.4.52, 6.3.0, 7.4.0, 7.4.12, 8.0.12, 4.0.0, 5.4.0, 5.1.0, 6.2.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "4.0.0, 5.2.0, 7.2.0, 5.0.0, 5.4.0, 6.1.0, 6.4.40, 7.1.0, 7.3.0, 7.4.0, 3.0.0, 5.1.0, 6.3.0, 8.0.12, 5.3.0, 5.4.52, 6.2.0, 6.4.0, 7.4.12",
+"fixed": "3.0.0, 5.3.0, 6.1.0, 6.4.0, 6.4.40, 7.1.0, 7.2.0, 7.3.0, 5.0.0, 5.2.0, 5.4.52, 6.3.0, 7.4.0, 7.4.12, 8.0.12, 4.0.0, 5.4.0, 5.1.0, 6.2.0",
 "id": "CVE-2026-45073",
 "installed": "v5.4.46",
 "key": "CVE-2026-45073|phpmyadmin:latest|symfony/cache",
@@ -104137,6 +104603,8 @@ null
 "detail": "golang.org/x/net v0.55.0, fixed in 0.56.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.56.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-46600",
 "installed": "v0.55.0",
 "key": "CVE-2026-46600|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net",
@@ -104154,6 +104622,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-46600",
 "installed": "v1.26.4",
 "key": "CVE-2026-46600|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -104270,9 +104740,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
+"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.27.0, 2.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
+"fixed": "3.0.0, 3.27.0, 2.0.0",
 "id": "CVE-2026-46636",
 "installed": "v3.11.3",
 "key": "CVE-2026-46636|phpmyadmin:latest|twig/twig",
@@ -104287,9 +104757,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.26.0",
+"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.26.0, 2.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "2.0.0, 3.0.0, 3.26.0",
+"fixed": "3.0.0, 3.26.0, 2.0.0",
 "id": "CVE-2026-46638",
 "installed": "v3.11.3",
 "key": "CVE-2026-46638|phpmyadmin:latest|twig/twig",
@@ -105697,9 +106167,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.0.0, 3.27.0, 2.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.0.0, 3.27.0, 2.0.0",
+"fixed": "2.0.0, 3.0.0, 3.27.0",
 "id": "CVE-2026-48808",
 "installed": "v3.11.3",
 "key": "CVE-2026-48808|phpmyadmin:latest|twig/twig",
@@ -109142,6 +109612,8 @@ null
 "detail": "golang.org/x/text v0.38.0, fixed in 0.41.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.41.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56851",
 "installed": "v0.38.0",
 "key": "CVE-2026-56851|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/text",
@@ -109210,6 +109682,8 @@ null
 "detail": "golang.org/x/text v0.38.0, fixed in 0.39.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.39.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56852",
 "installed": "v0.38.0",
 "key": "CVE-2026-56852|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/text",
@@ -109314,6 +109788,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.13, 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56853",
 "installed": "v1.26.4",
 "key": "CVE-2026-56853|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -109575,6 +110051,8 @@ null
 "detail": "golang.org/x/crypto v0.53.0, fixed in 0.55.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.55.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56854",
 "installed": "v0.53.0",
 "key": "CVE-2026-56854|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/crypto",
@@ -109679,6 +110157,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.13, 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56858",
 "installed": "v1.26.4",
 "key": "CVE-2026-56858|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -109976,6 +110456,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.13, 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56859",
 "installed": "v1.26.4",
 "key": "CVE-2026-56859|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -110273,6 +110755,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.13, 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56860",
 "installed": "v1.26.4",
 "key": "CVE-2026-56860|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -110570,6 +111054,8 @@ null
 "detail": "stdlib v1.26.4, fixed in 1.25.13, 1.26.6, 1.27.0-rc.3",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.25.13, 1.26.6, 1.27.0-rc.3",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-56862",
 "installed": "v1.26.4",
 "key": "CVE-2026-56862|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
@@ -121123,11 +121609,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "golang.org/x/net v0.55.0, fixed in 0.62.0",
+"detail": "golang.org/x/net v0.59.0, fixed in 0.62.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.62.0",
 "id": "CVE-2026-78661",
-"installed": "v0.55.0",
+"installed": "v0.59.0",
 "key": "CVE-2026-78661|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net",
 "pkg": "golang.org/x/net",
 "published": "2026-10-27T22:18:05.93Z",
@@ -121228,6 +121714,8 @@ null
 "detail": "golang.org/x/net v0.61.0, fixed in 0.62.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.62.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-78661",
 "installed": "v0.61.0",
 "key": "CVE-2026-78661|offen/docker-volume-backup:v2|golang.org/x/net",
@@ -121295,11 +121783,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.9, 1.27.2",
+"detail": "stdlib v1.27.1, fixed in 1.26.9, 1.27.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.26.9, 1.27.2",
 "id": "CVE-2026-78667",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-78667|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-10-08T23:17:03.88Z",
@@ -121611,11 +122099,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "golang.org/x/net v0.55.0, fixed in 0.60.0",
+"detail": "golang.org/x/net v0.59.0, fixed in 0.60.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "0.60.0",
 "id": "CVE-2026-78669",
-"installed": "v0.55.0",
+"installed": "v0.59.0",
 "key": "CVE-2026-78669|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net",
 "pkg": "golang.org/x/net",
 "published": "2026-10-08T23:17:04.01Z",
@@ -121628,11 +122116,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.9, 1.27.2",
+"detail": "stdlib v1.27.1, fixed in 1.26.9, 1.27.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.26.9, 1.27.2",
 "id": "CVE-2026-78669",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-78669|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-10-08T23:17:04.01Z",
@@ -123783,6 +124271,8 @@ null
 "detail": "google.golang.org/grpc v1.81.1, fixed in 1.83.1",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.83.1",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-84304",
 "installed": "v1.81.1",
 "key": "CVE-2026-84304|ghcr.io/docker-mailserver/docker-mailserver:latest|google.golang.org/grpc",
@@ -123904,6 +124394,8 @@ null
 "detail": "google.golang.org/grpc v1.81.1, fixed in 1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.82.2, 1.83.2, 1.84.0-dev.0.20260825144003-d5a41119e0e3, 1.85.0-dev.0.20260825072537-93e31b48545e",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "CVE-2026-84445",
 "installed": "v1.81.1",
 "key": "CVE-2026-84445|ghcr.io/docker-mailserver/docker-mailserver:latest|google.golang.org/grpc",
@@ -125044,7 +125536,7 @@ null
 "published": "2026-12-10T23:17:33.22Z",
 "severity": "HIGH",
 "source": "trivy",
-"title": "go-openapi swag: Uncontrolled resource consumption via YAML anchor/alias expansion in YAMLToJSON (\"billion laughs\") (DoS)",
+"title": "CVE-2026-85280 affecting package kubevirt-openvmm for versions less than 1.9.0-5",
 "url": "https://avd.aquasec.com/nvd/cve-2026-85280"
 },
 "CVE-2026-85746|vaultwarden/server:latest|libmariadb3": {
@@ -131175,11 +131667,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.9, 1.27.2",
+"detail": "stdlib v1.27.1, fixed in 1.26.9, 1.27.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.26.9, 1.27.2",
 "id": "CVE-2026-97031",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-97031|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-10-08T23:17:06.037Z",
@@ -131453,11 +131945,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "golang.org/x/net v0.55.0, fixed in 0.64.0",
+"detail": "golang.org/x/net v0.59.0, fixed in 0.64.0",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "0.64.0",
 "id": "CVE-2026-97044",
-"installed": "v0.55.0",
+"installed": "v0.59.0",
 "key": "CVE-2026-97044|ghcr.io/docker-mailserver/docker-mailserver:latest|golang.org/x/net",
 "pkg": "golang.org/x/net",
 "published": "2026-12-10T22:21:08.41Z",
@@ -131470,11 +131962,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"detail": "stdlib v1.27.1, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
 "id": "CVE-2026-97044",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-97044|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-12-10T22:21:08.41Z",
@@ -131954,11 +132446,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "offen/docker-volume-backup:v2",
-"detail": "golang.org/x/net v0.61.0, fixed in 0.64.0",
+"detail": "golang.org/x/net v0.63.0, fixed in 0.64.0",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "0.64.0",
 "id": "CVE-2026-97044",
-"installed": "v0.61.0",
+"installed": "v0.63.0",
 "key": "CVE-2026-97044|offen/docker-volume-backup:v2|golang.org/x/net",
 "pkg": "golang.org/x/net",
 "published": "2026-12-10T22:21:08.41Z",
@@ -131974,6 +132466,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-97044",
 "installed": "v1.27.4",
 "key": "CVE-2026-97044|offen/docker-volume-backup:v2|stdlib",
@@ -132757,11 +133251,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"detail": "stdlib v1.27.1, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
 "id": "CVE-2026-97048",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-97048|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-12-10T22:21:08.653Z",
@@ -133072,6 +133566,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-97048",
 "installed": "v1.27.4",
 "key": "CVE-2026-97048|offen/docker-volume-backup:v2|stdlib",
@@ -133154,11 +133650,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"detail": "stdlib v1.27.1, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
 "id": "CVE-2026-97049",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-97049|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-12-10T22:21:08.75Z",
@@ -133469,6 +133965,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-97049",
 "installed": "v1.27.4",
 "key": "CVE-2026-97049|offen/docker-volume-backup:v2|stdlib",
@@ -133529,6 +134027,23 @@ null
 "source": "trivy",
 "title": "A Content-Disposition header containing a small field and/or file name ...",
 "url": "https://avd.aquasec.com/nvd/cve-2026-97049"
+},
+"CVE-2026-97050|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
+"detail": "stdlib v1.27.1, fixed in 1.27.5",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"fixed": "1.27.5",
+"id": "CVE-2026-97050",
+"installed": "v1.27.1",
+"key": "CVE-2026-97050|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
+"pkg": "stdlib",
+"published": "2026-12-10T22:21:08.867Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "When using the ReportErrorsWithLegacySemantics(true) option (always se ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-97050"
 },
 "CVE-2026-97050|ghcr.io/stefanpejcic/emailfilter:stable|stdlib": {
 "affected": true,
@@ -133747,6 +134262,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.27.5",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.27.5",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-97050",
 "installed": "v1.27.4",
 "key": "CVE-2026-97050|offen/docker-volume-backup:v2|stdlib",
@@ -133778,11 +134295,11 @@ null
 "affected": true,
 "aliases": [],
 "component": "ghcr.io/docker-mailserver/docker-mailserver:latest",
-"detail": "stdlib v1.26.4, fixed in 1.26.12, 1.27.5",
+"detail": "stdlib v1.27.1, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
 "id": "CVE-2026-97053",
-"installed": "v1.26.4",
+"installed": "v1.27.1",
 "key": "CVE-2026-97053|ghcr.io/docker-mailserver/docker-mailserver:latest|stdlib",
 "pkg": "stdlib",
 "published": "2026-12-10T22:21:08.98Z",
@@ -134093,6 +134610,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of offen/docker-volume-backup:v2",
 "id": "CVE-2026-97053",
 "installed": "v1.27.4",
 "key": "CVE-2026-97053|offen/docker-volume-backup:v2|stdlib",
@@ -139528,6 +140047,26 @@ null
 "title": "jsdiff has a Denial of Service vulnerability in parsePatch and applyPatch",
 "url": "https://osv.dev/vulnerability/GHSA-73rr-hh4g-fpgx"
 },
+"GHSA-76rr-9x6c-23x6|docker-mailserver": {
+"affected": null,
+"aliases": [],
+"component": "docker-mailserver",
+"detail": "vulnerable >= 10.3.0, <= 18.0.0, fixed in >= 18.0.1",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"id": "GHSA-76rr-9x6c-23x6",
+"key": "GHSA-76rr-9x6c-23x6|docker-mailserver",
+"published": "2026-12-24T18:13:12Z",
+"ranges": [
+[
+">= 10.3.0, <= 18.0.0",
+">= 18.0.1"
+]
+],
+"severity": "MEDIUM",
+"source": "ghsa",
+"title": "Alias dummy account can get the password of a different account (ENABLE_QUOTAS=1)",
+"url": "https://github.com/docker-mailserver/docker-mailserver/security/advisories/GHSA-76rr-9x6c-23x6"
+},
 "GHSA-7734-j387-57m9|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -141046,6 +141585,8 @@ null
 "detail": "google.golang.org/grpc v1.81.1, fixed in 1.82.1",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.82.1",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of ghcr.io/docker-mailserver/docker-mailserver:latest",
 "id": "GHSA-hrxh-6v49-42gf",
 "installed": "v1.81.1",
 "key": "GHSA-hrxh-6v49-42gf|ghcr.io/docker-mailserver/docker-mailserver:latest|google.golang.org/grpc",
@@ -142082,6 +142623,8 @@ null
 "detail": "pdf-reader 2.16.0, fixed in >= 2.17.0",
 "first_seen": "2026-12-23T08:23:37+00:00",
 "fixed": ">= 2.17.0",
+"fixed_on": "2026-12-25T12:17:06+00:00",
+"how": "newer build of huginn/huginn:latest",
 "id": "GHSA-rch6-9fhj-fjp3",
 "installed": "2.16.0",
 "key": "GHSA-rch6-9fhj-fjp3|huginn/huginn:latest|pdf-reader",

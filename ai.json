@@ -17,10 +17,76 @@
 "note": "OpenPanel uses Moodle only as a user-managed web application updated by its owner, making the infrastructure unaffected by Moodle plugin flaws.",
 "verdict": "not_affected"
 },
+"CVE-2026-133063|Moodle": {
+"date": "2026-12-25",
+"hash": "b50debf624cb8afd",
+"note": "OpenPanel uses Moodle only via user-managed web applications where site owners handle their own updates.",
+"verdict": "not_affected"
+},
+"CVE-2026-133064|Moodle": {
+"date": "2026-12-25",
+"hash": "4c143cfee554a5d5",
+"note": "Web applications like Moodle are installed at their newest version and managed by site owners, and the vulnerability involves Moodle's application-layer input sanitization rather than OpenPanel's infrastructure.",
+"verdict": "not_affected"
+},
+"CVE-2026-133065|Moodle": {
+"date": "2026-12-25",
+"hash": "249cb77c27f25c31",
+"note": "OpenPanel does not use Moodle as a core component, and web applications like Moodle are independently managed by site owners.",
+"verdict": "not_affected"
+},
+"CVE-2026-133066|Moodle": {
+"date": "2026-12-25",
+"hash": "eefc09dd584dbc72",
+"note": "OpenPanel installs Moodle and other web applications at their newest version and updates them, while the vulnerability affects the Moodle Feedback activity templates.",
+"verdict": "not_affected"
+},
+"CVE-2026-133067|Moodle": {
+"date": "2026-12-25",
+"hash": "d1ef84d7fe57a8f3",
+"note": "OpenPanel uses Moodle only indirectly through web applications managed by site owners, but the core vulnerability is specific to Moodle badge management permissions.",
+"verdict": "not_affected"
+},
+"CVE-2026-133068|Moodle": {
+"date": "2026-12-25",
+"hash": "1ef7f875da079dd4",
+"note": "The vulnerability is in Moodle, whereas OpenPanel only hosts web applications like WordPress, Drupal, and Joomla.",
+"verdict": "not_affected"
+},
+"CVE-2026-133069|Moodle": {
+"date": "2026-12-25",
+"hash": "d839d5ab1b3404d5",
+"note": "Web applications like Moodle are installed and updated by site owners and are outside the control panel's core components.",
+"verdict": "not_affected"
+},
+"CVE-2026-133070|Moodle": {
+"date": "2026-12-25",
+"hash": "b537e668f60d1935",
+"note": "OpenPanel installs web applications at their newest version, but site owners update them, and Moodle is not part of OpenPanel's fixed core services.",
+"verdict": "not_affected"
+},
+"CVE-2026-133071|Moodle": {
+"date": "2026-12-25",
+"hash": "26e8a7c3f96f3e2c",
+"note": "OpenPanel installs web applications like Moodle at their newest version, and the CVE affects a different teacher privilege authorization flow.",
+"verdict": "not_affected"
+},
+"CVE-2026-133072|Moodle": {
+"date": "2026-12-25",
+"hash": "74bcd92305111c91",
+"note": "OpenPanel runs web applications at their newest version and they are updated by the site owner, but Moodle is not part of OpenPanel's core infrastructure or managed services.",
+"verdict": "not_affected"
+},
 "CVE-2026-154269|Drupal": {
 "date": "2026-12-23",
 "hash": "69da87c4cd813a3f",
 "note": "",
 "verdict": "affected"
+},
+"GHSA-76rr-9x6c-23x6|docker-mailserver": {
+"date": "2026-12-25",
+"hash": "4d41597fb86024ed",
+"note": "",
+"verdict": "unsure"
 }
 }

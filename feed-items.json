@@ -1,5 +1,446 @@
 [
 {
+"key": "GHSA-76rr-9x6c-23x6|docker-mailserver",
+"id": "GHSA-76rr-9x6c-23x6",
+"aliases": [],
+"component": "docker-mailserver",
+"source": "ghsa",
+"title": "Alias dummy account can get the password of a different account (ENABLE_QUOTAS=1)",
+"severity": "MEDIUM",
+"ranges": [
+[
+">= 10.3.0, <= 18.0.0",
+">= 18.0.1"
+]
+],
+"url": "https://github.com/docker-mailserver/docker-mailserver/security/advisories/GHSA-76rr-9x6c-23x6",
+"published": "2026-12-24T18:13:12Z",
+"affected": null,
+"detail": "vulnerable >= 10.3.0, <= 18.0.0, fixed in >= 18.0.1",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133063|Moodle",
+"id": "CVE-2026-133063",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to insufficient validation when saving activity settings, an authenticated user with teacher privileges can modify activities in courses they are not authorized to access. This flaw allows unauthorized change",
+"severity": "MEDIUM",
+"score": 4.3,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133063",
+"published": "2026-11-19T16:21:19.993",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133064|Moodle",
+"id": "CVE-2026-133064",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Insufficient sanitization of objective identifiers in the SCORM (Sharable Content Object Reference Model) objectives report allows an authenticated user with content upload permissions to inject malicious scripts",
+"severity": "MEDIUM",
+"score": 4.6,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133064",
+"published": "2026-11-19T16:21:20.117",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133065|Moodle",
+"id": "CVE-2026-133065",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to insufficient permission checks and input validation in the quiz question bank callback, an authenticated user can access and view questions from question banks they do not have permission to access. Furthe",
+"severity": "MEDIUM",
+"score": 4.3,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133065",
+"published": "2026-11-19T16:21:20.240",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133066|Moodle",
+"id": "CVE-2026-133066",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Missing ownership verification in Feedback activity templates allows an authenticated teacher to view, use, or delete templates associated with courses other than their own. This can result in unauthorized access",
+"severity": "MEDIUM",
+"score": 5.4,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133066",
+"published": "2026-11-19T16:21:20.367",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133067|Moodle",
+"id": "CVE-2026-133067",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to missing ownership checks in badge alignments, an authenticated user with badge management privileges can view and modify alignments associated with badges they do not own. This vulnerability can lead to un",
+"severity": "MEDIUM",
+"score": 5.4,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133067",
+"published": "2026-11-19T16:21:20.497",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133068|Moodle",
+"id": "CVE-2026-133068",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. An improper authorization check when displaying individual glossary entries allows an authenticated user to view approved glossary items from courses they do not have permission to access. This vulnerability lead",
+"severity": "MEDIUM",
+"score": 4.3,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133068",
+"published": "2026-11-19T16:21:20.623",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133069|Moodle",
+"id": "CVE-2026-133069",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Missing authorization checks in the forum discussion web services allow authenticated users to view discussion information in courses they do not have permission to access. In addition, users with teacher privile",
+"severity": "MEDIUM",
+"score": 5.4,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133069",
+"published": "2026-11-19T16:21:20.750",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133070|Moodle",
+"id": "CVE-2026-133070",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to a missing authorization check when viewing and restoring wiki page versions, an authenticated user can access content from courses they are not permitted to view. This issue allows an attacker to inspect r",
+"severity": "MEDIUM",
+"score": 4.3,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133070",
+"published": "2026-11-19T16:21:20.877",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133071|Moodle",
+"id": "CVE-2026-133071",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Due to a missing authorization check when editing Lesson activity pages, authenticated users with teacher privileges can view and move lesson pages from courses they are not permitted to access into their own les",
+"severity": "MEDIUM",
+"score": 5.4,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133071",
+"published": "2026-11-19T16:21:21.003",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-133072|Moodle",
+"id": "CVE-2026-133072",
+"component": "Moodle",
+"source": "nvd",
+"title": "A flaw was found in Moodle. Insufficient authorization checks in the quiz editing functionality allow an authenticated user with teacher privileges to view slot details and modify sections of quizzes they do not have permission to manage. A",
+"severity": "MEDIUM",
+"score": 5.4,
+"ranges": [
+{
+"v": "*",
+"ee": "4.5.16"
+},
+{
+"v": "*",
+"si": "5.0.0",
+"ee": "5.1.0"
+},
+{
+"v": "*",
+"se": "5.1.0",
+"ee": "5.1.9"
+},
+{
+"v": "*",
+"si": "5.2.0",
+"ee": "5.2.5"
+},
+{
+"v": "*",
+"si": "5.3.0",
+"ee": "5.3.1"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-133072",
+"published": "2026-11-19T16:21:21.140",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-25T12:17:06+00:00",
+"status": "open"
+},
+{
 "key": "CVE-2026-100026|huginn/huginn:latest|linux-libc-dev",
 "id": "CVE-2026-100026",
 "component": "huginn/huginn:latest",
@@ -5947,204 +6388,6 @@
 "detail": "brotli-libs 1.2.0-r0, fixed in 1.2.1-r0",
 "url": "https://avd.aquasec.com/nvd/cve-2026-111497",
 "published": "2026-10-22T14:17:37.19Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-58016|flowiseai/flowise:3.1.3|glib",
-"id": "CVE-2026-58016",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "glib: integer underflow in gio/gdbusintrospection.c via \"g_dbus_node_info_new_for_xml\"",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "glib",
-"installed": "2.86.3-r0",
-"fixed": "2.86.4-r0",
-"detail": "glib 2.86.3-r0, fixed in 2.86.4-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-58016",
-"published": "2026-06-30T13:19:17.84Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-58016|flowiseai/flowise:3.1.3|glib-dev",
-"id": "CVE-2026-58016",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "glib: integer underflow in gio/gdbusintrospection.c via \"g_dbus_node_info_new_for_xml\"",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "glib-dev",
-"installed": "2.86.3-r0",
-"fixed": "2.86.4-r0",
-"detail": "glib-dev 2.86.3-r0, fixed in 2.86.4-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-58016",
-"published": "2026-06-30T13:19:17.84Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-115490|flowiseai/flowise:3.1.3|mbedtls",
-"id": "CVE-2026-115490",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "mbedtls: mbedtls: Security bypass via TLS 1.3 handshake completion without secret keying material",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "mbedtls",
-"installed": "3.6.6-r0",
-"fixed": "3.6.8-r0",
-"detail": "mbedtls 3.6.6-r0, fixed in 3.6.8-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-115490",
-"published": "2026-12-03T11:17:20.887Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-116375|flowiseai/flowise:3.1.3|mbedtls",
-"id": "CVE-2026-116375",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "mbedtls: mbedtls: Authentication bypass via TLS 1.3 HelloRetryRequest",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "mbedtls",
-"installed": "3.6.6-r0",
-"fixed": "3.6.8-r0",
-"detail": "mbedtls 3.6.6-r0, fixed in 3.6.8-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-116375",
-"published": "2026-12-03T11:17:21.363Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-137199|flowiseai/flowise:3.1.3|cross-spawn",
-"id": "CVE-2026-137199",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "cross-spawn: cross-spawn: Command injection on Windows when spawning batch files",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "cross-spawn",
-"installed": "7.0.3",
-"fixed": "7.1.0, 6.0.7",
-"detail": "cross-spawn 7.0.3, fixed in 7.1.0, 6.0.7",
-"url": "https://avd.aquasec.com/nvd/cve-2026-137199",
-"published": "2026-11-30T21:17:25.533Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-25896|flowiseai/flowise:3.1.3|fast-xml-parser",
-"id": "CVE-2026-25896",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "fast-xml-parser: fast-xml-parser: Cross-Site Scripting (XSS) due to improper DOCTYPE entity handling",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "fast-xml-parser",
-"installed": "5.2.5",
-"fixed": "5.3.5, 4.5.4",
-"detail": "fast-xml-parser 5.2.5, fixed in 5.3.5, 4.5.4",
-"url": "https://avd.aquasec.com/nvd/cve-2026-25896",
-"published": "2026-02-20T21:19:27.47Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-69251|flowiseai/flowise:3.1.3|flowise",
-"id": "CVE-2026-69251",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "Flowise RCE via TypeORM DataSource",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "flowise",
-"installed": "3.1.2",
-"fixed": "3.1.3",
-"detail": "flowise 3.1.2, fixed in 3.1.3",
-"url": "https://avd.aquasec.com/nvd/cve-2026-69251",
-"published": "2026-08-04T15:16:44.43Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-69253|flowiseai/flowise:3.1.3|flowise",
-"id": "CVE-2026-69253",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "Flowise Sandbox Escape to RCE",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "flowise",
-"installed": "3.1.2",
-"fixed": "3.1.3",
-"detail": "flowise 3.1.2, fixed in 3.1.3",
-"url": "https://avd.aquasec.com/nvd/cve-2026-69253",
-"published": "2026-08-04T16:16:29.1Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-69254|flowiseai/flowise:3.1.3|flowise",
-"id": "CVE-2026-69254",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "Flowise: RCE via NodeVM Sandbox Escape in executeJavaScriptCode() nodeVMOptions Override",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "flowise",
-"installed": "3.1.2",
-"fixed": "3.1.3",
-"detail": "flowise 3.1.2, fixed in 3.1.3",
-"url": "https://avd.aquasec.com/nvd/cve-2026-69254",
-"published": "2026-08-04T16:16:29.243Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-69255|flowiseai/flowise:3.1.3|flowise",
-"id": "CVE-2026-69255",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "Flowise: CSV Agent Remote Code Execution via Pyodide Code Injection \u2014 Root Shell Verified",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "flowise",
-"installed": "3.1.2",
-"fixed": "3.1.3",
-"detail": "flowise 3.1.2, fixed in 3.1.3",
-"url": "https://avd.aquasec.com/nvd/cve-2026-69255",
-"published": "2026-08-04T17:17:00.57Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-69256|flowiseai/flowise:3.1.3|flowise",
-"id": "CVE-2026-69256",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "Flowise: Remote Code Execution Vulnerability in CSVAgent",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "flowise",
-"installed": "3.1.2",
-"fixed": "3.1.3",
-"detail": "flowise 3.1.2, fixed in 3.1.3",
-"url": "https://avd.aquasec.com/nvd/cve-2026-69256",
-"published": "2026-08-04T17:17:00.707Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"
