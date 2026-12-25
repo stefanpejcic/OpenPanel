@@ -402,7 +402,7 @@ export const pages = {
       },
       {
         name: 'sse',
-        alt: 'Resource usage bar in the top-right corner of OpenAdmin with the load tooltip open',
+        alt: 'Resource usage bar in the top-right corner of OpenAdmin with the load details open',
         prepare: async page => {
           await page.waitForTimeout(2500);
           await page.locator('#sse_load').hover();

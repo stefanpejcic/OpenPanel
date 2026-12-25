@@ -62,17 +62,19 @@ To go back to the default order, widths and heights, click **Reset layout** at t
 
 ## Usage
 
-In the top-right corner of every page in **OpenAdmin**, administrators can monitor real-time resource usage, including **Load**, **Memory**, **CPU**, and **Disk**.
+In the top-right corner of every page in **OpenAdmin**, administrators can monitor real-time resource usage, including **Load**, **CPU**, **RAM** and **Disk**.
 
-Hovering over each metric provides detailed information:
+Point at one to open a card with the details. On a phone, tap it. The card stays open while the mouse is over it, so you can use its links to **Top processes** (or **Disk usage**) and [**History**](/docs/admin/advanced/resource-usage/):
 
-* **Load** – Average system load over 1, 5, and 15 minutes
-* **Memory** – Usage of physical memory and SWAP
-* **CPU** – Usage per CPU core
-* **Disk** – Usage per disk partition
+* **Load** – Average load over 1, 5 and 15 minutes, compared with the number of CPU cores, and the share of the last minute that processes spent waiting for the disk
+* **CPU** – Average usage and the usage of each core
+* **RAM** – Used and available memory, and swap
+* **Disk** – Used and free space, and the other partitions
 
-![Resource usage bar in the top-right corner of OpenAdmin with the load tooltip open](/img/openadmin-screenshots/001_dashboard-sse.png#gh-light-mode-only)
-![Resource usage bar in the top-right corner of OpenAdmin with the load tooltip open](/img/openadmin-screenshots/001_dashboard-sse_dark.png#gh-dark-mode-only)
+A percent turns yellow from 70% and red at 100%, the load yellow above the number of CPU cores and red at twice as many. From 90%, or when the load is above the number of CPU cores, the icon changes to a warning and the card says why.
+
+![Resource usage bar in the top-right corner of OpenAdmin with the load details open](/img/openadmin-screenshots/001_dashboard-sse.png#gh-light-mode-only)
+![Resource usage bar in the top-right corner of OpenAdmin with the load details open](/img/openadmin-screenshots/001_dashboard-sse_dark.png#gh-dark-mode-only)
 
 ## Daily summary
 
