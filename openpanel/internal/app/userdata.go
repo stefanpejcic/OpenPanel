@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
-	"os"
 	"strconv"
 	"strings"
 	"time"
