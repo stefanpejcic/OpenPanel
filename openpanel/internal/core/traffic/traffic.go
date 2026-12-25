@@ -112,6 +112,6 @@ func (g *Graph) SVG() template.HTML {
 			bar(&failed, i, h[1])
 		}
 	}
-	return template.HTML(fmt.Sprintf(`<svg viewBox="0 0 96 24" width="96" height="24" aria-hidden="true" class="shrink-0 text-gray-900 dark:text-gray-50" data-traffic="%s" data-from="%d"><path d="M0 23.5h95" stroke="currentColor" opacity=".25"/><path d="%s" fill="currentColor"/><path d="%s" fill="#ef4444"/></svg>`, //nolint:gosec // only numbers
+	return template.HTML(fmt.Sprintf(`<svg viewBox="0 0 96 24" width="96" height="24" aria-hidden="true" class="shrink-0 text-gray-400 dark:text-gray-50" data-traffic="%s" data-from="%d"><path d="M0 23.5h95" stroke="currentColor" opacity=".25"/><path d="%s" fill="currentColor"/><path d="%s" fill="#ef4444"/></svg>`, //nolint:gosec // only numbers
 		strings.Join(numbers, ","), g.from, bars.String(), failed.String()))
 }
