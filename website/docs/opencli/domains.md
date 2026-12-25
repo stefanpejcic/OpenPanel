@@ -299,8 +299,8 @@ Domain suspended successfully.
 ```
 </details>
 
-- `web` - visitors see the suspended page.
-- `mail` - nobody can log in to the domain's mailboxes, open sessions are closed and email from the domain is rejected, from scripts too. New email still arrives.
+- `web` - visitors see the suspended page. Containers the domain's vhost sends visitors to, like Node.js, Python or any Docker app, are stopped. One that another website uses too keeps running, and so do PHP, the webserver and databases.
+- `mail` - nobody can log in to the domain's mailboxes, open sessions are closed and email from the domain is rejected, from scripts too. New email still arrives. Aliases, the default address and mailbox filters don't forward to other servers, email to an alias that only forwards is returned to the sender.
 - `ftp` - the FTP accounts of the domain (`user@example.com`) can't log in and open connections are closed.
 
 Passwords don't change. Running it again with other services adds them to what's suspended already. While email or FTP is suspended, new accounts for it can't be added.
@@ -313,7 +313,7 @@ Unsuspend a domain name:
 opencli domains-unsuspend <DOMAIN_NAME> [--by=admin]
 ```
 
-It turns on everything `domains-suspend` turned off, website, email and FTP. A domain suspended with `--by=admin` can only be unsuspended with `--by=admin`, otherwise the command fails with `ERROR: Domain example.com was suspended by the administrator and can only be unsuspended by them.`
+It turns on everything `domains-suspend` turned off: website with its containers, email with aliases, and FTP. A domain suspended with `--by=admin` can only be unsuspended with `--by=admin`, otherwise the command fails with `ERROR: Domain example.com was suspended by the administrator and can only be unsuspended by them.`
 
 <details>
   <summary>Example output</summary>

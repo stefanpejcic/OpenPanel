@@ -211,8 +211,8 @@ Suspend the website, email or FTP of a domain, or any combination of them. The r
 
 1. Open the domain's actions menu (`⋮`) and click **Suspend domain**.
 2. Check what to suspend, only **Website** is checked at first:
-   - **Website**: visitors see the suspended page.
-   - **Email**: users can't log in to the domain's mailboxes or send email, new email still arrives.
+   - **Website**: visitors see the suspended page, and the app containers behind the website (Node.js, Python, Docker apps) are stopped. An app that another website uses too keeps running.
+   - **Email**: users can't log in to the domain's mailboxes or send email, and aliases and filters don't forward to other servers. New email still arrives, only email to an alias that just forwards is returned to the sender.
    - **FTP**: the FTP accounts of this domain can't log in.
 3. For the website, pick a **Reason**. **Default suspended page** shows the [Suspended Website](/docs/admin/domains/file_templates/#suspended-website) page, the other options are the [suspension reasons](/docs/admin/domains/file_templates/#suspension-reasons) from **Domains > Domain templates**, such as *Copyright / DMCA Violation* or *Overdue Payment / Billing*.
 4. Optionally enter a **Comment**, for example a ticket number. The user sees it in OpenPanel.
