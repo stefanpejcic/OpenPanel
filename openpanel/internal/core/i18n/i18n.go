@@ -15,6 +15,7 @@ import (
 	"github.com/leonelquinteros/gotext"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 const (
@@ -113,7 +114,8 @@ func UserLocale(systemUsername string) string {
 	if systemUsername == "" {
 		return ""
 	}
-	data, err := os.ReadFile(filepath.Join("/home", systemUsername, "locale"))
+	// the account owns its home, a link to a device or a pipe here would hang the panel
+	data, err := tenantfs.ReadFile(filepath.Join("/home", systemUsername, "locale"))
 	if err != nil {
 		return ""
 	}

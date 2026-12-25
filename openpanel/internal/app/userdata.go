@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"os"
 	"strconv"
 	"strings"
@@ -220,7 +221,8 @@ func (a *App) LoadUserFeatures(ctx context.Context, username, userContext string
 }
 
 func loadFeaturesFromFile(path string) ([]string, error) {
-	data, err := os.ReadFile(path)
+	// features.txt is in the account's own home, a link or a pipe there is refused
+	data, err := tenantfs.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
