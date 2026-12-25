@@ -19,7 +19,7 @@ The table includes the following information:
 - **Actions** – A per-row menu with:
   - **Change password** – set a new password for the mailbox.
   - **Set quota** – set or remove the mailbox storage quota.
-  - **Restrictions** – restrict the account from sending and/or receiving mail.
+  - **Restrictions** – shows whether the account can send and receive mail, with a button to block or allow each.
   - **Delete account** – remove the mailbox. The stored emails stay on the server unless **Also permanently delete all stored emails** is checked in the confirmation.
 
 ![Actions menu of an email account with Change password, Set quota, Restrictions and Delete account](/img/openadmin-screenshots/emails/emails-menu.png#gh-light-mode-only)
