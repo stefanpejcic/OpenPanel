@@ -162,6 +162,7 @@ chown root:openpanel <folder> && chmod 750 <folder>
 | `/etc/openpanel/varnish/default.vcl`, `default` | VCL | Varnish cache config, copied to `/home/<user>/default.vcl` |
 | `/home/<user>/nginx.conf`, `openresty.conf`, `openlitespeed.conf`, `litespeed.conf`, `httpd.conf`, `default.vcl` | - | Per-user generated webserver configs |
 | `/var/log/caddy/domlogs/` | dir | Per-domain access logs |
+| `/var/log/caddy/domain_traffic.json` | JSON | Requests and server errors per hour of each domain for the last 49 hours, OpenAdmin updates it every 10 minutes. If you delete it, it's counted again from the access logs |
 | `/var/log/caddy/stats/` | dir | GoAccess stats data |
 | `/var/log/caddy/coraza_waf/all.log` | JSON-lines | Coraza WAF audit log of all domains, `transaction.server_id` is the domain (older versions wrote one `<domain>.log` per domain) |
 | `/etc/openpanel/goaccess/GeoLite2-*.tar.gz` | MaxMind DB | GeoIP data for GoAccess |
