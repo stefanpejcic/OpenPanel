@@ -497,3 +497,5 @@ html.dark #dashboard_twofa[data-off] > * { position: relative; }
 
 /* the accent is white in dark mode, so the knob of a switch that is on is black */
 .op-ink.dark [role="switch"][aria-checked="true"] > span { background-color: var(--color-on-accent); }
+/* gap works only in a flex badge */
+.op-ink .text-xs.ring-1.ring-inset:not([class*="inline-flex"], .font-mono, .rounded-full, .quick-install-ext):is([class*="ring-emerald-600/"], [class*="ring-red-600/"], [class*="ring-yellow-600/"], [class*="ring-orange-600/"], [class*="ring-blue-600/"], [class*="ring-blue-500/"], [class*="ring-gray-500/"], [class*="ring-gray-600/"]):not(:has(> .rounded-full, > svg:first-child))::before { margin-right: 0.375rem; }
