@@ -24,7 +24,7 @@ A warning is shown at the top of the page, and updates live, when CPU, RAM, swap
 
 ## History
 
-Click **View history** in the Resource usage widget on the [Dashboard](/docs/admin/dashboard/) to open the **Resource usage history** page, which charts CPU and memory usage over a selectable time range and lists every recorded snapshot in a table below the charts.
+Click **View history** in the Resource usage widget on the [Dashboard](/docs/admin/dashboard/) to open the **Resource usage history** page, which shows the last 24 hours by default, or any range from 5 minutes to 30 days. Circles at the top show the current CPU, RAM, swap and disk use with the peak, and the charts below show CPU, load average, memory and swap, disk, web connections and health checks. Point at a chart to see the same moment in all of them. On long ranges a point is the highest value of its period, so short peaks stay visible. The table button lists every recorded snapshot.
 
 ![Resource usage history with charts and a table of past snapshots](/img/openadmin-screenshots/advanced/resource-usage-history.png#gh-light-mode-only)
 ![Resource usage history with charts and a table of past snapshots](/img/openadmin-screenshots/advanced/resource-usage-history_dark.png#gh-dark-mode-only)
