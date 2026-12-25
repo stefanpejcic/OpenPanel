@@ -71,7 +71,7 @@ Point at one to open a card with the details. On a phone, tap it. The card stays
 * **RAM** – Used and available memory, and swap
 * **Disk** – Used and free space, and the other partitions
 
-A percent turns yellow from 70% and red at 100%, the load yellow above the number of CPU cores and red at twice as many. From 90%, or when the load is above the number of CPU cores, the icon changes to a warning and the card says why.
+A percent turns yellow from 70% and red at 100%, the load yellow above the number of CPU cores and red at twice as many. From 90%, or when the load is above the number of CPU cores, the card says why.
 
 ![Resource usage bar in the top-right corner of OpenAdmin with the load details open](/img/openadmin-screenshots/001_dashboard-sse.png#gh-light-mode-only)
 ![Resource usage bar in the top-right corner of OpenAdmin with the load details open](/img/openadmin-screenshots/001_dashboard-sse_dark.png#gh-dark-mode-only)
