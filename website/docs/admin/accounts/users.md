@@ -355,6 +355,8 @@ The Export tab has two options:
 
 Suspending an account will immediately disable the user's access to the OpenPanel. This action involves pausing the user's Docker container and revoking access to their email, website, and other associated services. Please be aware of the immediate impact before proceeding.
 
+Users can't log in to their email or FTP accounts or send email, new email still arrives. Unsuspend turns everything on again with the same passwords.
+
 To suspend a user, open the "Suspend" tab on that user's page and type the username to confirm, then click the **Suspend account** button.
 
 ![Suspend tab asking to type the username before suspending the account](/img/openadmin-screenshots/accounts/users-suspend.png#gh-light-mode-only)

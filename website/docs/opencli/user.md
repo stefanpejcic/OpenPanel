@@ -455,11 +455,11 @@ User 'stefan' suspended successfully.
 
 add `-y` flag to disable prompt.
 
-Containers are stopped, domains show the suspended page and FTP accounts can't log in, connections that are open get closed. Passwords don't change, unsuspend turns everything on again.
+Containers are stopped, domains show the suspended page, and email and FTP accounts can't log in, connections that are open get closed. Passwords don't change, unsuspend turns everything on again.
 
-Email keeps working. Commands that would change something of a suspended account, like `ftp-add`, `email-setup email add` or `domains-ssl <domain> auto`, stop with `Error: User 'stefan' is suspended, unsuspend the account first.` Commands that only show something, deleting and changing the plan still work. OpenAdmin refuses such changes too.
+Email can't be sent or forwarded to other servers either, but new email still arrives. Commands that would change something of a suspended account, like `ftp-add`, `email-setup email add` or `domains-ssl <domain> auto`, stop with `Error: User 'stefan' is suspended, unsuspend the account first.` Commands that only show something, deleting and changing the plan still work. OpenAdmin refuses such changes too.
 
-`--keep-vhosts` leaves the domains as they are, `user-transfer` uses it after it forwarded them.
+`--keep-vhosts` leaves the domains and their email as they are, `user-transfer` uses it after it forwarded them.
 
 ### Unsuspend User
 
