@@ -3,7 +3,7 @@ title: "How Much RAM Do 9 WordPress Sites Need? One Account vs Three, One PHP Ve
 description: "We measured OpenPanel with WordPress sites in one and in several accounts. An account with its own web server, PHP and database needs about 220 MB of RAM, and each site in it about 15 MB. How accounts, PHP versions, OPcache and Varnish change the server you need."
 slug: how-much-ram-wordpress-sites-openpanel
 authors: stefanpejcic
-tags: [WordPress, PHP, MariaDB, OpenPanel]
+tags: [WordPress, PHP, MariaDB, OpenPanel, existing]
 hide_table_of_contents: false
 ---
 

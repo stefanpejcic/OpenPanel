@@ -3,7 +3,7 @@ title: "Why OpenPanel Still Ships PHP 5.6, and How to Turn It Off"
 description: "Every OpenPanel account can use PHP 5.6 to 8.5. Here is why the old versions are there, what they cost when nobody uses them, and how to remove end-of-life PHP versions, webservers and services so your users can't select them."
 slug: remove-old-php-versions-openpanel
 authors: stefanpejcic
-tags: [PHP, Security, PHP-FPM, OpenPanel, OpenAdmin, Hosting]
+tags: [PHP, Security, PHP-FPM, OpenPanel, OpenAdmin, Hosting, existing]
 hide_table_of_contents: false
 ---
 

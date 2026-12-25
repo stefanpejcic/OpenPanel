@@ -3,7 +3,7 @@ title: 20+ CMS Autoinstallers in OpenPanel 2.0.3
 description: OpenPanel 2.0.3 adds one-click installers for Drupal, Joomla, Moodle, Nextcloud, PrestaShop, phpBB, OJS, and many more CMS platforms alongside the existing WordPress, NodeJS, Python, and Website Builder installers.
 slug: new-app-installers-in-openpanel
 authors: stefanpejcic
-tags: [OpenPanel, Autoinstaller, CMS, WordPress, Moodle, OJS]
+tags: [OpenPanel, Autoinstaller, CMS, WordPress, Moodle, OJS, existing]
 hide_table_of_contents: true
 ---
 

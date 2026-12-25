@@ -5,7 +5,9 @@ import (
 	"strings"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 )
 
 // emailKey is the Account > Notifications option that mails the summary each morning
@@ -189,3 +191,31 @@ func (w Website) Change() string {
 
 // Bar is the requests bar's width, a sliver for the quiet sites
 func (w Website) Bar() int { return max(w.Share, 2) }
+
+// Graph is the website's requests per hour, nil when the day has none
+func (w Website) Graph() *traffic.Graph { return traffic.Day(w.Hours) }
+
+func (s Summary) traffic() *traffic.Graph {
+	all := make([][2]int, 24)
+	found := false
+	for _, w := range s.Websites {
+		if len(w.Hours) != len(all) {
+			continue
+		}
+		found = true
+		for i, h := range w.Hours {
+			all[i][0] += h[0]
+			all[i][1] += h[1]
+		}
+	}
+	if !found {
+		return nil
+	}
+	return traffic.Day(all)
+}
+
+func peakLine(t i18n.Translator, g *traffic.Graph) string {
+	hour, count, quiet := g.Peak()
+	return strings.NewReplacer("{hour}", fmt.Sprintf("%02d:00", hour), "{count}", num(count), "{quiet}", fmt.Sprintf("%02d:00", quiet)).
+		Replace(t.Get("Busiest at {hour} with {count} requests in an hour, quietest at {quiet}."))
+}

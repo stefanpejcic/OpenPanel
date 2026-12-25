@@ -3,7 +3,7 @@ title: A New Modern Menu in OpenPanel 2.0.11
 description: OpenPanel 2.0.11 adds a Modern menu style with one sidebar link per area and page tabs. New installations use it by default, existing servers keep the Classic menu until the administrator switches.
 slug: modern-menu-style-openpanel
 authors: stefanpejcic
-tags: [OpenPanel, OpenAdmin, UI, UX, 2.0.11]
+tags: [OpenPanel, OpenAdmin, UI, UX, 2.0.11, existing]
 hide_table_of_contents: true
 ---
 

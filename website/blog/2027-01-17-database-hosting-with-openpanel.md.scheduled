@@ -3,7 +3,7 @@ title: "How to Offer Database-Only Hosting Plans with OpenPanel"
 description: "Create MySQL and MariaDB hosting plans without website hosting: which modules to turn on, a database-only feature set, limits per plan, remote access from other servers, and how to keep it secure."
 slug: database-hosting-with-openpanel
 authors: radovan_jecmenica
-tags: [OpenPanel, MySQL, MariaDB, Hosting, Tutorial]
+tags: [OpenPanel, MySQL, MariaDB, Hosting, Tutorial, existing]
 ---
 
 Developers often need a database without the rest of a hosting account: for an application on another server, a staging copy or a reporting tool. In OpenPanel you can sell exactly that, a plan where the client sees databases and nothing else.

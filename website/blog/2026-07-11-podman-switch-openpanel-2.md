@@ -5,7 +5,7 @@ slug: podman-switch-openpanel-2
 authors: stefanpejcic
 last_update:
   date: 2026-12-24
-tags: [OpenPanel, podman, docker, containers, performance]
+tags: [OpenPanel, podman, docker, containers, performance, existing]
 hide_table_of_contents: true
 is_featured: false
 ---

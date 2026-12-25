@@ -3,7 +3,7 @@ title: "Virtual Patching for PHP with Snuffleupagus: Stop Web Shells Before They
 description: "OpenPanel 2.0.36 adds Snuffleupagus, a PHP extension that blocks what web shells do: shell commands from upload folders and eval(), disable_functions bypasses, file:// in curl and PHP uploads. What it blocks, what we left out, and how to test it."
 slug: php-virtual-patching-with-snuffleupagus
 authors: stefanpejcic
-tags: [Security, PHP, Snuffleupagus, Virtual patching, WordPress, Web shell, OpenPanel]
+tags: [Security, PHP, Snuffleupagus, Virtual patching, WordPress, Web shell, OpenPanel, existing]
 hide_table_of_contents: false
 ---
 

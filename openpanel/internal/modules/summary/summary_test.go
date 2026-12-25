@@ -75,6 +75,12 @@ func TestCollectTraffic(t *testing.T) {
 	if strings.Join(a.TopPages, ",") != "/shop,/" {
 		t.Errorf("top pages = %v", a.TopPages)
 	}
+	if len(a.Hours) != 24 || a.Hours[10] != [2]int{13, 0} || blog.Hours[10] != [2]int{1, 1} {
+		t.Errorf("hours = %v, %v", a.Hours, blog.Hours)
+	}
+	if g := b.s.traffic(); g == nil || g.Total != 14 || g.Errors != 1 {
+		t.Errorf("all websites = %+v", g)
+	}
 	if blog.Name != "a.com/blog" || blog.ServerErrors != 1 {
 		t.Errorf("blog = %+v", blog)
 	}

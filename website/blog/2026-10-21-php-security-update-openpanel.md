@@ -5,7 +5,7 @@ slug: php-security-update-openpanel
 authors: stefanpejcic
 last_update:
   date: 2026-12-24
-tags: [PHP, Security, PHP-FPM, Docker, OpenPanel, Updates]
+tags: [PHP, Security, PHP-FPM, Docker, OpenPanel, Updates, existing]
 hide_table_of_contents: false
 ---
 

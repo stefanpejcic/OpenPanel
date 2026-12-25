@@ -3,7 +3,7 @@ title: "PHP Security Releases of December 17, 2026: 15 CVEs, 5 Critical, and Wha
 description: "PHP 8.2.37, 8.3.38, 8.4.29, 8.5.14 and 8.6.1 fix 15 vulnerabilities, five of them critical: two in mod_php, one in the OPcache JIT, an SQL injection with gb18030 and a command injection in shell escaping. Which ones matter on an OpenPanel server, how to check whether your PHP is still vulnerable, and what 2.0.37 does."
 slug: php-security-update-december-2026
 authors: stefanpejcic
-tags: [PHP, Security, PHP-FPM, Docker, OpenPanel, Updates]
+tags: [PHP, Security, PHP-FPM, Docker, OpenPanel, Updates, existing]
 hide_table_of_contents: false
 ---
 

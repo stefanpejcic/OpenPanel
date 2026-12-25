@@ -17,7 +17,7 @@ The dashboard page contains widgets:
 - **Cluster** widget: On Enterprise, shows every server of a [multi-server](/docs/admin/system/multi-server/) cluster with its users, domains, version and unread notifications.
 - **Daily summary** tab: Displays yesterday's traffic and issues for all accounts combined, see [Daily Summary](/docs/admin/daily-summary). Shown only when the [Daily Summary module](/docs/admin/settings/modules/#daily-summary) is enabled.
 - **User activity** widget: Displays real-time combined activity log of all OpenPanel users.
-- **Latest news** widget: Displays blog articles from the OpenPanel blog.
+- **Latest news** widget: Displays articles from the OpenPanel blog that matter to servers already running OpenPanel, like new features and security updates.
 - **System information** widget: Displays information about your server configuration: hostname, IPv4 address, OS, OpenPanel version, server time, kernel, CPU type, uptime, number of running processes and available package updates.
 - **Resource usage** widget: Displays a CPU % and RAM % chart for the last hour, with a link to view the full resource usage history.
 - **Busiest domains** widget: The five domains on this server with the most requests in the last 24 hours, with a graph per hour. Click a graph to open the domain's access log, or **View all** for [all domains](/docs/admin/domains/domains/) sorted by requests.
@@ -85,7 +85,7 @@ The **User activity** widget provides a combined list of latest actions from all
 
 ## Latest news
 
-The **Latest news** widget displays news from [OpenPanel Blog](https://openpanel.com/blog).
+The **Latest news** widget displays the newest posts from the [OpenPanel Blog](https://openpanel.com/blog) that are meant for existing users: new features, security updates and guides for OpenPanel. General tutorials and comparisons are only on the blog.
 
 ![Latest News widget with articles from the OpenPanel blog](/img/openadmin-screenshots/001_dashboard-news.png#gh-light-mode-only)
 ![Latest News widget with articles from the OpenPanel blog](/img/openadmin-screenshots/001_dashboard-news_dark.png#gh-dark-mode-only)

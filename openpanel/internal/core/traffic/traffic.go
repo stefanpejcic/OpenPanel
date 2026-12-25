@@ -52,11 +52,38 @@ func load() counts {
 // Ready is false on a server where nothing was counted yet, pages then leave the column out
 func Ready() bool { return len(load()) > 0 }
 
-// Graph is the last 24 hours of one domain
+// Graph is 24 hours of requests, all and 5xx per hour
 type Graph struct {
 	Total, Errors int
 	hours         [hours][2]int
-	from          int64
+	from          int64 // unix time of the first hour, 0 when it's a day from midnight in server time
+}
+
+// Day is the graph of a day from midnight, nil when it wasn't counted per hour
+func Day(perHour [][2]int) *Graph {
+	if len(perHour) != hours {
+		return nil
+	}
+	g := &Graph{}
+	for i, h := range perHour {
+		g.hours[i] = h
+		g.Total += h[0]
+		g.Errors += h[1]
+	}
+	return g
+}
+
+// Peak is the busiest hour and its requests, Quiet the hour with the fewest
+func (g *Graph) Peak() (hour, count, quiet int) {
+	for i, h := range g.hours {
+		if h[0] > g.hours[hour][0] {
+			hour = i
+		}
+		if h[0] < g.hours[quiet][0] {
+			quiet = i
+		}
+	}
+	return hour, g.hours[hour][0], quiet
 }
 
 // For is nil when the domain has no counts yet
@@ -79,11 +106,13 @@ func graphAt(c counts, domain string, now time.Time) *Graph {
 }
 
 // Short is the total as 950, 12.3K or 4.5M
-func (g *Graph) Short() string {
-	n := float64(g.Total)
+func (g *Graph) Short() string { return Short(g.Total) }
+
+func Short(count int) string {
+	n := float64(count)
 	switch {
-	case g.Total < 10000:
-		return strconv.Itoa(g.Total)
+	case count < 10000:
+		return strconv.Itoa(count)
 	case n < 999.95e3:
 		return strings.TrimSuffix(fmt.Sprintf("%.1f", n/1e3), ".0") + "K"
 	}
@@ -92,14 +121,23 @@ func (g *Graph) Short() string {
 
 // SVG has a bar per hour, traffic-graph.js reads the numbers from it for the tooltip
 func (g *Graph) SVG() template.HTML {
+	return g.svg(24, `viewBox="0 0 96 24" width="96" height="24" aria-hidden="true" class="shrink-0 text-gray-400 dark:text-gray-50"`)
+}
+
+// Wide fills the width of the page
+func (g *Graph) Wide() template.HTML {
+	return g.svg(96, `viewBox="0 0 96 96" preserveAspectRatio="none" style="height:6rem" aria-hidden="true" class="block w-full text-gray-400 dark:text-gray-50"`)
+}
+
+func (g *Graph) svg(height int, attrs string) template.HTML {
 	top := 1
 	for _, h := range g.hours {
 		top = max(top, h[0])
 	}
 	var bars, failed strings.Builder
 	bar := func(b *strings.Builder, i, n int) {
-		h := max(1, (n*24+top/2)/top)
-		fmt.Fprintf(b, "M%d %dh3v%dh-3z", i*4, 24-h, h)
+		h := max(1, (n*height+top/2)/top)
+		fmt.Fprintf(b, "M%d %dh3v%dh-3z", i*4, height-h, h)
 	}
 	numbers := make([]string, hours)
 	for i, h := range g.hours {
@@ -112,6 +150,10 @@ func (g *Graph) SVG() template.HTML {
 			bar(&failed, i, h[1])
 		}
 	}
-	return template.HTML(fmt.Sprintf(`<svg viewBox="0 0 96 24" width="96" height="24" aria-hidden="true" class="shrink-0 text-gray-400 dark:text-gray-50" data-traffic="%s" data-from="%d"><path d="M0 23.5h95" stroke="currentColor" opacity=".25"/><path d="%s" fill="currentColor"/><path d="%s" fill="#ef4444"/></svg>`, //nolint:gosec // only numbers
-		strings.Join(numbers, ","), g.from, bars.String(), failed.String()))
+	start := `data-start="0"`
+	if g.from > 0 {
+		start = fmt.Sprintf(`data-from="%d"`, g.from)
+	}
+	return template.HTML(fmt.Sprintf(`<svg %s data-traffic="%s" %s><path d="M0 %d.5h95" stroke="currentColor" opacity=".25"/><path d="%s" fill="currentColor"/><path d="%s" fill="#ef4444"/></svg>`, //nolint:gosec // only numbers
+		attrs, strings.Join(numbers, ","), start, height-1, bars.String(), failed.String()))
 }

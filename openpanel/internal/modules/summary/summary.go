@@ -38,6 +38,8 @@ type Website struct {
 	Share int `json:"share"`
 	// requests the day before, -1 when there's no summary for that day to compare with
 	PrevRequests int `json:"prev_requests"`
+	// Hours is all and 5xx requests per hour from midnight, days saved by older versions don't have it
+	Hours [][2]int `json:"hours,omitempty"`
 
 	ips          map[string]int
 	limitedIPs   map[string]int

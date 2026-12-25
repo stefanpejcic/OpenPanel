@@ -3,7 +3,7 @@ title: "Multi-Server in OpenPanel 2.0.20: Manage All Your Servers From One OpenA
 description: "OpenPanel 2.0.20 adds multi-server clustering to Enterprise. Manage users, settings and services of every server from one OpenAdmin, apply settings everywhere, move accounts between servers, and add new servers right from the install command. The price stays the same."
 slug: multi-server-openpanel
 authors: stefanpejcic
-tags: [OpenPanel, OpenAdmin, Enterprise, Multi-Server, Cluster, Hosting]
+tags: [OpenPanel, OpenAdmin, Enterprise, Multi-Server, Cluster, Hosting, existing]
 hide_table_of_contents: false
 is_featured: true
 ---

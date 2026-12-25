@@ -44,7 +44,7 @@ export default function BlogPostItem({ className }) {
                         "flex flex-wrap items-center",
                     )}
                 >
-                    {tags.map((tag) => (
+                    {tags.filter((tag) => tag.label !== "existing").map((tag) => (
                         <Link
                             className={clsx(
                                 "text-xs",

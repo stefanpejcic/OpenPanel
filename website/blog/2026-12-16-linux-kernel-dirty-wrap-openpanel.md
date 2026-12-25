@@ -3,7 +3,7 @@ title: "Dirty Wrap (CVE-2026-145930): Local Root in the Linux Kernel, and Why Ro
 description: "Dirty Wrap lets any local user become root on almost every Linux kernel since 2018, and a rootless container is enough to reach it. Here is how it works, how to check whether your server is affected, and how OpenPanel 2.0.36 blocks it until a fixed kernel is out."
 slug: linux-kernel-dirty-wrap-openpanel
 authors: stefanpejcic
-tags: [Linux, Kernel, Security, Containers, OpenPanel, Updates]
+tags: [Linux, Kernel, Security, Containers, OpenPanel, Updates, existing]
 hide_table_of_contents: false
 ---
 

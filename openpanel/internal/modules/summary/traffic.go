@@ -133,6 +133,11 @@ func (b *builder) collectTraffic() {
 				w := b.website(name)
 				w.Requests++
 				w.Bytes += l.Size
+				if w.Hours == nil {
+					w.Hours = make([][2]int, 24)
+				}
+				hour := ts.In(b.from.Location()).Hour()
+				w.Hours[hour][0]++
 				w.ips[l.Request.ClientIP]++
 				switch {
 				case l.Status == 404:
@@ -144,6 +149,7 @@ func (b *builder) collectTraffic() {
 					// Snuffleupagus stopped a dangerous call, it's reported on its own
 				case l.Status >= 500:
 					w.ServerErrors++
+					w.Hours[hour][1]++
 					w.errStatus[l.Status]++
 					page, _, _ := strings.Cut(l.Request.URI, "?")
 					if len(w.errPages) < 2000 || w.errPages[page] > 0 {

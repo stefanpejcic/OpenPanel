@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -26,6 +27,8 @@ type PageData struct {
 	Prev, Next string
 	Date       string
 	Tiles      Tiles
+	Traffic    *traffic.Graph // all websites, nil for a day without counts per hour
+	PeakLine   string
 	EmailOn    bool
 	Email      string
 }
@@ -131,6 +134,10 @@ func handlePage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := PageData{LayoutData: layout, Summary: s, Found: found, Dates: dates, Date: date, Tiles: tiles(s, prev, hasPrev), EmailOn: emailOn(username)}
+	data.Traffic = s.traffic()
+	if data.Traffic != nil {
+		data.PeakLine = peakLine(layout.T, data.Traffic)
+	}
 	if injected, err := a.InjectData(r.Context(), userID); err == nil {
 		data.Email, _ = injected["current_email"].(string)
 	}

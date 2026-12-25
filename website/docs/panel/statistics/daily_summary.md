@@ -13,7 +13,7 @@ The **Statistics > Daily summary** page shows what happened on your account and 
 If you do not see the Daily Summary page, ask your provider to enable the [Daily Summary module](/docs/admin/settings/modules/#daily-summary) for your hosting plan.
 :::
 
-It opens with one sentence about the day: how many requests your websites handled from how many visitors, compared with the day before, and whether anything needs you. Below it are the day's totals: requests, unique IPs, bandwidth, error pages and attacks blocked by the web firewall.
+It opens with one sentence about the day: how many requests your websites handled from how many visitors, compared with the day before, and whether anything needs you. Below it are the day's totals: requests, unique IPs, bandwidth, error pages and attacks blocked by the web firewall, and a **Traffic** graph with the requests to all your websites per hour, in server time. Server errors (5xx) are red. Summaries saved before version 2.0.41 don't have the graph.
 
 A summary of the previous day is saved every morning and kept for 90 days. Pick a day from the date list at the top, or use the arrows to go to the previous or next day. Until the first one is saved, the page says it will be ready the next morning.
 
@@ -44,7 +44,7 @@ Checks for features your plan doesn't include are left out. **All good** (**What
 ![Websites card listing each website by requests with its unique IPs, bandwidth, 404s and firewall blocks](/img/openpanel-screenshots/statistics/daily_summary-websites.png#gh-light-mode-only)
 ![Websites card listing each website by requests with its unique IPs, bandwidth, 404s and firewall blocks](/img/openpanel-screenshots/statistics/daily_summary-websites_dark.png#gh-dark-mode-only)
 
-Every website with traffic that day, busiest first, with a bar for its share of the requests. Under each one are its unique IP addresses, bandwidth, 404 Not Found responses, requests blocked by the rate limit and attacks blocked by the web firewall, and a red badge when visitors got 5xx errors. Websites in subfolders, like `example.com/blog`, are listed on their own. The first 8 are shown, click **Show all** for the rest.
+Every website with traffic that day, busiest first, with a graph of its requests per hour and a bar for its share of the requests. Under each one are its unique IP addresses, bandwidth, 404 Not Found responses, requests blocked by the rate limit and attacks blocked by the web firewall, and a red badge when visitors got 5xx errors. Websites in subfolders, like `example.com/blog`, are listed on their own. The first 8 are shown, click **Show all** for the rest.
 
 Unique IPs count every visitor's address, bots included, so they are higher than the visitors analytics tools report. Bandwidth is what your websites sent to visitors.
 

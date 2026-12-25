@@ -3,7 +3,7 @@ title: "Use-After-Rebirth (CVE-2026-143204, CVE-2026-143466): Local Root in the 
 description: "Two Linux kernel bugs let any local user become root, and containers don't stop them. Until your OS ships a fixed kernel, OpenPanel 2.0.34 and new installs apply a temporary sysctl mitigation. Here is what it changes, why, and how to check your server."
 slug: linux-kernel-use-after-rebirth-openpanel
 authors: stefanpejcic
-tags: [Linux, Kernel, Security, Containers, OpenPanel, Updates]
+tags: [Linux, Kernel, Security, Containers, OpenPanel, Updates, existing]
 hide_table_of_contents: false
 ---
 

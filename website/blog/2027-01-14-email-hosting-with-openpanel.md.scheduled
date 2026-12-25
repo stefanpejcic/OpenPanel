@@ -3,7 +3,7 @@ title: "How to Offer Email-Only Hosting Plans with OpenPanel"
 description: "Sell mailboxes without website hosting: install the mail server, turn on the email modules, make an email-only feature set and plan, and give clients webmail, filters, aliases and an hourly sending limit."
 slug: email-hosting-with-openpanel
 authors: stefanpejcic
-tags: [OpenPanel, Email, Hosting, Enterprise, Tutorial]
+tags: [OpenPanel, Email, Hosting, Enterprise, Tutorial, existing]
 ---
 
 Some clients only need email addresses on their domain. Their website is somewhere else, or they don't have one. With **OpenPanel Enterprise** you can sell them a plan where they see domains and email and nothing else.

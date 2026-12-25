@@ -3,7 +3,7 @@ title: "OpenPanel Themes: Change the Look of Your Hosting Panel"
 description: "Install a theme for the OpenPanel user panel in one click, update it from OpenAdmin, let users pick their own, or build a new one with AI. With examples and live demos."
 slug: openpanel-themes
 authors: stefanpejcic
-tags: [OpenPanel, Themes, OpenAdmin, Customization, Tutorial]
+tags: [OpenPanel, Themes, OpenAdmin, Customization, Tutorial, existing]
 hide_table_of_contents: false
 ---
 

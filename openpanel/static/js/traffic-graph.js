@@ -13,8 +13,10 @@
         const hours = svg.dataset.traffic.split(',');
         const i = Math.max(0, Math.min(hours.length - 1, Math.floor((e.clientX - box.left) / box.width * hours.length)));
         const [all, bad] = hours[i].split('/').map(Number);
-        const from = new Date(svg.dataset.from * 1000).getUTCHours() + i;
-        tip.textContent = hh(from) + '–' + hh(from + 1) + ' UTC · ' + labels.requests + ': ' + all.toLocaleString('en-US') + (bad ? ' · ' + labels.errors + ': ' + bad.toLocaleString('en-US') : '');
+        // data-start is the server's own midnight, data-from a unix time
+        const local = svg.dataset.start !== undefined;
+        const from = (local ? Number(svg.dataset.start) : new Date(svg.dataset.from * 1000).getUTCHours()) + i;
+        tip.textContent = hh(from) + '–' + hh(from + 1) + (local ? '' : ' UTC') + ' · ' + labels.requests + ': ' + all.toLocaleString('en-US') + (bad ? ' · ' + labels.errors + ': ' + bad.toLocaleString('en-US') : '');
         tip.style.display = 'block';
         tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px';
         tip.style.top = (box.top - tip.offsetHeight - 6) + 'px';

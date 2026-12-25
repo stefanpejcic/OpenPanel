@@ -15869,3 +15869,15 @@ msgstr ""
 #: internal/web/templates/domains/domains.html
 msgid "Server errors"
 msgstr ""
+
+#: internal/web/templates/system/summary.html
+msgid "Traffic"
+msgstr ""
+
+#: internal/web/templates/system/summary.html
+msgid "Red are server errors (5xx)."
+msgstr ""
+
+#: internal/web/templates/system/summary.html
+msgid "Busiest at {hour} with {count} requests in an hour, quietest at {quiet}."
+msgstr ""

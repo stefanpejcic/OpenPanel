@@ -3,6 +3,7 @@ title: "Use AI to Manage Your Server: OpenPanel Docs Now Available via llms.txt"
 description: "Feed the complete OpenPanel documentation into ChatGPT, Claude, or Cursor and get accurate answers about installation, opencli commands, and server management."
 slug: openpanel-llms-usage-guide
 authors: stefanpejcic
+tags: [OpenPanel, AI, existing]
 hide_table_of_contents: true
 ---
 

@@ -57,6 +57,21 @@ func TestRenderSummaryPage(t *testing.T) {
 		}
 	}
 
+	if strings.Contains(body, "summary-traffic") {
+		t.Error("a day saved without hours should have no graph")
+	}
+	data.Summary.Websites[0].Hours = make([][2]int, 24)
+	data.Summary.Websites[0].Hours[14] = [2]int{10, 2}
+	data.Traffic = data.Summary.traffic()
+	data.PeakLine = peakLine(data.T, data.Traffic)
+	w = httptest.NewRecorder()
+	if err := summaryPage.Render(w, 200, data); err != nil {
+		t.Fatalf("Render with traffic: %v", err)
+	}
+	if b := w.Body.String(); !strings.Contains(b, "Busiest at 14:00 with 10 requests") || strings.Count(b, `data-start="0"`) != 2 {
+		t.Error("expected a graph for the day and one for the website")
+	}
+
 	w = httptest.NewRecorder()
 	if err := summaryPage.Render(w, 200, PageData{LayoutData: testLayout(mgr)}); err != nil {
 		t.Fatalf("Render empty: %v", err)

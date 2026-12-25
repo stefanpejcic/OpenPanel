@@ -3,7 +3,7 @@ title: "How to Build a Website Without Code in OpenPanel's Website Builder"
 description: "Create a website on your domain with OpenPanel's drag and drop website builder: add ready-made sections, preview it on mobile, set the SEO title and description, connect the contact form to your email and publish it, with no code and no CDN."
 slug: build-a-website-with-the-openpanel-website-builder
 authors: stefanpejcic
-tags: [Website builder, OpenPanel, Tutorial, SEO, Contact form, Tailwind CSS]
+tags: [Website builder, OpenPanel, Tutorial, SEO, Contact form, Tailwind CSS, existing]
 hide_table_of_contents: false
 ---
 
