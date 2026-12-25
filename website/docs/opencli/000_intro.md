@@ -474,11 +474,11 @@ Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-suspend
 Description: Suspend user: stop all containers and suspend domains.
-Usage: opencli user-suspend <USERNAME> [-y] [--debug]
+Usage: opencli user-suspend <USERNAME> [-y] [--keep-vhosts] [--debug]
 ------------------------
 opencli user-transfer
 Description: Transfers a single user account from this server to another.
-Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle] [--mail-only] [-y]
+Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle] [--mail-only] [--undo] [-y]
 ------------------------
 opencli user-unsuspend
 Description: Unsuspend user: start all containers and unsuspend domains

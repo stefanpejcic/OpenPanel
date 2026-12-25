@@ -224,7 +224,7 @@ opencli user-add <USERNAME> <PASSWORD> <EMAIL> "<PLAN_NAME>" --reseller=<RESELLE
 To transfer user account to another server:
 
 ```bash
-opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle] [--mail-only] [-y]
+opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle] [--mail-only] [--undo] [-y]
 ```
 
 The transfer is refused before anything is copied when the destination runs the Community edition and the account's domains would bring it over 50 domains. It's also refused when the destination already has 3 or more user accounts, unless both servers have an Enterprise license.
@@ -266,7 +266,8 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:31:13] FTP accounts restored for context stefan.
 [2026-09-24 10:31:15] Syncing mail data ...
 [2026-09-24 10:31:16] Syncing maildir /var/mail/example.com → /var/mail/example.com ...
-[2026-09-24 10:31:17] Databases copied, they were paused for 1.2 seconds.
+[2026-09-24 10:31:17] Copying the databases of mariadb while it keeps running ...
+[2026-09-24 10:31:40] Databases of mariadb copied, 48M.
 [2026-09-24 10:31:17] Checking podman context ....
 [2026-09-24 10:31:17] Starting containers inside podman context on remote server ...
 [2026-09-24 10:32:01] Reloading services on 203.0.113.20 server ...
@@ -285,7 +286,8 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 - `--known-hosts` - with `--identity`, a known_hosts file holding the destination's host key. The connection fails if the key doesn't match. Without it the host key isn't checked.
 - `--port` - SSH port on the destination server (default `22`).
 - `--force` - overwrite the account if the username already exists on the destination server.
-- `--live-transfer` - suspend the account for a final sync after the transfer, then forward its websites and DNS to the new server. If the transfer fails, the account is unsuspended on the source. The DNS zones on the source are kept as `<domain>.zone.pre-move` so the move can be undone.
+- `--live-transfer` - also move the visitors: this server answers until the destination is ready, then forwards the websites there and points its DNS zones to it. Requests in between wait a few seconds instead of failing. The account is suspended here afterwards. If the websites don't answer on the destination, the account stays on this server. The DNS zones are kept as `<domain>.zone.pre-move` so the move can be undone. Without this option the account keeps running here and is only copied.
+- `--undo` - only with `--account`, put the account back on this server when a live transfer was killed in the middle of the switch.
 - `-y`, `--yes` - don't ask about warnings from the checks.
 - `--no-throttle` - copy at full speed. By default the transfer watches both servers: it slows down to low CPU and IO priority when other accounts start waiting because of it, and runs up to 4 rsyncs at once when there is room.
 - `--mail-only` - for an account that is already transferred, copy only the messages that arrived on this server since then. Run it until DNS points to the new server. What was read, moved or deleted there stays that way.
@@ -438,7 +440,7 @@ This action is irreversible and will permanently delete all user data.
 To suspend (temporary disable access) to user, run the follwowing command:
 
 ```bash
-opencli user-suspend <USERNAME> [-y] [--debug]
+opencli user-suspend <USERNAME> [-y] [--keep-vhosts] [--debug]
 ```
 
 <details>

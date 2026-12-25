@@ -38,9 +38,12 @@ For these you see a warning, and the move starts only after you click **Move any
 
 ## During and after the move
 
-The account is copied while it keeps running on the source. Large accounts are copied in several parts at once, and the number of parts and their priority follow the load of both servers. With **Live** checked, the account is then suspended on the source for one last copy, so nothing written in the meantime is lost, and its websites are forwarded to the new server while DNS catches up.
+The account is copied while it keeps running on the source. Large accounts are copied in several parts at once, and the number of parts and their priority follow the load of both servers.
 
-Without **Live** the databases are paused for the last few seconds of their copy. Websites on the source keep saving to the old database until DNS points to the new server, and those changes aren't copied, so use **Live** for shops and other sites that change often.
+- **Live** moves the visitors too. The old server answers until the new one is ready, then forwards all websites to it, and its DNS points there. Requests in the last few seconds wait for the last changes in the database instead of getting an error. The account is suspended on the old server afterwards. If the websites don't answer on the new server, nothing is switched.
+- Without **Live** the account is only copied. It keeps running on the old server without any interruption, and nothing is forwarded.
+
+Without **Live**, changes made on the old server after the copy stay there, like new orders. Use **Live** for shops and other sites that change often.
 
 When the copy is done the move waits for you:
 
