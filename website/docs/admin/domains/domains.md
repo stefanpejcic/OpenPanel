@@ -183,6 +183,7 @@ Each row in the Domains table has an actions menu (the `⋮` button) with the fo
 - **Edit virtual host**: opens the VirtualHost config editor for the domain.
 - **Edit &lt;webserver&gt; config** (for example *Edit apache config*): opens the webserver configuration file of the domain owner, the label follows the owner's webserver.
 - **Edit Caddyfile**: opens the Caddy config editor for the domain.
+- **View access log**: opens the domain's [access log](/docs/admin/domains/access-logs/).
 - **Restrict to Cloudflare** / **Unrestrict from Cloudflare**, only lets visitors in through Cloudflare's proxy, other requests get a 403. Same as the **Cloudflare** bulk action. Domains can't be restricted while **Cloudflare IP ranges** are off in [Privacy](/docs/admin/settings/openpanel/#privacy).
 - **Delete domain**: permanently deletes the domain, see [Delete domain](#delete-domain) below.
 
