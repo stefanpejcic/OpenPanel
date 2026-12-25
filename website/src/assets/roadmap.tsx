@@ -98,4 +98,8 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         title: "Zero-downtime app deploys: a new commit is built and checked in a second container and its own folder while the site keeps running, so a commit that fails never takes it down",
         link: "https://github.com/stefanpejcic/OpenPanel/pull/1518#issuecomment-7998755847",
     },
+    {
+        icon: <SecurityIcon />,
+        title: "Web firewall bans repeat attackers: an IP address the WAF keeps blocking is banned in the server firewall too, so it can't reach any site or service",
+    },
 ];
