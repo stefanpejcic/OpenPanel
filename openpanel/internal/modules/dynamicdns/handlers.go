@@ -1,6 +1,7 @@
 package dynamicdns
 
 import (
+	"context"
 	"crypto/subtle"
 	"net/http"
 	"net/url"
@@ -156,7 +157,7 @@ func handleDynamicDNS(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 }
 
 // handleDynamicDNSUpdate is the public URL a router calls with its token, no login and GET only
-func handleDynamicDNSUpdate(w http.ResponseWriter, r *http.Request) {
+func handleDynamicDNSUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	token := r.URL.Query().Get("token")
 	if token == "" {
 		http.Error(w, "Missing token", http.StatusBadRequest)
@@ -204,6 +205,10 @@ func handleDynamicDNSUpdate(w http.ResponseWriter, r *http.Request) {
 			if len(fields) < 4 {
 				continue
 			}
+			if zoneSuspended(r.Context(), a, domain) {
+				http.Error(w, "Suspended", http.StatusForbidden)
+				return
+			}
 			subdomain := fields[0]
 			recordType := fields[3]
 			ip := reqip.ClientIP(r)
@@ -230,6 +235,19 @@ func handleDynamicDNSUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 
 	http.Error(w, "Invalid token", http.StatusNotFound)
+}
+
+// zoneSuspended is for a zone of a suspended account, or a domain the administrator suspended, after a move it points to the other server
+func zoneSuspended(ctx context.Context, a *appctx.App, domain string) bool {
+	if web.IsAdminSuspended(domain) {
+		return true
+	}
+	if a == nil || a.DB == nil {
+		return false
+	}
+	var owner string
+	err := a.DB.QueryRowContext(ctx, "SELECT u.username FROM domains d JOIN users u ON u.id = d.user_id WHERE d.domain_url = ? LIMIT 1", domain).Scan(&owner)
+	return err == nil && strings.HasPrefix(owner, "SUSPENDED_")
 }
 
 // wrongFamilyMessage is the update URL's reply when the caller's IP family doesn't fit the record

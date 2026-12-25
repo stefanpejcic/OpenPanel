@@ -17,6 +17,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/githubapi"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // maxHookBody is GitHub's own payload limit, nothing bigger is ever delivered
@@ -335,6 +336,10 @@ func handleWebhook(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if web.IsAdminSuspended(repo.Domain) {
+		hookAnswer(w, http.StatusForbidden, "the website is suspended")
+		return
+	}
 	run, force, reason := hookWants(r.Header, body, repo.Branch)
 	if !run {
 		hookAnswer(w, http.StatusOK, "ignored: "+reason)

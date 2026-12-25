@@ -12,5 +12,5 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("/domains/dynamic-dns", auth.RequireLogin(a, "dynamic_dns")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handleDynamicDNS(a, w, r)
 	})))
-	mux.HandleFunc("GET /dynamic-dns/update", handleDynamicDNSUpdate)
+	mux.HandleFunc("GET /dynamic-dns/update", func(w http.ResponseWriter, r *http.Request) { handleDynamicDNSUpdate(a, w, r) })
 }
