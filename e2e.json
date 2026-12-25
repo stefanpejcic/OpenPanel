@@ -34,39 +34,27 @@
   {
    "panel": "openpanel",
    "label": "User panel (OpenPanel)",
-   "started": "2026-12-25T17:42:04.500Z",
-   "duration_s": 1722,
-   "passed": 857,
-   "failed": 6,
+   "started": "2026-12-25T20:32:37.427Z",
+   "duration_s": 1455,
+   "passed": 862,
+   "failed": 3,
    "flaky": 0,
-   "skipped": 84,
+   "skipped": 82,
    "total": 947,
-   "commit": "299ca59",
-   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/51821284716",
+   "commit": "7cb386b",
+   "run_url": "https://github.com/stefanpejcic/OpenPanel/actions/runs/51843471500",
    "failed_tests": [
     {
-     "file": "serial/docker.spec.ts",
-     "title": "edit cpu, ram and toggle container state for all rows"
+     "file": "java.spec.ts",
+     "title": "2. install app"
     },
     {
-     "file": "serial/docker.spec.ts",
-     "title": "add new service form loads"
+     "file": "lib/cms.ts",
+     "title": "moodle: restore that backup"
     },
     {
-     "file": "serial/docker.spec.ts",
-     "title": "add new service - Back to Containers link works"
-    },
-    {
-     "file": "serial/php_config.spec.ts",
-     "title": "edit php options"
-    },
-    {
-     "file": "drupal.spec.ts",
-     "title": "1. install app"
-    },
-    {
-     "file": "api.spec.ts",
-     "title": "returns extension list"
+     "file": "waf.spec.ts",
+     "title": "waf on/off and disabled rules for domain"
     }
    ]
   }
