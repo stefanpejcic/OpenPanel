@@ -24,6 +24,7 @@ The table shows these columns by default:
 |-----------------|-----------------------------------------------------------------------------|
 | **Domain**      | The domain name.                                                            |
 | **Status**      | **Active**, or **Suspended by admin** / **Suspended by user** with the [suspension reason](#suspend-a-domain) below it. Hover over the badge to see the comment. |
+| **Requests (24h)** | Requests in the last 24 hours, one bar per hour. The [details](#requests-24h) are below. |
 | **PHP version** | The PHP version configured for the domain. Hover over it and click the pencil icon to change it. |
 | **Webserver**   | The webserver of the account that owns the domain (Apache, Nginx, OpenResty or OpenLiteSpeed). |
 | **SSL**         | Whether the domain has an SSL certificate.                                  |
@@ -39,6 +40,17 @@ Click **Show columns** to show or hide columns. These optional columns are hidde
 | **Docroot**                               | The document root directory of the domain.                     |
 | **HTTP Strict Transport Security (HSTS)** | Toggle to enable or disable [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/) for the domain, like WAF. Can be enabled only when the domain has a valid SSL certificate. |
 | **Rate limit**                            | **Default**, **Custom** or **Off**, click it to open [Rate Limiting](/docs/admin/domains/ratelimit). |
+
+#### Requests (24h)
+
+The number is all requests in the [access log](/docs/admin/domains/access-logs/) of the domain, also those of bots and for images, so it is not the number of visitors.
+
+- Red is the part that ended with a server error (5xx).
+- Hover over a bar to see its hour (UTC) and number of requests.
+- Click the graph to open the access log. Resellers see the graph without the link.
+- Click the column name to sort by it, the busiest domains come first.
+
+Each graph is scaled to the busiest hour of its own domain. The numbers are updated every 10 minutes, and OpenAdmin reads only what was added to the logs since the last time.
 
 Any default column except Actions can be hidden the same way. Column visibility is remembered for your browser.
 
