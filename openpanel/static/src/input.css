@@ -459,3 +459,41 @@ html.dark #dashboard_twofa[data-off] > * { position: relative; }
 .op-ink.dark input[type="checkbox"]:not([role="switch"]):not(.peer):not(.sr-only):indeterminate { background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3e%3cpath stroke='black' stroke-linecap='round' stroke-width='2' d='M4.5 8h7'/%3e%3c/svg%3e"); }
 .op-ink.dark input[type="radio"]:not(.peer):not(.sr-only):checked { background-color: var(--color-on-accent); }
 .op-ink.dark input[type="checkbox"][role="switch"]:not(.peer):not(.sr-only):checked:not(:disabled)::before { background-color: var(--color-on-accent); }
+
+/* badges like on openpanel.com: a colored dot and plain text, no box. every badge has a ring-<color>/20 or /30 class */
+.op-ink .text-xs.ring-1.ring-inset:not(.font-mono, .rounded-full, .quick-install-ext):is([class*="ring-emerald-600/"], [class*="ring-red-600/"], [class*="ring-yellow-600/"], [class*="ring-orange-600/"], [class*="ring-blue-600/"], [class*="ring-blue-500/"], [class*="ring-gray-500/"], [class*="ring-gray-600/"]) {
+  --dot: var(--color-gray-400);
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--color-gray-700);
+}
+.op-ink.dark .text-xs.ring-1.ring-inset:not(.font-mono, .rounded-full, .quick-install-ext):is([class*="ring-emerald-600/"], [class*="ring-red-600/"], [class*="ring-yellow-600/"], [class*="ring-orange-600/"], [class*="ring-blue-600/"], [class*="ring-blue-500/"], [class*="ring-gray-500/"], [class*="ring-gray-600/"]) { color: var(--color-gray-300); }
+.op-ink .text-xs.ring-1[class*="ring-emerald-600/"] { --dot: var(--color-emerald-500) !important; }
+.op-ink .text-xs.ring-1[class*="ring-red-600/"] { --dot: var(--color-red-500) !important; }
+.op-ink .text-xs.ring-1[class*="ring-yellow-600/"], .op-ink .text-xs.ring-1[class*="ring-orange-600/"] { --dot: var(--color-yellow-500) !important; }
+.op-ink .text-xs.ring-1:is([class*="ring-blue-600/"], [class*="ring-blue-500/"]) { --dot: #2b7fff !important; }
+.op-ink .text-xs.ring-1.ring-inset:not(.font-mono, .rounded-full, .quick-install-ext):is([class*="ring-emerald-600/"], [class*="ring-red-600/"], [class*="ring-yellow-600/"], [class*="ring-orange-600/"], [class*="ring-blue-600/"], [class*="ring-blue-500/"], [class*="ring-gray-500/"], [class*="ring-gray-600/"]):not(:has(> .rounded-full, > svg:first-child))::before {
+  content: "";
+  display: inline-block;
+  flex-shrink: 0;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 9999px;
+  vertical-align: middle;
+  background-color: var(--dot);
+}
+.op-ink :is(a, button).text-xs.ring-1:is([class*="ring-red-600/"], [class*="ring-yellow-600/"], [class*="ring-gray-500/"], [class*="ring-gray-600/"], [class*="ring-emerald-600/"]):hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* the line under Favorites is level with the one under the page title, with none or one favorite */
+@media (min-width: 768px) {
+  .op-ink #sidebar [data-sidebar="group"]:has(#favorites-list) { min-height: 84px; }
+  .op-ink.sidebar-open #favorites-list:not(:has(li))::after { content: attr(data-empty); display: block; padding: 0.375rem 0.75rem 0.375rem 2.25rem; font-size: 0.8125rem; color: var(--color-gray-500); }
+  /* page descriptions stay on one line when there is room */
+  .op-ink #no_margin_for_iframe .border-b.pt-6.pb-4 p[class*="max-w-"] { max-width: none; }
+}
+
+/* the accent is white in dark mode, so the knob of a switch that is on is black */
+.op-ink.dark [role="switch"][aria-checked="true"] > span { background-color: var(--color-on-accent); }
