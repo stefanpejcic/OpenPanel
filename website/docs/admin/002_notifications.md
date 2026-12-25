@@ -35,7 +35,7 @@ To manage notification settings, click the **Edit settings** button on the Notif
 
 ## Acknowledging a notification
 
-Click the check mark on an unread notification, or keep the mouse on it for 3 seconds. A line under the row shows how much time is left, moving the mouse away cancels it, and **Undo** marks the notification as unread again. **Acknowledge all** does it for every unread notification.
+Click the check mark on an unread notification, or keep the mouse on it for 3 seconds. A line under the row shows how much time is left. Moving the mouse away cancels it, clicking or copying text in the row does not, and **Undo** marks the notification as unread again. **Acknowledge all** does it for every unread notification.
 
 A *critical* or *warning* notification about a problem that lasts, like a full disk or a stopped service, is also muted for 24 hours. While the problem is still there, only its count and last seen time change, without a new notification or email. It's reported sooner if it becomes *critical*, if the usage grows by 5% or more, or if it comes back after it was resolved. Click **Snoozed until …** in its row to end this earlier.
 

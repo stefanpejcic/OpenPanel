@@ -42,8 +42,8 @@ jobs:
         # written by .github/workflows/vulnfeed.yml, which starts this deploy after every run
         mkdir -p static/vulnfeed
         base="https://raw.githubusercontent.com/${{ github.repository }}/vulnfeed-data"
-        curl -fsSL "$base/vulnfeed.json" -o static/vulnfeed/vulnfeed.json || echo "no vulnfeed data yet"
-        curl -fsSL "$base/feed.xml" -o static/vulnfeed/feed.xml || true
+        curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$base/vulnfeed.json" -o static/vulnfeed/vulnfeed.json || echo "no vulnfeed data yet"
+        curl -fsSL --retry 5 --retry-all-errors --max-time 60 "$base/feed.xml" -o static/vulnfeed/feed.xml || true
 
     # after npm ci, which wipes node_modules; og-images.js only draws images whose hash changed
     - name: Restore og:image cache

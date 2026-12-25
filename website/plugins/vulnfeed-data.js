@@ -123,12 +123,14 @@ module.exports = function vulnfeedData(context) {
             if (php) global.php = { versions: php.versions, total: php.advisories.length, branches: php.branches, today: new Date().toISOString().slice(0, 10) };
             actions.setGlobalData(global);
 
-            const data = await actions.createData("vulnfeed.json", JSON.stringify(content));
-            const phpData = await actions.createData("php-backports.json", JSON.stringify(php));
+            // a module that is just null fails the build, so what couldn't be read is left out
+            const modules = {};
+            if (content) modules.vulnfeed = await actions.createData("vulnfeed.json", JSON.stringify(content));
+            if (php) modules.phpBackports = await actions.createData("php-backports.json", JSON.stringify(php));
             actions.addRoute({
                 path: "/security/vulnerabilities/",
                 component: "@site/src/new-site/vulnerabilities-page.tsx",
-                modules: { vulnfeed: data, phpBackports: phpData },
+                modules,
                 exact: true,
             });
         },
