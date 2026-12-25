@@ -455,6 +455,10 @@ User 'stefan' suspended successfully.
 
 add `-y` flag to disable prompt.
 
+Containers are stopped, domains show the suspended page and FTP accounts can't log in, connections that are open get closed. Passwords don't change, unsuspend turns everything on again.
+
+`--keep-vhosts` leaves the domains as they are, `user-transfer` uses it after it forwarded them.
+
 ### Unsuspend User
 
 To unsuspend (enable access) to user, run the follwowing command:
