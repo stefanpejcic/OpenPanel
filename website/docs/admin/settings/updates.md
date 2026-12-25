@@ -4,17 +4,13 @@ sidebar_position: 8
 
 # Updates
 
-The **Settings > Updates** page lets you manage and control how OpenPanel updates are applied. It is organized into sections: Current version, Auto updates, Update logs and Rollback.
+The **Settings > Updates** page lets you manage and control how OpenPanel updates are applied. It is organized into sections: Current version, Automatic updates, Update history and Rollback.
 
 ## Current version
-This section displays information about the version of OpenPanel currently installed on your system, as well as the latest available version.
+The version that runs on this server and whether it is up to date, the latest version with a link to its changelog, when the last update ran and what is installed automatically.
 
-![Current version section with the installed and latest version and the changelog link](/img/openadmin-screenshots/settings/updates-current.png#gh-light-mode-only)
-![Current version section with the installed and latest version and the changelog link](/img/openadmin-screenshots/settings/updates-current_dark.png#gh-dark-mode-only)
-
-- **Installed version:** Shows the version of OpenPanel currently running.
-
-- **Latest version:** Shows the most recent version available for update.
+![Current version section with the installed and latest version, the last update and automatic updates](/img/openadmin-screenshots/settings/updates-current.png#gh-light-mode-only)
+![Current version section with the installed and latest version, the last update and automatic updates](/img/openadmin-screenshots/settings/updates-current_dark.png#gh-dark-mode-only)
 
 If the installed version matches the latest version, OpenPanel is fully up to date. If not, click **Update now** to upgrade to the latest version.
 
@@ -26,35 +22,31 @@ A notice above the sections says when the installed version needs attention, wit
 - **A major version behind** (error): older major versions stop getting fixes, plan the update.
 - **Behind the latest minor version** (warning): a newer minor version is out with fixes and new features.
 
-## Auto updates
-The Auto updates section lets you configure how OpenPanel should handle updates automatically.
-You can select the update policy that best fits your needs:
+## Automatic updates
+What OpenPanel installs on its own. Pick one and click **Save**:
 
-- **Minor versions only:** Automatically apply updates that include only bug fixes and security patches. Major feature updates must be installed manually.
+- **All versions:** bug fixes, security patches and new features.
+- **Minor versions only:** bug fixes and security patches. You install new features yourself.
+- **Major versions only:** new features. You install bug fixes and security patches yourself.
+- **Never:** you install every update yourself.
 
-- **Both minor and major versions:** Automatically apply all updates, including new features, bug fixes, and security enhancements.
-
-- **Major versions only:** Automatically apply updates that introduce major new features. Bug fixes and security patches will require manual updates.
-
-- **Never:** Disable automatic updates. You will need to manually check for and install all updates.
-
-![Auto Updates section with the update preference dropdown](/img/openadmin-screenshots/settings/updates-auto.png#gh-light-mode-only)
-![Auto Updates section with the update preference dropdown](/img/openadmin-screenshots/settings/updates-auto_dark.png#gh-dark-mode-only)
+![Automatic updates section with the four choices](/img/openadmin-screenshots/settings/updates-auto.png#gh-light-mode-only)
+![Automatic updates section with the four choices](/img/openadmin-screenshots/settings/updates-auto_dark.png#gh-dark-mode-only)
 
 Choosing the appropriate auto-update setting ensures that OpenPanel remains as stable, secure, and feature-rich as you need it to be.
 
-A recommendation is shown under the dropdown for the two options that skip security patches:
+A recommendation is shown under the list for the two options that skip security patches:
 
 - **Never:** update manually at least once a month.
 - **Major versions only:** update manually at least once a quarter, to get the minor versions with bug fixes and security patches.
 
 Both link to [how to update manually](/docs/opencli/update/), and also say how many days ago the last update ran when that's over a month (Never) or 90 days (Major versions only).
 
-## Update logs
-The Update logs section provides a record of all updates that have been applied to OpenPanel.
+## Update history
+Every update that ran on this server, newest first, with the version, how it ended and when. **Completed** means everything went well. For an update with errors the first error is shown under the version, and **Failed** means the new version was not installed. Click an update to open its log.
 
-![Update Logs section listing the update log files](/img/openadmin-screenshots/settings/updates-logs.png#gh-light-mode-only)
-![Update Logs section listing the update log files](/img/openadmin-screenshots/settings/updates-logs_dark.png#gh-dark-mode-only)
+![Update history section with the version, result and time of each update](/img/openadmin-screenshots/settings/updates-logs.png#gh-light-mode-only)
+![Update history section with the version, result and time of each update](/img/openadmin-screenshots/settings/updates-logs_dark.png#gh-dark-mode-only)
 
 ## Rollback
 The Rollback section lets you revert the OpenPanel UI to an earlier version. Pick a version from the list, newest first, and click **Roll back**. OpenAdmin asks you to confirm, and turns automatic updates off so OpenPanel doesn't update again on its own.

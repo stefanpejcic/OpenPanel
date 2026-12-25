@@ -52,7 +52,7 @@ Updated load to 10
 
 Temporarily silence email and webhook alerts without changing any of the settings below, useful during planned maintenance so a batch of expected service restarts doesn't flood your inbox.
 
-The control lives on the **Notifications** page itself (next to the search box), not here, click the bell icon to pick a duration: 10 minutes, 30 minutes, 1 hour, 6 hours, or 1 day. While paused, the bell shows "Paused until \<time\>" and doubles as a button to resume immediately.
+The control lives on the **Notifications** page itself above the list, not here. Click **Pause notifications** and pick a duration: 10 minutes, 30 minutes, 1 hour, 6 hours, or 1 day. While paused, the button shows "Paused until \<time\>, resume" and ends the pause when you click it.
 
 Pausing only skips the email/webhook sends, notifications still get logged and show up on the Notifications page as usual, and the pause always expires on its own even if you never click resume.
 
@@ -75,7 +75,7 @@ If email address is set, daily usage report will be sent to the address, schedul
 
 ---
 
-## Webhook
+## Webhooks {#webhook}
 
 Send notifications to one or more webhook URLs (Discord, Slack or any other service that accepts a JSON POST).
 
@@ -85,8 +85,8 @@ Send notifications to one or more webhook URLs (Discord, Slack or any other serv
 
 Every alert is sent to all of the webhooks. Only `http://` and `https://` URLs are accepted.
 
-![Webhook section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook.png#gh-light-mode-only)
-![Webhook section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook_dark.png#gh-dark-mode-only)
+![Webhooks section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook.png#gh-light-mode-only)
+![Webhooks section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook_dark.png#gh-dark-mode-only)
 
 ---
 

@@ -16,7 +16,7 @@ To manually update OpenPanel, navigate to **OpenAdmin > Settings > Updates** and
 
 NOTE: update is visible only if newer version is available.
 
-The same page also turns auto updates on or off, shows the update logs and rolls back an update, see [Settings > Updates](/docs/admin/settings/updates/).
+The same page also turns auto updates on or off, shows the update history and rolls back an update, see [Settings > Updates](/docs/admin/settings/updates/).
 
   </TabItem>
   <TabItem value="CLI-update-now" label="With OpenCLI">
