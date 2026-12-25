@@ -11,7 +11,7 @@ The Web Terminal is available in **OpenAdmin**, allowing Administrators to manag
 3. Use the dropdown menu or selector to choose your preferred shell type: `sh` or `bash`.
 4. Enter your password again and click **Open terminal**, because commands run as root.
 
-The terminal fills the page. Once it is connected, **Connected** is shown next to the title. If the connection drops, it says **Disconnected** and a **Reconnect** button appears.
+The terminal fills the page and is always dark, also in light mode. Once it is connected, **Connected** is shown next to the title. If the connection drops, it says **Disconnected** and a **Reconnect** button appears.
 
 Other sessions already open on the server are shown next to the page description: web terminals with the admin, IP and start time, and SSH sessions with the IP they're from. On a user's container terminal, other web terminals open on the same container are shown.
 
