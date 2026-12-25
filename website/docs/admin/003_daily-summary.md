@@ -53,7 +53,7 @@ When one problem is shared by at least 40% (and 3 or more) of the accounts that 
 
 ### Traffic
 
-Requests to all websites for each hour of that day, in server time, with the busiest and the quietest hour. Server errors (5xx) are red, and hovering over a bar shows the numbers. Below it are the 5 websites with the most server errors, each links to those requests in its [access log](/docs/admin/domains/access-logs/).
+Requests to all websites for each hour of that day, in server time, with the busiest and the quietest hour. Server errors (5xx) are red, and pointing at the graph shows the numbers. Below it are the 5 websites with the most server errors, each links to those requests in its [access log](/docs/admin/domains/access-logs/).
 
 The numbers are the ones from the [Requests (24h)](/docs/admin/domains/domains/#requests-24h) column on Manage Domains. They are kept for 2 days, so a day made again later by hand has no Traffic section.
 

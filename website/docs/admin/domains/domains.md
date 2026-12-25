@@ -23,7 +23,7 @@ The table shows these columns by default:
 | Column          | Description                                                                 |
 |-----------------|-----------------------------------------------------------------------------|
 | **Domain**      | The domain name.                                                            |
-| **Requests (24h)** | Requests in the last 24 hours, one bar per hour. The [details](#requests-24h) are below. |
+| **Requests (24h)** | Requests in the last 24 hours, with a graph per hour. The [details](#requests-24h) are below. |
 | **PHP version** | The PHP version configured for the domain. Hover over it and click the pencil icon to change it. |
 | **Webserver**   | The webserver of the account that owns the domain (Apache, Nginx, OpenResty or OpenLiteSpeed). |
 | **SSL**         | Whether the domain has an SSL certificate.                                  |
@@ -46,7 +46,7 @@ Click **Show columns** to show or hide columns. These optional columns are hidde
 The number is all requests in the [access log](/docs/admin/domains/access-logs/) of the domain, also those of bots and for images, so it is not the number of visitors.
 
 - Red is the part that ended with a server error (5xx), if it was at least 1% of the requests in that hour.
-- Hover over a bar to see its hour (UTC), number of requests and all server errors.
+- Point at the graph to see the hour (UTC), number of requests and all server errors.
 - Big numbers are short, like `12.3K` or `4.5M`. Hover over one to see it in full.
 - Click the graph or the number to open the access log. Resellers see the graph without the link.
 - Click the column name to sort by it, the busiest domains come first.

@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
@@ -149,14 +150,14 @@ func Short(count int) string {
 	return strings.TrimSuffix(fmt.Sprintf("%.1f", n/1e6), ".0") + "M"
 }
 
-// SVG has a bar per hour, traffic-graph.js reads the numbers from it for the tooltip
+// SVG has a line with a point per hour, traffic-graph.js reads the numbers from it for the tooltip
 func (g *Graph) SVG() template.HTML {
-	return g.svg(24, `viewBox="0 0 96 24" width="96" height="24" aria-hidden="true" class="shrink-0 text-gray-400 dark:text-gray-50"`)
+	return g.svg(24, `viewBox="0 0 96 24" preserveAspectRatio="none" width="112" height="28" aria-hidden="true" class="shrink-0 text-gray-900 dark:text-gray-50"`)
 }
 
 // Wide fills the width of the page
 func (g *Graph) Wide() template.HTML {
-	return g.svg(96, `viewBox="0 0 96 96" preserveAspectRatio="none" style="height:6rem" aria-hidden="true" class="block w-full text-gray-400 dark:text-gray-50"`)
+	return g.svg(96, `viewBox="0 0 96 96" preserveAspectRatio="none" style="height:6rem" aria-hidden="true" class="block w-full text-gray-900 dark:text-gray-50"`)
 }
 
 func (g *Graph) svg(height int, attrs string) template.HTML {
@@ -164,26 +165,61 @@ func (g *Graph) svg(height int, attrs string) template.HTML {
 	for _, h := range g.hours {
 		top = max(top, h[0])
 	}
-	var bars, failed strings.Builder
-	bar := func(b *strings.Builder, i, n int) {
-		h := max(1, (n*height+top/2)/top)
-		fmt.Fprintf(b, "M%d %dh3v%dh-3z", i*4, height-h, h)
-	}
+	all, bad := make([]int, hours), make([]int, hours)
 	numbers := make([]string, hours)
 	for i, h := range g.hours {
 		numbers[i] = strconv.Itoa(h[0]) + "/" + strconv.Itoa(h[1])
-		if h[0] > 0 {
-			bar(&bars, i, h[0])
-		}
+		all[i] = h[0]
 		// under 1% stays in the tooltip, every busy website has a few and would look broken
-		if h[1] > 0 && h[1]*100 >= h[0] {
-			bar(&failed, i, h[1])
+		if h[1]*100 >= h[0] {
+			bad[i] = h[1]
 		}
 	}
 	start := `data-start="0"`
 	if g.from > 0 {
 		start = fmt.Sprintf(`data-from="%d"`, g.from)
 	}
-	return template.HTML(fmt.Sprintf(`<svg %s data-traffic="%s" %s><path d="M0 %d.5h95" stroke="currentColor" opacity=".25"/><path d="%s" fill="currentColor"/><path d="%s" fill="#ef4444"/></svg>`, //nolint:gosec // only numbers
-		attrs, strings.Join(numbers, ","), start, height-1, bars.String(), failed.String()))
+	line, id := curve(all, top, height, false), gradientID.Add(1)
+	return template.HTML(fmt.Sprintf(`<svg %[1]s data-traffic="%[2]s" %[3]s><defs><linearGradient id="traffic-%[4]d" x1="0" y1="0" x2="0" y2="%[5]d" gradientUnits="userSpaceOnUse"><stop stop-color="currentColor" stop-opacity=".3"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>`+ //nolint:gosec // only numbers
+		`<path d="%[6]sV%[5]dH0z" fill="url(#traffic-%[4]d)"/><path d="%[6]s" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+
+		`<path data-failed d="%[7]s" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`,
+		attrs, strings.Join(numbers, ","), start, id, height, line, curve(bad, top, height, true)))
+}
+
+// each gradient needs its own id in the page
+var gradientID atomic.Int64
+
+// curve is a smooth svg line that never goes over or under its points, with onlyUsed the parts at zero are left out
+func curve(values []int, top, height int, onlyUsed bool) string {
+	n := len(values)
+	if n < 2 {
+		return ""
+	}
+	step, bottom := 96/float64(n-1), float64(height-1)
+	y := make([]float64, n)
+	for i, v := range values {
+		y[i] = bottom - float64(v)/float64(top)*(bottom-2)
+	}
+	// slope at each point, flat at peaks and dips
+	slope := make([]float64, n)
+	for i := 1; i < n-1; i++ {
+		if a, b := (y[i]-y[i-1])/step, (y[i+1]-y[i])/step; a*b > 0 {
+			slope[i] = 2 * a * b / (a + b)
+		}
+	}
+	var out strings.Builder
+	drawing := false
+	for i := 0; i < n-1; i++ {
+		if onlyUsed && values[i] == 0 && values[i+1] == 0 {
+			drawing = false
+			continue
+		}
+		x := float64(i) * step
+		if !drawing {
+			fmt.Fprintf(&out, "M%.1f %.1f", x, y[i])
+			drawing = true
+		}
+		fmt.Fprintf(&out, "C%.1f %.1f %.1f %.1f %.1f %.1f", x+step/3, y[i]+slope[i]*step/3, x+step*2/3, y[i+1]-slope[i+1]*step/3, x+step, y[i+1])
+	}
+	return out.String()
 }

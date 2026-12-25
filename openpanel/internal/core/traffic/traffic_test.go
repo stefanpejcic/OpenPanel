@@ -26,7 +26,7 @@ func TestGraph(t *testing.T) {
 		t.Errorf("got %+v %s", g, g.Short())
 	}
 	svg := string(g.SVG())
-	if !strings.Contains(svg, `100000/40000,100000/200"`) || strings.Count(svg[strings.Index(svg, `fill="currentColor"`):], "M") != 1 {
+	if !strings.Contains(svg, `100000/40000,100000/200"`) || !strings.Contains(svg, `<path data-failed d="M87.7 23.0C`) || !strings.Contains(svg, ` 96.0 23.0" fill="none" stroke="#ef4444"`) {
 		t.Errorf("0.2%% of errors should be only in the tooltip: %s", svg)
 	}
 	sites := counts{"a.com": {Hours: map[int64][2]int{1000: {10, 3}}, Paths: map[string]map[int64][2]int{"/blog": {1000: {4, 1}}}}}

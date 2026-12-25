@@ -41,7 +41,7 @@
         <div class="bg-white px-4 py-5 sm:px-6 lg:px-8 dark:bg-gray-950">
             <div class="mb-3 flex items-center justify-between gap-4">
                 <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "CPU and memory usage"}}</h2>
-                <div class="flex items-center gap-4 text-xs text-gray-500"><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-blue-500" aria-hidden="true"></span>CPU %</span><span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>{{.T.Get "Memory %"}}</span></div>
+                <div class="flex items-center gap-4 text-xs text-gray-500"><span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-gray-900 dark:border-gray-50" aria-hidden="true"></span>CPU %</span><span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-gray-400" aria-hidden="true"></span>{{.T.Get "Memory %"}}</span></div>
             </div>
             <div class="relative h-64"><canvas id="combinedChart"></canvas></div>
         </div>
@@ -50,14 +50,14 @@
     <div class="grid grid-cols-1 gap-px border-y border-gray-200 bg-gray-200 md:grid-cols-2 dark:border-gray-800 dark:bg-gray-800">
         <div class="bg-white px-4 py-5 sm:px-6 lg:px-8 dark:bg-gray-950">
             <div class="mb-3 flex items-center justify-between gap-4">
-                <h2 class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 rounded-full bg-blue-500" aria-hidden="true"></span>{{.T.Get "CPU usage"}}</h2>
+                <h2 class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "CPU usage"}}</h2>
                 <span class="text-xs text-gray-500">%</span>
             </div>
             <div class="relative h-56"><canvas id="cpuChart"></canvas></div>
         </div>
         <div class="bg-white px-4 py-5 sm:px-6 lg:px-8 dark:bg-gray-950">
             <div class="mb-3 flex items-center justify-between gap-4">
-                <h2 class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 rounded-full bg-emerald-500" aria-hidden="true"></span>{{.T.Get "Memory usage"}}</h2>
+                <h2 class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Memory usage"}}</h2>
                 <span class="text-xs text-gray-500">%</span>
             </div>
             <div class="relative h-56"><canvas id="ramChart"></canvas></div>
@@ -234,22 +234,24 @@ function usageChartOptions() {
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { display: false } },
+        plugins: { legend: { display: false }, tooltip: Object.assign(opChart.tooltip(), { callbacks: { label: c => c.dataset.label + ': ' + c.formattedValue + '%' } }) },
         scales: {
             x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 6 } },
-            y: { min: 0, suggestedMax: 100, ticks: { maxTicksLimit: 5 } }
+            y: { min: 0, suggestedMax: 100, ticks: { maxTicksLimit: 5, callback: v => v + '%' } }
         }
     };
 }
 function usageLine(label, data, color) {
-    return { label: label, data: data, borderColor: opChart.rgb(color), backgroundColor: opChart.rgb(color, 0.1), fill: true };
+    const line = color ? opChart.rgb(color) : () => opChart.ink();
+    return { label: label, data: data, borderColor: line, pointHoverBackgroundColor: line, backgroundColor: color ? line : opChart.fade, fill: color ? false : 'start', cubicInterpolationMode: 'monotone' };
 }
 </script>
 {{if eq .ChartsMode "one"}}
 <script>
 new Chart(document.getElementById('combinedChart'), {
     type: 'line',
-    data: { labels: timestamps, datasets: [usageLine('CPU %', cpuData, 'blue'), usageLine('Memory %', ramData, 'emerald')] },
+    data: { labels: timestamps, datasets: [usageLine('CPU', cpuData), usageLine({{toJSON (.T.Get "Memory")}}, ramData, 'gray')] },
+    plugins: [opChart.cursor],
     options: usageChartOptions(),
 });
 </script>
@@ -257,12 +259,14 @@ new Chart(document.getElementById('combinedChart'), {
 <script>
     new Chart(document.getElementById('cpuChart'), {
         type: 'line',
-        data: { labels: timestamps, datasets: [usageLine('CPU %', cpuData, 'blue')] },
+        data: { labels: timestamps, datasets: [usageLine('CPU', cpuData)] },
+        plugins: [opChart.cursor],
         options: usageChartOptions()
     });
     new Chart(document.getElementById('ramChart'), {
         type: 'line',
-        data: { labels: timestamps, datasets: [usageLine('Memory %', ramData, 'emerald')] },
+        data: { labels: timestamps, datasets: [usageLine({{toJSON (.T.Get "Memory")}}, ramData)] },
+        plugins: [opChart.cursor],
         options: usageChartOptions()
     });
 </script>

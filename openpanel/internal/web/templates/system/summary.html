@@ -79,7 +79,8 @@ function summaryWidget(key, extra) {
         <div class="mt-1 flex justify-between text-xs tabular-nums text-gray-500" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
     </div>
     <script>window.trafficLabels = { requests: {{toJSON ($.T.Get "Requests")}}, errors: {{toJSON ($.T.Get "Server errors")}} };</script>
-    <script src="{{static "js/traffic-graph.js"}}"></script>
+    <script src="{{static "js/charts.js"}}"></script>
+<script src="{{static "js/traffic-graph.js"}}"></script>
     {{end}}
 
     <!-- one surface split by lines: checks, websites, databases and account changes on the left, usage and logins on the right -->

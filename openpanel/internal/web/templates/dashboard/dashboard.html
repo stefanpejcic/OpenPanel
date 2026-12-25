@@ -128,6 +128,7 @@
 
 <script src="{{static "vendor/sortablejs/Sortable.min.js"}}"></script>
 {{if .HasTraffic}}<script>window.trafficLabels = { requests: {{toJSON (.T.Get "Requests")}}, errors: {{toJSON (.T.Get "Server errors")}} };</script>
+<script src="{{static "js/charts.js"}}"></script>
 <script src="{{static "js/traffic-graph.js"}}"></script>{{end}}
 <style>.cursor-move { cursor: move; } .cursor-grabbing:active { cursor: grab; } .\-left-4 { left:0!important;} .dashboard-locked .cursor-move { cursor: default; }</style>
 {{if eq .MenuStyle "modern"}}

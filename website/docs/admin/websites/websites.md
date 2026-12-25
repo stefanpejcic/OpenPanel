@@ -30,7 +30,7 @@ The table shows these columns:
 
 Click **Show columns** to show or hide any column except Site and Actions. All columns are shown by default and your choice is remembered for your browser.
 
-Use the search box (**Search sites, owners, domains…**) to filter the list by site address, owner, domain, admin email or type. When more than one type of website exists, buttons above the table (**All**, **WordPress**, **Website Builder**...) filter the list by type.
+Use the search box (**Search sites, owners, domains…**) to filter the list by site address, owner, domain, admin email or type. When more than one type of website exists, the **All types** menu next to the search box filters the list by type.
 
 Click a column header to sort by it.
 

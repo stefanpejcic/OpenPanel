@@ -445,6 +445,7 @@ if (window.registerShortcut) registerShortcut(['N'], '{{.T.Get "Add new domain"}
 </script>
 <script src="{{static "js/table-sort.js"}}"></script>
 {{if .HasTraffic}}<script>window.trafficLabels = { requests: {{toJSON (.T.Get "Requests")}}, errors: {{toJSON (.T.Get "Server errors")}} };</script>
+<script src="{{static "js/charts.js"}}"></script>
 <script src="{{static "js/traffic-graph.js"}}"></script>{{end}}
 
 <!-- END templates/domains/domains.html -->
