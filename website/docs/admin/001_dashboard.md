@@ -21,7 +21,7 @@ The dashboard page contains widgets:
 - **User activity** widget: Displays real-time combined activity log of all OpenPanel users.
 - **Latest news** widget: Displays articles from the OpenPanel blog that matter to servers already running OpenPanel, like new features and security updates.
 - **System information** widget: Displays information about your server configuration: hostname, IPv4 address, OS, OpenPanel version, server time, kernel, CPU type, uptime, number of running processes and available package updates.
-- **Resource usage** widget: Displays a CPU % and RAM % chart for the last hour, with a link to view the full resource usage history.
+- **Resource usage** widget: Displays the current CPU % and RAM % with a chart of the last 24 hours for each, with a link to view the full resource usage history.
 - **Busiest domains** widget: The five domains on this server with the most requests in the last 24 hours, with a graph per hour. Click a graph to open the domain's access log, or **View all** for [all domains](/docs/admin/domains/domains/) sorted by requests.
 - **Help us improve OpenPanel** widget: Shown last until an administrator chooses whether the server sends [anonymous usage stats](/docs/articles/security/outside-services/#usage-stats).
 
@@ -112,7 +112,7 @@ The **System information** widget displays information about your server:
 
 ## Resource usage
 
-The **Resource usage** widget displays a chart of CPU % and RAM % usage over the last hour. On a multi-server master it draws a line for every server, click a server's name above the chart to show only that one. Click **View history** to open the full Resource Usage history page (**Server > Resource usage**).
+The **Resource usage** widget displays the current CPU % and RAM % usage, the peak, and a chart for each over the last 24 hours. A point on the chart is the highest value of about half an hour, so short peaks stay visible. Point at a chart to see both values at that time. The circle turns yellow from 70% and red from 90%. The button in the title of the widget changes the chart style: **Area**, **Bars** or **Lines**, with CPU and RAM on one chart. The style is saved on your admin account. On a multi-server master the numbers are averages and the charts have a line for every server, click a server's name above them to show only that one. Click **View history** to open the full Resource Usage history page (**Server > Resource usage**).
 
 ![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage.png#gh-light-mode-only)
 ![Resource Usage widget with a chart of CPU and RAM usage over the last hour and the View history link](/img/openadmin-screenshots/001_dashboard-usage_dark.png#gh-dark-mode-only)
@@ -167,6 +167,8 @@ Settings pages (General, OpenPanel, User Defaults, PHP, Notifications, Updates, 
 ![OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Settings and Advanced sections](/img/openadmin-screenshots/001_dashboard-menu_dark.png#gh-dark-mode-only)
 
 ## Search
+
+Results show in the sidebar in place of the menu. **Enter** opens the first one, **Esc** or an empty search field brings the menu back.
 
 Search returns:
 
