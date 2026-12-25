@@ -43,8 +43,8 @@ func StatusFromConfig(content string, err error) string {
 // notifySentinel fires off `opencli sentinel` without blocking the caller, Wait runs in a goroutine so the finished child doesn't stay a zombie
 func notifySentinel(domainName, statusText string) {
 	cmd := exec.Command("opencli", "sentinel", "--action=waf_domain",
-		"--title", "WAF "+statusText+" for domain",
-		"--message", "CorazaWAF has been "+statusText+" for domain '"+domainName+"'.")
+		"--title=WAF "+statusText+" for domain",
+		"--message=CorazaWAF has been "+statusText+" for domain '"+domainName+"'.")
 	if err := cmd.Start(); err == nil {
 		go func() { _ = cmd.Wait() }()
 	}

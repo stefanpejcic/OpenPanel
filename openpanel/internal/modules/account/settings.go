@@ -154,8 +154,8 @@ func passwordErrorText(a *appctx.App, r *http.Request, code string) string {
 
 func notifySentinelPasswordChange(username string) {
 	cmd := exec.Command("opencli", "sentinel", "--action=user_password",
-		"--title", "User account password change",
-		"--message", "Password for user account '"+username+"' has been changed.")
+		"--title=User account password changed",
+		"--message=Password for user account '"+username+"' has been changed.")
 	if err := cmd.Start(); err == nil {
 		go func() { _ = cmd.Wait() }() // reap, avoid a zombie process
 	}

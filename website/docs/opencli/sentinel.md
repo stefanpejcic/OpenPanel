@@ -411,7 +411,7 @@ john: starting apache (was: exited)
 ```
 </details>
 - `--report` - send the *Daily Usage Report* email (if email alerts are enabled).
-- `--action=<name> --title=<title> --message=<message>` - log a custom notification to OpenAdmin > Notifications (and email/webhook) if notifications are enabled for that action.
+- `--action=<name> --title=<title> --message=<message>` - log a custom notification to OpenAdmin > Notifications (and email/webhook) if notifications are enabled for that action. `--title` is required.
 
 Example:
 ```bash
