@@ -41,7 +41,7 @@ For these you see a warning, and the move starts only after you click **Move any
 The account is copied while it keeps running on the source. Large accounts are copied in several parts at once, and the number of parts and their priority follow the load of both servers.
 
 - **Live** moves the visitors too. The old server answers until the new one is ready, then forwards all websites to it, and its DNS points there. Requests in the last few seconds wait for the last changes in the database instead of getting an error. The account is suspended on the old server afterwards. If the websites don't answer on the new server, nothing is switched.
-  - Redis, Valkey and Memcached are copied with what they have in memory, and Varnish is filled with the most visited pages.
+  - Redis, Valkey and Memcached are copied with what they have in memory. Varnish starts empty and fills up with the first visits.
   - DNS records get a 5 minute TTL at the start. Whoever asked before that can keep the old address for as long as the old TTL, 4 hours by default. This only works when this server answers for the domain, not with Cloudflare or other DNS.
   - FTP, remote MySQL and email connections aren't forwarded, they use the new server once DNS changes.
 - Without **Live** the account is only copied. It keeps running on the old server without any interruption, and nothing is forwarded.
