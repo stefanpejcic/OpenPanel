@@ -38,11 +38,14 @@ For these you see a warning, and the move starts only after you click **Move any
 
 ## During and after the move
 
-The account is copied while it keeps running on the source. With **Live** checked, the account is then suspended on the source for one last copy, so nothing written in the meantime is lost, and its websites are forwarded to the new server while DNS catches up.
+The account is copied while it keeps running on the source. Large accounts are copied in several parts at once, and the number of parts and their priority follow the load of both servers. With **Live** checked, the account is then suspended on the source for one last copy, so nothing written in the meantime is lost, and its websites are forwarded to the new server while DNS catches up.
+
+Without **Live** the databases are paused for the last few seconds of their copy. Websites on the source keep saving to the old database until DNS points to the new server, and those changes aren't copied, so use **Live** for shops and other sites that change often.
 
 When the copy is done the move waits for you:
 
-- **Delete from source** copies any newer mail first and then removes the account from the old server. Do this once DNS points to the new server.
+- Email that still reaches the old server is copied every 10 minutes, without touching what users read, moved or deleted on the new one. The time of the last copy is next to the move.
+- **Delete from source** copies new email once more and then removes the account from the old server. Do this once DNS points to the new server.
 - **Cancel, delete copy** removes the copy and puts the account back on the source, websites included.
 
 If a service the account needs isn't running on the new server after the copy, that shows next to the move. **Delete from source** is refused when the copy isn't on the new server anymore.

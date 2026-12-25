@@ -224,7 +224,7 @@ opencli user-add <USERNAME> <PASSWORD> <EMAIL> "<PLAN_NAME>" --reseller=<RESELLE
 To transfer user account to another server:
 
 ```bash
-opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle] [-y]
+opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle] [--mail-only] [-y]
 ```
 
 The transfer is refused before anything is copied when the destination runs the Community edition and the account's domains would bring it over 50 domains. It's also refused when the destination already has 3 or more user accounts, unless both servers have an Enterprise license.
@@ -250,6 +250,7 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:30:01] PID: 48213
 [2026-09-24 10:30:02] Resolved context for stefan: stefan
 [2026-09-24 10:30:02] Checking disk space and services on 203.0.113.20 ...
+[2026-09-24 10:30:03] Connection to the destination: about 110.4M/s, files are sent without compression.
 [2026-09-24 10:30:03]   Importing new plan...
 [2026-09-24 10:30:03]   Importing user into database...
 [2026-09-24 10:30:03] Listing features on remote server ...
@@ -265,11 +266,12 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:31:13] FTP accounts restored for context stefan.
 [2026-09-24 10:31:15] Syncing mail data ...
 [2026-09-24 10:31:16] Syncing maildir /var/mail/example.com → /var/mail/example.com ...
+[2026-09-24 10:31:17] Databases copied, they were paused for 1.2 seconds.
 [2026-09-24 10:31:17] Checking podman context ....
 [2026-09-24 10:31:17] Starting containers inside podman context on remote server ...
 [2026-09-24 10:32:01] Reloading services on 203.0.113.20 server ...
 [2026-09-24 10:32:12] Reloading mailserver and webmail on 203.0.113.20 server ...
-[2026-09-24 10:32:20] Recalculating disk and inodes usage for all users on 203.0.113.20 ...
+[2026-09-24 10:32:20] Recalculating disk and inodes usage on 203.0.113.20 in the background ...
 [2026-09-24 10:32:20] Elapsed time: 0h 2m 20s
 [2026-09-24 10:32:20] SUCCESS: Transfer process for user stefan completed.
 ```
@@ -285,7 +287,8 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 - `--force` - overwrite the account if the username already exists on the destination server.
 - `--live-transfer` - suspend the account for a final sync after the transfer, then forward its websites and DNS to the new server. If the transfer fails, the account is unsuspended on the source. The DNS zones on the source are kept as `<domain>.zone.pre-move` so the move can be undone.
 - `-y`, `--yes` - don't ask about warnings from the checks.
-- `--no-throttle` - copy at normal priority. By default rsync runs at low CPU and IO priority (`nice -n19`, `ionice -c3`) so the copy doesn't slow down the sites still on this server.
+- `--no-throttle` - copy at full speed. By default the transfer watches both servers: it slows down to low CPU and IO priority when other accounts start waiting because of it, and runs up to 4 rsyncs at once when there is room.
+- `--mail-only` - for an account that is already transferred, copy only the messages that arrived on this server since then. Run it until DNS points to the new server. What was read, moved or deleted there stays that way.
 
 The destination server needs OpenPanel installed. Files, databases, domains, sites, DNS zones, SSL, FTP and email accounts (Enterprise) are copied, and containers are recreated on the destination from the user's volumes. If a plan with the same name already exists on the destination it's reused, and the log shows a warning when its feature set differs from the source. Progress is written to `/var/log/openpanel/admin/transfers/`.
 
