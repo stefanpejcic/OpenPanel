@@ -23,7 +23,6 @@ The table shows these columns by default:
 | Column          | Description                                                                 |
 |-----------------|-----------------------------------------------------------------------------|
 | **Domain**      | The domain name.                                                            |
-| **Status**      | **Active**, or **Suspended by admin** / **Suspended by user** with the [suspension reason](#suspend-a-domain) below it. Hover over the badge to see the comment. |
 | **Requests (24h)** | Requests in the last 24 hours, one bar per hour. The [details](#requests-24h) are below. |
 | **PHP version** | The PHP version configured for the domain. Hover over it and click the pencil icon to change it. |
 | **Webserver**   | The webserver of the account that owns the domain (Apache, Nginx, OpenResty or OpenLiteSpeed). |
@@ -36,6 +35,7 @@ Click **Show columns** to show or hide columns. These optional columns are hidde
 
 | Column                                    | Description                                                    |
 |-------------------------------------------|----------------------------------------------------------------|
+| **Status**      | **Active**, or **Suspended by admin** / **Suspended by user** with the [suspension reason](#suspend-a-domain) below it. Hover over the badge to see the comment. |
 | **ID**                                    | The internal ID of the domain.                                 |
 | **Docroot**                               | The document root directory of the domain.                     |
 | **HTTP Strict Transport Security (HSTS)** | Toggle to enable or disable [HSTS](/docs/articles/domains/how-to-enable-hsts-on-a-domain-in-openpanel/) for the domain, like WAF. Can be enabled only when the domain has a valid SSL certificate. |
@@ -48,10 +48,12 @@ The number is all requests in the [access log](/docs/admin/domains/access-logs/)
 - Red is the part that ended with a server error (5xx), if it was at least 1% of the requests in that hour.
 - Hover over a bar to see its hour (UTC), number of requests and all server errors.
 - Big numbers are short, like `12.3K` or `4.5M`. Hover over one to see it in full.
-- Click the graph to open the access log. Resellers see the graph without the link.
+- Click the graph or the number to open the access log. Resellers see the graph without the link.
 - Click the column name to sort by it, the busiest domains come first.
 
 Each graph is scaled to the busiest hour of its own domain. The numbers are updated every 10 minutes, and OpenAdmin reads only what was added to the logs since the last time.
+
+A suspended domain, or a domain of a suspended account, has a red line on the left edge of its row. Hover over the row to see who suspended it and why.
 
 Any default column except Actions can be hidden the same way. Column visibility is remembered for your browser.
 
@@ -215,7 +217,7 @@ Suspending a domain replaces its website with a suspended page, email and other 
 ![Suspend Domain dialog with the Reason dropdown, an optional comment for the user and the Suspend button](/img/openadmin-screenshots/domains/domains-suspend.png#gh-light-mode-only)
 ![Suspend Domain dialog with the Reason dropdown, an optional comment for the user and the Suspend button](/img/openadmin-screenshots/domains/domains-suspend_dark.png#gh-dark-mode-only)
 
-The Status column then shows **Suspended by admin** with the reason below it:
+The row gets a red line on its left edge. With the **Status** column turned on in **Show columns**, it also says **Suspended by admin** with the reason below it:
 
 ![Domains list with one domain marked Suspended by admin and its reason Copyright / DMCA Violation below the badge](/img/openadmin-screenshots/domains/domains-suspended.png#gh-light-mode-only)
 ![Domains list with one domain marked Suspended by admin and its reason Copyright / DMCA Violation below the badge](/img/openadmin-screenshots/domains/domains-suspended_dark.png#gh-dark-mode-only)

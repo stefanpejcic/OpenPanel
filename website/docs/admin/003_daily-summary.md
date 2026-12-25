@@ -19,7 +19,7 @@ Nothing is worked out when you open the page, it only reads a file saved earlier
 | 06:15 | `opencli user-daily_summary --all` | each account's summary in `/etc/openpanel/openpanel/core/users/<user>/summaries/<date>.json` |
 | 06:45 | `openadmin daily-summary` | the admin summary of the previous day in `/etc/openpanel/openadmin/summaries/<date>.json` |
 
-`openadmin daily-summary` adds up the account summaries and reads the server's own logs for that day: the 5 minute Sentinel checks, the notifications, the mail report, the backup log (also after logrotate moved it), the PageSpeed copies, the web firewall logs and the OpenPanel access log. On a cluster master it asks every server for its part and saves the combined day. The files are kept for 30 days.
+`openadmin daily-summary` adds up the account summaries and reads the server's own logs for that day: the 5 minute Sentinel checks, the notifications, the mail report, the backup log (also after logrotate moved it), the PageSpeed copies, the web firewall logs, the requests per hour of each website and the OpenPanel access log. On a cluster master it asks every server for its part and saves the combined day. The files are kept for 30 days.
 
 To make or remake a day by hand, for example after fixing something:
 
@@ -51,9 +51,15 @@ Issues found on accounts, like a scheduled task that keeps failing, a website re
 
 When one problem is shared by at least 40% (and 3 or more) of the accounts that need attention, a line names it, for example *The main problem is All-in-One WP Migration Unlimited Extension: it has known security holes on 14 of the 28 accounts that need attention (50%), updating it clears most of the list.*
 
+### Traffic
+
+Requests to all websites for each hour of that day, in server time, with the busiest and the quietest hour. Server errors (5xx) are red, and hovering over a bar shows the numbers. Below it are the 5 websites with the most server errors, each links to those requests in its [access log](/docs/admin/domains/access-logs/).
+
+The numbers are the ones from the [Requests (24h)](/docs/admin/domains/domains/#requests-24h) column on Manage Domains. They are kept for 2 days, so a day made again later by hand has no Traffic section.
+
 ### Busiest websites
 
-The 5 websites with the most requests, with their favicon, owner and a bar for their share.
+The 5 websites with the most requests, with their favicon, owner, a small graph of requests per hour and a bar for their share.
 
 ### Slowest websites
 
