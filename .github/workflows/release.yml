@@ -115,6 +115,10 @@ jobs:
           else
             echo "tag=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
           fi
+          # opencli 2.0.38 to 2.0.40 refuses to go from 2.0.40 to 2.1.0 when no version is between them on Docker Hub
+          if [ "${{ inputs.version }}" = "2.1.0" ] && [ "${{ inputs.beta }}" != "true" ]; then
+            echo "bridge=$IMAGE_NAME:2.0.41" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3
@@ -138,7 +142,9 @@ jobs:
           platforms: linux/amd64,linux/arm64
           push: true
           no-cache: true
-          tags: ${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
+          tags: |
+            ${{ steps.vars.outputs.bridge }}
+            ${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
 
       # api caches latest_version for 12h, the installer and openadmin read it from there
       - name: Purge api.openpanel.com latest version cache
@@ -147,7 +153,12 @@ jobs:
         run: |
           curl -fsS --max-time 30 "https://api.openpanel.com/v2/statistics/?action=purge"
           echo
-          curl -fsS --max-time 30 "https://api.openpanel.com/v2/statistics/?field=latest_version"
+          latest=$(curl -fsS --max-time 30 "https://api.openpanel.com/v2/statistics/?field=latest_version")
+          echo "$latest"
+          case "$latest" in
+            *'"${{ inputs.version }}"'*) ;;
+            *) echo "::warning::api.openpanel.com doesn't return ${{ inputs.version }} as the latest version" ;;
+          esac
 
   # beta builds get the user-panel E2E suite run against the shared test box
   e2e:

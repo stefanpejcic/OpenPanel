@@ -301,7 +301,7 @@ chown root:openpanel <folder> && chmod 750 <folder>
 | `/etc/sysctl.d/90-openpanel.conf` | sysctl | Kernel settings for a hosting server, change them there and run `sysctl --system` |
 | `/etc/sysctl.d/91-openpanel-dirty.conf` | sysctl | Limits how much unwritten data stays in RAM, only on servers with more than 8 GB of RAM |
 | `/etc/sysctl.d/92-openpanel-zswap.conf` | sysctl | Swap setting for servers with zswap |
-| `/etc/tmpfiles.d/openpanel-thp.conf` | tmpfiles.d | Sets transparent huge pages to `madvise` so databases use less RAM, since 2.0.41 and only on servers that had `always` |
+| `/etc/tmpfiles.d/openpanel-thp.conf` | tmpfiles.d | Sets transparent huge pages to `madvise` so databases use less RAM, since 2.1.0 and only on servers that had `always` |
 | `/etc/systemd/system/openpanel-zswap.service` | systemd unit | Compresses unused memory of accounts in RAM. Change it with `systemctl edit openpanel-zswap` |
 | `/etc/systemd/system/openpanel-reclaim.service`, `openpanel-reclaim.timer` | systemd unit | Every 5 minutes moves a little unused memory of accounts into zswap |
 | `/etc/systemd/system/openpanel-iocost.service` | systemd unit | Makes the disk priority of accounts work, runs on boot |

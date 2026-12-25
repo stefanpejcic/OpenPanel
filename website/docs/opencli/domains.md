@@ -197,7 +197,7 @@ Domain example.com added successfully
   opencli domains-add <DOMAIN_NAME> <USERNAME> --keep-permissions
   ```
 
-* **With www** – Allow a domain and its `www` name as two domains of the same user. `www` is then taken out of the main domain's Caddy file and served only from its own. `opencli user-restore` and `opencli user-transfer` use it for accounts that have both from versions before 2.0.41:
+* **With www** – Allow a domain and its `www` name as two domains of the same user. `www` is then taken out of the main domain's Caddy file and served only from its own. `opencli user-restore` and `opencli user-transfer` use it for accounts that have both from versions before 2.1.0:
 
   ```bash
   opencli domains-add <DOMAIN_NAME> <USERNAME> --with-www

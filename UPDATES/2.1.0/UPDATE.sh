@@ -77,11 +77,11 @@ fi
 
 # OWASP CRS 4.32.0 closes ways around the rules, servers otherwise get it on the 1st of the month; it reloads caddy, sites stay up
 if [ -d /etc/openpanel/caddy/coreruleset/.git ] && grep -qE '^enabled_modules=.*[",= ]waf[", ]' /etc/openpanel/openpanel/conf/openpanel.config; then
-    if timeout 300 /usr/local/opencli/opencli waf update </dev/null >/tmp/waf-update-2.0.41.log 2>&1; then
+    if timeout 300 /usr/local/opencli/opencli waf update </dev/null >/tmp/waf-update-2.1.0.log 2>&1; then
         echo "WAF rules (OWASP CRS) updated"
-        rm -f /tmp/waf-update-2.0.41.log
+        rm -f /tmp/waf-update-2.1.0.log
     else
-        echo "WAF rules (OWASP CRS) could not be updated now, run: opencli waf update (details: /tmp/waf-update-2.0.41.log)"
+        echo "WAF rules (OWASP CRS) could not be updated now, run: opencli waf update (details: /tmp/waf-update-2.1.0.log)"
     fi
 fi
 

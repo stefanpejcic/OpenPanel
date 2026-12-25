@@ -76,7 +76,7 @@ CVE-2026-119101|runc:
   date: 2026-12-23
 CVE-2026-35406|aardvark-dns:
   status: planned
-  note: opencli blocks accounts from the aardvark-dns of root's networks with an nftables rule (OpenPanel 2.0.41), an account can only hang its own; the fix itself is netavark and aardvark-dns 1.17.1 from the distribution
+  note: opencli blocks accounts from the aardvark-dns of root's networks with an nftables rule (OpenPanel 2.1.0), an account can only hang its own; the fix itself is netavark and aardvark-dns 1.17.1 from the distribution
   date: 2026-12-23
 # findings from before the versions of the host packages were compared, 2026-12-23
 CVE-2021-20188|Podman:

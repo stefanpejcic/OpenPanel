@@ -11,7 +11,7 @@ Domain set for OpenPanel interface is also used for phpMyAdmin access:
 
 ## Port 8888
 
-Since version 2.0.41, port `8888` is closed in the firewall (CSF) once `https://`DOMAIN:`2053` works, because `8888` isn't encrypted. It's opened again when the panel goes back to the IP address (`opencli domain ip`).
+Since version 2.1.0, port `8888` is closed in the firewall (CSF) once `https://`DOMAIN:`2053` works, because `8888` isn't encrypted. It's opened again when the panel goes back to the IP address (`opencli domain ip`).
 
 It stays open while the domain has no SSL certificate, or when port `2053` is closed in CSF.
 

@@ -13,7 +13,7 @@ The **Statistics > Daily summary** page shows what happened on your account and 
 If you do not see the Daily Summary page, ask your provider to enable the [Daily Summary module](/docs/admin/settings/modules/#daily-summary) for your hosting plan.
 :::
 
-It opens with one sentence about the day: how many requests your websites handled from how many visitors, compared with the day before, and whether anything needs you. Below it are the day's totals: requests, unique IPs, bandwidth, error pages and attacks blocked by the web firewall, and a **Traffic** graph with the requests to all your websites per hour, in server time. Server errors (5xx) are red. Summaries saved before version 2.0.41 don't have the graph.
+It opens with one sentence about the day: how many requests your websites handled from how many visitors, compared with the day before, and whether anything needs you. Below it are the day's totals: requests, unique IPs, bandwidth, error pages and attacks blocked by the web firewall, and a **Traffic** graph with the requests to all your websites per hour, in server time. Server errors (5xx) are red. Summaries saved before version 2.1.0 don't have the graph.
 
 A summary of the previous day is saved every morning and kept for 90 days. Pick a day from the date list at the top, or use the arrows to go to the previous or next day. Until the first one is saved, the page says it will be ready the next morning.
 

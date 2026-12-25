@@ -25,7 +25,7 @@ opencli usage-report --dry-run
   "schema": 1,
   "install_id": "random, made with the first report",
   "week": "2026-12-21",
-  "version": "2.0.41",
+  "version": "2.1.0",
   "edition": "enterprise",
   "totals": {
     "users": 1,

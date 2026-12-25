@@ -6,7 +6,8 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
-    ["2.0.41", "Traffic of every domain", "A small graph of the requests and server errors in the last 24 hours next to each domain, in OpenAdmin and OpenPanel."],
+    ["2.1.0", "New look", "OpenAdmin and OpenPanel are black and white like openpanel.com, with tabs in the top bar, clearer statuses and new charts, in light and dark mode."],
+    ["2.1.0", "Traffic of every domain", "A small graph of the requests and server errors in the last 24 hours next to each domain, in OpenAdmin and OpenPanel."],
     ["2.0.40", "OpenPanel without root", "The OpenPanel container runs as its own user with no Linux capabilities, and one account can't reach another through it."],
     ["2.0.39", "Zero-downtime updates", "Websites stay online while PHP is updated, then OpenPanel and OpenAdmin switch to a new version while everyone keeps working."],
     ["2.0.38", "Track delivery", "Users see every email their account sent and received, rejected ones too, with the delivery status and the reason in plain words when one was not delivered."],

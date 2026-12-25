@@ -1,6 +1,6 @@
 # Benchmark Methodology & Raw Results
 
-The numbers behind the [Resource Calculator](/calculator/) come from a clean OpenPanel 2.0.40 install, measured on December 23, 2026, and from the same server with the [memory setting of 2.0.41](#less-memory-from-2041). This page has the setup, the results and what they don't cover.
+The numbers behind the [Resource Calculator](/calculator/) come from a clean OpenPanel 2.0.40 install, measured on December 23, 2026, and from the same server with the [memory setting of 2.1.0](#less-memory-from-2041). This page has the setup, the results and what they don't cover.
 
 ## Test environment
 
@@ -52,11 +52,11 @@ One account per row with 3 sites. All rows were measured with three accounts on 
 
 The web server makes no difference for memory, and MySQL needs about 25 MB more than MariaDB. CPU per page was the same in all three, WordPress spends it in PHP.
 
-## Less memory from 2.0.41
+## Less memory from 2.1.0
 
-The other tables on this page are from 2.0.40, on a server with the kernel's transparent huge pages on `always`, the default on Debian. The kernel then gives a database 2 MB at a time, even when it needs a few KB. The installer and the update of 2.0.41 set them to `madvise`. The same accounts, idle, after their databases restarted:
+The other tables on this page are from 2.0.40, on a server with the kernel's transparent huge pages on `always`, the default on Debian. The kernel then gives a database 2 MB at a time, even when it needs a few KB. The installer and the update of 2.1.0 set them to `madvise`. The same accounts, idle, after their databases restarted:
 
-| Account | 2.0.40 (`always`) | 2.0.41 (`madvise`) | Database in 2.0.41 |
+| Account | 2.0.40 (`always`) | 2.1.0 (`madvise`) | Database in 2.1.0 |
 |---|---|---|---|
 | Nginx + MariaDB, 3 sites | 429 MB | **243 MB** | 116 MB |
 | Apache + MariaDB, 9 sites | 548 MB | **306 MB** | 131 MB |
@@ -106,11 +106,11 @@ With 9 sites on the server: Caddy 142 MB (58 MB without domains), the panel's Ma
 
 An uncached WordPress page takes about **0.1 seconds of one core**. All requests in every row were answered with a 200.
 
-The slow row is one PHP container doing the work of 9 sites. PHP keeps compiled code in OPcache, 128 MB by default in 2.0.40, and each WordPress site needs about 24 MB. With 9 sites it was full, part of the code was compiled again on each request, and the container reached its limit of 1 core. With `opcache.memory_consumption=256` the 9 sites used 208 MB and the delay was gone. That is the default for new accounts from 2.0.41.
+The slow row is one PHP container doing the work of 9 sites. PHP keeps compiled code in OPcache, 128 MB by default in 2.0.40, and each WordPress site needs about 24 MB. With 9 sites it was full, part of the code was compiled again on each request, and the container reached its limit of 1 core. With `opcache.memory_consumption=256` the 9 sites used 208 MB and the delay was gone. That is the default for new accounts from 2.1.0.
 
 ## With Varnish
 
-The account with Nginx, MariaDB and 3 sites, first without and then with [Varnish](/docs/panel/caching/varnish/) on all three, with the default limits of its containers and the memory setting of 2.0.41. The same home pages were requested, so with Varnish they came from its cache.
+The account with Nginx, MariaDB and 3 sites, first without and then with [Varnish](/docs/panel/caching/varnish/) on all three, with the default limits of its containers and the memory setting of 2.1.0. The same home pages were requested, so with Varnish they came from its cache.
 
 | Setup | Requested per second | Delivered per second | CPU of the account | CPU of Caddy | Median response |
 |---|---|---|---|---|---|
@@ -172,7 +172,7 @@ Disk = system + selected images + accounts × (180 MB + sites × 145 MB)
 
 With Varnish, each account gets 60 MB more, and 80% of the page views take 0.005 seconds instead of 0.1. The calculator offers it for accounts with more than 5 websites, from 100,000 page views a day.
 
-These are the numbers for 2.0.41. The formula gives 2.47 GB for the server with 15 sites, which used 2.41 GB. On a server that still has transparent huge pages on `always`, count 405 MB per account and 25 MB more with MySQL. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
+These are the numbers for 2.1.0. The formula gives 2.47 GB for the server with 15 sites, which used 2.41 GB. On a server that still has transparent huge pages on `always`, count 405 MB per account and 25 MB more with MySQL. Count 60 MB more for each user who is in OpenPanel at the same time. The calculator adds some room for Caddy, which grows with the number of domains.
 
 ## What wasn't tested
 

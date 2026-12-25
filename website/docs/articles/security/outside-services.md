@@ -55,7 +55,7 @@ The mail blocklist check is turned off with the **Mail blocklists** switch.
 | Gravatar | A hash of the user's email address, from the user's browser | Gravatar | `avatar_type` | The first letter of the username |
 | Have I Been Pwned | The first 5 characters of the SHA-1 hash of a new password, never the password | `api.pwnedpasswords.com` | `password_breach_check` | New passwords aren't checked against known breaches |
 
-New servers use letters instead of Gravatar and check PageSpeed only after you add an API key. Servers that were installed before 2.0.41 keep what they had.
+New servers use letters instead of Gravatar and check PageSpeed only after you add an API key. Servers that were installed before 2.1.0 keep what they had.
 
 ## Services you turn on yourself
 
@@ -137,7 +137,7 @@ One report a week, with totals of the whole server and nothing about a single us
 |---|---|
 | Random ID, made with the first report and deleted when you turn sharing off | `0b6f4c1e-…` |
 | Week, as the date of its Monday | `2026-12-21` |
-| OpenPanel version | `2.0.41` |
+| OpenPanel version | `2.1.0` |
 | Edition | `Enterprise` |
 | Users | 34 |
 | Resellers | 2 |

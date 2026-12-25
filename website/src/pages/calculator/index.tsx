@@ -11,7 +11,7 @@ const SYSTEM_BASE_RAM_GB = 0.95;
 // Debian, packages, the panel's MariaDB and Redis
 const SYSTEM_BASE_DISK_GB = 2.6;
 
-// Containers of an account keep running without traffic: MariaDB ~115-140 MB of it since 2.0.41 (transparent huge pages on madvise), the rest is PHP-FPM, the web server and Podman
+// Containers of an account keep running without traffic: MariaDB ~115-140 MB of it since 2.1.0 (transparent huge pages on madvise), the rest is PHP-FPM, the web server and Podman
 const PER_ACCOUNT_RAM_MB = 220;
 const FILE_AGENT_RAM_MB = 60; // only while the user is in OpenPanel, it stops after 10 minutes
 const MYSQL_EXTRA_RAM_MB = 180; // MySQL instead of MariaDB
@@ -667,7 +667,7 @@ const Calculator: React.FC = () => {
                             between the two is normal and expected, the same way every shared hosting platform is priced.
                         </p>
                         <p className="text-[13.5px] leading-[22px] text-[color:var(--np-6b6b6b)] m-0">
-                            Measured with the memory settings of OpenPanel 2.0.41 and WordPress on Apache or Nginx, MariaDB and PHP 8.5: ~{PER_ACCOUNT_RAM_MB} MB RAM per
+                            Measured with the memory settings of OpenPanel 2.1.0 and WordPress on Apache or Nginx, MariaDB and PHP 8.5: ~{PER_ACCOUNT_RAM_MB} MB RAM per
                             account, ~{PER_SITE_RAM_MB} MB for each website in it, ~{PER_PHP_VERSION_RAM_MB} MB for each PHP version after the
                             first, ~{FILE_AGENT_RAM_MB} MB while its user is in OpenPanel, and ~{CPU_SECONDS_PER_PAGE} seconds of one core per uncached page. With Varnish, {VARNISH_HIT_SHARE * 100}% of the page views are counted as cached. MySQL adds ~{MYSQL_EXTRA_RAM_MB} MB per account. OpenLiteSpeed, OpenResty, caching and the
                             Enterprise services are estimates, and plugins, WooCommerce and large databases need more. Disk counts only the

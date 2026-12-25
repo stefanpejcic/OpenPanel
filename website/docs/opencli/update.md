@@ -348,7 +348,7 @@ Download a new image for the running `caddy` container (for example `openpanel/c
 opencli update --caddy
 ```
 
-Since 2.0.41 a second Caddy on the new image serves the websites while the container is replaced, so they stay available. It needs about as much memory as the running one. If there isn't enough, or the second Caddy doesn't start, the container is recreated as before and websites are unavailable for a few seconds.
+Since 2.1.0 a second Caddy on the new image serves the websites while the container is replaced, so they stay available. It needs about as much memory as the running one. If there isn't enough, or the second Caddy doesn't start, the container is recreated as before and websites are unavailable for a few seconds.
 
 The new image first has to validate the current `/etc/openpanel/caddy/Caddyfile`. If the download or the validation fails, the running Caddy is left as it was. If the new Caddy doesn't answer within a minute, or stops right after the start, the previous image is started again. If the container already runs the newest image, nothing is restarted. Major version updates run this step automatically, after the system update.
 
