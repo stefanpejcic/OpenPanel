@@ -45,8 +45,9 @@ Click **Show columns** to show or hide columns. These optional columns are hidde
 
 The number is all requests in the [access log](/docs/admin/domains/access-logs/) of the domain, also those of bots and for images, so it is not the number of visitors.
 
-- Red is the part that ended with a server error (5xx).
-- Hover over a bar to see its hour (UTC) and number of requests.
+- Red is the part that ended with a server error (5xx), if it was at least 1% of the requests in that hour.
+- Hover over a bar to see its hour (UTC), number of requests and all server errors.
+- Big numbers are short, like `12.3K` or `4.5M`. Hover over one to see it in full.
 - Click the graph to open the access log. Resellers see the graph without the link.
 - Click the column name to sort by it, the busiest domains come first.
 
