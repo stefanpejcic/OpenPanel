@@ -224,10 +224,19 @@ opencli user-add <USERNAME> <PASSWORD> <EMAIL> "<PLAN_NAME>" --reseller=<RESELLE
 To transfer user account to another server:
 
 ```bash
-opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle]
+opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle] [-y]
 ```
 
 The transfer is refused before anything is copied when the destination runs the Community edition and the account's domains would bring it over 50 domains. It's also refused when the destination already has 3 or more user accounts, unless both servers have an Enterprise license.
+
+Before anything is copied, the account is compared with the destination. The transfer is refused when:
+
+- there isn't enough disk space or inodes for the account, or for its email when that's on another disk
+- the system user or `/home` folder of the account already exists there, `--force` allows it unless they belong to another account
+- a domain is already there under another account and `--live-transfer` is used
+- Podman doesn't answer
+
+It warns, and in a terminal asks whether to continue, when a service the account uses isn't running there, when disk, RAM or CPU would be tight, when a domain will be left out, when the plan has other limits, when email is stored in a different place, when the processor type is different, or when the account has a dedicated IP address. Without a terminal, for example when started from OpenAdmin, the warnings are only written to the log.
 
 <details>
   <summary>Example output</summary>
@@ -240,6 +249,7 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:30:01] Log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20_2026-09-24_10-30-00.log
 [2026-09-24 10:30:01] PID: 48213
 [2026-09-24 10:30:02] Resolved context for stefan: stefan
+[2026-09-24 10:30:02] Checking disk space and services on 203.0.113.20 ...
 [2026-09-24 10:30:03]   Importing new plan...
 [2026-09-24 10:30:03]   Importing user into database...
 [2026-09-24 10:30:03] Listing features on remote server ...
@@ -274,6 +284,7 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 - `--port` - SSH port on the destination server (default `22`).
 - `--force` - overwrite the account if the username already exists on the destination server.
 - `--live-transfer` - suspend the account for a final sync after the transfer, then forward its websites and DNS to the new server. If the transfer fails, the account is unsuspended on the source. The DNS zones on the source are kept as `<domain>.zone.pre-move` so the move can be undone.
+- `-y`, `--yes` - don't ask about warnings from the checks.
 - `--no-throttle` - copy at normal priority. By default rsync runs at low CPU and IO priority (`nice -n19`, `ionice -c3`) so the copy doesn't slow down the sites still on this server.
 
 The destination server needs OpenPanel installed. Files, databases, domains, sites, DNS zones, SSL, FTP and email accounts (Enterprise) are copied, and containers are recreated on the destination from the user's volumes. If a plan with the same name already exists on the destination it's reused, and the log shows a warning when its feature set differs from the source. Progress is written to `/var/log/openpanel/admin/transfers/`.

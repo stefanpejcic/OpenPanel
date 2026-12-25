@@ -9343,7 +9343,9 @@ paths:
     post:
       summary: 'Starts moving an account between servers. from and to are server ids, live copies while
         the account keeps running, reseller sets the owner on the destination. Finish it with POST /api/server/cluster/move/{id}/finalize,
-        or cancel it. Needs an Enterprise license. Errors come back as {"error": "..."} with status 400.'
+        or cancel it. A move with warnings is refused until their codes from POST /api/server/cluster/move/check
+        are sent in accept. Needs an Enterprise license. Errors come back as {"error": "..."} with status
+        400.'
       description: '**Access:** The Super Admin (role must be exactly "admin") only.'
       operationId: server_cluster_move
       tags:
@@ -9370,12 +9372,21 @@ paths:
                 reseller:
                   type: string
                   example: ''
+                accept:
+                  type: array
+                  items:
+                    type: string
+                    example: mail_down
+                  example:
+                  - mail_down
               example:
                 account: bob
                 from: local
                 to: a1b2c3
                 live: true
                 reseller: ''
+                accept:
+                - mail_down
       responses:
         '200':
           description: Success.
@@ -9393,6 +9404,93 @@ paths:
                 example:
                   success: true
                   message: Moving bob from server1 to server2. Progress is shown below.
+        default:
+          $ref: '#/components/responses/Error'
+      security:
+      - bearerAuth: []
+  /api/server/cluster/move/check:
+    post:
+      summary: 'Checks a move without starting it: disk space, RAM, CPU and the services the account uses
+        on the destination. While pending is true the files are still being counted, ask again in a few
+        seconds. blockers stop the move, codes of the warnings have to be sent in accept. Needs an Enterprise
+        license. Errors come back as {"error": "..."} with status 400.'
+      description: '**Access:** The Super Admin (role must be exactly "admin") only.'
+      operationId: server_cluster_move_check
+      tags:
+      - Cluster
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                account:
+                  type: string
+                  example: bob
+                from:
+                  type: string
+                  example: local
+                to:
+                  type: string
+                  example: a1b2c3
+                reseller:
+                  type: string
+                  example: ''
+              example:
+                account: bob
+                from: local
+                to: a1b2c3
+                reseller: ''
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pending:
+                    type: boolean
+                    example: false
+                  blockers:
+                    type: array
+                    items:
+                      type: string
+                    example: []
+                  warnings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code:
+                          type: string
+                          example: mail_down
+                        text:
+                          type: string
+                          example: The mail server isn't installed on server2, 3 email addresses won't
+                            work there.
+                      example:
+                        code: mail_down
+                        text: The mail server isn't installed on server2, 3 email addresses won't work
+                          there.
+                    example:
+                    - code: mail_down
+                      text: The mail server isn't installed on server2, 3 email addresses won't work there.
+                  needed_bytes:
+                    type: integer
+                    example: 5368709120
+                  free_bytes:
+                    type: integer
+                    example: 85899345920
+                example:
+                  pending: false
+                  blockers: []
+                  warnings:
+                  - code: mail_down
+                    text: The mail server isn't installed on server2, 3 email addresses won't work there.
+                  needed_bytes: 5368709120
+                  free_bytes: 85899345920
         default:
           $ref: '#/components/responses/Error'
       security:

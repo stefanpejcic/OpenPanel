@@ -13,12 +13,41 @@ Move an account from one server to another under **Move account** on the master,
 ![Move account form with the source, account and destination, and a list of previous moves](/img/openadmin-screenshots/multi-server/move-account.png#gh-light-mode-only)
 ![Move account form with the source, account and destination, and a list of previous moves](/img/openadmin-screenshots/multi-server/move-account_dark.png#gh-dark-mode-only)
 
+## Checks before a move
+
+After **Start move** the master compares the account with the new server. Counting the files of a big account can take a few minutes. When nothing is wrong the move starts right away.
+
+These stop the move:
+
+- not enough disk space or inodes, for the home folder and for email when it's on another disk. Space needed by moves already running to that server is counted too
+- the username or one of the domains is already on the new server
+- a system user or a `/home` folder with the account's name is already there, for example a leftover of a deleted account
+- the account's server can't reach SSH on port 22 of the new server
+- Podman doesn't answer on the new server
+
+For these you see a warning, and the move starts only after you click **Move anyway**:
+
+- the mail server, Caddy, DNS or FTP isn't running there and the account uses it, for example on a server only for email or only for websites
+- the disk would be 90% full or more after the move
+- not enough free RAM or CPU for the average use of the account
+- email is stored in a different place there, in the users' home folders on one server and in a shared folder on the other
+- the plan with the same name has other limits there
+- the account has a dedicated IP address
+- the new server has an older OpenPanel version or a different processor type
+- the size couldn't be counted, or one of the servers runs a version without these checks
+
+## During and after the move
+
 The account is copied while it keeps running on the source. With **Live** checked, the account is then suspended on the source for one last copy, so nothing written in the meantime is lost, and its websites are forwarded to the new server while DNS catches up.
 
 When the copy is done the move waits for you:
 
 - **Delete from source** copies any newer mail first and then removes the account from the old server. Do this once DNS points to the new server.
 - **Cancel, delete copy** removes the copy and puts the account back on the source, websites included.
+
+If a service the account needs isn't running on the new server after the copy, that shows next to the move. **Delete from source** is refused when the copy isn't on the new server anymore.
+
+When a move fails, or the old server restarts in the middle of it, the partial copy is removed and an account that was already suspended for the last copy is started again.
 
 An account with a dedicated IP address gets the shared IP address of the new server, since the dedicated one belongs to the old server. Assign it another dedicated IP there if it needs one.
 
