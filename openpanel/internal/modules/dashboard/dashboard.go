@@ -24,6 +24,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -251,6 +252,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		HowToTopics:           convertHowToTopics(d.HowToTopics),
 		KnowledgeBaseLink:     d.KnowledgeBaseLink,
 		UserWebsitesCount:     countedSites(d.UserWebsites),
+		HasTraffic:            traffic.Ready(),
 		Websites:              dashboardSites(r.Context(), a, currentUsername, userContext, web.Theme(r), d.UserWebsites),
 		ShowSites:             showSites,
 		AltList:               altList,

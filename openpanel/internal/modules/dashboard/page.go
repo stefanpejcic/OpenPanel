@@ -14,6 +14,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/domains"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/summary"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -71,7 +72,8 @@ type DashboardPageData struct {
 	UserWebsitesCount int
 	MainDomainsCount  int
 	// Websites is the newest few sites for the Overview's websites card
-	Websites []DashboardSite
+	Websites   []DashboardSite
+	HasTraffic bool
 	// ShowSites is false on plans without sites, AltList then fills that card
 	ShowSites  bool
 	AltList    *DashboardList
@@ -108,6 +110,8 @@ type DashboardSite struct {
 	Suspended             bool
 	// Service and Port are set for apps in their own container, State is its podman state when known
 	Service, Port, State string
+	Domain               string
+	Traffic              *traffic.Graph
 }
 
 // Tile is the op_icon name and hue of the site's type tile
@@ -206,6 +210,7 @@ func dashboardSites(ctx context.Context, a *appctx.App, username, userContext, k
 			Name: s.SiteName, Type: siteTypeLabel(s.Type), Kit: kit,
 			Href:      "/website?domain=" + url.QueryEscape(s.SiteName),
 			Suspended: s.DomainURL != "" && domains.IsSuspended(ctx, a, s.DomainURL),
+			Domain:    s.DomainURL, Traffic: traffic.For(s.DomainURL),
 		}
 		// apps in their own runtime container don't use the domain's PHP version
 		switch t := strings.ToLower(s.Type); {

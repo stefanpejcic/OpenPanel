@@ -15853,3 +15853,19 @@ msgstr ""
 #: internal/web/templates/user/privacy.html
 msgid "Your provider may share totals for the whole server with the OpenPanel project. They never include your name or domains, and nothing you did is in them while this is off."
 msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Requests (24h)"
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Open access log"
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Requests"
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Server errors"
+msgstr ""

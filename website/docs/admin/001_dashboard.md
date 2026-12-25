@@ -20,6 +20,7 @@ The dashboard page contains widgets:
 - **Latest news** widget: Displays blog articles from the OpenPanel blog.
 - **System information** widget: Displays information about your server configuration: hostname, IPv4 address, OS, OpenPanel version, server time, kernel, CPU type, uptime, number of running processes and available package updates.
 - **Resource usage** widget: Displays a CPU % and RAM % chart for the last hour, with a link to view the full resource usage history.
+- **Busiest domains** widget: The five domains on this server with the most requests in the last 24 hours, with a graph per hour. Click a graph to open the domain's access log, or **View all** for [all domains](/docs/admin/domains/domains/) sorted by requests.
 - **Help us improve OpenPanel** widget: Shown last until an administrator chooses whether the server sends [anonymous usage stats](/docs/articles/security/outside-services/#usage-stats).
 
 ![OpenAdmin dashboard with the summary bar and the User Activity, Latest News, System Information and Resource Usage widgets](/img/openadmin-screenshots/001_dashboard-window.png#gh-light-mode-only)
@@ -51,8 +52,8 @@ After logging in, OpenAdmin opens an onboarding guide (`/onboarding`) until it's
 Administrators can arrange the widgets, and the layout is saved on the admin account, so it's the same in every browser and, on a multi-server master, on the dashboard of every server:
 
 - **Move a widget**: drag it by the handle in its top right corner, or focus the handle and use the arrow keys. While you drag, the free slot is shown as a dashed drop zone.
-- **Change the width**: hover over the handle and pick **1/3**, **1/2**, **2/3** or **Full** width. By default Resource Usage takes 2/3 of the page and the other widgets 1/3.
-- **Change the height**: hover over the handle and pick **1 block high** or **2 blocks high**. A 2 block high widget makes room for two 1 block widgets stacked next to it, like Tasks and Cluster next to Resource Usage. Other widgets move up to fill gaps in the grid.
+- **Change the width**: hover over the handle and pick **1/3**, **1/2**, **2/3** or **Full** width. By default Resource usage and Busiest domains take 1/2 of the page each and the other widgets 1/3.
+- **Change the height**: hover over the handle and pick **1 block high** or **2 blocks high**. A 2 block high widget makes room for two 1 block widgets stacked next to it. Other widgets move up to fill gaps in the grid.
 - **Collapse a widget**: click the arrow in its top right corner to show only its title. Click it again to expand it.
 
 To go back to the default order, widths and heights, click **Reset layout** under the widgets.

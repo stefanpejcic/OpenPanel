@@ -28,7 +28,8 @@
             domain: true,
             type: false,
             link: false,
-            status: true,
+            status: false,
+            requests: true,
             docroot: true,
             php: true,
             site_count: false,
@@ -64,6 +65,9 @@
                     {{template "column_toggle" (dict "Key" "link" "Label" (.T.Get "Link"))}}
                     {{template "column_toggle" (dict "Key" "type" "Label" (.T.Get "Type"))}}
                     {{template "column_toggle" (dict "Key" "status" "Label" (.T.Get "Status"))}}
+{{if .HasTraffic}}
+                    {{template "column_toggle" (dict "Key" "requests" "Label" (.T.Get "Requests (24h)"))}}
+{{end}}
 {{if .UserAllowed.docroot}}
                     {{template "column_toggle" (dict "Key" "docroot" "Label" (.T.Get "Document root"))}}
 {{end}}
@@ -119,6 +123,9 @@
                     <th x-show="columns.link" scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Link"}}</th>
                     <th x-show="columns.type" scope="col" class="border-b border-gray-200 px-4 py-1 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{template "sort_header" (dict "Label" (.T.Get "Type") "Key" "type" "Type" "string")}}</th>
                     <th x-show="columns.status" scope="col" class="border-b border-gray-200 px-4 py-1 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{template "sort_header" (dict "Label" (.T.Get "Status") "Key" "status" "Type" "string")}}</th>
+                    {{if .HasTraffic}}
+                    <th x-show="columns.requests" scope="col" class="border-b border-gray-200 px-4 py-1 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{template "sort_header" (dict "Label" (.T.Get "Requests (24h)") "Key" "requests" "Type" "number")}}</th>
+                    {{end}}
                     {{if .UserAllowed.docroot}}
                     <th x-show="columns.docroot" scope="col" class="border-b border-gray-200 px-4 py-1 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{template "sort_header" (dict "Label" (.T.Get "Document root") "Key" "docroot" "Type" "string")}}</th>
                     {{end}}
@@ -139,20 +146,20 @@
             <tbody x-ref="tbody">
             {{if not .Domains}}
                 <tr>
-                    <td colspan="13" class="py-10 text-center text-sm text-gray-500">{{.T.Get "No domains yet."}} <a href="/domains/new" class="text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Add your first domain"}}</a></td>
+                    <td colspan="14" class="py-10 text-center text-sm text-gray-500">{{.T.Get "No domains yet."}} <a href="/domains/new" class="text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Add your first domain"}}</a></td>
                 </tr>
             {{else}}
                 {{$root := .}}
                 {{range $i, $domain := .Domains}}
-                <tr x-show="(searchQuery === '' || '{{$domain.DomainURL}}'.toLowerCase().includes(searchQuery.toLowerCase())) && matchesFilters({{toJSON $domain.Filter}})" class="user-row hover:bg-gray-50 dark:hover:bg-gray-900/60 [&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-800">
+                <tr{{if eq $domain.Status "Suspended"}} title="{{if eq $domain.SuspendedBy "admin"}}{{$root.T.Get "Suspended by admin"}}{{else}}{{$root.T.Get "Suspended"}}{{end}}{{with $domain.SuspendReason}}: {{.}}{{end}}"{{end}} x-show="(searchQuery === '' || '{{$domain.DomainURL}}'.toLowerCase().includes(searchQuery.toLowerCase())) && matchesFilters({{toJSON $domain.Filter}})" class="user-row hover:bg-gray-50 dark:hover:bg-gray-900/60 [&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-800">
 {{$skip := ""}}{{if hasSuffix $domain.DomainURL ".onion"}}{{$skip = "suspend,unsuspend"}}{{else if eq $domain.SuspendedBy "admin"}}{{$skip = "suspend,unsuspend,php,redirect,unredirect,waf,cloudflare,purge,delete"}}{{else if eq $domain.Status "Suspended"}}{{$skip = "suspend"}}{{else if eq $domain.Status "Not Suspended"}}{{$skip = "unsuspend"}}{{end}}
 {{if not $domain.RedirectURL}}{{$skip = printf "%s,unredirect" $skip}}{{end}}
 {{if hasSuffix $domain.DomainURL ".onion"}}{{$skip = printf "%s,cloudflare,purge,hsts" $skip}}{{end}}
 {{if eq $domain.SuspendedBy "admin"}}{{$skip = printf "%s,hsts" $skip}}{{end}}
-{{template "bulk_row_checkbox" (dict "T" $root.T "Key" $domain.DomainURL "Label" $domain.DomainURL "Skip" $skip)}}
+{{template "bulk_row_checkbox" (dict "T" $root.T "Key" $domain.DomainURL "Label" $domain.DomainURL "Skip" $skip "Bar" (and (eq $domain.Status "Suspended") "bg-red-500"))}}
 
                     <td x-show="columns.domain" class="px-4 py-2.5 whitespace-nowrap font-medium text-gray-900 select-text dark:text-gray-50" data-sort-col="domain" data-sort-value="{{$domain.DomainURL}}">
-                        <span class="punycode">{{$domain.DomainURL}}</span>{{if $domain.Cloudflare}} <span title="{{$root.T.Get "Restricted to Cloudflare IPs only"}}" class="ml-1 inline-flex align-middle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#F38020" aria-label="Cloudflare" class="size-4"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg></span>{{end}}
+                        <span class="punycode">{{$domain.DomainURL}}</span>{{if eq $domain.Status "Suspended"}}<span class="sr-only">, {{$root.T.Get "Suspended"}}</span>{{end}}{{if $domain.Cloudflare}} <span title="{{$root.T.Get "Restricted to Cloudflare IPs only"}}" class="ml-1 inline-flex align-middle"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="#F38020" aria-label="Cloudflare" class="size-4"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg></span>{{end}}
                     </td>
 
                     <td x-show="columns.link" class="px-4 py-2.5 whitespace-nowrap text-gray-600 dark:text-gray-400"><a class="domain_link inline-flex items-center gap-1 text-blue-500 hover:underline hover:underline-offset-4" href="http://{{$domain.DomainURL}}" target="_blank"><span>http://<span class="punycode">{{$domain.DomainURL}}</span>/</span><i class="ri-external-link-line text-sm leading-none" aria-hidden="true"></i></a></td>
@@ -170,6 +177,12 @@
                         <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{$domain.Status}}</span>
                         {{end}}
                     </td>
+
+                    {{if $root.HasTraffic}}
+                    <td x-show="columns.requests" class="px-4 py-2.5 whitespace-nowrap text-gray-600 dark:text-gray-400" data-sort-col="requests" data-sort-value="{{with $domain.Traffic}}{{.Total}}{{else}}0{{end}}">
+                        {{with $domain.Traffic}}{{if $root.UserAllowed.domain_logs}}<a href="/domains/log/{{$domain.DomainURL}}" title="{{$root.T.Get "Open access log"}}" class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-blue-500 hover:underline hover:underline-offset-4">{{.Short}}</span></a>{{else}}<span class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-gray-900 dark:text-gray-50">{{.Short}}</span></span>{{end}}{{else}}&mdash;{{end}}
+                    </td>
+                    {{end}}
 
                     {{if $root.UserAllowed.docroot}}
                     <td x-show="columns.docroot" class="px-4 py-2.5 whitespace-nowrap text-gray-600 select-text dark:text-gray-400" data-sort-col="docroot" data-sort-value="{{$domain.Docroot}}">
@@ -431,6 +444,8 @@ document.addEventListener('keydown', (e) => {
 if (window.registerShortcut) registerShortcut(['N'], '{{.T.Get "Add new domain"}}');
 </script>
 <script src="{{static "js/table-sort.js"}}"></script>
+{{if .HasTraffic}}<script>window.trafficLabels = { requests: {{toJSON (.T.Get "Requests")}}, errors: {{toJSON (.T.Get "Server errors")}} };</script>
+<script src="{{static "js/traffic-graph.js"}}"></script>{{end}}
 
 <!-- END templates/domains/domains.html -->
 {{end}}

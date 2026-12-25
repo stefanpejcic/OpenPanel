@@ -8,6 +8,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/waf"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -32,6 +33,7 @@ type DomainRow struct {
 	SSL            SSLCertInfo
 	Status         string
 	WAF            string
+	Traffic        *traffic.Graph // requests in the last 24 hours, nil before they are counted
 	// values the filter dropdowns match against, keyed like DomainFilter.Key
 	Filter map[string]string
 }
@@ -92,8 +94,9 @@ func domainRow(ctx context.Context, a *appctx.App, d DomainWithSite, isSubdomain
 		HTTPS: status.HTTPS, Status: status.Suspended, SuspendComment: status.SuspendComment,
 		SuspendedBy: status.SuspendedBy, SuspendReason: status.SuspendReason,
 		Cloudflare: status.Cloudflare, HSTS: status.HSTS,
-		SSL: readSSLCertInfo(d.DomainURL, status.HTTPS),
-		WAF: waf.StatusFromConfig(string(conf), confErr),
+		SSL:     readSSLCertInfo(d.DomainURL, status.HTTPS),
+		WAF:     waf.StatusFromConfig(string(conf), confErr),
+		Traffic: traffic.For(d.DomainURL),
 	}
 	row.Filter = rowFilterValues(row)
 	return row

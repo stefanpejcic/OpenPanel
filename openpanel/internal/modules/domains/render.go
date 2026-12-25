@@ -11,6 +11,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -34,6 +35,7 @@ var sslPage = loadPage("domains/ssl.html")
 // DomainsPageData is domains.html's template context.
 type DomainsPageData struct {
 	web.LayoutData
+	HasTraffic      bool
 	Domains         []DomainRow
 	TotalPages      int
 	CurrentPage     int
@@ -162,7 +164,7 @@ func renderDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ro
 	userContext, _ := injectedData["context"].(string)
 	layout.BulkActions = web.AllowedBulkActions(a, r, domainsBulkActions(layout.T, php.InstalledVersionsSorted(r, a, userContext)))
 	data := DomainsPageData{
-		LayoutData: layout, Domains: rows, TotalPages: totalPages, CurrentPage: currentPage,
+		LayoutData: layout, HasTraffic: traffic.Ready(), Domains: rows, TotalPages: totalPages, CurrentPage: currentPage,
 		StartLineNumber: startLine, EndLineNumber: endLine, TotalDomains: totalDomains,
 		PrevPage: currentPage - 1, NextPage: currentPage + 1,
 		PageEntries: buildPageEntries(currentPage, totalPages),

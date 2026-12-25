@@ -127,6 +127,8 @@
 <!-- START templates/dashboard/dashboard.html -->
 
 <script src="{{static "vendor/sortablejs/Sortable.min.js"}}"></script>
+{{if .HasTraffic}}<script>window.trafficLabels = { requests: {{toJSON (.T.Get "Requests")}}, errors: {{toJSON (.T.Get "Server errors")}} };</script>
+<script src="{{static "js/traffic-graph.js"}}"></script>{{end}}
 <style>.cursor-move { cursor: move; } .cursor-grabbing:active { cursor: grab; } .\-left-4 { left:0!important;} .dashboard-locked .cursor-move { cursor: default; }</style>
 {{if eq .MenuStyle "modern"}}
 <!-- utilities missing from dist/output.css -->
@@ -228,6 +230,7 @@
               <tr class="border-b border-gray-200 text-xs font-medium text-gray-500 dark:border-gray-800">
                 <th scope="col" class="py-2.5 pr-4 pl-6 text-left font-medium">{{$root.T.Get "Site"}}</th>
                 <th scope="col" class="hidden px-4 py-2.5 text-center font-medium sm:table-cell">{{$root.T.Get "Runs on"}}</th>
+                {{if $root.HasTraffic}}<th scope="col" class="hidden px-4 py-2.5 text-left font-medium whitespace-nowrap sm:table-cell">{{$root.T.Get "Requests (24h)"}}</th>{{end}}
                 <th scope="col" class="px-4 py-2.5 text-center font-medium">{{$root.T.Get "Status"}}</th>
                 <th scope="col" class="w-px py-2.5 pr-6 pl-4"><span class="sr-only">{{$root.T.Get "Actions"}}</span></th>
               </tr>
@@ -245,6 +248,7 @@
                   </a>
                 </td>
                 <td class="hidden px-4 py-2.5 text-center font-mono text-xs text-gray-700 sm:table-cell dark:text-gray-300">{{.RunsOn}}</td>
+                {{if $root.HasTraffic}}<td class="hidden px-4 py-2.5 whitespace-nowrap text-gray-600 sm:table-cell dark:text-gray-400" data-sort-value="{{with .Traffic}}{{.Total}}{{else}}0{{end}}">{{$domain := .Domain}}{{with .Traffic}}{{if $root.UserAllowed.domain_logs}}<a href="/domains/log/{{$domain}}" title="{{$root.T.Get "Open access log"}}" class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-blue-500 hover:underline hover:underline-offset-4">{{.Short}}</span></a>{{else}}<span class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-gray-900 dark:text-gray-50">{{.Short}}</span></span>{{end}}{{else}}&mdash;{{end}}</td>{{end}}
                 <td class="px-4 py-2.5 text-center">
                   {{if .Suspended}}<span class="inline-flex items-center gap-x-1.5 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300"><span class="size-2 rounded-full bg-red-500" aria-hidden="true"></span>{{$root.T.Get "Suspended"}}</span>
                   {{else if eq .StateLabel "Stopped"}}<span class="inline-flex items-center gap-x-1.5 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300"><span class="size-2 rounded-full bg-gray-400" aria-hidden="true"></span>{{$root.T.Get "Stopped"}}</span>

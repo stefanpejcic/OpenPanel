@@ -17,7 +17,8 @@
 
 {{/* dict "Key" row key, "Label" for screen readers, "Skip" comma-separated action keys this row can't run, "*" for all */}}
 {{define "bulk_row_checkbox"}}
-<td class="w-10 border-b border-gray-200 py-2.5 pr-2 pl-4 align-middle sm:pl-6 lg:pl-8 dark:border-gray-800">
+<td class="{{if .Bar}}relative {{end}}w-10 border-b border-gray-200 py-2.5 pr-2 pl-4 align-middle sm:pl-6 lg:pl-8 dark:border-gray-800">
+    {{if .Bar}}<div class="absolute inset-y-0 left-0 w-1 {{.Bar}}"></div>{{end}}
     <input type="checkbox" class="bulk-select-box"
         value="{{.Key}}" data-bulk-skip="{{.Skip}}"
         :checked="!!bulkSelected[{{toJSON .Key}}]" @change="bulkToggle($event.target)" aria-label="{{.T.Get "Select"}} {{.Label}}">
