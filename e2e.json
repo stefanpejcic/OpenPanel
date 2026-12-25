@@ -3,53 +3,16 @@
   {
    "panel": "openadmin",
    "label": "Admin panel (OpenAdmin)",
-   "started": "2026-12-24T16:21:15.295Z",
-   "duration_s": 3860,
-   "passed": 626,
-   "failed": 9,
+   "started": "2026-12-24T18:27:13.917Z",
+   "duration_s": 3218,
+   "passed": 639,
+   "failed": 0,
    "flaky": 0,
-   "skipped": 38,
+   "skipped": 34,
    "total": 673,
-   "commit": "aca14f4",
-   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51623161534",
-   "failed_tests": [
-    {
-     "file": "security_center.spec.ts",
-     "title": "areas are listed under their sections and every check sits in its area"
-    },
-    {
-     "file": "security_center.spec.ts",
-     "title": "every area is shown, picking one scrolls to it and the arrow keys move through the list"
-    },
-    {
-     "file": "security_center.spec.ts",
-     "title": "Check again runs a new check and keeps the last result on screen"
-    },
-    {
-     "file": "domains_config.spec.ts",
-     "title": "an empty config is refused and the saved one is kept"
-    },
-    {
-     "file": "security_bot_control.spec.ts",
-     "title": "block and rate-limit only hit AI crawlers on the domain, then put back"
-    },
-    {
-     "file": "security_bot_control.spec.ts",
-     "title": "a lower rate limit set by the admin is what caddy enforces, then put back"
-    },
-    {
-     "file": "security_bot_control.spec.ts",
-     "title": "API shows the same state and changes the limit and policies like the page"
-    },
-    {
-     "file": "settings_openpanel_privacy.spec.ts",
-     "title": "without the Cloudflare IP ranges domains can not be restricted to Cloudflare"
-    },
-    {
-     "file": "settings_openpanel.spec.ts",
-     "title": "avatar type"
-    }
-   ]
+   "commit": "8c95ce8",
+   "run_url": "https://github.com/stefanpejcic/openadmin/actions/runs/51643011484",
+   "failed_tests": []
   },
   {
    "panel": "openpanel",
