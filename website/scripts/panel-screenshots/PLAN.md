@@ -281,3 +281,12 @@ Only the notifications daily report example (an email) is left as an old image.
 | settings/api_server | `/settings/api` | enabled, try |
 | advanced/demo-mode_server | `/server/demo-mode` | page |
 | advanced/ssh_server | `/server/ssh` | keys |
+
+## OpenAdmin on a test server
+
+```bash
+ADMIN_URL=https://host:2087 ADMIN_USER=... ADMIN_PASS=... node login.mjs --admin
+ADMIN_URL=https://host:2087 ADMIN_USER=... OUT_DIR=/tmp/shots node shoot.mjs --admin [--dark] [page:shot ...]
+```
+
+`OUT_DIR` saves elsewhere, so the shots can be looked at before they replace the ones in docs. Long tables are cut to 12 rows and names of the test server are swapped for example ones (`DEMO_NAMES`).

@@ -2,7 +2,7 @@
 export const BASE_URL = process.env.ADMIN_URL || 'https://demo.openpanel.com:2087';
 // a server other than the demo gets its own session file
 export const STATE_PATH = process.env.ADMIN_URL ? `.auth/admin_state_${new URL(process.env.ADMIN_URL).hostname}.json` : '.auth/admin_state.json';
-export const OUT_DIR = '../../static/img/openadmin-screenshots';
+export const OUT_DIR = process.env.OUT_DIR || '../../static/img/openadmin-screenshots';
 // below 1200px the admin header's resource bar is pinned to the bottom of the screen
 export const VIEWPORT_WIDTH = 1280;
 
@@ -14,6 +14,20 @@ const showDocsLogo = page => page.evaluate(src => document.querySelectorAll('img
 
 // demo host names and addresses -> example ones
 const DEMO_NAMES = {
+  // the e2e test server, longer names first so the short ones don't match inside them
+  stefan2stefan2: 'anna',
+  testinguser2: 'lucas',
+  'daliradi.com': 'mycafe.com',
+  'wrerrw@': 'info@',
+  daliradi_com: 'mycafe_com',
+  _tests_openpanel_org: '_example_com',
+  'localhost/openpanel-before': 'docker.io/library/redis',
+  'github-actions-e2e': 'admin@example.com',
+  'quota-test@': 'sales@',
+  'playwright.git.tests': 'server.example.com',
+  'server.tests.openpanel.org': 'server.example.com',
+  fervent_hofstadter3: 'owner',
+  ' (test)': '',
   // op-alma-ce test VM used for the Security center
   'sub.cetest1.com': 'blog.example.com',
   'cetest1.com': 'example.com',
@@ -218,7 +232,27 @@ const tidyShell = async page => {
   });
 };
 
-export const globalPrepare = all(rename(DEMO_NAMES, 'body'), maskIPs('main'), hideNotices, maskSecrets, tidyShell);
+// a real test server has dozens of rows and what test runs left behind, a shot needs a handful
+const MAX_ROWS = 12;
+const tidyServer = async page => {
+  await page.evaluate(max => {
+    document.querySelectorAll('[role=alert].h-fit.min-h-16').forEach(t => { if (!t.closest('[data-keep]')) t.remove(); });
+    for (const table of document.querySelectorAll('main table')) {
+      const rows = [...table.querySelectorAll(':scope > tbody > tr')];
+      rows.filter(r => /<none>/.test(r.textContent)).forEach(r => r.remove());
+      const shown = [...table.querySelectorAll(':scope > tbody > tr')].filter(r => r.offsetParent);
+      if (shown.length > max + 3) shown.slice(max).forEach(r => r.remove());
+    }
+    document.querySelectorAll('main textarea').forEach(t => { if (/\bpw[ -]?\w*[ -]?\d{4,}/i.test(t.value)) t.value = ''; });
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walker.nextNode()); ) {
+      const next = n.textContent.replace(/tstreseller\d+/g, 'webagency').replace(/\bpwrp\d+/g, 'reseller_starter').replace(/PW reseller \d+/g, '1 account, 20 GB').replace(/\bpw\d+@pwmail\d+\.tests\.openpanel\.org/g, 'john@example.com').replace(/\((?=[^)]*\b(?:pw|e2e)\w*)[^)]*, last login/g, '(administrator, last login');
+      if (next !== n.textContent) n.textContent = next;
+    }
+  }, MAX_ROWS);
+};
+
+export const globalPrepare = all(tidyServer, rename(DEMO_NAMES, 'body'), maskIPs('main'), hideNotices, maskSecrets, tidyShell);
 
 // AI & bot control on a real server: every domain, owner, path and address becomes an example one, and only the first rows of each table stay
 const fakeBotControl = async page => {
@@ -288,7 +322,7 @@ export const pages = {
         crop: { from: '#dropdownToggleButton', to: '#dropdownToggle', pad: 12 },
       },
       { name: 'new', url: '/user/new', alt: 'Create New user form with username, email, password, webserver, database type and hosting plan', prepare: fillVisible(['john', 'john@example.com']), crop: 'content' },
-      { name: 'stats', url: '/users/testinguser#stats', alt: 'Overview tab of a user with gauges for storage, inodes, CPU and memory usage and the View history link', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: 'main a[href="#usage"]:text("View history")', fromTop: true, pad: 24 } },
+      { name: 'stats', url: '/users/testinguser#stats', alt: 'Overview tab of a user with gauges for storage, inodes, CPU and memory usage', prepare: async page => { await page.waitForTimeout(2500); }, crop: { content: 'main', maxHeight: 760 } },
       {
         name: 'history',
         url: '/users/testinguser#usage',
@@ -314,7 +348,7 @@ export const pages = {
         },
         crop: 'content',
       },
-      { name: 'services', url: '/users/testinguser#services', alt: 'Services tab listing the user containers with their CPU and memory usage, PIDs and actions', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: `main [x-show="activeTab === 'services'"] table tbody tr:nth-of-type(6)`, fromTop: true } },
+      { name: 'services', url: '/users/testinguser#services', alt: 'Services tab listing the user containers with their CPU and memory usage, PIDs and actions', prepare: async page => { await page.waitForTimeout(2500); }, crop: { content: 'main', maxHeight: 760 } },
       { name: 'storage', url: '/users/testinguser#storage', alt: 'Storage tab with the user volumes, containers and images from docker system df', prepare: async page => { await page.waitForTimeout(2500); }, crop: { content: 'main', maxHeight: 1000 } },
       { name: 'permissions', url: '/users/testinguser#permissions', alt: 'Permissions tab where the enabled OpenPanel features follow the plan or are set per user', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: `main [x-show="activeTab === 'permissions'"] table tbody tr:nth-of-type(6)`, fromTop: true } },
       { name: 'activity', url: '/users/testinguser#activity', alt: 'Activity Log tab with the date and the action performed', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: `main [x-show="activeTab === 'activity'"] table tbody tr:nth-of-type(8)`, fromTop: true } },
@@ -452,12 +486,12 @@ export const pages = {
       {
         name: 'menu',
         alt: 'Edit menu of an administrator with the Rename and Change Password options',
-        prepare: click('main button[aria-label="Actions for administrator"]', 600),
+        prepare: click('main button.account-menu-btn', 600),
         crop: { from: 'main table thead', to: '[role="menu"]:visible', pad: 12 },
       },
       { name: 'new', alt: 'Create New administrator form with the username and password fields', prepare: all(click('#tour-create-admin-btn', 600), fillVisible(['support_admin'])), crop: 'content' },
-      { name: 'rename', url: '/administrators/rename/administrator', alt: 'Rename administrator form with the new username field and the Change Username button', crop: 'content' },
-      { name: 'password', url: '/administrators/password/administrator', alt: 'Change Password form for an administrator', crop: 'content' },
+      { name: 'rename', url: `/administrators/rename/${process.env.ADMIN_USER || 'administrator'}`, alt: 'Rename administrator form with the new username field and the Change Username button', crop: 'content' },
+      { name: 'password', url: `/administrators/password/${process.env.ADMIN_USER || 'administrator'}`, alt: 'Change Password form for an administrator', crop: 'content' },
     ],
   },
   'accounts/resellers': {
@@ -478,7 +512,7 @@ export const pages = {
     url: '/features',
     shots: [
       { name: 'index', alt: 'Feature Manager page with the Create and Manage sections', crop: 'content' },
-      { name: 'edit', url: '/features/default', alt: 'Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons', crop: { from: 'main', to: 'main table tbody tr:nth-of-type(10)', fromTop: true } },
+      { name: 'edit', url: '/features/default', alt: 'Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons', crop: { content: 'main', maxHeight: 900 } },
     ],
   },
   'domains/domains': {
@@ -628,16 +662,16 @@ export const pages = {
     // the first visit starts the check in the background, the page reloads itself until it's done
     before: async page => {
       for (let i = 0; i < 24 && (await page.getByRole('heading', { name: 'Checking security features' }).count()); i++) await page.waitForTimeout(5000);
-      await page.waitForSelector('main li[id^="sc-"]', { timeout: 60000 });
+      await page.waitForSelector('main details[id^="sc-c-"]', { timeout: 60000 });
     },
     shots: [
-      { name: 'page', alt: 'Security center with the filters, the Check again link and the security features grouped into Network, Websites, Malware, Email, Server and Users, each with its status and current state', crop: 'content' },
+      { name: 'page', alt: 'Security center with the filters, the Check again link and the security features grouped into Network, Websites, Malware, Email, Server and Users, each with its status and current state', crop: { content: 'main', maxHeight: 1100 } },
       {
         name: 'row',
         alt: 'Security updates row opened, with why it matters, what we recommend and the pending packages',
         prepare: page => page.evaluate(() => {
-          const li = document.getElementById('sc-os_updates') || document.querySelector('main li[id^="sc-"]');
-          li.querySelector('[role=button]').click();
+          const li = document.getElementById('sc-c-os_updates') || document.querySelector('main details[id^="sc-c-"]');
+          li.open = true;
           li.id = 'shot-row';
         }).then(() => page.waitForTimeout(400)),
         crop: { from: '#shot-row', to: '#shot-row', pad: 0 },
@@ -763,8 +797,6 @@ export const pages = {
       { name: 'header', alt: 'Code in Header editor for the head tag of every OpenPanel page', prepare: markSectionId('Code in Header'), crop: { from: '[data-shot=section]', pad: 16 } },
       { name: 'footer', alt: 'Code in Footer editor', prepare: markSectionId('Code in Footer'), crop: { from: '[data-shot=section]', pad: 16 } },
       { name: 'section', alt: 'Custom Section editor for the OpenPanel dashboard', prepare: markSectionId('Custom Section'), crop: { from: '[data-shot=section]', pad: 16 } },
-      { name: 'plugins', alt: 'WordPress Plugins Set editor', prepare: markSectionId('WordPress Plugins Set'), crop: { from: '[data-shot=section]', pad: 16 } },
-      { name: 'themes', alt: 'WordPress Themes Set editor', prepare: markSectionId('WordPress Themes Set'), crop: { from: '[data-shot=section]', pad: 16 } },
       { name: 'after', alt: 'After update script editor', prepare: markSectionId('After update'), crop: { from: '[data-shot=section]', pad: 16 } },
       { name: 'before', alt: 'Before startup script editor', prepare: markSectionId('Before startup'), crop: { from: '[data-shot=section]', pad: 16 } },
     ],
@@ -827,7 +859,7 @@ export const pages = {
   },
   'advanced/processes': {
     url: '/server/processes',
-    shots: [{ name: 'list', alt: 'Process Manager listing system processes with their PID, owner, priority, CPU and memory usage, command, and Trace and Kill links', crop: { from: 'main', to: 'main table tbody tr:nth-of-type(14)', fromTop: true } }],
+    shots: [{ name: 'list', alt: 'Process Manager listing system processes with their PID, owner, priority, CPU and memory usage, command, and Trace and Kill links', crop: { from: 'main', to: 'main table tbody tr:last-of-type', fromTop: true } }],
   },
   'advanced/reboot': {
     url: '/server/reboot',
@@ -964,10 +996,6 @@ export const pages = {
       },
     ],
   },
-  'advanced/demo-mode_server': {
-    url: '/server/demo-mode',
-    shots: [{ name: 'page', alt: 'Demo Mode page with the option to lock OpenPanel and OpenAdmin in read-only mode and the Enable Demo Mode button', crop: 'content' }],
-  },
   'advanced/ssh_server': {
     url: '/server/ssh',
     shots: [{ name: 'keys', alt: 'SSH Access Authorized Keys tab listing an authorized public key with its Remove button and the field to add a new key', prepare: clickAlpine("tab = 'keys'", 1200), crop: 'content' }],
@@ -993,7 +1021,7 @@ export const pages = {
       },
       { ...bulkShot('#exiting_users', ['testinguser', 'anotheruser'], 'Two users selected with the bulk actions bar offering Suspend, Unsuspend, Plan, Password, Email, IP, Disable 2FA, Delete Passkeys, Generate backup, Delete and Transfer'), viewportWidth: 1440 },
       { ...bulkShot('#exiting_users', ['testinguser', 'anotheruser'], 'Plan step of the bulk actions bar with a dropdown of hosting plans for two selected users', { name: 'bulk-plan', action: 'plan' }), viewportWidth: 1440 },
-      { name: 'services', url: '/users/testinguser#services', alt: 'Services tab listing the user containers with their CPU and memory usage, PIDs and actions', prepare: async page => { await page.waitForTimeout(2500); }, crop: { from: 'main', to: `main [x-show="activeTab === 'services'"] table tbody tr:nth-of-type(6)`, fromTop: true } },
+      { name: 'services', url: '/users/testinguser#services', alt: 'Services tab listing the user containers with their CPU and memory usage, PIDs and actions', prepare: async page => { await page.waitForTimeout(2500); }, crop: { content: 'main', maxHeight: 760 } },
       { ...bulkShot('#user_services_table', ['apache', 'cron'], 'Two services of a user selected with the bulk actions bar offering Start, Stop, Restart, Edit CPU, Edit RAM and Edit PIDs', { name: 'services-bulk', rows: 6, wait: 2500 }), url: '/users/testinguser#services' },
     ],
   },
@@ -1037,8 +1065,8 @@ export const pages = {
     url: '/plans/resellers',
     shots: [
       { name: 'list', alt: 'Reseller Packages page listing packages with their max accounts, max disk, number of user packages and resellers on each', crop: 'content' },
-      { name: 'menu', alt: 'Edit menu of a reseller package with the Edit and Delete options', prepare: click('main button#rp-reseller_business', 600), crop: { from: 'main table thead', to: '#dropdown-rp-reseller_business', pad: 12, right: true } },
-      { name: 'new', alt: 'Create New reseller package form with name, description, max accounts, max disk usage and the user packages resellers can assign', prepare: all(click('main a:has-text("Create New")', 500), fill({ '#rp_name': 'reseller_pro', '#rp_description': '60 accounts, 400 GB', '#rp_max_accounts': '60', '#rp_max_disk_gb': '400' }), click('main button[role=checkbox]', 200)), crop: { from: 'main', to: 'main form button[type=submit]', fromTop: true, pad: 24 } },
+      { name: 'menu', alt: 'Edit menu of a reseller package with the Edit and Delete options', prepare: click('main button[id^="rp-"]', 600), crop: { from: 'main table thead', to: '[id^="dropdown-rp-"]:visible', pad: 12, right: true } },
+      { name: 'new', alt: 'Create New reseller package form with name, description, max accounts, max disk usage and the user packages resellers can assign', prepare: all(click('main button:has-text("Create New")', 500), fill({ '#rp_name': 'reseller_pro', '#rp_description': '60 accounts, 400 GB', '#rp_max_accounts': '60', '#rp_max_disk_gb': '400' }), click('main button[role=checkbox]', 200)), crop: { from: 'main', to: 'main form button[type=submit]', fromTop: true, pad: 24 } },
       { name: 'edit', url: '/plans/resellers/reseller_starter', alt: 'Edit page of a reseller package listing the resellers on it, with its limits and allowed user packages', crop: 'content' },
     ],
   },
@@ -1077,7 +1105,7 @@ export const pages = {
         name: 'edit',
         alt: 'Rate limit window of a domain with Server default, Custom limits and No limits, its usage over the last 24 hours and the most blocked IP addresses',
         prepare: all(rlUsage, async page => {
-          await page.locator('#ratelimit_table tbody tr:has-text("anotheruser.com") button:has-text("Edit")').click();
+          await page.locator('#ratelimit_table tbody button:has-text("Edit")').first().click();
           await page.waitForTimeout(500);
         }, rename({ '127.0.0.1': '198.51.100.23' }, 'body')),
         viewportHeight: 820,
@@ -1127,7 +1155,7 @@ export const pages = {
     as: 'advanced/processes',
     url: '/server/processes',
     shots: [
-      { name: 'list', alt: 'Process Manager listing system processes with a checkbox, PID, owner, priority, CPU and memory usage, command, and Trace and Kill links', crop: { from: 'main', to: 'main table tbody tr:nth-of-type(14)', fromTop: true } },
+      { name: 'list', alt: 'Process Manager listing system processes with a checkbox, PID, owner, priority, CPU and memory usage, command, and Trace and Kill links', crop: { from: 'main', to: 'main table tbody tr:last-of-type', fromTop: true } },
       bulkShot('#processes_table', 2, 'Two processes selected with the bulk actions bar offering Kill', { rows: 6 }),
     ],
   },
@@ -1240,11 +1268,11 @@ export const pages = {
     as: 'emails/track_delivery',
     url: '/emails/track',
     shots: [
-      { name: 'list', alt: 'Track delivery page with the days email logs are kept, the search, user, direction, period and status filters, and sent and received emails of all users with their status', prepare: trackRows, crop: { from: 'main', to: '#track_table tbody tr:nth-of-type(9)', fromTop: true, pad: 16 } },
+      { name: 'list', alt: 'Track delivery page with the days email logs are kept, the search, user, direction, period and status filters, and sent and received emails of all users with their status', prepare: trackRows, crop: 'content' },
       {
         name: 'details',
         alt: 'Details of an email that was not delivered, with the reason in plain words, every step with the answer of the mail server, its size and message ID',
-        prepare: all(trackRows, async page => { await page.locator('#track_table tr.track-row', { hasText: 'Not delivered' }).first().click(); await page.waitForTimeout(400); }),
+        prepare: all(trackRows, async page => { await page.locator('#track_table tr.track-row', { hasText: /Not delivered|Rejected/ }).first().click(); await page.waitForTimeout(400); }),
         crop: { from: '#track_table thead', to: '#track_table tbody tr:not(.track-row):has(ol)', pad: 8 },
       },
     ],

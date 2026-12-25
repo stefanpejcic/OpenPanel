@@ -2,7 +2,7 @@
 export const BASE_URL = process.env.PANEL_URL || 'https://demo.openpanel.com:2083';
 // a server other than the demo gets its own session file
 export const STATE_PATH = process.env.PANEL_URL ? `.auth/state_${new URL(process.env.PANEL_URL).hostname}.json` : '.auth/state.json';
-export const OUT_DIR = '../../static/img/openpanel-screenshots';
+export const OUT_DIR = process.env.OUT_DIR || '../../static/img/openpanel-screenshots';
 export const VIEWPORT_WIDTH = 1100;
 
 import { rename, all, click, fill, fillVisible, selectFirst, maskIPs, hideNotices, hideOnboarding, hideText, markCard, tab, markSection, bulkSelect, onlyRows, fitBulkBar, firstRows } from './helpers.mjs';

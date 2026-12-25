@@ -178,6 +178,11 @@ export const clickAlpine = (expr, wait = 1200) => async page => {
 
 // tick the bulk-select checkboxes of these rows (shared partials/_bulk.html markup)
 export const bulkSelect = (keys, wait = 400) => async page => {
+  // none of the fixtures on this server, the first rows will do
+  if (Array.isArray(keys)) {
+    const there = await Promise.all(keys.map(k => page.locator(`input.bulk-select-box[value="${k}"]`).count()));
+    if (!there.every(Boolean)) keys = Math.min(keys.length, await page.locator('input.bulk-select-box:not([data-bulk-skip="*"])').count());
+  }
   // a number ticks the first N rows that can run bulk actions
   if (typeof keys === 'number') {
     const boxes = page.locator('input.bulk-select-box:not([data-bulk-skip="*"])');
