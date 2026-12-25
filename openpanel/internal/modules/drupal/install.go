@@ -115,8 +115,9 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	// drupal/recommended-project doesn't bundle Drush (hasn't since Drupal 9), has to be required explicitly before site:install below
 	emit(map[string]any{"status": "Requiring drush/drush"})
+	// Drush 15 has no drush command anymore, only dr
 	requireDrushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "composer"),
-		"--working-dir="+installPath, "require", "drush/drush", "--no-interaction")
+		"--working-dir="+installPath, "require", "drush/drush:^13", "--no-interaction")
 	out, runErr = podmanmanager.Command(ctx, userContext, requireDrushArgv).CombinedOutput()
 	if runErr != nil {
 		emit(map[string]any{"error": "composer require drush/drush failed: " + strings.TrimSpace(string(out))})
