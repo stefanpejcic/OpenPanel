@@ -512,6 +512,10 @@ opencli websites-secure
 Description: WP Manager security rules for domain.
 Usage: opencli websites-secure <DOMAIN> [--rules='RULE1 RULE2' | --disable-all | --list-active-rules]
 ------------------------
+opencli websites-update
+Description: Update WordPress core of a website to the newest version.
+Usage: opencli websites-update <SITE>
+------------------------
 opencli websites-user
 Description: Lists all websites and domains owned by a specific user.
 Usage: opencli websites-user <USERNAME> [--type=] [--domains=] [--json]

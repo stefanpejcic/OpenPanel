@@ -84,10 +84,36 @@ Click the **⋯** button at the end of a row to open the actions menu:
 | **Manage as owner**          | Logs in to OpenPanel as the owner and opens this website in Site Manager.  |
 | **Owner account**            | Opens the owner's account page in OpenAdmin.                                |
 | **Edit virtual host**        | Opens the web server configuration of the website's domain.                 |
+| **Update WordPress to …**    | [Updates WordPress](#update-wordpress) to the newest version. Shown only when a newer version is available. |
 | **Check PageSpeed**          | Runs a [Google PageSpeed check](#check-pagespeed).                          |
 | **Scan with ImunifyAV**      | Queues an [ImunifyAV scan](#scan-with-imunifyav) of the owner's files. Shown only when ImunifyAV is installed. |
 | **Scan for vulnerabilities** | Runs a [vulnerability scan](#scan-for-vulnerabilities). WordPress only.     |
 | **Detach**                   | Removes the website from Site Manager. Its files and databases are kept and it can be added back with [Scan for websites](#scan-for-websites). |
+
+## Update WordPress
+
+When a newer WordPress version is available, it's shown in the Version column. The administrator can update the site from here, without logging in to the owner's account.
+
+<Tabs>
+  <TabItem value="openadmin-websites-update" label="With OpenAdmin" default>
+
+Select **Update WordPress to …** from the actions menu, or select several websites, also of different users, and use the **Update WordPress** bulk action. Websites that are already on the newest version, are not WordPress or have a suspended owner are skipped.
+
+Updates run in the background, two at a time. The Version column shows **Updating…** and then the new version, or the reason why the update failed.
+
+  </TabItem>
+  <TabItem value="CLI-websites-update" label="With OpenCLI">
+
+To update a single website run:
+
+```bash
+opencli websites-update <SITE>
+```
+
+  </TabItem>
+</Tabs>
+
+Only WordPress itself and its database are updated, plugins and themes are not. **No backup is made first.** The update is recorded in the owner's activity log.
 
 ## Check PageSpeed
 
@@ -159,6 +185,7 @@ Select websites with the checkboxes, or select all with the checkbox in the tabl
 
 | Action                       | Description                                                       |
 |------------------------------|-------------------------------------------------------------------|
+| **Update WordPress**         | [Updates WordPress](#update-wordpress) on the selected websites that have a newer version available. |
 | **Check PageSpeed**          | Runs a PageSpeed check for each selected website.                 |
 | **Scan for vulnerabilities** | Scans each selected WordPress website, other types are skipped.   |
 | **Scan with ImunifyAV**      | Queues an ImunifyAV scan for the owners of the selected websites. Shown only when ImunifyAV is installed. |

@@ -275,6 +275,30 @@ Summary: 2 Sites, 5 Plugins, 3 Themes in 00:00:14
 
 With `--all`, which runs every two days from cron, each website owner gets one email listing the new findings on their WordPress websites, if they have **Vulnerable WordPress site** turned on in [Notifications](/docs/panel/account/notifications/#vulnerable-wordpress-site). A finding is new when the website's previous scan didn't have it, so the same vulnerability isn't emailed again. Scanning a single website doesn't send emails.
 
+### Update
+
+Update WordPress on a website to the newest version, with its database. Plugins and themes are not updated and no backup is made first:
+
+```bash
+opencli websites-update <SITE>
+```
+
+Example:
+```bash
+opencli websites-update example.com/blog
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli websites-update example.com/blog
+example.com/blog updated from WordPress 6.8.3 to 6.9.
+```
+</details>
+
+The website's PHP container has to be running. Websites of suspended users are not updated. The new version is saved for Site Manager and the update is added to the user's activity log.
+
 ### PageSpeed
 
 Get Google PageSpeed data for a single website. [`pagespeed_check`](/docs/opencli/config/#pagespeed_check) sets whether websites are checked:
