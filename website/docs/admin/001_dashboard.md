@@ -11,6 +11,8 @@ For administrator accounts, the dashboard also displays a quick summary bar with
 ![Summary bar with the number of nodes, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary.png#gh-light-mode-only)
 ![Summary bar with the number of nodes, containers, users, domains, websites, packages and emails](/img/openadmin-screenshots/001_dashboard-summary_dark.png#gh-dark-mode-only)
 
+When something is wrong, the line under **Welcome** shows the most urgent unread [notification](/docs/admin/notifications/) with a link to the page where you can fix it, and how many other problems there are. Critical ones from the last 7 days come first, then warnings from the last 24 hours. It goes away when the problem is resolved, or when you mark the notification as read or snooze it. Notifications that are only news, like a reboot, a login from a new IP address or a changed account, are not shown there.
+
 The dashboard page contains widgets:
 
 - **Tasks** widget: Lists background tasks that are running now.
