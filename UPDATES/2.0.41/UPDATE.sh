@@ -198,60 +198,53 @@ if fixed:
 PYEOF
 
 # before 2.0.40 the panel ran as root and these files in accounts' homes became root's, now it writes them as the account and can't:
-# apps don't install (docker-compose.yml) and the language, theme and capitalized domains aren't saved
-# only these names, backup.env stays root's and the git folder the panel's; through the fd, a link in place of a file is skipped
+# apps don't install (docker-compose.yml) and the language, theme, capitalized domains and lists of backups aren't saved
+# only these names, backup.env stays root's and the git folder the panel's; through the fd, a link in place of a file or folder is skipped
 python3 - <<'PYEOF'
 import glob, os, stat
 names = ('docker-compose.yml', '.env', 'crons.ini', 'locale', 'theme', 'capitalized_domains.json', 'skip.tour', 'onboarding.completed', 'available_backups.json')
-fixed = set()
-for compose in glob.glob(os.environ.get('HOMES', '/home') + '/*/docker-compose.yml'):
-    home = os.path.dirname(compose)
+# lists of files in backups, copies of databases a failed restore couldn't put back, installed php extensions
+folders = ('backup_files', 'db-restore-copies', 'php.extensions')
+
+def give(parent, name, uid, gid, folder):
+    """Gives a file or folder of root's to the account, True when it did."""
     try:
-        home_fd = os.open(home, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+    except OSError:
+        return False
+    try:
+        st = os.fstat(fd)
+        if st.st_uid != 0:
+            return False
+        if stat.S_ISDIR(st.st_mode) and folder:
+            # what's in it first, only root can change the folder until then
+            for child in os.listdir(fd):
+                give(fd, child, uid, gid, True)
+        elif not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+            return False
+        os.fchown(fd, uid, gid)
+        return True
+    finally:
+        os.close(fd)
+
+fixed = 0
+for compose in glob.glob(os.environ.get('HOMES', '/home') + '/*/docker-compose.yml'):
+    try:
+        home = os.open(os.path.dirname(compose), os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
     except OSError:
         continue
     try:
-        owner = os.fstat(home_fd)
-        for name in names if owner.st_uid else ():
-            try:
-                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=home_fd)
-            except OSError:
-                continue
-            try:
-                st = os.fstat(fd)
-                if stat.S_ISREG(st.st_mode) and st.st_uid == 0 and st.st_nlink == 1:
-                    # .env keeps its group, phpMyAdmin reads it as group 33
-                    os.fchown(fd, owner.st_uid, -1 if name == '.env' else owner.st_gid)
-                    fixed.add(home)
-            finally:
-                os.close(fd)
-        # databases a failed restore couldn't put back are kept here, new ones can't be added while the folder is root's
-        try:
-            copies = os.open('db-restore-copies', os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY, dir_fd=home_fd) if owner.st_uid else -1
-        except OSError:
-            copies = -1
-        if copies >= 0:
-            try:
-                if os.fstat(copies).st_uid == 0:
-                    for name in os.listdir(copies):
-                        try:
-                            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=copies)
-                        except OSError:
-                            continue
-                        try:
-                            st = os.fstat(fd)
-                            if stat.S_ISREG(st.st_mode) and st.st_uid == 0 and st.st_nlink == 1:
-                                os.fchown(fd, owner.st_uid, owner.st_gid)
-                        finally:
-                            os.close(fd)
-                    os.fchown(copies, owner.st_uid, owner.st_gid)
-                    fixed.add(home)
-            finally:
-                os.close(copies)
+        owner = os.fstat(home)
+        if owner.st_uid == 0:
+            continue
+        # .env keeps its group, phpMyAdmin reads it as group 33
+        given = [give(home, n, owner.st_uid, -1 if n == '.env' else owner.st_gid, False) for n in names]
+        given += [give(home, n, owner.st_uid, owner.st_gid, True) for n in folders]
+        fixed += any(given)
     finally:
-        os.close(home_fd)
+        os.close(home)
 if fixed:
-    print(f"OpenPanel can change the files of {len(fixed)} accounts again that older versions made as root")
+    print(f"OpenPanel can change the files of {fixed} accounts again that older versions made as root")
 PYEOF
 
 # caddy's admin API listened on 127.0.0.1:2019 and every local user could change the configuration, now it's a socket only root can open
