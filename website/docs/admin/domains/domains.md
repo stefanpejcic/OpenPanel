@@ -228,7 +228,7 @@ The row gets a red line on its left edge. With the **Status** column turned on i
 
 A domain suspended by an Administrator is locked for the user. In OpenPanel the user sees **Suspended by admin** and the reason, and can't unsuspend, delete or edit the domain: changing its docroot, VirtualHost, redirect, SSL, Cloudflare setting or DNS zone is refused, from the panel and from the API, until an Administrator unsuspends it. Users can still suspend and unsuspend their own domains, these show as **Suspended by user**. Suspending a domain the user already suspended turns it into an admin suspension.
 
-Suspended email and FTP show in the **Status** column too, like **Email, FTP suspended**. The bulk action suspends only websites.
+Suspended email and FTP show in the **Status** column too, like **Email, FTP suspended**. The user can't turn them on again, add new email or FTP accounts for the domain, or delete the domain, but OpenPanel doesn't show that they're suspended. The bulk action suspends only websites.
 
 To unsuspend, open the actions menu and click **Unsuspend domain**. The domain's original configuration is put back, and email and FTP accounts work again with the same passwords.
 
