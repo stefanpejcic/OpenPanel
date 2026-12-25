@@ -970,7 +970,7 @@ export const pages = {
     prepare: async page => {
       await page.waitForTimeout(1500);
     },
-    shots: [{ name: 'page', alt: 'Web Terminal asking for the password on its first line, with the shell dropdown', viewportHeight: 760, crop: { content: 'main', maxHeight: 620 } }],
+    shots: [{ name: 'page', alt: 'Web Terminal asking for the password before it opens, with the shell dropdown', viewportHeight: 760, crop: { content: 'main', maxHeight: 620 } }],
   },
   'settings/api_server': {
     url: '/settings/api',
