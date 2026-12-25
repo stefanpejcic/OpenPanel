@@ -58,7 +58,7 @@ Administrators can arrange the widgets, and the layout is saved on the admin acc
 - **Change the height**: hover over the handle and pick **1 block high** or **2 blocks high**. A 2 block high widget makes room for two 1 block widgets stacked next to it. Other widgets move up to fill gaps in the grid.
 - **Collapse a widget**: click the arrow in its top right corner to show only its title. Click it again to expand it.
 
-To go back to the default order, widths and heights, click **Reset layout** at the bottom of the page, next to **Documentation**. It shows only when you have changed the layout.
+To go back to the default order, widths and heights, click **Reset layout** at the bottom left of the page. It shows only when you have changed the layout.
 
 ## Usage
 
