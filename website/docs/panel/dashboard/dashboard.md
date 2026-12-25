@@ -30,7 +30,7 @@ Next to the tiles, **New website** and **Add domain** open the forms to add them
 
 ### Websites
 
-Lists up to six of your websites, the busiest first by the requests in the latest [Daily summary](/docs/panel/statistics/daily_summary/) (newest first when there is none yet), with what they run on (for example WordPress or a Node.js app) a graph of their domain's requests in the last 24 hours, and their status: **Active**, **Running**, **Stopped** or **Suspended**. Click a site's name to manage it, or open the **Actions** menu on its row for **Manage**, **Open site**, **File manager**, **DNS zone** and **SSL**. **View all** opens the [Sites](/docs/panel/applications/sites/) page.
+Lists up to six of your websites, the busiest first by the requests in the latest [Daily summary](/docs/panel/statistics/daily_summary/) (newest first when there is none yet), with what they run on (for example WordPress or a Node.js app) a graph of their requests in the last 24 hours (a website in a subfolder, like `example.com/blog`, has only its own), and their status: **Active**, **Running**, **Stopped** or **Suspended**. Click a site's name to manage it, or open the **Actions** menu on its row for **Manage**, **Open site**, **File manager**, **DNS zone** and **SSL**. **View all** opens the [Sites](/docs/panel/applications/sites/) page.
 
 **Scan** finds sites that were installed by hand and adds them to Site manager. If you have no websites yet, the section has a **New website** button instead.
 

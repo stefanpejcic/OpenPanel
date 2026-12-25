@@ -29,6 +29,17 @@ func TestGraph(t *testing.T) {
 	if !strings.Contains(svg, `100000/40000,100000/200"`) || strings.Count(svg[strings.Index(svg, `fill="currentColor"`):], "M") != 1 {
 		t.Errorf("0.2%% of errors should be only in the tooltip: %s", svg)
 	}
+	sites := counts{"a.com": {Hours: map[int64][2]int{1000: {10, 3}}, Paths: map[string]map[int64][2]int{"/blog": {1000: {4, 1}}}}}
+	at := time.Unix(1000*3600, 0)
+	if g := siteGraphAt(sites, "a.com/blog", "a.com", at); g == nil || g.Total != 4 || g.Errors != 1 {
+		t.Errorf("subfolder = %+v", g)
+	}
+	if g := siteGraphAt(sites, "a.com", "a.com", at); g == nil || g.Total != 6 || g.Errors != 2 {
+		t.Errorf("main website = %+v", g)
+	}
+	if siteGraphAt(sites, "a.com/new", "a.com", at) != nil {
+		t.Error("a website that wasn't counted yet has no graph")
+	}
 	if graphAt(load(), "b.com", time.Now()) != nil {
 		t.Error("another domain has no graph")
 	}

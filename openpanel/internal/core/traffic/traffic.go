@@ -19,7 +19,8 @@ const hours = 24
 var file = "/var/log/caddy/domain_traffic.json"
 
 type counts map[string]struct {
-	Hours map[int64][2]int `json:"hours"` // all and 5xx
+	Hours map[int64][2]int            `json:"hours"` // all and 5xx
+	Paths map[string]map[int64][2]int `json:"paths"` // the part of websites in subfolders like /blog
 }
 
 var cache struct {
@@ -88,6 +89,35 @@ func (g *Graph) Peak() (hour, count, quiet int) {
 
 // For is nil when the domain has no counts yet
 func For(domain string) *Graph { return graphAt(load(), domain, time.Now()) }
+
+// ForSite is one website of the domain, "example.com/blog" only its folder and "example.com" what isn't another website's
+func ForSite(site, domain string) *Graph { return siteGraphAt(load(), site, domain, time.Now()) }
+
+func siteGraphAt(c counts, site, domain string, now time.Time) *Graph {
+	d, ok := c[domain]
+	if !ok {
+		return nil
+	}
+	if _, path, sub := strings.Cut(site, "/"); sub && strings.Trim(path, "/") != "" {
+		hours, ok := d.Paths["/"+strings.Trim(path, "/")]
+		if !ok {
+			// a new website, it's counted in the next run
+			return nil
+		}
+		d.Hours = hours
+		return graphAt(counts{domain: d}, domain, now)
+	}
+	own := map[int64][2]int{}
+	for h, n := range d.Hours {
+		for _, hours := range d.Paths {
+			n[0] -= hours[h][0]
+			n[1] -= hours[h][1]
+		}
+		own[h] = n
+	}
+	d.Hours = own
+	return graphAt(counts{domain: d}, domain, now)
+}
 
 func graphAt(c counts, domain string, now time.Time) *Graph {
 	d, ok := c[domain]

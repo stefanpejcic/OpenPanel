@@ -210,7 +210,7 @@ func dashboardSites(ctx context.Context, a *appctx.App, username, userContext, k
 			Name: s.SiteName, Type: siteTypeLabel(s.Type), Kit: kit,
 			Href:      "/website?domain=" + url.QueryEscape(s.SiteName),
 			Suspended: s.DomainURL != "" && domains.IsSuspended(ctx, a, s.DomainURL),
-			Domain:    s.DomainURL, Traffic: traffic.For(s.DomainURL),
+			Domain:    s.DomainURL, Traffic: traffic.ForSite(s.SiteName, s.DomainURL),
 		}
 		// apps in their own runtime container don't use the domain's PHP version
 		switch t := strings.ToLower(s.Type); {
