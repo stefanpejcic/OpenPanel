@@ -211,7 +211,7 @@ Suspend the website, email or FTP of a domain, or any combination of them. The r
 
 1. Open the domain's actions menu (`⋮`) and click **Suspend domain**.
 2. Check what to suspend, only **Website** is checked at first:
-   - **Website**: visitors see the suspended page, and the app containers behind the website (Node.js, Python, Docker apps) are stopped. An app that another website uses too keeps running.
+   - **Website**: visitors see the suspended page, and all containers the domain's vhost points to are stopped. PHP, the webserver, databases, caches and containers that another website uses keep running. A container that isn't in the vhost, like a background worker, isn't stopped.
    - **Email**: users can't log in to the domain's mailboxes or send email, and aliases and filters don't forward to other servers. New email still arrives, only email to an alias that just forwards is returned to the sender.
    - **FTP**: the FTP accounts of this domain can't log in.
 3. For the website, pick a **Reason**. **Default suspended page** shows the [Suspended Website](/docs/admin/domains/file_templates/#suspended-website) page, the other options are the [suspension reasons](/docs/admin/domains/file_templates/#suspension-reasons) from **Domains > Domain templates**, such as *Copyright / DMCA Violation* or *Overdue Payment / Billing*.
@@ -226,7 +226,7 @@ The row gets a red line on its left edge. With the **Status** column turned on i
 ![Domains list with one domain marked Suspended by admin and its reason Copyright / DMCA Violation below the badge](/img/openadmin-screenshots/domains/domains-suspended.png#gh-light-mode-only)
 ![Domains list with one domain marked Suspended by admin and its reason Copyright / DMCA Violation below the badge](/img/openadmin-screenshots/domains/domains-suspended_dark.png#gh-dark-mode-only)
 
-A domain suspended by an Administrator is locked for the user. In OpenPanel the user sees **Suspended by admin** and the reason, and can't unsuspend, delete or edit the domain: changing its docroot, VirtualHost, redirect, SSL, Cloudflare setting or DNS zone is refused, from the panel and from the API, until an Administrator unsuspends it. Users can still suspend and unsuspend their own domains, these show as **Suspended by user**. Suspending a domain the user already suspended turns it into an admin suspension.
+A domain suspended by an Administrator is locked for the user. In OpenPanel the user sees **Suspended by admin** and the reason, and can't unsuspend, delete or edit the domain: changing its docroot, VirtualHost, redirect, SSL, Cloudflare setting or DNS zone is refused, from the panel and from the API, until an Administrator unsuspends it. The same goes for its WAF, bot control, PHP version, WordPress tools, Git and Dynamic DNS link. Users can still suspend and unsuspend their own domains, these show as **Suspended by user**. Suspending a domain the user already suspended turns it into an admin suspension.
 
 Suspended email and FTP show in the **Status** column too, like **Email, FTP suspended**. The user can't turn them on again, add new email or FTP accounts for the domain, or delete the domain, but OpenPanel doesn't show that they're suspended.
 

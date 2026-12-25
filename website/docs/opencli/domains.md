@@ -299,7 +299,7 @@ Domain suspended successfully.
 ```
 </details>
 
-- `web` - visitors see the suspended page. Containers the domain's vhost sends visitors to, like Node.js, Python or any Docker app, are stopped. One that another website uses too keeps running, and so do PHP, the webserver and databases.
+- `web` - visitors see the suspended page. All containers the domain's vhost points to are stopped. PHP, the webserver, databases, caches and containers that another website uses keep running. The vhost is renamed to `<domain>.conf.suspended`, with OpenLiteSpeed it's also commented out in `openlitespeed.conf`, and unsuspend puts it back.
 - `mail` - nobody can log in to the domain's mailboxes, open sessions are closed and email from the domain is rejected, from scripts too. New email still arrives. Aliases, the default address and mailbox filters don't forward to other servers, email to an alias that only forwards is returned to the sender.
 - `ftp` - the FTP accounts of the domain (`user@example.com`) can't log in and open connections are closed.
 
