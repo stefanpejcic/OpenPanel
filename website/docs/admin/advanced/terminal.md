@@ -9,14 +9,14 @@ The Web Terminal is available in **OpenAdmin**, allowing Administrators to manag
 1. Log in to your OpenAdmin panel.
 2. Navigate to **Server > Terminal**.
 3. Use the dropdown menu or selector to choose your preferred shell type: `sh` or `bash`.
-4. Enter your password again and click **Open terminal**, because commands run as root.
+4. The first line of the terminal asks for your OpenAdmin password again, because commands run as root. Type it and press Enter.
 
 The terminal fills the page and is always dark, also in light mode. Once it is connected, **Connected** is shown next to the title. If the connection drops, it says **Disconnected** and a **Reconnect** button appears.
 
 Other sessions already open on the server are shown next to the page description: web terminals with the admin, IP and start time, and SSH sessions with the IP they're from. On a user's container terminal, other web terminals open on the same container are shown.
 
-![Web Terminal asking for the password before it opens, with the shell dropdown](/img/openadmin-screenshots/advanced/terminal-page.png#gh-light-mode-only)
-![Web Terminal asking for the password before it opens, with the shell dropdown](/img/openadmin-screenshots/advanced/terminal-page_dark.png#gh-dark-mode-only)
+![Web Terminal asking for the password on its first line, with the shell dropdown](/img/openadmin-screenshots/advanced/terminal-page.png#gh-light-mode-only)
+![Web Terminal asking for the password on its first line, with the shell dropdown](/img/openadmin-screenshots/advanced/terminal-page_dark.png#gh-dark-mode-only)
 
 ## Open with a command
 
