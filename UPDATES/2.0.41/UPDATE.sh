@@ -202,7 +202,7 @@ PYEOF
 # only these names, backup.env stays root's and the git folder the panel's; through the fd, a link in place of a file is skipped
 python3 - <<'PYEOF'
 import glob, os, stat
-names = ('docker-compose.yml', '.env', 'crons.ini', 'locale', 'theme', 'capitalized_domains.json', 'skip.tour', 'onboarding.completed')
+names = ('docker-compose.yml', '.env', 'crons.ini', 'locale', 'theme', 'capitalized_domains.json', 'skip.tour', 'onboarding.completed', 'available_backups.json')
 fixed = set()
 for compose in glob.glob(os.environ.get('HOMES', '/home') + '/*/docker-compose.yml'):
     home = os.path.dirname(compose)
@@ -220,10 +220,34 @@ for compose in glob.glob(os.environ.get('HOMES', '/home') + '/*/docker-compose.y
             try:
                 st = os.fstat(fd)
                 if stat.S_ISREG(st.st_mode) and st.st_uid == 0 and st.st_nlink == 1:
-                    os.fchown(fd, owner.st_uid, owner.st_gid)
+                    # .env keeps its group, phpMyAdmin reads it as group 33
+                    os.fchown(fd, owner.st_uid, -1 if name == '.env' else owner.st_gid)
                     fixed.add(home)
             finally:
                 os.close(fd)
+        # databases a failed restore couldn't put back are kept here, new ones can't be added while the folder is root's
+        try:
+            copies = os.open('db-restore-copies', os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY, dir_fd=home_fd) if owner.st_uid else -1
+        except OSError:
+            copies = -1
+        if copies >= 0:
+            try:
+                if os.fstat(copies).st_uid == 0:
+                    for name in os.listdir(copies):
+                        try:
+                            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=copies)
+                        except OSError:
+                            continue
+                        try:
+                            st = os.fstat(fd)
+                            if stat.S_ISREG(st.st_mode) and st.st_uid == 0 and st.st_nlink == 1:
+                                os.fchown(fd, owner.st_uid, owner.st_gid)
+                        finally:
+                            os.close(fd)
+                    os.fchown(copies, owner.st_uid, owner.st_gid)
+                    fixed.add(home)
+            finally:
+                os.close(copies)
     finally:
         os.close(home_fd)
 if fixed:
