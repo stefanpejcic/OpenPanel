@@ -968,12 +968,9 @@ export const pages = {
   'advanced/terminal': {
     url: '/terminal',
     prepare: async page => {
-      await page.waitForTimeout(3000);
-      await page.keyboard.type('uptime', { delay: 60 });
-      await page.keyboard.press('Enter');
       await page.waitForTimeout(1500);
     },
-    shots: [{ name: 'page', alt: 'Web Terminal with a root shell on the server and the shell dropdown', viewportHeight: 760, crop: { content: 'main', maxHeight: 620 } }],
+    shots: [{ name: 'page', alt: 'Web Terminal asking for the password before it opens, with the shell dropdown', viewportHeight: 760, crop: { content: 'main', maxHeight: 620 } }],
   },
   'settings/api_server': {
     url: '/settings/api',
