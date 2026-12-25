@@ -16,6 +16,8 @@ It also makes `/var/log/openpanel/updates/` and the update logs in it readable o
 
 If journald has no `SystemMaxUse` set, it limits the journal to 1G with `/etc/systemd/journald.conf.d/openpanel.conf`, since container output is stored there too.
 
+Website logs are rotated only by logrotate. Caddy's own rotation is turned off in `/etc/openpanel/caddy/templates/domain_log`, which applies after Caddy is restarted. Logrotate itself runs once a day, so `/etc/cron.hourly/openpanel-caddy-logs` checks every hour if a website log is over `logrotate_size_limit`.
+
 ```bash
 opencli server-logrotate
 ```
@@ -26,11 +28,20 @@ opencli server-logrotate
 ```bash
 # opencli server-logrotate
 Caddy log rotation configured.
+Caddy no longer rotates website logs itself, applies after Caddy is restarted.
 Syslog already rotated by /etc/logrotate.d/rsyslog, added maxsize 100m to it.
 Journald limited to 1G.
 OpenPanel log rotation configured.
 ```
 </details>
+
+To rotate only the website logs that are due now, which is what the hourly cron job does:
+
+```bash
+opencli server-logrotate --run
+```
+
+It prints nothing when it succeeds.
 
 ## Migrate
 

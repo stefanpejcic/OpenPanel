@@ -374,6 +374,9 @@ fi
 FEATURES_JSON="/etc/openpanel/openadmin/config/features.json"
 [ -f "$FEATURES_JSON" ] && sed -i 's/If enabled, users get an AI chat assistant that answers questions using the OpenPanel documentation and, if allowed, looks things up or makes changes in their account\./If enabled, users can ask an AI assistant about OpenPanel and their account./' "$FEATURES_JSON"
 
+# turns off caddy's own log rotation, before caddy is replaced below since a running one keeps its log settings
+timeout 300 /usr/local/opencli/opencli server-logrotate </dev/null || echo "Log rotation is not configured, try again with: opencli server-logrotate"
+
 # caddy-coraza with Coraza 3.9.0: a second caddy serves the websites while this one is replaced, and the old image comes back when the new one doesn't work
 if [[ "$(podman inspect --format '{{.ImageName}}' caddy 2>/dev/null)" == *openpanel/caddy-coraza* ]]; then
     timeout 900 /usr/local/opencli/opencli update --caddy </dev/null || echo "Caddy still runs the old image, try again with: opencli update --caddy"

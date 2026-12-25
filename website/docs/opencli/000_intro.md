@@ -368,7 +368,7 @@ Usage: opencli sentinel [--startup] [--report] [--action=<name> --title=<title> 
 ------------------------
 opencli server-logrotate
 Description: Configures logrotate for caddy, openpanel, syslog and limits the journald size.
-Usage: opencli server-logrotate
+Usage: opencli server-logrotate [--run]
 ------------------------
 opencli server-migrate
 Description: Migrates all data from this server to another.
