@@ -1890,7 +1890,9 @@ paths:
         it delegates to: setting a domain''s docroot (seg2=''docroot''), saving the DNS zone file (seg3=''dns''),
         saving the Caddy config (seg3=''caddy''), managing SSL (seg3=''ssl''), or -- as the default/fallback
         case -- a domain lifecycle action (suspend/unsuspend/delete) where seg2 is the action and seg3
-        is the domain, invoking ''opencli domains-<action> <domain>''.'
+        is the domain, invoking ''opencli domains-<action> <domain>''. Suspend takes an optional body
+        with template, comment and services, any of web, mail and ftp, without services only the website
+        is suspended.'
       description: '**Access:** Administrator or user role (the reseller role is blocked).'
       operationId: post_domains_seg2_seg3
       tags:

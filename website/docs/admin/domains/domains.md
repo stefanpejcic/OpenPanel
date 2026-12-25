@@ -207,12 +207,16 @@ Each row in the Domains table has an actions menu (the `⋮` button) with the fo
 
 ## Suspend a domain
 
-Suspending a domain replaces its website with a suspended page, email and other services keep working. To suspend a domain:
+Suspend the website, email or FTP of a domain, or any combination of them. The rest keeps working. To suspend a domain:
 
 1. Open the domain's actions menu (`⋮`) and click **Suspend domain**.
-2. Pick a **Reason**. **Default suspended page** shows the [Suspended Website](/docs/admin/domains/file_templates/#suspended-website) page, the other options are the [suspension reasons](/docs/admin/domains/file_templates/#suspension-reasons) from **Domains > Domain templates**, such as *Copyright / DMCA Violation* or *Overdue Payment / Billing*.
-3. Optionally enter a **Comment**, for example a ticket number. The user sees it in OpenPanel.
-4. Click **Suspend**.
+2. Check what to suspend, only **Website** is checked at first:
+   - **Website**: visitors see the suspended page.
+   - **Email**: users can't log in to the domain's mailboxes or send email, new email still arrives.
+   - **FTP**: the FTP accounts of this domain can't log in.
+3. For the website, pick a **Reason**. **Default suspended page** shows the [Suspended Website](/docs/admin/domains/file_templates/#suspended-website) page, the other options are the [suspension reasons](/docs/admin/domains/file_templates/#suspension-reasons) from **Domains > Domain templates**, such as *Copyright / DMCA Violation* or *Overdue Payment / Billing*.
+4. Optionally enter a **Comment**, for example a ticket number. The user sees it in OpenPanel.
+5. Click **Suspend domain**.
 
 ![Suspend Domain dialog with the Reason dropdown, an optional comment for the user and the Suspend button](/img/openadmin-screenshots/domains/domains-suspend.png#gh-light-mode-only)
 ![Suspend Domain dialog with the Reason dropdown, an optional comment for the user and the Suspend button](/img/openadmin-screenshots/domains/domains-suspend_dark.png#gh-dark-mode-only)
@@ -224,9 +228,11 @@ The row gets a red line on its left edge. With the **Status** column turned on i
 
 A domain suspended by an Administrator is locked for the user. In OpenPanel the user sees **Suspended by admin** and the reason, and can't unsuspend, delete or edit the domain: changing its docroot, VirtualHost, redirect, SSL, Cloudflare setting or DNS zone is refused, from the panel and from the API, until an Administrator unsuspends it. Users can still suspend and unsuspend their own domains, these show as **Suspended by user**. Suspending a domain the user already suspended turns it into an admin suspension.
 
-To unsuspend, open the actions menu and click **Unsuspend domain**. The domain's original configuration is put back.
+Suspended email and FTP show in the **Status** column too, like **Email, FTP suspended**. The bulk action suspends only websites.
 
-From the terminal, use [`opencli domains-suspend`](/docs/opencli/domains/#suspend) with `--by=admin`, `--template=<reason>` and `--comment="..."`, and `opencli domains-unsuspend <domain> --by=admin`. Without `--by=admin` the suspension counts as the user's own.
+To unsuspend, open the actions menu and click **Unsuspend domain**. The domain's original configuration is put back, and email and FTP accounts work again with the same passwords.
+
+From the terminal, use [`opencli domains-suspend`](/docs/opencli/domains/#suspend) with `--by=admin`, `--template=<reason>`, `--comment="..."` and `--only=web,mail,ftp`, and `opencli domains-unsuspend <domain> --by=admin`. Without `--by=admin` the suspension counts as the user's own.
 
 ## Move domain
 

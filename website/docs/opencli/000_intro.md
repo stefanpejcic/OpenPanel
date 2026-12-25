@@ -155,7 +155,7 @@ Usage: opencli domains-stats [USERNAME] [--debug]
 ------------------------
 opencli domains-suspend
 Description: Suspend a domain name
-Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>]
+Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>] [--only=web,mail,ftp]
 ------------------------
 opencli domains-test
 Description: Test a website speed through every layer (DNS, Caddy/WAF, Varnish, webserver, PHP, database), check limits and settings, and show the biggest issue with a fix.
