@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-25T12:17:06+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-25T16:04:27+00:00</updated>
 <entry><id>urn:openpanel-vulnfeed:GHSA-76rr-9x6c-23x6|docker-mailserver</id><title>[MEDIUM] docker-mailserver: GHSA-76rr-9x6c-23x6</title>
 <updated>2026-12-25T12:17:06+00:00</updated><link href="https://github.com/docker-mailserver/docker-mailserver/security/advisories/GHSA-76rr-9x6c-23x6"/><summary>vulnerable &gt;= 10.3.0, &lt;= 18.0.0, fixed in &gt;= 18.0.1. Alias dummy account can get the password of a different account (ENABLE_QUOTAS=1)</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-133063|Moodle</id><title>[MEDIUM] Moodle: CVE-2026-133063</title>
