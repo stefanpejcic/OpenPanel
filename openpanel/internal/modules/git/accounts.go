@@ -88,6 +88,13 @@ func openAccountStore(userContext string) (paths.Root, error) {
 	}
 	dir := accountRoot(userContext)
 	root, err := paths.OpenPanelDir(filepath.Dir(dir), dir)
+	if errors.Is(err, fs.ErrPermission) && fsagent.Enabled() && madeByRoot(dir) {
+		// it's 0700, so the panel can't open what root made (old panel, restored backup) before the host hands it over
+		if herr := gitDirByRoot(userContext); herr != nil {
+			return nil, herr
+		}
+		root, err = paths.OpenPanelDir(filepath.Dir(dir), dir)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -115,6 +122,16 @@ func openAccountStore(userContext string) (paths.Root, error) {
 		})
 	}
 	return root, nil
+}
+
+// madeByRoot is true for a dir root owns, a link in its place isn't followed
+func madeByRoot(dir string) bool {
+	fi, err := os.Lstat(dir)
+	if err != nil || !fi.IsDir() {
+		return false
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	return ok && st.Uid == 0
 }
 
 const accountsFile = "accounts.json"

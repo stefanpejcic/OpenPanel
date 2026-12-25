@@ -197,6 +197,39 @@ if fixed:
     print(f"Sockets folders of {fixed} accounts can only be changed by the account itself")
 PYEOF
 
+# before 2.0.40 the panel ran as root and these files in accounts' homes became root's, now it writes them as the account and can't:
+# apps don't install (docker-compose.yml) and the language, theme and capitalized domains aren't saved
+# only these names, backup.env stays root's and the git folder the panel's; through the fd, a link in place of a file is skipped
+python3 - <<'PYEOF'
+import glob, os, stat
+names = ('docker-compose.yml', '.env', 'crons.ini', 'locale', 'theme', 'capitalized_domains.json', 'skip.tour', 'onboarding.completed')
+fixed = set()
+for compose in glob.glob(os.environ.get('HOMES', '/home') + '/*/docker-compose.yml'):
+    home = os.path.dirname(compose)
+    try:
+        home_fd = os.open(home, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+    except OSError:
+        continue
+    try:
+        owner = os.fstat(home_fd)
+        for name in names if owner.st_uid else ():
+            try:
+                fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=home_fd)
+            except OSError:
+                continue
+            try:
+                st = os.fstat(fd)
+                if stat.S_ISREG(st.st_mode) and st.st_uid == 0 and st.st_nlink == 1:
+                    os.fchown(fd, owner.st_uid, owner.st_gid)
+                    fixed.add(home)
+            finally:
+                os.close(fd)
+    finally:
+        os.close(home_fd)
+if fixed:
+    print(f"OpenPanel can change the files of {len(fixed)} accounts again that older versions made as root")
+PYEOF
+
 # caddy's admin API listened on 127.0.0.1:2019 and every local user could change the configuration, now it's a socket only root can open
 # caddy is recreated with it in the next step
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
