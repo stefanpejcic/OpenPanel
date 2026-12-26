@@ -152,7 +152,7 @@ func main() {
 	root.HandleFunc("GET /robots.txt", staticAssets.ServeRootFile("robots.txt"))
 	root.HandleFunc("GET /security.txt", staticAssets.ServeRootFile("security.txt"))
 	root.HandleFunc("GET /brand/{file}", web.ServeBrandFile(envOrDefault("BRAND_DIR", defaultBrandDir)))
-	root.Handle("/", handler)
+	root.Handle("/", recoverPanics(handler))
 	handler = web.Gzip(root)
 	handler = secureCookies(handler)
 	handler = frameGuard(handler)

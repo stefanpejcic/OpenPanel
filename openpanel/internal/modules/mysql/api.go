@@ -643,8 +643,8 @@ func apiMySQLUserPrivileges(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		dbHost = "%"
 	}
 
-	if !validators.IsValidIdentifier(dbUser) || !validators.IsValidIdentifier(dbName) {
-		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid username or database name."})
+	if !validators.IsValidIdentifier(dbUser) || !validators.IsValidIdentifier(dbName) || !validators.IsValidHost(dbHost) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid username, host or database name."})
 		return
 	}
 

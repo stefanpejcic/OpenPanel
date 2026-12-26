@@ -223,9 +223,12 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			if newStatus == "On" {
 				what, verb = "on", "enabled"
 			}
-			_ = logger.RecordUserAction(a.Config, currentUsername, verb+" Varnish caching for domain "+domainName, ipAddress)
-			_ = exec.CommandContext(ctx, "opencli", "domains-varnish", domainName, what).Run()
-			web.Flash(a, w, r, "success", web.Tr(a, r, "Varnish cache is now %(new_status)s for domain %(domain_name)s", "new_status", newStatus, "domain_name", domainName))
+			if out, err := exec.CommandContext(ctx, "opencli", "domains-varnish", domainName, what).CombinedOutput(); err != nil {
+				web.Flash(a, w, r, "error", web.Tr(a, r, "Error: %(msg)s", "msg", lastLine(string(out))))
+			} else {
+				_ = logger.RecordUserAction(a.Config, currentUsername, verb+" Varnish caching for domain "+domainName, ipAddress)
+				web.Flash(a, w, r, "success", web.Tr(a, r, "Varnish cache is now %(new_status)s for domain %(domain_name)s", "new_status", newStatus, "domain_name", domainName))
+			}
 		}
 	}
 
@@ -254,4 +257,13 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	renderVarnishPage(a, w, r, status, enabled, varnishStatus, domains)
+}
+
+// lastLine is the last line of a command's output, where the error is
+func lastLine(out string) string {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if l := strings.TrimSpace(lines[len(lines)-1]); l != "" {
+		return l
+	}
+	return "command failed"
 }

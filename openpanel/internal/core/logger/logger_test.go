@@ -60,3 +60,18 @@ func TestJoinNames(t *testing.T) {
 		t.Errorf("JoinNames = %q", got)
 	}
 }
+
+func TestRecordUserActionKeepsOneLine(t *testing.T) {
+	testUser := "go-migration-test-user3"
+	if err := os.MkdirAll(activityLogDir+"/"+testUser, 0o755); err != nil {
+		t.Skipf("%s not writable in this environment: %v", activityLogDir, err)
+	}
+	t.Cleanup(func() { os.RemoveAll(activityLogDir + "/" + testUser) })
+	if err := RecordUserAction(config.Config{}, testUser, "created token x\r\n2020-01-01 00:00:00  9.9.9.9 User admin deleted it", "1.2.3.4"); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := os.ReadFile(activityLogDir + "/" + testUser + "/activity.log")
+	if strings.Count(string(b), "\n") != 1 || strings.Contains(string(b), "\r") {
+		t.Fatalf("forged a line: %q", b)
+	}
+}

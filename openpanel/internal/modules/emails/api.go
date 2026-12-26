@@ -277,6 +277,14 @@ func apiEmailDetailPatch(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		format = "G"
 	}
 
+	newPassword := strings.TrimSpace(body.Password)
+	if newPassword != "" {
+		if msg := newPasswordError(ctx, newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)); msg != "" {
+			writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": msg})
+			return
+		}
+	}
+
 	var actions []string
 
 	if gb != "" {
@@ -288,35 +296,15 @@ func apiEmailDetailPatch(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		actions = append(actions, msg)
 	}
 
-	type restrictionCmd struct{ field, value, verb, direction, logMsg string }
-	for _, c := range []restrictionCmd{
-		{"incoming", "suspend", "add", "receive", "suspended incoming emails"},
-		{"incoming", "allow", "del", "receive", "unsuspended incoming emails"},
-		{"outgoing", "suspend", "add", "send", "suspended outgoing emails"},
-		{"outgoing", "allow", "del", "send", "unsuspended outgoing emails"},
-	} {
-		val := body.Incoming
-		if c.field == "outgoing" {
-			val = body.Outgoing
+	done, failure := changeMailbox(ctx, email, body.Incoming, body.Outgoing, newPassword)
+	actions = append(actions, done...)
+	if failure != "" {
+		if len(actions) > 0 {
+			_ = logger.RecordUserAction(a.Config, currentUsername, strings.Join(actions, "; ")+" for "+email, reqip.ClientIP(r))
 		}
-		if val == c.value {
-			_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "restrict", c.verb, c.direction, email).Run()
-			actions = append(actions, c.logMsg)
-		}
-	}
-
-	newPassword := strings.TrimSpace(body.Password)
-	if newPassword != "" && !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
-		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		InvalidateEmailCache(ctx, a, userID, currentUsername)
+		writeAPIEmailsJSON(w, http.StatusInternalServerError, map[string]any{"error": failure, "actions": actions})
 		return
-	}
-	if newPassword != "" && validators.IsBreachedPassword(ctx, newPassword) {
-		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
-		return
-	}
-	if newPassword != "" {
-		_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "update", email, newPassword).Run()
-		actions = append(actions, "updated password")
 	}
 
 	if len(actions) == 0 {

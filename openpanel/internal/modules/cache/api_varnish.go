@@ -177,7 +177,10 @@ func apiVarnishDomainToggle(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	if status == "On" {
 		what, verb = "on", "enabled"
 	}
-	_ = exec.CommandContext(ctx, "opencli", "domains-varnish", domain, what).Run()
+	if out, err := exec.CommandContext(ctx, "opencli", "domains-varnish", domain, what).CombinedOutput(); err != nil {
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Varnish could not be changed: " + lastLine(string(out))})
+		return
+	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, verb+" Varnish for "+domain, reqip.ClientIP(r))
 	web.WriteJSON(w, http.StatusOK, map[string]string{"domain": domain, "varnish": status})
 }

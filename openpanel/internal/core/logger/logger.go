@@ -32,6 +32,13 @@ func RecordUserAction(cfg config.Config, username, action, ipAddress string) err
 		ipAddress = "0.0.0.0"
 	}
 	timestamp := time.Now().Format("2006-01-02 15:04:05")
+	// a line break in a name would let the account write lines of its own, with any time and address
+	action = strings.Map(func(c rune) rune {
+		if c < ' ' || c == 0x7f {
+			return ' '
+		}
+		return c
+	}, action)
 	entry := fmt.Sprintf("%s  %s User %s %s\n", timestamp, ipAddress, username, action)
 
 	f, err := tenantfs.OpenFile(logFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
