@@ -55,7 +55,7 @@ For detailed instructions, see the [Import cPanel backup guide](/docs/articles/t
 
 ## DirectAdmin backups
 
-Imported with [DirectAdmin-to-OpenPanel](https://github.com/caesarmind/DirectAdmin-to-OpenPanel), made by a community member. It runs as root, so only import backups you trust. The **DirectAdmin options** section has two optional fields:
+Imported with [DirectAdmin-to-OpenPanel](https://github.com/stefanpejcic/DirectAdmin-to-OpenPanel), based on [the importer by caesarmind](https://github.com/caesarmind/DirectAdmin-to-OpenPanel). The **DirectAdmin options** section has two optional fields:
 
 - **New username**: leave it empty to keep the DirectAdmin username. Needed when that name isn't allowed on OpenPanel, like `admin`, or is already taken.
 - **PHP versions**: the old server's PHP versions in DirectAdmin's order (`php1_release`, `php2_release` in `custombuild/options.conf`), for example `8.3,7.4`. The backup only says which of them each domain used, so domains on a version that isn't listed get the server's default PHP.
