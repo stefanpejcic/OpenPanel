@@ -1217,11 +1217,13 @@ Checking john
 
 ### Block IP
 
-Prevent specific IP addresses or CIDR ranges from accessing any user websites:
+Prevent specific IP addresses or CIDR ranges, IPv4 and IPv6, from accessing any user websites:
 
 ```bash
 opencli user-block_ip <username> [--list='ip_here another_ip' | --delete-all]
 ```
+
+It goes by the visitor's address, also for domains behind Cloudflare. Lists saved before 2.1.1 have to be saved once more for that. Invalid addresses are skipped, and a list without a valid one changes nothing.
 
 List blocked IPs for a user:
 ```bash

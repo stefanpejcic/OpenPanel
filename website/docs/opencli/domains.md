@@ -1272,6 +1272,8 @@ Update the zone file for a specific domain:
 opencli domains-update_ns <DOMAIN_NAME>
 ```
 
+Only the nameservers of the domain itself are replaced, those of delegated subdomains stay.
+
 <details>
   <summary>Example output</summary>
 
