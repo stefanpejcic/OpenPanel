@@ -60,8 +60,15 @@ type State struct {
 	Reason     string     `json:"reason,omitempty"`
 	HTTPStatus int        `json:"http_status,omitempty"`
 	Logs       []string   `json:"logs,omitempty"`
+	Cause      *Cause     `json:"cause,omitempty"`
 	StartedAt  time.Time  `json:"started_at"`
 	FinishedAt *time.Time `json:"finished_at,omitempty"`
+}
+
+// Cause is what the failure rules made of the log. The account can write it too, explain.Restore checks it.
+type Cause struct {
+	Code  string            `json:"code"`
+	Facts map[string]string `json:"facts,omitempty"`
 }
 
 // Running is true while the panel is still watching

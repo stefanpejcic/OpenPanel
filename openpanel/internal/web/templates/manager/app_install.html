@@ -505,6 +505,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     </div>
 
+    <div id="installFailure" role="status" hidden class="mt-4 rounded-md border border-gray-200 px-4 py-3 text-sm dark:border-gray-800">
+      <p class="font-medium text-gray-900 dark:text-gray-50"></p>
+      <ul class="mt-1 list-disc pl-5 text-gray-500"></ul>
+    </div>
+
 </div>
 
 <script>
@@ -542,7 +547,21 @@ function showInstallError(name) {
 }
 
 
+// why it failed, when the panel knows: the sentence and what to change before a retry
+function showInstallFailure(failure) {
+  const box = document.getElementById('installFailure');
+  box.hidden = !failure;
+  if (!failure) return;
+  box.querySelector('p').textContent = failure.message;
+  box.querySelector('ul').replaceChildren(...failure.hints.map(h => {
+    const item = document.createElement('li');
+    item.textContent = h.label;
+    return item;
+  }));
+}
+
 function resetDescription() {
+  showInstallFailure(null);
   _clearHangTimer();
   document.getElementById('headerRing').classList.add('hidden');
   _setDescription({{toJSON (.T.Get "Create a new application.")}});
@@ -711,6 +730,7 @@ document.getElementById("installForm").addEventListener("submit", function(event
 
   const formData = new FormData(this);
   installLog.reset();
+  showInstallFailure(null);
 
   fetch('/{{.Kind.AppType}}/install', { method: 'POST', body: formData })
     .then(response => {
@@ -748,6 +768,7 @@ document.getElementById("installForm").addEventListener("submit", function(event
                 markStepError(currentStepIndex);
                 showInstallError(_installDomain);
                 // can carry a tail of the container's logs, too long to read in the default 5s
+                showInstallFailure(data.failure);
                 showToast(data.error, 'error', true, { label: {{toJSON ($.T.Get "Retry")}}, onClick: retryInstall });
                 button.disabled = false;
               }

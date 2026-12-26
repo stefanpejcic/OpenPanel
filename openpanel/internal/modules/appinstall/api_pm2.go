@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -257,18 +258,17 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	var body struct {
-		Version      string `json:"version"`
-		Requirements string `json:"requirements"`
-		StartupFile  string `json:"startup_file"`
-		CustomCmd    string `json:"custom_cmd"`
-		Workdir      string `json:"workdir"`
-		CPU          string `json:"cpu"`
-		RAM          string `json:"ram"`
+		Version      string  `json:"version"`
+		Requirements *string `json:"requirements"`
+		StartupFile  string  `json:"startup_file"`
+		CustomCmd    string  `json:"custom_cmd"`
+		Workdir      string  `json:"workdir"`
+		CPU          string  `json:"cpu"`
+		RAM          string  `json:"ram"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&body)
 
 	version := strings.TrimSpace(body.Version)
-	requirements := normalizeRequirements(body.Requirements)
 	startupFile := strings.TrimSpace(body.StartupFile)
 	customCmd := strings.TrimSpace(body.CustomCmd)
 	workdir := strings.TrimSpace(body.Workdir)
@@ -279,14 +279,12 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if version != "" && !isValidVersion(version) {
 		errs = append(errs, "Invalid version format")
 	}
-	if !isValidRequirements(requirements) {
-		errs = append(errs, `Requirements must be empty or "1"`)
-	}
 	if startupFile != "" && !isValidStartupFile(startupFile) {
 		errs = append(errs, "Invalid startup file path")
 	}
-	if customCmd != "" && !isValidCustomCommand(customCmd) {
-		errs = append(errs, "Invalid custom startup command (no path traversal)")
+	// the same rule as start_cmd of /api/deploy, the command ends up inside sh -c "..." in the compose file
+	if customCmd != "" && (!isValidCustomCommand(customCmd) || strings.ContainsAny(customCmd, "\"\\`") || len(customCmd) > 500) {
+		errs = append(errs, "Invalid custom startup command (no quotes, backslashes, backticks, .. or new lines)")
 	}
 	if workdir != "" && !isValidWorkdir(workdir) {
 		errs = append(errs, "Invalid workdir path")
@@ -314,34 +312,92 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	content, _ := tenantfs.ReadFile(envFile)
-	lines := strings.Split(string(content), "\n")
-	newLines := make([]string, 0, len(lines))
-	for _, line := range lines {
-		switch {
-		case version != "" && strings.HasPrefix(line, prefix+"TAG="):
-			newLines = append(newLines, prefix+`TAG="`+version+`"`)
-			_, _ = a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ?", version, siteNameLower)
-		case strings.HasPrefix(line, prefix+"REQUIREMENTS="):
-			newLines = append(newLines, prefix+`REQUIREMENTS="`+requirements+`"`)
-		case startupFile != "" && strings.HasPrefix(line, prefix+"STARTUP_FILE="):
-			newLines = append(newLines, prefix+`STARTUP_FILE="`+startupFile+`"`)
-		case workdir != "" && strings.HasPrefix(line, prefix+"WORKDIR="):
-			newLines = append(newLines, prefix+`WORKDIR="`+workdir+`"`)
-		case cpu != "" && strings.HasPrefix(line, prefix+"CPU="):
-			newLines = append(newLines, prefix+`CPU="`+cpu+`"`)
-		case ram != "" && strings.HasPrefix(line, prefix+"RAM="):
-			newLines = append(newLines, prefix+`RAM="`+ramValue+`"`)
-		case customCmd != "" && strings.HasPrefix(line, prefix+"CUSTOM_CMD="):
-			newLines = append(newLines, prefix+`CUSTOM_CMD="`+customCmd+`"`)
-		default:
-			newLines = append(newLines, line)
+	set := map[string]string{}
+	for key, value := range map[string]string{"TAG": version, "STARTUP_FILE": startupFile, "WORKDIR": workdir, "CPU": cpu, "RAM": ramValue, "CUSTOM_CMD": customCmd} {
+		if value != "" {
+			set[key] = value
 		}
 	}
-	_ = tenantfs.WriteFile(envFile, []byte(strings.Join(newLines, "\n")), 0o644)
+	// the only setting that can be saved empty, and left out it keeps its value: a new memory limit shouldn't turn off installing dependencies
+	if body.Requirements != nil {
+		set["REQUIREMENTS"] = normalizeRequirements(*body.Requirements)
+	}
+	// the start command is written into the compose file, so what is part of it has to change there too or a restart starts the old one
+	command, rebuild := "", false
+	if _, changed := set["REQUIREMENTS"]; !kind.Simple && (changed || startupFile != "" || customCmd != "") {
+		var cmdErr error
+		saved := func(name string) string {
+			v, _ := docker.GetEnvValue(userContext, prefix+name)
+			return v
+		}
+		if command, cmdErr = appCommand(kind, saved, set); cmdErr != nil {
+			writeAPIPM2JSON(w, http.StatusBadRequest, map[string]any{"errors": []string{cmdErr.Error()}})
+			return
+		}
+		rebuild = true
+	}
+	content, _ := tenantfs.ReadFile(envFile)
+	if version != "" && strings.Contains("\n"+string(content), "\n"+prefix+"TAG=") {
+		_, _ = a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ?", version, siteNameLower)
+	}
+	_ = tenantfs.WriteFile(envFile, []byte(setAppEnv(string(content), prefix, set)), 0o644)
+	if rebuild {
+		if cmdErr := setComposeCommand(userContext, service, command); cmdErr != nil {
+			writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "The settings are saved, but the start command could not be written: " + cmdErr.Error()})
+			return
+		}
+	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated PM2 application settings for "+siteNameLower, reqip.ClientIP(r))
 	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Settings saved. Restart the application for changes to take effect."})
+}
+
+// appCommand is the app's start command with the settings in set over the saved ones. The account can edit .env, so saved values are checked like new ones.
+func appCommand(kind Kind, saved func(name string) string, set map[string]string) (string, error) {
+	value := func(name string) string {
+		if v, ok := set[name]; ok {
+			return v
+		}
+		return saved(name)
+	}
+	requirements, startupFile, customCmd, gitURL := normalizeRequirements(value("REQUIREMENTS")), value("STARTUP_FILE"), value("CUSTOM_CMD"), value("GIT_URL")
+	switch {
+	case startupFile != "" && !isValidStartupFile(startupFile):
+		return "", errors.New("the saved startup file is invalid, send startup_file too")
+	case customCmd != "" && !isValidCustomCommand(customCmd):
+		return "", errors.New("the saved startup command is invalid, send custom_cmd too")
+	case !isValidGitURL(gitURL):
+		return "", errors.New("the saved git repository URL is invalid, change it on the Options tab")
+	}
+	return buildAppRunCommand(kind, requirements, customCmd, startupFile, gitURL), nil
+}
+
+// setComposeCommand writes the start command of one service, the way the Options tab does
+func setComposeCommand(userContext, service, command string) error {
+	composeData, err := docker.LoadCompose(userContext)
+	if err != nil {
+		return err
+	}
+	services, _ := composeData["services"].(map[string]any)
+	svc, ok := services[service].(map[string]any)
+	if !ok {
+		return errors.New("service not found in docker-compose.yml")
+	}
+	svc["command"] = `sh -c "` + command + `"`
+	return docker.SaveCompose(userContext, composeData)
+}
+
+// setAppEnv gives the app's lines in .env new values, settings that aren't in set and lines the file doesn't have stay as they are
+func setAppEnv(content, prefix string, set map[string]string) string {
+	lines := strings.Split(content, "\n")
+	for i, line := range lines {
+		key, _, ok := strings.Cut(line, "=")
+		name, isApp := strings.CutPrefix(key, prefix)
+		if value, change := set[name]; ok && isApp && change {
+			lines[i] = key + `="` + value + `"`
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {

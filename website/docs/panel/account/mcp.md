@@ -143,7 +143,8 @@ The assistant can put a public git repository online in one step:
 - `deploy` takes `repo_url` and `domain` (and optionally `subdirectory`), installs the app the same way **Node.js / Python** apps are installed in the panel, adds the reverse proxy, and waits until the app answers. Anything detection gets wrong can be overridden: `app_type`, `start_cmd`, `port`, `version`, `mem_limit`.
 - `deploy_status` shows whether the app is running, whether it answers on its port, and its newest log lines.
 - To redeploy after a push, restart the app (`pm2_domain_restart`, with `no_pull` set to skip downloading the runtime image again). It fetches the repository again, and `npm run build` only runs when the commit changed since the last build, so a plain restart takes seconds.
-- To change the start command, port or memory limit, delete the app and deploy again.
+- To change the memory limit, the version or the start command, use `pm2_domain` (PATCH) and restart the app. Only a different port needs the app deleted and deployed again. That removes its environment variables, so the assistant asks you first.
+- When the app doesn't work and OpenPanel knows the error, the result has `failure` with the cause and [what to do about it](/docs/panel/api/#why-an-app-failed).
 
 Detection supports Next.js, Nuxt, SvelteKit, Remix, Astro, NestJS, Express, Fastify, Vite and Create React App builds, plain Node.js, Django, FastAPI, Flask, Rails, Rack/Sinatra, Spring Boot and plain HTML. Only public `https://` repositories work, and a repository with only a `Dockerfile` isn't supported yet; add it from **Containers** instead.
 

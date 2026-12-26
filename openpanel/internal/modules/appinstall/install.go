@@ -13,6 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/explain"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -29,19 +30,21 @@ const (
 	containerStartPollInterval = 2 * time.Second
 )
 
-// containerFailureDetail inspects a container that never reached State.Running=true and returns a human-readable reason (OOM-killed, exit code, podman start error, or a log tail), or "" if nothing specific was found. Must be called before the container is `rm -f`'d, which takes its logs and state with it.
-func containerFailureDetail(ctx context.Context, userContext, serviceName string) string {
+// containerFailureDetail inspects a container that never reached State.Running=true and returns a human-readable reason (OOM-killed, exit code, podman start error, or a log tail), or "" if nothing specific was found, and what the failure rules say about its log. Must be called before the container is `rm -f`'d, which takes its logs and state with it.
+func containerFailureDetail(ctx context.Context, userContext, serviceName, appType string) (string, *explain.Finding) {
 	inspectArgv := podmanmanager.PodmanArgv(userContext, "inspect", "-f",
 		"{{.State.Status}}\t{{.State.ExitCode}}\t{{.State.OOMKilled}}\t{{.State.Error}}", serviceName)
 	inspectOut, inspectErr := podmanmanager.Command(ctx, userContext, inspectArgv).Output()
 
 	var reason string
+	killed := false
 	if inspectErr == nil {
 		fields := strings.SplitN(strings.TrimSpace(string(inspectOut)), "\t", 4)
 		if len(fields) == 4 {
 			status, exitCode, oomKilled, stateErr := fields[0], fields[1], fields[2], fields[3]
+			killed = oomKilled == "true"
 			switch {
-			case oomKilled == "true":
+			case killed:
 				reason = "Container was killed for using too much memory (out of memory). Increase the memory limit allocated to this app."
 			case stateErr != "" && stateErr != "<no value>":
 				reason = "Error: " + stateErr
@@ -51,9 +54,11 @@ func containerFailureDetail(ctx context.Context, userContext, serviceName string
 		}
 	}
 
-	logsArgv := podmanmanager.PodmanArgv(userContext, "logs", "--tail", "20", serviceName)
+	logsArgv := podmanmanager.PodmanArgv(userContext, "logs", "--tail", strconv.Itoa(explain.LogLines), serviceName)
+	output := ""
 	if logsOut, logsErr := podmanmanager.Command(ctx, userContext, logsArgv).CombinedOutput(); logsErr == nil {
-		if tail := strings.TrimSpace(string(logsOut)); tail != "" {
+		output = string(logsOut)
+		if tail := strings.Join(lastLines(strings.Split(strings.TrimSpace(output), "\n"), 20), "\n"); tail != "" {
 			const maxTailLen = 2000
 			if len(tail) > maxTailLen {
 				tail = "…" + tail[len(tail)-maxTailLen:]
@@ -65,7 +70,7 @@ func containerFailureDetail(ctx context.Context, userContext, serviceName string
 		}
 	}
 
-	return reason
+	return reason, explain.Explain(appType, output, killed)
 }
 
 // vendoredComposeServiceIndent is the leading-space indent the vendored SERVICE.yml templates hardcode for their own top-level service key
@@ -417,7 +422,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 
 	if !isRunning {
 		// grab the reason before the container is torn away below - `podman rm -f` takes its logs and inspect state with it, so this is the only chance to see why it actually failed
-		failureDetail := containerFailureDetail(ctx, userContext, serviceName)
+		failureDetail, cause := containerFailureDetail(ctx, userContext, serviceName, kind.AppType)
 		_ = copyFile(composeBackup, composeFile)
 		_ = copyFile(envBackup, envFile)
 		rmArgv := podmanmanager.PodmanArgv(userContext, "rm", "-f", serviceName)
@@ -428,7 +433,12 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		} else {
 			errMsg += " Please check allocated resources."
 		}
-		emit(map[string]any{"error": errMsg})
+		event := map[string]any{"error": errMsg}
+		// the hints are for apps /api/deploy can install, n8n isn't one
+		if _, ok := kindByAppType(kind.AppType); ok && cause != nil {
+			event["failure"] = newFailure(a, r, cause, explain.App{NotInstalled: true, InstallsDeps: requirements == "1"})
+		}
+		emit(event)
 		return
 	}
 
