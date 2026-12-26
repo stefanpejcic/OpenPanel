@@ -172,6 +172,8 @@ opencli user-add stefan pejcic324 stefan@pejcic.rs 'Default Plan Nginx'
 </details>
 
 
+The username is 3-20 letters and numbers and starts with a letter. The email can't start with `-` or have spaces, quotes, backslashes or angle brackets.
+
 :::tip
 Provide `generate` as password to generate a strong random password.
 :::
