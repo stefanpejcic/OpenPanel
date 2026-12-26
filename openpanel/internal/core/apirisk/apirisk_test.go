@@ -61,6 +61,14 @@ func TestWPCLIGetActions(t *testing.T) {
 	}
 }
 
+func TestScanAddsSites(t *testing.T) {
+	r := httptest.NewRequest("GET", "/api/wordpress/scan", nil)
+	r.Pattern = "GET /api/wordpress/scan"
+	if got := ForRequest(r); got != Change {
+		t.Errorf("the scan adds the sites it finds, got %s", got)
+	}
+}
+
 func TestExposesSecrets(t *testing.T) {
 	for path, want := range map[string]bool{
 		"/api/sites/example.com/wp-info":      true,

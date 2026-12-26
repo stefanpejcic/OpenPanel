@@ -63,3 +63,13 @@ func TestTempbanEntry(t *testing.T) {
 		}
 	}
 }
+
+func TestLoginRateLimiterIPv6Network(t *testing.T) {
+	l := &loginRateLimiter{limit: 2, windows: map[string]*window{}}
+	if !l.Allow("2001:db8::1") || !l.Allow("2001:db8::2") || l.Allow("2001:db8::ffff:3") {
+		t.Error("addresses of one /64 share a limit")
+	}
+	if !l.Allow("2001:db8:0:1::1") || !l.Allow("::ffff:192.0.2.1") {
+		t.Error("other networks don't")
+	}
+}
