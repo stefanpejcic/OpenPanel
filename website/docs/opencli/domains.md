@@ -1071,7 +1071,7 @@ opencli domains-dnssec <DOMAIN_NAME> [--update | --check]
 
 ### Enable
 
-Enable DNSSEC for a domain (generates keys and signs the zone):
+Enable DNSSEC for a domain. It generates ECDSA P-256 keys (algorithm 13), signs the zone and prints the DS record to add at the registrar of the domain. A domain that already has DNSSEC keeps its keys and is only signed again:
 ```bash
 opencli domains-dnssec <DOMAIN_NAME>
 ```
@@ -1081,8 +1081,7 @@ opencli domains-dnssec <DOMAIN_NAME>
 
 ```bash
 # opencli domains-dnssec example.com
-example.com.		IN DS 24568 7 1 3F2B0C6E4A8D9E1B7C5A2F0D6E8B4A1C9D7E3F5A
-example.com.		IN DS 24568 7 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
+example.com.		IN DS 24568 13 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
 ```
 </details>
 
@@ -1098,8 +1097,7 @@ opencli domains-dnssec <DOMAIN_NAME> --check
 
 ```bash
 # opencli domains-dnssec example.com --check
-example.com.		IN DS 24568 7 1 3F2B0C6E4A8D9E1B7C5A2F0D6E8B4A1C9D7E3F5A
-example.com.		IN DS 24568 7 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
+example.com.		IN DS 24568 13 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
 ```
 </details>
 
