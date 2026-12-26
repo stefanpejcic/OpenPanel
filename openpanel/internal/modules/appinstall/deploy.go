@@ -458,7 +458,7 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 
 // deployVerdict is the deploy answer's status and next step, 200 only when the app serves a page
 func deployVerdict(site string, health appHealth) (int, string) {
-	fix := "A fix in the repo needs a push and POST /api/pm2/" + site + "/restart, a different start_cmd or port needs DELETE /api/pm2/" + site + " and a new deploy."
+	fix := "A fix in the repo needs a push and POST /api/pm2/" + site + "/restart, a different start command needs PATCH /api/pm2/" + site + " with custom_cmd and a restart. Only a different port needs DELETE /api/pm2/" + site + " and a new deploy, which removes the app's environment variables."
 	switch {
 	case health.Listening && health.Problem == "":
 		return http.StatusOK, "The app is answering. Open https://" + site + "/ to check it."

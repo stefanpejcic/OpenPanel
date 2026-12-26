@@ -158,12 +158,14 @@ type Inspect struct {
 	ID           string `json:"Id"`
 	RestartCount int    `json:"RestartCount"`
 	State        struct {
-		Status    string    `json:"Status"`
-		Running   bool      `json:"Running"`
-		OOMKilled bool      `json:"OOMKilled"`
-		ExitCode  int       `json:"ExitCode"`
-		StartedAt time.Time `json:"StartedAt"`
-		Health    *struct {
+		Status    string `json:"Status"`
+		Running   bool   `json:"Running"`
+		OOMKilled bool   `json:"OOMKilled"`
+		ExitCode  int    `json:"ExitCode"`
+		// StoppedByUser is set by podman stop, and cleared by the next start
+		StoppedByUser bool      `json:"StoppedByUser"`
+		StartedAt     time.Time `json:"StartedAt"`
+		Health        *struct {
 			Status string `json:"Status"`
 		} `json:"Health"`
 	} `json:"State"`

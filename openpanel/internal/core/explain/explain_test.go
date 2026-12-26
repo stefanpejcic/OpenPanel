@@ -206,8 +206,7 @@ func hintsJSON(t *testing.T, app App, names ...string) string {
 }
 
 func TestHints(t *testing.T) {
-	const repo = "https://github.com/user/app"
-	app := App{Site: "example.com/blog", RepoURL: repo, Keep: map[string]string{"mem_limit": "2"}}
+	app := App{Site: "example.com/blog"}
 	for _, c := range []struct {
 		name, action string
 		app          App
@@ -215,8 +214,9 @@ func TestHints(t *testing.T) {
 	}{
 		{"memory", "raise_memory_limit", app, `[{"action":"raise_memory_limit","label":"Raise the memory limit","steps":[{"api":"PATCH /api/pm2/example.com/blog","body":{"ram":null}},{"api":"POST /api/pm2/example.com/blog/restart"}],"page":"/website?domain=example.com%2Fblog\u0026tab=options"}]`},
 		{"memory, not installed", "raise_memory_limit", App{NotInstalled: true}, `[{"action":"raise_memory_limit","label":"Raise the memory limit","steps":[{"api":"POST /api/deploy","body":{"mem_limit":null}}]}]`},
-		{"start command", "change_start_command", app, `[{"action":"change_start_command","label":"Change the startup command","steps":[{"api":"DELETE /api/pm2/example.com/blog"},{"api":"POST /api/deploy","body":{"domain":"example.com","mem_limit":"2","repo_url":"https://github.com/user/app","start_cmd":null,"subdirectory":"blog"}}],"page":"/website?domain=example.com%2Fblog\u0026tab=options"}]`},
-		{"start command without git", "change_start_command", App{Site: "example.com"}, `[{"action":"change_start_command","label":"Change the startup command","page":"/website?domain=example.com\u0026tab=options"}]`},
+		{"start command", "change_start_command", app, `[{"action":"change_start_command","label":"Change the startup command","steps":[{"api":"PATCH /api/pm2/example.com/blog","body":{"custom_cmd":null}},{"api":"POST /api/pm2/example.com/blog/restart"}],"page":"/website?domain=example.com%2Fblog\u0026tab=options"}]`},
+		{"dependencies", "install_dependencies", app, `[{"action":"install_dependencies","label":"Install packages before startup","steps":[{"api":"PATCH /api/pm2/example.com/blog","body":{"requirements":"1"}},{"api":"POST /api/pm2/example.com/blog/restart"}],"page":"/website?domain=example.com%2Fblog\u0026tab=options"}]`},
+		{"dependencies, not installed", "install_dependencies", App{NotInstalled: true}, `[{"action":"install_dependencies","label":"Install packages before startup","steps":[{"api":"POST /api/deploy","body":{"install_dependencies":true}}]}]`},
 		{"dependencies already on", "install_dependencies", App{Site: "example.com", InstallsDeps: true}, `[]`},
 		{"env vars", "set_env_var", app, `[{"action":"set_env_var","label":"Set environment variables","page":"/website?domain=example.com%2Fblog\u0026tab=envvars"}]`},
 		{"env vars, not installed", "set_env_var", App{NotInstalled: true}, `[]`},
@@ -228,8 +228,11 @@ func TestHints(t *testing.T) {
 			t.Errorf("%s:\n got %s\nwant %s", c.name, got, c.want)
 		}
 	}
-	if got := hintsJSON(t, App{Site: "a.com", RepoURL: "https://user:ghp_secret@github.com/user/app"}, ActionNames()...); strings.Contains(got, "secret") {
-		t.Errorf("a token in the repo address got out: %s", got)
+	// an app is never deleted to fix it, that takes its environment variables with it
+	for _, app := range []App{app, {NotInstalled: true}} {
+		if got := hintsJSON(t, app, ActionNames()...); strings.Contains(got, "DELETE") {
+			t.Errorf("a hint deletes something: %s", got)
+		}
 	}
 }
 
@@ -249,7 +252,7 @@ func TestHintRoutesExist(t *testing.T) {
 	}
 	f := &Finding{Actions: ActionNames()}
 	checked := 0
-	for _, app := range []App{{Site: "example.com", RepoURL: "https://github.com/user/app"}, {NotInstalled: true}} {
+	for _, app := range []App{{Site: "example.com"}, {NotInstalled: true}} {
 		for _, h := range f.Hints(app) {
 			for _, s := range h.Steps {
 				if checked++; !routes[s.API] {

@@ -42,21 +42,7 @@ func installedApp(userContext, service, site string, kind Kind) explain.App {
 		v, _ := docker.GetEnvValue(userContext, prefix+name)
 		return strings.Trim(v, `"`)
 	}
-	app := explain.App{Site: site, InstallsDeps: env("REQUIREMENTS") == "1", Keep: map[string]string{}}
-	if u := env("GIT_URL"); isValidGitURL(u) {
-		app.RepoURL = u
-	}
-	// the account can edit .env, so only values a deploy would take go into a hint
-	if v := env("TAG"); v == "latest" || isValidVersion(v) {
-		app.Keep["version"] = v
-	}
-	if v := strings.TrimSuffix(strings.ToUpper(env("RAM")), "G"); isPositiveNumber(v) {
-		app.Keep["mem_limit"] = v
-	}
-	if v := env("CPU"); isPositiveNumber(v) {
-		app.Keep["cpu_limit"] = v
-	}
-	return app
+	return explain.App{Site: site, InstallsDeps: env("REQUIREMENTS") == "1"}
 }
 
 // outOfMemory is true when the container's last run was killed for memory. Podman keeps the flag for as long as the container exists, also through later crashes with another cause, and while it runs again there is no telling which crash set it, so only a container that is down with the exit code of a kill counts.
@@ -74,6 +60,9 @@ func failing(h appHealth, in *podmanmanager.Inspect, canProbe bool, now time.Tim
 	switch {
 	case h.Listening:
 		return h.HTTPStatus >= 500
+	case in.State.StoppedByUser:
+		// its log still has whatever went wrong before it was stopped, and that may be fixed since
+		return false
 	case !in.State.Running:
 		return true
 	case in.RestartCount == 0:

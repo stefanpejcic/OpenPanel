@@ -6352,7 +6352,7 @@
         },
         "body_schema": {
           "type": "object",
-          "description": "JSON only (no form fallback; a body that fails to decode is treated as empty). Each non-empty field rewrites the matching line in the account's .env, and requirements also when it's empty. Restart the app for changes to take effect.",
+          "description": "JSON only (no form fallback; a body that fails to decode is treated as empty). Each non-empty field rewrites the matching line in the account's .env, and requirements also when it's empty. requirements, startup_file and custom_cmd also rewrite the app's start command in docker-compose.yml. Restart the app for changes to take effect.",
           "properties": {
             "version": {
               "type": "string",
@@ -6369,7 +6369,7 @@
             },
             "custom_cmd": {
               "type": "string",
-              "description": "Custom startup command that replaces the default run command; must not contain \"..\" or newlines."
+              "description": "Custom startup command that replaces the default run command, at most 500 characters; must not contain quotes, backslashes, backticks, \"..\" or newlines."
             },
             "workdir": {
               "type": "string",

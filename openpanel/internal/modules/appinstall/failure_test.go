@@ -11,6 +11,11 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 )
 
+func stoppedByUser(in *podmanmanager.Inspect) *podmanmanager.Inspect {
+	in.State.StoppedByUser = true
+	return in
+}
+
 func inspected(running bool, exit, restarts int, oom bool, started time.Time) *podmanmanager.Inspect {
 	in := &podmanmanager.Inspect{RestartCount: restarts}
 	in.State.Running, in.State.ExitCode, in.State.OOMKilled, in.State.StartedAt = running, exit, oom, started
@@ -33,6 +38,7 @@ func TestFailing(t *testing.T) {
 		{"still building", building, inspected(true, 0, 0, false, now), true, false},
 		{"crashing", building, inspected(true, 0, 3, false, now), true, true},
 		{"stopped", appHealth{Container: "exited"}, inspected(false, 1, 0, false, long), true, true},
+		{"stopped by the user", appHealth{Container: "exited"}, stoppedByUser(inspected(false, 137, 0, false, long)), true, false},
 		{"no port, just crashed", building, inspected(true, 0, 3, false, now.Add(-time.Second)), false, true},
 		{"no port, up for an hour", building, inspected(true, 0, 3, false, long), false, false},
 	} {
@@ -115,6 +121,37 @@ func TestSetAppEnv(t *testing.T) {
 	} {
 		if got := setAppEnv(env, "API_NODE_", c.set); got != c.want {
 			t.Errorf("%s:\n%s", name, got)
+		}
+	}
+}
+
+func TestAppCommand(t *testing.T) {
+	node, _ := kindByAppType("nodejs")
+	saved := func(env map[string]string) func(string) string {
+		return func(name string) string { return env[name] }
+	}
+	app := map[string]string{"REQUIREMENTS": "", "STARTUP_FILE": "/var/www/html/example.com/server.js", "CUSTOM_CMD": ""}
+	for name, c := range map[string]struct {
+		env, set map[string]string
+		want     string
+	}{
+		"packages turned on keeps the startup file": {app, map[string]string{"REQUIREMENTS": "1"}, "npm install && node /var/www/html/example.com/server.js"},
+		"packages turned off":                       {map[string]string{"REQUIREMENTS": "1"}, map[string]string{"REQUIREMENTS": ""}, "node index.js"},
+		"a new command keeps the packages":          {map[string]string{"REQUIREMENTS": "1"}, map[string]string{"CUSTOM_CMD": "npm run serve"}, "npm install && npm run serve"},
+		"a saved command stays":                     {map[string]string{"CUSTOM_CMD": "npm start"}, map[string]string{"REQUIREMENTS": "1"}, "npm install && npm start"},
+	} {
+		if got, err := appCommand(node, saved(c.env), c.set); err != nil || got != c.want {
+			t.Errorf("%s: %q, %v", name, got, err)
+		}
+	}
+	// the account can write .env, so a saved value is checked like a new one
+	for name, env := range map[string]map[string]string{
+		"startup file": {"STARTUP_FILE": "/etc/passwd"},
+		"command":      {"CUSTOM_CMD": "cat ../../x"},
+		"git address":  {"GIT_URL": "https://example.com/a.git'; rm -rf /"},
+	} {
+		if got, err := appCommand(node, saved(env), map[string]string{"REQUIREMENTS": "1"}); err == nil {
+			t.Errorf("a bad saved %s made the command %q", name, got)
 		}
 	}
 }
