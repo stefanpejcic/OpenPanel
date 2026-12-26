@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
 {{define "container_row"}}
 {{$row := .Row}}
 {{$t := .T}}
-<tr x-show="searchQuery === '' || '{{$row.DisplayName}}'.toLowerCase().includes(searchQuery.toLowerCase()) || '{{$row.Service}}'.toLowerCase().includes(searchQuery.toLowerCase()) || '{{$row.Image}}'.toLowerCase().includes(searchQuery.toLowerCase())" class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
+<tr x-show="searchQuery === '' || String({{toJSON $row.DisplayName}}).toLowerCase().includes(searchQuery.toLowerCase()) || String({{toJSON $row.Service}}).toLowerCase().includes(searchQuery.toLowerCase()) || String({{toJSON $row.Image}}).toLowerCase().includes(searchQuery.toLowerCase())" class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 
     {{$skip := ""}}{{if not $row.ShowManage}}{{$skip = "delete"}}{{end}}
     {{template "bulk_row_checkbox" (dict "Key" $row.Service "Label" $row.DisplayName "Skip" $skip "T" $t)}}

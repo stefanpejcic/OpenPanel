@@ -158,7 +158,8 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	username, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
 
-	composeData, _ := LoadCompose(userContext)
+	// saving on top of a file that can't be read would drop all other services from it
+	composeData, composeErr := LoadCompose(userContext)
 	availableVolumes := GetAvailableVolumes(composeData)
 	availableNetworks := userNetworks(composeData)
 	existingServices := serviceNames(composeData)
@@ -228,6 +229,11 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	emit(map[string]any{"step": "validate", "status": "Validating container details"})
+
+	if composeErr != nil {
+		fail("docker-compose.yml can't be read, fix it first: " + composeErr.Error())
+		return
+	}
 
 	if !imageRefRE.MatchString(image) {
 		fail("Enter a valid image, for example nginx:latest or ghcr.io/owner/app:1.0.")
@@ -707,7 +713,10 @@ func servicesRaw(composeData map[string]any) map[string]any {
 		return s
 	}
 	m := map[string]any{}
-	composeData["services"] = m
+	// nil for a compose file the account broke, there is nothing to change in it then
+	if composeData != nil {
+		composeData["services"] = m
+	}
 	return m
 }
 

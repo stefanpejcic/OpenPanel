@@ -25,6 +25,9 @@ import (
 // same format account/login.go writes for created_at/last_active, always UTC since time.Parse reads zone-less as UTC and local time logged people out west of UTC
 const isoLayout = "2006-01-02T15:04:05.999999"
 
+// WriteGuard answers a request itself and returns true when it may not go on, the web package sets it
+var WriteGuard func(a *appctx.App, w http.ResponseWriter, r *http.Request, userID int) bool
+
 // RequireLogin checks the session (lifetime, IP, 2FA) and that the user has at least one of featureNames
 func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
@@ -142,6 +145,9 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 			// an admin who logged in as the user isn't the user using it
 			if support, _ := sess.Values[session.SupportKey].(bool); support {
 				r = withoutUsage(r)
+			}
+			if WriteGuard != nil && WriteGuard(a, w, r, userID) {
+				return
 			}
 			countUsage(next, w, r, used, userID, details.Context)
 		})
@@ -328,6 +334,9 @@ func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) htt
 				_ = logger.RecordUserAction(a.Config, details.Username, fmt.Sprintf("used MCP token \"%s\" (#%d) for %s %s", tok.Name, tok.ID, r.Method, r.URL.Path), reqip.ClientIP(r))
 			}
 
+			if WriteGuard != nil && WriteGuard(a, w, r, userID) {
+				return
+			}
 			countUsage(next, w, r, featureName, userID, details.Context)
 		})
 	}

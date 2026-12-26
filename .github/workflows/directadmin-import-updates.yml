@@ -1,0 +1,58 @@
+# The DirectAdmin import script runs as root on servers, so OpenAdmin uses our fork and changes from the original are read before they're merged.
+# Opens an issue when the original has commits the fork doesn't, and comments on it when more are added while it's open.
+name: DirectAdmin import updates
+
+on:
+  schedule:
+    - cron: "20 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      UPSTREAM: caesarmind/DirectAdmin-to-OpenPanel
+      FORK: stefanpejcic/DirectAdmin-to-OpenPanel
+      BRANCH: podman
+      TITLE: "DirectAdmin import: new changes in the original script"
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Compare the original with the fork
+        run: |
+          git clone -q --branch "$BRANCH" "https://github.com/$FORK" fork
+          cd fork
+          git fetch -q "https://github.com/$UPSTREAM" "$BRANCH"
+          new=$(git rev-parse FETCH_HEAD)
+          count=$(git rev-list --count "HEAD..$new")
+          if [ "$count" -eq 0 ]; then
+            echo "The fork has every change."
+            exit 0
+          fi
+
+          # commit messages are someone else's text, in a code block they can't mention people or add links
+          {
+            echo "[$UPSTREAM](https://github.com/$UPSTREAM/commits/$BRANCH) has $count commit(s) that [$FORK](https://github.com/$FORK) doesn't:"
+            echo
+            echo '```'
+            git log -n 50 --format='%h %cs %an: %s' "HEAD..$new" | tr -d '`'
+            echo
+            git diff --stat "HEAD...$new" | tr -d '`'
+            echo '```'
+            echo
+            echo "[See the changes](https://github.com/$FORK/compare/$BRANCH...${UPSTREAM%%/*}:$BRANCH). The script runs as root on servers, so read them first, then merge them into \`$BRANCH\` of the fork (**Sync fork** > **Update branch**, never **Discard commits**, that removes our own fixes)."
+            echo
+            echo "<!-- $new -->"
+          } > ../body.md
+
+          open=$(gh issue list --state open --limit 200 --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -z "$open" ]; then
+            gh issue create --title "$TITLE" --body-file ../body.md
+          elif gh issue view "$open" --json body,comments --jq '.body, .comments[].body' | grep -q "$new"; then
+            echo "Issue #$open already has these changes."
+          else
+            gh issue comment "$open" --body-file ../body.md
+          fi

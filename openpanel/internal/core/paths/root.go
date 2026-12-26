@@ -1,6 +1,7 @@
 package paths
 
 import (
+	"bytes"
 	"errors"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"io"
@@ -102,6 +103,11 @@ func (u *UserRoot) Abs(rel string) string {
 
 // WriteFileAtomic writes to a temp file next to name and renames it over, both inside the root, an existing file keeps its mode
 func (u *UserRoot) WriteFileAtomic(name string, data []byte, perm os.FileMode) error {
+	return u.WriteFileAtomicFrom(name, bytes.NewReader(data), perm)
+}
+
+// WriteFileAtomicFrom is WriteFileAtomic for a reader, a full disk or a broken upload leaves the old file as it was
+func (u *UserRoot) WriteFileAtomicFrom(name string, r io.Reader, perm os.FileMode) error {
 	if info, err := u.Lstat(name); err == nil && info.Mode().IsRegular() {
 		perm = info.Mode().Perm()
 	}
@@ -109,7 +115,7 @@ func (u *UserRoot) WriteFileAtomic(name string, data []byte, perm os.FileMode) e
 	if err != nil {
 		return err
 	}
-	_, err = f.Write(data)
+	_, err = io.Copy(f, r)
 	if closeErr := f.Close(); err == nil {
 		err = closeErr
 	}

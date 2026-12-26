@@ -172,6 +172,8 @@ opencli user-add stefan pejcic324 stefan@pejcic.rs 'Default Plan Nginx'
 </details>
 
 
+The username is 3-20 letters and numbers and starts with a letter. The email can't start with `-` or have spaces, quotes, backslashes or angle brackets.
+
 :::tip
 Provide `generate` as password to generate a strong random password.
 :::
@@ -224,10 +226,19 @@ opencli user-add <USERNAME> <PASSWORD> <EMAIL> "<PLAN_NAME>" --reseller=<RESELLE
 To transfer user account to another server:
 
 ```bash
-opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle]
+opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle] [--mail-only] [--undo] [-y]
 ```
 
 The transfer is refused before anything is copied when the destination runs the Community edition and the account's domains would bring it over 50 domains. It's also refused when the destination already has 3 or more user accounts, unless both servers have an Enterprise license.
+
+Before anything is copied, the account is compared with the destination. The transfer is refused when:
+
+- there isn't enough disk space or inodes for the account, or for its email when that's on another disk
+- the system user or `/home` folder of the account already exists there, `--force` allows it unless they belong to another account
+- a domain is already there under another account and `--live-transfer` is used
+- Podman doesn't answer
+
+It warns, and in a terminal asks whether to continue, when a service the account uses isn't running there, when disk, RAM or CPU would be tight, when a domain will be left out, when the plan has other limits, when email is stored in a different place, when the processor type is different, or when the account has a dedicated IP address. Without a terminal, for example when started from OpenAdmin, the warnings are only written to the log.
 
 <details>
   <summary>Example output</summary>
@@ -240,6 +251,8 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:30:01] Log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20_2026-09-24_10-30-00.log
 [2026-09-24 10:30:01] PID: 48213
 [2026-09-24 10:30:02] Resolved context for stefan: stefan
+[2026-09-24 10:30:02] Checking disk space and services on 203.0.113.20 ...
+[2026-09-24 10:30:03] Connection to the destination: about 110.4M/s, files are sent without compression.
 [2026-09-24 10:30:03]   Importing new plan...
 [2026-09-24 10:30:03]   Importing user into database...
 [2026-09-24 10:30:03] Listing features on remote server ...
@@ -255,11 +268,13 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:31:13] FTP accounts restored for context stefan.
 [2026-09-24 10:31:15] Syncing mail data ...
 [2026-09-24 10:31:16] Syncing maildir /var/mail/example.com → /var/mail/example.com ...
+[2026-09-24 10:31:17] Copying the databases of mariadb while it keeps running ...
+[2026-09-24 10:31:40] Databases of mariadb copied, 48M.
 [2026-09-24 10:31:17] Checking podman context ....
 [2026-09-24 10:31:17] Starting containers inside podman context on remote server ...
 [2026-09-24 10:32:01] Reloading services on 203.0.113.20 server ...
 [2026-09-24 10:32:12] Reloading mailserver and webmail on 203.0.113.20 server ...
-[2026-09-24 10:32:20] Recalculating disk and inodes usage for all users on 203.0.113.20 ...
+[2026-09-24 10:32:20] Recalculating disk and inodes usage on 203.0.113.20 in the background ...
 [2026-09-24 10:32:20] Elapsed time: 0h 2m 20s
 [2026-09-24 10:32:20] SUCCESS: Transfer process for user stefan completed.
 ```
@@ -273,8 +288,11 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 - `--known-hosts` - with `--identity`, a known_hosts file holding the destination's host key. The connection fails if the key doesn't match. Without it the host key isn't checked.
 - `--port` - SSH port on the destination server (default `22`).
 - `--force` - overwrite the account if the username already exists on the destination server.
-- `--live-transfer` - suspend the account for a final sync after the transfer, then forward its websites and DNS to the new server. If the transfer fails, the account is unsuspended on the source. The DNS zones on the source are kept as `<domain>.zone.pre-move` so the move can be undone.
-- `--no-throttle` - copy at normal priority. By default rsync runs at low CPU and IO priority (`nice -n19`, `ionice -c3`) so the copy doesn't slow down the sites still on this server.
+- `--live-transfer` - also move the visitors: this server answers until the destination is ready, then forwards the websites there and points its DNS zones to it. Requests in between wait a few seconds instead of failing. Mail programs that connect here with IMAP or POP3 open the mailbox on the destination until the account is unsuspended or deleted here. The account is suspended here afterwards. If the websites don't answer on the destination, the account stays on this server. The DNS zones are kept as `<domain>.zone.pre-move` so the move can be undone. Without this option the account keeps running here and is only copied.
+- `--undo` - only with `--account`, put the account back on this server when a live transfer was killed in the middle of the switch.
+- `-y`, `--yes` - don't ask about warnings from the checks.
+- `--no-throttle` - copy at full speed. By default the transfer watches both servers: it slows down to low CPU and IO priority when other accounts start waiting because of it, and runs up to 4 rsyncs at once when there is room.
+- `--mail-only` - for an account that is already transferred, copy only the messages that arrived on this server since then. Run it until DNS points to the new server. What was read, moved or deleted there stays that way.
 
 The destination server needs OpenPanel installed. Files, databases, domains, sites, DNS zones, SSL, FTP and email accounts (Enterprise) are copied, and containers are recreated on the destination from the user's volumes. If a plan with the same name already exists on the destination it's reused, and the log shows a warning when its feature set differs from the source. Progress is written to `/var/log/openpanel/admin/transfers/`.
 
@@ -424,7 +442,7 @@ This action is irreversible and will permanently delete all user data.
 To suspend (temporary disable access) to user, run the follwowing command:
 
 ```bash
-opencli user-suspend <USERNAME> [-y] [--debug]
+opencli user-suspend <USERNAME> [-y] [--keep-vhosts] [--debug]
 ```
 
 <details>
@@ -438,6 +456,12 @@ User 'stefan' suspended successfully.
 </details>
 
 add `-y` flag to disable prompt.
+
+Containers are stopped, domains show the suspended page, and email and FTP accounts can't log in, connections that are open get closed. Passwords don't change, unsuspend turns everything on again.
+
+Email can't be sent or forwarded to other servers either, but new email still arrives. Commands that would change something of a suspended account, like `ftp-add`, `email-setup email add` or `domains-ssl <domain> auto`, stop with `Error: User 'stefan' is suspended, unsuspend the account first.` Commands that only show something, deleting and changing the plan still work. OpenAdmin refuses such changes too.
+
+`--keep-vhosts` leaves the domains and their email as they are, `user-transfer` uses it after it forwarded them.
 
 ### Unsuspend User
 
@@ -1195,11 +1219,13 @@ Checking john
 
 ### Block IP
 
-Prevent specific IP addresses or CIDR ranges from accessing any user websites:
+Prevent specific IP addresses or CIDR ranges, IPv4 and IPv6, from accessing any user websites:
 
 ```bash
 opencli user-block_ip <username> [--list='ip_here another_ip' | --delete-all]
 ```
+
+It goes by the visitor's address, also for domains behind Cloudflare. Invalid addresses are skipped, and a list without a valid one changes nothing.
 
 List blocked IPs for a user:
 ```bash

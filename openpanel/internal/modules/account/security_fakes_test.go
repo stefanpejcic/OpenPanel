@@ -2,10 +2,12 @@ package account
 
 import (
 	"bufio"
+	"context"
 	"crypto/sha256"
 	"database/sql"
 	"database/sql/driver"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
@@ -284,14 +286,10 @@ func (s *fakeStore) tokenCount(uid int) int {
 	return n
 }
 
-// featureContext writes a features.txt and returns a users.server value that LoadUserFeatures resolves to it
+// featureContext returns a users.server value that carries the account's features, newFakeApp puts them in the cache
 func featureContext(t *testing.T, features ...string) string {
 	t.Helper()
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "features.txt"), []byte(strings.Join(features, "\n")+"\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	return "../" + strings.TrimPrefix(dir, "/")
+	return "ctx+" + strings.Join(features, "+")
 }
 
 // newFakeApp wires an App to an in-memory db and a throwaway redis on a unix socket
@@ -310,6 +308,14 @@ func newFakeApp(t *testing.T, cfg config.Config, users map[int]*fakeUser) (*appc
 	t.Cleanup(func() { db.Close() })
 
 	c := cache.New(startMiniRedis(t))
+	for _, u := range users {
+		if list, ok := strings.CutPrefix(u.context, "ctx+"); ok {
+			b, _ := json.Marshal(append(strings.Split(list, "+"), "dashboard", "websites"))
+			if err := c.Raw().Set(context.Background(), cache.KeyPrefix+"load_user_features:"+u.username+":"+u.context, b, time.Hour).Err(); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	secret := []byte("test-secret-key-0123456789abcdef")
 	if cfg == nil {
 		cfg = config.Config{}

@@ -89,12 +89,7 @@ func BlockAdminSuspended(a *appctx.App) func(http.Handler) http.Handler {
 				if !IsAdminSuspended(d) {
 					continue
 				}
-				msg := "Domain " + d + " was suspended by the administrator and can't be changed. Please contact support."
-				if strings.HasPrefix(r.URL.Path, "/api/") || strings.Contains(r.Header.Get("Accept"), "application/json") || r.Header.Get("X-Requested-With") != "" {
-					WriteJSON(w, http.StatusForbidden, map[string]string{"error": msg})
-				} else {
-					FlashRedirect(a, w, r, "error", msg, "/domains")
-				}
+				writeAdminSuspended(a, w, r, d)
 				return
 			}
 			next.ServeHTTP(w, r)

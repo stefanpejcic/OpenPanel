@@ -20,6 +20,7 @@ import (
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/safefile"
 )
 
 // homeRoot is where account homes live, tests point it at a temp dir
@@ -178,9 +179,12 @@ func ReadFile(p string) ([]byte, error) {
 }
 
 func WriteFile(p string, data []byte, perm os.FileMode) error {
-	return do(p, func(r paths.Root, rel string) error { return r.WriteFile(rel, data, perm) },
+	// an account often runs out of its quota, a truncated .env or compose file would stop its containers
+	return do(p, func(r paths.Root, rel string) error {
+		return safefile.With(func(flag int) (*os.File, error) { return r.OpenFile(rel, flag, perm) }, data)
+	},
 		func(base, rel string) error { return homeWriteFile(base, rel, data, perm) },
-		func() error { return os.WriteFile(p, data, perm) })
+		func() error { return safefile.Write(p, data, perm) })
 }
 
 func MkdirAll(p string, perm os.FileMode) error {

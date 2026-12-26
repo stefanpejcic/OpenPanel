@@ -355,3 +355,24 @@ func TestRuntimeRoutesTakeAnyRuntimeFeature(t *testing.T) {
 		t.Fatalf("plan without runtimes: got %d %s, want 403", rec.Code, rec.Body)
 	}
 }
+
+// a value that can't be read must not end in a wider token than was asked for
+func TestBrokenTokenRequestMakesNoToken(t *testing.T) {
+	h, store, a := scopedMuxApp(t)
+	jwt := apiJWT(t, a, 7)
+	for _, body := range []string{
+		`{"name":"broken","read_only":true,"expires_in_days":"30"}`, `{"name":"broken","read_only":"yes"}`, `{"name":"broken","mode":"readonly"`, `[{"name":"broken"}]`,
+		`{"name":"broken","expires_in_days":-1}`, `{"name":"broken","expires_in_days":999999999}`,
+		"name=broken&read_only=true&expires_in_days=soon",
+	} {
+		if rec := bearer(h, "POST", "/api/account/mcp", jwt, body); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: got %d %s", body, rec.Code, rec.Body)
+		}
+		if tok, ok := store.tokenByName("broken"); ok {
+			t.Fatalf("%s made a token: %+v", body, tok)
+		}
+	}
+	if rec := bearer(h, "POST", "/api/account/mcp", jwt, `{"name":"`+strings.Repeat("ž", 150)+`","expires_in_days":30}`); rec.Code != http.StatusCreated {
+		t.Errorf("a long name: got %d %s", rec.Code, rec.Body)
+	}
+}

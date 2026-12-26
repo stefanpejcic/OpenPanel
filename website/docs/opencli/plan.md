@@ -289,6 +289,8 @@ Completed!
 ```
 </details>
 
+A limit that couldn't be set shows `[WARN] Not applied` with the reason, and a plan ID that doesn't exist stops the command before anything is changed.
+
 Use `--all` instead of listing usernames to apply it to every user currently on that plan.
 
 By default all limits (CPU, RAM, disk, bandwidth, email) are applied. Restrict it to specific limits with:

@@ -155,7 +155,7 @@ Usage: opencli domains-stats [USERNAME] [--debug]
 ------------------------
 opencli domains-suspend
 Description: Suspend a domain name
-Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>]
+Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>] [--only=web,mail,ftp]
 ------------------------
 opencli domains-test
 Description: Test a website speed through every layer (DNS, Caddy/WAF, Varnish, webserver, PHP, database), check limits and settings, and show the biggest issue with a fix.
@@ -474,11 +474,11 @@ Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-suspend
 Description: Suspend user: stop all containers and suspend domains.
-Usage: opencli user-suspend <USERNAME> [-y] [--debug]
+Usage: opencli user-suspend <USERNAME> [-y] [--keep-vhosts] [--debug]
 ------------------------
 opencli user-transfer
 Description: Transfers a single user account from this server to another.
-Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle]
+Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle] [--mail-only] [--undo] [-y]
 ------------------------
 opencli user-unsuspend
 Description: Unsuspend user: start all containers and unsuspend domains

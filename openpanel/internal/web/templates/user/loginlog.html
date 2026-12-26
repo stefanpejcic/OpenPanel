@@ -55,7 +55,7 @@
         <tbody>
             {{$root := .}}
             {{range .LastLoginData}}
-<tr x-show="searchQuery === '' || '{{.IP}}'.toLowerCase().includes(searchQuery.toLowerCase()) || '{{.CountryCode}}'.toLowerCase().includes(searchQuery.toLowerCase())" class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
+<tr x-show="searchQuery === '' || String({{toJSON .IP}}).toLowerCase().includes(searchQuery.toLowerCase()) || String({{toJSON .CountryCode}}).toLowerCase().includes(searchQuery.toLowerCase())" class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400" data-sort-col="ip" data-sort-value="{{.IP}}">
                         <div class="flex items-center gap-3">

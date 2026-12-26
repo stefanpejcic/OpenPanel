@@ -51,7 +51,7 @@
             {{$csrf := .CSRFToken}}
             {{range .Extensions}}
                 {{if or (eq .State "active") (eq .State "disabled")}}
-                <tr x-show="searchQuery === '' || '{{.Name}}'.toLowerCase().includes(searchQuery.toLowerCase())" class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
+                <tr x-show="searchQuery === '' || String({{toJSON .Name}}).toLowerCase().includes(searchQuery.toLowerCase())" class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap font-medium text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.Name}}</td>
                     <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400">
                         {{if eq .State "active"}}

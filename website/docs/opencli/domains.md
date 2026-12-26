@@ -284,6 +284,27 @@ Domain suspended successfully.
 
 The comment is saved on one line, line breaks and other control characters are removed.
 
+Only the website is suspended by default. Pick what to suspend with `--only`, any combination of `web`, `mail` and `ftp`:
+
+```bash
+opencli domains-suspend <DOMAIN_NAME> --only=<web,mail,ftp> [--by=admin]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-suspend example.com --by=admin --only=mail,ftp
+Domain suspended successfully.
+```
+</details>
+
+- `web` - visitors see the suspended page. All containers the domain's vhost points to are stopped. PHP, the webserver, databases, caches and containers that another website uses keep running. The vhost is renamed to `<domain>.conf.suspended`, with OpenLiteSpeed it's also commented out in `openlitespeed.conf`, and unsuspend puts it back.
+- `mail` - nobody can log in to the domain's mailboxes, open sessions are closed and email from the domain is rejected, from scripts too. New email still arrives. Aliases, the default address and mailbox filters don't forward to other servers, email to an alias that only forwards is returned to the sender.
+- `ftp` - the FTP accounts of the domain (`user@example.com`) can't log in and open connections are closed.
+
+Passwords don't change. Running it again with other services adds them to what's suspended already. While email or FTP is suspended, new accounts for it can't be added.
+
 ## Unsuspend
 
 Unsuspend a domain name:
@@ -292,7 +313,7 @@ Unsuspend a domain name:
 opencli domains-unsuspend <DOMAIN_NAME> [--by=admin]
 ```
 
-A domain suspended with `--by=admin` can only be unsuspended with `--by=admin`, otherwise the command fails with `ERROR: Domain example.com was suspended by the administrator and can only be unsuspended by them.`
+It turns on everything `domains-suspend` turned off: website with its containers, email with aliases, and FTP. A domain suspended with `--by=admin` can only be unsuspended with `--by=admin`, otherwise the command fails with `ERROR: Domain example.com was suspended by the administrator and can only be unsuspended by them.`
 
 <details>
   <summary>Example output</summary>
@@ -1042,7 +1063,7 @@ openpanel_dns
 
 ## DNSSEC
 
-Enable [DNSSEC](https://en.wikipedia.org/wiki/Domain_Name_System_Security_Extensions) for a domain and re-sign after changes the zone.
+Enable [DNSSEC](https://en.wikipedia.org/wiki/Domain_Name_System_Security_Extensions) for a domain. After that the zone is signed again on its own: right after a change in OpenPanel, within 5 minutes after any other change, and once a week, since signatures last 30 days.
 
 ```bash
 opencli domains-dnssec <DOMAIN_NAME> [--update | --check]
@@ -1050,7 +1071,7 @@ opencli domains-dnssec <DOMAIN_NAME> [--update | --check]
 
 ### Enable
 
-Enable DNSSEC for a domain (generates keys and signs the zone):
+Enable DNSSEC for a domain. It generates ECDSA P-256 keys (algorithm 13), signs the zone and prints the DS record to add at the registrar of the domain. A domain that already has DNSSEC keeps its keys and is only signed again:
 ```bash
 opencli domains-dnssec <DOMAIN_NAME>
 ```
@@ -1060,8 +1081,7 @@ opencli domains-dnssec <DOMAIN_NAME>
 
 ```bash
 # opencli domains-dnssec example.com
-example.com.		IN DS 24568 7 1 3F2B0C6E4A8D9E1B7C5A2F0D6E8B4A1C9D7E3F5A
-example.com.		IN DS 24568 7 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
+example.com.		IN DS 24568 13 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
 ```
 </details>
 
@@ -1077,14 +1097,13 @@ opencli domains-dnssec <DOMAIN_NAME> --check
 
 ```bash
 # opencli domains-dnssec example.com --check
-example.com.		IN DS 24568 7 1 3F2B0C6E4A8D9E1B7C5A2F0D6E8B4A1C9D7E3F5A
-example.com.		IN DS 24568 7 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
+example.com.		IN DS 24568 13 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
 ```
 </details>
 
 ### Update
 
-Re-sign the zone after DNS changes and reload the DNS service:
+Sign the zone right now and reload the DNS service:
 ```bash
 opencli domains-dnssec <DOMAIN_NAME> --update
 ```
@@ -1250,6 +1269,8 @@ Update the zone file for a specific domain:
 ```bash
 opencli domains-update_ns <DOMAIN_NAME>
 ```
+
+Only the nameservers of the domain itself are replaced, those of delegated subdomains stay.
 
 <details>
   <summary>Example output</summary>

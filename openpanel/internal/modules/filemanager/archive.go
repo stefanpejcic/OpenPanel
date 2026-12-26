@@ -324,7 +324,8 @@ func createArchive(ctx context.Context, root *paths.UserRoot, ext, dirRel, archi
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(maxMinutes)*time.Minute)
 	defer cancel()
 
-	out, err := root.OpenFile(archiveRel, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+	// O_EXCL, an older archive with this name would be lost even when making the new one fails
+	out, err := root.OpenFile(archiveRel, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		return err
 	}
@@ -401,6 +402,10 @@ func handleCompressFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	maxTime := atoiDefault(a.Config.Get("filemanager_compress_max_time", "5"), 5)
 	if cmdErr := createArchive(ctx, root, ext, parentPath, archivePath, validatedFiles, maxTime); cmdErr != nil {
+		if errors.Is(cmdErr, os.ErrExist) {
+			web.FlashRedirect(a, w, r, "error", "An archive with this name already exists.", filesRedirectPath(pathParam))
+			return
+		}
 		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Archive creation failed: %(err_msg)s", "err_msg", cmdErr.Error()), filesRedirectPath(pathParam))
 		return
 	}

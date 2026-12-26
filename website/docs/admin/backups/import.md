@@ -49,11 +49,13 @@ To move an account from another OpenPanel server without downloading a backup fi
 
 Imported with [cPanel-to-OpenPanel](https://github.com/stefanpejcic/cPanel-to-OpenPanel) and [CyberPanel-to-OpenPanel](https://github.com/stefanpejcic/CyberPanel-to-OpenPanel). The importer is downloaded again for each import, so it's always the latest version.
 
+From a CyberPanel backup, domains, files, databases with their users and paid SSL certificates are imported. The account's name is the website's system user on the old server, read from the backup, so websites with the same CyberPanel owner come in as separate accounts. CyberPanel passwords can't be imported, so set a new password for the account after the import.
+
 For detailed instructions, see the [Import cPanel backup guide](/docs/articles/transfers/import-cpanel-backup-to-openpanel/).
 
 ## DirectAdmin backups
 
-Imported with [DirectAdmin-to-OpenPanel](https://github.com/stefanpejcic/DirectAdmin-to-OpenPanel). The **DirectAdmin options** section has two optional fields:
+Imported with [DirectAdmin-to-OpenPanel](https://github.com/stefanpejcic/DirectAdmin-to-OpenPanel), based on [the importer by caesarmind](https://github.com/caesarmind/DirectAdmin-to-OpenPanel). The **DirectAdmin options** section has two optional fields:
 
 - **New username**: leave it empty to keep the DirectAdmin username. Needed when that name isn't allowed on OpenPanel, like `admin`, or is already taken.
 - **PHP versions**: the old server's PHP versions in DirectAdmin's order (`php1_release`, `php2_release` in `custombuild/options.conf`), for example `8.3,7.4`. The backup only says which of them each domain used, so domains on a version that isn't listed get the server's default PHP.

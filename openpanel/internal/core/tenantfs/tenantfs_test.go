@@ -328,6 +328,12 @@ func TestVolumePrefixSymlinkNotFollowed(t *testing.T) {
 	if err := os.Symlink(bobVol, filepath.Join(vols, "alice_html_data")); err != nil {
 		t.Fatal(err)
 	}
+	if os.Getuid() == 0 {
+		// a link root made is the administrator's
+		if err := os.Lchown(filepath.Join(vols, "alice_html_data"), 1005, 1005); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if data, err := ReadFile(filepath.Join(vols, "alice_html_data", "_data", "secret.txt")); err == nil {
 		t.Fatalf("read bob's file through alice's volume: %q", data)
 	}

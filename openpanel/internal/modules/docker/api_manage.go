@@ -91,7 +91,12 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	composeData, _ := LoadCompose(userContext)
+	// saving on top of a file that can't be read would drop all other services from it
+	composeData, err := LoadCompose(userContext)
+	if err != nil {
+		writeAPIDockerJSON(w, http.StatusConflict, map[string]string{"error": "docker-compose.yml can't be read, fix it first: " + err.Error()})
+		return
+	}
 	existingServices := serviceNames(composeData)
 
 	body, volNames, volMounts, volReadonly := decodeContainerServiceBody(r)

@@ -134,8 +134,8 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	if name == "" {
 		name = "Passkey"
 	}
-	if len(name) > 100 {
-		name = name[:100]
+	if n := []rune(name); len(n) > 100 {
+		name = string(n[:100])
 	}
 
 	data, injectErr := a.InjectData(ctx, userID)

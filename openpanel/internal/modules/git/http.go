@@ -14,6 +14,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 const (
@@ -138,6 +139,11 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if service != "git-receive-pack" || rest != "git-receive-pack" {
 		h.ServeHTTP(w, r)
+		return
+	}
+
+	if web.IsAdminSuspended(repo.Domain) {
+		http.Error(w, "the website is suspended", http.StatusForbidden)
 		return
 	}
 
