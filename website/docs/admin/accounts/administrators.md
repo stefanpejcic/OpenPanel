@@ -84,7 +84,7 @@ Every change an administrator makes in OpenAdmin is recorded in their own activi
 <Tabs>
   <TabItem value="openadmin-admin-reset" label="With OpenAdmin" default>
 
-To reset an admin's password, open the Edit menu for that user on the **Accounts > Administrators** page, select **Change password**, then set the new password and click **Change password**.
+To reset an admin's password, open the Edit menu for that user on the **Accounts > Administrators** page, select **Change password**, then set the new password and click **Change password**. It has to be 6-30 characters without spaces.
 
 ![Edit menu of an administrator with the Rename, Change Password, Activity Log, Suspend and Delete options](/img/openadmin-screenshots/accounts/administrators-menu.png#gh-light-mode-only)
 ![Edit menu of an administrator with the Rename, Change Password, Activity Log, Suspend and Delete options](/img/openadmin-screenshots/accounts/administrators-menu_dark.png#gh-dark-mode-only)
