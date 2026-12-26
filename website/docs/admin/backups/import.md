@@ -49,7 +49,7 @@ To move an account from another OpenPanel server without downloading a backup fi
 
 Imported with [cPanel-to-OpenPanel](https://github.com/stefanpejcic/cPanel-to-OpenPanel) and [CyberPanel-to-OpenPanel](https://github.com/stefanpejcic/CyberPanel-to-OpenPanel). The importer is downloaded again for each import, so it's always the latest version.
 
-From a CyberPanel backup, domains, files, databases with their users and paid SSL certificates are imported. The account's name is the CyberPanel user who owns the website, it can't be `admin` or a name that is already taken. CyberPanel passwords can't be imported, so set a new password for the account after the import.
+From a CyberPanel backup, domains, files, databases with their users and paid SSL certificates are imported. The account's name is the website's system user on the old server, read from the backup, so websites with the same CyberPanel owner come in as separate accounts. CyberPanel passwords can't be imported, so set a new password for the account after the import.
 
 For detailed instructions, see the [Import cPanel backup guide](/docs/articles/transfers/import-cpanel-backup-to-openpanel/).
 
