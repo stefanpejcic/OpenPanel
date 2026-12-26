@@ -37,6 +37,8 @@ OpenPanel has a single user role named **User** that can only manage their docke
 
   Filters work together with the search box, and **Showing X of Y** below the table counts the users that match. The selected Package and Owner are kept in the page address (for example `/users?plan=Standard+plan`), so a filtered list can be bookmarked or shared. The user count on the **Hosting plans** page links to the Users page with that plan already selected.
 
+  With more than 500 users, the page shows 500 at a time. Use **Search all** above the table to search through all of them, the other search and filters only look at the users on the current page.
+
   Click the arrows next to a column name to sort the table by that column. Sorting works for Username, Email, 2FA, Passkeys, Package, Domains, Memory, CPU, Disk, Inodes, Context, Created and Owner. The usage columns sort by the percentage shown in the ring.
 
   Additional columns can be displayed using the **Show columns** button.

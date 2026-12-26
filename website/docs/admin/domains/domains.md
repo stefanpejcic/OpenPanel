@@ -59,6 +59,8 @@ Any default column except Actions can be hidden the same way. Column visibility 
 
 Use the search box (**Search by user or domain…**) to filter the list by domain name or owning username.
 
+With more than 500 domains, the page shows 500 at a time. Use **Search all** above the table to search through all of them, the other search and filters only look at the domains on the current page.
+
   </TabItem>
   <TabItem value="CLI-domains-list" label="With OpenCLI">
 
