@@ -3196,7 +3196,7 @@ paths:
     get:
       summary: Returns a single plan's details by numeric ID. Routes with a non-numeric plan_id never
         reach this handler and are reported as a plain 404. A reseller gets 404 for a plan outside their
-        allowed_plans, and 403 when trying to change or delete a plan that also has other owners' accounts
+        allowed_plans, and 403 when trying to change or delete a plan they didn't create or that also has other owners' accounts
         on it.
       description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
         assigned plans.'
@@ -3296,7 +3296,7 @@ paths:
       summary: Edits an existing plan by invoking 'opencli plan-edit' with the given fields. name/description
         fall back to the literal string 'None' when omitted (mirroring the CLI's own convention); other
         numeric fields default to '0'/'1'/'100'/'default'. A reseller gets 404 for a plan outside their
-        allowed_plans, and 403 when trying to change or delete a plan that also has other owners' accounts
+        allowed_plans, and 403 when trying to change or delete a plan they didn't create or that also has other owners' accounts
         on it.
       description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
         assigned plans.'
@@ -3361,7 +3361,7 @@ paths:
     patch:
       summary: Same handler as PUT /api/plans/{plan_id} -- partially or fully edits an existing plan via
         'opencli plan-edit'. A reseller gets 404 for a plan outside their allowed_plans, and 403 when
-        trying to change or delete a plan that also has other owners' accounts on it.
+        trying to change or delete a plan they didn't create or that also has other owners' accounts on it.
       description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
         assigned plans.'
       operationId: patch_plans_plan_id
@@ -3408,8 +3408,8 @@ paths:
       - bearerAuth: []
     delete:
       summary: Deletes a plan by numeric ID via 'opencli plan-delete <plan name> --json'. A reseller gets
-        404 for a plan outside their allowed_plans, and 403 when trying to change or delete a plan that
-        also has other owners' accounts on it.
+        404 for a plan outside their allowed_plans, and 403 when trying to change or delete a plan they
+        didn't create or that also has other owners' accounts on it.
       description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
         assigned plans.'
       operationId: delete_plans_plan_id

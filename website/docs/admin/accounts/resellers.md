@@ -64,6 +64,8 @@ Resellers can be turned off for the whole server with the **Disable resellers** 
 
 Reseller users have access only to the features and account management tools assigned to them by the root administrator. They cannot exceed the limits defined in their reseller settings (Max Accounts, Max Disk Usage, and the Hosting Plans made available to them), see [How limits are enforced](/docs/admin/plans/reseller_packages#how-limits-are-enforced).
 
+Resellers can create their own hosting plans and edit or delete them. Plans you assign to a reseller can only be given to their users, the reseller can't change them.
+
 ---
 
 ## Bulk actions
