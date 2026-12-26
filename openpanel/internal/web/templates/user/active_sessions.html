@@ -61,7 +61,7 @@
                 <tbody>
                     {{$root := .}}
                     {{range .Sessions}}
-                    <tr x-show="searchQuery === '' || '{{.IPAddress}}'.toLowerCase().includes(searchQuery.toLowerCase())" class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
+                    <tr x-show="searchQuery === '' || String({{toJSON .IPAddress}}).toLowerCase().includes(searchQuery.toLowerCase())" class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
 
                         {{$skip := ""}}{{if .Current}}{{$skip = "terminate"}}{{end}}
                         {{template "bulk_row_checkbox" (dict "T" $root.T "Key" .SessionToken "Label" .IPAddress "Skip" $skip)}}
