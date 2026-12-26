@@ -1063,7 +1063,7 @@ openpanel_dns
 
 ## DNSSEC
 
-Enable [DNSSEC](https://en.wikipedia.org/wiki/Domain_Name_System_Security_Extensions) for a domain and re-sign after changes the zone.
+Enable [DNSSEC](https://en.wikipedia.org/wiki/Domain_Name_System_Security_Extensions) for a domain. After that the zone is signed again on its own: right after a change in OpenPanel, within 5 minutes after any other change, and once a week, since signatures last 30 days.
 
 ```bash
 opencli domains-dnssec <DOMAIN_NAME> [--update | --check]
@@ -1105,7 +1105,7 @@ example.com.		IN DS 24568 7 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A
 
 ### Update
 
-Re-sign the zone after DNS changes and reload the DNS service:
+Sign the zone right now and reload the DNS service:
 ```bash
 opencli domains-dnssec <DOMAIN_NAME> --update
 ```
