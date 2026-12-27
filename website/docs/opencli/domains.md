@@ -498,6 +498,61 @@ Limits reached:
 ```
 </details>
 
+## Transfer a domain
+
+See everything that would move with a domain to another user on this server, what to look at first and what makes it impossible:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> --check
+```
+
+Only `--check` is available for now. It doesn't change anything.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob --check
+Transfer of example.com from stefan to bob
+
+Moves with the domain:
+  Domains: 2
+    - blog.example.com
+    - example.com
+  Websites: 1
+    - example.com (wordpress)
+  Files: 1
+    - /var/www/html/example.com (212.4 MB, 4120 files)
+  Databases and their users: 1
+    - stefan_wp (18.2 MB, user stefan_wp)
+  PHP versions: 1
+    - 8.4
+...
+
+Check before the transfer:
+  - PHP 8.4 of bob applies to all its websites and is not changed. Different there: memory_limit 128M (now 512M).
+
+Nothing was changed.
+```
+</details>
+
+- Subdomains of the domain move with it. A subdomain can move alone only when subdomain sharing is allowed.
+- Databases are found from the settings of WordPress, Joomla, Drupal, PrestaShop, MediaWiki, OpenCart, phpBB, Moodle, Matomo and applications with a `.env` file. For other websites it says that none was found.
+- Cron jobs move when their command has the domain or its folder in it, or when they run in a container that moves.
+
+The exit code is 1 when the transfer is not possible. With `--json`:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> --check --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob --check --json
+{"domain":"example.com","from":"stefan","to":"bob","possible":true,"bytes":241591910,"files":4120,"items":[{"key":"domains","label":"Domains","count":1,"details":["example.com"]}],"warnings":[],"blockers":[]}
+```
+</details>
+
 ## Delete
 
 Delete a domain name:
