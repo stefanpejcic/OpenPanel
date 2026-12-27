@@ -40,3 +40,45 @@ if [ ${#deny_old[@]} -gt 0 ]; then
         rm -rf "$deny_bak"
     fi
 fi
+
+# installers until October wrote csfpost.sh with a loop over podman[0-9]*, 2.0.33 and 2.0.34 looked for podman+ and skipped those servers (#1529)
+CSFPOST="${CSFPOST:-/usr/local/csf/bin/csfpost.sh}"
+if [ -f "$CSFPOST" ] && [ -f /etc/csf/csf.conf ] && ! grep -q "OP_PUBLISHED" "$CSFPOST"; then
+    if grep -qF 'podman[0-9]*' "$CSFPOST" || grep -qF 'podman+' "$CSFPOST"; then
+        cp -p "$CSFPOST" "$CSFPOST.bak-2.1.1"
+        [ -z "$(tail -c1 "$CSFPOST")" ] || echo >> "$CSFPOST"
+        cat >> "$CSFPOST" <<'EOF'
+# csf's TCP_IN and UDP_IN only filter INPUT, published container ports are DNATed and pass through FORWARD, so a port taken
+# out of TCP_IN stayed open (#1466). New connections to a published port are dropped unless the port they were sent to is
+# in TCP_IN or UDP_IN. Stays below the LOCALINPUT jump, so csf.allow IPs still reach every port, the same as on the host.
+op_tcp_in=$(sed -n 's/^TCP_IN = "\(.*\)"/\1/p' /etc/csf/csf.conf | tr ',' ' ')
+op_udp_in=$(sed -n 's/^UDP_IN = "\(.*\)"/\1/p' /etc/csf/csf.conf | tr ',' ' ')
+while iptables -D FORWARD ! -i podman+ -o podman+ -m conntrack --ctstate NEW -j OP_PUBLISHED 2>/dev/null; do :; done
+if [ -n "$op_tcp_in" ]; then
+  iptables -N OP_PUBLISHED 2>/dev/null || iptables -F OP_PUBLISHED
+  for p in $op_tcp_in; do iptables -A OP_PUBLISHED -p tcp -m conntrack --ctstate DNAT --ctorigdstport "$p" -j RETURN; done
+  for p in $op_udp_in; do iptables -A OP_PUBLISHED -p udp -m conntrack --ctstate DNAT --ctorigdstport "$p" -j RETURN; done
+  iptables -A OP_PUBLISHED -m conntrack --ctstate DNAT -j DROP
+  iptables -I FORWARD 1 ! -i podman+ -o podman+ -m conntrack --ctstate NEW -j OP_PUBLISHED
+  if iptables -S LOCALINPUT >/dev/null 2>&1; then
+    while iptables -D FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null; do :; done
+    iptables -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
+  fi
+fi
+EOF
+        bash -c "$(sed -n '/^# csf.s TCP_IN and UDP_IN only filter INPUT/,$p' "$CSFPOST")"
+        # csf that is off has no rules to add to
+        if iptables -C FORWARD ! -i podman+ -o podman+ -m conntrack --ctstate NEW -j OP_PUBLISHED 2>/dev/null; then
+            echo "Ports of system containers and IPs blocked by csf follow the firewall now, add a port to TCP_IN (OpenAdmin > Security > Firewall) to open it"
+        else
+            echo "The firewall rules for ports of system containers could not be added, run: csf -r"
+        fi
+    else
+        echo "$CSFPOST was changed by hand, ports of system containers can stay open even when they aren't in csf's TCP_IN. See https://github.com/stefanpejcic/OpenPanel/issues/1529"
+    fi
+fi
+
+# zones with DNSSEC turned on since the DNS server started were still served without signatures, a domain with a DS record at the registrar didn't resolve
+if grep -qs '\.zone\.signed"' /etc/bind/named.conf.local && podman exec openpanel_dns rndc reconfig </dev/null >/dev/null 2>&1; then
+    echo "DNS server loads the signed zones of domains with DNSSEC"
+fi

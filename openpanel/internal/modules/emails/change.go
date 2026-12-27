@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"os/exec"
+	"strings"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
@@ -49,9 +50,11 @@ func changeMailbox(ctx context.Context, email, incoming, outgoing, password stri
 		if c.value != c.want {
 			continue
 		}
-		if failure = emailSetup(ctx, "email", "restrict", c.verb, c.direction, email); failure != "" {
+		// the form sends both directions, the one that's suspended already is no failure
+		if failure = emailSetup(ctx, "email", "restrict", c.verb, c.direction, email); failure != "" && !(c.verb == "add" && strings.Contains(failure, "already denied")) {
 			return done, failure
 		}
+		failure = ""
 		done = append(done, c.log)
 	}
 	if password != "" {

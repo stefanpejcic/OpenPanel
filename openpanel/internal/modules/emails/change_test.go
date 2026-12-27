@@ -43,3 +43,17 @@ func TestChangeMailboxReportsFailure(t *testing.T) {
 		t.Fatalf("unknown values did something: %v", done)
 	}
 }
+
+func TestChangeMailboxAlreadySuspended(t *testing.T) {
+	old := emailSetup
+	defer func() { emailSetup = old }()
+	emailSetup = func(_ context.Context, args ...string) string {
+		if slices.Contains(args, "receive") {
+			return "ERROR restrict-access: User 'a@x.com' already denied to receive mails"
+		}
+		return ""
+	}
+	if done, failure := changeMailbox(context.Background(), "a@x.com", "suspend", "suspend", ""); failure != "" || len(done) != 2 {
+		t.Fatalf("done %v failure %q", done, failure)
+	}
+}
