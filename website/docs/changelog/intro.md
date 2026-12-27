@@ -1,17 +1,17 @@
 # Changelog
 
 ### Upcoming version
-
-| Version| Release date | 
+| Version| Release date |
 |---|---|
-|__[1.7.67](/docs/changelog/1.7.67)__|  |
-
+| __[2.1.2](/docs/changelog/2.1.2)__| January 06, 2027 |
 ### Latest
 
 | Version| Release date | 
 |---|---|
 |__[2.1.1](/docs/changelog/2.1.1)__| December 27, 2026 |
 
+| Version| Release date |
+|---|---|
 ### Previous versions
 
 | Version| Release date | 
