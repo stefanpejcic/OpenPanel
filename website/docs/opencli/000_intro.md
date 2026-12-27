@@ -191,8 +191,8 @@ Description: Pass commands through to docker-mailserver's setup CLI inside the m
 Usage: opencli email-manage <COMMAND> [<ARGS>...]
 ------------------------
 opencli email-quotas
-Description: Fixes email permission issues for all domains.
-Usage: opencli email-quotas
+Description: Fixes the owner of mailboxes, for all domains or only the given ones.
+Usage: opencli email-quotas [<EMAIL|DOMAIN>...] [--check [--json]]
 ------------------------
 opencli email-ratelimit
 Description: Configure rate-limiting using postfwd for domains and users. 

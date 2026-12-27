@@ -166,8 +166,8 @@
  },
  {
   "name": "email-quotas",
-  "desc": "Fixes email permission issues for all domains.",
-  "usage": "opencli email-quotas"
+  "desc": "Fixes the owner of mailboxes, for all domains or only the given ones.",
+  "usage": "opencli email-quotas [<EMAIL|DOMAIN>...] [--check [--json]]"
  },
  {
   "name": "email-ratelimit",
