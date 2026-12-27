@@ -1,5 +1,26 @@
 [
 {
+"key": "GHSA-vxc3-pg2c-9hgv|GoAccess",
+"id": "GHSA-vxc3-pg2c-9hgv",
+"aliases": [],
+"component": "GoAccess",
+"source": "ghsa",
+"title": "JSON log parsing: a dotted key name with an array or object value desynchronises the key path, letting a visitor hide their requests' status code and bandwidth (Caddy logs)",
+"severity": "LOW",
+"ranges": [
+[
+"<= 1.12",
+"1.13"
+]
+],
+"url": "https://github.com/allinurl/goaccess/security/advisories/GHSA-vxc3-pg2c-9hgv",
+"published": "2026-12-26T15:56:44Z",
+"affected": null,
+"detail": "vulnerable <= 1.12, fixed in 1.13",
+"first_seen": "2026-12-27T11:50:12+00:00",
+"status": "open"
+},
+{
 "key": "GHSA-76rr-9x6c-23x6|docker-mailserver",
 "id": "GHSA-76rr-9x6c-23x6",
 "aliases": [],
@@ -6368,24 +6389,6 @@
 "installed": "1.2.0-r0",
 "fixed": "1.2.1-r0",
 "detail": "brotli-dev 1.2.0-r0, fixed in 1.2.1-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-111497",
-"published": "2026-10-22T14:17:37.19Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-111497|flowiseai/flowise:3.1.3|brotli-libs",
-"id": "CVE-2026-111497",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "brotli: Out-of-Bounds Write in Google Brotli Decoder",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "brotli-libs",
-"installed": "1.2.0-r0",
-"fixed": "1.2.1-r0",
-"detail": "brotli-libs 1.2.0-r0, fixed in 1.2.1-r0",
 "url": "https://avd.aquasec.com/nvd/cve-2026-111497",
 "published": "2026-10-22T14:17:37.19Z",
 "aliases": [],

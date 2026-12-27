@@ -88,5 +88,11 @@
 "hash": "a40f5e93f9f4d744",
 "note": "",
 "verdict": "unsure"
+},
+"GHSA-vxc3-pg2c-9hgv|GoAccess": {
+"date": "2026-12-27",
+"hash": "e334da7003c4591c",
+"note": "OpenPanel uses Caddy with Coraza WAF and does not use GoAccess to parse Caddy access logs.",
+"verdict": "not_affected"
 }
 }
