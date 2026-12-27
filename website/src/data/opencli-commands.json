@@ -131,8 +131,8 @@
  },
  {
   "name": "domains-transfer",
-  "desc": "Lists everything that moves with a domain to another user, and what stops it.",
-  "usage": "opencli domains-transfer <DOMAIN> <USERNAME> --check [--json]"
+  "desc": "Moves a domain with everything on it to another user, or lists what would move and what stops it.",
+  "usage": "opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --delete-source [-y]"
  },
  {
   "name": "domains-unsuspend",

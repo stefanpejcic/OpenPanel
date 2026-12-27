@@ -500,12 +500,89 @@ Limits reached:
 
 ## Transfer a domain
 
-See everything that would move with a domain to another user on this server, what to look at first and what makes it impossible:
+Move a domain and everything on it to another user on this server:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> [-y]
+```
+
+It first lists what moves and asks before it starts, `-y` skips the question.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob -y
+...
+Copying files ...
+  /var/www/html/example.com
+Copying databases ...
+  stefan_wp
+Preparing containers of bob ...
+Pausing the websites, visitors wait from here ...
+Copying the last changes ...
+  stefan_wp
+Starting the websites at bob ...
+Checking that they answer ...
+  example.com: 200
+Switching the domain to bob ...
+Moving the rest ...
+example.com belongs to bob now, moved in 48s.
+The old files and databases are still at stefan. When everything works delete them with: opencli domains-transfer example.com --delete-source
+```
+</details>
+
+- Files and databases are copied while the websites work. Then requests wait while only the last changes are copied, visitors don't get an error page.
+- When any step up to the switch fails, or a website answers worse than before, everything goes back to how it was.
+- What moves after the switch (cron jobs, FTP, email and the rest) can't stop the transfer. If something there fails it's a warning with what to do.
+- The exit code is 0 when everything moved, 1 when nothing did and 2 when the domain moved with warnings.
+- A database or database user that already exists at the new user gets a new name, like `stefan_wp_2`, and the website's settings are changed to it.
+- PHP limits and extensions of the new user are not changed, the differences are listed.
+- Git repositories have to be added again at the new user.
+- Logs are in `/var/log/openpanel/admin/domain-transfers/`.
+
+These can't be transferred yet: PostgreSQL databases, Tor websites, suspended domains and users, and application containers with volumes other than `html_data`. With application containers both users need the same webserver.
+
+### Delete from source
+
+Delete the old files and databases, after you see that everything works at the new user. This can't be undone:
+```bash
+opencli domains-transfer <DOMAIN> --delete-source [-y]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com --delete-source -y
+Deleted /var/www/html/example.com
+Deleted the database stefan_wp
+```
+</details>
+
+### Undo
+
+Only for a transfer that was killed while the websites were paused, like when the server restarts. It puts everything back to the old user:
+```bash
+opencli domains-transfer <DOMAIN> --undo
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com --undo
+example.com is served by stefan again. A copy of its files and databases can be left at bob: /var/www/html/example.com
+```
+</details>
+
+### Check
+
+See everything that would move, what to look at first and what makes it impossible. Nothing is changed:
 ```bash
 opencli domains-transfer <DOMAIN> <USERNAME> --check
 ```
 
-Only `--check` is available for now. It doesn't change anything.
+For a user that doesn't exist yet use `--new-plan=<PLAN>` instead of the username.
 
 <details>
   <summary>Example output</summary>

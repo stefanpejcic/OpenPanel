@@ -202,6 +202,7 @@ Each row in the Domains table has an actions menu (the `⋮` button) with the fo
 - **Edit Caddyfile**: opens the Caddy config editor for the domain.
 - **View access log**: opens the domain's [access log](/docs/admin/domains/access-logs/).
 - **Restrict to Cloudflare** / **Unrestrict from Cloudflare**, only lets visitors in through Cloudflare's proxy, other requests get a 403. Same as the **Cloudflare** bulk action. Domains can't be restricted while **Cloudflare IP ranges** are off in [Privacy](/docs/admin/settings/openpanel/#privacy).
+- **Transfer to another user**: moves the domain and everything on it to another account, see [Transfer to another user](#transfer) below. Not shown for suspended domains.
 - **Delete domain**: permanently deletes the domain, see [Delete domain](#delete-domain) below.
 
 ![Actions menu of a domain with Edit DNS zone, Manage SSL, Edit virtual host, Edit Apache config, Edit Caddyfile, Restrict to Cloudflare, Suspend domain and Delete domain](/img/openadmin-screenshots/domains/domains-actions.png#gh-light-mode-only)
@@ -236,9 +237,22 @@ To unsuspend, open the actions menu and click **Unsuspend domain**. The domain's
 
 From the terminal, use [`opencli domains-suspend`](/docs/opencli/domains/#suspend) with `--by=admin`, `--template=<reason>`, `--comment="..."` and `--only=web,mail,ftp`, and `opencli domains-unsuspend <domain> --by=admin`. Without `--by=admin` the suspension counts as the user's own.
 
-## Move domain
+## Transfer to another user {#transfer}
 
-This is currently not possible.
+Moves a domain with its subdomains and everything on them to another user: files, databases with their users, application containers, cron jobs, redirects, WAF settings, SSL, DNS zone, email accounts and FTP accounts. Only for administrators.
+
+1. Open the domain's actions menu (`⋮`) and click **Transfer to another user**.
+2. Pick an existing user, or **New user** with a username, password and plan. The new user gets the same webserver and database type.
+3. Click **Show what moves**. It lists everything that moves, what to check first and what makes the transfer impossible, if anything does.
+4. Click **Transfer domain**. It runs in the background, so you can leave the page. It's also in **Server > Tasks**.
+
+Visitors wait for a moment while the last changes are copied. If anything fails before the switch, everything goes back to the old user.
+
+The old files and databases stay at the old user. When you see that everything works, click **Delete from source** on the same page.
+
+If the server restarts during a transfer, the page shows **Put everything back**.
+
+What can't be transferred yet and how it works is in [`opencli domains-transfer`](/docs/opencli/domains/#transfer-a-domain).
 
 ## Delete domain
 
