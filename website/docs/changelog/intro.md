@@ -10,12 +10,13 @@
 
 | Version| Release date | 
 |---|---|
-|__[2.1.0](/docs/changelog/2.1.0)__| December 25, 2026 |
+|__[2.1.1](/docs/changelog/2.1.1)__| December 27, 2026 |
 
 ### Previous versions
 
 | Version| Release date | 
 |---|---|
+|__[2.1.0](/docs/changelog/2.1.0)__| December 25, 2026 |
 |__[2.0.40](/docs/changelog/2.0.40)__| December 23, 2026 |
 |__[2.0.39](/docs/changelog/2.0.39)__| December 22, 2026 |
 |__[2.0.38](/docs/changelog/2.0.38)__| December 18, 2026 |
