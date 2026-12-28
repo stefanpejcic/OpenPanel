@@ -97,7 +97,7 @@ To create a new hosting package, click the **Create new** button and configure t
 
 To start from the limits of another plan, pick it under **Copy from an existing plan**. It fills in the limits and the feature set, the name and description stay empty. Resellers can copy only plans they created.
 
-Click **∞** in a field for no limit, it's the same as entering `0`. Under disk, CPU and memory you see how much the server has, and a warning when the plan has more than that.
+Click **∞** in a field for no limit, it's the same as entering `0`. Under disk, CPU and memory you see how much the server has, and a warning when the plan has more than that. Port speed shows the speed of the network card when the server knows it, most VPSes don't. Your provider can give you less than the card supports.
 
 If the plan can't be created, for example because the name is taken, the form stays open with everything you entered.
 
