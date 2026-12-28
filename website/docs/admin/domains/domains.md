@@ -116,6 +116,8 @@ Click an action, confirm it, and it runs on the selected domains one after anoth
 
   Click on 'Add Domain' button, insert the domain and select the user to add it, then click on 'Add Domain'.
 
+  To make a new Tor address enter `.onion` as the domain. The address is shown when it's added.
+
   With an **Enterprise** license the form also has a **Docroot** field next to the username. It starts as `/var/www/html/` and fills in `/var/www/html/<domain>` as you type the domain, so you only need to change it for a custom folder, for example `/var/www/html/shop/public`. The docroot must start with `/var/www/html/`, can only contain letters, numbers, dots, dashes, underscores and slashes, and can't contain `..`. On Community edition the docroot is always `/var/www/html/<domain>`.
 
 ![Add Domain form with the domain name, the user to add it to and the docroot](/img/openadmin-screenshots/domains/domains-add.png#gh-light-mode-only)

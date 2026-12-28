@@ -1784,7 +1784,7 @@ paths:
     post:
       summary: Adds a new domain for a user by invoking 'opencli domains-add <domain> <username> --docroot
         <docroot>'. docroot defaults to /var/www/html/<domain> if omitted, and must always fall under
-        /var/www/html/.
+        /var/www/html/. With '.onion' as the domain a new Tor address is made, it is in stdout.
       description: '**Access:** Administrator or user role (the reseller role is blocked).'
       operationId: domains_new
       tags:

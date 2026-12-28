@@ -3,6 +3,7 @@ package drupal
 import (
 	"context"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"strings"
 
@@ -73,7 +74,7 @@ func handleDrupalLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	siteURL := "https://" + domain
+	siteURL := siteurl.Of(domain)
 	drushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, docroot+"/vendor/bin/drush"),
 		"user:login", "--uri="+siteURL, "--root="+docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, drushArgv).CombinedOutput()
@@ -106,7 +107,7 @@ func handleDrupalCacheRebuild(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	siteURL := "https://" + domain
+	siteURL := siteurl.Of(domain)
 	drushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, docroot+"/vendor/bin/drush"),
 		"cache:rebuild", "--uri="+siteURL, "--root="+docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, drushArgv).CombinedOutput()
@@ -134,7 +135,7 @@ func handleDrupalLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	siteURL := "https://" + domain
+	siteURL := siteurl.Of(domain)
 	drushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, docroot+"/vendor/bin/drush"),
 		"watchdog:show", "--count=100", "--uri="+siteURL, "--root="+docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, drushArgv).CombinedOutput()

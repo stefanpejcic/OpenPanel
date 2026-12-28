@@ -2,6 +2,7 @@ package mediawiki
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -217,7 +218,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"--dbuser="+dbUser,
 		"--dbpass="+dbPassword,
 		"--dbprefix=mw_",
-		"--server=https://"+dom.DomainURL,
+		"--server="+siteurl.Of(dom.DomainURL),
 		"--scriptpath="+scriptPath,
 		"--lang=en",
 		"--pass="+adminPassword,

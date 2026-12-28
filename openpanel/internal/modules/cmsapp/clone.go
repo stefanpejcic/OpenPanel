@@ -2,6 +2,7 @@ package cmsapp
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -168,7 +169,7 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 	if hasDB && !app.CloneNoSearchReplace {
 		// rewrites hardcoded source-domain URLs left in content, the generic equivalent of wp-cli's search-replace
-		cmsclone.SearchReplaceDatabase(ctx, userContext, c.DstDB, "https://"+providedDomain, "https://"+dstDomainWithSubdir)
+		cmsclone.SearchReplaceDatabase(ctx, userContext, c.DstDB, siteurl.Of(providedDomain), siteurl.Of(dstDomainWithSubdir))
 	}
 
 	cmsclone.FinalizeSite(ctx, w, r, cmsclone.FinalizeParams{

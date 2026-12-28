@@ -15,6 +15,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
@@ -225,6 +226,10 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
 
 	emit(map[string]any{"status": "Running PrestaShop CLI installer"})
+	ssl := "1"
+	if !siteurl.Secure(dom.DomainURL) {
+		ssl = "0"
+	}
 	// index_cli.php's argv parser only recognizes "--flag=value" single-element pairs - space-separated "--flag value" silently drops the value
 	installArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php"),
 		installPath+"/install/index_cli.php",
@@ -245,7 +250,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"--country=us",
 		"--timezone=UTC",
 		"--fixtures=0",
-		"--ssl=1")
+		"--ssl="+ssl)
 	out, runErr := podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	if runErr != nil || !strings.Contains(string(out), "Installation successful") {
 		emit(map[string]any{"error": web.Tr(a, r, "PrestaShop CLI installer failed: %(output)s", "output", strings.TrimSpace(string(out)))})

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os"
 	"os/exec"
@@ -200,10 +201,15 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// only when one of them is on Tor, a site can have it turned off for its own reasons
+	if siteurl.Secure(providedDomain) != siteurl.Secure(dstDomain) {
+		forceSSLAdmin(filepath.Dir(wpConfigFile), siteurl.Secure(dstDomain))
+	}
+
 	wpBase := podmanmanager.BuildWPCLIBaseCommand(userContext, phpContainer)
 	if rewriteURLs {
 		searchReplaceArgv := append(append([]string{}, wpBase...), "search-replace",
-			"https://"+providedDomain, "https://"+dstDomainWithSubdir, "--all-tables", "--skip-columns=guid",
+			siteurl.Of(providedDomain), siteurl.Of(dstDomainWithSubdir), "--all-tables", "--skip-columns=guid",
 			"--path="+docroot, "--skip-themes", "--allow-root")
 		_ = podmanmanager.Command(ctx, userContext, searchReplaceArgv).Run()
 	}

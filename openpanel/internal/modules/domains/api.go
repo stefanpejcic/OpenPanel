@@ -351,13 +351,13 @@ func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	args := []string{"domains-add", domainURL, currentUsername, "--docroot", resolved}
+	args := domainsAddArgs(domainURL, currentUsername, resolved)
 	if body.SkipContainers == "--skip_containers" {
 		args = append(args, body.SkipContainers)
 	}
-	if strings.HasSuffix(domainURL, ".onion") {
+	if strings.HasSuffix(domainURL, ".onion") && domainURL != newOnionDomain {
 		if body.HsEd25519PublicKey == "" || body.HsEd25519SecretKey == "" {
-			writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "Both hs_ed25519_public_key and hs_ed25519_secret_key are required for .onion domains."})
+			writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "Both hs_ed25519_public_key and hs_ed25519_secret_key are required for .onion domains. Use .onion as the domain to make a new address."})
 			return
 		}
 		pub, pubOK := resolveUnderVarWWWHTML(body.HsEd25519PublicKey)
@@ -381,6 +381,12 @@ func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if added := addedDomain(string(out), domainURL); added != domainURL {
+		if len(args) < 4 || args[3] != "--docroot" {
+			resolved = "/var/www/html/" + added
+		}
+		domainURL = added
+	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "added domain "+domainURL+" via API", reqip.ClientIP(r))
 	writeAPIDomainsJSON(w, http.StatusCreated, map[string]string{"domain": domainURL, "docroot": resolved, "output": strings.TrimSpace(string(out))})
 }

@@ -2687,8 +2687,8 @@ paths:
       security:
       - bearerAuth: []
     post:
-      summary: Add a new domain (docroot defaults to /var/www/html/<domain>; .onion domains also require
-        hs_ed25519_public_key and hs_ed25519_secret_key).
+      summary: Add a new domain (docroot defaults to /var/www/html/<domain>; .onion alone makes a new
+        Tor address, one you already have requires hs_ed25519_public_key and hs_ed25519_secret_key).
       operationId: post_domains
       tags:
       - Domains
@@ -2717,12 +2717,12 @@ paths:
                   type: string
                   pattern: ^[a-zA-Z0-9._/-]+$
                   description: Path inside /var/www/html/ to the onion service public key file; required
-                    only for .onion domains.
+                    only for a .onion address you already have.
                 hs_ed25519_secret_key:
                   type: string
                   pattern: ^[a-zA-Z0-9._/-]+$
                   description: Path inside /var/www/html/ to the onion service secret key file; required
-                    only for .onion domains.
+                    only for a .onion address you already have.
               required:
               - domain
               example:

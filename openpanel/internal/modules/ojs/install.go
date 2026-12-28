@@ -2,6 +2,7 @@ package ojs
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os"
 	"os/exec"
@@ -78,7 +79,7 @@ func fixUpOJSConfig(configPath, selectedDomain string) error {
 		return err
 	}
 	text := string(content)
-	text = iniBaseURLRE.ReplaceAllString(text, iniQuoted("base_url", "https://"+selectedDomain))
+	text = iniBaseURLRE.ReplaceAllString(text, iniQuoted("base_url", siteurl.Of(selectedDomain)))
 	text = iniTimeZoneRE.ReplaceAllString(text, iniQuoted("time_zone", "UTC"))
 	// the CLI installer always writes allowed_hosts non-empty, which locks the site out with "400 Server host not allowed" unless reset back to the empty-string default
 	text = iniAllowedHostsRE.ReplaceAllString(text, iniQuoted("allowed_hosts", ""))

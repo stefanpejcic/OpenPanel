@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"log"
 	"net/http"
 	"path/filepath"
@@ -185,7 +186,7 @@ printf '%s\n' '<?php' 'chdir(__DIR__ . "/public"); require __DIR__ . "/public/in
 	appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
 
 	emit(map[string]any{"status": "Running Flarum installer"})
-	baseURL := "https://" + selectedDomain
+	baseURL := siteurl.Of(selectedDomain)
 	out, runErr = runFlarumInstaller(ctx, userContext, phpContainer, installPath, flarumInstallParams{
 		dbHost: mysql.AppDBHost(userContext, mysqlVersion), dbPort: 3306, dbName: dbName, dbUser: dbUser, dbPassword: dbPassword,
 		baseURL: baseURL, forumTitle: forumTitle,

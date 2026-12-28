@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"regexp"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/mysql"
@@ -27,8 +28,8 @@ func cloneConfig(c *cmsapp.Clone) map[string]any {
 	if c.DstFolder != "" {
 		dstBaseURLPath = c.DstFolder + "/"
 	}
-	newHTTPServer := "https://" + c.DstDomain + "/" + dstBaseURLPath
-	newHTTPCatalog := "https://" + c.DstDomain + "/" + dstBaseURLPath
+	newHTTPServer := siteurl.Of(c.DstDomain) + "/" + dstBaseURLPath
+	newHTTPCatalog := siteurl.Of(c.DstDomain) + "/" + dstBaseURLPath
 	newDirOpenCart := "/var/www/html/" + c.DstDomainWithSubdir + "/"
 
 	rewriteConfig := func(relPath string, isAdmin bool) error {

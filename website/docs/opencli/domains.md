@@ -67,7 +67,7 @@ blog.example.com	/var/www/html/blog.example.com
 Add a domain name for a user. Add `--debug` to see every step (checks, DNS zone, vhost, Caddy):
 
 ```bash
-opencli domains-add <DOMAIN_NAME> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY] [--debug]
+opencli domains-add <DOMAIN_NAME|.onion> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY] [--debug]
 ```
 
 <details>
@@ -218,20 +218,57 @@ Domain example.com added successfully
 
 ### Onion (Tor) domains
 
-When adding a `.onion` domain, you can pass an existing hidden service key pair instead of generating a new one:
+To make a new Tor address use `.onion` as the domain. The keys are made on the server and the address is printed when it's added:
 
 ```bash
-opencli domains-add <ONION_DOMAIN> <USERNAME> --hs_ed25519_public_key <KEY> --hs_ed25519_secret_key <KEY>
+opencli domains-add .onion <USERNAME>
 ```
 
 <details>
   <summary>Example output</summary>
 
 ```bash
-# opencli domains-add abcdefghijklmnop.onion stefan --hs_ed25519_public_key <KEY> --hs_ed25519_secret_key <KEY>
-Domain abcdefghijklmnop.onion added successfully
+# opencli domains-add .onion stefan
+Domain um4h2y75lkxkwwjapjwbrcbvu4stc4r4hzswgt6iysifqym4iesq5uad.onion added successfully
 ```
 </details>
+
+To have an existing website on Tor too, give its folder:
+
+```bash
+opencli domains-add .onion <USERNAME> --docroot /var/www/html/example.com
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-add .onion stefan --docroot /var/www/html/example.com
+Domain c5tozhhewwt5vlj6ov65lj25awxxsmkpf5mzz3fqcmsdj56ef6ixfgad.onion added successfully
+```
+</details>
+
+For an address you already have, both key files are required. They have to be in the user's `/var/www/html/`:
+
+```bash
+opencli domains-add <ONION_DOMAIN> <USERNAME> --hs_ed25519_public_key <FILE> --hs_ed25519_secret_key <FILE>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-add um4h2y75lkxkwwjapjwbrcbvu4stc4r4hzswgt6iysifqym4iesq5uad.onion stefan --hs_ed25519_public_key /var/www/html/keys/hs_ed25519_public_key --hs_ed25519_secret_key /var/www/html/keys/hs_ed25519_secret_key
+Domain um4h2y75lkxkwwjapjwbrcbvu4stc4r4hzswgt6iysifqym4iesq5uad.onion added successfully
+```
+</details>
+
+- Only v3 addresses work, those with 56 characters. Keys that are not for the address are refused.
+- The keys are kept in `/home/<USERNAME>/tor/hidden_service/<ADDRESS>/` and are part of the account's backup. **Without them the address can't be used again**, and `opencli domains-delete` deletes them.
+- A folder with key files should not be the docroot of a website, anyone could download them.
+- `.onion` domains don't get SSL, a DNS zone or email.
+- Tor goes straight to the account's webserver, not through Caddy. The WAF, IP Blocker, rate limits and redirects of the server don't apply to `.onion` domains, and `opencli domains-suspend` refuses them. Suspend the account or delete the domain.
+- No port has to be opened in the firewall. The Tor container starts with the first `.onion` domain of the user and is removed with the last one.
 
 ## Suspend
 

@@ -143,7 +143,7 @@
     <div class="mt-4 flex flex-col gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:items-center sm:justify-between dark:border-gray-800">
         <div class="flex flex-wrap items-center gap-2">
             {{if .Created.Running}}
-                {{if .Created.Domain}}<a href="https://{{.Created.Domain}}" target="_blank" rel="noopener" class="{{$primary}}">{{.T.Get "Open site"}}<i class="ri-external-link-line" aria-hidden="true"></i></a>{{end}}
+                {{if .Created.Domain}}<a href="{{siteURL .Created.Domain}}" target="_blank" rel="noopener" class="{{$primary}}">{{.T.Get "Open site"}}<i class="ri-external-link-line" aria-hidden="true"></i></a>{{end}}
             {{else}}
                 <form method="POST" action="/containers/start/{{.Created.DisplayName}}"><input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/><button type="submit" class="{{$primary}}"><i class="ri-play-fill" aria-hidden="true"></i>{{.T.Get "Start container"}}</button></form>
             {{end}}

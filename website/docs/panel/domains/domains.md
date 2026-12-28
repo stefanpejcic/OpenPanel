@@ -170,6 +170,15 @@ Unlike other panels, OpenPanel treats all domains equally. From this single inte
 
 Once added, the system will automatically attempt to issue a free [Let’s Encrypt](https://letsencrypt.org/getting-started/) SSL certificate. If successful, the certificate will be applied immediately.
 
+### Tor (.onion) address
+
+- **New address**: enter just `.onion` as the domain. The address and its keys are made for you, and the address is shown on the page when it's added. To open an existing website over Tor too, set the document root to its folder.
+- **Address you already have**: enter it and the paths to its public and secret key files, inside `/var/www/html/`.
+
+Websites on a `.onion` address open with `http://`. Tor encrypts the traffic itself, so there is no SSL certificate. The document root of an existing website is fine for static and PHP websites, but WordPress and similar applications redirect to the domain they were installed on. For those, clone the website to the `.onion` address.
+
+The keys are part of your account. Deleting the domain deletes them, and the address can't be used again without them.
+
 ## Delete a Domain
 
 To delete a domain:

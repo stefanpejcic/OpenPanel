@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"io"
 	"io/fs"
 	"net/http"
@@ -613,7 +614,7 @@ func loginBaseURL(storedSiteURL, site string) string {
 			return strings.TrimSuffix(u.Scheme+"://"+u.Host+u.EscapedPath(), "/")
 		}
 	}
-	return "https://" + strings.TrimSuffix(site, "/")
+	return siteurl.Of(strings.TrimSuffix(site, "/"))
 }
 
 // handleWPCLILogin makes a one-time login link for an administrator through the mu-plugin above

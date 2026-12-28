@@ -2,6 +2,7 @@ package nextcloud
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -222,7 +223,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		emit(map[string]any{"error": web.Tr(a, r, "Nextcloud installed, but failed to set trusted_domains: %(error)s", "error", tErr.Error())})
 	}
 	overwriteURLArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php"),
-		installPath+"/occ", "config:system:set", "overwrite.cli.url", "--value=https://"+selectedDomain)
+		installPath+"/occ", "config:system:set", "overwrite.cli.url", "--value="+siteurl.Of(selectedDomain))
 	_, _ = podmanmanager.Command(ctx, userContext, overwriteURLArgv).CombinedOutput()
 
 	emit(map[string]any{"status": "Deploying admin login helper"})

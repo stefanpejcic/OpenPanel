@@ -1,5 +1,22 @@
 #!/bin/bash
 
+# the broker checks the commands of OpenPanel with the opencli it was started with, .onion as a new domain is refused until it's restarted
+# commands that are running are not stopped (KillMode=process)
+if systemctl is-active --quiet openpanel-broker.service; then
+    if systemctl restart openpanel-broker.service; then
+        echo "OpenPanel broker uses the new opencli"
+    else
+        echo "OpenPanel broker could not be restarted, run: systemctl restart openpanel-broker"
+    fi
+fi
+
+# the old Tor image kept running when Tor stopped and lost the website when the webserver got a new address
+# servers without it pull the new one with the first .onion domain
+SHARED_IMAGES="${SHARED_IMAGES:-/var/lib/containers/shared-storage/overlay-images/images.json}"
+if grep -qs 'openpanel/torwebsite:latest' "$SHARED_IMAGES"; then
+    timeout 900 opencli docker-update openpanel/torwebsite -y </dev/null || echo "The Tor image was not updated, run: opencli docker-update openpanel/torwebsite -y"
+fi
+
 # Rspamd's web interface is in OpenAdmin > Emails > Rspamd now, so its port listens on localhost only and is closed in csf.
 # Moving mail to Junk teaches Rspamd per OpenPanel user, that needs two new files in the mail server and a new accounts.sh.
 MAIL_DIR="${MAIL_DIR:-/usr/local/mail/openmail}"
