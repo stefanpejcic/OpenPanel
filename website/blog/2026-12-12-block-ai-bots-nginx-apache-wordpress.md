@@ -22,14 +22,24 @@ Not all AI bots do the same thing. Some collect content to train models, some fe
 | `GPTBot` | OpenAI | Collects content for model training |
 | `OAI-SearchBot` | OpenAI | Indexes pages for ChatGPT search |
 | `ChatGPT-User` | OpenAI | Opens a page when a ChatGPT user asks for it |
+| `OAI-AdsBot` | OpenAI | Checks pages advertised in ChatGPT |
 | `ClaudeBot`, `Claude-Web`, `anthropic-ai` | Anthropic | Training and fetching for Claude |
+| `Claude-SearchBot` | Anthropic | Indexes pages for search in Claude |
+| `Claude-User` | Anthropic | Opens a page when a Claude user asks for it |
 | `PerplexityBot` | Perplexity | Indexes pages for Perplexity answers |
 | `Perplexity-User` | Perplexity | Opens a page when a user asks for it |
-| `Bytespider` | ByteDance | Collects content for model training |
+| `ExaSearchBot`, `ExaBot`, `ExaUser` | Exa | Search for AI apps and agents |
+| `MistralAI-User`, `MistralAI-Index`, `MistralAI-Training` | Mistral | Fetching, search and training for Mistral's assistant and models |
+| `GrokBot`, `xAI-Grok` | xAI | Crawls for Grok |
+| `Google-CloudVertexBot`, `Google-NotebookLM`, `Gemini-Deep-Research` | Google | Fetching for Google's AI products, not for Google Search |
+| `Bytespider`, `TikTokSpider`, `DoubaoBot` | ByteDance | Collects content for model training and the Doubao assistant |
+| `DeepSeekBot` | DeepSeek | Collects content for model training |
+| `KimiBot`, `MoonshotBot`, `Kimi-SearchBot`, `Kimi-User` | Moonshot AI | Training, search and fetching for Kimi |
+| `QwenBot`, `TongyiBot`, `Hunyuan`, `ERNIEBot`, `YiyanBot`, `PanguBot` | Alibaba, Tencent, Baidu, Huawei | Training and fetching for their models and assistants |
 | `CCBot` | Common Crawl | Builds an open web archive used to train many models |
-| `Amazonbot` | Amazon | Crawls for Alexa and other Amazon services |
+| `Amazonbot`, `Amzn-SearchBot`, `Amzn-User`, `bedrockbot` | Amazon | Crawls for Alexa, Amazon Bedrock and other Amazon services |
 | `Meta-ExternalAgent`, `Meta-ExternalFetcher`, `Meta-WebIndexer`, `FacebookBot` | Meta | Training and fetching for Meta AI |
-| `Diffbot`, `Omgilibot`, `cohere-ai`, `YouBot`, `DuckAssistBot`, `Timpibot` | Various | AI data, search and answer services |
+| `Diffbot`, `Omgilibot`, `cohere-ai`, `cohere-training-data-crawler`, `YouBot`, `DuckAssistBot`, `Timpibot`, `AI2Bot`, `FirecrawlAgent`, `TavilyBot`, `PhindBot`, `ImagesiftBot`, `img2dataset` | Various | AI data, search and answer services |
 | `Scrapy` | Any | A popular scraping framework, often used to collect training data |
 
 Googlebot and Bingbot are not on the list. They are the regular search engine crawlers, and blocking them removes your site from Google and Bing.
@@ -38,8 +48,8 @@ Googlebot and Bingbot are not on the list. They are the regular search engine cr
 
 Before you block everything, decide what you want:
 
-- **Block training bots** (`GPTBot`, `ClaudeBot`, `Bytespider`, `CCBot`, `Meta-ExternalAgent`) if you don't want your content used to train models. You lose nothing in search.
-- **Keep search bots** (`OAI-SearchBot`, `PerplexityBot`, `ChatGPT-User`, `Perplexity-User`) if you want your site to show up and be linked in ChatGPT, Perplexity and other AI answers. More and more traffic comes from them.
+- **Block training bots** (`GPTBot`, `ClaudeBot`, `Bytespider`, `CCBot`, `Meta-ExternalAgent`, `DeepSeekBot`, `MistralAI-Training`) if you don't want your content used to train models. You lose nothing in search.
+- **Keep search bots** (`OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`, `ChatGPT-User`, `Claude-User`, `Perplexity-User`) if you want your site to show up and be linked in ChatGPT, Claude, Perplexity and other AI answers. More and more traffic comes from them.
 - **Rate-limit** everything if the problem is load, not content. Some crawlers send hundreds of requests a minute, and on a small server that's enough to slow down the site for real visitors.
 
 ## Step 1: See which bots are hitting your site
@@ -54,7 +64,7 @@ In [OpenPanel](/), open **Security > AI & bot control** and click **Who's hittin
 From the terminal, count the requests per AI bot in an Nginx or Apache access log:
 
 ```bash
-grep -oiE 'GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-External(Agent|Fetcher)|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy' \
+grep -oiE 'GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-External(Agent|Fetcher)|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy|Claude-User|Claude-SearchBot|OAI-AdsBot|ExaSearchBot|ExaBot|ExaUser|MistralAI-User|MistralAI-Index|MistralAI-Training|DeepSeekBot|KimiBot|Kimi-User|Kimi-SearchBot|MoonshotBot|QwenBot|TongyiBot|Hunyuan|ERNIEBot|YiyanBot|TikTokSpider|DoubaoBot|PanguBot|GrokBot|xAI-Grok|Amzn-SearchBot|Amzn-User|bedrockbot|Google-CloudVertexBot|Google-NotebookLM|Gemini-Deep-Research|AI2Bot|cohere-training-data-crawler|FirecrawlAgent|TavilyBot|PhindBot|ImagesiftBot|img2dataset' \
     /var/log/nginx/access.log | sort | uniq -c | sort -rn
 ```
 
@@ -81,6 +91,20 @@ User-agent: Diffbot
 User-agent: Omgilibot
 User-agent: cohere-ai
 User-agent: Timpibot
+User-agent: cohere-training-data-crawler
+User-agent: MistralAI-Training
+User-agent: DeepSeekBot
+User-agent: KimiBot
+User-agent: MoonshotBot
+User-agent: QwenBot
+User-agent: Hunyuan
+User-agent: ERNIEBot
+User-agent: PanguBot
+User-agent: TikTokSpider
+User-agent: DoubaoBot
+User-agent: xAI-Grok
+User-agent: AI2Bot
+User-agent: img2dataset
 Disallow: /
 
 User-agent: Google-Extended
@@ -127,7 +151,7 @@ Add a `map` in the `http` block, for example in `/etc/nginx/conf.d/ai-bots.conf`
 ```nginx title="/etc/nginx/conf.d/ai-bots.conf"
 map $http_user_agent $is_ai_bot {
     default 0;
-    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) 1;
+    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy|Claude-User|Claude-SearchBot|OAI-AdsBot|ExaSearchBot|ExaBot|ExaUser|MistralAI-User|MistralAI-Index|MistralAI-Training|DeepSeekBot|KimiBot|Kimi-User|Kimi-SearchBot|MoonshotBot|QwenBot|TongyiBot|Hunyuan|ERNIEBot|YiyanBot|TikTokSpider|DoubaoBot|PanguBot|GrokBot|xAI-Grok|Amzn-SearchBot|Amzn-User|bedrockbot|Google-CloudVertexBot|Google-NotebookLM|Gemini-Deep-Research|AI2Bot|cohere-training-data-crawler|FirecrawlAgent|TavilyBot|PhindBot|ImagesiftBot|img2dataset) 1;
 }
 ```
 
@@ -144,7 +168,7 @@ To **rate-limit** instead of block, key a `limit_req_zone` on the user agent of 
 ```nginx title="/etc/nginx/conf.d/ai-bots.conf"
 map $http_user_agent $ai_bot_key {
     default "";
-    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) $http_user_agent;
+    ~*(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy|Claude-User|Claude-SearchBot|OAI-AdsBot|ExaSearchBot|ExaBot|ExaUser|MistralAI-User|MistralAI-Index|MistralAI-Training|DeepSeekBot|KimiBot|Kimi-User|Kimi-SearchBot|MoonshotBot|QwenBot|TongyiBot|Hunyuan|ERNIEBot|YiyanBot|TikTokSpider|DoubaoBot|PanguBot|GrokBot|xAI-Grok|Amzn-SearchBot|Amzn-User|bedrockbot|Google-CloudVertexBot|Google-NotebookLM|Gemini-Deep-Research|AI2Bot|cohere-training-data-crawler|FirecrawlAgent|TavilyBot|PhindBot|ImagesiftBot|img2dataset) $http_user_agent;
 }
 
 limit_req_zone $ai_bot_key zone=ai_bots:10m rate=10r/m;
@@ -169,7 +193,7 @@ With `mod_rewrite`, add this to the site's virtual host, or to `.htaccess` in th
 ```apache title=".htaccess"
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteCond %{HTTP_USER_AGENT} (GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy) [NC]
+    RewriteCond %{HTTP_USER_AGENT} (GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy|Claude-User|Claude-SearchBot|OAI-AdsBot|ExaSearchBot|ExaBot|ExaUser|MistralAI-User|MistralAI-Index|MistralAI-Training|DeepSeekBot|KimiBot|Kimi-User|Kimi-SearchBot|MoonshotBot|QwenBot|TongyiBot|Hunyuan|ERNIEBot|YiyanBot|TikTokSpider|DoubaoBot|PanguBot|GrokBot|xAI-Grok|Amzn-SearchBot|Amzn-User|bedrockbot|Google-CloudVertexBot|Google-NotebookLM|Gemini-Deep-Research|AI2Bot|cohere-training-data-crawler|FirecrawlAgent|TavilyBot|PhindBot|ImagesiftBot|img2dataset) [NC]
     RewriteRule .* - [F,L]
 </IfModule>
 ```
@@ -188,7 +212,7 @@ In the site block of the `Caddyfile`:
 
 ```text title="Caddyfile"
 example.com {
-    @aibots header_regexp User-Agent (?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy)
+    @aibots header_regexp User-Agent (?i)(GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-Web|anthropic-ai|PerplexityBot|Perplexity-User|Bytespider|CCBot|Amazonbot|Meta-ExternalAgent|Meta-ExternalFetcher|Meta-WebIndexer|FacebookBot|Diffbot|Omgilibot|cohere-ai|YouBot|DuckAssistBot|Timpibot|Scrapy|Claude-User|Claude-SearchBot|OAI-AdsBot|ExaSearchBot|ExaBot|ExaUser|MistralAI-User|MistralAI-Index|MistralAI-Training|DeepSeekBot|KimiBot|Kimi-User|Kimi-SearchBot|MoonshotBot|QwenBot|TongyiBot|Hunyuan|ERNIEBot|YiyanBot|TikTokSpider|DoubaoBot|PanguBot|GrokBot|xAI-Grok|Amzn-SearchBot|Amzn-User|bedrockbot|Google-CloudVertexBot|Google-NotebookLM|Gemini-Deep-Research|AI2Bot|cohere-training-data-crawler|FirecrawlAgent|TavilyBot|PhindBot|ImagesiftBot|img2dataset)
     respond @aibots 403
 
     # the rest of the site config
@@ -244,7 +268,7 @@ No. Googlebot is a separate crawler and isn't on the AI bot list. To keep Google
 
 ### Should I block GPTBot and ClaudeBot?
 
-If you don't want your content used for training, yes, they are training crawlers. If you want to appear in ChatGPT and Claude answers, keep `OAI-SearchBot` and `ChatGPT-User` allowed, since they are the ones that fetch pages for answers.
+If you don't want your content used for training, yes, they are training crawlers. If you want to appear in ChatGPT and Claude answers, keep `OAI-SearchBot`, `ChatGPT-User`, `Claude-SearchBot` and `Claude-User` allowed, since they are the ones that fetch pages for answers.
 
 ### Is robots.txt enough to block AI bots?
 

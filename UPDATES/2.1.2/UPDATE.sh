@@ -139,3 +139,29 @@ for path in [template] + glob.glob(os.environ.get('HOMES', '/home') + '/*/httpd.
 if fixed:
     print(f"Apache of {fixed} accounts no longer hangs when it's reloaded during a slow request, this applies after its next restart")
 PYEOF
+
+# AI crawlers that were not on the list of AI & Bot Control, they passed also on domains set to Block
+# the ones already on it, the policies of domains and the limit the admin set stay; caddy goes back to the old file if it refuses the new one
+BC_CONF="${BC_CONF:-/etc/openpanel/caddy/botcontrol.conf}"
+if grep -qsE 'header_regexp ai_ua User-Agent \(\?i\)\(.*\)[[:space:]]*$' "$BC_CONF"; then
+    bc_old=$(mktemp)
+    bc_new=$(mktemp)
+    cat "$BC_CONF" > "$bc_old"
+    cat "$BC_CONF" > "$bc_new"
+    for bot in Claude-User Claude-SearchBot OAI-AdsBot ExaSearchBot ExaBot ExaUser MistralAI-User MistralAI-Index MistralAI-Training DeepSeekBot KimiBot Kimi-User Kimi-SearchBot MoonshotBot QwenBot TongyiBot Hunyuan ERNIEBot YiyanBot TikTokSpider DoubaoBot PanguBot GrokBot xAI-Grok Amzn-SearchBot Amzn-User bedrockbot Google-CloudVertexBot Google-NotebookLM Gemini-Deep-Research AI2Bot cohere-training-data-crawler FirecrawlAgent TavilyBot PhindBot ImagesiftBot img2dataset; do
+        grep 'header_regexp ai_ua User-Agent' "$bc_new" | grep -qiE "[(|]$bot[|)]" \
+            || sed -i -E "/header_regexp ai_ua User-Agent \(\?i\)\(/s/\)[[:space:]]*\$/|$bot)/" "$bc_new"
+    done
+    if ! cmp -s "$bc_old" "$bc_new"; then
+        cat "$bc_new" > "$BC_CONF"
+        if [ "$(podman inspect --format '{{.State.Running}}' caddy 2>/dev/null)" != true ]; then
+            echo "New AI crawlers added to AI & Bot Control, Caddy uses them when it starts"
+        elif timeout 120 podman exec caddy caddy reload --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1; then
+            echo "New AI crawlers added to AI & Bot Control"
+        else
+            cat "$bc_old" > "$BC_CONF"
+            echo "Caddy refused the new list of AI crawlers, $BC_CONF stays as it was"
+        fi
+    fi
+    rm -f "$bc_old" "$bc_new"
+fi

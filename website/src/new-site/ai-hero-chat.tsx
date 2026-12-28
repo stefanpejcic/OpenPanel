@@ -42,7 +42,7 @@ const SCENARIOS: Scenario[] = [
                 ["policy", "block (403)"],
             ],
         },
-        done: "Done. GPTBot, ClaudeBot and 18 other AI crawlers now get a 403. Googlebot and visitors aren't affected.",
+        done: "Done. GPTBot, ClaudeBot and 57 other AI crawlers now get a 403. Googlebot and visitors aren't affected.",
     },
 ];
 
