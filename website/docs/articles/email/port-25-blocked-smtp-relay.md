@@ -78,7 +78,7 @@ Even without the OpenPanel mail server, websites can send email (contact forms, 
 
 - **WordPress**: install an SMTP plugin (*WP Mail SMTP*, *FluentSMTP*, *Post SMTP*) and enter the relay's credentials.
 - **Laravel**: set `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT=587`, `MAIL_USERNAME`, `MAIL_PASSWORD` in `.env`.
-- **Other PHP apps**: use PHPMailer or the app's SMTP settings instead of PHP `mail()`.
+- **Other PHP apps**: use PHPMailer or the app's SMTP settings instead of PHP `mail()`, which [doesn't work on OpenPanel](/docs/articles/email/php-mail-function-smtp/).
 - **Google Workspace / Microsoft 365**: if your mailboxes are there, use their SMTP relay.
 
 ---
