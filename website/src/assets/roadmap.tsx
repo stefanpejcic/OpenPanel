@@ -102,4 +102,8 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         icon: <SecurityIcon />,
         title: "Web firewall bans repeat attackers: an IP address the WAF keeps blocking is banned in the server firewall too, so it can't reach any site or service",
     },
+    {
+        icon: <SecurityIcon />,
+        title: "Rspamd web interface over HTTPS: open it on a domain with a certificate, without opening port 11334 in the firewall",
+    },
 ];
