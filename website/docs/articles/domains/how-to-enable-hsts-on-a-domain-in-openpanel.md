@@ -40,7 +40,7 @@ For several domains at once, select them and use the **HSTS** [bulk action](/doc
 
 The toggle is gray while the domain is suspended or doesn't have a valid SSL certificate, hover over it to see why.
 
-For several domains at once, select them and use the **HSTS** [bulk action](/docs/admin/domains/domains#bulk-actions). Domains without a valid certificate are not changed and are listed with the reason.
+For several domains at once, select them and use the **HSTS** [bulk action](/docs/admin/domains/#bulk-actions). Domains without a valid certificate are not changed and are listed with the reason.
 
 :::info
 OpenAdmin checks the certificate since 2.0.38. On older versions, make sure the domain opens over HTTPS before you turn HSTS on.

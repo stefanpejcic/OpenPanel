@@ -50,7 +50,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 - **WAF rule updates:** the rule set is up to date.
 - **[Hidden files protection](/docs/admin/domains/vhost_templates/):** every server block in the Nginx, OpenResty and Apache VirtualHost templates blocks hidden files such as `.git` and `.env`, except `.well-known`.
 - **Website rate limits:** domains with [rate limiting](/docs/admin/domains/ratelimit/) turned off.
-- **[Cloudflare-only access](/docs/admin/domains/domains/):** domains proxied through Cloudflare (their DNS points to Cloudflare IP addresses) without Cloudflare-only access, and domains with Cloudflare-only access that are not proxied, whose visitors get a 403 error.
+- **[Cloudflare-only access](/docs/admin/domains/):** domains proxied through Cloudflare (their DNS points to Cloudflare IP addresses) without Cloudflare-only access, and domains with Cloudflare-only access that are not proxied, whose visitors get a 403 error.
 - **Bot control:** [AI & bot control](/docs/admin/security/bot-control/) (optional).
 - **Default PHP version:** the [default PHP version](/docs/admin/settings/defaults/) for new accounts compared with the latest one, and whether it reached its end of life.
 - **End-of-life PHP versions:** domains that still use an end-of-life PHP version (optional).
