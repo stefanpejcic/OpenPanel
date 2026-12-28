@@ -17,7 +17,7 @@ Emails are only available on [OpenPanel Enterprise edition](/enterprise)
 
 ## Turn it on or off
 
-Rspamd is on for mail servers installed with OpenPanel 2.1.2 or newer. On older ones nothing changes with the update, click **Turn on Rspamd** when you want it.
+Rspamd is on for mail servers installed from December 28, 2026. On older ones it stays as it was, also after the update, click **Turn on Rspamd** when you want it.
 
 The mail server restarts, which usually takes less than a minute. Other servers try again, so mail sent to you meanwhile arrives a bit later.
 
