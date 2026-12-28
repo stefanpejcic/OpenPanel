@@ -1,0 +1,78 @@
+#!/bin/bash
+
+# Rspamd's web interface is in OpenAdmin > Emails > Rspamd now, so its port listens on localhost only and is closed in csf.
+# Moving mail to Junk teaches Rspamd per OpenPanel user, that needs two new files in the mail server and a new accounts.sh.
+MAIL_DIR="${MAIL_DIR:-/usr/local/mail/openmail}"
+MAIL_COMPOSE="$MAIL_DIR/compose.yml"
+OPENMAIL_RAW="${OPENMAIL_RAW:-https://raw.githubusercontent.com/stefanpejcic/openmail/main}"
+CSF_CONF="${CSF_CONF:-/etc/csf/csf.conf}"
+
+if [ -f "$CSF_CONF" ] && grep -qE '^TCP6?_IN = "([^"]*,)?[[:space:]]*11334[[:space:]]*(,[^"]*)?"' "$CSF_CONF"; then
+    cp -p "$CSF_CONF" "$CSF_CONF.bak-2.1.2"
+    sed -i -E '/^TCP6?_IN = "/{:a; s/([",])[[:space:]]*11334[[:space:]]*,/\1/; ta; s/,[[:space:]]*11334[[:space:]]*"/"/; s/"11334"/""/}' "$CSF_CONF"
+    if ! command -v csf >/dev/null 2>&1 || timeout 180 csf -r >/dev/null 2>&1; then
+        echo "Port 11334 is closed in the firewall, open Rspamd from OpenAdmin > Emails > Rspamd"
+    else
+        echo "Port 11334 is taken out of $CSF_CONF, but csf could not be restarted, run: csf -r"
+    fi
+fi
+
+rspamd_mail_server() {
+    [ -f "$MAIL_COMPOSE" ] || return 0
+    local tmp f changed=0
+    tmp=$(mktemp -d) || return 0
+    sed -E 's/^([[:space:]]*-[[:space:]]*)"?(0\.0\.0\.0:)?11334:11334"?.*/\1"127.0.0.1:11334:11334" # Rspamd web interface, open it from OpenAdmin > Emails > Rspamd/' "$MAIL_COMPOSE" > "$tmp/compose.yml"
+    for f in accounts.sh rspamc rspamd-bayes.conf; do
+        if ! curl -fsSL -m 30 "$OPENMAIL_RAW/openpanel/$f" -o "$tmp/$f" || [ ! -s "$tmp/$f" ]; then
+            echo "Could not download $f of the mail server, Rspamd learns for the whole server until this update is run again"
+            rm -f "$tmp/$f"
+        fi
+    done
+    if [ -f "$tmp/accounts.sh" ] && [ -f "$tmp/rspamc" ] && [ -f "$tmp/rspamd-bayes.conf" ] && bash -n "$tmp/accounts.sh" && grep -q '/openpanel/utils.sh:' "$MAIL_COMPOSE"; then
+        for f in accounts.sh rspamc rspamd-bayes.conf; do
+            cmp -s "$tmp/$f" "$MAIL_DIR/openpanel/$f" && continue
+            [ ! -f "$MAIL_DIR/openpanel/$f" ] || cp -p "$MAIL_DIR/openpanel/$f" "$MAIL_DIR/openpanel/$f.bak-2.1.2"
+            cp "$tmp/$f" "$MAIL_DIR/openpanel/$f" && changed=1
+        done
+        chmod 644 "$MAIL_DIR/openpanel/accounts.sh" "$MAIL_DIR/openpanel/rspamd-bayes.conf"
+        chmod 755 "$MAIL_DIR/openpanel/rspamc"
+        if ! grep -q '/openpanel/rspamc:' "$tmp/compose.yml"; then
+            sed -i -E 's#^([[:space:]]*- )\./openpanel/utils\.sh:.*#&\n\1./openpanel/rspamc:/usr/local/bin/rspamc:ro\n\1./openpanel/rspamd-bayes.conf:/etc/rspamd/local.d/classifier-bayes.conf:ro#' "$tmp/compose.yml"
+        fi
+    fi
+    if ! cmp -s "$tmp/compose.yml" "$MAIL_COMPOSE"; then
+        cp -p "$MAIL_COMPOSE" "$MAIL_COMPOSE.bak-2.1.2"
+        cat "$tmp/compose.yml" > "$MAIL_COMPOSE" && changed=1
+    fi
+    rm -rf "$tmp"
+    # OpenAdmin logs in to Rspamd with this password, without it a server of a cluster would show an error on its master until
+    # someone opens the Rspamd page on it. One that is there already stays.
+    local conf="$MAIL_DIR/docker-data/dms/config/rspamd/override.d/worker-controller.inc" pass
+    if [ -d "$MAIL_DIR/docker-data/dms/config" ] && ! grep -qsE '^[[:space:]]*(enable_)?password[[:space:]]*=' "$conf"; then
+        pass=$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')
+        if [ ${#pass} -eq 48 ] && mkdir -p "${conf%/*}" && (umask 077; printf '\n# OpenAdmin logs in to the Rspamd web interface with it\npassword = "%s";\n' "$pass" >> "$conf"); then
+            changed=1
+        fi
+    fi
+    # 6 points for a sender without reverse DNS rejected normal mail from small servers, a value the admin picked stays
+    if grep -qE '^RSPAMD_HFILTER_HOSTNAME_UNKNOWN_SCORE=6[[:space:]]*$' "$MAIL_DIR/mailserver.env" 2>/dev/null; then
+        sed -i -E 's/^(RSPAMD_HFILTER_HOSTNAME_UNKNOWN_SCORE=)6[[:space:]]*$/\13/' "$MAIL_DIR/mailserver.env" && changed=1
+    fi
+    [ "$changed" = 1 ] || return 0
+    if [ "$(podman inspect -f '{{.State.Status}}' openadmin_mailserver 2>/dev/null)" != "running" ]; then
+        echo "The mail server is not running, Rspamd's changes apply when it starts"
+        return 0
+    fi
+    # the webmail depends on the mail server, with it running podman keeps the old container
+    local webmail=() w
+    for w in roundcube golub; do
+        ! podman ps --format '{{.Names}}' | grep -qx "openadmin_$w" || webmail+=("$w")
+    done
+    (cd "$MAIL_DIR" && timeout 180 podman-compose down "${webmail[@]}" mailserver && timeout 300 podman-compose up -d mailserver "${webmail[@]}") </dev/null >/dev/null 2>&1
+    if [ "$(podman inspect -f '{{.State.Status}}' openadmin_mailserver 2>/dev/null)" = "running" ]; then
+        echo "The mail server restarted, Rspamd's web interface is in OpenAdmin > Emails > Rspamd"
+    else
+        echo "The mail server is not running after the update, start it with: cd $MAIL_DIR && podman-compose up -d"
+    fi
+}
+rspamd_mail_server

@@ -466,12 +466,12 @@ const email: FeaturePageData = {
         },
         {
             id: "server",
-            title: "Spam protection and sending limits for the server",
-            text: "The mail server runs Postfix and Dovecot with Rspamd or SpamAssassin, ClamAV through Amavis, DNS block lists and MTA-STS. Each domain gets the hourly sending limit of its owner's plan.",
-            points: ["Per-domain limits, with the log of rejected mail", "Mail queue in OpenAdmin", "OpenDKIM and OpenDMARC"],
+            title: "A spam filter that learns from each user",
+            text: "Move an email to Junk and Rspamd learns from it, separately for each account, so one customer's spam never decides for another. Outgoing mail follows the hourly limit of the owner's plan, per domain.",
+            points: ["Rspamd's statistics and history inside OpenAdmin", "ClamAV, DNS block lists and MTA-STS", "Per-domain limits, with the log of rejected mail"],
             visual: <EmailLimits />,
             visualAlt: "Domain limits in OpenAdmin with emails sent this hour and the hourly limit per domain",
-            docs: { label: "Email settings", to: "/docs/admin/emails/settings/" },
+            docs: { label: "Rspamd spam filter", to: "/docs/admin/emails/rspamd/" },
         },
     ],
     compareTitle: "Fewer \"my emails go to spam\" tickets",
@@ -495,7 +495,16 @@ const email: FeaturePageData = {
         },
         {
             question: "Which mail server does OpenPanel use?",
-            answer: "docker-mailserver: Postfix for SMTP and Dovecot for IMAP and POP3, with Rspamd or SpamAssassin, ClamAV through Amavis, OpenDKIM, OpenDMARC, DNS block lists and MTA-STS. Each service can be turned on or off in OpenAdmin.",
+            answer: "docker-mailserver: Postfix for SMTP and Dovecot for IMAP and POP3, with Rspamd against spam, ClamAV against viruses, OpenDKIM, DNS block lists and MTA-STS. SpamAssassin is there too if you prefer it. Each service can be turned on or off in OpenAdmin.",
+        },
+        {
+            question: "Does the spam filter learn from emails I mark as spam?",
+            answer: "Yes. When you move an email to Junk in webmail or any IMAP app, Rspamd learns that it's spam, and moving it out of Junk teaches it the opposite. All domains and mailboxes of your account share what was learned, and other accounts on the server aren't affected.",
+            answerNode: (
+                <>
+                    Yes. When you move an email to Junk in webmail or any IMAP app, <Link to="/docs/admin/emails/rspamd/#learning">Rspamd learns</Link> that it&apos;s spam, and moving it out of Junk teaches it the opposite. All domains and mailboxes of your account share what was learned, and other accounts on the server aren&apos;t affected.
+                </>
+            ),
         },
         {
             question: "How do I stop my emails from going to spam?",

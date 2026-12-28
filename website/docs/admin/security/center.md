@@ -63,7 +63,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 
 **Email**
 - **Mail server image** and **Roundcube image:** whether a newer image is available and the last vulnerability check from [Podman](/docs/admin/services/podman/).
-- **Spam and virus filtering:** Rspamd, or Amavis with SpamAssassin, and ClamAV (optional).
+- **Spam and virus filtering:** [Rspamd](/docs/admin/emails/rspamd/), or Amavis with SpamAssassin, and ClamAV (optional).
 - **Mail login protection:** Fail2ban for IMAP, POP3 and SMTP logins.
 - **DKIM and DMARC:** the OpenDKIM and OpenDMARC services.
 - **Reverse DNS (PTR):** the server IP has a PTR record that matches the mail server hostname.
