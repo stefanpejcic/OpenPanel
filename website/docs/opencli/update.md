@@ -341,6 +341,21 @@ You'll be asked to confirm before packages are updated. A full server backup is 
 
 Packages are upgraded without prompts, changed config files keep the server's version. Old kernels are removed with their modules and headers, the running kernel and the newest installed one are always kept. On Ubuntu `apt autoremove` already leaves only those two, elsewhere up to 2 kernels besides the running one stay. When a reboot is needed (a newer kernel is installed than the one running, `/var/run/reboot-required` exists, or `needs-restarting -r` says so) a **Reboot required** notification is sent to OpenAdmin > Notifications and by email/webhook, it follows the **update** toggle on OpenAdmin > Settings > Notifications. For a new kernel it links the [guide for patching the kernel without a reboot](/docs/articles/security/kernel-livepatch/), and with Canonical Livepatch, KernelCare or kpatch active it's sent as info instead of a warning, since the running kernel is already patched. The server is never rebooted automatically. This also runs on major version updates. The full log is in `/var/log/openpanel/updates/`.
 
+If the packages can't be updated, the command ends with an error, and a major version update ends as **completed with errors**. Nothing is cleaned up and old kernels stay in that case. If only the package lists can't be refreshed, for example because of one broken repository, that is reported too and the rest is still updated:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update --system
+...
+[INFO] Updating system packages
+[ERROR] Failed to update system packages (apt-get full-upgrade), see /var/log/openpanel/updates/system_20261228_101500.log and run: opencli update --system
+[INFO] Checking if reboot is required
+[INFO] [✔] No reboot required
+```
+</details>
+
 ## Caddy
 
 Download a new image for the running `caddy` container (for example `openpanel/caddy-coraza:latest` when the WAF is enabled) and replace the container with one on the new image:
@@ -350,7 +365,7 @@ opencli update --caddy
 
 Since 2.1.0 a second Caddy on the new image serves the websites while the container is replaced, so they stay available. It needs about as much memory as the running one. If there isn't enough, or the second Caddy doesn't start, the container is recreated as before and websites are unavailable for a few seconds.
 
-The new image first has to validate the current `/etc/openpanel/caddy/Caddyfile`. If the download or the validation fails, the running Caddy is left as it was. If the new Caddy doesn't answer within a minute, or stops right after the start, the previous image is started again. If the container already runs the newest image, nothing is restarted. Major version updates run this step automatically, after the system update.
+The new image first has to validate the current `/etc/openpanel/caddy/Caddyfile`. If the download or the validation fails, the running Caddy is left as it was. If the new Caddy doesn't answer within a minute, or stops right after the start, the previous image is started again. If Podman couldn't completely delete the old container, what is left of it is removed so that the new one can start. If the container already runs the newest image, nothing is restarted. Major version updates run this step automatically, after the system update.
 
 <details>
   <summary>Example output</summary>

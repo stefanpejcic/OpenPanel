@@ -1191,7 +1191,7 @@ opencli email-quotas --check
 
 ```bash
 # opencli email-quotas --check
-info@example.com: the mail server delivers as UID 5000, should be 1003
+info@example.com: the mail server has no UID for it, should be 1003
 sales@example.com: example.com/sales/cur/1.mail belongs to UID 0, should be 1003
 Checked 12 mailboxes, 2 with a wrong owner.
 ```
@@ -1207,7 +1207,7 @@ opencli email-quotas --check --json
 
 ```bash
 # opencli email-quotas --check --json
-{"checked":12,"wrong":[{"email":"info@example.com","reason":"the mail server delivers as UID 5000, should be 1003"}],"errors":[]}
+{"checked":12,"wrong":[{"email":"info@example.com","reason":"the mail server has no UID for it, should be 1003"}],"errors":[]}
 ```
 </details>
 
