@@ -45,10 +45,6 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         link: "https://github.com/stefanpejcic/OpenPanel/discussions/1389",
     },
     {
-        icon: <ComponentsIcon />,
-        title: "Plugin marketplace for OpenPanel",
-    },
-    {
         icon: <SecurityIcon />,
         title: "Coraza WAF: block IPs that keep triggering WAF rules in the firewall, not just single requests",
         link: "https://github.com/stefanpejcic/OpenPanel/issues/1465",

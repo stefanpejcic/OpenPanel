@@ -1,6 +1,14 @@
 {
-  "generatedAt": "2026-12-08T10:29:26.688Z",
+  "generatedAt": "2026-12-28T19:03:19.931Z",
   "ideas": [
+    {
+      "number": 1493,
+      "title": "IPv6 support (dual-stack)",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1493",
+      "votes": 2,
+      "comments": 1,
+      "createdAt": "2026-12-14T11:36:47Z"
+    },
     {
       "number": 1438,
       "title": "Explain failures in one sentence, with a stable code and a next step",
@@ -16,14 +24,6 @@
       "votes": 2,
       "comments": 4,
       "createdAt": "2026-12-04T11:23:46Z"
-    },
-    {
-      "number": 1431,
-      "title": "Snuffleupagus: PHP-level protection against web shells",
-      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1431",
-      "votes": 2,
-      "comments": 1,
-      "createdAt": "2026-12-03T12:15:01Z"
     },
     {
       "number": 1419,
@@ -50,12 +50,12 @@
       "createdAt": "2026-11-06T09:40:14Z"
     },
     {
-      "number": 1434,
-      "title": "Malware scanning for WordPress databases with ImunifyAV+",
-      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1434",
+      "number": 1482,
+      "title": "Show real-user Core Web Vitals history (CrUX) on the /website page",
+      "url": "https://github.com/stefanpejcic/OpenPanel/discussions/1482",
       "votes": 1,
       "comments": 1,
-      "createdAt": "2026-12-04T06:23:06Z"
+      "createdAt": "2026-12-10T11:51:05Z"
     },
     {
       "number": 1344,
