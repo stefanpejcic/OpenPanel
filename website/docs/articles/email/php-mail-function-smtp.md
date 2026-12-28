@@ -19,10 +19,6 @@ On Linux, `mail()` doesn't use SMTP. It passes the message to a `sendmail` progr
 
 With SMTP, each message is linked to the mailbox that sent it. Mail sent through the OpenPanel mail server also counts in the account's hourly limit, and it's easier to find which mailbox is sending spam if a website gets hacked.
 
-:::info
-The `shinsenter/php` images used before OpenPanel 2.0.26 included `msmtp`, which could send mail from `mail()` after an SMTP server was configured in it. If you used a custom `/etc/msmtprc`, move those settings to the application.
-:::
-
 ## SMTP settings
 
 Create a mailbox on the website's domain, for example `noreply@example.com`, and use:
