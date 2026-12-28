@@ -64,7 +64,7 @@ phpBB doesn't have a safe automatic CLI updater, so updates are done from the fo
 The manage page in **OpenPanel → Websites → Sites** has:
 
 - **Backups** - database, files or both, with one-click restore.
-- **Clone** - copy the board to another domain, e.g. to test an update or new style.
+- **Clone** - copy the board to another domain or subfolder, e.g. to test an update or new style. The copy has its own address, cookies and database.
 - **Update** - installed version and a shortcut to the ACP.
 - **Remove** - uninstalls the forum and its database.
 

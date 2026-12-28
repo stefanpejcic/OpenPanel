@@ -185,7 +185,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		dbHost: mysql.AppDBHost(userContext, mysqlVersion), dbName: dbName, dbUser: dbUser, dbPassword: dbPassword,
 		boardName: boardName, boardDescription: boardDescription,
 		adminUsername: adminUsername, adminPassword: adminPassword, adminEmail: adminEmail,
-		serverName: selectedDomain,
+		site: selectedDomain,
 	})
 	if runErr != nil {
 		emit(map[string]any{"error": "phpBB installer failed: " + strings.TrimSpace(string(out))})
@@ -242,7 +242,7 @@ type phpbbInstallParams struct {
 	dbHost, dbName, dbUser, dbPassword       string
 	boardName, boardDescription              string
 	adminUsername, adminPassword, adminEmail string
-	serverName                               string
+	site                                     string // domain with an optional subfolder
 }
 
 // escapeYAMLSingleQuoted doubles single quotes, the YAML 1.1 single-quoted scalar escape - safe for the plain string values written into the installer config below
@@ -250,9 +250,9 @@ func escapeYAMLSingleQuoted(value string) string {
 	return strings.ReplaceAll(value, "'", "''")
 }
 
-// runPhpbbInstaller runs phpBB's CLI installer with a YAML config
-func runPhpbbInstaller(ctx context.Context, userContext, phpContainer, installPath string, p phpbbInstallParams) ([]byte, error) {
-	yamlConfig := "installer:\n" +
+func phpbbInstallerConfig(p phpbbInstallParams) string {
+	addr := addressOf(p.site)
+	return "installer:\n" +
 		"    admin:\n" +
 		"        name: '" + escapeYAMLSingleQuoted(p.adminUsername) + "'\n" +
 		"        password: '" + escapeYAMLSingleQuoted(p.adminPassword) + "'\n" +
@@ -270,13 +270,18 @@ func runPhpbbInstaller(ctx context.Context, userContext, phpContainer, installPa
 		"        dbname: '" + escapeYAMLSingleQuoted(p.dbName) + "'\n" +
 		"        table_prefix: phpbb_\n" +
 		"    server:\n" +
-		"        cookie_secure: true\n" +
-		"        server_protocol: 'https://'\n" +
+		"        cookie_secure: " + strconv.FormatBool(addr.secure) + "\n" +
+		"        server_protocol: '" + addr.protocol + "'\n" +
 		"        force_server_vars: true\n" +
-		"        server_name: '" + escapeYAMLSingleQuoted(p.serverName) + "'\n" +
-		"        server_port: 443\n" +
-		"        script_path: /\n" +
+		"        server_name: '" + escapeYAMLSingleQuoted(addr.host) + "'\n" +
+		"        server_port: " + addr.port + "\n" +
+		"        script_path: '" + escapeYAMLSingleQuoted(addr.path) + "'\n" +
 		"    extensions: []\n"
+}
+
+// runPhpbbInstaller runs phpBB's CLI installer with a YAML config
+func runPhpbbInstaller(ctx context.Context, userContext, phpContainer, installPath string, p phpbbInstallParams) ([]byte, error) {
+	yamlConfig := phpbbInstallerConfig(p)
 
 	const yamlPath = "/tmp/openpanel-phpbb-install.yml"
 	installerScript := installPath + "/install/phpbbcli.php"

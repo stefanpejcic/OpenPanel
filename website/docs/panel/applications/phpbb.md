@@ -22,7 +22,7 @@ On the install page, configure:
 * **Board name / description** – The forum's display name and tagline.
 * **Admin username / password / email** – The initial administrator account phpBB creates during install. Leave the password blank to generate one.
 
-Behind the scenes, this downloads the matching `phpBB-<version>.tar.bz2` release archive, extracts it into the docroot, creates a dedicated MySQL/MariaDB database, and runs phpBB's own `install/phpbbcli.php install` CLI installer, a full non-interactive equivalent of the browser setup wizard, against it. The `install/` folder is removed automatically once the install succeeds (phpBB's own documented post-install security step). Progress is streamed live as each step completes.
+Behind the scenes, this downloads the matching `phpBB-<version>.zip` release archive, extracts it into the docroot, creates a dedicated MySQL/MariaDB database, and runs phpBB's own `install/phpbbcli.php install` CLI installer, a full non-interactive equivalent of the browser setup wizard, against it. The `install/` folder is removed automatically once the install succeeds (phpBB's own documented post-install security step). Progress is streamed live as each step completes.
 
 ## Manage a phpBB forum
 
@@ -39,7 +39,17 @@ phpBB has no safe unattended CLI updater, so the Update tab shows the currently 
 
 ### Clone
 
-The **Clone** tab copies a phpBB forum, files and database, to another domain or subfolder. You can optionally set the destination database name, user, and password; otherwise they're auto-generated. Cloning copies the docroot, dumps and imports the database, rewrites the `dbname`/`dbuser`/`dbpasswd` values in the new `config.php`, and runs a search-and-replace across the database for the old domain URL (phpBB derives its base URL from the request at runtime rather than storing it in `config.php`, so this only fixes hardcoded links left in post/page content, not the config itself).
+The **Clone** tab copies a phpBB forum, files and database, to another domain or subfolder. You can optionally set the destination database name, user, and password; otherwise they're auto-generated.
+
+The clone is a forum of its own:
+
+* **Address** – phpBB's server name, script path, cookie domain and cookie name are set for the new address, so links stay on the clone and you can be logged in to both forums at the same time.
+* **Links in posts** – links to the old address are changed to the new one.
+* **Cache** – the copied cache is deleted, phpBB makes it again on the first visit.
+
+The admin accounts, their passwords and the board's contact email are the same as on the original forum. Change the email in the clone's Admin Control Panel if it shouldn't send as the original.
+
+The destination can't have a website already, and a database you name can't have tables in it. If cloning fails, the copied files and the new database are deleted, unless the destination folder already had files in it.
 
 ### Backups
 

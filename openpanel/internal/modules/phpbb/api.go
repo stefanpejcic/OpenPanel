@@ -7,6 +7,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -14,13 +15,8 @@ import (
 func apiCloneForm(a *appctx.App, w http.ResponseWriter, r *http.Request) (url.Values, bool) {
 	siteID := r.PathValue("site_id")
 
-	var siteName, docroot string
-	row := a.DB.QueryRowContext(r.Context(), `
-		SELECT sites.site_name, domains.docroot
-		FROM sites
-		JOIN domains ON domains.domain_url = SUBSTRING_INDEX(sites.site_name, '/', 1)
-		WHERE sites.id = ? AND sites.type = 'phpbb'`, siteID)
-	if scanErr := row.Scan(&siteName, &docroot); scanErr != nil {
+	siteName, docroot, ok := cmsapp.ResolveSite(r.Context(), a, "phpbb", siteID)
+	if !ok {
 		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Site not found"})
 		return nil, false
 	}

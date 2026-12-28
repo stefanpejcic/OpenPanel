@@ -518,9 +518,17 @@ func CopyFile(src, dst string, perm os.FileMode) error {
 
 // CopyDir is cp -a src/. dst/: merges into dst, keeps modes and owners, copies symlinks as links
 func CopyDir(src, dst string) error {
+	// opening a file to write it over itself empties it
+	if filepath.Clean(src) == filepath.Clean(dst) {
+		return &fs.PathError{Op: "copy", Path: dst, Err: syscall.EINVAL}
+	}
 	return WalkDir(src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		// a copy inside its own source would be copied into itself without end
+		if d.IsDir() && filepath.Clean(p) == filepath.Clean(dst) {
+			return fs.SkipDir
 		}
 		rel, err := filepath.Rel(filepath.Clean(src), p)
 		if err != nil {
