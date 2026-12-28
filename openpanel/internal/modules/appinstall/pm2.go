@@ -16,7 +16,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -246,6 +245,7 @@ func handlePM2EnvVars(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 		envLines = append(envLines, line)
 	}
 
+	defer docker.LockComposeFile(userContext)()
 	composeData, loadErr := docker.LoadCompose(userContext)
 	if loadErr != nil {
 		flashAndRedirectApp(a, w, r, "error", "Error saving: could not read docker-compose.yml.", redirectPath)
@@ -354,6 +354,7 @@ func applyPM2Settings(a *appctx.App, ctx context.Context, userContext, container
 	docker.SetEnvValue(userContext, prefix+"GIT_URL", s.GitRepoURL)
 
 	resolvedCommand := buildAppRunCommand(kind, s.Requirements, s.CustomCmd, s.StartupFile, s.GitRepoURL)
+	defer docker.LockComposeFile(userContext)()
 	composeData, loadErr := docker.LoadCompose(userContext)
 	if loadErr == nil {
 		if services, ok := composeData["services"].(map[string]any); ok {
@@ -413,6 +414,7 @@ func applyPM2SettingsSimple(a *appctx.App, ctx context.Context, userContext, con
 	docker.SetEnvValue(userContext, prefix+"RAM", ramValue)
 	docker.SetEnvValue(userContext, prefix+"PIDS", s.PIDs)
 
+	defer docker.LockComposeFile(userContext)()
 	composeData, loadErr := docker.LoadCompose(userContext)
 	if loadErr == nil {
 		if services, ok := composeData["services"].(map[string]any); ok {
@@ -541,46 +543,25 @@ func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	composeData, loadErr := docker.LoadCompose(userContext)
-	if loadErr == nil {
-		serviceKey := strings.ToLower(serviceName)
-		if services, ok := composeData["services"].(map[string]any); ok {
-			if _, exists := services[serviceKey]; exists {
-				delete(services, serviceKey)
-				if kind.DataVolume {
-					if volumes, ok := composeData["volumes"].(map[string]any); ok {
-						delete(volumes, serviceKey+"_data")
-					}
-				}
-				_ = docker.SaveCompose(userContext, composeData)
-				if kind.DataVolume {
-					// podman-compose puts the project name in front of volume names
-					rmVolArgv := podmanmanager.PodmanArgv(userContext, "volume", "rm", "-f", userContext+"_"+serviceKey+"_data")
-					_ = podmanmanager.Command(ctx, userContext, rmVolArgv).Run()
-				}
-				web.Flash(a, w, r, "success", web.Tr(a, r, "Application '%(site_name)s' removed successfully", "site_name", siteName))
-			} else {
-				web.Flash(a, w, r, "warning", web.Tr(a, r, "Service '%(service_key)s' not found in compose file", "service_key", serviceKey))
-			}
+	serviceKey := strings.ToLower(serviceName)
+	switch err := removeAppService(userContext, serviceKey, kind.DataVolume); {
+	case err == nil:
+		if kind.DataVolume {
+			// podman-compose puts the project name in front of volume names
+			rmVolArgv := podmanmanager.PodmanArgv(userContext, "volume", "rm", "-f", userContext+"_"+serviceKey+"_data")
+			_ = podmanmanager.Command(ctx, userContext, rmVolArgv).Run()
 		}
+		web.Flash(a, w, r, "success", web.Tr(a, r, "Application '%(site_name)s' removed successfully", "site_name", siteName))
+	case errors.Is(err, errServiceMissing):
+		web.Flash(a, w, r, "warning", web.Tr(a, r, "Service '%(service_key)s' not found in compose file", "service_key", serviceKey))
+	default:
+		web.Flash(a, w, r, "error", web.Tr(a, r, "Error updating compose file: %(error)s", "error", err.Error()))
 	}
 
 	envFile := "/home/" + userContext + "/.env"
 	serviceNameUp := strings.ToUpper(serviceName)
 	if fileExists(envFile) {
-		content, _ := tenantfs.ReadFile(envFile)
-		lines := strings.Split(string(content), "\n")
-		prefix := serviceNameUp + "_" + kind.PyOrNode + "_"
-		commentPrefix := "# " + kind.PyOrNode + ": " + serviceNameUp
-		filtered := make([]string, 0, len(lines))
-		for _, line := range lines {
-			trimmed := strings.TrimSpace(line)
-			if strings.HasPrefix(trimmed, prefix) || strings.HasPrefix(trimmed, commentPrefix) {
-				continue
-			}
-			filtered = append(filtered, line)
-		}
-		_ = tenantfs.WriteFile(envFile, []byte(strings.Join(filtered, "\n")), 0o644)
+		_ = removeAppEnv(userContext, kind, serviceNameUp)
 		web.Flash(a, w, r, "success", web.Tr(a, r, "Environment variables for '%(name)s' removed from .env", "name", serviceName))
 	} else {
 		web.Flash(a, w, r, "warning", web.Tr(a, r, ".env file not found at %(env_file)s", "env_file", envFile))

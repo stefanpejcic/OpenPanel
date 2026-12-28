@@ -331,13 +331,8 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if domain != "" {
 		setServiceDomain(newService, domain, port)
 	}
-	declareNewVolumes(composeData, r.Form["volume_name"], serviceName)
-
-	services := servicesRaw(composeData)
 	setNoNewPrivileges(newService, nil)
-	services[serviceName] = newService
-	composeData["services"] = services
-	if err := SaveCompose(userContext, composeData); err != nil {
+	if err := addService(userContext, serviceName, newService, r.Form["volume_name"]); err != nil {
 		fail("Failed to save configuration: " + err.Error())
 		return
 	}
@@ -484,17 +479,7 @@ func handleEditContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		newEnvVars[ramKey] = ram
 		newEnvVars[pidsKey] = pids
 
-		currentEnv := LoadEnvFile(userContext)
-		prefix := servicePrefix + "_"
-		for k := range currentEnv {
-			if strings.HasPrefix(k, prefix) {
-				delete(currentEnv, k)
-			}
-		}
-		for k, v := range newEnvVars {
-			currentEnv[k] = v
-		}
-		_ = SaveEnvFile(userContext, currentEnv)
+		_ = ReplaceEnvKeys(userContext, servicePrefix+"_", newEnvVars)
 
 		mappedVolumes := ParseVolumeEntries(
 			r.Form["volume_name"], r.Form["volume_mount"], r.Form["volume_readonly"],
@@ -521,11 +506,8 @@ func handleEditContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			updatedService["healthcheck"] = hc
 		}
 
-		declareNewVolumes(composeData, r.Form["volume_name"], service)
 		setNoNewPrivileges(updatedService, svc)
-		services[service] = updatedService
-		composeData["services"] = services
-		if err := SaveCompose(userContext, composeData); err != nil {
+		if err := replaceService(userContext, service, updatedService, r.Form["volume_name"]); err != nil {
 			formView.Error = "Failed to save configuration: " + err.Error()
 			renderContainerFormPage(a, w, r, formView)
 			return
@@ -657,7 +639,7 @@ func handleDeleteContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 
 	if r.Method == http.MethodPost {
-		_ = removeService(ctx, a, userID, userContext, composeData, service, svcRaw)
+		_ = removeService(ctx, a, userID, userContext, service, svcRaw)
 		_ = logger.RecordUserAction(a.Config, username, "deleted container "+service, reqip.ClientIP(r))
 		http.Redirect(w, r, "/containers/new", http.StatusFound)
 		return
@@ -667,7 +649,7 @@ func handleDeleteContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 }
 
 // removeService stops a service, drops its image and .env keys, and removes it from the compose file
-func removeService(ctx context.Context, a *appctx.App, userID int, userContext string, composeData map[string]any, service string, svcRaw any) error {
+func removeService(ctx context.Context, a *appctx.App, userID int, userContext string, service string, svcRaw any) error {
 	svc, _ := svcRaw.(map[string]any)
 	containerName := service
 	if cn, ok := svc["container_name"].(string); ok && cn != "" {
@@ -685,19 +667,38 @@ func removeService(ctx context.Context, a *appctx.App, userID int, userContext s
 		removeImage(ctx, userContext, imageName)
 	}
 
-	env := LoadEnvFile(userContext)
-	prefix := ServiceKeyPrefix(service) + "_"
-	for k := range env {
-		if strings.HasPrefix(k, prefix) {
-			delete(env, k)
-		}
-	}
-	_ = SaveEnvFile(userContext, env)
+	_ = ReplaceEnvKeys(userContext, ServiceKeyPrefix(service)+"_", nil)
 
-	services := servicesRaw(composeData)
-	delete(services, service)
-	composeData["services"] = services
-	return SaveCompose(userContext, composeData)
+	return UpdateCompose(userContext, func(composeData map[string]any) error {
+		delete(servicesRaw(composeData), service)
+		return nil
+	})
+}
+
+// addService adds a service to the compose file as it is now, the form was checked against a copy from the start of the request
+func addService(userContext, name string, svc map[string]any, volumeNames []string) error {
+	return UpdateCompose(userContext, func(composeData map[string]any) error {
+		services := servicesRaw(composeData)
+		if _, taken := services[name]; taken {
+			return fmt.Errorf("service '%s' already exists in docker-compose.yml", name)
+		}
+		declareNewVolumes(composeData, volumeNames, name)
+		services[name] = svc
+		return nil
+	})
+}
+
+// replaceService is addService for one that has to be there already
+func replaceService(userContext, name string, svc map[string]any, volumeNames []string) error {
+	return UpdateCompose(userContext, func(composeData map[string]any) error {
+		services := servicesRaw(composeData)
+		if _, ok := services[name]; !ok {
+			return fmt.Errorf("service '%s' is no longer in docker-compose.yml", name)
+		}
+		declareNewVolumes(composeData, volumeNames, name)
+		services[name] = svc
+		return nil
+	})
 }
 
 func serviceNames(composeData map[string]any) []string {

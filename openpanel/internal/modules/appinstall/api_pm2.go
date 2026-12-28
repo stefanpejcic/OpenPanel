@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -314,6 +315,7 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	unlockEnv := docker.LockEnvFile(userContext)
 	content, _ := tenantfs.ReadFile(envFile)
 	lines := strings.Split(string(content), "\n")
 	newLines := make([]string, 0, len(lines))
@@ -339,6 +341,7 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	_ = tenantfs.WriteFile(envFile, []byte(strings.Join(newLines, "\n")), 0o644)
+	unlockEnv()
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated PM2 application settings for "+siteNameLower, reqip.ClientIP(r))
 	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Settings saved. Restart the application for changes to take effect."})
@@ -387,38 +390,14 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		RemoveServiceProxies(ctx, userContext, strings.ToLower(serviceName.String))
 	}
 
-	composeData, loadErr := docker.LoadCompose(userContext)
-	if loadErr != nil {
-		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + loadErr.Error()})
+	if err := removeAppService(userContext, strings.ToLower(serviceName.String), kind.DataVolume); err != nil && !errors.Is(err, errServiceMissing) {
+		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + err.Error()})
 		return
-	}
-	serviceKey := strings.ToLower(serviceName.String)
-	if services, ok := composeData["services"].(map[string]any); ok {
-		if _, exists := services[serviceKey]; exists {
-			delete(services, serviceKey)
-			if saveErr := docker.SaveCompose(userContext, composeData); saveErr != nil {
-				writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + saveErr.Error()})
-				return
-			}
-		}
 	}
 
 	envFile := "/home/" + userContext + "/.env"
 	if fileExists(envFile) {
-		serviceNameUp := strings.ToUpper(serviceName.String)
-		commentPrefix := "# " + kind.PyOrNode + ": " + serviceNameUp
-		prefix := serviceNameUp + "_" + kind.PyOrNode + "_"
-		content, _ := tenantfs.ReadFile(envFile)
-		lines := strings.Split(string(content), "\n")
-		filtered := make([]string, 0, len(lines))
-		for _, line := range lines {
-			trimmed := strings.TrimSpace(line)
-			if strings.HasPrefix(trimmed, prefix) || strings.HasPrefix(trimmed, commentPrefix) {
-				continue
-			}
-			filtered = append(filtered, line)
-		}
-		_ = tenantfs.WriteFile(envFile, []byte(strings.Join(filtered, "\n")), 0o644)
+		_ = removeAppEnv(userContext, kind, strings.ToUpper(serviceName.String))
 	}
 
 	if _, execErr := a.DB.ExecContext(ctx, "DELETE FROM sites WHERE site_name = ?", siteName); execErr != nil {

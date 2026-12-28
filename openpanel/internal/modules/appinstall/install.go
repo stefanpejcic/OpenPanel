@@ -3,6 +3,7 @@ package appinstall
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"net/http"
 	"os"
 	"strconv"
@@ -164,9 +165,6 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		appPort = p
 	}
 
-	composeFile := "/home/" + userContext + "/docker-compose.yml"
-	envFile := "/home/" + userContext + "/.env"
-
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
 	// locked on the target folder, installs into other folders run at the same time and the plan limit counts the sites they will add
 	lockTarget := appkit.InstallTargetByID(ctx, a, domainID, strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", "")))
@@ -297,76 +295,29 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	replaced = strings.ReplaceAll(replaced, "SERVICE", serviceName)
 	newServiceStr := replaced
 
-	composeBackup := composeFile + ".app_bak"
-	envBackup := envFile + ".app_bak"
-
-	composeContent, composeErr := tenantfs.ReadFile(composeFile)
-	if composeErr != nil {
+	dataVolume := ""
+	if kind.DataVolume {
+		dataVolume = "  " + serviceName + "_data:\n    driver: local\n    labels:\n      description: \"This volume holds the " + kind.label() + " application's data directory.\"\n      purpose: \"storage\"\n"
+	}
+	undoCompose, composeErr := addAppService(userContext, serviceName, newServiceStr, dataVolume)
+	switch {
+	case composeErr == nil:
+	case errors.Is(composeErr, os.ErrNotExist):
 		emit(map[string]any{"error": "docker-compose.yml file does not exist, contact support!"})
 		return
-	}
-	if backupErr := copyFile(composeFile, composeBackup); backupErr != nil {
-		emit(map[string]any{"error": web.Tr(a, r, "Failed to create backup files: %(error)s", "error", backupErr.Error())})
+	case errors.Is(composeErr, errServiceExists):
+		emit(map[string]any{"error": web.Tr(a, r, "Service '%(name)s' already exists, please use a different name.", "name", serviceName)})
+		return
+	case errors.Is(composeErr, errNoServicesBlock), errors.Is(composeErr, errNoVolumesBlock):
+		emit(map[string]any{"error": composeErr.Error()})
+		return
+	default:
+		emit(map[string]any{"error": web.Tr(a, r, "Error updating compose file: %(error)s", "error", composeErr.Error())})
 		return
 	}
-	if backupErr := copyFile(envFile, envBackup); backupErr != nil {
-		emit(map[string]any{"error": web.Tr(a, r, "Failed to create backup files: %(error)s", "error", backupErr.Error())})
-		return
-	}
-
-	composeLines := strings.SplitAfter(string(composeContent), "\n")
-	insertPosition := -1
-	for i, line := range composeLines {
-		if strings.HasPrefix(line, "services:") {
-			insertPosition = i + 1
-			break
-		}
-	}
-	if insertPosition == -1 {
-		emit(map[string]any{"error": "'services:' section not found in docker-compose.yml."})
-		return
-	}
-	for _, line := range composeLines {
-		if strings.Contains(line, serviceName+":") {
-			emit(map[string]any{"error": web.Tr(a, r, "Service '%(name)s' already exists, please use a different name.", "name", serviceName)})
-			return
-		}
-	}
-
-	// anchored on "services:" (not "networks:") so this lands as a child of services: regardless of the file's top-level key order - docker.SaveCompose's YAML round-trip can reorder keys, and anchoring on "networks:" used to silently corrupt the file once that assumption broke. See composeServiceIndent/indentComposeService for why the insert also has to match the file's real indent.
-	indentedServiceStr := indentComposeService(newServiceStr, composeServiceIndent(composeLines[insertPosition:]))
-
-	newLines := make([]string, 0, len(composeLines)+1)
-	newLines = append(newLines, composeLines[:insertPosition]...)
-	newLines = append(newLines, "\n"+indentedServiceStr+"\n")
-	newLines = append(newLines, composeLines[insertPosition:]...)
-
-	// Kinds with a dedicated data volume (currently only n8n) also need a top-level volumes: entry - the account's compose file only pre-declares the shared html_data/mysql_data/etc. volumes, not a per-app one, so it has to be inserted here alongside the service itself.
-	if kind.DataVolume {
-		volPos := -1
-		for i, line := range newLines {
-			if strings.TrimRight(line, "\n") == "volumes:" {
-				volPos = i + 1
-				break
-			}
-		}
-		if volPos == -1 {
-			emit(map[string]any{"error": "'volumes:' section not found in docker-compose.yml."})
-			return
-		}
-		// same reindent as the service block above (see composeServiceIndent/indentComposeService) - a fixed 2-space indent broke the very first n8n install found during manual testing, nesting every subsequent volume (webserver_data, mysql_data, ...) as a child of this one instead of a sibling once docker.SaveCompose had already reformatted the file to 4-space
-		volBlockRaw := "  " + serviceName + "_data:\n    driver: local\n    labels:\n      description: \"This volume holds the " + kind.label() + " application's data directory.\"\n      purpose: \"storage\"\n"
-		indentedVolBlock := "\n" + indentComposeService(volBlockRaw, composeServiceIndent(newLines[volPos:]))
-		withVol := make([]string, 0, len(newLines)+1)
-		withVol = append(withVol, newLines[:volPos]...)
-		withVol = append(withVol, indentedVolBlock)
-		withVol = append(withVol, newLines[volPos:]...)
-		newLines = withVol
-	}
-
-	if writeErr := tenantfs.WriteFile(composeFile, []byte(strings.Join(newLines, "")), 0o644); writeErr != nil {
-		emit(map[string]any{"error": web.Tr(a, r, "Error updating compose file: %(error)s", "error", writeErr.Error())})
-		return
+	undo := func() {
+		undoCompose()
+		_ = removeAppEnv(userContext, kind, serviceNameUp)
 	}
 	emit(map[string]any{"status": "Added '" + serviceName + "' to docker-compose.yml"})
 
@@ -385,11 +336,8 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		"\n" + serviceNameUp + "_" + kind.PyOrNode + "_RAM=\"" + formatPyFloat(memLimit) + "G\"" +
 		"\n" + serviceNameUp + "_" + kind.PyOrNode + "_PIDS=\"" + strconv.Itoa(pidsLimit) + "\"\n"
 
-	if envF, openErr := tenantfs.OpenFile(envFile, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); openErr == nil {
-		_, _ = envF.WriteString(envVariables)
-		_ = envF.Close()
-	} else {
-		emit(map[string]any{"error": web.Tr(a, r, "Failed to update .env: %(error)s", "error", openErr.Error())})
+	if envErr := appendAppEnv(userContext, envVariables); envErr != nil {
+		emit(map[string]any{"error": web.Tr(a, r, "Failed to update .env: %(error)s", "error", envErr.Error())})
 	}
 	emit(map[string]any{"status": "Service added successfully", "success": true})
 
@@ -397,8 +345,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	startResult := docker.StartOrStopContainer(ctx, userContext, serviceName, "activate", "")
 	if !startResult.Success {
 		// `podman-compose up` itself failed - no container was ever created, so containerFailureDetail below has nothing to inspect. Report the real reason now rather than falling through to the poll loop, which would just time out.
-		_ = copyFile(composeBackup, composeFile)
-		_ = copyFile(envBackup, envFile)
+		undo()
 		emit(map[string]any{"error": web.Tr(a, r, "Container failed to start. %(message)s", "message", startResult.Message)})
 		return
 	}
@@ -418,8 +365,7 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	if !isRunning {
 		// grab the reason before the container is torn away below - `podman rm -f` takes its logs and inspect state with it, so this is the only chance to see why it actually failed
 		failureDetail := containerFailureDetail(ctx, userContext, serviceName)
-		_ = copyFile(composeBackup, composeFile)
-		_ = copyFile(envBackup, envFile)
+		undo()
 		rmArgv := podmanmanager.PodmanArgv(userContext, "rm", "-f", serviceName)
 		_ = podmanmanager.Command(ctx, userContext, rmArgv).Run()
 		errMsg := "Container failed to start."
@@ -433,8 +379,6 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 
 	emit(map[string]any{"status": "Container '" + serviceName + "' is running successfully."})
-	_ = tenantfs.Remove(composeBackup)
-	_ = tenantfs.Remove(envBackup)
 
 	emit(map[string]any{"status": "Detecting installed webserver"})
 	webServerType, _ := docker.GetEnvValue(userContext, "WEB_SERVER")

@@ -270,23 +270,23 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	composeData, loadErr := docker.LoadCompose(userContext)
-	if loadErr == nil {
-		if services, ok := composeData["services"].(map[string]any); ok {
-			if svc, svcOK := services[containerName].(map[string]any); svcOK {
-				if len(envLines) == 0 {
-					delete(svc, "environment")
-				} else {
-					envAny := make([]any, len(envLines))
-					for i, l := range envLines {
-						envAny[i] = l
-					}
-					svc["environment"] = envAny
-				}
-				_ = docker.SaveCompose(userContext, composeData)
-			}
+	_ = docker.UpdateCompose(userContext, func(composeData map[string]any) error {
+		services, _ := composeData["services"].(map[string]any)
+		svc, ok := services[containerName].(map[string]any)
+		if !ok {
+			return errServiceMissing
 		}
-	}
+		if len(envLines) == 0 {
+			delete(svc, "environment")
+			return nil
+		}
+		envAny := make([]any, len(envLines))
+		for i, l := range envLines {
+			envAny[i] = l
+		}
+		svc["environment"] = envAny
+		return nil
+	})
 
 	// recreated alone, a compose down/up of the app also stopped and recreated the database it depends on
 	var downOut []byte

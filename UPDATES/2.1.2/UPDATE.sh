@@ -100,3 +100,42 @@ rspamd_mail_server() {
     fi
 }
 rspamd_mail_server
+
+# Apache had room for one process only: a reload (new domain, PHP version, app) waited for the slowest request that was running
+# and all websites of the account hung until it finished. A value the user changed stays, a link in place of the file is skipped.
+# Apache reads ServerLimit only when it starts, a reload keeps the old one, so it applies with the next restart of the container
+python3 - <<'PYEOF'
+import glob, os, re, stat
+# new accounts get a copy of the template
+template = os.environ.get('APACHE_TEMPLATE', '/etc/openpanel/apache/httpd.conf')
+fixed = 0
+for path in [template] + glob.glob(os.environ.get('HOMES', '/home') + '/*/httpd.conf'):
+    try:
+        home = os.open(os.path.dirname(path), os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY)
+    except OSError:
+        continue
+    try:
+        # the same file is written, a new one would not be seen in the running container
+        fd = os.open('httpd.conf', os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=home)
+    except OSError:
+        continue
+    finally:
+        os.close(home)
+    with os.fdopen(fd, 'rb+') as f:
+        st = os.fstat(f.fileno())
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size > 1 << 20:
+            continue
+        old = f.read()
+        block = re.search(rb'(?s)<IfModule mpm_event_module>.*?</IfModule>', old)
+        if not block:
+            continue
+        new, n = re.subn(rb'(?m)^([ \t]*ServerLimit[ \t]+)1[ \t]*$', rb'\g<1>16', block.group(0))
+        if n != 1:
+            continue
+        f.seek(0)
+        f.write(old[:block.start()] + new + old[block.end():])
+        f.truncate()
+        fixed += path != template
+if fixed:
+    print(f"Apache of {fixed} accounts no longer hangs when it's reloaded during a slow request, this applies after its next restart")
+PYEOF

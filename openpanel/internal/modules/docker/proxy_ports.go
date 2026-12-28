@@ -9,6 +9,7 @@ import (
 
 // ToggleProxyHTTPPort comments or uncomments the PROXY_HTTP_PORT line in a user's .env file, enabling or disabling the port varnish listens on
 func ToggleProxyHTTPPort(userContext, state string) error {
+	defer LockEnvFile(userContext)()
 	path := "/home/" + userContext + "/.env"
 	content, err := tenantfs.ReadFile(path)
 	if err != nil {
@@ -61,6 +62,7 @@ func SwapWebserverComposePort(userContext, webserver, state string) error {
 		return err
 	}
 
+	defer LockComposeFile(userContext)()
 	path := "/home/" + userContext + "/docker-compose.yml"
 	content, err := tenantfs.ReadFile(path)
 	if err != nil {
