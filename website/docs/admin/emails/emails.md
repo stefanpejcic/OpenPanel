@@ -40,7 +40,7 @@ A mailbox has to belong to the user its domain is on. When it doesn't, for examp
 
 The page header shows how many such mailboxes there are, next to the number of email accounts. Click the number to see which ones and why, or **Fix all** to correct them. The emails stay as they are. It runs in the background and is listed in [Server > Tasks](/docs/admin/advanced/tasks/).
 
-Mailboxes are checked once a day, and sooner after accounts are added, when you open the page. Resellers see and fix only the mailboxes of their own users. In the terminal use [`opencli email-quotas`](/docs/opencli/email/#fix-mail-permissions).
+Mailboxes are checked once a day, and sooner after accounts are added, when you open the page. If the check can't be done, administrators see why in the header and it's tried again after 10 minutes. Resellers see and fix only the mailboxes of their own users. In the terminal use [`opencli email-quotas`](/docs/opencli/email/#fix-mail-permissions).
 
 ## Add an email account
 
