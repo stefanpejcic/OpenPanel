@@ -195,7 +195,7 @@ TIP: use `'` or `"` around the plan name if it contains spaces: `"plan name here
 Change plan limits.
 
 ```bash
-opencli plan-edit id=<ID> name="<TEXT>" description="<TEXT>" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--debug]
+opencli plan-edit id=<ID> name="<TEXT>" description="<TEXT>" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--no-apply] [--debug]
 ```
 
 | Parameter           | Description                                      | Type    | Notes                                                         |
@@ -261,9 +261,23 @@ tail -f /tmp/opencli_plan_apply_20260924_103000.log
 ```
 </details>
 
+Changed CPU, RAM, disk, inodes, bandwidth and hourly email limits are also applied to users already on the plan, in the background. Add `--no-apply` to leave those users as they are:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli plan-edit id=1 name="New Plan" description="This is a new plan" emails=100 ftp=50 domains=20 websites=30 disk=100 inodes=100000 databases=10 cpu=4 ram=8 bandwidth=100 feature_set="default" max_email_quota="2G" max_hourly_email=1000 --no-apply
+Plan ID 1 updated successfully. New limits are not applied to 2 users already on this plan.
+To apply them later run: opencli plan-apply 1 --dsk --cpu --ram --net --email --all
+```
+</details>
+
+All other limits and the feature set are read from the plan, so they change for everyone also with `--no-apply`. The bandwidth limit is set again from the plan after a server reboot, and the hourly email limit whenever email limits are regenerated, so existing users get the new values of those two then.
+
 ## Apply Plan
 
-Editing a plan (above) does not by itself change the limits already applied to users on that plan. To move users to a new plan and (re)apply that plan's limits to them:
+To (re)apply a plan's limits to its users:
 
 ```bash
 opencli plan-apply <plan_id> <username1> <username2>... [--all] [--debug]
