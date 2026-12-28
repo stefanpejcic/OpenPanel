@@ -45,11 +45,6 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         link: "https://github.com/stefanpejcic/OpenPanel/discussions/1389",
     },
     {
-        icon: <SecurityIcon />,
-        title: "Coraza WAF: block IPs that keep triggering WAF rules in the firewall, not just single requests",
-        link: "https://github.com/stefanpejcic/OpenPanel/issues/1465",
-    },
-    {
         icon: <ProvidersIcon />,
         title: "One-click AI agents: OpenClaw and Hermes Agent as ready-made Docker templates",
     },
