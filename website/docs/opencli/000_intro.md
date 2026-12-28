@@ -163,7 +163,7 @@ Usage: opencli domains-test <DOMAIN_NAME>[/SUBFOLDER] [RUNS] [--load <N|auto>]
 ------------------------
 opencli domains-transfer
 Description: Moves a domain with everything on it to another user, or lists what would move and what stops it.
-Usage: opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --delete-source [-y]
+Usage: opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --finish | <DOMAIN> --delete-source [-y]
 -------------------------
 opencli domains-unsuspend
 Description: Unsuspend a domain name

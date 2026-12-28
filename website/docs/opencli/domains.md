@@ -532,15 +532,17 @@ The old files and databases are still at stefan. When everything works delete th
 </details>
 
 - Files and databases are copied while the websites work. Then requests wait while only the last changes are copied, visitors don't get an error page.
-- When any step up to the switch fails, or a website answers worse than before, everything goes back to how it was.
+- When any step up to the switch fails, or a website that worked gives an error at the new user, everything goes back to how it was.
 - What moves after the switch (cron jobs, FTP, email and the rest) can't stop the transfer. If something there fails it's a warning with what to do.
 - The exit code is 0 when everything moved, 1 when nothing did and 2 when the domain moved with warnings.
 - A database or database user that already exists at the new user gets a new name, like `stefan_wp_2`, and the website's settings are changed to it.
 - PHP limits and extensions of the new user are not changed, the differences are listed.
+- The IP blocker is set per user, after the transfer the list of the new user is used.
+- Between MariaDB and MySQL, collations that MySQL doesn't have are changed to the closest one. If the import still fails, nothing is moved.
 - Git repositories have to be added again at the new user.
 - Logs are in `/var/log/openpanel/admin/domain-transfers/`.
 
-These can't be transferred yet: PostgreSQL databases, Tor websites, suspended domains and users, and application containers with volumes other than `html_data`. With application containers both users need the same webserver.
+These can't be transferred yet: PostgreSQL databases, Tor websites, suspended domains and users, and application containers with volumes other than `html_data`. With application containers both users need the same webserver. It's also refused when the new user already has a folder with the same name, when one of them has the same port in `.env` as another account, and when files of the last transfer are still at the old user.
 
 ### Delete from source
 
@@ -548,6 +550,8 @@ Delete the old files and databases, after you see that everything works at the n
 ```bash
 opencli domains-transfer <DOMAIN> --delete-source [-y]
 ```
+
+Folders and databases that something else at the old user still uses are kept, with the reason: another domain, an FTP account, a cron job, a container or the code of another website. The same goes for a database that was written to after the transfer.
 
 <details>
   <summary>Example output</summary>
@@ -559,21 +563,21 @@ Deleted the database stefan_wp
 ```
 </details>
 
-### Undo
+### Interrupted transfer
 
-Only for a transfer that was killed while the websites were paused, like when the server restarts. It puts everything back to the old user:
+When the server restarts or the process is killed during a transfer, [Sentinel](/docs/admin/settings/notifications/) sorts it out on its next check and sends a notification. You can also do it yourself.
+
+Before the switch, put everything back to the old user and delete the copies at the new one:
 ```bash
 opencli domains-transfer <DOMAIN> --undo
 ```
 
-<details>
-  <summary>Example output</summary>
-
+After the switch the websites already work at the new user, so only the rest is moved (cron jobs, FTP, email):
 ```bash
-# opencli domains-transfer example.com --undo
-example.com is served by stefan again. A copy of its files and databases can be left at bob: /var/www/html/example.com
+opencli domains-transfer <DOMAIN> --finish
 ```
-</details>
+
+If you use the wrong one, it only tells you which one to run.
 
 ### Check
 

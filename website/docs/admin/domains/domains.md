@@ -246,11 +246,19 @@ Moves a domain with its subdomains and everything on them to another user: files
 3. Click **Show what moves**. It lists everything that moves, what to check first and what makes the transfer impossible, if anything does.
 4. Click **Transfer domain**. It runs in the background, so you can leave the page. It's also in **Server > Tasks**.
 
-Visitors wait for a moment while the last changes are copied. If anything fails before the switch, everything goes back to the old user.
+Visitors wait for a moment while the last changes are copied. If anything fails before the switch, or a website that worked gives an error at the new user, everything goes back to the old user.
 
-The old files and databases stay at the old user. When you see that everything works, click **Delete from source** on the same page.
+The old files and databases stay at the old user. When you see that everything works, click **Delete from source** on the same page. What another website, FTP account or cron job of the old user still uses is kept and listed. The domain can't be transferred again before this.
 
-If the server restarts during a transfer, the page shows **Put everything back**.
+The IP blocker is set per user, so after the transfer the list of the new user is used.
+
+### Interrupted transfer
+
+If the server restarts or the process is killed during a transfer, it's sorted out automatically within a few minutes and you get a notification. The page of the transfer also has a button for it:
+
+- **Delete the copies**: the websites work as before, only unfinished copies are left at the other user.
+- **Put everything back**: the websites are down until they're back at the old user.
+- **Move the rest**: the websites already work at the new user, but email, FTP, cron jobs or other settings are still at the old one.
 
 What can't be transferred yet and how it works is in [`opencli domains-transfer`](/docs/opencli/domains/#transfer-a-domain).
 
