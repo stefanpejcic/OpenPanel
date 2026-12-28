@@ -1,0 +1,106 @@
+name: Release torwebsite
+
+# builds openpanel/torwebsite from the stefanpejcic/torwebsite repo for amd64 + arm64,
+# tests that it serves a website over tor and pushes :<commit> and :latest to docker hub
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit of stefanpejcic/torwebsite"
+        required: false
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: torwebsite-release
+
+env:
+  IMAGE_NAME: openpanel/torwebsite
+
+jobs:
+  torwebsite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout torwebsite
+        uses: actions/checkout@v4
+        with:
+          repository: stefanpejcic/torwebsite
+          ref: ${{ inputs.ref }}
+
+      - name: Set tag
+        id: vars
+        run: echo "tag=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # amd64 build loaded locally, so it can be tested before anything is pushed
+      - name: Build amd64 image for testing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          pull: true
+          tags: torwebsite:test
+
+      - name: Check that it waits for the webserver, runs and stops with tor
+        run: |
+          mkdir -p t/hidden_service html
+          echo "torwebsite works" > html/index.html
+          printf 'HiddenServiceDir /var/lib/tor/hidden_service/one/\nHiddenServicePort 80 apache:80\n' > t/torrc
+          docker network create www
+          docker run -d --name tor --network www --restart unless-stopped \
+            -v "$PWD/t/hidden_service:/var/lib/tor/hidden_service" -v "$PWD/t/torrc:/etc/tor/torrc" torwebsite:test
+          # looking up a missing name can take a while on a runner
+          for i in $(seq 60); do docker logs tor 2>&1 | grep -q "Waiting for the webserver" && break; sleep 1; done
+          docker logs tor 2>&1 | grep -q "Waiting for the webserver" || { docker logs tor; docker top tor; echo "doesn't wait for the webserver"; exit 1; }
+          docker run -d --name apache --network www -v "$PWD/html:/usr/share/nginx/html:ro" nginx:alpine
+          for i in $(seq 60); do sudo test -s t/hidden_service/one/hostname && break; sleep 1; done
+          echo "ONION=$(sudo cat t/hidden_service/one/hostname)" | tee -a "$GITHUB_ENV" | grep -E 'ONION=[a-z2-7]{56}\.onion' || { docker logs tor; exit 1; }
+          docker exec tor killall -9 tor
+          sleep 10
+          [ "$(docker inspect -f '{{.RestartCount}} {{.State.Running}}' tor)" = "1 true" ] || { docker inspect -f '{{json .State}}' tor; docker logs tor; echo "not started again after tor stopped"; exit 1; }
+
+      # the tor network can be slow or blocked for the runner, so this one only warns
+      - name: Open the website over tor
+        run: |
+          for i in $(seq 24); do
+            if docker exec tor torsocks wget -qO- "http://$ONION/" 2>/dev/null | grep "torwebsite works"; then
+              echo "opened http://$ONION/ over tor"
+              exit 0
+            fi
+            sleep 10
+          done
+          docker logs tor 2>&1 | tail -20
+          echo "::warning::the website was not reachable over tor in 4 minutes"
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # so there is something to go back to
+      - name: Keep the current image as previous
+        run: docker buildx imagetools create -t "$IMAGE_NAME:previous" "$IMAGE_NAME:latest"
+
+      - name: Build and push multi-arch image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          no-cache: true
+          pull: true
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ steps.vars.outputs.tag }}
+            ${{ env.IMAGE_NAME }}:latest
