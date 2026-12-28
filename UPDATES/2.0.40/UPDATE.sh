@@ -180,8 +180,14 @@ fsagent_ok=""
 if [ -n "$broker_ok" ] && timeout 60 /usr/local/opencli/opencli fs-agent --ping /run/openpanel/fs/.system.sock >/dev/null 2>&1; then
     fsagent_ok=1
     first=$(ls /run/openpanel/fs/ 2>/dev/null | grep -v '^\.' | head -1)
-    if [ -n "$first" ] && ! timeout 60 /usr/local/opencli/opencli fs-agent --ping "/run/openpanel/fs/$first" >/dev/null 2>&1; then
+    # on a busy server the first start of an agent can take longer than one ping waits
+    for _ in 1 2 3; do
+        [ -n "$first" ] || break
+        timeout 60 /usr/local/opencli/opencli fs-agent --ping "/run/openpanel/fs/$first" >/dev/null 2>&1 && fsagent_ok=1 && break
         fsagent_ok=""
+        sleep 5
+    done
+    if [ -z "$fsagent_ok" ]; then
         echo "The file agent of ${first%.sock} did not answer, the OpenPanel container keeps its file caps for now: systemctl status openpanel-fsagent@${first%.sock}"
     fi
 else
@@ -228,10 +234,23 @@ fi
 COMPOSE="${COMPOSE:-/root/docker-compose.yml}"
 # the new container is made while the old one still serves, only the stop and start are downtime; false when the old one is back
 recreate_panel() {
-    local i
+    local i shim out
+    # podman-compose 1.0.6 (Ubuntu 24.04) ignores --no-deps and stops MySQL and Redis too when the config changed, so it gets a podman that only makes the panel
+    shim=$(mktemp -d /root/.openpanel-podman.XXXXXX) || return 1
+    cat > "$shim/podman" <<'SH'
+#!/bin/bash
+case "$1" in
+    stop|rm|start|restart|kill|run|pod|build|pull) exit 0 ;;
+    create) [[ " $* " == *" --name=openpanel "* ]] || exit 0 ;;
+esac
+exec podman "$@"
+SH
+    chmod 700 "$shim/podman"
     podman rm -f openpanel_old >/dev/null 2>&1
-    podman rename openpanel openpanel_old >/dev/null 2>&1 || return 1
-    if (cd /root && timeout 300 podman-compose up --no-start --no-deps openpanel </dev/null >/dev/null 2>&1) && podman container exists openpanel; then
+    podman rename openpanel openpanel_old >/dev/null 2>&1 || { rm -rf "$shim"; return 1; }
+    out=$(cd /root && timeout 300 podman-compose --podman-path "$shim/podman" up --no-start --no-deps openpanel </dev/null 2>&1)
+    rm -rf "$shim"
+    if podman container exists openpanel; then
         podman stop -t 10 openpanel_old </dev/null >/dev/null 2>&1
         if podman start openpanel </dev/null >/dev/null 2>&1; then
             for i in $(seq 1 90); do
@@ -243,9 +262,14 @@ recreate_panel() {
                 sleep 1
             done
         fi
+        echo "The new openpanel container did not get ready"
+    else
+        echo "The new openpanel container could not be created: $(grep -i '^error' <<< "$out" | tail -1)"
     fi
     podman rm -f -t 5 openpanel >/dev/null 2>&1
     podman rename openpanel_old openpanel >/dev/null 2>&1
+    # its database and cache too, in case something stopped them
+    podman start openpanel_mysql openpanel_redis </dev/null >/dev/null 2>&1
     podman start openpanel </dev/null >/dev/null 2>&1
     return 1
 }
@@ -345,7 +369,10 @@ for d, why in overlays:
 if fsagent_ok and not any(v.split(":")[1].rstrip("/") == "/run/openpanel/fs" for v in vols if v.count(":") >= 1):
     add.append("/run/openpanel/fs/:/run/openpanel/fs/:ro".ljust(83) + "# file agents, homes and the panel's write dirs")
 if add:
-    last = max((i for i, l in enumerate(out) if re.match(r"\s*-\s*['\"]?/", l)), default=None)
+    # only in volumes:, the tmpfs a first run of this update added has a "- /run" item too
+    vol_at = next((i for i, l in enumerate(out) if re.match(key_pad + r"volumes:\s*(#.*)?$", l)), None)
+    vol_end = len(out) if vol_at is None else next((i for i in range(vol_at + 1, len(out)) if re.match(key_pad + r"[^\s#-]", out[i])), len(out))
+    last = None if vol_at is None else max((i for i in range(vol_at + 1, vol_end) if re.match(r"\s*-\s*['\"]?/", out[i])), default=None)
     if last is None:
         done("skip its volumes could not be found")
     item_pad = re.match(r"(\s*-\s*)", out[last]).group(1)
@@ -385,6 +412,7 @@ try:
     s = yaml.safe_load(new)["services"]["openpanel"]
     assert "ALL" in s.get("cap_drop", ["ALL"]) and s.get("volumes")
     assert not fsagent_ok or not s.get("cap_add")
+    assert all(a.split("#")[0].strip() in s["volumes"] for a in add)
     e = s.get("environment") or {}
     e = e if isinstance(e, dict) else dict(str(x).partition("=")[::2] for x in e)
     assert all(str(e.get(k)) == v for k, v in want)
