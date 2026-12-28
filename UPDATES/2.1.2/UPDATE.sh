@@ -17,6 +17,13 @@ if grep -qs 'openpanel/torwebsite:latest' "$SHARED_IMAGES"; then
     timeout 900 opencli docker-update openpanel/torwebsite -y </dev/null || echo "The Tor image was not updated, run: opencli docker-update openpanel/torwebsite -y"
 fi
 
+# the panel keeps downloaded app versions here, it can't make the folders itself since it doesn't run as root
+if id -u openpanel >/dev/null 2>&1; then
+    for app in joomla matomo mediawiki moodle nextcloud ojs opencart prestashop wordpress; do
+        mkdir -p "/etc/openpanel/$app/archives" && chown -R openpanel:openpanel "/etc/openpanel/$app/archives"
+    done
+fi
+
 # Rspamd's web interface is in OpenAdmin > Emails > Rspamd now, so its port listens on localhost only and is closed in csf.
 # Moving mail to Junk teaches Rspamd per OpenPanel user, that needs two new files in the mail server and a new accounts.sh.
 MAIL_DIR="${MAIL_DIR:-/usr/local/mail/openmail}"
