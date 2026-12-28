@@ -498,6 +498,142 @@ Limits reached:
 ```
 </details>
 
+## Transfer a domain
+
+Move a domain and everything on it to another user on this server:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> [-y]
+```
+
+It first lists what moves and asks before it starts, `-y` skips the question.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob -y
+...
+Copying files ...
+  /var/www/html/example.com
+Copying databases ...
+  stefan_wp
+Preparing containers of bob ...
+Pausing the websites, visitors wait from here ...
+Copying the last changes ...
+  stefan_wp
+Starting the websites at bob ...
+Checking that they answer ...
+  example.com: 200
+Switching the domain to bob ...
+Moving the rest ...
+example.com belongs to bob now, moved in 48s.
+The old files and databases are still at stefan. When everything works delete them with: opencli domains-transfer example.com --delete-source
+```
+</details>
+
+- Files and databases are copied while the websites work. Then requests wait while only the last changes are copied, visitors don't get an error page.
+- When any step up to the switch fails, or a website that worked gives an error at the new user, everything goes back to how it was.
+- What moves after the switch (cron jobs, FTP, email and the rest) can't stop the transfer. If something there fails it's a warning with what to do.
+- The exit code is 0 when everything moved, 1 when nothing did and 2 when the domain moved with warnings.
+- A database or database user that already exists at the new user gets a new name, like `stefan_wp_2`, and the website's settings are changed to it.
+- PHP limits and extensions of the new user are not changed, the differences are listed.
+- The IP blocker is set per user, after the transfer the list of the new user is used.
+- Between MariaDB and MySQL, collations that MySQL doesn't have are changed to the closest one. If the import still fails, nothing is moved.
+- Git repositories have to be added again at the new user.
+- Logs are in `/var/log/openpanel/admin/domain-transfers/`.
+
+These can't be transferred yet: PostgreSQL databases, Tor websites, suspended domains and users, and application containers with volumes other than `html_data`. With application containers both users need the same webserver. It's also refused when the new user already has a folder with the same name, when one of them has the same port in `.env` as another account, and when files of the last transfer are still at the old user.
+
+### Delete from source
+
+Delete the old files and databases, after you see that everything works at the new user. This can't be undone:
+```bash
+opencli domains-transfer <DOMAIN> --delete-source [-y]
+```
+
+Folders and databases that something else at the old user still uses are kept, with the reason: another domain, an FTP account, a cron job, a container or the code of another website. The same goes for a database that was written to after the transfer.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com --delete-source -y
+Deleted /var/www/html/example.com
+Deleted the database stefan_wp
+```
+</details>
+
+### Interrupted transfer
+
+When the server restarts or the process is killed during a transfer, [Sentinel](/docs/admin/settings/notifications/) sorts it out on its next check and sends a notification. You can also do it yourself.
+
+Before the switch, put everything back to the old user and delete the copies at the new one:
+```bash
+opencli domains-transfer <DOMAIN> --undo
+```
+
+After the switch the websites already work at the new user, so only the rest is moved (cron jobs, FTP, email):
+```bash
+opencli domains-transfer <DOMAIN> --finish
+```
+
+If you use the wrong one, it only tells you which one to run.
+
+### Check
+
+See everything that would move, what to look at first and what makes it impossible. Nothing is changed:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> --check
+```
+
+For a user that doesn't exist yet use `--new-plan=<PLAN>` instead of the username.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob --check
+Transfer of example.com from stefan to bob
+
+Moves with the domain:
+  Domains: 2
+    - blog.example.com
+    - example.com
+  Websites: 1
+    - example.com (wordpress)
+  Files: 1
+    - /var/www/html/example.com (212.4 MB, 4120 files)
+  Databases and their users: 1
+    - stefan_wp (18.2 MB, user stefan_wp)
+  PHP versions: 1
+    - 8.4
+...
+
+Check before the transfer:
+  - PHP 8.4 of bob applies to all its websites and is not changed. Different there: memory_limit 128M (now 512M).
+
+Nothing was changed.
+```
+</details>
+
+- Subdomains of the domain move with it. A subdomain can move alone only when subdomain sharing is allowed.
+- Databases are found from the settings of WordPress, Joomla, Drupal, PrestaShop, MediaWiki, OpenCart, phpBB, Moodle, Matomo and applications with a `.env` file. For other websites it says that none was found.
+- Cron jobs move when their command has the domain or its folder in it, or when they run in a container that moves.
+
+The exit code is 1 when the transfer is not possible. With `--json`:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> --check --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob --check --json
+{"domain":"example.com","from":"stefan","to":"bob","possible":true,"bytes":241591910,"files":4120,"items":[{"key":"domains","label":"Domains","count":1,"details":["example.com"]}],"warnings":[],"blockers":[]}
+```
+</details>
+
 ## Delete
 
 Delete a domain name:

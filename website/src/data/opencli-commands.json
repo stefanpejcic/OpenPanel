@@ -130,6 +130,11 @@
   "usage": "opencli domains-test <DOMAIN_NAME>[/SUBFOLDER] [RUNS] [--load <N|auto>]"
  },
  {
+  "name": "domains-transfer",
+  "desc": "Moves a domain with everything on it to another user, or lists what would move and what stops it.",
+  "usage": "opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --finish | <DOMAIN> --delete-source [-y]"
+ },
+ {
   "name": "domains-unsuspend",
   "desc": "Unsuspend a domain name",
   "usage": "opencli domains-unsuspend <DOMAIN-NAME> [--by=admin|user]"

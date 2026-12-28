@@ -161,6 +161,10 @@ opencli domains-test
 Description: Test a website speed through every layer (DNS, Caddy/WAF, Varnish, webserver, PHP, database), check limits and settings, and show the biggest issue with a fix.
 Usage: opencli domains-test <DOMAIN_NAME>[/SUBFOLDER] [RUNS] [--load <N|auto>]
 ------------------------
+opencli domains-transfer
+Description: Moves a domain with everything on it to another user, or lists what would move and what stops it.
+Usage: opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --finish | <DOMAIN> --delete-source [-y]
+-------------------------
 opencli domains-unsuspend
 Description: Unsuspend a domain name
 Usage: opencli domains-unsuspend <DOMAIN-NAME> [--by=admin|user]
