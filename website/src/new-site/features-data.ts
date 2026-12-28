@@ -55,7 +55,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "websites",
-        pages: [{ label: "WordPress hosting", to: "/features/wordpress/" }, { label: "Caching", to: "/features/cache/" }],
+        pages: [{ label: "WordPress hosting", to: "/features/wordpress/" }, { label: "Caching", to: "/features/cache/" }, { label: "Tor & .onion sites", to: "/features/tor/" }],
         title: "Websites & apps",
         lead: "Pick the web server, PHP version and stack per account, then install WordPress or an app in one click.",
         points: [
@@ -72,6 +72,7 @@ export const CATEGORIES: Category[] = [
             "LiteSpeed",
             "OpenLiteSpeed",
             "Domain Names",
+            "Tor (.onion) domains",
             "SSL certificates",
             "PHP versions",
             "WP Manager",

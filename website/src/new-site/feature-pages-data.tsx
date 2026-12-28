@@ -17,6 +17,7 @@ import { CacheScene } from "./cache-scene";
 import { CacheDatabase, CacheObject, CacheOpcache, CacheRules, CacheVarnish } from "./cache-shots";
 import { ContainerDomain, ContainerForm, ContainerIsolation, ContainerLimits, ContainerTable } from "./container-shots";
 import { WpCache, WpClone, WpInstall, WpOverview, WpSecurity, WpUpdates } from "./wp-shots";
+import { TorCli, TorExisting, TorFlow, TorIsolation, TorKeys } from "./tor-shots";
 import { EmailAccounts, EmailDeliverability, EmailFilters, EmailLimits, EmailMigrate } from "./email-shots";
 
 const Accent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
@@ -51,6 +52,7 @@ export type FeatureSection = {
 
 export type FeaturePageData = {
     slug: string;
+    unlisted?: boolean; // linked only from /features/, not from the related cards of the other pages
     short: string; // breadcrumb, related cards
     lead: string; // related cards on the other feature pages
     metaTitle: string;
@@ -720,4 +722,155 @@ const cache: FeaturePageData = {
     ctaTitle: <>Fast sites, without a caching plugin to configure</>,
 };
 
-export const FEATURE_PAGES: FeaturePageData[] = [wordpress, containers, email, cache];
+/* ------------------------------------------------------------------ */
+/* Tor                                                                 */
+/* ------------------------------------------------------------------ */
+
+// opencli/internal/commands/domainsadd/onion.go, docs/panel/domains and docs/opencli/domains.md
+const tor: FeaturePageData = {
+    slug: "tor",
+    unlisted: true,
+    short: "Tor & .onion sites",
+    lead: "Give any website a Tor address, with the keys made on your server.",
+    metaTitle: "Tor Hosting Panel: .onion Domains Built In | OpenPanel",
+    metaDescription:
+        "Host a .onion website from a web hosting panel. Enter .onion as the domain and OpenPanel makes the Tor address and keys and runs Tor in the account. Free.",
+    heroTitle: (
+        <>
+            Your website on Tor.
+            <br className="hidden landing-md:block" /> <Accent>Just add .onion.</Accent>
+        </>
+    ),
+    heroText: (
+        <>
+            OpenPanel is a web hosting control panel with .onion domains built in. Enter <em>.onion</em> as the domain name and you get a new Tor address, with its keys made on your own server and Tor already running in the account. No torrc to edit and no root access needed.
+        </>
+    ),
+    heroVisual: <TorFlow />,
+    heroBadges: ["In the free Community Edition", "New or existing .onion address", "Panel, terminal and API"],
+    stats: [
+        { value: "1 field", label: "To get a .onion address", note: "Enter .onion as the domain name" },
+        { value: "0", label: "Ports to open for Tor", note: "Tor only makes outgoing connections" },
+        { value: "v3", label: "Onion addresses, 56 characters", note: "The only kind Tor still supports" },
+    ],
+    sections: [
+        {
+            id: "existing-website",
+            title: "Put a website you already have on Tor",
+            text: "Add a .onion address and set its document root to the folder of an existing website. The same files then open at both addresses: over HTTPS for everyone, and over Tor for visitors who need it.",
+            points: [
+                "Static and PHP websites work from the same folder",
+                "WordPress and similar applications redirect to the domain they were installed on, clone those to the .onion address",
+                "Several .onion addresses in one account, each with its own keys",
+            ],
+            visual: <TorExisting />,
+            visualAlt: "Domains page with shop.com over HTTPS and a .onion address over Tor, both with the same document root",
+            docs: { label: "Tor (.onion) address", to: "/docs/panel/domains/#tor-onion-address" },
+            edition: "community",
+        },
+        {
+            id: "own-keys",
+            title: "Bring the address you already use",
+            text: "Moving a hidden service from another server, or made a vanity address of your own? Enter the address and the paths to its two key files. OpenPanel checks the keys before it adds the domain, so a wrong file is refused instead of giving you a different address.",
+            points: [
+                "Uses Tor's own hs_ed25519_public_key and hs_ed25519_secret_key files",
+                "Visitors keep the address they know",
+                "The keys stay in the account and are part of its backup",
+            ],
+            visual: <TorKeys />,
+            visualAlt: "Adding an existing .onion address with its public and secret key files, and the three checks they pass",
+            docs: { label: "Adding an address with its keys", to: "/docs/opencli/domains/#onion-tor-domains" },
+            edition: "community",
+        },
+        {
+            id: "isolation",
+            title: "Tor runs inside the account, not on the server",
+            text: (
+                <>
+                    Every hosting account has its own <PointLink to="/features/containers/">rootless containers</PointLink>, and Tor is one of them. It passes requests straight to that account&apos;s web server, so customers don&apos;t share a Tor process or each other&apos;s keys.
+                </>
+            ),
+            points: ["Starts with the first .onion domain, stops with the last one", "Its own CPU and memory limits", "PHP, databases and cron jobs work as on any other website"],
+            visual: <TorIsolation />,
+            visualAlt: "Containers of one account: web server, PHP, database and Tor, with no ports opened in the firewall for Tor",
+            docs: { label: "How accounts are isolated", to: "/docs/articles/containers/network-isolation-openpanel/" },
+            edition: "community",
+        },
+        {
+            id: "automation",
+            title: "One command, or one API call",
+            text: "Hosting providers can add .onion domains for customers from OpenAdmin, the terminal or the API. The new address comes back in the answer, ready for a script or a welcome email.",
+            points: [
+                "opencli domains-add .onion <username>",
+                <React.Fragment key="api">
+                    The same through the <PointLink to="/features/api/">REST API</PointLink>
+                </React.Fragment>,
+                "Add --docroot to use the folder of an existing website",
+            ],
+            visual: <TorCli />,
+            visualAlt: "Terminal running opencli domains-add .onion and printing the new 56-character address",
+            docs: { label: "opencli domains", to: "/docs/opencli/domains/#onion-tor-domains" },
+            edition: "community",
+        },
+    ],
+    compareTitle: "Without the evening in torrc",
+    compareSubtitle: "On most hosting panels a .onion website is something the server administrator sets up by hand, outside the panel.",
+    compareRows: [
+        { feature: "New .onion address", typical: "Install Tor and edit torrc as root", openpanel: "Enter .onion as the domain" },
+        { feature: "Who can do it", typical: "The server administrator", openpanel: "Every user, in their own panel" },
+        { feature: "Tor process", typical: "One for the whole server", openpanel: "One per account, in its own container" },
+        { feature: "Existing address", typical: "Copy keys and fix their permissions", openpanel: "Two file paths, checked before use" },
+        { feature: "Backup of the keys", typical: "Remember to copy them", openpanel: "Part of the account's backup" },
+    ],
+    faq: [
+        {
+            question: "What is a .onion website?",
+            answer: "A .onion website, also called an onion service or a hidden service, is a website that opens only through the Tor network, usually in Tor Browser. Its address is made from a cryptographic key instead of being bought from a registrar, so it needs no DNS and no domain registration, and the traffic is encrypted from the visitor to the server.",
+        },
+        {
+            question: "How do I host a .onion website with OpenPanel?",
+            answer: "In OpenPanel open Domains, click Add domain and enter .onion as the domain name. OpenPanel makes the address and its keys, starts Tor in your account and shows the new address. Put your website in the domain's folder and open the address in Tor Browser. From the terminal the same is done with: opencli domains-add .onion <username>.",
+        },
+        {
+            question: "How do I check that my .onion website works?",
+            answer: "Open the address in Tor Browser, with http:// in front of it. A new address can take a few minutes until the Tor network knows about it. To check from the server with the Enterprise edition, open Containers > Terminal, select tor and run: torsocks wget -qO- http://<address>.onion/. It opens the website through the Tor network and prints its HTML. If nothing comes back, Containers > Logs shows what Tor is doing, a line with Bootstrapped 100% means it's connected.",
+            answerNode: (
+                <>
+                    Open the address in Tor Browser, with <code>http://</code> in front of it. A new address can take a few minutes until the Tor network knows about it. To check from the server with the Enterprise edition, open <Link to="/docs/panel/containers/terminal/">Containers &gt; Terminal</Link>, select <em>tor</em> and run <code>torsocks wget -qO- http://&lt;address&gt;.onion/</code>. It opens the website through the Tor network and prints its HTML. If nothing comes back, <Link to="/docs/panel/containers/logs/">Containers &gt; Logs</Link> shows what Tor is doing, a line with <em>Bootstrapped 100%</em> means it&apos;s connected.
+                </>
+            ),
+        },
+        {
+            question: "Is Tor hosting free in OpenPanel?",
+            answer: "Yes. The .onion domains are in the free Community Edition, and a .onion address itself costs nothing because it isn't registered anywhere.",
+        },
+        {
+            question: "Can the same website be on a normal domain and on Tor?",
+            answer: "Yes. Set the document root of the .onion domain to the folder of the existing website. This works for static and PHP websites. WordPress and similar applications redirect to the domain they were installed on, so clone them to the .onion address instead.",
+        },
+        {
+            question: "Does a .onion website need an SSL certificate?",
+            answer: "No. A .onion website opens with http:// and Tor encrypts the traffic itself, from the visitor to the server. OpenPanel doesn't issue certificates for .onion domains.",
+        },
+        {
+            question: "Can I use a vanity .onion address?",
+            answer: "Yes. Make the address with a tool of your choice, upload its public and secret key files to your account and enter the address with the paths to both files. Only v3 addresses with 56 characters work, Tor dropped the older ones with 16.",
+        },
+        {
+            question: "Does a .onion address hide my server?",
+            answer: "Visitors who use the .onion address don't see the server's IP address. That alone doesn't make a website anonymous: the same website on a normal domain, links to it, emails it sends and what the application shows can all reveal who runs it and where. If you need anonymity, plan for all of that and not only the address.",
+        },
+        {
+            question: "What doesn't work on .onion domains?",
+            answer: "They have no SSL certificate, DNS zone or email, and HSTS and Cloudflare-only access don't apply to them. Requests over Tor go straight to the account's web server, so the server's web application firewall doesn't check them. Keep the application itself up to date and protected.",
+        },
+        {
+            question: "What happens if I lose the keys?",
+            answer: "The address is lost with them, nobody can restore it. The keys are part of the account's backup. Deleting the domain in OpenPanel deletes its keys, so keep a copy if you want to use the address again.",
+        },
+    ],
+    related: [{ label: "Security", text: "Firewall, WAF, malware scanning and the other layers on every server.", to: "/features/security/" }],
+    ctaTitle: <>Your first .onion website, in a minute</>,
+};
+
+export const FEATURE_PAGES: FeaturePageData[] = [wordpress, containers, email, cache, tor];

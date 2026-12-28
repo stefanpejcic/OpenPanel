@@ -106,7 +106,7 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
     const p = FEATURE_PAGES.find((x) => x.slug === slug) as FeaturePageData;
     const url = `${SITE}/features/${p.slug}/`;
     const faq = [...p.faq, COMPARE_FAQ];
-    const related = [...FEATURE_PAGES.filter((x) => x.slug !== p.slug).map((x) => ({ label: x.short, text: x.lead, to: `/features/${x.slug}/` })), ...p.related];
+    const related = [...FEATURE_PAGES.filter((x) => x.slug !== p.slug && !x.unlisted).map((x) => ({ label: x.short, text: x.lead, to: `/features/${x.slug}/` })), ...p.related];
 
     return (
         <PageShell title={p.metaTitle} description={p.metaDescription} activePage="features" tryIt={false}>
