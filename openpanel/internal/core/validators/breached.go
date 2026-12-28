@@ -1,6 +1,7 @@
 package validators
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"log"
@@ -21,14 +22,18 @@ var IsBreachedPassword = func(ctx context.Context, password string) bool {
 	// only matters without the broker, opencli then skips its log, hooks and cluster routing in the container
 	cmd.Env = append(os.Environ(), "OPENCLI_RAW=1")
 	cmd.Stdin = strings.NewReader(password + "\n")
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
 	err := cmd.Run()
+	msg := strings.TrimSpace(stderr.String())
 	var exitErr *exec.ExitError
-	if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 {
+	// opencli also exits with 1 when it can't reach the broker or isn't root, it then says why, for a breached password it prints nothing (#1532)
+	if errors.As(err, &exitErr) && exitErr.ExitCode() == 1 && msg == "" {
 		return true
 	}
-	// any other failure (opencli missing, timeout, API down) lets the password through
+	// any other failure (opencli missing, no broker, timeout) lets the password through
 	if err != nil {
-		log.Printf("password breach check skipped: %v", err)
+		log.Printf("password breach check skipped: %v %s", err, msg)
 	}
 	return false
 }
