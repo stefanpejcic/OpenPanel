@@ -251,7 +251,8 @@ func deployRepo(ctx context.Context, userContext string, r Repo) (commit, output
 		return "", "", err
 	}
 	before := trackedFiles(cctx, userContext, dir, stage)
-	out, err := runGit(cctx, userContext, nil, "--git-dir="+dir, "--work-tree="+stage, "checkout", "-f", "-q", r.Branch)
+	// -C and not --git-dir: git tests that path with access(), which can't pass our /proc handle while the container has file caps
+	out, err := runGit(cctx, userContext, nil, "-C", dir, "--work-tree="+stage, "checkout", "-f", "-q", r.Branch)
 	if err != nil {
 		return "", out, err
 	}
@@ -415,7 +416,7 @@ func removeRepo(userContext, name string) error {
 // trackedFiles lists what the deploy index currently holds
 func trackedFiles(ctx context.Context, userContext, gitDir, workTree string) map[string]bool {
 	files := map[string]bool{}
-	out, err := runGit(ctx, userContext, nil, "--git-dir="+gitDir, "--work-tree="+workTree, "ls-files", "-z")
+	out, err := runGit(ctx, userContext, nil, "-C", gitDir, "--work-tree="+workTree, "ls-files", "-z")
 	if err != nil {
 		return files
 	}

@@ -129,8 +129,10 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		Path: gitBin,
 		Args: append(safeDirArgs(userContext), "http-backend"),
 		Root: httpPrefix + user,
+		// started in the pinned dir with a relative root, git can't access() a /proc path while the container has file caps
+		Dir: gitDir,
 		Env: append([]string{
-			"GIT_PROJECT_ROOT=" + gitDir,
+			"GIT_PROJECT_ROOT=.",
 			"GIT_HTTP_EXPORT_ALL=1",
 			"REMOTE_USER=" + user,
 			"PATH=" + os.Getenv("PATH"),
