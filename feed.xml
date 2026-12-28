@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-27T11:50:12+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-28T14:22:06+00:00</updated>
 <entry><id>urn:openpanel-vulnfeed:GHSA-vxc3-pg2c-9hgv|GoAccess</id><title>[LOW] GoAccess: GHSA-vxc3-pg2c-9hgv</title>
 <updated>2026-12-27T11:50:12+00:00</updated><link href="https://github.com/allinurl/goaccess/security/advisories/GHSA-vxc3-pg2c-9hgv"/><summary>vulnerable &lt;= 1.12, fixed in 1.13. JSON log parsing: a dotted key name with an array or object value desynchronises the key path, letting a visitor hide their requests&#x27; status code and bandwidth (Caddy logs)</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:GHSA-76rr-9x6c-23x6|docker-mailserver</id><title>[MEDIUM] docker-mailserver: GHSA-76rr-9x6c-23x6</title>
