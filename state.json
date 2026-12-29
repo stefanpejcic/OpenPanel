@@ -11,17 +11,13 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-fcjg-pc5v-f283"
 },
 "PHP": {
-"closed_on": "2026-12-11T14:26:41+00:00",
-"ghsa_id": "GHSA-232x-r557-52v9",
+"ghsa_id": "GHSA-4qw3-xc4x-jw2c",
 "keys": [
-"CVE-2024-3566|PHP",
-"CVE-2026-109618|PHP",
-"CVE-2026-109619|PHP"
+"CVE-2022-37454|PHP"
 ],
-"opened": "2026-12-11T08:20:22+00:00",
-"resolved": "version bump",
-"state": "closed",
-"url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-232x-r557-52v9"
+"opened": "2026-12-29T10:33:19+00:00",
+"state": "draft",
+"url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-4qw3-xc4x-jw2c"
 },
 "PostgreSQL": {
 "closed_on": "2026-12-11T10:29:14+00:00",
@@ -93,7 +89,23 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-rmc5-m4r2-f92c"
 }
 },
-"last_run": "2026-12-28T14:22:06+00:00",
+"advisories_done": [
+{
+"closed_on": "2026-12-11T14:26:41+00:00",
+"component": "PHP",
+"ghsa_id": "GHSA-232x-r557-52v9",
+"keys": [
+"CVE-2024-3566|PHP",
+"CVE-2026-109618|PHP",
+"CVE-2026-109619|PHP"
+],
+"opened": "2026-12-11T08:20:22+00:00",
+"resolved": "version bump",
+"state": "closed",
+"url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-232x-r557-52v9"
+}
+],
+"last_run": "2026-12-29T10:33:19+00:00",
 "products": [
 "Apache httpd",
 "BIND 9",
@@ -11200,6 +11212,38 @@
 "title": "zlib: heap-based buffer over-read and overflow in inflate() in inflate.c via a large gzip header extra field",
 "url": "https://avd.aquasec.com/nvd/cve-2022-37434"
 },
+"CVE-2022-37454|PHP": {
+"affected": true,
+"aliases": [],
+"component": "PHP",
+"detail": "affects 7.2.34, 7.3.33",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2022-37454",
+"key": "CVE-2022-37454|PHP",
+"published": "2022-10-21T06:15:09.333",
+"ranges": [
+{
+"ee": "7.4.33",
+"si": "7.2.0",
+"v": "*"
+},
+{
+"ee": "8.0.25",
+"si": "8.0.0",
+"v": "*"
+},
+{
+"ee": "8.1.12",
+"si": "8.1.0",
+"v": "*"
+}
+],
+"score": 9.8,
+"severity": "CRITICAL",
+"source": "nvd",
+"title": "The Keccak XKCP SHA-3 reference implementation before fdc6fef has an integer overflow and resultant buffer overflow that allows attackers to execute arbitrary code or eliminate expected cryptographic properties. This occurs in the sponge fu",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-37454"
+},
 "CVE-2022-40303|openpanel/php-fpm:7.1|libxml2": {
 "affected": true,
 "aliases": [],
@@ -16345,6 +16389,26 @@
 "title": "kernel: net: do not leave a dangling sk pointer, when socket creation fails",
 "url": "https://avd.aquasec.com/nvd/cve-2024-40954"
 },
+"CVE-2024-45440|Drupal": {
+"affected": null,
+"aliases": [],
+"component": "Drupal",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2024-45440",
+"key": "CVE-2024-45440|Drupal",
+"published": "2024-08-29T11:15:27.083",
+"ranges": [
+{
+"v": "2023-05-09"
+}
+],
+"score": 5.3,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "core/authorize.php in Drupal 11.x-dev allows Full Path Disclosure (even when error logging is None) if the value of hash_salt is file_get_contents of a file that does not exist.",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2024-45440"
+},
 "CVE-2024-45490|opensearchproject/opensearch:2.11.0|expat": {
 "affected": true,
 "aliases": [],
@@ -16946,6 +17010,53 @@
 "source": "trivy",
 "title": "Deep Java Library path traversal issue",
 "url": "https://avd.aquasec.com/nvd/cve-2025-0851"
+},
+"CVE-2025-11230|HAProxy (docker-socket-proxy)": {
+"affected": null,
+"aliases": [],
+"component": "HAProxy (docker-socket-proxy)",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2025-11230",
+"key": "CVE-2025-11230|HAProxy (docker-socket-proxy)",
+"published": "2025-11-19T10:15:45.020",
+"ranges": [
+{
+"ee": "2.4.30",
+"si": "2.4.0",
+"v": "*"
+},
+{
+"ee": "2.6.23",
+"si": "2.6.0",
+"v": "*"
+},
+{
+"ee": "2.8.16",
+"si": "2.8.0",
+"v": "*"
+},
+{
+"ee": "3.0.12",
+"si": "3.0.0",
+"v": "*"
+},
+{
+"ee": "3.1.9",
+"si": "3.1.0",
+"v": "*"
+},
+{
+"ee": "3.2.6",
+"si": "3.2.0",
+"v": "*"
+}
+],
+"score": 7.5,
+"severity": "HIGH",
+"source": "nvd",
+"title": "Inefficient algorithm complexity in mjson in HAProxy allows remote attackers to cause a denial of service via specially crafted JSON requests.",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2025-11230"
 },
 "CVE-2025-11468|opensearchproject/opensearch:2.11.0|python3": {
 "affected": true,
@@ -18268,6 +18379,73 @@
 "source": "trivy",
 "title": "libxml2: Out-of-bounds Read in xmlSchemaIDCFillNodeTables",
 "url": "https://avd.aquasec.com/nvd/cve-2025-32415"
+},
+"CVE-2025-32464|HAProxy (docker-socket-proxy)": {
+"affected": null,
+"aliases": [],
+"component": "HAProxy (docker-socket-proxy)",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2025-32464",
+"key": "CVE-2025-32464|HAProxy (docker-socket-proxy)",
+"published": "2025-04-09T03:15:16.847",
+"ranges": [
+{
+"ee": "2.6.22",
+"si": "2.2.0",
+"v": "*"
+},
+{
+"ee": "2.8.15",
+"si": "2.7.0",
+"v": "*"
+},
+{
+"ee": "3.0.10",
+"si": "3.0.0",
+"v": "*"
+},
+{
+"ee": "3.1.7",
+"si": "3.1",
+"v": "*"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+}
+],
+"score": 6.8,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "HAProxy 2.2 through 3.1.6, in certain uncommon configurations, has a sample_conv_regsub heap-based buffer overflow because of mishandling of the replacement of multiple short patterns with a longer one.",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2025-32464"
 },
 "CVE-2025-32988|node:18-slim|libgnutls30": {
 "affected": true,
@@ -23370,6 +23548,465 @@
 "source": "trivy",
 "title": "vm2: vm2: Denial of Service via unhandled Promise rejection in construct trap",
 "url": "https://avd.aquasec.com/nvd/cve-2026-100722"
+},
+"CVE-2026-101679|ghcr.io/open-webui/open-webui:main|libmariadb-dev": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "libmariadb-dev 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|ghcr.io/open-webui/open-webui:main|libmariadb-dev",
+"pkg": "libmariadb-dev",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|ghcr.io/open-webui/open-webui:main|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|ghcr.io/open-webui/open-webui:main|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|ghcr.io/open-webui/open-webui:main|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|ghcr.io/open-webui/open-webui:main|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-client 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client",
+"pkg": "mariadb-client",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client-core": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-client-core 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client-core",
+"pkg": "mariadb-client-core",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|vaultwarden/server:latest|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|vaultwarden/server:latest|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101679|vaultwarden/server:latest|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101679",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101679|vaultwarden/server:latest|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:22.35Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Denial of Service via multiple protocols",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101679"
+},
+"CVE-2026-101775|ghcr.io/open-webui/open-webui:main|libmariadb-dev": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "libmariadb-dev 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|ghcr.io/open-webui/open-webui:main|libmariadb-dev",
+"pkg": "libmariadb-dev",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|ghcr.io/open-webui/open-webui:main|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|ghcr.io/open-webui/open-webui:main|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|ghcr.io/open-webui/open-webui:main|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|ghcr.io/open-webui/open-webui:main|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-client 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client",
+"pkg": "mariadb-client",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client-core": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-client-core 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client-core",
+"pkg": "mariadb-client-core",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|vaultwarden/server:latest|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|vaultwarden/server:latest|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101775|vaultwarden/server:latest|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101775",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101775|vaultwarden/server:latest|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:33.007Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: unauthorized data modification via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101775"
+},
+"CVE-2026-101796|ghcr.io/open-webui/open-webui:main|libmariadb-dev": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "libmariadb-dev 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|ghcr.io/open-webui/open-webui:main|libmariadb-dev",
+"pkg": "libmariadb-dev",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|ghcr.io/open-webui/open-webui:main|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|ghcr.io/open-webui/open-webui:main|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|ghcr.io/open-webui/open-webui:main|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|ghcr.io/open-webui/open-webui:main|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-client 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client",
+"pkg": "mariadb-client",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client-core": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-client-core 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-client-core",
+"pkg": "mariadb-client-core",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/paperless-ngx/paperless-ngx:latest",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|ghcr.io/paperless-ngx/paperless-ngx:latest|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|vaultwarden/server:latest|libmariadb3": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "libmariadb3 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|vaultwarden/server:latest|libmariadb3",
+"pkg": "libmariadb3",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
+},
+"CVE-2026-101796|vaultwarden/server:latest|mariadb-common": {
+"affected": true,
+"aliases": [],
+"component": "vaultwarden/server:latest",
+"detail": "mariadb-common 1:11.8.9+ds-0+deb13u1, fixed in 1:11.8.10+ds-0+deb13u1",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1:11.8.10+ds-0+deb13u1",
+"id": "CVE-2026-101796",
+"installed": "1:11.8.9+ds-0+deb13u1",
+"key": "CVE-2026-101796|vaultwarden/server:latest|mariadb-common",
+"pkg": "mariadb-common",
+"published": "2026-10-20T22:18:35.39Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "mysql: mysql: Complete server takeover via replication component",
+"url": "https://avd.aquasec.com/nvd/cve-2026-101796"
 },
 "CVE-2026-101898|flowiseai/flowise:3.1.3|axios": {
 "affected": true,
@@ -33333,6 +33970,8 @@
 "detail": "github.com/klauspost/compress v1.20.0, fixed in 1.20.2",
 "first_seen": "2026-12-11T08:20:22+00:00",
 "fixed": "1.20.2",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "newer build of gitea/gitea:latest",
 "id": "CVE-2026-116591",
 "installed": "v1.20.0",
 "key": "CVE-2026-116591|gitea/gitea:latest|github.com/klauspost/compress",
@@ -44459,6 +45098,8 @@
 "detail": "busybox 1.37.0-r20, fixed in 1.37.0-r24",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r24",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-124747",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-124747|openpanel/openpanel:2.1.1|busybox",
@@ -44476,6 +45117,8 @@
 "detail": "busybox-binsh 1.37.0-r20, fixed in 1.37.0-r24",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r24",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-124747",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-124747|openpanel/openpanel:2.1.1|busybox-binsh",
@@ -44493,9 +45136,62 @@
 "detail": "ssl_client 1.37.0-r20, fixed in 1.37.0-r24",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r24",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-124747",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-124747|openpanel/openpanel:2.1.1|ssl_client",
+"pkg": "ssl_client",
+"published": "2026-11-10T13:18:22.343Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: Heap buffer overflow in wget FTP resume when the resume offset exceeds the reported file size",
+"url": "https://avd.aquasec.com/nvd/cve-2026-124747"
+},
+"CVE-2026-124747|openpanel/openpanel:2.1.2|busybox": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "busybox 1.37.0-r20, fixed in 1.37.0-r24",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r24",
+"id": "CVE-2026-124747",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-124747|openpanel/openpanel:2.1.2|busybox",
+"pkg": "busybox",
+"published": "2026-11-10T13:18:22.343Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: Heap buffer overflow in wget FTP resume when the resume offset exceeds the reported file size",
+"url": "https://avd.aquasec.com/nvd/cve-2026-124747"
+},
+"CVE-2026-124747|openpanel/openpanel:2.1.2|busybox-binsh": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "busybox-binsh 1.37.0-r20, fixed in 1.37.0-r24",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r24",
+"id": "CVE-2026-124747",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-124747|openpanel/openpanel:2.1.2|busybox-binsh",
+"pkg": "busybox-binsh",
+"published": "2026-11-10T13:18:22.343Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: Heap buffer overflow in wget FTP resume when the resume offset exceeds the reported file size",
+"url": "https://avd.aquasec.com/nvd/cve-2026-124747"
+},
+"CVE-2026-124747|openpanel/openpanel:2.1.2|ssl_client": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "ssl_client 1.37.0-r20, fixed in 1.37.0-r24",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r24",
+"id": "CVE-2026-124747",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-124747|openpanel/openpanel:2.1.2|ssl_client",
 "pkg": "ssl_client",
 "published": "2026-11-10T13:18:22.343Z",
 "severity": "HIGH",
@@ -64164,6 +64860,8 @@ null
 "detail": "busybox 1.37.0-r20, fixed in 1.37.0-r21",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r21",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-140044",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-140044|openpanel/openpanel:2.1.1|busybox",
@@ -64181,6 +64879,8 @@ null
 "detail": "busybox-binsh 1.37.0-r20, fixed in 1.37.0-r21",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r21",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-140044",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-140044|openpanel/openpanel:2.1.1|busybox-binsh",
@@ -64198,9 +64898,62 @@ null
 "detail": "ssl_client 1.37.0-r20, fixed in 1.37.0-r21",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r21",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-140044",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-140044|openpanel/openpanel:2.1.1|ssl_client",
+"pkg": "ssl_client",
+"published": "2026-12-01T18:17:26.577Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-140044"
+},
+"CVE-2026-140044|openpanel/openpanel:2.1.2|busybox": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "busybox 1.37.0-r20, fixed in 1.37.0-r21",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r21",
+"id": "CVE-2026-140044",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-140044|openpanel/openpanel:2.1.2|busybox",
+"pkg": "busybox",
+"published": "2026-12-01T18:17:26.577Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-140044"
+},
+"CVE-2026-140044|openpanel/openpanel:2.1.2|busybox-binsh": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "busybox-binsh 1.37.0-r20, fixed in 1.37.0-r21",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r21",
+"id": "CVE-2026-140044",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-140044|openpanel/openpanel:2.1.2|busybox-binsh",
+"pkg": "busybox-binsh",
+"published": "2026-12-01T18:17:26.577Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: BusyBox: Information disclosure via unconfigured HTTP daemon document root",
+"url": "https://avd.aquasec.com/nvd/cve-2026-140044"
+},
+"CVE-2026-140044|openpanel/openpanel:2.1.2|ssl_client": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "ssl_client 1.37.0-r20, fixed in 1.37.0-r21",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r21",
+"id": "CVE-2026-140044",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-140044|openpanel/openpanel:2.1.2|ssl_client",
 "pkg": "ssl_client",
 "published": "2026-12-01T18:17:26.577Z",
 "severity": "HIGH",
@@ -89694,6 +90447,160 @@ null
 "title": "pdf-reader: pdf-reader: Denial of Service via unbounded font width range allocation",
 "url": "https://avd.aquasec.com/nvd/cve-2026-155652"
 },
+"CVE-2026-158572|HAProxy (docker-socket-proxy)": {
+"affected": null,
+"aliases": [],
+"component": "HAProxy (docker-socket-proxy)",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2026-158572",
+"key": "CVE-2026-158572|HAProxy (docker-socket-proxy)",
+"published": "2026-12-23T08:20:09.120",
+"ranges": [
+{
+"ee": "3.0.34",
+"si": "3.0.0",
+"v": "*"
+},
+{
+"ee": "3.2.30",
+"si": "3.2",
+"v": "*"
+},
+{
+"ee": "3.3.21",
+"si": "3.3",
+"v": "*"
+},
+{
+"ee": "3.4.11",
+"si": "3.4",
+"v": "*"
+},
+{
+"ee": "3.5.2",
+"si": "3.5",
+"v": "*"
+},
+{
+"v": "3.6"
+},
+{
+"v": "3.6"
+}
+],
+"score": 5.9,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "In HAProxy before 3.5.2, when an error is reported on a frontend QUIC connection that is still waiting in the accept queue of a multi-threaded listener, a process crash occurs when HAProxy tries to create the multiplexer for a connection th",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158572"
+},
+"CVE-2026-158573|HAProxy (docker-socket-proxy)": {
+"affected": null,
+"aliases": [],
+"component": "HAProxy (docker-socket-proxy)",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2026-158573",
+"key": "CVE-2026-158573|HAProxy (docker-socket-proxy)",
+"published": "2026-12-23T08:20:09.307",
+"ranges": [
+{
+"ee": "2.8.35",
+"si": "2.8.0",
+"v": "*"
+},
+{
+"ee": "3.0.34",
+"si": "3.0.0",
+"v": "*"
+},
+{
+"ee": "3.2.30",
+"si": "3.2",
+"v": "*"
+},
+{
+"ee": "3.3.21",
+"si": "3.3",
+"v": "*"
+},
+{
+"ee": "3.4.11",
+"si": "3.4",
+"v": "*"
+},
+{
+"ee": "3.5.2",
+"si": "3.5",
+"v": "*"
+},
+{
+"v": "3.6"
+},
+{
+"v": "3.6"
+}
+],
+"score": 5.9,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "In HAProxy before 3.5.2, when the idle timeout of a QUIC connection expires while the multiplexer still holds the connection, a process crash can occur when the idle timer task is released but the ACK timer stays set. If an ACK frame is bui",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158573"
+},
+"CVE-2026-158614|HAProxy (docker-socket-proxy)": {
+"affected": null,
+"aliases": [],
+"component": "HAProxy (docker-socket-proxy)",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2026-158614",
+"key": "CVE-2026-158614|HAProxy (docker-socket-proxy)",
+"published": "2026-12-23T08:20:09.473",
+"ranges": [
+{
+"ee": "2.8.35",
+"si": "2.8.0",
+"v": "*"
+},
+{
+"ee": "3.0.34",
+"si": "3.0.0",
+"v": "*"
+},
+{
+"ee": "3.2.30",
+"si": "3.2",
+"v": "*"
+},
+{
+"ee": "3.3.21",
+"si": "3.3",
+"v": "*"
+},
+{
+"ee": "3.4.11",
+"si": "3.4",
+"v": "*"
+},
+{
+"ee": "3.5.2",
+"si": "3.5",
+"v": "*"
+},
+{
+"v": "3.6"
+},
+{
+"v": "3.6"
+}
+],
+"score": 5.9,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "In HAProxy before 3.5.2, a QUIC listener can record the version negotiated by the client before the Initial TLS context for that version is allocated. A crash can occur: if the handshake is then aborted, for example because the client's ini",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158614"
+},
 "CVE-2026-159134|huginn/huginn:latest|pdf-reader": {
 "affected": true,
 "aliases": [],
@@ -95754,6 +96661,69 @@ null
 "title": "PowerShell Command Injection in Podman HyperV Machine",
 "url": "https://github.com/podman-container-tools/podman/security/advisories/GHSA-hc8w-h2mf-hp59"
 },
+"CVE-2026-33555|HAProxy (docker-socket-proxy)": {
+"affected": null,
+"aliases": [],
+"component": "HAProxy (docker-socket-proxy)",
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "CVE-2026-33555",
+"key": "CVE-2026-33555|HAProxy (docker-socket-proxy)",
+"published": "2026-04-13T17:16:28.237",
+"ranges": [
+{
+"ee": "2.6.25",
+"si": "2.6.0",
+"v": "*"
+},
+{
+"ee": "2.8.20",
+"si": "2.7.0",
+"v": "*"
+},
+{
+"ee": "3.0.19",
+"si": "2.9.0",
+"v": "*"
+},
+{
+"ee": "3.2.15",
+"si": "3.1",
+"v": "*"
+},
+{
+"ee": "3.3.6",
+"si": "3.3",
+"v": "*"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+}
+],
+"score": 4.0,
+"severity": "MEDIUM",
+"source": "nvd",
+"title": "An issue was discovered in HAProxy before 3.3.6. The HTTP/3 parser does not check that the received body length matches a previously announced content-length when the stream is closed via a frame with an empty payload. This can cause desync",
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33555"
+},
 "CVE-2026-33630|excalidraw/excalidraw:latest|c-ares": {
 "affected": true,
 "aliases": [],
@@ -98889,6 +99859,8 @@ null
 "detail": "busybox 1.37.0-r20, fixed in 1.37.0-r22",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r22",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-38754|openpanel/openpanel:2.1.1|busybox",
@@ -98906,6 +99878,8 @@ null
 "detail": "busybox-binsh 1.37.0-r20, fixed in 1.37.0-r22",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r22",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-38754|openpanel/openpanel:2.1.1|busybox-binsh",
@@ -98923,9 +99897,62 @@ null
 "detail": "ssl_client 1.37.0-r20, fixed in 1.37.0-r22",
 "first_seen": "2026-12-27T11:50:12+00:00",
 "fixed": "1.37.0-r22",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "openpanel/openpanel:2.1.1 \u2192 openpanel/openpanel:2.1.2",
 "id": "CVE-2026-38754",
 "installed": "1.37.0-r20",
 "key": "CVE-2026-38754|openpanel/openpanel:2.1.1|ssl_client",
+"pkg": "ssl_client",
+"published": "2026-07-15T22:16:47.233Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: Busybox: Denial of Service via heap overflow in ifsbreakup() function",
+"url": "https://avd.aquasec.com/nvd/cve-2026-38754"
+},
+"CVE-2026-38754|openpanel/openpanel:2.1.2|busybox": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "busybox 1.37.0-r20, fixed in 1.37.0-r22",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r22",
+"id": "CVE-2026-38754",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-38754|openpanel/openpanel:2.1.2|busybox",
+"pkg": "busybox",
+"published": "2026-07-15T22:16:47.233Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: Busybox: Denial of Service via heap overflow in ifsbreakup() function",
+"url": "https://avd.aquasec.com/nvd/cve-2026-38754"
+},
+"CVE-2026-38754|openpanel/openpanel:2.1.2|busybox-binsh": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "busybox-binsh 1.37.0-r20, fixed in 1.37.0-r22",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r22",
+"id": "CVE-2026-38754",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-38754|openpanel/openpanel:2.1.2|busybox-binsh",
+"pkg": "busybox-binsh",
+"published": "2026-07-15T22:16:47.233Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "busybox: Busybox: Denial of Service via heap overflow in ifsbreakup() function",
+"url": "https://avd.aquasec.com/nvd/cve-2026-38754"
+},
+"CVE-2026-38754|openpanel/openpanel:2.1.2|ssl_client": {
+"affected": true,
+"aliases": [],
+"component": "openpanel/openpanel:2.1.2",
+"detail": "ssl_client 1.37.0-r20, fixed in 1.37.0-r22",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.37.0-r22",
+"id": "CVE-2026-38754",
+"installed": "1.37.0-r20",
+"key": "CVE-2026-38754|openpanel/openpanel:2.1.2|ssl_client",
 "pkg": "ssl_client",
 "published": "2026-07-15T22:16:47.233Z",
 "severity": "HIGH",
@@ -104496,9 +105523,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "symfony/cache v5.4.46, fixed in 5.4.52, 6.4.0, 7.1.0, 7.2.0, 7.3.0, 4.0.0, 5.4.0, 6.3.0, 8.0.12, 3.0.0, 5.2.0, 5.3.0, 6.4.40, 7.4.0, 5.1.0, 6.1.0, 6.2.0, 7.4.12, 5.0.0",
+"detail": "symfony/cache v5.4.46, fixed in 6.4.0, 6.4.40, 7.1.0, 5.0.0, 5.2.0, 5.3.0, 7.2.0, 7.4.0, 7.3.0, 7.4.12, 8.0.12, 4.0.0, 5.1.0, 5.4.0, 6.2.0, 6.3.0, 3.0.0, 5.4.52, 6.1.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "5.4.52, 6.4.0, 7.1.0, 7.2.0, 7.3.0, 4.0.0, 5.4.0, 6.3.0, 8.0.12, 3.0.0, 5.2.0, 5.3.0, 6.4.40, 7.4.0, 5.1.0, 6.1.0, 6.2.0, 7.4.12, 5.0.0",
+"fixed": "6.4.0, 6.4.40, 7.1.0, 5.0.0, 5.2.0, 5.3.0, 7.2.0, 7.4.0, 7.3.0, 7.4.12, 8.0.12, 4.0.0, 5.1.0, 5.4.0, 6.2.0, 6.3.0, 3.0.0, 5.4.52, 6.1.0",
 "id": "CVE-2026-45073",
 "installed": "v5.4.46",
 "key": "CVE-2026-45073|phpmyadmin:latest|symfony/cache",
@@ -105578,9 +106605,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.26.0, 2.0.0, 3.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.26.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.26.0, 2.0.0, 3.0.0",
+"fixed": "2.0.0, 3.0.0, 3.26.0",
 "id": "CVE-2026-46633",
 "installed": "v3.11.3",
 "key": "CVE-2026-46633|phpmyadmin:latest|twig/twig",
@@ -105612,9 +106639,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
+"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
+"fixed": "3.27.0, 2.0.0, 3.0.0",
 "id": "CVE-2026-46636",
 "installed": "v3.11.3",
 "key": "CVE-2026-46636|phpmyadmin:latest|twig/twig",
@@ -106990,9 +108017,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.27.0, 2.0.0, 3.0.0",
+"fixed": "2.0.0, 3.0.0, 3.27.0",
 "id": "CVE-2026-48805",
 "installed": "v3.11.3",
 "key": "CVE-2026-48805|phpmyadmin:latest|twig/twig",
@@ -107007,9 +108034,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.27.0, 2.0.0, 3.0.0",
+"fixed": "2.0.0, 3.0.0, 3.27.0",
 "id": "CVE-2026-48806",
 "installed": "v3.11.3",
 "key": "CVE-2026-48806|phpmyadmin:latest|twig/twig",
@@ -132399,6 +133426,23 @@ null
 "title": "rpm: rpm: shell command injection via macro expansion of source/spec file basenames when installing a source RPM",
 "url": "https://avd.aquasec.com/nvd/cve-2026-95521"
 },
+"CVE-2026-9563|opensearchproject/opensearch:2.19.8|org.eclipse.parsson:parsson": {
+"affected": true,
+"aliases": [],
+"component": "opensearchproject/opensearch:2.19.8",
+"detail": "org.eclipse.parsson:parsson 1.1.6, fixed in 1.1.8",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": "1.1.8",
+"id": "CVE-2026-9563",
+"installed": "1.1.6",
+"key": "CVE-2026-9563|opensearchproject/opensearch:2.19.8|org.eclipse.parsson:parsson",
+"pkg": "org.eclipse.parsson:parsson",
+"published": "2026-07-02T09:16:19.247Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "org.eclipse.parsson/parsson: Eclipse Parsson: Denial of Service via uncontrolled resource consumption in JSON parsing",
+"url": "https://avd.aquasec.com/nvd/cve-2026-9563"
+},
 "CVE-2026-95690|mysql:latest|openssl": {
 "affected": true,
 "aliases": [],
@@ -133100,6 +134144,8 @@ null
 "detail": "golang.org/x/net v0.62.0, fixed in 0.64.0",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "0.64.0",
+"fixed_on": "2026-12-29T10:33:19+00:00",
+"how": "newer build of gitea/gitea:latest",
 "id": "CVE-2026-97044",
 "installed": "v0.62.0",
 "key": "CVE-2026-97044|gitea/gitea:latest|golang.org/x/net",
@@ -140783,6 +141829,22 @@ null
 "title": "http middleware leaves response headers with non-canonical keys in place after an interruption",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-476w-rjr7-28gj"
 },
+"GHSA-4f24-j528-49r3|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159115"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "GHSA-4f24-j528-49r3",
+"key": "GHSA-4f24-j528-49r3|mobile-app|node-forge",
+"published": "2026-12-28T17:00:10Z",
+"severity": "LOW",
+"source": "osv",
+"title": "Forge: Certificates can be changed without invalidating their signature through another encoding",
+"url": "https://osv.dev/vulnerability/GHSA-4f24-j528-49r3"
+},
 "GHSA-4hh9-mcr9-r7qf|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -141876,6 +142938,23 @@ null
 "title": "Multipart filename parameter with non-standard spacing is not flagged",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8j8m-6h6g-rfcc"
 },
+"GHSA-8pfq-4m37-x9h7|huginn/huginn:latest|pdf-reader": {
+"affected": true,
+"aliases": [],
+"component": "huginn/huginn:latest",
+"detail": "pdf-reader 2.17.0, fixed in >= 2.18.0",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"fixed": ">= 2.18.0",
+"id": "GHSA-8pfq-4m37-x9h7",
+"installed": "2.17.0",
+"key": "GHSA-8pfq-4m37-x9h7|huginn/huginn:latest|pdf-reader",
+"pkg": "pdf-reader",
+"published": "",
+"severity": "HIGH",
+"source": "trivy",
+"title": "Small PDFs can exhaust memory through PNG predictor rows",
+"url": "https://github.com/advisories/GHSA-8pfq-4m37-x9h7"
+},
 "GHSA-8r4w-h428-g8g3|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -141895,6 +142974,22 @@ null
 "source": "ghsa",
 "title": "XML text split by comments or CDATA is not joined for inspection",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-8r4w-h428-g8g3"
+},
+"GHSA-8vcw-c7rf-mfwq|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159084"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "GHSA-8vcw-c7rf-mfwq",
+"key": "GHSA-8vcw-c7rf-mfwq|mobile-app|node-forge",
+"published": "2026-12-28T18:16:54Z",
+"severity": "LOW",
+"source": "osv",
+"title": "Forge: X.509 name constraints are not applied to SmtpUTF8Mailbox names",
+"url": "https://osv.dev/vulnerability/GHSA-8vcw-c7rf-mfwq"
 },
 "GHSA-8xm8-jx8h-fq66|Coraza WAF": {
 "affected": false,
@@ -142094,6 +143189,22 @@ null
 "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
 "url": "https://osv.dev/vulnerability/GHSA-9hmx-4f52-v64x"
 },
+"GHSA-9qhm-wq3j-j774|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159117"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "GHSA-9qhm-wq3j-j774",
+"key": "GHSA-9qhm-wq3j-j774|mobile-app|node-forge",
+"published": "2026-12-28T21:48:26Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: Host name check of forge.http ignores the names in subjectAltName",
+"url": "https://osv.dev/vulnerability/GHSA-9qhm-wq3j-j774"
+},
 "GHSA-9qv4-x33h-8gwq|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -142271,6 +143382,22 @@ null
 "source": "ghsa",
 "title": "XML body processor accepts undeclared entity references without a parse error",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cj6x-9248-qp4j"
+},
+"GHSA-cr65-7wx4-q5vw|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159118"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "GHSA-cr65-7wx4-q5vw",
+"key": "GHSA-cr65-7wx4-q5vw|mobile-app|node-forge",
+"published": "2026-12-28T21:28:48Z",
+"severity": "LOW",
+"source": "osv",
+"title": "Forge: X.509 name constraints bypass via multi-valued RDNs in directory names",
+"url": "https://osv.dev/vulnerability/GHSA-cr65-7wx4-q5vw"
 },
 "GHSA-crm5-pjpw-px82|Coraza WAF": {
 "affected": false,
@@ -143196,6 +144323,22 @@ null
 "title": "Tiptap: Quadratic ReDoS in block and inline Markdown attribute parsing",
 "url": "https://github.com/advisories/GHSA-j95f-988m-3j2f"
 },
+"GHSA-j9p8-jr9h-jf4f|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159116"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "GHSA-j9p8-jr9h-jf4f",
+"key": "GHSA-j9p8-jr9h-jf4f|mobile-app|node-forge",
+"published": "2026-12-28T21:49:22Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: Restrictions of an issuer in the CA store are not enforced by verifyCertificateChain()",
+"url": "https://osv.dev/vulnerability/GHSA-j9p8-jr9h-jf4f"
+},
 "GHSA-jcgr-2q8v-ffw2|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -143811,6 +144954,22 @@ null
 "title": "Multipart part with `filename*` and no `filename` is treated as a file, so its value never reaches `ARGS_POST`",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-q5vr-wvcf-w8cg"
 },
+"GHSA-q5xr-2c22-5qfr|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161164"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "GHSA-q5xr-2c22-5qfr",
+"key": "GHSA-q5xr-2c22-5qfr|mobile-app|node-forge",
+"published": "2026-12-28T21:29:37Z",
+"severity": "HIGH",
+"source": "osv",
+"title": " Forge: Certificates can be changed without invalidating their signature through a misplaced \"=\" in base64 data",
+"url": "https://osv.dev/vulnerability/GHSA-q5xr-2c22-5qfr"
+},
 "GHSA-qv2w-fc3h-pm27|mobile-app|tar": {
 "affected": true,
 "aliases": [
@@ -144335,6 +145494,22 @@ null
 "source": "ghsa",
 "title": "@restpath reads regular expression metacharacters in the template",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-rxjg-vxh2-gw26"
+},
+"GHSA-v27q-xm59-5w47|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159119"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"id": "GHSA-v27q-xm59-5w47",
+"key": "GHSA-v27q-xm59-5w47|mobile-app|node-forge",
+"published": "2026-12-28T20:08:10Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: Certificates can be issued for a different name if a name has characters above 0xFF",
+"url": "https://osv.dev/vulnerability/GHSA-v27q-xm59-5w47"
 },
 "GHSA-v53p-9fqp-m79j|flowiseai/flowise:3.1.3|nodemailer": {
 "affected": true,

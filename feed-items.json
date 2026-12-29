@@ -1,5 +1,516 @@
 [
 {
+"key": "GHSA-4f24-j528-49r3|mobile-app|node-forge",
+"id": "GHSA-4f24-j528-49r3",
+"aliases": [
+"CVE-2026-159115"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": "Forge: Certificates can be changed without invalidating their signature through another encoding",
+"severity": "LOW",
+"affected": true,
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"url": "https://osv.dev/vulnerability/GHSA-4f24-j528-49r3",
+"published": "2026-12-28T17:00:10Z",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-8vcw-c7rf-mfwq|mobile-app|node-forge",
+"id": "GHSA-8vcw-c7rf-mfwq",
+"aliases": [
+"CVE-2026-159084"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": "Forge: X.509 name constraints are not applied to SmtpUTF8Mailbox names",
+"severity": "LOW",
+"affected": true,
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"url": "https://osv.dev/vulnerability/GHSA-8vcw-c7rf-mfwq",
+"published": "2026-12-28T18:16:54Z",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-9qhm-wq3j-j774|mobile-app|node-forge",
+"id": "GHSA-9qhm-wq3j-j774",
+"aliases": [
+"CVE-2026-159117"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": "Forge: Host name check of forge.http ignores the names in subjectAltName",
+"severity": "HIGH",
+"affected": true,
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"url": "https://osv.dev/vulnerability/GHSA-9qhm-wq3j-j774",
+"published": "2026-12-28T21:48:26Z",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-cr65-7wx4-q5vw|mobile-app|node-forge",
+"id": "GHSA-cr65-7wx4-q5vw",
+"aliases": [
+"CVE-2026-159118"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": "Forge: X.509 name constraints bypass via multi-valued RDNs in directory names",
+"severity": "LOW",
+"affected": true,
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"url": "https://osv.dev/vulnerability/GHSA-cr65-7wx4-q5vw",
+"published": "2026-12-28T21:28:48Z",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-j9p8-jr9h-jf4f|mobile-app|node-forge",
+"id": "GHSA-j9p8-jr9h-jf4f",
+"aliases": [
+"CVE-2026-159116"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": "Forge: Restrictions of an issuer in the CA store are not enforced by verifyCertificateChain()",
+"severity": "MEDIUM",
+"affected": true,
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"url": "https://osv.dev/vulnerability/GHSA-j9p8-jr9h-jf4f",
+"published": "2026-12-28T21:49:22Z",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-q5xr-2c22-5qfr|mobile-app|node-forge",
+"id": "GHSA-q5xr-2c22-5qfr",
+"aliases": [
+"CVE-2026-161164"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": " Forge: Certificates can be changed without invalidating their signature through a misplaced \"=\" in base64 data",
+"severity": "HIGH",
+"affected": true,
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"url": "https://osv.dev/vulnerability/GHSA-q5xr-2c22-5qfr",
+"published": "2026-12-28T21:29:37Z",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "GHSA-v27q-xm59-5w47|mobile-app|node-forge",
+"id": "GHSA-v27q-xm59-5w47",
+"aliases": [
+"CVE-2026-159119"
+],
+"component": "mobile-app",
+"source": "osv",
+"title": "Forge: Certificates can be issued for a different name if a name has characters above 0xFF",
+"severity": "MEDIUM",
+"affected": true,
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"url": "https://osv.dev/vulnerability/GHSA-v27q-xm59-5w47",
+"published": "2026-12-28T20:08:10Z",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2025-32464|HAProxy (docker-socket-proxy)",
+"id": "CVE-2025-32464",
+"component": "HAProxy (docker-socket-proxy)",
+"source": "nvd",
+"title": "HAProxy 2.2 through 3.1.6, in certain uncommon configurations, has a sample_conv_regsub heap-based buffer overflow because of mishandling of the replacement of multiple short patterns with a longer one.",
+"severity": "MEDIUM",
+"score": 6.8,
+"ranges": [
+{
+"v": "*",
+"si": "2.2.0",
+"ee": "2.6.22"
+},
+{
+"v": "*",
+"si": "2.7.0",
+"ee": "2.8.15"
+},
+{
+"v": "*",
+"si": "3.0.0",
+"ee": "3.0.10"
+},
+{
+"v": "*",
+"si": "3.1",
+"ee": "3.1.7"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+},
+{
+"v": "3.2"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2025-32464",
+"published": "2025-04-09T03:15:16.847",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2025-11230|HAProxy (docker-socket-proxy)",
+"id": "CVE-2025-11230",
+"component": "HAProxy (docker-socket-proxy)",
+"source": "nvd",
+"title": "Inefficient algorithm complexity in mjson in HAProxy allows remote attackers to cause a denial of service via specially crafted JSON requests.",
+"severity": "HIGH",
+"score": 7.5,
+"ranges": [
+{
+"v": "*",
+"si": "2.4.0",
+"ee": "2.4.30"
+},
+{
+"v": "*",
+"si": "2.6.0",
+"ee": "2.6.23"
+},
+{
+"v": "*",
+"si": "2.8.0",
+"ee": "2.8.16"
+},
+{
+"v": "*",
+"si": "3.0.0",
+"ee": "3.0.12"
+},
+{
+"v": "*",
+"si": "3.1.0",
+"ee": "3.1.9"
+},
+{
+"v": "*",
+"si": "3.2.0",
+"ee": "3.2.6"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2025-11230",
+"published": "2025-11-19T10:15:45.020",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-33555|HAProxy (docker-socket-proxy)",
+"id": "CVE-2026-33555",
+"component": "HAProxy (docker-socket-proxy)",
+"source": "nvd",
+"title": "An issue was discovered in HAProxy before 3.3.6. The HTTP/3 parser does not check that the received body length matches a previously announced content-length when the stream is closed via a frame with an empty payload. This can cause desync",
+"severity": "MEDIUM",
+"score": 4.0,
+"ranges": [
+{
+"v": "*",
+"si": "2.6.0",
+"ee": "2.6.25"
+},
+{
+"v": "*",
+"si": "2.7.0",
+"ee": "2.8.20"
+},
+{
+"v": "*",
+"si": "2.9.0",
+"ee": "3.0.19"
+},
+{
+"v": "*",
+"si": "3.1",
+"ee": "3.2.15"
+},
+{
+"v": "*",
+"si": "3.3",
+"ee": "3.3.6"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+},
+{
+"v": "3.4"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-33555",
+"published": "2026-04-13T17:16:28.237",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-158572|HAProxy (docker-socket-proxy)",
+"id": "CVE-2026-158572",
+"component": "HAProxy (docker-socket-proxy)",
+"source": "nvd",
+"title": "In HAProxy before 3.5.2, when an error is reported on a frontend QUIC connection that is still waiting in the accept queue of a multi-threaded listener, a process crash occurs when HAProxy tries to create the multiplexer for a connection th",
+"severity": "MEDIUM",
+"score": 5.9,
+"ranges": [
+{
+"v": "*",
+"si": "3.0.0",
+"ee": "3.0.34"
+},
+{
+"v": "*",
+"si": "3.2",
+"ee": "3.2.30"
+},
+{
+"v": "*",
+"si": "3.3",
+"ee": "3.3.21"
+},
+{
+"v": "*",
+"si": "3.4",
+"ee": "3.4.11"
+},
+{
+"v": "*",
+"si": "3.5",
+"ee": "3.5.2"
+},
+{
+"v": "3.6"
+},
+{
+"v": "3.6"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158572",
+"published": "2026-12-23T08:20:09.120",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-158573|HAProxy (docker-socket-proxy)",
+"id": "CVE-2026-158573",
+"component": "HAProxy (docker-socket-proxy)",
+"source": "nvd",
+"title": "In HAProxy before 3.5.2, when the idle timeout of a QUIC connection expires while the multiplexer still holds the connection, a process crash can occur when the idle timer task is released but the ACK timer stays set. If an ACK frame is bui",
+"severity": "MEDIUM",
+"score": 5.9,
+"ranges": [
+{
+"v": "*",
+"si": "2.8.0",
+"ee": "2.8.35"
+},
+{
+"v": "*",
+"si": "3.0.0",
+"ee": "3.0.34"
+},
+{
+"v": "*",
+"si": "3.2",
+"ee": "3.2.30"
+},
+{
+"v": "*",
+"si": "3.3",
+"ee": "3.3.21"
+},
+{
+"v": "*",
+"si": "3.4",
+"ee": "3.4.11"
+},
+{
+"v": "*",
+"si": "3.5",
+"ee": "3.5.2"
+},
+{
+"v": "3.6"
+},
+{
+"v": "3.6"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158573",
+"published": "2026-12-23T08:20:09.307",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2026-158614|HAProxy (docker-socket-proxy)",
+"id": "CVE-2026-158614",
+"component": "HAProxy (docker-socket-proxy)",
+"source": "nvd",
+"title": "In HAProxy before 3.5.2, a QUIC listener can record the version negotiated by the client before the Initial TLS context for that version is allocated. A crash can occur: if the handshake is then aborted, for example because the client's ini",
+"severity": "MEDIUM",
+"score": 5.9,
+"ranges": [
+{
+"v": "*",
+"si": "2.8.0",
+"ee": "2.8.35"
+},
+{
+"v": "*",
+"si": "3.0.0",
+"ee": "3.0.34"
+},
+{
+"v": "*",
+"si": "3.2",
+"ee": "3.2.30"
+},
+{
+"v": "*",
+"si": "3.3",
+"ee": "3.3.21"
+},
+{
+"v": "*",
+"si": "3.4",
+"ee": "3.4.11"
+},
+{
+"v": "*",
+"si": "3.5",
+"ee": "3.5.2"
+},
+{
+"v": "3.6"
+},
+{
+"v": "3.6"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2026-158614",
+"published": "2026-12-23T08:20:09.473",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
+"key": "CVE-2022-37454|PHP",
+"id": "CVE-2022-37454",
+"component": "PHP",
+"source": "nvd",
+"title": "The Keccak XKCP SHA-3 reference implementation before fdc6fef has an integer overflow and resultant buffer overflow that allows attackers to execute arbitrary code or eliminate expected cryptographic properties. This occurs in the sponge fu",
+"severity": "CRITICAL",
+"score": 9.8,
+"ranges": [
+{
+"v": "*",
+"si": "7.2.0",
+"ee": "7.4.33"
+},
+{
+"v": "*",
+"si": "8.0.0",
+"ee": "8.0.25"
+},
+{
+"v": "*",
+"si": "8.1.0",
+"ee": "8.1.12"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2022-37454",
+"published": "2022-10-21T06:15:09.333",
+"aliases": [],
+"affected": true,
+"detail": "affects 7.2.34, 7.3.33",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "under review",
+"advisory": ""
+},
+{
+"key": "CVE-2024-45440|Drupal",
+"id": "CVE-2024-45440",
+"component": "Drupal",
+"source": "nvd",
+"title": "core/authorize.php in Drupal 11.x-dev allows Full Path Disclosure (even when error logging is None) if the value of hash_salt is file_get_contents of a file that does not exist.",
+"severity": "MEDIUM",
+"score": 5.3,
+"ranges": [
+{
+"v": "2023-05-09"
+}
+],
+"url": "https://nvd.nist.gov/vuln/detail/CVE-2024-45440",
+"published": "2024-08-29T11:15:27.083",
+"aliases": [],
+"affected": null,
+"detail": "version not pinned, check",
+"first_seen": "2026-12-29T10:33:19+00:00",
+"status": "open"
+},
+{
 "key": "GHSA-vxc3-pg2c-9hgv|GoAccess",
 "id": "GHSA-vxc3-pg2c-9hgv",
 "aliases": [],
@@ -6088,311 +6599,6 @@
 "published": "2026-02-05T18:16:10.857Z",
 "aliases": [],
 "first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-136157|Valkey",
-"id": "CVE-2026-136157",
-"aliases": [
-"GHSA-jcj7-v34w-v9vv"
-],
-"component": "Valkey",
-"source": "ghsa",
-"title": "Use-after-free in the RDMA pending-data handler when a client",
-"severity": "HIGH",
-"ranges": [
-[
-"<= 9.1.1, <= 9.0.5, <= 8.1.9, <= 8.0.10",
-"9.1.2, 9.0.6, 8.1.10, 8.0.11"
-]
-],
-"url": "https://github.com/valkey-io/valkey/security/advisories/GHSA-jcj7-v34w-v9vv",
-"published": "2026-08-31T23:30:18Z",
-"affected": null,
-"detail": "vulnerable <= 9.1.1, <= 9.0.5, <= 8.1.9, <= 8.0.10, fixed in 9.1.2, 9.0.6, 8.1.10, 8.0.11",
-"first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-63639|Valkey",
-"id": "CVE-2026-63639",
-"aliases": [
-"GHSA-mvcj-73cw-22m4"
-],
-"component": "Valkey",
-"source": "ghsa",
-"title": "UAF in stream deserialization may lead to remote code execution",
-"severity": "HIGH",
-"ranges": [
-[
-"<= 9.1.0, <= 9.0.4, <= 8.1.8, <= 8.0.9, <= 7.2.13",
-"9.1.1, 9.0.5, 8.1.9, 8.0.10, 7.2.14"
-]
-],
-"url": "https://github.com/valkey-io/valkey/security/advisories/GHSA-mvcj-73cw-22m4",
-"published": "2026-07-22T04:50:54Z",
-"affected": null,
-"detail": "vulnerable <= 9.1.0, <= 9.0.4, <= 8.1.8, <= 8.0.9, <= 7.2.13, fixed in 9.1.1, 9.0.5, 8.1.9, 8.0.10, 7.2.14",
-"first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-56684|Valkey",
-"id": "CVE-2026-56684",
-"aliases": [
-"GHSA-53mc-f3m3-99vh"
-],
-"component": "Valkey",
-"source": "ghsa",
-"title": "UAF in Valkey with TLS may lead to remote code execution",
-"severity": "HIGH",
-"ranges": [
-[
-"<= 9.1.0, <= 9.0.4, <= 8.1.8, <= 8.0.9, <= 7.2.13",
-"9.1.1, 9.0.5, 8.1.9, 8.0.10, 7.2.14"
-]
-],
-"url": "https://github.com/valkey-io/valkey/security/advisories/GHSA-53mc-f3m3-99vh",
-"published": "2026-07-22T04:47:53Z",
-"affected": null,
-"detail": "vulnerable <= 9.1.0, <= 9.0.4, <= 8.1.8, <= 8.0.9, <= 7.2.13, fixed in 9.1.1, 9.0.5, 8.1.9, 8.0.10, 7.2.14",
-"first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-21863|Valkey",
-"id": "CVE-2026-21863",
-"aliases": [
-"GHSA-c677-q3wr-gggq"
-],
-"component": "Valkey",
-"source": "ghsa",
-"title": "Remote DoS with malformed Valkey Cluster bus message",
-"severity": "MEDIUM",
-"ranges": [
-[
-"<= 9.0.2",
-"9.0.3, 8.1.6, 8.0.7, 7.2.12"
-]
-],
-"url": "https://github.com/valkey-io/valkey/security/advisories/GHSA-c677-q3wr-gggq",
-"published": "2026-02-23T17:36:26Z",
-"affected": null,
-"detail": "vulnerable <= 9.0.2, fixed in 9.0.3, 8.1.6, 8.0.7, 7.2.12",
-"first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-67733|Valkey",
-"id": "CVE-2025-67733",
-"aliases": [
-"GHSA-p876-p7q5-hv2m"
-],
-"component": "Valkey",
-"source": "ghsa",
-"title": "RESP Protocol Injection via Lua error_reply",
-"severity": "HIGH",
-"ranges": [
-[
-"<= 9.0.1",
-"9.0.2, 8.1.6, 8.0.7, 7.2.12"
-]
-],
-"url": "https://github.com/valkey-io/valkey/security/advisories/GHSA-p876-p7q5-hv2m",
-"published": "2026-02-23T17:35:53Z",
-"affected": null,
-"detail": "vulnerable <= 9.0.1, fixed in 9.0.2, 8.1.6, 8.0.7, 7.2.12",
-"first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-49844|Valkey",
-"id": "CVE-2025-49844",
-"aliases": [
-"GHSA-9rfg-jx7v-52p6"
-],
-"component": "Valkey",
-"source": "ghsa",
-"title": "Lua Use-After-Free may lead to remote code execution",
-"severity": "HIGH",
-"ranges": [
-[
-"7.2.10 and below, 8.0.5 and below, 8.1.3 and below",
-"7.2.11 and above, 8.0.6 and above, 8.1.4 and above"
-]
-],
-"url": "https://github.com/valkey-io/valkey/security/advisories/GHSA-9rfg-jx7v-52p6",
-"published": "2025-10-03T13:32:41Z",
-"affected": null,
-"detail": "vulnerable 7.2.10 and below, 8.0.5 and below, 8.1.3 and below, fixed in 7.2.11 and above, 8.0.6 and above, 8.1.4 and above",
-"first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2025-21605|Valkey",
-"id": "CVE-2025-21605",
-"aliases": [
-"GHSA-24vm-hv6g-2mj5"
-],
-"component": "Valkey",
-"source": "ghsa",
-"title": "DoS Vulnerability due to unlimited growth of output buffers abused by unauthenticated client",
-"severity": "HIGH",
-"ranges": [
-[
-">= 7.2",
-"7.2.9, 8.0.3, 8.1.1"
-]
-],
-"url": "https://github.com/valkey-io/valkey/security/advisories/GHSA-24vm-hv6g-2mj5",
-"published": "2025-04-28T04:51:07Z",
-"affected": null,
-"detail": "vulnerable >= 7.2, fixed in 7.2.9, 8.0.3, 8.1.1",
-"first_seen": "2026-12-11T08:55:57+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-31789|corentinth/it-tools:latest|libcrypto3",
-"id": "CVE-2026-31789",
-"component": "corentinth/it-tools:latest",
-"source": "trivy",
-"title": "openssl: OpenSSL: Heap buffer overflow on 32-bit systems from large X.509 certificate processing",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libcrypto3",
-"installed": "3.3.2-r0",
-"fixed": "3.3.7-r0",
-"detail": "libcrypto3 3.3.2-r0, fixed in 3.3.7-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-31789",
-"published": "2026-04-07T22:16:21.617Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-31789|corentinth/it-tools:latest|libssl3",
-"id": "CVE-2026-31789",
-"component": "corentinth/it-tools:latest",
-"source": "trivy",
-"title": "openssl: OpenSSL: Heap buffer overflow on 32-bit systems from large X.509 certificate processing",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssl3",
-"installed": "3.3.2-r0",
-"fixed": "3.3.7-r0",
-"detail": "libssl3 3.3.2-r0, fixed in 3.3.7-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-31789",
-"published": "2026-04-07T22:16:21.617Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2024-56171|corentinth/it-tools:latest|libxml2",
-"id": "CVE-2024-56171",
-"component": "corentinth/it-tools:latest",
-"source": "trivy",
-"title": "libxml2: Use-After-Free in libxml2",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libxml2",
-"installed": "2.12.7-r0",
-"fixed": "2.12.7-r1",
-"detail": "libxml2 2.12.7-r0, fixed in 2.12.7-r1",
-"url": "https://avd.aquasec.com/nvd/cve-2024-56171",
-"published": "2025-02-18T22:15:12.797Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-111497|excalidraw/excalidraw:latest|brotli-libs",
-"id": "CVE-2026-111497",
-"component": "excalidraw/excalidraw:latest",
-"source": "trivy",
-"title": "brotli: Out-of-Bounds Write in Google Brotli Decoder",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "brotli-libs",
-"installed": "1.1.0-r2",
-"fixed": "1.1.1-r0",
-"detail": "brotli-libs 1.1.0-r2, fixed in 1.1.1-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-111497",
-"published": "2026-10-22T14:17:37.19Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-31789|excalidraw/excalidraw:latest|libcrypto3",
-"id": "CVE-2026-31789",
-"component": "excalidraw/excalidraw:latest",
-"source": "trivy",
-"title": "openssl: OpenSSL: Heap buffer overflow on 32-bit systems from large X.509 certificate processing",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libcrypto3",
-"installed": "3.3.3-r0",
-"fixed": "3.3.7-r0",
-"detail": "libcrypto3 3.3.3-r0, fixed in 3.3.7-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-31789",
-"published": "2026-04-07T22:16:21.617Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-31789|excalidraw/excalidraw:latest|libssl3",
-"id": "CVE-2026-31789",
-"component": "excalidraw/excalidraw:latest",
-"source": "trivy",
-"title": "openssl: OpenSSL: Heap buffer overflow on 32-bit systems from large X.509 certificate processing",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "libssl3",
-"installed": "3.3.3-r0",
-"fixed": "3.3.7-r0",
-"detail": "libssl3 3.3.3-r0, fixed in 3.3.7-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-31789",
-"published": "2026-04-07T22:16:21.617Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-111497|flowiseai/flowise:3.1.3|brotli",
-"id": "CVE-2026-111497",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "brotli: Out-of-Bounds Write in Google Brotli Decoder",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "brotli",
-"installed": "1.2.0-r0",
-"fixed": "1.2.1-r0",
-"detail": "brotli 1.2.0-r0, fixed in 1.2.1-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-111497",
-"published": "2026-10-22T14:17:37.19Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
-"status": "open"
-},
-{
-"key": "CVE-2026-111497|flowiseai/flowise:3.1.3|brotli-dev",
-"id": "CVE-2026-111497",
-"component": "flowiseai/flowise:3.1.3",
-"source": "trivy",
-"title": "brotli: Out-of-Bounds Write in Google Brotli Decoder",
-"severity": "CRITICAL",
-"affected": true,
-"pkg": "brotli-dev",
-"installed": "1.2.0-r0",
-"fixed": "1.2.1-r0",
-"detail": "brotli-dev 1.2.0-r0, fixed in 1.2.1-r0",
-"url": "https://avd.aquasec.com/nvd/cve-2026-111497",
-"published": "2026-10-22T14:17:37.19Z",
-"aliases": [],
-"first_seen": "2026-12-11T08:20:22+00:00",
 "status": "open"
 }
 ]
