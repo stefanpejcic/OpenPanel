@@ -306,6 +306,8 @@ opencli user-backup --account <USER> [--output <DIR>] [--quiet] [--no-throttle]
 
 Without `--output` the archive goes to `/var/www/html/_backups/` in the user's files, and the backup stops if that folder points through a symlink. The tar and compression steps run at low CPU and IO priority (`nice -n19`, `ionice -c3`), `--no-throttle` runs them at normal priority.
 
+At most two backups run at the same time on a server. The others wait for their turn and say so in the log.
+
 <details>
   <summary>Example output</summary>
 
