@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-29T10:33:19+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-29T13:35:07+00:00</updated>
 <entry><id>urn:openpanel-vulnfeed:GHSA-4f24-j528-49r3|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-4f24-j528-49r3</title>
 <updated>2026-12-29T10:33:19+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-4f24-j528-49r3"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.5.0. Forge: Certificates can be changed without invalidating their signature through another encoding</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:GHSA-8vcw-c7rf-mfwq|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-8vcw-c7rf-mfwq</title>
