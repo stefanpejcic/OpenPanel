@@ -135,4 +135,4 @@ podman exec openadmin_mailserver grep "Password mismatch" /var/log/mail/mail.log
 
 ## Apply to all new users (optional)
 
-To add the mail hostname to the PHP services of every new account, run the same `awk` command from Step 2 on the compose template for new users, `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. Existing users are not affected.
+To add the mail hostname to the PHP services of every new account, run the same `awk` command from Step 2 on the compose template for new users, `/etc/openpanel/docker/compose/2.0/docker-compose.yml`. Existing users are not affected.

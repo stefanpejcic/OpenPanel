@@ -74,7 +74,7 @@ func editLswsConfig(userContext, domainURL, subdirectory, serviceName string, po
 	return ""
 }
 
-// editApacheConfig inserts a ProxyPass/ProxyPassReverse pair before every occurrence of a marker line (</VirtualHost>, or the DirectoryIndex line for a root install). Unlike editLswsConfig, failures are just logged and swallowed - the install flow continues regardless.
+// editApacheConfig adds the ProxyPass pair before every marker line, errors are only logged and the install goes on
 func editApacheConfig(userContext, domainURL, subdirectory, serviceName string, port int, wsUpgrade bool) {
 	confPath := vhostConfPath(userContext, domainURL)
 	content, err := tenantfs.ReadFile(confPath)
@@ -88,13 +88,12 @@ func editApacheConfig(userContext, domainURL, subdirectory, serviceName string, 
 	if port != 0 {
 		target += ":" + strconv.Itoa(port)
 	}
-	// "upgrade=websocket" hands off any Upgrade-requested connection on this ProxyPass to mod_proxy_wstunnel automatically - needed by apps like n8n whose UI depends on a WebSocket connection back through the proxy (its real-time push channel), not needed by the plain HTTP API apps (nodejs/python/ruby/java) this function otherwise serves. Requires mod_proxy_wstunnel loaded in httpd.conf.
+	// for apps with a WebSocket like n8n, needs mod_proxy_wstunnel loaded in httpd.conf
 	proxyPassSuffix := ""
 	if wsUpgrade {
 		proxyPassSuffix = " upgrade=websocket"
 	}
-	// apps get the visitor's Host (not "service:port"), otherwise Django/Rails style host and CSRF origin checks fail and apps build links to the container name
-	// stripServiceProxies removes this line together with the ProxyPass right after it
+	// apps need the visitor's Host for host and CSRF checks and links, stripServiceProxies removes this with the ProxyPass after it
 	preserveHost := "\tProxyPreserveHost On\n"
 	if subdirectory != "" {
 		marker = "</VirtualHost>"
@@ -255,7 +254,7 @@ func editNginxConfig(ctx context.Context, userContext, domainURL, subdirectory, 
 		return "Error: " + phErr.Error()
 	}
 	proxyHeaders := string(proxyHeadersRaw)
-	// no LoadModule needed for nginx (unlike Apache's mod_proxy_wstunnel) - ngx_http_proxy_module handles the Upgrade handshake natively once these headers are forwarded and HTTP/1.1 is used towards the upstream. Needed by apps like n8n whose UI depends on a WebSocket connection back through the proxy (its real-time push channel).
+	// nginx passes WebSockets with just these headers and HTTP/1.1, n8n needs it
 	if wsUpgrade {
 		// default headers file already has proxy_http_version, nginx fails on a duplicate
 		if !strings.Contains(proxyHeaders, "proxy_http_version") {

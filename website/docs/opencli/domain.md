@@ -38,7 +38,7 @@ srv7.openpanel.org is now set for accessing the OpenPanel and OpenAdmin interfac
 Additional flags:
 
 - `--debug` - display verbose information while the command runs.
-- `--no-restart` - skip restarting services after the change.
+- `--no-restart` - skip reloading OpenPanel after the change. The reload doesn't interrupt its users.
 
 Note: If domain is not pointed to the server via A record and SSL can not be generated, then `http://IP` will be used instead of `https://DOMAIN`.
 
@@ -47,6 +47,8 @@ When the mailserver is installed, it is switched to the domain's SSL certificate
 ```bash
 SSL certificate for srv7.openpanel.org is not issued yet, mailserver will switch to it once Caddy gets one.
 ```
+
+Once phpMyAdmin works on `https://<DOMAIN>:2053`, port `8888` is closed in CSF, and `opencli domain ip` opens it again, see [phpMyAdmin on a domain](/docs/articles/databases/phpmyadmin-domain/#port-8888). This runs in the background and waits up to 10 minutes for the SSL certificate.
 
 If `/webmail` points to the default webmail address (`http://IP:8080` or `https://webmail.<old domain>`), it is changed to `https://webmail.<DOMAIN>`, and back to `http://IP:8080` with `opencli domain ip`. A webmail domain set with [`opencli email-webmail domain`](/docs/opencli/email/) is left unchanged.
 

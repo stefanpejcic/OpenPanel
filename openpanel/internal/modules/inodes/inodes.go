@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -35,7 +34,7 @@ func isFolder(p string) bool {
 	return err == nil && info.IsDir()
 }
 
-// resolveUnderHome is the same inline path-traversal guard used by internal/modules/diskusage (see that package's comment) - not shared cross-package since it's a handful of lines duplicated across two near-identical, independently-gated modules
+// resolveUnderHome keeps the path inside the account's home
 func resolveUnderHome(userContext, directory string) (string, error) {
 	volume := "/home/" + userContext + "/"
 	target := filepath.Join(volume, strings.TrimPrefix(directory, "/")) + "/"
@@ -92,13 +91,13 @@ type countedFolder struct {
 	Count  int
 }
 
-// inodesOutput runs `find . -printf '%h\n'` under actualFolder and tallies the results per top-level folder, cached 10s - requires GNU find (`-printf` is a GNU findutils extension, not supported by BusyBox find), so the runtime image installs the `findutils` package for this
+// inodesOutput counts files per top-level folder, cached 10s, -printf needs GNU find
 func inodesOutput(ctx context.Context, a *appctx.App, userContext, actualFolder string) string {
 	out, _ := cache.Memoize(ctx, a.Cache, "inodes_explorer:"+userContext+":"+actualFolder, 10*time.Second, func() (string, error) {
 		name, args := tenantfs.LowPrio(true, "find", ".", "-printf", "%h\n")
 		raw, err := tenantfs.OutputIn(ctx, "/home/"+userContext, actualFolder, name, args...)
 		if err != nil {
-			if _, ok := err.(*exec.ExitError); !ok {
+			if _, ok := tenantfs.ExitStderr(err); !ok {
 				return "", nil //nolint:nilerr // command failure -> empty output, not an error response
 			}
 			// find exits non-zero on permission-denied for individual subdirectories but still writes the rest of its output to stdout, so keep using it instead of discarding everything

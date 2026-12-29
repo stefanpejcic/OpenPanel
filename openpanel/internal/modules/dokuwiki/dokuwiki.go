@@ -1,4 +1,4 @@
-// Package dokuwiki installs and manages DokuWiki inside an existing domain's docroot, same shape as sofawiki (the other flat-file module), but it ships real dated releases (so Update is feasible), needs PHP 7.4+, and gets fully configured at install time - install.go writes conf/local.php, users.auth.php and acl.auth.php directly instead of running install.php, then deletes install.php same as DokuWiki's own docs recommend
+// Package dokuwiki installs and manages DokuWiki, install.go writes its config files itself and deletes install.php
 package dokuwiki
 
 import (

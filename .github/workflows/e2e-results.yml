@@ -1,0 +1,61 @@
+name: E2E results
+
+# Summarizes the latest Playwright run of the admin panel (openadmin repo) and the user panel
+# (this repo) from their uploaded artifacts into e2e.json on the e2e-results branch, which the
+# /transparency/ page reads. Runs after each user panel run and on a schedule, since the admin
+# suite runs in another repository and can't trigger this one.
+
+on:
+  workflow_run:
+    workflows: ["E2E (user panel)"]
+    types: [completed]
+  schedule:
+    - cron: "40 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/e2e-results/**"
+      - ".github/workflows/e2e-results.yml"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: e2e-results
+  cancel-in-progress: false
+
+jobs:
+  summarize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the e2e-results branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin e2e-results >/dev/null; then
+            git fetch --depth 1 origin e2e-results
+            git worktree add --detach data FETCH_HEAD
+          else
+            git worktree add --detach data
+            git -C data checkout --orphan e2e-results
+            git -C data rm -rfq .
+          fi
+
+      - name: Summarize the latest runs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/e2e-results/summarize.py data
+
+      - name: Publish to e2e-results
+        run: |
+          cd data
+          [ -f e2e.json ] || exit 0
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -qm "e2e results $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin HEAD:refs/heads/e2e-results

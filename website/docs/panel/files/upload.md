@@ -14,8 +14,10 @@ The quickest way to upload is from the [File Manager](/docs/panel/files/files/) 
 This page is still available at `/file-manager/upload`. To use it:
 
 1. Navigate to the desired directory.
-2. Drag and drop files or select them manually from your device.
+2. Under **Upload files**, drag and drop files on the box or click it to select them from your device. The maximum file size is shown under the box.
 3. Click **Upload** to begin.
+
+Click **Download from URL instead** to switch to [Download from URL](/docs/panel/files/wget/).
 
 A progress bar will display the status of each file. You can upload multiple files at once.
 

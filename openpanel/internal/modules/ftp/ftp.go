@@ -92,10 +92,10 @@ func isValidUsername(username string) bool {
 
 const ftpRoot = "/var/www/html/"
 
-// cleanFTPPath returns the path opencli should get, or false if it isn't plainly inside /var/www/html/
-// ftpPathRE keeps the path to plain path characters, opencli puts it into usermod and a sed replacement
+// plain path characters only, opencli puts it into usermod and a sed replacement
 var ftpPathRE = regexp.MustCompile(`^/var/www/html/[A-Za-z0-9._/-]*$`)
 
+// cleanFTPPath is the path for opencli, false unless it is plainly inside /var/www/html/
 func cleanFTPPath(p string) (string, bool) {
 	if !ftpPathRE.MatchString(p) || strings.Contains(p, "..") {
 		return "", false
@@ -122,18 +122,9 @@ func ftpPathInput(p string) string {
 	return ftpRoot + strings.TrimLeft(p, "/")
 }
 
-// isFTPContainerRunning reports whether the FTP container is currently running
 func isFTPContainerRunning(ctx context.Context, containerName string) bool {
-	out, err := exec.CommandContext(ctx, "podman", "ps", "--filter", "name="+containerName, "--format", "{{.Names}}").Output()
-	if err != nil {
-		return false
-	}
-	for _, line := range strings.Split(string(out), "\n") {
-		if line == containerName {
-			return true
-		}
-	}
-	return false
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "running", containerName).Output()
+	return err == nil && strings.TrimSpace(string(out)) == "true"
 }
 
 func flashAndRedirectToAccounts(a *appctx.App, w http.ResponseWriter, r *http.Request, category, message string) {
@@ -343,7 +334,6 @@ func handleAddFTPAccount(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	renderNewFTPAccountPage(a, w, r, userDomains, newFTPForm(a, r, currentUsername, userDomains, loadAccounts(usersListFile)))
 }
 
-// handleDeleteFTPAccount deletes an FTP account by username.
 func handleDeleteFTPAccount(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, currentUsername, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -387,6 +377,14 @@ func handleChangeFTPPassword(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		newPassword := r.Form.Get("new_password")
 		if newPassword == "" {
 			flashAndRedirectToAccounts(a, w, r, "error", "Missing new password")
+			return
+		}
+		if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+			flashAndRedirectToAccounts(a, w, r, "error", web.Tr(a, r, "Password does not meet the required strength."))
+			return
+		}
+		if validators.IsBreachedPassword(r.Context(), newPassword) {
+			flashAndRedirectToAccounts(a, w, r, "error", web.Tr(a, r, "This password has appeared in a data breach, please choose a different one."))
 			return
 		}
 

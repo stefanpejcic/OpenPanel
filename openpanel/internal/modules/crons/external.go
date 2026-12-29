@@ -10,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// AddJob appends a new [job-exec "<comment>"] block to userContext's crons.ini and (re)starts the cron container - the same effect as handleSaveCronjob's non-interactive path, exported for other modules (like an app installer registering its own periodic task) to use directly instead of going through the HTTP form. comment must be unique within the user's crons.ini - callers that might install more than once per user should pick a comment that encodes the site (e.g. "moodle-" + domain) and pair this with RemoveJobByComment at uninstall.
+// AddJob adds a job to crons.ini and restarts cron, comment has to be unique (e.g. "moodle-" + domain) so RemoveJobByComment can find it
 func AddJob(ctx context.Context, userContext, comment, schedule, container, command string, noOverlap bool) error {
 	// callers build these from request params, a newline would let them write extra [job-exec] blocks
 	for _, v := range []string{comment, schedule, container, command} {
@@ -40,7 +40,7 @@ func AddJob(ctx context.Context, userContext, comment, schedule, container, comm
 	return nil
 }
 
-// RemoveJobByComment deletes the [job-exec "<comment>"] block (if any) from userContext's crons.ini and restarts the cron container - the uninstall-time counterpart to AddJob. A missing crons.ini or an absent comment are both treated as success (nothing to remove).
+// RemoveJobByComment removes a job and restarts cron, a missing job or file is fine
 func RemoveJobByComment(ctx context.Context, userContext, comment string) error {
 	path := cronFilePath(userContext)
 	content, err := tenantfs.ReadFile(path)

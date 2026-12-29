@@ -21,7 +21,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterVarnish wires the varnish page and stats routes onto mux.
 func RegisterVarnish(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "varnish")(h)
@@ -30,7 +29,7 @@ func RegisterVarnish(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("GET /cache/varnish/stats", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleVarnishStats(a, w, r) }))
 }
 
-// getVarnishStats caches parsed varnishstat output for 5s, keyed per userContext - a single shared cache key would let two different hosting accounts' varnish containers serve each other's cached stats
+// getVarnishStats caches varnishstat for 5s, per account
 func getVarnishStats(ctx context.Context, a *appctx.App, userContext string) map[string]float64 {
 	stats, _ := cache.Memoize(ctx, a.Cache, "varnish_stats:"+userContext, 5*time.Second, func() (map[string]float64, error) {
 		stats := computeVarnishStats(ctx, userContext)
@@ -77,7 +76,7 @@ func handleVarnishStats(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !docker.IsServiceRunning(ctx, userContext, "varnish") {
-		web.WriteJSON(w, http.StatusOK, map[string]any{"status": "stopped", "message": "Varnish is not running"})
+		web.WriteJSON(w, http.StatusOK, map[string]any{"status": "stopped", "message": web.Tr(a, r, "Varnish is not running")})
 		return
 	}
 
@@ -116,37 +115,6 @@ func handleVarnishStats(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		},
 		"performance": map[string]any{"efficiency_score": efficiencyScore, "error_rate": round4(errorRate)},
 	})
-}
-
-// StartVarnish moves the webserver behind varnish and starts it, rolling back on failure - webserverFailed tells which step broke
-func StartVarnish(opCtx context.Context, userContext string) (webserverFailed bool, errMsg string) {
-	const service = "varnish"
-	webserver, _ := docker.GetEnvValue(userContext, "WEB_SERVER")
-	_ = docker.ToggleProxyHTTPPort(userContext, "on")
-	_ = docker.SwapAllWebserversComposePort(userContext, "on")
-	// not docker.ComposeContainer(webserver, "stop") - see ForceRemoveContainer's doc comment for why "podman-compose down" isn't safe here (it cascades through depends_on and takes php-fpm down with it)
-	docker.ForceRemoveContainer(opCtx, userContext, webserver)
-
-	// the webserver has to come up BEFORE varnish, not after: varnish's VCL resolves the webserver's container-network hostname at startup, and if that name isn't registered yet the VCL compile fails and it exits ("Backend host could not be resolved", exit code 2). It recovers via restart:unless-stopped once the webserver is up, but a crash-looping container responds slowly to a later `podman rm -f` (~10s stall), long enough to blow past the request and abandon the webserver recreation mid-flight.
-	if !restartWebserverAfterVarnishToggle(opCtx, userContext, webserver).Success {
-		_ = docker.SwapAllWebserversComposePort(userContext, "off")
-		restartWebserverAfterVarnishToggle(opCtx, userContext, webserver)
-		_ = docker.ToggleProxyHTTPPort(userContext, "off")
-		return true, "could not bring " + webserver + " back up with the Varnish proxy port"
-	}
-
-	// checks the actual running state rather than sniffing the activate command's stdout for "started" - real podman-compose output doesn't reliably contain it (see the identical fix in php/extensions.go). Polls instead of checking once: varnish's entrypoint rewrites its VCL before exec'ing varnishd, and the image may still need pulling on a first run, both can take a few seconds longer than `podman-compose up` takes to return - a single immediate check misreported that as a start failure (issue #1091).
-	result := docker.StartOrStopContainer(opCtx, userContext, service, "activate", "run")
-	if !result.Success || !docker.WaitForServiceRunning(opCtx, userContext, service) {
-		_ = docker.SwapAllWebserversComposePort(userContext, "off")
-		restartWebserverAfterVarnishToggle(opCtx, userContext, webserver)
-		_ = docker.ToggleProxyHTTPPort(userContext, "off")
-		if result.Message == "" {
-			result.Message = "container did not reach a running state"
-		}
-		return false, result.Message
-	}
-	return false, ""
 }
 
 // DomainVarnishStatus reads the domain's caddy file: "On" when traffic goes through varnish, "Off" when straight to the webserver
@@ -196,14 +164,14 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		ipAddress := reqip.ClientIP(r)
 		outputJSON := r.URL.Query().Get("output") == "json"
 
-		// enable/disable run several sequential podman operations that can outlast an impatient client, and r.Context() cancels the moment the client gives up - which would SIGKILL whatever podman command is running via exec.CommandContext, abandoning the operation mid-way (this is exactly how a webserver was once left permanently missing after a Varnish disable that reported success). A background context with its own generous timeout keeps this running to completion regardless of the client.
+		// own context, a client that gives up would kill podman halfway and leave the account without a webserver
 		opCtx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 		defer cancel()
 
 		switch action {
 		case "enable":
 			if !docker.IsServiceRunning(ctx, userContext, service) {
-				webserverFailed, errMsg := StartVarnish(opCtx, userContext)
+				webserverFailed, errMsg := docker.EnableVarnish(opCtx, userContext, "run")
 				if errMsg != "" {
 					msg := web.Tr(a, r, "Failed to start %(service)s: %(message)s", "service", service, "message", errMsg)
 					if webserverFailed {
@@ -224,13 +192,7 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		case "disable":
 			// not IsServiceRunning: a varnish that keeps crashing still holds the HTTP port and has to be removable
 			if varnishEnabled(ctx, userContext) {
-				_ = docker.ToggleProxyHTTPPort(userContext, "off")
-				_ = docker.SwapAllWebserversComposePort(userContext, "off")
-				// not docker.ComposeContainer(..., "stop") - see ForceRemoveContainer's doc comment for why "podman-compose down" isn't safe here (it cascades through depends_on and takes php-fpm down with it)
-				docker.ForceRemoveContainer(opCtx, userContext, webserver)
-				docker.ForceRemoveContainer(opCtx, userContext, service)
-
-				result := restartWebserverAfterVarnishToggle(opCtx, userContext, webserver)
+				result := docker.DisableVarnish(opCtx, userContext)
 				_ = logger.RecordUserAction(a.Config, currentUsername, "disabled Varnish", ipAddress)
 
 				if !result.Success {
@@ -261,9 +223,12 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			if newStatus == "On" {
 				what, verb = "on", "enabled"
 			}
-			_ = logger.RecordUserAction(a.Config, currentUsername, verb+" Varnish caching for domain "+domainName, ipAddress)
-			_ = exec.CommandContext(ctx, "opencli", "domains-varnish", domainName, what).Run()
-			web.Flash(a, w, r, "success", web.Tr(a, r, "Varnish cache is now %(new_status)s for domain %(domain_name)s", "new_status", newStatus, "domain_name", domainName))
+			if out, err := exec.CommandContext(ctx, "opencli", "domains-varnish", domainName, what).CombinedOutput(); err != nil {
+				web.Flash(a, w, r, "error", web.Tr(a, r, "Error: %(msg)s", "msg", lastLine(string(out))))
+			} else {
+				_ = logger.RecordUserAction(a.Config, currentUsername, verb+" Varnish caching for domain "+domainName, ipAddress)
+				web.Flash(a, w, r, "success", web.Tr(a, r, "Varnish cache is now %(new_status)s for domain %(domain_name)s", "new_status", newStatus, "domain_name", domainName))
+			}
 		}
 	}
 
@@ -278,6 +243,9 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	enabled := status.State == "running" || varnishEnabled(ctx, userContext)
 	if enabled {
 		actions = []string{"disable", "domain"}
+	} else {
+		// a container that was created but never started, varnish is off and enabling it replaces the container
+		status = docker.ContainerStatus{State: "not_found", Health: "none"}
 	}
 
 	if r.URL.Query().Get("output") == "json" {
@@ -289,4 +257,13 @@ func handleVarnish(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	renderVarnishPage(a, w, r, status, enabled, varnishStatus, domains)
+}
+
+// lastLine is the last line of a command's output, where the error is
+func lastLine(out string) string {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	if l := strings.TrimSpace(lines[len(lines)-1]); l != "" {
+		return l
+	}
+	return "command failed"
 }

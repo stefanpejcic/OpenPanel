@@ -28,7 +28,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	userID := in.UserID
 	currentUsername := in.Username
@@ -41,6 +41,10 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	siteName := web.FormOr(r, "site_name", "Drupal Site")
 	drupalVersion := strings.TrimSpace(r.FormValue("drupal_version"))
+	if !versionSupported(drupalVersion) {
+		emit(map[string]any{"error": web.Tr(a, r, "Drupal %(version)s can't be installed yet, choose a %(supported)s version.", "version", drupalVersion, "supported", strconv.Itoa(maxMajor)+".x")})
+		return
+	}
 	adminUsername := web.FormOr(r, "admin_username", "admin")
 	adminPassword := r.FormValue("admin_password")
 	if adminPassword == "" {
@@ -81,7 +85,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -91,15 +95,12 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
 
-	projectConstraint := "drupal/recommended-project"
-	if drupalVersion != "" && drupalVersion != "latest" {
-		projectConstraint = "drupal/recommended-project:" + drupalVersion
-	}
+	projectConstraint := projectConstraintFor(drupalVersion)
 
 	// deliberately not pre-creating hostOSPath, composer create-project makes its own target dir (see phpapp/install.go's identical comment about a host-side mkdir racing composer over the rootless bind mount)
 	emit(map[string]any{"status": "Creating Composer project " + projectConstraint})
@@ -114,8 +115,9 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	// drupal/recommended-project doesn't bundle Drush (hasn't since Drupal 9), has to be required explicitly before site:install below
 	emit(map[string]any{"status": "Requiring drush/drush"})
+	// Drush 15 has no drush command anymore, only dr
 	requireDrushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "composer"),
-		"--working-dir="+installPath, "require", "drush/drush", "--no-interaction")
+		"--working-dir="+installPath, "require", "drush/drush:^13", "--no-interaction")
 	out, runErr = podmanmanager.Command(ctx, userContext, requireDrushArgv).CombinedOutput()
 	if runErr != nil {
 		emit(map[string]any{"error": "composer require drush/drush failed: " + strings.TrimSpace(string(out))})
@@ -123,18 +125,18 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// composer doesn't reliably leave vendor/bin/* executable here (came out 644 not 755, breaking every later drush call including the manager page's autologin button), so force chmod the whole dir plus drush's real binary rather than trusting composer's bin-dir handling
+	// composer sometimes leaves vendor/bin not executable, which breaks drush later
 	chmodDrushArgv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "find",
 		installPath+"/vendor/bin", installPath+"/vendor/drush/drush/drush", "-type", "f", "-exec", "chmod", "+x", "{}", "+")
 	_, _ = podmanmanager.Command(ctx, userContext, chmodDrushArgv).CombinedOutput()
 
-	// drupal/recommended-project's docroot is web/, not the project root, but OpenPanel's docroot always maps to installPath - symlinking web/'s entries up into installPath (rather than moving them) makes it servable without breaking web/'s own relative includes, since PHP resolves __DIR__/__FILE__ against the symlink target
+	// the docroot is web/, symlinks to its entries keep Drupal's relative includes working
 	emit(map[string]any{"status": "Linking web root into docroot"})
 	linkScript := `cd "$1/web" && for f in .[!.]* ..?* *; do [ -e "$f" ] || continue; ln -sfn "web/$f" "$1/$f"; done`
 	linkArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", linkScript, "sh"), installPath)
 	out, runErr = podmanmanager.Command(ctx, userContext, linkArgv).CombinedOutput()
 	if runErr != nil {
-		emit(map[string]any{"error": "Linking web root into docroot failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Linking web root into docroot failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -154,14 +156,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -177,7 +179,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -217,7 +219,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, version, "drupal"); insertErr != nil {
-		emit(map[string]any{"error": "Drupal installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Drupal installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

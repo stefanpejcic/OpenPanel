@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// webdavStore is the remoteStore implementation for the "webdav" backup.env section. No client library involved, just plain PROPFIND/GET requests over net/http - all a WebDAV client needs for listing a folder and downloading a file.
+// webdavStore reads backups with plain PROPFIND and GET
 type webdavStore struct {
 	config map[string]string
 }

@@ -2,6 +2,7 @@ package matomo
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -23,7 +24,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// ensureContainerTmpOnSameFilesystem makes the given PHP container's own /tmp resolve onto the same filesystem as /var/www/html - identical fix to prestashop/install.go's helper of the same name (sys_temp_dir can't be overridden per-directory, so redirecting /tmp at the filesystem level is the only mechanism that works), applied here too since Matomo's installer also writes temp files during the DB setup step
+// ensureContainerTmpOnSameFilesystem moves the container's /tmp next to the site files, same fix as in prestashop/install.go
 func ensureContainerTmpOnSameFilesystem(ctx context.Context, userContext, phpContainer string) {
 	script := `set -e
 if [ -L /tmp ]; then exit 0; fi
@@ -36,26 +37,18 @@ ln -s /var/www/html/.php-tmp /tmp
 	_ = podmanmanager.Command(ctx, userContext, argv).Run()
 }
 
-// unpackMatomoArchive extracts a matomo-X.Y.Z.zip release asset, which wraps the actual flat application in a single top-level "matomo/" directory - same shape as OpenCart's upload/ or Nextcloud's nextcloud/ subtree (not PrestaShop's double-zip layout) - unzips to a throwaway sibling directory then copies that wrapper directory's contents into destDir (already created empty by the caller)
+// unpackMatomoArchive extracts the zip's matomo/ folder into destDir
 func unpackMatomoArchive(ctx context.Context, archivePath, destDir string) error {
 	return tenantfs.ExtractZipSubdir(ctx, archivePath, "matomo", destDir)
 }
 
-type execError struct {
-	msg string
-	err error
-}
-
-func (e *execError) Error() string { return e.msg }
-func (e *execError) Unwrap() error { return e.err }
-
-// handleInstallStream drives a Matomo install end to end over NDJSON: download the release asset from GitHub, extract it into the docroot, create a MySQL database, then drive Matomo's own browser installation wizard (plugins/Installation/Controller.php) as a plain HTTP request sequence - Matomo ships no non-interactive CLI installer, so this replicates exactly what a browser would submit at each step, field-for-field matched against that controller's source; see wizard.go for the step-by-step implementation
+// handleInstallStream installs Matomo through its web wizard, see wizard.go, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	userID := in.UserID
 	currentUsername := in.Username
@@ -106,7 +99,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -116,25 +109,25 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
 	if mkErr := tenantfs.MkdirAll(hostOSPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating document root: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating document root: %(error)s", "error", mkErr.Error())})
 		return
 	}
 
 	version := strings.TrimSpace(r.FormValue("matomo_version"))
 	if version != "" && !cmsapp.ValidVersion(version) {
-		emit(map[string]any{"error": "Invalid Matomo version."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid Matomo version.")})
 		return
 	}
 	if version == "" {
 		var latestErr error
 		version, latestErr = latestMatomoVersion(ctx)
 		if latestErr != nil {
-			emit(map[string]any{"error": "Could not determine latest Matomo version: " + latestErr.Error() + githubapi.PickVersionHint(latestErr)})
+			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest Matomo version: %(error)s", "error", latestErr.Error()) + githubapi.PickVersionHint(latestErr)})
 			return
 		}
 	}
@@ -147,7 +140,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-P", archiveDir, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": "Error downloading Matomo " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading Matomo %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -156,26 +149,26 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Extracting files to " + installPath})
 	if unpackErr := unpackMatomoArchive(ctx, archivePath, hostOSPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting Matomo archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting Matomo archive: %(error)s", "error", unpackErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 
-	// host-side chown, not `podman exec ... chown` - the archive was extracted host-side, so the files are owned by this process's own real unmapped UID, and a rootless container's "root" cannot chown files outside its own subuid mapping range (established while building the Joomla/PrestaShop modules)
+	// chown on the host, the files belong to a uid the container's root can't touch
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
-		emit(map[string]any{"error": "Could not determine file owner: " + uidErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine file owner: %(error)s", "error", uidErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 	if chownErr := tenantfs.ChownR(hostOSPath, uid, uid); chownErr != nil {
-		emit(map[string]any{"error": "Could not set file ownership: " + chownErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not set file ownership: %(error)s", "error", chownErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 
-	// Matomo's installer and runtime write cache/session/log files under tmp/ and (once) config/config.ini.php - these must be writable by the PHP-FPM worker uid, which is NOT the uid the docroot was just chowned to (that's the container's own mapped "root", only for podman-exec'd commands) - world-writable on just these two known-writable directories mirrors the same scoped-chmod approach used for PrestaShop/OpenCart's writable dirs, never the PHP source tree itself
+	// php-fpm runs as another uid and has to write to these two folders
 	emit(map[string]any{"status": "Setting permissions on writable directories"})
 	_ = tenantfs.ChmodR(filepath.Join(hostOSPath, "tmp"), 0o777)
 	_ = tenantfs.ChmodR(filepath.Join(hostOSPath, "config"), 0o777)
@@ -192,14 +185,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -215,7 +208,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -229,7 +222,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		schema = "Mysql"
 	}
 	wizardResult, wizardErr := runMatomoInstallWizard(ctx, matomoWizardParams{
-		SiteURL:       "https://" + selectedDomain + "/",
+		SiteURL:       siteurl.Of(selectedDomain) + "/",
 		UserContext:   userContext,
 		PHPContainer:  phpContainer,
 		WebServer:     webServer,
@@ -244,7 +237,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		SiteName:      selectedDomain,
 	})
 	if wizardErr != nil {
-		emit(map[string]any{"error": "Matomo installation wizard failed: " + wizardErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Matomo installation wizard failed: %(error)s", "error", wizardErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 		return
@@ -269,7 +262,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, version, "matomo"); insertErr != nil {
-		emit(map[string]any{"error": "Matomo installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Matomo installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

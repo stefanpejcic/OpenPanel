@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -36,7 +35,7 @@ func handleUpdateDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	rowID, convErr := strconv.Atoi(r.PathValue("row_id"))
 	if convErr != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Invalid row ID"})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Invalid row ID")})
 		return
 	}
 
@@ -57,19 +56,19 @@ func handleUpdateDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	serialFromPost := r.Form.Get("serial")
 	if serialFromPost == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"status": "error", "message": "Serial number not provided. Please try again."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"status": "error", "message": web.Tr(a, r, "Serial number not provided. Please try again.")})
 		return
 	}
 
 	content, readErr := tenantfs.ReadFile(path)
 	if readErr != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Error updating DNS record: " + readErr.Error()})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Error updating DNS record: %(error)s", "error", readErr.Error())})
 		return
 	}
 	lines := readLinesKeepEnds(string(content))
 	serialFromZone := readSerialNumber(lines)
 	if serialFromPost != serialFromZone {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"status": "error", "message": "Serial number mismatch. Zone was edited by another user/program. Please try again."})
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"status": "error", "message": web.Tr(a, r, "Serial number mismatch. Zone was edited by another user/program. Please try again.")})
 		return
 	}
 
@@ -98,7 +97,7 @@ func handleUpdateDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 
 	if writeErr := WriteZoneFile(path, []byte(strings.Join(newLines, ""))); writeErr != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Error updating DNS record: " + writeErr.Error()})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Error updating DNS record: %(error)s", "error", writeErr.Error())})
 		return
 	}
 
@@ -109,7 +108,7 @@ func handleUpdateDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 	web.WriteJSON(w, http.StatusOK, map[string]string{"updated_row": newContent, "message": fmt.Sprintf("Row with ID %d updated successfully", rowID)})
 }
 
-// handleDeleteDNSRecord deletes a zone record by line number. rowId in the URL is 0-indexed (the JS caller sends item.line_number - 1), unlike handleUpdateDNSRecord's 1-indexed row_id - an inconsistency kept for compatibility with the existing frontend.
+// handleDeleteDNSRecord deletes a record by line, rowId counts from 0 here and from 1 in handleUpdateDNSRecord, the frontend expects that
 func handleDeleteDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -121,7 +120,7 @@ func handleDeleteDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	rowID, convErr := strconv.Atoi(r.PathValue("rowId"))
 	if convErr != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Invalid row ID"})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Invalid row ID")})
 		return
 	}
 
@@ -143,7 +142,7 @@ func handleDeleteDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 	path := zoneFilePath(domain)
 	content, readErr := tenantfs.ReadFile(path)
 	if readErr != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Error deleting DNS record: " + readErr.Error()})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Error deleting DNS record: %(error)s", "error", readErr.Error())})
 		return
 	}
 	lines := readLinesKeepEnds(string(content))
@@ -166,7 +165,7 @@ func handleDeleteDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 
 	if writeErr := WriteZoneFile(path, []byte(strings.Join(lines, ""))); writeErr != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Error deleting DNS record: " + writeErr.Error()})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Error deleting DNS record: %(error)s", "error", writeErr.Error())})
 		return
 	}
 
@@ -174,7 +173,7 @@ func handleDeleteDNSRecord(a *appctx.App, w http.ResponseWriter, r *http.Request
 	_ = logger.RecordUserAction(a.Config, currentUsername, "deleted DNS record "+deletedRow+" for domain "+domain, ipAddress)
 	RestartDNSService(domain)
 
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Row deleted successfully", "deleted_row": strings.TrimSpace(deletedRow)})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Row deleted successfully"), "deleted_row": strings.TrimSpace(deletedRow)})
 }
 
 // handleAddDNSRecord appends a new record to the domain's zone file.
@@ -303,27 +302,7 @@ func handleSaveDNSZone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		newContent += "\n"
 	}
 
-	tmpFile, tmpErr := os.CreateTemp("", "dns-zone-*")
-	if tmpErr != nil {
-		writeText(w, "Failed - zone validation error")
-		return
-	}
-	tmpPath := tmpFile.Name()
-	defer tenantfs.Remove(tmpPath)
-	_, writeErr := tmpFile.WriteString(newContent)
-	_ = tmpFile.Close()
-	if writeErr != nil {
-		writeText(w, "Failed - zone validation error")
-		return
-	}
-
-	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if err := exec.CommandContext(cctx, "podman", "cp", tmpPath, "openpanel_dns:/tmp/"+domain+".zone").Run(); err != nil {
-		writeText(w, "Failed - zone validation error")
-		return
-	}
-	if err := exec.CommandContext(cctx, "podman", "exec", "openpanel_dns", "named-checkzone", domain, "/tmp/"+domain+".zone").Run(); err != nil {
+	if _, code := CheckZone(ctx, domain, newContent); code != 0 {
 		writeText(w, "Failed - zone validation error")
 		return
 	}
@@ -416,7 +395,7 @@ func handleExportDNSZone(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	domain := r.PathValue("domain")
 
 	if domain == "" {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Please provide a domain name."})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Please provide a domain name.")})
 		return
 	}
 

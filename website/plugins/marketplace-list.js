@@ -29,6 +29,7 @@ function cleanList(parsed, key) {
             uri: link(e.uri),
             screenshot: link(e.screenshot),
             download: e.download,
+            demo: link(e.demo),
         });
     }
     return out;

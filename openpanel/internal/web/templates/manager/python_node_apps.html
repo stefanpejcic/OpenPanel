@@ -32,7 +32,7 @@
                 {{else if eq .SSLState "expired"}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-red-50 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/20">{{.T.Get "SSL expired"}}</span>
                 {{else if eq .SSLState "pending"}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{.T.Get "SSL pending"}}</span>
                 {{else if eq .SSLState "missing"}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-red-50 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/20">{{.T.Get "SSL missing"}}</span>{{end}}
-                <a href="http://{{.CurrentDomain}}" class="domain_link inline-flex min-w-0 items-center gap-1 text-gray-500 hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50" target="_blank"><span class="truncate">https://{{.CurrentDomain}}</span><i class="ri-external-link-line" aria-hidden="true"></i></a>
+                <a href="http://{{.CurrentDomain}}" class="domain_link inline-flex min-w-0 items-center gap-1 text-gray-500 hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50" target="_blank"><span class="truncate">{{siteURL .CurrentDomain}}</span><i class="ri-external-link-line" aria-hidden="true"></i></a>
             </div>
         </div>
     </div>
@@ -152,6 +152,51 @@
                 {{end}}
 
                 <div class="hidden" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
+
+        {{with .LastRestart}}
+        <div id="last-restart" role="status" class="border-b border-gray-200 px-4 py-4 sm:px-6 lg:px-8 dark:border-gray-800">
+            <p class="flex items-center gap-2 text-sm font-semibold text-gray-900 dark:text-gray-50">
+                <span class="size-2 shrink-0 rounded-full {{if .Running}}bg-blue-500 animate-pulse{{else if eq .Status "rolled_back"}}bg-yellow-500{{else}}bg-red-500{{end}}" aria-hidden="true"></span>
+                {{if eq .Status "checking"}}{{$.T.Get "Checking the last restart"}}
+                {{else if eq .Status "rolling_back"}}{{$.T.Get "Going back to the last working commit"}}
+                {{else if eq .Status "rolled_back"}}{{$.T.Get "The newest commit didn't work, the last working one is running"}}
+                {{else if eq .Status "rollback_failed"}}{{$.T.Get "Neither the newest commit nor the last working one starts"}}
+                {{else}}{{$.T.Get "The app didn't come up after its last restart"}}{{end}}
+            </p>
+            <p class="mt-1 text-sm/6 text-gray-500">
+                {{if eq .Status "checking"}}{{$.T.Get "The app is starting from the newest commit. If it doesn't come up, the last working commit is started again."}}
+                {{else}}
+                {{if .Commit}}{{$.T.Get "Commit"}} <code>{{.Short}}</code>: {{end}}{{if eq .Reason "crashed"}}{{$.T.Get "the app kept crashing."}}{{else if eq .Reason "server_error"}}{{$.T.Get "the app only answered with server errors."}}{{else if eq .Reason "no_answer"}}{{$.T.Get "the app didn't answer within 15 minutes."}}{{else if eq .Reason "build_failed"}}{{$.T.Get "the build failed."}}{{else}}{{$.T.Get "the container could not be started."}}{{end}}
+                {{if eq .Status "rolled_back"}}{{$.T.Get "Running now:"}} <code>{{.ShortGood}}</code>. {{$.T.Get "Push a fix and restart. Restart also tries the same commit again, for example after you changed an environment variable."}}
+                {{else if eq .Status "rollback_failed"}}{{$.T.Get "The cause is probably not in the commit. Check the environment variables, the database and the memory limit."}}{{end}}
+                {{end}}
+            </p>
+            {{if .Logs}}
+            <details class="mt-2 text-sm">
+                <summary class="cursor-pointer text-blue-500 hover:underline hover:underline-offset-4">{{$.T.Get "Log of the failed start"}}</summary>
+                <pre class="mt-2 max-h-80 overflow-auto rounded-md border border-gray-200 bg-gray-50 p-3 font-mono text-xs text-gray-900 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-50">{{range .Logs}}{{.}}
+{{end}}</pre>
+            </details>
+            {{end}}
+            {{if .Running}}<button type="button" hidden onclick="location.reload()" class="mt-2 text-sm text-blue-500 hover:underline hover:underline-offset-4">{{$.T.Get "Show the result"}}</button>{{end}}
+        </div>
+        {{if .Running}}
+        <script>
+            (function () {
+                const box = document.getElementById('last-restart');
+                const was = {{toJSON .Status}};
+                const timer = setInterval(async () => {
+                    try {
+                        const res = await fetch('/pm2/last-restart/' + {{toJSON $.Service}});
+                        if (!res.ok || (await res.json()).status === was) return;
+                    } catch (e) { return; }
+                    clearInterval(timer);
+                    box.querySelector('button').hidden = false;
+                }, 5000);
+            })();
+        </script>
+        {{end}}
+        {{end}}
 
         <dl class="grid grid-cols-2 gap-x-8 gap-y-5 px-4 py-6 sm:grid-cols-4 sm:px-6 lg:px-8">
             <div><dt class="text-sm text-gray-500">{{.T.Get "Status"}}</dt><dd class="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 shrink-0 rounded-full {{if .BuildFailed}}bg-red-500{{else if eq .PM2Status "true"}}bg-emerald-500{{else if eq .PM2Status "false"}}bg-red-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{if .BuildFailed}}{{.T.Get "Build failed"}}{{else if eq .PM2Status "true"}}{{.T.Get "Active"}}{{else if eq .PM2Status "false"}}{{.T.Get "Inactive"}}{{else}}{{.T.Get "Unknown"}}{{end}}</dd></div>
@@ -663,11 +708,29 @@
     </select>
 
     <script>
+            // no list: the user types the version
+            function versionAsText(select, message, value) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = select.name; input.id = select.id; input.required = true;
+                input.className = select.className;
+                input.autocomplete = 'off'; input.spellcheck = false;
+                input.pattern = '[A-Za-z0-9_][A-Za-z0-9_.\\-]*';
+                input.value = value || '';
+                select.replaceWith(input);
+                const note = document.createElement('p');
+                note.id = 'version-note';
+                note.className = 'mt-1 text-xs text-gray-500';
+                note.textContent = message;
+                input.setAttribute('aria-describedby', note.id);
+                input.after(note);
+            }
+
     function updateVersionOptions() {
     const versionSelect = document.getElementById('version');
     const currentVersion = {{toJSON .CurrentVersion}};
     const type = {{toJSON .Type}};
-    const versionI18n = { error: {{toJSON (.T.Get "Error")}} };
+    const versionI18n = { type: {{toJSON (.T.Get "The list of versions could not be loaded, type a version.")}} };
 
     versionSelect.innerHTML = '<option>{{.T.Get "Loading versions..."}}</option>';
 
@@ -677,10 +740,7 @@
             versionSelect.innerHTML = '';
 
             if (data.error) {
-                const option = document.createElement('option');
-                option.value = "";
-                option.textContent = data.error;
-                versionSelect.appendChild(option);
+                versionAsText(versionSelect, data.off ? data.error : versionI18n.type, currentVersion);
                 return;
             }
 
@@ -701,11 +761,7 @@
             });
         })
         .catch(error => {
-            versionSelect.innerHTML = '';
-            const option = document.createElement('option');
-            option.value = "";
-            option.textContent = `${versionI18n.error}: ${error.message}`;
-            versionSelect.appendChild(option);
+            versionAsText(versionSelect, versionI18n.type, currentVersion);
         });
     }
 

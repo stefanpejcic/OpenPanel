@@ -2,6 +2,8 @@ package cmsapp
 
 import (
 	"context"
+	"errors"
+	"io/fs"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -11,6 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cmsclone"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -61,7 +64,7 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 
 	websiteCount, _ := appkit.CountUserWebsites(a, userID)
 	if !cmsclone.WithinSiteLimit(ctx, a, userID, websiteCount) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "You have reached the maximum number of sites allowed" + a.UpgradeMessageForUser(ctx, userID)})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed") + a.UpgradeMessageForUser(ctx, userID)})
 		return
 	}
 
@@ -69,7 +72,7 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	providedDomain := r.FormValue("source_domain")
 	dstDomain := r.FormValue("target_domain")
 	srcFolder := r.FormValue("source_folder")
-	dstFolder := r.FormValue("subdirectory")
+	dstFolder := strings.Trim(r.FormValue("subdirectory"), "/")
 
 	c := &Clone{Ctx: ctx, R: r, UserContext: userContext, ProvidedDomain: providedDomain, DstDomain: dstDomain, DstFolder: dstFolder}
 	var srcDB string
@@ -81,13 +84,13 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 
 	if providedDomain == "" || dstDomain == "" || (hasDB && srcDB == "") || srcFolder == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing required form fields"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Missing required form fields")})
 		return
 	}
 
 	domainID, docroot, phpVersion, dstDomainWithSubdir, ok := cmsclone.ResolveDestination(ctx, a, dstDomain, dstFolder)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Destination domain not found in database"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Destination domain not found in database")})
 		return
 	}
 	c.Docroot, c.PHPVersion, c.DstDomainWithSubdir = docroot, phpVersion, dstDomainWithSubdir
@@ -99,11 +102,17 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		valid = valid && cmsclone.ValidDB(srcDB) && cmsclone.ValidDB(c.DstDB) && cmsclone.ValidDB(c.DstDBUser)
 	}
 	if !valid {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid input or unsafe docroot"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid input or unsafe docroot")})
 		return
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, srcDomain) || !a.CheckDomainBelongsToUser(ctx, userID, dstDomain) {
 		http.Error(w, "You do not own this domain.", http.StatusForbidden)
+		return
+	}
+
+	// copying over an installed site would wipe it
+	if siteNameTaken(ctx, a, dstDomainWithSubdir) {
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "A website is already installed at %(target)s. Pick another domain or a new subfolder.", "target", dstDomainWithSubdir)})
 		return
 	}
 
@@ -123,15 +132,34 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	c.DstPath = strings.Replace(filepath.Clean(docroot), wwwBaseDirectory, baseDirectory, 1)
 
 	if info, statErr := tenantfs.Stat(srcPath); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Source folder not found: " + srcFolder})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Source folder not found: %(folder)s", "folder", srcFolder)})
 		return
 	}
+	undo, err := newCloneUndo(c, hasDB)
+	if err != nil {
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		return
+	}
+	if undo.dbInUse {
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "Database %(name)s already has tables. Enter another name for the clone's database.", "name", c.DstDB)})
+		return
+	}
+	done := false
+	defer func() {
+		if !done {
+			undo.run(c)
+			if hasDB {
+				appkit.InvalidateMySQLCaches(context.WithoutCancel(ctx), a, userContext, currentUsername)
+			}
+		}
+	}()
+
 	if mkErr := tenantfs.MkdirAll(c.DstPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy " + app.Name + " files: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy %(name)s files: %(error)s", "name", app.Name, "error", mkErr.Error())})
 		return
 	}
 	if cpErr := tenantfs.CopyDir(srcPath, c.DstPath); cpErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy " + app.Name + " files: " + cpErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy %(name)s files: %(error)s", "name", app.Name, "error", cpErr.Error())})
 		return
 	}
 	cmsclone.ChownRecursive(ctx, userContext, c.DstPath)
@@ -168,16 +196,73 @@ func (app *App) HandleClone(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 	if hasDB && !app.CloneNoSearchReplace {
 		// rewrites hardcoded source-domain URLs left in content, the generic equivalent of wp-cli's search-replace
-		cmsclone.SearchReplaceDatabase(ctx, userContext, c.DstDB, "https://"+providedDomain, "https://"+dstDomainWithSubdir)
+		cmsclone.SearchReplaceDatabase(ctx, userContext, c.DstDB, siteurl.Of(providedDomain), siteurl.Of(dstDomainWithSubdir))
 	}
 
-	cmsclone.FinalizeSite(ctx, w, r, cmsclone.FinalizeParams{
+	done = cmsclone.FinalizeSite(ctx, w, r, cmsclone.FinalizeParams{
 		App: a, WriteJSON: web.WriteJSON, UserID: userID, Username: currentUsername,
 		CMSDisplayName: app.Name, CMSType: app.Slug,
 		ProvidedDomain: providedDomain, DstDomainWithSubdir: dstDomainWithSubdir, DomainID: domainID,
 		AdminEmail: adminEmail, Version: version,
 		SrcPath: srcPath, DstPath: c.DstPath, DstDB: c.DstDB,
 	})
+}
+
+func siteNameTaken(ctx context.Context, a *appctx.App, name string) bool {
+	var n int
+	if err := a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM sites WHERE site_name = ?", name).Scan(&n); err != nil {
+		return false
+	}
+	return n > 0
+}
+
+// cloneUndo knows what was there before a clone, so a failed one removes only what it made. A copy that stays behind works on the
+// source's database until its config is changed.
+type cloneUndo struct {
+	files, folder bool // files: the destination was empty, folder: it didn't exist
+	db, dbUser    bool // the database and its user are new
+	dbInUse       bool // the database has tables, importing would replace them
+}
+
+func newCloneUndo(c *Clone, hasDB bool) (cloneUndo, error) {
+	var u cloneUndo
+	if entries, err := tenantfs.ReadDir(c.DstPath); errors.Is(err, fs.ErrNotExist) {
+		u.files, u.folder = true, true
+	} else if err == nil {
+		u.files = len(entries) == 0
+	}
+	if !hasDB {
+		return u, nil
+	}
+	// both names went through ValidDB
+	rows, err := mysqlmanager.Exec(c.Ctx, c.UserContext, "SELECT (SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = '"+c.DstDB+"'), "+
+		"(SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = '"+c.DstDB+"'), (SELECT COUNT(*) FROM mysql.user WHERE User = '"+c.DstDBUser+"')", "")
+	if err != nil {
+		return u, err
+	}
+	if len(rows) == 1 && len(rows[0]) == 3 {
+		u.db, u.dbInUse, u.dbUser = mysqlmanager.ToInt(rows[0][0]) == 0, mysqlmanager.ToInt(rows[0][1]) > 0, mysqlmanager.ToInt(rows[0][2]) == 0
+	}
+	return u, nil
+}
+
+func (u cloneUndo) run(c *Clone) {
+	// also when the browser was closed
+	ctx := context.WithoutCancel(c.Ctx)
+	if u.folder {
+		_ = tenantfs.RemoveAll(c.DstPath)
+	} else if u.files {
+		entries, _ := tenantfs.ReadDir(c.DstPath)
+		for _, e := range entries {
+			_ = tenantfs.RemoveAll(filepath.Join(c.DstPath, e.Name()))
+		}
+	}
+	if u.db {
+		_, _ = mysqlmanager.Exec(ctx, c.UserContext, "DROP DATABASE IF EXISTS `"+c.DstDB+"`", "")
+	}
+	if u.dbUser {
+		_, _ = mysqlmanager.Exec(ctx, c.UserContext, "DROP USER IF EXISTS '"+c.DstDBUser+"'@'%'", "")
+	}
 }
 
 // HandleAPIClone runs the clone with the form the app's APICloneForm builds from the API request

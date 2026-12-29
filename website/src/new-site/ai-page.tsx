@@ -3,13 +3,20 @@ import Link from "@docusaurus/Link";
 import clsx from "clsx";
 
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
-import { PackageItem, PackagesContainer } from "@site/src/refine-theme/landing-packages";
-import { LandingSectionCtaButton } from "@site/src/refine-theme/landing-section-cta-button";
 import { ClosingCta } from "@site/src/refine-theme/solutions-page";
 import { AppWindow, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, useCopy, AskAiStrip } from "./ui";
 import { Crumbs } from "./mocks";
 import { AiHeroChat } from "./ai-hero-chat";
+import { AssistantFlow, BotFlow, McpFlow } from "./ai-flows";
+import { Window } from "./flow-kit";
+import { EditionPill } from "./feature-page";
 import s from "./new-site.module.css";
+
+const ApiLink = ({ children }: React.PropsWithChildren) => (
+    <Link to="/features/api/" className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)] underline">
+        {children}
+    </Link>
+);
 
 const features = [
     {
@@ -25,8 +32,8 @@ const features = [
         ],
         link: "/docs/panel/dashboard/dashboard/#ai-assistant",
         linkLabel: "How the AI Assistant works",
-        image: "/img/openpanel-screenshots/dashboard/dashboard-ai-window",
-        imageAlt:
+        Visual: AssistantFlow,
+        visualAlt:
             "AI Assistant open on the right side of the OpenPanel dashboard, answering how to point a domain to the server",
     },
     {
@@ -34,7 +41,9 @@ const features = [
         badges: ["Read-only tokens", "Pick features per token", "Revoke any time"],
         title: "Manage your hosting from Claude, Cursor or Codex",
         description:
-            "Every OpenPanel has an MCP server at /mcp. Generate a token on Account > AI Assistant (MCP), paste one line into your AI client, and it can manage domains, DNS records, databases, cron jobs, email accounts and everything else the OpenPanel API offers.",
+            <>
+                OpenPanel Enterprise has an MCP server at /mcp. Generate a token on Account &gt; AI Assistant (MCP), paste one line into your AI client, and it can manage domains, DNS records, databases, cron jobs, email accounts and everything else the <ApiLink>OpenPanel API</ApiLink> offers.
+            </>,
         points: [
             "Setup shown for Claude Code, Claude Desktop, Codex, Cursor, VS Code and Gemini CLI",
             "Deploy a public git repository in one call: Next.js, Nuxt, Django, FastAPI, Rails, Spring Boot and more",
@@ -42,52 +51,47 @@ const features = [
         ],
         link: "/docs/panel/account/mcp/",
         linkLabel: "Connect your AI client",
-        image: "/img/openpanel-screenshots/account/mcp-page",
-        imageAlt:
-            "MCP page in OpenPanel with the token generator and connection snippets for Claude Code and Claude Desktop",
+        Visual: McpFlow,
+        visualAlt:
+            "MCP page in OpenPanel: a new token is generated and Claude Code connects to the panel with one command",
     },
     {
         eyebrow: "AI & Bot Control",
         badges: ["Allow, limit or block", "Googlebot unaffected", "Policy per site"],
         title: "Decide what AI crawlers get from your websites",
         description:
-            "Allow, rate-limit or block GPTBot, ClaudeBot, PerplexityBot, Bytespider, CCBot and 15 other AI crawlers, per website or for every website at once. Googlebot, Bingbot and normal visitors are never affected.",
+            "Allow, rate-limit or block GPTBot, ClaudeBot, PerplexityBot, Bytespider, CCBot and 54 other AI crawlers, per website or for every website at once. Googlebot, Bingbot and normal visitors are never affected.",
         points: [
             "Per-site policy: allow, rate-limit (429) or block (403)",
-            "See which bots hit each site, from which networks and on which URLs",
-            "Available to users, resellers and admins, and through the API",
+            "See which bots hit each site, from where and on which URLs",
+            <>
+                Available to users, resellers and admins, and through <ApiLink>the API</ApiLink>
+            </>,
         ],
         link: "/docs/admin/security/bot-control/",
         linkLabel: "Set up AI & Bot Control",
-        image: "/img/openadmin-screenshots/security/bot-control-policies",
-        imageAlt:
-            "Per-site AI crawler policies table with hits, AI hits, blocked requests and the policy of each domain",
+        Visual: BotFlow,
+        visualAlt:
+            "Per-site AI crawler policies: a blog is switched from Allow to Block, GPTBot and ClaudeBot get a 403 while Googlebot and visitors still get a 200",
     },
 ];
 
-const LOOKUP = "Looks it up right away";
-const CHANGE = "Shows an approval card first";
-const DESTRUCTIVE = "Destructive: always asks";
-
-const promptsOne = [
-    { label: "Which domains do I have?", tooltip: LOOKUP },
-    { label: "What is using most of my disk space?", tooltip: LOOKUP },
-    { label: "Why does my site show a 502 error?", tooltip: LOOKUP },
-    { label: "Which of my sites have no SSL?", tooltip: LOOKUP },
-    { label: "List my email accounts", tooltip: LOOKUP },
-    { label: "Show my cron jobs", tooltip: LOOKUP },
-    { label: "How do I point my domain to this server?", tooltip: "Answers from the docs" },
-    { label: "What can I do on this page?", tooltip: "Answers from the docs" },
-];
-
-const promptsTwo = [
-    { label: "Create info@example.com with a 2 GB quota", tooltip: CHANGE },
-    { label: "Add an A record for shop.example.com", tooltip: CHANGE },
-    { label: "Make a MySQL database and user for WordPress", tooltip: CHANGE },
-    { label: "Deploy github.com/me/my-app to app.example.com", tooltip: CHANGE },
-    { label: "Add a nightly cron job", tooltip: CHANGE },
-    { label: "Block AI crawlers on my blog", tooltip: CHANGE },
-    { label: "Remove old.example.com", tooltip: DESTRUCTIVE },
+// "Ask your agent" tasks: things the AI Assistant and MCP clients can already do. tools are the real MCP tool
+// names (generated from the /api/ routes in openpanel's apidocs, see internal/modules/account/mcp_rpc.go)
+type Task = { label: string; prompt: string; tools: string[]; asks?: boolean };
+const tasks: Task[] = [
+    { label: "Site down", prompt: "Why does shop.example.com show a 502? Check its status and logs and tell me how to fix it.", tools: ["domains_domain_status", "error_logs", "domains_domain_logs"] },
+    { label: "SSL check", prompt: "Which of my domains have no SSL, or one that expires soon? Renew them.", tools: ["domains_get", "domains_domain_ssl_get", "domains_domain_ssl_post"], asks: true },
+    { label: "Email in spam", prompt: "Why do emails from example.com land in spam? Check SPF, DKIM and DMARC and add what's missing.", tools: ["emails_deliverability_domain", "emails_deliverability_domain_dkim", "domains_domain_dns_records"], asks: true },
+    { label: "Disk full", prompt: "What's using most of my disk space and inodes? Show me before deleting anything.", tools: ["disk_usage", "inodes", "disk_usage_path"] },
+    { label: "Deploy from git", prompt: "Deploy github.com/me/my-app to app.example.com and tell me when it's up.", tools: ["deploy_detect", "deploy", "deploy_status"], asks: true },
+    { label: "WordPress audit", prompt: "Check my WordPress sites for vulnerable plugins and harden the ones at risk.", tools: ["wordpress", "sites_domain_wp_vulnerability_get", "wordpress_domain_secure_put"], asks: true },
+    { label: "Malware scan", prompt: "Scan my files for malware and explain everything that was quarantined.", tools: ["malware_scanner_scan", "malware_scanner_logs", "malware_scanner_quarantine_get"], asks: true },
+    { label: "AI crawlers", prompt: "Which AI crawlers hit my blog the most? Rate-limit them, but keep Google.", tools: ["bot_control_domain_stats", "bot_control_domain"], asks: true },
+    { label: "WAF false positive", prompt: "The WAF blocks the contact form on example.com. Find the rule and turn it off for that site only.", tools: ["waf_log_domain", "waf_domain_rules_disable"], asks: true },
+    { label: "Slow database", prompt: "My site is slow. Find long-running MySQL queries and show me what they are before killing any.", tools: ["mysql_processlist", "mysql_processlist_id_kill"], asks: true },
+    { label: "PHP tuning", prompt: "Tune PHP 8.3 for WooCommerce and turn on the extensions it needs.", tools: ["php_version_options_recommendations", "php_version_options_put", "php_version_extensions_post"], asks: true },
+    { label: "Restore a file", prompt: "When was my last backup? Restore yesterday's wp-config.php from it.", tools: ["backups_list", "backups_restore"], asks: true },
 ];
 
 const trust = [
@@ -162,7 +166,7 @@ const faq = [
 const MCP_COMMAND =
     'claude mcp add --transport http openpanel https://<your-panel-domain>/mcp --header "Authorization: Bearer <token>"';
 
-// layout of the sections kept from the old page (Just ask, Built so AI can't go rogue, closing CTA)
+// layout of the sections kept from the old page (You stay in control of every change, closing CTA)
 const sectionWidth = clsx(
     "mx-auto",
     "w-full",
@@ -189,6 +193,23 @@ const cardClass = clsx(
 /* ------------------------------------------------------------------ */
 /* hero mockup: the AI Assistant asking before it changes anything     */
 /* ------------------------------------------------------------------ */
+
+// hero background: the MCP mark drawn in scan lines with a few torn-off slices, like the OpenPanel mark on the homepage
+const McpMark = () => (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[760px] overflow-hidden hidden landing-md:block">
+        <div className={s.markWrap} style={{ left: "max(-60px, calc(50% - 900px))", top: 10, width: 560, height: 560, opacity: 0.7 }}>
+            <div className={s.density}>
+                <div className={clsx(s.mark, s.mcp)} style={{ inset: 0 }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 430, top: 170, width: 110, height: 36, animationDuration: "5s" }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 30, top: 330, width: 130, height: 28, animationDuration: "7s", animationDelay: "-2s" }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 470, top: 400, width: 64, height: 54, animationDuration: "6s", animationDelay: "-4s", animationDirection: "alternate-reverse" }} />
+                <div className={clsx(s.stripes, s.drift)} style={{ left: 220, top: 30, width: 80, height: 22, animationDuration: "8s", animationDirection: "alternate-reverse" }} />
+            </div>
+        </div>
+        <div className={clsx(s.stripes, s.drift)} style={{ right: 260, top: -40, width: 280, height: 100, animationDuration: "9s" }} />
+        <div className={clsx(s.stripes, s.drift)} style={{ right: 20, top: -40, width: 85, height: 100, animationDuration: "7s", animationDirection: "alternate-reverse" }} />
+    </div>
+);
 
 const HeroMock = () => (
     <div className="relative max-w-[920px] mx-auto">
@@ -217,29 +238,8 @@ const HeroMock = () => (
 );
 
 /* ------------------------------------------------------------------ */
-/* the three AI features, alternating text | screenshot                 */
+/* the three AI features, alternating text | illustration               */
 /* ------------------------------------------------------------------ */
-
-const Shot = ({ src, alt, badges }: { src: string; alt: string; badges: string[] }) => (
-    <div>
-        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
-            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-            </div>
-            <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full" />
-        </div>
-        <div className="mt-4 flex flex-wrap gap-2">
-            {badges.map((b) => (
-                <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
-                    <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                    {b}
-                </span>
-            ))}
-        </div>
-    </div>
-);
 
 const Features = () => (
     <section className="py-20 landing-lg:py-28">
@@ -247,7 +247,10 @@ const Features = () => (
             {features.map((f, i) => (
                 <Reveal key={f.title} className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
                     <div className={clsx(i % 2 === 1 && "landing-lg:order-2")}>
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">{f.eyebrow}</div>
+                        <div className="mb-5 flex items-center gap-3">
+                            <span className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)]">{f.eyebrow}</span>
+                            <EditionPill edition="enterprise" />
+                        </div>
                         <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>{f.title}</h2>
                         <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">{f.description}</p>
                         <CheckList items={f.points} />
@@ -256,7 +259,9 @@ const Features = () => (
                         </Link>
                     </div>
                     <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-1")}>
-                        <Shot src={f.image} alt={f.imageAlt} badges={f.badges} />
+                        <Window alt={f.visualAlt} badges={f.badges}>
+                            <f.Visual />
+                        </Window>
                     </div>
                 </Reveal>
             ))}
@@ -267,6 +272,63 @@ const Features = () => (
 /* ------------------------------------------------------------------ */
 /* connect your AI client                                              */
 /* ------------------------------------------------------------------ */
+
+const TaskCard = ({ task }: { task: Task }) => {
+    const [copied, setCopied] = React.useState(false);
+    const copy = () => {
+        navigator.clipboard?.writeText(task.prompt);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+    };
+    return (
+        <div className="group relative flex flex-col rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] p-6 transition-colors hover:border-[color:var(--np-3a3a3a)]">
+            <div className="flex items-center justify-between gap-3">
+                <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[color:var(--np-6b6b6b)]">{task.label}</span>
+                <button
+                    type="button"
+                    onClick={copy}
+                    aria-label={`Copy the prompt: ${task.prompt}`}
+                    className="shrink-0 cursor-pointer rounded-full border border-solid border-[color:var(--np-262626)] bg-transparent px-3 py-1 text-[12px] text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)] hover:border-[color:var(--np-4a4a4a)]"
+                >
+                    {copied ? "Copied" : "Copy"}
+                </button>
+            </div>
+            <p className="mt-4 mb-0 flex-1 text-[16px] leading-[25px] text-[color:var(--np-ededed)]">&ldquo;{task.prompt}&rdquo;</p>
+            <div className="mt-5 flex flex-wrap gap-1.5">
+                {task.tools.map((tool) => (
+                    <code key={tool} className="rounded border-0 bg-[color:var(--np-161616)] px-1.5 py-0.5 text-[11.5px] text-[color:var(--np-8a8a8a)]">
+                        {tool}
+                    </code>
+                ))}
+            </div>
+            <div className="mt-4 text-[12.5px] text-[color:var(--np-6b6b6b)]">{task.asks ? "Asks for approval before it changes anything" : "Only looks things up"}</div>
+        </div>
+    );
+};
+
+const AskTasks = () => (
+    <section className="py-20 landing-lg:py-28">
+        <Container>
+            <EditionPill edition="enterprise" />
+            <SectionTitle className="mt-4 mb-0">Ask your agent to fix, secure and ship</SectionTitle>
+            <div className="mt-6 flex flex-col gap-6 landing-md:flex-row landing-md:items-end landing-md:justify-between">
+                <div>
+                    <p className="m-0 max-w-[620px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">
+                        Copy a task into the AI Assistant in OpenPanel, or into any agent connected to the OpenPanel MCP server. Below each one, the tools it calls.
+                    </p>
+                </div>
+                <Link to="/docs/panel/account/mcp/" className="shrink-0 inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                    All MCP tools <Ico d={I.right} size={14} />
+                </Link>
+            </div>
+            <div className="mt-12 grid gap-4 landing-sm:grid-cols-2 landing-lg:grid-cols-3">
+                {tasks.map((t) => (
+                    <TaskCard key={t.label} task={t} />
+                ))}
+            </div>
+        </Container>
+    </section>
+);
 
 const Connect = () => {
     const { copied, copy } = useCopy(MCP_COMMAND, "mcp_copy_ai");
@@ -318,6 +380,7 @@ export default function AiPage() {
             <FaqSchema faq={faq} />
             <InnerHero
                 crumb={{ label: "Features", to: "/features/", current: "AI features" }}
+                background={<McpMark />}
                 title="Web hosting you can manage by asking"
                 text="A built-in AI Assistant for your users, an MCP server for Claude, Cursor and Codex, and control over which AI crawlers reach your websites. Every change needs approval and lands in the activity log."
                 textClassName="max-w-[920px]"
@@ -334,87 +397,24 @@ export default function AiPage() {
                 </Container>
             </section>
 
-            <section className="pt-10">
+            {/* the Ask AI strip sticks under the header (wide screens) until the end of the FAQ */}
+            <div>
+            <section className="mt-10 landing-md:sticky landing-md:top-[69px] z-40 bg-[color:var(--np-glass)] landing-md:backdrop-blur-md">
                 <Container>
-                    <AskAiStrip />
+                    <AskAiStrip className="flex landing-md:!py-4 landing-md:!border-b" />
                 </Container>
             </section>
 
             <Features />
 
+            <AskTasks />
+
             {/* kept as they were on the old page */}
             <div className={clsx(sectionWidth, "not-prose flex flex-col gap-16 landing-sm:gap-20 landing-md:gap-28 px-2 landing-sm:px-0 py-16")}>
-            {/* Example prompts */}
-            <div className={clsx("w-full", "px-4 landing-md:px-10")}>
-                <h2 className={h2Class}>
-                    Just{" "}
-                    <span className="dark:text-refine-cyan-alt text-refine-blue">ask</span>.
-                </h2>
-                <div
-                    className={clsx(
-                        "w-full",
-                        "relative",
-                        "mt-8 landing-sm:mt-12",
-                        "pb-4 landing-md:pb-10",
-                        "dark:bg-landing-packages-dark bg-landing-packages",
-                        "dark:bg-gray-800 bg-gray-50",
-                        "rounded-2xl landing-sm:rounded-3xl",
-                        "overflow-hidden",
-                    )}
-                >
-                    <div className={clsx("landing-packages-mask", "pt-4 landing-md:pt-10")}>
-                        <PackagesContainer animDirection="right">
-                            {[...promptsOne, ...promptsOne].map((item, i) => (
-                                <PackageItem key={i} label={item.label} tooltip={item.tooltip} />
-                            ))}
-                        </PackagesContainer>
-                        <PackagesContainer animDirection="left">
-                            {[...promptsTwo, ...promptsTwo].map((item, i) => (
-                                <PackageItem key={i} label={item.label} tooltip={item.tooltip} />
-                            ))}
-                        </PackagesContainer>
-                    </div>
-                    <div className={clsx("mt-4 landing-sm:mt-6 landing-lg:mt-10", "px-4 landing-sm:px-10")}>
-                        <h3
-                            className={clsx(
-                                "p-0",
-                                "font-semibold",
-                                "text-base landing-sm:text-2xl",
-                                "dark:text-gray-300 text-gray-900",
-                            )}
-                        >
-                            Questions and changes, in plain words
-                        </h3>
-                        <div
-                            className={clsx(
-                                "flex items-center justify-between",
-                                "flex-wrap",
-                                "gap-4 landing-sm:gap-8",
-                            )}
-                        >
-                            <p
-                                className={clsx(
-                                    "p-0",
-                                    "mt-2 landing-sm:mt-4",
-                                    "text-base",
-                                    "dark:text-gray-400 text-gray-600",
-                                )}
-                            >
-                                Lookups run right away. Changes show an approval card first, and
-                                anything destructive always asks.
-                            </p>
-                            <LandingSectionCtaButton to="/docs/panel/dashboard/#ai-assistant">
-                                How it works
-                            </LandingSectionCtaButton>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
             {/* Trust */}
             <div className={clsx("px-4 landing-md:px-10")}>
-                <h2 className={h2Class}>Built so AI can't go rogue</h2>
-                <p className={clsx("mt-4", "max-w-2xl", "text-base", "dark:text-gray-400 text-gray-600")}>
+                <h2 className={h2Class}>You stay in control of every change</h2>
+                <p className={clsx("mt-4", "text-base", "dark:text-gray-400 text-gray-600")}>
                     AI can make mistakes. OpenPanel keeps it inside the limits you set and
                     records everything it does.
                 </p>
@@ -452,6 +452,7 @@ export default function AiPage() {
                     <Faq items={faq} className="border-0 border-t border-solid border-[color:var(--np-1c1c1c)]" />
                 </Container>
             </section>
+            </div>
 
             <div className={clsx(sectionWidth, "not-prose px-2 landing-sm:px-0 pb-24")}>
             <ClosingCta

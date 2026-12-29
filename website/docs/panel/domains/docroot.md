@@ -27,3 +27,7 @@ To change a document root for a domain in OpenPanel:
 ![Change docroot form with the document root folder field](/img/openpanel-screenshots/domains/docroot-form_dark.png#gh-dark-mode-only)
 
 OpenPanel will automatically update your web server configuration to reflect the new docroot.
+
+:::info
+Changing the document root doesn't move existing files or update paths in configuration files. If the domain already has a website, move its files and update the paths in its files and applications yourself.
+:::

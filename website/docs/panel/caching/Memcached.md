@@ -1,4 +1,5 @@
 ---
+description: "Enable Memcached for your OpenPanel account, connect your website to it, set its memory limit and read the service logs."
 sidebar_position: 4
 ---
 
@@ -32,6 +33,12 @@ Changing the memory limit will necessitate the service to restart to apply the n
 
 ![Containers page opened from Edit limits, with the CPU and memory limits of the Memcached container](/img/openpanel-screenshots/caching/memcached-limits.png#gh-light-mode-only)
 ![Containers page opened from Edit limits, with the CPU and memory limits of the Memcached container](/img/openpanel-screenshots/caching/memcached-limits_dark.png#gh-dark-mode-only)
+
+### Cache size
+
+The cache uses 60% of the container's RAM limit, the rest is for connections and memory fragmentation. With the limit at 1 GB that is 614 MB. When the cache is full, the items that were not used for the longest time are removed to make room.
+
+Accounts created before OpenPanel 2.0.36 keep their old settings: the cache is always 64 MB there, no matter the RAM limit.
 
 ## Connect to Memcached
 

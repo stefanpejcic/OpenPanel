@@ -9,7 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/githubapi"
 )
 
-// latestJoomlaVersion asks GitHub's releases API for the latest stable Joomla tag (e.g. "6.1.2") - used server-side only when the install form's version field is left blank ("Latest"), since the form itself populates specific versions client-side straight from the same releases list (see drupal_install.html's analogous version-fetch script)
+// latestJoomlaVersion asks GitHub for the latest stable tag, used when the form's version is empty
 func latestJoomlaVersion(ctx context.Context) (string, error) {
 	body, err := githubapi.Get(ctx, "https://api.github.com/repos/joomla/joomla-cms/releases/latest", 10*time.Second)
 	if err != nil {

@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Active Sessions
 
-Displays current active sessions for the user account, showing the IP address, when the session was created, and its status.
+Displays current active sessions for the user account, showing the **IP address**, when the session was **Created on**, and its **Status**. Click **View activity logs** to see what was done from that IP address.
 
 Click **Terminate** next to a session to immediately end it and log that session out.
 

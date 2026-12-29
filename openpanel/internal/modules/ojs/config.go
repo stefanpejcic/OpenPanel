@@ -8,7 +8,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// config.inc.php is INI format ("key = value" under "[section]"), not a PHP $CFG-> assignment file like Moodle/WordPress/Joomla, so these match a bare "key = ..." line - safe without anchoring on the section since key names don't collide across the sections this module touches
+// INI file, key names don't repeat across the sections used here so matching the key is enough
 var (
 	iniDatabaseUsernameRE = regexp.MustCompile(`(?m)^username\s*=.*$`)
 	iniDatabasePasswordRE = regexp.MustCompile(`(?m)^password\s*=.*$`)

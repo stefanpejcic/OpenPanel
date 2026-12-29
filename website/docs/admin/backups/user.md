@@ -9,7 +9,7 @@ sidebar_position: 1
 There are two mutually exclusive modes, controlled entirely by the schedule of the `opencli docker-backup` [System Cron Job](/docs/admin/advanced/crons/):
 
 - **User Configured** (default), each user manages their own backup from their own account, when the Backups module is enabled for them. Nothing runs centrally; the cron entry is set to a disabled placeholder schedule.
-- **Admin Configured**: the Administrator runs backups centrally, on one schedule, via `opencli docker-backup`, for every account it manages: the accounts with an `admin.backups` marker (see below). Users of those accounts can no longer view or change their own backup destination or settings in the panel, they can still list existing backups and restore from them (their **Backups** page opens the Restore & Download page directly), but where and how backups are stored is entirely up to the Administrator.
+- **Admin Configured**: the Administrator runs backups centrally, on one schedule, via `opencli docker-backup`, for every account it manages: the accounts with an `admin.backups` marker (see below). Users of those accounts can no longer view or change their own backup destination or settings in the panel, they can still list existing backups and restore from them (their **Backups** page opens the **Restore** tab directly), but where and how backups are stored is entirely up to the Administrator.
 
 See the [Configuring OpenPanel Backups](/docs/articles/backups/configuring-backups/) article for the fuller comparison between the two approaches.
 
@@ -25,7 +25,7 @@ Saving updates the `opencli docker-backup` cron entry's schedule accordingly.
 ![User Backups Settings tab with the backup schedule dropdown](/img/openadmin-screenshots/backups/user-settings.png#gh-light-mode-only)
 ![User Backups Settings tab with the backup schedule dropdown](/img/openadmin-screenshots/backups/user-settings_dark.png#gh-dark-mode-only)
 
-Saving to Daily/Weekly/Monthly also drops an empty `admin.backups` marker file into `/etc/openpanel/skeleton/`, so every account created *from then on* is provisioned admin-configured (its Backups > Destinations and Backups > Settings pages are locked, per-account, from the moment it's created). Switching back to Disabled removes the marker from the skeleton, so accounts created afterward go back to fully user-configured.
+Saving to Daily/Weekly/Monthly also drops an empty `admin.backups` marker file into `/etc/openpanel/skeleton/`, so every account created *from then on* is provisioned admin-configured (its panel has no **Backups > Overview**, **Configuration** or **Destination** tabs, only **Restore** and the **Backup wizard**, from the moment it's created). Switching back to Disabled removes the marker from the skeleton, so accounts created afterward go back to fully user-configured.
 
 This only affects **new** accounts, it doesn't touch any account that already exists. To hand an existing account's backups to the Administrator after the fact, create an empty `admin.backups` file yourself in that account's own config directory:
 
@@ -33,12 +33,12 @@ This only affects **new** accounts, it doesn't touch any account that already ex
 touch /etc/openpanel/openpanel/core/users/<context>/admin.backups
 ```
 
-`<context>` is the account's context: the name of its home directory (`/home/<context>`) and system user. It's the same as the username, unless the account was renamed with `opencli user-rename`, which only changes the username. The panel, `opencli docker-backup` and the Restore & Download page all look for the marker under the context.
+`<context>` is the account's context: the name of its home directory (`/home/<context>`) and system user. It's the same as the username, unless the account was renamed with `opencli user-rename`, which only changes the username. The panel, `opencli docker-backup` and the **Backups > Restore** page all look for the marker under the context.
 
 `opencli docker-backup` only backs up accounts that have this file, accounts without it manage their own backups and are skipped (*Skipping user: … (manages its own backups)* in the [Runs](#runs) log). Removing the file returns the account to user-configured (assuming the Backups module itself is still enabled for it).
 
 :::info Renamed accounts
-Before 2.0.25, `opencli user-rename` moved the marker to a folder named after the new username, so a renamed admin-configured account was skipped by `opencli docker-backup` and its **Restore & Download** page failed with *openat …: no such file or directory* (the panel looked for the SSH key inside the account's website files). Since 2.0.25 the marker stays under the context. For accounts renamed earlier, check that the marker exists and create it if it doesn't:
+Before 2.0.25, `opencli user-rename` moved the marker to a folder named after the new username, so a renamed admin-configured account was skipped by `opencli docker-backup` and its **Backups > Restore** page failed with *openat …: no such file or directory* (the panel looked for the SSH key inside the account's website files). Since 2.0.25 the marker stays under the context. For accounts renamed earlier, check that the marker exists and create it if it doesn't:
 
 ```bash
 ls /etc/openpanel/openpanel/core/users/<context>/admin.backups
@@ -69,7 +69,7 @@ Fatal error running command: main.(*Config).resolve: SSH hostname given without 
 
 The image tag `offen/docker-volume-backup:v2` follows new releases, so a server that worked before can start failing right after an OpenPanel update pulls the newer image, with no change to the configuration.
 
-OpenAdmin (**Configuration** tab) and the panel (**Backups > Destinations**) read the key from the server and save it on their own when you save an SSH destination, or when you change its host or port. Files edited by hand, copied from another server, or saved before the key was required don't have it, add it yourself:
+OpenAdmin (**Configuration** tab) and the panel (**Backups > Destination**) read the key from the server and save it on their own when you save an SSH destination, or when you change its host or port. Files edited by hand, copied from another server, or saved before the key was required don't have it, add it yourself:
 
 1. Read the key the destination presents. Before 2.0.33 pick the ECDSA key if the server has one, otherwise RSA, and ed25519 only when it has neither (see the warning below):
 
@@ -96,7 +96,7 @@ OpenAdmin (**Configuration** tab) and the panel (**Backups > Destinations**) rea
    The [Runs](#runs) log should show *Backup completed* and *Backups reindexed* for it.
 
 :::warning Before 2.0.33: use the key type the panel negotiates
-The backup container connects with exactly the key type you set. Before 2.0.33 the panel's own SSH client (reindex, list and restore) let the server choose, and servers that have an ECDSA key pick it. With an ed25519 or RSA key on such a server, backups upload fine but the reindex after each backup, the **Restore & Download** page and restores fail with *ssh: handshake failed: ssh: host key mismatch*. On those versions use the key of the first type the server has, in this order: ECDSA, RSA, ed25519. Since 2.0.33 the panel limits the handshake to the pinned key's type, so any of them works.
+The backup container connects with exactly the key type you set. Before 2.0.33 the panel's own SSH client (reindex, list and restore) let the server choose, and servers that have an ECDSA key pick it. With an ed25519 or RSA key on such a server, backups upload fine but the reindex after each backup, the **Restore** page and restores fail with *ssh: handshake failed: ssh: host key mismatch*. On those versions use the key of the first type the server has, in this order: ECDSA, RSA, ed25519. Since 2.0.33 the panel limits the handshake to the pinned key's type, so any of them works.
 
 Before 2.0.33 OpenAdmin and the panel also saved the key they read from the server in quotes. `opencli docker-backup` passes `backup.env` to `podman --env-file`, which keeps quotes as part of the value, so write the key without them. Since 2.0.33 keys are saved unquoted, and a quoted one is rewritten without quotes the next time the settings are saved.
 :::

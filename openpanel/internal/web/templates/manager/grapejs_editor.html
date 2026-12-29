@@ -1,5 +1,5 @@
 {{define "grapejs_editor"}}<!DOCTYPE html>
-<html lang="en">
+<html lang="{{.Lang}}">
     <!-- START templates/manager/grapejs_editor.html -->
     <head>
         <meta charset="UTF-8">
@@ -10,6 +10,14 @@
         <link href="{{static "vendor/grapesjs/grapes.min.css"}}" rel="stylesheet">
         <link href="{{static "vendor/remixicon/remixicon.css"}}" rel="stylesheet">
 
+        <style>
+            /* covers the editor until the canvas has its Tailwind styles, otherwise unstyled blocks flash (huge svg icons) */
+            #op-loader { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; background: #030712; color: #9ca3af; font: 14px ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; transition: opacity .2s ease; }
+            #op-loader.done { opacity: 0; pointer-events: none; }
+            #op-loader span { width: 32px; height: 32px; border: 3px solid #1f2937; border-top-color: #3b82f6; border-radius: 9999px; animation: op-spin .8s linear infinite; }
+            @keyframes op-spin { to { transform: rotate(360deg); } }
+            @media (prefers-reduced-motion: reduce) { #op-loader span { animation-duration: 2.4s; } }
+        </style>
         <script type="text/javascript">
             var csrf_token = "{{.CSRFToken}}";
         </script>
@@ -53,6 +61,65 @@
             .op-leave-ok { background: #dc2626; color: #fff; }
             .op-leave-ok:hover { background: #b91c1c; }
 
+            /* remix icons in the top bar sized like GrapesJS' own svg ones */
+            .gjs-pn-btn i { font-size: 18px; line-height: 1; vertical-align: middle; }
+            .gjs-pn-btn.gjs-disabled { opacity: .35; pointer-events: none; }
+            .gjs-pn-btn.gjs-sep-before { margin-left: 10px; }
+            .gjs-pn-btn.gjs-save-button { display: inline-flex; align-items: center; gap: 6px; width: auto; margin-left: 10px; padding: 0 12px; background-color: #2563eb; color: #fff; font-size: 13px; }
+            .gjs-pn-btn.gjs-save-button:hover { background-color: #1d4ed8; }
+            .gjs-pn-commands .gjs-pn-buttons { justify-content: flex-start; }
+            .gjs-mdl-content a { color: #60a5fa; }
+
+            /* settings dialogs (SEO, contact form) in the panel's light form style, this page doesn't load output.css */
+            .op-dlg { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(0 0 0 / .7); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #111827; }
+            .op-dlg-card { display: flex; flex-direction: column; width: 100%; max-width: 40rem; max-height: calc(100vh - 32px); border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); }
+            .op-dlg-head { display: flex; gap: 14px; align-items: flex-start; padding: 20px 24px; border-bottom: 1px solid #e5e7eb; }
+            .op-dlg-head .op-dlg-icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 9999px; background: #eff6ff; color: #2563eb; font-size: 20px; }
+            .op-dlg-head h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+            .op-dlg-head p { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: #6b7280; }
+            .op-dlg-x { margin-left: auto; padding: 4px; border: 0; background: none; color: #9ca3af; font-size: 20px; line-height: 1; cursor: pointer; border-radius: 6px; }
+            .op-dlg-x:hover { color: #374151; background: #f3f4f6; }
+            .op-dlg-body { overflow-y: auto; padding: 8px 24px 20px; }
+            .op-dlg-sec { padding-top: 16px; }
+            .op-dlg-sec + .op-dlg-sec { margin-top: 8px; border-top: 1px solid #f3f4f6; }
+            .op-dlg-sec h3 { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #6b7280; }
+            .op-dlg-sec > p { margin: -6px 0 12px; font-size: 13px; color: #6b7280; }
+            .op-dlg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+            .op-dlg-field { display: grid; gap: 6px; grid-column: span 2; }
+            .op-dlg-field.half { grid-column: span 1; }
+            .op-dlg-label { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 500; color: #111827; }
+            .op-dlg-count { font-weight: 400; font-size: 12px; color: #6b7280; font-variant-numeric: tabular-nums; }
+            .op-dlg-count.over { color: #b45309; }
+            .op-dlg-help { margin: 0; font-size: 12px; line-height: 16px; color: #6b7280; }
+            .op-dlg input[type=text], .op-dlg input[type=email], .op-dlg input[type=password], .op-dlg input[type=number], .op-dlg textarea, .op-dlg select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; color: #111827; font: inherit; font-size: 14px; line-height: 20px; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+            .op-dlg textarea { resize: vertical; }
+            .op-dlg input:focus, .op-dlg textarea:focus, .op-dlg select:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 1px #3b82f6; }
+            .op-dlg-check { display: flex; gap: 10px; align-items: flex-start; grid-column: span 2; font-size: 14px; cursor: pointer; }
+            .op-dlg-check input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: #2563eb; }
+            .op-dlg-check span { display: grid; gap: 2px; }
+            .op-dlg-check strong { font-weight: 500; }
+            .op-dlg-note { display: flex; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: #fffbeb; color: #92400e; font-size: 13px; line-height: 18px; }
+            .op-dlg-note.info { background: #eff6ff; color: #1e40af; }
+            .op-serp { padding: 14px 16px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; font-family: arial, sans-serif; }
+            .op-serp-site { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4d5156; }
+            .op-serp-fav { width: 18px; height: 18px; border-radius: 9999px; background: #e5e7eb; object-fit: cover; }
+            .op-serp-title { margin: 6px 0 2px; font-size: 18px; line-height: 24px; color: #1a0dab; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .op-serp-desc { font-size: 13px; line-height: 20px; color: #4d5156; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+            .op-serp-desc.empty { font-style: italic; color: #9ca3af; }
+            .op-dlg-foot { display: flex; align-items: center; gap: 8px; padding: 14px 24px; border-top: 1px solid #e5e7eb; background: #f9fafb; border-radius: 0 0 8px 8px; }
+            .op-dlg-foot .op-dlg-hint { margin-right: auto; font-size: 12px; color: #6b7280; }
+            .op-dlg-foot button { padding: 8px 14px; border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; box-shadow: 0 1px 2px 0 rgb(0 0 0 / .05); }
+            .op-dlg-foot button:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; }
+            .op-dlg-cancel { border-color: #d1d5db !important; background: #fff; color: #111827; }
+            .op-dlg-cancel:hover { background: #f3f4f6; }
+            .op-dlg-ok { background: #2563eb; color: #fff; }
+            .op-dlg-ok:hover { background: #1d4ed8; }
+            .op-dlg-off { background: #fff; color: #b91c1c; border-color: #fecaca !important; }
+            .op-dlg-off:hover { background: #fef2f2; }
+            @media (max-width: 560px) { .op-dlg-field.half { grid-column: span 2; } }
+            /* the device icons replace GrapesJS' dropdown, which would sit on top of them */
+            .gjs-pn-devices-c { display: none; }
+
             .change-theme-button {
                 width: 40px;
                 height: 40px;
@@ -66,12 +133,54 @@
             }
         </style>
 
+        <div id="op-loader" role="status" aria-live="polite"><span aria-hidden="true"></span>{{.T.Get "Loading the website editor..."}}</div>
         <div id="gjs"></div>
 
         <script src="{{static "vendor/grapesjs/grapes.min.js"}}"></script>
         <script src="{{static "vendor/grapesjs/grapesjs-tailwind.min.js"}}"></script>
+        <script src="{{static "vendor/grapesjs/openpanel-blocks.js"}}"></script>
+        {{if .GJSLocale}}<script src="{{static .GJSLocale}}"></script>{{end}}
 
         <script>
+            // GrapesJS' own translation for the panel language when it ships one, the visible bits always come from the panel's catalog
+            const deepMerge = (a, b) => {
+                const out = Object.assign({}, a);
+                Object.keys(b).forEach(k => {
+                    out[k] = (b[k] && typeof b[k] === 'object' && a && typeof a[k] === 'object') ? deepMerge(a[k], b[k]) : b[k];
+                });
+                return out;
+            };
+            const panelMessages = {
+                panels: { buttons: { titles: {
+                    preview: '{{.T.Get "Preview"}}',
+                    fullscreen: '{{.T.Get "Fullscreen"}}',
+                    'sw-visibility': '{{.T.Get "Show outlines"}}',
+                    'export-template': '{{.T.Get "View code"}}',
+                    'open-sm': '{{.T.Get "Styles"}}',
+                    'open-tm': '{{.T.Get "Element settings"}}',
+                    'open-layers': '{{.T.Get "Layers"}}',
+                    'open-blocks': '{{.T.Get "Blocks"}}',
+                } } },
+                blockManager: { categories: {
+                    Blog: '{{.T.Get "Blog"}}', Contact: '{{.T.Get "Contact"}}', Content: '{{.T.Get "Content"}}', CTA: '{{.T.Get "Call to action"}}',
+                    Commerce: '{{.T.Get "Commerce"}}', Features: '{{.T.Get "Features"}}', Footer: '{{.T.Get "Footer"}}', Gallery: '{{.T.Get "Gallery"}}',
+                    Header: '{{.T.Get "Header"}}', Hero: '{{.T.Get "Hero"}}', Pricing: '{{.T.Get "Pricing"}}', Statistics: '{{.T.Get "Statistics"}}',
+                    Steps: '{{.T.Get "Steps"}}', Team: '{{.T.Get "Team"}}', Testimonials: '{{.T.Get "Testimonials"}}',
+                } },
+                styleManager: {
+                    empty: '{{.T.Get "Select an element on the page to style it."}}',
+                    sectors: {
+                        general: '{{.T.Get "General"}}', layout: '{{.T.Get "Layout"}}', typography: '{{.T.Get "Typography"}}',
+                        decorations: '{{.T.Get "Decorations"}}', extra: '{{.T.Get "Extra"}}', flex: '{{.T.Get "Flex"}}', dimension: '{{.T.Get "Dimension"}}',
+                    },
+                },
+                traitManager: {
+                    empty: '{{.T.Get "Select an element on the page to see its settings."}}',
+                    label: '{{.T.Get "Element settings"}}',
+                },
+                selectorManager: { label: '{{.T.Get "Classes"}}', selected: '{{.T.Get "Selected"}}', emptyState: '- {{.T.Get "State"}} -' },
+            };
+
             const escapeName = name => name.replace(/([^a-z0-9\w-:/]+)/gi, '-').replace(/^-+|-+$/g, '');
 
             const editor = grapesjs.init({
@@ -84,144 +193,463 @@
                 selectorManager: {
                     escapeName,
                 },
-                plugins: ['grapesjs-tailwind']
+                i18n: {
+                    locale: 'panel',
+                    localeFallback: 'en',
+                    detectLocale: false,
+                    messages: { panel: deepMerge(window.gjsLocale || {}, panelMessages) },
+                },
+                plugins: ['grapesjs-tailwind'],
+                pluginsOpts: {
+                    // served by the panel so the editor works without reaching a CDN
+                    'grapesjs-tailwind': { tailwindPlayCdn: "{{static "vendor/grapesjs/tailwind-play.min.js"}}", changeThemeText: '{{.T.Get "Change color theme"}}' },
+                },
             });
 
-			editor.Panels.addButton('options', [{
-				id: 'save-button',
-				className: 'fa fa-save',
-				command: 'save-content',
-				attributes: { title: 'Save' }
-			}]);
+            // page title, description and the rest of the head, written into index.html on save
+            let seo = {{.SEO}};
+            // contact form mail settings, the saved password never comes back to the browser
+            let mailForm = {{.Form}};
 
-			// the editor is a page of its own with no panel menu, so it carries its own way back
-			editor.Panels.getPanel('options').get('buttons').add([{
-				id: 'back-button',
-				className: 'gjs-back-button',
-				label: '<i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{.T.Get "Back to Site Manager"}}</span>',
-				command: 'back-to-panel',
-				attributes: { role: 'button', tabindex: '0' }
-			}]);
+            // plugin blocks with neutral copy and local images instead of Tailblocks' demo content
+            window.opRefreshBlocks(editor);
 
-			// storageManager is off, so GrapesJS never counts changes and its own leave warning stays silent: compare with what was last saved instead
-			const snapshot = () => editor.getHtml() + '\n' + editor.getCss();
-			let savedSnapshot = null;
-			let leaving = false;
-			const isDirty = () => savedSnapshot !== null && snapshot() !== savedSnapshot;
-			editor.on('load', () => { savedSnapshot = snapshot(); });
-			// closing the tab can only get the browser's own prompt, the Back button asks in the page
-			window.addEventListener('beforeunload', (e) => {
-				if (leaving || !isDirty()) return;
-				e.preventDefault();
-				e.returnValue = '';
-			});
+            const icon = (name) => '<i class="ri-' + name + '" aria-hidden="true"></i>';
+            const um = editor.UndoManager;
 
-			const confirmLeave = () => new Promise((resolve) => {
-				const prev = document.activeElement;
-				const wrap = document.createElement('div');
-				wrap.className = 'op-leave';
-				wrap.setAttribute('role', 'alertdialog');
-				wrap.setAttribute('aria-modal', 'true');
-				wrap.setAttribute('aria-labelledby', 'op-leave-title');
-				wrap.setAttribute('aria-describedby', 'op-leave-text');
-				wrap.innerHTML =
-					'<div class="op-leave-card"><div class="op-leave-body">' +
-					'<span class="op-leave-icon"><i class="ri-alert-line" aria-hidden="true"></i></span>' +
-					'<div><h2 id="op-leave-title">{{.T.Get "Leave without saving?"}}</h2>' +
-					'<p id="op-leave-text">{{.T.Get "Your unsaved changes to this page will be lost."}}</p></div></div>' +
-					'<div class="op-leave-foot"><button type="button" class="op-leave-cancel" data-act="cancel">{{.T.Get "Cancel"}}</button>' +
-					'<button type="button" class="op-leave-ok" data-act="ok">{{.T.Get "Leave"}}</button></div></div>';
-				const done = (ok) => {
-					document.removeEventListener('keydown', onKey, true);
-					wrap.remove();
-					if (prev && prev.focus) prev.focus();
-					resolve(ok);
-				};
-				const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } };
-				wrap.addEventListener('click', (e) => {
-					if (e.target === wrap) return done(false);
-					const act = e.target.closest('[data-act]');
-					if (act) done(act.dataset.act === 'ok');
-				});
-				document.addEventListener('keydown', onKey, true);
-				document.body.appendChild(wrap);
-				wrap.querySelector('[data-act=cancel]').focus();
-			});
+            // device switcher on the left of the top bar
+            editor.Panels.getPanel('commands').get('buttons').add([
+                { id: 'device-desktop', label: icon('computer-line'), command: 'set-device-desktop', togglable: false, attributes: { 'data-device': 'desktop', title: '{{.T.Get "Desktop"}}' } },
+                { id: 'device-tablet', label: icon('tablet-line'), command: 'set-device-tablet', togglable: false, attributes: { 'data-device': 'tablet', title: '{{.T.Get "Tablet"}}' } },
+                { id: 'device-mobile', label: icon('smartphone-line'), command: 'set-device-mobile', togglable: false, attributes: { 'data-device': 'mobile', title: '{{.T.Get "Mobile"}}' } },
+            ]);
+            const devices = { desktop: 'desktop', tablet: 'tablet', mobile: 'mobilePortrait' };
+            Object.entries(devices).forEach(([id, device]) => {
+                editor.Commands.add('set-device-' + id, { run: (ed) => ed.setDevice(device) });
+            });
+            // non-togglable buttons don't keep GrapesJS' active state, so mark the current device ourselves
+            const markDevice = () => {
+                const cur = editor.getDevice();
+                Object.entries(devices).forEach(([id, device]) => {
+                    const el = document.querySelector('.gjs-pn-commands [data-device="' + id + '"]');
+                    if (el) el.classList.toggle('gjs-pn-active', device === cur);
+                });
+            };
+            editor.on('change:device', markDevice);
 
-			editor.Commands.add('back-to-panel', {
-				run: async function(editor, sender) {
-					if (sender && sender.set) sender.set('active', false);
-					if (isDirty() && !(await confirmLeave())) return;
-					leaving = true;
-					window.location.href = "{{.BackHref}}";
-				}
-			});
+            // GrapesJS already has outline, preview, fullscreen and view code in this panel
+            const options = editor.Panels.getPanel('options').get('buttons');
+            options.add([
+                { id: 'undo', className: 'gjs-sep-before', label: icon('arrow-go-back-line'), command: 'op-undo', attributes: { title: '{{.T.Get "Undo"}} (Ctrl+Z)' } },
+                { id: 'redo', label: icon('arrow-go-forward-line'), command: 'op-redo', attributes: { title: '{{.T.Get "Redo"}} (Ctrl+Shift+Z)' } },
+            ], { at: 0 });
+            options.add([
+                { id: 'import', label: icon('file-code-line'), command: 'op-import', attributes: { title: '{{.T.Get "Edit code"}}' } },
+                { id: 'form', label: icon('mail-send-line'), command: 'op-form', attributes: { title: '{{.T.Get "Contact form"}}' } },
+                { id: 'seo', label: icon('search-eye-line'), command: 'op-seo', attributes: { title: '{{.T.Get "SEO settings"}}' } },
+                { id: 'theme', label: icon('palette-line'), command: 'open-update-theme', attributes: { title: '{{.T.Get "Change color theme"}}' } },
+                { id: 'clear', label: icon('delete-bin-line'), command: 'op-clear', attributes: { title: '{{.T.Get "Clear page"}}' } },
+                { id: 'save-button', className: 'gjs-save-button', label: icon('save-3-line') + '<span>{{.T.Get "Save"}}</span>', command: 'save-content', attributes: { title: '{{.T.Get "Save"}} (Ctrl+S)' } },
+            ]);
 
-			// GrapesJS panel buttons are spans, so give the back button the keyboard activation a link has
-			editor.on('load', () => {
-				const back = document.querySelector('.gjs-back-button');
-				if (back) back.addEventListener('keydown', (e) => {
-					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editor.runCommand('back-to-panel'); }
-				});
-			});
+            // the editor is a page of its own with no panel menu, so it carries its own way back
+            options.add([{
+                id: 'back-button',
+                className: 'gjs-back-button',
+                label: '<i class="ri-arrow-left-line" aria-hidden="true"></i><span>{{.T.Get "Back to Site Manager"}}</span>',
+                command: 'back-to-panel',
+                attributes: { role: 'button', tabindex: '0' }
+            }]);
 
-editor.Commands.add('save-content', {
-	run: function(editor, sender) {
-		sender && sender.set('active');
+            editor.Commands.add('op-undo', { run: (ed, s) => { s && s.set && s.set('active', false); um.undo(); } });
+            editor.Commands.add('op-redo', { run: (ed, s) => { s && s.set && s.set('active', false); um.redo(); } });
 
-		let html = editor.getHtml();
-		const css = editor.getCss();
-		const sentSnapshot = snapshot();
+            // grey out undo/redo when there's nothing to step through
+            const refreshHistory = () => {
+                const set = (id, on) => {
+                    const b = editor.Panels.getButton('options', id);
+                    if (b) b.set('disable', !on);
+                };
+                set('undo', um.hasUndo());
+                set('redo', um.hasRedo());
+            };
+            editor.on('update undo redo component:update', refreshHistory);
 
-		const tailwindCDN = `<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">`;
+            // storageManager is off, so GrapesJS never counts changes and its own leave warning stays silent: compare with what was last saved instead
+            const snapshot = () => editor.getHtml() + '\n' + editor.getCss();
+            let savedSnapshot = null;
+            let leaving = false;
+            let seoDirty = false;
+            const isDirty = () => seoDirty || (savedSnapshot !== null && snapshot() !== savedSnapshot);
+            // Tailwind builds its css a moment after the canvas loads, wait for it (at most 5s) before showing the page
+            const hideLoader = () => {
+                const el = document.getElementById('op-loader');
+                if (!el || el.classList.contains('done')) return;
+                el.classList.add('done');
+                setTimeout(() => el.remove(), 250);
+            };
+            editor.on('load', () => {
+                const started = Date.now();
+                const wait = () => {
+                    const doc = editor.Canvas.getDocument();
+                    const ready = doc && Array.from(doc.querySelectorAll('style')).some(st => st.textContent.includes('tailwindcss'));
+                    if (ready || Date.now() - started > 5000) return hideLoader();
+                    setTimeout(wait, 50);
+                };
+                wait();
+            });
+            setTimeout(hideLoader, 15000);
+            editor.on('load', () => {
+                markDevice();
+                savedSnapshot = snapshot();
+                um.clear();
+                refreshHistory();
+            });
+            // closing the tab can only get the browser's own prompt, the Back button asks in the page
+            window.addEventListener('beforeunload', (e) => {
+                if (leaving || !isDirty()) return;
+                e.preventDefault();
+                e.returnValue = '';
+            });
 
-		html = html.replace(/<head>(.*?)<\/head>/s, `<head>${tailwindCDN}$1</head>`);
+            const confirmDialog = (title, text, okLabel) => new Promise((resolve) => {
+                const prev = document.activeElement;
+                const wrap = document.createElement('div');
+                wrap.className = 'op-leave';
+                wrap.setAttribute('role', 'alertdialog');
+                wrap.setAttribute('aria-modal', 'true');
+                wrap.setAttribute('aria-labelledby', 'op-leave-title');
+                wrap.setAttribute('aria-describedby', 'op-leave-text');
+                wrap.innerHTML =
+                    '<div class="op-leave-card"><div class="op-leave-body">' +
+                    '<span class="op-leave-icon"><i class="ri-alert-line" aria-hidden="true"></i></span>' +
+                    '<div><h2 id="op-leave-title"></h2><p id="op-leave-text"></p></div></div>' +
+                    '<div class="op-leave-foot"><button type="button" class="op-leave-cancel" data-act="cancel">{{.T.Get "Cancel"}}</button>' +
+                    '<button type="button" class="op-leave-ok" data-act="ok"></button></div></div>';
+                wrap.querySelector('h2').textContent = title;
+                wrap.querySelector('p').textContent = text;
+                wrap.querySelector('[data-act=ok]').textContent = okLabel;
+                const done = (ok) => {
+                    document.removeEventListener('keydown', onKey, true);
+                    wrap.remove();
+                    if (prev && prev.focus) prev.focus();
+                    resolve(ok);
+                };
+                const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } };
+                wrap.addEventListener('click', (e) => {
+                    if (e.target === wrap) return done(false);
+                    const act = e.target.closest('[data-act]');
+                    if (act) done(act.dataset.act === 'ok');
+                });
+                document.addEventListener('keydown', onKey, true);
+                document.body.appendChild(wrap);
+                wrap.querySelector('[data-act=cancel]').focus();
+            });
 
-		if (!html.includes('<head>')) {
-			html = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	${tailwindCDN}
-</head>
-<body>
-${html}
-<style>${css}</style>
-</body>
-</html>`;
-		}
+            editor.Commands.add('back-to-panel', {
+                run: async function(editor, sender) {
+                    if (sender && sender.set) sender.set('active', false);
+                    if (isDirty() && !(await confirmDialog('{{.T.Get "Leave without saving?"}}', '{{.T.Get "Your unsaved changes to this page will be lost."}}', '{{.T.Get "Leave"}}'))) return;
+                    leaving = true;
+                    window.location.href = "{{.BackHref}}";
+                }
+            });
 
-        const params = new URLSearchParams(window.location.search);
-        const domain = params.get("domain");
+            editor.Commands.add('op-clear', {
+                run: async function(editor, sender) {
+                    if (sender && sender.set) sender.set('active', false);
+                    if (!(await confirmDialog('{{.T.Get "Clear the whole page?"}}', '{{.T.Get "Every block and style on this page is removed. You can still undo it, and nothing changes on the live site until you save."}}', '{{.T.Get "Clear page"}}'))) return;
+                    editor.runCommand('core:canvas-clear');
+                }
+            });
 
-        fetch("", {
-        method: "POST",
-        headers: {
-            'X-CSRF-Token': csrf_token,
-            'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: new URLSearchParams({ html: html, css: css })
-        }).then(res => {
-        if (res.ok) {
-            savedSnapshot = sentSnapshot;
-            const successHtml = `
-            <div style="padding:10px;">{{.T.Get "Saved successfully!"}}</div>
-            ${domain ? `<div style="padding:10px;"><a href="http://${domain}" target="_blank" rel="noopener noreferrer">{{.T.Get "View your site"}}</a> {{.T.Get "or close the modal and keep editing."}}</div>` : ""}
-            `;
-            editor.Modal.setTitle('{{.T.Get "Success"}}')
-            .setContent(successHtml)
-            .open();
-        } else {
-            editor.Modal.setTitle('{{.T.Get "Error"}}')
-            .setContent('<div style="padding:10px;color:red;">{{.T.Get "Failed to save."}}</div><div style="padding:10px;color:red;">{{.T.Get "Copy code from HTML and CSS tabs, then reload the page to try again."}}</div>')
-            .open();
-        }
-        });
-	}
-});
+            // same editor GrapesJS uses for View code, but writable, with the page's css inline so one paste brings both
+            editor.Commands.add('op-import', {
+                run: function(editor, sender) {
+                    if (sender && sender.set) sender.set('active', false);
+                    const pfx = editor.getConfig().stylePrefix;
+                    const box = document.createElement('div');
+                    const area = document.createElement('textarea');
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = pfx + 'btn-prim ' + pfx + 'btn-import';
+                    btn.style.marginTop = '10px';
+                    btn.textContent = '{{.T.Get "Apply"}}';
+                    box.appendChild(area);
+                    box.appendChild(btn);
+                    editor.Modal.setTitle('{{.T.Get "Edit code"}}').setContent(box).open();
 
+                    const viewer = editor.CodeManager.createViewer({ codeName: 'htmlmixed', theme: 'hopscotch', readOnly: 0, autoBeautify: true, autoCloseTags: true, autoCloseBrackets: true, lineWrapping: true, styleActiveLine: true, smartIndent: true, indentWithTabs: true });
+                    viewer.init(area);
+                    const css = editor.getCss();
+                    viewer.setContent(editor.getHtml() + (css ? '\n<style>\n' + css + '\n</style>' : ''));
+                    setTimeout(() => viewer.editor.refresh(), 50);
+
+                    btn.addEventListener('click', () => {
+                        let code = viewer.editor.getValue();
+                        const m = code.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+                        if (m) {
+                            // the <style> sits after </body> when it came from this box
+                            const styles = (code.slice(code.lastIndexOf(m[0]) + m[0].length).match(/<style[^>]*>[\s\S]*?<\/style>/gi) || []).join('');
+                            code = m[1] + styles;
+                        }
+                        editor.CssComposer.clear();
+                        editor.setComponents(code);
+                        editor.Modal.close();
+                    });
+                }
+            });
+
+            // shared shell for the settings dialogs: header, scrolling sections and a footer, resolves with the form or null on cancel
+            const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const settingsDialog = ({ icon: ic, title, intro, body, hint, extra, onReady }) => new Promise((resolve) => {
+                const prev = document.activeElement;
+                const wrap = document.createElement('div');
+                wrap.className = 'op-dlg';
+                wrap.setAttribute('role', 'dialog');
+                wrap.setAttribute('aria-modal', 'true');
+                wrap.setAttribute('aria-labelledby', 'op-dlg-title');
+                wrap.innerHTML =
+                    '<form class="op-dlg-card" novalidate>' +
+                    '<div class="op-dlg-head"><span class="op-dlg-icon"><i class="ri-' + ic + '" aria-hidden="true"></i></span>' +
+                    '<div><h2 id="op-dlg-title">' + esc(title) + '</h2><p>' + esc(intro) + '</p></div>' +
+                    '<button type="button" class="op-dlg-x" data-act="cancel" aria-label="{{.T.Get "Close"}}"><i class="ri-close-line" aria-hidden="true"></i></button></div>' +
+                    '<div class="op-dlg-body">' + body + '</div>' +
+                    '<div class="op-dlg-foot"><span class="op-dlg-hint">' + esc(hint || '') + '</span>' + (extra || '') +
+                    '<button type="button" class="op-dlg-cancel" data-act="cancel">{{.T.Get "Cancel"}}</button>' +
+                    '<button type="submit" class="op-dlg-ok">{{.T.Get "Apply"}}</button></div></form>';
+                const form = wrap.querySelector('form');
+                const done = (val) => {
+                    document.removeEventListener('keydown', onKey, true);
+                    wrap.remove();
+                    if (prev && prev.focus) prev.focus();
+                    resolve(val);
+                };
+                const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(null); } };
+                wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) done(null); });
+                wrap.addEventListener('click', (e) => {
+                    const act = e.target.closest('[data-act]');
+                    if (!act) return;
+                    if (act.dataset.act === 'cancel') done(null);
+                    if (act.dataset.act === 'off') done({ off: true, form });
+                });
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    if (!form.reportValidity()) return;
+                    done({ form });
+                });
+                document.addEventListener('keydown', onKey, true);
+                document.body.appendChild(wrap);
+                if (onReady) onReady(form);
+                const first = form.querySelector('.op-dlg-body input, .op-dlg-body textarea, .op-dlg-body select');
+                if (first) first.focus();
+            });
+            const field = (o) =>
+                '<label class="op-dlg-field' + (o.half ? ' half' : '') + '"><span class="op-dlg-label">' + esc(o.label) +
+                (o.max ? '<span class="op-dlg-count" data-count="' + o.name + '" data-max="' + o.max + '"></span>' : '') + '</span>' +
+                (o.rows ? '<textarea name="' + o.name + '" rows="' + o.rows + '"' : '<input type="' + (o.type || 'text') + '" name="' + o.name + '"') +
+                (o.placeholder ? ' placeholder="' + esc(o.placeholder) + '"' : '') + (o.required ? ' required' : '') +
+                (o.autocomplete ? ' autocomplete="' + o.autocomplete + '"' : '') + ' spellcheck="false">' + (o.rows ? '</textarea>' : '') +
+                (o.help ? '<p class="op-dlg-help">' + esc(o.help) + '</p>' : '') + '</label>';
+            const check = (name, label, help) =>
+                '<label class="op-dlg-check"><input type="checkbox" name="' + name + '"><span><strong>' + esc(label) + '</strong>' +
+                (help ? '<span class="op-dlg-help">' + esc(help) + '</span>' : '') + '</span></label>';
+            const section = (title, inner, text) => '<div class="op-dlg-sec"><h3>' + esc(title) + '</h3>' + (text ? '<p>' + esc(text) + '</p>' : '') + '<div class="op-dlg-grid">' + inner + '</div></div>';
+            const siteDomain = new URLSearchParams(window.location.search).get('domain') || '';
+
+            editor.Commands.add('op-seo', {
+                run: async function(editor, sender) {
+                    if (sender && sender.set) sender.set('active', false);
+                    const body =
+                        '<div class="op-dlg-sec"><h3>{{.T.Get "Search result preview"}}</h3><div class="op-serp" aria-hidden="true">' +
+                        '<div class="op-serp-site"><img class="op-serp-fav" alt=""><span>' + esc(siteDomain) + '</span></div>' +
+                        '<div class="op-serp-title"></div><div class="op-serp-desc"></div></div></div>' +
+                        section('{{.T.Get "Search engines"}}',
+                            field({ name: 'title', label: '{{.T.Get "Page title"}}', max: 60, help: '{{.T.Get "The headline in search results and the browser tab. Keep it under 60 characters."}}' }) +
+                            field({ name: 'description', label: '{{.T.Get "Meta description"}}', rows: 3, max: 160, help: '{{.T.Get "One or two sentences about the site, shown under the title. Around 150 characters works best."}}' }) +
+                            check('noindex', '{{.T.Get "Hide this site from search engines"}}', '{{.T.Get "Adds a noindex tag, useful while the site is still being built."}}')) +
+                        section('{{.T.Get "Sharing and browser tab"}}',
+                            field({ name: 'image', label: '{{.T.Get "Social share image"}}', placeholder: 'https://example.com/cover.jpg', help: '{{.T.Get "Shown when the link is shared on social media, 1200 × 630 pixels is ideal."}}' }) +
+                            field({ name: 'favicon', label: '{{.T.Get "Favicon"}}', half: true, placeholder: 'favicon.ico', help: '{{.T.Get "Icon in the browser tab, a URL or a file in the site folder."}}' }) +
+                            field({ name: 'lang', label: '{{.T.Get "Language"}}', half: true, placeholder: 'en', help: '{{.T.Get "Language code of the content, like en, de or sr."}}' }));
+                    const res = await settingsDialog({
+                        icon: 'search-eye-line',
+                        title: '{{.T.Get "SEO settings"}}',
+                        intro: '{{.T.Get "How this website shows up in search engines and when someone shares a link to it."}}',
+                        body,
+                        hint: '{{.T.Get "Published when you save the site."}}',
+                        onReady: (f) => {
+                            ['title', 'description', 'image', 'favicon', 'lang'].forEach(k => { f.elements[k].value = seo[k] || ''; });
+                            f.elements.noindex.checked = !!seo.noindex;
+                            const sync = () => {
+                                f.querySelectorAll('[data-count]').forEach(el => {
+                                    const n = f.elements[el.dataset.count].value.length;
+                                    el.textContent = n + ' / ' + el.dataset.max;
+                                    el.classList.toggle('over', n > +el.dataset.max);
+                                });
+                                f.querySelector('.op-serp-title').textContent = f.elements.title.value || siteDomain;
+                                const d = f.querySelector('.op-serp-desc');
+                                d.textContent = f.elements.description.value || '{{.T.Get "No description yet, search engines will pick some text from the page."}}';
+                                d.classList.toggle('empty', !f.elements.description.value);
+                                const fav = f.querySelector('.op-serp-fav');
+                                const src = f.elements.favicon.value.trim();
+                                if (src) fav.src = /^https?:\/\//i.test(src) ? src : 'http://' + siteDomain + '/' + src.replace(/^\//, ''); else fav.removeAttribute('src');
+                            };
+                            f.addEventListener('input', sync);
+                            sync();
+                        },
+                    });
+                    if (!res) return;
+                    const f = res.form;
+                    const next = {};
+                    ['title', 'description', 'image', 'favicon', 'lang'].forEach(k => { next[k] = f.elements[k].value.trim(); });
+                    next.noindex = f.elements.noindex.checked;
+                    if (JSON.stringify(next) !== JSON.stringify(seo)) seoDirty = true;
+                    seo = next;
+                }
+            });
+
+            editor.Commands.add('op-form', {
+                run: async function(editor, sender) {
+                    if (sender && sender.set) sender.set('active', false);
+                    const forms = editor.getWrapper().find('form').length;
+                    const body =
+                        (forms ? '' : '<div class="op-dlg-note info"><i class="ri-information-line" aria-hidden="true"></i><span>{{.T.Get "There is no form on this page yet. Add one from Blocks, under Contact."}}</span></div>') +
+                        section('{{.T.Get "Where messages go"}}',
+                            field({ name: 'to', label: '{{.T.Get "Send messages to"}}', type: 'email', placeholder: 'you@example.com', help: '{{.T.Get "Leave empty to turn the contact form off."}}' }) +
+                            field({ name: 'subject', label: '{{.T.Get "Email subject"}}', half: true, placeholder: '{{.T.Get "New message from your website"}}' }) +
+                            field({ name: 'thanks', label: '{{.T.Get "Thank you message"}}', half: true, placeholder: '{{.T.Get "Thank you, your message has been sent."}}' })) +
+                        section('{{.T.Get "Sending server (SMTP)"}}',
+                            field({ name: 'host', label: '{{.T.Get "SMTP server"}}', placeholder: 'mail.example.com', autocomplete: 'off' }) +
+                            '<label class="op-dlg-field half"><span class="op-dlg-label">{{.T.Get "Security"}}</span><select name="secure">' +
+                            '<option value="tls">STARTTLS</option><option value="ssl">SSL/TLS</option><option value="none">{{.T.Get "None"}}</option></select></label>' +
+                            field({ name: 'port', label: '{{.T.Get "Port"}}', half: true, type: 'number' }) +
+                            field({ name: 'user', label: '{{.T.Get "Username"}}', half: true, placeholder: 'you@example.com', autocomplete: 'off' }) +
+                            field({ name: 'pass', label: '{{.T.Get "Password"}}', half: true, type: 'password', autocomplete: 'new-password' }) +
+                            field({ name: 'from', label: '{{.T.Get "Send from address"}}', type: 'email', help: '{{.T.Get "Most servers only accept the address you log in with, leave empty to use the username."}}' }) +
+                            check('noverify', '{{.T.Get "Skip certificate check"}}', '{{.T.Get "Only for servers with a self-signed certificate."}}'),
+                            '{{.T.Get "Any email account works, for example one from Email in this panel. The password is stored outside the website folder."}}');
+                    const res = await settingsDialog({
+                        icon: 'mail-send-line',
+                        title: '{{.T.Get "Contact form"}}',
+                        intro: '{{.T.Get "Messages from the forms on this page are emailed to you."}}',
+                        body,
+                        hint: '{{.T.Get "Published when you save the site."}}',
+                        extra: mailForm.to ? '<button type="button" class="op-dlg-off" data-act="off">{{.T.Get "Turn off"}}</button>' : '',
+                        onReady: (f) => {
+                            ['to', 'subject', 'thanks', 'host', 'user', 'from'].forEach(k => { f.elements[k].value = mailForm[k] || ''; });
+                            f.elements.secure.value = mailForm.secure || 'tls';
+                            f.elements.port.value = mailForm.port || 587;
+                            f.elements.noverify.checked = !!mailForm.noverify;
+                            if (mailForm.haspass) f.elements.pass.placeholder = '{{.T.Get "Saved, leave empty to keep it"}}';
+                            const defaults = { tls: 587, ssl: 465, none: 25 };
+                            f.elements.secure.addEventListener('change', () => { f.elements.port.value = defaults[f.elements.secure.value]; });
+                            // the smtp fields only matter once there's somewhere to send
+                            const need = () => { f.elements.host.required = !!f.elements.to.value.trim(); };
+                            f.elements.to.addEventListener('input', need);
+                            need();
+                        },
+                    });
+                    if (!res) return;
+                    const f = res.form;
+                    let next;
+                    if (res.off) {
+                        next = { to: '' };
+                    } else {
+                        next = { haspass: mailForm.haspass };
+                        ['to', 'subject', 'thanks', 'host', 'user', 'from', 'secure'].forEach(k => { next[k] = f.elements[k].value.trim(); });
+                        next.port = parseInt(f.elements.port.value, 10) || 0;
+                        next.noverify = f.elements.noverify.checked;
+                        next.pass = f.elements.pass.value;
+                    }
+                    mailForm = next;
+                    seoDirty = true;
+                }
+            });
+
+            // GrapesJS panel buttons are spans, so give the back button the keyboard activation a link has
+            editor.on('load', () => {
+                const back = document.querySelector('.gjs-back-button');
+                if (back) back.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); editor.runCommand('back-to-panel'); }
+                });
+            });
+
+            editor.Keymaps.add('op:save', '⌘+s, ctrl+s', 'save-content', { prevent: true });
+
+            const showModal = (title, html) => editor.Modal.setTitle(title).setContent(html).open();
+
+            let saving = false;
+            editor.Commands.add('save-content', {
+                run: function(editor, sender) {
+                    if (sender && sender.set) sender.set('active', false);
+                    if (saving) return;
+                    saving = true;
+
+                    const html = editor.getHtml();
+                    const css = editor.getCss();
+                    const sentSnapshot = html + '\n' + css;
+                    const domain = new URLSearchParams(window.location.search).get('domain');
+
+                    // the canvas runs Tailwind on the page's classes, its output trimmed to what the page uses becomes tailwind.css
+                    editor.runCommand('get-tailwindCss', {
+                        html: html,
+                        callback: (tailwind) => {
+                            fetch('', {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-Token': csrf_token,
+                                    'Content-Type': 'application/x-www-form-urlencoded',
+                                },
+                                body: new URLSearchParams({
+                                    html: html, css: css, tailwind: tailwind || '',
+                                    seo_title: seo.title || '', seo_description: seo.description || '', seo_image: seo.image || '',
+                                    seo_favicon: seo.favicon || '', seo_lang: seo.lang || '', seo_noindex: seo.noindex ? '1' : '',
+                                    form_to: mailForm.to || '', form_subject: mailForm.subject || '', form_thanks: mailForm.thanks || '',
+                                    form_host: mailForm.host || '', form_port: mailForm.port || '', form_secure: mailForm.secure || '',
+                                    form_user: mailForm.user || '', form_pass: mailForm.pass || '', form_from: mailForm.from || '',
+                                    form_noverify: mailForm.noverify ? '1' : '',
+                                })
+                            }).then(async res => {
+                                if (!res.ok) {
+                                    const err = new Error(res.status);
+                                    if (res.status === 400) err.userMessage = (await res.text()).trim();
+                                    throw err;
+                                }
+                                savedSnapshot = sentSnapshot;
+                                // the password is on the server now, don't send it again
+                                if (mailForm.pass) { mailForm.haspass = true; mailForm.pass = ''; }
+                                if (!mailForm.to) mailForm.haspass = false;
+                                seoDirty = false;
+                                const box = document.createElement('div');
+                                box.innerHTML = '<div style="padding:10px;">{{.T.Get "Saved successfully!"}}</div>';
+                                if (domain) {
+                                    const line = document.createElement('div');
+                                    line.style.padding = '10px';
+                                    const a = document.createElement('a');
+                                    a.href = 'http://' + domain;
+                                    a.target = '_blank';
+                                    a.rel = 'noopener noreferrer';
+                                    a.textContent = '{{.T.Get "View your site"}}';
+                                    line.append(a, ' {{.T.Get "or close the modal and keep editing."}}');
+                                    box.appendChild(line);
+                                }
+                                showModal('{{.T.Get "Success"}}', box);
+                            }).catch((err) => {
+                                if (err && err.userMessage) {
+                                    const box = document.createElement('div');
+                                    box.style.padding = '10px';
+                                    box.style.color = '#fca5a5';
+                                    box.textContent = err.userMessage;
+                                    showModal('{{.T.Get "Not saved"}}', box);
+                                    return;
+                                }
+                                showModal('{{.T.Get "Error"}}', '<div style="padding:10px;color:red;">{{.T.Get "Failed to save."}}</div><div style="padding:10px;color:red;">{{.T.Get "Copy code from HTML and CSS tabs, then reload the page to try again."}}</div>');
+                            }).finally(() => { saving = false; });
+                        },
+                    });
+                }
+            });
         </script>
 
     </body>

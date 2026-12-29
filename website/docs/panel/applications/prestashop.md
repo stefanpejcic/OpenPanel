@@ -4,7 +4,7 @@ sidebar_position: 8
 
 # PrestaShop
 
-Install and manage [PrestaShop](https://www.prestashop.com/) sites in an existing domain, via PrestaShop's own `install/index_cli.php` CLI installer, deliberately simpler than the WordPress Manager: no dedicated PrestaShop Manager sidebar page, no cloning, no filesystem scan for existing installs, no hardening rules, and no dedicated backup system. Install, a read-only overview with live status, cache clearing, one-time admin login, error logs, and uninstall.
+Install and manage [PrestaShop](https://www.prestashop.com/) sites in an existing domain, via PrestaShop's own `install/index_cli.php` CLI installer. Install, an overview with live status, a one-time admin login, cache clearing, error logs, maintenance mode, a version check, cloning, backups, and uninstall. Simpler than the WordPress Manager: no dedicated PrestaShop Manager sidebar page, no filesystem scan for existing installs and no hardening rules.
 
 ---
 
@@ -43,6 +43,22 @@ The **Cache** widget clears PrestaShop's Symfony production cache (`bin/console 
 ### Logs
 
 The **Logs** tab shows the tail of the newest file under `var/logs/`, PrestaShop's Symfony logger writes one file per environment per day (e.g. `prod-2026-08-15.log`).
+
+### Maintenance mode
+
+The **Maintenance mode** toggle closes the shop to visitors while you make changes. It switches PrestaShop's `PS_SHOP_ENABLE` setting in the database, the same one as **Enable store** under **Shop Parameters > General > Maintenance**.
+
+### Update
+
+The **Update** tab compares the installed version with the newest PrestaShop release. PrestaShop has no safe unattended CLI updater, so **Update in PrestaShop admin** logs you into the PrestaShop back office, where you run the update yourself under **Advanced Parameters > Update**. Take a backup from the **Backups** tab first.
+
+### Clone
+
+The **Clone** tab copies the site to another domain or subfolder: it copies every file, creates a new database (named `presta_clone_…` unless you set a name and user) from a dump of the source database, points the copy's `app/config/parameters.php` at the new database and domain, rewrites links to the source domain in the cloned database, and adds the copy to Site Manager. Make sure the target isn't used by another website, files already there may be overwritten.
+
+### Backups
+
+The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves the files and the database into `backups/<domain>/<timestamp>/` (`files.tar.gz` and `database.sql`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files**, **Download database** and **Delete**. Restoring extracts `files.tar.gz` over the docroot, and replaces the site's database tables with `database.sql`. There's no scheduled backup, each one is started manually.
 
 ### Remove
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="flag-icons-ss" viewBox="0 0 640 480">
+  <path fill="#fff" d="M0 0h640v480H0z"/>
+  <path fill="#000001" d="M0 0h640v143.2H0z"/>
+  <path fill="#da121a" d="M0 168.4h640v143.2H0z"/>
+  <path fill="#078930" d="M0 336.8h640V480H0z"/>
+  <path fill="#00b6f2" d="m0 0 415.7 240L0 480z"/>
+  <path fill="#fcdd09" d="m138.6 160 17.9 55.3h58.2l-47.1 34.1 18 55.3-47-34.1-47.1 34.1 18-55.3-47-34.1h58.1z"/>
+</svg>

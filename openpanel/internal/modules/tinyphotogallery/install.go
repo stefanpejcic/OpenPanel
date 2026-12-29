@@ -16,21 +16,22 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/websites"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // tinyPhotoGallerySourceFile is the only source TinyPhotoGallery ships: a single PHP file on the main branch, no tagged releases and no composer.json
 const tinyPhotoGallerySourceFile = "https://raw.githubusercontent.com/stefanpejcic/tinyphotogallery/main/index.php"
 
-// tinyPhotoGalleryVersion is a static placeholder recorded in the sites table - no real versioning upstream, same convention sofawiki uses for its own "master" branch install
+// tinyPhotoGalleryVersion is a placeholder, there are no releases
 const tinyPhotoGalleryVersion = "main"
 
-// handleInstallStream drives a TinyPhotoGallery install end to end over NDJSON: download index.php, create an empty photos/ folder next to it, fix ownership, record the site - no database, no admin account, no CLI installer; install is complete the moment the two filesystem items exist
+// handleInstallStream downloads index.php, creates photos/ and adds the site, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	currentUsername := in.Username
 	userContext := in.UserContext
@@ -58,7 +59,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -68,7 +69,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
@@ -76,7 +77,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Downloading TinyPhotoGallery"})
 	out, runErr := runTinyPhotoGalleryInstall(ctx, userContext, phpContainer, installPath)
 	if runErr != nil {
-		emit(map[string]any{"error": "Download failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Download failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -94,7 +95,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, "admin@"+dom.DomainURL, tinyPhotoGalleryVersion, "tinyphotogallery"); insertErr != nil {
-		emit(map[string]any{"error": "TinyPhotoGallery installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "TinyPhotoGallery installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
@@ -103,7 +104,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("TinyPhotoGallery installation completed! Visit the site to start uploading photos.", selectedDomain, appkit.InstallInfo{}))
 }
 
-// runTinyPhotoGalleryInstall downloads index.php from the main branch into installPath and creates an empty photos/ folder next to it - that's the entire upstream install procedure
+// runTinyPhotoGalleryInstall downloads index.php and creates photos/
 func runTinyPhotoGalleryInstall(ctx context.Context, userContext, phpContainer, installPath string) ([]byte, error) {
 	script := `set -e
 mkdir -p ` + installPath + `

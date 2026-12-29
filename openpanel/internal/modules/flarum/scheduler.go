@@ -66,18 +66,18 @@ func handleFlarumScheduler(a *appctx.App, w http.ResponseWriter, r *http.Request
 		// drops a copy the user disabled from Cron Jobs so we don't end up with two
 		_ = crons.RemoveJobByComment(ctx, userContext, comment)
 		if addErr := addScheduler(ctx, userContext, domain, phpContainer, docroot); addErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to add the scheduler cron job: " + addErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to add the scheduler cron job: %(error)s", "error", addErr.Error())})
 			return
 		}
 		_ = logger.RecordUserAction(a.Config, currentUsername, "enabled Flarum scheduler for "+domain, reqip.ClientIP(r))
-		web.WriteJSON(w, http.StatusOK, map[string]any{"enabled": true, "message": "Scheduler enabled."})
+		web.WriteJSON(w, http.StatusOK, map[string]any{"enabled": true, "message": web.Tr(a, r, "Scheduler enabled.")})
 	case "off":
 		if rmErr := crons.RemoveJobByComment(ctx, userContext, comment); rmErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to remove the scheduler cron job: " + rmErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to remove the scheduler cron job: %(error)s", "error", rmErr.Error())})
 			return
 		}
 		_ = logger.RecordUserAction(a.Config, currentUsername, "disabled Flarum scheduler for "+domain, reqip.ClientIP(r))
-		web.WriteJSON(w, http.StatusOK, map[string]any{"enabled": false, "message": "Scheduler disabled."})
+		web.WriteJSON(w, http.StatusOK, map[string]any{"enabled": false, "message": web.Tr(a, r, "Scheduler disabled.")})
 	default:
 		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "state must be on or off"})
 	}

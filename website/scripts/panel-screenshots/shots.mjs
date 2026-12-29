@@ -2,7 +2,7 @@
 export const BASE_URL = process.env.PANEL_URL || 'https://demo.openpanel.com:2083';
 // a server other than the demo gets its own session file
 export const STATE_PATH = process.env.PANEL_URL ? `.auth/state_${new URL(process.env.PANEL_URL).hostname}.json` : '.auth/state.json';
-export const OUT_DIR = '../../static/img/openpanel-screenshots';
+export const OUT_DIR = process.env.OUT_DIR || '../../static/img/openpanel-screenshots';
 export const VIEWPORT_WIDTH = 1100;
 
 import { rename, all, click, fill, fillVisible, selectFirst, maskIPs, hideNotices, hideOnboarding, hideText, markCard, tab, markSection, bulkSelect, onlyRows, fitBulkBar, firstRows } from './helpers.mjs';
@@ -184,6 +184,12 @@ const MIGRATE_LOG = [
 export const globalPrepare = all(rename(DOMAINS, 'body'), maskIPs('main'), hideNotices);
 
 const DEMO_HOST = { 'demo.openpanel.com': 'panel.example.com', 'test@test.com': 'john@example.com' };
+
+// Gavran shows the test server's random database names and the account in its header
+const gavranNames = async page => {
+  await page.waitForTimeout(1500);
+  await rename({ lsuyammv: 'wp_blog', spbench: 'shop_db', proba: 'app_db', perfdb: 'stats_db', testinguser: 'john' }, 'body')(page);
+};
 
 // demo users have random db/user names, swap them for readable ones before shooting
 const mysqlFixtures = async page => {
@@ -474,6 +480,38 @@ export const pages = {
           await page.waitForTimeout(300);
         },
         crop: 'content',
+      },
+    ],
+  },
+  // Gavran is a module from 2.0.37, until the demo has it: PANEL_URL=https://host:2083 node shoot.mjs mysql/gavran
+  'mysql/gavran': {
+    url: '/mysql',
+    shots: [
+      {
+        name: 'tab',
+        alt: 'Gavran link in the MySQL page tabs, next to phpMyAdmin',
+        crop: { from: '#page-tabs a', to: '#page-tabs a[href="/mysql/gavran"]', pad: 8 },
+      },
+      {
+        name: 'window',
+        alt: 'Gavran open on a database with its tables, and the Back to the control panel button at the top right',
+        url: '/gavran/mysql/db/lsuyammv',
+        viewportHeight: 620,
+        prepare: gavranNames,
+      },
+      {
+        name: 'import',
+        alt: 'Gavran import dialog for a database with the file picker',
+        url: '/gavran/mysql/db/lsuyammv/import',
+        prepare: gavranNames,
+        crop: { from: '[data-testid=import-form]', pad: 0, clamp: false },
+      },
+      {
+        name: 'export',
+        alt: 'Gavran export dialog with the tables, the format (SQL, CSV, JSON, Markdown, Excel) and options',
+        url: '/gavran/mysql/db/lsuyammv/export',
+        prepare: gavranNames,
+        crop: { from: '[data-testid=export-form]', pad: 0, clamp: false },
       },
     ],
   },

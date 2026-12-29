@@ -33,7 +33,7 @@ OpenAdmin also recommends locales to install, based on the country of each user'
 <Tabs>
   <TabItem value="openadmin-install-locale" label="With OpenAdmin" default>
 
-To install a locale, go to **OpenAdmin > Settings > Locales** and click the **Install** button next to the desired locale.
+To install a locale, go to **Settings > Locales** and click the **Install** button next to the desired locale.
 
 To install every available locale at once, click **Install all** at the top of the page. This downloads all locales from GitHub (about 11 MB in total) and re-downloads ones that are already installed, so it also updates them. Once finished, a notification lists which locales were installed and which failed.
 
@@ -183,7 +183,7 @@ Users who had selected a deleted locale will see untranslated (English) text ins
 <Tabs>
   <TabItem value="openadmin-default-locale" label="With OpenAdmin" default>
 
-To make a specific locale the default, go to **OpenAdmin > Settings > Locales** and click the **Set as default** button next to the desired locale.
+To make a specific locale the default, go to **Settings > Locales** and click the **Set as default** button next to the desired locale.
 
   </TabItem>
   <TabItem value="CLI-default-locale" label="From Terminal">

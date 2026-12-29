@@ -4,12 +4,18 @@ on:
   milestone:
     types: [closed]
 
+permissions:
+  contents: read
+
 jobs:
   update-changelog-release-date:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
+        with:
+          # the read-only token checkout saves would be used for the push below instead of secrets.TOKEN
+          persist-credentials: false
 
       - name: Update release date in changelog
         shell: bash

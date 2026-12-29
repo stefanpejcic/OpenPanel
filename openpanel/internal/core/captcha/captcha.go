@@ -1,8 +1,4 @@
-// Package captcha implements the login page's CAPTCHA: resolving the
-// configured provider's widget info and verifying a submitted response
-// token against Google reCAPTCHA or Cloudflare Turnstile. This is built
-// directly into the panel - not an external plugin - so it needs no
-// separate install step and nothing to exec.
+// Package captcha has the login page's CAPTCHA, reCAPTCHA or Turnstile
 package captcha
 
 import (
@@ -39,7 +35,7 @@ func GetWidget(cfg config.Config) Widget {
 
 var httpClient = &http.Client{Timeout: 5 * time.Second}
 
-// Verify checks a submitted response token against the configured provider. Returns true when no provider is configured - nothing to enforce - or, for google/turnstile, false on a network/provider failure (fail closed, matching each provider's own siteverify contract).
+// Verify checks the captcha token, true when no provider is set and false when the provider can't be reached
 func Verify(ctx context.Context, cfg config.Config, token, ip string) bool {
 	switch cfg.Get("captcha_provider", "") {
 	case "google":
@@ -89,11 +85,7 @@ func verifySiteverify(ctx context.Context, endpoint, secret, token, ip string) b
 	return result.Success
 }
 
-// verifyCustom checks a token against an operator-supplied siteverify-style endpoint
-// (custom_captcha_verify_url, with optional custom_captcha_secret_key). It MUST fail closed:
-// with no endpoint configured there is nothing verifying the token, so returning true would
-// let any non-empty "custom-captcha" value through and disable the CAPTCHA on public endpoints
-// like /reset_password. Configure a verify URL that returns {"success": true/false} to use it.
+// verifyCustom checks the token against the configured siteverify-style URL and fails closed without one, otherwise any non-empty custom-captcha value would pass on /reset_password and such
 func verifyCustom(ctx context.Context, cfg config.Config, token, ip string) bool {
 	endpoint := strings.TrimSpace(cfg.Get("custom_captcha_verify_url", ""))
 	if endpoint == "" {

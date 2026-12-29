@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 	"strings"
@@ -18,7 +19,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// RegisterPM2API wires the pm2 API routes onto mux, open to any runtime feature, then each handler checks the app's own. GET .../logs and the three POST .../start|stop|restart routes share a site-name prefix with a literal suffix, but http.ServeMux needs a "{...}" wildcard to be the final segment - so each method gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand. apiregistry.Add still records each logical route separately.
+// RegisterPM2API wires the pm2 API for any runtime feature, each handler checks the app's own, one "{rest...}" route per method strips the suffixes itself
 func RegisterPM2API(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Add("GET /api/pm2/{site_name}/logs")
 	mux.Handle("GET /api/pm2/{rest...}", auth.RequireAPIAny(a, runtimeFeatures...)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPM2GetDispatch(a, w, r) })))
@@ -32,8 +33,7 @@ func RegisterPM2API(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.HandleAny(mux, a, runtimeFeatures, "DELETE /api/pm2/{site_name...}", func(w http.ResponseWriter, r *http.Request) { apiPM2Delete(a, w, r) })
 }
 
-// appService finds the compose service behind a site the caller owns; the API takes site names like example.com/blog,
-// which can't be service names themselves since those have no dots
+// appService finds the compose service behind a site the caller owns, site names like example.com/blog have dots so they can't be service names
 func appService(ctx context.Context, a *appctx.App, siteName string) (service, appType string, ok bool) {
 	var container, kind sql.NullString
 	err := a.DB.QueryRowContext(ctx, "SELECT container, type FROM sites WHERE site_name = ?", siteName).Scan(&container, &kind)
@@ -99,7 +99,6 @@ func writeAPIPM2JSON(w http.ResponseWriter, status int, v any) {
 	_ = json.NewEncoder(w).Encode(v)
 }
 
-// apiPM2Logs mirrors api_pm2_logs().
 func apiPM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -141,7 +140,6 @@ func apiPM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIPM2JSON(w, http.StatusOK, map[string]any{"container": containerName, "lines": strings.Split(body, "\n")})
 }
 
-// apiPM2Action mirrors _pm2_action().
 func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action string) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -184,15 +182,20 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 
 	var out []byte
 	var runErr error
+	// a site that isn't an app the panel starts has nothing to check
+	kind, isApp := kindByAppType(appType)
+	var check *restartCheck
 	switch action {
 	case "stop":
-		out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "down", service))
+		endRestartCheck(userContext, service, kind, func() { out, runErr = docker.ServiceDown(ctx, userContext, service) })
 	case "start":
-		out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", service))
+		if isApp {
+			check = beginStartCheck(ctx, a, userContext, service, siteName, kind)
+		}
+		out, runErr = docker.ServiceUp(ctx, userContext, service, false, false)
 	case "restart", "rebuild":
 		if action == "rebuild" {
-			kind, known := kindByAppType(appType)
-			if !known {
+			if !isApp {
 				writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be rebuilt"})
 				return
 			}
@@ -202,35 +205,41 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 				return
 			}
 		}
-		if kind, known := kindByAppType(appType); known {
+		if isApp {
 			clearBuildFailed(userContext, service, kind)
 		}
 		if !opts.NoPull {
 			out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "pull", service))
 		}
 		if runErr == nil {
-			if out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "down", service)); runErr == nil {
-				out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", service))
+			if isApp {
+				check = beginRestartCheck(ctx, a, userContext, service, siteName, kind)
 			}
+			out, runErr = docker.ServiceUp(ctx, userContext, service, true, false)
 		}
 	}
 	if runErr != nil {
+		check.failedToStart()
 		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": strings.TrimSpace(string(out))})
 		return
 	}
 
 	if action != "stop" {
 		refreshProxyUpstreams(ctx, userContext)
+		check.watch()
 	}
 	done := action + "ed"
 	if action == "rebuild" {
 		done = "rebuilt"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, done+" PM2 application "+siteName, reqip.ClientIP(r))
-	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Application " + siteName + " " + done + " successfully"})
+	answer := map[string]string{"message": "Application " + siteName + " " + done + " successfully"}
+	if check != nil {
+		answer["next"] = "The app starts from the newest commit now. Poll GET /api/deploy/status?site=" + siteName + ", last_restart there says whether it came up or went back to the last working commit."
+	}
+	writeAPIPM2JSON(w, http.StatusOK, answer)
 }
 
-// apiPM2Update mirrors api_pm2_update().
 func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -327,6 +336,7 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	unlockEnv := docker.LockEnvFile(userContext)
 	content, _ := tenantfs.ReadFile(envFile)
 	lines := strings.Split(string(content), "\n")
 	newLines := make([]string, 0, len(lines))
@@ -352,12 +362,12 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	_ = tenantfs.WriteFile(envFile, []byte(strings.Join(newLines, "\n")), 0o644)
+	unlockEnv()
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated PM2 application settings for "+siteNameLower, reqip.ClientIP(r))
 	writeAPIPM2JSON(w, http.StatusOK, map[string]string{"message": "Settings saved. Restart the application for changes to take effect."})
 }
 
-// apiPM2Delete mirrors api_pm2_delete().
 func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -390,7 +400,9 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName.String), "deactivate", "")
+	endRestartCheck(userContext, strings.ToLower(serviceName.String), kind, func() {
+		docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName.String), "deactivate", "")
+	})
 
 	webServerType, _ := docker.GetEnvValue(userContext, "WEB_SERVER")
 	if webServerType == "apache" || webServerType == "openresty" || webServerType == "nginx" ||
@@ -399,38 +411,14 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		RemoveServiceProxies(ctx, userContext, strings.ToLower(serviceName.String))
 	}
 
-	composeData, loadErr := docker.LoadCompose(userContext)
-	if loadErr != nil {
-		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + loadErr.Error()})
+	if err := removeAppService(userContext, strings.ToLower(serviceName.String), kind.DataVolume); err != nil && !errors.Is(err, errServiceMissing) {
+		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + err.Error()})
 		return
-	}
-	serviceKey := strings.ToLower(serviceName.String)
-	if services, ok := composeData["services"].(map[string]any); ok {
-		if _, exists := services[serviceKey]; exists {
-			delete(services, serviceKey)
-			if saveErr := docker.SaveCompose(userContext, composeData); saveErr != nil {
-				writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + saveErr.Error()})
-				return
-			}
-		}
 	}
 
 	envFile := "/home/" + userContext + "/.env"
 	if fileExists(envFile) {
-		serviceNameUp := strings.ToUpper(serviceName.String)
-		commentPrefix := "# " + kind.PyOrNode + ": " + serviceNameUp
-		prefix := serviceNameUp + "_" + kind.PyOrNode + "_"
-		content, _ := tenantfs.ReadFile(envFile)
-		lines := strings.Split(string(content), "\n")
-		filtered := make([]string, 0, len(lines))
-		for _, line := range lines {
-			trimmed := strings.TrimSpace(line)
-			if strings.HasPrefix(trimmed, prefix) || strings.HasPrefix(trimmed, commentPrefix) {
-				continue
-			}
-			filtered = append(filtered, line)
-		}
-		_ = tenantfs.WriteFile(envFile, []byte(strings.Join(filtered, "\n")), 0o644)
+		_ = removeAppEnv(userContext, kind, strings.ToUpper(serviceName.String))
 	}
 
 	if _, execErr := a.DB.ExecContext(ctx, "DELETE FROM sites WHERE site_name = ?", siteName); execErr != nil {

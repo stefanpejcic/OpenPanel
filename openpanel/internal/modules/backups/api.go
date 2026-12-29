@@ -10,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the /api/backups/* routes onto mux. Every handler below delegates to the existing UI handler rather than reimplementing its logic: a cloned request gets an "output=json" query param (so the handler's own branch returns JSON) and, where it reads a POST form, Form/PostForm pre-populated from the API's JSON body, so the same code path runs unchanged.
+// RegisterAPI wires /api/backups by calling the UI handlers with output=json and the JSON body turned into a form
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "backups", "GET /api/backups", func(w http.ResponseWriter, r *http.Request) {
 		handleBackupsPage(a, w, withJSONOutput(r))
@@ -131,7 +131,7 @@ func apiRestoreFromBackup(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	handleRestoreFromBackup(a, w, web.WithForm(r, form))
 }
 
-// apiQueueRestore takes the same JSON body as /api/backups/restore but adds the restore to the account's queue like the restore page does, so it shows in the panel with progress and step timings, and answers right away with the job id (poll /api/backups/jobs)
+// apiQueueRestore adds a restore to the queue and returns the job id at once, poll /api/backups/jobs
 func apiQueueRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		BackupFile    string   `json:"backup_file"`

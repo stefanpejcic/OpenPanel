@@ -61,7 +61,7 @@ type LayoutData struct {
 	SidebarFavorites []Favorite // sidebar favorites, rendered server-side so the section doesn't pop in after an ajax load
 	IsEnterprise     bool
 
-	// UpsellAllowed lists modules the current plan doesn't grant but the configured upsell plan does - the sidebar/dashboard show these greyed-out with an upgrade prompt instead of hiding them. UpsellPlanName/UpsellURL are blank when no upsell plan is configured.
+	// UpsellAllowed are the features only the upsell plan has, shown greyed out
 	UpsellAllowed  map[string]bool
 	UpsellPlanName string
 	UpsellURL      string
@@ -82,10 +82,10 @@ type LayoutData struct {
 
 	Service string // set by pages that manage a single service; "" on the dashboard, so {{if .Service}} partials render nothing there
 
-	// DashboardIconView is the user's saved dashboard icon-section layout ("icon" or "list"), read server-side from the dashboard_icon_view cookie on every page (not just /dashboard) so the sidebar toggle and the dashboard's icon_section template both render the saved choice on first paint with no Alpine/localStorage hydration flicker
+	// DashboardIconView is the saved dashboard layout, read on the server so the page doesn't flicker
 	DashboardIconView string
 
-	// FilemanagerView is the resolved filemanager button style ("classic" or "modern"), read server-side on every page (not just /files) so the account menu's style toggle (only shown on /files) highlights the active choice with no flicker
+	// FilemanagerView is the file manager style, needed on every page for the account menu
 	FilemanagerView string
 
 	BulkActions []BulkAction // buttons for partials/_bulk.html, set by pages that have bulk selection

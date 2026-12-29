@@ -8,7 +8,6 @@ import (
 	"encoding/pem"
 	"fmt"
 	"io/fs"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -20,6 +19,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backups"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpsnuffleupagus"
 )
 
 // vars so tests can point them at a temp dir
@@ -198,11 +198,85 @@ func (b *builder) checkMalware() {
 	}
 }
 
+// checkSnuffleupagus reports the PHP calls Snuffleupagus stopped or logged that day, a blocked call means a file on the site tried something a web shell does
+func (b *builder) checkSnuffleupagus(ctx context.Context) {
+	if !b.can(phpsnuffleupagus.Feature) {
+		return
+	}
+	versions := phpsnuffleupagus.EnabledVersions(b.userContext)
+	if len(versions) == 0 {
+		return
+	}
+	var blocked, logged []phpsnuffleupagus.Hit
+	for _, h := range phpsnuffleupagus.Hits(ctx, b.a, b.userID, b.userContext, versions, b.from) {
+		if h.Time.Before(b.from) || !h.Time.Before(b.to) {
+			continue
+		}
+		if h.Action == "blocked" {
+			blocked = append(blocked, h)
+			if h.Domain != "" {
+				if b.spBlocked == nil {
+					b.spBlocked = map[string][]time.Time{}
+				}
+				b.spBlocked[h.Domain] = append(b.spBlocked[h.Domain], h.Time)
+			}
+		} else {
+			logged = append(logged, h)
+		}
+	}
+	if len(blocked) > 0 {
+		b.attention(Item{
+			Title:  fmt.Sprintf("Snuffleupagus blocked %s", plural(len(blocked), "dangerous PHP call", "dangerous PHP calls")),
+			Detail: "Check these files, something tried to run what web shells run: " + hitFiles(blocked) + ".",
+			Action: "See what was blocked", Link: "/php/snuffleupagus",
+		})
+	}
+	if len(logged) > 0 {
+		b.look(Item{
+			Title:  fmt.Sprintf("Snuffleupagus logged %s it would block", plural(len(logged), "PHP call", "PHP calls")),
+			Detail: "It's in Log only mode, so they ran: " + hitFiles(logged) + ".",
+			Action: "Review them", Link: "/php/snuffleupagus",
+		})
+	}
+	if len(blocked)+len(logged) == 0 {
+		b.good("Snuffleupagus caught no dangerous PHP calls.")
+	}
+}
+
+// blockedBySnuffleupagus is true for a 5xx that a blocked call explains, each blocked call explains one request
+func (b *builder) blockedBySnuffleupagus(domain string, ts time.Time) bool {
+	times := b.spBlocked[domain]
+	for i, t := range times {
+		if d := ts.Sub(t); d > -3*time.Second && d < 3*time.Second {
+			b.spBlocked[domain] = append(times[:i], times[i+1:]...)
+			return true
+		}
+	}
+	return false
+}
+
+// hitFiles names up to three files and how many more there are
+func hitFiles(hits []phpsnuffleupagus.Hit) string {
+	seen := map[string]bool{}
+	var names []string
+	for _, h := range hits {
+		if seen[h.File] {
+			continue
+		}
+		seen[h.File] = true
+		names = append(names, h.File)
+	}
+	if len(names) <= 3 {
+		return strings.Join(names, ", ")
+	}
+	return strings.Join(names[:3], ", ") + fmt.Sprintf(" and %d more", len(names)-3)
+}
+
 // certNotAfter reads the expiry of the domain's Let's Encrypt or custom certificate
 func certNotAfter(domain string) (time.Time, bool) {
 	for _, p := range []string{
 		sslDir + "acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt",
-		sslDir + "custom/" + domain + "/" + domain + "/fullchain.pem",
+		sslDir + "custom/" + domain + "/fullchain.pem",
 	} {
 		raw, err := tenantfs.ReadFile(p)
 		if err != nil {
@@ -442,7 +516,7 @@ func (b *builder) hasCronJobs() bool {
 // dirSize adds up file sizes under dir, used for the Trash
 func dirSize(dir string) int64 {
 	var total int64
-	_ = filepath.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
+	_ = tenantfs.WalkDir(dir, func(_ string, d fs.DirEntry, err error) error {
 		if err == nil && d.Type().IsRegular() {
 			if info, err := d.Info(); err == nil {
 				total += info.Size()

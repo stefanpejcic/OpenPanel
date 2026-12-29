@@ -12,11 +12,12 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// ojsApprootContainerPath returns the approot's container path for a site - docroot is a symlink into it (see ojs.go), but tools/*.php live at its root so cache-clear/logs/update need this path instead
+// ojsApprootContainerPath is the app folder inside the container, where tools/*.php are
 func ojsApprootContainerPath(domain string) string {
 	return "/var/www/html/" + appkit.SiteSlug(domain) + "_ojsapp"
 }
@@ -25,7 +26,7 @@ func ojsFilesContainerPath(domain string) string {
 	return "/var/www/html/" + appkit.SiteSlug(domain) + "_ojsfiles"
 }
 
-// handleOJSCacheClean empties the approot's cache/ directory directly, since OJS has no CLI cache-purge command like Moodle/Joomla - same technique the PKP community documents for a stuck install
+// handleOJSCacheClean empties cache/, OJS has no command for it
 func handleOJSCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -42,15 +43,15 @@ func handleOJSCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	approot := ojsApprootContainerPath(domain)
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c",
-		`find "$1/cache" -mindepth 1 -not -name index.html -exec rm -rf {} +`, "sh", approot)
+		`find "$1/cache" -mindepth 1 -maxdepth 1 -not -name index.html -exec rm -rf {} +`, "sh", approot)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared OJS cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Caches purged successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Caches purged successfully.")})
 }
 
 // handleOJSLogs tails any *.log file under the approot's cache/ or files dir, since OJS has no flat application log by default and logs PHP errors through PHP's own error_log instead
@@ -71,7 +72,7 @@ func handleOJSLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	approot := ojsApprootContainerPath(domain)
 	filesDir := ojsFilesContainerPath(domain)
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c",
-		`f=$(ls -t "$1"/cache/*.log "$2"/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"`, "sh", approot, filesDir)
+		`f=$(ls -t "$1"/cache/*.log "$2"/*.log 2>/dev/null | head -1); [ -z "$f" ] || tail -n 300 "$f"`, "sh", approot, filesDir)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	if runErr != nil {
@@ -128,7 +129,7 @@ func handleOJSLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			"JOIN `user_groups` ug ON ug.user_group_id = uug.user_group_id "+
 			"WHERE u.disabled = 0 AND ug.role_id = 1 LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No active site administrator account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No active site administrator account found")})
 		return
 	}
 	userIDStr := mysqlmanager.ToString(rows[0][0])
@@ -140,11 +141,11 @@ func handleOJSLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		"INSERT INTO `openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', "+userIDStr+", UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 
-	loginLink := "https://" + domain + "/" + openpanelLoginFileName + "?op_login=" + token
+	loginLink := siteurl.Of(domain) + "/" + openpanelLoginFileName + "?op_login=" + token
 	maskedLink := loginLink
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"

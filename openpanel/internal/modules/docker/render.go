@@ -172,7 +172,7 @@ func formatGB(bytes float64) string {
 
 var memoryValueRE = regexp.MustCompile(`(?i)^(\d+(?:\.\d+)?)\s*([kmgt]?)i?b?$`)
 
-// parseMemoryBytes parses a compose-spec memory limit value into bytes. `podman-compose config` resolves deploy.resources.limits.memory to a bare compose-style string like "0.5G" or "512M", not a raw byte count, so the unit suffix has to be parsed explicitly for the real value to display.
+// parseMemoryBytes parses compose values like "0.5G" or "512M"
 func parseMemoryBytes(s string) (float64, bool) {
 	m := memoryValueRE.FindStringSubmatch(strings.TrimSpace(s))
 	if m == nil {
@@ -259,7 +259,7 @@ func buildContainerRows(services map[string]any) []ContainerRow {
 	return rows
 }
 
-// renderContainersPage renders the containers list page. mysqlType/webserver aren't referenced by containers.html itself - they were only used earlier to filter dockerData's services - but are kept as parameters so the caller's intent is visible at the call site.
+// renderContainersPage renders the containers list page
 func renderContainersPage(a *appctx.App, w http.ResponseWriter, r *http.Request, totalCPU, totalRAM int, mysqlType, webserver string, dockerData map[string]any) {
 	layout, injected, err := web.BuildLayoutData(a, w, r, "Containers")
 	if err != nil {
@@ -312,7 +312,7 @@ type prefilledContainerForm struct {
 	Port        string
 }
 
-// containerFormView is what the add/edit container handlers pass to renderContainerFormPage: either a fresh form (GET add, neither FormData nor PrefilledForm set), a failed-validation redisplay (FormData set to the submitted values), or a GET-edit prefill (PrefilledForm set)
+// containerFormView is a fresh form, a failed submit (FormData) or an edit (PrefilledForm)
 type containerFormView struct {
 	Volumes          []string
 	Networks         []string
@@ -362,7 +362,7 @@ func toJSONStrings(v []string) template.JS {
 	return template.JS(b) //nolint:gosec // server-computed list of existing service names, not user input
 }
 
-// renderContainerFormPage renders the add/edit container form, choosing field values by priority: PrefilledForm wins (GET-edit), then FormData as-submitted with no defaulting (POST validation failure - an empty field stays empty rather than falling back to a default), then hardcoded defaults (GET-add)
+// renderContainerFormPage takes values from PrefilledForm, then FormData as submitted (empty stays empty), then the defaults
 func renderContainerFormPage(a *appctx.App, w http.ResponseWriter, r *http.Request, v containerFormView) {
 	layout, _, err := web.BuildLayoutData(a, w, r, v.Title)
 	if err != nil {

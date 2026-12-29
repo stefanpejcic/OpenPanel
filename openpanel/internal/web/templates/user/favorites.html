@@ -65,7 +65,7 @@
                     {{else}}
                     {{$root := .}}
                     {{range $i, $favorite := .Favorites}}
-                    <tr x-show="searchQuery === '' || '{{$favorite.Name}}'.toLowerCase().includes(searchQuery.toLowerCase()) || '{{$favorite.Link}}'.toLowerCase().includes(searchQuery.toLowerCase())" class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
+                    <tr x-show="searchQuery === '' || String({{toJSON $favorite.Name}}).toLowerCase().includes(searchQuery.toLowerCase()) || String({{toJSON $favorite.Link}}).toLowerCase().includes(searchQuery.toLowerCase())" class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
 
                 {{template "bulk_row_checkbox" (dict "T" $root.T "Key" $favorite.Link "Label" $favorite.Name)}}
                 <td class="w-10 text-center tabular-nums border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400">{{add $i 1}}</td>

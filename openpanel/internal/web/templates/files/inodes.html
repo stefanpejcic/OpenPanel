@@ -151,7 +151,7 @@
         type: "bar",
         data: {
           labels: top.map((t) => t.label),
-          datasets: [{ label: "{{.T.Get "Inode usage"}}", data: top.map((t) => t.value), backgroundColor: opChart.rgb("blue"), borderRadius: 4, barThickness: 14 }],
+          datasets: [{ label: "{{.T.Get "Inode usage"}}", data: top.map((t) => t.value), backgroundColor: () => opChart.ink(), borderRadius: 4, barThickness: 14 }],
         },
         options: {
           indexAxis: "y",

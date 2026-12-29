@@ -1,4 +1,5 @@
 ---
+description: "Install and manage WordPress sites in OpenPanel: updates, backups, plugins and themes, debugging and one-click wp-admin login, all from the WordPress Manager."
 sidebar_position: 3
 ---
 
@@ -171,7 +172,7 @@ You can also [add your own PageSpeed Insights API key](/docs/articles/websites/g
 
 ### Safe Browsing
 
-Checks your domain against the **Google Safe Browsing** API for malware, social engineering, unwanted software, and other flagged threats. Results are cached for 12 hours.
+Checks your domain against the **Google Safe Browsing** API for malware, social engineering, unwanted software, and other flagged threats. Results are cached for 12 hours. The check only runs when the administrator has set a [`google_safebrowsing_key`](/docs/opencli/config/#google_safebrowsing_key).
 
 ![Google Safe Browsing section of the Security tab with the result of the check against the Google Safe Browsing list](/img/openpanel-screenshots/applications/wordpress-safe-browsing.png#gh-light-mode-only)
 ![Google Safe Browsing section of the Security tab with the result of the check against the Google Safe Browsing list](/img/openpanel-screenshots/applications/wordpress-safe-browsing_dark.png#gh-dark-mode-only)
@@ -322,14 +323,15 @@ When your hosting plan includes [Error Logs](/docs/panel/statistics/error_logs/)
 Create and restore backups anytime, files, database, or both.
 
 Create a Backup:
-- Choose what to back up (files, database, or both).
-- Click **Generate backup**.
+- Click **Back up now** and choose **Files and database**, **Database only** or **Files only**. Each choice shows its current size.
 
 ![Backups tab with the Create a Backup and Restore from Backups sections](/img/openpanel-screenshots/applications/wordpress-backups.png#gh-light-mode-only)
 ![Backups tab with the Create a Backup and Restore from Backups sections](/img/openpanel-screenshots/applications/wordpress-backups_dark.png#gh-dark-mode-only)
 
+The list shows each backup's date, **Contents** and size, the newest marked **Latest**. Backups marked **Auto** were taken before an automatic update, only the last 3 of those are kept.
+
 Restore a Backup:
-To restore, click Restore, pick a backup date, and confirm.
+Open the backup's actions menu and click **Restore**, then confirm. The same menu has **Download files**, **Download database** and **Delete**.
 
 ### Clone
 

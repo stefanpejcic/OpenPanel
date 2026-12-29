@@ -74,7 +74,7 @@ func handleProcessManager(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		_ = logger.RecordUserAction(a.Config, username,
 			fmt.Sprintf("terminated process %d in container %s using Process Manager", pidInt, payload.Container),
 			reqip.ClientIP(r))
-		web.WriteJSON(w, http.StatusOK, map[string]any{"success": true, "message": "Process killed successfully"})
+		web.WriteJSON(w, http.StatusOK, map[string]any{"success": true, "message": web.Tr(a, r, "Process killed successfully")})
 		return
 	}
 

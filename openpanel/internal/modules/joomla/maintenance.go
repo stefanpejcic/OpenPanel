@@ -1,6 +1,7 @@
 package joomla
 
 import (
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"net/http"
 	"strings"
 
@@ -13,7 +14,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleJoomlaMaintenance reads (GET) or toggles (POST, action=enable|disable) Joomla's own offline mode - the public $offline property in configuration.php that Joomla's front controller already checks on every request, so no extra code ships into the docroot the way opencart/prestashop's flag lives in the DB
+// handleJoomlaMaintenance reads or sets $offline in configuration.php
 func handleJoomlaMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -28,10 +29,18 @@ func handleJoomlaMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	// the site's php container may be in the middle of a restart (an ini or version change), wait for it
+	docker.StartComposeServiceIfNotRunning(ctx, userContext, phpContainer)
+
 	if r.Method == http.MethodGet {
 		argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c",
 			`sed -n "s/.*\$offline[[:space:]]*=[[:space:]]*\(true\|false\).*/\1/p" "$1/configuration.php" | head -1`, "sh", docroot)
-		out, _ := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
+		out, err := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
+		if err != nil {
+			// a failed read is not "disabled"
+			web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": web.Tr(a, r, "Could not read configuration.php, try again in a moment."), "details": strings.TrimSpace(string(out))})
+			return
+		}
 		status := "disabled"
 		if strings.TrimSpace(string(out)) == "true" {
 			status = "enabled"
@@ -53,7 +62,7 @@ func handleJoomlaMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		`sed -i "s/\$offline[[:space:]]*=[[:space:]]*\(true\|false\)/\$offline = `+value+`/" "$1/configuration.php"`, "sh", docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Updating configuration.php failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Updating configuration.php failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
@@ -62,5 +71,5 @@ func handleJoomlaMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		status = "enabled"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, action+"d Joomla maintenance mode for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + action + "d successfully.", "status": status})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, action), "status": status})
 }

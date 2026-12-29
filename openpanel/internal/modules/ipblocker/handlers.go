@@ -63,7 +63,7 @@ func handleIPBlocker(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	if runErr := cmd.Run(); runErr != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Failed to retrieve IPs: "+stderr.String())
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Failed to retrieve IPs: %(output)s", "output", stderr.String()))
 		return
 	}
 

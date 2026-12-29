@@ -13,10 +13,10 @@ export const CyberpanelIntroContent = (_props: { className?: string }) => (
             icon: ICON_PRICE,
             body: (
                 <>
-                    CyberPanel's core is free, but its Enterprise tier and
-                    OpenLiteSpeed licensing can run up to $97/month per
-                    account, with CloudLinux as an extra cost on top for
-                    isolation. OpenPanel is a{" "}
+                    CyberPanel is free with OpenLiteSpeed, but switching to
+                    LiteSpeed Enterprise needs a license that costs up to
+                    $97/month per server, with CloudLinux as an extra cost on
+                    top for isolation. OpenPanel is a{" "}
                     <b>
                     CyberPanel alternative
                     </b>{" "}
@@ -40,12 +40,12 @@ export const CyberpanelIntroContent = (_props: { className?: string }) => (
             ),
         },
         {
-            title: "Same operating systems",
+            title: "Built-in CyberPanel importer",
             icon: I.server,
             body: (
                 <>
-                    CyberPanel has no automatic import tool, so switching
-                    means migrating accounts by hand. OpenPanel supports the
+                    OpenPanel Enterprise imports CyberPanel backups, so you
+                    don't have to move accounts by hand. It also supports the
                     same Ubuntu, AlmaLinux, and Rocky Linux distributions
                     CyberPanel runs on, so rebuilding your hosting
                     environment doesn't mean changing your OS.

@@ -6,7 +6,7 @@ sidebar_position: 6
 
 Passkeys let you sign in to your own OpenAdmin account using your device's built-in authentication (fingerprint, face recognition, security key, or PIN) instead of, or in addition to, a password.
 
-Use **OpenAdmin > Security > Passkeys** to manage them.
+Use **Security > Passkeys** to manage them.
 
 ## Register a passkey
 

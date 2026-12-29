@@ -24,11 +24,7 @@ import (
 
 var allowedEditors = map[string]bool{"monaco": true, "ace": true, "codemirror": true, "text": true}
 
-// serveImageInline serves an image file for viewing in the browser. SVG is the exception:
-// it is an XML document that can carry <script>, and served inline from the panel's own
-// origin that script runs with the viewer's panel session. A tenant can drop an SVG into
-// its own webroot (upload form, cloned repo, extracted archive), so SVG is sent as a
-// sandboxed, non-sniffed attachment instead of rendered inline.
+// SVG can carry <script> that'd run with the viewer's panel session, and tenants control their webroot, so SVG goes out as a sandboxed attachment
 func serveImageInline(w http.ResponseWriter, r *http.Request, name string, modTime time.Time, content io.ReadSeeker, mimeType string) {
 	if strings.Contains(mimeType, "svg") {
 		w.Header().Set("Content-Disposition", "attachment; filename="+strconv.Quote(name))
@@ -55,9 +51,11 @@ func isEditableFile(root *paths.UserRoot, rel string) bool {
 	return true
 }
 
+// defaultEditExtensions is used when openpanel.config has no filemanager_edit_extensions, keep it equal to the shipped config
+const defaultEditExtensions = ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java .cs .csproj"
+
 func editExtensions(a *appctx.App) []string {
-	raw := stripQuotes(a.Config.Get("filemanager_edit_extensions",
-		".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"))
+	raw := stripQuotes(a.Config.Get("filemanager_edit_extensions", defaultEditExtensions))
 	return strings.Fields(raw)
 }
 
@@ -125,7 +123,7 @@ func containsString(list []string, s string) bool {
 
 // unixLineEndingExts lists file types that get \r\n -> \n normalization and a stripped BOM on save
 var unixLineEndingExts = []string{
-	".sh", ".bash", ".zsh", ".py", ".conf", ".service", ".env", ".ini", ".cfg", ".json", ".php",
+	".sh", ".bash", ".zsh", ".py", ".conf", ".service", ".env", ".ini", ".cfg", ".json", ".jsonl", ".php",
 	".html", ".htm", ".css", ".js", ".sql", ".xml", ".txt", ".md", ".htaccess", ".log", "error_log",
 }
 

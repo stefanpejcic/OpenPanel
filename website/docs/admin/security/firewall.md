@@ -8,7 +8,7 @@ OpenPanel supports [Sentinel Firewall](https://sentinelfirewall.github.io/websit
 
 ## CSF
 
-Firewall (CSF) UI is displayed on **OpenAdmin > Security > Firewall**.
+Firewall (CSF) UI is displayed on **Security > Firewall**.
 
 For instructions on how to use the CSF UI, please refer to [Sentinel Firewall official documentation](https://sentinelfirewall.github.io/website/docs/usage/introduction/).
 

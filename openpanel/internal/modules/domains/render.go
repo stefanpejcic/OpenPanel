@@ -11,6 +11,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -34,6 +35,7 @@ var sslPage = loadPage("domains/ssl.html")
 // DomainsPageData is domains.html's template context.
 type DomainsPageData struct {
 	web.LayoutData
+	HasTraffic      bool
 	Domains         []DomainRow
 	TotalPages      int
 	CurrentPage     int
@@ -137,7 +139,7 @@ type PageEntry struct {
 	IsEllipsis bool
 }
 
-// buildPageEntries mirrors domains.html's pagination loop: current page, first/last page, and current±2 render as links, page 2 and total_pages-1 render as an ellipsis unless they already qualify above, everything else renders nothing
+// buildPageEntries links the first, last and current±2 pages, page 2 and the one before last become an ellipsis
 func buildPageEntries(current, total int) []PageEntry {
 	var entries []PageEntry
 	for p := 1; p <= total; p++ {
@@ -162,7 +164,7 @@ func renderDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ro
 	userContext, _ := injectedData["context"].(string)
 	layout.BulkActions = web.AllowedBulkActions(a, r, domainsBulkActions(layout.T, php.InstalledVersionsSorted(r, a, userContext)))
 	data := DomainsPageData{
-		LayoutData: layout, Domains: rows, TotalPages: totalPages, CurrentPage: currentPage,
+		LayoutData: layout, HasTraffic: traffic.Ready(), Domains: rows, TotalPages: totalPages, CurrentPage: currentPage,
 		StartLineNumber: startLine, EndLineNumber: endLine, TotalDomains: totalDomains,
 		PrevPage: currentPage - 1, NextPage: currentPage + 1,
 		PageEntries: buildPageEntries(currentPage, totalPages),
@@ -353,7 +355,7 @@ func (d DomainLogsPageData) ShowAllURL() string {
 	return d.URL(1, d.Status)
 }
 
-// buildLogPageEntries mirrors logs.html's own pagination window (distinct from domains.html's current±2 scheme): a fixed window of 2 pages around current, with page 1 and total_pages always shown, bridged by a single ellipsis each side when there's a gap
+// buildLogPageEntries links the first, last and 2 pages around current, with an ellipsis where there's a gap
 func buildLogPageEntries(current, total int) []PageEntry {
 	const window = 2
 	start := current - window
@@ -468,7 +470,6 @@ func renderVhostEditPage(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	}
 }
 
-// RedirectRow is one redirected domain on the Redirects page
 type RedirectRow struct {
 	Domain    string `json:"domain"`
 	To        string `json:"to"`

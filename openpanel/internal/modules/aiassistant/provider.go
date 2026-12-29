@@ -229,8 +229,7 @@ func turnOpenAI(ctx context.Context, s Settings, system string, conv []turnMsg, 
 		return turnOut{}, err
 	}
 	defer resp.Body.Close()
-	// each 400 that names a parameter we can fix gets one retry: the max tokens field name, and reasoning effort
-	// for models like gpt-6-luna that reject tools with their default reasoning on /chat/completions
+	// one retry per fixable 400, the max tokens field name and reasoning effort for models like gpt-6-luna that refuse tools with reasoning on
 	retriedTokens, retriedReasoning := false, false
 	for resp.StatusCode != http.StatusOK {
 		snippet, _ := io.ReadAll(io.LimitReader(resp.Body, 2048))

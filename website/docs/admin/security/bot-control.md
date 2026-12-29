@@ -6,7 +6,7 @@ sidebar_position: 2.5
 
 The **Security > AI & Bot Control** page lets you allow, rate-limit or block known AI crawlers on every website on the server, and shows who is hitting the server: which bots, from which networks and on which URLs.
 
-Search engines like Googlebot and Bingbot and normal visitors are never affected, the rules only match the user agents of known AI crawlers: GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Perplexity-User, Bytespider, CCBot, Amazonbot, Meta-ExternalAgent, Meta-ExternalFetcher, FacebookBot, Diffbot, Omgilibot, cohere-ai, YouBot, DuckAssistBot, Timpibot and Scrapy.
+Search engines like Googlebot and Bingbot and normal visitors are never affected, the rules only match the user agents of [known AI crawlers](#crawlers).
 
 The page needs the `bot_control` module. While it's off, a box at the top of the page says so, with an **Enable module** button. Turning the module on also shows the [AI & bot control page](/docs/panel/security/bot-control/) to users whose plan has the `bot_control` feature.
 
@@ -32,6 +32,43 @@ Change the policy of one domain from the **Change policy** column of the **Per-s
 
 Caddy is reloaded after every change. If Caddy rejects the new config, every changed file is put back and the error message shows Caddy's reason. Domains whose config has no place for the rule (suspended domains or empty configs) are skipped and listed in the message instead of failing the whole change.
 
+## AI crawlers on the list {#crawlers}
+
+The policies apply to these 59 crawlers:
+
+| Operator | User agents |
+|---|---|
+| Anthropic | ClaudeBot, Claude-Web, anthropic-ai, Claude-User, Claude-SearchBot |
+| Amazon | Amazonbot, Amzn-SearchBot, Amzn-User, bedrockbot |
+| Meta | Meta-ExternalAgent, Meta-ExternalFetcher, Meta-WebIndexer, FacebookBot |
+| Moonshot AI | KimiBot, Kimi-User, Kimi-SearchBot, MoonshotBot |
+| OpenAI | GPTBot, ChatGPT-User, OAI-SearchBot, OAI-AdsBot |
+| ByteDance | Bytespider, TikTokSpider, DoubaoBot |
+| Exa | ExaSearchBot, ExaBot, ExaUser |
+| Google | Google-CloudVertexBot, Google-NotebookLM, Gemini-Deep-Research |
+| Mistral | MistralAI-User, MistralAI-Index, MistralAI-Training |
+| Alibaba | QwenBot, TongyiBot |
+| Baidu | ERNIEBot, YiyanBot |
+| Cohere | cohere-ai, cohere-training-data-crawler |
+| Perplexity | PerplexityBot, Perplexity-User |
+| xAI | GrokBot, xAI-Grok |
+| Ai2 | AI2Bot |
+| Common Crawl | CCBot |
+| DeepSeek | DeepSeekBot |
+| Diffbot | Diffbot |
+| DuckDuckGo | DuckAssistBot |
+| Firecrawl | FirecrawlAgent |
+| Huawei | PanguBot |
+| ImageSift | ImagesiftBot |
+| img2dataset | img2dataset |
+| Phind | PhindBot |
+| Tavily | TavilyBot |
+| Tencent | Hunyuan |
+| Timpi | Timpibot |
+| Webz.io | Omgilibot |
+| You.com | YouBot |
+| Any (scraping framework) | Scrapy |
+
 ## Rate limit
 
 The **Rate limit for AI crawlers** box sets how many requests per minute each AI crawler gets on a domain set to **Rate-limit**. The default is **10**, the allowed range is 1 to 100000.
@@ -39,7 +76,7 @@ The **Rate limit for AI crawlers** box sets how many requests per minute each AI
 ![Rate limit for AI crawlers box with the requests per minute field and the Save button](/img/openadmin-screenshots/security/bot-control-rate-limit.png#gh-light-mode-only)
 ![Rate limit for AI crawlers box with the requests per minute field and the Save button](/img/openadmin-screenshots/security/bot-control-rate-limit_dark.png#gh-dark-mode-only)
 
-The limit is counted separately for every crawler on every domain, so GPTBot hitting its limit on one site doesn't slow down ClaudeBot or GPTBot on other sites. It's keyed on the User-Agent instead of the IP address, because crawlers come from hundreds of addresses.
+The limit is counted separately for every crawler on every domain, so GPTBot hitting its limit on one site doesn't slow down ClaudeBot or GPTBot on other sites. It's keyed on the crawler's name instead of the IP address, because crawlers come from hundreds of addresses and one crawler can send many different User-Agents.
 
 The value is saved as `events` in the `botcontrol_ratelimit` snippet in `/etc/openpanel/caddy/botcontrol.conf` and Caddy is reloaded. If Caddy rejects it, the previous value is put back. Only administrators can change it: resellers and users see the current value but can't edit it.
 
@@ -65,7 +102,7 @@ Resellers can't turn the module on or off and can't change the [rate limit](#rat
 
 ## Disable
 
-**Disable module** turns off the `bot_control` module, puts every domain back on **Allow** and restarts OpenPanel so users no longer see the page. The module can also be turned on or off on the [Modules page](/docs/admin/settings/modules/#bot-control).
+**Disable module** turns off the `bot_control` module, puts every domain back on **Allow** and reloads OpenPanel so users no longer see the page. The module can also be turned on or off on the [Modules page](/docs/admin/settings/modules/#bot-control).
 
 ## API
 

@@ -305,6 +305,8 @@
                     html += `<li>${escHTML(threat.threatType)} on ${escHTML(threat.platformType)}</li>`;
                 });
                 html += '</ul>';
+            } else if (response.status === "disabled") {
+                html = `<p class="text-sm text-gray-500 dark:text-gray-400">{{.T.Get "Google Safe Browsing check is not set up on this server."}}</p>`;
             } else if (response.error) {
                 html = `<div class="flex items-center gap-2"><i class="ri-error-warning-line text-base text-yellow-600 dark:text-yellow-500" aria-hidden="true"></i><p class="text-sm font-medium text-gray-900 dark:text-gray-50">${escHTML(response.error)}</p></div>`;
             }

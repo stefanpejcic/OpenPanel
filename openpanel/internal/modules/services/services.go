@@ -1,4 +1,4 @@
-// Package services provides a simplified, filtered view of the docker-compose services list (excluding all but the currently-active webserver/mysql engine) with enable/disable/restart actions and a real-time status/log widget, built on top of internal/modules/docker's existing podman CLI layer.
+// Package services is the simple list of the account's services with on, off, restart, status and logs
 package services
 
 import (
@@ -72,7 +72,7 @@ func handleManageService(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	username, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
 
-	// a YAML parse error returns a plain 500 with no flash message since there's no render afterward to pop one - a missing compose file isn't distinguished from "no services yet" since LoadCompose already treats it as empty, not an error
+	// broken YAML is a plain 500, a missing compose file already counts as empty
 	composeData, err := docker.LoadCompose(userContext)
 	if err != nil {
 		http.Error(w, "Error reading services.", http.StatusInternalServerError)
@@ -135,13 +135,13 @@ func handleManageService(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	renderServiceDetailPage(a, w, r, service, userContext, status)
 }
 
-// HandleServiceAction applies an enable/disable/restart action and queues a flash message on the request's session object without persisting it - unlike every other handler here this route falls through to rendering the same page instead of redirecting, and gorilla/sessions caches one session per request so the later flash.Pop during that render reuses this exact object and does the real Save/Set-Cookie write
+// HandleServiceAction runs the action and queues the flash without saving the session, the same request renders the page and saves it
 func HandleServiceAction(a *appctx.App, r *http.Request, action, service, userContext, username string) {
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 
 	switch action {
 	case "restart":
-		result := docker.RestartContainer(r.Context(), userContext, service)
+		result := docker.ManageContainer(r.Context(), userContext, service, "restart", "")
 		if result.Success {
 			_ = logger.RecordUserAction(a.Config, username, "restarted service "+service, reqip.ClientIP(r))
 			flash.Add(sess, "success", web.Tr(a, r, "%(service)s service is now restarted.", "service", service))
@@ -161,7 +161,7 @@ func HandleServiceAction(a *appctx.App, r *http.Request, action, service, userCo
 			successMsg = web.Tr(a, r, "%(service)s service is now enabled.", "service", service)
 			failMsg = web.Tr(a, r, "Failed to start the %(service)s service.", "service", service)
 		}
-		result := docker.StartOrStopContainer(r.Context(), userContext, service, dockerAction, "")
+		result := docker.ManageContainer(r.Context(), userContext, service, dockerAction, "")
 		if result.Success {
 			_ = logger.RecordUserAction(a.Config, username, action+"d service "+service, reqip.ClientIP(r))
 			flash.Add(sess, "success", successMsg)

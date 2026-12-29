@@ -8,12 +8,13 @@ import (
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/domains"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// pageData is embedded by every /website dispatcher page's data struct so the shared partials (temp_link, screenshot, visitors, waf_panel, pagespeed_panel) can rely on a consistent field set regardless of which CMS type is being rendered.
+// pageData has the fields the shared partials need on every app type
 type pageData struct {
 	web.LayoutData
 	CurrentDomain        string
@@ -242,6 +243,23 @@ type PythonNodeAppsPageData struct {
 	Image                                                                       string // the service's image, e.g. node:24.22.2
 	Files                                                                       []SiteEntry
 	HiddenFiles                                                                 int
+	LastRestart                                                                 *appdeploy.State // nil when there is nothing to tell about it
+}
+
+// lastRestart is how the last restart of an app with a git repo went, nil for other apps and for a restart that worked
+func lastRestart(userContext, workdir, gitURL string) *appdeploy.State {
+	if gitURL == "" {
+		return nil
+	}
+	dir, ok := appdeploy.Folder(userContext, workdir)
+	if !ok {
+		return nil
+	}
+	s, ok := dir.Load()
+	if !ok || (!s.Running() && !s.Bad()) {
+		return nil
+	}
+	return &s
 }
 
 func renderPythonNodeAppsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, data PythonNodeAppsPageData) {
@@ -279,7 +297,7 @@ func renderPythonNodeAppsPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	data.StartupFile = pm2val("STARTUP_FILE")
 	data.SavedStartupFile = data.StartupFile
 	if data.StartupFile == "" {
-		// an empty STARTUP_FILE is a valid, common install-time choice (see appinstall/install.go's defaultStartupFile) - the docker-compose template substitutes the same per-type default at runtime, so show that default here instead of a blank field
+		// empty means the compose template's default, so show that
 		switch data.Type {
 		case "nodejs":
 			data.StartupFile = "index.js"

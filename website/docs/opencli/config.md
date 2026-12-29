@@ -38,7 +38,7 @@ Updated api to on
 </details>
 
 :::info
-To apply the new setting, the OpenPanel UI container is restarted, except for these options: `email`, `autoupdate`, `autopatch`, `key`, `default_php_version`, `max_cpu`, `max_ram`.
+To apply the new setting, OpenPanel is reloaded without interrupting its users: it starts again next to the running process, which finishes its open requests, terminals and uploads (versions older than 2.0.39 restart the container). These options don't need it: `email`, `autoupdate`, `autopatch`, `key`, `default_php_version`, `max_cpu`, `max_ram`.
 :::
 
 ## Available Options
@@ -141,7 +141,7 @@ max_login_records=20
 
 ### default_php_version
 
-The default PHP version for new users is no longer set in `openpanel.config`. It is set with `DEFAULT_PHP_VERSION` in the `.env` template for new users: `/etc/openpanel/docker/compose/1.0/.env`. To change it for an existing user, use [`opencli php-default`](/docs/opencli/php/#change-the-default-version).
+The default PHP version for new users is no longer set in `openpanel.config`. It is set with `DEFAULT_PHP_VERSION` in the `.env` template for new users: `/etc/openpanel/docker/compose/2.0/.env`. To change it for an existing user, use [`opencli php-default`](/docs/opencli/php/#change-the-default-version).
 
 ### domains_per_page
 
@@ -257,12 +257,18 @@ session_duration=30
 terminal_timeout=30
 ```
 
-### weakpass
+### password_breach_check
 
-`weakpass` enables you to check passwords against the [weakpass.com](https://weakpass.com/wordlist) dictionaries and prevent the use of weak passwords. By default, it is set to 'yes,' allowing weak passwords to be used.
+`password_breach_check` refuses passwords that appeared in a data breach, by looking them up in [Have I Been Pwned](https://haveibeenpwned.com/Passwords). It covers every password set in OpenPanel (account, FTP, email, MySQL, PostgreSQL, MongoDB, app installs) and in OpenCLI (`user-add`, `user-password`, `ftp-add`, `ftp-password`). Only the first 5 characters of the password's SHA-1 hash are sent, the password itself never leaves the server. When the API can't be reached, the password is accepted. Before 2.0.39 this setting was called `weakpass`.
 
 ```bash
-weakpass=yes
+password_breach_check=yes
+```
+
+To check a password yourself while the setting is on, pass it on stdin, the command exits with 1 when it was in a breach (`opencli weakpass` is its name before 2.0.40):
+
+```bash
+printf '%s\n' 'password123' | opencli password_breach_check; echo $?
 ```
 
 ### password_reset
@@ -293,8 +299,10 @@ Available options:
 - _letter_ - displays a CSS generated icon using the users first letter of the username.
 - _icon_ - displays a placeholder bootstrap icon representing the user.
 
+New servers use `letter`.
+
 ```bash
-avatar_type=gravatar
+avatar_type=letter
 ```
 
 ### logout_url
@@ -320,6 +328,17 @@ activity_items_per_page=50
 ```bash
 activity_lines_retention=1500
 ```
+
+
+### email_track_days
+
+`email_track_days` sets how many days emails stay in [OpenPanel > Email > Track delivery](/docs/panel/emails/track_delivery/), from 1 to 365. The value defaults to 10.
+
+```bash
+email_track_days=10
+```
+
+Older emails are deleted within a minute after the value is lowered. Read more in [Track delivery history](/docs/articles/email/track-delivery-history/).
 
 
 ### activity_max_size_bytes
@@ -350,7 +369,9 @@ In OpenPanel version 0.1.5, we implemented the Modules feature, which, by defaul
 
 
 ### `permit_subdomain_sharing`
-If set to `yes`, users can add subdomains of domains that another user owns. Default is `no`.
+If set to `yes`, users can add subdomains of domains and subdomains that another user owns. Default is `no`.
+
+A domain and its `www` name must always belong to the same user, also when this is `yes`.
 
 **Check current value**:
 ```bash
@@ -1155,9 +1176,87 @@ Updated dev_mode to off
 </details>
 
 
+### usage_stats
+
+The `usage_stats` option counts which OpenPanel features each account uses, see [Usage stats](/docs/articles/security/outside-services/#usage-stats). It's `on` by default. Accepts `on` or `off`.
+
+**Check current status**:
+```bash
+opencli config get usage_stats
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get usage_stats
+on
+```
+</details>
+
+**Enable usage_stats**:
+```bash
+opencli config update usage_stats on
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats on
+Updated usage_stats to on
+```
+</details>
+
+**Disable usage_stats**:
+```bash
+opencli config update usage_stats off
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats off
+Updated usage_stats to off
+```
+</details>
+
+### usage_stats_share
+
+The `usage_stats_share` option sends anonymous daily totals of [usage_stats](#usage_stats) to the OpenPanel project, see [what is sent](/docs/articles/security/outside-services/#usage-stats). It's `on` by default. Accepts `on` or `off`, and nothing is sent while `usage_stats` is off. Setting it to `off` also deletes the random ID of the install.
+
+**Enable usage_stats_share**:
+```bash
+opencli config update usage_stats_share on
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats_share on
+Updated usage_stats_share to on
+```
+</details>
+
+**Disable usage_stats_share**:
+```bash
+opencli config update usage_stats_share off
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update usage_stats_share off
+Updated usage_stats_share to off
+```
+</details>
+
 ### favicons
 
-The `favicons` option allows you to specify api to use for favicon images.
+The `favicons` option allows you to specify api to use for favicon images. Google is used if it's empty. Set it to `off` to show a generic icon instead.
 
 To set api:
 ```bash
@@ -1188,6 +1287,24 @@ Updated favicons to https://favicon-api.openpanel.org/
 
 For selfhosting favicon api, check [vemetric/favicon-api](https://github.com/Vemetric/favicon-api?tab=readme-ov-file#deployment)
 
+### google_safebrowsing_key
+
+The `google_safebrowsing_key` option is the [Google Safe Browsing API](https://developers.google.com/safe-browsing/v4/get-started) key used by the *Safe Browsing* check on the WordPress *Security* tab and `GET /api/sites/{domain}/safebrowsing`. It's empty by default, and without a key the check is skipped.
+
+To set the key:
+```bash
+opencli config update google_safebrowsing_key YOUR_API_KEY
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update google_safebrowsing_key YOUR_API_KEY
+Updated google_safebrowsing_key to YOUR_API_KEY
+```
+</details>
+
 ### favorites_items
 
 The `favorites_items` option controls total number of favorites items that user can have at a time. Default is 10.
@@ -1204,55 +1321,6 @@ opencli config update favorites_items 5
 ```bash
 # opencli config update favorites_items 5
 Updated favorites_items to 5
-```
-</details>
-
-### demo_mode
-
-The `demo_mode` option allows Aministrator lock both OpenPanel and OpenAdmin UI in read-only mode, allowing users to login and view data, but not to make any changes.
-
-* **on** → DEMO_MODE is enabled.
-* **off** → DEMO_MODE is disabled.
-
-**Check current status**:
-```bash
-opencli config get dev_mode
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config get dev_mode
-off
-```
-</details>
-
-**Enable demo_mode**:
-```bash
-opencli config update dev_mode on
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config update dev_mode on
-Updated dev_mode to on
-```
-</details>
-
-**Disable demo_mode (default)**:
-```bash
-opencli config update demo_mode off
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config update demo_mode off
-Updated demo_mode to off
 ```
 </details>
 
@@ -1323,9 +1391,9 @@ Updated max_cpu to 95
 ### screenshots
 The `screenshots` option allows Aministrator to set a custom screenshots api to be used for generating website screenshots. 
 
-- If 'local' is defined then screenshots will be generated locally on the server.
-- If left empty, default is our remote api
+- If empty or `local`, our remote api (`api.openpanel.com/screenshots`) is used.
 - To define custom screenshots api add it's url as value.
+- With `off` no screenshots are made.
 
 ```bash
 screenshots=http://screenshots-api.openpanel.com/screenshot
@@ -1338,6 +1406,80 @@ The `temporary_links` option allows Aministrator to set a custom domain name to 
 
 ```bash
 temporary_links=https://preview.openpanel.org/index.php
+```
+
+Set it to `off` to remove the *Live Preview* button.
+
+### public_ip_url
+
+The `public_ip_url` option is the service that tells the server its public IP address. If it is empty, not valid or doesn't answer within 1 second, `ip.openpanel.com` and then `ifconfig.me` are used. See [how to self-host it](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
+
+```bash
+public_ip_url=https://ip.openpanel.com
+```
+
+It can also be the server's IP address, then no service is asked. `off` saves the current address for you. Change it if the server gets a new one.
+
+### country_url
+
+The `country_url` option is the service that tells the country of an IP address. The IP address is added to the end, or in place of `{ip}`. If it is empty, not valid or doesn't answer within 1 second, `ip.openpanel.com` and then `api.country.is` are used. See [how to self-host it](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
+
+```bash
+country_url=https://ip.openpanel.com/countrycode/
+```
+
+With `off`, countries aren't looked up and the login history shows none.
+
+### eol_url
+
+The `eol_url` option is the service that tells which versions of the OS, PHP, Node.js and Python are still supported. If it's empty, `api.openpanel.com/eol/` is used. Any service that answers like [endoflife.date](https://endoflife.date/docs/api) works. With `off` there are no warnings about unsupported versions, and users type the Node.js or Python version.
+
+```bash
+eol_url=https://api.openpanel.com/eol/
+```
+
+### pagespeed_check
+
+The `pagespeed_check` option sets which websites get a daily Google PageSpeed check:
+
+- `yes`: all websites
+- `key`: only when an API key is set, the default on new servers
+- `no`: none
+
+```bash
+pagespeed_check=key
+```
+
+### vulnerability_check
+
+The `vulnerability_check` option turns the check of WordPress core, plugins and themes for known vulnerabilities on (`yes`, the default) or off (`no`).
+
+```bash
+vulnerability_check=yes
+```
+
+### image_versions
+
+With `image_versions` set to `yes` (the default), users and administrators pick image and app versions from a list that comes from Docker Hub and Microsoft. With `no` nothing is looked up and they type the version.
+
+```bash
+image_versions=yes
+```
+
+### suffix_list
+
+With `suffix_list` set to `yes` (the default), the list of domain endings is downloaded from `api.openpanel.com` when a domain is added or deleted and the saved copy is older than 7 days. Domains with an ending that isn't on it are refused. With `no` the list isn't downloaded and domains with any ending can be added. The saved copy is then used only to tell a domain from a subdomain, for example with `.co.uk`.
+
+```bash
+suffix_list=yes
+```
+
+### cloudflare_ranges
+
+With `cloudflare_ranges` set to `yes` (the default), the Cloudflare IP ranges for [Cloudflare-only domains](/docs/opencli/domains/#cloudflare) are downloaded from `api.openpanel.com` every week. With `no` they aren't downloaded, and no new domains can be restricted to Cloudflare. Domains that already are keep the last list, and the restriction can be lifted.
+
+```bash
+cloudflare_ranges=yes
 ```
 
 ### blacklist_useragents
@@ -1833,7 +1975,7 @@ Updated menu_style to modern
 
 ### `template`
 
-The theme for the OpenPanel user panel: the name of a folder in `/etc/openpanel/openpanel/templates/` that has a `readme.txt`. Empty, or a folder that doesn't exist, uses the templates built into OpenPanel. OpenPanel restarts after the change and loads the theme. The same setting is under OpenAdmin > Settings > OpenPanel > Theme. To build your own theme, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
+The theme for the OpenPanel user panel: the name of a folder in `/etc/openpanel/openpanel/templates/` that has a `readme.txt`. Empty, or a folder that doesn't exist, uses the templates built into OpenPanel. OpenPanel reloads after the change and loads the theme. The same setting is under OpenAdmin > Settings > OpenPanel > Theme. To build your own theme, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
 
 **Check current value**:
 ```bash
@@ -1877,6 +2019,38 @@ Updated template to
 ```
 </details>
 
+### `allow_user_theme`
+
+Lets users pick their own theme. `yes` shows a theme picker in the account menu of the user panel with every installed theme, `no` (the default) keeps everyone on the [`template`](#template) set by the Administrator. OpenPanel reloads after the change. The same setting is **Users can switch theme** under OpenAdmin > Settings > OpenPanel.
+
+**Check current value**:
+```bash
+opencli config get allow_user_theme
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get allow_user_theme
+no
+```
+</details>
+
+**Change value**:
+```bash
+opencli config update allow_user_theme yes
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update allow_user_theme yes
+Updated allow_user_theme to yes
+```
+</details>
+
 ### `applications_dashboard_items`
 
 Items shown in the **Websites** section of the OpenPanel dashboard, in this order, separated by spaces or commas. Available: `websites`, `wordpress`, `autoinstaller`, `git`, and the apps `joomla`, `drupal`, `website_builder`, `prestashop`, `opencart`, `phpbb`, `flarum`, `mediawiki`, `dokuwiki`, `sofawiki`, `matomo`, `nextcloud`, `tinyphotogallery`, `tinyfilemanager`, `moodle`, `ojs`, `nodejs`, `python`, `ruby`, `java`, `dotnet`, `php`, `docker`. Unknown items are ignored and users still only see items for features on their plan. Empty shows the default items. Default is `websites wordpress autoinstaller`.
@@ -1911,7 +2085,7 @@ Updated applications_dashboard_items to websites wordpress nextcloud docker
 
 ### `hidden_docker_apps`
 
-One-click Docker apps hidden from the Docker applications section of the Auto Installer, by their `id` in `/etc/openpanel/docker/templates/applications.yml`, separated by spaces or commas. Empty (the default) shows every app, and apps added to the list later always show until they're hidden here. Users with the Docker feature can still run any image from *Containers*. Restart OpenPanel after changing it. Also set from [OpenAdmin > Settings > OpenPanel](/docs/admin/settings/openpanel/#docker-apps).
+One-click Docker apps hidden from the Docker applications section of the Auto Installer, by their `id` in `/etc/openpanel/docker/templates/applications.yml`, separated by spaces or commas. Empty (the default) shows every app, and apps added to the list later always show until they're hidden here. Users with the Docker feature can still run any image from *Containers*. OpenPanel reloads after the change. Also set from [OpenAdmin > Settings > OpenPanel](/docs/admin/settings/openpanel/#docker-apps).
 
 **Check current value**:
 ```bash
@@ -1941,11 +2115,43 @@ Updated hidden_docker_apps to grafana jellyfin
 ```
 </details>
 
+### `docker_socket`
+
+Lets users give a container their podman socket, for tools like Portainer or Watchtower. That container controls every container of the account and can mount any of its files, so it's `no` by default. With `no`, the option is refused when a user adds or edits a container. OpenPanel reloads after the change. The same setting is **Allow the Docker socket in containers** under OpenAdmin > Settings > OpenPanel.
+
+**Check current value**:
+```bash
+opencli config get docker_socket
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config get docker_socket
+no
+```
+</details>
+
+**Change value**:
+```bash
+opencli config update docker_socket yes
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli config update docker_socket yes
+Updated docker_socket to yes
+```
+</details>
+
 ### `dns_record_types`
 
 Record types users can add and edit in the [DNS Zone Editor](/docs/panel/domains/dns/), separated by spaces or commas. Available: `A`, `AAAA`, `CAA`, `CNAME`, `MX`, `SRV`, `TLSA`, `TXT`, `HTTPS`, `SVCB`, `NS`, `SSHFP`, `URI`, `DMARC`. See [what each one does](/docs/admin/settings/openpanel/#dns-record-types).
 
-A value with no valid types falls back to the default. Restart OpenPanel after changing it.
+A value with no valid types falls back to the default. OpenPanel reloads after the change.
 
 **Check current value**:
 ```bash
@@ -2212,21 +2418,21 @@ opencli config get filemanager_edit_extensions
 
 ```bash
 # opencli config get filemanager_edit_extensions
-".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java"
+".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf Gemfile .java"
 ```
 </details>
 
 **Set new value**:
 ```bash
-opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
+opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
 ```
 
 <details>
   <summary>Example output</summary>
 
 ```bash
-# opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
-Updated filemanager_edit_extensions to .txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf
+# opencli config update filemanager_edit_extensions ".txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf"
+Updated filemanager_edit_extensions to .txt .md error_log .log env gitconfig cfg htaccess .ini .php .sh .html .json .jsonl .htm .html5 .xml .py .php5 .php7 .php8 .sql .css .js .conf
 ```
 </details>
 
@@ -2783,7 +2989,3 @@ Updated ai_actions to all
 </details>
 
 Two optional keys aren't in the default config but are read when added to the `[AI]` section by hand: `ai_docs_url`, the documentation the assistant answers from (default `https://openpanel.com/llms-full.txt`), and `ai_docs_chars`, how many characters of it are sent with each question (default `14000`). `opencli config update` only changes keys that already exist in the file.
-
-### Unused keys
-
-`admin_template` in `[PANEL]` and `wp_autodownload` in `[APPS]` are still in the default config, but current OpenPanel and OpenAdmin versions don't read them, so changing them has no effect.

@@ -130,7 +130,7 @@ fetch litespeed/start.sh /etc/openpanel/litespeed/start.sh 755 || exit 0
 fetch nginx/vhosts/1.1/docker_litespeed_domain.conf /etc/openpanel/nginx/vhosts/1.1/docker_litespeed_domain.conf 644 || exit 0
 NEW_TEMPLATE=$(mktemp)
 trap 'rm -f "$OP_UPDATE_SELF" "$NEW_TEMPLATE"' EXIT
-fetch docker/compose/1.0/docker-compose.yml "$NEW_TEMPLATE" 644 || exit 0
+fetch docker/compose/2.0/docker-compose.yml "$NEW_TEMPLATE" 644 || exit 0
 
 # adds the litespeed service and its volume to a compose file, the ports lines are taken from the file's own openlitespeed block so a varnish setup stays as it is
 add_litespeed_service() {

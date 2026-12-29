@@ -13,6 +13,8 @@ import (
 	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 const (
@@ -116,16 +118,21 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "git is not installed", http.StatusInternalServerError)
 		return
 	}
-	if err := checkAccountRoot(userContext); err != nil {
+	// http-backend runs as root, so point it at a pinned handle rather than a path the account could swap
+	gitDir, done, err := pinGitRoot(userContext)
+	if err != nil {
 		http.Error(w, "repository not found", http.StatusNotFound)
 		return
 	}
+	defer done()
 	h := &cgi.Handler{
 		Path: gitBin,
-		Args: []string{"http-backend"},
+		Args: append(safeDirArgs(userContext), "http-backend"),
 		Root: httpPrefix + user,
+		// started in the pinned dir with a relative root, git can't access() a /proc path while the container has file caps
+		Dir: gitDir,
 		Env: append([]string{
-			"GIT_PROJECT_ROOT=" + accountRoot(userContext),
+			"GIT_PROJECT_ROOT=.",
 			"GIT_HTTP_EXPORT_ALL=1",
 			"REMOTE_USER=" + user,
 			"PATH=" + os.Getenv("PATH"),
@@ -134,6 +141,11 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if service != "git-receive-pack" || rest != "git-receive-pack" {
 		h.ServeHTTP(w, r)
+		return
+	}
+
+	if web.IsAdminSuspended(repo.Domain) {
+		http.Error(w, "the website is suspended", http.StatusForbidden)
 		return
 	}
 
@@ -153,10 +165,10 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	_ = saveRepoFields(userContext, name, func(x *Repo) { x.LastPull = nowStr() })
 	if repo.DeployMode == DeployAutomatic {
-		go func() {
+		handover.Go(func() {
 			if err := deployAndRecord(context.Background(), userContext, repo); err != nil {
 				log.Printf("GIT - %s/%s: deploy after push failed: %v", user, name, err)
 			}
-		}()
+		})
 	}
 }

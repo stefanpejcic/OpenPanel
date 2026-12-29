@@ -10,7 +10,7 @@ This guide walks you through hosting a PHP website on OpenPanel.
 
 ## Step 1: Add a Domain
 
-1. Go to **OpenPanel → Domains → Add New Domain**.
+1. Go to **OpenPanel → Domains → Add domain**.
 2. Enter your new domain name and click **Add Domain**.
 
 ![add domain](/img/docs-content/qMTzYC1t-slika.png)
@@ -19,7 +19,7 @@ This guide walks you through hosting a PHP website on OpenPanel.
 
 ## Step 2: Set PHP version
 
-1. Open **OpenPanel → PHP → Select PHP version**.
+1. Open **OpenPanel → PHP → Version per domain**.
 2. For your domain click on the version and then click on 'Change'
 
 ![change php version](/img/docs-content/Cwy4B9bL-slika.png)

@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -20,13 +20,11 @@ func docrootPicks(domains []appctx.Domain) []web.DomainPick {
 
 // sslPicks lists domains with their certificate issuer and expiry, same wording as the domains list SSL column
 func sslPicks(ctx context.Context, a *appctx.App, domains []appctx.Domain) []web.DomainPick {
-	picks := make([]web.DomainPick, 0, len(domains))
-	for _, d := range domains {
+	return parallel.Map(domains, func(d appctx.Domain) web.DomainPick {
 		p := web.DomainPick{Domain: d.DomainURL}
 		if strings.HasSuffix(d.DomainURL, ".onion") {
 			p.Badge, p.Tone = "None", "neutral"
-			picks = append(picks, p)
-			continue
+			return p
 		}
 		https := isRewriteCondEnabled(ctx, a, d.DomainURL).HTTPS
 		info := readSSLCertInfo(d.DomainURL, https)
@@ -47,34 +45,13 @@ func sslPicks(ctx context.Context, a *appctx.App, domains []appctx.Domain) []web
 		default:
 			p.Badge, p.Tone = "Check", "neutral"
 		}
-		picks = append(picks, p)
-	}
-	return picks
-}
-
-// logPicks lists domains with their access log size; a missing or empty log has nothing to open
-func logPicks(domains []appctx.Domain) []web.DomainPick {
-	picks := make([]web.DomainPick, 0, len(domains))
-	for _, d := range domains {
-		p := web.DomainPick{Domain: d.DomainURL}
-		info, err := tenantfs.Stat("/var/log/caddy/domlogs/" + d.DomainURL + "/access.log")
-		switch {
-		case err != nil:
-			p.Disabled, p.Note = true, "No log yet"
-		case info.Size() == 0:
-			p.Disabled, p.Note = true, "Log is empty"
-		default:
-			p.Detail = web.FormatBytes(info.Size())
-		}
-		picks = append(picks, p)
-	}
-	return picks
+		return p
+	})
 }
 
 // suspendPicks lists domains with their status; forSuspend drops the button on suspended ones, otherwise on active ones
 func suspendPicks(ctx context.Context, a *appctx.App, domains []appctx.Domain, forSuspend bool) []web.DomainPick {
-	picks := make([]web.DomainPick, 0, len(domains))
-	for _, d := range domains {
+	return parallel.Map(domains, func(d appctx.Domain) web.DomainPick {
 		p := web.DomainPick{Domain: d.DomainURL, Badge: "Active", Tone: "success"}
 		suspended := isRewriteCondEnabled(ctx, a, d.DomainURL).Suspended == "Suspended"
 		if suspended {
@@ -82,7 +59,6 @@ func suspendPicks(ctx context.Context, a *appctx.App, domains []appctx.Domain, f
 		}
 		// the status badge already says why there's no button
 		p.Disabled = forSuspend == suspended
-		picks = append(picks, p)
-	}
-	return picks
+		return p
+	})
 }

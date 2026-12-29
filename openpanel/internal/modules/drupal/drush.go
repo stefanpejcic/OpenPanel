@@ -2,6 +2,8 @@ package drupal
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"strings"
 
@@ -16,11 +18,15 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// drushRequestParams pulls the domain/docroot query params every drush-backed handler needs, splits the main domain from any subdirectory suffix, verifies ownership, and resolves the PHP container to exec drush inside - shared by login/cache/logs so each handler only worries about its own drush subcommand
+// drushRequestParams reads the domain and docroot, checks the owner and finds the PHP container
 func drushRequestParams(ctx context.Context, a *appctx.App, r *http.Request, userID int, userContext string) (domain, docroot, phpContainer string, ok bool) {
 	domain = r.URL.Query().Get("domain")
 	docroot = r.URL.Query().Get("docroot")
 	if domain == "" || docroot == "" {
+		return "", "", "", false
+	}
+	// same as cmsapp.RequestParams: docroot goes into container commands
+	if !appkit.SafeDocroot(docroot) {
 		return "", "", "", false
 	}
 
@@ -39,13 +45,13 @@ func drushRequestParams(ctx context.Context, a *appctx.App, r *http.Request, use
 		phpContainer = "php-fpm-" + phpVersion
 	}
 
-	// every drush-backed handler needs both the PHP and db containers actually running, or it fails with a confusing podman/drush low-level error instead of the real cause - starting both here (a no-op if already running) makes every action self-heal
+	// drush needs both PHP and the database running
 	cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer)
 	if mysqlContainer := webserver.GetEnvFileValue(userContext, "MYSQL_TYPE"); mysqlContainer != "" {
 		cmsapp.EnsureContainerRunning(ctx, userContext, mysqlContainer)
 	}
 
-	// composer doesn't reliably leave vendor/bin/* executable here (came out 644 not 755), and drush's own wrapper chain hits three of those files, so every drush request chmods vendor/bin/ plus drush's real binary, self-healing sites installed before install.go did this too - uses `find -exec` not `sh -c` with a glob so the user-supplied docroot is a plain argv entry, not interpolated into shell syntax
+	// composer sometimes leaves vendor/bin not executable, so chmod before every drush call, find -exec keeps the docroot out of a shell
 	chmodArgv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "find",
 		docroot+"/vendor/bin", docroot+"/vendor/drush/drush/drush", "-type", "f", "-exec", "chmod", "+x", "{}", "+")
 	_, _ = podmanmanager.Command(ctx, userContext, chmodArgv).CombinedOutput()
@@ -53,7 +59,7 @@ func drushRequestParams(ctx context.Context, a *appctx.App, r *http.Request, use
 	return domain, docroot, phpContainer, true
 }
 
-// handleDrupalLogin generates a one-time admin login link via Drush's built-in `user:login` (uli) - Drupal core already has this via the same one-time-login-hash system used for password resets, so no custom mu-plugin/token table is needed unlike wordpress/wpcli.go's "login" action
+// handleDrupalLogin makes a one-time login link with drush user:login
 func handleDrupalLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -68,7 +74,7 @@ func handleDrupalLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	siteURL := "https://" + domain
+	siteURL := siteurl.Of(domain)
 	drushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, docroot+"/vendor/bin/drush"),
 		"user:login", "--uri="+siteURL, "--root="+docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, drushArgv).CombinedOutput()
@@ -101,7 +107,7 @@ func handleDrupalCacheRebuild(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	siteURL := "https://" + domain
+	siteURL := siteurl.Of(domain)
 	drushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, docroot+"/vendor/bin/drush"),
 		"cache:rebuild", "--uri="+siteURL, "--root="+docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, drushArgv).CombinedOutput()
@@ -111,7 +117,7 @@ func handleDrupalCacheRebuild(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "rebuilt Drupal cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache rebuilt successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache rebuilt successfully.")})
 }
 
 // handleDrupalLogs returns the last N watchdog (dblog) entries via `drush watchdog:show` as plain text, same shape python/node's /pm2/logs/ endpoint returns so the Logs tab can reuse that page's rendering JS
@@ -129,7 +135,7 @@ func handleDrupalLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	siteURL := "https://" + domain
+	siteURL := siteurl.Of(domain)
 	drushArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, docroot+"/vendor/bin/drush"),
 		"watchdog:show", "--count=100", "--uri="+siteURL, "--root="+docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, drushArgv).CombinedOutput()

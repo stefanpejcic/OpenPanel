@@ -18,6 +18,8 @@ export type Item = {
     uri: string;
     screenshot: string;
     download: string;
+    // the live demo opened with this theme, empty when the demo server does not have it
+    demo: string;
 };
 export type ListName = keyof typeof SOURCES;
 export type Data = Record<ListName, Item[]>;
@@ -151,6 +153,11 @@ const Card = ({ item, icon, install, page, stars }: { item: Item; icon: string; 
                         Install from <span className="text-[color:var(--np-a1a1a1)]">{install}</span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-4 text-[13.5px]">
+                        {item.demo && (
+                            <a href={item.demo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 !text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
+                                View demo <ExtArrow to={item.demo} className="!text-current opacity-60" />
+                            </a>
+                        )}
                         {item.uri && (
                             <a href={item.uri} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 !text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
                                 Source <ExtArrow to={item.uri} className="!text-current opacity-60" always />
@@ -173,7 +180,8 @@ const Grid = ({ items, query, icon, install, empty, base, built, stars }: { item
     if (!shown.length) return <p className="py-10 text-center text-[15px] text-[color:var(--np-8a8a8a)]">Nothing matches “{query}”.</p>;
     return (
         <div className="grid gap-4 grid-cols-1 landing-md:grid-cols-2 landing-lg:grid-cols-3">
-            {shown.map((i) => (
+            {/* new entries go to the end of the yml, newest is shown first */}
+            {[...shown].reverse().map((i) => (
                 <Card key={i.folder} item={i} icon={icon} install={install} stars={stars[i.uri]} page={built.some((b) => b.folder === i.folder) ? `${base}${i.folder}/` : undefined} />
             ))}
         </div>

@@ -2,10 +2,7 @@
 // pages while the container is in a transitional state (e.g. just enabled
 // or disabled), so the user doesn't have to F5 to see the real status.
 
-// Keep in sync with serviceStatusMap in internal/modules/services/render.go -
-// "stopping" (libpod's real State.Status for a container mid-shutdown) was
-// missing from both lists, so a page render landing in that few-second
-// window showed "Unknown" with nothing polling to ever refresh it.
+// keep in sync with serviceStatusMap in services/render.go, stopping was missing from both and showed Unknown with nothing refreshing it
 const SERVICE_STATUS_TRANSITIONAL = ['starting', 'created', 'restarting', 'removing', 'stopping'];
 const SERVICE_STATUS_POLL_MS = 2000;
 
@@ -29,8 +26,7 @@ function pollServiceStatusBadge(badge) {
             const statusKey = computeServiceStatusKey(data.container_state, data.health_status);
 
             if (!SERVICE_STATUS_TRANSITIONAL.includes(statusKey)) {
-                // Status settled: other parts of the page (action button,
-                // container stats, etc.) depend on it too, so reload once.
+                // status settled, other parts of the page depend on it so reload once
                 window.location.reload();
                 return;
             }

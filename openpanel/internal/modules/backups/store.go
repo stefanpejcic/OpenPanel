@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// remoteStore abstracts listing and fetching backup archives from whichever destination is currently configured in backup.env. doReindex, handleRestoreFromBackup and handleDownloadBackup all go through this interface, so adding a new destination type only means adding one more implementation here.
+// remoteStore lists and fetches backups, a new destination only needs one more implementation
 type remoteStore interface {
 	// List returns the backup files present at the configured remote path (or bucket/container/folder, depending on the backend)
 	List(ctx context.Context) ([]remoteFile, error)
@@ -35,7 +35,7 @@ type memberLister interface {
 	ListMembers(ctx context.Context, filename string) (string, error)
 }
 
-// detectActiveTarget reports which backup.env section the given config map belongs to, the same way handleBackupTarget/handleBackupsPage's grouped.MatchedSections check does, just against the flat map readBackupEnv returns instead of re-parsing the file
+// detectActiveTarget returns which destination the config belongs to
 func detectActiveTarget(config map[string]string) string {
 	for _, section := range sectionOrder {
 		for _, key := range sectionKeys[section] {
@@ -47,9 +47,11 @@ func detectActiveTarget(config map[string]string) string {
 	return ""
 }
 
-// newRemoteStore builds the remoteStore implementation matching whichever destination is currently active in config
-// allowPrivateKey marks a config read from an admin-managed backup.env, readBackupEnv always sets or clears it so backup.env itself can't
+// marks a config read from an admin-managed backup.env, readBackupEnv always sets or clears it so backup.env can't
 const allowPrivateKey = "\x00allow_private"
+
+// the account a config was read for, so a first SSH connect knows which backup.env gets the host key
+const envOwnerKey = "\x00owner"
 
 // remoteTransport is what backup stores dial with, only public addresses unless the admin manages the destination
 func remoteTransport(config map[string]string, insecure bool) http.RoundTripper {
@@ -71,6 +73,7 @@ func dialRemote(config map[string]string, addr string) (net.Conn, error) {
 	return safenet.Dialer.Dial("tcp", addr)
 }
 
+// newRemoteStore builds the store for whichever destination is active in config
 func newRemoteStore(config map[string]string) (remoteStore, error) {
 	switch detectActiveTarget(config) {
 	case "ssh":

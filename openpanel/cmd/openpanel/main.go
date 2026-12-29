@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"crypto/tls"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/appinstall"
 	"io/fs"
 	"log"
@@ -24,6 +25,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/accesslog"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/usage"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/backups"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/errorlogs"
@@ -33,9 +35,7 @@ import (
 )
 
 const (
-	// also tlsCertPaths' fallback (startup.go) when `opencli port` can't be read
-	defaultAdminPort  = "2083"
-	defaultListenAddr = ":" + defaultAdminPort
+	defaultListenAddr = ":2083"
 	// where OpenAdmin saves custom code (custom.css/js, in_header/in_footer.html), robots.txt and security.txt can go here too
 	defaultStaticOverrideDir = "/etc/openpanel/openpanel/custom_code"
 	// logos uploaded in OpenAdmin, served at /brand/
@@ -47,9 +47,17 @@ const (
 var licenseErrorPage = web.MustLoadPage("system/license_error.html")
 
 func main() {
+	// the image still points podman at root's socket, with the broker that socket isn't mounted
+	if os.Getenv("OPENCLI_BROKER") != "" {
+		_ = os.Unsetenv("CONTAINER_HOST")
+		_ = os.Unsetenv("DOCKER_HOST")
+	}
 	if shouldRunAsInit() {
 		os.Exit(runAsInit())
 	}
+	// first thing, so no command we run gets the port
+	inherited := takeInherited()
+	paths.PanelUID = uint32(os.Geteuid())
 	if os.Getenv("GOMEMLIMIT") == "" {
 		debug.SetMemoryLimit(defaultMemoryLimit)
 	}
@@ -89,7 +97,7 @@ func main() {
 
 	configureLogging(a)
 	setGOMAXPROCSFromCgroup()
-	runStartupTasks()
+	runStartupTasks(inherited.successor)
 
 	// derive the AES-256 CSRF key from the panel secret so the on-disk key file doesn't need to be exactly 32 bytes
 	csrfKey := sha256.Sum256(a.SecretKey)
@@ -133,7 +141,9 @@ func main() {
 		renderLicenseError(a, w, r)
 	})(handler)
 	handler = auth.LoadUser(a)(handler)
-	handler = exemptAPIFromCSRF(csrfMiddleware, handler)
+	handler = exemptAPIFromCSRF(func(next http.Handler) http.Handler {
+		return limitAnonymousBody(a.Sessions, csrfMiddleware(next))
+	}, handler)
 
 	// static files skip the session and csrf work so they don't get a cookie and can be cached
 	root := http.NewServeMux()
@@ -142,8 +152,9 @@ func main() {
 	root.HandleFunc("GET /robots.txt", staticAssets.ServeRootFile("robots.txt"))
 	root.HandleFunc("GET /security.txt", staticAssets.ServeRootFile("security.txt"))
 	root.HandleFunc("GET /brand/{file}", web.ServeBrandFile(envOrDefault("BRAND_DIR", defaultBrandDir)))
-	root.Handle("/", handler)
+	root.Handle("/", recoverPanics(handler))
 	handler = web.Gzip(root)
+	handler = secureCookies(handler)
 	handler = frameGuard(handler)
 	// outermost, a blocked bot gets nothing else, not even the login page
 	handler = auth.BlockUseragents()(handler)
@@ -156,13 +167,14 @@ func main() {
 	}
 
 	listenAddr := envOrDefault("LISTEN_ADDR", defaultListenAddr)
+	active := &activeRequests{}
 	srv := &http.Server{
 		Addr:              listenAddr,
-		Handler:           handler,
+		Handler:           active.wrap(handler),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
-	panelDomain, certFile, keyFile, useTLS := tlsCertPaths(listenAddr)
+	panelDomain, certFile, keyFile, useTLS := tlsCertPaths()
 	if useTLS {
 		reloader, err := newCertReloader(certFile, keyFile, func() (string, string, bool) { return findCert(panelDomain) })
 		if err != nil {
@@ -172,36 +184,41 @@ func main() {
 			srv.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: reloader.GetCertificate}
 		}
 	}
+	ln, err := inherited.listen(listenAddr)
+	if err != nil {
+		fatalLogger.Fatalf("BOOTSTRAP - server error: %v", err)
+	}
+	// before we say we're ready, pid 1 can signal right after that
+	sigs := make(chan os.Signal, 4)
+	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM, sigAskSwitch, sigRetire, sigResume)
 	go func() {
 		log.Printf("BOOTSTRAP - listening on %s (tls=%v)", listenAddr, useTLS)
+		inherited.announceReady()
 		var serveErr error
 		if useTLS {
-			serveErr = srv.ListenAndServeTLS("", "")
+			serveErr = srv.ServeTLS(ln, "", "")
 		} else {
-			serveErr = srv.ListenAndServe()
+			serveErr = srv.Serve(ln)
 		}
 		if serveErr != nil && serveErr != http.ErrServerClosed {
 			fatalLogger.Fatalf("BOOTSTRAP - server error: %v", serveErr)
 		}
 	}()
 	go func() {
-		flushRedisCache(a.Cache)
+		flushRedisCache(a.Cache, inherited.successor)
 		// after the flush, it would wipe whatever this put in
 		warmCtx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		appinstall.WarmDockerTags(warmCtx, a)
 	}()
 
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
-	<-ctx.Done()
-
-	log.Print("BOOTSTRAP - shutting down")
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		log.Printf("BOOTSTRAP - shutdown error: %v", err)
+	stopUsage := func() {}
+	if a.Config.Get("usage_stats", "off") == "on" {
+		stopUsage = usage.Start()
 	}
+
+	waitForEnd(srv, ln, active, sigs)
+	stopUsage()
 	if accessLog != nil {
 		_ = accessLog.Close()
 	}
@@ -232,11 +249,11 @@ func frameGuard(next http.Handler) http.Handler {
 	})
 }
 
-// exemptAPIFromCSRF skips CSRF for /api/*, /mcp, git push/webhook URLs and the embedded ImunifyAV UI since those bring their own credentials instead of the session cookie
+// exemptAPIFromCSRF skips CSRF for /api/*, /mcp, git push/webhook URLs and the embedded ImunifyAV and Gavran UIs since those bring their own credentials or CSRF token
 func exemptAPIFromCSRF(csrfMiddleware func(http.Handler) http.Handler, next http.Handler) http.Handler {
 	protected := csrfMiddleware(next)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/mcp" || git.IsPublicPath(r.URL.Path) || strings.HasPrefix(r.URL.Path, "/imav/") {
+		if strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == "/mcp" || git.IsPublicPath(r.URL.Path) || strings.HasPrefix(r.URL.Path, "/imav/") || strings.HasPrefix(r.URL.Path, "/gavran/") {
 			next.ServeHTTP(w, r)
 			return
 		}

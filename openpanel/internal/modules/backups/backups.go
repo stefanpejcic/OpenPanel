@@ -1,11 +1,13 @@
 package backups
 
 import (
+	"context"
 	"errors"
 	"log"
 	"maps"
 	"net/http"
 	"strings"
+	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -43,7 +45,7 @@ func envFilePath(userContext string) string {
 	return homeRoot + userContext + "/backup.env"
 }
 
-// parseFormGroups pulls out every "values[KEY]"/"settings[KEY]" field into key->value. PostForm is a map and doesn't preserve field order, so callers needing stable ordering read the updated keys off the env file's own line order instead.
+// parseFormGroups collects the "values[KEY]" and "settings[KEY]" fields, the order comes from the env file since a form map has none
 func parseFormGroups(r *http.Request, group string) map[string]string {
 	out := map[string]string{}
 	prefix := group + "["
@@ -155,6 +157,7 @@ func saveBackupSettings(a *appctx.App, r *http.Request, path, userContext, curre
 		envDict[k] = v
 	}
 	pinSSHHostKey(before, envDict, updated, fetchHostKey)
+	cleared := clearedSections(envDict, updated)
 
 	var newLines []string
 	existing := map[string]bool{}
@@ -166,15 +169,17 @@ func saveBackupSettings(a *appctx.App, r *http.Request, path, userContext, curre
 		}
 		key := strings.TrimSpace(strings.SplitN(trimmed, "=", 2)[0])
 		if _, ok := updated[key]; ok {
-			newLines = append(newLines, key+"="+envDict[key])
+			newLines = append(newLines, envLine(key, envDict[key], cleared))
 			existing[key] = true
+		} else if inSections(cleared, key) {
+			newLines = append(newLines, envLine(key, envDict[key], cleared))
 		} else {
 			newLines = append(newLines, line)
 		}
 	}
 	for k := range updated {
 		if !existing[k] {
-			newLines = append(newLines, k+"="+envDict[k])
+			newLines = append(newLines, envLine(k, envDict[k], cleared))
 		}
 	}
 
@@ -184,15 +189,22 @@ func saveBackupSettings(a *appctx.App, r *http.Request, path, userContext, curre
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "updated backup settings", reqip.ClientIP(r))
 
-	ctx := r.Context()
+	// the backup container picks the settings up when it's recreated, in the background: stop and up took 15-30s of the save
+	go restartBackupContainer(context.WithoutCancel(r.Context()), userContext)
+
+	return nil
+}
+
+// restartBackupContainer recreates the account's backup container so it reads backup.env again; swapped in tests
+var restartBackupContainer = func(ctx context.Context, userContext string) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
 	if isBackupContainerRunning(ctx, userContext) {
 		docker.StartOrStopContainer(ctx, userContext, "backup", "deactivate", "")
 	}
 	docker.StartOrStopContainer(ctx, userContext, "backup", "activate", "")
-	// compose down backup takes docker-proxy with it and the up is --no-deps, without the proxy every backup fails before it starts
+	// the up is --no-deps and without docker-proxy every backup fails before it starts
 	docker.StartComposeServiceIfNotRunning(ctx, userContext, "docker-proxy")
-
-	return nil
 }
 
 // pinSSHHostKey stores the SSH destination's host key when there's none yet or the host changed, docker-volume-backup won't connect without it
@@ -304,7 +316,7 @@ func handleBackupTarget(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		target := r.Form.Get("target")
 
 		if _, ok := sectionKeys[target]; !ok {
-			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup target: " + target})
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup target: %(target)s", "target", target)})
 			return
 		}
 		content, readErr := tenantfs.ReadFile(path)
@@ -388,6 +400,43 @@ func ActiveBackupTarget(userContext string) string {
 		return matched[0]
 	}
 	return ""
+}
+
+// clearedSections are the destinations whose fields were all saved empty, their lines get commented out so the account is back to no destination, like a new one
+func clearedSections(envDict, updated map[string]string) map[string]bool {
+	cleared := map[string]bool{}
+	for _, section := range sectionOrder {
+		touched, empty := false, true
+		for _, k := range sectionKeys[section] {
+			if _, ok := updated[k]; ok {
+				touched = true
+			}
+			if envDict[k] != "" {
+				empty = false
+			}
+		}
+		if touched && empty {
+			cleared[section] = true
+		}
+	}
+	return cleared
+}
+
+func inSections(sections map[string]bool, key string) bool {
+	for section := range sections {
+		if isSectionKey(section, key) {
+			return true
+		}
+	}
+	return false
+}
+
+// envLine is one backup.env line, commented out when its destination was cleared
+func envLine(key, value string, cleared map[string]bool) string {
+	if inSections(cleared, key) {
+		return "# " + key + "=" + value
+	}
+	return key + "=" + value
 }
 
 func belongsToOtherSection(target, key string) bool {

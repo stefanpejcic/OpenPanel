@@ -1,9 +1,11 @@
 package account
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"strconv"
@@ -52,6 +54,9 @@ func freezeLegacyTokens(a *appctx.App) {
 	log.Printf("MCP - pinned %d older token(s) to their account's current features", total)
 }
 
+// maxTokenDays is the same as in opencli user-mcp, a bigger number would overflow into a token that never expires or already did
+const maxTokenDays = 36500
+
 type apiMCPTokenEntry struct {
 	ID          int      `json:"id"`
 	Name        string   `json:"name"`
@@ -98,17 +103,36 @@ func apiMCPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		Features      []string `json:"features"`
 		ExpiresInDays int      `json:"expires_in_days"`
 	}
-	if jsonErr := json.NewDecoder(r.Body).Decode(&body); jsonErr != nil {
-		_ = r.ParseForm()
+	// JSON often comes with curl's form content type, so go by the body itself
+	raw, _ := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	if text := bytes.TrimSpace(raw); !strings.Contains(r.Header.Get("Content-Type"), "form") || len(text) == 0 || text[0] == '{' {
+		// a value that can't be read must not turn a read-only or expiring token into a full one
+		if err := json.Unmarshal(text, &body); err != nil && len(text) > 0 {
+			writeAPIAccountJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON body: " + err.Error()})
+			return
+		}
+	} else {
+		r.Body = io.NopCloser(bytes.NewReader(raw))
+		_ = r.ParseMultipartForm(1 << 20)
 		body.Name = r.Form.Get("name")
 		body.ReadOnly = r.Form.Get("read_only") == "true" || r.Form.Get("read_only") == "on"
 		body.Mode = r.Form.Get("mode")
 		body.Features = r.Form["features"]
-		body.ExpiresInDays, _ = strconv.Atoi(r.Form.Get("expires_in_days"))
+		if v := r.Form.Get("expires_in_days"); v != "" {
+			n, err := strconv.Atoi(v)
+			if err != nil {
+				n = -1
+			}
+			body.ExpiresInDays = n
+		}
 	}
 	body.Mode = strings.ToLower(strings.TrimSpace(body.Mode))
 	if body.Mode != "" && !mcptokens.ValidMode(body.Mode) {
 		writeAPIAccountJSON(w, http.StatusBadRequest, map[string]string{"error": "mode must be readonly, modify or full"})
+		return
+	}
+	if body.ExpiresInDays < 0 || body.ExpiresInDays > maxTokenDays {
+		writeAPIAccountJSON(w, http.StatusBadRequest, map[string]string{"error": "expires_in_days must be between 0 (never) and " + strconv.Itoa(maxTokenDays)})
 		return
 	}
 	scope := mcptokens.Scope{Mode: mcptokens.ParseMode(body.Mode, body.ReadOnly), Features: mcptokens.FreezableFeatures(body.Features)}
@@ -129,13 +153,13 @@ func apiMCPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if name == "" {
 		name = "MCP token"
 	}
-	if len(name) > 100 {
-		name = name[:100]
+	if n := []rune(name); len(n) > 100 {
+		name = string(n[:100])
 	}
 
 	rawToken, err := mcptokens.CreateTokenForUser(ctx, a.DB, userID, name, scope, body.ExpiresInDays)
 	if errors.Is(err, mcptokens.ErrScopesUnavailable) {
-		writeAPIAccountJSON(w, http.StatusConflict, map[string]string{"error": "Tokens need the mode and allowed_features columns on mcp_tokens, which couldn't be added"})
+		writeAPIAccountJSON(w, http.StatusConflict, map[string]string{"error": "Tokens need the mode and allowed_features columns on mcp_tokens, run the 2.0.29 update to add them"})
 		return
 	}
 	if err != nil {

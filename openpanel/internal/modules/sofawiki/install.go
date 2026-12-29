@@ -24,7 +24,7 @@ import (
 // sofawikiSourceZip is the only source SofaWiki ships: a plain branch archive, no tagged releases and no composer.json
 const sofawikiSourceZip = "https://github.com/bellenuit/sofawiki/archive/refs/heads/master.zip"
 
-// phpVersionAbove reports whether version is newer than maxMajor.maxMinor - an unparseable version is treated as too new, so an unexpected format fails safe rather than silently proceeding
+// phpVersionAbove is true when version is newer than allowed or can't be read
 func phpVersionAbove(version string, maxMajor, maxMinor int) bool {
 	major, minor := 0, 0
 	if _, err := fmt.Sscanf(version, "%d.%d", &major, &minor); err != nil {
@@ -36,13 +36,13 @@ func phpVersionAbove(version string, maxMajor, maxMinor int) bool {
 	return minor > maxMinor
 }
 
-// handleInstallStream drives a SofaWiki install end to end over NDJSON: download+extract the master branch archive into the docroot, fix ownership, record the site - no database and no CLI installer, see sofawiki.go's package doc comment for why the setup wizard is left to the site owner
+// handleInstallStream downloads SofaWiki and adds the site, the owner finishes the setup in the browser, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	currentUsername := in.Username
 	userContext := in.UserContext
@@ -68,15 +68,15 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		phpContainer = "php-fpm-" + phpVersion
 	}
 
-	// inc/async.php's fsockopen self-check fails here since $swBaseHrefFolder never gets populated on this Apache+PHP-FPM/mod_proxy_fcgi setup - fwrite(false, ...) is just a warning on PHP <=7.4 but a fatal TypeError on PHP 8+
+	// inc/async.php writes to a failed socket, a warning on PHP 7.4 and a fatal error on 8
 	if !isLitespeed && phpVersionAbove(phpVersion, 7, 4) {
-		emit(map[string]any{"error": "SofaWiki requires PHP 7.4 or older on this server (it fatal-errors on PHP 8+ due to a self-check in inc/async.php), but this domain is set to PHP " + phpVersion + ". Change the domain's PHP version (or install into a subdirectory using PHP 7.4 or older) and try again."})
+		emit(map[string]any{"error": web.Tr(a, r, "SofaWiki requires PHP 7.4 or older on this server (it fatal-errors on PHP 8+ due to a self-check in inc/async.php), but this domain is set to PHP %(php_version)s. Change the domain's PHP version (or install into a subdirectory using PHP 7.4 or older) and try again.", "php_version", phpVersion)})
 		return
 	}
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -86,7 +86,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
@@ -94,7 +94,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Downloading and extracting SofaWiki"})
 	out, runErr := runSofawikiExtract(ctx, userContext, phpContainer, installPath)
 	if runErr != nil {
-		emit(map[string]any{"error": "Download/extract failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Download/extract failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -113,7 +113,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, "master", "sofawiki"); insertErr != nil {
-		emit(map[string]any{"error": "SofaWiki installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "SofaWiki installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
@@ -122,8 +122,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("SofaWiki installation completed! Visit the site to finish setup (folder rights, then the SofaWiki setup wizard).", selectedDomain, appkit.InstallInfo{}))
 }
 
-// runSofawikiExtract downloads the master branch archive and extracts it into installPath - GitHub wraps everything in "sofawiki-master/", so this extracts to a scratch location first then cp -a's the contents into installPath, which works whether installPath already exists (root install) or not (subdirectory install)
-// index.php also hardcodes ini_set('display_errors', 1), so legacy warnings like inc/async.php's fsockopen self-check get printed into the response body and the WAF blocks it as PHP error disclosure - patched to 0 after extraction
+// GitHub wraps the archive in sofawiki-master/, so extract to scratch and cp -a into installPath which works for root and subdir installs
 func runSofawikiExtract(ctx context.Context, userContext, phpContainer, installPath string) ([]byte, error) {
 	scratch := "/tmp/openpanel-sofawiki-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	script := `set -e

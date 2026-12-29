@@ -18,7 +18,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterVarnishAPI wires the varnish JSON API routes onto mux.
 func RegisterVarnishAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "varnish", "GET /api/cache/varnish", func(w http.ResponseWriter, r *http.Request) { apiVarnishStatus(a, w, r) })
 	apiregistry.Handle(mux, a, "varnish", "POST /api/cache/varnish", func(w http.ResponseWriter, r *http.Request) { apiVarnishAction(a, w, r) })
@@ -66,6 +65,8 @@ func apiVarnishStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	actions := []string{"enable", "restart"}
 	if status.State == "running" || varnishEnabled(r.Context(), userContext) {
 		actions = []string{"disable", "domain"}
+	} else {
+		status = docker.ContainerStatus{State: "not_found", Health: "none"}
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{
 		"service": "varnish", "container_state": status.State, "health_status": status.Health,
@@ -89,7 +90,7 @@ func apiVarnishAction(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = json.NewDecoder(r.Body).Decode(&body)
 	action := strings.ToLower(strings.TrimSpace(body.Action))
 
-	// enable/disable run several sequential podman operations (remove + recreate two containers, with a retry on either) that can outlast an impatient client - see the identical opCtx comment in handleVarnish (varnish.go) for why that's dangerous with r.Context() specifically
+	// own context, same reason as in handleVarnish
 	opCtx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 
@@ -106,27 +107,13 @@ func apiVarnishAction(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Varnish is already running"})
 			return
 		}
-		_ = docker.ToggleProxyHTTPPort(userContext, "on")
-		_ = docker.SwapAllWebserversComposePort(userContext, "on")
-		// not docker.ComposeContainer(webserver, "stop") - see docker.ForceRemoveContainer's doc comment for why "podman-compose down" isn't safe here (it cascades through depends_on and takes php-fpm down with it)
-		docker.ForceRemoveContainer(opCtx, userContext, webserver)
-
-		// the webserver has to come up BEFORE varnish - see the identical comment in handleVarnish (varnish.go)'s "enable" case: varnish's VCL resolves the webserver's container-network hostname at startup and crash-loops if it isn't registered yet
-		if !restartWebserverAfterVarnishToggle(opCtx, userContext, webserver).Success {
-			_ = docker.SwapAllWebserversComposePort(userContext, "off")
-			restartWebserverAfterVarnishToggle(opCtx, userContext, webserver)
-			_ = docker.ToggleProxyHTTPPort(userContext, "off")
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to start " + webserver + ": could not bring it back up with the Varnish proxy port"})
-			return
-		}
-
-		// polls rather than checking once - see the identical fix/comment in handleVarnish (varnish.go), issue #1091
-		result := docker.StartOrStopContainer(opCtx, userContext, "varnish", "activate", "run")
-		if !result.Success || !docker.WaitForServiceRunning(opCtx, userContext, "varnish") {
-			_ = docker.SwapAllWebserversComposePort(userContext, "off")
-			restartWebserverAfterVarnishToggle(opCtx, userContext, webserver)
-			_ = docker.ToggleProxyHTTPPort(userContext, "off")
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to start varnish: " + result.Message})
+		if webserverFailed, errMsg := docker.EnableVarnish(opCtx, userContext, "run"); errMsg != "" {
+			if webserverFailed {
+				errMsg = "Failed to start " + webserver + ": could not bring it back up with the Varnish proxy port"
+			} else {
+				errMsg = "Failed to start varnish: " + errMsg
+			}
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": errMsg})
 			return
 		}
 		_ = logger.RecordUserAction(a.Config, currentUsername, "enabled Varnish", ip)
@@ -139,12 +126,7 @@ func apiVarnishAction(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Varnish is not running"})
 			return
 		}
-		_ = docker.ToggleProxyHTTPPort(userContext, "off")
-		_ = docker.SwapAllWebserversComposePort(userContext, "off")
-		// not docker.ComposeContainer(..., "stop") - see docker.ForceRemoveContainer's doc comment for why "podman-compose down" isn't safe here (it cascades through depends_on and takes php-fpm down with it)
-		docker.ForceRemoveContainer(opCtx, userContext, webserver)
-		docker.ForceRemoveContainer(opCtx, userContext, "varnish")
-		result := restartWebserverAfterVarnishToggle(opCtx, userContext, webserver)
+		result := docker.DisableVarnish(opCtx, userContext)
 		_ = logger.RecordUserAction(a.Config, currentUsername, "disabled Varnish", ip)
 		if !result.Success {
 			web.WriteJSON(w, http.StatusMultiStatus, map[string]string{"warning": "Varnish disabled but failed to restart " + webserver + ": " + result.Message})
@@ -195,7 +177,10 @@ func apiVarnishDomainToggle(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	if status == "On" {
 		what, verb = "on", "enabled"
 	}
-	_ = exec.CommandContext(ctx, "opencli", "domains-varnish", domain, what).Run()
+	if out, err := exec.CommandContext(ctx, "opencli", "domains-varnish", domain, what).CombinedOutput(); err != nil {
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Varnish could not be changed: " + lastLine(string(out))})
+		return
+	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, verb+" Varnish for "+domain, reqip.ClientIP(r))
 	web.WriteJSON(w, http.StatusOK, map[string]string{"domain": domain, "varnish": status})
 }

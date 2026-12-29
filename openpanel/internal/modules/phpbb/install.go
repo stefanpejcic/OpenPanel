@@ -25,28 +25,28 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// phpbbVersion is the fallback used when the install form doesn't supply one (e.g. a direct API call) - the install page itself offers a real version picker populated from the GitHub tags API, so this only matters as a last-resort default
+// phpbbVersion is used when the request has no version
 const phpbbVersion = "3.3.17"
 
 // phpbbVersionRE validates a user-supplied phpbb_version form value before it's interpolated into the download URL/extract shell script - phpBB releases are plain x.y.z, no "v" prefix or pre-release suffixes
 var phpbbVersionRE = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
-// phpbbSourceTarball builds the release download URL for version - the tarball's top-level directory is always literally "phpBB3/", not version-suffixed, regardless of release
-func phpbbSourceTarball(version string) string {
+// phpbbSourceZip is the download URL, a zip since the php images have no bzip2
+func phpbbSourceZip(version string) string {
 	majorMinor := version
 	if idx := strings.LastIndex(version, "."); idx != -1 {
 		majorMinor = version[:idx]
 	}
-	return "https://download.phpbb.com/pub/release/" + majorMinor + "/" + version + "/phpBB-" + version + ".tar.bz2"
+	return "https://download.phpbb.com/pub/release/" + majorMinor + "/" + version + "/phpBB-" + version + ".zip"
 }
 
-// handleInstallStream drives a phpBB install end to end over NDJSON: download+extract, create the DB, run install/phpbbcli.php install against it, delete the install/ directory (phpBB's documented post-install security step), then record the site
+// handleInstallStream installs phpBB and deletes install/, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	userID := in.UserID
 	currentUsername := in.Username
@@ -65,7 +65,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	if !phpbbVersionRE.MatchString(version) {
-		emit(map[string]any{"error": "Invalid phpBB version."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid phpBB version.")})
 		return
 	}
 
@@ -111,7 +111,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -121,7 +121,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
@@ -129,7 +129,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Downloading and extracting phpBB"})
 	out, runErr := runPhpbbExtract(ctx, userContext, phpContainer, installPath, version)
 	if runErr != nil {
-		emit(map[string]any{"error": "Download/extract failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Download/extract failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -149,14 +149,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -172,7 +172,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -185,7 +185,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		dbHost: mysql.AppDBHost(userContext, mysqlVersion), dbName: dbName, dbUser: dbUser, dbPassword: dbPassword,
 		boardName: boardName, boardDescription: boardDescription,
 		adminUsername: adminUsername, adminPassword: adminPassword, adminEmail: adminEmail,
-		serverName: selectedDomain,
+		site: selectedDomain,
 	})
 	if runErr != nil {
 		emit(map[string]any{"error": "phpBB installer failed: " + strings.TrimSpace(string(out))})
@@ -222,17 +222,17 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("phpBB installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/ucp.php?mode=login", AdminUsername: adminUsername, AdminEmail: adminEmail, DBName: dbName, DBUser: dbUser}))
 }
 
-// runPhpbbExtract downloads the release tarball and extracts it into installPath - the tarball wraps everything in a fixed "phpBB3/" directory, so this extracts to a scratch location first and cp -a's that directory's contents into installPath, same reasoning as every other module here
+// runPhpbbExtract extracts the zip's phpBB3/ folder into installPath
 func runPhpbbExtract(ctx context.Context, userContext, phpContainer, installPath, version string) ([]byte, error) {
 	scratch := "/tmp/openpanel-phpbb-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	script := `set -e
-rm -rf ` + scratch + ` ` + scratch + `.tar.bz2
+rm -rf ` + scratch + ` ` + scratch + `.zip
 mkdir -p ` + scratch + `
-curl -sL -o ` + scratch + `.tar.bz2 ` + phpbbSourceTarball(version) + `
-tar -xjf ` + scratch + `.tar.bz2 -C ` + scratch + `
+curl -fsSL -o ` + scratch + `.zip ` + phpbbSourceZip(version) + `
+unzip -q ` + scratch + `.zip -d ` + scratch + `
 mkdir -p ` + installPath + `
 cp -a ` + scratch + `/phpBB3/. ` + installPath + `/
-rm -rf ` + scratch + ` ` + scratch + `.tar.bz2`
+rm -rf ` + scratch + ` ` + scratch + `.zip`
 
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", script)
 	return podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
@@ -242,7 +242,7 @@ type phpbbInstallParams struct {
 	dbHost, dbName, dbUser, dbPassword       string
 	boardName, boardDescription              string
 	adminUsername, adminPassword, adminEmail string
-	serverName                               string
+	site                                     string // domain with an optional subfolder
 }
 
 // escapeYAMLSingleQuoted doubles single quotes, the YAML 1.1 single-quoted scalar escape - safe for the plain string values written into the installer config below
@@ -250,9 +250,9 @@ func escapeYAMLSingleQuoted(value string) string {
 	return strings.ReplaceAll(value, "'", "''")
 }
 
-// runPhpbbInstaller finishes a phpBB install via install/phpbbcli.php's "install" command (not the regular bin/phpbbcli.php, which refuses to run until phpBB is already installed) - a full non-interactive equivalent of the browser setup wizard, taking a YAML config matching phpbb\install\installer_configuration's schema
-func runPhpbbInstaller(ctx context.Context, userContext, phpContainer, installPath string, p phpbbInstallParams) ([]byte, error) {
-	yamlConfig := "installer:\n" +
+func phpbbInstallerConfig(p phpbbInstallParams) string {
+	addr := addressOf(p.site)
+	return "installer:\n" +
 		"    admin:\n" +
 		"        name: '" + escapeYAMLSingleQuoted(p.adminUsername) + "'\n" +
 		"        password: '" + escapeYAMLSingleQuoted(p.adminPassword) + "'\n" +
@@ -270,13 +270,18 @@ func runPhpbbInstaller(ctx context.Context, userContext, phpContainer, installPa
 		"        dbname: '" + escapeYAMLSingleQuoted(p.dbName) + "'\n" +
 		"        table_prefix: phpbb_\n" +
 		"    server:\n" +
-		"        cookie_secure: true\n" +
-		"        server_protocol: 'https://'\n" +
+		"        cookie_secure: " + strconv.FormatBool(addr.secure) + "\n" +
+		"        server_protocol: '" + addr.protocol + "'\n" +
 		"        force_server_vars: true\n" +
-		"        server_name: '" + escapeYAMLSingleQuoted(p.serverName) + "'\n" +
-		"        server_port: 443\n" +
-		"        script_path: /\n" +
+		"        server_name: '" + escapeYAMLSingleQuoted(addr.host) + "'\n" +
+		"        server_port: " + addr.port + "\n" +
+		"        script_path: '" + escapeYAMLSingleQuoted(addr.path) + "'\n" +
 		"    extensions: []\n"
+}
+
+// runPhpbbInstaller runs phpBB's CLI installer with a YAML config
+func runPhpbbInstaller(ctx context.Context, userContext, phpContainer, installPath string, p phpbbInstallParams) ([]byte, error) {
+	yamlConfig := phpbbInstallerConfig(p)
 
 	const yamlPath = "/tmp/openpanel-phpbb-install.yml"
 	installerScript := installPath + "/install/phpbbcli.php"

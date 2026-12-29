@@ -29,15 +29,7 @@ var dnsHost = func(ctx context.Context, name string) ([]string, error) {
 
 // checkMX says where incoming mail for the domain goes: local, remote or none, never a failure since mail hosted elsewhere is a normal setup
 func checkMX(ctx context.Context, a *appctx.App, domain, serverIP string) DeliverabilityRec {
-	ours := map[string]bool{}
-	if serverIP != "" {
-		ours[serverIP] = true
-	}
-	if a.ForceDomain != "" {
-		for _, ip := range lookupHostIPs(ctx, a.ForceDomain) {
-			ours[ip] = true
-		}
-	}
+	ours := ourMailIPs(ctx, a, serverIP)
 
 	mxs, _ := dnsMX(ctx, domain)
 	sort.SliceStable(mxs, func(i, j int) bool { return mxs[i].Pref < mxs[j].Pref })
@@ -58,4 +50,18 @@ func checkMX(ctx context.Context, a *appctx.App, domain, serverIP string) Delive
 		}
 	}
 	return DeliverabilityRec{Type: "MX", Name: domain, Status: status, Current: strPtr(strings.Join(records, ", "), len(records) > 0)}
+}
+
+// ourMailIPs is the user's IP plus whatever the panel hostname resolves to, mail reaching any of them lands on our mailserver
+func ourMailIPs(ctx context.Context, a *appctx.App, serverIP string) map[string]bool {
+	ours := map[string]bool{}
+	if serverIP != "" {
+		ours[serverIP] = true
+	}
+	if a.ForceDomain != "" {
+		for _, ip := range lookupHostIPs(ctx, a.ForceDomain) {
+			ours[ip] = true
+		}
+	}
+	return ours
 }

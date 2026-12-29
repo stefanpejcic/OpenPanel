@@ -1,0 +1,47 @@
+# Publishes scheduled blog posts.
+# A post named website/blog/YYYY-MM-DD-name.md.scheduled is not part of the website. On its date (UTC) this renames it
+# to .md, and that push starts the website deploy. A post whose date has passed is published on the next run.
+# To move a post, change the date in its file name. Don't link to a scheduled post from published pages.
+name: Publish scheduled blog posts
+
+on:
+  schedule:
+    - cron: "10 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-blog-posts
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # a push with the token that checkout saves doesn't start the deploy, one with secrets.TOKEN does
+          persist-credentials: false
+
+      - name: Rename posts that are due
+        run: bash website/scripts/publish-scheduled-posts.sh
+
+      - name: Commit them
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+        run: |
+          if git diff --cached --quiet; then
+            echo "No posts are due today."
+            exit 0
+          fi
+          posts=$(git diff --cached --name-only --diff-filter=AR | xargs -n1 basename | paste -sd' ')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Blog: publish scheduled post $posts"
+          remote="https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git pull --rebase "$remote" main
+          git push "$remote" HEAD:main

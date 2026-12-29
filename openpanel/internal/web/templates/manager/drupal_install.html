@@ -295,7 +295,8 @@ document.getElementById("installForm").addEventListener("submit", function(event
             const versionRe = /^\d+\.\d+\.\d+$/;
             const versions = data
                 .map(t => t.name)
-                .filter(name => versionRe.test(name))
+                // no stable Drush for Drupal 12 yet, the installer refuses it (maxMajor in drupal/version.go)
+                .filter(name => versionRe.test(name) && parseInt(name, 10) <= 11)
                 .sort(compareVersions);
 
             const latestVersions = versions.slice(0, 12);

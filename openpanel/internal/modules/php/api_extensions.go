@@ -11,13 +11,13 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterExtensionsAPI wires the PHP extensions API routes onto mux.
 func RegisterExtensionsAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "php_extensions", "GET /api/php/{version}/extensions", func(w http.ResponseWriter, r *http.Request) { apiPHPExtensionsList(a, w, r) })
 	apiregistry.Handle(mux, a, "php_extensions", "POST /api/php/{version}/extensions", func(w http.ResponseWriter, r *http.Request) { apiPHPExtensionToggle(a, w, r) })
@@ -41,13 +41,17 @@ func apiPHPExtensionsList(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 	service, isLitespeed := phpExtensionsService(userContext, version)
-	_, _ = ensurePHPServiceRunning(ctx, userContext, service)
 
 	var extensions []ExtensionRow
 	if isLitespeed {
+		_, _ = ensurePHPServiceRunning(ctx, userContext, service)
 		extensions = litespeedExtensionRows(ctx, userContext, service, version)
 	} else {
-		active, disabled := getActiveAndDisabledExtensions(ctx, userContext, service)
+		active, disabled, ok := imageExtensions(ctx, userContext, service)
+		if !ok {
+			_, _ = ensurePHPServiceRunning(ctx, userContext, service)
+			active, disabled = getActiveAndDisabledExtensions(ctx, userContext, service)
+		}
 		supportedNames := extensionsSupportedForVersion(ctx, version)
 		extensions = make([]ExtensionRow, 0, len(supportedNames))
 		for _, name := range supportedNames {
@@ -254,7 +258,7 @@ func apiPHPExtensionsInstall(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	go runExtensionInstall(installID)
+	handover.Go(func() { runExtensionInstall(installID) })
 
 	web.WriteJSON(w, http.StatusAccepted, map[string]any{
 		"install_id": installID, "extensions": extensions, "message": "Install started",

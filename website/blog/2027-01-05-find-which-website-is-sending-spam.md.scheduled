@@ -1,0 +1,180 @@
+---
+title: "How to Find Which Website Is Sending Spam from Your Server (Postfix)"
+description: "Your server is sending spam and you host several sites. Find the mailbox, account or PHP script behind it from the Postfix queue and logs, stop it, block direct port 25 connections and set hourly limits."
+slug: find-which-website-is-sending-spam
+authors: stefanpejcic
+tags: [Email, Postfix, Security, Spam, OpenPanel, Tutorial]
+---
+
+**Short answer:** look at who the mail server says sent the emails. If the log lines have a `sasl_username`, someone is using a **mailbox password**. If they come from `postfix/pickup` with a `uid`, a **script on the server** sends them. If the mail log is empty but your IP is still reported, a hacked site is connecting to other mail servers **directly on port 25**.
+
+These are three different problems with three different fixes. This guide goes through them in that order.
+
+<!-- truncate -->
+
+## Step 1: Stop the damage
+
+Every minute of spam makes the reputation of your IP address worse, so pause the sending before you investigate. Don't delete the queue yet, it's your best evidence.
+
+In OpenAdmin, open [**Emails > Queue**](/docs/admin/emails/queue/). It lists the waiting emails with sender, recipient and reason, and you can search them. Thousands of messages from one sender is usually the answer already.
+
+From the terminal on any Postfix server, count the queue by sender:
+
+```bash
+postqueue -j | jq -r .sender | sort | uniq -c | sort -rn | head
+```
+
+Then put the waiting emails on hold, so they don't leave while you look:
+
+```bash
+postsuper -h ALL
+```
+
+This only holds emails that are already in the queue. If new spam keeps coming, stop Postfix with `postfix stop` until you find the sender. `postsuper -H ALL` releases the held emails later.
+
+On an OpenPanel server Postfix runs in a container, so put `opencli email-manage` in front of the Postfix commands, for example `opencli email-manage postqueue -j`.
+
+## Step 2: Is it a stolen mailbox password?
+
+This is the easiest case to confirm. When a mail program or a website logs in to send, Postfix writes the mailbox to the log.
+
+In OpenPanel, [**Emails > Track delivery**](/docs/admin/emails/track_delivery/) shows the emails of all accounts. Filter by **Sent**, and open **Details** to see which mailbox logged in to send the email:
+
+![Track delivery page with the days email logs are kept, the search, user, direction, period and status filters, and sent and received emails of all users with their status](/img/openadmin-screenshots/emails/track_delivery-list.png#gh-light-mode-only)
+![Track delivery page with the days email logs are kept, the search, user, direction, period and status filters, and sent and received emails of all users with their status](/img/openadmin-screenshots/emails/track_delivery-list_dark.png#gh-dark-mode-only)
+
+The page needs the `email_track` module, and it records emails from the moment you turn the module on. To see how much each account sent in this hour, run:
+
+```bash
+opencli email-ratelimit --usage
+```
+
+```
+demo: 0 of 50 emails this hour (demo.net)
+stefan: 97 of 100 emails this hour, resets at 14:20 (example.com, example.net)
+```
+
+On other Postfix servers, count the logins in the mail log:
+
+```bash
+grep -oE 'sasl_username=[^, ]+' /var/log/mail.log | sort | uniq -c | sort -rn | head
+```
+
+One mailbox far above the others is the one. Then:
+
+1. Stop it from sending. In OpenAdmin, use **Emails > Accounts > Restrictions**, or run `opencli email-setup email restrict add send info@example.com`.
+2. Change its password. If a website uses the mailbox for its contact form, the password was probably read from the site's files, so check that site too (step 5).
+3. Allow sending again.
+
+## Step 3: Is it a script on the server?
+
+On many servers PHP's `mail()` passes emails to the local `sendmail` command, without any login. Postfix then logs only the system user:
+
+```bash
+grep 'postfix/pickup' /var/log/mail.log | grep -oE 'uid=[0-9]+' | sort | uniq -c | sort -rn
+```
+
+```
+   4182 uid=1004
+     12 uid=0
+```
+
+`getent passwd 1004` tells you whose account it is. If every site runs as `www-data`, the number is the same for all of them and doesn't help. In that case let PHP name the script. Set this in `php.ini` and reload PHP-FPM:
+
+```ini
+mail.add_x_header = On
+mail.log = /var/log/php-mail.log
+```
+
+The log file has to be writable for the user PHP runs as. New emails then carry an `X-PHP-Originating-Script` header with the file name, and the log has the full path and line of each `mail()` call. To read the header from an email in the queue:
+
+```bash
+postcat -q QUEUE_ID | grep -i x-php
+```
+
+On OpenPanel you can skip this step. The PHP containers have no `sendmail` command, so websites send through SMTP with a mailbox and a password, and step 2 finds them.
+
+## Step 4: Is it going around the mail server?
+
+If the queue and the log look clean but blacklists still report your IP, malware is probably opening its own connections to port 25 of other servers. Your mail server never sees these emails, so its limits and logs don't apply.
+
+OpenPanel blocks this with [**Security > SMTP restrictions**](/docs/admin/security/smtp-restrictions/). It's on by default on servers installed with 2.0.39 or later. On older ones, turn on the switch or run:
+
+```bash
+opencli email-smtp-block on
+```
+
+![SMTP restrictions page with the Restrict outgoing SMTP switch, how it works and the allowed accounts with the Allow account form](/img/openadmin-screenshots/security/smtp-restrictions-page.png#gh-light-mode-only)
+![SMTP restrictions page with the Restrict outgoing SMTP switch, how it works and the allowed accounts with the Allow account form](/img/openadmin-screenshots/security/smtp-restrictions-page_dark.png#gh-dark-mode-only)
+
+It needs the CSF firewall. Blocked attempts are logged with the account, and you get a notification with its name, so the block also tells you who the sender is. Ports 465 and 587 stay open for services like Gmail or SendGrid.
+
+On a server without a panel, first see which process connects out:
+
+```bash
+ss -tnp dst :25
+```
+
+Then allow port 25 only for root and Postfix, and log the rest:
+
+```bash
+iptables -A OUTPUT -o lo -p tcp --dport 25 -j ACCEPT
+iptables -A OUTPUT -p tcp --dport 25 -m owner --uid-owner postfix -j ACCEPT
+iptables -A OUTPUT -p tcp --dport 25 -m owner --uid-owner root -j ACCEPT
+iptables -A OUTPUT -p tcp --dport 25 -j LOG --log-uid --log-prefix "SMTP_BLOCK "
+iptables -A OUTPUT -p tcp --dport 25 -j REJECT
+```
+
+The kernel log then shows the `UID` of every blocked attempt. Add the same rules with `ip6tables` if the server has IPv6, and save them so they survive a reboot.
+
+## Step 5: Clean the website
+
+Stopping the emails doesn't remove the reason. Once you know the account:
+
+1. Scan it for malware. OpenPanel has [ImunifyAV](/blog/openpanel-imunifyav-integration) in OpenAdmin.
+2. Look for PHP files where there shouldn't be any: `find wp-content/uploads -name '*.php'`.
+3. Update the application, plugins and themes, and remove the ones nobody uses.
+4. Change the passwords for the application, database, mailboxes and FTP.
+
+If you only delete the file that sends spam and leave the vulnerable plugin, it will be back in a few days. [How to check website security](/blog/how-to-check-website-security) shows how to find what let it in.
+
+## Step 6: Delete the spam, keep the rest
+
+Delete only the emails of the sender you found:
+
+```bash
+postqueue -j | jq -r 'select(.sender=="info@example.com") | .queue_id' | postsuper -d -
+```
+
+In OpenAdmin, search for the sender in **Emails > Queue**, select the messages and click **Delete**. Then release the rest with `postsuper -H ALL`, if you put the queue on hold.
+
+## Step 7: Set a limit so it can't happen again
+
+A limit on the number of emails per hour turns the next hacked mailbox from thousands of emails into a hundred.
+
+In OpenPanel the limit is part of the hosting plan, as **Max hourly emails**. [**Emails > Domain limits**](/docs/admin/emails/domain-limits/) shows how much each domain has sent and lets you set a custom limit for one of them:
+
+![Domain Limits page with the emails sent this hour against the hourly limit of each domain, its owner and Postfwd rule](/img/openadmin-screenshots/emails/domain-limits-list.png#gh-light-mode-only)
+![Domain Limits page with the emails sent this hour against the hourly limit of each domain, its owner and Postfwd rule](/img/openadmin-screenshots/emails/domain-limits-list_dark.png#gh-dark-mode-only)
+
+The limits are enforced by Postfwd, so it has to be on in **Emails > Settings**. On a plain Postfix server you can install Postfwd or policyd and set the same kind of rule by `sasl_username`. Postfix's own `smtpd_client_message_rate_limit` counts by client IP address, not by mailbox.
+
+## FAQ
+
+### How do I know that my server sends spam?
+
+The usual signs are a growing mail queue, many bounced emails, customers whose emails end up in spam, and a report from your provider or a blacklist.
+
+### Can the sender address in the spam be trusted?
+
+No. A script can write any address in the **From** field. Trust what your server recorded: `sasl_username`, the `uid`, or the process that opened the connection.
+
+### How do I get my IP off a blacklist?
+
+Fix the cause first, then ask for removal on the blacklist's website. If you ask while the spam is still going out, you are listed again and the next removal takes longer.
+
+## Summary
+
+Start with the queue, then match the log line to its cause: `sasl_username` means a stolen password, `pickup` with a `uid` means a script, and no log at all means direct connections on port 25. Fix the site, delete only its emails, and set an hourly limit.
+
+With [OpenPanel Enterprise](/enterprise/) the sending mailbox, the hourly count per account and the port 25 block are all in OpenAdmin.

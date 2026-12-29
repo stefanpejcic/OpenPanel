@@ -12,11 +12,12 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleOpenCartCacheClean deletes every cache.* file under system/storage/cache/ - OpenCart has no CLI cache-clear command, this is what the admin "Refresh Cache" button does under the hood
+// handleOpenCartCacheClean deletes the cache files like the admin's Refresh Cache button does
 func handleOpenCartCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -35,12 +36,12 @@ func handleOpenCartCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		`find "$1/system/storage/cache" -maxdepth 1 -name 'cache.*' -delete`, "sh", docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared OpenCart cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
 // handleOpenCartLogin generates a one-time admin login link, mirrors joomla's approach with a lazily-created token table plus the login helper PHP deployed at install time
@@ -81,7 +82,7 @@ func handleOpenCartLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT user_id FROM `oc_user` WHERE status = 1 ORDER BY user_id ASC LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No active admin account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No active admin account found")})
 		return
 	}
 	userIDStr := mysqlmanager.ToString(rows[0][0])
@@ -93,11 +94,11 @@ func handleOpenCartLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"INSERT INTO `oc_openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', "+userIDStr+", UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 
-	loginLink := "https://" + domain + "/" + openpanelLoginFileName + "?op_login=" + token
+	loginLink := siteurl.Of(domain) + "/" + openpanelLoginFileName + "?op_login=" + token
 	maskedLink := loginLink
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"

@@ -118,6 +118,14 @@ export const integrations: IntegrationsType = {
             status: "stable",
         },
         {
+            name: "Tor (.onion) domains",
+            icon: Domain,
+            description:
+                "Put a website on the Tor network: enter .onion as the domain and the address, its keys and the Tor service are made for you.",
+            url: "/features/tor/",
+            status: "stable",
+        },
+        {
             name: "File Manager",
             icon: Folder,
             description:
@@ -335,11 +343,11 @@ export const integrations: IntegrationsType = {
             status: "stable",
         },
         {
-            name: "cPanel Migration",
+            name: "Account Import",
             icon: Migration,
             description:
-                "Create an OpenPanel account directly from a full cPanel account backup, making it easy to move existing customers over.",
-            url: "/docs/admin/backups/cpanel/",
+                "Create an OpenPanel account from a cPanel, CyberPanel, DirectAdmin or OpenPanel backup, making it easy to move existing customers over.",
+            url: "/docs/admin/backups/import/",
             status: "enterprise",
         },
         {
@@ -429,6 +437,20 @@ export const integrations: IntegrationsType = {
             description: "Fully customise the OpenPanel with colours, logos, fonts and more that mirror the look and feel of your hosting company.",
             url: "/docs/admin/settings/openpanel/#branding",
             status: "enterprise",
+        },
+        {
+            name: "Themes",
+            icon: Branding,
+            description: "Change the whole look of the user panel with a theme: Modern, Saturn or one you fork and make your own.",
+            url: "/themes/",
+            status: "stable",
+        },
+        {
+            name: "Plugins",
+            icon: Box,
+            description: "Add pages and actions to the user panel with plugins, installed from OpenAdmin. Fork the starter plugin to build your own.",
+            url: "/plugins/",
+            status: "stable",
         },
         {
             name: "Fully responsive",

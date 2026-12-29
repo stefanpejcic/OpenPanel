@@ -18,8 +18,8 @@ The top of the page shows whether detection and the firewall bouncer are running
 
 Two counters show how many IPs are blocked now:
 
-- **Found on this server:** IPs banned because of what they did here.
-- **From CrowdSec blocklists:** IPs from the community blocklist. There are usually around 15,000 and they aren't listed one by one. The list usually arrives within 15 minutes of install. To see the addresses themselves, run `cscli decisions list --origin CAPI` on the server.
+- **Blocked from this server:** IPs banned because of what they did here.
+- **Blocked from CrowdSec lists:** IPs from the community blocklist. There are usually around 15,000 and they aren't listed one by one. On a new server the counter stays at 0 until CrowdSec's server sends the list, which can take several hours ([reported to CrowdSec](https://github.com/crowdsecurity/crowdsec/issues/4945)). Restarting or reinstalling CrowdSec doesn't speed it up, and attacks on this server are blocked in the meantime. To see the addresses themselves, run `cscli decisions list --origin CAPI` on the server.
 
 ## Sharing
 
@@ -35,9 +35,9 @@ To block an address yourself, enter an IP or range, pick 4 hours, 24 hours, 7 da
 - the address you are connected from;
 - ranges bigger than /16 for IPv4 or /32 for IPv6.
 
-**Unblock** removes the bans made on this server for that IP. If the IP is also on a CrowdSec blocklist it stays blocked. Add it to the CSF allow list to let it through.
+**Unblock** removes the bans made on this server for that IP. If the IP is also on a CrowdSec blocklist it stays blocked. Add it to the CSF allow list or the [login whitelist](/docs/admin/settings/notifications/#login-whitelist) to let it through.
 
-**Sync CSF allow list** copies the IPs from the CSF allow list and the server's own IPs into CrowdSec, so they are never banned. This also happens on its own when the allow list changes.
+**Sync allow lists** copies the IPs from the CSF allow list, the [login whitelist](/docs/admin/settings/notifications/#login-whitelist) and the server's own IPs into CrowdSec, so they are never banned. This also happens on its own a few seconds after either list changes.
 
 ## Recent detections
 

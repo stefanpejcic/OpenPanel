@@ -27,9 +27,11 @@ type PHPTuningStats struct {
 	Settings       map[string]string
 	Domains        []string
 	WordPressSites int
-	MaxChildren    int
-	LogLines       []string
-	AvailableKeys  []string
+	// domains that share a folder also share its code in OPcache, so they count once here
+	WordPressInstalls int
+	MaxChildren       int
+	LogLines          []string
+	AvailableKeys     []string
 }
 
 var phpSizeRE = regexp.MustCompile(`^(-?\d+)\s*([KMG]?)$`)
@@ -109,6 +111,21 @@ func (s *PHPTuningStats) logCount(pattern string) int {
 		}
 	}
 	return n
+}
+
+const (
+	// a new WordPress site took about 24 MB of OPcache in our benchmark, plugins add to that
+	opcachePerWordPress = 24 * mb
+	opcacheStep         = 128 * mb
+)
+
+// opcacheTarget is the OPcache size in bytes that fits this many WordPress sites, at most half of the service's memory
+func opcacheTarget(sites int, ram int64) int64 {
+	target := max(dbtuning.RoundUp(int64(sites)*opcachePerWordPress, opcacheStep), 256*mb)
+	if ram > 0 {
+		target = min(target, ram/2/(64*mb)*(64*mb))
+	}
+	return target
 }
 
 // BuildPHPRecommendations applies the PHP rules to the gathered stats
@@ -238,6 +255,26 @@ func BuildPHPRecommendations(s PHPTuningStats) dbtuning.Report {
 			add("max_input_vars", strconv.FormatInt(max(cur*2, 3000), 10), fmt.Sprintf("The log shows %d forms that were cut off at %d fields. Large menus and product pages lose their settings when this happens.", n, cur))
 		} else if s.WordPressSites > 0 && cur < 3000 {
 			add("max_input_vars", "3000", fmt.Sprintf("WordPress menus, page builders and WooCommerce products often send more than %d fields, and anything past the limit is silently dropped.", cur))
+		}
+	}
+
+	// OPcache, its size is in megabytes without a unit
+	if v, ok := s.Settings["opcache.enable"]; ok && !isOn(v) {
+		if len(s.Domains) > 0 {
+			report.Notes = append(report.Notes, "OPcache is turned off, so PHP compiles every file again on each request. Set opcache.enable = 1 in the PHP.INI Editor to make your sites faster.")
+		}
+	} else if cur, ok := s.number("opcache.memory_consumption"); ok && cur > 0 {
+		const key = "opcache.memory_consumption"
+		need, target := int64(s.WordPressInstalls)*opcachePerWordPress, opcacheTarget(s.WordPressInstalls, ram)
+		value := strconv.FormatInt(target/mb, 10)
+		switch {
+		case need <= cur*mb:
+		case target <= cur*mb:
+			report.Notes = append(report.Notes, fmt.Sprintf("%d WordPress sites need about %s of OPcache and it's set to %d MB. Give the PHP service more memory on the Containers page before raising it, or move some sites to another PHP version.", s.WordPressInstalls, dbtuning.HumanSize(need), cur))
+		case !s.usable(key):
+			report.Notes = append(report.Notes, fmt.Sprintf("%d WordPress sites need more than the %d MB of OPcache they share. Set %s = %s in the PHP.INI Editor.", s.WordPressInstalls, cur, key, value))
+		default:
+			add(key, value, fmt.Sprintf("%d WordPress sites share the %d MB where PHP keeps compiled code, and each needs about 24 MB, more with many plugins. When it's full, PHP compiles code again on every request and pages get slow.", s.WordPressInstalls, cur))
 		}
 	}
 

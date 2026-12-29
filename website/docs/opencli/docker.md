@@ -36,7 +36,41 @@ opencli docker-update [IMAGE] [options]
 
 With `IMAGE` (e.g. `openpanel/php-fpm:8.4`) only that image is checked, pulled, and only the running containers that use it are recreated. After a php-fpm container is recreated, the user's webserver is reloaded so it connects to the new container. Containers created depending on the recreated one (e.g. a webserver with `depends_on` on php-fpm) are recreated with it. Containers that aren't running are left alone and use the new image on their next start.
 
-Existing accounts still on `shinsenter/php` are moved to `openpanel/php-fpm`: every `php-fpm-X.Y` service on a `shinsenter/php` image gets the matching block from the compose template (`/etc/openpanel/docker/compose/1.0/docker-compose.yml`), keeping keys the admin added to the old block (e.g. `extra_hosts`). Running php-fpm containers are recreated on the new image and the user's webserver is reloaded. A copy of the old file is saved as `docker-compose.yml.bak-php-image-<date>`. Users without `PHP_FPM_LISTEN` in their `.env` get `PHP_FPM_LISTEN="port"`, so their vhosts keep using port 9000; switch them to the socket with `opencli php-listen <user> socket`. A service is left on `shinsenter/php` (with a warning) if a file its new block mounts is missing on the server, e.g. the ionCube loader for that PHP version. This is skipped when `IMAGE` is given, unless it's an `openpanel/php-fpm` image, and with `--no-php-move`.
+php-fpm is replaced without downtime: the new container starts next to the old one, takes over the socket once it accepts connections, and the old one is removed after it finishes its running requests (up to 60 seconds). If the new container doesn't start, the old one stays and the run is reported as failed. This needs:
+
+- the webserver connected to php-fpm over the socket, switch with `opencli php-listen <user> socket`,
+- an `openpanel/php-fpm` image built for 2.0.39 or later,
+- enough free RAM, CPU, processes and disk space in the account for a second php-fpm container, at least 128 MB of RAM and as much as the current container uses.
+
+Otherwise the reason is logged and the container is recreated with a short interruption. A webserver that was created with `depends_on` on php-fpm is recreated once: pages load a few seconds later, forms submitted in those seconds can fail.
+
+Accounts are updated in parallel, on half of the CPU cores and at most 4 at the same time. PHP versions of one account are replaced one after another, and webservers and all other containers one by one.
+
+- The first account on each new image goes alone, the others follow once it works. If the new image doesn't start on two accounts, the rest keep the old one and the run is reported as failed.
+- Before each account the server's CPU, RAM, disk and load are checked. On a busy server the next account waits, and after 3 minutes the update continues one account at a time.
+- Use `--parallel=N` to set how many accounts are updated at once, `--parallel=1` updates them one by one.
+
+If the run is stopped (Ctrl+C or `kill`), accounts already started are finished and the rest stay on the old image. If it's interrupted in the middle of a replacement, the next run cleans up. Only one `docker-update` runs at a time, a second one waits for the first.
+
+[Sentinel](/docs/opencli/sentinel) doesn't start, stop or recreate any container while they are being updated.
+
+Images replaced by the new ones are deleted from the shared store if no container uses them.
+
+Caddy is handled the same way as with `opencli update --caddy`: the new image has to validate `/etc/openpanel/caddy/Caddyfile` first, or Caddy keeps the current one. If the new Caddy doesn't answer within a minute, or stops right after the start, the previous image is started again. A second Caddy serves the websites meanwhile. Without enough free memory for it, they are unavailable for a few seconds.
+
+The mail stack (`/usr/local/mail/openmail/compose.yml`: the mailserver, webmail and postfwd) is updated with root's containers. For the mailserver:
+
+- the new image is checked first, if postfix or dovecot don't run in it the mailserver keeps the current image,
+- messages that are being sent right now are given up to 2 minutes to finish, deferred ones stay in the queue,
+- the mailserver gets 60 seconds to stop, then the new one has 3 minutes to accept mail on port 25. If it stops or doesn't answer in that time, the previous image is started again.
+
+While it starts, about half a minute, mail can't be sent or received. Other servers deliver their messages again a few minutes later, email clients and webmail reconnect.
+
+```bash
+opencli docker-update ghcr.io/docker-mailserver/docker-mailserver:latest -y
+```
+
+Existing accounts still on `shinsenter/php` are moved to `openpanel/php-fpm`: every `php-fpm-X.Y` service on a `shinsenter/php` image gets the matching block from the compose template (`/etc/openpanel/docker/compose/2.0/docker-compose.yml`), keeping keys the admin added to the old block (e.g. `extra_hosts`). Running php-fpm containers are recreated on the new image and the user's webserver is reloaded. A copy of the old file is saved as `docker-compose.yml.bak-php-image-<date>`. Users without `PHP_FPM_LISTEN` in their `.env` get `PHP_FPM_LISTEN="port"`, so their vhosts keep using port 9000; switch them to the socket with `opencli php-listen <user> socket`. A service is left on `shinsenter/php` (with a warning) if a file its new block mounts is missing on the server, e.g. the ionCube loader for that PHP version. This is skipped when `IMAGE` is given, unless it's an `openpanel/php-fpm` image, and with `--no-php-move`.
 
 <details>
   <summary>Example output</summary>
@@ -86,6 +120,25 @@ openpanel/php-fpm:8.5
 ```
 </details>
 
+<details>
+  <summary>Example output without downtime</summary>
+
+```bash
+# opencli docker-update openpanel/php-fpm:8.5 -y
+openpanel/php-fpm:8.5
+  registry: sha256:9acaa2a26e7aa41cb873c7766fb68b480c18fff118627070c8fee952d3f33f7d
+  shared store: newer image available, will be pulled
+  recreate: user: demo: php-fpm-8.5, then reload its webserver
+1 pull(s), 1 container(s) to recreate, 0 php-fpm service(s) to move to openpanel/php-fpm.
+2026-12-18 20:31:16 : === Update run started ===
+2026-12-18 20:31:16 : pull openpanel/php-fpm:8.5 into the shared store
+2026-12-18 20:31:26 : replacing php-fpm-8.5 for user: demo without downtime
+2026-12-18 20:31:28 :   php-fpm-8.5 for user: demo now answers from the new container, the old one finishes its requests
+2026-12-18 20:31:36 : removed the old openpanel/php-fpm:8.5 (6ca0f20169af)
+2026-12-18 20:31:36 : === Update run finished ===
+```
+</details>
+
 Update every PHP version used on the server:
 
 ```bash
@@ -99,6 +152,7 @@ Options:
 - `-y`, `--yes` - apply updates without prompting for confirmation.
 - `--dry-run` - only check and print available updates, never prompt or apply.
 - `--no-php-move` - keep every php-fpm service on the image it uses (`shinsenter/php` stays `shinsenter/php`), only the new build of that image is pulled and the containers on it recreated.
+- `--parallel=N` - how many accounts get their php-fpm replaced at the same time, from 1 to 32.
 
 Pull the new builds of the PHP images an account uses, without moving anyone to another image:
 
@@ -321,7 +375,7 @@ opencli docker-hosts --show
 ```
 </details>
 
-Existing users don't get `base_hosts_file` on their own. To set it for all of them (or one user) and apply it right away, use `--apply`, it does a stop and start of their running `php-fpm-*` containers first and then the webserver from `WEB_SERVER` in their `.env`. Other containers pick the file up the next time they start.
+Existing users don't get `base_hosts_file` on their own. To set it for all of them (or one user) and apply it right away, use `--apply`. It rewrites `/etc/hosts` inside each of their running containers, so nothing is restarted. Other containers pick the file up the next time they start.
 ```bash
 opencli docker-hosts --apply [USERNAME]
 ```
@@ -333,7 +387,24 @@ opencli docker-hosts --apply [USERNAME]
 # opencli docker-hosts --apply stefan
 Updated /etc/openpanel/docker/container_hosts, new containers will use it.
 stefan:
-  restarted php-fpm-8.5
+  updated php-fpm-8.3
+  updated apache
+  cron already up to date
+```
+</details>
+
+If `/etc/hosts` can't be updated in a container, add `--restart` to stop and start the user's running `php-fpm-*` containers and then the webserver from `WEB_SERVER` in their `.env` instead:
+```bash
+opencli docker-hosts --apply [USERNAME] --restart
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli docker-hosts --apply stefan --restart
+Updated /etc/openpanel/docker/container_hosts, new containers will use it.
+stefan:
   restarted php-fpm-8.3
   restarted apache
 ```

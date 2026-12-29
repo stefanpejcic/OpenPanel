@@ -4,10 +4,11 @@ import (
 	"regexp"
 	"strings"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
 
-// mirrors wordpress/manage.go's handleCloneWordPress in shape (file copy, DB create+dump, config rewrite, sites insert), sharing everything but docroot copy and config rewrite with every other CMS via internal/core/cmsclone; config.php's datadirectory, trusted_domains (index 1), overwrite.cli.url and db creds are fixed via regex text-replace rather than occ, since occ needs a matching PHP runtime and this hit PHP-version failures elsewhere (see maintenance.go); instanceid is left untouched so the copied data/appdata_<instanceid>/ dir keeps matching it
+// config.php is changed as text since occ needs a matching PHP, instanceid stays so data/appdata_<instanceid> still fits
 
 var (
 	cloneNCDataDirRE   = regexp.MustCompile(`'datadirectory'\s*=>\s*'.*?',`)
@@ -22,7 +23,7 @@ var (
 func cloneConfig(c *cmsapp.Clone) map[string]any {
 	return c.RewriteConfig("config/config.php", func(s string) string {
 		s = cloneNCDataDirRE.ReplaceAllString(s, "'datadirectory' => '"+cmsapp.EscapePHPSingleQuoted(strings.TrimSuffix(c.Docroot, "/")+"/data")+"',")
-		s = cloneNCOverwriteRE.ReplaceAllString(s, "'overwrite.cli.url' => 'https://"+cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir)+"',")
+		s = cloneNCOverwriteRE.ReplaceAllString(s, "'overwrite.cli.url' => '"+siteurl.Of(cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir))+"',")
 		s = cloneNCDBNameRE.ReplaceAllString(s, "'dbname' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
 		s = cloneNCDBUserRE.ReplaceAllString(s, "'dbuser' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
 		s = cloneNCDBPasswdRE.ReplaceAllString(s, "'dbpassword' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")

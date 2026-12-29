@@ -44,7 +44,7 @@ Go to **OpenAdmin > Settings > Modules** and click **Add plugin**. The list show
 
 After installing:
 
-1. Turn the plugin on in the **Plugins** area of the same page and click **Save changes**. OpenPanel restarts to load it.
+1. Turn the plugin on in the **Plugins** area of the same page and click **Save changes**. OpenPanel reloads to load it.
 2. Add it to the feature sets of the plans that should get it, in **Hosting plans > Feature manager**.
 
 Installed plugins have the **Plugins** filter on the Modules page. Each one shows its version, an **Update to x.y.z** button when the list has a newer version, and **Uninstall**. Uninstalling deletes the plugin folder and turns the module off.

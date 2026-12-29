@@ -16,16 +16,14 @@ var dnsNS = func(ctx context.Context, name string) ([]*net.NS, error) {
 	return net.DefaultResolver.LookupNS(ctx, name)
 }
 
-// DNSHosting says who serves the domain's DNS: "panel" when the records on this page are published from this server's zone,
-// "external" when they have to be added at another DNS provider by hand, "unknown" when the nameservers can't be looked up
+// DNSHosting is panel when we publish the records, external when they go in at another provider, unknown when nameservers can't be looked up
 type DNSHosting struct {
 	Status      string   `json:"status"`
 	Zone        string   `json:"zone,omitempty"`
 	Nameservers []string `json:"nameservers,omitempty"`
 }
 
-// checkDNSHosting finds the nameservers of the domain, or of the closest parent that has some, since a subdomain is usually
-// served by its main domain's zone, and compares them with ns1-ns4 from the panel settings and with the server's IP
+// checkDNSHosting finds the nameservers of the domain or its closest parent and compares them with ns1-ns4 and the server IP
 func checkDNSHosting(ctx context.Context, a *appctx.App, domain, serverIP string) DNSHosting {
 	ours := map[string]bool{}
 	for _, k := range []string{"ns1", "ns2", "ns3", "ns4"} {

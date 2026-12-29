@@ -1,15 +1,14 @@
-// Package backups implements the backup destination/settings wizard (env-file-based credentials for S3/WebDAV/SSH/Azure/Dropbox targets, backed by the "backup" service container) plus SSH-based remote backup reindexing, restore, and download.
+// Package backups has the backup destinations and settings, plus reindex, restore and download
 package backups
 
 import (
 	"context"
 	"os/exec"
-	"strings"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 )
 
-// sectionOrder/sectionKeys define the backup target sections in a fixed order, used everywhere the route handlers build matched_sections/targets lists or JSON output - order matters for API responses, so a plain Go map isn't a substitute
+// fixed order, API responses depend on it
 var sectionOrder = []string{"s3", "webdav", "ssh", "azure", "dropbox"}
 
 var sectionKeys = map[string][]string{
@@ -53,12 +52,6 @@ func isBackupInProgress(ctx context.Context, userContext string) bool {
 
 // isBackupContainerRunning reports whether the user's "backup" container is currently up
 func isBackupContainerRunning(ctx context.Context, userContext string) bool {
-	argv := podmanmanager.PodmanArgv(userContext, "ps", "--filter", "name=backup", "--format", "{{.Names}}")
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
-	cmd.Env = podmanmanager.PodmanEnv(userContext)
-	out, err := cmd.Output()
-	if err != nil {
-		return false
-	}
-	return strings.Contains(string(out), "backup")
+	names, _ := podmanmanager.ContainerNames(ctx, userContext, false)
+	return len(podmanmanager.MatchNames(names, "backup")) > 0
 }

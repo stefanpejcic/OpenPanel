@@ -24,10 +24,7 @@ type DatabaseRow struct {
 	IsSystem    bool
 }
 
-// normalizeHealth treats "no healthcheck configured" (podman reports "none") as healthy for a
-// running container - unlike postgres/mysql, the mongodb compose service has no HEALTHCHECK
-// defined, so its health would otherwise sit at "none" forever and never satisfy the "healthy"
-// gate that unlocks the databases table.
+// mongodb has no healthcheck so podman says none, count that as healthy when running or the databases table never unlocks
 func normalizeHealth(status docker.ContainerStatus) docker.ContainerStatus {
 	if status.State == "running" && status.Health == "none" {
 		status.Health = "healthy"
@@ -119,10 +116,8 @@ func handleDatabasesNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		injectedData, _ := a.InjectData(ctx, userID)
 		planID, _ := injectedData["hosting_plan"].(int)
 		plan, _ := a.QueryPlanDetailsByID(ctx, planID)
-		dbLimit := 100
-		if v := web.AtoiDefault(plan.DBLimit, 0); v != 0 {
-			dbLimit = v
-		} else {
+		dbLimit := web.AtoiDefault(plan.DBLimit, 0)
+		if dbLimit == 0 {
 			dbLimit = 1000000
 		}
 
@@ -253,10 +248,14 @@ func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	docker.StartComposeServiceIfNotRunning(ctx, userContext, "mongodb")
+	if !checkMongoInsideContainer(ctx, userContext) {
+		web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": web.Tr(a, r, "MongoDB is still starting, try again in a moment.")})
+		return
+	}
 
 	databaseNames, userList, namesErr := listDatabasesAndUsers(ctx, userContext)
 	if namesErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error executing MongoDB query: " + namesErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error executing MongoDB query: %(error)s", "error", namesErr.Error())})
 		return
 	}
 	// empty lists, not null: the import and remove pages call forEach on them

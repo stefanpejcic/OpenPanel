@@ -11,7 +11,7 @@ description: "How to install OpenCart and launch an online store with OpenPanel:
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **OpenCart** module must be enabled for your hosting plan.
+- The **OpenCart** module must be enabled for your hosting plan.
 - A domain pointed to the server.
 - A PHP version supported by your OpenCart release (PHP 8.0+ for OpenCart 4.x).
 

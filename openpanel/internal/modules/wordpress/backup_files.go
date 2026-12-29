@@ -41,16 +41,16 @@ func backupRequest(a *appctx.App, w http.ResponseWriter, r *http.Request) (dir, 
 		return "", "", "", false
 	}
 	if !a.CheckDomainBelongsToUser(r.Context(), userID, strings.Split(site, "/")[0]) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "You do not own this domain."})
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "You do not own this domain.")})
 		return "", "", "", false
 	}
 	dir, valid := siteBackupDir(userContext, site, r.FormValue("backup_date"))
 	if !valid {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid site or backup date."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid site or backup date.")})
 		return "", "", "", false
 	}
 	if info, statErr := tenantfs.Lstat(dir); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Backup not found."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Backup not found.")})
 		return "", "", "", false
 	}
 	return dir, site, username, true
@@ -69,13 +69,13 @@ func handleDownloadBackup(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	}
 	f, err := tenantfs.Open(filepath.Join(dir, part.file))
 	if err != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "This backup has no " + part.file + "."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "This backup has no %(file)s.", "file", part.file)})
 		return
 	}
 	defer f.Close()
 	info, err := f.Stat()
 	if err != nil || !info.Mode().IsRegular() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "This backup has no " + part.file + "."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "This backup has no %(file)s.", "file", part.file)})
 		return
 	}
 	name := strings.ReplaceAll(site, "/", "_") + "-" + filepath.Base(dir) + "-" + part.file
@@ -97,5 +97,5 @@ func handleDeleteBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	_ = logger.RecordUserAction(a.Config, username, "deleted WordPress backup "+filepath.Base(dir)+" of "+site, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Backup " + filepath.Base(dir) + " deleted."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Backup %(base)s deleted.", "base", filepath.Base(dir))})
 }

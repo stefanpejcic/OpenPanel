@@ -12,7 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterSharedAPI wires /api/ equivalents of the helper endpoints the Python/NodeJS install forms call over AJAX. Gated on "helpers", same as RegisterShared, which is unconditionally granted - so in practice this is API-key-only.
+// RegisterSharedAPI wires the install forms' helper endpoints into the API
 func RegisterSharedAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "helpers", "GET /api/docker/tags/{type}", func(w http.ResponseWriter, r *http.Request) { HandleDockerTags(a, w, r) })
 	apiregistry.Handle(mux, a, "helpers", "POST /api/helpers/check-file-exists", func(w http.ResponseWriter, r *http.Request) { apiCheckFileExists(a, w, r) })
@@ -40,9 +40,7 @@ func apiCheckFileExists(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	const prefix = "/var/www/html/"
-	if strings.HasPrefix(file, prefix) {
-		file = file[len(prefix):]
-	}
+	file = strings.TrimPrefix(file, prefix)
 
 	realFilePath := "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + file
 

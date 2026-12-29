@@ -6,6 +6,16 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
+    ["2.1.2", "Transfer a domain to another user", "A domain moves with its files, databases, apps, email, FTP and SSL, and everything goes back to the old user if a step fails."],
+    ["2.1.1", "Move accounts without errors", "Websites stay online while an account moves to another server: visitors wait a few seconds at most, and every requirement is checked before anything is copied."],
+    ["2.1.0", "New look", "OpenAdmin and OpenPanel are black and white like openpanel.com, with tabs in the top bar, clearer statuses and new charts, in light and dark mode."],
+    ["2.1.0", "Traffic of every domain", "A small graph of the requests and server errors in the last 24 hours next to each domain, in OpenAdmin and OpenPanel."],
+    ["2.0.40", "OpenPanel without root", "The OpenPanel container runs as its own user with no Linux capabilities, and one account can't reach another through it."],
+    ["2.0.39", "Zero-downtime updates", "Websites stay online while PHP is updated, then OpenPanel and OpenAdmin switch to a new version while everyone keeps working."],
+    ["2.0.38", "Track delivery", "Users see every email their account sent and received, rejected ones too, with the delivery status and the reason in plain words when one was not delivered."],
+    ["2.0.37", "Gavran", "A lightweight database client for MySQL, MariaDB and PostgreSQL inside the panel, next to phpMyAdmin, and PHP images with the December security releases."],
+    ["2.0.36", "PHP virtual patching", "Snuffleupagus stops exploits in PHP per version, the Web Firewall loads our own rules for plugin CVEs, and the update blocks the Dirty Wrap kernel bug."],
+    ["2.0.35", "Plugins", "Add pages and actions to the OpenPanel user panel with folder plugins, installed from OpenAdmin and run only in the user's own containers."],
     ["2.0.34", "CrowdSec", "IPs that attack the server over SSH or HTTP are banned in the firewall, together with CrowdSec's community blocklist."],
     ["2.0.33", "Real-time malware scanning", "Uploaded and changed website files are scanned within seconds by ImunifyAV, ClamAV or maldet, and infected ones are quarantined."],
     ["2.0.32", "Golub webmail", "A fast, privacy-first webmail you can switch to from Roundcube, with the same one-click login from OpenPanel."],

@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { ENTERPRISE_PURCHASE_URL } from "@site/src/refine-theme/enterprise-get-in-touch-button";
 import { EnterpriseTable } from "@site/src/refine-theme/enterprise-table";
 import { faq } from "@site/src/refine-theme/enterprise-faq";
-import { AgentPromptButton, CenterCta, Container, Faq, HeroLines, I, Ico, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, useCopy, INSTALL_CMD } from "./ui";
+import { AgentPromptButton, CenterCta, Container, Faq, HeroLines, I, Ico, InstallFreeBtn, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, useCopy, INSTALL_CMD } from "./ui";
 import s from "./new-site.module.css";
 
 type Billing = "monthly" | "yearly";
@@ -29,7 +29,9 @@ const ENTERPRISE = [
 
 const Plan = ({
     name,
+    badge,
     price,
+    was,
     unit,
     text,
     label,
@@ -37,7 +39,9 @@ const Plan = ({
     children,
 }: {
     name: string;
+    badge?: React.ReactNode;
     price: React.ReactNode;
+    was?: React.ReactNode;
     unit: React.ReactNode;
     text: React.ReactNode;
     label: string;
@@ -45,13 +49,17 @@ const Plan = ({
     children: React.ReactNode;
 }) => (
     <div className="flex flex-col">
-        <h2 className="m-0 text-[20px] leading-6 font-normal">{name}</h2>
+        <h2 className="m-0 flex items-center gap-4 text-[20px] leading-6 font-normal">
+            {name}
+            {badge}
+        </h2>
         <p className="mt-9 mb-0 flex items-end gap-x-2.5">
             <span className={clsx(s.display, "text-[60px] leading-[58px] whitespace-nowrap")}>
                 {price}
                 <span className="text-[color:var(--np-4a4a4a)]"> /</span>
             </span>
             <span className="mb-[3px] text-[15px] text-[color:var(--np-8a8a8a)] whitespace-nowrap">{unit}</span>
+            {was}
         </p>
         <p className="mt-4 mb-0 min-h-[44px] max-w-[300px] text-[14px] leading-[20px] text-[color:var(--np-a1a1a1)]">{text}</p>
         <p className="mt-9 mb-0 pb-4 text-[14px] text-[color:var(--np-8a8a8a)]">{label}</p>
@@ -66,6 +74,55 @@ const Plan = ({
         <div className="mt-7 flex flex-wrap gap-2">{children}</div>
     </div>
 );
+
+// confetti from the cut: offset, rotation, size, colour
+const BITS: [number, number, number, number, string][] = [
+    [54, -34, 140, 5, "var(--np-3ecf72)"],
+    [82, -12, -90, 4, "var(--np-ededed)"],
+    [70, 26, 200, 6, "#2fa35b"],
+    [30, -46, 60, 4, "#8be0aa"],
+    [104, 8, 160, 5, "var(--np-3ecf72)"],
+    [22, 38, -120, 4, "var(--np-ededed)"],
+    [120, -26, 90, 6, "#2fa35b"],
+    [48, 52, 240, 5, "var(--np-3ecf72)"],
+];
+
+const Coupon = ({ on, onToggle }: { on: boolean; onToggle: () => void }) => {
+    const [touched, setTouched] = useState(false);
+    return (
+        <button
+            type="button"
+            aria-pressed={on}
+            aria-label={on ? "Yearly billing on, two months free. Switch back to monthly" : "Pay yearly and save 17%"}
+            onClick={() => {
+                setTouched(true);
+                onToggle();
+            }}
+            className={clsx(s.coupon, on ? s.couponOn : s.couponOff, touched && !on && s.couponMend)}
+        >
+            <span className={s.couponStub}>
+                <svg className={s.couponIcon} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="6" cy="6" r="3" />
+                    <circle cx="6" cy="18" r="3" />
+                    <path d="M8.1 8.1 20 20M8.1 15.9 20 4" />
+                </svg>
+                <span className={s.couponMsg} aria-hidden="true">
+                    2 months free
+                </span>
+            </span>
+            <span className={s.couponBody}>-17% yearly</span>
+            {on &&
+                BITS.map(([tx, ty, r, size, bg], i) => (
+                    <span
+                        key={i}
+                        aria-hidden="true"
+                        className={s.couponBit}
+                        style={{ width: size, height: size, background: bg, ["--tx" as string]: `${tx}px`, ["--ty" as string]: `${ty}px`, ["--r" as string]: `${r}deg` }}
+                    />
+                ))}
+        </button>
+    );
+};
 
 const InstallPill = () => {
     const { copied, copy } = useCopy(INSTALL_CMD, "install_copy_pricing");
@@ -140,7 +197,15 @@ export default function PricingPage() {
                         </Plan>
                         <Plan
                             name="Enterprise"
+                            badge={<Coupon on={yearly} onToggle={() => setBilling(yearly ? "monthly" : "yearly")} />}
                             price={yearly ? "€149.50" : "€14.95"}
+                            was={
+                                yearly && (
+                                    <s key="was" className={clsx(s.priceWas, "mb-[3px] text-[15px] whitespace-nowrap")}>
+                                        €179.40
+                                    </s>
+                                )
+                            }
                             unit={yearly ? "server / year" : "server / month"}
                             text={yearly ? "Two months free compared to monthly billing." : "For hosting providers and agencies that sell hosting."}
                             label="All Community features, plus"
@@ -188,11 +253,21 @@ export default function PricingPage() {
                 </Container>
             </section>
 
-            <CenterCta title="Start with one server">
-                <PrimaryBtn to="/trial" event="trial_click_pricing_cta" conversion>
-                    Get Started
-                </PrimaryBtn>
+            <CenterCta title="Start free, upgrade when you grow">
+                <InstallFreeBtn place="pricing">Install instructions</InstallFreeBtn>
                 <AgentPromptButton />
+                {/* hidden for now
+                <p className="mt-6 mb-0 flex w-full items-start justify-center gap-2.5 text-left text-[13.5px] leading-[20px] text-[color:var(--np-8a8a8a)]">
+                    <Ico d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6" size={16} className="mt-0.5 shrink-0 text-[color:var(--np-3ecf72)]" />
+                    <span>
+                        1% of your subscription goes towards removing carbon from the atmosphere through{" "}
+                        <a href="https://stripe.com/climate" target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-ededed)] underline">
+                            Stripe Climate
+                        </a>
+                        .
+                    </span>
+                </p>
+                */}
             </CenterCta>
         </PageShell>
     );

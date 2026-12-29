@@ -5,7 +5,11 @@ import (
 	"context"
 	cryptorand "crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"io"
+	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os/exec"
@@ -22,6 +26,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/iplookup"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
@@ -31,16 +36,13 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// emailRegex mirrors EMAIL_REGEX.
 var emailRegex = regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
 
 func isValidEmail(s string) bool {
 	if !emailRegex.MatchString(s) {
 		return false
 	}
-	// the regex permits a local part of "." or "..", which resolveSievePath joins into a mail path
-	// (".."@owned.tld -> <baseMailPath>/home/.dovecot.sieve, escaping the mailbox dir). Reject the
-	// leading/trailing/consecutive dots that allow it; such local parts are invalid anyway.
+	// the regex allows "." or ".." as local part, which resolveSievePath turns into a path outside the mailbox, refuse leading, trailing and double dots
 	local, _, _ := strings.Cut(s, "@")
 	if strings.HasPrefix(local, ".") || strings.HasSuffix(local, ".") || strings.Contains(local, "..") {
 		return false
@@ -53,7 +55,7 @@ var baseMailPath = readEmailStorageLocation()
 
 const adminIniPath = "/etc/openpanel/openadmin/config/admin.ini"
 
-// readEmailStorageLocation reads admin.ini's [EMAIL] email_storage_location value (default "/var/mail") - a minimal single-purpose INI reader since this is the only place that needs admin.ini's [EMAIL] section
+// readEmailStorageLocation reads email_storage_location from admin.ini, /var/mail by default
 func readEmailStorageLocation() string {
 	const fallback = "/var/mail"
 	data, err := tenantfs.ReadFile(adminIniPath)
@@ -94,13 +96,56 @@ func randomURLToken(nBytes int) string {
 
 // email list cache
 
+// listLocks keeps one refresh of an account's email or alias list at a time: of two at once the older one could finish last and
+// put the old list back, and a page read during a refresh could cache it for an hour
+var listLocks sync.Map
+
+func listLock(key string) *sync.RWMutex {
+	mu, _ := listLocks.LoadOrStore(key, &sync.RWMutex{})
+	return mu.(*sync.RWMutex)
+}
+
+// staleLists has the lists whose last refresh failed, their file on disk is older than the last change
+var staleLists sync.Map
+
+func markList(key string, err error) error {
+	if err == nil {
+		staleLists.Delete(key)
+		return nil
+	}
+	staleLists.Store(key, true)
+	log.Printf("EMAIL - could not refresh the %s list: %v", key, err)
+	return err
+}
+
+// mailList reads the mail server's email or alias list, tried again since a reload or restart of the mail server can fail it
+func mailList(ctx context.Context, kind string) (out []byte, err error) {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	for i := range 3 {
+		if i > 0 {
+			select {
+			case <-ctx.Done():
+				return nil, err
+			case <-time.After(mailListRetry):
+			}
+		}
+		if out, err = exec.CommandContext(ctx, "opencli", "email-setup", kind, "list").Output(); err == nil {
+			return out, nil
+		}
+	}
+	return nil, err
+}
+
+var mailListRetry = 500 * time.Millisecond
+
 func emailsCacheKey(username string) string { return "email_list:" + username }
 
 func cachedEmailsFile(username string) string {
 	return "/etc/openpanel/openpanel/core/users/" + username + "/emails.yml"
 }
 
-// readEmailsFile mirrors _read_emails_file(): lines starting with '*' whose domain (the part after '@' up to the next space) is in userDomains
+// readEmailsFile returns the lines starting with '*' whose domain is in userDomains
 func readEmailsFile(username string, userDomains map[string]bool) []string {
 	data, err := tenantfs.ReadFile(cachedEmailsFile(username))
 	if err != nil {
@@ -127,17 +172,26 @@ func readEmailsFile(username string, userDomains map[string]bool) []string {
 	return out
 }
 
-// GetEmailList mirrors get_email_list(), cached 1h.
+// GetEmailList is cached for 1h
 func GetEmailList(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) []string {
-	result, _ := cache.Memoize(ctx, a.Cache, emailsCacheKey(username), time.Hour, func() ([]string, error) {
+	mu := listLock("email:" + username)
+	mu.RLock()
+	defer mu.RUnlock()
+	result, err := cache.Memoize(ctx, a.Cache, emailsCacheKey(username), time.Hour, func() ([]string, error) {
 		path := cachedEmailsFile(username)
 		info, statErr := tenantfs.Stat(path)
-		if statErr != nil || info.Size() == 0 {
-			domains, _ := a.AllDomainsForUser(ctx, userID)
-			ImportUserEmails(ctx, username, domainSet(domains))
+		_, stale := staleLists.Load("email:" + username)
+		if statErr != nil || info.Size() == 0 || stale {
+			if err := refreshEmails(ctx, a, userID, username); err != nil {
+				return nil, err
+			}
 		}
 		return readEmailsFile(username, userDomains), nil
 	})
+	if err != nil {
+		// not cached, the next page load tries again
+		result = readEmailsFile(username, userDomains)
+	}
 	return result
 }
 
@@ -149,32 +203,37 @@ func domainSet(domains []appctx.Domain) map[string]bool {
 	return set
 }
 
-// GetEmailCount mirrors get_email_count().
 func GetEmailCount(ctx context.Context, a *appctx.App, userID int, username string, userDomains map[string]bool) int {
 	return len(GetEmailList(ctx, a, userID, username, userDomains))
 }
 
-// InvalidateEmailCache mirrors invalidate_email_cache().
 func InvalidateEmailCache(ctx context.Context, a *appctx.App, userID int, username string) {
-	domains, _ := a.AllDomainsForUser(ctx, userID)
-	ImportUserEmails(ctx, username, domainSet(domains))
+	// the browser may leave the page meanwhile, a canceled refresh would leave the old list cached
+	ctx = context.WithoutCancel(ctx)
+	mu := listLock("email:" + username)
+	mu.Lock()
+	defer mu.Unlock()
+	_ = refreshEmails(ctx, a, userID, username)
 	// drop the cache only after the file is rewritten, otherwise a request in between caches the old list for an hour
 	_ = a.Cache.Delete(ctx, emailsCacheKey(username))
+	_ = a.Cache.Delete(ctx, mailboxesCacheKey(username))
 }
 
-// ImportUserEmails mirrors import_user_emails(): (re)writes the per-user on-disk email cache file from `opencli email-setup email list`
-func ImportUserEmails(ctx context.Context, currentUsername string, userDomains map[string]bool) {
-	path := cachedEmailsFile(currentUsername)
-	if _, err := tenantfs.Stat(path); err != nil {
-		_ = tenantfs.MkdirAll(strings.TrimSuffix(path, "/emails.yml"), 0o755)
-		_ = tenantfs.WriteFile(path, nil, 0o644)
+// refreshEmails is refreshAliases for the email list
+func refreshEmails(ctx context.Context, a *appctx.App, userID int, username string) error {
+	domains, err := a.AllDomainsForUser(ctx, userID)
+	if err == nil {
+		err = ImportUserEmails(ctx, username, domainSet(domains))
 	}
+	return markList("email:"+username, err)
+}
 
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
-	out, err := exec.CommandContext(ctx, "opencli", "email-setup", "email", "list").Output()
+// ImportUserEmails rewrites the per-user email cache file from `opencli email-setup email list`
+func ImportUserEmails(ctx context.Context, currentUsername string, userDomains map[string]bool) error {
+	path := cachedEmailsFile(currentUsername)
+	out, err := mailList(ctx, "email")
 	if err != nil {
-		return
+		return err
 	}
 
 	var filtered []string
@@ -197,14 +256,13 @@ func ImportUserEmails(ctx context.Context, currentUsername string, userDomains m
 	}
 
 	_ = tenantfs.MkdirAll(strings.TrimSuffix(path, "/emails.yml"), 0o755)
-	_ = tenantfs.WriteFile(path, []byte(strings.Join(filtered, "\n")+"\n"), 0o644)
+	return tenantfs.WriteFile(path, []byte(strings.Join(filtered, "\n")+"\n"), 0o644)
 }
 
 // quota helpers
 
 var quotaUnitMultipliers = map[byte]float64{'B': 1, 'K': 1024, 'M': 1024 * 1024, 'G': 1024 * 1024 * 1024, 'T': 1024 * 1024 * 1024 * 1024}
 
-// quotaToBytes mirrors quota_to_bytes().
 func quotaToBytes(value string) (float64, error) {
 	value = strings.ToUpper(strings.TrimSpace(value))
 	if value == "" {
@@ -274,7 +332,6 @@ func trimFloat(f float64) string {
 
 var maxQuotaRE = regexp.MustCompile(`(?i)^([\d.]+)([BKMGTP])`)
 
-// parseMaxQuota mirrors _parse_max_quota().
 func parseMaxQuota(maxEmailQuota string) (float64, string) {
 	if maxEmailQuota == "0" {
 		return 0, "T"
@@ -287,7 +344,7 @@ func parseMaxQuota(maxEmailQuota string) (float64, string) {
 	return n, "G"
 }
 
-// getDedicatedOrSharedIP mirrors _get_dedicated_or_shared_ip(): a standalone, uncached IP lookup distinct from appctx.GetCachedIPForUserOrPublicIPv4 (its own fresh curl call, not the shared 1h-cached fallback chain)
+// getDedicatedOrSharedIP is a fresh lookup, unlike appctx.GetCachedIPForUserOrPublicIPv4
 func getDedicatedOrSharedIP(ctx context.Context, currentUsername string) string {
 	if ip, ok := appctx.ReadDedicatedIPFromFile(currentUsername); ok {
 		return ip
@@ -297,16 +354,11 @@ func getDedicatedOrSharedIP(ctx context.Context, currentUsername string) string 
 	if publicIPCache.ip != "" && time.Since(publicIPCache.at) < publicIPTTL {
 		return publicIPCache.ip
 	}
-	out, err := exec.CommandContext(ctx, "curl", "-4", "https://ip.openpanel.com").Output()
-	if err != nil {
-		return "mail.example.com"
+	if ip := net.ParseIP(iplookup.PublicIP(ctx, sysinfo.Setting(iplookup.IPKey))); ip != nil && ip.To4() != nil {
+		publicIPCache.ip, publicIPCache.at = ip.String(), time.Now()
+		return publicIPCache.ip
 	}
-	ipStr := strings.TrimSpace(string(out))
-	if ipStr == "" {
-		return "mail.example.com"
-	}
-	publicIPCache.ip, publicIPCache.at = ipStr, time.Now()
-	return ipStr
+	return "mail.example.com"
 }
 
 // the shared public ip was fetched with curl on every email page load, it practically never changes
@@ -369,6 +421,8 @@ func newEmailFieldError(username, password string, threshold int) string {
 		return "Password must be between 8 and 30 characters."
 	case !validators.IsPasswordStrongEnough(password, threshold):
 		return "Password does not meet the required strength."
+	case validators.IsBreachedPassword(context.Background(), password):
+		return "This password has appeared in a data breach, please choose a different one."
 	}
 	return ""
 }
@@ -422,7 +476,6 @@ func emailAddFailure(cmdErr error, stdout, stderr string) (string, bool) {
 	return "command failed", true
 }
 
-// handleEmailsNew mirrors emails_new().
 func handleEmailsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -543,7 +596,7 @@ func handleEmailsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// quota-line parsing (mirrors accounts.html's and single_account.html's inline Jinja parsing of one `opencli email-setup email list` line, e.g. "* info@demo.rs ( 0 / 2.0G ) [0%]")
+// quota part of one `opencli email-setup email list` line, like "* info@demo.rs ( 0 / 2.0G ) [0%]"
 
 func isAllDigits(s string) bool {
 	if s == "" {
@@ -785,7 +838,9 @@ func handleEmails(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if created.Address != "" {
 		created.Conn = mailConnectionForAddress(ctx, a, currentUsername, created.Address)
 	}
-	renderAccountsPage(a, w, r, currentEmailsList, domains, emailLimit, maxEmailQuota, aliases, connect, created)
+	userContext, _ := injectedData["context"].(string)
+	orphans := orphanRows(UserMailboxes(ctx, a, userID, currentUsername, userContext))
+	renderAccountsPage(a, w, r, currentEmailsList, domains, emailLimit, maxEmailQuota, aliases, connect, created, orphans)
 }
 
 // createdMailboxFromRequest reads ?created=&welcome=, ignoring addresses on domains this account doesn't own
@@ -893,6 +948,13 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 	outgoing := r.Form.Get("outgoing")
 	emailPassword := r.Form.Get("email_password")
 
+	if emailPassword != "" {
+		if msg := newPasswordError(ctx, emailPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)); msg != "" {
+			http.Error(w, "ERROR: "+web.Tr(a, r, msg), http.StatusBadRequest)
+			return
+		}
+	}
+
 	var actionsTaken []string
 
 	if gb != "" {
@@ -904,48 +966,69 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 		actionsTaken = append(actionsTaken, msg)
 	}
 
-	type restrictionCmd struct {
-		field, value, verb, direction, logMsg string
-	}
-	for _, c := range []restrictionCmd{
-		{"incoming", "suspend", "add", "receive", "suspended incoming emails"},
-		{"incoming", "allow", "del", "receive", "unsuspended incoming emails"},
-		{"outgoing", "suspend", "add", "send", "suspended outgoing emails"},
-		{"outgoing", "allow", "del", "send", "unsuspended outgoing emails"},
-	} {
-		formVal := incoming
-		if c.field == "outgoing" {
-			formVal = outgoing
-		}
-		if formVal == c.value {
-			_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "restrict", c.verb, c.direction, email).Run()
-			actionsTaken = append(actionsTaken, c.logMsg)
-		}
-	}
+	done, failure := changeMailbox(ctx, email, incoming, outgoing, emailPassword)
+	actionsTaken = append(actionsTaken, done...)
 
-	if emailPassword != "" {
-		threshold := validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)
-		if !validators.IsPasswordStrongEnough(emailPassword, threshold) {
-			http.Error(w, "ERROR: Password does not meet the required strength.", http.StatusBadRequest)
-			return
-		}
-		_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "update", email, emailPassword).Run()
-		actionsTaken = append(actionsTaken, "updated password")
+	if len(actionsTaken) > 0 {
+		_ = logger.RecordUserAction(a.Config, currentUsername, strings.Join(actionsTaken, "; ")+" for email "+email, reqip.ClientIP(r))
 	}
-
-	ipAddress := reqip.ClientIP(r)
-	_ = logger.RecordUserAction(a.Config, currentUsername, strings.Join(actionsTaken, "; ")+" for email "+email, ipAddress)
 	InvalidateEmailCache(ctx, a, userID, currentUsername)
+	if failure != "" {
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Error: %(msg)s", "msg", failure), r.URL.Path)
+		return
+	}
 	web.FlashRedirect(a, w, r, "success", web.Tr(a, r, "Settings saved for email %(email)s", "email", email), r.URL.Path)
+}
+
+// delete_emails from JSON, form or query, off when missing so stored mail is kept unless asked
+func deleteEmailsRequested(r *http.Request) bool {
+	on := func(v string) bool {
+		v = strings.ToLower(strings.TrimSpace(v))
+		return v == "1" || v == "true" || v == "on" || v == "yes"
+	}
+	if on(r.URL.Query().Get("delete_emails")) {
+		return true
+	}
+	if strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") && r.Body != nil {
+		var body struct {
+			DeleteEmails any `json:"delete_emails"`
+		}
+		if json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&body) == nil {
+			switch v := body.DeleteEmails.(type) {
+			case bool:
+				return v
+			case string:
+				return on(v)
+			case float64:
+				return v == 1
+			}
+		}
+		return false
+	}
+	return on(r.PostFormValue("delete_emails"))
+}
+
+// emailDelArgs is the opencli call for one account: -y also removes the mailbox data, -n keeps it
+func emailDelArgs(email string, deleteEmails bool) []string {
+	flag := "-n"
+	if deleteEmails {
+		flag = "-y"
+	}
+	return []string{"email-setup", "email", "del", flag, email}
 }
 
 func deleteSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, email string, userID int, currentUsername string) {
 	ctx := r.Context()
 
-	out, err := exec.CommandContext(ctx, "opencli", "email-setup", "email", "del", "-y", email).CombinedOutput()
+	deleteEmails := deleteEmailsRequested(r)
+	out, err := exec.CommandContext(ctx, "opencli", emailDelArgs(email, deleteEmails)...).CombinedOutput()
 	if err == nil {
 		ipAddress := reqip.ClientIP(r)
-		_ = logger.RecordUserAction(a.Config, currentUsername, "deleted email "+email, ipAddress)
+		action := "deleted email " + email + ", kept its stored emails"
+		if deleteEmails {
+			action = "deleted email " + email + " and its stored emails"
+		}
+		_ = logger.RecordUserAction(a.Config, currentUsername, action, ipAddress)
 		InvalidateEmailCache(ctx, a, userID, currentUsername)
 		web.FlashRedirect(a, w, r, "success", web.Tr(a, r, "Email %(email)s deleted successfully.", "email", email), "/emails")
 		return
@@ -955,7 +1038,6 @@ func deleteSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, em
 
 // DELETE (select-then-confirm page)
 
-// handleEmailsDelete mirrors emails_delete().
 func handleEmailsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -980,7 +1062,6 @@ func handleEmailsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 // SERVER INFO
 
-// handleEmailsServerInfo mirrors emails_server_info().
 func handleEmailsServerInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	address := r.PathValue("address")
 	if !isValidEmail(address) {
@@ -1042,7 +1123,6 @@ func (c MailConnection) appleSSLValue() string {
 	return "<false />"
 }
 
-// handleEmailConfiguration mirrors email_configuration().
 func handleEmailConfiguration(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, _, err := auth.Injected(a, r)

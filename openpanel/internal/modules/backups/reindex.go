@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// readBackupEnv returns the full backup.env key/value map (commented lines excluded, quotes stripped), with SSH_IDENTITY_FILE rewritten from its /var/www/html/ docroot-relative form to the real host path - it's absent entirely for any non-SSH destination, and a Go map just returns "" for a missing key so the "ok" check below handles that without special-casing
+// readBackupEnv returns backup.env as a map, with SSH_IDENTITY_FILE changed to its path on the host
 func readBackupEnv(username string) (map[string]string, string) {
 	userHome := "/home/" + username
 
@@ -41,6 +41,7 @@ func readBackupEnv(username string) (map[string]string, string) {
 	}
 
 	delete(config, allowPrivateKey)
+	config[envOwnerKey] = username
 	if AdminManagedBackups(username) {
 		config[allowPrivateKey] = "1"
 	}
@@ -171,8 +172,7 @@ type backupMeta struct {
 	Sizes     map[string]int64 `json:"sizes"`
 }
 
-// classifyArchiveStream reads the archive's 00-meta/ files (always the first members) and stops there, without a usable manifest it either lists every member or, with listAll false, reports found=false so the caller can list it some other way
-// saveList gets each 00-meta/<kind>.tsv the archive has, nil skips them
+// classifyArchiveStream reads the 00-meta/ files at the start and stops, without a manifest it lists every member or returns found=false, saveList gets each 00-meta/<kind>.tsv
 func classifyArchiveStream(backup string, r io.Reader, listAll bool, saveList func(kind string, r io.Reader) error) (info BackupInfo, found bool, err error) {
 	gz, err := gzip.NewReader(r)
 	if err != nil {
@@ -347,8 +347,7 @@ func filterBackupNames(names []string, prefix string) []string {
 	return own
 }
 
-// doReindex runs in a background goroutine, connects to whichever destination is currently configured, lists the remote backups, classifies each archive (3 at a time), writes jsonFile, and always removes lockFile
-// ReindexUser rebuilds a user's available_backups.json in the foreground, for opencli docker-backup after it uploads a backup
+// ReindexUser rebuilds available_backups.json in the foreground, for opencli docker-backup after an upload
 func ReindexUser(userContext string) error {
 	if !validReindexContext.MatchString(userContext) {
 		return fmt.Errorf("invalid user context %q", userContext)
@@ -443,6 +442,7 @@ const reindexTimeout = 6 * time.Hour
 
 var errListingTooLarge = errors.New("archive listing is too large")
 
+// doReindex runs in the background, lists the remote backups, classifies each archive 3 at a time, writes jsonFile and always removes lockFile
 func doReindex(userHome string, config map[string]string, prefix, jsonFile, lockFile string) {
 	defer tenantfs.Remove(lockFile)
 	defer keepLockFresh(lockFile)()

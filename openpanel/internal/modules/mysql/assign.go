@@ -17,7 +17,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleDatabasesAssign grants a user privileges on a database - on success or a mid-transaction failure it falls through to re-rendering the same page (pre-filled with the just-submitted user/database) rather than redirecting, only the early field-validation failures redirect elsewhere
+// handleDatabasesAssign grants privileges, after a success or a failed grant it shows the same page again, filled in
 func handleDatabasesAssign(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -111,7 +111,6 @@ func handleDatabasesAssign(a *appctx.App, w http.ResponseWriter, r *http.Request
 	renderAssignPage(a, w, r, dbUser, databaseName)
 }
 
-// handleMySQLUserPrivileges returns a user's privileges on one database.
 func handleMySQLUserPrivileges(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -124,13 +123,13 @@ func handleMySQLUserPrivileges(a *appctx.App, w http.ResponseWriter, r *http.Req
 	const dbHost = "%"
 
 	if !validators.IsValidIdentifier(dbUser) || !validators.IsValidIdentifier(databaseName) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid database or username"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid database or username")})
 		return
 	}
 
 	rows, execErr := mysqlmanager.Exec(ctx, userContext, "SHOW GRANTS FOR '"+dbUser+"'@'"+dbHost+"'", "")
 	if execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to fetch privileges", "details": execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to fetch privileges"), "details": execErr.Error()})
 		return
 	}
 

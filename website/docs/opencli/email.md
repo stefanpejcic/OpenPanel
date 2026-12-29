@@ -548,9 +548,9 @@ opencli email-server postfwd edit
 
 ```bash
 # opencli email-server postfwd view
-id=limit_stefan_example_com ; sender=~.+@example.com$ ; protocol_state==RCPT
+id=limit_stefan_example_com ; sasl_username=~.+@example.com$ ; protocol_state==RCPT
                 action=set(op_account=stefan)
-id=limit_stefan_rate ; sender=~.+@example.com$ ; protocol_state==RCPT
+id=limit_stefan_rate ; sasl_username=~.+@example.com$ ; protocol_state==RCPT
                 action=rate(op_account/100/3600/450 4.7.1 sorry, OpenPanel account reached limit of 100 emails per hour)
 ...
 ```
@@ -891,6 +891,8 @@ shop.example.net	waiting for certificate
 
 `opencli email-ratelimit` generates postfwd rate-limiting rules for users and domains, based on the `max_hourly_email` limit of their plan. The limit is per account: each domain gets a rule that tags its emails with the account (`set(op_account=<USERNAME>)`) and a counting rule with the shared id `limit_<USERNAME>_rate`, so emails from all domains of the account add up to one hourly limit.
 
+Emails count for the account whose mailbox logged in to send them, whatever the sender address is. Each recipient counts as one email. Mail that comes in from other servers is not counted.
+
 Show current rules:
 ```bash
 opencli email-ratelimit
@@ -991,6 +993,28 @@ Done. 5 lines in /usr/local/mail/openmail/postfwd/postfwd.cf
 
 Add `--skip-reload` to not reload postfix after the change.
 
+Show how much of the hourly limit accounts have used, for all users or one:
+```bash
+opencli email-ratelimit --usage
+opencli email-ratelimit --usage=<USERNAME>
+opencli email-ratelimit --usage=<USERNAME> --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-ratelimit --usage
+demo: 0 of 50 emails this hour (demo.net)
+stefan: 42 of 100 emails this hour, resets at 14:20 (example.com, example.net)
+
+# opencli email-ratelimit --usage=stefan --json
+[{"username":"stefan","limit":100,"used":42,"resets_at":1797600000,"domains":["example.com","example.net"]}]
+```
+</details>
+
+The hour starts with the first email and the counter goes back to 0 when it ends, `resets_at` is that time as a Unix timestamp, or 0 when nothing was sent. Rejected emails count too, so `used` can go over the limit. Domains with a custom limit have their own counter and line. Accounts without a limit are not listed.
+
 Email users whose account reached the hourly limit:
 ```bash
 opencli email-ratelimit --notify
@@ -1008,9 +1032,115 @@ demo: 4 email(s) rejected, already notified today.
 
 It reads the last 30 minutes of the mailserver log for emails rejected by the hourly limit and emails each account's owner once a day, if they have [Hourly email limit reached](/docs/panel/account/notifications/#hourly-email-limit-reached) turned on. It runs every 30 minutes from cron, and does nothing when the mailserver isn't running.
 
+## Track delivery {#email-track}
+
+`opencli email-track` fills and reads the history behind [OpenPanel > Email > Track delivery](/docs/panel/emails/track_delivery/). It works only when the [`email_track`](/docs/admin/settings/modules/#email-track) module is enabled. Every user has their own database in `/etc/openpanel/openpanel/core/users/<USERNAME>/email_track.db`.
+
+### Sync
+
+Read new lines of the mail server log into the databases. Runs from cron every minute, so there is usually no need to run it:
+
+```bash
+opencli email-track sync [--quiet]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track sync
+Saved or updated 54 emails.
+```
+</details>
+
+### List emails
+
+Show sent and received emails of one, several or all users, newest first:
+
+```bash
+opencli email-track list --user=<USERNAME>[,<USERNAME>...] | --all [--search=<TEXT>] [--direction=in|out] [--status=<STATUS>] [--from=<UNIX TIME>] [--to=<UNIX TIME>] [--limit=<N>] [--offset=<N>] [--json]
+```
+
+- `--search` finds the text in addresses, message IDs and server answers.
+- `--status` is `delivered`, `queued`, `failed`, `rejected` or `blocked`.
+- `--limit` is 50 by default and 500 at most.
+- `--json` also has every step of the delivery and the user of each email.
+- `--offset` goes at most 50,000 emails back, use the filters to find older ones.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track list --user=stefan --limit=2
+TIME                 DIRECTION  STATUS     FROM -> TO
+2026-12-18 12:43:39  in         delivered  customer@example.net -> info@example.com
+2026-12-18 12:07:05  out        rejected   shop@example.com -> customer@example.net
+                     553 5.7.1 <shop@example.com>: Sender address rejected: not owned by user info@example.com
+2 of 56 emails from the last 10 days.
+```
+</details>
+
+### Status
+
+Show how many emails and how much disk every user has:
+
+```bash
+opencli email-track status [--json]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track status
+Module: enabled
+History: 10 days
+Last sync: 2026-12-18 12:44:01
+
+USER                    EMAILS        SIZE  OLDEST
+stefan                      56      0.1 MB  2026-12-09
+```
+</details>
+
+### Delete history
+
+Delete the history of one user or of all users. New emails are still saved:
+
+```bash
+opencli email-track clear --user=<USERNAME>
+opencli email-track clear --all
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track clear --user=stefan
+Email history of user stefan deleted.
+```
+</details>
+
+### Rebuild
+
+Delete the history of all users and read it again from the current and the last rotated mail log. Emails that are only in older logs are lost:
+
+```bash
+opencli email-track rebuild
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-track rebuild
+Email history of 1 users deleted.
+Saved 56 emails from the mail server logs.
+```
+</details>
+
 ## Fix mail permissions
 
-Set the correct owner on mail folders for all domains:
+A mailbox has to belong to the user its domain is on, otherwise email to it can be delayed and then returned to the sender. Set the correct owner for all domains:
 ```bash
 opencli email-quotas
 ```
@@ -1020,11 +1150,64 @@ opencli email-quotas
 
 ```bash
 # opencli email-quotas
-2026-09-24 10:30:00 : Total mail domains in /home/*/mail/: [2]
-2026-09-24 10:30:00 : [*] DOMAIN: example.com [1/2]
-2026-09-24 10:30:00 : Checking username and docker context for domain..
+2026-12-27 10:30:00 : Total mail domains in /var/mail/: [2]
+2026-12-27 10:30:00 : [*] DOMAIN: example.com [1/2]
+2026-12-27 10:30:00 : USERNAME: stefan - CONTEXT: stefan (UID: 1003)
 ...
-2026-09-24 10:30:01 : Finished processing a total of 2 domains.
+2026-12-27 10:30:01 : Setting the UID of 1 accounts in /usr/local/mail/openmail/docker-data/dms/config/postfix-accounts.cf
+2026-12-27 10:30:06 : /var/mail/example.com: owner of 12 files changed to 1003:1003
+...
+2026-12-27 10:30:06 : Finished processing a total of 2 domains.
+```
+</details>
+
+Or only for some addresses or domains:
+```bash
+opencli email-quotas info@example.com example.net
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-quotas info@example.com example.net
+2026-12-27 10:31:00 : Total mail domains in /var/mail/: [2]
+...
+2026-12-27 10:31:01 : Finished processing a total of 2 domains.
+```
+</details>
+
+It corrects the UID in `postfix-accounts.cf` first, waits until the mail server uses it, and then changes only files that have a wrong owner. When something could not be changed it prints the error and exits with code 1. Runs are logged to `/var/log/openpanel/admin/email-quotas.log`.
+
+A domain's mail folder that was moved with a symlink is followed when emails are stored in one place for the whole server, but not in users' home folders. Domains that aren't on the server anymore are skipped.
+
+To only see which mailboxes have a wrong owner, without changing anything, add `--check`:
+```bash
+opencli email-quotas --check
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-quotas --check
+info@example.com: the mail server has no UID for it, should be 1003
+sales@example.com: example.com/sales/cur/1.mail belongs to UID 0, should be 1003
+Checked 12 mailboxes, 2 with a wrong owner.
+```
+</details>
+
+The exit code is 1 when there are any. With `--check --json`:
+```bash
+opencli email-quotas --check --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-quotas --check --json
+{"checked":12,"wrong":[{"email":"info@example.com","reason":"the mail server has no UID for it, should be 1003"}],"errors":[]}
 ```
 </details>
 
@@ -1054,7 +1237,7 @@ Most mail to made-up addresses is spam with a forged sender. Two kinds of defaul
 
 ## Outgoing port 25 block
 
-Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > Firewall. It is off by default, on new installs too.
+Malware on a hacked website usually sends spam by connecting straight to other mail servers on port 25, which skips the mail server, its hourly limits and its logs. This command turns on CSF's `SMTP_BLOCK` for port 25 only, so those connections are refused for every account. Websites can still send through the OpenPanel mail server, and through outside services on ports 465 and 587. The mail server itself, root and the `mail` group are not blocked. It works without the mail server installed and is also on OpenAdmin > Security > [SMTP restrictions](/docs/admin/security/smtp-restrictions/). It is on by default on servers installed with 2.0.39 or later, servers installed earlier keep their setting.
 
 Show whether the block is on:
 ```bash
@@ -1229,6 +1412,12 @@ To create new email account:
 
 ```bash
 opencli email-setup email add <EMAIL ADDRESS> [<PASSWORD>]
+```
+
+Add `--send-welcome` to also put a setup guide straight into the new mailbox. It's made from the [welcome email template](/docs/admin/settings/custom_code/#welcome-email) `/etc/openpanel/openpanel/custom_code/welcome.html` and saved with `doveadm` in the background, so nothing is sent over SMTP. If the template doesn't exist, no message is added.
+
+```bash
+opencli email-setup email add <EMAIL ADDRESS> [<PASSWORD>] --send-welcome
 ```
 
 ### Change password

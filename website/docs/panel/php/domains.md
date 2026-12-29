@@ -10,6 +10,8 @@ For each version, the current development status is displayed, highlighting doma
 
 Ensure you check your site's requirements before selecting the appropriate PHP version.
 
+To change the version of a domain, go to **PHP > Version per domain**, click **Change version** next to the domain, pick the **New PHP version** and click **Change**. Switching stops the processes of the site and takes about 10 seconds.
+
 Only the PHP versions your hosting provider offers are listed. If a version your website needs is missing, contact your hosting provider.
 
 ![PHP version for domains page listing each domain with its current PHP version and a dropdown to change it](/img/openpanel-screenshots/php/domains-list.png#gh-light-mode-only)

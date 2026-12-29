@@ -18,11 +18,11 @@ opencli imunify install
 
 This command installs the latest PHP version, the *imunify360-agent*, and configures access through OpenAdmin.
 
-If ImunifyAV is not installed, opening the ImunifyAV page in OpenAdmin shows a **Not Configured** message with instructions to run this command.
+If ImunifyAV is not installed, opening the ImunifyAV page in OpenAdmin says *Imunify service is not installed.* with instructions to run this command.
 
 ## Start
 
-OpenAdmin automatically attempts to start the ImunifyAV service the first time you open its page. If the service is still not running afterwards, a **Not running** message is shown, prompting you to start it manually from the terminal:
+When the ImunifyAV GUI isn't running, opening its page in OpenAdmin starts it and shows *Starting ImunifyAV…*. The page opens by itself once the GUI is up, which usually takes a few seconds. If it doesn't come up within a minute, the page says *ImunifyAV did not start* with the log and a **Retry** button. You can also start it manually from the terminal:
 
 ```bash
 opencli imunify start
@@ -33,7 +33,7 @@ opencli imunify start
 
 ## Login
 
-Access the ImunifyAV GUI from **OpenAdmin > Security > ImunifyAV**. OpenAdmin automatically logs you in using a generated token; if token generation fails, a warning is shown and you'll need to log in manually using the server's SSH username and password.
+Access the ImunifyAV GUI from **Security > ImunifyAV**. OpenAdmin automatically logs you in using a generated token; if token generation fails, a warning is shown and you'll need to log in manually using the server's SSH username and password.
 
 ## Manage
 

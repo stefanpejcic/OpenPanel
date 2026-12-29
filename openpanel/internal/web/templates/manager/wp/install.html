@@ -410,6 +410,11 @@ function startClock() {
 
 window.addEventListener('beforeunload', e => { if (_running) { e.preventDefault(); e.returnValue = ''; } });
 
+// the name is typed by the user and lands in innerHTML
+function _esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
 function _setDescription(html) {
   const el = document.getElementById('installDescription');
   if (el) el.innerHTML = html;
@@ -425,12 +430,12 @@ function startInstall(domain) {
   document.getElementById('stepsContainer').after(logWrap);
   setRunState('running');
   startClock();
-  _setDescription(`{{.T.Get "Install in progress for"}} <span class="font-mono text-blue-500">${domain}</span>`);
+  _setDescription(`{{.T.Get "Install in progress for"}} <span class="font-mono text-blue-500">${_esc(domain)}</span>`);
 
   if (_hangTimer) clearTimeout(_hangTimer);
   _hangTimer = setTimeout(() => {
     document.getElementById('runNoteText').textContent = RUN_TEXT.slow;
-    _setDescription(`{{.T.Get "Install process hanged for"}} <span class="font-mono text-blue-500">${domain}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 underline underline-offset-4">{{.T.Get "Click to retry"}}</a>`);
+    _setDescription(`{{.T.Get "Install process hanged for"}} <span class="font-mono text-blue-500">${_esc(domain)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 underline underline-offset-4">{{.T.Get "Click to retry"}}</a>`);
   }, 5 * 60 * 1000);
 }
 
@@ -441,7 +446,7 @@ function _clearHangTimer() {
 function showInstallError(domain, errorText) {
   _clearHangTimer();
   setRunState('failed', errorText);
-  _setDescription(`{{.T.Get "Install process failed for"}} <span class="font-mono text-blue-500">${domain}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 underline underline-offset-4">{{.T.Get "Click to retry"}}</a>`);
+  _setDescription(`{{.T.Get "Install process failed for"}} <span class="font-mono text-blue-500">${_esc(domain)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 underline underline-offset-4">{{.T.Get "Click to retry"}}</a>`);
 }
 
 function resetDescription() {
@@ -716,7 +721,7 @@ document.getElementById("installForm").addEventListener("submit", function(event
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()-_=+";
         let result = "";
         for (let i = 0; i < length; i++) {
-            const randomIndex = Math.floor(Math.random() * charset.length);
+            const randomIndex = randomInt(charset.length);
             result += charset.charAt(randomIndex);
         }
         return result;
@@ -756,7 +761,7 @@ document.getElementById("installForm").addEventListener("submit", function(event
         const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
         let randomString = "";
         for (let i = 0; i < length; i++) {
-            const randomIndex = Math.floor(Math.random() * charset.length);
+            const randomIndex = randomInt(charset.length);
             randomString += charset.charAt(randomIndex);
         }
         return randomString;

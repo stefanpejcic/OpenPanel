@@ -7,7 +7,10 @@
     <header class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get .Kind.Title}}</h1>
-            <p id="description_type" class="mt-1 text-sm text-gray-500">{{.T.Get "Create a new"}} {{.Display.Label}} {{.T.Get "application."}}</p>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-gray-500">
+                <p id="description_type">{{.T.Get "Create a new"}} {{.Display.Label}} {{.T.Get "application."}}</p>
+                {{if .HowToGuides}}<a href="https://openpanel.com/docs/panel/applications/{{.Kind.AppType}}/#example-app" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Hello World example"}}<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>{{end}}
+            </div>
         </div>
         <div id="headerRing" class="hidden flex-shrink-0">
             <div class="relative w-12 h-12">
@@ -52,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(data => {
                 const resultDiv = document.querySelector("#file-check-result");
                 resultDiv.innerHTML = '';
-                if (data.message.includes("exists")) {
+                if (data.exists) {
                     resultDiv.innerHTML = '<i class="ri-check-line text-emerald-600 dark:text-emerald-500" aria-hidden="true"></i> ' + {{toJSON (.T.Get "file exists")}};
                 } else {
                     resultDiv.innerHTML = '<i class="ri-close-line text-red-600 dark:text-red-500" aria-hidden="true"></i> ' + {{toJSON (.T.Get "file does not exist!")}};
@@ -249,6 +252,24 @@ document.addEventListener('DOMContentLoaded', function() {
             <script>
             let versionsFetched = false;
 
+            // no list: the user types the version
+            function versionAsText(select, message, value) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.name = select.name; input.id = select.id; input.required = true;
+                input.className = select.className;
+                input.autocomplete = 'off'; input.spellcheck = false;
+                input.pattern = '[A-Za-z0-9_][A-Za-z0-9_.\\-]*';
+                input.value = value || '';
+                select.replaceWith(input);
+                const note = document.createElement('p');
+                note.id = 'version-note';
+                note.className = 'mt-1 text-xs text-gray-500';
+                note.textContent = message;
+                input.setAttribute('aria-describedby', note.id);
+                input.after(note);
+            }
+
             function updateVersionOptions() {
                 if (versionsFetched) return;
                 versionsFetched = true;
@@ -259,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     .then(response => response.json())
                     .then(data => populateVersionSelect(data, versionSelect))
                     .catch(error => {
-                        versionSelect.innerHTML = `<option>{{.T.Get "Error fetching versions:"}} ${error}</option>`;
+                        versionAsText(versionSelect, {{toJSON (.T.Get "The list of versions could not be loaded, type a version.")}});
                     });
             }
 
@@ -267,9 +288,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 versionSelect.innerHTML = '';
 
                 if (data.error) {
-                    const option = document.createElement('option');
-                    option.text = data.error;
-                    versionSelect.add(option);
+                    versionAsText(versionSelect, data.off ? data.error : {{toJSON (.T.Get "The list of versions could not be loaded, type a version.")}});
                 } else {
                     const versions = data.map(item => item.latest);
 
@@ -575,6 +594,11 @@ document.addEventListener('DOMContentLoaded', function() {
 let _installDomain = '';
 let _hangTimer = null;
 
+// the name is typed by the user and lands in innerHTML
+function _esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+}
+
 function _setDescription(text) {
   const el = document.getElementById('description_type');
   if (el) el.innerHTML = text;
@@ -583,11 +607,11 @@ function _setDescription(text) {
 function startInstall(name) {
   _installDomain = name;
   document.getElementById('headerRing').classList.remove('hidden');
-  _setDescription({{toJSON (.T.Get "Setting up application")}} + ` <span class="font-mono text-blue-500">${name}</span>`);
+  _setDescription({{toJSON (.T.Get "Setting up application")}} + ` <span class="font-mono text-blue-500">${_esc(name)}</span>`);
 
   if (_hangTimer) clearTimeout(_hangTimer);
   _hangTimer = setTimeout(() => {
-    _setDescription({{toJSON (.T.Get "Install process hanged for")}} + ` <span class="font-mono text-blue-500">${name}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
+    _setDescription({{toJSON (.T.Get "Install process hanged for")}} + ` <span class="font-mono text-blue-500">${_esc(name)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
   }, 5 * 60 * 1000);
 }
 
@@ -597,7 +621,7 @@ function _clearHangTimer() {
 
 function showInstallError(name) {
   _clearHangTimer();
-  _setDescription({{toJSON (.T.Get "Install process failed for")}} + ` <span class="font-mono text-blue-500">${name}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
+  _setDescription({{toJSON (.T.Get "Install process failed for")}} + ` <span class="font-mono text-blue-500">${_esc(name)}</span> — <a href="#" onclick="retryInstall();return false;" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">` + {{toJSON (.T.Get "Click to retry")}} + `</a>`);
 }
 
 

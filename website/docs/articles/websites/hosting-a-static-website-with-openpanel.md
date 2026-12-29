@@ -10,7 +10,7 @@ This guide walks you through hosting a static website on OpenPanel.
 
 ## Step 1: Add a Domain
 
-1. Go to **OpenPanel → Domains → Add New Domain**.
+1. Go to **OpenPanel → Domains → Add domain**.
 2. Enter your new domain name and click **Add Domain**.
 
 ![add domain](/img/docs-content/qMTzYC1t-slika.png)

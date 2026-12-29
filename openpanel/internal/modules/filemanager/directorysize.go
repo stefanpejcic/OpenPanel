@@ -2,7 +2,6 @@ package filemanager
 
 import (
 	"net/http"
-	"os/exec"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
@@ -11,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// HandleDirectorySize serves `/json/directory-size`, used by both the file manager table's "Calculate" links and various app single-page views - feature "helpers" is unconditionally granted to every user (see baselineFeatures), so like /docker/tags and /json/check_if_file_exists this is registered unconditionally rather than gated behind "filemanager"
+// HandleDirectorySize is always registered, other app pages use it too
 func HandleDirectorySize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	user, err := currentUser(r.Context(), a, r)
 	if err != nil {
@@ -30,8 +29,8 @@ func HandleDirectorySize(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	out, runErr := runOnDir(r.Context(), root, rel, name, args...)
 	if runErr != nil {
 		errMsg := runErr.Error()
-		if exitErr, ok := runErr.(*exec.ExitError); ok {
-			errMsg = strings.TrimSpace(string(exitErr.Stderr))
+		if stderr, ok := tenantfs.ExitStderr(runErr); ok {
+			errMsg = strings.TrimSpace(string(stderr))
 		}
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": errMsg})
 		return

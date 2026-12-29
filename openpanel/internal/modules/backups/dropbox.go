@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// dropboxStore is the remoteStore implementation for the "dropbox" backup.env section, talking to the Dropbox API v2 directly over net/http/json - no SDK needed for three calls (token refresh, list folder, download)
+// dropboxStore reads backups with three calls of the Dropbox API
 type dropboxStore struct {
 	config map[string]string
 }

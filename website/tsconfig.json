@@ -1,5 +1,5 @@
 {
-  "extends": "@tsconfig/docusaurus/tsconfig.json",
+  "extends": "@docusaurus/tsconfig",
   "exclude": [
     "node_modules",
     "./plugins",
@@ -9,7 +9,7 @@
   ],
   "compilerOptions": {
     "baseUrl": ".",
-    "types": ["@types/gtag.js"],
+    "types": ["node", "@docusaurus/module-type-aliases", "@docusaurus/theme-classic", "@types/gtag.js"],
     "resolveJsonModule": true
   }
 }

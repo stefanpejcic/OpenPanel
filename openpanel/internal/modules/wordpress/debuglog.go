@@ -195,10 +195,10 @@ func handleWPToolDebugLogClear(a *appctx.App, w http.ResponseWriter, r *http.Req
 		return
 	}
 	if err := clearDebugLog(host); errors.Is(err, fs.ErrNotExist) {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "There's no " + shown + " to clear."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "There's no %(file)s to clear.", "file", shown)})
 		return
 	} else if err != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Couldn't clear " + shown + ": " + errText(err)})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Couldn't clear %(file)s: %(error)s", "file", shown, "error", errText(err))})
 		return
 	}
 	s.record(a, r, "cleared "+shown)

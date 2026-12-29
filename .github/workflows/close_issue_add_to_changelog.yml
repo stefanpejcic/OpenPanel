@@ -68,6 +68,7 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ISSUE_URL: ${{ github.event.issue.html_url }}
+          ISSUE_LABELS: ${{ toJSON(github.event.issue.labels) }}
         run: |
           FILE="website/docs/changelog/${VERSION}.md"
 
@@ -76,23 +77,49 @@ jobs:
             exit 1
           fi
 
-          ENTRY="- [${ISSUE_TITLE} #${ISSUE_NUMBER}](${ISSUE_URL})"
+          # Entry format (2.0.38 on, see website/plugins/remark-changelog-badges.js): every change is its own
+          # "## Title [type]" heading, fixes last. Older changelogs (1.x) still use "### Bug Fixes" sections.
+          python3 - "$FILE" <<'PY'
+          import json, os, re, sys
 
-          # Insert right under the first '### 🐛 Bug Fixes', or add that heading at the end. No getline: the template
-          # ends on the heading, getline hit EOF there and printed the heading 3 times
-          TMP_FILE="${FILE}.tmp"
-          awk -v entry="$ENTRY" '
-            { print }
-            !inserted && $0 == "### 🐛 Bug Fixes" { print entry; inserted=1 }
-            END {
-              if (!inserted) {
-                print "### 🐛 Bug Fixes"
-                print entry
-              }
-            }
-          ' "$FILE" > "$TMP_FILE"
+          path = sys.argv[1]
+          title = os.environ["ISSUE_TITLE"].strip()
+          number = os.environ["ISSUE_NUMBER"]
+          url = os.environ["ISSUE_URL"]
+          labels = {l["name"].lower() for l in json.loads(os.environ.get("ISSUE_LABELS") or "[]")}
 
-          mv "$TMP_FILE" "$FILE"
+          # MDX reads { and < as code, and a title ending in [...] would be taken for tags
+          def safe(t):
+              return t.replace("{", "\\{").replace("<", "&lt;").replace("[", "\\[").replace("]", "\\]")
+
+          with open(path) as f:
+              lines = f.read().rstrip("\n").split("\n")
+
+          if any(re.match(r"^## .*\[[a-z][a-z ,-]*\]\s*$", l) for l in lines) or not any(l.startswith("### ") for l in lines):
+              kind = "security" if "security" in labels else "new" if labels & {"enhancement", "feature", "feature request"} else "fix"
+              # "[Bug] Something" -> "Something"
+              heading = safe(re.sub(r"^\[[^\]]*\]\s*", "", title))
+              entry = ["", f"## {heading} [{kind}]", f"[#{number}]({url})"]
+              if kind == "fix":
+                  lines += entry
+              else:
+                  # before the first fix, so the order stays security, new, update, fix
+                  first_fix = next((i for i, l in enumerate(lines) if re.match(r"^## .*\[[^\]]*\bfix\]\s*$", l)), None)
+                  if first_fix is None:
+                      lines += entry
+                  else:
+                      lines[first_fix:first_fix] = entry[1:] + [""]
+          else:
+              entry = f"- [{safe(title)} #{number}]({url})"
+              i = next((i for i, l in enumerate(lines) if l.strip().lower() == "### bug fixes"), None)
+              if i is None:
+                  lines += ["", "### Bug Fixes", entry]
+              else:
+                  lines.insert(i + 1, entry)
+
+          with open(path, "w") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
 
       - name: Commit and push changelog update
         if: steps.check.outputs.skip == 'false'

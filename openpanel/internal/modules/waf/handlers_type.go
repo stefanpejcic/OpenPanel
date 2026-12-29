@@ -16,7 +16,7 @@ import (
 func handleWAFType(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	typ := r.PathValue("type")
 	if typ != "tags" && typ != "ids" {
-		writeJSONError(w, http.StatusBadRequest, "Invalid type. Must be 'tags' or 'ids'.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid type. Must be 'tags' or 'ids'."))
 		return
 	}
 

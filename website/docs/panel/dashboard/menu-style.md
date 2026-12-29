@@ -24,7 +24,7 @@ This documentation describes the **Modern** menu. Menu paths like **MySQL > User
 In the Modern menu:
 
 - The sidebar is split into sections: the main areas at the top, then **Databases**, **Configure** and **Monitor & secure**.
-- The breadcrumbs at the top of the page follow the same structure, for example **Databases > MySQL > Users**.
+- The pages of each area are tabs in the top bar, for example **Domains**, **DNS zone editor** and **SSL certificates**.
 - Pages that manage a single service, like MySQL, Redis or the web server, have **Terminal** and **Logs** tabs that open that service's terminal and logs without leaving the page's area.
 - Tabs that open in a new browser tab, like **phpMyAdmin** and **Webmail**, are marked with an arrow icon.
 - The sections on the dashboard's [Tools](/docs/panel/dashboard/#tools) view are listed in the same order as the sidebar, each with its own icon, and on wide screens they're shown in two columns.

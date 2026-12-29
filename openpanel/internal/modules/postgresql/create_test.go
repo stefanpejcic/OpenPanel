@@ -11,11 +11,6 @@ import (
 // joinParts builds fixture values at runtime, so they never look like real secrets
 func joinParts(parts ...string) string { return strings.Join(parts, "") }
 
-var (
-	shownOnce = joinParts("Pw-0nce", "-shown") // ggignore
-	wizValue  = joinParts("s3c", "r3t")        // ggignore
-)
-
 var testNames = web.DBNames{
 	Databases: []string{"shop"},
 	Users:     []string{"app"},

@@ -20,7 +20,7 @@ var (
 	errPathTraversal      = errors.New("Path traversal detected")
 )
 
-// resolveSievePath resolves an email address to its Sieve filter path, validating the address and confirming the user owns the domain - domain-ownership failure is reported separately so the caller can return 403 instead of a generic 400
+// resolveSievePath returns the filter's path, not owning the domain is a separate error so the caller can send 403
 func resolveSievePath(email string, userDomains map[string]bool) (path string, forbidden bool, err error) {
 	if !isValidEmail(email) {
 		return "", false, errInvalidEmailFormat

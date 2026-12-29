@@ -24,7 +24,7 @@ type visitorsLogEntry struct {
 	Request visitorsLogRequest `json:"request"`
 }
 
-// readRecentVisitorIPs reads the log file backwards in 1KB blocks (newest entries first) so a short recent window on a huge log file doesn't require reading the whole thing, stopping as soon as an entry older than the window is seen.
+// readRecentVisitorIPs reads the log from the end and stops at the first entry older than the window
 func readRecentVisitorIPs(logFile string, seconds int) []string {
 	f, err := tenantfs.Open(logFile)
 	if err != nil {
@@ -113,16 +113,14 @@ func visitorsSeconds(r *http.Request) int {
 	return seconds
 }
 
-// handleVisitors returns the recent unique-visitor-IP count/list for a domain. The visitor
-// IPs are another tenant's data, so ownership is enforced here just as apiVisitors does -
-// without it any logged-in user could read any domain's recent visitor IPs.
+// visitor IPs are someone's data, check ownership like apiVisitors or anyone could read any domain's visitors
 func handleVisitors(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
 	domain := r.PathValue("domain")
 	domainRoot, _ := splitDomainAndFolder(domain)
 	if !a.CheckDomainBelongsToUser(ctx, userID, domainRoot) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "You do not own this domain"})
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "You do not own this domain")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, visitorsForDomain(domain, visitorsSeconds(r)))

@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"encoding/json"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"net/http"
 	"strings"
@@ -21,11 +22,13 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 )
 
-// isoLayout is the timestamp format for "created_at"/"last_active" in the Redis session hash - must match what internal/modules/account/login.go writes
-// Always write these in UTC: time.Parse reads a zone-less string as UTC, so local time made sessions look hours old on hosts west of UTC (CST -6h > 5h max lifetime = instant logout)
+// same format account/login.go writes for created_at/last_active, always UTC since time.Parse reads zone-less as UTC and local time logged people out west of UTC
 const isoLayout = "2006-01-02T15:04:05.999999"
 
-// RequireLogin is middleware that enforces an authenticated session (existence, max lifetime, IP binding, 2FA, demo-mode writes) and gates access by feature - granted if the caller has any one of featureNames, so a route shared by two modules passes both
+// WriteGuard answers a request itself and returns true when it may not go on, the web package sets it
+var WriteGuard func(a *appctx.App, w http.ResponseWriter, r *http.Request, userID int) bool
+
+// RequireLogin checks the session (lifetime, IP, 2FA) and that the user has at least one of featureNames
 func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -55,7 +58,7 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 				currentIP := reqip.ClientIP(r)
 				if data["ip_address"] != currentIP {
 					log.Printf("APP - user %d: IP mismatch (session=%s, request=%s), invalidating session", userID, data["ip_address"], currentIP)
-					a.Cache.Raw().Del(ctx, sessionKey)
+					_, _ = EndSession(ctx, a, sessionKey, true)
 					clearSession(sess)
 					flash.Add(sess, "danger", a.I18n.Get(a.I18n.SystemDefaultLocale(ctx), "IP address mismatch. Please login again."))
 					_ = a.Sessions.Save(r, w, sess)
@@ -67,7 +70,7 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 			createdAt, err := time.Parse(isoLayout, data["created_at"])
 			if err == nil && time.Since(createdAt) > a.MaxSessionLifetime {
 				log.Printf("APP - user %d: session reached max lifetime (%s), expiring", userID, a.MaxSessionLifetime)
-				a.Cache.Raw().Del(ctx, sessionKey)
+				_, _ = EndSession(ctx, a, sessionKey, true)
 				clearSession(sess)
 				_ = a.Sessions.Save(r, w, sess)
 				redirectToLogin(w, r)
@@ -84,12 +87,33 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 			}
 			if strings.HasPrefix(details.Username, "SUSPENDED_") {
 				log.Printf("APP - user %d (%s): account suspended, invalidating session", userID, details.Username)
-				a.Cache.Raw().Del(ctx, sessionKey)
+				_, _ = EndSession(ctx, a, sessionKey, false)
 				clearSession(sess)
 				_ = a.Sessions.Save(r, w, sess)
 				redirectToLogin(w, r)
 				return
 			}
+
+			// the broker's grant: without one the account's files and commands can't be reached, renewed while the session lives
+			g := data["grant"]
+			if grants.Enforced() && !grants.Live(g, details.Username) {
+				if n := grants.RenewIfDue(ctx, g); n != "" && grants.Live(n, details.Username) {
+					g = n
+					a.Cache.Raw().HSet(ctx, sessionKey, "grant", n)
+				} else {
+					log.Printf("APP - user %d (%s): session has no live grant, logging out", userID, details.Username)
+					a.Cache.Raw().Del(ctx, sessionKey)
+					clearSession(sess)
+					_ = a.Sessions.Save(r, w, sess)
+					redirectToLogin(w, r)
+					return
+				}
+			} else if n := grants.RenewIfDue(ctx, g); n != "" {
+				g = n
+				a.Cache.Raw().HSet(ctx, sessionKey, "grant", n)
+			}
+			grants.Use(ctx, g)
+			ctx = grants.With(ctx, g)
 
 			if a.TwofaEnforce && a.ModuleEnabled("twofa") && !contains(featureNames, "twofa") {
 				status, err := a.Get2FAStatusForUser(ctx, userID)
@@ -109,26 +133,23 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 				http.Error(w, "internal error", http.StatusInternalServerError)
 				return
 			}
-			if !containsAny(userFeatures, featureNames) {
+			// no feature names means any logged-in user, like the plugin icons in the sidebar
+			used := firstOf(userFeatures, featureNames)
+			if len(featureNames) > 0 && used == "" {
 				log.Printf("APP - user %d (%s): access denied to %s (none of %q enabled for this account)", userID, details.Username, r.URL.Path, featureNames)
 				http.Error(w, "Forbidden", http.StatusForbidden)
 				return
 			}
 
-			// picking a theme only changes how the panel looks, demo visitors can try the themes
-			if r.Method != http.MethodGet && a.DemoMode && r.URL.Path != "/account/theme" {
-				log.Printf("APP - user %d (%s): write blocked by demo mode (%s %s)", userID, details.Username, r.Method, r.URL.Path)
-				flash.Add(sess, "warning", a.I18n.Get(a.I18n.SystemDefaultLocale(ctx), "Disabled in demo mode."))
-				_ = a.Sessions.Save(r, w, sess)
-				referrer := r.Referer()
-				if referrer == "" {
-					referrer = "/dashboard"
-				}
-				http.Redirect(w, r, referrer, http.StatusFound)
+			r = r.WithContext(context.WithValue(ctx, userContextKey{}, details.Context))
+			// an admin who logged in as the user isn't the user using it
+			if support, _ := sess.Values[session.SupportKey].(bool); support {
+				r = withoutUsage(r)
+			}
+			if WriteGuard != nil && WriteGuard(a, w, r, userID) {
 				return
 			}
-
-			next.ServeHTTP(w, r.WithContext(context.WithValue(ctx, userContextKey{}, details.Context)))
+			countUsage(next, w, r, used, userID, details.Context)
 		})
 	}
 }
@@ -169,13 +190,14 @@ func redirectToLogin(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/login", http.StatusFound)
 }
 
-func containsAny(list []string, wants []string) bool {
+// firstOf is the first of wants that's in list, empty when none is
+func firstOf(list []string, wants []string) string {
 	for _, want := range wants {
 		if contains(list, want) {
-			return true
+			return want
 		}
 	}
-	return false
+	return ""
 }
 
 func contains(list []string, want string) bool {
@@ -226,6 +248,14 @@ func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) htt
 					return
 				}
 			}
+
+			g := grants.From(ctx)
+			if grants.Enforced() && !grants.Live(g, details.Username) {
+				log.Printf("APP - API user %d (%s): token carries no live grant, rejecting", userID, details.Username)
+				writeJSONError(w, http.StatusUnauthorized, "Token is no longer valid", "Log in again to get a new token")
+				return
+			}
+			grants.Use(ctx, g)
 
 			userFeatures, err := a.LoadUserFeatures(ctx, details.Username, details.Context)
 			if err != nil {
@@ -298,19 +328,16 @@ func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) htt
 				}
 			}
 
-			if r.Method != http.MethodGet && a.DemoMode {
-				log.Printf("APP - API user %d (%s): write blocked by demo mode (%s %s)", userID, details.Username, r.Method, r.URL.Path)
-				writeJSONError(w, http.StatusForbidden, "Disabled in demo mode", "")
-				return
-			}
-
 			// handlers log what changed, this adds which token did it
 			if via == ViaMCP && !isMCPTransport && r.Method != http.MethodGet && r.Method != http.MethodHead {
 				tok, _ := MCPTokenInfo(r)
 				_ = logger.RecordUserAction(a.Config, details.Username, fmt.Sprintf("used MCP token \"%s\" (#%d) for %s %s", tok.Name, tok.ID, r.Method, r.URL.Path), reqip.ClientIP(r))
 			}
 
-			next.ServeHTTP(w, r)
+			if WriteGuard != nil && WriteGuard(a, w, r, userID) {
+				return
+			}
+			countUsage(next, w, r, featureName, userID, details.Context)
 		})
 	}
 }
@@ -351,8 +378,11 @@ func FeatureBlock(a *appctx.App, r *http.Request, feature string) (string, strin
 		return "This account doesn't have the '" + feature + "' feature", "Ask your hosting provider to add '" + feature + "' to your plan"
 	}
 	if tok, ok := MCPTokenInfo(r); ok && Via(r) == ViaMCP {
-		return MCPScopeBlock(tok.Scope, feature, r)
+		if msg, hint := MCPScopeBlock(tok.Scope, feature, r); msg != "" {
+			return msg, hint
+		}
 	}
+	setUsedFeature(r, feature)
 	return "", ""
 }
 

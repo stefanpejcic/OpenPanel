@@ -10,7 +10,7 @@ import (
 )
 
 func loadPage(files ...string) *web.Page {
-	return web.LoadPage(append([]string{"partials/site_manager_shared.html"}, files...)...)
+	return web.LoadPage(append([]string{"partials/site_manager_shared.html", "partials/git_repo_list.html"}, files...)...)
 }
 
 var sitesPage = loadPage("manager/sites.html")

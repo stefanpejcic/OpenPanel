@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleDokuwikiUpdate downloads the stable tarball, compares VERSION against the installed one, and if newer extracts it over the install while preserving conf/, data/ and lib/plugins/ - no CLI updater exists so check-then-update runs as one NDJSON-streamed request (unlike flarum's separate check-first call); dated version codenames like "2026-07-14b" still compare fine as plain strings since the format is always YYYY-MM-DD[letter]
+// handleDokuwikiUpdate installs the stable tarball if it's newer and keeps conf/, data/ and lib/plugins/, dated versions compare fine as strings
 func handleDokuwikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -34,12 +34,10 @@ func handleDokuwikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	selectedDomain := r.URL.Query().Get("domain")
 	docroot := r.URL.Query().Get("docroot")
 	if selectedDomain == "" || docroot == "" {
-		emit(map[string]any{"error": "Missing required domain/docroot."})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required domain/docroot.")})
 		return
 	}
-	// docroot is interpolated into the in-container apply script (mkdir/rm -rf/cp -a/chown),
-	// so it must be a plain path under /var/www/html with no shell metacharacters - the other
-	// CMS updaters (matomo/nextcloud/mediawiki) gate it the same way.
+	// docroot goes into the apply script, so plain path under /var/www/html only, like the other CMS updaters
 	if !appkit.SafeDocroot(docroot) {
 		emit(map[string]any{"error": "Invalid docroot."})
 		return
@@ -49,16 +47,16 @@ func handleDokuwikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		domain = selectedDomain[:idx]
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, domain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+	if err := appkit.CreateLockFile(currentUsername, appkit.InstallTarget(selectedDomain, "")); err != nil {
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
-	defer appkit.RemoveLockFile(currentUsername)
+	defer appkit.RemoveLockFile(currentUsername, appkit.InstallTarget(selectedDomain, ""))
 
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	isLitespeed := strings.Contains(strings.ToLower(webServer), "litespeed")
@@ -70,7 +68,7 @@ func handleDokuwikiUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -91,12 +89,12 @@ echo "$SRC"
 cat "$SRC"/VERSION`
 	out, runErr := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", downloadScript)).CombinedOutput()
 	if runErr != nil {
-		emit(map[string]any{"error": "Download failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Download failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		return
 	}
 	lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 	if len(lines) < 2 {
-		emit(map[string]any{"error": "Unexpected download output."})
+		emit(map[string]any{"error": web.Tr(a, r, "Unexpected download output.")})
 		return
 	}
 	scratchExtractDir := strings.TrimSpace(lines[0])
@@ -132,7 +130,7 @@ rm -f ` + docroot + `/install.php
 rm -rf ` + scratch + ` ` + scratch + `.tgz`
 	out, runErr = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", applyScript)).CombinedOutput()
 	if runErr != nil {
-		emit(map[string]any{"error": "Update apply failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Update apply failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		return
 	}
 
@@ -143,7 +141,7 @@ rm -rf ` + scratch + ` ` + scratch + `.tgz`
 	}
 
 	if _, execErr := a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ? AND type = 'dokuwiki'", latestVersion, selectedDomain); execErr != nil {
-		emit(map[string]any{"error": "Update completed, but failed to record new version: " + execErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Update completed, but failed to record new version: %(error)s", "error", execErr.Error())})
 		return
 	}
 

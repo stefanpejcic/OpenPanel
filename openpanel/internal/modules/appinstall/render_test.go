@@ -60,3 +60,19 @@ func TestRenderInstallPage(t *testing.T) {
 		}
 	})
 }
+
+func TestInstallPageExampleLink(t *testing.T) {
+	mgr := i18n.NewManager(t.TempDir(), nil)
+	for _, kind := range []Kind{NodeJS, Python, Ruby, Java, DotNet} {
+		for _, on := range []bool{true, false} {
+			data := InstallPageData{LayoutData: baseLayout(mgr, "/"+kind.AppType+"/install"), Kind: kind, Display: displayFor(kind), HowToGuides: on}
+			w := httptest.NewRecorder()
+			if err := installPage.Render(w, 200, data); err != nil {
+				t.Fatalf("%s: %v", kind.AppType, err)
+			}
+			if got := strings.Contains(w.Body.String(), "/docs/panel/applications/"+kind.AppType+"/#example-app"); got != on {
+				t.Errorf("%s: how_to_guides=%v, link shown=%v", kind.AppType, on, got)
+			}
+		}
+	}
+}

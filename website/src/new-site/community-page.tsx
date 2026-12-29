@@ -137,7 +137,7 @@ const SecurityMock = () => (
 /* ------------------------------------------------------------------ */
 
 // Fallbacks for localhost/previews: the API only allows CORS from openpanel.com.
-const STATS_FALLBACK = { active_install: 22734, latest_version: "2.0.34", last_updated: "2026-12-10T15:00:00Z" };
+const STATS_FALLBACK = { active_install: 22734, latest_version: "2.1.2", last_updated: "2026-12-28T19:02:27Z" };
 
 const Stats = () => {
     const [d, setD] = useState(STATS_FALLBACK);
@@ -192,8 +192,8 @@ const COMMUNITY_LINKS = [
 export default function CommunityPage() {
     return (
         <PageShell
-            title="OpenPanel Community | Free web hosting control panel"
-            description="OpenPanel Community edition is a free web hosting control panel, suitable for VPS and private use. Install it with one command."
+            title="Free Web Hosting Control Panel for Your VPS | OpenPanel"
+            description="OpenPanel Community is a free hosting panel for your own VPS: WordPress, domains, databases and SSL, every account in its own containers. One-command install."
             image="/img/og/community.png"
             activePage="community"
             tryIt={false}
@@ -219,7 +219,7 @@ export default function CommunityPage() {
                 <div className="w-full flex flex-col items-center gap-4">
                     <InstallBar event="install_copy_community" />
                     <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[13px] text-[color:var(--np-8a8a8a)]">
-                        <span>Ubuntu 24.04 · 1GB RAM minimum</span>
+                        <span>Ubuntu 24.04 · 2GB RAM minimum</span>
                         <Link to="/docs/admin/intro/#requirements" className="!text-[color:var(--np-ededed)] hover:underline">
                             Full requirements
                         </Link>

@@ -109,13 +109,13 @@ func (l *Logger) Middleware(next http.Handler) http.Handler {
 		start := l.now()
 		e := &entry{}
 		r = r.WithContext(context.WithValue(r.Context(), ctxKey{}, e))
-		rec := &recorder{ResponseWriter: w, status: http.StatusOK}
+		rec := NewRecorder(w)
 		next.ServeHTTP(rec, r)
 		l.write(r, e, rec, start)
 	})
 }
 
-func (l *Logger) write(r *http.Request, e *entry, rec *recorder, start time.Time) {
+func (l *Logger) write(r *http.Request, e *entry, rec *Recorder, start time.Time) {
 	user := "-"
 	if e.userID > 0 {
 		user = l.username(r.Context(), e.userID)
@@ -163,21 +163,33 @@ func (l *Logger) username(ctx context.Context, id int) string {
 }
 
 // recorder captures status and size, and forwards Hijack/Flush so websockets (terminal) and streamed installs keep working
-type recorder struct {
+// Recorder remembers the status a handler answered with, streaming and websockets still work through it
+type Recorder struct {
 	http.ResponseWriter
 	status      int
 	size        int64
 	wroteHeader bool
 }
 
-func (r *recorder) WriteHeader(status int) {
+// NewRecorder wraps w, a handler that never sets a status answered 200
+func NewRecorder(w http.ResponseWriter) *Recorder {
+	return &Recorder{ResponseWriter: w, status: http.StatusOK}
+}
+
+// Status is the first status that was written
+func (r *Recorder) Status() int { return r.status }
+
+// Started says if anything was sent yet
+func (r *Recorder) Started() bool { return r.wroteHeader }
+
+func (r *Recorder) WriteHeader(status int) {
 	if !r.wroteHeader {
 		r.status, r.wroteHeader = status, true
 	}
 	r.ResponseWriter.WriteHeader(status)
 }
 
-func (r *recorder) Write(b []byte) (int, error) {
+func (r *Recorder) Write(b []byte) (int, error) {
 	r.wroteHeader = true
 	n, err := r.ResponseWriter.Write(b)
 	r.size += int64(n)
@@ -185,13 +197,13 @@ func (r *recorder) Write(b []byte) (int, error) {
 }
 
 // Unwrap lets http.ResponseController reach the real writer for deadlines
-func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
+func (r *Recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
 
-func (r *recorder) Flush() {
+func (r *Recorder) Flush() {
 	_ = http.NewResponseController(r.ResponseWriter).Flush()
 }
 
-func (r *recorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
+func (r *Recorder) Hijack() (net.Conn, *bufio.ReadWriter, error) {
 	conn, rw, err := http.NewResponseController(r.ResponseWriter).Hijack()
 	if err == nil {
 		// a hijacked connection's status is whatever the handler wrote on the raw conn, 101 for websockets

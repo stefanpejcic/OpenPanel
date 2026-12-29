@@ -12,10 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// ----------------------------
-// LiteSpeed/OpenLiteSpeed PHP extensions.
-// Unlike php-fpm's one-container-per-version setup, a single "openlitespeed"/"litespeed" container serves every PHP version, and extensions are Debian packages from litespeedtech's apt repo ("lsphp<major><minor>-<extension>") whose .ini lands directly in the interpreter's scan directory - so disabling mirrors the php-fpm ".ini.disabled" rename convention to keep the same toggle UI/state model.
-// ----------------------------
+// LiteSpeed serves every PHP version from one container and extensions are lsphp<ver>-<ext> debs whose ini goes straight into the scan dir, so disabling renames to .ini.disabled like php-fpm
 
 // litespeedVersionDir is e.g. "8.3" -> "lsphp83".
 func litespeedVersionDir(version string) string {

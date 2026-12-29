@@ -6,7 +6,7 @@ sidebar_position: 8
 
 By default, OpenPanel records your IP address when you log in and displays the last login IP address on the Dashboard page.
 
-The Login History page displays a list of up to the last 20 logins in a table format. It includes the IP address, the time of the successful login, a two-letter country code representing the country of the IP address, and a flag icon to visualize the country.
+The Login History page displays a list of up to the last 20 logins in a table format. It includes the IP address, the time of the successful login, a two-letter country code representing the country of the IP address, and a flag icon to visualize the country. Click an IP address to copy it, or **View activity log** to see what was done from it.
 
 ![Login History table with the country flag, IP address and login time of each successful login](/img/openpanel-screenshots/account/login-history-list.png#gh-light-mode-only)
 ![Login History table with the country flag, IP address and login time of each successful login](/img/openpanel-screenshots/account/login-history-list_dark.png#gh-dark-mode-only)

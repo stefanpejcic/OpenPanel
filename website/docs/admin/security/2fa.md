@@ -6,7 +6,7 @@ sidebar_position: 5
 
 Two-Factor Authentication (2FA) adds a second login step for your own OpenAdmin account, a time-based one-time password (TOTP) from an authenticator app, in addition to your password.
 
-Use **OpenAdmin > Security > Two-factor authentication** to set it up.
+Use **Security > Two-factor authentication** to set it up.
 
 ## Enable 2FA
 

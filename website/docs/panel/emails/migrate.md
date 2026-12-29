@@ -15,7 +15,7 @@ The migration runs in the background with [imapsync](https://imapsync.lamiral.in
 
 ## Starting a migration
 
-1. Go to **OpenPanel > Email > Migrate**.
+1. Go to **Email > Migrate**.
 2. In step 1, **Source server**, enter the old server's details, or click one of the **Quick fill** buttons (Gmail, Outlook / Microsoft 365, Yahoo, iCloud) to fill in the server, then click **Next**:
 
    | Field | Description |
@@ -42,7 +42,7 @@ The source server can't be a private or reserved address (e.g. `192.168.x.x` or 
 
 While a migration runs, the page shows its log as it is written, and the form is hidden. Only one migration can run at a time for your account, so start the next one when this one is done.
 
-Click **Cancel** to stop it. Messages copied until then stay in the destination account, and running the migration again continues where it stopped.
+Click **Cancel** and confirm with **Stop migration** to stop it. Messages copied until then stay in the destination account, and running the migration again continues where it stopped.
 
 ![Migration in progress with the live imapsync log and the Cancel button](/img/openpanel-screenshots/emails/migrate-running.png#gh-light-mode-only)
 ![Migration in progress with the live imapsync log and the Cancel button](/img/openpanel-screenshots/emails/migrate-running_dark.png#gh-dark-mode-only)
@@ -54,11 +54,12 @@ Click **Cancel** to stop it. Messages copied until then stay in the destination 
 ![Recent migrations table with a completed migration and its log](/img/openpanel-screenshots/emails/migrate-history.png#gh-light-mode-only)
 ![Recent migrations table with a completed migration and its log](/img/openpanel-screenshots/emails/migrate-history_dark.png#gh-dark-mode-only)
 
-Common reasons for a failed migration:
+A finished migration shows what went wrong in plain words. Common reasons for a failed migration:
 
-* **Authentication failed** on host1 (the old server) or host2 (this server): check the username and password, and use an app password for Gmail and Outlook.
-* **Can not open imap connection**: check the IMAP server, security and port, and that the old server allows IMAP access.
-* **Quota exceeded**: the destination account is full. Raise its quota under **Email > Accounts** and run the migration again.
+* *Login to the source server failed* or *Login to the destination account failed*: check the username and password, and use an app password for Gmail and Outlook.
+* *Could not connect to the source server*: check the IMAP server, security and port, and that the old server allows IMAP access. *The SSL/TLS connection failed* means another **Security** option is needed.
+* *The destination account is full*: raise its quota under **Email > Accounts** and run the migration again.
+* *Messages were bigger than this server's limit*: those messages were not copied, the rest were.
 
 ## For administrators
 

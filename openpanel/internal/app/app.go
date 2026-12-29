@@ -4,7 +4,9 @@ package app
 import (
 	"context"
 	"database/sql"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -52,7 +54,6 @@ type App struct {
 	MaxSessionLifetime      time.Duration
 	AvatarType              string
 	TwofaEnforce            bool
-	DemoMode                bool
 
 	// CustomCSS/CustomJS record whether an admin override was found on disk. Set by cmd/openpanel, not here - this package doesn't know about static serving.
 	CustomCSS bool
@@ -63,6 +64,10 @@ func New() (*App, error) {
 	cfg, err := config.Load(ConfigPath)
 	if err != nil {
 		return nil, err
+	}
+	// root-only since it has the license key and mail token, checked at every boot because old installs had 0644
+	if err := os.Chmod(ConfigPath, 0o600); err != nil && !os.IsNotExist(err) {
+		log.Printf("BOOTSTRAP - could not tighten %s to 0600: %v", ConfigPath, err)
 	}
 	log.Printf("BOOTSTRAP - loaded config from %s (%d keys)", ConfigPath, len(cfg))
 
@@ -87,6 +92,7 @@ func New() (*App, error) {
 	log.Printf("BOOTSTRAP - i18n ready, available locales: %v", i18nMgr.AvailableLocales(context.Background()))
 
 	pool, err := db.Open(MySQLOptFile)
+	grants.Owns = db.Limited(MySQLOptFile)
 	if err != nil {
 		log.Printf("BOOTSTRAP - warning: could not open MySQL pool: %v", err)
 	} else {
@@ -119,7 +125,6 @@ func New() (*App, error) {
 		MaxSessionLifetime:      maxSessionLifetime,
 		AvatarType:              cfg.Get("avatar_type", "letter"),
 		TwofaEnforce:            cfg.Get("twofa_enforce", "") == "yes",
-		DemoMode:                cfg.Get("demo_mode", "") == "on",
 	}
 
 	a.LicenseValid = a.checkLicenseStartup(context.Background())

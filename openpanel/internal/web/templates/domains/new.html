@@ -28,13 +28,14 @@
                     id="domain_url"
                     placeholder="example.net"
                     name="domain_url"
-                    aria-describedby="punycode-info"
-                    pattern="(?:(?!-)[\p{L}\p{N}\p{M}-]{1,63}(?&lt;!-)\.)+(?:[a-zA-Z\p{L}]{2,63}|xn--[a-zA-Z0-9-]{1,59}|\bonion\b)"
+                    aria-describedby="onion-info punycode-info"
+                    pattern="\.onion|(?:(?!-)[\p{L}\p{N}\p{M}-]{1,63}(?&lt;!-)\.)+(?:[a-zA-Z\p{L}]{2,63}|xn--[a-zA-Z0-9-]{1,59}|\bonion\b)"
                     title="{{.T.Get "Invalid domain name. Please enter a valid domain name like %(example)s or %(subdomain)s." "example" "'example.com'" "subdomain" "'sub.example.com'"}}"
                     required
                 />
                 <input type="text" class="form-control d-none" name="domain_name" id="domain_name" placeholder="example.net" hidden>
-                <p id="punycode-info" style="display: none;" class="mt-2 text-xs text-gray-500"></p>
+                <p id="onion-info" class="mt-2 text-xs text-gray-500">{{.T.Get "Enter .onion to make a new Tor address."}}</p>
+                <p id="punycode-info" style="display: none;" class="mt-2 text-xs break-words text-gray-500"></p>
             </div>
 
             <div>
@@ -158,7 +159,7 @@ addDomainForm.addEventListener("submit", function(event) {
     }
 
 
-    const isOnionDomain = domainUrlInput.value.endsWith('.onion');
+    const isOnionDomain = domainUrlInput.value.endsWith('.onion') && !isNewOnion(domainUrlInput.value);
 
     if (isOnionDomain) {
         const onionKey1 = document.getElementById("hs_ed25519_public_key").value;
@@ -246,17 +247,23 @@ fetch("/domains/new", {
                     // Success if: "added successfully" or failed if: "error"
                     if (text.toLowerCase().includes("added successfully") && !toastDisplayed) {
 
-                        const toastMessage = `{{.T.Get "Domain name"}} ${domainUrlInput.value} {{.T.Get "added successfully."}}`;
+                        const added = (statusMessageDiv.textContent.match(/^Domain (\S+) added successfully/m) || [])[1] || domainUrlInput.value;
+                        const toastMessage = `{{.T.Get "Domain name"}} ${added} {{.T.Get "added successfully."}}`;
                         showToast(toastMessage, 'success');
                         toastDisplayed = true;
                         document.getElementById("toAddActive").classList.remove("active");
 
                         button.disabled = false;
                         button.innerHTML = `{{.T.Get "Add domain"}} <i class="ri-arrow-right-line text-base leading-none rtl:rotate-180" aria-hidden="true"></i>`;
+                        punycodeInfo.style.display = "none";
+                        // nobody knows a generated address yet, so it stays on the page
+                        if (isNewOnion(domainUrlInput.value)) {
+                            punycodeInfo.textContent = `{{.T.Get "Your new Tor address:"}} ${added}`;
+                            punycodeInfo.style.display = "block";
+                        }
                         domainUrlInput.value = "";
                         domainNameInput.value = "";
                         domainDocrootInput.value = "/var/www/html/";
-                        punycodeInfo.style.display = "none";
 
                     } else if (text.toLowerCase().includes("warning") && !toastDisplayed) {
                         const wrapper = document.querySelector('[x-ref="statusWrapper"]');
@@ -312,7 +319,13 @@ function extractDomainName(url) {
     return domain;
 }
 
+// makes a new Tor address, no keys needed
+function isNewOnion(domain) {
+    return domain.trim().toLowerCase() === '.onion';
+}
+
 function isValidDomainName(domain) {
+    if (isNewOnion(domain)) return true;
     const domainRegex = /^(?:(?!-)[\p{L}\p{N}\p{M}-]{1,63}(?<!-)\.)+(?:[a-z\p{L}]{2,63}|xn--[a-z0-9-]{1,59}|\bonion\b)$/iu;
     return domainRegex.test(domain);
 }
@@ -348,7 +361,7 @@ domainUrlInput.addEventListener('input', function () {
     var domainUrlValue = domainUrlInput.value;
 
     // '.onion'
-    if (domainUrlValue.includes('.onion')) {
+    if (domainUrlValue.includes('.onion') && !isNewOnion(domainUrlValue)) {
         keysFields.style.display = 'block';
         key2Fields.style.display = 'block';
     } else {
@@ -374,7 +387,8 @@ domainUrlInput.addEventListener('input', function () {
     } else {
         punycodeInfo.style.display = 'none';
 
-        var updatedDocRootValue = "/var/www/html/" + domainUrlValue;
+        // the folder gets the name of the address, which isn't known yet
+        var updatedDocRootValue = "/var/www/html/" + (isNewOnion(domainUrlValue) ? '' : domainUrlValue);
         if (docRootInput) {
             docRootInput.value = updatedDocRootValue;
         }

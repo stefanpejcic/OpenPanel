@@ -42,6 +42,8 @@ Users open either client from **Emails > Webmail** in OpenPanel without typing a
 
 The webmail domain needs a DNS A record that points at the server. While it has none, the settings page shows a warning and those webmail links open `http://<server IP>:8080` instead, so webmail keeps working. They switch to the domain within a minute of the record showing up. The `/webmail` path on user domains is a plain redirect and still goes to the domain.
 
+Port 8080 is closed in CSF once the webmail domain works over `https://`, and opened again when webmail has no domain. To reach it from your own IP address anyway, add the address to `csf.allow`.
+
 The same switch from the terminal:
 
 ```bash
@@ -100,7 +102,7 @@ Configure services for the MailServer stack:
 | **Postfwd**                             | Postfwd policy weight daemon used for Postfix policy/rate checks.            |
 | **Amavis**                             | Amavis content filter (used for ClamAV & SpamAssassin).                      |
 | **DNS block lists**                    | Enables DNS block lists in Postscreen.                                       |
-| **Rspamd**                              | Enable or disable Rspamd.                                                    |
+| **Rspamd**                              | Spam filter that learns from the Junk folder, see [Rspamd](/docs/admin/emails/rspamd/). |
 | **SpamAssassin**                        | Analyzes incoming mail and assigns a spam score.                            |
 | **MTA-STS**                            | Enables MTA-STS support for outbound mail.                                  |
 | **OpenDKIM service**                   | Enables the OpenDKIM service for email signing.                             |
@@ -111,6 +113,7 @@ Configure services for the MailServer stack:
 | **fail2ban**                           | Enables the fail2ban service to ban IPs based on suspicious activity.       |
 | **Only SMTP**                          | If enabled, only the Postfix service is started, and users cannot receive incoming email. |
 | **Sender Rewriting Scheme**            | Enables the Sender Rewriting Scheme, needed for email forwarding (see [postsrsd](https://github.com/roehling/postsrsd/blob/main/README.rst) for explanation). |
+| **Spoof protection**                   | Mailboxes can send only as their own address or an alias that delivers to them, see [Spoof protection](#spoof-protection). |
 
 
 Changes to this service will interrupt current email traffic and restart the mailserver.
@@ -118,8 +121,22 @@ Changes to this service will interrupt current email traffic and restart the mai
 A warning is shown as you toggle the services:
 
 - **Postfwd** off: the hourly email limits set on plans and in [Domain Limits](/docs/admin/emails/domain-limits) aren't enforced, so domains and users can send any number of emails.
+- **Spoof protection** off: any mailbox can send emails as any address, also on domains of other users.
 - **Only SMTP** on: receiving email won't work, since IMAP and POP3 are disabled.
 - **Rspamd**, **Amavis** and **ClamAV** all off: incoming mail isn't checked for spam or viruses, so enabling at least one of them is recommended.
+
+To use Rspamd, turn it on from the [Rspamd](/docs/admin/emails/rspamd/) page. It also turns off the services that do the same job.
+
+### Spoof protection {#spoof-protection}
+
+With spoof protection on, a mailbox that logs in to send mail can use only these sender addresses:
+
+- its own address
+- an alias that delivers to it, or any address of a domain whose [default address](/docs/panel/emails/default_address) is that mailbox
+
+Everything else is refused with `553 5.7.1 Sender address rejected: not owned by user`, including other addresses on the same domain and `name+tag@example.com`. Webmail works as before.
+
+It is on for mail servers installed with OpenPanel 2.0.38 or newer. Updating doesn't turn it on for mail servers that are already installed, because websites that log in with one mailbox and send as another address would stop sending. Before you turn it on there, make sure websites send as the mailbox they log in with, or add the sender address as an alias of that mailbox.
 
 ## Relay hosts
 

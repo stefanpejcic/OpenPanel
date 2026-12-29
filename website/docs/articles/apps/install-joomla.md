@@ -11,7 +11,7 @@ description: "How to install Joomla with OpenPanel in one click: choosing a vers
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **Joomla** module must be enabled for your hosting plan.
+- The **Joomla** module must be enabled for your hosting plan.
 - A domain pointed to the server.
 - A PHP version supported by your Joomla version (PHP 8.1+ for Joomla 5).
 

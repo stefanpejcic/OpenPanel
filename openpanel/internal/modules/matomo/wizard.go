@@ -30,7 +30,7 @@ type matomoWizardParams struct {
 	SiteName      string
 }
 
-// runMatomoInstallWizard drives plugins/Installation/Controller.php's step sequence (databaseSetup -> tablesCreation -> setupSuperUser -> firstWebsiteSetup -> finished) as a plain HTTP request sequence, field-for-field matched against that controller/its Form classes' source - Matomo ships no non-interactive CLI installer, so this is the only mechanism that reaches a fully installed, ready-to-log-into state without reimplementing Matomo's internal DB-schema/superuser-creation logic by hand
+// runMatomoInstallWizard goes through Matomo's install wizard as HTTP requests, the fields match plugins/Installation/Controller.php
 func runMatomoInstallWizard(ctx context.Context, p matomoWizardParams) (string, error) {
 	client := sitedial.NewClient(p.UserContext, p.PHPContainer, p.WebServer, 90*time.Second)
 	defer client.CloseIdleConnections()
@@ -62,7 +62,7 @@ func runMatomoInstallWizard(ctx context.Context, p matomoWizardParams) (string, 
 		return "", fmt.Errorf("database setup step did not advance (still on %s): %s", finalURL, extractInstallerError(body))
 	}
 
-	// Step 3: Table Creation runs synchronously as part of the GET the databaseSetup redirect already followed above (Controller.tablesCreation() creates every table inline before rendering) - just verify it actually reports success before continuing
+	// step 3, the redirect above already created the tables, only check that it worked
 	if !strings.Contains(body, `name="setupSuperUser"`) && !strings.Contains(body, "action=setupSuperUser") {
 		return "", fmt.Errorf("table creation step did not report success: %s", extractInstallerError(body))
 	}
@@ -98,7 +98,7 @@ func runMatomoInstallWizard(ctx context.Context, p matomoWizardParams) (string, 
 	if !strings.Contains(finalURL, "action=trackingCode") {
 		return "", fmt.Errorf("first website setup step did not advance (still on %s): %s", finalURL, extractInstallerError(body))
 	}
-	siteIDMatch := regexp.MustCompile(`site_idSite=(\d+)`).FindStringSubmatch(finalURL)
+	siteIDMatch := siteIDRE.FindStringSubmatch(finalURL)
 	siteID := "1"
 	if siteIDMatch != nil {
 		siteID = siteIDMatch[1]
@@ -150,12 +150,16 @@ func doPost(ctx context.Context, client *http.Client, u string, form url.Values)
 	return resp.Request.URL.String(), string(b), nil
 }
 
-var installerErrorRE = regexp.MustCompile(`(?s)class="error"[^>]*>(.*?)</`)
+var (
+	installerErrorRE = regexp.MustCompile(`(?s)class="error"[^>]*>(.*?)</`)
+	siteIDRE         = regexp.MustCompile(`site_idSite=(\d+)`)
+	htmlTagRE        = regexp.MustCompile(`<[^>]+>`)
+)
 
 // extractInstallerError pulls a human-readable snippet out of an installer step's HTML when it didn't advance, so a failed install.go run surfaces something more useful than "step did not advance"
 func extractInstallerError(body string) string {
 	if m := installerErrorRE.FindStringSubmatch(body); m != nil {
-		text := regexp.MustCompile(`<[^>]+>`).ReplaceAllString(m[1], "")
+		text := htmlTagRE.ReplaceAllString(m[1], "")
 		text = strings.TrimSpace(text)
 		if text != "" {
 			return text

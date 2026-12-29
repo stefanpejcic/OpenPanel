@@ -136,7 +136,7 @@ func denyWithoutFileManager(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	if fileManagerAllowed(a, r) {
 		return false
 	}
-	web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Editing the maintenance page needs the File Manager feature."})
+	web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Editing the maintenance page needs the File Manager feature.")})
 	return true
 }
 
@@ -158,7 +158,7 @@ func handleWPToolMaintenancePageSave(a *appctx.App, w http.ResponseWriter, r *ht
 	}
 	code := r.FormValue("code")
 	if strings.TrimSpace(code) == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "The page is empty."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "The page is empty.")})
 		return
 	}
 	if err := writeMaintenancePage(maintenancePagePath(s.HostPath), code); err != nil {
@@ -166,5 +166,5 @@ func handleWPToolMaintenancePageSave(a *appctx.App, w http.ResponseWriter, r *ht
 		return
 	}
 	s.record(a, r, "saved "+maintenancePageShown)
-	web.WriteJSON(w, http.StatusOK, map[string]any{"message": "Saved " + maintenancePageShown + ".", "modified": time.Now().Unix()})
+	web.WriteJSON(w, http.StatusOK, map[string]any{"message": web.Tr(a, r, "Saved %(file)s.", "file", maintenancePageShown), "modified": time.Now().Unix()})
 }

@@ -627,7 +627,7 @@ func handleWPToolTableMaint(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		return
 	}
 	if len(tables) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No tables found for this site."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No tables found for this site.")})
 		return
 	}
 	stmt := "OPTIMIZE TABLE "
@@ -671,7 +671,7 @@ func handleWPToolClean(a *appctx.App, w http.ResponseWriter, r *http.Request, s 
 	if doRevisions {
 		out, err := s.wp(ctx, 2*time.Minute, "post", "list", "--post_type=revision", "--format=ids", "--skip-plugins", "--skip-themes")
 		if err != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Listing revisions failed: " + err.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Listing revisions failed: %(error)s", "error", err.Error())})
 			return
 		}
 		ids := parseIDs(out)
@@ -689,7 +689,7 @@ func handleWPToolClean(a *appctx.App, w http.ResponseWriter, r *http.Request, s 
 	if doTransients {
 		out, err := s.wp(ctx, 2*time.Minute, "transient", "delete", "--expired", "--skip-plugins", "--skip-themes")
 		if err != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Deleting expired transients failed: " + err.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Deleting expired transients failed: %(error)s", "error", err.Error())})
 			return
 		}
 		msgs = append(msgs, strings.TrimPrefix(lastLine(out), "Success: "))
@@ -778,17 +778,17 @@ func takeDryRun(key string, now time.Time) bool {
 func handleWPToolSearchReplace(a *appctx.App, w http.ResponseWriter, r *http.Request, s *wpToolSite) {
 	from, to := r.FormValue("from"), r.FormValue("to")
 	if !validSRString(from) || !validSRString(to) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Both values are required, up to 500 characters, on one line and not starting with a dash."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Both values are required, up to 500 characters, on one line and not starting with a dash.")})
 		return
 	}
 	if from == to {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "The replacement is the same as the search text."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "The replacement is the same as the search text.")})
 		return
 	}
 	dryRun := r.FormValue("dry_run") != "0"
 	key := srKey(s, from, to)
 	if !dryRun && !takeDryRun(key, time.Now()) {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": "Run a dry run for these values first."})
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "Run a dry run for these values first.")})
 		return
 	}
 	args := []string{"search-replace", from, to, "--all-tables-with-prefix", "--skip-columns=guid", "--report-changed-only", "--skip-plugins", "--skip-themes"}
@@ -802,7 +802,7 @@ func handleWPToolSearchReplace(a *appctx.App, w http.ResponseWriter, r *http.Req
 	}
 	rows, total, ok := parseSearchReplace(out)
 	if !ok {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unexpected wp-cli output: " + truncateMsg(lastLine(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unexpected wp-cli output: %(output)s", "output", truncateMsg(lastLine(out)))})
 		return
 	}
 	if dryRun {
@@ -909,7 +909,7 @@ var wpConfigSettable = map[string]bool{"DISALLOW_FILE_EDIT": true, "WP_DEBUG": t
 func handleWPToolConfigSet(a *appctx.App, w http.ResponseWriter, r *http.Request, s *wpToolSite) {
 	name := r.FormValue("name")
 	if !wpConfigSettable[name] {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Unsupported constant"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Unsupported constant")})
 		return
 	}
 	value := "false"
@@ -926,7 +926,7 @@ func handleWPToolConfigSet(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 func handleWPToolConfigChmod(a *appctx.App, w http.ResponseWriter, r *http.Request, s *wpToolSite) {
 	if s.IsLitespeed {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Change wp-config.php permissions from the File Manager on LiteSpeed."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Change wp-config.php permissions from the File Manager on LiteSpeed.")})
 		return
 	}
 	configPath := filepath.Join(s.HostPath, "wp-config.php")

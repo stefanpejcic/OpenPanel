@@ -8,7 +8,7 @@
 <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
     <div class="min-w-0">
         <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Delete"}} <span class="punycode">{{.Address}}</span></h1>
-        <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Delete email account and all it's data."}}</p>
+        <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Delete the email account. Its stored emails are kept unless you choose to delete them too."}}</p>
     </div>
 </div>
 
@@ -18,8 +18,15 @@
         <div class="p-4 sm:p-6">
             <div class="flex gap-3 rounded-md bg-red-50 p-4 text-sm text-red-900 dark:bg-red-950/70 dark:text-red-500">
                 <i class="ri-error-warning-line size-5 shrink-0 text-lg leading-5" aria-hidden="true"></i>
-                <p>{{.T.Get "Click on the button below to permanently delete the account and all it's emails."}}</p>
+                <p>{{.T.Get "The account is deleted and can no longer send or receive email."}}</p>
             </div>
+            <label class="mt-4 flex items-start gap-3 text-sm text-gray-900 dark:text-gray-50">
+                <input type="checkbox" id="delete_emails" name="delete_emails" value="1" class="mt-0.5 size-4 rounded border-gray-300 dark:border-gray-700">
+                <span>
+                    <span class="font-medium">{{.T.Get "Also permanently delete all stored emails"}}</span>
+                    <span class="block text-gray-500 dark:text-gray-400">{{.T.Get "If left unchecked, the emails stay on the server and come back if you create this address again."}}</span>
+                </span>
+            </label>
         </div>
 
         <div class="flex flex-col-reverse gap-2 border-t border-gray-200 p-4 sm:flex-row sm:justify-end sm:px-6 dark:border-gray-900">
@@ -27,7 +34,7 @@
                 {{.T.Get "Cancel"}}
             </a>
 
-            <form id="delete-email-form" action="/emails/edit/{{.Address}}" method="POST" onsubmit="event.preventDefault(); deleteEmail({{toJSON .Address}});">
+            <form id="delete-email-form" action="/emails/edit/{{.Address}}" method="POST" onsubmit="event.preventDefault(); deleteEmail({{toJSON .Address}}, document.getElementById('delete_emails').checked);">
                 <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
                 <input type="email" name="email_username" value="{{.Address}}" readonly hidden>
                 <button type="submit" class="relative inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-transparent bg-red-600 text-white hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600 sm:w-auto"><i class="ri-delete-bin-line" aria-hidden="true"></i> {{.T.Get "Confirm delete"}}</button>
@@ -37,14 +44,14 @@
 </div>
 
 <script>
-function deleteEmail(address) {
+function deleteEmail(address, deleteEmails) {
     fetch(`/emails/edit/${address}`, {
         method: 'DELETE',
         headers: {
             'X-CSRF-Token': csrf_token,
             'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email: address })
+        body: JSON.stringify({ email: address, delete_emails: !!deleteEmails })
     })
     .then(response => {
         if (response.redirected) {

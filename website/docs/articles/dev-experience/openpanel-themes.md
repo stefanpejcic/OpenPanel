@@ -29,7 +29,7 @@ The active theme is set with `template=` in `/etc/openpanel/openpanel/conf/openp
 opencli config update template modern
 ```
 
-OpenPanel restarts on its own and loads the theme. To go back to the templates built into OpenPanel, set it to an empty value:
+OpenPanel reloads on its own and loads the theme. To go back to the templates built into OpenPanel, set it to an empty value:
 
 ```bash
 opencli config update template ""
@@ -39,13 +39,13 @@ If the value doesn't match a folder that has a `readme.txt`, OpenPanel also uses
 
 ## Pick a theme from OpenAdmin
 
-Go to **OpenAdmin > Settings > OpenPanel > Display > Theme**. The cards show:
+Go to **OpenAdmin > Settings > OpenPanel > Theme & layout > Theme**. The cards show:
 
 - **Default**: the built-in templates.
 - **Installed themes**: every folder in `/etc/openpanel/openpanel/templates/` with a `readme.txt`, with its `screenshot.png` and details from `readme.txt`.
 - **Available themes**: themes from the official list that aren't installed yet, with an **Install** button.
 
-Select a theme, click **Save**, and restart OpenPanel when OpenAdmin asks you to. See [OpenPanel settings](/docs/admin/settings/openpanel#display).
+Select a theme, and click **Save**, OpenPanel loads it within a few seconds. See [OpenPanel settings](/docs/admin/settings/openpanel#display).
 
 ## Let users pick their own theme
 
@@ -54,6 +54,10 @@ Under the theme cards, **Users can switch theme** (`allow_user_theme` in `openpa
 The choice is saved per user in `/home/<context>/theme`. If that theme is uninstalled, invalid, or switching is turned off again, the user gets the default theme.
 
 ## Create a theme
+
+:::tip Build it with AI
+Paste [this skill](https://pejcic.rs/blog/openpanel/openpanel-minimal-theme/#a-skill-that-builds-your-own-theme) into Claude Code or another AI assistant that can edit files, then describe the look you want. It knows the steps below, how to test the theme and how to open the pull request to submit it.
+:::
 
 ### 1. Start from the built-in templates
 

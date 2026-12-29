@@ -87,7 +87,7 @@ To revert to the original template:
 
 ## Suspension reasons
 
-Suspension reasons are pages an Administrator can pick when [suspending a domain](/docs/admin/domains/domains/#suspend-a-domain). Visitors of the suspended domain see the reason's page, and the user sees the reason's name next to the domain in OpenPanel.
+Suspension reasons are pages an Administrator can pick when [suspending a domain](/docs/admin/domains/#suspend-a-domain). Visitors of the suspended domain see the reason's page, and the user sees the reason's name next to the domain in OpenPanel.
 
 ![Suspension Reasons with the Copyright / DMCA Violation reason open showing its name, Delete button, HTML and live preview, and the Add suspension reason row](/img/openadmin-screenshots/domains/file_templates-suspension-reasons.png#gh-light-mode-only)
 ![Suspension Reasons with the Copyright / DMCA Violation reason open showing its name, Delete button, HTML and live preview, and the Add suspension reason row](/img/openadmin-screenshots/domains/file_templates-suspension-reasons_dark.png#gh-dark-mode-only)
@@ -104,7 +104,7 @@ Click a reason to open it, then change its **Name** or HTML and click **Save fil
 
 To add a reason:
 
-1. Click **+ Add suspension reason**.
+1. Click **Add suspension reason**.
 2. Enter a **Name**, for example *Spam / Abuse Complaint*. The file name is made from it, so this one is saved as `spam-abuse-complaint.html`.
 3. Paste the HTML of the page, or leave it empty to start from a copy of the Suspended Website page.
 4. Click **Save files**.

@@ -15,7 +15,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 )
 
-// RegisterContainerManageAPI wires up create/edit/delete for a compose service, split out from RegisterAPI (api.go) since it covers a different slice of routes (new/edit/delete) rather than status/start/stop/logs, though it's gated on the same "docker" flag - the MySQL/webserver-swap and change-image-tag twins are registered separately below, each behind its own feature flag instead of "docker".
+// RegisterContainerManageAPI wires create/edit/delete of a compose service, the mysql/webserver switch and image tag have their own feature flags
 func RegisterContainerManageAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "docker", "POST /api/containers", func(w http.ResponseWriter, r *http.Request) { apiContainerCreate(a, w, r) })
 	apiregistry.Handle(mux, a, "docker", "PATCH /api/containers/{service}", func(w http.ResponseWriter, r *http.Request) { apiContainerEdit(a, w, r) })
@@ -57,7 +57,7 @@ type containerServiceBody struct {
 	Volumes     []containerVolumeInput `json:"volumes"`
 }
 
-// decodeContainerServiceBody decodes a JSON containerServiceBody, falling back to form fields (matching the HTML add/edit-service forms) if the body isn't valid JSON. Also returns the volume fields as the parallel slices ParseVolumeEntries expects.
+// decodeContainerServiceBody reads JSON or falls back to form fields, volumes come back as the parallel slices ParseVolumeEntries expects
 func decodeContainerServiceBody(r *http.Request) (body containerServiceBody, volNames, volMounts, volReadonly []string) {
 	if jsonErr := json.NewDecoder(r.Body).Decode(&body); jsonErr == nil {
 		for _, v := range body.Volumes {
@@ -83,7 +83,7 @@ func decodeContainerServiceBody(r *http.Request) (body containerServiceBody, vol
 	return body, r.Form["volume_name"], r.Form["volume_mount"], r.Form["volume_readonly"]
 }
 
-// apiContainerCreate adds a new service to docker-compose.yml - same logic as handleAddContainer's POST branch (containers.go), but returns JSON instead of a flash+redirect
+// apiContainerCreate adds a service to docker-compose.yml
 func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	currentUsername, userContext, err := apiInjected(a, r)
 	if err != nil {
@@ -91,7 +91,12 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	composeData, _ := LoadCompose(userContext)
+	// saving on top of a file that can't be read would drop all other services from it
+	composeData, err := LoadCompose(userContext)
+	if err != nil {
+		writeAPIDockerJSON(w, http.StatusConflict, map[string]string{"error": "docker-compose.yml can't be read, fix it first: " + err.Error()})
+		return
+	}
 	existingServices := serviceNames(composeData)
 
 	body, volNames, volMounts, volReadonly := decodeContainerServiceBody(r)
@@ -110,9 +115,7 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIDockerJSON(w, http.StatusConflict, map[string]string{"error": fmt.Sprintf("Service '%s' already exists in docker-compose.yml.", serviceName)})
 		return
 	}
-	// validate image and network the same way handleAddContainer does - the API skipped both,
-	// so an empty/malformed/flag-like image or a non-existent network could be written straight
-	// into the compose file (an empty network breaks parsing of the whole file for the account).
+	// check image and network like handleAddContainer, the API used to write empty or flag-like images and unknown networks into compose
 	if !imageRefRE.MatchString(image) {
 		writeAPIDockerJSON(w, http.StatusBadRequest, map[string]string{"error": "Enter a valid image, for example nginx:latest or ghcr.io/owner/app:1.0."})
 		return
@@ -152,7 +155,6 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	// only mutate .env once the request has passed validation, so a rejected request leaves it alone
 	UpdateEnvFileWithVars(userContext, newEnvVars)
-	declareNewVolumes(composeData, volNames, serviceName)
 	mappedVolumes := ParseVolumeEntries(volNames, volMounts, volReadonly, body.AddSocket)
 
 	newService := map[string]any{
@@ -175,11 +177,8 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		newService["healthcheck"] = hc
 	}
 
-	services := servicesRaw(composeData)
 	setNoNewPrivileges(newService, nil)
-	services[serviceName] = newService
-	composeData["services"] = services
-	if saveErr := SaveCompose(userContext, composeData); saveErr != nil {
+	if saveErr := addService(userContext, serviceName, newService, volNames); saveErr != nil {
 		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to save configuration: " + saveErr.Error()})
 		return
 	}
@@ -188,7 +187,7 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIDockerJSON(w, http.StatusCreated, map[string]any{"message": fmt.Sprintf("Container %s created successfully!", serviceName), "service": serviceName})
 }
 
-// apiContainerEdit updates an existing service's compose definition, same as handleEditContainer's POST branch (containers.go). If service_name is present in the body it must match the {service} path value - renaming isn't supported here either.
+// apiContainerEdit updates a service, service_name in the body must match the path since renaming isn't supported
 func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	service := r.PathValue("service")
 	if !podmanmanager.ValidName(service) {
@@ -228,8 +227,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIDockerJSON(w, http.StatusBadRequest, map[string]string{"error": "Service name cannot be changed."})
 		return
 	}
-	// validate image and network like handleEditContainer; an existing service may keep a
-	// ${VAR}-templated tag, so imageVarRE is accepted here as well as a plain ref.
+	// same checks as handleEditContainer, an existing service may keep a ${VAR} tag
 	if !imageRefRE.MatchString(image) && !imageVarRE.MatchString(image) {
 		writeAPIDockerJSON(w, http.StatusBadRequest, map[string]string{"error": "Enter a valid image, for example nginx:latest or ghcr.io/owner/app:1.0."})
 		return
@@ -269,19 +267,8 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	// write .env only after validation passes, so a rejected edit doesn't mutate it
-	currentEnv := LoadEnvFile(userContext)
-	prefix := servicePrefix + "_"
-	for k := range currentEnv {
-		if strings.HasPrefix(k, prefix) {
-			delete(currentEnv, k)
-		}
-	}
-	for k, v := range newEnvVars {
-		currentEnv[k] = v
-	}
-	_ = SaveEnvFile(userContext, currentEnv)
+	_ = ReplaceEnvKeys(userContext, servicePrefix+"_", newEnvVars)
 
-	declareNewVolumes(composeData, volNames, serviceName)
 	mappedVolumes := ParseVolumeEntries(volNames, volMounts, volReadonly, body.AddSocket)
 
 	updatedService := map[string]any{
@@ -294,8 +281,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if len(environmentVars) > 0 {
 		updatedService["environment"] = environmentVars
 	}
-	// carry over compose keys the edit form doesn't surface (labels like openpanel.domain/port,
-	// extra_hosts, etc.) so an API edit doesn't silently drop them, matching handleEditContainer.
+	// keep compose keys the form doesn't show, like openpanel.domain/port labels and extra_hosts, same as handleEditContainer
 	if oldSvc, ok := services[service].(map[string]any); ok {
 		keepUneditedKeys(oldSvc, updatedService)
 	}
@@ -310,9 +296,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	oldSvc, _ := services[service].(map[string]any)
 	setNoNewPrivileges(updatedService, oldSvc)
-	services[service] = updatedService
-	composeData["services"] = services
-	if saveErr := SaveCompose(userContext, composeData); saveErr != nil {
+	if saveErr := replaceService(userContext, service, updatedService, volNames); saveErr != nil {
 		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to save configuration: " + saveErr.Error()})
 		return
 	}
@@ -326,7 +310,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIDockerJSON(w, http.StatusOK, map[string]any{"message": "Container updated successfully.", "service": service, "restarted": restarted})
 }
 
-// apiContainerDelete stops and removes a service, its image, and its per-service env vars - same as handleDeleteContainer's POST branch (containers.go). No confirmation step here; DELETE is the confirmation.
+// apiContainerDelete removes a service with its image and env vars
 func apiContainerDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	service := r.PathValue("service")
@@ -355,7 +339,7 @@ func apiContainerDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID, _ := auth.UserID(r)
-	_ = removeService(ctx, a, userID, userContext, composeData, service, svcRaw)
+	_ = removeService(ctx, a, userID, userContext, service, svcRaw)
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "deleted container "+service, reqip.ClientIP(r))
 	writeAPIDockerJSON(w, http.StatusOK, map[string]string{"message": fmt.Sprintf("Service '%s' deleted successfully.", service)})
@@ -389,7 +373,7 @@ func apiContainerSwitchMySQL(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	// Percona isn't a separate compose service the way mariadb is - it's drop-in compatible with the "mysql" service, just a different image (see setComposePerconaConfig)
+	// Percona is the "mysql" service with another image
 	targetService := newSQL
 	if newSQL == "percona" {
 		targetService = "mysql"
@@ -495,7 +479,7 @@ func apiContainerSwitchWebserver(a *appctx.App, w http.ResponseWriter, r *http.R
 	writeAPIDockerJSON(w, http.StatusOK, map[string]string{"message": fmt.Sprintf("Successfully switched to %s!", newWebserver)})
 }
 
-// apiContainerChangeImage changes a service's image tag/version (the SERVICE_VERSION env var), stopping the container first so the old image can be pruned later - same as handleContainersChangeImage's POST branch (images.go)
+// apiContainerChangeImage changes a service's image tag, the container is stopped first so the old image can be pruned
 func apiContainerChangeImage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	service := r.PathValue("service")
@@ -532,7 +516,7 @@ func apiContainerChangeImage(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	}
 	envVar, _ := imageTagVar(userContext, service)
 
-	result := StartOrStopContainer(ctx, userContext, service, "deactivate", "")
+	result := ManageContainer(ctx, userContext, service, "deactivate", "")
 	if !result.Success {
 		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to stop the service in order to delete old image."})
 		return

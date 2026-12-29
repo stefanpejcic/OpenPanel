@@ -76,6 +76,9 @@ func TestRuleCategory(t *testing.T) {
 	if ruleCategory([]string{"OWASP_CRS", "attack-xss"}) != "Cross-site scripting (XSS)" {
 		t.Fatal("xss")
 	}
+	if c := ruleCategory([]string{"virtual-patching", "CVE-2026-92614", "wp-events-manager"}); c != "Known plugin vulnerability" {
+		t.Fatalf("virtual patch shown as %q", c)
+	}
 	if ruleCategory([]string{"attack-new-thing"}) != "new thing" {
 		t.Fatal("fallback")
 	}

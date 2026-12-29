@@ -91,7 +91,7 @@ func (b BulkAction) iconForKit(kit string) string {
 
 // BulkInput describes the value field shown on confirm, Options turns it into a select
 type BulkInput struct {
-	Type        string // "number", "text", "password" or "select"
+	Type        string // "number", "text", "password", "select" or "checkbox" (Placeholder is its label, the value is "1" or "0")
 	Placeholder string
 	Hint        string
 	Min         string
@@ -431,6 +431,9 @@ func ServeBulkDispatch(a *appctx.App, h http.Handler, w http.ResponseWriter, r *
 	// passwords keep their spaces
 	if act.Input == nil || act.Input.Type != "password" {
 		req.Value = strings.TrimSpace(req.Value)
+	}
+	if act.Input != nil && act.Input.Type == "checkbox" && req.Value != "1" {
+		req.Value = "0"
 	}
 	if act.Input != nil && req.Value == "" {
 		BulkError(a, w, r, "A value is required for this action.")

@@ -12,11 +12,12 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleNextcloudCacheClean clears the preview cache and distributed memcache if configured - no single "clear all" CLI command exists and APCu can't be cleared without restarting php-fpm, so this is what's actually safe to act on
+// handleNextcloudCacheClean clears previews and memcache, APCu would need a php-fpm restart
 func handleNextcloudCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -35,12 +36,12 @@ func handleNextcloudCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Req
 		`rm -rf "$1"/data/appdata_*/preview/* 2>/dev/null; php "$1/occ" memcache:distributed:clear 2>/dev/null; true`, "sh", docroot)
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared Nextcloud cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
 // handleNextcloudLogin generates a one-time admin login link, mirrors joomla/opencart's approach with a lazily-created token table plus the login helper PHP deployed at install time (see login_php.go)
@@ -85,7 +86,7 @@ func handleNextcloudLogin(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT uid FROM `"+prefix+"group_user` WHERE gid = 'admin' ORDER BY uid ASC LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No admin account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No admin account found")})
 		return
 	}
 	userIDStr := mysqlmanager.ToString(rows[0][0])
@@ -97,11 +98,11 @@ func handleNextcloudLogin(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		"INSERT INTO `"+prefix+"openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', '"+userIDStr+"', UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 
-	loginLink := "https://" + domain + "/" + openpanelLoginFileName + "?op_login=" + token
+	loginLink := siteurl.Of(domain) + "/" + openpanelLoginFileName + "?op_login=" + token
 	maskedLink := loginLink
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"

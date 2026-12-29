@@ -1,4 +1,5 @@
 ---
+description: "Allow remote access to your PostgreSQL databases in OpenPanel, so you can connect from another device or server."
 sidebar_position: 9
 ---
 
@@ -24,7 +25,7 @@ If you're unsure about the security implications or need assistance, consult wit
 
 Remote PostgreSQL access is disabled by default.
 
-To enable remote access to your databases, click on the "Enable Remote PostgreSQL Access" button in the "PostgreSQL > Remote Access" page.
+To enable remote access to your databases, go to **PostgreSQL > Remote access** and click **Click to enable** under **Status**.
 
 Once enabled, the page will show two sets of connection details:
 

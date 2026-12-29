@@ -3,13 +3,13 @@ package main
 import (
 	"crypto/tls"
 	"log"
-	"os"
 	"sync"
 	"time"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// certReloader serves the panel's TLS cert and picks up a renewed or replaced one without a restart:
-// a Let's Encrypt renewal in place, or a custom cert set or removed from OpenAdmin's SSL page
+// certReloader serves the panel cert and picks up a renewed or replaced one without a restart, Let's Encrypt renewal or a custom cert set/removed from OpenAdmin's SSL page
 type certReloader struct {
 	certFile, keyFile string
 	// source finds the panel domain's current cert/key pair, nil keeps the files given at start
@@ -36,11 +36,20 @@ func newCertReloader(certFile, keyFile string, source func() (string, string, bo
 }
 
 func (c *certReloader) load(certFile, keyFile string) error {
-	info, err := os.Stat(certFile)
+	info, err := tenantfs.Stat(certFile)
 	if err != nil {
 		return err
 	}
-	cert, err := tls.LoadX509KeyPair(certFile, keyFile)
+	// read through tenantfs, the cert dirs are root's and the panel has no caps
+	certPEM, err := tenantfs.ReadFile(certFile)
+	if err != nil {
+		return err
+	}
+	keyPEM, err := tenantfs.ReadFile(keyFile)
+	if err != nil {
+		return err
+	}
+	cert, err := tls.X509KeyPair(certPEM, keyPEM)
 	if err != nil {
 		return err
 	}
@@ -85,7 +94,7 @@ func (c *certReloader) refresh() {
 }
 
 func modTime(path string) time.Time {
-	info, err := os.Stat(path)
+	info, err := tenantfs.Stat(path)
 	if err != nil {
 		return time.Time{}
 	}

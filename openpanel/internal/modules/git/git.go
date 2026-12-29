@@ -13,6 +13,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -78,18 +79,19 @@ func accountRoot(userContext string) string {
 	return filepath.Join("/home", userContext, "git")
 }
 
-func repoDir(userContext, name string) string {
-	return filepath.Join(accountRoot(userContext), name+".git")
+// rootRef stands in for the account's git dir in paths handed to runGit, it swaps in the pinned dir, a NUL can't reach git if that's ever missed
+const rootRef = "\x00gitroot"
+
+func repoDir(name string) string {
+	return rootRef + "/" + name + ".git"
 }
 
 // stageDir is the root-only work tree a deploy checks out into before it's copied to the target
-func stageDir(userContext, name string) string {
-	return filepath.Join(accountRoot(userContext), name+".deploy")
+func stageDir(name string) string {
+	return rootRef + "/" + name + ".deploy"
 }
 
-func storePath(userContext string) string {
-	return filepath.Join(accountRoot(userContext), "repos.json")
-}
+const storeFile = "repos.json"
 
 // errNoContext is for an account with no context yet, without it every such account would land in the same /home/git
 var errNoContext = errors.New("Git is not available until this account's home directory exists")
@@ -98,38 +100,53 @@ func validContext(userContext string) bool {
 	return userContext != "" && userContext != "." && userContext != ".." && !strings.ContainsAny(userContext, "/\\")
 }
 
+// ensureAccountRoot creates the git dir, mkdir never follows a link left in its place so a planted one just fails the open below
 func ensureAccountRoot(userContext string) error {
 	if !validContext(userContext) {
 		return errNoContext
 	}
-	root := accountRoot(userContext)
-	if err := os.MkdirAll(root, 0o700); err != nil {
-		return err
+	if err := os.Mkdir(accountRoot(userContext), 0o700); err != nil && !errors.Is(err, os.ErrExist) {
+		// the home is the account's, without caps only root can make the dir in it
+		if !errors.Is(err, os.ErrPermission) || rootOverride != "" || gitDirByRoot(userContext) != nil {
+			return err
+		}
 	}
-	if err := checkAccountRoot(userContext); err != nil {
-		return err
-	}
-	// rootless containers map to the account's uid, so keep this out of their reach
-	return os.Chmod(root, 0o700)
-}
-
-// checkAccountRoot refuses a git dir the account could have planted, since the parent home is theirs and git runs as root in here
-func checkAccountRoot(userContext string) error {
-	if !validContext(userContext) {
-		return errNoContext
-	}
-	root := accountRoot(userContext)
-	fi, err := os.Lstat(root)
+	root, err := openAccountStore(userContext)
 	if err != nil {
 		return err
 	}
-	if fi.Mode()&os.ModeSymlink != 0 || !fi.IsDir() {
-		return fmt.Errorf("%s is not a plain directory", root)
-	}
-	if st, ok := fi.Sys().(*syscall.Stat_t); ok && int(st.Uid) != os.Geteuid() {
-		return fmt.Errorf("%s is not owned by the panel", root)
+	defer root.Close()
+	// rootless containers map to the account's uid, so keep this out of their reach
+	return root.Chmod(".", 0o700)
+}
+
+// gitDirByRoot has opencli make the account's git dir the panel user's, see panel-svc git-dir, a var so tests can swap it
+var gitDirByRoot = func(userContext string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	if out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "git-dir", userContext).CombinedOutput(); err != nil {
+		return fmt.Errorf("%v: %s", err, strings.TrimSpace(string(out)))
 	}
 	return nil
+}
+
+// pinGitRoot hands back a /proc path to an open handle on the git dir, so git and ssh running as root stay in that dir even if the account renames things in its home meanwhile
+func pinGitRoot(userContext string) (dir string, done func(), err error) {
+	root, err := openAccountStore(userContext)
+	if err != nil {
+		return "", nil, err
+	}
+	f, err := root.Open(".")
+	root.Close()
+	if err != nil {
+		return "", nil, err
+	}
+	return fmt.Sprintf("/proc/%d/fd/%d", os.Getpid(), f.Fd()), func() { f.Close() }, nil
+}
+
+// safeDirArgs lets git work on the repos in the account's git dir, owned by root while the panel runs as openpanel, and on nothing else
+func safeDirArgs(userContext string) []string {
+	return []string{"-c", "safe.directory=" + accountRoot(userContext) + "/*"}
 }
 
 // gitSafeEnv keeps root git from reading any global or XDG config, hooks path or attributes out of the account's home
@@ -144,13 +161,19 @@ var storeMu sync.Mutex
 
 // loadRepos reads repos.json, a missing file is just an empty list
 func loadRepos(userContext string) ([]Repo, error) {
-	if err := checkAccountRoot(userContext); err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return []Repo{}, nil
-		}
+	root, err := openAccountStore(userContext)
+	if errors.Is(err, os.ErrNotExist) {
+		return []Repo{}, nil
+	}
+	if err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(storePath(userContext))
+	defer root.Close()
+	return readRepos(root)
+}
+
+func readRepos(root paths.Root) ([]Repo, error) {
+	data, err := root.ReadFile(storeFile)
 	if errors.Is(err, os.ErrNotExist) {
 		return []Repo{}, nil
 	}
@@ -164,21 +187,6 @@ func loadRepos(userContext string) ([]Repo, error) {
 	return repos, nil
 }
 
-func saveRepos(userContext string, repos []Repo) error {
-	if err := ensureAccountRoot(userContext); err != nil {
-		return err
-	}
-	data, err := json.MarshalIndent(repos, "", "  ")
-	if err != nil {
-		return err
-	}
-	tmp := storePath(userContext) + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
-		return err
-	}
-	return os.Rename(tmp, storePath(userContext))
-}
-
 // updateRepos runs fn on the account's repo list under a lock and saves whatever it leaves behind
 func updateRepos(userContext string, fn func([]Repo) ([]Repo, error)) error {
 	storeMu.Lock()
@@ -188,7 +196,13 @@ func updateRepos(userContext string, fn func([]Repo) ([]Repo, error)) error {
 		return err
 	}
 	defer unlockFile(f)
-	repos, err := loadRepos(userContext)
+	// one handle for the read, the temp file and the rename, so all three hit the same directory
+	root, err := openAccountStore(userContext)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	repos, err := readRepos(root)
 	if err != nil {
 		return err
 	}
@@ -196,7 +210,14 @@ func updateRepos(userContext string, fn func([]Repo) ([]Repo, error)) error {
 	if err != nil {
 		return err
 	}
-	return saveRepos(userContext, repos)
+	data, err := json.MarshalIndent(repos, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := root.WriteFile(storeFile+".tmp", data, 0o600); err != nil {
+		return err
+	}
+	return root.Rename(storeFile+".tmp", storeFile)
 }
 
 // lockFile flocks repos.json's sibling so the panel and a webhook/push don't write over each other
@@ -204,7 +225,12 @@ func lockFile(userContext string) (*os.File, error) {
 	if err := ensureAccountRoot(userContext); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(filepath.Join(accountRoot(userContext), ".lock"), os.O_CREATE|os.O_RDWR, 0o600)
+	root, err := openAccountStore(userContext)
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	f, err := root.OpenFile(".lock", os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -371,18 +397,14 @@ func isoTime(stored string) string {
 
 // runGit runs git against a bare repo with prompts and odd transports disabled
 func runGit(ctx context.Context, userContext string, env []string, args ...string) (string, error) {
-	if err := checkAccountRoot(userContext); err != nil {
+	cmd, done, err := gitCommand(ctx, userContext, env, args...)
+	if err != nil {
 		return "", err
 	}
-	cmd := exec.CommandContext(ctx, "git", args...)
-	cmd.Env = append(os.Environ(),
-		"GIT_TERMINAL_PROMPT=0",
-		"GIT_ALLOW_PROTOCOL=http:https:ssh",
-	)
-	cmd.Env = append(cmd.Env, gitSafeEnv...)
-	cmd.Env = append(cmd.Env, env...)
+	defer done()
 	out, err := cmd.CombinedOutput()
-	text := strings.TrimSpace(string(out))
+	// git echoes paths back, show the real dir instead of the /proc handle
+	text := strings.TrimSpace(procDirRE.ReplaceAllString(string(out), accountRoot(userContext)))
 	if err != nil {
 		if text == "" {
 			text = err.Error()
@@ -390,6 +412,31 @@ func runGit(ctx context.Context, userContext string, env []string, args ...strin
 		return text, fmt.Errorf("%s", redact(text))
 	}
 	return text, nil
+}
+
+// procDirRE is a pinGitRoot path
+var procDirRE = regexp.MustCompile(`/proc/\d+/fd/\d+`)
+
+// gitCommand is git on the account's repos, rootRef in args and env is its pinned git dir until done is called
+func gitCommand(ctx context.Context, userContext string, env []string, args ...string) (cmd *exec.Cmd, done func(), err error) {
+	dir, done, err := pinGitRoot(userContext)
+	if err != nil {
+		return nil, nil, err
+	}
+	args = slices.Clone(args)
+	for i := range args {
+		args[i] = strings.ReplaceAll(args[i], rootRef, dir)
+	}
+	cmd = exec.CommandContext(ctx, "git", append(safeDirArgs(userContext), args...)...)
+	cmd.Env = append(os.Environ(),
+		"GIT_TERMINAL_PROMPT=0",
+		"GIT_ALLOW_PROTOCOL=http:https:ssh",
+	)
+	cmd.Env = append(cmd.Env, gitSafeEnv...)
+	for _, e := range env {
+		cmd.Env = append(cmd.Env, strings.ReplaceAll(e, rootRef, dir))
+	}
+	return cmd, done, nil
 }
 
 var userinfoRE = regexp.MustCompile(`(https?://)[^/@\s]+@`)

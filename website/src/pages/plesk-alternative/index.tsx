@@ -15,6 +15,7 @@ const PleskAlternative: React.FC = () => (
         Table={EnterpriseTable}
         Intro={PleskIntroContent}
         faq={faq}
+        cloudlinux
     />
 );
 

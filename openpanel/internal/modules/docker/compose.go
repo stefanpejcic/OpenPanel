@@ -53,7 +53,7 @@ func SaveCompose(userContext string, data map[string]any) error {
 		return err
 	}
 
-	tmp, err := os.CreateTemp(filepath.Dir(path), ".docker-compose.yml.tmp-*")
+	tmp, err := tenantfs.CreateTemp(filepath.Dir(path), ".docker-compose.yml.tmp-*")
 	if err != nil {
 		return err
 	}
@@ -107,7 +107,7 @@ func mapKeys(composeData map[string]any, key string) []string {
 // LoadEnvFile parses /home/<context>/.env into a key->value map (values with surrounding double quotes stripped)
 func LoadEnvFile(userContext string) map[string]string {
 	env := map[string]string{}
-	data, err := tenantfs.ReadFile(homePath(userContext, ".env"))
+	data, err := tenantfs.ReadFileSettled(homePath(userContext, ".env"))
 	if err != nil {
 		return env
 	}
@@ -119,14 +119,13 @@ func LoadEnvFile(userContext string) map[string]string {
 	return env
 }
 
-// SaveEnvFile writes env as the full contents of /home/<context>/.env, updating existing lines in place so comments and order survive, and appending new keys sorted
+// SaveEnvFile writes env as the full contents of /home/<context>/.env (hold LockEnvFile since env was loaded), updating existing lines in place so comments and order survive, and appending new keys sorted
 func SaveEnvFile(userContext string, env map[string]string) error {
 	path := homePath(userContext, ".env")
 	existing, _ := tenantfs.ReadFile(path)
 	line := func(k string) string {
 		v := strings.NewReplacer("\r", "", "\n", "").Replace(env[k])
-		// escape backslashes before quotes, or a value ending in "\" would escape the closing quote
-		// (KEY="...\" ) and run into the next line; NewReplacer applies both in one non-overlapping pass
+		// backslashes before quotes or a trailing \ escapes the closing quote, NewReplacer does both in one pass
 		v = strings.NewReplacer(`\`, `\\`, `"`, `\"`).Replace(v)
 		return k + `="` + v + `"`
 	}
@@ -169,7 +168,7 @@ func SaveEnvFile(userContext string, env map[string]string) error {
 // GetEnvValue looks up a single KEY=value from /home/<context>/.env. The bool return distinguishes "key not found" from "key present with an empty value" - "" is a valid value.
 func GetEnvValue(userContext, variableName string) (string, bool) {
 	variableName = strings.ToUpper(variableName)
-	data, err := tenantfs.ReadFile(homePath(userContext, ".env"))
+	data, err := tenantfs.ReadFileSettled(homePath(userContext, ".env"))
 	if err != nil {
 		return "", false
 	}
@@ -204,6 +203,7 @@ func SetEnvValue(userContext, variableName, newValue string) string {
 		return "invalid characters"
 	}
 
+	defer LockEnvFile(userContext)()
 	path := homePath(userContext, ".env")
 	var lines []string
 	if data, err := tenantfs.ReadFile(path); err == nil {
@@ -293,6 +293,7 @@ func UpdateEnvFileWithVars(userContext string, newEnvVars map[string]string) {
 	if len(newEnvVars) == 0 {
 		return
 	}
+	defer LockEnvFile(userContext)()
 	current := LoadEnvFile(userContext)
 	for k, v := range newEnvVars {
 		current[k] = v
@@ -381,11 +382,12 @@ func dumpYAML(v any) string {
 	return string(out)
 }
 
-// perconaImage is the Percona Server for MySQL image used when a user picks "percona" - drop-in compatible with the "mysql" service, just a different image, not a separate compose service the way mariadb is
+// perconaImage replaces the image of the "mysql" service, Percona has no service of its own
 const perconaImage = "percona/percona-server:8.0"
 
-// setComposePerconaConfig switches the mysql service between its default (official mysql image, same as mariadb) and Percona Server. Percona's image bakes in a non-root "USER mysql" and mysqld refuses to start as root unless told to, so switching it on needs a "user: root" override (rootless podman maps that straight to the account's own UID, same as mysql/mariadb) plus a "command" passing --user=root and the socket/pid-file path back to the shared /var/run/mysqld every other service expects.
+// setComposePerconaConfig switches mysql between the official image and Percona, whose image isn't root and needs a user override plus the shared socket path
 func setComposePerconaConfig(userContext string, percona bool) error {
+	defer LockComposeFile(userContext)()
 	composeData, err := LoadCompose(userContext)
 	if err != nil {
 		return err
@@ -399,12 +401,26 @@ func setComposePerconaConfig(userContext string, percona bool) error {
 		svc["image"] = perconaImage
 		svc["user"] = "root"
 		svc["command"] = []string{"--user=root", "--socket=/var/run/mysqld/mysqld.sock", "--pid-file=/var/run/mysqld/mysqld.pid"}
+		addPerconaConfMount(svc)
 	} else {
 		svc["image"] = "mysql:${MYSQL_VERSION:-latest}"
 		delete(svc, "user")
 		delete(svc, "command")
 	}
 	return SaveCompose(userContext, composeData)
+}
+
+const perconaConfMount = "./custom.cnf:/etc/my.cnf.d/custom.cnf"
+
+// addPerconaConfMount gives percona the account's custom.cnf, its image reads only /etc/my.cnf.d and not /etc/mysql/conf.d like mysql and mariadb
+func addPerconaConfMount(svc map[string]any) {
+	volumes, _ := svc["volumes"].([]any)
+	for _, v := range volumes {
+		if m, _ := v.(string); strings.Contains(m, ":/etc/my.cnf.d/custom.cnf") {
+			return
+		}
+	}
+	svc["volumes"] = append(volumes, perconaConfMount)
 }
 
 // databaseFlavor is mysql, mariadb or percona, Percona keeps MYSQL_TYPE=mysql and is only visible in the mysql service's image
@@ -420,7 +436,7 @@ func databaseFlavor(userContext, mysqlType string) string {
 	return mysqlType
 }
 
-// ensureMyCnfClientSocket adds an explicit "socket=" line to my.cnf's [client] section, pointing CLI tools like mysql/mysqldump at the shared /var/run/mysqld/mysqld.sock this compose file bind-mounts into every mysql-adjacent container - needed only for Percona, since mysql/mariadb's Debian-based images already default to that socket path but Percona's RPM-based image defaults to /var/lib/mysql/mysql.sock instead, which breaks import/export without this override.
+// ensureMyCnfClientSocket points mysql/mysqldump at the shared socket, Percona's default path is different and breaks import/export
 func ensureMyCnfClientSocket(userContext string) error {
 	path := homePath(userContext, "my.cnf")
 	data, err := tenantfs.ReadFile(path)

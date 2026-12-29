@@ -4,7 +4,9 @@ sidebar_position: 2
 
 # Cron jobs
 
-**OpenAdmin > Server > Scheduled actions** lets Administrators view the scheduled cron tasks used by OpenPanel, modify their schedules, or enable/disable logging to the file `/var/log/openpanel-cron.log`.
+**Server > Scheduled actions** lets Administrators view the scheduled cron tasks used by OpenPanel, modify their schedules, or enable/disable logging to the file `/var/log/openpanel-cron.log`.
+
+The schedule has 5 fields: minute, hour, day, month and weekday (0-6, 0 is Sunday). Below them it says in words when the job runs, like *Every 5 minutes* or *Every day at 06:15*, and changes while you type. Click a field to see which one it is and what it accepts, a value cron wouldn't accept turns red. A date that doesn't exist, like February 31st, shows the job as *Disabled*. Click **Save** to apply the changes.
 
 Each job shows a one-line description of what that command does and a **Learn more** link to its [OpenCLI](/docs/opencli/intro/) docs page.
 

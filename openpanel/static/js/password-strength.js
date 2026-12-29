@@ -57,9 +57,7 @@ function passwordStrength(translations, threshold) {
                 this.strengthMessage = this.translations.strong;
             }
 
-            // Reuse native constraint validation (same mechanism as
-            // required/pattern/minlength) so weak passwords block submit
-            // without needing per-template submit-button wiring.
+            // native constraint validation so a weak password blocks submit without wiring each form
             if (this.$refs.input) {
                 this.$refs.input.setCustomValidity(
                     val && score < this.threshold ? (this.translations.tooWeak || '') : ''

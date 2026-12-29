@@ -64,7 +64,7 @@ Flask's built-in server (`app.run()`) is for development only. In production, ru
 
 ## Step 3: Create the Python Application
 
-Go to **OpenPanel → Websites → Install App → Setup Python Application** and fill in:
+Go to **OpenPanel → Websites → Install app → Set up Python application** and fill in:
 
 | Field | Value |
 |---|---|

@@ -16,6 +16,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -23,7 +24,7 @@ import (
 
 // triggerSSLGeneration reloads Caddy and visits the domain over HTTPS to trigger on-demand certificate issuance
 func triggerSSLGeneration(ctx context.Context, domainName string) (bool, string) {
-	if err := exec.CommandContext(ctx, "podman", "exec", "caddy", "caddy", "reload", "--config", "/etc/caddy/Caddyfile").Run(); err != nil {
+	if err := exec.CommandContext(ctx, "opencli", "panel-svc", "caddy-reload").Run(); err != nil {
 		return false, "Failed to reload Caddy: " + err.Error()
 	}
 
@@ -56,14 +57,16 @@ func handleDomainCustomSSL(a *appctx.App, w http.ResponseWriter, r *http.Request
 		domainName = r.URL.Query().Get("domain_name")
 		if domainName == "" {
 			// overview of every domain's certificate, same reads as the domains list
-			certs := make([]SSLRow, 0, len(domainsList))
+			withCert := make([]string, 0, len(domainsList))
 			for _, d := range domainsList {
-				if strings.HasSuffix(d.DomainURL, ".onion") {
-					continue
+				if !strings.HasSuffix(d.DomainURL, ".onion") {
+					withCert = append(withCert, d.DomainURL)
 				}
-				https := isRewriteCondEnabled(ctx, a, d.DomainURL).HTTPS
-				certs = append(certs, SSLRow{Domain: d.DomainURL, HTTPS: https, SSL: readSSLCertInfo(d.DomainURL, https)})
 			}
+			certs := parallel.Map(withCert, func(domain string) SSLRow {
+				https := isRewriteCondEnabled(ctx, a, domain).HTTPS
+				return SSLRow{Domain: domain, HTTPS: https, SSL: readSSLCertInfo(domain, https)}
+			})
 			renderSSLPage(a, w, r, "", "", "", domainsList, certs)
 			return
 		}
@@ -168,9 +171,7 @@ func handleCustomSSLUpload(a *appctx.App, w http.ResponseWriter, r *http.Request
 	displayCertPath := "/var/www/html/" + domainName + "_tmp.crt"
 	displayKeyPath := "/var/www/html/" + domainName + "_tmp.key"
 
-	// the key is staged inside the account's webroot volume for opencli to read, so keep it
-	// owner-only (0o600) rather than world-readable, and make sure it's removed even if we bail
-	// out before the explicit Remove below.
+	// the key sits in the webroot volume for opencli to read, keep it 0600 and remove it even if we bail early
 	if err := tenantfs.WriteFile(certPath, []byte(certificate), 0o644); err != nil {
 		web.FlashRedirect(a, w, r, "error", "Could not stage the certificate: "+err.Error(), back)
 		return
@@ -206,13 +207,13 @@ func handleGetTLSAHash(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	customCert := "/etc/openpanel/caddy/ssl/custom/" + domain + "/fullchain.pem"
 	leCert := "/etc/openpanel/caddy/ssl/acme-v02.api.letsencrypt.org-directory/" + domain + "/" + domain + ".crt"
 
-	certPath, certType := "", ""
+	var certPath, certType string
 	if _, err := tenantfs.Stat(customCert); err == nil {
 		certPath, certType = customCert, "custom"
 	} else if _, err := tenantfs.Stat(leCert); err == nil {
 		certPath, certType = leCert, "letsencrypt"
 	} else {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No SSL certificate found for this domain."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No SSL certificate found for this domain.")})
 		return
 	}
 

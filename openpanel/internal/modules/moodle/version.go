@@ -19,7 +19,7 @@ type githubTag struct {
 	Name string `json:"name"`
 }
 
-// listMoodleVersions hits the GitHub tags API and returns every stable "vX.Y.Z" tag (prerelease tags carry a "-rcN"/"-beta" suffix and are excluded by the exact-three-part regex), newest first - the tarball itself is GitHub's tag archive too (see install.go's moodleArchiveURL)
+// listMoodleVersions returns the stable tags from GitHub, newest first
 func listMoodleVersions(ctx context.Context) ([]string, error) {
 	body, err := githubapi.Get(ctx, "https://api.github.com/repos/moodle/moodle/tags?per_page=100", 15*time.Second)
 	if err != nil {

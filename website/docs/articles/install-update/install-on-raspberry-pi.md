@@ -16,7 +16,7 @@ OpenPanel supports **ARM64 (AArch64)** processors, so you can run it on a **Rasp
 | Raspberry Pi 5 (4 GB / 8 GB / 16 GB) | ✅ Yes | Recommended. Use 8 GB or more for several sites. |
 | Raspberry Pi 4 (4 GB / 8 GB) | ✅ Yes | 4 GB is enough for a few small sites. |
 | Raspberry Pi 4 (2 GB) | ⚠️ Limited | Works for 1-2 static or small PHP sites. |
-| Raspberry Pi 3, Zero 2 W, Pi 4 (1 GB) | ❌ No | Not enough RAM - the installer requires at least 1 GB of usable memory. |
+| Raspberry Pi 3, Zero 2 W, Pi 4 (1 GB) | ❌ No | Not enough RAM - the installer requires at least 2 GB. |
 | 32-bit OS on any model | ❌ No | A **64-bit** OS is required. |
 
 Use the [resource calculator](/calculator) to see how many websites your Pi can handle.

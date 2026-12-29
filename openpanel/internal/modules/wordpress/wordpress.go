@@ -19,7 +19,7 @@ var wordpressFiles = []string{
 	"wp-admin", "wp-blog-header.php", "wp-comments-post.php", "wp-config-sample.php",
 	"wp-config.php", "wp-content", "wp-cron.php", "wp-includes", "wp-links-opml.php",
 	"wp-load.php", "wp-login.php", "wp-mail.php", "wp-settings.php", "wp-signup.php",
-	"wp-trackback.php", "error_log", "xmlrpc.php",
+	"wp-trackback.php", "error_log", "xmlrpc.php", ".maintenance",
 }
 
 // skipDirs are directories reload/scan never descend into while walking the html volume for wp-config.php files.
@@ -32,7 +32,7 @@ func generateRandomString(length int) string {
 	return generateRandomStringFromAlphabet(length, randomStringAlphabet)
 }
 
-// generateRandomStringFromAlphabet is generateRandomString() parameterized over the character set - used by generateSaltsLocally() with WordPress's much wider salt alphabet (including punctuation).
+// generateRandomStringFromAlphabet picks from the given characters, salts use more of them
 func generateRandomStringFromAlphabet(length int, alphabet string) string {
 	b := make([]byte, length)
 	for i := range b {

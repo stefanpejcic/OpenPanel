@@ -82,17 +82,16 @@ func sourceKind(name, webserver, mysqlType string) (kind, label string) {
 
 // listSources finds which of the user's containers actually exist and are worth reading, app containers last
 func listSources(ctx context.Context, userContext string, sites []Site) []Source {
-	argv := podmanmanager.PodmanArgv(userContext, "ps", "-a", "--format", "{{.Names}}")
 	cmdCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	out, _ := podmanmanager.Command(cmdCtx, userContext, argv).Output()
+	names, _ := podmanmanager.ContainerNames(cmdCtx, userContext, true)
 
 	webserver, _ := docker.GetEnvValue(userContext, "WEB_SERVER")
 	mysqlType, _ := docker.GetEnvValue(userContext, "MYSQL_TYPE")
 
 	var sources []Source
 	existing := map[string]bool{}
-	for _, name := range strings.Fields(string(out)) {
+	for _, name := range names {
 		existing[name] = true
 		if kind, label := sourceKind(name, webserver, mysqlType); kind != "" {
 			sources = append(sources, Source{Name: name, Label: label, kind: kind})
@@ -111,21 +110,17 @@ func (q Query) cacheWindow() string {
 func fetchContainer(ctx context.Context, a *appctx.App, userContext string, src Source, q Query) []Entry {
 	key := "_error_logs:" + userContext + ":" + src.Name + ":" + q.cacheWindow()
 	out, _ := cache.Memoize(ctx, a.Cache, key, 30*time.Second, func() (string, error) {
-		args := []string{"logs", "--timestamps"}
-		if !q.From.IsZero() {
-			args = append(args, "--since", q.From.Format(time.RFC3339))
-		}
-		if !q.To.IsZero() {
-			args = append(args, "--until", q.To.Format(time.RFC3339))
-		}
-		args = append(args, "--tail", strconv.Itoa(tailPerContainer), src.Name)
-		if src.kind == "ols" {
-			// OLS keeps everything in its own error.log, podman logs only has the entrypoint output
-			args = []string{"exec", src.Name, "tail", "-n", strconv.Itoa(olsTailLines), olsErrorLog}
-		}
 		cmdCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
 		defer cancel()
-		b, _ := podmanmanager.Command(cmdCtx, userContext, podmanmanager.PodmanArgv(userContext, args...)).CombinedOutput()
+		if src.kind == "ols" {
+			// OLS keeps everything in its own error.log, podman logs only has the entrypoint output
+			args := []string{"exec", src.Name, "tail", "-n", strconv.Itoa(olsTailLines), olsErrorLog}
+			b, _ := podmanmanager.Command(cmdCtx, userContext, podmanmanager.PodmanArgv(userContext, args...)).CombinedOutput()
+			return string(b), nil
+		}
+		b, _ := podmanmanager.ContainerLogs(cmdCtx, userContext, src.Name, podmanmanager.LogOptions{
+			Tail: tailPerContainer, Since: q.From, Until: q.To, Timestamps: true,
+		})
 		return string(b), nil
 	})
 	switch src.kind {

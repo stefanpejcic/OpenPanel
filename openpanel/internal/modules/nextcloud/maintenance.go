@@ -33,8 +33,10 @@ func handleNextcloudMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Re
 		argv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php"),
 			occ, "config:system:get", "maintenance")
 		out, _ := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
+		// with maintenance on occ first warns that it is, the value is the last line
+		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
 		status := "disabled"
-		if strings.TrimSpace(string(out)) == "true" {
+		if strings.TrimSpace(lines[len(lines)-1]) == "true" {
 			status = "enabled"
 		}
 		web.WriteJSON(w, http.StatusOK, map[string]string{"status": status})
@@ -63,5 +65,5 @@ func handleNextcloudMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Re
 		status = "enabled"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, action+"d Nextcloud maintenance mode for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + action + "d successfully.", "status": status})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, action), "status": status})
 }

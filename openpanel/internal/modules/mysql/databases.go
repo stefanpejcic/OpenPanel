@@ -23,7 +23,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// invalidateDatabasesInfo busts the per-account databases_info cache entry - keyed per userContext, not a single global entry, so invalidating one account's cache never affects another's
+// invalidateDatabasesInfo clears the account's databases_info cache
 func invalidateDatabasesInfo(ctx context.Context, a *appctx.App, userContext string) {
 	_ = a.Cache.Delete(ctx, "databases_info:"+userContext)
 }
@@ -73,8 +73,7 @@ func handleDatabases(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case "not_found":
 		docker.StartOrStopContainer(ctx, userContext, mysqlVersion, "activate", "detached")
 	case "exited", "created":
-		// sentinel stops the database of an account that has none after a while, opening this page brings it back; not asked
-		// whether it's up yet, that waits on the socket for up to 15s while the page can list from disk and refresh
+		// sentinel stops an account's unused database, this page starts it again without waiting since the socket can take 15s and the page lists from disk meanwhile
 		startContainerInBackground(userContext, mysqlVersion)
 		status = docker.ContainerStatus{State: "running", Health: "starting"}
 	default:
@@ -266,7 +265,6 @@ func handleDatabasesNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderNewDatabasePage(a, w, r, mysqlVersion, "", web.CreatedDBName(r))
 }
 
-// handleDeleteDatabase drops a database.
 func handleDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -316,7 +314,7 @@ func handleDatabasesSizeInfo(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	divisors := map[string]int64{"bytes": 1, "kb": 1024, "mb": 1024 * 1024, "gb": 1024 * 1024 * 1024}
 	divisor, ok := divisors[unit]
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": `Invalid unit parameter. Use "bytes", "kb", "mb", or "gb".`})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid unit parameter. Use \"bytes\", \"kb\", \"mb\", or \"gb\".")})
 		return
 	}
 	showAll := r.URL.Query().Get("show_all") != ""

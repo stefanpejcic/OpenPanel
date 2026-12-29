@@ -20,7 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// unpackMoodleUpdateArchive is unpackMoodleArchive's update-time sibling: extracts the new packaged tarball to a scratch dir, then replaces every top-level entry in approotHostPath except config.php - the tarball only ships config-dist.php (a template), never a real config.php, but the update path must still not overwrite the live one install.go itself wrote to approot's root
+// unpackMoodleUpdateArchive replaces everything in the app folder except config.php
 func unpackMoodleUpdateArchive(ctx context.Context, archivePath, approotHostPath string) error {
 	tmpDir := approotHostPath + ".update-tmp"
 	defer tenantfs.RemoveAll(tmpDir)
@@ -33,7 +33,7 @@ func unpackMoodleUpdateArchive(ctx context.Context, archivePath, approotHostPath
 	return tenantfs.ReplaceContents(tmpDir, approotHostPath, "config.php")
 }
 
-// handleMoodleUpdate updates an existing Moodle install in place: maintenance mode on, download+replace the packaged tarball's code (preserving config.php), then run admin/cli/upgrade.php - Moodle's own documented manual-update procedure, streaming NDJSON progress like install does
+// handleMoodleUpdate turns maintenance on, replaces the code and runs admin/cli/upgrade.php, streams NDJSON
 func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -48,7 +48,7 @@ func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	selectedDomain := r.URL.Query().Get("domain")
 	if selectedDomain == "" {
-		emit(map[string]any{"error": "Missing required domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required domain.")})
 		return
 	}
 	domain := selectedDomain
@@ -56,16 +56,16 @@ func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		domain = selectedDomain[:idx]
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, domain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+	if err := appkit.CreateLockFile(currentUsername, appkit.InstallTarget(selectedDomain, "")); err != nil {
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
-	defer appkit.RemoveLockFile(currentUsername)
+	defer appkit.RemoveLockFile(currentUsername, appkit.InstallTarget(selectedDomain, ""))
 
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	isLitespeed := strings.Contains(strings.ToLower(webServer), "litespeed")
@@ -77,13 +77,13 @@ func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
 	version, latestErr := latestMoodleVersion(ctx)
 	if latestErr != nil {
-		emit(map[string]any{"error": "Could not determine latest Moodle version: " + latestErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest Moodle version: %(error)s", "error", latestErr.Error())})
 		return
 	}
 	slug := appkit.SiteSlug(selectedDomain)
@@ -100,7 +100,7 @@ func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-O", archivePath, downloadURL).Run(); runErr != nil {
 			_ = tenantfs.Remove(archivePath)
-			emit(map[string]any{"error": "Error downloading Moodle " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading Moodle %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -113,7 +113,7 @@ func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	emit(map[string]any{"status": "Replacing core files (preserving config.php)"})
 	if unpackErr := unpackMoodleUpdateArchive(ctx, archivePath, approotHostPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting Moodle archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting Moodle archive: %(error)s", "error", unpackErr.Error())})
 		return
 	}
 
@@ -137,7 +137,7 @@ func handleMoodleUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, _ = podmanmanager.Command(ctx, userContext, maintOffArgv).CombinedOutput()
 
 	if _, execErr := a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ? AND type = 'moodle'", version, selectedDomain); execErr != nil {
-		emit(map[string]any{"error": "Update completed, but failed to record new version: " + execErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Update completed, but failed to record new version: %(error)s", "error", execErr.Error())})
 		return
 	}
 

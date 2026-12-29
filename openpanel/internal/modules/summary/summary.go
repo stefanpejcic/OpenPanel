@@ -38,6 +38,8 @@ type Website struct {
 	Share int `json:"share"`
 	// requests the day before, -1 when there's no summary for that day to compare with
 	PrevRequests int `json:"prev_requests"`
+	// Hours is all and 5xx requests per hour from midnight, days saved by older versions don't have it
+	Hours [][2]int `json:"hours,omitempty"`
 
 	ips          map[string]int
 	limitedIPs   map[string]int
@@ -136,6 +138,7 @@ type builder struct {
 	s           *Summary
 	buckets     map[string]*Website
 	prevTotal   int
+	spBlocked   map[string][]time.Time // calls Snuffleupagus blocked per domain, their 500s aren't site errors
 }
 
 func (b *builder) can(feature string) bool { return b.allowed[feature] }
@@ -169,8 +172,7 @@ func Allowed(ctx context.Context, a *appctx.App, username, userContext string) (
 // ErrModuleOff is returned by Build when the Summary module is off server-wide
 var ErrModuleOff = errors.New("the Summary module is not enabled")
 
-// Build collects the account's summary for the local day that starts at day, for every account while the module is on
-// (OpenAdmin's daily summary adds them all up), visible reports whether the account may see it in the panel and by email
+// Build is the account's summary for the day starting at day, for every account while the module is on since OpenAdmin adds them up, visible says if the account may see it
 func Build(ctx context.Context, a *appctx.App, username string, day time.Time) (Summary, bool, error) {
 	if !a.ModuleEnabled("summary") {
 		return Summary{}, false, ErrModuleOff
@@ -197,6 +199,7 @@ func Build(ctx context.Context, a *appctx.App, username string, day time.Time) (
 	// order here is the order things show up in each section
 	b.checkVulnerabilities()
 	b.checkMalware()
+	b.checkSnuffleupagus(ctx)
 	b.collectTraffic()
 	b.collectWAF()
 	b.checkErrors(ctx)

@@ -6,7 +6,7 @@ sidebar_position: 1
 
 The MySQL tab lists the MySQL and MariaDB databases of every user on the server.
 
-Use **OpenAdmin > Databases > MySQL** to access it.
+Use **Databases > MySQL** to access it.
 
 ![Databases page on the MySQL tab listing every database with its owner, MySQL or MariaDB type, number of tables, size, the phpMyAdmin link and the row menu](/img/openadmin-screenshots/databases/mysql-list.png#gh-light-mode-only)
 ![Databases page on the MySQL tab listing every database with its owner, MySQL or MariaDB type, number of tables, size, the phpMyAdmin link and the row menu](/img/openadmin-screenshots/databases/mysql-list_dark.png#gh-dark-mode-only)

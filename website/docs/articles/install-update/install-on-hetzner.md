@@ -1,11 +1,14 @@
 ---
 sidebar_label: "OpenPanel Installation on Hetzner"
-description: "Step-by-step guide to installing the OpenPanel hosting control panel on a Hetzner Cloud or dedicated server, including firewall, reverse DNS and port 25 settings."
+title: "Hetzner Control Panel: How to Install a Hosting Panel on a VPS or Dedicated Server"
+description: "Hetzner servers come without a hosting control panel. Install OpenPanel on a Hetzner Cloud VPS or dedicated server in about 5 minutes, with the right server size, firewall, reverse DNS and port 25 settings."
 ---
 
-# How to Install a Hosting Control Panel on Hetzner
+# Hetzner Control Panel: How to Install One on a VPS or Dedicated Server
 
-This guide walks you through installing **OpenPanel** on a [Hetzner](https://www.hetzner.com/) Cloud server. The same steps work for Hetzner dedicated (Robot) servers.
+Hetzner Cloud and dedicated servers come with an empty operating system. The **Hetzner Console** manages the server itself: power, networks, firewall, snapshots. To manage websites, databases, email and users on it, you install a **hosting control panel** on the server.
+
+This guide installs **OpenPanel** on a [Hetzner](https://www.hetzner.com/) Cloud VPS with one command. The same steps work for Hetzner dedicated (Robot) servers. The [Community edition](/community/) is free for personal use, [Enterprise](/enterprise/) is for hosting companies.
 
 Hetzner is a popular choice for OpenPanel: servers are inexpensive, have fast NVMe storage, and both x86 and ARM64 (Ampere) servers are supported.
 
@@ -127,6 +130,39 @@ If the server will send email, set the reverse DNS of the IPv4 address to the se
 3. Enter the server hostname, e.g. `server.example.com`.
 
 More details: [How to Set Up Reverse DNS (PTR)](/docs/articles/email/reverse-dns-ptr-record/).
+
+---
+
+## Which Hetzner Server Size Do You Need?
+
+| Accounts, two websites each | RAM without email | RAM with email |
+|---|---|---|
+| 1-3 | 2.5 GB | 3.5 GB |
+| 10 | 4.5 GB | 5.5 GB |
+| 25 | 8 GB | 9 GB |
+| 50 | 14 GB | 15 GB |
+
+These are figures for small sites with little traffic, from our [sizing guide](/docs/articles/install-update/system-requirements/). Choose the Hetzner type with the next larger amount of RAM. You can rescale a Cloud server to a larger type later.
+
+---
+
+## FAQ
+
+### Does Hetzner have a control panel for websites?
+
+Not on Cloud and dedicated servers. The Hetzner Console controls the server, and you install the panel for websites, databases and email yourself. Hetzner's separate web hosting packages have their own panel, but no root access.
+
+### Is there a free control panel for a Hetzner VPS?
+
+Yes. OpenPanel Community is free for personal use, with up to 3 accounts. Other free panels are compared in [free cPanel alternatives](/blog/free-cpanel-alternatives-to-try).
+
+### Does OpenPanel work on Hetzner's Arm servers?
+
+Yes. The installer supports x86 and Arm64 (Ampere), and the steps are the same.
+
+### Can I install it on a server that already has websites?
+
+No. OpenPanel needs a clean operating system without another panel or web server. Create a new server, install OpenPanel there and [move the websites](/migrations/).
 
 ---
 

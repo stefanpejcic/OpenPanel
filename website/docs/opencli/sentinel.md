@@ -53,6 +53,17 @@ All Tests Passed!
 ```
 </details>
 
+### During updates
+
+While `opencli update` or [`opencli docker-update`](/docs/opencli/docker) is replacing containers, Sentinel doesn't start, stop, recreate or prune any container, neither the system ones nor those of users, and sends no alerts about them. The skipped checks are done on its next run:
+
+```bash
+[!] Services not checked, an update is replacing containers.
+[!] User containers not checked, an update is replacing containers.
+```
+
+If Sentinel is already starting containers when an update begins, the update waits for it to finish.
+
 ### Resolved issues
 
 When a check passes again, Sentinel marks the matching unread notifications for that issue as read and resolved in OpenAdmin > Notifications, where they show a *Resolved after …* badge, since they no longer need admin attention. For example, if the OpenPanel container was reported as not running and is running on the next check, the *OpenPanel container not running!* notifications are marked as read. This applies to service and container checks (including recovery after a restart), disk, load, RAM, CPU, SWAP, web traffic, domain and nameserver checks. Event notifications like new logins, SSH logins, OOM kills and reboots are left unread.
@@ -74,7 +85,7 @@ Checking services:
 
 ### What gets emailed
 
-- **Alerts** need admin attention. They are logged as unread with a *critical* or *warning* severity and sent by email/webhook. Service alerts say what failed, what Sentinel tried, which command to check it with, and include the last log lines. If the same alert is detected again while it's still unread, its count and last seen time are updated instead of adding a new notification or sending another email. Disk, load, RAM and SSH login checks are skipped entirely while their alert is unread, so no new crashlog is generated either. This only lasts 24 hours from when the alert was first reported: after that, an unread alert no longer blocks new ones, so a new notification (and crashlog for load) is logged and emailed again.
+- **Alerts** need admin attention. They are logged as unread with a *critical* or *warning* severity and sent by email/webhook. Service alerts say what failed, what Sentinel tried, which command to check it with, and include the last log lines. If the same alert is detected again while it's still unread, its count and last seen time are updated instead of adding a new notification or sending another email. Disk, load, RAM and SSH login checks are skipped entirely while their alert is unread, so no new crashlog is generated either. This only lasts 24 hours from when the alert was first reported: after that, an unread alert no longer blocks new ones, so a new notification (and crashlog for load) is logged and emailed again. An alert that was acknowledged in OpenAdmin stays quiet until its `muted_until` time: only its count and last seen time are updated, unless it becomes *critical*, its usage grows by 5% or more, or it comes back after it was resolved.
 - **Info** entries are for things Sentinel already fixed on its own, like restarting a stopped container. They are logged as already read for history and are not emailed. If the same thing happens again within 24 hours of the first entry, that entry's count, last seen time and message are updated instead of adding a new row, so a container that keeps crashing shows up once.
 - All alerts from one run are sent as **one email and one webhook**. If several email addresses or webhook URLs are set, each of them gets it. With a single alert the subject is its title, with more it's *N notifications from Sentinel on &lt;hostname&gt;* and the body lists them all. In the email each notification is shown with its severity.
 - The webhook is sent as JSON with a `text` field for Slack and a `content` field for Discord, which is cut to 2000 characters since Discord rejects longer messages. The webhook title is prefixed with the server hostname and public IP, e.g. *[server.example.com (203.0.113.10)] SYSTEM REBOOT!*, so you can tell which server sent it.
@@ -115,6 +126,7 @@ Once an hour Sentinel starts any stopped containers for root and every non-suspe
 - `backup` and `docker-proxy` run while `backup.env` has a remote backup destination set. `docker-proxy` is left running while a backup from `opencli docker-backup` is in progress.
 - `mysql` or `mariadb` (the one set in `MYSQL_TYPE` in the user's `.env`) runs while the user has at least one database. Databases are counted from folders in the user's MySQL data volume, so Sentinel never connects to the user's MySQL to check. If there are no databases and the account is older than 2 hours, it's stopped. It's started again when the user opens the Databases page. The type the account doesn't use is never started, since both share the same data volume.
 - For root, `openadmin_ftp` runs only while at least one FTP account exists (a line in any `/etc/openpanel/ftp/users/<user>/users.list`). Without FTP accounts it's stopped and not started again, `opencli ftp-add` starts it when the first account is added.
+- For root, a stopped container with the restart policy `no` stays off. To turn off a system container, for example OpenPanel itself: `podman update --restart=no openpanel && podman stop openpanel`. The service checks report it as turned off instead of starting it, and `opencli update` doesn't start OpenPanel either. To turn it on again: `podman update --restart=always openpanel && podman start openpanel`.
 
 Containers Sentinel stopped this way aren't counted or emailed to the user as restarted.
 
@@ -165,7 +177,7 @@ When disk usage on `/` is over the `du` threshold, Sentinel tries to free space 
 2. Clear the package manager cache (`apt-get clean`, `dnf clean all` or `yum clean all`).
 3. Delete old logs: crashlogs and reports in `/var/log/openpanel/admin/` older than 7 days, update logs in `/var/log/openpanel/updates/` older than 30 days, rotated archives in `/var/log` (`*.gz`, `*.1`, `*.old`, not `wtmp`/`btmp`) older than 7 days, and Sentinel/OpenCLI temp files in `/tmp` older than a day.
 4. Shrink every log in `/var/log` that uses more than 1GB to its last 100MB, in place so Caddy and other services keep writing to it. The journal, `lastlog`, `wtmp` and `btmp` are skipped.
-5. Prune unused podman data older than 24 hours for the server and every user, and remove images from the shared image store `/var/lib/containers/shared-storage` that no container of root or any user uses and that weren't pulled in the last 24 hours. If a container list can't be read, no images are removed.
+5. Remove untagged images older than 24 hours for the server and every user, and images from the shared image store `/var/lib/containers/shared-storage` that no container of root or any user uses and that weren't pulled in the last 24 hours. If a container list can't be read, no images are removed from the shared store. Containers are never deleted, also when they are stopped.
 6. Empty the Trash of every user, same as *Empty Trash* in the File Manager (`/home/USERNAME/.local/share/Trash`, the `.trash_restore` list is kept but emptied). Trash folders that are symlinks are skipped. This is last because it's the only step that deletes user data.
 
 The *Running out of Disk Space!* alert then says how much each step freed, where the disk is now, which logs were shrunk, which images were removed and whose Trash was emptied, e.g. *Disk was 91%, Sentinel freed 3.1GB and it is now at 82% (threshold 85%). Cleaned up systemd journal: 1.2GB, package cache: 300MB, old and rotated logs: 1.6GB. Stopped once the disk was under the threshold.* If the disk is still over the threshold after every step, it also suggests `du -xh / --max-depth=2 | sort -rh | head` to find what is using the space. The cleanup runs at most once every 24 hours, until then only the alert is sent.
@@ -180,7 +192,7 @@ The *Running out of Disk Space!* alert then says how much each step freed, where
 ...
 # opencli sentinel
 ...
-[✘] Disk was 93% > threshold 85%, cleanup freed 1.1GB and it is still at 92%. Cleaned up systemd journal: 200MB, package cache: 0B, old and rotated logs: 100MB, logs over 1GB: 0B, unused podman data and images: 300MB, users' Trash: 512MB. Removed 1 unused image(s) from the shared store: docker.io/library/redis:7.4. Emptied the Trash of 1 user(s): stefan (512MB).
+[✘] Disk was 93% > threshold 85%, cleanup freed 1.1GB and it is still at 92%. Cleaned up systemd journal: 200MB, package cache: 0B, old and rotated logs: 100MB, logs over 1GB: 0B, unused images: 300MB, users' Trash: 512MB. Removed 1 unused image(s) from the shared store: docker.io/library/redis:7.4. Emptied the Trash of 1 user(s): stefan (512MB).
 ...
 ```
 </details>
@@ -344,6 +356,7 @@ Notifications are stored in `/var/log/openpanel/admin/notifications.log`, one JS
 - `source`: `sentinel`, `update`, or the action name for `--action` notifications
 - `count` and `last_seen`: how many times the alert was detected while unread (or, for info entries, happened again) within 24 hours of `time`, and when it was last detected
 - `resolved_at`: when Sentinel detected that the issue was gone
+- `muted_until`: until when an acknowledged problem isn't reported again, set by OpenAdmin
 - `details`: optional structured data used by the Notifications page, e.g. RAM/CPU/disk usage and top processes (with the user running each one and its full command, a process inside a user's container is shown under that user), OOM kills, or a link to the crashlog or update log
 
 Lines in the old text format (from before 2.0.12) are still shown on the Notifications page as plain entries.
@@ -398,7 +411,7 @@ john: starting apache (was: exited)
 ```
 </details>
 - `--report` - send the *Daily Usage Report* email (if email alerts are enabled).
-- `--action=<name> --title=<title> --message=<message>` - log a custom notification to OpenAdmin > Notifications (and email/webhook) if notifications are enabled for that action.
+- `--action=<name> --title=<title> --message=<message>` - log a custom notification to OpenAdmin > Notifications (and email/webhook) if notifications are enabled for that action. `--title` is required.
 
 Example:
 ```bash

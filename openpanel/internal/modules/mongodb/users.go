@@ -161,16 +161,19 @@ func handleChangeMongoUserPassword(a *appctx.App, w http.ResponseWriter, r *http
 
 	switch {
 	case dbUser == "":
-		web.FlashRedirect(a, w, r, "error", "User name is required.", "/mongodb/change_user_password")
+		web.FlashRedirect(a, w, r, "error", "User name is required.", "/mongodb/users")
 		return
 	case !validators.IsValidIdentifier(dbUser):
-		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Name %(db_user)s is not allowed. Please use alphanumeric characters and '_' - [a-zA-Z0-9_]+ ", "db_user", dbUser), "/mongodb/change_user_password")
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Name %(db_user)s is not allowed. Please use alphanumeric characters and '_' - [a-zA-Z0-9_]+ ", "db_user", dbUser), "/mongodb/users")
 		return
 	case isRestrictedUser(dbUser):
 		web.FlashRedirect(a, w, r, "error", "This is a system username that can not be edited.", "/mongodb/users")
 		return
 	case !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)):
-		web.FlashRedirect(a, w, r, "error", "Password does not meet the required strength.", "/mongodb/change_user_password")
+		web.FlashRedirect(a, w, r, "error", "Password does not meet the required strength.", "/mongodb/password/"+dbUser)
+		return
+	case validators.IsBreachedPassword(ctx, newPassword):
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "This password has appeared in a data breach, please choose a different one."), "/mongodb/password/"+dbUser)
 		return
 	}
 

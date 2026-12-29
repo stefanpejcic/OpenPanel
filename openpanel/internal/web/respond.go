@@ -39,6 +39,15 @@ func FlashRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request, catego
 	http.Redirect(w, r, path, http.StatusFound)
 }
 
+// IsLocalPath only lets through same-site paths like /website?domain=x, browsers read /\host as //host and drop tabs and newlines
+func IsLocalPath(p string) bool {
+	if !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") || strings.HasPrefix(p, "/\\") || strings.ContainsAny(p, "\\\t\r\n") {
+		return false
+	}
+	u, err := url.Parse(p)
+	return err == nil && u.Scheme == "" && u.Host == ""
+}
+
 func FormOr(r *http.Request, key, def string) string {
 	if v := r.FormValue(key); v != "" {
 		return v

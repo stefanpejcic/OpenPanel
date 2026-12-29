@@ -14,6 +14,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -171,6 +172,8 @@ func (q *accountQueue) startLocked(a *appctx.App) {
 // work runs the queued restores one by one, oldest first
 func (q *accountQueue) work(a *appctx.App) {
 	for {
+		// progress and cancel only work in this process, so a switch waits for us, after one the job stays queued for the new panel
+		release, ok := handover.WaitHold()
 		q.mu.Lock()
 		var job *restoreJob
 		for _, j := range q.jobs {
@@ -179,9 +182,10 @@ func (q *accountQueue) work(a *appctx.App) {
 				break
 			}
 		}
-		if job == nil {
+		if job == nil || !ok {
 			q.working = false
 			q.mu.Unlock()
+			release()
 			return
 		}
 		now := time.Now().UTC()
@@ -191,6 +195,7 @@ func (q *accountQueue) work(a *appctx.App) {
 			job.Status, job.Message, job.Finished = "failed", "Restore owner unknown, queue it again.", &now
 			q.save()
 			q.mu.Unlock()
+			release()
 			continue
 		}
 		job.Request.UserID, job.Request.Username, job.Request.UserContext = q.owner.UserID, q.owner.Username, q.owner.UserContext
@@ -229,6 +234,7 @@ func (q *accountQueue) work(a *appctx.App) {
 		}
 		q.save()
 		q.mu.Unlock()
+		release()
 	}
 }
 
@@ -331,7 +337,7 @@ func handleQueueRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = r.ParseMultipartForm(1 << 20)
 	backup := strings.TrimSpace(r.Form.Get("backup_file"))
 	if backup == "" || filepath.Base(backup) != backup {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup filename."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup filename.")})
 		return
 	}
 	form := r.Form
@@ -340,7 +346,6 @@ func handleQueueRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.WriteJSON(w, http.StatusOK, map[string]any{"queued": true, "id": job.ID})
 }
 
-// handleCancelRestore cancels a queued or running restore of the account
 func handleCancelRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, username, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -349,7 +354,7 @@ func handleCancelRestore(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	id := strings.TrimSpace(r.FormValue("id"))
 	if id == "" || !queueFor(userContext).cancelJob(restoreRequest{UserID: userID, Username: username, UserContext: userContext}, id) {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "This restore isn't in the queue anymore."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "This restore isn't in the queue anymore.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{"cancelled": true})

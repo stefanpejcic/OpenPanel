@@ -2,7 +2,10 @@ package account
 
 import (
 	"database/sql"
+	"encoding/base64"
 	"encoding/json"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -16,6 +19,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 func writeJSONPasskeys(w http.ResponseWriter, status int, v any) {
@@ -50,10 +54,6 @@ func handlePasskeysRegisterBegin(a *appctx.App, w http.ResponseWriter, r *http.R
 	}
 	username, _ := data["current_username"].(string)
 
-	if ensureErr := ensurePasskeysTable(ctx, a); ensureErr != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
-	}
 	rows, queryErr := a.DB.QueryContext(ctx, "SELECT credential_id FROM user_passkeys WHERE user_id = ?", userID)
 	if queryErr != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -121,12 +121,12 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	_ = a.Sessions.Save(r, w, sess)
 
 	if rawSession == "" {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Registration session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Registration session expired. Please try again."))
 		return
 	}
 	var sessionData webauthn.SessionData
 	if err := json.Unmarshal([]byte(rawSession), &sessionData); err != nil {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Registration session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Registration session expired. Please try again."))
 		return
 	}
 
@@ -134,8 +134,8 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	if name == "" {
 		name = "Passkey"
 	}
-	if len(name) > 100 {
-		name = name[:100]
+	if n := []rune(name); len(n) > 100 {
+		name = string(n[:100])
 	}
 
 	data, injectErr := a.InjectData(ctx, userID)
@@ -161,14 +161,18 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	credentialID := encodeCredentialID(credential.ID)
 	publicKey := encodeCredentialID(credential.PublicKey)
 
-	if ensureErr := ensurePasskeysTable(ctx, a); ensureErr != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
+	var saveErr error
+	if grants.Owns {
+		_, saveErr = grants.Change(ctx, grants.Request{Op: "passkey-add", NewPasskey: &grants.Passkey{Name: name, CredID: credentialID, PublicKey: publicKey,
+			SignCount: credential.Authenticator.SignCount, BackupEligible: credential.Flags.BackupEligible}})
+	} else {
+		_, saveErr = a.DB.ExecContext(ctx,
+			"INSERT INTO user_passkeys (user_id, credential_id, public_key, sign_count, name, backup_eligible) VALUES (?, ?, ?, ?, ?, ?)",
+			userID, credentialID, publicKey, credential.Authenticator.SignCount, name, credential.Flags.BackupEligible)
 	}
-	if _, execErr := a.DB.ExecContext(ctx,
-		"INSERT INTO user_passkeys (user_id, credential_id, public_key, sign_count, name, backup_eligible) VALUES (?, ?, ?, ?, ?, ?)",
-		userID, credentialID, publicKey, credential.Authenticator.SignCount, name, credential.Flags.BackupEligible); execErr != nil {
-		writeJSONErrorPasskeys(w, http.StatusInternalServerError, "Could not save passkey.")
+	if saveErr != nil {
+		log.Printf("ACCOUNT - passkey of user ID %d not saved: %v", userID, saveErr)
+		writeJSONErrorPasskeys(w, http.StatusInternalServerError, web.Tr(a, r, "Could not save passkey."))
 		return
 	}
 
@@ -226,7 +230,17 @@ func handlePasskeysLoginBegin(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	assertion, sessionData, beginErr := wa.BeginDiscoverableLogin(webauthn.WithUserVerification(protocol.VerificationPreferred))
+	opts := []webauthn.LoginOption{webauthn.WithUserVerification(protocol.VerificationPreferred)}
+	// the broker's challenge: it signs the grant only for an assertion of a challenge it issued, once
+	if rep, err := grants.Call(ctx, grants.Request{Op: "passkey-begin"}); err == nil && rep.Challenge != "" {
+		if ch, decErr := base64.RawURLEncoding.DecodeString(rep.Challenge); decErr == nil {
+			opts = append(opts, webauthn.WithChallenge(ch))
+		}
+	} else if grants.Enforced() {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	assertion, sessionData, beginErr := wa.BeginDiscoverableLogin(opts...)
 	if beginErr != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
@@ -249,7 +263,7 @@ func handlePasskeysLoginBegin(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	writeJSONPasskeys(w, http.StatusOK, assertion.Response)
 }
 
-// handlePasskeysLoginComplete verifies a WebAuthn login assertion and establishes the session (unauthenticated). Uses the same finishLoginSession tail as login.go, but responds with JSON since this is called via fetch(), not a form submit.
+// handlePasskeysLoginComplete checks the passkey and logs the user in, answers in JSON since the page uses fetch
 func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
@@ -259,12 +273,12 @@ func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.R
 	rawSession := takePasskeyCeremony(ctx, a, "auth", ceremonyID)
 
 	if rawSession == "" {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Login session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Login session expired. Please try again."))
 		return
 	}
 	var sessionData webauthn.SessionData
 	if err := json.Unmarshal([]byte(rawSession), &sessionData); err != nil {
-		writeJSONErrorPasskeys(w, http.StatusBadRequest, "Login session expired. Please try again.")
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Login session expired. Please try again."))
 		return
 	}
 
@@ -291,10 +305,6 @@ func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.R
 		targetUserID, convErr := strconv.Atoi(string(userHandle))
 		if convErr != nil {
 			return nil, convErr
-		}
-
-		if ensureErr := ensurePasskeysTable(ctx, a); ensureErr != nil {
-			return nil, ensureErr
 		}
 
 		credentialID := encodeCredentialID(rawID)
@@ -351,6 +361,24 @@ func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.R
 		_, _ = a.DB.ExecContext(ctx, "UPDATE user_passkeys SET backup_eligible = ? WHERE id = ?", assertedBE, matchedPasskeyID)
 	}
 
+	resp := parsed.Raw.AssertionResponse
+	rep, brokerErr := grants.Call(ctx, grants.Request{
+		Op: "passkey", UserID: pu.userID, CredID: encodeCredentialID(parsed.RawID),
+		ClientData: base64.RawURLEncoding.EncodeToString(resp.ClientDataJSON),
+		AuthData:   base64.RawURLEncoding.EncodeToString(resp.AuthenticatorData),
+		Sig:        base64.RawURLEncoding.EncodeToString(resp.Signature),
+	})
+	switch {
+	case brokerErr == nil && (rep.Err != "" || rep.Grant == ""):
+		_ = a.Sessions.Save(r, w, sess)
+		writeJSONErrorPasskeys(w, http.StatusBadRequest, web.Tr(a, r, "Login session expired. Please try again."))
+		return
+	case brokerErr == nil:
+		r = r.WithContext(grants.With(ctx, rep.Grant))
+	case grants.Enforced():
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
 	finishLoginSession(a, w, r, sess, pu.userID, pu.username, "logged in with a passkey", "passkey")
 
 	writeJSONPasskeys(w, http.StatusOK, map[string]any{"success": true, "redirect": "/dashboard"})

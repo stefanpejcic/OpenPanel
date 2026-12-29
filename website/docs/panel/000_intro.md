@@ -35,7 +35,7 @@ If you forget your password, follow these steps:
    > 1. Log in automatically to OpenPanel through their billing panel and reset your password via [Account > Settings](/docs/panel/account/#changing-password)
    > 2. Contact your hosting provider to reset the password for you.
 
-2. Enter your **Email address** and click **Send reset link**.  
+2. Enter your **Email** and click **Send reset link**.  
 
    ![Password reset form asking for the account email address](/img/openpanel-screenshots/intro/reset-form.png#gh-light-mode-only)
    ![Password reset form asking for the account email address](/img/openpanel-screenshots/intro/reset-form_dark.png#gh-dark-mode-only)

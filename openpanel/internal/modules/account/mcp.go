@@ -47,7 +47,6 @@ func handleMCPSettings(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderMCPPage(a, w, r, tokens, mcpURL, newToken)
 }
 
-// handleMCPCreateToken mints a new MCP token for this account.
 func handleMCPCreateToken(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()
@@ -57,10 +56,13 @@ func handleMCPCreateToken(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	if name == "" {
 		name = "MCP token"
 	}
-	if len(name) > 100 {
-		name = name[:100]
+	if n := []rune(name); len(n) > 100 {
+		name = string(n[:100])
 	}
-	expiresInDays, _ := strconv.Atoi(r.Form.Get("expires_in_days"))
+	expiresInDays, daysErr := strconv.Atoi(r.Form.Get("expires_in_days"))
+	if r.Form.Get("expires_in_days") == "" {
+		daysErr = nil
+	}
 	scope := mcptokens.Scope{Mode: mcptokens.ModeFull, Features: mcptokens.FreezableFeatures(r.Form["features"])}
 	switch {
 	case r.Form.Get("read_only") == "on":
@@ -75,6 +77,10 @@ func handleMCPCreateToken(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		flash.Add(sess, "error", msg)
 		_ = a.Sessions.Save(r, w, sess)
 		http.Redirect(w, r, "/account/mcp", http.StatusFound)
+	}
+	if daysErr != nil || expiresInDays < 0 || expiresInDays > maxTokenDays {
+		fail("Could not create token: it can expire in 1 to " + strconv.Itoa(maxTokenDays) + " days, or never.")
+		return
 	}
 	username, userFeatures, err := mcpUserFeatures(a, ctx, userID)
 	if err != nil {
@@ -150,7 +156,6 @@ func mcpUserFeatures(a *appctx.App, ctx context.Context, userID int) (string, []
 	return details.Username, features, err
 }
 
-// handleMCPRevokeToken revokes one of this account's MCP tokens.
 func handleMCPRevokeToken(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()

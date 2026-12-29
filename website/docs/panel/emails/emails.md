@@ -10,13 +10,27 @@ If the **Emails** module is enabled on the server and your user account has acce
 ![Email Accounts page listing mailboxes with their storage usage and the Webmail, Manage and Connect Devices buttons](/img/openpanel-screenshots/emails/emails-list_dark.png#gh-dark-mode-only)
 
 - The total number of email accounts is displayed at the top left.  
-- A search bar is available on the top right for quick filtering.
+- A search bar is available on the top right for quick filtering, next to a **Status** filter: **All**, **Suspended**, **Has filter** (accounts with an email filter) or **Near quota** (more than 80% of the mailbox quota used).
+- **Sent this hour**, on the right of the same row, shows how many emails your account sent out of the hourly limit of your plan, and when the count resets. See [Hourly limit](#hourly-limit).
 
 From this interface, you can view all your email accounts and their details:
 
 * **Account @ domain**: the full email address
 * **Storage used**: quota usage with a percentage indicator (unit depends on the mailbox's allocated quota: KiB, MiB, GiB, or TiB)
 * **Options**: buttons for Webmail, Manage, and Connect Devices
+
+---
+
+## Hourly limit {#hourly-limit}
+
+Your hosting plan can limit how many emails you send per hour. **Sent this hour** on the Emails page shows the current count, for example `42 / 100`, with a bar that turns yellow at 80% and red once the limit is reached.
+
+- Each recipient counts as one email, so a message to 5 addresses counts as 5.
+- All mailboxes and domains on your account share the limit. If the administrator set a separate limit for one of your domains, it's shown in its own row.
+- Once the limit is reached new emails are rejected until the count resets, the time left is shown next to the bar.
+- **no hourly limit** means you can send any number of emails. If nothing is shown, the count isn't available on the server.
+
+The count can be up to 20 seconds old. The same number is on the dashboard as [Emails this hour](/docs/panel/dashboard/#plan-usage).
 
 ---
 
@@ -40,11 +54,22 @@ Clicking the **Webmail** link autologins you into an email address and opens the
 
 ## Manage
 
-Clicking **Manage** for an account opens the management screen where you can:
+Clicking **Manage** for an account opens the **Edit email account** screen where you can:
 
-- Change the account password  
-- Update storage quota  
-- Suspend incoming and/or outgoing emails
+- Change the account password (**Generate password** creates a strong one)  
+- Change the allocated storage space, in the unit you pick, up to the maximum your plan allows (`0` is unlimited)  
+- **Allow** or **Suspend** receiving incoming mail and sending outgoing mail
+- **Delete** the account
+
+Click **Update email settings** to save the changes.
+
+### Incoming mail on another server
+
+When a domain has email accounts here but its MX records point to another mail server, or it has no MX record, the Email Accounts page shows a message with the current MX records. Mail sent to the domain is delivered there, not to the accounts on this server.
+
+That is normal if you use another email service, for example when this server only sends mail from a `no-reply@` address. Leave the MX records as they are in that case. Change them to `mail.<your-domain>` only if you want to receive mail on this server; the message also says when `mail.<your-domain>` needs an A record pointing to the server, without a proxy.
+
+The message shows once a week per domain, and again right away when the MX records change.
 
 ![Edit Email account page with storage quota, incoming and outgoing mail toggles and a password field](/img/openpanel-screenshots/emails/edit-form.png#gh-light-mode-only)
 ![Edit Email account page with storage quota, incoming and outgoing mail toggles and a password field](/img/openpanel-screenshots/emails/edit-form_dark.png#gh-dark-mode-only)
@@ -66,9 +91,17 @@ Tick the checkbox of one or more accounts, or the checkbox in the table header t
 | **Unsuspend outgoing** | Lets them send emails again. |
 | **Change quota** | Sets the mailbox size in GB, `0` is unlimited. It can't be more than your plan allows. |
 | **Change password** | Sets the same new password on the selected accounts. |
-| **Delete** | Permanently deletes the selected accounts and all their emails. |
+| **Export** | Downloads a CSV with the selected accounts, see [Export](#export). |
+| **Delete** | Deletes the selected accounts. Check **Also permanently delete all stored emails** to delete their emails too, otherwise the emails are kept. |
 
-Click an action, confirm it, and it runs on the selected accounts one after another. When it's done the page reloads with a notice listing the accounts it worked for, or which ones failed and why.
+**Export** downloads the file right away. For the other actions, click one, confirm it, and it runs on the selected accounts one after another. When it's done the page reloads with a notice listing the accounts it worked for, or which ones failed and why.
+
+## Export
+
+When the **Export** feature (`email_export`) is enabled on your plan, you can download `mailboxes-<username>.csv` with the `email`, `password` (always empty) and `quota` columns, for example to import the accounts on another server:
+
+- for some accounts, tick them on the Emails page and click **Export** in the bar at the bottom
+- for every account, tick the checkbox in the table header first, or use the **Export** tool in the Email section of the dashboard's [Tools](/docs/panel/dashboard/#tools) view
 
 ## Connect Devices
 

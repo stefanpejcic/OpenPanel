@@ -3,6 +3,7 @@ package account
 import (
 	"context"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"log"
 	"net/http"
 	"net/mail"
@@ -24,14 +25,17 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// validContactEmail reports whether s is a usable single email address. The contact email is where
-// password-reset links go, so an empty or malformed value must be rejected rather than stored.
+// the contact email gets password reset links, so empty or malformed is refused
 func validContactEmail(s string) bool {
 	addr, err := mail.ParseAddress(s)
 	return err == nil && addr.Address == s
 }
 
 func updateEmailByID(ctx context.Context, a *appctx.App, userID int, newEmail string) error {
+	if grants.Owns {
+		_, err := grants.Change(ctx, grants.Request{Op: "set-email", Email: newEmail})
+		return err
+	}
 	_, err := a.DB.ExecContext(ctx, "UPDATE users SET email = ? WHERE id = ?", newEmail, userID)
 	return err
 }
@@ -60,11 +64,18 @@ func clearOtherUserSessions(ctx context.Context, a *appctx.App, userID int, keep
 	if len(keys) == 0 {
 		return 0
 	}
-	if err := a.Cache.Raw().Del(ctx, keys...).Err(); err != nil {
-		log.Printf("ACCOUNT - Failed to clear sessions from Redis: %v", err)
-		return 0
+	// the session making the change still has its log entry and email to write
+	own := grants.From(ctx)
+	n := 0
+	for _, k := range keys {
+		g, _ := a.Cache.Raw().HGet(ctx, k, "grant").Result()
+		if _, err := auth.EndSession(ctx, a, k, g != "" && g == own); err != nil {
+			log.Printf("ACCOUNT - Failed to clear sessions from Redis: %v", err)
+			return n
+		}
+		n++
 	}
-	return len(keys)
+	return n
 }
 
 func clearSessionValues(sess *sessions.Session) {
@@ -75,22 +86,37 @@ func clearSessionValues(sess *sessions.Session) {
 
 // updatePasswordByID rejects a weak or common password, otherwise hashes it, saves it, and clears every Redis session for the user, including the caller's own current one. Returns one of the errPassword* codes, empty on success.
 func updatePasswordByID(ctx context.Context, a *appctx.App, sess *sessions.Session, userID int, newPassword string) string {
+	return changePassword(ctx, a, sess, userID, newPassword, func() error {
+		if grants.Owns {
+			_, err := grants.Change(ctx, grants.Request{Op: "set-password", Secret: newPassword})
+			return err
+		}
+		return savePasswordHash(ctx, a, userID, newPassword)
+	})
+}
+
+func savePasswordHash(ctx context.Context, a *appctx.App, userID int, password string) error {
+	hashed, err := werkzeugpw.GeneratePasswordHash(password)
+	if err != nil {
+		return err
+	}
+	_, err = a.DB.ExecContext(ctx, "UPDATE users SET password = ? WHERE id = ?", hashed, userID)
+	return err
+}
+
+// changePassword checks the password, has save store it and ends the user's sessions and tokens
+func changePassword(ctx context.Context, a *appctx.App, sess *sessions.Session, userID int, newPassword string, save func() error) string {
 	threshold := validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)
 	if !validators.IsPasswordStrongEnough(newPassword, threshold) {
 		log.Printf("ACCOUNT - Rejected password update for user ID %d: does not meet the required strength", userID)
 		return errPasswordWeak
 	}
-	if isCommonPassword(ctx, newPassword) {
-		log.Printf("ACCOUNT - Rejected password update for user ID %d: password is in the common passwords list", userID)
+	if validators.IsBreachedPassword(ctx, newPassword) {
+		log.Printf("ACCOUNT - Rejected password update for user ID %d: password appeared in a data breach", userID)
 		return errPasswordCommon
 	}
 
-	hashed, err := werkzeugpw.GeneratePasswordHash(newPassword)
-	if err != nil {
-		return errPasswordSave
-	}
-
-	if _, err := a.DB.ExecContext(ctx, "UPDATE users SET password = ? WHERE id = ?", hashed, userID); err != nil {
+	if err := save(); err != nil {
 		log.Printf("ACCOUNT - Failed to update password for user ID %d: %v", userID, err)
 		return errPasswordSave
 	}
@@ -121,15 +147,15 @@ func passwordErrorText(a *appctx.App, r *http.Request, code string) string {
 	case errPasswordWeak:
 		return web.Tr(a, r, "Password does not meet the required strength.")
 	case errPasswordCommon:
-		return web.Tr(a, r, "Password is too common, please choose a different one.")
+		return web.Tr(a, r, "This password has appeared in a data breach, please choose a different one.")
 	}
 	return web.Tr(a, r, "Failed to update password.")
 }
 
 func notifySentinelPasswordChange(username string) {
 	cmd := exec.Command("opencli", "sentinel", "--action=user_password",
-		"--title", "User account password change",
-		"--message", "Password for user account '"+username+"' has been changed.")
+		"--title=User account password changed",
+		"--message=Password for user account '"+username+"' has been changed.")
 	if err := cmd.Start(); err == nil {
 		go func() { _ = cmd.Wait() }() // reap, avoid a zombie process
 	}
@@ -244,4 +270,6 @@ func RegisterSettings(mux *http.ServeMux, a *appctx.App) {
 	}
 	mux.Handle("/settings", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleAccountSettings(a, w, r) }))
 	mux.Handle("/account", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleAccountSettings(a, w, r) }))
+	// leaving usage stats shouldn't depend on the plan having "account"
+	mux.Handle("/account/privacy", auth.RequireLogin(a, "account", "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handlePrivacy(a, w, r) })))
 }

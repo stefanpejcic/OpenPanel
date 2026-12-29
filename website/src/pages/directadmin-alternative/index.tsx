@@ -15,6 +15,7 @@ const DirectadminAlternative: React.FC = () => (
         Table={EnterpriseTable}
         Intro={DirectadminIntroContent}
         faq={faq}
+        cloudlinux
     />
 );
 

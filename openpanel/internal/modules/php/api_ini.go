@@ -17,7 +17,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterIniAPI wires the PHP ini API routes onto mux.
 func RegisterIniAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "php_ini", "GET /api/php/versions", func(w http.ResponseWriter, r *http.Request) { apiPHPVersions(a, w, r) })
 	apiregistry.Handle(mux, a, "php_ini", "GET /api/php/{version}/ini", func(w http.ResponseWriter, r *http.Request) { apiPHPIni(a, w, r) })

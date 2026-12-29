@@ -117,7 +117,9 @@ type LevelView struct {
 type ProfileView struct {
 	Key, Name, Initials, Color, Description string
 	Active, Recommended                     bool
-	Sites                                   []string
+	// the OpenPanel Rule Set comes with this profile
+	Patches bool
+	Sites   []string
 }
 
 func buildProfileViews(active []string, detected map[string][]string) (all, suggested []ProfileView) {
@@ -129,6 +131,7 @@ func buildProfileViews(active []string, detected map[string][]string) (all, sugg
 		v := ProfileView{
 			Key: p.Key, Name: p.Name, Initials: p.Initials, Color: p.Color, Description: p.Description,
 			Active: on[p.Key], Recommended: len(detected[p.Key]) > 0, Sites: detected[p.Key],
+			Patches: p.Key == "wordpress" && fileExists(patchesFile),
 		}
 		all = append(all, v)
 		if v.Recommended && !v.Active {
@@ -252,16 +255,20 @@ func renderWAFLogPage(a *appctx.App, w http.ResponseWriter, r *http.Request, dom
 // wafLogPicks lists the domains with their firewall log size, the ones without entries can't be opened
 func wafLogPicks(domains []appctx.Domain) []web.DomainPick {
 	picks := make([]web.DomainPick, 0, len(domains))
+	names := make([]string, 0, len(domains))
+	for _, d := range domains {
+		names = append(names, d.DomainURL)
+	}
+	sizes, seen := wafLogSizes(names)
 	for _, d := range domains {
 		p := web.DomainPick{Domain: d.DomainURL}
-		info, err := tenantfs.Stat(wafLogPath(d.DomainURL))
-		switch {
-		case err != nil:
+		switch size := sizes[d.DomainURL]; {
+		case !seen:
 			p.Disabled, p.Note = true, "No log yet"
-		case info.Size() == 0:
+		case size == 0:
 			p.Disabled, p.Note = true, "Log is empty"
 		default:
-			p.Detail = web.FormatBytes(info.Size())
+			p.Detail = web.FormatBytes(size)
 		}
 		picks = append(picks, p)
 	}

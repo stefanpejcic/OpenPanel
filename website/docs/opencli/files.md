@@ -168,7 +168,7 @@ opencli files-fix_permissions <USERNAME> <PATH> --debug
 ```bash
 # opencli files-fix_permissions stefan stefan.pejcic.rs --debug
 changed ownership of '/home/stefan/docker-data/volumes/stefan_html_data/_data/stefan.pejcic.rs/index.php' from root:root to 1001:1001
-mode of '/home/stefan/docker-data/volumes/stefan_html_data/_data/stefan.pejcic.rs/index.php' changed from 0644 (rw-r--r--) to 0664 (rw-rw-r--)
+mode of './index.php' changed from 0644 (rw-r--r--) to 0664 (rw-rw-r--)
 ...
 Permissions applied successfully to /var/www/html/stefan.pejcic.rs
 ```

@@ -9,7 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// exercises the full base.html + partials + dashboard.html + includes template tree through html/template's real executor - the only way to catch a broken {{template}} wiring, a mismatched field name, or a nil-map access before a real request hits it. Covers a user with a broad, representative feature set so most conditional branches actually render.
+// renders the whole page with real templates, catches a missing field or template before a user does
 func TestRenderDashboardPage(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 
@@ -47,7 +47,7 @@ func TestRenderDashboardPage(t *testing.T) {
 		TwofaStatusMessage: twofaStatusMessage(mgr.Translator("en"), false),
 		IPAddress:          "1.2.3.4",
 		LastIP:             "5.6.7.8",
-		IPCountyFlag:       "yes",
+		LastCountry:        "rs",
 		UserWebsitesCount:  3,
 		MainDomainsCount:   2,
 		DBUsage:            1,
@@ -74,6 +74,7 @@ func TestRenderDashboardPage(t *testing.T) {
 		`id="dashboard-sortable-area"`,
 		`x-data="usageDashboard()"`,
 		`id="dashboard_info"`,
+		`/static/flags/rs.png`,
 		`id="dashboard_twofa"`,
 		"websites-menu",
 		"mysql-menu",
@@ -86,7 +87,7 @@ func TestRenderDashboardPage(t *testing.T) {
 	}
 }
 
-// covers a plan with an upsell target: features the plan doesn't grant but the upsell plan does should render greyed-out (sidebar link + dashboard icon) with an upgrade prompt, instead of being omitted like a plain non-upsell-eligible feature
+// features only the upsell plan has should show greyed out with an upgrade prompt
 func TestRenderDashboardPageUpsellEligible(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 
@@ -143,7 +144,7 @@ func TestRenderDashboardPageUpsellEligible(t *testing.T) {
 	}
 	body = w.Body.String()
 	i := strings.Index(body, upgradeSection)
-	if i < 0 || !strings.Contains(body[i:], `href="/dashboard/upgrade"`) || !strings.Contains(body[i:], "Business</a>") {
+	if i < 0 || !strings.Contains(body[i:], `href="/dashboard/upgrade"`) || !strings.Contains(body[i:], "Business</span></a>") {
 		t.Error("expected the sidebar Upgrade link to Business pointing at /dashboard/upgrade on Enterprise")
 	}
 }

@@ -4,16 +4,13 @@ sidebar_label: "Screenshots API"
 
 # How to Self-Host the Website Screenshots API
 
-[OpenPanel SiteManager](/docs/panel/applications/) displays a website screenshot for each website. These screenshots are by default locally generated and stored on your server.
+[OpenPanel SiteManager](/docs/panel/applications/) displays a website screenshot for each website. By default our service at `api.openpanel.com/screenshots` makes them, and the images are stored on your server.
 
 ## Remote API
 
 To use a custom api instead, update the setting using: `opencli config update screenshots <url_of_your_remote_service>`
 
-The default value is `local`, which generates the screenshots on your server.
-
-
-This is recommended for small servers, as the local screenshots api will use additional 1GB of storage.
+With the default value, `local`, or an empty one, our service is used.
 
 To setup your own screenshots API:
 
@@ -23,3 +20,7 @@ To setup your own screenshots API:
    ```
    opencli config update screenshots http://screenshots-v2.openpanel.com/api/screenshot
    ```
+
+## Turn it off
+
+To make no screenshots at all, turn off **Website screenshots** in [OpenAdmin > Settings > OpenPanel > Privacy](/docs/admin/settings/openpanel/#privacy). See [all outside services](/docs/articles/security/outside-services/).

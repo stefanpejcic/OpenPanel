@@ -9,7 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
-	"log"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"sort"
 	"strings"
 	"sync"
@@ -27,7 +27,7 @@ const (
 	ModeFull     = "full"
 )
 
-// ErrScopesUnavailable means the mode/allowed_features columns couldn't be added, so only plain tokens can be made
+// ErrScopesUnavailable means the mode/allowed_features columns are missing, so only plain tokens can be made
 var ErrScopesUnavailable = errors.New("token scopes need the mode and allowed_features columns on mcp_tokens")
 
 // Scope is what a token may do, Features is frozen when the token is made and an empty list allows nothing
@@ -52,9 +52,8 @@ func (s Scope) Allows(feature string) bool {
 }
 
 // SensitiveFeatures can take over the account or hand out a database login, so a token only gets them when someone ticks them
-var SensitiveFeatures = []string{"account", "passkeys", "phpmyadmin", "twofa"}
+var SensitiveFeatures = []string{"account", "gavran", "passkeys", "phpmyadmin", "twofa"}
 
-// IsSensitive reports whether feature is one of SensitiveFeatures
 func IsSensitive(feature string) bool {
 	for _, f := range SensitiveFeatures {
 		if f == feature {
@@ -184,7 +183,7 @@ func scopeColumnCount(ctx context.Context, db *sql.DB) int {
 	return n
 }
 
-// ScopesReady adds the mode and allowed_features columns on first use, plain ADD COLUMN so it works on both MySQL and MariaDB
+// ScopesReady reports whether mcp_tokens has the mode and allowed_features columns, plans.sql and the 2.0.29 update add them
 func ScopesReady(ctx context.Context, db *sql.DB) bool {
 	schemaMu.Lock()
 	defer schemaMu.Unlock()
@@ -198,20 +197,6 @@ func ScopesReady(ctx context.Context, db *sql.DB) bool {
 	}
 	st.lastCheck = time.Now()
 
-	if scopeColumnCount(ctx, db) == 2 {
-		st.ready = true
-		return true
-	}
-	for col, def := range map[string]string{"mode": "VARCHAR(10) NULL DEFAULT NULL", "allowed_features": "TEXT NULL DEFAULT NULL"} {
-		var has int
-		if err := db.QueryRowContext(ctx,
-			"SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mcp_tokens' AND COLUMN_NAME = ?", col).Scan(&has); err != nil || has > 0 {
-			continue
-		}
-		if _, err := db.ExecContext(ctx, "ALTER TABLE mcp_tokens ADD COLUMN "+col+" "+def); err != nil {
-			log.Printf("MCP - could not add mcp_tokens.%s, scoped tokens are off until it exists: %v", col, err)
-		}
-	}
 	st.ready = scopeColumnCount(ctx, db) == 2
 	return st.ready
 }
@@ -346,6 +331,19 @@ func CreateTokenForUser(ctx context.Context, db *sql.DB, userID int, name string
 	var expiresAt sql.NullTime
 	if expiresInDays > 0 {
 		expiresAt = sql.NullTime{Time: time.Now().Add(time.Duration(expiresInDays) * 24 * time.Hour), Valid: true}
+	}
+
+	if grants.Owns {
+		// name's length is the column's
+		if r := []rune(name); len(r) > 100 {
+			name = string(r[:100])
+		}
+		_, err := grants.Change(ctx, grants.Request{Op: "mcp-add", NewToken: &grants.Token{Name: name, Prefix: tokenPrefix, Hash: hashToken(rawToken),
+			Mode: scope.Mode, Features: joinFeatures(scope.Features).String, Days: max(expiresInDays, 0)}})
+		if err != nil {
+			return "", err
+		}
+		return rawToken, nil
 	}
 
 	// read_only stays in step with mode so an older panel binary reading this row still gets it right

@@ -96,7 +96,7 @@ func handleComposerAction(a *appctx.App, w http.ResponseWriter, r *http.Request,
 	}
 
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "PHP container is not running."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "PHP container is not running.")})
 		return
 	}
 
@@ -143,7 +143,7 @@ func handleComposerLogs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(content)
 }
 
-// handleDelete removes a PHP app's `sites` row and its .env settings - docroot files and any database are left untouched, same as the NodeJS/Python delete flow, since there's no dedicated container to tear down
+// handleDelete removes the site and its settings, files and databases stay
 func handleDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -168,15 +168,8 @@ func handleDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	prefix := phpAppEnvPrefix(siteName)
-	env := docker.LoadEnvFile(userContext)
-	for k := range env {
-		if strings.HasPrefix(k, prefix) {
-			delete(env, k)
-		}
-	}
-	_ = docker.SaveEnvFile(userContext, env)
+	_ = docker.ReplaceEnvKeys(userContext, phpAppEnvPrefix(siteName), nil)
 
 	_ = logger.RecordUserAction(a.Config, username, "deleted PHP application "+siteName, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "PHP application removed."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "PHP application removed.")})
 }

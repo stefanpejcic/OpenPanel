@@ -96,10 +96,18 @@ update_roundcube() {
     fi
     echo "Roundcube now runs PHP $(podman exec "$RC_CONTAINER" php -r 'echo PHP_VERSION;' 2>/dev/null)."
 }
-update_roundcube
+# true when this update goes to version $1 or newer, opencli writes the new version to /root/.env before it runs these scripts
+updating_to() {
+    local v
+    v=$(sed -nE 's/^VERSION="?([0-9.]+).*/\1/p' /root/.env 2>/dev/null | head -n1)
+    [ -n "$v" ] && [ "$(printf '%s\n%s\n' "$1" "$v" | sort -V | head -n1)" = "$1" ]
+}
+updating_to 2.0.38 || update_roundcube
 
 # phpMyAdmin runs PHP as well, it goes through docker-update with the account images
-if [ -x "$DOCKER_UPDATE" ] && grep -q -- "--no-php-move" "$DOCKER_UPDATE"; then
+if updating_to 2.0.38; then
+    echo "phpMyAdmin, Roundcube and PHP images are updated by the 2.0.37 and 2.0.38 updates, not pulled here too."
+elif [ -x "$DOCKER_UPDATE" ] && grep -q -- "--no-php-move" "$DOCKER_UPDATE"; then
     php_images=$(grep -hoE "^[[:space:]]+image:[[:space:]]*['\"]?(docker\.io/)?(shinsenter/php:[0-9.]+-fpm|openpanel/php-fpm:[0-9.]+)" /home/*/docker-compose.yml 2>/dev/null \
         | sed -E "s/^[[:space:]]+image:[[:space:]]*['\"]?(docker\.io\/)?//" | sort -u | sort -t: -k2 -rV | tr '\n' ' ')
     if podman container exists phpmyadmin; then

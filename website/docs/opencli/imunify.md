@@ -166,7 +166,7 @@ Uninstall complete.
 
 After ImunifyAV is installed, every malware scan it starts and finishes is reported by `opencli imunify notify`, which runs on its own when ImunifyAV writes a scan event. Each custom scan is one notification in OpenAdmin, sent by email and webhook when it finishes, with the number of files checked and up to 5 malicious files.
 
-User scans, like the monthly scheduled scan that goes through every account, are combined into one notification for all accounts (for example **ImunifyAV scan clean: 12 accounts**), updated in OpenAdmin as each account finishes and sent by email and webhook once, 10 minutes after the last account scan. Accounts where malware was found or the scan failed still get their own notification right away, and the combined one lists them. To turn these off, disable **ImunifyAV scan started/finished** under User Actions in **OpenAdmin > Settings > Notifications**.
+User scans, like the monthly scheduled scan that goes through every account, are combined into one notification for all accounts (for example **ImunifyAV scan clean: 12 accounts**), updated in OpenAdmin as each account finishes and sent by email and webhook once, 10 minutes after the last account scan. That send is done by `opencli imunify notify --flush`, which a systemd timer (`openpanel-imunify-flush`) runs on its own, so you don't need to run it. Accounts where malware was found or the scan failed still get their own notification right away, and the combined one lists them. To turn these off, disable **ImunifyAV scan started/finished** under User Actions in **OpenAdmin > Settings > Notifications**.
 
 When a finished scan of a user's home folder found malware, that user also gets a **Malware found** email listing up to 20 infected files, if they have [Malware found](/docs/panel/account/notifications/#malware-found) turned on.
 
@@ -176,5 +176,21 @@ When a finished scan of a user's home folder found malware, that user also gets 
 ```bash
 # opencli imunify notify
 stefan notified by email about 2 malicious file(s).
+```
+</details>
+
+The hook that writes these scan events is set up by `opencli imunify install` and again by `opencli imunify update`. If notifications stop arriving, reinstall it, it's safe to run any time:
+
+```bash
+opencli imunify hook
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli imunify hook
+Configuring ImunifyAV scan notifications for OpenPanel Sentinel...
+Done: scan events go to /var/spool/openpanel-imunify and 'openpanel-imunify-notify' passes them to Sentinel.
 ```
 </details>

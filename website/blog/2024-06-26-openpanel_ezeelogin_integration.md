@@ -44,7 +44,7 @@ Then click on Save button.
 
 When adding new OpenPanel server, make sure to select **OpenPanel** as Control Panel:
 
-![ezelogin_add_server_openpanel](https://i.postimg.cc/vmZ97wRj/panel2.png)
+![ezelogin_add_server_openpanel](/img/blog/ezeelogin-add-server.png)
 
 And set:
 

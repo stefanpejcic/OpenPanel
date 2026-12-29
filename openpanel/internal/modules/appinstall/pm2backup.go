@@ -10,6 +10,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -18,7 +19,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// pm2BackupManifest is what settings.json in a backup folder holds - the same fields the Update tab manages, plus the Env Vars tab's KEY=VALUE list. No container_name/image/volumes/networks field on purpose: applyPM2Settings only ever writes into the site's own already-verified container, so a hand-edited file has no way to repoint a restore at a different container or network.
+// pm2BackupManifest is a backup's settings.json, without container, image, volumes or networks so an edited file can't point the restore elsewhere
 type pm2BackupManifest struct {
 	pm2Settings
 	EnvVars string `json:"env_vars"`
@@ -26,7 +27,6 @@ type pm2BackupManifest struct {
 
 var pm2BackupDateRE = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$`)
 
-// RegisterPM2Backup wires the three /pm2/backup* routes onto mux.
 func RegisterPM2Backup(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "helpers")(h)
@@ -71,7 +71,7 @@ func pm2BackupsDir(userContext, siteName string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/backups/" + siteName
 }
 
-// getCurrentPM2EnvVars mirrors websites.getCurrentEnvVars (unreachable from here since that package imports this one) closely enough for a backup: the service's current `environment:` list, one "KEY=VALUE" per line
+// getCurrentPM2EnvVars returns the service's environment list, one KEY=VALUE per line
 func getCurrentPM2EnvVars(userContext, containerName string) string {
 	composeData, err := docker.LoadCompose(userContext)
 	if err != nil {
@@ -98,7 +98,7 @@ func getCurrentPM2EnvVars(userContext, containerName string) string {
 	return strings.Join(lines, "\n")
 }
 
-// handlePM2CreateBackup archives the app's docroot and records its current Update-tab settings + custom env vars into settings.json - mirrors every CMS backups.go's directory layout (backups/<site_name>/<timestamp>/...) so the same restore/list UI works here too
+// handlePM2CreateBackup archives the docroot and saves the settings and env vars in settings.json
 func handlePM2CreateBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -110,12 +110,12 @@ func handlePM2CreateBackup(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	lookup, kind, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
 	_, installHostPath, ok := pm2InstallPaths(a, userContext, lookup.SiteName)
 	if !ok {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Domain not found"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 
@@ -127,7 +127,7 @@ func handlePM2CreateBackup(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 
 	if runErr := tenantfs.WriteTarGz(ctx, installHostPath, backupDir+"/files.tar.gz"); runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to archive files: " + runErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to archive files: %(error)s", "error", runErr.Error())})
 		return
 	}
 
@@ -171,7 +171,7 @@ func handlePM2ListBackups(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 	lookup, _, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
 
@@ -190,7 +190,7 @@ func handlePM2ListBackups(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	web.WriteJSON(w, http.StatusOK, dates)
 }
 
-// handlePM2RestoreBackup extracts a backup's files and re-applies its settings.json through the exact same validatePM2Settings/applyPM2Settings path a live Update-tab submission uses, and the env_vars list gets the same per-line check handlePM2EnvVars enforces. The whole restore is rejected up front if anything fails validation - nothing is extracted or written until it passes.
+// handlePM2RestoreBackup restores files and settings, everything is checked like a form submit before anything is written
 func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -202,35 +202,35 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 
 	backupDate := r.URL.Query().Get("backup_date")
 	if !pm2BackupDateRE.MatchString(backupDate) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup date."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup date.")})
 		return
 	}
 
 	lookup, kind, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
 	_, installHostPath, ok := pm2InstallPaths(a, userContext, lookup.SiteName)
 	if !ok {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Domain not found"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 	backupDir := pm2BackupsDir(userContext, lookup.SiteName) + "/" + backupDate
 
 	manifestBytes, readErr := tenantfs.ReadFile(backupDir + "/settings.json")
 	if readErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Backup settings not found."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Backup settings not found.")})
 		return
 	}
 	var manifest pm2BackupManifest
 	if jsonErr := json.Unmarshal(manifestBytes, &manifest); jsonErr != nil {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Backup settings.json is not valid JSON: " + jsonErr.Error()})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Backup settings.json is not valid JSON: %(error)s", "error", jsonErr.Error())})
 		return
 	}
 
 	if errs := validatePM2Settings(manifest.pm2Settings); len(errs) > 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": "Backup settings failed validation, refusing to restore.", "details": errs})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": web.Tr(a, r, "Backup settings failed validation, refusing to restore."), "details": errs})
 		return
 	}
 	var envLines []string
@@ -240,13 +240,15 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 			continue
 		}
 		if !envVarLineRE.MatchString(line) {
-			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Backup env_vars contains an invalid line: " + line})
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Backup env_vars contains an invalid line: %(line)s", "line", line)})
 			return
 		}
 		envLines = append(envLines, line)
 	}
 
 	containerName := strings.ToLower(lookup.Container)
+	// the restored files bring their own .git, a check from before must not act on them
+	endRestartCheck(userContext, containerName, kind, func() {})
 
 	if info, statErr := tenantfs.Stat(backupDir + "/files.tar.gz"); statErr == nil && !info.IsDir() {
 		if mkErr := tenantfs.MkdirAll(installHostPath, 0o755); mkErr != nil {
@@ -254,43 +256,41 @@ func handlePM2RestoreBackup(a *appctx.App, w http.ResponseWriter, r *http.Reques
 			return
 		}
 		if runErr := tenantfs.ExtractTar(ctx, backupDir+"/files.tar.gz", installHostPath, 0); runErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to extract files: " + runErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to extract files: %(error)s", "error", runErr.Error())})
 			return
 		}
 		if uid, uidErr := podmanmanager.GetUID(userContext); uidErr == nil {
 			_ = tenantfs.ChownR(installHostPath, uid, uid)
 		}
+		appdeploy.At(userContext, installHostPath).Forget()
 	}
 
 	if applyErr := applyPM2Settings(a, ctx, userContext, containerName, kind, manifest.pm2Settings); applyErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to apply settings: " + applyErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to apply settings: %(error)s", "error", applyErr.Error())})
 		return
 	}
 
-	composeData, loadErr := docker.LoadCompose(userContext)
-	if loadErr == nil {
-		if services, ok := composeData["services"].(map[string]any); ok {
-			if svc, svcOK := services[containerName].(map[string]any); svcOK {
-				if len(envLines) == 0 {
-					delete(svc, "environment")
-				} else {
-					envAny := make([]any, len(envLines))
-					for i, l := range envLines {
-						envAny[i] = l
-					}
-					svc["environment"] = envAny
-				}
-				_ = docker.SaveCompose(userContext, composeData)
-			}
+	_ = docker.UpdateCompose(userContext, func(composeData map[string]any) error {
+		services, _ := composeData["services"].(map[string]any)
+		svc, ok := services[containerName].(map[string]any)
+		if !ok {
+			return errServiceMissing
 		}
-	}
+		if len(envLines) == 0 {
+			delete(svc, "environment")
+			return nil
+		}
+		envAny := make([]any, len(envLines))
+		for i, l := range envLines {
+			envAny[i] = l
+		}
+		svc["environment"] = envAny
+		return nil
+	})
 
-	// -f composeFile explicitly, since podman-compose has no reliable default working directory here (podmanmanager.Command doesn't set cmd.Dir) - down/up without it silently did nothing, no error, container just never came back up
-	composeFile := "/home/" + userContext + "/docker-compose.yml"
-	downArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "down", containerName)
-	downOut, _ := podmanmanager.Command(ctx, userContext, downArgv).CombinedOutput()
-	upArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", containerName)
-	upOut, upErr := podmanmanager.Command(ctx, userContext, upArgv).CombinedOutput()
+	// recreated alone, a compose down/up of the app also stopped and recreated the database it depends on
+	var downOut []byte
+	upOut, upErr := docker.ServiceUp(ctx, userContext, containerName, true, false)
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "restored backup ("+backupDate+") for application "+lookup.SiteName, reqip.ClientIP(r))
 	if upErr != nil {

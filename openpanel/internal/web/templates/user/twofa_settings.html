@@ -64,7 +64,7 @@
                     <script src="{{static "vendor/qrcodejs/qrcode.min.js"}}"></script>
                     <p class="text-sm text-gray-600 dark:text-gray-400">{{.T.Get "Scan the QR code with your authenticator app. If you can't scan it, type in the setup key instead."}}</p>
 
-                    <div class="mt-4 inline-flex rounded-md border border-gray-200 bg-white p-3 dark:border-gray-800">
+                    <div class="mt-4 inline-flex rounded-md border border-gray-200 p-5 dark:border-gray-800" style="background:#fff">
                         <span class="flex items-center justify-center" id="qrcode"></span>
                     </div>
 
@@ -74,8 +74,10 @@
                       var otpUri = 'otpauth://totp/' + username + '?secret=' + otp_secret + '&issuer=' + encodeURIComponent('{{.TwofaIssuer}}');
                       var qrcode = new QRCode(document.getElementById('qrcode'), {
                         text: otpUri,
-                        width: 128,
-                        height: 128,
+                        width: 246,
+                        height: 246,
+                        // the default level H makes it too dense for phones to scan
+                        correctLevel: QRCode.CorrectLevel.M,
                       });
                     </script>
 

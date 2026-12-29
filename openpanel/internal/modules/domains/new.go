@@ -53,7 +53,28 @@ func insideBackups(cleaned string) bool {
 
 const backupsDocrootError = "Docroot can't be the backups folder, it holds database dumps and copies of wp-config.php."
 
-// handleDomainsNew adds a new domain for this account.
+// newOnionDomain as the domain makes opencli generate a new Tor address with its keys
+const newOnionDomain = ".onion"
+
+var addedDomainRE = regexp.MustCompile(`(?m)^Domain (\S+) added successfully`)
+
+// addedDomain is the name opencli printed, a generated address isn't known before that
+func addedDomain(output, domainURL string) string {
+	if m := addedDomainRE.FindStringSubmatch(output); m != nil {
+		return m[1]
+	}
+	return domainURL
+}
+
+// domainsAddArgs leaves the docroot of a new Tor address to opencli unless the user picked a folder, it's named after the address
+func domainsAddArgs(domainURL, username, docroot string) []string {
+	args := []string{"domains-add", domainURL, username}
+	if domainURL == newOnionDomain && (docroot == "/var/www/html" || docroot == "/var/www/html/"+newOnionDomain) {
+		return args
+	}
+	return append(args, "--docroot", docroot)
+}
+
 func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		renderNewDomainPage(a, w, r)
@@ -75,10 +96,6 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	domainName := r.Form.Get("domain_name")
-	if domainName == "" {
-		domainName = domainURL
-	}
 	skipContainers := r.Form.Get("skip_containers")
 	providedDocroot := r.Form.Get("docroot")
 	if providedDocroot == "" {
@@ -97,7 +114,7 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	var onionFlags []string
-	if strings.HasSuffix(domainURL, ".onion") {
+	if strings.HasSuffix(domainURL, ".onion") && domainURL != newOnionDomain {
 		onionPublicKey := r.Form.Get("hs_ed25519_public_key")
 		onionSecretKey := r.Form.Get("hs_ed25519_secret_key")
 
@@ -138,8 +155,7 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	docroot, docrootOK := resolveUnderVarWWWHTML(providedDocroot)
 	if !docrootOK {
-		// reject rather than silently pointing the domain at the shared webroot root
-		// (/var/www/html/, which would expose backups/ and wp-config copies over HTTP)
+		// refuse instead of pointing the domain at /var/www/html/ itself, it'd expose backups/ and wp-config copies
 		web.FlashRedirect(a, w, r, "error", "Invalid document root. It must be a path inside /var/www/html/.", "/domains/new")
 		return
 	}
@@ -169,8 +185,9 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	ipAddress := reqip.ClientIP(r)
 
-	args := []string{"domains-add", domainURL, currentUsername, "--docroot", docroot}
-	if skipContainers != "" {
+	args := domainsAddArgs(domainURL, currentUsername, docroot)
+	// only the one flag the form has, anything else would be passed to domains-add as an option
+	if skipContainers == "--skip_containers" {
 		args = append(args, skipContainers)
 	}
 	args = append(args, onionFlags...)
@@ -196,7 +213,9 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	scanner := bufio.NewScanner(stdout)
 	scanner.Buffer(make([]byte, 64*1024), 1024*1024)
+	added := domainURL
 	for scanner.Scan() {
+		added = addedDomain(scanner.Text(), added)
 		fmt.Fprintf(w, "%s\n", scanner.Text())
 		if canFlush {
 			flusher.Flush()
@@ -206,7 +225,7 @@ func handleDomainsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if waitErr := cmd.Wait(); waitErr != nil {
 		fmt.Fprintf(w, "Error adding domain %s\n\n", domainURL)
 	} else {
-		_ = logger.RecordUserAction(a.Config, currentUsername, "added domain "+domainURL, ipAddress)
+		_ = logger.RecordUserAction(a.Config, currentUsername, "added domain "+added, ipAddress)
 	}
 	if canFlush {
 		flusher.Flush()

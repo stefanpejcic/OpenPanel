@@ -101,7 +101,7 @@ The control panels stay small on the host, using roughly **53 MB of RAM at idle*
 
 ## Installation
 
-Install on any supported Linux VPS or dedicated server (`x86_64` or `ARM64`, 1 GB+ RAM, 20 GB+ disk) with a single command:
+Install on any supported Linux VPS or dedicated server (`x86_64` or `ARM64`, 2 GB+ RAM, 20 GB+ disk) with a single command:
 
 ```bash
 bash <(curl -sSL https://openpanel.org)
@@ -133,7 +133,7 @@ Built-in WordPress Manager, auto-installer for Drupal, Joomla, Moodle and Nextcl
 <td width="33%" valign="top">
 <img src=".github/assets/icons/cap-security.svg" width="32" height="32" alt=""><br>
 <b>Defense-in-Depth Security</b><br><br>
-Per-domain Web Application Firewall, two-factor authentication, passkeys, IP blocker, malware scanner, strict cgroup limits and full <a href="https://openpanel.com/docs/panel/security/account_activity/">activity logs</a>.
+The panel itself <a href="https://openpanel.com/docs/changelog/2.0.40/#openpanel-container-runs-without-root">runs without root</a> and can act only for accounts that are logged in. Per-domain Web Application Firewall, two-factor authentication, passkeys, IP blocker, malware scanner, strict cgroup limits and full <a href="https://openpanel.com/docs/panel/security/account_activity/">activity logs</a>.
 </td>
 </tr>
 <tr>
@@ -273,17 +273,17 @@ The install script is automatically tested against each distribution below:
 <!-- OS_TEST_RESULTS_START -->
 | Operating System | Version | Last Tested | Status | Average install time[^2] | Notes |
 |---|---|---|---|---|---|
-| Ubuntu | 24 | 2026-12-10 17:04 UTC | ✅ Pass | 2m17s | **recommended for AMD CPU** |
-| Ubuntu | 26 | 2026-12-10 16:52 UTC | ✅ Pass | 4m29s |  |
-| Debian | 12 | 2026-12-10 17:13 UTC | ✅ Pass | 2m50s |  |
-| Debian | 13 | 2026-12-10 17:22 UTC | ✅ Pass | 2m35s |  |
-| AlmaLinux | 9.7 | 2026-12-10 16:25 UTC | ✅ Pass | 7m40s | **recommended for ARM CPU** |
-| AlmaLinux | 10 | 2026-12-10 16:08 UTC | ✅ Pass | 10m36s |  |
+| Ubuntu | 24 | 2026-12-29 08:52 UTC | ✅ Pass | 2m25s | **recommended for AMD CPU** |
+| Ubuntu | 26 | 2026-12-29 08:38 UTC | ✅ Pass | 8m31s |  |
+| Debian | 12 | 2026-12-29 08:59 UTC | ✅ Pass | 3m9s |  |
+| Debian | 13 | 2026-12-29 09:09 UTC | ✅ Pass | 2m38s |  |
+| AlmaLinux | 9.7 | 2026-12-29 08:11 UTC | ✅ Pass | 7m45s | **recommended for ARM CPU** |
+| AlmaLinux | 10 | 2026-12-29 07:55 UTC | ✅ Pass | 10m40s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
-| RockyLinux | 10 | 2026-12-10 17:31 UTC | ✅ Pass | 11m26s |  |
+| RockyLinux | 10 | 2026-12-29 09:16 UTC | ✅ Pass | 11m29s |  |
 | CentOS | 9.5 | | | |  |
-| CentOS | 10 | 2026-12-10 16:38 UTC | ✅ Pass | 8m48s |  |
+| CentOS | 10 | 2026-12-29 08:24 UTC | ✅ Pass | 9m41s |  |
 
 <!-- OS_TEST_RESULTS_END -->
 
@@ -365,12 +365,12 @@ More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).
 |---|---|
 | [OpenAdmin](https://openpanel.com/docs/admin/intro/) | Administrator panel setup, plans and user management |
 | [OpenPanel](https://openpanel.com/docs/panel/intro/) | End-user panel guide for domains, apps, PHP and backups |
-| [Guides and How-to](https://openpanel.com/docs/articles/intro/) | Step-by-step tutorials, security hardening and migrations |
+| [Guides and How-to](https://openpanel.com/docs/category/introduction/) | Step-by-step tutorials, security hardening and migrations |
 | [OpenCLI](https://openpanel.com/docs/opencli/intro/) | Terminal commands and server administration |
 
 ## Version
 
-Latest OpenPanel version is: **2.0.34** - [View Changelog](https://openpanel.com/docs/changelog/2.0.34/)
+Latest OpenPanel version is: **2.1.2** - [View Changelog](https://openpanel.com/docs/changelog/2.1.2/)
 
 ## Team
 

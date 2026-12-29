@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os/exec"
 	"regexp"
@@ -48,17 +49,7 @@ func atoiDefault(s string, def int) int {
 
 // GetRunningContainers lists the names of currently running containers.
 func GetRunningContainers(ctx context.Context, userContext string) ([]string, error) {
-	argv := podmanmanager.PodmanArgv(userContext, "ps", "--format", "{{.Names}}")
-	cmd := podmanmanager.Command(ctx, userContext, argv)
-	out, err := cmd.Output()
-	if err != nil {
-		return nil, err
-	}
-	trimmed := strings.TrimSpace(string(out))
-	if trimmed == "" {
-		return []string{}, nil
-	}
-	return strings.Split(trimmed, "\n"), nil
+	return podmanmanager.ContainerNames(ctx, userContext, false)
 }
 
 // plain numbers only, these values go into .env as KEY="value" and straight to podman update
@@ -129,7 +120,7 @@ func updateContainerRAMOrCPU(a *appctx.App, ctx context.Context, userContext str
 		return err, false
 	}
 
-	// `podman update` needs a live cgroup to write to and fails (crun exit 125) against a stopped/exited container - podman inspect succeeds on those too, so it can't tell live from stopped. Skip the live update rather than surfacing that as a failure: the .env value above is already what the next `podman-compose up` will use.
+	// podman update fails on a stopped container, the .env value is used on its next start anyway
 	if IsServiceRunning(ctx, userContext, containerName) {
 		flags := []string{"--cpus", value}
 		if action == "ram" {
@@ -143,6 +134,13 @@ func updateContainerRAMOrCPU(a *appctx.App, ctx context.Context, userContext str
 				return "Unexpected error. Contact Administrator.", false
 			}
 		}
+		if action == "ram" && sizedAtStart(ctx, userContext, containerName) {
+			cmd := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "restart", "-t", "30", containerName))
+			cmd.Dir = homePath(userContext)
+			if err := cmd.Run(); err != nil {
+				return fmt.Sprintf("The RAM limit is saved, but %s could not be restarted to use it. Restart it.", containerName), false
+			}
+		}
 	}
 
 	if providedValue == "0" || providedValue == "0G" {
@@ -151,7 +149,7 @@ func updateContainerRAMOrCPU(a *appctx.App, ctx context.Context, userContext str
 	return fmt.Sprintf("Max %s for container %s set to %s", strings.ToUpper(action), containerName, value), true
 }
 
-// updateContainerPIDs updates a container's PIDs (max process count) limit, both in its .env entry and live via `podman update`. Unlike RAM/CPU, PIDs has no plan-level cap to fall back to, so "0" means literally unlimited (podman's --pids-limit -1) rather than "reset to plan max". Returns (message, success).
+// updateContainerPIDs sets the process limit in .env and live, there's no plan cap for it so "0" is unlimited
 func updateContainerPIDs(ctx context.Context, userContext, containerName, providedValue string) (string, bool) {
 	envVar := ServiceKeyPrefix(containerName) + "_PIDS"
 	providedValue = strings.TrimSpace(providedValue)
@@ -183,6 +181,14 @@ func updateContainerPIDs(ctx context.Context, userContext, containerName, provid
 	return fmt.Sprintf("Max PIDs for container %s set to %s", containerName, providedValue), true
 }
 
+// sizedAtStart is true for services that size their cache from the container's RAM limit when they start (varnish, redis, mysql...), accounts created before that keep fixed sizes
+func sizedAtStart(ctx context.Context, userContext, containerName string) bool {
+	cmd := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "inspect", "--type", "container", "--format", "{{.Config.Entrypoint}} {{.Config.Cmd}}", containerName))
+	cmd.Dir = homePath(userContext)
+	out, err := cmd.Output()
+	return err == nil && strings.Contains(string(out), "/sys/fs/cgroup/memory.max")
+}
+
 // podmanUpdate runs `podman update` with flags on containerName
 func podmanUpdate(ctx context.Context, userContext, containerName string, flags ...string) error {
 	run := func(extra ...string) ([]byte, error) {
@@ -205,6 +211,7 @@ func setContainerEnvLimit(userContext, envVar, value string) string {
 	if !ValidEnvValue(value) || !envKeyRE.MatchString(envVar) {
 		return "Invalid limit value."
 	}
+	defer LockEnvFile(userContext)()
 	envPath := homePath(userContext, ".env")
 	data, err := tenantfs.ReadFile(envPath)
 	if err != nil {
@@ -223,31 +230,39 @@ func setContainerEnvLimit(userContext, envVar, value string) string {
 	return ""
 }
 
-// restartCommand builds the down/up commands, swapped in tests
+// restartCommand builds the commands that recreate a container, swapped in tests
 var restartCommand = podmanmanager.Command
 
-// restartTimeout bounds one down+up now that a restart no longer stops when the request does
+// restartTimeout bounds one restart now that a restart no longer stops when the request does
 const restartTimeout = 5 * time.Minute
 
-// RestartContainer stops and re-starts a single compose service via `podman-compose down`/`up -d --no-deps`
+// RestartContainer recreates a single compose service, so it picks up the current .env and compose file, and leaves the ones it depends on running
 func RestartContainer(ctx context.Context, userContext, containerName string) StartStopResult {
-	// detached from the request: a client that leaves between down and up would otherwise leave the service stopped
+	// detached from the request: a client that leaves halfway would otherwise leave the service stopped
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), restartTimeout)
 	defer cancel()
-	downArgv, dir, _ := podmanmanager.BuildComposeUpDownCommand(userContext, containerName, "deactivate")
-	down := restartCommand(ctx, userContext, downArgv)
-	down.Dir = dir
-	if err := down.Run(); err != nil {
+	upArgv, dir, ok := podmanmanager.BuildComposeUpDownCommand(userContext, containerName, "activate")
+	if !ok {
+		return StartStopResult{Success: false, Message: "Invalid service name."}
+	}
+	// one compose run per account: two recreates of a service at once left its old container running with podman no longer
+	// knowing it (the database kept its port and data files, the new one could never start)
+	pullMissing(ctx, userContext, containerName, false)
+	unlock := lockCompose(userContext)
+	out, err := composeUp(ctx, userContext, containerName, dir, insertAfter(upArgv, "up", "--force-recreate"))
+	// the old container's port can stay taken for a few seconds after it's gone, the new one is then created but not
+	// started ("address already in use"), so start it once the port is free
+	for i := 0; i < 5 && err != nil && strings.Contains(string(out), "address already in use"); i++ {
+		time.Sleep(2 * time.Second)
+		out, err = podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "start", containerName)).CombinedOutput()
+	}
+	unlock()
+	if err != nil {
+		log.Printf("DOCKER - restart of %s for %s failed: %v %s", containerName, userContext, err, lastLines(string(out), 3))
 		return StartStopResult{Success: false, Message: "Command failed with error. Please try again."}
 	}
 
-	upArgv, _, _ := podmanmanager.BuildComposeUpDownCommand(userContext, containerName, "activate")
-	up := restartCommand(ctx, userContext, upArgv)
-	up.Dir = dir
-	if err := up.Run(); err != nil {
-		return StartStopResult{Success: false, Message: "Command failed with error. Please try again."}
-	}
-
+	syncVarnish(ctx, userContext, containerName)
 	return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' restarted successfully.", containerName)}
 }
 
@@ -269,20 +284,20 @@ func handleContainersStatus(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	}
 	username, _ := data["current_username"].(string)
 	if username == "" {
-		writeJSONError(w, http.StatusUnauthorized, "User not authenticated")
+		writeJSONError(w, http.StatusUnauthorized, web.Tr(a, r, "User not authenticated"))
 		return
 	}
 
 	running, err := GetRunningContainers(r.Context(), username)
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Could not retrieve container status")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not retrieve container status"))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{"running_containers": running})
 }
 
-// handleManageContainer mirrors manage_container(). action is one of "start"/"stop"/"restart"/"cpu"/"ram", fixed by the caller - docker.go registers one literal route per action rather than a single "{action}/{container_name}" wildcard, which would create an unresolvable net/http.ServeMux ambiguity against other literal-prefixed /containers/* routes like /containers/image/.
+// handleManageContainer gets a fixed action from the route, an {action} wildcard would clash with /containers/image/ and other routes in ServeMux
 func handleManageContainer(a *appctx.App, w http.ResponseWriter, r *http.Request, action string) {
 	containerName := r.PathValue("container_name")
 	if !podmanmanager.ValidName(containerName) {
@@ -300,7 +315,7 @@ func handleManageContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 	username, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
 	if username == "" {
-		writeJSONError(w, http.StatusUnauthorized, "User not authenticated")
+		writeJSONError(w, http.StatusUnauthorized, web.Tr(a, r, "User not authenticated"))
 		return
 	}
 
@@ -332,17 +347,17 @@ func handleManageContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	switch action {
 	case "restart":
-		response = RestartContainer(ctx, userContext, containerName)
+		response = ManageContainer(ctx, userContext, containerName, "restart", "")
 	case "start":
 		_ = r.ParseForm()
 		if r.Form.Get("pull") == "true" {
 			pullRequested = true
-			response = StartOrStopContainer(ctx, userContext, containerName, "activate", "pull")
+			response = ManageContainer(ctx, userContext, containerName, "activate", "pull")
 		} else {
-			response = StartOrStopContainer(ctx, userContext, containerName, "activate", "")
+			response = ManageContainer(ctx, userContext, containerName, "activate", "")
 		}
 	case "stop":
-		response = StartOrStopContainer(ctx, userContext, containerName, "deactivate", "")
+		response = ManageContainer(ctx, userContext, containerName, "deactivate", "")
 	}
 
 	actionType := map[string]string{"start": "activate", "stop": "deactivate", "restart": "restart"}[action]

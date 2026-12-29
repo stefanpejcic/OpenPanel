@@ -12,7 +12,30 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 )
 
-// handleEmailExport streams the current user's mailboxes as a CSV download (email, password, quota columns; password is always blank)
+type exportRow struct{ Email, Quota string }
+
+// exportRows reads the mailbox list lines, only keeps the picked addresses when there are any
+func exportRows(lines, only []string) []exportRow {
+	picked := map[string]bool{}
+	for _, e := range only {
+		picked[strings.ToLower(e)] = true
+	}
+	var rows []exportRow
+	for _, line := range lines {
+		parts := strings.Fields(line)
+		if len(parts) < 2 || (len(picked) > 0 && !picked[strings.ToLower(parts[1])]) {
+			continue
+		}
+		row := exportRow{Email: parts[1]}
+		if len(parts) >= 6 {
+			row.Quota = parts[5]
+		}
+		rows = append(rows, row)
+	}
+	return rows
+}
+
+// handleEmailExport streams the current user's mailboxes as a CSV download (email, password, quota columns; password is always blank), ?email= limits it to the ones ticked on the Emails page
 func handleEmailExport(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -26,16 +49,7 @@ func handleEmailExport(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userDomains := domainSet(domains)
 	currentEmailsList := GetEmailList(ctx, a, userID, currentUsername, userDomains)
 
-	type row struct{ email, quota string }
-	var rows []row
-	for _, line := range currentEmailsList {
-		parts := strings.Fields(strings.TrimSpace(line))
-		if len(parts) >= 6 {
-			rows = append(rows, row{email: parts[1], quota: parts[5]})
-		} else if len(parts) >= 2 {
-			rows = append(rows, row{email: parts[1], quota: ""})
-		}
-	}
+	rows := exportRows(currentEmailsList, r.URL.Query()["email"])
 
 	w.Header().Set("Content-Type", "text/csv")
 	w.Header().Set("Content-Disposition", `attachment; filename="mailboxes-`+currentUsername+`.csv"`)
@@ -43,7 +57,7 @@ func handleEmailExport(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	cw := csv.NewWriter(w)
 	_ = cw.Write([]string{"email", "password", "quota"})
 	for _, rrow := range rows {
-		_ = cw.Write([]string{rrow.email, "", rrow.quota})
+		_ = cw.Write([]string{rrow.Email, "", rrow.Quota})
 	}
 	cw.Flush()
 

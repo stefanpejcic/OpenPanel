@@ -2,7 +2,9 @@ package wordpress
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os"
 	"os/exec"
@@ -10,7 +12,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -29,7 +30,6 @@ import (
 
 // ---------------------- CLONE ---------------------- //
 
-// handleCloneWordPress mirrors clone_wordpress().
 func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -38,27 +38,32 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	lockPath := appkit.LockFilePath(currentUsername)
-	if info, statErr := tenantfs.Stat(lockPath); statErr == nil && time.Since(info.ModTime()) < 5*time.Minute {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Abort, another WordPress clone process is currently running."})
-		return
-	}
-	// the lock used to be checked but never taken, so two clones could run at once
-	if lockErr := appkit.CreateLockFile(currentUsername); lockErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error creating lock file: " + lockErr.Error()})
-		return
-	}
-	defer appkit.RemoveLockFile(currentUsername)
-
 	injectedData, _ := a.InjectData(ctx, userID)
 	planID, _ := injectedData["hosting_plan"].(int)
 	plan, _ := a.QueryPlanDetailsByID(ctx, planID)
 	websitesLimit := web.AtoiDefault(plan.WebsitesLimit, 0)
-	websiteCount, _ := appkit.CountUserWebsites(a, userID)
-	if websitesLimit != 0 && websiteCount >= websitesLimit {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "You have reached the maximum number of sites allowed" + plan.UpgradeMessage()})
+	errLimit := errors.New(web.Tr(a, r, "You have reached the maximum number of sites allowed") + plan.UpgradeMessage())
+
+	// locked on the clone's target folder, clones and installs into other folders run at the same time and count against the limit
+	lockTarget := appkit.InstallTarget(r.FormValue("target_domain"), r.FormValue("subdirectory"))
+	if lockErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		websiteCount, _ := appkit.CountUserWebsites(a, userID)
+		if websitesLimit != 0 && websiteCount+running >= websitesLimit {
+			return errLimit
+		}
+		return nil
+	}); lockErr != nil {
+		switch {
+		case errors.Is(lockErr, appkit.ErrInstallInProgress):
+			web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Abort, another installation or clone is running in that folder.")})
+		case errors.Is(lockErr, errLimit):
+			web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": lockErr.Error()})
+		default:
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": lockErr.Error()})
+		}
 		return
 	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	providedDomain := r.FormValue("source_domain")
 	dstDomain := r.FormValue("target_domain")
@@ -71,7 +76,7 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	dstDBUserPassword := web.FormOr(r, "target_db_user_password", generateRandomString(16))
 
 	if providedDomain == "" || dstDomain == "" || srcDB == "" || srcFolder == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing required form fields"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Missing required form fields")})
 		return
 	}
 
@@ -86,7 +91,7 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	var docroot, phpVersion string
 	row := a.DB.QueryRowContext(ctx, "SELECT domain_id, docroot, php_version FROM domains WHERE domain_url = ?", dstDomain)
 	if scanErr := row.Scan(&domainID, &docroot, &phpVersion); scanErr != nil {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Destination domain not found in database"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Destination domain not found in database")})
 		return
 	}
 
@@ -97,13 +102,13 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	}
 	// copying over an installed site would wipe it
 	if siteNameTaken(ctx, a, cloneTargetName(dstDomain, dstFolder)) {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": "A website is already installed at " + cloneTargetName(dstDomain, dstFolder) + ". Pick another domain or a new subfolder."})
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "A website is already installed at %(target)s. Pick another domain or a new subfolder.", "target", cloneTargetName(dstDomain, dstFolder))})
 		return
 	}
 
 	if !validateDomain(srcDomain) || !validateDomain(dstDomain) || !validateDB(srcDB) || !validateDB(dstDB) ||
 		!validateDB(dstDBUser) || !cmsclone.ValidDocroot(srcFolder) || !cmsclone.ValidDocroot(docroot) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid input or unsafe docroot"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid input or unsafe docroot")})
 		return
 	}
 
@@ -126,12 +131,12 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	dstPath := strings.Replace(filepath.Clean(docroot), wwwBaseDirectory, baseDirectory, 1)
 
 	if info, statErr := tenantfs.Stat(srcPath); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Source folder not found: " + srcFolder})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Source folder not found: %(folder)s", "folder", srcFolder)})
 		return
 	}
 
 	if mkErr := tenantfs.MkdirAll(dstPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy WordPress files: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy WordPress files: %(error)s", "error", mkErr.Error())})
 		return
 	}
 
@@ -139,6 +144,10 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	rewriteURLs := r.FormValue("rewrite_urls") != "0"
 
 	for _, item := range wordpressFiles {
+		// the copy has to open also when the source is in maintenance mode
+		if item == ".maintenance" {
+			continue
+		}
 		srcItem := filepath.Join(srcPath, item)
 		dstItem := filepath.Join(dstPath, item)
 		info, statErr := tenantfs.Stat(srcItem)
@@ -156,7 +165,7 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 			cpErr = tenantfs.CopyFile(srcItem, dstItem, info.Mode().Perm())
 		}
 		if cpErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy WordPress files: " + cpErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy WordPress files: %(error)s", "error", cpErr.Error())})
 			return
 		}
 	}
@@ -192,10 +201,15 @@ func handleCloneWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	// only when one of them is on Tor, a site can have it turned off for its own reasons
+	if siteurl.Secure(providedDomain) != siteurl.Secure(dstDomain) {
+		forceSSLAdmin(filepath.Dir(wpConfigFile), siteurl.Secure(dstDomain))
+	}
+
 	wpBase := podmanmanager.BuildWPCLIBaseCommand(userContext, phpContainer)
 	if rewriteURLs {
 		searchReplaceArgv := append(append([]string{}, wpBase...), "search-replace",
-			"https://"+providedDomain, "https://"+dstDomainWithSubdir, "--all-tables", "--skip-columns=guid",
+			siteurl.Of(providedDomain), siteurl.Of(dstDomainWithSubdir), "--all-tables", "--skip-columns=guid",
 			"--path="+docroot, "--skip-themes", "--allow-root")
 		_ = podmanmanager.Command(ctx, userContext, searchReplaceArgv).Run()
 	}
@@ -278,7 +292,6 @@ var (
 
 // ---------------------- REMOVE ---------------------- //
 
-// handleRemoveWordPress mirrors remove_wordpress().
 func handleRemoveWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -372,7 +385,6 @@ var (
 
 // ---------------------- DETACH ---------------------- //
 
-// handleDetachWordPress mirrors detach_wordpress().
 func handleDetachWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -434,7 +446,7 @@ func checkSiteAlreadyExistsForUser(ctx context.Context, a *appctx.App, siteName 
 	return row.Scan(&id) == nil
 }
 
-// walkForWPConfig walks base looking for wp-config.php files, never descending into skipDirs - mirrors os.walk(base_directory) with dirs[:] = [d for d in dirs if d not in SKIP_DIRS].
+// walkForWPConfig finds wp-config.php files under base, without going into skipDirs
 func walkForWPConfig(base string, onFound func(dir string)) {
 	_ = tenantfs.WalkDir(base, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
@@ -476,7 +488,6 @@ func phpContainerForUser(userContext string) string {
 
 // ---------------------- RELOAD DATA ---------------------- //
 
-// handleReloadWordPressData mirrors reload_wordpress_data_in_wpmanager().
 func handleReloadWordPressData(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)
@@ -532,7 +543,6 @@ func handleReloadWordPressData(a *appctx.App, w http.ResponseWriter, r *http.Req
 
 // ---------------------- SCAN ---------------------- //
 
-// handleScanWordPress mirrors scan_wordpress().
 func handleScanWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -541,13 +551,10 @@ func handleScanWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	lockPath := appkit.LockFilePath(currentUsername)
-	if info, statErr := tenantfs.Stat(lockPath); statErr == nil {
-		if time.Since(info.ModTime()) < time.Minute {
-			_, _ = w.Write([]byte("Scan skipped. WordPress installation is currently running."))
-			return
-		}
-		_ = tenantfs.Remove(lockPath)
+	// a site still being installed would be picked up half written
+	if appkit.InstallRunning(currentUsername) {
+		_, _ = w.Write([]byte("Scan skipped. WordPress installation is currently running."))
+		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "initiated scan for WordPress installations", reqip.ClientIP(r))
@@ -629,7 +636,6 @@ func handleScanWordPress(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 var wpManagerRuleRE = regexp.MustCompile(`\bwp_manager_\w+\b`)
 
-// handleWordPressSecure mirrors wordpress_secure().
 func handleWordPressSecure(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -643,7 +649,7 @@ func handleWordPressSecure(a *appctx.App, w http.ResponseWriter, r *http.Request
 		if providedDomain == "" {
 			out, runErr := exec.CommandContext(ctx, "opencli", "websites-secure", "--list-available-rules").CombinedOutput()
 			if runErr != nil {
-				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to list available rules: " + string(out)})
+				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to list available rules: %(output)s", "output", string(out))})
 				return
 			}
 			rules := wpManagerRuleRE.FindAllString(string(out), -1)
@@ -664,7 +670,7 @@ func handleWordPressSecure(a *appctx.App, w http.ResponseWriter, r *http.Request
 		configPath := "/etc/openpanel/caddy/domains/" + domain + ".conf"
 		content, readErr := tenantfs.ReadFile(configPath)
 		if readErr != nil {
-			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Config file not found"})
+			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Config file not found")})
 			return
 		}
 		matches := wpManagerRuleRE.FindAllString(string(content), -1)

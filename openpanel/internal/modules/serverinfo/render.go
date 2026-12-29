@@ -100,7 +100,7 @@ type PageEntry struct {
 	IsEllipsis bool
 }
 
-// buildPageEntries builds the pagination control list: current page (active), first/last page, and current+-2 render as links; page 2 and total_pages-1 render as an ellipsis when they don't already qualify above; every other page renders nothing
+// buildPageEntries links the first, last and current±2 pages, page 2 and the one before last become an ellipsis
 func buildPageEntries(current, total int) []PageEntry {
 	var entries []PageEntry
 	for p := 1; p <= total; p++ {

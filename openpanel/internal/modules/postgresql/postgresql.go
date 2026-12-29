@@ -1,4 +1,4 @@
-// Package postgresql implements database/user CRUD, the creation wizard, privilege assignment, import, per-service configuration, remote access, and the process list - all built on internal/core/postgresmanager's per-(user, database) connection pool.
+// Package postgresql has databases, users, privileges, import, configuration, remote access and the process list
 package postgresql
 
 import (
@@ -32,7 +32,7 @@ func isRestrictedDatabase(name string) bool {
 	return restrictedDatabases[name]
 }
 
-// filteredRoles is the longer role-name exclusion list used by pg_roles queries - a superset of restrictedUsers, including roles that were never registration-blocked but shouldn't show up in the regular "show system users" toggle
+// filteredRoles are the roles hidden from the list, more than the names users can't register
 var filteredRoles = []string{
 	"postgres", "pg_signal_backend", "pg_read_all_data", "pg_write_all_data",
 	"pg_read_all_settings", "pg_read_server_files", "pg_write_server_files",
@@ -52,7 +52,7 @@ func filteredRolesSQL() string {
 	return out
 }
 
-// postgresContainerStatusDetail builds the explanatory text shown in the databases table's empty-state row while the service isn't running/healthy - mirrors mysqlContainerStatusDetail so both templates give the same guidance, returns "" for the running+healthy case
+// postgresContainerStatusDetail is the text in the empty table while the service isn't ready, "" when it is
 func postgresContainerStatusDetail(containerState, healthStatus string) string {
 	switch containerState {
 	case "not_found":
@@ -117,7 +117,7 @@ func toStringCell(v any) string {
 	}
 }
 
-// genericCellString stringifies whatever concrete type the driver hands back for an arbitrary pg_stat_activity column, for building the pipe-delimited process list line - unlike toStringCell (strict, text-column-only), this accepts any type
+// genericCellString turns any column type into a string for the process list
 func genericCellString(v any) string {
 	switch t := v.(type) {
 	case nil:

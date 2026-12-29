@@ -15,7 +15,7 @@ export const UnderConsideration = ({ bare, limit = 9 }: { bare?: { h2: string; l
             <div className="flex flex-wrap items-end justify-between gap-6">
                 <div>
                     {bare ? <h2 className={bare.h2}>Under consideration</h2> : <SectionTitle className="m-0">Under consideration</SectionTitle>}
-                    <p className={bare ? `${bare.lead} mt-2` : "mt-6 mb-0 max-w-[560px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]"}>
+                    <p className={bare ? `${bare.lead} mt-2` : "mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]"}>
                         Ideas from the community that we&apos;re looking at. Upvote the ones you want on GitHub, or suggest your own.
                     </p>
                 </div>

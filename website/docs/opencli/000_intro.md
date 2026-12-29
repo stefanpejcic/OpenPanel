@@ -19,7 +19,7 @@ Recently used commands:
   opencli docker-collect_stats
   opencli faq
   opencli update
-  opencli update_check
+  opencli update --check
   opencli user-add
 
 Most commonly used commands:
@@ -27,7 +27,7 @@ Most commonly used commands:
   opencli docker-collect_stats
   opencli faq
   opencli update
-  opencli update_check
+  opencli update --check
 ```
 
 OpenCLI has tab-completion for the bash shell built into the binary: `opencli update` writes it to `/usr/local/opencli/lib/completion.bash` and links it from `/etc/bash_completion.d/opencli`. Typing `opencli` and pressing `TAB` suggests all available commands, and pressing `TAB` again after a command suggests its actual arguments, usernames, domain names, plan names, PHP versions, admin logins, FTP accounts, config/notification setting names, and more, all pulled live from the panel database and filesystem so suggestions always match what's actually on the server. It's installed and kept up to date automatically by `opencli update`, which also installs the `bash-completion` package if it's missing. Open a new shell session after updating for it to take effect.
@@ -57,6 +57,7 @@ Usage: opencli api <status|on|off|list>
 opencli backup
 Description: Backs up (and restores) OpenPanel/OpenAdmin SYSTEM AND USER
 Usage: opencli backup [--restore <ARCHIVE>] [--quiet]
+Docs: https://openpanel.com/docs/opencli/backup/
 ------------------------
 opencli config
 Description: Get or update a value in the OpenPanel configuration file.
@@ -65,6 +66,7 @@ Usage: opencli config <get|update> <setting_name> [new_value]
 opencli crowdsec
 Description: Install and manage CrowdSec (IP reputation and blocking).
 Usage: opencli crowdsec [status|install|uninstall|start|stop|sharing|refresh] [--json]
+Docs: https://openpanel.com/docs/opencli/crowdsec/
 ------------------------
 opencli db-password
 Description: Change the password of the OpenPanel database (root and panel users in openpanel_mysql).
@@ -73,6 +75,7 @@ Usage: opencli db-password [--password=<NEW_PASSWORD>] [--no-restart]
 opencli docker
 Description: Open an interactive shell inside a system or user container, picking the user and container via fzf if not given.
 Usage: opencli docker [<user> [<container>]]
+Docs: https://openpanel.com/docs/opencli/docker/
 ------------------------
 opencli docker-autostart
 Description: Prefetch (pull) container images for services listed as autostart, skipping if free disk space is low.
@@ -88,7 +91,7 @@ Usage: opencli docker-collect_stats <username|--all>
 ------------------------
 opencli docker-hosts
 Description: Write the hosts file that users' new containers start with, so the panel and mail hostnames point at the server.
-Usage: opencli docker-hosts [--show | --apply [USERNAME]]
+Usage: opencli docker-hosts [--show | --apply [USERNAME] [--restart]]
 ------------------------
 opencli docker-logs
 Description: Display log sizes for user and system containers
@@ -96,7 +99,7 @@ Usage: opencli docker-logs [--all|--system|--users|<USERNAME>]
 ------------------------
 opencli docker-update
 Description: Check for image updates across root's stack and every
-Usage: opencli docker-update [IMAGE] [-y|--yes] [--dry-run]
+Usage: opencli docker-update [IMAGE] [-y|--yes] [--dry-run] [--no-php-move] [--parallel=N]
 ------------------------
 opencli domain
 Description: View and set domain/ip for accessing panels.
@@ -104,7 +107,7 @@ Usage: opencli domain [set <domain_name> | ip] [--debug] [--no-restart]
 ------------------------
 opencli domains-add
 Description: Add a domain name for user.
-Usage: opencli domains-add <DOMAIN_NAME> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--debug] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY]
+Usage: opencli domains-add <DOMAIN_NAME|.onion> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--debug] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY]
 ------------------------
 opencli domains-all
 Description: Lists all domain names currently hosted on the server.
@@ -152,12 +155,16 @@ Usage: opencli domains-stats [USERNAME] [--debug]
 ------------------------
 opencli domains-suspend
 Description: Suspend a domain name
-Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>]
+Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>] [--only=web,mail,ftp]
 ------------------------
 opencli domains-test
 Description: Test a website speed through every layer (DNS, Caddy/WAF, Varnish, webserver, PHP, database), check limits and settings, and show the biggest issue with a fix.
 Usage: opencli domains-test <DOMAIN_NAME>[/SUBFOLDER] [RUNS] [--load <N|auto>]
 ------------------------
+opencli domains-transfer
+Description: Moves a domain with everything on it to another user, or lists what would move and what stops it.
+Usage: opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --finish | <DOMAIN> --delete-source [-y]
+-------------------------
 opencli domains-unsuspend
 Description: Unsuspend a domain name
 Usage: opencli domains-unsuspend <DOMAIN-NAME> [--by=admin|user]
@@ -181,30 +188,42 @@ Usage: opencli domains-whoowns <DOMAIN-NAME> [--context] [--docroot]
 opencli email-default_sync
 Description: Writes the default (catch-all) email addresses to docker-mailserver's postfix-regexp.cf.
 Usage: opencli email-default_sync
+Docs: https://openpanel.com/docs/opencli/email/
 ------------------------
 opencli email-manage
 Description: Pass commands through to docker-mailserver's setup CLI inside the mailserver container.
 Usage: opencli email-manage <COMMAND> [<ARGS>...]
 ------------------------
 opencli email-quotas
-Description: Fixes email permission issues for all domains.
-Usage: opencli email-quotas
+Description: Fixes the owner of mailboxes, for all domains or only the given ones.
+Usage: opencli email-quotas [<EMAIL|DOMAIN>...] [--check [--json]]
 ------------------------
 opencli email-ratelimit
-Description: Configure rate-limiting using postfwd for domains and users.
-Usage: opencli email-ratelimit [--username=<user>] [--domain=<domain>] [--all-users] [--delete-user=<user>] [--delete-domain=<domain>] [--skip-reload] [--notify]
+Description: Configure rate-limiting using postfwd for domains and users. 
+Usage: opencli email-ratelimit [--username=<user>] [--domain=<domain>] [--all-users] [--delete-user=<user>] [--delete-domain=<domain>] [--usage[=<user>]] [--json] [--skip-reload] [--notify]
 ------------------------
 opencli email-server
 Description: Manage mailserver
 Usage: opencli email-server <status|config|install|uninstall|start|stop|restart|queue|flush|view|unhold|delete|fail2ban|ports|postconf|logs|login|supervisor|postfwd|pflogsumm|dkim|update-check|update-packages|versions> [args] [--debug]
+Docs: https://openpanel.com/docs/opencli/email/
 ------------------------
 opencli email-setup
 Description: Setup email addresses, forwarders, filters..
 Usage: opencli email-setup <COMMAND> <ATTRIBUTES>
+Docs: https://openpanel.com/docs/opencli/email/
 ------------------------
 opencli email-smtp-block
 Description: Block websites from sending mail straight to other mail servers on port 25
 Usage: opencli email-smtp-block [status|on|off|allow <user>|remove <user>] [--json]
+------------------------
+opencli email-track
+Description: Sent and received emails of every account, read from the mail server log into one database per user.
+Usage: opencli email-track sync [--quiet] | list --user=<user>[,<user>...]|--all [--search=<text>] [--direction=in|out] [--status=<status>] [--from=<unix time>] [--to=<unix time>] [--limit=<n>] [--offset=<n>] [--json] | status [--json] | clear --user=<user>|--all | rebuild
+------------------------
+opencli email-sni
+Description: Gives mail.<domain> and webmail.<domain> their own certificate, served by SNI in Dovecot and Postfix.
+Usage: opencli email-sni [sync] [--domain=DOMAIN] [--quiet] | opencli email-sni remove DOMAIN | opencli email-sni list
+Docs: https://openpanel.com/docs/admin/emails/settings/#mail-hostnames-per-domain
 ------------------------
 opencli email-usage
 Description: Refresh the cached email accounts and quota usage file for users.
@@ -213,6 +232,7 @@ Usage: opencli email-usage <USERNAME|--all>
 opencli email-webmail
 Description: Display or update the domain used for accessing webmail, or switch the webmail client.
 Usage: opencli email-webmail [--debug] [domain <domain>] [client [roundcube|golub]]
+Docs: https://openpanel.com/docs/opencli/email/
 ------------------------
 opencli faq
 Description: Display answers to most frequently asked questions.
@@ -237,38 +257,47 @@ Usage: opencli files-purge_trash [--user USERNAME] [--force] [--dry-run]
 opencli ftp-add
 Description: Create FTP sub-user for openpanel user.
 Usage: opencli ftp-add <NEW_USERNAME> <NEW_PASSWORD> <FOLDER> <OPENPANEL_USERNAME> [--quota=<MB>] [--debug]
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli ftp-connections
 Description: Display all active FTP connections, or only those for domains owned by an OpenPanel user.
 Usage: opencli ftp-connections [OPENPANEL_USERNAME]
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli ftp-delete
 Description: Delete FTP sub-user for openpanel user.
 Usage: opencli ftp-delete <username> <openpanel_username> [--debug]
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli ftp-list
 Description: List FTP sub-users for openpanel user.
 Usage: opencli ftp-list [OPENPANEL_USERNAME] [--json]
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli ftp-logs
 Description: View the FTP server log
 Usage: opencli ftp-logs
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli ftp-password
 Description: Change password for FTP sub-user of openpanel user.
 Usage: opencli ftp-password <username> <new_password> <openpanel_username> [--debug]
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli ftp-path
 Description: Change FTP path for a user.
 Usage: opencli ftp-path <username> <path> <openpanel_username> [--debug]
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli ftp-quota
 Description: Show or set the disk quota for an FTP sub-user.
 Usage: opencli ftp-quota <username> [<quota>] <openpanel_username> [--debug]
+Docs: https://openpanel.com/docs/opencli/ftp/
 ------------------------
 opencli imunify
 Description: Install and manage ImunifyAV service.
-Usage: opencli imunify [status|start|stop|install|update|uninstall]
+Usage: opencli imunify [status|start|stop|install|update|uninstall|hook]
+Docs: https://openpanel.com/docs/opencli/imunify/
 ------------------------
 opencli license
 Description: Manage OpenPanel Enterprise license.
@@ -286,13 +315,9 @@ opencli php-domain
 Description: View or change the PHP version used for a single domain name.
 Usage: opencli php-domain <DOMAIN_NAME> [--update <PHP_VERSION>]
 ------------------------
-opencli podman
-Description: Run podman or podman-compose against a user's rootless podman, replaces podman_user and podman_compose_user from lib/podman.sh.
-Usage: opencli podman <USERNAME> [compose] <ARGS...> | opencli podman <USERNAME> --socket
-------------------------
-opencli phpmyadmin
-Description: View and set domain/ip for phpmyadmin access.
-Usage: opencli phpmyadmin [set <domain_name> | ip]
+opencli php-listen
+Description: View or change how a user's websites reach php-fpm: TCP port 9000 or a unix socket.
+Usage: opencli php-listen <USERNAME> [port|socket]
 ------------------------
 opencli plan-apply
 Description: Change plan for a user and apply new plan limits.
@@ -305,18 +330,25 @@ Usage: opencli plan-create name="<TEXT>" description="<TEXT>" emails=<COUNT> ftp
 opencli plan-delete
 Description: Delete hosting plan
 Usage: opencli plan-delete <PLAN_NAME> [--json]
+Docs: https://openpanel.com/docs/opencli/plan/
 ------------------------
 opencli plan-edit
 Description: Edit an existing hosting plan (Package) and modify its parameters.
-Usage: opencli plan-edit id=<ID> name="<TEXT>" description="<TEXT>" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--debug]
+Usage: opencli plan-edit id=<ID> name="<TEXT>" description="<TEXT>" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--no-apply] [--debug]
 ------------------------
 opencli plan-list
 Description: Display all plans: id, name, description, limits..
 Usage: opencli plan-list [--json]
+Docs: https://openpanel.com/docs/opencli/plan/
 ------------------------
 opencli plan-usage
 Description: Display all users that are currently using the plan.
 Usage: opencli plan-usage <PLAN_NAME> [--json]
+Docs: https://openpanel.com/docs/opencli/plan/
+------------------------
+opencli podman
+Description: Run podman or podman-compose against a user's rootless podman, replaces podman_user and podman_compose_user from lib/podman.sh.
+Usage: opencli podman <USERNAME> [compose] <ARGS...> | opencli podman <USERNAME> --socket
 ------------------------
 opencli port
 Description: View and change port for accessing openpanel.
@@ -328,10 +360,10 @@ Usage: opencli proxy [set <path>|default] [--no-restart]
 ------------------------
 opencli report
 Description: Generate a system report and send it to OpenPanel support team.
-Usage: opencli report [--public|--link|--upload] [--non-interactive] [--user <USERNAME>]
+Usage: opencli report [--non-interactive] [--user <USERNAME>]
 ------------------------
 opencli security
-Description: One status report for every security layer on the server, read by the OpenAdmin Security center.
+Description: Status of every security layer on the server
 Usage: opencli security status [--json]
 ------------------------
 opencli sentinel
@@ -340,7 +372,7 @@ Usage: opencli sentinel [--startup] [--report] [--action=<name> --title=<title> 
 ------------------------
 opencli server-logrotate
 Description: Configures logrotate for caddy, openpanel, syslog and limits the journald size.
-Usage: opencli server-logrotate
+Usage: opencli server-logrotate [--run]
 ------------------------
 opencli server-migrate
 Description: Migrates all data from this server to another.
@@ -348,7 +380,11 @@ Usage: opencli server-migrate -h <DESTINATION_IP> --user root --password <DESTIN
 ------------------------
 opencli update
 Description: Check if update is available, install updates.
-Usage: opencli update [--check | --force [--no-restart] | --admin | --panel | --cli | --translations | --system | --modules | --compose | --env | --php | --wp | --ols | --apache | --clamav | --phpmyadmin | --postgres | --skeleton | --ssh | --varnish | --cron | --caddy]
+Usage: opencli update [--check | --force [--no-restart] | --admin | --panel | --cli | --translations | --system | --modules | --compose | --env | --php | --wp | --ols | --litespeed | --apache | --clamav | --phpmyadmin | --postgres | --skeleton | --ssh | --varnish | --cron | --caddy]
+------------------------
+opencli usage-report
+Description: Send last week's anonymous usage totals to the OpenPanel project.
+Usage: opencli usage-report [--dry-run|--wait]
 ------------------------
 opencli user-2fa
 Description: Check or disable 2FA for a user.
@@ -357,10 +393,12 @@ Usage: opencli user-2fa <username> [disable]
 opencli user-add
 Description: Create a new user with the provided plan_name.
 Usage: opencli user-add <USERNAME> <PASSWORD|generate> <EMAIL> "<PLAN_NAME>" [--send-email] [--debug] [--webserver="<nginx|apache|openresty|openlitespeed|litespeed|varnish+nginx|varnish+apache|varnish+openresty|varnish+openlitespeed>"] [--sql=<mysql|mariadb>] [--reseller=<RESELLER_USERNAME>] [--private-note="this user.."] [--no-sentinel]
+Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-backup
 Description: Creates a full account .tar.gz backup of a single OpenPanel user account.
 Usage: opencli user-backup --account <USER> [--output <DIR>] [--quiet] [--no-throttle]
+Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-block_ip
 Description: View, add, or remove blocked IP addresses for a user's domains.
@@ -375,7 +413,7 @@ Description: Performs comprehensive security checks on user files, rootless Podm
 Usage: opencli user-check <USERNAME>
 ------------------------
 opencli user-daily_summary
-Description: Save yesterday's summary for users with the Summary module and email it to those who turned it on.
+Description: Save yesterday's summary for every user and email it to those with the Summary feature who turned it on.
 Usage: opencli user-daily_summary <USERNAME> [--date YYYY-MM-DD] [--dry-run] OR opencli user-daily_summary --all [--date YYYY-MM-DD] [--dry-run]
 ------------------------
 opencli user-delete
@@ -385,6 +423,7 @@ Usage: opencli user-delete <username> [-y]
 opencli user-email
 Description: Change email for user
 Usage: opencli user-email <USERNAME> <NEW_EMAIL>
+Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-error_report
 Description: Email users the errors found in their websites' logs in the last 24 hours.
@@ -397,6 +436,11 @@ Usage: opencli user-ip <USERNAME> <IP | DELETE> [-y] [--debug]
 opencli user-list
 Description: Display all users: id, username, email, plan, registered date,
 Usage: opencli user-list [--json] [--total] [--quota]
+Docs: https://openpanel.com/docs/opencli/user/
+------------------------
+opencli user-litespeed
+Description: Show or set the LiteSpeed Enterprise license of a user.
+Usage: opencli user-litespeed <USERNAME> [status|serial <SERIAL>|trial] [--json]
 ------------------------
 opencli user-login
 Description: Generate an auto-login link for OpenPanel user.
@@ -413,10 +457,11 @@ Usage: opencli user-mcp <username> [--name=NAME] [--readonly|--no-deletes] [--fe
 opencli user-password
 Description: Reset password for a user.
 Usage: opencli user-password <USERNAME> <NEW_PASSWORD | random>
+Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-quota
 Description: Report or set disk and inodes for users.
-Usage: opencli user-quota [--update <username|--all>]
+Usage: opencli user-quota [--update <username|--all>] [--enable-project]
 ------------------------
 opencli user-rename
 Description: Rename username.
@@ -429,14 +474,15 @@ Usage: opencli user-report <USERNAME|--all> [--section <name,...>] [--json]
 opencli user-restore
 Description: Restores a single OpenPanel user account from a full account .tar.gz backup.
 Usage: opencli user-restore --file <ARCHIVE> [--force] [--new-username=NAME] [--reseller=NAME] [--quiet] [--temp-dir=<PATH> ]
+Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-suspend
 Description: Suspend user: stop all containers and suspend domains.
-Usage: opencli user-suspend <USERNAME> [-y] [--debug]
+Usage: opencli user-suspend <USERNAME> [-y] [--keep-vhosts] [--debug]
 ------------------------
 opencli user-transfer
 Description: Transfers a single user account from this server to another.
-Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle]
+Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle] [--mail-only] [--undo] [-y]
 ------------------------
 opencli user-unsuspend
 Description: Unsuspend user: start all containers and unsuspend domains
@@ -448,7 +494,7 @@ Usage: opencli user-varnish <USERNAME> [enable|disable|status]
 ------------------------
 opencli version
 Description: Displays the current (installed) version of OpenPanel container image.
-Usage: opencli version 
+Usage: opencli version
 ------------------------
 opencli waf
 Description: Manage CorazaWAF
@@ -469,6 +515,10 @@ Usage: opencli websites-scan <USERNAME|-all>
 opencli websites-secure
 Description: WP Manager security rules for domain.
 Usage: opencli websites-secure <DOMAIN> [--rules='RULE1 RULE2' | --disable-all | --list-active-rules]
+------------------------
+opencli websites-update
+Description: Update WordPress core of a website to the newest version.
+Usage: opencli websites-update <SITE>
 ------------------------
 opencli websites-user
 Description: Lists all websites and domains owned by a specific user.
@@ -732,3 +782,11 @@ on
 on
 ```
 </details>
+
+## Colors
+
+In a terminal, commands use colors: green for what works, orange for what needs attention soon and red for problems, for example suspended users and used up limits in `opencli user-list`. Scripts, pipes and cron always get plain text. To turn colors off in a terminal too:
+
+```bash
+NO_COLOR=1 opencli user-list
+```

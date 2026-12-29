@@ -84,7 +84,7 @@ echo 'vm.swappiness=10' > /etc/sysctl.d/99-swappiness.conf
 
 ## How OpenPanel Monitors Swap
 
-The **Sentinel** monitoring script (`opencli sentinel`) runs every 5 minutes and checks swap usage against the **SWAP %** threshold in **OpenAdmin → Settings → Notifications → Resource Usage** (default **85%**):
+The **Sentinel** monitoring script (`opencli sentinel`) runs every 5 minutes and checks swap usage against the **SWAP %** threshold in **OpenAdmin → Settings → Notifications → Resource usage** (default **80%**):
 
 1. **Swap is below the threshold** - nothing happens.
 2. **Swap is above the threshold** - Sentinel sends a *High SWAP usage* notification, then clears the page cache and swap (`swapoff -a; swapon -a`), and reports the new usage.

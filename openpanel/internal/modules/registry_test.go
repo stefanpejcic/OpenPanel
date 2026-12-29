@@ -123,7 +123,7 @@ func TestRegisterAllWiresRoutes(t *testing.T) {
 		"/account", "/settings", "/account/language", "/account/2fa",
 		"/account/passkeys", "/account/notifications", "/account/favorites",
 		"/account/sessions", "/account/activity", "/account/login-history",
-		"/account/mcp", "/account/api",
+		"/account/mcp", "/account/api", "/account/privacy",
 		"/postgresql", "/postgresql/new", "/postgresql/users", "/postgresql/user",
 		"/postgresql/wizard", "/postgresql/assign", "/postgresql/remove",
 		"/postgresql/configuration", "/postgresql/import", "/postgresql/remote-postgresql",

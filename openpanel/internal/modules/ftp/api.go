@@ -12,17 +12,18 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
 
-// RegisterAPI wires the FTP module's API routes onto mux - PATCH .../password and .../path share a username prefix with a literal suffix, so since Go's ServeMux requires a "{...}" wildcard to be the final segment, both are merged into one "{rest...}" catch-all and apiFTPPatchDispatch strips the known suffix by hand to recover the username, while apiregistry.Add still records each logical route separately for /api/endpoints
+// RegisterAPI wires the FTP API, a ServeMux wildcard has to be last so apiFTPPatchDispatch strips the /password and /path suffix itself
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "ftp", "GET /api/ftp", func(w http.ResponseWriter, r *http.Request) { apiFTPList(a, w, r) })
 	apiregistry.Handle(mux, a, "ftp", "POST /api/ftp", func(w http.ResponseWriter, r *http.Request) { apiFTPCreate(a, w, r) })
 	apiregistry.Handle(mux, a, "ftp", "DELETE /api/ftp/{username...}", func(w http.ResponseWriter, r *http.Request) { apiFTPDelete(a, w, r) })
 
-	apiregistry.Add("PATCH /api/ftp/{username}/password")
-	apiregistry.Add("PATCH /api/ftp/{username}/path")
-	apiregistry.Add("PATCH /api/ftp/{username}/quota")
+	apiregistry.AddGated("PATCH /api/ftp/{username}/password", "ftp")
+	apiregistry.AddGated("PATCH /api/ftp/{username}/path", "ftp")
+	apiregistry.AddGated("PATCH /api/ftp/{username}/quota", "ftp")
 	mux.Handle("PATCH /api/ftp/{rest...}", auth.RequireAPI(a, "ftp")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiFTPPatchDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "ftp", "GET /api/ftp/connections", func(w http.ResponseWriter, r *http.Request) { apiFTPConnections(a, w, r) })
@@ -125,8 +126,7 @@ func apiFTPList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// apiFTPCreate creates a new FTP account scoped to a domain the caller owns
-// no service check: sentinel stops the FTP server while no account exists and ftp-add starts it again for the first one
+// no service check, sentinel stops FTP while there are no accounts and ftp-add starts it for the first one
 func apiFTPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -149,6 +149,14 @@ func apiFTPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if ftpUser == "" || ftpPassword == "" || ftpDomain == "" || ftpPath == "" {
 		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "username, password, domain, and path are required"})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(ftpPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(r.Context(), ftpPassword) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, ftpDomain) {
@@ -192,7 +200,6 @@ func apiFTPCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIFTPJSON(w, http.StatusCreated, map[string]string{"message": "FTP account " + fullUsername + " created", "username": fullUsername})
 }
 
-// apiFTPDelete removes an FTP account.
 func apiFTPDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if !apiFTPServiceCheck(w, r) {
 		return
@@ -238,6 +245,14 @@ func apiFTPPassword(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	newPassword := strings.TrimSpace(readFTPAPIBody(r).Password)
 	if newPassword == "" {
 		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "password is required"})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(r.Context(), newPassword) {
+		writeAPIFTPJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 
@@ -298,8 +313,7 @@ func apiFTPPath(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIFTPJSON(w, http.StatusOK, map[string]string{"message": "Path changed to " + newPath, "path": newPath})
 }
 
-// apiFTPConnections returns the current user's active FTP connections.
-// a stopped FTP server (sentinel stops it while no account exists) has no connections, not an error
+// a stopped FTP server, sentinel stops it with no accounts, just means no connections
 func apiFTPConnections(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, currentUsername, _, err := auth.Injected(a, r)
 	if err != nil {

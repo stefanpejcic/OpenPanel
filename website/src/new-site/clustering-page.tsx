@@ -6,11 +6,13 @@ import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import s from "./new-site.module.css";
 import { FleetSweep } from "./fleet-sweep";
+import { Window } from "./flow-kit";
+import { ClusterTerminals } from "./cluster-terminals";
+import { ClusterApply, ClusterMove, ClusterOverview, ClusterServers, ClusterServices, ClusterSync, ClusterUsers } from "./cluster-shots";
 
 // Multi-server clustering (Enterprise, 2.0.20+). Text follows the docs under
 // /docs/admin/system/multi-server/ and the blog post /blog/multi-server-openpanel/.
 
-const SHOTS = "/img/openadmin-screenshots/multi-server";
 const DOCS = "/docs/admin/system/multi-server/";
 
 const features = [
@@ -25,8 +27,8 @@ const features = [
             "Bulk actions run on the server each row belongs to: suspend users from three servers in one go",
         ],
         badges: ["Server menu", "Lists across all servers", "Search everywhere"],
-        image: `${SHOTS}/users-all-servers`,
-        imageAlt: "Users list with accounts from all servers and a Server column and filter",
+        Visual: ClusterUsers,
+        visualAlt: "Users list with accounts from all servers and a Server column and filter",
         link: `${DOCS}all-servers`,
         linkLabel: "Work with all servers",
     },
@@ -41,9 +43,8 @@ const features = [
             "Pause a server to leave it out while you roll a change out to the others first",
         ],
         badges: ["Apply on all servers", "Per-server results", "Pause a server"],
-        image: `${SHOTS}/apply-all-servers`,
-        small: true,
-        imageAlt: "Server picker and Apply on all servers box next to the Save button",
+        Visual: ClusterApply,
+        visualAlt: "Settings page with the Apply on all servers box next to Save, and the result on each server",
         link: `${DOCS}all-servers`,
         linkLabel: "Apply settings on all servers",
     },
@@ -55,11 +56,12 @@ const features = [
         points: [
             "The resource usage in the header shows the busiest server, its tooltip lists each one",
             "Acknowledge all clears notifications on every server",
+            "Rspamd's spam statistics and mail history from every server on one page, together or one by one",
             "A server going offline or a failed sync is sent by email or webhook, like any other Sentinel alert",
         ],
-        badges: ["Service status per server", "One notification list", "Offline alerts"],
-        image: `${SHOTS}/services-all-servers`,
-        imageAlt: "Services page with a status column for each server",
+        badges: ["Service status per server", "One notification list", "Spam filter of all servers"],
+        Visual: ClusterServices,
+        visualAlt: "Services page with a status column for each server",
         link: `${DOCS}manage-servers`,
         linkLabel: "Manage servers",
     },
@@ -74,8 +76,8 @@ const features = [
             "Cancel puts the account back where it was; accounts owned by a reseller can bring their reseller along",
         ],
         badges: ["Live move", "No passwords", "Cancel any time"],
-        image: `${SHOTS}/move-account`,
-        imageAlt: "Move account form with the source, account and destination, and a list of previous moves",
+        Visual: ClusterMove,
+        visualAlt: "Move account: the account is copied to another server while its websites stay online, then visitors are forwarded there",
         link: `${DOCS}move-accounts`,
         linkLabel: "Move accounts between servers",
     },
@@ -137,40 +139,14 @@ const faq = [
         answer: "No. Nothing is shared except what you choose to apply or sync. Each server keeps its own users, domains, mail, DNS and databases; accounts only change servers when you move them.",
     },
     {
+        question: "Can I see the spam filter of all servers in one place?",
+        answer: "Yes, from OpenPanel 2.1.2. Emails > Rspamd on the master shows the statistics and history of every server that has Rspamd on. The master reaches it through the OpenAdmin of each server, so no extra port is open. Every server still filters its own mail and learns from its own users.",
+    },
+    {
         question: "Can a server use different settings than the master?",
         answer: "Yes. Clear Apply on all servers when saving, set the server to not follow the master, or pin single settings on it. Pinned settings stay local even when the server follows the master. License, ports, domains and SSL never sync.",
     },
 ];
-
-// `small` for cropped UI parts: centered in the frame instead of filling it
-const Shot = ({ src, alt, badges, small }: { src: string; alt: string; badges?: string[]; small?: boolean }) => (
-    <div>
-        <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] overflow-hidden">
-            <div aria-hidden="true" className="flex items-center gap-1.5 px-4 py-3 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[color:var(--np-2a2a2a)]" />
-            </div>
-            {small ? (
-                <div className="px-6 py-16 landing-sm:px-12 landing-sm:py-24 flex justify-center bg-[color:var(--np-050505)]">
-                    <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full max-w-[467px] rounded-md border border-solid border-[color:var(--np-1c1c1c)]" />
-                </div>
-            ) : (
-                <img src={`${src}_dark.png`} alt={alt} loading="lazy" className="block w-full" />
-            )}
-        </div>
-        {badges && (
-            <div className="mt-4 flex flex-wrap gap-2">
-                {badges.map((b) => (
-                    <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
-                        <Ico d={I.check} size={12} className="text-[color:var(--np-3ecf72)]" />
-                        {b}
-                    </span>
-                ))}
-            </div>
-        )}
-    </div>
-);
 
 const Lead = ({ children, className }: { children: React.ReactNode; className?: string }) => (
     <p className={clsx("mt-6 mb-0 max-w-[680px] text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]", className)}>{children}</p>
@@ -200,7 +176,9 @@ export default function ClusteringPage() {
 
             <section className="pb-8">
                 <Container className="max-w-[1100px]">
-                    <Shot src={`${SHOTS}/cluster-page`} alt="System > Multi-Server on the master with the Servers table and the Add server form" />
+                    <Window alt="System > Multi-server on the master: totals, the Servers table and a new server joining with the install command">
+                        <ClusterOverview />
+                    </Window>
                 </Container>
             </section>
 
@@ -235,6 +213,8 @@ export default function ClusteringPage() {
 
             <FleetSweep />
 
+            <ClusterTerminals />
+
             <section className="py-20 landing-lg:py-28">
                 <Container className="flex flex-col gap-24 landing-lg:gap-32">
                     {features.map((f, i) => (
@@ -249,7 +229,9 @@ export default function ClusteringPage() {
                                 </Link>
                             </div>
                             <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-1")}>
-                                <Shot src={f.image} alt={f.imageAlt} badges={f.badges} small={"small" in f && f.small} />
+                                <Window alt={f.visualAlt} badges={f.badges}>
+                                    <f.Visual />
+                                </Window>
                             </div>
                         </Reveal>
                     ))}
@@ -289,37 +271,9 @@ export default function ClusteringPage() {
                         </div>
                     </div>
                     <div className="mt-6">
-                        <Shot src={`${SHOTS}/sync-settings`} alt="Sync settings with each server, its mode, last sync and differences" />
-                    </div>
-                </Container>
-            </section>
-
-            <section className="py-20 landing-lg:py-28">
-                <Container className="grid gap-10 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] landing-lg:gap-20 items-center">
-                    <div>
-                        <div className="text-[13px] uppercase tracking-[0.14em] text-[color:var(--np-6b6b6b)] mb-5">Add servers</div>
-                        <h2 className={clsx(s.display, "m-0 text-[32px] landing-sm:text-[44px]")}>A new server joins from the install command</h2>
-                        <p className="mt-6 mb-6 text-[15.5px] leading-[25px] text-[color:var(--np-a1a1a1)]">
-                            Click Generate install command on the master and run it on the new VPS. When the installation finishes, the server joins the cluster on its own, the master syncs your
-                            settings to it straight away, and from then on it follows the master. Each command adds one server and is valid for 24 hours.
-                        </p>
-                        <pre className="m-0 rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] px-5 py-4 font-mono text-[13px] leading-[22px] text-[color:var(--np-ededed)] whitespace-pre-wrap break-all">
-                            <span className="text-[color:var(--np-6b6b6b)]">$ </span>bash &lt;(curl -sSL https://openpanel.org) --key=YOUR_ENTERPRISE_KEY --join-cluster=opinvite-...
-                        </pre>
-                        <p className="mt-6 mb-0 text-[14.5px] leading-[23px] text-[color:var(--np-8a8a8a)]">
-                            An existing server joins with a join code: Generate join code on it, then paste the code and its address into Add server on the master.
-                        </p>
-                        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[14.5px]">
-                            <Link to={`${DOCS}add-servers`} className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
-                                Add servers &rarr;
-                            </Link>
-                            <Link to="/install/" className="!text-[color:var(--np-ededed)] hover:!text-[color:var(--np-fff)]">
-                                Install command generator &rarr;
-                            </Link>
-                        </div>
-                    </div>
-                    <div className="min-w-0">
-                        <Shot src={`${SHOTS}/add-server`} alt="Add server section with the join code form and a generated install command" badges={["Join code", "Install command", "Valid 24 hours"]} />
+                        <Window alt="Sync settings with each server, its mode, last sync and differences">
+                            <ClusterSync />
+                        </Window>
                     </div>
                 </Container>
             </section>
@@ -340,7 +294,9 @@ export default function ClusteringPage() {
                         </div>
                     </div>
                     <div className="min-w-0 landing-lg:order-1">
-                        <Shot src={`${SHOTS}/servers-table`} alt="Servers table on the master with each server, its users, load, memory, disk, version and health" />
+                        <Window alt="Servers table on the master with each server, its users, load, memory, disk and version, and one server being updated">
+                            <ClusterServers />
+                        </Window>
                     </div>
                 </Container>
             </section>

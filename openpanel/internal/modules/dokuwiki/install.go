@@ -25,7 +25,7 @@ import (
 // dokuwikiStableTarball is DokuWiki's version-agnostic "always current stable" download, wrapped in a single top-level dokuwiki-<version>/ dir inside the tarball
 const dokuwikiStableTarball = "https://download.dokuwiki.org/src/dokuwiki/dokuwiki-stable.tgz"
 
-// phpVersionBelow reports whether version (e.g. "7.2") is older than wantMajor.wantMinor, opposite of sofawiki's ceiling check - an unparseable version fails safe as "too old"
+// phpVersionBelow is true when version is older than wanted or can't be read
 func phpVersionBelow(version string, wantMajor, wantMinor int) bool {
 	major, minor := 0, 0
 	if _, err := fmt.Sscanf(version, "%d.%d", &major, &minor); err != nil {
@@ -37,7 +37,7 @@ func phpVersionBelow(version string, wantMajor, wantMinor int) bool {
 	return minor < wantMinor
 }
 
-// hashDokuwikiPassword shells out to php's password_hash() in the site's own php-fpm container instead of reimplementing bcrypt in Go, so the hash format always matches what install.php would produce - password is passed as a separate argv element, not interpolated into the shell string
+// hashDokuwikiPassword hashes with the site's own PHP so the format matches install.php, the password is its own argv element and never part of the shell string
 func hashDokuwikiPassword(ctx context.Context, userContext, phpContainer, password string) (string, error) {
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", "-r",
 		"echo password_hash($argv[1], PASSWORD_BCRYPT);", "--", password)
@@ -58,7 +58,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	currentUsername := in.Username
 	userContext := in.UserContext
@@ -70,7 +70,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	adminUser := strings.ToLower(strings.TrimSpace(web.FormOr(r, "admin_user", "admin")))
 	if adminUser == "" || strings.ContainsAny(adminUser, " :\t\n") {
-		emit(map[string]any{"error": "Invalid admin username."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid admin username.")})
 		return
 	}
 	adminPassword := r.FormValue("admin_password")
@@ -98,13 +98,13 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	// DokuWiki needs PHP 7.4+, opposite of sofawiki's PHP 8-fatals ceiling
 	if !isLitespeed && phpVersionBelow(phpVersion, 7, 4) {
-		emit(map[string]any{"error": "DokuWiki requires PHP 7.4 or newer, but this domain is set to PHP " + phpVersion + ". Change the domain's PHP version and try again."})
+		emit(map[string]any{"error": web.Tr(a, r, "DokuWiki requires PHP 7.4 or newer, but this domain is set to PHP %(php_version)s. Change the domain's PHP version and try again.", "php_version", phpVersion)})
 		return
 	}
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -114,7 +114,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
@@ -122,7 +122,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Downloading and extracting DokuWiki"})
 	installedVersion, out, runErr := runDokuwikiExtract(ctx, userContext, phpContainer, installPath)
 	if runErr != nil {
-		emit(map[string]any{"error": "Download/extract failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Download/extract failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -130,7 +130,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Hashing admin password"})
 	passwordHash, hashErr := hashDokuwikiPassword(ctx, userContext, phpContainer, adminPassword)
 	if hashErr != nil {
-		emit(map[string]any{"error": "Failed to hash admin password: " + hashErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Failed to hash admin password: %(error)s", "error", hashErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -143,7 +143,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		AdminName:  adminFullName,
 		AdminEmail: web.FormOr(r, "admin_email", "admin@"+dom.DomainURL),
 	}); confErr != nil {
-		emit(map[string]any{"error": "Failed to write configuration: " + confErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Failed to write configuration: %(error)s", "error", confErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -162,7 +162,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, installedVersion, "dokuwiki"); insertErr != nil {
-		emit(map[string]any{"error": "DokuWiki installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "DokuWiki installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
@@ -172,7 +172,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("DokuWiki installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/doku.php?do=login", AdminUsername: adminUser, AdminEmail: adminEmail}))
 }
 
-// runDokuwikiExtract downloads and extracts the stable tarball to a scratch dir then copies its top-level dokuwiki-<version>/ contents into installPath with cp -a (installPath may already exist as the docroot, even if empty, so mv won't work - same as sofawiki's runSofawikiExtract), returning the version read from VERSION
+// runDokuwikiExtract extracts the stable tarball into installPath and returns its version, cp -a since the folder already exists
 func runDokuwikiExtract(ctx context.Context, userContext, phpContainer, installPath string) (version string, out []byte, err error) {
 	scratch := "/tmp/openpanel-dokuwiki-" + strconv.FormatInt(time.Now().UnixNano(), 36)
 	script := `set -e
@@ -207,7 +207,7 @@ type dokuwikiConfigParams struct {
 	AdminEmail string
 }
 
-// writeDokuwikiConfig writes conf/local.php, users.auth.php and acl.auth.php directly, matching what install.php's wizard writes for a single-admin ACL-enabled wiki - AdminHash must already be hashed (see hashDokuwikiPassword), this never touches a clear-text password
+// writeDokuwikiConfig writes what the install wizard would for one admin, AdminHash is already hashed
 func writeDokuwikiConfig(ctx context.Context, userContext, phpContainer, installPath string, p dokuwikiConfigParams) error {
 	localPHP := "<?php\n" +
 		"$conf['title'] = '" + cmsapp.EscapePHPSingleQuoted(p.Title) + "';\n" +

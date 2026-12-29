@@ -39,6 +39,18 @@ function parse(file) {
     const headlines = [];
     let current = null;
     for (const line of src.split("\n")) {
+        // entry format: "## Title [area, type]", one change per heading
+        const e = /^##\s+(.*?)\s*\[([a-z][a-z ,-]*)\]\s*$/i.exec(line);
+        if (e) {
+            const tags = e[2].split(",").map((t) => t.trim().toLowerCase());
+            const k = tags.includes("security") ? "security" : tags.includes("fix") ? "fixes" : tags.includes("new") ? "new" : tags.some((t) => t === "update" || t === "removal") ? "polish" : null;
+            if (k) {
+                counts[k]++;
+                if (k === "new" && headlines.length < 3) headlines.push(plain(e[1]));
+            }
+            current = null;
+            continue;
+        }
         const h = /^###\s+(.*)/.exec(line);
         if (h) {
             current = kind(h[1]);

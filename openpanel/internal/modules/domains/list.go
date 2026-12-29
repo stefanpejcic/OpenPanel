@@ -1,11 +1,14 @@
 package domains
 
 import (
+	"context"
 	"net/http"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/waf"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -24,10 +27,13 @@ type DomainRow struct {
 	DNS            bool
 	IsSubdomain    bool
 	Cloudflare     bool
+	HSTS           bool
+	HSTSBlocker    string // why HSTS can't be enabled yet, empty when it can
 	HTTPS          string
 	SSL            SSLCertInfo
 	Status         string
 	WAF            string
+	Traffic        *traffic.Graph // requests in the last 24 hours, nil before they are counted
 	// values the filter dropdowns match against, keyed like DomainFilter.Key
 	Filter map[string]string
 }
@@ -45,27 +51,6 @@ func handleDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	subdomainURLs := subdomainURLSet(domainData)
 
-	rows := make([]DomainRow, 0, len(domainData))
-	for _, d := range domainData {
-		row := DomainRow{
-			DomainID: d.DomainID, Docroot: d.Docroot, DomainURL: d.DomainURL,
-			PHPVersion: d.PHPVersion, SiteCount: d.SiteCount,
-		}
-		row.RedirectURL = getRedirectURL(d.DomainURL)
-		if _, statErr := tenantfs.Stat("/etc/bind/zones/" + d.DomainURL + ".zone"); statErr == nil {
-			row.DNS = true
-		}
-		row.IsSubdomain = subdomainURLs[d.DomainURL]
-		status := isRewriteCondEnabled(ctx, a, d.DomainURL)
-		row.HTTPS, row.Status, row.SuspendComment = status.HTTPS, status.Suspended, status.SuspendComment
-		row.Cloudflare = status.Cloudflare
-		row.SuspendedBy, row.SuspendReason = status.SuspendedBy, status.SuspendReason
-		row.SSL = readSSLCertInfo(d.DomainURL, row.HTTPS)
-		row.WAF = waf.StatusForDomain(d.DomainURL)
-		row.Filter = rowFilterValues(row)
-		rows = append(rows, row)
-	}
-
 	page := web.AtoiDefault(r.URL.Query().Get("page"), 1)
 	if page < 1 {
 		page = 1
@@ -75,20 +60,46 @@ func handleDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		perPage = 100
 	}
 
-	totalDomains := len(rows)
+	totalDomains := len(domainData)
 	startIndex := (page - 1) * perPage
-	endIndex := startIndex + perPage
-	if startIndex > totalDomains {
+	// a huge ?page= overflows
+	if startIndex > totalDomains || startIndex < 0 {
 		startIndex = totalDomains
 	}
-	if endIndex > totalDomains {
-		endIndex = totalDomains
+	endIndex := min(startIndex+perPage, totalDomains)
+	paginated := parallel.Map(domainData[startIndex:endIndex], func(d DomainWithSite) DomainRow {
+		return domainRow(ctx, a, d, subdomainURLs[d.DomainURL])
+	})
+	for i := range paginated {
+		row := &paginated[i]
+		if why := hstsBlocker(row.HTTPS, row.SSL, row.DomainURL); why != "" {
+			row.HSTSBlocker = web.Tr(a, r, why)
+		}
 	}
-	paginated := rows[startIndex:endIndex]
 
 	totalPages := (totalDomains + perPage - 1) / perPage
 
 	renderDomainsPage(a, w, r, paginated, totalPages, page, startIndex+1, endIndex, totalDomains, totalDomains-len(subdomainURLs))
+}
+
+func domainRow(ctx context.Context, a *appctx.App, d DomainWithSite, isSubdomain bool) DomainRow {
+	conf, confErr := tenantfs.ReadFile(domainConfPath(d.DomainURL))
+	redirect, _ := redirectRuleIn(conf)
+	status := isRewriteCondEnabled(ctx, a, d.DomainURL)
+	_, zoneErr := tenantfs.Stat("/etc/bind/zones/" + d.DomainURL + ".zone")
+	row := DomainRow{
+		DomainID: d.DomainID, Docroot: d.Docroot, DomainURL: d.DomainURL,
+		PHPVersion: d.PHPVersion, SiteCount: d.SiteCount,
+		RedirectURL: redirect.To, DNS: zoneErr == nil, IsSubdomain: isSubdomain,
+		HTTPS: status.HTTPS, Status: status.Suspended, SuspendComment: status.SuspendComment,
+		SuspendedBy: status.SuspendedBy, SuspendReason: status.SuspendReason,
+		Cloudflare: status.Cloudflare, HSTS: status.HSTS,
+		SSL:     readSSLCertInfo(d.DomainURL, status.HTTPS),
+		WAF:     waf.StatusFromConfig(string(conf), confErr),
+		Traffic: traffic.For(d.DomainURL),
+	}
+	row.Filter = rowFilterValues(row)
+	return row
 }
 
 func rowFilterValues(row DomainRow) map[string]string {

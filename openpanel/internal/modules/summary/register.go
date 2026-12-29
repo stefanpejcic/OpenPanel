@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -26,11 +27,12 @@ type PageData struct {
 	Prev, Next string
 	Date       string
 	Tiles      Tiles
+	Traffic    *traffic.Graph // all websites, nil for a day without counts per hour
+	PeakLine   string
 	EmailOn    bool
 	Email      string
 }
 
-// Register wires the summary pages onto mux.
 func Register(mux *http.ServeMux, a *appctx.App) {
 	h := auth.RequireLogin(a, "summary")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handlePage(a, w, r) }))
 	mux.Handle("GET /summary", h)
@@ -48,32 +50,32 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 
 // handleEmail turns the morning summary email on or off, the same key Account > Notifications saves
 func handleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	status, out := setEmail(a, r, r.FormValue("on"))
+	writeJSON(w, status, out)
+}
+
+// setEmail turns the daily summary email on ("1") or off ("0"), shared by the page and the API
+func setEmail(a *appctx.App, r *http.Request, on string) (int, any) {
 	userID, _ := auth.UserID(r)
 	data, err := a.InjectData(r.Context(), userID)
 	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
-		return
+		return http.StatusInternalServerError, map[string]string{"error": "internal error"}
 	}
 	username, _ := data["current_username"].(string)
 	allowed, _ := data["user_allowed"].([]string)
 	if username == "" || !slices.Contains(allowed, "notifications") {
-		writeJSON(w, http.StatusForbidden, map[string]string{"error": "Email notifications are not available on this account."})
-		return
+		return http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Email notifications are not available on this account.")}
 	}
-	on := r.FormValue("on")
 	if on != "0" && on != "1" {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "on must be 0 or 1"})
-		return
+		return http.StatusBadRequest, map[string]string{"error": "on must be 0 or 1"}
 	}
 	path := notificationsPath(username)
 	content, _ := tenantfs.ReadFile(path)
 	if err := tenantfs.MkdirAll(usersDir+username, 0o755); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not save the setting."})
-		return
+		return http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not save the setting.")}
 	}
 	if err := tenantfs.WriteFile(path, []byte(setPref(string(content), emailKey, on)), 0o644); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not save the setting."})
-		return
+		return http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not save the setting.")}
 	}
 	// the notifier caches each key for 5 minutes
 	_ = a.Cache.Delete(r.Context(), "get_from_file_value:"+username+":"+emailKey)
@@ -82,7 +84,7 @@ func handleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		action = "turned on daily summary emails"
 	}
 	_ = logger.RecordUserAction(a.Config, username, action, reqip.ClientIP(r))
-	writeJSON(w, http.StatusOK, map[string]bool{"on": on == "1"})
+	return http.StatusOK, map[string]bool{"on": on == "1"}
 }
 
 // handleLatest tells the dashboard how many problems yesterday's summary found, so it can show a toast
@@ -132,6 +134,10 @@ func handlePage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := PageData{LayoutData: layout, Summary: s, Found: found, Dates: dates, Date: date, Tiles: tiles(s, prev, hasPrev), EmailOn: emailOn(username)}
+	data.Traffic = s.traffic()
+	if data.Traffic != nil {
+		data.PeakLine = peakLine(layout.T, data.Traffic)
+	}
 	if injected, err := a.InjectData(r.Context(), userID); err == nil {
 		data.Email, _ = injected["current_email"].(string)
 	}

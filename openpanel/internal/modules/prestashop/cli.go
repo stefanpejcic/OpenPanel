@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -34,15 +35,15 @@ func handlePrestashopCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Re
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", docroot+"/bin/console", "cache:clear", "--env=prod", "--no-interaction")
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared PrestaShop cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
-// handlePrestashopLogin generates a one-time admin login link, mirrors joomla/opencart's approach with a lazily-created token table plus the login helper PHP deployed into the randomly-named admin directory at install time (see login_php.go)
+// handlePrestashopLogin makes a one-time login link, a token in our own table that the login helper checks
 func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -79,7 +80,7 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	adminDir, dirErr := findAdminDir(mappedDocroot(userContext, docroot))
 	if dirErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not locate the admin directory"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not locate the admin directory")})
 		return
 	}
 
@@ -91,7 +92,7 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 	rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT id_employee FROM `"+prefix+"employee` WHERE id_profile = 1 AND active = 1 ORDER BY id_employee ASC LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No admin account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No admin account found")})
 		return
 	}
 	employeeIDStr := mysqlmanager.ToString(rows[0][0])
@@ -103,11 +104,11 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 		"INSERT INTO `"+prefix+"openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', '"+employeeIDStr+"', UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 
-	loginLink := "https://" + domain + "/" + adminDir + "/" + openpanelLoginFileName + "?op_login=" + token
+	loginLink := siteurl.Of(domain) + "/" + adminDir + "/" + openpanelLoginFileName + "?op_login=" + token
 	maskedLink := loginLink
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"
@@ -116,7 +117,7 @@ func handlePrestashopLogin(a *appctx.App, w http.ResponseWriter, r *http.Request
 	web.WriteJSON(w, http.StatusOK, map[string]string{"login_link": loginLink})
 }
 
-// mappedDocroot converts a container docroot path into its host-side equivalent under the user's html_data volume - same mapping install.go computes as hostOSPath, needed here since findAdminDir reads the directory listing straight off disk rather than through podman exec
+// mappedDocroot returns the docroot's path on the host
 func mappedDocroot(userContext, docroot string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/" + strings.TrimPrefix(docroot, "/var/www/html/")
 }

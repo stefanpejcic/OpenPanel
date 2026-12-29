@@ -64,6 +64,8 @@ Resellers can be turned off for the whole server with the **Disable resellers** 
 
 Reseller users have access only to the features and account management tools assigned to them by the root administrator. They cannot exceed the limits defined in their reseller settings (Max Accounts, Max Disk Usage, and the Hosting Plans made available to them), see [How limits are enforced](/docs/admin/plans/reseller_packages#how-limits-are-enforced).
 
+Resellers can create their own hosting plans and edit or delete them. Plans you assign to a reseller can only be given to their users, the reseller can't change them.
+
 ---
 
 ## Bulk actions
@@ -101,13 +103,14 @@ Besides their users, [User Packages](/docs/admin/plans/hosting_plans), the Featu
 | Page | What resellers can do |
 |---|---|
 | **Domains > Domains** | List, add, suspend, unsuspend and delete their users' domains, change PHP version, WAF, HSTS, Cloudflare and DNS for them, and use the bulk actions. The SSL, VirtualHost, Caddy and config file editors stay with administrators. |
-| **Domains > DNS Zone Editor** | Edit the DNS zones of their users' domains. |
+| **Domains > DNS zone editor** | Edit the DNS zones of their users' domains. |
 | **Domains > Rate limiting** | Set default, custom or no rate limits for their users' domains. The server default can only be changed by administrators. |
 | **Databases** | See the MySQL, MariaDB, PostgreSQL and MongoDB databases of their users, and export, import or open them in phpMyAdmin. See [MySQL Databases](/docs/admin/databases/mysql). |
 | **Emails > Accounts** | Add email accounts on their users' domains, change their password, quota and send/receive restrictions, delete them and open webmail. |
 | **Emails > Queue** | See queued messages sent from their users' domains or sent only to their users, and retry or delete them. Retry all and Delete all only act on those messages. |
 | **Emails > Email deliverability** | See the DKIM, SPF and DMARC status of their users' domains. See [Email Deliverability](/docs/admin/emails/deliverability). |
-| **Backups > Import Account** | Upload and restore OpenPanel backups as their own users, within their limits, and see the logs of their own imports. See [Imports by resellers](/docs/admin/backups/cpanel#imports-by-resellers). |
+| **Emails > Track delivery** | See sent and received emails of their users. See [Track delivery](/docs/admin/emails/track_delivery). |
+| **Backups > Import Account** | Upload and restore OpenPanel backups as their own users, within their limits, and see the logs of their own imports. See [Imports by resellers](/docs/admin/backups/import#imports-by-resellers). |
 | **Services > FTP** | See FTP accounts on their users' domains and set their quota. The Configuration tab isn't shown. |
 | **Security > Web firewall (Coraza)** | The Domains and Logs tabs for their users' domains, including per domain and per user WAF rules. The overview and server wide rules stay with administrators. |
 | **Security > ImunifyAV** | A list of their users with the last scan and infected files. **Scan** queues a scan of the user's files and **Open** opens ImunifyAV logged in as that user, so only that user's files are shown. Installing ImunifyAV is up to the administrator. |

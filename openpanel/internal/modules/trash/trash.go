@@ -1,17 +1,16 @@
-// Package trash implements the standalone /files.trash list/restore/empty-trash page - the minimal subset needed by filemanager's delete-to-trash action already lives in internal/modules/filemanager/trash.go, duplicated here rather than shared to keep the two features independent.
+// Package trash has the /files.trash page, moving files there is in the filemanager package
 package trash
 
 import (
 	"context"
 	"net/http"
-	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -24,7 +23,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	}
 
 	mux.Handle("GET /files.trash", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleFilesInTrash(a, w, r, "") }))
-	// "GET /files.trash/{path_param...}" already covers the bare "/files.trash/" case (path_param resolves to ""), so no separate registration is needed - see filemanager.go's identical note
+	// also matches "/files.trash/", registering both would panic
 	mux.Handle("GET /files.trash/{path_param...}", requireLogin(func(w http.ResponseWriter, r *http.Request) {
 		handleFilesInTrash(a, w, r, r.PathValue("path_param"))
 	}))
@@ -88,7 +87,7 @@ func handleFilesInTrash(a *appctx.App, w http.ResponseWriter, r *http.Request, p
 		flag = "-l"
 	}
 
-	out, cmdErr := listTrashDir(r.Context(), trashBase, directory, flag)
+	out, ids, cmdErr := listTrashDir(r.Context(), trashBase, directory, flag)
 	if cmdErr != nil {
 		renderTrashPage(a, w, r, title, pathParam, nil)
 		return
@@ -96,6 +95,11 @@ func handleFilesInTrash(a *appctx.App, w http.ResponseWriter, r *http.Request, p
 
 	trashInfoContent, _ := tenantfs.ReadFile(rawTrashInfoPath(userContext))
 	filesInfo := parseLsOutputTrash(string(out), string(trashInfoContent))
+	for i := range filesInfo {
+		if id, ok := ids[filesInfo[i].Name]; ok {
+			filesInfo[i].Owner, filesInfo[i].Group = id[0], id[1]
+		}
+	}
 
 	if r.URL.Query().Get("output") == "json" {
 		web.WriteJSON(w, http.StatusOK, filesInfo)
@@ -123,25 +127,20 @@ func isWithin(candidate, base string) bool {
 }
 
 // listTrashDir runs ls on directory opened through a root on the trash, so a symlink inside a trashed folder can't point the listing elsewhere
-func listTrashDir(ctx context.Context, trashBase, directory, flag string) ([]byte, error) {
+// with the host owners of its entries, see tenantfs.HostOwners
+func listTrashDir(ctx context.Context, trashBase, directory, flag string) ([]byte, map[string][2]string, error) {
 	rel, err := filepath.Rel(trashBase, directory)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	root, err := os.OpenRoot(trashBase)
+	root, err := paths.OpenRoot(trashBase)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer root.Close()
-	dir, err := root.Open(rel)
+	out, err := tenantfs.RunOnDir(ctx, root, rel, "ls", flag)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	defer dir.Close()
-	if info, err := dir.Stat(); err != nil || !info.IsDir() {
-		return nil, os.ErrNotExist
-	}
-	cmd := exec.CommandContext(ctx, "ls", flag, "/proc/self/fd/3/")
-	cmd.ExtraFiles = []*os.File{dir}
-	return cmd.Output()
+	return out, tenantfs.HostOwners(root, rel), nil
 }

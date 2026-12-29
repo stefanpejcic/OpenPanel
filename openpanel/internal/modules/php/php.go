@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// phpVersionFromSegment extracts the version from a "php<version>" URL path segment - Go's ServeMux only lets a wildcard span an entire segment, so routes register the whole segment as a wildcard and every handler unwraps it with this
+// phpVersionFromSegment cuts "php" off, a ServeMux wildcard can only be a whole segment
 func phpVersionFromSegment(seg string) string {
 	return strings.TrimPrefix(seg, "php")
 }
@@ -28,7 +28,7 @@ func phpVersionFromIniSegment(seg string) string {
 	return strings.TrimSuffix(phpVersionFromSegment(seg), ".ini")
 }
 
-// checkPHPIniSyntax mirrors check_php_ini_syntax(): has the PHP CLI inside the relevant container parse php.ini, returning the parse error string if invalid, or "" if valid or unable to check
+// checkPHPIniSyntax has PHP in the container parse php.ini and returns its error, "" when valid or when it couldn't check
 func checkPHPIniSyntax(ctx context.Context, userContext, version string) string {
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	var container, iniPath string
@@ -55,7 +55,7 @@ func checkPHPIniSyntax(ctx context.Context, userContext, version string) string 
 	return strings.TrimSpace(stderr.String())
 }
 
-// domainConfVersionRE mirrors the `php-fpm-(\d+\.\d+)` search used by get_php_v_for_domain() and php_version() to read the version straight out of a domain's vhost config
+// domainConfVersionRE reads the PHP version out of a domain's vhost
 var domainConfVersionRE = regexp.MustCompile(`php-fpm-(\d+\.\d+)`)
 
 var validDomainRE = regexp.MustCompile(`^[a-zA-Z0-9.-]+$`)
@@ -64,7 +64,7 @@ var validContextRE = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
 // litespeedTagVersionRE mirrors the `(\d)(\d)$` fallback used to derive a PHP version from an OPENLITESPEED_VERSION/LITESPEED_VERSION tag when the container isn't running to ask directly
 var litespeedTagVersionRE = regexp.MustCompile(`(\d)(\d)$`)
 
-// GetPHPVForDomain is the PHP version currently configured for domainURL, read from its vhost file (PHP-FPM) or queried live from the running container (LiteSpeed) - exported for other app-installer callers (wordpress, websites) too
+// GetPHPVForDomain returns a domain's PHP version, from its vhost or from the running LiteSpeed
 func GetPHPVForDomain(ctx context.Context, a *appctx.App, userContext, domainURL string) string {
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 
@@ -117,17 +117,15 @@ func GetPHPVForDomain(ctx context.Context, a *appctx.App, userContext, domainURL
 // litespeedRelease is a release and the lowest php it publishes an lsphpXX image for
 type litespeedRelease struct{ release, minPHP string }
 
-// newest first: a php version change pins the account to <release>-lsphpXX with the first release that builds that php, so add a row when litespeed ships a new release
-// (the old 1.8.5/6.3.5 pins kept accounts on a php without security fixes); 1.9.5 has lsphp82-85 only, 1.9.3 is the newest with lsphp74-81
+// newest first, a php change pins <release>-lsphpXX to the first release that builds that php, add a row per new litespeed release or accounts stay on unpatched php, 1.9.6 has lsphp82-85 with the php fixes of 17 December 2026 (1.9.5 never got them), 1.9.3 is newest with 74-81
 var (
-	openLiteSpeedReleases = []litespeedRelease{{"1.9.5", "8.2"}, {"1.9.3", "7.4"}}
+	openLiteSpeedReleases = []litespeedRelease{{"1.9.6", "8.2"}, {"1.9.3", "7.4"}}
 	liteSpeedReleases     = []litespeedRelease{{"6.3.7", "7.4"}}
 )
 
 var litespeedTagRE = regexp.MustCompile(`^(\d+(?:\.\d+)*)-lsphp\d+$`)
 
-// litespeedTag is the image tag for php under the account's current tag: the newest known release that builds php,
-// or the account's own release when it is newer than every known one and php is in the newest release's range (a pin to a later release isn't moved back)
+// litespeedTag is the newest known release that builds php, or the account's own tag when it's newer than all known and php is in range, a later pin is never moved back
 func litespeedTag(releases []litespeedRelease, currentTag, php string) string {
 	release := releases[len(releases)-1].release
 	for _, r := range releases {
@@ -155,7 +153,7 @@ func setEnvLine(content, key, value string) (updated string, found bool) {
 	return strings.Join(lines, "\n"), found
 }
 
-// updatePHPVersionPreference mirrors update_php_version_preference(), it used to report success even when .env had no line to change
+// updatePHPVersionPreference fails when .env has no line to change
 func updatePHPVersionPreference(userContext, newPHPVersion string) error {
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	newPHPVersion = strings.TrimPrefix(newPHPVersion, "php")
@@ -175,6 +173,7 @@ func updatePHPVersionPreference(userContext, newPHPVersion string) error {
 		placeholder = "DEFAULT_PHP_VERSION"
 	}
 
+	defer docker.LockEnvFile(userContext)()
 	configFilePath := "/home/" + userContext + "/.env"
 	content, err := tenantfs.ReadFile(configFilePath)
 	if err != nil {
@@ -199,6 +198,11 @@ func usableVersion(ctx context.Context, a *appctx.App, userContext, version stri
 		return true
 	}
 	return containsString(FetchPHPVersions(ctx, a, userContext), version)
+}
+
+// UsableVersion is usableVersion for other packages
+func UsableVersion(ctx context.Context, a *appctx.App, userContext, version string) bool {
+	return usableVersion(ctx, a, userContext, version)
 }
 
 // FetchPHPVersions is memoized for 1h.
@@ -233,7 +237,7 @@ func computeFetchPHPVersions(ctx context.Context, userContext string) []string {
 	return versions
 }
 
-// sortVersionsDesc mirrors sorted(..., key=lambda x: tuple(map(int, x.split('.'))), reverse=True): numeric major.minor comparison, not lexical
+// sortVersionsDesc compares major.minor as numbers, 8.10 is newer than 8.9
 func sortVersionsDesc(versions []string) {
 	less := func(a, b string) bool {
 		amaj, amin := parseMajorMinor(a)
@@ -260,7 +264,6 @@ func parseMajorMinor(v string) (int, int) {
 	return maj, min
 }
 
-// stopPHPServiceIfRunningAndUnused mirrors stop_php_service_if_running_and_unused()
 func stopPHPServiceIfRunningAndUnused(ctx context.Context, userContext, oldPHPVersion string) {
 	phpDefaultVersion := webserver.GetEnvFileValue(userContext, "DEFAULT_PHP_VERSION")
 	if oldPHPVersion == phpDefaultVersion {

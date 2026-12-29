@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"sync/atomic"
 	"time"
 
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -19,40 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 )
 
-const createPasskeysTableSQL = `
-CREATE TABLE IF NOT EXISTS user_passkeys (
-	id INT AUTO_INCREMENT PRIMARY KEY,
-	user_id INT NOT NULL,
-	credential_id VARCHAR(255) NOT NULL UNIQUE,
-	public_key TEXT NOT NULL,
-	sign_count INT NOT NULL DEFAULT 0,
-	name VARCHAR(100) NOT NULL,
-	created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-	last_used_at TIMESTAMP NULL,
-	backup_eligible TINYINT(1) NULL,
-	INDEX idx_user_id (user_id)
-) ENGINE=InnoDB`
-
-// tables created before backup_eligible existed need it added
-const addBackupEligibleSQL = `ALTER TABLE user_passkeys ADD COLUMN IF NOT EXISTS backup_eligible TINYINT(1) NULL`
-
-var passkeysTableReady atomic.Bool
-
-func ensurePasskeysTable(ctx context.Context, a *appctx.App) error {
-	if passkeysTableReady.Load() {
-		return nil
-	}
-	if _, err := a.DB.ExecContext(ctx, createPasskeysTableSQL); err != nil {
-		return err
-	}
-	if _, err := a.DB.ExecContext(ctx, addBackupEligibleSQL); err != nil {
-		return err
-	}
-	passkeysTableReady.Store(true)
-	return nil
-}
-
-// rpIDAndOrigin computes the WebAuthn Relying Party ID (host without port) and origin (scheme+host), which must match the browser's clientDataJSON.origin byte-for-byte. Trusts X-Forwarded-Proto first since this backend usually sits behind a Caddy TLS-terminating proxy.
+// rpIDAndOrigin returns the host and origin, they have to match the browser's exactly, X-Forwarded-Proto first since Caddy ends the TLS
 func rpIDAndOrigin(r *http.Request) (rpID, origin string) {
 	host := r.Host
 	rpID = host
@@ -75,7 +41,7 @@ func isIPHost(host string) bool {
 	return net.ParseIP(host) != nil
 }
 
-// webAuthnUnavailableReason reports why WebAuthn won't work for this request, or "" if it should work fine - browsers only expose navigator.credentials over HTTPS/localhost, and refuse an IP-address domain, so we explain that up front instead of a cryptic "navigator.credentials is undefined" in the console
+// webAuthnUnavailableReason says why passkeys can't work here (no HTTPS or an IP address), "" when they can
 func webAuthnUnavailableReason(r *http.Request) string {
 	rpID, origin := rpIDAndOrigin(r)
 	switch {
@@ -135,7 +101,7 @@ func takePasskeyCeremony(ctx context.Context, a *appctx.App, kind, id string) st
 	return raw
 }
 
-// passkeyUser adapts a user row to go-webauthn's webauthn.User interface. WebAuthnID returns the decimal-ASCII user id rather than a random opaque handle - changing this would break every already-registered passkey.
+// passkeyUser is the webauthn.User, its id is the plain user id and changing that breaks every saved passkey
 type passkeyUser struct {
 	userID      int
 	username    string
@@ -147,7 +113,6 @@ func (u *passkeyUser) WebAuthnName() string                       { return u.use
 func (u *passkeyUser) WebAuthnDisplayName() string                { return u.username }
 func (u *passkeyUser) WebAuthnCredentials() []webauthn.Credential { return u.credentials }
 
-// passkeyRow is one row of user_passkeys.
 type passkeyRow struct {
 	ID           int
 	Name         string
@@ -160,9 +125,6 @@ type passkeyRow struct {
 
 // getPasskeysForUser returns id, name, created_at, last_used_at only - the shape the settings page table needs
 func getPasskeysForUser(ctx context.Context, a *appctx.App, userID int) ([]passkeyRow, error) {
-	if err := ensurePasskeysTable(ctx, a); err != nil {
-		return nil, err
-	}
 	rows, err := a.DB.QueryContext(ctx,
 		"SELECT id, name, created_at, last_used_at FROM user_passkeys WHERE user_id = ? ORDER BY created_at DESC", userID)
 	if err != nil {

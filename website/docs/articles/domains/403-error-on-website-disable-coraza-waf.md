@@ -1,4 +1,5 @@
 ---
+slug: 403-error-on-website-disable-coraza-waf
 sidebar_label: "403 Error Troubleshooting Guide"
 ---
 

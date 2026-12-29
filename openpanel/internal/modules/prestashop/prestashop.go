@@ -1,4 +1,4 @@
-// Package prestashop installs and manages a PrestaShop site via install/index_cli.php inside an existing domain's docroot and php-fpm container - same shape as internal/modules/opencart and internal/modules/nextcloud, MySQL/MariaDB only
+// Package prestashop installs and manages PrestaShop with its CLI installer, MySQL/MariaDB only
 package prestashop
 
 import (
@@ -7,12 +7,13 @@ import (
 	"path/filepath"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
 
-// findAdminDir locates the single admin*/ directory under a PrestaShop install - install.go renames it to a random name right after install, but every later operation (login link generation, uninstall) still needs to resolve whatever that current name is, in case it was renamed again by hand
+// findAdminDir finds the admin folder, the install gives it a random name and the user can rename it
 func findAdminDir(hostOSPath string) (string, error) {
-	matches, err := filepath.Glob(filepath.Join(hostOSPath, "admin*"))
+	matches, err := tenantfs.Glob(filepath.Join(hostOSPath, "admin*"))
 	if err != nil {
 		return "", err
 	}
@@ -27,7 +28,7 @@ var cms = cmsapp.New(cmsapp.App{
 	InstallFields:    []string{"domain_id", "subdirectory", "prestashop_version", "admin_firstname", "admin_lastname", "admin_password", "admin_email", "db_name", "db_user", "db_password"},
 	Login:            handlePrestashopLogin,
 	Cache:            handlePrestashopCacheClean,
-	Logs:             cmsapp.ShellLogs(`f=$(ls -t "$1"/var/logs/*.log 2>/dev/null | head -1); [ -n "$f" ] && tail -n 300 "$f"`, "No log entries yet."),
+	Logs:             cmsapp.ShellLogs(`f=$(ls -t "$1"/var/logs/*.log 2>/dev/null | head -1); [ -z "$f" ] || tail -n 300 "$f"`, "No log entries yet."),
 	Versions:         handlePrestashopVersions,
 	Maintenance:      handlePrestashopMaintenance,
 	CloneDBPrefix:    "presta_clone_",

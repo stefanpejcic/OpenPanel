@@ -35,6 +35,10 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "git", "GET /api/git", func(w http.ResponseWriter, r *http.Request) { apiList(a, w, r) })
 	apiregistry.Handle(mux, a, "git", "POST /api/git", func(w http.ResponseWriter, r *http.Request) { apiAction(a, w, r) })
+	// the page's own JSON reads, they already answer the API way
+	apiregistry.Handle(mux, a, "git", "GET /api/git/site", func(w http.ResponseWriter, r *http.Request) { handleSiteJSON(a, w, r) })
+	apiregistry.Handle(mux, a, "git", "GET /api/git/github/repos", func(w http.ResponseWriter, r *http.Request) { handleHostedRepos(a, w, r) })
+	apiregistry.Handle(mux, a, "git", "GET /api/git/github/branches", func(w http.ResponseWriter, r *http.Request) { handleHostedBranches(a, w, r) })
 }
 
 // IsPublicPath reports whether a path is a git client or webhook call, which carry their own credentials instead of a CSRF token

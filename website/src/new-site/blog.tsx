@@ -5,6 +5,7 @@ import { useBlogPost } from "@docusaurus/plugin-content-blog/client";
 import { blogPostContainerID } from "@docusaurus/utils-common";
 import MDXContent from "@theme/MDXContent";
 import { usePluginData } from "@docusaurus/useGlobalData";
+import { useLocation } from "@docusaurus/router";
 
 import { CommonLayout } from "@site/src/refine-theme/common-layout";
 import { Container, FinalCta, Footer, Header, I, Ico, ogImageFor, ogSrcSet, PinnedFinalCta } from "./ui";
@@ -75,7 +76,7 @@ const FeaturedCard = ({ m }: { m: PostMeta }) => (
     <Link to={m.permalink} className="group grid gap-8 landing-lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] landing-lg:gap-14 items-center !no-underline">
         <Cover m={m} eager sizes="(min-width: 1024px) 720px, 100vw" />
         <div>
-            <span className="inline-flex rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">Latest</span>
+            <span className="inline-flex rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1 text-[12px] text-[color:var(--np-d4d4d4)]">{m.frontMatter?.is_featured ? "Featured" : "Latest"}</span>
             <h2 className={clsx(s.display, "mt-5 mb-0 text-[32px] landing-sm:text-[40px] leading-[1.08] group-hover:underline decoration-[color:var(--np-4a4a4a)] underline-offset-[6px] decoration-2")}>
                 {m.title}
             </h2>
@@ -102,6 +103,64 @@ const Frame = ({ children, trackProgress, closer }: { children: React.ReactNode;
 );
 
 type ListItem = { content: { metadata: PostMeta } };
+
+// The list starts with one batch of cards and adds the next one when the end of the list gets close.
+const BATCH = 12;
+// how many cards each list showed, so going back from a post finds the page as long as it was
+const shownByPath: Record<string, number> = {};
+
+const PostGrid = ({ posts }: { posts: PostMeta[] }) => {
+    const { pathname } = useLocation();
+    const [shown, setShown] = React.useState(shownByPath[pathname] ?? BATCH);
+    const end = React.useRef<HTMLDivElement>(null);
+    const more = shown < posts.length;
+
+    const showMore = React.useCallback(() => {
+        setShown((n) => {
+            shownByPath[pathname] = n + BATCH;
+            return n + BATCH;
+        });
+    }, [pathname]);
+
+    React.useEffect(() => {
+        if (!more || !end.current || !("IntersectionObserver" in window)) return;
+        const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && showMore(), { rootMargin: "500px 0px" });
+        io.observe(end.current);
+        return () => io.disconnect();
+        // `shown`: observe again after each batch, in case the end is still in view
+    }, [more, shown, showMore]);
+
+    return (
+        <>
+            <div className="grid gap-x-8 gap-y-14 landing-sm:grid-cols-2 landing-lg:grid-cols-3 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] pt-14">
+                {posts.slice(0, shown).map((m) => (
+                    <PostCard key={m.permalink} m={m} />
+                ))}
+            </div>
+            {more && (
+                <div ref={end} className="pt-14 text-center">
+                    <button
+                        type="button"
+                        onClick={showMore}
+                        className="cursor-pointer rounded-full border border-solid border-[color:var(--np-262626)] bg-transparent px-5 py-2 text-[14px] text-[color:var(--np-a1a1a1)] hover:text-[color:var(--np-ededed)] hover:border-[color:var(--np-444)] transition-colors"
+                    >
+                        Show more posts
+                    </button>
+                    {/* the other posts stay linked for crawlers and browsers without JavaScript */}
+                    <noscript>
+                        <ul>
+                            {posts.slice(shown).map((m) => (
+                                <li key={m.permalink}>
+                                    <a href={m.permalink}>{m.title}</a>
+                                </li>
+                            ))}
+                        </ul>
+                    </noscript>
+                </div>
+            )}
+        </>
+    );
+};
 
 export const BlogListView = ({
     items,
@@ -134,11 +193,7 @@ export const BlogListView = ({
                 </Container>
             )}
             <Container className="pt-16 landing-lg:pt-24 pb-28">
-                <div className="grid gap-x-8 gap-y-14 landing-sm:grid-cols-2 landing-lg:grid-cols-3 border-0 border-t border-solid border-[color:var(--np-1c1c1c)] pt-14">
-                    {rest.map((m) => (
-                        <PostCard key={m.permalink} m={m} />
-                    ))}
-                </div>
+                <PostGrid posts={rest} />
             </Container>
         </Frame>
     );
@@ -230,36 +285,34 @@ export const BlogPostView = ({ children }: { children: React.ReactNode }) => {
             {/* <BlogModal /> */}
             <article>
                 <Container className="pt-16 landing-lg:pt-24">
-                    <div className="max-w-[860px]">
-                        <div className="flex items-center gap-2 text-[14px]">
-                            <Link to="/blog" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
-                                Blog
-                            </Link>
-                            {metadata.tags?.[0] && (
-                                <>
-                                    <span className="text-[color:var(--np-4a4a4a)]">/</span>
-                                    <Link to={metadata.tags[0].permalink} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
-                                        {metadata.tags[0].label}
-                                    </Link>
-                                </>
-                            )}
-                        </div>
-                        <h1 className={clsx(s.display, "mt-6 mb-0 text-[36px] landing-sm:text-[52px] leading-[1.06]")} itemProp="headline">
-                            {metadata.title}
-                        </h1>
-                        {metadata.description && (
-                            <p className="mt-6 mb-0 text-[18px] leading-[30px] text-[color:var(--np-a1a1a1)]">{metadata.description}</p>
+                    <div className="flex items-center gap-2 text-[14px]">
+                        <Link to="/blog" className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                            Blog
+                        </Link>
+                        {metadata.tags?.[0] && (
+                            <>
+                                <span className="text-[color:var(--np-4a4a4a)]">/</span>
+                                <Link to={metadata.tags[0].permalink} className="!text-[color:var(--np-8a8a8a)] hover:!text-[color:var(--np-ededed)] !no-underline">
+                                    {metadata.tags[0].label}
+                                </Link>
+                            </>
                         )}
-                        <div className="mt-8 pb-8 flex flex-wrap items-center justify-between gap-4 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
-                            <div className="flex items-center gap-3">
-                                {author?.imageURL && <img src={author.imageURL} alt="" className="w-9 h-9 rounded-full object-cover" />}
-                                <div>
-                                    {author?.name && <div className="text-[14px] text-[color:var(--np-ededed)]">{author.name}</div>}
-                                    <Meta m={metadata} className="mt-0.5" />
-                                </div>
+                    </div>
+                    <h1 className={clsx(s.display, "!mt-6 mb-0 text-[36px] landing-sm:text-[52px] leading-[1.06]")} itemProp="headline">
+                        {metadata.title}
+                    </h1>
+                    {metadata.description && (
+                        <p className="mt-6 mb-0 text-[18px] leading-[30px] text-[color:var(--np-a1a1a1)]">{metadata.description}</p>
+                    )}
+                    <div className="mt-8 pb-8 flex flex-wrap items-center justify-between gap-4 border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
+                        <div className="flex items-center gap-3">
+                            {author?.imageURL && <img src={author.imageURL} alt="" className="w-9 h-9 rounded-full object-cover" />}
+                            <div>
+                                {author?.name && <div className="text-[14px] text-[color:var(--np-ededed)]">{author.name}</div>}
+                                <Meta m={metadata} className="mt-0.5" />
                             </div>
-                            <Share url={url} title={metadata.title} />
                         </div>
+                        <Share url={url} title={metadata.title} />
                     </div>
                 </Container>
 

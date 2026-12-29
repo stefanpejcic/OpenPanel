@@ -22,22 +22,22 @@ func handleDatabaseAction(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	dbName := r.PathValue("db_name")
 
 	if action != "optimize" && action != "repair" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid action. Must be one of: optimize, repair"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid action. Must be one of: optimize, repair")})
 		return
 	}
 	if !validators.IsValidIdentifier(dbName) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid database name '" + dbName + "'"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid database name '%(db_name)s'", "db_name", dbName)})
 		return
 	}
 
 	checkRows, checkErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT schema_name FROM information_schema.schemata WHERE schema_name NOT IN ("+restricted.dbsSQL+") AND schema_name = '"+dbName+"'", "")
 	if checkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error validating database: " + checkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error validating database: %(error)s", "error", checkErr.Error())})
 		return
 	}
 	if len(checkRows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Database '" + dbName + "' not found or not accessible"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Database '%(db_name)s' not found or not accessible", "db_name", dbName)})
 		return
 	}
 
@@ -45,7 +45,7 @@ func handleDatabaseAction(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		tableRows, tblErr := mysqlmanager.Exec(ctx, userContext,
 			"SELECT table_name, table_rows, data_length, index_length, data_free, COALESCE(engine, '') FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' ORDER BY table_name", dbName)
 		if tblErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error fetching tables: " + tblErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error fetching tables: %(error)s", "error", tblErr.Error())})
 			return
 		}
 		tables := make([]map[string]any, 0, len(tableRows))
@@ -63,7 +63,7 @@ func handleDatabaseAction(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	tableRows, tblErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' ORDER BY table_name", dbName)
 	if tblErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error fetching tables: " + tblErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error fetching tables: %(error)s", "error", tblErr.Error())})
 		return
 	}
 	var tables []string

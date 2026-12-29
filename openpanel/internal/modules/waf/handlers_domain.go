@@ -34,9 +34,9 @@ func writeConfAndReload(ctx context.Context, path string, old []byte, newContent
 	return nil
 }
 
-// reloadCaddy mirrors the `podman exec caddy caddy reload --config /etc/caddy/Caddyfile` call every WAF config change makes to apply it
+// reloadCaddy reloads the shared caddy through opencli, every WAF config change needs it to apply
 var reloadCaddy = func(ctx context.Context) error {
-	return exec.CommandContext(ctx, "podman", "exec", "caddy", "caddy", "reload", "--config", "/etc/caddy/Caddyfile").Run()
+	return exec.CommandContext(ctx, "opencli", "panel-svc", "caddy-reload").Run()
 }
 
 func filterOut(items []string, exclude string) []string {
@@ -77,9 +77,7 @@ func handleWAFDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				web.FlashRedirect(a, w, r, "error", "Error: IDs should only contain numbers separated by spaces.", "/server/waf/"+domainName)
 				return
 			}
-			// the single-rule path (disableRuleForDomain) refuses these; enforce it here too, or a
-			// tenant could remove the CRS anomaly-scoring rules and turn off blocking for the domain
-			// while the WAF still shows as enabled.
+			// refuse the CRS scoring rules here too or a tenant turns off blocking while the WAF still shows on
 			if isScoringRule(rule) {
 				web.FlashRedirect(a, w, r, "error", errScoringRule.Error(), "/server/waf/"+domainName)
 				return
@@ -137,7 +135,7 @@ func handleWAFDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	profiles, suggested := buildProfileViews(activeProfiles, detected)
 	renderWAFDomainPage(a, w, r, WAFDomainPageData{
 		Domain: domainName, Status: status, RemovedRules: removedRules, RemovedTags: removedTags,
-		Profiles: profiles, Suggested: suggested, Stats: readWAFLogs(wafLogPath(domainName), 86400), Level: level,
+		Profiles: profiles, Suggested: suggested, Stats: domainWAFStats(domainName, 86400), Level: level,
 		Summary: recentSummary(domainName),
 	})
 }
@@ -161,7 +159,25 @@ func readLinesKeepEnds(content string) []string {
 	return lines
 }
 
-// rewriteDirectivesBlock mirrors the line-buffering loop in server_settings_waf_for_domain(): finds the directives block in a Caddy per-domain conf, strips existing SecRuleRemoveById/SecRuleRemoveByTag lines, and appends fresh ones built from removedRules/removedTags
+// withSentinelFirst keeps our hidden 007 in front and the rest sorted, the same list always gives the same line
+func withSentinelFirst(ids []string) []string {
+	rest := make([]string, 0, len(ids))
+	sentinel := false
+	for _, id := range ids {
+		if id == excludedRuleID {
+			sentinel = true
+			continue
+		}
+		rest = append(rest, id)
+	}
+	rest = sortRuleIDs(rest)
+	if sentinel {
+		return append([]string{excludedRuleID}, rest...)
+	}
+	return rest
+}
+
+// rewriteDirectivesBlock replaces the SecRuleRemoveById and SecRuleRemoveByTag lines in a domain conf's directives block
 func rewriteDirectivesBlock(content string, removedRules, removedTags []string) string {
 	lines := readLinesKeepEnds(content)
 	var newLines []string
@@ -187,7 +203,7 @@ func rewriteDirectivesBlock(content string, removedRules, removedTags []string) 
 					}
 					filtered = append(filtered, l)
 				}
-				filtered = append(filtered, "            SecRuleRemoveById "+strings.Join(removedRules, " ")+"\n")
+				filtered = append(filtered, "            SecRuleRemoveById "+strings.Join(withSentinelFirst(removedRules), " ")+"\n")
 				for _, tag := range removedTags {
 					if !tagRE.MatchString(tag) {
 						continue

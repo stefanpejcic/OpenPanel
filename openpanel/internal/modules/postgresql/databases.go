@@ -49,13 +49,11 @@ func handleDatabases(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case status.State != "running":
 		web.Flash(a, w, r, "warning", "Postgres container is not running. Please allow a few moments for the initialization..")
 	default:
-		dbWhere, assignedWhere := "", ""
+		dbWhere := ""
 		if !showAll {
 			dbWhere = "WHERE datname NOT IN ('postgres','template0','template1')"
-			assignedWhere = "WHERE d.datistemplate = false AND acl_item IS NOT NULL AND split_part(acl_item::text, '=', 1) <> ''"
-		} else {
-			assignedWhere = "WHERE d.datistemplate = false AND acl_item IS NOT NULL AND split_part(acl_item::text, '=', 1) <> ''"
 		}
+		const assignedWhere = "WHERE d.datistemplate = false AND acl_item IS NOT NULL AND split_part(acl_item::text, '=', 1) <> ''"
 
 		userDatabasesSQL := "SELECT datname FROM pg_database " + dbWhere + " ORDER BY datname"
 		rows, execErr := postgresmanager.Exec(ctx, userContext, userDatabasesSQL, "postgres")
@@ -149,10 +147,8 @@ func handleDatabasesNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		injectedData, _ := a.InjectData(ctx, userID)
 		planID, _ := injectedData["hosting_plan"].(int)
 		plan, _ := a.QueryPlanDetailsByID(ctx, planID)
-		dbLimit := 100
-		if v := web.AtoiDefault(plan.DBLimit, 0); v != 0 {
-			dbLimit = v
-		} else {
+		dbLimit := web.AtoiDefault(plan.DBLimit, 0)
+		if dbLimit == 0 {
 			dbLimit = 1000000
 		}
 
@@ -215,8 +211,7 @@ func handleDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	http.Redirect(w, r, "/postgresql", http.StatusFound)
 }
 
-// handleDatabasesInfo serves the JSON payload the assign/remove/import pages' client-side <select> population fetches from
-// ComputeDatabaseAndUserNames returns the plain database/user name lists, reused by both /postgresql/info and the global entity search
+// ComputeDatabaseAndUserNames returns the database and user name lists for /postgresql/info and global search
 func ComputeDatabaseAndUserNames(ctx context.Context, userContext string) (databases, users []string, err error) {
 	userDatabaseRows, execErr := postgresmanager.Exec(ctx, userContext,
 		"SELECT datname FROM pg_database WHERE datname NOT IN ('postgres','template0','template1') ORDER BY datname", "postgres")
@@ -238,6 +233,7 @@ func ComputeDatabaseAndUserNames(ctx context.Context, userContext string) (datab
 	return databases, users, nil
 }
 
+// handleDatabasesInfo is the JSON the assign/remove/import pages fill their selects from
 func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -249,7 +245,7 @@ func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	userDatabaseNames, users, namesErr := ComputeDatabaseAndUserNames(ctx, userContext)
 	if namesErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error executing PostgreSQL query: " + namesErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error executing PostgreSQL query: %(error)s", "error", namesErr.Error())})
 		return
 	}
 	var userDatabases []map[string]string
@@ -269,7 +265,7 @@ func handleDatabasesInfo(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		ORDER BY d.datname
 	`, "postgres")
 	if execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error executing PostgreSQL query: " + execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error executing PostgreSQL query: %(error)s", "error", execErr.Error())})
 		return
 	}
 	var assignedDatabases []map[string]string
@@ -298,7 +294,7 @@ func handleDatabasesSizeInfo(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	divisors := map[string]int64{"bytes": 1, "kb": 1024, "mb": 1024 * 1024, "gb": 1024 * 1024 * 1024}
 	divisor, ok := divisors[unit]
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": `Invalid unit parameter. Use "bytes", "kb", "mb", or "gb".`})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid unit parameter. Use \"bytes\", \"kb\", \"mb\", or \"gb\".")})
 		return
 	}
 	status := docker.GetContainerStatus(ctx, userContext, "postgres")

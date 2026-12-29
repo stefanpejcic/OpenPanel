@@ -7,7 +7,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 )
 
-// RegisterHostingAPI wires the /api/hosting/* JSON API routes onto mux - mirrors the /json/system/hosting/* handlers registered by RegisterHostingJSON exactly, just exposed under the API's flat /api/hosting/... naming convention
+// RegisterHostingAPI wires /api/hosting, the same handlers as /json/system/hosting
 func RegisterHostingAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "info", "GET /api/hosting/info", func(w http.ResponseWriter, r *http.Request) { handleSystemHostingInfo(a, w, r) })
 	apiregistry.Handle(mux, a, "info", "GET /api/hosting/plan", func(w http.ResponseWriter, r *http.Request) { handleSystemHostingPlan(a, w, r) })

@@ -16,6 +16,9 @@ on:
   schedule:
     - cron: '0 0 * * 0'  # Every Sunday at 00:00 UTC
 
+permissions:
+  contents: read
+
 jobs:
   spell-check:
     runs-on: ubuntu-latest

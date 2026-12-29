@@ -1,5 +1,5 @@
 {{define "layout"}}<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="op-ink">
   <!-- START templates/user/_login.html -->
   <head>
     <meta charset="utf-8">
@@ -22,11 +22,12 @@
     <link rel="stylesheet" href="{{static "css/custom.css"}}">
 {{if ne .LoginLayout "split"}}
     <style>html:not(.dark) .op-logo-dark,html.dark .op-logo-light{display:none!important}</style>
-    <style>body{background-image:url("{{static "images/bg-body.png"}}");background-repeat:no-repeat;background-position:left}</style>
+    <!-- faint cubes from the logo, faded behind the form -->
+    <style>html{--login-bg:var(--color-gray-50)}html.dark{--login-bg:var(--color-gray-950)}body{background-image:radial-gradient(ellipse at center,var(--login-bg) 25%,transparent 100%),url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='55.43' height='96'%3e%3cpath d='M27.71 0 55.43 16V48L27.71 64 0 48V16ZM0 16 27.71 32 55.43 16M27.71 32V64M0 80 27.71 64 55.43 80M27.71 64V96M0 0V16M55.43 0V16M0 80V96M55.43 80V96' fill='none' stroke='%236b7280' stroke-opacity='.22'/%3e%3c/svg%3e");background-position:center}</style>
 {{end}}
   </head>
 
-  <body class="mx-auto min-h-svh {{if eq .LoginLayout "split"}}bg-gray-50{{else}}bg-slate-200{{end}} antialiased dark:bg-gray-950">
+  <body class="mx-auto min-h-svh bg-gray-50 antialiased dark:bg-gray-950">
 <section{{if eq .LoginLayout "split"}} class="lg:flex"{{end}}>
 {{if eq .LoginLayout "split"}}
 <!-- split layout: a brand panel beside the form on wide screens -->

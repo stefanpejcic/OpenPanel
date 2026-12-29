@@ -11,6 +11,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/dbexport"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/postgresmanager"
@@ -22,17 +23,14 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the postgresql API routes onto mux - /databases/{db_name} and /users/{db_user} share their prefix with a literal suffix, so since ServeMux requires a wildcard to be the final segment, GET/POST get a "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand
+// RegisterAPI wires the PostgreSQL API, the dispatch functions strip the suffix after the name themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/databases", func(w http.ResponseWriter, r *http.Request) { apiPsqlListDatabases(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/databases", func(w http.ResponseWriter, r *http.Request) { apiPsqlCreateDatabase(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "DELETE /api/postgresql/databases/{db_name}", func(w http.ResponseWriter, r *http.Request) { apiPsqlDeleteDatabase(a, w, r) })
 
-	apiregistry.Add("GET /api/postgresql/databases/{db_name}/export")
+	apiregistry.AddGated("GET /api/postgresql/databases/{db_name}/export", "postgresql")
 	mux.Handle("GET /api/postgresql/databases/{rest...}", auth.RequireAPI(a, "postgresql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPsqlDatabasesGetDispatch(a, w, r) })))
-
-	apiregistry.Add("POST /api/postgresql/databases/{db_name}/import")
-	mux.Handle("POST /api/postgresql/databases/{rest...}", auth.RequireAPI(a, "postgresql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiPsqlDatabasesPostDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/users", func(w http.ResponseWriter, r *http.Request) { apiPsqlListUsers(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/users", func(w http.ResponseWriter, r *http.Request) { apiPsqlCreateUser(a, w, r) })
@@ -43,15 +41,10 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "postgresql", "DELETE /api/postgresql/grants", func(w http.ResponseWriter, r *http.Request) { apiPsqlRevoke(a, w, r) })
 
 	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/info", func(w http.ResponseWriter, r *http.Request) { apiPsqlInfo(a, w, r) })
+	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/wizard", func(w http.ResponseWriter, r *http.Request) { apiPsqlWizard(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/processlist", func(w http.ResponseWriter, r *http.Request) { apiPsqlProcesslist(a, w, r) })
 	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/processlist/{pid}/kill", func(w http.ResponseWriter, r *http.Request) { apiPsqlKillQuery(a, w, r) })
 
-	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiPsqlRemoteAccessStatus(a, w, r) })
-	apiregistry.Handle(mux, a, "postgresql", "POST /api/postgresql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiPsqlRemoteAccessToggle(a, w, r) })
-
-	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/configuration", func(w http.ResponseWriter, r *http.Request) { apiPsqlGetConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "postgresql", "PUT /api/postgresql/configuration", func(w http.ResponseWriter, r *http.Request) { apiPsqlUpdateConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "postgresql", "GET /api/postgresql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handlePgConfigRecommendations(a, w, r) })
 }
 
 func writeAPIPsqlJSON(w http.ResponseWriter, status int, v any) {
@@ -65,16 +58,6 @@ func apiPsqlDatabasesGetDispatch(a *appctx.App, w http.ResponseWriter, r *http.R
 	if strings.HasSuffix(rest, "/export") {
 		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/export"))
 		apiPsqlExportDatabase(a, w, r)
-		return
-	}
-	http.NotFound(w, r)
-}
-
-func apiPsqlDatabasesPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
-	rest := r.PathValue("rest")
-	if strings.HasSuffix(rest, "/import") {
-		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/import"))
-		apiPsqlImportDatabase(a, w, r)
 		return
 	}
 	http.NotFound(w, r)
@@ -201,7 +184,6 @@ func apiPsqlCreateDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request
 	writeAPIPsqlJSON(w, http.StatusCreated, map[string]string{"name": name})
 }
 
-// apiPsqlDeleteDatabase drops a database.
 func apiPsqlDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -250,17 +232,19 @@ func apiPsqlExportDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	argv := podmanmanager.PodmanArgv(userContext, "exec", "postgres", "pg_dump", "-U", "postgres", dbName)
-	dumpOutput, dumpErr := podmanmanager.Command(ctx, userContext, argv).Output()
-	if dumpErr != nil {
-		writeAPIPsqlJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to export database '" + dbName + "'."})
+	format := r.URL.Query().Get("format")
+	if format != "" && format != "sql" && format != "gzip" {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid format. Use 'sql' or 'gzip'."})
 		return
 	}
 
+	// same dump as the export on the page, without owners and grants so it restores into any account
+	argv := podmanmanager.PodmanArgv(userContext, "exec", "postgres", "pg_dump", "-U", "postgres", "--no-owner", "--no-privileges", dbName)
+	if sendErr := dbexport.Send(w, podmanmanager.Command(ctx, userContext, argv), dbName+".sql", "application/sql", format == "gzip"); sendErr != nil {
+		writeAPIPsqlJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to export database '" + dbName + "'."})
+		return
+	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "exported PostgreSQL database "+dbName+" via API", reqip.ClientIP(r))
-	w.Header().Set("Content-Type", "application/sql")
-	w.Header().Set("Content-Disposition", `attachment; filename="`+dbName+`.sql"`)
-	_, _ = w.Write(dumpOutput)
 }
 
 // apiPsqlImportDatabase imports an uploaded .sql file into a database.
@@ -390,6 +374,14 @@ func apiPsqlCreateUser(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Password is required."})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 
 	if _, execErr := postgresmanager.Exec(ctx, userContext, `CREATE USER "`+dbUser+`" WITH PASSWORD `+pq.QuoteLiteral(password), "postgres"); execErr != nil {
 		writeAPIPsqlJSON(w, http.StatusInternalServerError, map[string]string{"error": execErr.Error()})
@@ -465,6 +457,14 @@ func apiPsqlChangeUserPassword(a *appctx.App, w http.ResponseWriter, r *http.Req
 	}
 	if newPassword == "" {
 		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "New password is required."})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, newPassword) {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 
@@ -847,4 +847,37 @@ func apiPsqlKillQuery(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "killed PostgreSQL query "+pid+" via API", reqip.ClientIP(r))
 	writeAPIPsqlJSON(w, http.StatusOK, map[string]string{"pid": pid, "status": "killed"})
+}
+
+// apiPsqlWizard creates a database and a user with all privileges on it in one call, like the wizard page
+func apiPsqlWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	_, currentUsername, userContext, err := auth.Injected(a, r)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	var body struct {
+		Database string `json:"database"`
+		Username string `json:"username"`
+		Password string `json:"password"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON body."})
+		return
+	}
+	docker.StartComposeServiceIfNotRunning(ctx, userContext, "postgres")
+	if !checkPostgresInsideContainer(ctx, userContext) {
+		writeAPIPsqlJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "PostgreSQL is still starting, try again in a moment."})
+		return
+	}
+	database, user := strings.TrimSpace(body.Database), strings.TrimSpace(body.Username)
+	if msg := runWizard(r, a, userContext, database, user, body.Password); msg != "" {
+		writeAPIPsqlJSON(w, http.StatusBadRequest, map[string]string{"error": msg})
+		return
+	}
+	_ = logger.RecordUserAction(a.Config, currentUsername, "used wizard to create PostgreSQL database "+database+" and user "+user+" via API", reqip.ClientIP(r))
+	writeAPIPsqlJSON(w, http.StatusCreated, map[string]string{
+		"message": "Database '" + database + "' and user '" + user + "' created.", "database": database, "username": user,
+	})
 }

@@ -20,7 +20,7 @@ export const menuItems = [
             },
             {
                 label: "How-to Guides",
-                href: "/docs/articles/intro/",
+                href: "/docs/category/introduction/",
             },
             {
                 label: "Terminal commands",

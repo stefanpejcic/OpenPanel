@@ -131,6 +131,21 @@ or fight that.
     document.addEventListener('focusout', (e) => {
         if (!isEligible(e.target)) return;
         e.target.dataset.ivTouched = '1';
-        evaluate(e.target);
+        if (pressed) waiting.add(e.target);
+        else evaluate(e.target);
     }, true);
+
+    // a hint added while the mouse button is down moves the button under it and the click is lost, so it waits for the release
+    let pressed = false;
+    const waiting = new Set();
+    document.addEventListener('pointerdown', () => { pressed = true; }, true);
+    for (const type of ['pointerup', 'pointercancel', 'dragend']) {
+        document.addEventListener(type, () => {
+            pressed = false;
+            setTimeout(() => {
+                waiting.forEach((el) => { if (el.isConnected) evaluate(el); });
+                waiting.clear();
+            });
+        }, true);
+    }
 })();

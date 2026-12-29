@@ -1,7 +1,4 @@
-// Package installmanifest lets an autoinstaller (WordPress, Joomla, Drupal, ...) record exactly which
-// top-level entries it created inside a site's docroot, so a later uninstall or failed-install rollback
-// can delete precisely those entries instead of the whole docroot directory - the docroot itself belongs
-// to the domain, not the app, and removing it forces the user to manually recreate it before reinstalling.
+// Package installmanifest records what an installer created in the docroot, so uninstall deletes only that and not the domain's folder
 package installmanifest
 
 import (
@@ -13,12 +10,10 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// Name is the hidden marker file dropped in the install directory listing every top-level entry the
-// installer created there.
+// hidden marker in the install dir listing every top-level entry the installer created
 const Name = ".op-install-manifest"
 
-// Record snapshots dir's current top-level entries (host path, e.g. hostOSPath) and writes them to dir's
-// manifest file. Call this once, right after an install finishes successfully.
+// Record writes dir's current top-level entries to its manifest, call once right after a successful install
 func Record(dir string) error {
 	// dir sits in the account's own volume, tenantfs keeps a symlink the account swapped in from leading the root panel elsewhere
 	entries, err := tenantfs.ReadDir(dir)
@@ -64,8 +59,7 @@ func Remove(dir string, entries []string) error {
 	return tenantfs.Remove(filepath.Join(dir, Name))
 }
 
-// EntriesViaContainer reads back the manifest for containerPath (as seen inside phpContainer) via podman
-// exec, returning nil if none exists - e.g. an install made before this mechanism existed.
+// EntriesViaContainer reads the manifest through podman exec, nil when there's none like installs from before this existed
 func EntriesViaContainer(ctx context.Context, userContext, phpContainer, containerPath string) []string {
 	out, err := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "cat", containerPath+"/"+Name)).Output()
 	if err != nil {
@@ -80,8 +74,7 @@ func EntriesViaContainer(ctx context.Context, userContext, phpContainer, contain
 	return names
 }
 
-// RemoveViaContainer deletes exactly the given top-level entries plus the manifest itself inside
-// containerPath via podman exec, leaving containerPath itself in place.
+// RemoveViaContainer deletes the listed entries and the manifest inside containerPath, keeps containerPath
 func RemoveViaContainer(ctx context.Context, userContext, phpContainer, containerPath string, entries []string) error {
 	args := []string{"exec", phpContainer, "rm", "-rf"}
 	for _, e := range entries {
@@ -91,19 +84,14 @@ func RemoveViaContainer(ctx context.Context, userContext, phpContainer, containe
 	return podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, args...)).Run()
 }
 
-// ClearContentsViaContainer deletes everything currently inside containerPath (but not containerPath
-// itself) via podman exec. Safe to use during install-failure rollback within the same request that
-// created containerPath fresh - at that point "everything in it" and "everything the install created"
-// are the same set, so no manifest is needed yet.
+// ClearContentsViaContainer empties containerPath through podman exec, fine for rollback in the same request that created it since everything in it is ours
 func ClearContentsViaContainer(ctx context.Context, userContext, phpContainer, containerPath string) error {
 	script := `cd "$1" && for f in .[!.]* ..?* *; do [ -e "$f" ] || continue; rm -rf -- "$f"; done`
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", script, "sh", containerPath)
 	return podmanmanager.Command(ctx, userContext, argv).Run()
 }
 
-// ClearContents deletes everything inside dir (a host path) but leaves dir itself in place - the
-// host-side equivalent of ClearContentsViaContainer, for installers that extract host-side and can't
-// rely on the container's rootless "root" having permission to touch those files via podman exec.
+// ClearContents empties dir on the host side, for installers that extract on the host where the container's rootless root can't touch the files
 func ClearContents(dir string) error {
 	entries, err := tenantfs.ReadDir(dir)
 	if err != nil {

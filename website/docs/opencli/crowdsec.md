@@ -32,7 +32,7 @@ Installing the firewall bouncer...
 ...
 Installing parsers and scenarios for Caddy, HTTP attacks and WordPress...
 Pointing CrowdSec at the domain access logs and the SSH journal...
-Copying the CSF allow list and the server's own IPs into CrowdSec...
+Copying the CSF allow list, OpenAdmin's login whitelist and the server's own IPs into CrowdSec...
 Install completed!
 ```
 </details>
@@ -43,8 +43,8 @@ Install sets up:
 - The firewall bouncer with its own nftables tables, `crowdsec` and `crowdsec6`. CSF's rules are not changed, and `csf -r` doesn't remove the bans.
 - CrowdSec's local API on `127.0.0.1`, on the first free port from 818. Only root can open a port below 1024, so no hosting account can take the port the bouncer trusts. The command stops with an error when no such port is free.
 - The log sources: `/var/log/caddy/domlogs/*/access.log` and the SSH entries of the system journal, with the `caddy`, `base-http-scenarios`, `http-cve` and `wordpress` collections.
-- An allowlist named `openpanel` with the IPs from `/etc/csf/csf.allow` and the server's own public IPs, so they are never banned.
-- The `openpanel-crowdsec-refresh` systemd path unit, which runs `opencli crowdsec refresh` when a domain is added or `csf.allow` changes.
+- An allowlist named `openpanel` with the IPs from `/etc/csf/csf.allow`, OpenAdmin's [login whitelist](/docs/admin/settings/notifications/#login-whitelist) (`/etc/openpanel/openadmin/ssh_whitelist.conf`) and the server's own public IPs, so they are never banned.
+- The `openpanel-crowdsec-refresh` systemd path unit, which runs `opencli crowdsec refresh` when a domain is added or one of the two lists changes.
 - A CrowdSec entry in *OpenAdmin > Services*.
 
 ### Managed files
@@ -147,7 +147,7 @@ Changing the setting restarts CrowdSec.
 opencli crowdsec refresh
 ```
 
-Copies `csf.allow` and the server's own public IPs into the `openpanel` allowlist and reloads CrowdSec so it reads the logs of new domains. It prints nothing when it succeeds. It runs on its own when a domain is added or `csf.allow` changes, so you only need it after editing the allow list by hand on a server where the path unit is off.
+Copies `csf.allow`, OpenAdmin's login whitelist and the server's own public IPs into the `openpanel` allowlist and reloads CrowdSec so it reads the logs of new domains. It prints nothing when it succeeds. It runs on its own when a domain is added or one of the lists changes, so you only need it after editing a list by hand on a server where the path unit is off.
 
 ## Uninstall
 

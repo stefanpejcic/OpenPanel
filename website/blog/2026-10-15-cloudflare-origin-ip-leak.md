@@ -205,7 +205,7 @@ If the IP is in DNS history or was attacked before:
 
 Cloudflare-only makes sure attackers have to come through Cloudflare. It's still worth limiting what *any* single visitor, or any single site, can do on the server itself:
 
-- **Rate limits per IP and per domain**, so one scraper or one viral page can't use all PHP workers. OpenPanel sets these per domain under [Domains > Rate Limiting](/docs/admin/domains/ratelimit), and they count real visitor IPs behind Cloudflare.
+- **Rate limits per IP and per domain**, so one scraper or one viral page can't use all PHP workers. For AI crawlers, see [how to block or rate-limit AI bots](/blog/block-ai-bots-nginx-apache-wordpress). OpenPanel sets these per domain under [Domains > Rate Limiting](/docs/admin/domains/ratelimit), and they count real visitor IPs behind Cloudflare.
 - **A web application firewall**. OpenPanel runs CorazaWAF with the OWASP Core Rule Set per domain.
 - **Resource limits per account**, so one overloaded site slows down only itself and not every other site on the server.
 
@@ -244,3 +244,5 @@ opencli domains-cloudflare status example.com
 - The domain is restricted to Cloudflare, and a direct request returns `403`.
 - Logs and rate limits see real visitor IPs, not Cloudflare's.
 - If the IP was in public DNS before, move to a new one.
+
+To check the rest of the site from the outside, see [how to check website security](/blog/how-to-check-website-security).

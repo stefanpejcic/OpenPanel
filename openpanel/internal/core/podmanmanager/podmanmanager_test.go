@@ -80,6 +80,12 @@ func TestBuildComposeUpDownCommand(t *testing.T) {
 		t.Errorf("argv = %q, want %q", strings.Join(argv, " "), want)
 	}
 
+	// down would also take the service's dependencies
+	argv, _, _ = BuildComposeUpDownCommand("someuser", "varnish", "deactivate")
+	if got := strings.Join(argv, " "); got != "podman-compose stop varnish" {
+		t.Errorf("deactivate argv = %q", got)
+	}
+
 	_, _, ok = BuildComposeUpDownCommand("someuser", "mysql", "bogus")
 	if ok {
 		t.Error("expected ok=false for an unrecognized action")
@@ -110,6 +116,9 @@ func TestComposeConfigIsCached(t *testing.T) {
 		if _, ok := cfg["services"]; !ok {
 			t.Fatalf("services missing: %v", cfg)
 		}
+		// the next caller must not see this
+		cfg["services"].(map[string]any)["web"].(map[string]any)["image"] = "changed"
+		delete(cfg, "services")
 	}
 	b, _ := os.ReadFile(calls)
 	if n := strings.Count(string(b), "x"); n != 1 {

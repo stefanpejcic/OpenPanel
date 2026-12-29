@@ -5,9 +5,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"os/exec"
-	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
@@ -23,47 +24,43 @@ type ContainerStatus struct {
 
 // GetContainerStatus inspects a container and returns its state and health.
 func GetContainerStatus(ctx context.Context, userContext, serviceName string) ContainerStatus {
-	argv := podmanmanager.PodmanArgv(userContext, "inspect",
-		"--format", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}} {{.State.StartedAt.Unix}}",
-		serviceName)
-
-	cmd := podmanmanager.Command(ctx, userContext, argv)
-	out, err := cmd.Output()
-	if err != nil {
+	in, err := podmanmanager.InspectContainer(ctx, userContext, serviceName)
+	if err != nil || in.State.Status == "" {
 		return ContainerStatus{State: "not_found", Health: "none"}
 	}
-
-	parts := strings.Fields(string(out))
-	if len(parts) == 0 {
-		return ContainerStatus{State: "not_found", Health: "none"}
-	}
-	health := "none"
+	st := ContainerStatus{State: in.State.Status, Health: "none"}
 	// a stopped container keeps its last health result, "healthy" there would send callers off to query a dead socket
-	if len(parts) > 1 && parts[0] == "running" {
-		health = parts[1]
-	}
-	st := ContainerStatus{State: parts[0], Health: health}
-	if len(parts) > 2 && parts[0] == "running" {
-		if sec, err := strconv.ParseInt(parts[2], 10, 64); err == nil && sec > 0 {
-			st.Started = time.Unix(sec, 0)
+	if st.State == "running" {
+		st.Health = in.HealthStatus()
+		if !in.State.StartedAt.IsZero() && in.State.StartedAt.Unix() > 0 {
+			st.Started = time.Unix(in.State.StartedAt.Unix(), 0)
 		}
+		st.Health = settleHealth(st.Health, st.Started, time.Now())
 	}
 	return st
 }
 
-// IsServiceRunning reports whether a container by that name is currently running
-func IsServiceRunning(ctx context.Context, userContext, serviceName string) bool {
-	argv := podmanmanager.PodmanArgv(userContext, "ps",
-		"--filter", "name="+serviceName,
-		"--filter", "status=running",
-		"--format", "{{.Names}}")
+// bootGrace is how long after a start a failed healthcheck still means the service is starting
+const bootGrace = 2 * time.Minute
 
-	cmd := podmanmanager.Command(ctx, userContext, argv)
-	out, err := cmd.Output()
-	if err != nil {
-		return false
+// settleHealth turns "unhealthy" into "starting" right after a start. Podman gives up after 3 failed checks, and with hurryHealth
+// that's 9 seconds: elasticsearch and opensearch need longer to open their port, they showed Unhealthy and nobody ran the
+// check again until podman's own one a minute later
+func settleHealth(health string, started, now time.Time) string {
+	if health == "unhealthy" && !started.IsZero() && now.Sub(started) < bootGrace {
+		return "starting"
 	}
-	return strings.TrimSpace(string(out)) != ""
+	return health
+}
+
+// IsServiceRunning reports whether a running container's name matches serviceName, same as `podman ps --filter name=`
+func IsServiceRunning(ctx context.Context, userContext, serviceName string) bool {
+	return len(podmanmanager.MatchNames(listRunning(ctx, userContext), serviceName)) > 0
+}
+
+func listRunning(ctx context.Context, userContext string) []string {
+	names, _ := podmanmanager.ContainerNames(ctx, userContext, false)
+	return names
 }
 
 // waitForServiceRunningAttempts/waitForServiceRunningInterval bound how long WaitForServiceRunning polls before giving up
@@ -72,7 +69,7 @@ const (
 	waitForServiceRunningInterval = 2 * time.Second
 )
 
-// WaitForServiceRunning polls IsServiceRunning until it's true or the poll budget runs out. A container whose entrypoint does setup work before the real process starts (e.g. varnish rewrites its VCL before exec'ing varnishd), or whose image still needs pulling, can take a few seconds to reach State.Running=true after `podman-compose up` returns - checking only once would give a false negative.
+// WaitForServiceRunning polls until the service runs or the time is up, an image pull or a slow entrypoint can take a few seconds
 func WaitForServiceRunning(ctx context.Context, userContext, serviceName string) bool {
 	if IsServiceRunning(ctx, userContext, serviceName) {
 		return true
@@ -84,6 +81,17 @@ func WaitForServiceRunning(ctx context.Context, userContext, serviceName string)
 		}
 	}
 	return false
+}
+
+// composeLocks runs one compose up or down per account at a time: several app installs of an account now run at once
+// and podman-compose started twice in the same project at the same moment can trip over the shared network and dependencies
+var composeLocks sync.Map
+
+func lockCompose(userContext string) func() {
+	m, _ := composeLocks.LoadOrStore(userContext, &sync.Mutex{})
+	mu := m.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
 }
 
 // StartStopResult is the outcome of a start/stop/restart operation.
@@ -98,27 +106,40 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	if !ok {
 		return StartStopResult{Success: false, Message: fmt.Sprintf("Invalid action: %s", action)}
 	}
-	if action == "activate" && flag == "pull" {
-		argv = insertAfter(argv, "up", "--pull")
+	if action == "activate" && flag != "pull" && alreadyRunning(ctx, userContext, containerName) {
+		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' is already running.", containerName)}
 	}
+	// the image is pulled before the lock, an explicit pull too
 
 	if flag == "detached" {
-		// deliberately not exec.CommandContext(ctx, ...): ctx is the HTTP request's context, canceled once the response is written, which would SIGKILL the compose-up moments after starting - plain exec.Command decouples the child from the request lifecycle so it actually runs in the background
+		// not CommandContext, the request ends before compose up does and would kill it
+		argv = podmanmanager.WithEnvFile(userContext, argv)
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = dir
 		cmd.Env = podmanmanager.PodmanEnv(userContext)
-		if err := cmd.Start(); err != nil {
-			return StartStopResult{Success: false, Message: "Unexpected error. Contact Administrator."}
-		}
 		go func() {
-			_ = cmd.Wait()
+			if action == "activate" {
+				pullMissing(context.Background(), userContext, containerName, flag == "pull")
+			}
+			unlock := lockCompose(userContext)
+			defer unlock()
+			// another start may have run while this one waited for the lock, its container is new and must stay
+			if action == "activate" && flag != "pull" && alreadyRunning(context.Background(), userContext, containerName) {
+				return
+			}
+			if err := cmd.Run(); err != nil {
+				log.Printf("DOCKER - %s of %s for %s failed: %v", action, containerName, userContext, err)
+			}
 			if action == "activate" {
 				fixSearchEngineOwnership(context.Background(), userContext, containerName)
+				syncVarnish(context.Background(), userContext, containerName)
+				hurryHealth(userContext, containerName)
 			}
 		}()
 		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' %s in background.", containerName, action)}
 	}
 
+	argv = podmanmanager.WithEnvFile(userContext, argv)
 	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Dir = dir
 	cmd.Env = podmanmanager.PodmanEnv(userContext)
@@ -126,7 +147,36 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
+	if action == "activate" {
+		pullMissing(ctx, userContext, containerName, flag == "pull")
+	}
+	unlock := lockCompose(userContext)
+	// two requests that found it stopped both queued here: the second up recreated the container the first had just
+	// started (the compose file changed in between), so look again once the lock is ours
+	if action == "activate" && flag != "pull" && alreadyRunning(ctx, userContext, containerName) {
+		unlock()
+		return StartStopResult{Success: true, Message: fmt.Sprintf("Container '%s' is already running.", containerName)}
+	}
+	err := cmd.Run()
+	// a container that was just stopped can hold its port for a few seconds more (its rootlessport is still exiting),
+	// a start right after a stop failed with "address already in use"
+	for i := 0; i < 5 && err != nil && action == "activate" && strings.Contains(stderr.String(), "address already in use"); i++ {
+		time.Sleep(2 * time.Second)
+		stdout.Reset()
+		stderr.Reset()
+		cmd = exec.CommandContext(ctx, argv[0], argv[1:]...)
+		cmd.Dir = dir
+		cmd.Env = podmanmanager.PodmanEnv(userContext)
+		cmd.Stdout = &stdout
+		cmd.Stderr = &stderr
+		err = cmd.Run()
+	}
+	if action == "deactivate" && removeStopped(ctx, userContext, containerName) == nil {
+		// compose can't stop a service that's no longer in the file, removing its container is enough
+		err = nil
+	}
+	unlock()
+	if err != nil {
 		if _, ok := err.(*exec.ExitError); ok {
 			if detail := strings.TrimSpace(stderr.String()); detail != "" {
 				return StartStopResult{Success: false, Message: detail}
@@ -138,6 +188,8 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 
 	if action == "activate" {
 		fixSearchEngineOwnership(ctx, userContext, containerName)
+		syncVarnish(ctx, userContext, containerName)
+		go hurryHealth(userContext, containerName)
 	}
 
 	msg := stdout.String()
@@ -173,7 +225,7 @@ func mapToHostID(entries []idMapEntry, id int) (hostID int, ok bool) {
 	return 0, false
 }
 
-// fixSearchEngineOwnership works around a shared-image-store limitation that leaves elasticsearch/opensearch stuck crash-looping in "starting": rootless podman pulls each image once into a store shared across every tenant, so it can't be UID-shifted per tenant, and the image-baked non-root uid gets a flat permission denied in every tenant's namespace. The compose template gives both services dedicated data/config/logs volumes, which are plain host directories, so this resolves the tenant's container-uid -> host-uid mapping via `podman info`, finds each volume's real host path via `podman volume inspect`, and chowns it directly over the remote API, no unshare or local execution involved.
+// fixSearchEngineOwnership chowns the elasticsearch/opensearch volumes from the host, the shared image store can't shift their uid per account and they crash-loop without it
 func fixSearchEngineOwnership(ctx context.Context, userContext, containerName string) {
 	fix, ok := searchEngineFix[containerName]
 	if !ok {
@@ -250,8 +302,31 @@ func removeImage(ctx context.Context, userContext, imageName string) {
 	_ = cmd.Run()
 }
 
-// ForceRemoveContainer stops and removes exactly one container by name via plain `podman rm -f`, deliberately bypassing `podman-compose down` - that subcommand tears down the whole depends_on chain too. The vendored template chains varnish -> webserver -> php-fpm, so `podman-compose down varnish` also removes php-fpm, and since the recreate step uses `up -d --no-deps` it never comes back, breaking the webserver's own recreation. Plain `podman rm -f` doesn't know about compose dependencies, so it only touches the one container named.
+// removeStopped removes just this container, one that others depend on can't be removed and stays stopped, swapped in tests
+var removeStopped = func(ctx context.Context, userContext, containerName string) error {
+	return podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "rm", "-f", "--ignore", containerName)).Run()
+}
+
+// ForceRemoveContainer uses plain podman rm -f, podman-compose down would also remove the containers it depends on
 func ForceRemoveContainer(ctx context.Context, userContext, containerName string) {
 	argv := podmanmanager.PodmanArgv(userContext, "rm", "-f", containerName)
 	_ = podmanmanager.Command(ctx, userContext, argv).Run()
+}
+
+// hurryHealth runs a just-started container's healthcheck every few seconds until it passes, for at most 2 minutes:
+// the templates check every 120s, so the services page said Starting for 2 minutes after every start
+func hurryHealth(userContext, containerName string) {
+	ctx, cancel := context.WithTimeout(context.Background(), bootGrace)
+	defer cancel()
+	for ctx.Err() == nil {
+		st := GetContainerStatus(ctx, userContext, containerName)
+		if st.State != "running" || st.Health != "starting" {
+			return
+		}
+		runHealthcheck(ctx, userContext, containerName)
+		select {
+		case <-ctx.Done():
+		case <-time.After(3 * time.Second):
+		}
+	}
 }

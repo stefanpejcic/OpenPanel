@@ -15,7 +15,7 @@ How you set it up depends on the web server your account uses:
 | **Nginx** / **OpenResty** | Domain's VHost file |
 | **OpenLiteSpeed** | Domain's VHost file (a *realm*) |
 
-Not sure which one you use? Check **OpenPanel → Server Information**, or see [switching the web server](/docs/articles/containers/how-to-set-nginx-apache-varnish-per-user-in-openpanel/).
+Not sure which one you use? Check **OpenPanel → Web server config → Web server type**, or see [switching the web server](/docs/articles/containers/how-to-set-nginx-apache-varnish-per-user-in-openpanel/).
 
 ---
 

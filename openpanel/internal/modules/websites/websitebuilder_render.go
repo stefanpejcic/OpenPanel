@@ -50,8 +50,19 @@ func renderWebsiteBuilderInstallPage(a *appctx.App, w http.ResponseWriter, r *ht
 	}
 }
 
+// panel languages GrapesJS ships a translation for, sr uses its Bosnian one since both are latin
+var grapesJSLocales = map[string]bool{"de": true, "es": true, "fr": true, "nl": true, "pl": true, "pt": true, "ru": true, "tr": true, "zh": true, "sv": true, "sr": true}
+
+func grapesJSLocale(locale string) string {
+	lang, _, _ := strings.Cut(strings.ToLower(locale), "-")
+	if !grapesJSLocales[lang] {
+		return ""
+	}
+	return "vendor/grapesjs/locale/" + lang + ".js"
+}
+
 // renderGrapesJSEditor renders a standalone page (no base.html layout) embedding the GrapesJS builder with the site's current HTML/CSS.
-func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request, currentDomain, html, css string) {
+func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request, currentDomain, html, css string, meta builderMeta, form builderForm) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "GrapesJS Website Editor")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -59,7 +70,8 @@ func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request,
 	}
 	data := map[string]any{
 		"Favicon": layout.Favicon, "BrandName": layout.BrandName, "CSRFToken": layout.CSRFToken,
-		"HTML": html, "CSS": css, "T": layout.T,
+		"HTML": html, "CSS": css, "T": layout.T, "SEO": meta, "Form": form,
+		"Lang": layout.T.Locale(), "GJSLocale": grapesJSLocale(layout.T.Locale()),
 		"BackHref": "/website?domain=" + url.QueryEscape(currentDomain),
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -88,7 +100,7 @@ func handleWebsiteBuilderInstall(a *appctx.App, w http.ResponseWriter, r *http.R
 		if r.Method == http.MethodPost {
 			w.Header().Set("Content-Type", "application/x-ndjson")
 			flusher, canFlush := w.(http.Flusher)
-			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": "You have reached the maximum number of sites allowed." + plan.UpgradeMessage()})
+			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed.") + plan.UpgradeMessage()})
 			return
 		}
 		web.Flash(a, w, r, "warning", "You have reached the maximum number of sites allowed.")
@@ -118,27 +130,25 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	_ = r.ParseForm()
 	domainID := r.Form.Get("domain_id")
 
-	if wErr := appkit.CreateLockFile(currentUsername); wErr != nil {
+	// locked on the target folder, installs into other folders run at the same time and the limit counts the sites they will add
+	lockTarget := appkit.InstallTargetByID(ctx, a, domainID, strings.ReplaceAll(strings.ToLower(r.Form.Get("subdirectory")), " ", ""))
+	if wErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); wErr != nil {
 		emit(map[string]any{"error": wErr.Error()})
 		return
 	}
-	defer appkit.RemoveLockFile(currentUsername)
-
-	// checked while holding the install lock, so two installs can't both take the last free slot
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		emit(map[string]any{"error": limitErr.Error()})
-		return
-	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	var selectedDomain, docroot, phpVersion string
 	row := a.DB.QueryRowContext(ctx, "SELECT domain_url, docroot, php_version FROM domains WHERE domain_id = ?", domainID)
 	if scanErr := row.Scan(&selectedDomain, &docroot, &phpVersion); scanErr != nil {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found.")})
 		return
 	}
 
 	if !a.CheckDomainBelongsToUser(ctx, userID, selectedDomain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
@@ -147,7 +157,7 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	if subdirectory != "" {
 		subdirectory = strings.ReplaceAll(subdirectory, " ", "")
 		if strings.Contains(subdirectory, "..") || strings.HasPrefix(subdirectory, "/") || !builderSubdirRE.MatchString(subdirectory) {
-			emit(map[string]any{"error": "Invalid subdirectory."})
+			emit(map[string]any{"error": web.Tr(a, r, "Invalid subdirectory.")})
 			return
 		}
 		installPath = docroot + "/" + subdirectory
@@ -175,27 +185,17 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	const htmlContent = `<!DOCTYPE html>
-<html lang="en">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-</head>
-<body>
-<body></body>
-<style>* { box-sizing: border-box; } body {margin: 0;}</style>
-</body>
-</html>`
-	if wErr := tenantfs.WriteFile(path.Join(volume, "index.html"), []byte(htmlContent), 0o644); wErr != nil {
-		emit(map[string]any{"error": wErr.Error()})
-		return
-	}
-
 	const cssContent = `* { box-sizing: border-box; } body {margin: 0;}`
-	if wErr := tenantfs.WriteFile(path.Join(volume, "style.css"), []byte(cssContent), 0o644); wErr != nil {
-		emit(map[string]any{"error": wErr.Error()})
-		return
+	starter := []struct{ name, content string }{
+		{"index.html", builderDocument("", builderMeta{Title: selectedDomain, Lang: "en"})},
+		{"style.css", cssContent},
+		{"tailwind.css", ""},
+	}
+	for _, f := range starter {
+		if wErr := tenantfs.WriteFile(path.Join(volume, f.name), []byte(f.content), 0o644); wErr != nil {
+			emit(map[string]any{"error": wErr.Error()})
+			return
+		}
 	}
 
 	emit(map[string]any{"status": "Setting files permissions to '755'"})
@@ -208,7 +208,7 @@ func createHTMLSiteStream(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 	emit(map[string]any{"status": "Saving website information to SiteManager"})
 	if _, insertErr := a.DB.ExecContext(ctx, "INSERT INTO sites (site_name, domain_id, type) VALUES (?, ?, ?)", selectedDomain, domainID, "websitebuilder"); insertErr != nil {
-		emit(map[string]any{"error": "An error occurred while saving data: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred while saving data: %(error)s", "error", insertErr.Error())})
 		return
 	}
 

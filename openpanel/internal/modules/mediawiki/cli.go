@@ -11,10 +11,11 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleMediaWikiLogin generates a one-time admin login link - unlike Drupal's `drush uli`, MediaWiki core ships no CLI command for this, so this mirrors joomla/cli.go's handleJoomlaLogin: a small token table (created here lazily, isolated from MediaWiki's own schema) plus a login helper PHP file deployed into the docroot at install time (see login_php.go) that verifies the token then binds an admin User to the request's session through MediaWiki's own User::setCookies() API
+// handleMediaWikiLogin makes a one-time login link, a token in our own table that the login helper checks
 func handleMediaWikiLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -46,7 +47,7 @@ func handleMediaWikiLogin(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	dbName := dbInfo["database_name"]
 	prefix := dbInfo["database_prefix"]
 
-	// the token table is created and named with MediaWiki's own configured table prefix (e.g. "mw_openpanel_login_tokens"), not because it's a MediaWiki-managed table but because login_php.go reads it back through MediaWiki's own query builder, which auto-prepends $wgDBprefix to every bare table name
+	// needs MediaWiki's table prefix, login_php.go reads it through MediaWiki's query builder which adds it
 	_, _ = mysqlmanager.Exec(ctx, userContext,
 		"CREATE TABLE IF NOT EXISTS `"+prefix+"openpanel_login_tokens` ("+
 			"token_hash CHAR(64) PRIMARY KEY, user_id INT UNSIGNED NOT NULL, expires INT UNSIGNED NOT NULL)", dbName)
@@ -54,7 +55,7 @@ func handleMediaWikiLogin(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	rows, queryErr := mysqlmanager.Exec(ctx, userContext,
 		"SELECT ug_user FROM `"+prefix+"user_groups` WHERE ug_group = 'sysop' LIMIT 1", dbName)
 	if queryErr != nil || len(rows) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No active administrator (sysop) account found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No active administrator (sysop) account found")})
 		return
 	}
 	userIDStr := mysqlmanager.ToString(rows[0][0])
@@ -66,11 +67,11 @@ func handleMediaWikiLogin(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		"INSERT INTO `"+prefix+"openpanel_login_tokens` (token_hash, user_id, expires) VALUES ('"+
 			tokenHash+"', "+userIDStr+", UNIX_TIMESTAMP() + "+strconv.Itoa(ttlSeconds)+")", dbName)
 	if insErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": insErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": insErr.Error()})
 		return
 	}
 
-	loginLink := "https://" + domain + "/" + openpanelLoginFileName + "?op_login=" + token
+	loginLink := siteurl.Of(domain) + "/" + openpanelLoginFileName + "?op_login=" + token
 	maskedLink := loginLink
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"

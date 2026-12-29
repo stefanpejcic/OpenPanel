@@ -18,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// isSafeMember reports whether an extracted member resolves to somewhere inside destinationPath - a zip-slip/tar-slip guard, duplicated from filemanager/archive.go's isSafeMember since it's unexported there
+// isSafeMember stops an archive from writing outside destinationPath
 func isSafeMember(destinationPath, memberName string) bool {
 	target := filepath.Join(destinationPath, memberName)
 	rel, err := filepath.Rel(destinationPath, target)
@@ -124,13 +124,10 @@ func firstMissingDir(p string) string {
 	}
 }
 
-// downloadFile fetches url into a new temp file under dir, returning its path - capped at 200MB to keep a misbehaving/huge remote file from filling disk
-// downloadTransport dials only public addresses: the URL is user-supplied and this runs as root,
-// and safenet re-checks the IP on every connection (including redirect hops), so neither a redirect
-// nor DNS rebinding to 127.0.0.1 / 169.254.169.254 / RFC1918 lands. Swappable so tests can point at
-// a loopback httptest server, matching the git module's remoteAddrOK.
+// user URL fetched as root, so safenet dials public IPs only and rechecks every hop, swappable in tests
 var downloadTransport http.RoundTripper = safenet.Transport(false)
 
+// downloadFile fetches url into a temp file under dir, capped at 200MB so a huge remote file can't fill the disk
 func downloadFile(ctx context.Context, url, dir, ext string) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -178,7 +175,7 @@ func archiveExt(url string) string {
 	}
 }
 
-// downloadAndExtractInitialProject downloads an archive URL and extracts it into hostDestPath - a host-filesystem path where the html_data volume is bind-mounted, so no podman exec is needed here; only Composer needs to run inside the php-fpm container since only it has PHP
+// downloadAndExtractInitialProject downloads an archive and extracts it on the host, into the mounted volume
 func downloadAndExtractInitialProject(ctx context.Context, url, hostDestPath string) error {
 	ext := archiveExt(url)
 	tmpDir := os.TempDir()

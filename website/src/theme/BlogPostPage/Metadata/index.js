@@ -35,7 +35,7 @@ export default function BlogPostPageMetadata() {
             {tags.length > 0 && (
                 <meta
                     property="article:tag"
-                    content={tags.map((tag) => tag.label).join(",")}
+                    content={tags.map((tag) => tag.label).filter((label) => label !== "existing").join(",")}
                 />
             )}
         </PageMetadata>

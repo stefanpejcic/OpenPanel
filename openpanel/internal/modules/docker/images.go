@@ -45,7 +45,7 @@ func handleContainersChangeImage(a *appctx.App, w http.ResponseWriter, r *http.R
 			}
 			envVar, _ := imageTagVar(userContext, service)
 
-			result := StartOrStopContainer(ctx, userContext, service, "deactivate", "")
+			result := ManageContainer(ctx, userContext, service, "deactivate", "")
 			if result.Success {
 				SetEnvValue(userContext, envVar, value)
 				_ = logger.RecordUserAction(a.Config, username, fmt.Sprintf("changed image tag for %s to %s", service, value), reqip.ClientIP(r))
@@ -72,7 +72,7 @@ func handleContainersChangeImage(a *appctx.App, w http.ResponseWriter, r *http.R
 	if r.URL.Query().Get("output") == "json" {
 		composeData, err := podmanmanager.LoadComposeConfig(ctx, userContext)
 		if err != nil {
-			composeData = map[string]any{"error": "Failed to fetch container data", "details": err.Error()}
+			composeData = map[string]any{"error": web.Tr(a, r, "Failed to fetch container data"), "details": err.Error()}
 		}
 		writeJSON(w, composeData)
 		return

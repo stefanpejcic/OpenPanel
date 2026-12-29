@@ -73,7 +73,7 @@ func handleDownloadItems(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	_ = r.ParseMultipartForm(1 << 20)
 	backup := strings.TrimSpace(r.Form.Get("backup_file"))
 	if backup == "" || filepath.Base(backup) != backup {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup filename."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup filename.")})
 		return
 	}
 	kind := r.Form.Get("kind")
@@ -96,7 +96,7 @@ func handleDownloadItems(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	config, _ := readBackupEnv(userContext)
 	if !mayAccessBackup(userContext, config, backup) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "This backup does not belong to your account."})
+		web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "This backup does not belong to your account.")})
 		return
 	}
 	store, err := newRemoteStore(config)
@@ -121,7 +121,7 @@ func handleDownloadItems(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		panic(http.ErrAbortHandler)
 	}
 	if sent == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "The selected items were not found in this backup."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "The selected items were not found in this backup.")})
 		return
 	}
 	_ = logger.RecordUserAction(a.Config, username, "downloaded "+strings.Join(r.Form["items"], ", ")+" from backup "+backup, reqip.ClientIP(r))

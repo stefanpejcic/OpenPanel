@@ -116,10 +116,10 @@
 {{end}}
 
 {{define "page_tabs_right"}}
-<!-- Overview / Tools switch, sits on the right of the tabs bar -->
-  <div id="tour-dashboard-view" class="my-1.5 inline-flex shrink-0 rounded-md bg-gray-100 p-1 dark:bg-gray-900" x-data="{ view: {{toJSON .View}} }" role="group" aria-label="{{.T.Get "Dashboard view"}}">
-    <button type="button" class="inline-flex items-center gap-1.5 rounded px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-900 aria-pressed:bg-white aria-pressed:text-gray-900 aria-pressed:shadow-sm dark:hover:text-gray-50 dark:aria-pressed:bg-gray-950 dark:aria-pressed:text-gray-50 cursor-pointer" aria-pressed="{{if eq .View "overview"}}true{{else}}false{{end}}" :aria-pressed="(view === 'overview').toString()" @click="view = 'overview'; $dispatch('dashboard-view', 'overview')"><i class="ri-dashboard-line" aria-hidden="true"></i>{{.T.Get "Overview"}}</button>
-    <button type="button" class="inline-flex items-center gap-1.5 rounded px-3 py-1 text-sm font-medium text-gray-500 hover:text-gray-900 aria-pressed:bg-white aria-pressed:text-gray-900 aria-pressed:shadow-sm dark:hover:text-gray-50 dark:aria-pressed:bg-gray-950 dark:aria-pressed:text-gray-50 cursor-pointer" aria-pressed="{{if eq .View "tools"}}true{{else}}false{{end}}" :aria-pressed="(view === 'tools').toString()" @click="view = 'tools'; $dispatch('dashboard-view', 'tools')"><i class="ri-apps-2-line" aria-hidden="true"></i>{{.T.Get "Tools"}}</button>
+<!-- Overview / Tools are the dashboard's tabs -->
+  <div id="tour-dashboard-view" class="flex shrink-0 gap-x-5 self-stretch text-sm" x-data="{ view: {{toJSON .View}} }" role="group" aria-label="{{.T.Get "Dashboard view"}}">
+    <button type="button" class="-mb-px inline-flex cursor-pointer items-center border-b-2 border-transparent font-medium text-gray-500 transition hover:border-gray-300 hover:text-gray-700 aria-pressed:border-blue-500 aria-pressed:text-blue-500 dark:text-gray-400 dark:hover:text-gray-300 dark:aria-pressed:text-blue-500" aria-pressed="{{if eq .View "overview"}}true{{else}}false{{end}}" :aria-pressed="(view === 'overview').toString()" @click="view = 'overview'; $dispatch('dashboard-view', 'overview')">{{.T.Get "Overview"}}</button>
+    <button type="button" class="-mb-px inline-flex cursor-pointer items-center border-b-2 border-transparent font-medium text-gray-500 transition hover:border-gray-300 hover:text-gray-700 aria-pressed:border-blue-500 aria-pressed:text-blue-500 dark:text-gray-400 dark:hover:text-gray-300 dark:aria-pressed:text-blue-500" aria-pressed="{{if eq .View "tools"}}true{{else}}false{{end}}" :aria-pressed="(view === 'tools').toString()" @click="view = 'tools'; $dispatch('dashboard-view', 'tools')">{{.T.Get "Tools"}}</button>
   </div>
 {{end}}
 
@@ -127,6 +127,9 @@
 <!-- START templates/dashboard/dashboard.html -->
 
 <script src="{{static "vendor/sortablejs/Sortable.min.js"}}"></script>
+{{if .HasTraffic}}<script>window.trafficLabels = { requests: {{toJSON (.T.Get "Requests")}}, errors: {{toJSON (.T.Get "Server errors")}} };</script>
+<script src="{{static "js/charts.js"}}"></script>
+<script src="{{static "js/traffic-graph.js"}}"></script>{{end}}
 <style>.cursor-move { cursor: move; } .cursor-grabbing:active { cursor: grab; } .\-left-4 { left:0!important;} .dashboard-locked .cursor-move { cursor: default; }</style>
 {{if eq .MenuStyle "modern"}}
 <!-- utilities missing from dist/output.css -->
@@ -165,6 +168,15 @@
       <dt class="text-sm text-gray-500">{{.Label}}</dt>
       <dd class="mt-1">
         <a href="{{.Href}}" title="{{if .Limit}}{{.Pct}}%{{else}}{{$.T.Get "Unlimited"}}{{end}}" class="text-lg font-semibold tabular-nums transition hover:opacity-75"><span class="{{if and .Limit (ge .Pct 100)}}text-red-600 dark:text-red-500{{else if and .Limit (ge .Pct 90)}}text-yellow-600 dark:text-yellow-500{{else}}text-gray-900 dark:text-gray-50{{end}}">{{.Used}}</span><span class="font-medium text-gray-400 dark:text-gray-600"> / {{if .Limit}}{{.Limit}}{{else}}∞{{end}}</span></a>
+      </dd>
+    </div>
+    {{end}}
+    {{if $.UserAllowed.emails}}
+    {{/* loaded after the page, shown only on plans with an hourly limit, the fullest counter when domains have their own */}}
+    <div id="plan_tile_emails_hour" x-cloak x-data="{ c: null }" x-init="fetch('/emails/sent-this-hour').then(r => r.ok ? r.json() : null).then(d => { if (d && d.available) c = d.counters.sort((a, b) => b.percent - a.percent)[0] || null }).catch(() => {})" x-show="c">
+      <dt class="text-sm text-gray-500">{{$.T.Get "Emails this hour"}}</dt>
+      <dd class="mt-1">
+        <a href="/emails" :title="c && c.resets_in ? {{toJSON ($.T.Get "resets in {n} min")}}.replace('{n}', c.resets_in) : ''" class="text-lg font-semibold tabular-nums transition hover:opacity-75"><span :class="c && c.percent >= 100 ? 'text-red-600 dark:text-red-500' : c && c.percent >= 80 ? 'text-yellow-600 dark:text-yellow-500' : 'text-gray-900 dark:text-gray-50'" x-text="c && c.used"></span><span class="font-medium text-gray-400 dark:text-gray-600"> / <span x-text="c && c.limit"></span></span></a>
       </dd>
     </div>
     {{end}}
@@ -219,6 +231,7 @@
               <tr class="border-b border-gray-200 text-xs font-medium text-gray-500 dark:border-gray-800">
                 <th scope="col" class="py-2.5 pr-4 pl-6 text-left font-medium">{{$root.T.Get "Site"}}</th>
                 <th scope="col" class="hidden px-4 py-2.5 text-center font-medium sm:table-cell">{{$root.T.Get "Runs on"}}</th>
+                {{if $root.HasTraffic}}<th scope="col" class="hidden px-4 py-2.5 text-left font-medium whitespace-nowrap sm:table-cell">{{$root.T.Get "Requests (24h)"}}</th>{{end}}
                 <th scope="col" class="px-4 py-2.5 text-center font-medium">{{$root.T.Get "Status"}}</th>
                 <th scope="col" class="w-px py-2.5 pr-6 pl-4"><span class="sr-only">{{$root.T.Get "Actions"}}</span></th>
               </tr>
@@ -236,6 +249,7 @@
                   </a>
                 </td>
                 <td class="hidden px-4 py-2.5 text-center font-mono text-xs text-gray-700 sm:table-cell dark:text-gray-300">{{.RunsOn}}</td>
+                {{if $root.HasTraffic}}<td class="hidden px-4 py-2.5 whitespace-nowrap text-gray-600 sm:table-cell dark:text-gray-400" data-sort-value="{{with .Traffic}}{{.Total}}{{else}}0{{end}}">{{$domain := .Domain}}{{with .Traffic}}{{if $root.UserAllowed.domain_logs}}<a href="/domains/log/{{$domain}}" title="{{$root.T.Get "Open access log"}}" class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-blue-500 hover:underline hover:underline-offset-4">{{.Short}}</span></a>{{else}}<span class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-gray-900 dark:text-gray-50">{{.Short}}</span></span>{{end}}{{else}}&mdash;{{end}}</td>{{end}}
                 <td class="px-4 py-2.5 text-center">
                   {{if .Suspended}}<span class="inline-flex items-center gap-x-1.5 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300"><span class="size-2 rounded-full bg-red-500" aria-hidden="true"></span>{{$root.T.Get "Suspended"}}</span>
                   {{else if eq .StateLabel "Stopped"}}<span class="inline-flex items-center gap-x-1.5 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300"><span class="size-2 rounded-full bg-gray-400" aria-hidden="true"></span>{{$root.T.Get "Stopped"}}</span>
@@ -247,7 +261,7 @@
                     <button type="button" x-ref="btn" class="inline-flex size-8 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 cursor-pointer" aria-label="{{$root.T.Get "Actions for"}} {{.Name}}" :aria-expanded="open.toString()" @click="toggle()"><i class="ri-more-2-line text-base leading-none" aria-hidden="true"></i></button>
                     <div x-show="open" x-cloak x-ref="menu" :style="pos" class="absolute right-0 z-50 mt-1 w-48 rounded-md border border-gray-200 bg-white p-1 shadow-xl dark:border-gray-800 dark:bg-gray-950">
                       <a href="{{.Href}}" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-settings-3-line" aria-hidden="true"></i>{{$root.T.Get "Manage"}}</a>
-                      <a href="https://{{.Name}}" target="_blank" rel="noopener" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-external-link-line" aria-hidden="true"></i>{{$root.T.Get "Open site"}}</a>
+                      <a href="{{siteURL .Name}}" target="_blank" rel="noopener" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-external-link-line" aria-hidden="true"></i>{{$root.T.Get "Open site"}}</a>
                       {{if $root.UserAllowed.filemanager}}<a href="/files/{{.Name}}" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-folder-line" aria-hidden="true"></i>{{$root.T.Get "File manager"}}</a>{{end}}
                       {{if $root.UserAllowed.dns}}<a href="/domains/edit-dns-zone/{{.Name}}" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-file-list-3-line" aria-hidden="true"></i>{{$root.T.Get "DNS zone"}}</a>{{end}}
                       {{if $root.UserAllowed.ssl}}<a href="/domains/ssl?domain_name={{.Name}}" class="flex w-full items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-900 hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900"><i class="ri-lock-line" aria-hidden="true"></i>{{$root.T.Get "SSL"}}</a>{{end}}

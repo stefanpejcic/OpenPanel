@@ -1,4 +1,4 @@
-// Package werkzeugpw reimplements the previous panel's password-hash format (pbkdf2/scrypt, salted and method-prefixed) so it produces byte-identical output against existing stored hashes - the default method changed over time (pbkdf2 -> scrypt, and pbkdf2's iteration count went up), so CheckPasswordHash still needs to parse whatever method a given stored hash embeds.
+// Package werkzeugpw checks and makes password hashes in the old panel's format (pbkdf2 and scrypt)
 package werkzeugpw
 
 import (

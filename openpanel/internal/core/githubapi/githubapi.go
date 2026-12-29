@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 )
 
@@ -38,8 +39,45 @@ func PickVersionHint(err error) string {
 	return ""
 }
 
-// Get returns the body of a GitHub API GET, any non-2xx is an error so GitHub's error object never gets decoded as data
+// cached keeps the last good answer per URL, the callers only ask for public version lists
+type cached struct {
+	body []byte
+	at   time.Time
+}
+
+const (
+	cacheFresh = 15 * time.Minute // answers this new are reused, so an install and the update checks don't spend a call each
+	cacheStale = 24 * time.Hour   // how old an answer may be when GitHub refuses a new one
+)
+
+var (
+	cacheMu sync.Mutex
+	cache   = map[string]cached{}
+)
+
+// Get returns the body of a GitHub API GET, from the cache when it was asked for recently or the server's IP is rate limited
 func Get(ctx context.Context, url string, timeout time.Duration) ([]byte, error) {
+	cacheMu.Lock()
+	hit, ok := cache[url]
+	cacheMu.Unlock()
+	if ok && time.Since(hit.at) < cacheFresh {
+		return hit.body, nil
+	}
+	body, err := get(ctx, url, timeout)
+	if err == nil {
+		cacheMu.Lock()
+		cache[url] = cached{body: body, at: time.Now()}
+		cacheMu.Unlock()
+		return body, nil
+	}
+	if ok && errors.Is(err, ErrRateLimited) && time.Since(hit.at) < cacheStale {
+		return hit.body, nil
+	}
+	return nil, err
+}
+
+// get makes the call, any non-2xx is an error so GitHub's error object never gets decoded as data
+func get(ctx context.Context, url string, timeout time.Duration) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err

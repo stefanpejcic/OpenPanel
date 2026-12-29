@@ -21,18 +21,17 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the MySQL REST endpoints onto mux - the /databases/{db_name} and /users/{db_user} sub-resources share their prefix with a literal suffix, so since Go's ServeMux requires a "{...}" wildcard to be the final segment, each verb gets a "{rest...}" catch-all where needed and the dispatch funcs below strip the known suffix by hand to route to the right handler
+// RegisterAPI wires the MySQL API, the dispatch functions strip the suffix after the name themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/databases", func(w http.ResponseWriter, r *http.Request) { apiMySQLListDatabases(a, w, r) })
 	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/databases", func(w http.ResponseWriter, r *http.Request) { apiMySQLCreateDatabase(a, w, r) })
 
-	apiregistry.Add("GET /api/mysql/databases/{db_name}/tables")
-	apiregistry.Add("GET /api/mysql/databases/{db_name}/export")
+	apiregistry.AddGated("GET /api/mysql/databases/{db_name}/tables", "mysql")
+	apiregistry.AddGated("GET /api/mysql/databases/{db_name}/export", "mysql")
 	mux.Handle("GET /api/mysql/databases/{rest...}", auth.RequireAPI(a, "mysql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiMySQLDatabasesGetDispatch(a, w, r) })))
 
-	apiregistry.Add("POST /api/mysql/databases/{db_name}/optimize")
-	apiregistry.Add("POST /api/mysql/databases/{db_name}/repair")
-	apiregistry.Add("POST /api/mysql/databases/{db_name}/import")
+	apiregistry.AddGated("POST /api/mysql/databases/{db_name}/optimize", "mysql")
+	apiregistry.AddGated("POST /api/mysql/databases/{db_name}/repair", "mysql")
 	mux.Handle("POST /api/mysql/databases/{rest...}", auth.RequireAPI(a, "mysql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiMySQLDatabasesPostDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/databases/{db_name}", func(w http.ResponseWriter, r *http.Request) { apiMySQLDeleteDatabase(a, w, r) })
@@ -43,7 +42,7 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/users", func(w http.ResponseWriter, r *http.Request) { apiMySQLCreateUser(a, w, r) })
 	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/users/{db_user}", func(w http.ResponseWriter, r *http.Request) { apiMySQLDeleteUser(a, w, r) })
 
-	apiregistry.Add("GET /api/mysql/users/{db_user}/privileges/{db_name}")
+	apiregistry.AddGated("GET /api/mysql/users/{db_user}/privileges/{db_name}", "mysql")
 	mux.Handle("GET /api/mysql/users/{rest...}", auth.RequireAPI(a, "mysql")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiMySQLUsersGetDispatch(a, w, r) })))
 
 	apiregistry.Handle(mux, a, "mysql", "PATCH /api/mysql/users/{db_user}/password", func(w http.ResponseWriter, r *http.Request) { apiMySQLChangeUserPassword(a, w, r) })
@@ -52,16 +51,7 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/grants", func(w http.ResponseWriter, r *http.Request) { apiMySQLRevoke(a, w, r) })
 
 	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/info", func(w http.ResponseWriter, r *http.Request) { apiMySQLInfo(a, w, r) })
-
-	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessStatus(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/remote-access", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessToggle(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessAdd(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "PATCH /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessEdit(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "DELETE /api/mysql/remote-access/entries", func(w http.ResponseWriter, r *http.Request) { apiMySQLRemoteAccessDelete(a, w, r) })
-
-	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/configuration", func(w http.ResponseWriter, r *http.Request) { apiMySQLGetConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "PUT /api/mysql/configuration", func(w http.ResponseWriter, r *http.Request) { apiMySQLUpdateConfig(a, w, r) })
-	apiregistry.Handle(mux, a, "mysql", "GET /api/mysql/configuration/recommendations", func(w http.ResponseWriter, r *http.Request) { handleMySQLConfigRecommendations(a, w, r) })
+	apiregistry.Handle(mux, a, "mysql", "POST /api/mysql/wizard", func(w http.ResponseWriter, r *http.Request) { apiMySQLWizard(a, w, r) })
 }
 
 func writeAPIMySQLJSON(w http.ResponseWriter, status int, v any) {
@@ -93,9 +83,6 @@ func apiMySQLDatabasesPostDispatch(a *appctx.App, w http.ResponseWriter, r *http
 	case strings.HasSuffix(rest, "/repair"):
 		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/repair"))
 		apiMySQLDBMaintenance(a, w, r, "repair")
-	case strings.HasSuffix(rest, "/import"):
-		r.SetPathValue("db_name", strings.TrimSuffix(rest, "/import"))
-		apiMySQLImportDatabase(a, w, r)
 	default:
 		http.NotFound(w, r)
 	}
@@ -166,7 +153,6 @@ func apiMySQLListDatabases(a *appctx.App, w http.ResponseWriter, r *http.Request
 	writeAPIMySQLJSON(w, http.StatusOK, map[string]any{"databases": databases, "total": len(databases)})
 }
 
-// apiMySQLCreateDatabase creates a new database.
 func apiMySQLCreateDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -224,7 +210,6 @@ func apiMySQLCreateDatabase(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	writeAPIMySQLJSON(w, http.StatusCreated, map[string]string{"name": name})
 }
 
-// apiMySQLDeleteDatabase drops a database.
 func apiMySQLDeleteDatabase(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -411,7 +396,7 @@ func apiMySQLExportDatabase(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	_ = logger.RecordUserAction(a.Config, currentUsername, "exported MySQL database "+dbName+" via API", reqip.ClientIP(r))
 }
 
-// apiMySQLDatabasesSize returns per-database disk usage (data_length + index_length, summed across every table) in a configurable unit - the API equivalent of GET /json/mysql-size, distinct from GET /api/mysql/databases (names + assigned users, no size) and GET /api/mysql/databases/{db_name}/tables (per-table size for one db)
+// apiMySQLDatabasesSize returns the size of every database in the chosen unit
 func apiMySQLDatabasesSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -528,6 +513,14 @@ func apiMySQLCreateUser(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password is required."})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 
 	docker.StartComposeServiceIfNotRunning(ctx, userContext, "sql")
 
@@ -615,6 +608,14 @@ func apiMySQLChangeUserPassword(a *appctx.App, w http.ResponseWriter, r *http.Re
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "New password is required."})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, newPassword) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 
 	if _, execErr := mysqlmanager.Exec(ctx, userContext, "ALTER USER '"+dbUser+"'@'"+dbHost+"' IDENTIFIED BY '"+escapeMySQLString(newPassword)+"'", ""); execErr != nil {
 		writeAPIMySQLJSON(w, http.StatusInternalServerError, map[string]string{"error": mysqlAPIError(execErr)})
@@ -628,7 +629,6 @@ func apiMySQLChangeUserPassword(a *appctx.App, w http.ResponseWriter, r *http.Re
 
 // ── Grants ───────────────────────────────────────────────────────────────
 
-// apiMySQLUserPrivileges returns a user's privileges on a database.
 func apiMySQLUserPrivileges(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -643,8 +643,8 @@ func apiMySQLUserPrivileges(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		dbHost = "%"
 	}
 
-	if !validators.IsValidIdentifier(dbUser) || !validators.IsValidIdentifier(dbName) {
-		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid username or database name."})
+	if !validators.IsValidIdentifier(dbUser) || !validators.IsValidIdentifier(dbName) || !validators.IsValidHost(dbHost) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid username, host or database name."})
 		return
 	}
 
@@ -1061,6 +1061,14 @@ func apiMySQLRemoteAccessAdd(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password is required."})
 		return
 	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
+		return
+	}
 	dbUser = remoteAccessUser(ctx, a, userContext, dbUser)
 	if len(dbUser) > maxUserLen {
 		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Username is too long. MySQL user names are limited to 32 characters."})
@@ -1259,4 +1267,40 @@ func apiMySQLUpdateConfig(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 	writeAPIMySQLJSON(w, http.StatusOK, map[string]any{"updated": true, "restarted": !res.Live, "configuration": newConfig})
+}
+
+// apiMySQLWizard creates a database and a user with privileges on it in one call, like the wizard page
+func apiMySQLWizard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	_, currentUsername, userContext, err := auth.Injected(a, r)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	var body struct {
+		Database   string   `json:"database"`
+		Username   string   `json:"username"`
+		Host       string   `json:"host"`
+		Password   string   `json:"password"`
+		Privileges []string `json:"privileges"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid JSON body."})
+		return
+	}
+	if len(body.Privileges) == 0 {
+		body.Privileges = []string{"ALL PRIVILEGES"}
+	}
+	res, msg := runWizard(r, a, userContext, currentUsername, wizardInput{
+		Database: strings.TrimSpace(body.Database), User: strings.TrimSpace(body.Username), Host: strings.TrimSpace(body.Host),
+		Password: body.Password, Privileges: body.Privileges,
+	})
+	if msg != "" {
+		writeAPIMySQLJSON(w, http.StatusBadRequest, map[string]string{"error": msg})
+		return
+	}
+	_ = logger.RecordUserAction(a.Config, currentUsername, "used wizard to create MySQL database "+res.Database+", user "+res.User+", privileges "+res.Privileges+" via API", reqip.ClientIP(r))
+	writeAPIMySQLJSON(w, http.StatusCreated, map[string]any{
+		"message":  "Database '" + res.Database + "' and user '" + res.User + "' created.",
+		"database": res.Database, "username": res.User, "host": res.Host, "privileges": res.Privileges,
+	})
 }

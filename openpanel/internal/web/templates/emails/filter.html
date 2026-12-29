@@ -306,8 +306,13 @@ function filterPage() {
             }[type] || '';
         },
 
+        // same escaping as quote() in sieveparser/generate.go
+        sieveEsc(s) {
+            return String(s ?? '').replace(/[\\"]/g, '\\$&');
+        },
+
         sieveMatch(field, match, value) {
-            const esc = value.replace(/"/g, '\\"');
+            const esc = this.sieveEsc(value);
             const v = `"${esc}"`;
             const hdrMap = { from: '"From"', subject: '"Subject"', to: '"To"', spam_status: '"X-Spam-Status"', spam_score: '"X-Spam-Score"', list_id: '"List-Id"' };
             const neg = match.startsWith('not_');
@@ -326,7 +331,7 @@ function filterPage() {
                 const mm = { is: ':is', begins: ':matches', ends: ':matches', matches: ':matches' }[m] || ':contains';
                 return `${pfx}header ${mm} :all ${v}`;
             }
-            const hdr = hdrMap[field] || `"${field}"`;
+            const hdr = hdrMap[field] || `"${this.sieveEsc(field)}"`;
             const mm = { is: ':is', begins: ':matches', ends: ':matches', matches: ':matches' }[m] || ':contains';
             const val = m === 'begins' ? `"${esc}*"` : m === 'ends' ? `"*${esc}"` : v;
             return `${pfx}header ${mm} ${hdr} ${val}`;
@@ -354,20 +359,20 @@ function filterPage() {
 
                 const actions = f.actions.map(a => {
                     if (a.type === 'discard')        return 'discard;\n  stop;';
-                    if (a.type === 'deliver_folder') return `fileinto "${a.value || 'INBOX'}";`;
-                    if (a.type === 'redirect')       return `redirect "${a.value}";`;
-                    if (a.type === 'forward')        return `redirect :copy "${a.value}";`;
-                    if (a.type === 'reject')         return `reject "${a.value}";`;
+                    if (a.type === 'deliver_folder') return `fileinto "${this.sieveEsc(a.value || 'INBOX')}";`;
+                    if (a.type === 'redirect')       return `redirect "${this.sieveEsc(a.value)}";`;
+                    if (a.type === 'forward')        return `redirect :copy "${this.sieveEsc(a.value)}";`;
+                    if (a.type === 'reject')         return `reject "${this.sieveEsc(a.value)}";`;
                     if (a.type === 'stop')           return 'stop;';
                     if (a.type === 'mark_read')      return 'addflag "\\\\Seen";';
-                    if (a.type === 'add_flag')       return `addflag "${a.value || '\\\\Flagged'}";`;
+                    if (a.type === 'add_flag')       return `addflag "${this.sieveEsc(a.value || '\\Flagged')}";`;
                     if (a.type === 'autoresponder') {
                         const v = a.value || {};
                         const subject = v.subject || 'Re: ${subjectwas}';
                         const message = v.message || '';
                         const days = parseInt(v.days, 10) || 1;
                         if (subject.includes('${subjectwas}')) { requires.add('variables'); needSubjectwas = true; }
-                        return `vacation\n    :days ${days}\n    :subject "${subject.replace(/"/g, '\\"')}"\n    "${message.replace(/"/g, '\\"')}";`;
+                        return `vacation\n    :days ${days}\n    :subject "${this.sieveEsc(subject)}"\n    "${this.sieveEsc(message)}";`;
                     }
                     return '';
                 }).filter(Boolean).join('\n  ');

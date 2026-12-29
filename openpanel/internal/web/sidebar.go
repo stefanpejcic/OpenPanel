@@ -31,7 +31,7 @@ type NavItem struct {
 	Section string
 }
 
-// NavPath derives BuildSidebarNav's path argument from a request: r.URL.Path, with "?method=download" appended for the file-manager upload page's download-from-URL variant - the one nav item whose active state depends on a query param rather than the path alone.
+// NavPath is the URL path, plus ?method=download which has its own menu item
 func NavPath(r *http.Request) string {
 	path := r.URL.Path
 	if path == "/file-manager/upload" && r.URL.Query().Get("method") == "download" {
@@ -138,7 +138,7 @@ func isSecurityPath(path string) bool {
 }
 
 func isAccountPath(path string) bool {
-	return path == "/account" || hasAnyPrefix(path, "/account/language", "/account/notifications", "/account/favorites", "/account/api", "/account/mcp")
+	return path == "/account" || hasAnyPrefix(path, "/account/language", "/account/notifications", "/account/favorites", "/account/privacy", "/account/api", "/account/mcp")
 }
 
 func isAccountSecurityPath(path string) bool {
@@ -180,6 +180,7 @@ func mysqlTabs(g navGate, path string) []NavLink {
 	tabs = g.add(tabs, "mysql", "/mysql/users", "Users", path == "/mysql/users" || hasAnyPrefix(path, "/mysql/user", "/mysql/assign", "/mysql/remove", "/mysql/password"), "")
 	tabs = g.add(tabs, "mysql_import", "/mysql/import", "Import", strings.HasPrefix(path, "/mysql/import"), "")
 	tabs = g.add(tabs, "phpmyadmin", "/mysql/phpmyadmin", "phpMyAdmin", path == "/mysql/phpmyadmin", "_blank")
+	tabs = g.add(tabs, "gavran", "/mysql/gavran", "Gavran", path == "/mysql/gavran", "_blank")
 	tabs = g.add(tabs, "remote_mysql", "/mysql/remote-mysql", "Remote access", path == "/mysql/remote-mysql", "")
 	tabs = g.add(tabs, "mysql_processlist", "/mysql/processlist", "Running queries", path == "/mysql/processlist", "")
 	tabs = g.add(tabs, "mysql_conf", "/mysql/configuration", "Configuration", path == "/mysql/configuration", "")
@@ -193,6 +194,7 @@ func postgresqlTabs(g navGate, path string) []NavLink {
 	tabs = g.add(tabs, "postgresql", "/postgresql", "Databases", path == "/postgresql" || path == "/postgresql/new" || path == "/postgresql/wizard", "")
 	tabs = g.add(tabs, "postgresql", "/postgresql/users", "Users", path == "/postgresql/users" || hasAnyPrefix(path, "/postgresql/user", "/postgresql/assign", "/postgresql/remove", "/postgresql/password"), "")
 	tabs = g.add(tabs, "postgresql_import", "/postgresql/import", "Import", strings.HasPrefix(path, "/postgresql/import"), "")
+	tabs = g.add(tabs, "gavran", "/postgresql/gavran", "Gavran", path == "/postgresql/gavran", "_blank")
 	tabs = g.add(tabs, "remote_postgresql", "/postgresql/remote-postgresql", "Remote access", path == "/postgresql/remote-postgresql", "")
 	tabs = g.add(tabs, "postgresql", "/postgresql/processlist", "Running queries", path == "/postgresql/processlist", "")
 	tabs = g.add(tabs, "postgresql_conf", "/postgresql/configuration", "Configuration", path == "/postgresql/configuration", "")
@@ -241,11 +243,12 @@ var sidebarAreas = []navArea{
 	{label: "Email", icon: emailIcon, menuID: "emails-menu", match: isEmailPath,
 		tabs: func(g navGate, path string, _ TabContext) []NavLink {
 			var tabs []NavLink
-			tabs = g.add(tabs, "emails", "/emails", "Accounts", isEmailPath(path) && !hasAnyPrefix(path, "/emails/aliases", "/emails/default", "/emails/filter", "/emails/deliverability", "/emails/import", "/emails/migrate"), "")
+			tabs = g.add(tabs, "emails", "/emails", "Accounts", isEmailPath(path) && !hasAnyPrefix(path, "/emails/aliases", "/emails/default", "/emails/filter", "/emails/deliverability", "/emails/import", "/emails/migrate", "/emails/track"), "")
 			tabs = g.add(tabs, "email_aliases", "/emails/aliases", "Aliases", strings.HasPrefix(path, "/emails/aliases"), "")
 			tabs = g.add(tabs, "email_default", "/emails/default", "Catch-all address", strings.HasPrefix(path, "/emails/default"), "")
 			tabs = g.add(tabs, "email_filters", "/emails/filter", "Filters", strings.HasPrefix(path, "/emails/filter"), "")
 			tabs = g.add(tabs, "email_deliverability", "/emails/deliverability", "Deliverability", strings.HasPrefix(path, "/emails/deliverability"), "")
+			tabs = g.add(tabs, "email_track", "/emails/track", "Track delivery", strings.HasPrefix(path, "/emails/track"), "")
 			tabs = g.add(tabs, "email_import", "/emails/import", "Import", strings.HasPrefix(path, "/emails/import"), "")
 			tabs = g.add(tabs, "email_migrate", "/emails/migrate", "Migrate", strings.HasPrefix(path, "/emails/migrate"), "")
 			tabs = g.add(tabs, "webmail", "/webmail/", "Webmail", false, "_blank")
@@ -299,6 +302,7 @@ var sidebarAreas = []navArea{
 			tabs = g.add(tabs, "php_options", "/php/options", "Options", strings.Contains(path, "/options"), "")
 			tabs = g.add(tabs, "php_extensions", "/php/extensions", "Extensions", strings.Contains(path, "/extensions"), "")
 			tabs = g.add(tabs, "php_ini", "/php/php_ini_editor", "php.ini Editor", strings.Contains(path, "/php_ini_editor"), "")
+			tabs = g.add(tabs, "php_snuffleupagus", "/php/snuffleupagus", "Snuffleupagus", strings.Contains(path, "/snuffleupagus"), "")
 			return tabs
 		}},
 
@@ -344,6 +348,7 @@ var sidebarAreas = []navArea{
 			tabs = g.add(tabs, "locale", "/account/language", "Language", strings.HasPrefix(path, "/account/language"), "")
 			tabs = g.add(tabs, "notifications", "/account/notifications", "Notifications", strings.HasPrefix(path, "/account/notifications"), "")
 			tabs = g.add(tabs, "favorites", "/account/favorites", "Favorites", strings.HasPrefix(path, "/account/favorites"), "")
+			tabs = g.add(tabs, "privacy", "/account/privacy", "Privacy", strings.HasPrefix(path, "/account/privacy"), "")
 			tabs = g.add(tabs, "api", "/account/api", "API", strings.HasPrefix(path, "/account/api"), "")
 			tabs = g.add(tabs, "mcp", "/account/mcp", "AI Assistant (MCP)", strings.HasPrefix(path, "/account/mcp"), "")
 			return tabs

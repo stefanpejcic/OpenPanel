@@ -67,7 +67,7 @@ func mysqlSocketReady(userContext string) bool {
 		return false
 	}
 
-	inis, _ := filepath.Glob(filepath.Join(home, "php.ini", "*.ini"))
+	inis, _ := tenantfs.Glob(filepath.Join(home, "php.ini", "*.ini"))
 	if len(inis) == 0 {
 		return false
 	}

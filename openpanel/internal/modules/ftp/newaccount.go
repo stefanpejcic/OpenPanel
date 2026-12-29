@@ -1,6 +1,7 @@
 package ftp
 
 import (
+	"context"
 	"net/url"
 	"regexp"
 	"strings"
@@ -37,6 +38,9 @@ func newAccountProblem(local, domain, password string, threshold int, existing [
 	}
 	if !validators.IsPasswordStrongEnough(password, threshold) {
 		return "Password does not meet the required strength."
+	}
+	if validators.IsBreachedPassword(context.Background(), password) {
+		return "This password has appeared in a data breach, please choose a different one."
 	}
 	return ""
 }

@@ -9,6 +9,7 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"path"
 	"regexp"
 	"strconv"
 	"strings"
@@ -19,6 +20,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 const (
@@ -140,6 +142,17 @@ func fetch(ctx context.Context) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(resp.Body, maxSize))
 }
 
+// localLogo is our own copy of a logo, the CDN they come from isn't opened from the user's browser
+func localLogo(logo string) string {
+	switch {
+	case strings.HasPrefix(logo, "https://cdn.jsdelivr.net/"):
+		return web.StaticFile("img/apps/" + path.Base(logo))
+	case strings.HasPrefix(logo, "https://"):
+		return logo
+	}
+	return ""
+}
+
 // Parse reads applications.yml and drops entries that wouldn't give a usable form
 func Parse(data []byte) ([]Template, error) {
 	var f file
@@ -152,9 +165,7 @@ func Parse(data []byte) ([]Template, error) {
 		if !idRE.MatchString(t.ID) || seen[t.ID] || t.Name == "" || !imageRE.MatchString(t.Image) || !serviceRE.MatchString(t.Service) {
 			continue
 		}
-		if t.Logo != "" && !strings.HasPrefix(t.Logo, "https://") {
-			t.Logo = ""
-		}
+		t.Logo = localLogo(t.Logo)
 		if t.Docs != "" && !strings.HasPrefix(t.Docs, "https://") {
 			t.Docs = ""
 		}

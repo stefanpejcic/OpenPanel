@@ -86,7 +86,7 @@ function showInstallSuccess(data, opts = {}) {
   const form = document.getElementById('installForm');
   const field = name => (form && form.elements[name] && form.elements[name].value) || '';
   const domain = data.domain || (typeof _installDomain !== 'undefined' ? _installDomain : '');
-  const siteUrl = data.site_url || ('https://' + domain);
+  const siteUrl = data.site_url || ((domain.split('/')[0].endsWith('.onion') ? 'http://' : 'https://') + domain);
   const adminUrl = data.admin_url || '';
   const password = field('admin_password') || field('owner_password');
   const user = data.admin_username || field('admin_username') || field('admin_user');

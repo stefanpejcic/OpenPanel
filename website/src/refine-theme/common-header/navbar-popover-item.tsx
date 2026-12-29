@@ -9,6 +9,7 @@ import { PointIcon } from "../icons/popover";
 
 type NavbarPopoverItemProps = {
     item: NavbarPopoverItemType;
+    children?: React.ReactNode;
 };
 
 export const NavbarPopoverItem: React.FC<NavbarPopoverItemProps> = ({

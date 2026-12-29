@@ -42,7 +42,6 @@ func apiActivity(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// RegisterActivityAPI wires the /api/account/activity route onto mux.
 func RegisterActivityAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "activity", "GET /api/account/activity", func(w http.ResponseWriter, r *http.Request) {
 		apiActivity(a, w, r)

@@ -1,15 +1,12 @@
 import React from "react";
-import {
-    PageMetadata,
-    useCurrentSidebarCategory,
-} from "@docusaurus/theme-common";
+import { PageMetadata } from "@docusaurus/theme-common";
 import useBaseUrl from "@docusaurus/useBaseUrl";
 import DocCardList from "@theme/DocCardList";
 import DocPaginator from "@theme/DocPaginator";
 import DocVersionBanner from "@theme/DocVersionBanner";
 import { DocVersionBadge } from "./doc-version-badge";
 import { DocBreadcrumbs } from "./doc-breadcrumbs";
-import { useDocsVersion } from "@docusaurus/plugin-content-docs/client";
+import { useCurrentSidebarCategory, useDocsVersion } from "@docusaurus/plugin-content-docs/client";
 import clsx from "clsx";
 
 function DocCategoryGeneratedIndexPageMetadata({ categoryGeneratedIndex }) {
@@ -35,12 +32,13 @@ function DocCategoryGeneratedIndexPageContent({ categoryGeneratedIndex }) {
             <div
                 className={clsx(
                     "flex flex-1 flex-col",
-                    "items-center justify-start",
+                    "items-center lg:items-start justify-start",
                     "px-4 sm:px-0 py-4 sm:py-14",
+                    "min-w-0 lg:pl-10",
                     "w-full",
                 )}
             >
-                <div className={clsx("max-w-screen-content w-full")}>
+                <div className={clsx("max-w-screen-content w-full lg:!max-w-none")}>
                     <DocVersionBanner />
                     <div className={clsx("flex flex-col", "mb-8")}>
                         <DocBreadcrumbs />
@@ -73,28 +71,13 @@ function DocCategoryGeneratedIndexPageContent({ categoryGeneratedIndex }) {
                         </article>
                     </div>
                 </div>
-                <div className={clsx("max-w-screen-content", "w-full")}>
+                <div className={clsx("max-w-screen-content", "w-full", "lg:!max-w-none")}>
                     <DocPaginator
                         previous={categoryGeneratedIndex.navigation.previous}
                         next={categoryGeneratedIndex.navigation.next}
                     />
                 </div>
             </div>
-            <div
-                className={clsx(
-                    "hidden xl:block",
-                    "w-full",
-                    "sticky right-0 top-[67px]",
-                    "max-w-[280px]",
-                    "overflow-auto",
-                    "h-[calc(100vh-67px)]",
-                    "pl-3",
-                    "pr-3",
-                    "py-12",
-                    "border-l dark:border-l-gray-700 border-l-gray-100",
-                    "invisible",
-                )}
-            />
         </>
     );
 }

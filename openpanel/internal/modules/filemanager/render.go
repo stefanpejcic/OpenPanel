@@ -84,7 +84,7 @@ type PageEntry struct {
 	IsEllipsis bool
 }
 
-// buildPageEntries mirrors filemanager.html's pagination loop exactly: current page, first/last page, and current±2 render as links, page 2 and total_pages-1 render as an ellipsis unless they already qualify above, everything else renders nothing
+// buildPageEntries links the first, last and current±2 pages, page 2 and the one before last become an ellipsis
 func buildPageEntries(current, total int) []PageEntry {
 	var entries []PageEntry
 	for p := 1; p <= total; p++ {

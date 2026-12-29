@@ -6,11 +6,17 @@ import (
 	"compress/gzip"
 	"context"
 	"errors"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strconv"
 	"syscall"
 	"testing"
 	"time"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 )
 
 // homeDirOf returns the account home (/home/<ctx>) for one of its volume data dirs
@@ -160,6 +166,36 @@ func TestExtractTarStripAndCopyDir(t *testing.T) {
 	}
 }
 
+func TestCopyDirIntoItself(t *testing.T) {
+	volume, _ := fakeHome(t)
+	site := filepath.Join(volume, "example.com")
+	if err := MkdirAll(filepath.Join(site, "styles"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteFile(filepath.Join(site, "styles", "a.css"), []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := CopyDir(site, site+"/"); err == nil {
+		t.Error("a folder was copied over itself")
+	}
+	if got, _ := os.ReadFile(filepath.Join(site, "styles", "a.css")); string(got) != "a" {
+		t.Fatalf("a.css = %q after a copy over itself", got)
+	}
+	forum := filepath.Join(site, "forum")
+	if err := MkdirAll(forum, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := CopyDir(site, forum); err != nil {
+		t.Fatalf("CopyDir: %v", err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(forum, "styles", "a.css")); string(got) != "a" {
+		t.Errorf("copied a.css = %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(forum, "forum")); err == nil {
+		t.Error("the copy has itself inside")
+	}
+}
+
 func TestOutsideVolumesPassThrough(t *testing.T) {
 	fakeHome(t)
 	dir := t.TempDir()
@@ -227,8 +263,7 @@ func TestHomeRootRegularFileRoundTrips(t *testing.T) {
 	}
 }
 
-// the home-root escape: the account swaps a config file (or a dir above it) for a symlink and the
-// panel reads or writes it as root
+// the account swaps a config file or a dir above it for a symlink and the panel reads or writes it as root
 func TestHomeRootSymlinkRefused(t *testing.T) {
 	volume, _ := fakeHome(t)
 	home := homeDirOf(volume)
@@ -323,6 +358,12 @@ func TestVolumePrefixSymlinkNotFollowed(t *testing.T) {
 	if err := os.Symlink(bobVol, filepath.Join(vols, "alice_html_data")); err != nil {
 		t.Fatal(err)
 	}
+	if os.Getuid() == 0 {
+		// a link root made is the administrator's
+		if err := os.Lchown(filepath.Join(vols, "alice_html_data"), 1005, 1005); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if data, err := ReadFile(filepath.Join(vols, "alice_html_data", "_data", "secret.txt")); err == nil {
 		t.Fatalf("read bob's file through alice's volume: %q", data)
 	}
@@ -357,5 +398,65 @@ func TestDotDotUnderHomeIsRefused(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(victim); string(got) != "bob\n" {
 		t.Fatalf("victim file changed: %q", got)
+	}
+}
+
+func TestChmodRSkipsFilesLinkedFromOutside(t *testing.T) {
+	dir := t.TempDir()
+	tree := filepath.Join(dir, "tree")
+	os.MkdirAll(tree, 0o755)
+	outside := filepath.Join(dir, "shadow")
+	os.WriteFile(outside, []byte("x"), 0o600)
+	if err := os.Link(outside, filepath.Join(tree, "out")); err != nil {
+		t.Skip("no hard links here:", err)
+	}
+	os.WriteFile(filepath.Join(tree, "a"), []byte("x"), 0o600)
+	os.Link(filepath.Join(tree, "a"), filepath.Join(tree, "b"))
+
+	if err := ChmodR(tree, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if fi, _ := os.Stat(outside); fi.Mode().Perm() != 0o600 {
+		t.Fatalf("file outside the tree went to %v through its hard link", fi.Mode().Perm())
+	}
+	if fi, _ := os.Stat(filepath.Join(tree, "a")); fi.Mode().Perm() != 0o755 {
+		t.Fatalf("links inside the tree should still change, got %v", fi.Mode().Perm())
+	}
+}
+
+func TestHostOwners(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a b.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	root, err := paths.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	want := strconv.Itoa(os.Getuid())
+	if os.Getuid() == 0 {
+		want = "root"
+	}
+	for _, rel := range []string{"", ".", "/"} {
+		ids := HostOwners(root, rel)
+		if got := ids["a b.txt"][0]; got != want {
+			t.Fatalf("HostOwners(%q) uid = %q, want %q", rel, got, want)
+		}
+	}
+	if HostOwners(root, "missing") != nil {
+		t.Fatal("a missing dir must give nil")
+	}
+}
+
+func TestExitStderr(t *testing.T) {
+	if b, ok := ExitStderr(fmt.Errorf("wrapped: %w", &fsagent.ExitError{Code: 1, Stderr: []byte("denied")})); !ok || string(b) != "denied" {
+		t.Fatalf("agent exit: %q %v", b, ok)
+	}
+	if _, ok := ExitStderr(exec.Command("false").Run()); !ok {
+		t.Fatal("a local exit status must count")
+	}
+	if _, ok := ExitStderr(errors.New("no such file")); ok {
+		t.Fatal("a plain error is not an exit status")
 	}
 }

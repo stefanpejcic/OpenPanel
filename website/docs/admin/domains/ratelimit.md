@@ -6,7 +6,7 @@ sidebar_position: 4
 
 Limit how many requests per minute a single visitor and a whole domain can make, so one busy site or bot can't slow down the server.
 
-Use **OpenAdmin > Domains > Rate limiting** to access it.
+Use **Domains > Rate limiting** to access it.
 
 Requests above a limit get HTTP `429 Too Many Requests` until the minute passes. There are two limits:
 
@@ -37,6 +37,10 @@ Each domain shows its setting (**Default**, **Custom** or **Off**), the limits t
 A peak turns yellow when it came within 20% of its limit, and red when it went over it, which means visitors were blocked. If real visitors are hitting the limit, raise it for that domain.
 
 Usage is read from the domain's access logs and refreshed every 5 minutes, click **Refresh** to read it again.
+
+To open the page for one domain, add it to the address: `/domains/ratelimit?q=example.com` fills in the search and shows that domain's usage first, `/domains/ratelimit?domain=example.com` also opens its **Edit** window.
+
+**Logs** opens the domain's access log. Add `?status=429` to its address to see only blocked requests, and `&ip=192.0.2.1` for only one visitor: `/domains/log/example.com?status=429&ip=192.0.2.1`. This searches the whole current log, the search field only the page that is shown.
 
 ## Change a domain
 

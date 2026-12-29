@@ -9,7 +9,7 @@
 # Usage:                   bash <(curl -sSL https://openpanel.org/)
 # Author:                  Stefan Pejcic <stefan@pejcic.rs>
 # Created:                 11.07.2023
-# Last Modified:           22.11.2026
+# Last Modified:           18.12.2026
 ################################################################################
 # shellcheck disable=SC2015
 
@@ -42,7 +42,7 @@ custom_username=""
 custom_password=""
 license_key=""
 
-readonly DEFAULT_PANEL_VERSION="2.0.34"
+readonly DEFAULT_PANEL_VERSION="2.1.2"
 readonly CONTAINER_ENGINE="podman"
 readonly SHARED_STORE="/var/lib/containers/shared-storage"
 readonly ETC_DIR="/etc/openpanel/"
@@ -183,7 +183,8 @@ check_requirements() {
     local ram_mb
     ram_mb=$(( $(grep MemTotal /proc/meminfo | awk '{print $2}') / 1024 ))
     disk_mb=$(( $(df / --output=avail | tail -1) / 1024 ))
-    (( ram_mb  >= 1024 )) || die 1 "At least 1 GB RAM required (detected: ${ram_mb} MB)."
+    # a 2 GB server shows 1.8-1.95 GB here, the kernel and the hypervisor keep the rest
+    (( ram_mb  >= 1700 )) || die 1 "At least 2 GB RAM required (detected: ${ram_mb} MB)."
     (( disk_mb >= 5120 )) || die 1 "At least 5 GB free disk space required (detected: ${disk_mb} MB)."
 }
 
@@ -218,7 +219,7 @@ refuse_repair_with_users() {
             [[ -n "$name" ]] && found["$name"]=1
         done < <(timeout 10 mariadb --defaults-extra-file=/etc/my.cnf -D panel -N -se "SELECT username FROM users" 2>/dev/null)
     fi
-    # db can be down or already gone, so also look for users on disk
+    # https://github.com/stefanpejcic/OpenPanel/issues/1357
     for dir in "${ETC_DIR}openpanel/core/users"/*/ /home/*/; do
         name=$(basename "$dir")
         [[ "$dir" == /home/* && ! -f "${dir}docker-compose.yml" ]] && continue
@@ -261,7 +262,7 @@ detect_os_and_package_manager() {
 
 get_server_ipv4() {
     local ip
-    ip=$(curl --silent --max-time 2 -4 "https://ip.openpanel.com" || curl --silent --max-time 2 -4 "https://ifconfig.me/ip")
+    ip=$(curl -sf --max-time 1 -4 "https://ip.openpanel.com" || curl -sf --max-time 3 -4 "https://ifconfig.me/ip")
     [[ -z "$ip" ]] && ip=$(ip -4 addr show scope global | grep -oP '(?<=inet\s)\d+(\.\d+){3}' | head -n1)
     [[ "$ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || warn "Could not determine a valid public IPv4 address."
     SERVER_IPV4_ADDRESS="$ip"
@@ -377,13 +378,11 @@ sync_el_deps() {
 install_packages() {
     echo "Installing required packages..."
     local packages=()
-    # NOTE: no Docker repos needed — podman ships in distro repos on all supported OS.
-    # No iptables-legacy / EL10 reboot dance either: netavark works with nftables.
     case "$PACKAGE_MANAGER" in
         apt-get)
             local kernel_pkg="linux-image-amd64"
             [[ "$OS_ID" == "ubuntu" ]] && kernel_pkg="linux-generic"
-            # #1359: the full kernel metapackage is ~250MB (image+modules+headers) and the batch install is silent, so on slow mirrors it looks frozen; only pull it when the running kernel lacks the quota modules
+            # https://github.com/stefanpejcic/OpenPanel/issues/1359
             modinfo quota_v2 >/dev/null 2>&1 && kernel_pkg=""
             [[ -f /etc/needrestart/needrestart.conf ]] && run sed -i "s/#\$nrconf{restart} = 'i';/\$nrconf{restart} = 'a';/g" /etc/needrestart/needrestart.conf
             run $PACKAGE_MANAGER -qq install -y apt-transport-https ca-certificates
@@ -396,18 +395,18 @@ install_packages() {
                 run ln -sf /opt/podman-compose/bin/podman-compose /usr/local/bin/podman-compose
                 run hash -r
             fi
-            packages=(curl openssl git logrotate cron tar dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap iptables podman crun netavark aardvark-dns slirp4netns passt fuse-overlayfs ${kernel_pkg:+"$kernel_pkg"} default-mysql-client sqlite3)
+            packages=(curl openssl git logrotate rsync cron tar dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap iptables podman crun netavark aardvark-dns slirp4netns passt fuse-overlayfs ${kernel_pkg:+"$kernel_pkg"} default-mysql-client sqlite3)
             # on 12, apt's 1.0.3 next to the venv one got used by the rest of the install (setup_opencli puts /usr/bin first in PATH), so everything after it saw those containers as changed and recreated them
             [[ "$OS_VERSION_ID" == "12" && -x /opt/podman-compose/bin/podman-compose ]] || packages+=(podman-compose)
             ;;
         yum)
             run yum install -y dnf-plugins-core yum-utils epel-release
-            packages=(curl openssl git logrotate cronie tar dbus-user-session systemd dbus systemd-container quota uidmap iptables podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite3)
+            packages=(curl openssl git logrotate rsync cronie tar dbus-user-session systemd dbus systemd-container quota uidmap iptables podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite3)
             ;;
         dnf)
             if [[ "$OS_ID" == "openeuler" ]]; then
                 run dnf install -y dnf-plugins-core yum-utils perl gcc tar
-                packages=(tar curl openssl git logrotate ncurses wget cronie systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns passt slirp4netns fuse-overlayfs mariadb sqlite perl-Math-BigInt)
+                packages=(tar curl openssl git logrotate rsync ncurses wget cronie systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns passt slirp4netns fuse-overlayfs mariadb sqlite perl-Math-BigInt)
                 wait_for_pkg_lock
                 install_pkgs_batch "${packages[@]}"
                 return
@@ -420,9 +419,9 @@ install_packages() {
             fi
             run dnf install -y yum-utils epel-release perl gcc
             if [[ -f /etc/fedora-release ]]; then
-                packages=(tar openssl git logrotate wget dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mysql sqlite perl-Math-BigInt)
+                packages=(tar openssl git logrotate rsync wget dbus-user-session systemd dbus systemd-container systemd-oomd quota uidmap podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mysql sqlite perl-Math-BigInt)
             else
-                packages=(tar openssl git logrotate ncurses wget systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite perl-Math-BigInt)
+                packages=(tar openssl git logrotate rsync ncurses wget systemd dbus systemd-container systemd-oomd quota shadow-utils podman podman-compose crun netavark aardvark-dns slirp4netns passt fuse-overlayfs mariadb sqlite perl-Math-BigInt)
             fi
             ;;
     esac
@@ -502,6 +501,12 @@ download_files() {
     rm -rf /tmp/main.tar.gz "$tmp_extract"
     [[ -f "$CONFIG_FILE" ]] || die 1 "Config file ${CONFIG_FILE} is missing after downloading configuration from Github."
 
+    # certificate between caddy and the accounts' webservers, own one per server, 644 because the accounts' rootless containers read it
+    local certs_dir="${ETC_DIR}nginx/certs"
+    mkdir -p "$certs_dir"
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/O=OpenPanel/CN=localhost" -addext "basicConstraints=critical,CA:FALSE" -keyout "$certs_dir/cert.key" -out "$certs_dir/cert.crt" >/dev/null 2>&1 || die 1 "Failed to generate the webserver certificate in $certs_dir."
+    chmod 644 "$certs_dir/cert.key" "$certs_dir/cert.crt"
+
     # openadmin, checked against the release's SHA256SUMS and that it runs
     local admin_binary="openadmin-amd64"
     [[ "$architecture" == "aarch64" ]] && admin_binary="openadmin-arm64"
@@ -520,8 +525,7 @@ download_files() {
     download_opencli
 }
 
-# opencli is a single Go binary from the latest release, checked against the release's SHA256SUMS
-# its own step so the EL kernel reboot can set up project quotas with it before download_files runs
+# separate step so the EL kernel reboot can set up project quotas with it before download_files runs
 download_opencli() {
     local cli_binary="opencli-amd64"
     [[ "$architecture" == "aarch64" ]] && cli_binary="opencli-arm64"
@@ -546,8 +550,6 @@ setup_opencli() {
     chmod 755 /usr/local/opencli/opencli
     ln -sf /usr/local/opencli/opencli /usr/local/bin/opencli
     export PATH="/usr/bin:$PATH"
-    # not 'opencli version': it reads /root/.env or the openpanel image, neither exists yet on a fresh install
-    # --help needs no state and writes aliases.txt that tab-completion reads
     /usr/local/bin/opencli --help >/dev/null 2>&1 || die 1 "opencli setup failed."
     ok "opencli commands are executable."
 }
@@ -569,7 +571,6 @@ install_openadmin() {
         [[ -f "$f" ]] || { openssl rand -hex 32 > "$f"; chmod 600 "$f"; }
     done
 
-    # the template ships a fixed mail_security_token, give every server its own
     sed -i "s|^mail_security_token=.*|mail_security_token=$(openssl rand -hex 16)|" "$CONFIG_FILE"
 
     cp "${ETC_DIR}openadmin/service/openadmin.service" "${SERVICES_DIR}admin.service"
@@ -583,23 +584,6 @@ install_openadmin() {
     ss -tuln | grep -q ":$ADMIN_PORT" && ok "OpenAdmin is running on port $ADMIN_PORT." || die 1 "OpenAdmin is not listening on port $ADMIN_PORT."
 }
 
-# TEMPORARY, added in 2.0.34 for Use-After-Rebirth (CVE-2026-143204, CVE-2026-143466), remove in 2.0.35 together with the UPDATES/2.0.35 cleanup
-# same file as UPDATES/2.0.34/UPDATE.sh writes, see /blog/linux-kernel-use-after-rebirth-openpanel; user.max_user_namespaces stays on, rootless podman needs it
-setup_kernel_cve_mitigation() {
-    local conf=/etc/sysctl.d/90-openpanel-cve-2026-143204.conf
-    [[ -f "$conf" ]] && return 0
-    echo "Applying temporary kernel mitigation for CVE-2026-143204 and CVE-2026-143466..."
-    {
-        echo "# OpenPanel 2.0.34: CVE-2026-143204 and CVE-2026-143466 mitigation, can be removed once the server runs a fixed kernel"
-        echo "kernel.panic_on_oops = 1"
-        [[ "$(sysctl -n kernel.panic 2>/dev/null)" == "0" ]] && echo "kernel.panic = 10"
-        local optmem
-        optmem=$(sysctl -n net.core.optmem_max 2>/dev/null)
-        [[ -n "$optmem" && "$optmem" -gt 81920 ]] && echo "net.core.optmem_max = 81920"
-    } > "$conf"
-    sysctl -p "$conf" >/dev/null 2>&1 || warn "Could not apply $conf, run: sysctl -p $conf"
-}
-
 setup_modprobe() {
     echo "Editing loadable kernel modules (drivers) from the Linux kernel..."
     ln -sf "${ETC_DIR}docker/modprobe.txt" /etc/modules-load.d/podman.conf
@@ -607,6 +591,22 @@ setup_modprobe() {
     modprobe iptable_filter
     modprobe iptable_nat
     modprobe br_netfilter
+
+    # CVE-2026-145930 "Dirty Wrap": https://openpanel.com/blog/linux-kernel-dirty-wrap-openpanel/
+    local dw_conf=/etc/modprobe.d/90-openpanel-cve-2026-145930.conf
+    local dw_bonding=0
+    [[ -n "$(ls -A /proc/net/bonding 2>/dev/null)" ]] && dw_bonding=1
+    for n in /sys/class/net/*/bonding; do [[ -d "$n" ]] && dw_bonding=1; done
+    grep -rqsiE '^[[:space:]]*bonds:|bond[-_](slaves|master|mode|miimon|primary)|^[[:space:]]*type[[:space:]]*=[[:space:]]*bond\b|^[[:space:]]*Kind[[:space:]]*=[[:space:]]*bond\b|^[[:space:]]*Bond[[:space:]]*=' \
+        /etc/netplan /etc/network/interfaces /etc/network/interfaces.d /etc/NetworkManager/system-connections /etc/systemd/network 2>/dev/null && dw_bonding=1
+    if [[ ! -e "$dw_conf" && "$dw_bonding" -eq 0 ]]; then
+        printf '%s\n' \
+            '# OpenPanel: CVE-2026-145930 (Dirty Wrap) mitigation, stops the vulnerable kTLS module from loading.' \
+            '# Remove this file and reboot once the server runs a kernel with the fix.' \
+            'install tls /bin/false' > "$dw_conf"
+        chmod 644 "$dw_conf"
+        modprobe -r bonding tls 2>/dev/null
+    fi
 }
 
 fix_selinux_storage_labels() {
@@ -622,58 +622,31 @@ fix_selinux_storage_labels() {
 disable_selinux_container_labels() {
     command -v getenforce &>/dev/null || return 0
     [[ "$(getenforce)" == "Disabled" ]] && return 0
-    mkdir -p /etc/containers/containers.conf.d
-    printf '[containers]\nlabel = false\n' > /etc/containers/containers.conf.d/99-openpanel-selinux.conf
+    install -D -m 644 "${ETC_DIR}docker/containers/containers.conf.d/99-openpanel-selinux.conf" /etc/containers/containers.conf.d/99-openpanel-selinux.conf
 }
 
 podman_setup() {
-    # https://feldspaten.org/2021/07/16/podman-graph-driver-overwritten/
-    # Some VPS providers clone "fresh" servers from a template/golden image
-    # that already contains podman storage state (sometimes with a blank
-    # graph driver recorded) from when the template was built. That state
-    # is inherited even on a first-ever run of this script, so reset
-    # unconditionally rather than only under --repair.
+    # https://pejcic.rs/blog/linux/podman-graph-driver-database-mismatch/
     run podman system reset -f
     install -d -Z /var/lib/containers
-
     rm -rf ~/.local/share/containers/libpod
 
-    # deterministic short-name resolution for all podman/docker calls
-    mkdir -p /etc/containers/registries.conf.d
-    echo 'unqualified-search-registries = ["docker.io"]' > /etc/containers/registries.conf.d/99-openpanel.conf
-
+    # podman config from the configuration repo: short-name resolution, pasta network (only when pasta exists), storage.conf further down
+    local containers_src="${ETC_DIR}docker/containers"
+    install -D -m 644 "$containers_src/registries.conf.d/99-openpanel.conf" /etc/containers/registries.conf.d/99-openpanel.conf
     if command -v pasta &>/dev/null; then
-        mkdir -p /etc/containers/containers.conf.d
-        # pasta copies the host IP into the rootless netns by default, so containers can't reach this server via its public IP
-        # (SMTP 587 from websites, WP loopback/cron to their own domain) - a private address routes it to the host like slirp4netns
-        printf '[network]\ndefault_rootless_network_cmd = "pasta"\npasta_options = ["-a", "10.0.2.100", "-n", "24", "-g", "10.0.2.2"]\n' > /etc/containers/containers.conf.d/99-openpanel-net.conf
+        install -D -m 644 "$containers_src/containers.conf.d/99-openpanel-net.conf" /etc/containers/containers.conf.d/99-openpanel-net.conf
     fi
 
     mkdir -p /var/lib/containers/storage /run/containers/storage "$SHARED_STORE"
     open_shared_store
 
     find /var/lib/containers/storage /run/containers/storage -mindepth 1 -delete 2>/dev/null || true
-    cat > /etc/containers/storage.conf <<EOF
-[storage]
-driver = "overlay"
-graphroot = "/var/lib/containers/storage"
-runroot = "/run/containers/storage"
-
-[storage.options]
-additionalimagestores = [
-  "$SHARED_STORE"
-]
-
-[storage.options.overlay]
-ignore_chown_errors = "true"
-EOF
+    # its additionalimagestores is $SHARED_STORE
+    install -m 644 "$containers_src/storage.conf" /etc/containers/storage.conf || die 1 "Failed to install /etc/containers/storage.conf."
 
     fix_selinux_storage_labels
     disable_selinux_container_labels
-
-    # netavark is the backend; drop leftover CNI configs that only produce warnings on Debian
-    #rm -f /etc/cni/net.d/*-podman-bridge.conflist
-    #printf '[network]\nnetwork_backend = "netavark"\n' >> /etc/containers/containers.conf.d/99-openpanel-net.conf
 
     local podman_info_err
     if ! podman_info_err=$(podman info 2>&1 >/dev/null); then
@@ -688,13 +661,39 @@ EOF
     fi
 
     run systemctl enable --now podman.socket   # now safe: storage.conf already in place
+    run systemctl enable podman-restart.service   # starts restart: always containers on boot, off by default on Ubuntu 26.04
+    start_containers_after_csf
+    skip_networkd_wait
 
     command -v podman &>/dev/null && ok "Podman ... ready." || die 1 "Podman is not installed."
 }
 
+# csfpost.sh can run podman network reload --all, containers that start at the same moment on boot can be left without a network
+# After= does nothing when csf isn't installed
+start_containers_after_csf() {
+    local dir=/etc/systemd/system/podman-restart.service.d
+    mkdir -p "$dir"
+    printf '[Unit]\nAfter=csf.service\n' > "$dir/openpanel.conf"
+    run systemctl daemon-reload
+}
 
-# every root pull into the shared store rewrites its images.json/layers.json as 0600 and adds root-only 0700 layers -- rootless user podmans then
-# exit 125 on start (opencli user-add fails), so this has to run right after each pull, not once after a batch
+# networkd's wait for the network can only time out after 2 minutes when it has no card to manage, podman-restart.service waits for it on boot
+# only where ifupdown brings the network up, network-online.target still waits for that
+skip_networkd_wait() {
+    local links dir=/etc/systemd/system/systemd-networkd-wait-online.service.d
+    systemctl is-enabled --quiet systemd-networkd-wait-online.service 2>/dev/null && systemctl is-enabled --quiet networking.service 2>/dev/null \
+        && systemctl is-active --quiet networking.service && ! compgen -G '/etc/systemd/network/*.network' >/dev/null && ! compgen -G '/run/systemd/network/*.network' >/dev/null \
+        && links=$(networkctl list --no-pager --no-legend 2>/dev/null) && [ -n "$links" ] && ! awk '$NF != "unmanaged"' <<< "$links" | grep -q . || return 0
+    mkdir -p "$dir"
+    cat > "$dir/openpanel.conf" <<'CONF'
+[Service]
+# checked on every boot, with a network configuration for networkd it waits like before
+ExecCondition=/bin/sh -c 'for f in /etc/systemd/network/*.network /run/systemd/network/*.network; do [ -e "$$f" ] && exit 0; done; exit 1'
+CONF
+    run systemctl daemon-reload
+}
+
+# https://pejcic.rs/blog/podman/podman-shared-image-store-permissions-rootless/
 open_shared_store() {
     chmod -R o+rX "$SHARED_STORE"
     find "$SHARED_STORE" -name '*.lock' -exec chmod o+rw {} + 2>/dev/null || true
@@ -709,7 +708,7 @@ pull_sytem_images() {
 }
 
 prefetch_shared_images() {
-    local compose_dir="${ETC_DIR}docker/compose/1.0"
+    local compose_dir="${ETC_DIR}docker/compose/2.0"
     local compose_file="${compose_dir}/docker-compose.yml"
     [[ -f "$compose_file" ]] || { warn "Prefetch skipped — compose file not found: $compose_file"; return; }
     [[ -n "${SKIP_REQUIREMENTS:-}" ]] && return
@@ -768,6 +767,10 @@ setup_compose() {
     chmod +x "${ETC_DIR}mysql/scripts/dump.sh" "${ETC_DIR}postgres/scripts/dump.sh" "${ETC_DIR}backups/scripts/files-list.sh" "${ETC_DIR}openlitespeed/start.sh"
 
     sed -i "s/^VERSION=.*$/VERSION=\"$PANEL_VERSION\"/" /root/.env
+
+    # the OpenPanel container runs as the openpanel user that setup_broker created, not as root
+    sed -i '/^OPENPANEL_UID=/d; /^OPENPANEL_GID=/d' /root/.env
+    printf 'OPENPANEL_UID="%s"\nOPENPANEL_GID="%s"\n' "$(id -u openpanel)" "$(id -g openpanel)" >> /root/.env
 
     # FTP passive mode address, so the FTP container doesn't have to look it up on every start (sentinel rewrites it on boot if the IP changes)
     # a private IP (NAT, or the interface fallback in get_server_ipv4) is left out and the container detects the public one itself
@@ -944,55 +947,8 @@ setup_firewall() {
         command -v iptables &>/dev/null || { warn "iptables not available — skipping Sentinel Firewall installation."; return; }
     fi
 
-           cat >> "/usr/local/csf/bin/csfpre.sh" <<EOF
-#!/bin/bash
-# Allow podman inter-container traffic on the OpenPanel network.
-iptables -I FORWARD -s 172.20.0.0/24 -d 172.20.0.0/24 -j ACCEPT
-
-# published-port return traffic (e.g. 127.0.0.1:3306 host -> container) if needed:
-iptables -I FORWARD -d 172.20.0.0/24 -m state --state ESTABLISHED,RELATED -j ACCEPT
-
-iptables -I FORWARD 1 -o podman1 -j ACCEPT
-iptables -I FORWARD 1 -i podman1 -j ACCEPT
-EOF
-
-           cat >> "/usr/local/csf/bin/csfpost.sh" <<'EOF'
-#!/bin/bash
-# CSF flushes iptables on reload; netavark's container rules get wiped.
-podman network reload --all
-# podman+ also matches bridges created after this runs (at boot CSF starts before the containers);
-# -C first so repeated reloads don't stack duplicate rules
-for rule in "INPUT -i podman+" "OUTPUT -o podman+" "FORWARD -i podman+" "FORWARD -o podman+"; do
-  # shellcheck disable=SC2086
-  iptables -C $rule -j ACCEPT 2>/dev/null || iptables -I $rule -j ACCEPT
-done
-# csf only hooks its allow and deny lists into INPUT, published container ports are DNATed and pass through FORWARD,
-# so an IP lfd blocked could still reach mail, FTP, DNS, the panel and phpMyAdmin (#1466). Has to stay above the ACCEPT rules.
-for ipt in iptables ip6tables; do
-  $ipt -S LOCALINPUT >/dev/null 2>&1 || continue
-  while $ipt -D FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null; do :; done
-  $ipt -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
-done
-# csf's TCP_IN and UDP_IN only filter INPUT, published container ports are DNATed and pass through FORWARD, so a port taken
-# out of TCP_IN stayed open (#1466). New connections to a published port are dropped unless the port they were sent to is
-# in TCP_IN or UDP_IN. Stays below the LOCALINPUT jump, so csf.allow IPs still reach every port, the same as on the host.
-op_tcp_in=$(sed -n 's/^TCP_IN = "\(.*\)"/\1/p' /etc/csf/csf.conf | tr ',' ' ')
-op_udp_in=$(sed -n 's/^UDP_IN = "\(.*\)"/\1/p' /etc/csf/csf.conf | tr ',' ' ')
-while iptables -D FORWARD ! -i podman+ -o podman+ -m conntrack --ctstate NEW -j OP_PUBLISHED 2>/dev/null; do :; done
-if [ -n "$op_tcp_in" ]; then
-  iptables -N OP_PUBLISHED 2>/dev/null || iptables -F OP_PUBLISHED
-  for p in $op_tcp_in; do iptables -A OP_PUBLISHED -p tcp -m conntrack --ctstate DNAT --ctorigdstport "$p" -j RETURN; done
-  for p in $op_udp_in; do iptables -A OP_PUBLISHED -p udp -m conntrack --ctstate DNAT --ctorigdstport "$p" -j RETURN; done
-  iptables -A OP_PUBLISHED -m conntrack --ctstate DNAT -j DROP
-  iptables -I FORWARD 1 ! -i podman+ -o podman+ -m conntrack --ctstate NEW -j OP_PUBLISHED
-  if iptables -S LOCALINPUT >/dev/null 2>&1; then
-    while iptables -D FORWARD ! -i podman+ -o podman+ -j LOCALINPUT 2>/dev/null; do :; done
-    iptables -I FORWARD 1 ! -i podman+ -o podman+ -j LOCALINPUT
-  fi
-fi
-EOF
-
-    chmod +x /usr/local/csf/bin/csfpre.sh /usr/local/csf/bin/csfpost.sh
+    # podman forwarding, container rules after every csf reload and csf lists on published ports (#1466), from the configuration repo
+    install -m 755 "${ETC_DIR}csf/csfpre.sh" "${ETC_DIR}csf/csfpost.sh" /usr/local/csf/bin/ || die 1 "Failed to install csfpre.sh and csfpost.sh."
 
     # netavark bridge is podman0; cni-podman0 kept for CNI fallback
     # FASTSTART=0: at boot FASTSTART restores the iptables snapshot from shutdown (stale netavark rules for the old
@@ -1028,7 +984,8 @@ EOF
         open_csf_port TCP_IN "$p"
     done
 
-    run csf -r
+    # SMTP restrictions on by default, after the ports above so its csf -r doesn't lock out a custom ssh port
+    run /usr/local/bin/opencli email-smtp-block on || warn "Could not enable SMTP restrictions, enable them on OpenAdmin > Security > SMTP restrictions."
     run systemctl enable csf
     run systemctl restart csf
     run systemctl restart lfd
@@ -1116,7 +1073,8 @@ generate_ssl() {
     cd /root && run podman-compose -f /root/docker-compose.yml up -d caddy
     for attempt in {1..3}; do
         echo "SSL attempt $attempt for $hostname..."
-        if curl -4 -sf -o /dev/null "https://$hostname"; then
+        # no -f: OpenPanel isn't started before the first account, a 502 over a valid certificate is still working SSL
+        if curl -4 -s -m 20 -o /dev/null "https://$hostname"; then
             ok "SSL ready. OpenAdmin is now using HTTPS."; run systemctl restart admin; return
         fi
         run podman restart caddy; sleep 5
@@ -1173,8 +1131,7 @@ project_quota_notice() {
 }
 
 set_container_cpu_limits() {
-    mkdir -p /etc/systemd/system/user@.service.d
-    echo -e "[Service]\nDelegate=cpu cpuset io memory pids" > /etc/systemd/system/user@.service.d/delegate.conf
+    install -D -m 644 "${ETC_DIR}systemd/user@.service.d/delegate.conf" /etc/systemd/system/user@.service.d/delegate.conf
     run systemctl daemon-reload
 }
 
@@ -1197,6 +1154,44 @@ setup_oomd() {
     systemctl cat systemd-oomd.service &>/dev/null || return 0
     run systemctl set-property user.slice ManagedOOMMemoryPressure=kill ManagedOOMMemoryPressureLimit=60%
     run systemctl enable --now systemd-oomd
+}
+
+# the openpanel container has no root podman socket, it asks this broker on the host to run the opencli commands it may use
+setup_broker() {
+    # the broker lets this user in, the OpenPanel container runs as it
+    id -u openpanel >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin openpanel \
+        || die 1 "Failed to create the openpanel user."
+    install -m 644 "${ETC_DIR}systemd/openpanel-broker.tmpfiles" /etc/tmpfiles.d/openpanel-broker.conf
+    systemd-tmpfiles --create /etc/tmpfiles.d/openpanel-broker.conf
+    cp "${ETC_DIR}systemd/openpanel-broker.service" /etc/systemd/system/openpanel-broker.service
+    # each account's file agent, opencli user-add turns on its socket
+    cp "${ETC_DIR}systemd/openpanel-fsagent@.socket" "${ETC_DIR}systemd/openpanel-fsagent@.service" /etc/systemd/system/
+    # root-run agent of the panel's write dirs outside homes, the panel has no file caps
+    cp "${ETC_DIR}systemd/openpanel-fsagent-system.socket" "${ETC_DIR}systemd/openpanel-fsagent-system.service" /etc/systemd/system/
+    run systemctl daemon-reload
+    run systemctl enable --now openpanel-broker openpanel-fsagent-system.socket
+}
+
+# runs last: install_openadmin makes secret.key, setup_compose chmods container_my.cnf 600 and setup_log_dirs makes core/users, all after setup_broker
+grant_panel_secrets() {
+    # only the panel writes these, so they are simply its own
+    for d in "${ETC_DIR}"*/archives "${ETC_DIR}matomo/credentials" "${ETC_DIR}wordpress/screenshots" "${ETC_DIR}openpanel/usage" "${ETC_DIR}openpanel/versions" /var/log/openpanel/user; do
+        mkdir -p "$d" && chown -R openpanel:openpanel "$d"
+    done
+    # downloaded lists the panel keeps, an old empty one makes it download them
+    for f in php/extensions_table.json openpanel/php/api_versions.json; do
+        mkdir -p "$(dirname "/etc/openpanel/$f")"
+        [ -s "/etc/openpanel/$f" ] || { echo '{}' > "/etc/openpanel/$f" && touch -d '2000-01-01' "/etc/openpanel/$f"; }
+        chown openpanel:openpanel "/etc/openpanel/$f"
+    done
+    # gavran.env is made on first use as 0600 root:root by OpenAdmin, out of the panel's reach: made now so the chgrp below reaches
+    # it, OpenAdmin keeps a file that exists (WriteFile keeps mode and group)
+    mkdir -p /etc/openpanel/gavran
+    [ -e /etc/openpanel/gavran/gavran.env ] || (umask 077; : > /etc/openpanel/gavran/gavran.env)
+    # what the panel reads but only root may, its group gets read; opencli rewrites these in place, so owner and mode stay
+    for f in openpanel/conf/openpanel.config openpanel/secret.key mysql/container_my.cnf gavran/gavran.env backups/backup.env gavran openpanel/core/users; do
+        [ -e "/etc/openpanel/$f" ] && chgrp openpanel "/etc/openpanel/$f" && chmod g+rX,o-rwx "/etc/openpanel/$f"
+    done
 }
 
 # io.weight is ignored by the none/mq-deadline schedulers NVMe and VPS disks use, io.cost enforces the slice and per-plan IOWeight on any scheduler, reapplied at boot by the unit
@@ -1252,7 +1247,18 @@ setup_logrotate() { /usr/local/bin/opencli server-logrotate; }
 
 setup_log_dirs() {
     local log_dir="/var/log/openpanel"
-    install -d -m 755 "$log_dir" "$log_dir/user" "$log_dir/admin"
+    install -d -m 755 "$log_dir" "$log_dir/user"
+    # admin logs, domlogs/waf logs of every domain and accounts' activity logs are read only by root
+    install -d -m 750 "$log_dir/admin" /var/log/caddy
+    install -d -m 700 "${ETC_DIR}openpanel/core/users"
+}
+
+# zswap for accounts needs the kernel's per-cgroup writeback switch and systemd 256+ for MemoryZSwapWriteback, without them accounts stay on MemorySwapMax=0
+zswap_supported() {
+    [[ -w /sys/module/zswap/parameters/enabled ]] || return 1
+    [[ -f /sys/fs/cgroup/system.slice/memory.zswap.writeback ]] || return 1
+    local sd; sd=$(systemctl --version 2>/dev/null | awk 'NR==1{print $2}')
+    [[ "$sd" =~ ^[0-9]+$ ]] && (( sd >= 256 ))
 }
 
 setup_swap() {
@@ -1265,29 +1271,75 @@ setup_swap() {
         ok "Created ${SWAP_FILE}G swap file."
     }
 
-    local ram_gb
+    local ram_gb zswap=false
     ram_gb=$(awk '/MemTotal/{printf "%.0f", $2/1024/1024}' /proc/meminfo)
+    zswap_supported && zswap=true
 
     auto_size() {
         if   (( ram_gb <= 2  )); then SWAP_FILE=$(( ram_gb * 2 ))
         elif (( ram_gb <= 4  )); then SWAP_FILE=$ram_gb
         elif (( ram_gb <= 8  )); then SWAP_FILE=4
         elif (( ram_gb <= 32 )); then SWAP_FILE=8
+        # zswap keeps a swap slot for every compressed page, so big servers get swap too
+        elif [[ "$zswap" == true ]]; then SWAP_FILE=$(( ram_gb / 4 > 16 ? 16 : ram_gb / 4 ))
         else echo "RAM is ${ram_gb}GB — skipping swap creation."; return 1
         fi
     }
 
-    if [[ "$SETUP_SWAP_ANYWAY" == true ]] || (( ram_gb <= 32 )); then
+    if [[ "$SETUP_SWAP_ANYWAY" == true || "$zswap" == true ]] || (( ram_gb <= 32 )); then
         if [[ -z "$SWAP_FILE" ]]; then
             auto_size || return
         elif ! [[ "$SWAP_FILE" =~ ^[0-9]+$ && "$SWAP_FILE" -ge 1 && "$SWAP_FILE" -le 10 ]]; then
             warn "Invalid swap size '$SWAP_FILE'. Auto-sizing based on RAM."
             auto_size || return
         fi
+        local free_gb; free_gb=$(df -BG --output=avail / | tail -1 | tr -dc 0-9)
+        (( free_gb < SWAP_FILE + 10 )) && { warn "Only ${free_gb}GB free on /, skipping the ${SWAP_FILE}G swap file."; return; }
         create_swap
     else
         echo "RAM is ${ram_gb}GB — skipping swap creation."
     fi
+}
+
+setup_zswap() {
+    zswap_supported || { echo "zswap needs kernel zswap writeback control and systemd 256+, accounts keep swap off."; return 0; }
+    [[ -n "$(swapon --noheadings)" ]] || { warn "No swap, skipping zswap."; return 0; }
+    cp "${ETC_DIR}systemd/openpanel-zswap.service" "${ETC_DIR}systemd/openpanel-reclaim.service" "${ETC_DIR}systemd/openpanel-reclaim.timer" /etc/systemd/system/
+    run systemctl daemon-reload
+    run systemctl enable --now openpanel-zswap
+    # the kernel only reclaims under pressure, the timer squeezes idle accounts' cold memory into zswap every 5 minutes
+    run systemctl enable --now openpanel-reclaim.timer
+    ok "zswap enabled, accounts' cold memory is compressed in RAM and never written to disk."
+}
+
+# the files live in the configuration repo so they can be tuned, copied once so an update never overwrites a tweak
+setup_sysctl() {
+    local src="${ETC_DIR}sysctl" ram_gb
+    ram_gb=$(awk '/MemTotal/{printf "%.0f", $2/1024/1024}' /proc/meminfo)
+    local files=(90-openpanel.conf) f
+    (( ram_gb > 8 )) && files+=(91-openpanel-dirty.conf)
+    [[ "$(cat /sys/module/zswap/parameters/enabled 2>/dev/null)" == Y ]] && files+=(92-openpanel-zswap.conf)
+    for f in "${files[@]}"; do
+        [[ -f "/etc/sysctl.d/$f" ]] || cp "$src/$f" /etc/sysctl.d/
+    done
+    sysctl --system >/dev/null 2>&1 && ok "Kernel settings applied from /etc/sysctl.d/9*-openpanel*.conf." || warn "Could not apply the kernel settings, run: sysctl --system"
+}
+
+# before the first account, a database only gives the memory back when it restarts; never and madvise stay as they are
+setup_thp() {
+    local thp=/sys/kernel/mm/transparent_hugepage/enabled conf=/etc/tmpfiles.d/openpanel-thp.conf
+    [[ -w "$thp" && ! -e "$conf" ]] && grep -qF '[always]' "$thp" || return 0
+    install -m 644 "${ETC_DIR}systemd/openpanel-thp.tmpfiles" "$conf"
+    systemd-tmpfiles --create "$conf"
+    grep -qF '[madvise]' "$thp" && ok "Transparent huge pages set to madvise, databases use less RAM." || warn "Could not set transparent huge pages to madvise, run: systemd-tmpfiles --create $conf"
+}
+
+# zswap needs the swap file and the swappiness line needs zswap, so these run in order
+setup_memory() {
+    setup_swap
+    setup_zswap
+    setup_sysctl
+    setup_thp
 }
 
 hetzner_fix() {
@@ -1319,7 +1371,7 @@ run_housekeeping_parallel() {
     _run_bg "logrotate"  setup_logrotate
     _run_bg "ssh"        configure_ssh
     _run_bg "log_dirs"   setup_log_dirs
-    _run_bg "swap"       setup_swap
+    _run_bg "memory"     setup_memory
     _run_bg "waf"        configure_waf
     _run_bg "redis"      setup_redis
     _run_bg "quotas"     enable_disk_quotas
@@ -1328,7 +1380,6 @@ run_housekeeping_parallel() {
     _run_bg "oomd"       setup_oomd
     _run_bg "iocost"     setup_iocost
     _run_bg "modprobe"   setup_modprobe
-    _run_bg "kernel_cve" setup_kernel_cve_mitigation
 
     local failed=0
     for name in "${!_jobs[@]}"; do
@@ -1359,8 +1410,10 @@ create_admin_account() {
     fi
 
     sqlite3 "${ETC_DIR}openadmin/users.db" "CREATE TABLE IF NOT EXISTS user (id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user', is_active BOOLEAN DEFAULT 1 NOT NULL, totp_secret TEXT, totp_enabled BOOLEAN DEFAULT 0 NOT NULL);" 2>/dev/null || true
-    # admin password hashes and 2FA secrets live here, and the panel config holds API keys
-    chmod 600 "${ETC_DIR}openadmin/users.db" "$CONFIG_FILE" 2>/dev/null || true
+    # admin password hashes and 2FA secrets live here, and the panel config holds API keys: the config stays readable by the
+    # openpanel group grant_panel_secrets gave it, the OpenPanel container runs as that user
+    chmod 600 "${ETC_DIR}openadmin/users.db" 2>/dev/null || true
+    chmod 640 "$CONFIG_FILE" 2>/dev/null || true
     /usr/local/bin/opencli admin new "$new_username" "$new_password" --super >/dev/null 2>&1 || true
 
     local count; count=$(sqlite3 "${ETC_DIR}openadmin/users.db" "SELECT COUNT(*) FROM user WHERE username = '$new_username';" 2>/dev/null || echo 0)
@@ -1378,8 +1431,13 @@ extra_step_for_podman() {
     systemctl restart podman.socket 2>/dev/null || true
 }
 
+# keeps accounts away from the DNS server of the system containers, sentinel sets the rules again every 5 minutes and after a reboot
+guard_root_dns() {
+    timeout 60 /usr/local/bin/opencli sentinel --dns-guard </dev/null >/dev/null 2>&1 || warn "The DNS server of the system containers is not protected from accounts yet, run: opencli sentinel --dns-guard"
+}
+
 display_logins() {
-    exec > /dev/tty 2>&1
+    { : > /dev/tty; } 2>/dev/null && exec > /dev/tty 2>&1
     echo ""
     printf "${GREEN}OpenPanel %s %s installed successfully ${RESET}in %dm %ds\n" "$LICENSE" "$PANEL_VERSION" "$minutes" "$seconds"
     line
@@ -1479,13 +1537,14 @@ STEPS=(
     update_package_manager
     sync_el_deps
     install_packages
+    hetzner_fix
+    download_files          # before podman_setup: it installs storage.conf and the containers.conf.d files from the configuration repo
     podman_setup
     pull_sytem_images
-    hetzner_fix
-    download_files
     download_config
     prefetch_shared_images
     setup_opencli
+    setup_broker
     install_openadmin
     setup_compose
     setup_bind
@@ -1496,9 +1555,52 @@ STEPS=(
     generate_ssl
     configure_imunifyav
     run_housekeeping_parallel
+    grant_panel_secrets     # after every step that makes or chmods a secret the panel reads
     clean_cache
     start_system_containers
+    enable_grants           # after the OpenPanel container runs
+    limit_panel_db          # after openpanel_mysql runs and grants are on
 )
+
+# grants: the broker signs logins, then it and the file agents act for an account only with its grant; on only once the
+# OpenPanel version has grants (OPENPANEL_GRANTS in its compose environment) and the broker made its key
+enable_grants() {
+    [ -e /etc/openpanel/openpanel/grant.enforce ] && return 0
+    local i
+    for i in $(seq 1 20); do
+        [ -s /etc/openpanel/openpanel/grant.pub ] && break
+        sleep 1
+    done
+    if [ ! -s /etc/openpanel/openpanel/grant.pub ]; then
+        echo "Grants not turned on: openpanel-broker made no key, check: systemctl status openpanel-broker"
+        return 0
+    fi
+    # the compose file always asks for them, only a panel from 2.0.40 on has them
+    local v
+    v=$(sed -n 's/^VERSION="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /root/.env 2>/dev/null | head -1)
+    v=${v:-$PANEL_VERSION}
+    if ! grep -q 'OPENPANEL_GRANTS=1' /root/docker-compose.yml || [ "$(printf '%s\n' 2.0.40 "$v" | sort -V | head -1)" != 2.0.40 ]; then
+        echo "Grants not turned on: this OpenPanel version doesn't have them. After it's updated run: touch /etc/openpanel/openpanel/grant.enforce"
+        return 0
+    fi
+    touch /etc/openpanel/openpanel/grant.enforce && chmod 644 /etc/openpanel/openpanel/grant.enforce
+    echo "Grants on: users log in again once, OpenPanel then reaches an account's files and commands only while it's logged in"
+}
+
+# OpenPanel gets a database user of its own that can't read or write logins, the broker changes them; before it had root's password
+limit_panel_db() {
+    [ -e /etc/openpanel/openpanel/grant.enforce ] || return 0
+    local i out
+    for i in $(seq 1 30); do
+        out=$(timeout 60 /usr/local/opencli/opencli db-panel-user </dev/null 2>&1 | tail -1)
+        case "$out" in
+            changed) podman restart -t 5 openpanel </dev/null >/dev/null 2>&1; echo "OpenPanel has its own database login"; return 0 ;;
+            present) return 0 ;;
+        esac
+        sleep 2
+    done
+    echo "OpenPanel uses the default database login: $out - run this later: opencli db-panel-user && podman restart openpanel"
+}
 
 run_installation() {
     enable_trapping
@@ -1536,6 +1638,7 @@ seconds=$((duration % 60))
 support_message
 create_admin_account
 extra_step_for_podman
+guard_root_dns
 clean_notifications
 join_cluster
 run_post_install

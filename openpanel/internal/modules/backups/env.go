@@ -29,7 +29,7 @@ type KV struct {
 	Key, Value string
 }
 
-// parseUncommentedEnv parses backup.env into key/value pairs: strips blank/comment lines, splits on the first "=", and strips a wrapping pair of quotes from the value - both single and double, since docker-volume-backup's templates write single-quoted values that would otherwise leak literal quote chars into the settings form. Matches readBackupEnv's handling of the same file for the SSH restore path.
+// parseUncommentedEnv reads backup.env without comments and strips single or double quotes around values
 func parseUncommentedEnv(path string) ([]KV, error) {
 	content, err := tenantfs.ReadFile(path)
 	if err != nil {
@@ -56,14 +56,14 @@ func parseEnv(content []byte) []KV {
 	return out
 }
 
-// EnvSections is the parsed-and-grouped shape backup_settings()/backups() both build: which SECTIONS targets have at least one key present in the file, their values (file order), and the leftover "settings" keys
+// EnvSections is the env file split into the targets that have a key set, their values in file order, and the leftover "settings" keys
 type EnvSections struct {
 	MatchedSections []string
 	SectionValues   map[string][]KV
 	Settings        []KV
 }
 
-// groupBySections buckets parsed env entries into their matching destination sections (s3/webdav/ssh/azure/dropbox) plus a leftover "settings" group, shared by handleBackupSettings, handleBackupTarget's GET branch, and handleBackupsPage
+// groupBySections sorts the entries by destination, the rest goes to "settings"
 func groupBySections(entries []KV) EnvSections {
 	result := EnvSections{SectionValues: map[string][]KV{}}
 	used := map[string]bool{}

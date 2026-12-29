@@ -29,9 +29,9 @@ Processes are listed sorted by PID by default, and every column (including CPU %
 
 ## How to Use
 
-1. **Go to** `Processes & Services > Processes` in the OpenPanel sidebar.
-2. Use the **search box** to find a specific process by PID, command, or container name.
-3. Click **"View full command"** to expand long-running command strings.
+1. **Go to** **Processes & services > Processes** in the OpenPanel sidebar.
+2. Use the **search box** to find a specific process by PID, command, or container name. **Refresh processes** reloads the list, and **Show columns** chooses which columns are shown.
+3. Click **View full command** to expand long-running command strings.
 4. Click the **Terminate** button to immediately kill the process.
 
 ![Process Manager listing processes per container with their user, PID, CPU, time and command](/img/openpanel-screenshots/advanced/process_manager-list.png#gh-light-mode-only)

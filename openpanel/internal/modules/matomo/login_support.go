@@ -18,7 +18,7 @@ func generateSecretToken() string {
 	return hex.EncodeToString(b)
 }
 
-// matomoCredentials is what saveMatomoCredentials/loadMatomoCredentials persist per install, root-only, outside the webroot - unlike the other CMS modules (which need only a one-time hashed token), the auto-login flow here needs the real admin password to replay Matomo's own login form server-side (see login_php.go), kept in the same trust boundary as every other CMS module's plaintext DB password already sitting in its own config file
+// matomoCredentials keeps the admin login for auto-login, root-only and outside the webroot, Matomo's form needs the real password
 type matomoCredentials struct {
 	Login    string `json:"login"`
 	Password string `json:"password"`
@@ -62,7 +62,7 @@ var (
 	matomoDBPrefixRE = regexp.MustCompile(`(?m)^tables_prefix\s*=\s*"([^"]*)"`)
 )
 
-// extractMatomoDatabaseInfoForBackup reads config/config.ini.php straight off the host filesystem - same "read config from host path" pattern as every other CMS module's login_support.go, just parsing Matomo's INI format with a small regex instead of a PHP array/define() list
+// extractMatomoDatabaseInfoForBackup reads the database settings from config.ini.php
 func extractMatomoDatabaseInfoForBackup(userContext, docroot string) map[string]string {
 	const wwwPrefix = "/var/www/html/"
 	if !strings.HasPrefix(docroot, wwwPrefix) {

@@ -33,7 +33,6 @@ func cronFilePath(userContext string) string {
 	return "/home/" + userContext + "/crons.ini"
 }
 
-// hasCronJobs mirrors has_cron_jobs().
 func hasCronJobs(lines []string) bool {
 	for _, line := range lines {
 		if strings.HasPrefix(line, "[job-exec") {
@@ -43,7 +42,7 @@ func hasCronJobs(lines []string) bool {
 	return false
 }
 
-// validateCronSchedule mirrors validate_cron_schedule(): the Go cron implementation used (robfig/cron, WithSeconds()) needs 6 numeric fields, not the usual 5. @every/@daily-style descriptors pass through as-is. Returns "" when valid.
+// validateCronSchedule wants 6 numeric fields (robfig/cron with seconds), @every and @daily pass as they are, "" means valid
 func validateCronSchedule(schedule string) string {
 	schedule = strings.TrimSpace(schedule)
 	if schedule == "" {
@@ -63,7 +62,7 @@ func validateCronSchedule(schedule string) string {
 	}
 }
 
-// forbiddenPatterns/execPatterns mirror save_cronjob()'s forbidden_patterns and exec_patterns (case-insensitive, word-boundary matches)
+// what a pasted crons.ini may not have, and the job types that aren't job-exec
 var (
 	forbiddenPatterns = []*regexp.Regexp{
 		regexp.MustCompile(`(?i)\bimage\s*=`),
@@ -126,7 +125,7 @@ type CronJob struct {
 	Disabled  bool // the block is commented out with #, cron skips it
 }
 
-// ScheduleIssue is one entry of cronjobs.html's health_toast() issues list (one per invalid-schedule cron job, matching cron_schedule_issues)
+// ScheduleIssue is one job with an invalid schedule, listed on the cron page
 type ScheduleIssue struct {
 	ID       string `json:"id"`
 	Severity string `json:"severity"`
@@ -181,7 +180,7 @@ func parseNoOverlap(line string) (value, ok bool) {
 	return false, false
 }
 
-// ParseCronFile mirrors parse_cron_file(). Intentionally tolerant of key order and extra whitespace so existing/legacy crons.ini files keep rendering even if they don't match the stricter format ValidateCronFileFormat enforces for new saves.
+// ParseCronFile is tolerant of key order and whitespace, so older crons.ini files that ValidateCronFileFormat would refuse still show
 func ParseCronFile(content string) []CronJob {
 	var jobs []CronJob
 	for _, block := range splitCronBlocks(content) {
@@ -273,7 +272,7 @@ func sameCronJob(j CronJob, comment, schedule, container, command string) bool {
 	return j.Comment == comment && j.Schedule == schedule && j.Container == container && j.Command == command
 }
 
-// uniqueCronComment returns base unchanged if no job in existing already uses it, otherwise appends "-1", "-2", etc. until it finds one that's free - used when a new job's comment defaults to the container name, so several jobs on the same container don't collide (e.g. "apache", "apache-1", "apache-2")
+// uniqueCronComment adds "-1", "-2"... when the comment is taken
 func uniqueCronComment(existing []CronJob, base string) string {
 	taken := make(map[string]bool, len(existing))
 	for _, j := range existing {
@@ -290,15 +289,7 @@ func uniqueCronComment(existing []CronJob, base string) string {
 	}
 }
 
-// ValidateCronFileFormat enforces the format required by the table/GUI view for content saved from the raw file editor (?view=code):
-//
-//	[job-exec "name"]
-//	schedule = ...
-//	container = ...
-//	command = ...
-//	no-overlap   (optional, or no-overlap = true/false like ofelia accepts)
-//
-// with exactly one blank line separating each block. Returns "" if well-formed (or empty), otherwise a message describing the first problem found.
+// ValidateCronFileFormat wants [job-exec "name"] blocks with schedule, container, command and optional no-overlap, one blank line between, "" if fine
 func ValidateCronFileFormat(content string) string {
 	for i, block := range splitCronBlocks(content) {
 		// a disabled job is checked like an enabled one
@@ -388,18 +379,12 @@ func cronContainers(ctx context.Context, userContext string) []string {
 	return names
 }
 
-// containerAllowed reports whether container is one of the user's own compose services.
-// The create form enforces this through newJobProblem, but every other write and run path
-// has to as well: FilterUserServices excludes internal containers like cron and docker-proxy,
-// and docker-proxy bind-mounts the account's podman socket, so "exec" into it is a
-// container-escape primitive. A job that targets an excluded container must never run.
+// containerAllowed is true only for the user's own compose services, docker-proxy has the account's podman socket so exec into it would be an escape
 func containerAllowed(ctx context.Context, userContext, container string) bool {
 	return containsString(cronContainers(ctx, userContext), container)
 }
 
-// checkCronContainersAllowed verifies every [job-exec] block in content targets one of the
-// user's own containers. "" means fine. Used by the raw-file writers, which otherwise only
-// check the name's syntax (cronContainerRE), not that the container is the account's own.
+// checkCronContainersAllowed makes every [job-exec] target the user's own container, "" means fine, for the raw file writers
 func checkCronContainersAllowed(content string, allowed []string) string {
 	for _, j := range ParseCronFile(content) {
 		if !containsString(allowed, j.Container) {

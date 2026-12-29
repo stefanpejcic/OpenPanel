@@ -10,7 +10,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// Register wires the mongodb module's routes onto mux.
 func Register(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "mongodb")(h)
@@ -49,7 +48,6 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	}))
 }
 
-// RegisterImport wires the mongodb_import module's routes onto mux.
 func RegisterImport(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "mongodb_import")(h)

@@ -1,9 +1,7 @@
 package summary
 
 import (
-	"encoding/json"
 	"net/http/httptest"
-	"os"
 	"strings"
 	"testing"
 	"time"
@@ -20,20 +18,6 @@ func testLayout(mgr *i18n.Manager) web.LayoutData {
 		UserAllowedJSON: web.UserAllowedList(userAllowed), CurrentUsername: "stefan",
 		RequestPath: "/summary", AdminPort: "2087", T: mgr.Translator("en"),
 	}
-}
-
-// realSummary is one of testinguser's saved days from the test VM
-func realSummary(t *testing.T, date string) Summary {
-	t.Helper()
-	raw, err := os.ReadFile("testdata/" + date + ".json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var s Summary
-	if err := json.Unmarshal(raw, &s); err != nil {
-		t.Fatal(err)
-	}
-	return s
 }
 
 func render(t *testing.T, data PageData) string {
@@ -71,6 +55,21 @@ func TestRenderSummaryPage(t *testing.T) {
 		if !strings.Contains(body, want) {
 			t.Errorf("rendered page missing %q", want)
 		}
+	}
+
+	if strings.Contains(body, "summary-traffic") {
+		t.Error("a day saved without hours should have no graph")
+	}
+	data.Summary.Websites[0].Hours = make([][2]int, 24)
+	data.Summary.Websites[0].Hours[14] = [2]int{10, 2}
+	data.Traffic = data.Summary.traffic()
+	data.PeakLine = peakLine(data.T, data.Traffic)
+	w = httptest.NewRecorder()
+	if err := summaryPage.Render(w, 200, data); err != nil {
+		t.Fatalf("Render with traffic: %v", err)
+	}
+	if b := w.Body.String(); !strings.Contains(b, "Busiest at 14:00 with 10 requests") || strings.Count(b, `data-start="0"`) != 2 {
+		t.Error("expected a graph for the day and one for the website")
 	}
 
 	w = httptest.NewRecorder()

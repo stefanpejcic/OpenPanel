@@ -7,7 +7,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
@@ -49,14 +48,14 @@ func zoneFilePath(domain string) string {
 	return ZoneFileDir + domain + ".zone"
 }
 
-// validateZoneFile runs named-checkzone inside the shared openpanel_dns container (bind-mounted at the same /etc/bind path, so the on-disk file can be checked directly) and returns its error output, or "" if valid
+// validateZoneFile runs named-checkzone on the zone file in the shared openpanel_dns container and returns its error output, or "" if valid
 func validateZoneFile(domain, zoneFilePath string) string {
-	cctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	cmd := exec.CommandContext(cctx, "podman", "exec", "openpanel_dns", "named-checkzone", domain, zoneFilePath)
-	out, err := cmd.CombinedOutput()
+	content, err := tenantfs.ReadFile(zoneFilePath)
 	if err != nil {
-		return strings.TrimSpace(string(out))
+		return err.Error()
+	}
+	if out, code := CheckZone(context.Background(), domain, string(content)); code != 0 {
+		return strings.TrimSpace(out)
 	}
 	return ""
 }
@@ -154,9 +153,7 @@ func RestartDNSService(domainURL string) {
 		_ = tenantfs.WriteFile(path, []byte(strings.Join(lines, "")), 0o644)
 	}
 
-	cctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	if out, err := exec.CommandContext(cctx, "podman", "exec", "openpanel_dns", "rndc", "reload", domainURL).CombinedOutput(); err != nil {
+	if out, err := ReloadZone(context.Background(), domainURL); err != nil {
 		log.Printf("DNS - rndc reload %s failed: %v: %s", domainURL, err, strings.TrimSpace(string(out)))
 	}
 }
@@ -166,7 +163,7 @@ func cnameNameRE(name string) *regexp.Regexp {
 	return regexp.MustCompile(`(?i)^` + regexp.QuoteMeta(name) + `\s+\d+\s+IN\s+CNAME`)
 }
 
-// CnameRecordExists checks whether a CNAME record with the given name already exists in the zone file, memoized for 10s since it's called repeatedly during record validation. Exported so the domains package's API handlers can reuse it instead of keeping their own copy.
+// CnameRecordExists looks for a CNAME with that name in the zone, cached 10s
 func CnameRecordExists(ctx context.Context, a *appctx.App, zoneFilePath, name string) bool {
 	exists, _ := cache.Memoize(ctx, a.Cache, "cname_record_exists:"+zoneFilePath+":"+name, 10*time.Second, func() (bool, error) {
 		content, err := tenantfs.ReadFile(zoneFilePath)

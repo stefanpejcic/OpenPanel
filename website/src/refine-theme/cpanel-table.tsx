@@ -537,7 +537,7 @@ const tableData = [
         items: [
             {
                 description: "Supported OS",
-                cpanel: <TableText><a href="https://docs.cpanel.net/installation-guide/system-requirements/" target="_blank">AlmaLinux 8,9,10 Ubuntu 22 Cloudlinux 7,8,9 RockyLinux 8,9</a></TableText>,
+                cpanel: <TableText><a href="https://docs.cpanel.net/installation-guide/system-requirements/" target="_blank">AlmaLinux 8,9,10 Ubuntu 24.04,26.04 CloudLinux 8,9,10 Rocky Linux 8,9</a></TableText>,
                 openpanel: <TableText><a href="/docs/admin/intro/#requirements">OS-agnostic: Ubuntu, Debian, AlmaLinux, Rocky, CentOS</a></TableText>,
                 valueType: {
                     cpanel: "text",

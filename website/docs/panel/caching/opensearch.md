@@ -26,11 +26,11 @@ Enable or disable the OpenSearch service.
 
 ---
 
-## TCP
+## Connection
 
-Connection details for accessing the OpenSearch API:
+The **Connection** section shows the details for accessing the OpenSearch API:
 
-- **Server:** `opensearch`  
+- **Host:** `opensearch`  
 - **Port:** `9200`
 
 Use these settings in external tools like `curl`, Kibana, Grafana, or application SDKs to query or manage data.
@@ -40,6 +40,8 @@ Use these settings in external tools like `curl`, Kibana, Grafana, or applicatio
 ## Container
 
 While the service is running, real-time resource usage (CPU, memory, network and block I/O) is displayed. Click **Edit limits** to adjust the container's resource limits from the Containers page.
+
+The Java heap can grow to half of the RAM limit, so 512 MB with 1 GB of RAM. Changing the limit restarts OpenSearch, the indexes are kept. Accounts created before OpenPanel 2.0.36 always have a heap of up to 512 MB.
 
 ---
 

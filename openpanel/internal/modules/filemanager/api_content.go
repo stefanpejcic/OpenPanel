@@ -17,7 +17,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// apiGetFileContent is handleEditFile's GET branch (editor.go), reused via forceJSONOutput so it already returns the raw content as a bare JSON string (matching the web editor's own "?output=json" AJAX contract) - same allowlist/binary-sniff/size-limit checks apply
+// apiGetFileContent returns the file as a JSON string, with the same checks as the editor
 func apiGetFileContent(a *appctx.App, w http.ResponseWriter, r *http.Request, filePath string) {
 	handleEditFile(a, w, forceJSONOutput(r), filePath)
 }

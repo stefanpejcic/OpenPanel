@@ -24,7 +24,7 @@ type StaticAssets struct {
 	CustomJS  bool
 }
 
-// NewStaticAssets builds a StaticAssets serving fsys (already rooted at the static content root, e.g. fs.Sub(assets.Static, "static")) with disk overrides read from overrideDir - overrideDir may be "" to disable overrides entirely.
+// NewStaticAssets serves fsys, files in overrideDir win, "" turns that off
 func NewStaticAssets(fsys fs.FS, overrideDir string, customCode bool) (*StaticAssets, error) {
 	overrides := map[string]string{}
 	if overrideDir != "" {
@@ -93,6 +93,14 @@ var (
 // StaticURL is the {{static}} template func of the default theme, embedded files get ?v=<content hash> so browsers can keep them for good
 func StaticURL(rel string) string { return themeStaticURL(defaultTheme, rel) }
 
+// StaticFile is StaticURL for a file that may not exist, empty then
+func StaticFile(rel string) string {
+	if themeAssetHash(defaultTheme, rel) == "" {
+		return ""
+	}
+	return StaticURL(rel)
+}
+
 // themeStaticURL is {{static}} for theme d, ?t= names the theme when users can switch so a cached file never comes from another theme
 func themeStaticURL(d *themeDef, rel string) string {
 	u := "/static/" + rel
@@ -128,9 +136,6 @@ func isStaticDir(d *themeDef, rel string) bool {
 	info, err := fs.Stat(assetFS, rel)
 	return err == nil && info.IsDir()
 }
-
-// assetHash is themeAssetHash for the default theme
-func assetHash(rel string) string { return themeAssetHash(defaultTheme, rel) }
 
 // themeAssetHash is a short content hash of an embedded or theme file, "" for overridable files, directories and missing files
 func themeAssetHash(d *themeDef, rel string) string {

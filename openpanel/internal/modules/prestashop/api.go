@@ -11,7 +11,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handlePrestashopVersions backs prestashop_install.html's version dropdown - filtering out versions with no downloadable asset (see version.go) needs server-side logic, so this exposes the already-filtered list as JSON, matching nextcloud's identical approach
+// handlePrestashopVersions returns the versions for the install form
 func handlePrestashopVersions(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	versions, err := listPrestashopVersions(r.Context())
 	if err != nil {

@@ -19,7 +19,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// This file mirrors the latest-version lookups every CMS module's own version.go already has (see internal/modules/joomla/version.go, prestashop/version.go, etc.) - duplicated locally rather than imported, same "websites doesn't cross-import the CMS packages" convention websites.go's getMoodleVersion/extractMoodleDatabaseInfo etc. already establish (and those functions are unexported in their own packages anyway, so a cross-import wouldn't compile). Used by handleSitesUpdates to tell /sites which installed sites have a newer version available.
+// latest versions of every app, so /sites can show which sites have an update
 
 func compareUpdateVersions(a, b string) int {
 	partsA := strings.Split(a, ".")
@@ -55,6 +55,9 @@ func fetchLatestGitHubRelease(ctx context.Context, repo string) (string, error) 
 
 var updatesDrupalTagRE = regexp.MustCompile(`^\d+\.\d+\.\d+$`)
 
+// updatesDrupalMaxMajor is drupal.maxMajor: a site stays on its release line when updated and Drupal 12 has no stable Drush yet
+const updatesDrupalMaxMajor = 11
+
 func latestDrupalVersionForUpdates(ctx context.Context) (string, error) {
 	body, err := githubapi.Get(ctx, "https://api.github.com/repos/drupal/drupal/tags?per_page=100", 10*time.Second)
 	if err != nil {
@@ -68,7 +71,7 @@ func latestDrupalVersionForUpdates(ctx context.Context) (string, error) {
 	}
 	var versions []string
 	for _, t := range tags {
-		if updatesDrupalTagRE.MatchString(t.Name) {
+		if major, _ := strconv.Atoi(strings.SplitN(t.Name, ".", 2)[0]); updatesDrupalTagRE.MatchString(t.Name) && major <= updatesDrupalMaxMajor {
 			versions = append(versions, t.Name)
 		}
 	}
@@ -179,7 +182,7 @@ var (
 	updatesMediaWikiVersionRE = regexp.MustCompile(`href="mediawiki-(\d+\.\d+\.\d+)\.tar\.gz"`)
 )
 
-// latestMediaWikiVersionForUpdates scrapes releases.wikimedia.org/mediawiki/ (a two-level branch/patch directory listing, not a GitHub-tags API - see mediawiki/version.go's identical scraper) for the highest patch version off the highest available branch
+// latestMediaWikiVersionForUpdates reads the highest version from the folder list on releases.wikimedia.org
 func latestMediaWikiVersionForUpdates(ctx context.Context) (string, error) {
 	fetch := func(url string) (string, error) {
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
@@ -231,7 +234,7 @@ func latestMediaWikiVersionForUpdates(ctx context.Context) (string, error) {
 	return "", nil
 }
 
-// latestWordPressVersionForUpdates asks wordpress.org's own stable-check API for the current stable release (the same source list.html's client-side badge already reads per-version, just used here to get the single latest tag server-side)
+// latestWordPressVersionForUpdates asks wordpress.org's stable-check API
 func latestWordPressVersionForUpdates(ctx context.Context) (string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.wordpress.org/core/stable-check/1.0/", nil)
 	if err != nil {
@@ -316,7 +319,7 @@ func latestVersionsForAllTypes(ctx context.Context, a *appctx.App) map[string]st
 	return result
 }
 
-// handleSitesUpdates returns {"joomla":"5.4.1","wordpress":"6.8.1",...} - the latest known version per supported CMS type, for /sites to compare each installed site's version against and flag ones that are outdated
+// handleSitesUpdates returns the latest version of every app, for the update badges on /sites
 func handleSitesUpdates(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	versions := latestVersionsForAllTypes(r.Context(), a)
 	web.WriteJSON(w, http.StatusOK, versions)

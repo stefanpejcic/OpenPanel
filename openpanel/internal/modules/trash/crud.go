@@ -5,7 +5,6 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -38,10 +38,10 @@ type batchResult struct {
 	Failed  []itemFailure `json:"failed,omitempty"`
 }
 
-// cleanTrashName keeps only the base name so a request can't reach outside the Trash folder
+// cleanTrashName keeps only the base name so a request can't reach outside the Trash folder, Base leaves ".." as it is and that's the whole ~/.local/share
 func cleanTrashName(itemName string) (string, error) {
 	itemName = filepath.Base(itemName)
-	if itemName == "" || itemName == "." || itemName == "/" {
+	if !validTrashName(itemName) {
 		return "", errors.New("Invalid filename.")
 	}
 	return itemName, nil
@@ -106,12 +106,13 @@ func restoreOne(userContext, itemName string) (string, error) {
 
 // deleteTrashOne permanently removes one item from the trash and returns its type and path
 func deleteTrashOne(userContext, itemName string) (string, string, error) {
-	if itemName == ".trash_restore" {
-		return "", "", errors.New("Deletion of system file .trash_restore is not allowed.")
-	}
 	itemName, err := cleanTrashName(itemName)
 	if err != nil {
 		return "", "", err
+	}
+	// checked after the cleanup, x/.trash_restore is the same file
+	if itemName == ".trash_restore" {
+		return "", "", errors.New("Deletion of system file .trash_restore is not allowed.")
 	}
 
 	trashDir := "/home/" + userContext + "/.local/share/Trash"
@@ -257,7 +258,7 @@ func handleDeleteAll(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	flashAndRedirectToTrash(a, w, r, "success", "Trash emptied successfully")
 }
 
-// handleRestoreAll restores every item listed in .trash_restore back to its original path - the containment check here uses plain abspath (no symlink resolution), unlike handleRestoreFile's resolveOrSelf, an intentional asymmetry not an oversight
+// handleRestoreAll restores everything in .trash_restore, the path check doesn't resolve symlinks on purpose
 func handleRestoreAll(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, username, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -377,7 +378,7 @@ func absPath(p string) string {
 
 // resolveOrSelf resolves symlinks, falling back to the cleaned absolute path if the target doesn't exist yet
 func resolveOrSelf(p string) string {
-	if resolved, err := filepath.EvalSymlinks(p); err == nil {
+	if resolved, err := paths.EvalSymlinks(p); err == nil {
 		return resolved
 	}
 	return p
@@ -386,8 +387,8 @@ func resolveOrSelf(p string) string {
 // handleTrashSize is the trash page's "Calculate" link, /json/directory-size only reaches the website files volume
 func handleTrashSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	itemName := filepath.Base(r.URL.Query().Get("name"))
-	if itemName == "" || itemName == "." || itemName == "/" || itemName == ".." {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid folder name."})
+	if !validTrashName(itemName) {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid folder name.")})
 		return
 	}
 
@@ -399,13 +400,14 @@ func handleTrashSize(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	target := filepath.Join("/home/"+userContext+"/.local/share/Trash", itemName)
 	if info, statErr := tenantfs.Lstat(target); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Folder does not exist in Trash."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Folder does not exist in Trash.")})
 		return
 	}
 
-	out, runErr := exec.CommandContext(r.Context(), "du", "-sh", target).Output()
+	name, args := tenantfs.LowPrio(false, "du", "-sh", ".")
+	out, runErr := tenantfs.OutputIn(r.Context(), "/home/"+userContext, target, name, args...)
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not calculate the folder size."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not calculate the folder size.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]string{"size": strings.SplitN(string(out), "\t", 2)[0]})

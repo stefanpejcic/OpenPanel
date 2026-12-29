@@ -1,4 +1,4 @@
-// Package cache implements five near-identical single-container cache services (redis, memcached, elasticsearch, opensearch, valkey) that just enable/disable/restart a fixed compose service, plus varnish's richer per-domain reverse-cache toggle and live varnishstat metrics.
+// Package cache switches redis, memcached, elasticsearch, opensearch and valkey on and off, and varnish per domain
 package cache
 
 import (
@@ -51,7 +51,7 @@ func registerGenericService(mux *http.ServeMux, a *appctx.App, def serviceDef) {
 	}))
 }
 
-// RegisterRedis, RegisterMemcached, RegisterElasticsearch, RegisterOpensearch and RegisterValkey each wire up one generic cache service's route. Kept as separate entries rather than one bundled registrar since each has its own real enabled_modules entry admins toggle independently.
+// one registrar per service, admins toggle each of them separately
 func RegisterRedis(mux *http.ServeMux, a *appctx.App) { registerGenericService(mux, a, redisDef) }
 func RegisterMemcached(mux *http.ServeMux, a *appctx.App) {
 	registerGenericService(mux, a, memcachedDef)

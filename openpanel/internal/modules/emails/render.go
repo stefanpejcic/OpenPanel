@@ -28,6 +28,7 @@ var (
 	importPage               = web.LoadPage("emails/import.html")
 	confirmImportPage        = web.LoadPage("emails/confirm_import.html")
 	migratePage              = web.LoadPage("emails/migrate.html")
+	trackPage                = web.LoadPage("partials/filter_chips.html", "emails/track.html")
 )
 
 func addressesOf(lines []string) []string {
@@ -61,6 +62,7 @@ type AccountsPageData struct {
 	Full           bool
 	Connect        AccountsConnect
 	Created        CreatedMailbox // classic's connect block, Modern uses Connect
+	Orphans        []OrphanRow
 }
 
 // AccountsConnect drives the "Connect a mail app" card, Created is the mailbox the create form just made
@@ -178,7 +180,7 @@ func emailQuotaToast(rows []EmailListRow) (id, message string) {
 	}
 }
 
-func renderAccountsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, currentEmailsList []string, domains []appctx.Domain, emailLimit int, maxEmailQuota string, aliases func() []AliasEntry, connect AccountsConnect, created CreatedMailbox) {
+func renderAccountsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, currentEmailsList []string, domains []appctx.Domain, emailLimit int, maxEmailQuota string, aliases func() []AliasEntry, connect AccountsConnect, created CreatedMailbox, orphans []OrphanRow) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Emails")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -199,7 +201,11 @@ func renderAccountsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, c
 	}
 	toastID, toastMsg := emailQuotaToast(rows)
 	layout.BulkActions = accountsBulkActions(layout.T, maxEmailQuota)
-	data := AccountsPageData{LayoutData: layout, Rows: rows, TotalCount: len(currentEmailsList), QuotaToastID: toastID, QuotaToastMsg: toastMsg, Connect: connect, Created: created}
+	// a theme's own page may not listen for it
+	if web.PageHas(r, "emails/accounts.html", "@bulk-export") {
+		layout.BulkActions = web.AllowedBulkActions(a, r, withExportAction(layout.T, layout.BulkActions))
+	}
+	data := AccountsPageData{LayoutData: layout, Rows: rows, TotalCount: len(currentEmailsList), QuotaToastID: toastID, QuotaToastMsg: toastMsg, Connect: connect, Created: created, Orphans: orphans}
 	var aliasList []AliasEntry
 	if layout.UserAllowed["email_aliases"] {
 		aliasList = aliases()
@@ -513,15 +519,17 @@ func renderDefaultAddressPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 type DeliverabilityPageData struct {
 	web.LayoutData
 	Domains []appctx.Domain
+	// DNSOff shows why nothing is checked instead of the list
+	DNSOff bool
 }
 
-func renderDeliverabilityPage(a *appctx.App, w http.ResponseWriter, r *http.Request, domains []appctx.Domain) {
+func renderDeliverabilityPage(a *appctx.App, w http.ResponseWriter, r *http.Request, domains []appctx.Domain, dnsOff bool) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Email deliverability")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := DeliverabilityPageData{LayoutData: layout, Domains: domains}
+	data := DeliverabilityPageData{LayoutData: layout, Domains: domains, DNSOff: dnsOff}
 	if err := deliverabilityPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("EMAILS - deliverability template render error: %v", err)
 	}

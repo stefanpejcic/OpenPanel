@@ -11,6 +11,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -36,16 +37,8 @@ func domainConfPath(domainURL string) string {
 	return "/etc/openpanel/caddy/domains/" + domainURL + ".conf"
 }
 
-// redirectReturn sends forms posted from the redirects list back there, everything else to /domains
-func redirectReturn(r *http.Request) string {
-	if r.Form.Get("next") == "redirects" {
-		return "/domains/redirect"
-	}
-	return "/domains"
-}
-
 func reloadCaddyWebserver(r *http.Request) {
-	_ = exec.CommandContext(r.Context(), "podman", "exec", "caddy", "caddy", "reload", "--config", "/etc/caddy/Caddyfile").Run()
+	_ = exec.CommandContext(r.Context(), "opencli", "panel-svc", "caddy-reload").Run()
 }
 
 // redirectBack is where a redirect form goes after posting: the Redirects page when it came from there, the domains list otherwise
@@ -175,10 +168,14 @@ func handleSetRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 // userRedirects reads the redirect of every domain the user has, keyed by domain
 func userRedirects(ctx context.Context, a *appctx.App, userID int) (map[string]redirectRule, []appctx.Domain) {
 	domainsList, _ := a.AllDomainsForUser(ctx, userID)
+	rules := parallel.Map(domainsList, func(d appctx.Domain) redirectRule {
+		rule, _ := getRedirectRule(d.DomainURL)
+		return rule
+	})
 	out := map[string]redirectRule{}
-	for _, d := range domainsList {
-		if rule, ok := getRedirectRule(d.DomainURL); ok && rule.To != "" {
-			out[d.DomainURL] = rule
+	for i, d := range domainsList {
+		if rules[i].To != "" {
+			out[d.DomainURL] = rules[i]
 		}
 	}
 	return out, domainsList
@@ -311,7 +308,7 @@ func redirectTargetProblem(domain, target string, existing map[string]string) (m
 	return "", ""
 }
 
-// insertOrReplaceRedirect finds the `log {`/`import domain_log` anchor line(s) in a vhost config and either replaces the redirect lines right before it or inserts new ones, supporting both the legacy inline block and the newer import style (see openpanel/openpanel#645)
+// insertOrReplaceRedirect puts the redirect right above the log lines of the vhost, both the old and the new style (#645)
 func insertOrReplaceRedirect(content string, rule redirectRule, domain string) string {
 	lines := strings.Split(content, "\n")
 	ruleLines := rule.lines(domain)

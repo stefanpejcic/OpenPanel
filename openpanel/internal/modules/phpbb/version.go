@@ -15,7 +15,7 @@ import (
 
 var listPhpbbVersionsRE = regexp.MustCompile(`^release-(\d+\.\d+\.\d+)$`)
 
-// listPhpbbVersions hits the GitHub tags API and returns every stable "release-X.Y.Z" tag (stripped of that prefix), newest first - mirrors phpbb_install.html's client-side filtering so the "latest" fallback below can never disagree with what's shown in the UI
+// listPhpbbVersions returns the stable tags from GitHub, newest first, same filter as the install page uses
 func listPhpbbVersions(ctx context.Context) ([]string, error) {
 	body, err := githubapi.Get(ctx, "https://api.github.com/repos/phpbb/phpbb/tags?per_page=100", 15*time.Second)
 	if err != nil {

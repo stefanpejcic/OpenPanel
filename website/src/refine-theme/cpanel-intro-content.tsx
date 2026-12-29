@@ -36,8 +36,8 @@ export const CpanelIntroContent = (_props: { className?: string }) => (
                     the way cPanel does unless you pay extra for CloudLinux.
                     OpenPanel also runs natively on ARM (AArch64) servers,
                     which cPanel/WHM does not support, and works across
-                    Ubuntu, Debian, AlmaLinux, Rocky Linux, and CentOS instead
-                    of a narrower set of RHEL-based distributions.
+                    Ubuntu, Debian, AlmaLinux, Rocky Linux, and CentOS. cPanel
+                    supports Ubuntu and RHEL-based systems, but not Debian.
                 </>
             ),
         },

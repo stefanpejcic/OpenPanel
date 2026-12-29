@@ -40,7 +40,7 @@ The **Clone** tab copies a SofaWiki install's files to a new domain or subdirect
 
 ### Backups
 
-The **Backups** tab generates and restores files-only backups (there is no database to include). Backups are stored under `backups/<domain>/<timestamp>/files.tar.gz` in the account's html-data volume, same layout every other CMS module uses for its own files backup.
+The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves the files into `backups/<domain>/<timestamp>/` (`files.tar.gz`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files** and **Delete**. Restoring extracts `files.tar.gz` over the docroot. There's no scheduled backup, each one is started manually. SofaWiki has no database.
 
 ### Remove
 

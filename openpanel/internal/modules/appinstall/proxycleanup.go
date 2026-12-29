@@ -103,7 +103,7 @@ func stripServiceProxies(content string, names ...string) (string, bool) {
 // RemoveServiceProxies cleans every domain vhost of proxies to the container and restarts the webserver if anything changed
 func RemoveServiceProxies(ctx context.Context, userContext string, names ...string) []string {
 	dir := filepath.Dir(vhostConfPath(userContext, "x"))
-	files, _ := filepath.Glob(filepath.Join(dir, "*.conf"))
+	files, _ := tenantfs.Glob(filepath.Join(dir, "*.conf"))
 	webServerType, _ := docker.GetEnvValue(userContext, "WEB_SERVER")
 	isNginx := webServerType == "nginx" || webServerType == "openresty"
 

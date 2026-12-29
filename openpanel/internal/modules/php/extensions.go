@@ -16,6 +16,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -25,9 +26,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// ----------------------------
-// Extensions catalog (from docker-php-extension-installer), cached 24h.
-// ----------------------------
+// extensions catalog from docker-php-extension-installer, cached 24h
 
 const (
 	extensionsTableFile = "/etc/openpanel/php/extensions_table.json"
@@ -160,9 +159,7 @@ func extensionsSupportedForVersion(ctx context.Context, version string) []string
 	return names
 }
 
-// ----------------------------
-// Inspecting/toggling extensions inside the container
-// ----------------------------
+// inspecting and toggling extensions inside the container
 
 const confDPath = "/usr/local/etc/php/conf.d"
 
@@ -183,27 +180,68 @@ func ensurePHPServiceRunning(ctx context.Context, userContext, service string) (
 // getActiveAndDisabledExtensions inspects the running PHP container to determine which extensions are active (loaded by `php -m`) versus disabled (conf.d file renamed to *.disabled)
 func getActiveAndDisabledExtensions(ctx context.Context, userContext, service string) (active, disabled map[string]bool) {
 	active = map[string]bool{}
-	disabled = map[string]bool{}
 
 	modArgv := podmanmanager.PodmanArgv(userContext, "exec", service, "php", "-m")
 	if out, err := runShort(ctx, userContext, modArgv); err == nil {
-		for _, line := range strings.Split(out, "\n") {
-			line = strings.TrimSpace(line)
-			if line != "" && !strings.HasPrefix(line, "[") {
-				active[strings.ToLower(line)] = true
-			}
-		}
+		active = parseModules(out)
 	}
 
 	lsArgv := podmanmanager.PodmanArgv(userContext, "exec", service, "sh", "-c", "ls -1 "+confDPath+"/ 2>/dev/null")
 	out, _ := runShort(ctx, userContext, lsArgv)
-	for _, fname := range strings.Split(out, "\n") {
-		if !strings.HasSuffix(fname, ".disabled") {
-			continue
+	return active, parseDisabled(out)
+}
+
+func parseModules(out string) map[string]bool {
+	active := map[string]bool{}
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		if line != "" && !strings.HasPrefix(line, "[") {
+			active[strings.ToLower(line)] = true
 		}
-		disabled[confFileExtension(fname)] = true
 	}
-	return active, disabled
+	return active
+}
+
+func parseDisabled(out string) map[string]bool {
+	disabled := map[string]bool{}
+	for _, fname := range strings.Split(out, "\n") {
+		if fname = strings.TrimSpace(fname); strings.HasSuffix(fname, ".disabled") {
+			disabled[confFileExtension(fname)] = true
+		}
+	}
+	return disabled
+}
+
+const imageExtensionsMark = "@@conf.d@@"
+
+// imageExtensions reads the extensions of a PHP version that has no container from its image, that's what a start would give:
+// installed and switched off extensions live in the container and go away with it. Starting the service only to list them waited
+// for every other start of the account, over 30s during app installs. ok is false when there is a container or no local image
+func imageExtensions(ctx context.Context, userContext, service string) (active, disabled map[string]bool, ok bool) {
+	if docker.GetContainerStatus(ctx, userContext, service).State != "not_found" {
+		return nil, nil, false
+	}
+	image := docker.ComposeImage(ctx, userContext, service)
+	if image == "" {
+		return nil, nil, false
+	}
+	cctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	out, err := podmanmanager.Command(cctx, userContext, podmanmanager.PodmanArgv(userContext, "run", "--rm", "--pull=never", "--network=none",
+		"--entrypoint", "sh", image, "-c", "php -m; echo '"+imageExtensionsMark+"'; ls -1 "+confDPath+"/ 2>/dev/null")).Output()
+	if err != nil {
+		return nil, nil, false
+	}
+	return parseImageExtensions(string(out))
+}
+
+func parseImageExtensions(out string) (active, disabled map[string]bool, ok bool) {
+	mods, confs, found := strings.Cut(out, imageExtensionsMark)
+	active = parseModules(mods)
+	if !found || len(active) == 0 {
+		return nil, nil, false
+	}
+	return active, parseDisabled(confs), true
 }
 
 func runShort(ctx context.Context, userContext string, argv []string) (string, error) {
@@ -292,8 +330,7 @@ func ensureXZ(ctx context.Context, userContext, service string) {
 	_ = podmanmanager.Command(cctx, userContext, argv).Run()
 }
 
-// EnsureExtensionInstalled makes sure a PHP extension is present and enabled before some other module's installer runs (e.g. OJS requires "ftp"), reusing this file's own phpaddmod install machinery so results match the browser-driven Extensions flow
-// three cases cheapest first: already active is a no-op, installed-but-disabled just gets re-enabled, not-installed runs phpaddmod - all restart cases block until the service reports running again
+// EnsureExtensionInstalled makes sure an extension is on before another installer needs it like OJS and ftp, active is a no-op, disabled gets enabled, missing runs phpaddmod, restarts block
 func EnsureExtensionInstalled(ctx context.Context, userContext, service, extension string) error {
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	if strings.Contains(strings.ToLower(webServer), "litespeed") {
@@ -339,9 +376,7 @@ func EnsureExtensionInstalled(ctx context.Context, userContext, service, extensi
 	return fmt.Errorf("PHP-FPM service %q did not come back up after installing %q", service, extension)
 }
 
-// ----------------------------
-// Per-version install history: which extensions this user has installed at least once.
-// ----------------------------
+// per version history of extensions the user installed at least once
 
 const extensionsHistoryFilename = "installed.json"
 
@@ -414,9 +449,7 @@ func isInstallRunningInContainer(ctx context.Context, userContext, service strin
 	return strings.TrimSpace(out) != ""
 }
 
-// ----------------------------
-// Background installs (phpaddmod) + persistent state, following the same pattern as the file-manager wget download flow (internal/modules/filemanager/wget.go).
-// ----------------------------
+// background phpaddmod installs with saved state, same pattern as filemanager/wget.go
 
 const installStateDir = "/tmp/php_extension_installs"
 
@@ -531,9 +564,7 @@ func runExtensionInstall(installID string) {
 	_ = saveInstallState(installID, cur)
 }
 
-// ----------------------------
-// Routes
-// ----------------------------
+// routes
 
 var extensionNameRE = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
 
@@ -626,7 +657,7 @@ func handlePHPExtensions(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	}
 	service, isLitespeed := phpExtensionsService(userContext, version)
 	if ok, errMsg := ensurePHPServiceRunning(ctx, userContext, service); !ok {
-		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Failed to start PHP %(version)s: %(err_msg)s", "version", version, "err_msg", errMsg), "/php/extensions")
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Failed to start PHP %(version)s: %(error)s", "version", version, "error", errMsg), "/php/extensions")
 		return
 	}
 
@@ -665,7 +696,7 @@ func handlePHPExtensions(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 			_ = logger.RecordUserAction(a.Config, currentUsername, fmt.Sprintf("%s PHP extension %s for PHP %s", actionWord, extension, version), ipAddress)
 			web.Flash(a, w, r, "success", web.Tr(a, r, "Extension %(extension)s %(action_word)s, PHP %(version)s reloaded to apply changes.", "extension", extension, "action_word", actionWord, "version", version))
 		} else {
-			web.Flash(a, w, r, "error", web.Tr(a, r, "Could not change extension %(extension)s: %(err_msg)s", "extension", extension, "err_msg", errMsg))
+			web.Flash(a, w, r, "error", web.Tr(a, r, "Could not change extension %(extension)s: %(error)s", "extension", extension, "error", errMsg))
 		}
 		http.Redirect(w, r, "/php/php"+version+"/extensions", http.StatusFound)
 		return
@@ -733,7 +764,7 @@ func handlePHPAvailableExtensions(a *appctx.App, w http.ResponseWriter, r *http.
 
 	version := phpVersionFromSegment(versionSeg)
 	if !usableVersion(ctx, a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 	service, isLitespeed := phpExtensionsService(userContext, version)
@@ -784,7 +815,7 @@ func handlePHPExtensionsHistory(a *appctx.App, w http.ResponseWriter, r *http.Re
 	version := phpVersionFromSegment(versionSeg)
 	// the history lives under a folder named after the version
 	if !usableVersion(r.Context(), a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 
@@ -802,7 +833,7 @@ func handlePHPExtensionsHistory(a *appctx.App, w http.ResponseWriter, r *http.Re
 			}
 		}
 		if len(names) == 0 {
-			writeJSONError(w, http.StatusBadRequest, "No valid extensions given.")
+			writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "No valid extensions given."))
 			return
 		}
 		web.WriteJSON(w, http.StatusOK, map[string]any{"extensions": saveExtensionsHistory(userContext, version, names)})
@@ -822,7 +853,7 @@ func handlePHPInstallExtensions(a *appctx.App, w http.ResponseWriter, r *http.Re
 	}
 	version := phpVersionFromSegment(versionSeg)
 	if !usableVersion(ctx, a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 
@@ -839,13 +870,13 @@ func handlePHPInstallExtensions(a *appctx.App, w http.ResponseWriter, r *http.Re
 		}
 	}
 	if len(extensions) == 0 {
-		writeJSONError(w, http.StatusBadRequest, "No valid extensions selected.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "No valid extensions selected."))
 		return
 	}
 
 	service, _ := phpExtensionsService(userContext, version)
 	if ok, errMsg := ensurePHPServiceRunning(ctx, userContext, service); !ok {
-		writeJSONError(w, http.StatusInternalServerError, "Failed to start PHP "+version+": "+errMsg)
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Failed to start PHP %(version)s: %(error)s", "version", version, "error", errMsg))
 		return
 	}
 
@@ -855,11 +886,11 @@ func handlePHPInstallExtensions(a *appctx.App, w http.ResponseWriter, r *http.Re
 		Version: version, Context: userContext, CurrentUsername: currentUsername, Service: service,
 	}
 	if err := saveInstallState(installID, info); err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Internal server error.")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Internal server error."))
 		return
 	}
 
-	go runExtensionInstall(installID)
+	handover.Go(func() { runExtensionInstall(installID) })
 
 	web.WriteJSON(w, http.StatusOK, map[string]any{"install_id": installID})
 }
@@ -874,7 +905,7 @@ func handlePHPInstallExtensionsStatus(a *appctx.App, w http.ResponseWriter, r *h
 	}
 	version := phpVersionFromSegment(versionSeg)
 	if !usableVersion(ctx, a, userContext, version) {
-		writeJSONError(w, http.StatusBadRequest, "Invalid or unavailable PHP version.")
+		writeJSONError(w, http.StatusBadRequest, web.Tr(a, r, "Invalid or unavailable PHP version."))
 		return
 	}
 	service, _ := phpExtensionsService(userContext, version)

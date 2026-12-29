@@ -12,6 +12,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
@@ -96,7 +97,7 @@ func sessionTime(raw string) string {
 // terminateUserSession deletes the Redis session record, and if it's the caller's own current session, also clears the local cookie so it dies immediately instead of lingering until the deleted record would've expired
 func terminateUserSession(a *appctx.App, r *http.Request, sess *sessions.Session, sessionToken string, userID int) bool {
 	sessionKey := fmt.Sprintf("session:%d:%s", userID, sessionToken)
-	n, err := a.Cache.Raw().Del(r.Context(), sessionKey).Result()
+	n, err := auth.EndSession(r.Context(), a, sessionKey, auth.SessionToken(r) == sessionToken)
 	if err != nil {
 		return false
 	}
@@ -156,6 +157,10 @@ func RegisterSessions(mux *http.ServeMux, a *appctx.App) {
 			return web.Call(web.BulkCall{Method: http.MethodPost, Path: "/account/sessions/terminate/" + url.PathEscape(token)})
 		})
 	}))
+
+	// API gets the same sessions gate as the page
+	apiregistry.Handle(mux, a, "sessions", "GET /api/account/sessions", func(w http.ResponseWriter, r *http.Request) { apiAccountSessions(a, w, r) })
+	apiregistry.Handle(mux, a, "sessions", "DELETE /api/account/sessions/{session_token}", func(w http.ResponseWriter, r *http.Request) { apiAccountSessionTerminate(a, w, r) })
 }
 
 func sessionsBulkActions(t i18n.Translator) []web.BulkAction {

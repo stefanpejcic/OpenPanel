@@ -1,6 +1,7 @@
 // "A new WordPress vulnerability every 46 minutes" block on /features/wordpress/.
 // One week of 2025 drawn as dots (11,334 / 365 ≈ 31 a day), filled in when the block
-// scrolls into view. Numbers: Patchstack, State of WordPress Security in 2026.
+// scrolls into view. Numbers: Patchstack, State of WordPress Security in 2026, and Veracode's GenAI
+// Code Security Report.
 import React, { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 
@@ -8,6 +9,7 @@ import { Container, SectionTitle } from "./ui";
 import s from "./new-site.module.css";
 
 const SOURCE = "https://patchstack.com/whitepaper/state-of-wordpress-security-in-2026/";
+const VERACODE = "https://www.veracode.com/resource/ai-generated-code-security-risks";
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const PER_DAY = 31;
 const TOTAL = DAYS.length * PER_DAY; // 217, one week at the 2025 rate
@@ -19,7 +21,7 @@ const noFix = Array.from({ length: TOTAL }, (_, i) => ((i * 0.618034) % 1) < NO_
 const STATS = [
     ["46%", "had no fix from the developer when they were made public"],
     ["5 hours", "median time to the first attacks on the most exploited ones"],
-    ["91%", "are in plugins, 9% in themes, almost none in WordPress core"],
+    ["26%", "of the attacks were stopped by the usual hosting defenses in Patchstack's tests"],
 ];
 
 export const WpVulnStats = () => {
@@ -64,6 +66,7 @@ export const WpVulnStats = () => {
                 </SectionTitle>
                 <p className="mt-6 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)]">
                     11,334 new vulnerabilities were published in the WordPress ecosystem in 2025, 42% more than in 2024. Almost half had no fix on the day they were made public, so updating alone can't keep a site safe.
+                    And more plugin code is now written with AI: in Veracode&apos;s tests, 45% of AI-generated code had a security flaw.
                 </p>
 
                 <div ref={ref} className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)] p-6 landing-sm:p-8">
@@ -122,10 +125,15 @@ export const WpVulnStats = () => {
                 <p className="mt-8 mb-0 text-[16px] leading-[26px] text-[color:var(--np-d4d4d4)]">
                     That's why OpenPanel doesn't wait for the plugin author: it scans every site for known vulnerabilities, blocks the usual attack paths at the web server, and with CorazaWAF filters malicious requests before they reach WordPress.
                 </p>
-                <p className="mt-4 mb-0 text-[12.5px] text-[color:var(--np-6b6b6b)]">
-                    Source:{" "}
+
+                <p className="mt-6 mb-0 text-[12.5px] text-[color:var(--np-6b6b6b)]">
+                    Sources:{" "}
                     <a href={SOURCE} target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-8a8a8a)] underline">
                         Patchstack, State of WordPress Security in 2026
+                    </a>
+                    {" · "}
+                    <a href={VERACODE} target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-8a8a8a)] underline">
+                        Veracode, GenAI Code Security Report
                     </a>
                     .
                 </p>

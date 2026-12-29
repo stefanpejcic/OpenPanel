@@ -95,7 +95,7 @@ func ndjson(w http.ResponseWriter) func(map[string]any) {
 func handleChat(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.Request) {
 	s := LoadSettings(a.Config)
 	if !s.Configured() {
-		web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "The AI Assistant is not configured yet, please contact your hosting provider."})
+		web.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"error": web.Tr(a, r, "The AI Assistant is not configured yet, please contact your hosting provider.")})
 		return
 	}
 
@@ -120,7 +120,7 @@ func handleChat(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.
 	dropPending(userID)
 	u, ok := takeRequest(username, s.MonthlyLimit)
 	if !ok {
-		web.WriteJSON(w, http.StatusTooManyRequests, map[string]any{"error": "You've used all your AI Assistant requests for this month.", "used": u.Requests, "limit": s.MonthlyLimit})
+		web.WriteJSON(w, http.StatusTooManyRequests, map[string]any{"error": web.Tr(a, r, "You've used all your AI Assistant requests for this month."), "used": u.Requests, "limit": s.MonthlyLimit})
 		return
 	}
 
@@ -182,7 +182,7 @@ func handleConfirm(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ag := takePending(userID, req.ID)
 	if ag == nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "This action has expired, ask again."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "This action has expired, ask again.")})
 		return
 	}
 	ag.s = LoadSettings(a.Config)
@@ -248,9 +248,7 @@ func cleanMessages(in []message) ([]message, error) {
 	return out, nil
 }
 
-// withDocs puts each question's documentation excerpts in front of it. Earlier questions get the same excerpts again
-// (the search is deterministic), so the conversation stays the prefix the provider already processed and its prompt
-// cache is reused, and an excerpt already sent earlier in the chat isn't repeated.
+// each question gets its doc excerpts in front again, the search is deterministic so the chat stays the cached prefix, excerpts already sent aren't repeated
 const followUpChunks = 2
 
 func withDocs(msgs []message, idx *docIndex, budget int, pagePath, pageTitle string) []turnMsg {

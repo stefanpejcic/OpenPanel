@@ -19,13 +19,28 @@ The table includes the following information:
 - **Actions** – A per-row menu with:
   - **Change password** – set a new password for the mailbox.
   - **Set quota** – set or remove the mailbox storage quota.
-  - **Restrictions** – restrict the account from sending and/or receiving mail.
-  - **Delete account** – permanently remove the mailbox.
+  - **Restrictions** – shows whether the account can send and receive mail, with a button to block or allow each.
+  - **Fix permissions** – set the owner of the mailbox to the user its domain is on, see [Mailboxes with the wrong owner](#wrong-owner).
+  - **Delete account** – remove the mailbox. The stored emails stay on the server unless **Also permanently delete all stored emails** is checked in the confirmation.
 
 ![Actions menu of an email account with Change password, Set quota, Restrictions and Delete account](/img/openadmin-screenshots/emails/emails-menu.png#gh-light-mode-only)
 ![Actions menu of an email account with Change password, Set quota, Restrictions and Delete account](/img/openadmin-screenshots/emails/emails-menu_dark.png#gh-dark-mode-only)
 
 A search box is also available to filter the list by email address.
+
+## Mailboxes without an account
+
+When an email account is deleted without its emails, the emails stay on the server and come back if the same address is created again. The page header shows how many such mailboxes there are next to the number of email accounts, for example *2 emails hosted on this server. 5 mailboxes without an account*.
+
+Click the link to open the list with each mailbox's user, size and last change. Select the mailboxes and click **Delete stored emails**, then confirm, to delete their emails permanently and free the space. Only administrators see this list, resellers don't.
+
+## Mailboxes with the wrong owner {#wrong-owner}
+
+A mailbox has to belong to the user its domain is on. When it doesn't, for example after files were copied by hand, email to it can be delayed and then returned to the sender.
+
+The page header shows how many such mailboxes there are, next to the number of email accounts. Click the number to see which ones and why, or **Fix all** to correct them. The emails stay as they are. It runs in the background and is listed in [Server > Tasks](/docs/admin/advanced/tasks/).
+
+Mailboxes are checked once a day, and sooner after accounts are added, when you open the page. If the check can't be done, administrators see why in the header and it's tried again after 10 minutes. Resellers see and fix only the mailboxes of their own users. In the terminal use [`opencli email-quotas`](/docs/opencli/email/#fix-mail-permissions).
 
 ## Add an email account
 
@@ -52,12 +67,13 @@ Tick the checkbox of one or more email accounts, or the checkbox in the table he
 |---|---|
 | **Change password** | Sets the password you enter for all selected accounts. |
 | **Set quota** | Sets the mailbox quota you enter, a number with K, M, G or T like `512M` or `2G`. |
+| **Fix permissions** | Sets the owner of the selected mailboxes to the user their domain is on, in the background. |
 | **Remove quota** | Removes the mailbox quota limit. |
 | **Restrict sending** | Blocks the selected accounts from sending mail. |
 | **Restrict receiving** | Blocks the selected accounts from receiving mail. |
 | **Allow sending** | Removes the sending restriction. |
 | **Allow receiving** | Removes the receiving restriction. |
-| **Delete** | Permanently deletes the selected accounts and their mail. |
+| **Delete** | Deletes the selected accounts. Check **Also permanently delete all stored emails** to delete their emails too, otherwise the emails are kept. |
 
 Click an action, confirm it, and it runs on the selected email accounts one after another. When it's done the page reloads with a notice listing the email accounts it worked for, or which ones failed and why.
 

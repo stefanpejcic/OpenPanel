@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -85,15 +84,8 @@ func apiUploadFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			errs = append(errs, "Failed to save "+fh.Filename)
 			continue
 		}
-		dst, createErr := root.OpenFile(destPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
-		if createErr != nil {
-			_ = src.Close()
-			errs = append(errs, "Failed to save "+fh.Filename)
-			continue
-		}
-		_, copyErr := io.Copy(dst, src)
+		copyErr := root.WriteFileAtomicFrom(destPath, src, 0o644)
 		_ = src.Close()
-		_ = dst.Close()
 		if copyErr != nil {
 			errs = append(errs, "Failed to save "+fh.Filename)
 			continue
@@ -274,6 +266,10 @@ func apiCompressFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	maxTime := atoiDefault(a.Config.Get("filemanager_compress_max_time", "5"), 5)
 	if cmdErr := createArchive(ctx, root, ext, parentPath, archivePath, validatedFiles, maxTime); cmdErr != nil {
+		if errors.Is(cmdErr, os.ErrExist) {
+			web.WriteJSON(w, http.StatusConflict, map[string]string{"error": "An archive with this name already exists."})
+			return
+		}
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Archive creation failed: " + cmdErr.Error()})
 		return
 	}

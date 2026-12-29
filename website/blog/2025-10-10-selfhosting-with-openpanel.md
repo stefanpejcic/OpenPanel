@@ -31,7 +31,7 @@ OpenPanel isn’t just for websites. If you self-host with it, you can centraliz
 * **Websites & Web Apps** — static sites, WordPress, Laravel, Node.js, Django, etc.
 * **Email** — your own mail server(s), custom addresses, control over spam, logs, retention.
 * **DNS** — run your own nameservers; manage domains/zones yourself.
-* **FTP / File Storage** — for backups, collaboration, transfers.
+* **[FTP / File Storage](/blog/storage-file-hosting-with-openpanel)** — for backups, collaboration, transfers.
 * **Docker images / Containers** — deploy virtually any app that runs in a container: analytics dashboards, chat servers, dev tools, game servers, custom services.
 * **Additional services** — monitoring tools, private VPNs, version control (Git), even self-hosted video/media servers.
 
@@ -52,8 +52,8 @@ OpenPanel solves some of the biggest headaches that usually keep people tied to 
 
 ## Getting Started (Rough Steps)
 
-1. [Get a server](/hosting-providers) (VPS, dedicated, or cloud instance under your control).
-2. Install OpenPanel following the [install script](/install) or docs.
+1. [Get a server](/hosting-providers) (VPS, dedicated, or cloud instance under your control). Some providers, like [HostKey](/blog/openpanel-is-available-on-hostkey), install OpenPanel for you.
+2. Install OpenPanel following the [install script](/install) or docs. The [advanced installer](/blog/openpanel-advanced-installer) builds the command with the options you need.
 3. Configure your services: websites, domains, email, Docker containers, backups.
 4. Keep your infrastructure updated and [secure](/docs/articles/security/securing-openpanel/) — self-hosting requires responsibility.
 

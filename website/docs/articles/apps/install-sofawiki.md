@@ -11,7 +11,7 @@ description: "How to install SofaWiki, a lightweight file-based wiki, with OpenP
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **SofaWiki** module must be enabled for your hosting plan.
+- OpenPanel Community or Enterprise - the **SofaWiki** module must be enabled for your hosting plan.
 - A domain or subdomain.
 - **PHP 7.4 or older** for the domain. SofaWiki doesn't run on PHP 8+ - OpenPanel blocks the install if the domain uses PHP 8. Set the version first in **OpenPanel → PHP** - see [changing the PHP version per domain](/docs/articles/websites/change-php-version-per-domain/).
 

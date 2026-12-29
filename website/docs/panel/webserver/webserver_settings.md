@@ -2,9 +2,9 @@
 sidebar_position: 1
 ---
 
-# WebServer Settings
+# Web Server Settings
 
-The **WebServer Settings** interface enables OpenPanel users to edit the primary webserver configuration file directly using a text editor.
+The **Web server config > Server settings** page enables OpenPanel users to edit the primary webserver configuration file directly using a text editor. Above the editor it shows the **Config file:**, the web server **Version:** and **Uptime:**.
 
 ![Web server configuration editor with the Restore Default and Save Changes buttons](/img/openpanel-screenshots/advanced/webserver_settings-editor.png#gh-light-mode-only)
 ![Web server configuration editor with the Restore Default and Save Changes buttons](/img/openpanel-screenshots/advanced/webserver_settings-editor_dark.png#gh-dark-mode-only)
@@ -19,6 +19,8 @@ These settings are **global** and apply to **all domains** (i.e., affect the vir
 - For **LiteSpeed**, you can edit the `litespeed.conf` file, an Apache style config LiteSpeed reads.
 
 After making your changes, click **Save changes** to write the file. If the webserver container is running, the new configuration is tested before it is applied - if it fails the syntax check, the previous content is restored and the save is rejected. When the configuration is valid (or the container isn't running), the file is saved and the webserver container is restarted automatically.
+
+Click **Test config** to check the current file without saving it. The result shows **Syntax OK** or **Config test failed** with the errors, a link to the line with the error, and when the error is in a domain's file, a link to open that domain's VirtualHost file. If a save is rejected, the page says *Not saved* with what the config test reported.
 
 If a default configuration template is available for your webserver, a **Restore default** button is also shown, letting you overwrite the current file with the stock configuration and restart the service.
 

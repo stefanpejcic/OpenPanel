@@ -1,4 +1,5 @@
 ---
+description: "Enable Valkey for your OpenPanel account, connect your website to it, set its memory limit and read the service logs."
 sidebar_position: 3
 ---
 
@@ -29,6 +30,12 @@ While the service is running, real-time resource usage (CPU, memory, network and
 :::info
 Modifying the memory limit will require the Valkey container to be restarted to apply the new restrictions, resulting in the removal of all existing data from the cache.
 :::
+
+### Cache size
+
+The cache uses 60% of the container's RAM limit, the rest is for connections and memory fragmentation. With the limit at 1 GB that is 614 MB. When the cache is full, the keys that were not used for the longest time are removed to make room, including sessions or queues if you keep them there.
+
+Accounts created before OpenPanel 2.0.36 keep their old settings: Valkey has no size of its own there and is restarted, with an empty cache, when it reaches the container's limit.
 
 ## Connect to Valkey
 

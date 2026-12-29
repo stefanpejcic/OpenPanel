@@ -206,7 +206,8 @@ export default function TagsList({ tags }) {
         "comparison",
     ];
 
-    const sortedTags = (tags ?? []).sort((a, b) => {
+    // existing only picks posts for the news in OpenAdmin
+    const sortedTags = (tags ?? []).filter((tag) => tag.label !== "existing").sort((a, b) => {
         const aIndex = priorityTags.indexOf(a.label);
         const bIndex = priorityTags.indexOf(b.label);
 

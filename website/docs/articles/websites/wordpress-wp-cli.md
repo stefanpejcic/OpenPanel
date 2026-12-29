@@ -36,7 +36,7 @@ See [Terminal](/docs/panel/containers/terminal/).
 
 ### Option 2: Cron job with "Run" (any plan with cron jobs)
 
-1. Go to **OpenPanel → Cron Jobs → Create New**.
+1. Go to **OpenPanel → Cron jobs → Create new**.
 2. **Container**: `php-fpm-8.3`.
 3. **Command**: your WP-CLI command, e.g. `wp core version --path=/var/www/html/example.com --allow-root`.
 4. Save, then click **Run** to execute it immediately and see the output.

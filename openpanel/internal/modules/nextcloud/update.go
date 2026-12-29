@@ -31,7 +31,7 @@ func unpackNextcloudUpdateArchive(ctx context.Context, archivePath, destDir stri
 	return tenantfs.ReplaceContents(tmpDir, destDir, "config", "data")
 }
 
-// handleNextcloudUpdate updates an install in place: downloads the latest release, replaces core files, then runs occ upgrade wrapped in maintenance mode - streams NDJSON progress like install does
+// handleNextcloudUpdate replaces the core files and runs occ upgrade in maintenance mode, streams NDJSON
 func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -47,7 +47,7 @@ func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 	selectedDomain := r.URL.Query().Get("domain")
 	docroot := r.URL.Query().Get("docroot")
 	if selectedDomain == "" || docroot == "" {
-		emit(map[string]any{"error": "Missing required domain/docroot."})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required domain/docroot.")})
 		return
 	}
 	domain := selectedDomain
@@ -55,21 +55,21 @@ func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 		domain = selectedDomain[:idx]
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, domain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
-	// docroot becomes a host path (hostOSPath below) that ReplaceContents and ChownR write to, so a "../.." in it could climb out of the account volume - reject anything that isn't a plain path under /var/www/html
+	// a "../.." in docroot could leave the account's volume
 	if !appkit.SafeDocroot(docroot) {
 		emit(map[string]any{"error": "invalid docroot"})
 		return
 	}
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+	if err := appkit.CreateLockFile(currentUsername, appkit.InstallTarget(selectedDomain, "")); err != nil {
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating lock file: %(error)s", "error", err.Error())})
 		return
 	}
-	defer appkit.RemoveLockFile(currentUsername)
+	defer appkit.RemoveLockFile(currentUsername, appkit.InstallTarget(selectedDomain, ""))
 
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	isLitespeed := strings.Contains(strings.ToLower(webServer), "litespeed")
@@ -81,13 +81,13 @@ func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
 	version, latestErr := latestNextcloudVersion(ctx)
 	if latestErr != nil {
-		emit(map[string]any{"error": "Could not determine latest Nextcloud version: " + latestErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest Nextcloud version: %(error)s", "error", latestErr.Error())})
 		return
 	}
 
@@ -103,7 +103,7 @@ func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-P", archiveDir, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": "Error downloading Nextcloud " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading Nextcloud %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -116,7 +116,7 @@ func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 
 	emit(map[string]any{"status": "Replacing core files (preserving config and data)"})
 	if unpackErr := unpackNextcloudUpdateArchive(ctx, archivePath, hostOSPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting Nextcloud archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting Nextcloud archive: %(error)s", "error", unpackErr.Error())})
 		maintOffArgv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", docroot+"/occ", "maintenance:mode", "--off")
 		_, _ = podmanmanager.Command(ctx, userContext, maintOffArgv).CombinedOutput()
 		return
@@ -142,7 +142,7 @@ func handleNextcloudUpdate(a *appctx.App, w http.ResponseWriter, r *http.Request
 	_, _ = podmanmanager.Command(ctx, userContext, maintOffArgv).CombinedOutput()
 
 	if _, execErr := a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ? AND type = 'nextcloud'", version, selectedDomain); execErr != nil {
-		emit(map[string]any{"error": "Update completed, but failed to record new version: " + execErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Update completed, but failed to record new version: %(error)s", "error", execErr.Error())})
 		return
 	}
 

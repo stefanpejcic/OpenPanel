@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
@@ -11,17 +13,49 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/mysql"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/waf"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// this file adds a universal "scan for existing installations" + "detach" feature covering every CMS type this panel can install, living in the websites package (which already owns /sites) rather than as per-CMS routes since scan/detach just need filesystem detection + a DB row
-// mirrors wordpress/manage.go's handleScanWordPress/handleDetachWordPress pattern as a parallel, more general implementation (that file stays as-is for the WP-only /wordpress list page) - unlike WordPress's wp-cli-mediated version this also needs a DB-host repair+connectivity-check step, since a config file found on disk may have its DB host set to 'localhost'/'127.0.0.1', so each detector rewrites it to localhost (unix socket) or the mysql/mariadb container name, whichever the user's PHP can reach and verifies connectivity via information_schema before importing
-// every extractX/getXVersion helper below duplicates the equivalent function elsewhere in websites.go (or is freshly written) rather than calling into the joomla/opencart/etc packages, since those packages don't import websites and vice versa, to avoid import cycles
+// scan for existing installs and detach for every CMS type, lives here since it's just file detection plus a DB row, a general version of wordpress's scan/detach
 
 var scanSkipDirs = map[string]bool{"node_modules": true, ".git": true, "backups": true, "cache": true, "tmp": true, "var": true, "storage": true, "data": true}
+
+// scanFiles holds the config files a scan looks for by file name, in the order the walk met them
+type scanFiles map[string][]string
+
+// findScanFiles walks the home once for all CMS types, on a big account every walk takes seconds
+func findScanFiles(baseDirectory string) scanFiles {
+	files := scanFiles{
+		"wp-config.php": nil, "configuration.php": nil, "config.php": nil, "parameters.php": nil,
+		"settings.php": nil, "config.ini.php": nil, "LocalSettings.php": nil,
+	}
+	_ = tenantfs.WalkDir(baseDirectory, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if scanSkipDirs[d.Name()] {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if _, ok := files[d.Name()]; ok {
+			files[d.Name()] = append(files[d.Name()], path)
+		}
+		return nil
+	})
+	return files
+}
+
+func (f scanFiles) each(name string, fn func(path string)) {
+	for _, p := range f[name] {
+		fn(p)
+	}
+}
 
 func scanGetDomainID(a *appctx.App, domainName string) (int, bool) {
 	var domainID int
@@ -38,7 +72,7 @@ func scanCheckSiteExists(a *appctx.App, siteName string) bool {
 	return row.Scan(&id) == nil
 }
 
-// scanVerifyDB confirms dbName is actually reachable via a root-level information_schema query against the mysql/mariadb container, rather than logging in as the site's own DB user - same check style every module's backups.go already uses for table listing.
+// scanVerifyDB checks as root that the database exists
 func scanVerifyDB(ctx context.Context, userContext, dbName string) bool {
 	if !configDBNameRE.MatchString(dbName) {
 		return false
@@ -81,18 +115,28 @@ func (o *scanOutcome) summary(candidates []scanCandidate) string {
 
 // ---------------------- DETACH ---------------------- //
 
-// handleSitesDetach is the universal counterpart to every per-CMS handleRemoveX: removes only the sites row, no file/DB deletion, so a scan can later re-import the still-live installation - works identically regardless of the site's type.
+// handleSitesDetach removes only the row in sites, files and database stay and a scan can add it back
 func handleSitesDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	status, msg := detachSite(a, r, r.FormValue("id"), "")
+	switch {
+	case status == http.StatusForbidden:
+		http.Error(w, msg, status)
+	case status != http.StatusOK:
+		web.WriteJSON(w, status, map[string]string{"error": msg})
+	default:
+		_, _ = w.Write([]byte("Detached successfully!"))
+	}
+}
+
+// detachSite removes a site from Site Manager and keeps its files, shared by the page and the API
+func detachSite(a *appctx.App, r *http.Request, id, logSuffix string) (int, string) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
 	if err != nil {
-		http.Error(w, "internal error", http.StatusInternalServerError)
-		return
+		return http.StatusInternalServerError, "internal error"
 	}
-	id := r.FormValue("id")
 	if id == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing site ID."})
-		return
+		return http.StatusBadRequest, "Missing site ID."
 	}
 
 	var siteName string
@@ -103,29 +147,26 @@ func handleSitesDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		WHERE sites.id = ?
 		LIMIT 1`, id)
 	if scanErr := row.Scan(&siteName); scanErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No data found for the provided site ID"})
-		return
+		return http.StatusNotFound, "No data found for the provided site ID"
 	}
 
 	domainName := strings.Split(siteName, "/")[0]
 	if !a.CheckDomainBelongsToUser(ctx, userID, domainName) {
-		http.Error(w, "You do not own this domain.", http.StatusForbidden)
-		return
+		return http.StatusForbidden, "You do not own this domain."
 	}
 
 	if _, delErr := a.DB.ExecContext(ctx, "DELETE FROM sites WHERE id = ?", id); delErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "An error occurred during detachment. Please try again."})
-		return
+		return http.StatusInternalServerError, "An error occurred during detachment. Please try again."
 	}
 
-	_ = logger.RecordUserAction(a.Config, currentUsername, "detached website "+siteName, reqip.ClientIP(r))
+	_ = logger.RecordUserAction(a.Config, currentUsername, "detached website "+siteName+logSuffix, reqip.ClientIP(r))
 	_ = a.Cache.Delete(ctx, fmt.Sprintf("get_user_websites:%d", userID))
-	_, _ = w.Write([]byte("Detached successfully!"))
+	return http.StatusOK, siteName
 }
 
 // ---------------------- SCAN ---------------------- //
 
-// handleSitesScan is the universal counterpart to every per-CMS handleScanX: walks the current user's html_data volume once per CMS type they're allowed to use, detecting/repairing/importing anything found and not already tracked.
+// handleSitesScan is the universal counterpart to every per-CMS handleScanX: walks the current user's html_data volume, detecting/repairing/importing anything found and not already tracked.
 func handleSitesScan(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -149,33 +190,34 @@ func handleSitesScan(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	dbHost := mysql.AppDBHost(userContext, webserver.GetEnvFileValue(userContext, "MYSQL_TYPE"))
 
 	outcome := &scanOutcome{}
+	files := findScanFiles(baseDirectory)
 
 	if allowed["wordpress"] {
-		scanWordPress(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanWordPress(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 	if allowed["joomla"] {
-		scanJoomla(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanJoomla(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 	if allowed["opencart"] {
-		scanOpenCart(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanOpenCart(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 	if allowed["nextcloud"] {
-		scanNextcloud(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanNextcloud(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 	if allowed["prestashop"] {
-		scanPrestashop(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanPrestashop(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 	if allowed["drupal"] {
-		scanDrupal(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanDrupal(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 	if allowed["matomo"] {
-		scanMatomo(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanMatomo(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 	if allowed["moodle"] {
-		scanMoodle(ctx, a, userID, userContext, baseDirectory, dbHost, outcome)
+		scanMoodle(ctx, a, files, userID, userContext, dbHost, outcome)
 	}
 	if allowed["mediawiki"] {
-		scanMediaWiki(ctx, a, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
+		scanMediaWiki(ctx, a, files, userID, userContext, baseDirectory, wwwBaseDirectory, dbHost, outcome)
 	}
 
 	if len(outcome.found) > 0 {
@@ -208,7 +250,7 @@ func handleSitesScanAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		wanted[s] = true
 	}
 	if len(wanted) == 0 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "No sites selected."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "No sites selected.")})
 		return
 	}
 
@@ -243,7 +285,7 @@ func handleSitesScanAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 func insertScannedSite(ctx context.Context, a *appctx.App, siteName, domainName, cmsType, version string) error {
 	domainID, _ := scanGetDomainID(a, domainName)
 	adminEmail := "admin@" + domainName
-	// safety net for the sites table's version column - a per-CMS version regex producing something longer than expected (happened with Moodle's full $release string) should truncate rather than silently drop the whole import
+	// a longer version than the column takes would lose the whole site, so cut it
 	if len(version) > 32 {
 		version = version[:32]
 	}
@@ -255,7 +297,7 @@ func insertScannedSite(ctx context.Context, a *appctx.App, siteName, domainName,
 	return insertErr
 }
 
-// siteNameAndDomain derives (siteName, domainName) from a config file's container-visible path relative to /var/www/html/ - every domain's docroot is /var/www/html/<domain>[/<subfolder>...], so the first path segment is always the domain and everything after it is the subdirectory portion of the site name.
+// siteNameAndDomain splits a path under /var/www/html/, the first folder is the domain and the rest is the site's subfolder
 func siteNameAndDomain(containerRoot, wwwBaseDirectory string) (siteName, domainName string) {
 	relPath := strings.TrimPrefix(containerRoot, wwwBaseDirectory)
 	siteName = strings.TrimSuffix(relPath, "/")

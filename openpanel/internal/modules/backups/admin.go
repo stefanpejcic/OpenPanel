@@ -9,7 +9,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// adminManagedMarkerPath is the per-account switch that hands backup destination/settings management to the admin - the account can still list and restore backups but can't view or change where/how they're stored. Lives under core/users like krompir.lock and every other per-account marker, not /home, since it's provisioned via OpenAdmin's /etc/openpanel/skeleton/ template (copied into core/users/<username>/ by opencli's user-add) rather than backup.env's direct /home copy
+// adminManagedMarkerPath exists when the admin manages the destination, the user can then only list and restore, kept in core/users since OpenAdmin's skeleton creates it
 func adminManagedMarkerPath(userContext string) string {
 	return fmt.Sprintf("%s%s/admin.backups", coreUsersRoot, userContext)
 }

@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Joomla
 
-Install and manage [Joomla](https://www.joomla.org/) sites in an existing domain, via Joomla's own CLI installer, deliberately simpler than the WordPress Manager: no dedicated Joomla Manager sidebar page, no cloning, no filesystem scan for existing installs, no hardening rules, and no dedicated backup system. Install, a read-only overview with live status, cache clearing, one-time admin login, error logs, and uninstall.
+Install and manage [Joomla](https://www.joomla.org/) sites in an existing domain, via Joomla's own CLI installer. Install, an overview with live status, a one-time admin login, cache clearing, error logs, maintenance mode, a version check, cloning, backups, and uninstall. Simpler than the WordPress Manager: no dedicated Joomla Manager sidebar page, no filesystem scan for existing installs and no hardening rules.
 
 ---
 
@@ -44,6 +44,22 @@ The **Cache** widget runs Joomla's own `cli/joomla.php cache:clean`, clearing th
 ### Logs
 
 The **Logs** tab shows the contents of `administrator/logs/*.php`, the PHP warnings/errors Joomla logs by default. A freshly installed, healthy site typically has none yet.
+
+### Maintenance mode
+
+The **Maintenance mode** toggle takes the site offline for visitors while you make changes. It sets Joomla's own `$offline` option in `configuration.php`, the same one as **Site Offline** in Joomla's Global Configuration.
+
+### Update
+
+The **Update** tab compares the installed version with the newest release on [Joomla's GitHub](https://github.com/joomla/joomla-cms/releases). Joomla has no safe unattended CLI updater, so **Update in Joomla admin** logs you into the Joomla administrator, where you run the update yourself under **System > Update > Joomla**. Take a backup from the **Backups** tab first.
+
+### Clone
+
+The **Clone** tab copies the site to another domain or subfolder: it copies every file, creates a new database (named `joomla_clone_…` unless you set a name and user) from a dump of the source database, points the copy's `configuration.php` at the new database and domain, rewrites links to the source domain in the cloned database, and adds the copy to Site Manager. Make sure the target isn't used by another website, files already there may be overwritten.
+
+### Backups
+
+The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves the files and the database into `backups/<domain>/<timestamp>/` (`files.tar.gz` and `database.sql`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files**, **Download database** and **Delete**. Restoring extracts `files.tar.gz` over the docroot, and replaces the site's database tables with `database.sql`. There's no scheduled backup, each one is started manually.
 
 ### Remove
 

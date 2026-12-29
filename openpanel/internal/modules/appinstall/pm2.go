@@ -1,4 +1,4 @@
-// This file handles the generic PM2-style app management routes (/pm2/logs, /pm2/<action>, /pm2/delete) - these work identically regardless of whether the app is Python or NodeJS, so they're grouped here rather than under either install type
+// logs, start/stop/restart and delete, the same for every app type
 package appinstall
 
 import (
@@ -55,11 +55,11 @@ func RegisterPM2(mux *http.ServeMux, a *appctx.App) {
 		return auth.RequireLogin(a, "helpers")(h)
 	}
 	mux.Handle("GET /pm2/logs/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Logs(a, w, r) }))
+	mux.Handle("GET /pm2/last-restart/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2LastRestart(a, w, r) }))
 	mux.Handle("POST /pm2/delete/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Delete(a, w, r) }))
 	mux.Handle("POST /pm2/{action}/{site_name...}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePM2Action(a, w, r) }))
 }
 
-// handlePM2Logs mirrors app_container_logs().
 func handlePM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	siteName := r.PathValue("site_name")
 	_, userContext, err := injectedContext(a, r)
@@ -90,11 +90,11 @@ func handlePM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if containerID == "" {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Container " + containerName + " is not running."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Container %(container_name)s is not running.", "container_name", containerName)})
 		return
 	}
 
-	// `podman logs` itself, not a raw json-file-log-driver path on the host - that assumed Docker's default logging layout, which doesn't exist under podman. `podman logs` works regardless of log driver and rootless/remote setup, matching how every other container op here goes through podmanmanager.
+	// podman logs works with any log driver, there's no json log file on the host to read
 	logsArgv := podmanmanager.PodmanArgv(userContext, "logs", "--tail", strconv.Itoa(lines), "--timestamps", containerID)
 	out, logsErr := podmanmanager.Command(r.Context(), userContext, logsArgv).CombinedOutput()
 	if logsErr != nil {
@@ -107,12 +107,34 @@ func handlePM2Logs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(out)
 }
 
-// pm2SiteLookup mirrors the "find the app type for this site" query shared by app_actions() and app_delete() (each with its own slightly different WHERE clause)
+// handlePM2LastRestart is what the app page asks while a restart is being checked
+func handlePM2LastRestart(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	userID, _ := auth.UserID(r)
+	_, userContext, err := injectedContext(a, r)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	lookup, kind, ok := lookupPM2Site(a, userID, r.PathValue("site_name"))
+	if !ok {
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
+		return
+	}
+	status := ""
+	if dir, ok := appFolder(userContext, strings.ToLower(lookup.Container), kind); ok {
+		if last, ok := dir.Load(); ok {
+			status = last.Status
+		}
+	}
+	web.WriteJSON(w, http.StatusOK, map[string]string{"status": status})
+}
+
+// pm2SiteLookup finds the app type of a site
 type pm2SiteLookup struct {
 	Type, SiteName, Container string
 }
 
-// handlePM2Action mirrors app_actions(): start/stop/update/restart.
+// handlePM2Action does start, stop, update and restart
 func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -141,13 +163,13 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		JOIN domains ON domains.domain_url = SUBSTRING_INDEX(sites.site_name, '/', 1)
 		WHERE sites.container LIKE ? AND domains.user_id = ?`, "%"+siteName+"%", userID)
 	if scanErr := row.Scan(&lookup.Type, &lookup.SiteName); scanErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Unable to detect container type for the application."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Unable to detect container type for the application.")})
 		return
 	}
 
 	kind, ok := kindByAppType(lookup.Type)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be edited."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be edited.")})
 		return
 	}
 
@@ -157,9 +179,10 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	switch action {
 	case "stop":
-		// -f composeFile is required - podman-compose has no default search path here (the openpanel process's cwd is "/", not the user's home), so without it this silently no-ops against a nonexistent /docker-compose.yml instead of touching the user's actual stack. Pre-existing bug found via manual testing: this affected Start/Stop for every app type (nodejs/python/ruby/java), not just n8n - "restart" a few lines down already passed -f correctly, which is what exposed the inconsistency.
-		argv := podmanmanager.PodmanComposeArgv("-f", composeFile, "down", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, argv).Run(); runErr != nil {
+		// only this container: compose down also stopped every service it depends on, the account's database included
+		var runErr error
+		endRestartCheck(userContext, siteName, kind, func() { _, runErr = docker.ServiceDown(ctx, userContext, siteName) })
+		if runErr != nil {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to stop container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
@@ -168,12 +191,14 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 
 	case "start":
-		argv := podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, argv).Run(); runErr != nil {
+		check := beginStartCheck(ctx, a, userContext, siteName, lookup.SiteName, kind)
+		if _, runErr := docker.ServiceUp(ctx, userContext, siteName, false, false); runErr != nil {
+			check.failedToStart()
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to start container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
 		refreshProxyUpstreams(ctx, userContext)
+		check.watch()
 		flashAndRedirectApp(a, w, r, "success", web.Tr(a, r, "Started container for application '%(site_name)s'.", "site_name", siteName), "/website?domain="+nameForManager)
 		_ = logger.RecordUserAction(a.Config, currentUsername, "started container for application "+siteName, ip)
 		return
@@ -191,17 +216,14 @@ func handlePM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
-		downArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "down", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, downArgv).Run(); runErr != nil {
-			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
-			return
-		}
-		upArgv := podmanmanager.PodmanComposeArgv("-f", composeFile, "up", "-d", siteName)
-		if runErr := podmanmanager.Command(ctx, userContext, upArgv).Run(); runErr != nil {
+		check := beginRestartCheck(ctx, a, userContext, siteName, lookup.SiteName, kind)
+		if _, runErr := docker.ServiceUp(ctx, userContext, siteName, true, false); runErr != nil {
+			check.failedToStart()
 			flashAndRedirectApp(a, w, r, "error", web.Tr(a, r, "Failed to restart container '%(site_name)s': %(error)s", "site_name", siteName, "error", runErr.Error()), "/website?domain="+nameForManager)
 			return
 		}
 		refreshProxyUpstreams(ctx, userContext)
+		check.watch()
 		if action == "rebuild" {
 			_ = logger.RecordUserAction(a.Config, currentUsername, "rebuilt application "+siteName, ip)
 			flashAndRedirectApp(a, w, r, "success", web.Tr(a, r, "Application '%(site_name)s' is rebuilding and starts when the build is done.", "site_name", siteName), "/website?domain="+nameForManager)
@@ -302,7 +324,7 @@ func writeRebuildFlag(volumeDir, cmd, workdir string) error {
 
 var envVarLineRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*=.*$`)
 
-// handlePM2EnvVars saves the Env Vars tab's textarea (one KEY=VALUE per line, blank/#-comment lines ignored) as the service's docker-compose.yml `environment:` list, via the same LoadCompose/SaveCompose round-trip handlePM2Update uses - never hand-edits YAML text. A full replace, not a merge, since the textarea is the only source of truth for these vars.
+// handlePM2EnvVars replaces the app's environment list with the KEY=VALUE lines from the textarea
 func handlePM2EnvVars(a *appctx.App, w http.ResponseWriter, r *http.Request, currentUsername, userContext, containerName, nameForManager string) {
 	_ = r.ParseForm()
 	redirectPath := "/website?domain=" + nameForManager
@@ -320,6 +342,7 @@ func handlePM2EnvVars(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 		envLines = append(envLines, line)
 	}
 
+	defer docker.LockComposeFile(userContext)()
 	composeData, loadErr := docker.LoadCompose(userContext)
 	if loadErr != nil {
 		flashAndRedirectApp(a, w, r, "error", "Error saving: could not read docker-compose.yml.", redirectPath)
@@ -354,7 +377,7 @@ func handlePM2EnvVars(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 	flashAndRedirectApp(a, w, r, "success", "Environment variables saved, make sure to restart the application for changes to take effect.", redirectPath)
 }
 
-// pm2Settings is every field the Update tab lets a user change, and the only shape a PM2 app's .env/docker-compose.yml service ever gets written from - both handlePM2Update and handlePM2RestoreBackup go through validatePM2Settings/applyPM2Settings below, so a hand-edited backup file gets the same scrutiny as a live form. Container name, image, ports, volumes, and networks are never fields here, which is what actually stops a restored backup from repointing the service at something it shouldn't.
+// pm2Settings is all a user or a restored backup can change, container name, image, ports, volumes and networks are left out on purpose
 type pm2Settings struct {
 	Version      string `json:"version"`
 	Requirements string `json:"requirements"`
@@ -401,7 +424,7 @@ func validatePM2Settings(s pm2Settings) []string {
 	return errs
 }
 
-// applyPM2Settings writes an already-validated s into containerName's .env entries and docker-compose.yml command/pids-limit - factored out so handlePM2RestoreBackup can reach the identical apply step. Callers must run validatePM2Settings first; this doesn't re-validate.
+// applyPM2Settings writes the settings to .env and docker-compose.yml, call validatePM2Settings first
 func applyPM2Settings(a *appctx.App, ctx context.Context, userContext, containerName string, kind Kind, s pm2Settings) error {
 	prefix := strings.ToUpper(containerName) + "_" + kind.PyOrNode + "_"
 	envFile := "/home/" + userContext + "/.env"
@@ -428,6 +451,7 @@ func applyPM2Settings(a *appctx.App, ctx context.Context, userContext, container
 	docker.SetEnvValue(userContext, prefix+"GIT_URL", s.GitRepoURL)
 
 	resolvedCommand := buildAppRunCommand(kind, s.Requirements, s.CustomCmd, s.StartupFile, s.GitRepoURL)
+	defer docker.LockComposeFile(userContext)()
 	composeData, loadErr := docker.LoadCompose(userContext)
 	if loadErr == nil {
 		if services, ok := composeData["services"].(map[string]any); ok {
@@ -466,7 +490,7 @@ func validatePM2SettingsSimple(s pm2Settings) []string {
 	return errs
 }
 
-// applyPM2SettingsSimple is applyPM2Settings' counterpart for Simple kinds - it deliberately never touches the compose service's `command:` field (unlike applyPM2Settings, which always rewrites it from kind's install/run tokens), since a Simple kind's compose template has no such placeholder and overwriting it would break the container's own entrypoint.
+// applyPM2SettingsSimple leaves the compose command alone, for these apps it's the container's own entrypoint
 func applyPM2SettingsSimple(a *appctx.App, ctx context.Context, userContext, containerName string, kind Kind, s pm2Settings) error {
 	prefix := strings.ToUpper(containerName) + "_" + kind.PyOrNode + "_"
 	envFile := "/home/" + userContext + "/.env"
@@ -487,6 +511,7 @@ func applyPM2SettingsSimple(a *appctx.App, ctx context.Context, userContext, con
 	docker.SetEnvValue(userContext, prefix+"RAM", ramValue)
 	docker.SetEnvValue(userContext, prefix+"PIDS", s.PIDs)
 
+	defer docker.LockComposeFile(userContext)()
 	composeData, loadErr := docker.LoadCompose(userContext)
 	if loadErr == nil {
 		if services, ok := composeData["services"].(map[string]any); ok {
@@ -570,7 +595,6 @@ func handlePM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request, curr
 	_ = logger.RecordUserAction(a.Config, currentUsername, "edited container for application "+siteNameUp, reqip.ClientIP(r))
 }
 
-// handlePM2Delete mirrors app_delete().
 func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -591,71 +615,51 @@ func handlePM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var serviceName, appType string
 	row := a.DB.QueryRowContext(ctx, "SELECT container, type FROM sites WHERE site_name = ?", siteName)
 	if scanErr := row.Scan(&serviceName, &appType); scanErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Unable to detect service name for the application."})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Unable to detect service name for the application.")})
 		return
 	}
 
 	kind, ok := kindByAppType(appType)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be removed."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Not a valid type, only NodeJS, Python, Ruby, Java or .NET applications can be removed.")})
 		return
 	}
 
-	docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName), "deactivate", "")
+	endRestartCheck(userContext, strings.ToLower(serviceName), kind, func() {
+		docker.StartOrStopContainer(ctx, userContext, strings.ToLower(serviceName), "deactivate", "")
+	})
 
 	webServerType, _ := docker.GetEnvValue(userContext, "WEB_SERVER")
 	switch {
 	case webServerType == "apache", webServerType == "openresty", webServerType == "nginx",
 		webServerType == "openlitespeed", strings.Contains(strings.ToLower(webServerType), "litespeed"):
-		// lowercased - editApacheConfig/editNginxConfig/editLswsConfig wrote the proxy block using the lowercase install-time service name, but `serviceName` here is sites.container, which is always stored uppercase (see install.go's serviceNameUp), so passing it through as-is never matched and left the proxy block orphaned on every delete, for every app type, not just n8n
-		// strips only the proxy lines and puts the vhost back if the webserver rejects it, the old line-skipping revert broke nginx vhosts
+		// the proxy block was written with the lowercase service name but sites.container is uppercase, so lower it or delete never removes the proxy
 		RemoveServiceProxies(ctx, userContext, strings.ToLower(serviceName))
 	default:
 		_, _ = w.Write([]byte("unknown"))
 		return
 	}
 
-	composeData, loadErr := docker.LoadCompose(userContext)
-	if loadErr == nil {
-		serviceKey := strings.ToLower(serviceName)
-		if services, ok := composeData["services"].(map[string]any); ok {
-			if _, exists := services[serviceKey]; exists {
-				delete(services, serviceKey)
-				if kind.DataVolume {
-					if volumes, ok := composeData["volumes"].(map[string]any); ok {
-						delete(volumes, serviceKey+"_data")
-					}
-				}
-				_ = docker.SaveCompose(userContext, composeData)
-				if kind.DataVolume {
-					// podman-compose prefixes every named volume it creates with the compose project name (== userContext here, e.g. "testinguser_myn8n_data") - the bare "{service}_data" name used in the compose file's volumes: section doesn't exist as an actual podman volume
-					rmVolArgv := podmanmanager.PodmanArgv(userContext, "volume", "rm", "-f", userContext+"_"+serviceKey+"_data")
-					_ = podmanmanager.Command(ctx, userContext, rmVolArgv).Run()
-				}
-				web.Flash(a, w, r, "success", web.Tr(a, r, "Application '%(site_name)s' removed successfully", "site_name", siteName))
-			} else {
-				web.Flash(a, w, r, "warning", web.Tr(a, r, "Service '%(service_key)s' not found in compose file", "service_key", serviceKey))
-			}
+	serviceKey := strings.ToLower(serviceName)
+	switch err := removeAppService(userContext, serviceKey, kind.DataVolume); {
+	case err == nil:
+		if kind.DataVolume {
+			// podman-compose puts the project name in front of volume names
+			rmVolArgv := podmanmanager.PodmanArgv(userContext, "volume", "rm", "-f", userContext+"_"+serviceKey+"_data")
+			_ = podmanmanager.Command(ctx, userContext, rmVolArgv).Run()
 		}
+		web.Flash(a, w, r, "success", web.Tr(a, r, "Application '%(site_name)s' removed successfully", "site_name", siteName))
+	case errors.Is(err, errServiceMissing):
+		web.Flash(a, w, r, "warning", web.Tr(a, r, "Service '%(service_key)s' not found in compose file", "service_key", serviceKey))
+	default:
+		web.Flash(a, w, r, "error", web.Tr(a, r, "Error updating compose file: %(error)s", "error", err.Error()))
 	}
 
 	envFile := "/home/" + userContext + "/.env"
 	serviceNameUp := strings.ToUpper(serviceName)
 	if fileExists(envFile) {
-		content, _ := tenantfs.ReadFile(envFile)
-		lines := strings.Split(string(content), "\n")
-		prefix := serviceNameUp + "_" + kind.PyOrNode + "_"
-		commentPrefix := "# " + kind.PyOrNode + ": " + serviceNameUp
-		filtered := make([]string, 0, len(lines))
-		for _, line := range lines {
-			trimmed := strings.TrimSpace(line)
-			if strings.HasPrefix(trimmed, prefix) || strings.HasPrefix(trimmed, commentPrefix) {
-				continue
-			}
-			filtered = append(filtered, line)
-		}
-		_ = tenantfs.WriteFile(envFile, []byte(strings.Join(filtered, "\n")), 0o644)
-		web.Flash(a, w, r, "success", web.Tr(a, r, "Environment variables for '%(service_name)s' removed from .env", "service_name", serviceName))
+		_ = removeAppEnv(userContext, kind, serviceNameUp)
+		web.Flash(a, w, r, "success", web.Tr(a, r, "Environment variables for '%(name)s' removed from .env", "name", serviceName))
 	} else {
 		web.Flash(a, w, r, "warning", web.Tr(a, r, ".env file not found at %(env_file)s", "env_file", envFile))
 	}

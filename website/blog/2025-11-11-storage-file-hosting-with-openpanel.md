@@ -11,7 +11,7 @@ OpenPanel makes it easy to create hosting plans dedicated purely to file storage
 
 <!--truncate-->
 
-![preview](https://i.postimg.cc/63dZ7RJt/image.png)
+![preview](/img/blog/files-only-user-panel.png)
 
 ---
 
@@ -28,7 +28,7 @@ Navigate to **OpenAdmin > Settings > Modules** and enable the modules necessary 
 * **File Manager** – Manage files and backups
 * **FTP** – Create and manage FTP accounts
 
-![screenshot](https://i.postimg.cc/Tf0BnRL5/enable-modules.png)
+![screenshot](/img/blog/enable-modules.png)
 
 ---
 
@@ -38,11 +38,11 @@ Next, define a feature set for your files-only plans:
 
 1. Go to **OpenAdmin > Hosting Plans > Feature Manager**
 2. Under *Add a new feature list*, enter `files_only` and click **Create**
-![newPlan](https://i.postimg.cc/1tNkDmJm/image.png)
+![newPlan](/img/blog/files-only-create-feature-set.png)
 3. Select your newly created feature set under *Manage feature set*
-![ManageFeature](https://i.postimg.cc/fLwd9ywX/image.png)
+![ManageFeature](/img/blog/files-only-manage-feature-set.png)
 4. Enable the relevant features: **File Manager**, **FTP**, and any optional features you want, Save the changes
-![EnablingFeatures](https://i.postimg.cc/8CCJp3wM/image.png)
+![EnablingFeatures](/img/blog/files-only-enable-features.png)
 
 ---
 
@@ -59,7 +59,7 @@ Example plans:
 * **File Hosting**
 * **FTP Hosting**
 
-![NewPlan](https://i.postimg.cc/KYdM0fr5/New-Plan.png)
+![NewPlan](/img/blog/files-only-new-plan.png)
 
 ---
 
@@ -79,7 +79,7 @@ Users on storage-only plans gain access to the following:
 
 A feature-rich **File Manager** allows users to upload, edit, and organize files with ease.
 
-![FileManager](https://i.postimg.cc/Y2mhXQhf/file-Manager.png)
+![FileManager](/img/blog/files-only-file-manager.png)
 
 ---
 
@@ -87,7 +87,7 @@ A feature-rich **File Manager** allows users to upload, edit, and organize files
 
 Users can create FTP sub-accounts, restrict access to specific directories, and manage files remotely. This is ideal for backups or for accessing files via popular FTP clients like **FileZilla** or **CyberDuck**.
 
-![FTPAccount](https://i.postimg.cc/QN5cF2gy/image.png)
+![FTPAccount](/img/blog/files-only-ftp-account.png)
 
 Check out our [FTP setup guide for admins](https://openpanel.com/docs/articles/user-experience/how-to-setup-ftp-in-openpanel/) to find more detailed info  .
 
@@ -96,5 +96,7 @@ Check out our [FTP setup guide for admins](https://openpanel.com/docs/articles/u
 ## Why Choose OpenPanel for File Hosting?
 
 OpenPanel’s feature sets make it simple to offer storage-only plans, giving users access only to **File Manager** and **FTP** without unnecessary tools. It’s an efficient, secure, and scalable solution for file hosting needs.
+
+The same steps work for other kinds of plans, see [WordPress hosting plans with OpenPanel](/blog/wordpress-hosting-with-openpanel).
 
 Ready to get started? [Start Here](https://openpanel.com/enterprise/)

@@ -231,10 +231,7 @@
                     return 0;
                 }
 
-                // isVersionOlder does a numeric per-segment comparison (not a
-                // naive string !== ), so a same-version-different-format quirk
-                // (e.g. a missing trailing ".0", a leading "v") doesn't falsely
-                // show the Update button when nothing is actually newer.
+                // numeric per-segment compare so a missing .0 or leading v doesn't show Update when nothing is newer
                 function isVersionOlder(installed, latest) {
                     const pi = installed.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
                     const pl = latest.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
@@ -256,7 +253,8 @@
                             const versionRe = /^\d+\.\d+\.\d+$/;
                             const versions = data
                                 .map(t => t.name)
-                                .filter(name => versionRe.test(name))
+                                // a site stays on its release line when updated, Drupal 12 has no stable Drush yet
+                                .filter(name => versionRe.test(name) && parseInt(name, 10) <= Math.max(11, parseInt(installed, 10) || 0))
                                 .sort(compareDrupalVersionsDesc);
                             const latest = versions[0];
                             latestEl.textContent = latest || {{toJSON (.T.Get "Unknown")}};

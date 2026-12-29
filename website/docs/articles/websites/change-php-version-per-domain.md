@@ -11,7 +11,7 @@ OpenPanel lets every website run its own PHP version - an old app can stay on PH
 
 ## Change the PHP Version of a Website
 
-1. Go to **OpenPanel → PHP → Select PHP Version**.
+1. Go to **OpenPanel → PHP → Version per domain**.
 2. Find the domain and choose the new version from the dropdown.
 3. Save.
 
@@ -33,7 +33,7 @@ In **OpenPanel → WordPress**, open the site's **Manage** page - the PHP versio
 
 ## Set the Default Version for New Domains
 
-Go to **OpenPanel → PHP → Default PHP Version** and choose the version new domains should use. Existing domains keep their current version. See [Default PHP Version](/docs/panel/php/default/).
+Go to **OpenPanel → PHP → Default version** and choose the version new domains should use. Existing domains keep their current version. See [Default PHP Version](/docs/panel/php/default/).
 
 ---
 

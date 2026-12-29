@@ -62,9 +62,9 @@ const SITE_PAGES = [
     },
     {
         permalink: "/community/",
-        title: "OpenPanel Community Edition | Free Web Hosting Panel",
+        title: "Free Web Hosting Control Panel for Your VPS | OpenPanel",
         description:
-            "OpenPanel Community edition is a free web hosting control panel, suitable for VPS and private use.",
+            "OpenPanel Community is a free hosting panel for your own VPS: WordPress, domains, databases and SSL, every account in its own containers. One-command install.",
     },
     {
         permalink: "/solutions/for-hosting-providers/",
@@ -152,9 +152,9 @@ const SITE_PAGES = [
     },
     {
         permalink: "/demo/",
-        title: "Live Demo | OpenPanel",
+        title: "OpenPanel Demo: Try the Hosting Control Panel Online",
         description:
-            "Try a live demo of OpenPanel and OpenAdmin online - explore the dashboard and admin panel before you install anything.",
+            "Log in to a live OpenPanel demo, no installation or sign-up needed. Try the user panel and the OpenAdmin server panel before you install anything.",
     },
     {
         permalink: "/docs/",
@@ -175,6 +175,18 @@ const SITE_PAGES = [
             "OpenPanel brings AI to web hosting: a built-in AI Assistant for your users, an MCP server for Claude, Cursor and Codex, and per-site control over AI crawlers.",
     },
     {
+        permalink: "/features/cli/",
+        title: "OpenCLI | Every OpenPanel action as a terminal command",
+        description:
+            "opencli manages OpenPanel from the terminal: accounts, domains, email, PHP, plans, security and updates, with tab completion, hooks, JSON output and cluster-wide commands.",
+    },
+    {
+        permalink: "/features/api/",
+        title: "OpenPanel API | Every endpoint of OpenPanel and OpenAdmin",
+        description:
+            "Every REST API endpoint of OpenPanel and OpenAdmin on one page: search by path or action, see the fields and copy a ready curl request. OpenAPI files to download.",
+    },
+    {
         permalink: "/features/mobile/",
         title: "OpenPanel Mobile App | Manage your servers from your phone",
         description:
@@ -183,15 +195,27 @@ const SITE_PAGES = [
     // /features/<slug>/ pages, keep in sync with src/new-site/feature-pages-data.tsx
     {
         permalink: "/features/wordpress/",
-        title: "WordPress Hosting Control Panel with WP Manager | OpenPanel",
+        title: "WordPress Manager for Hosting: All Sites in One Panel | OpenPanel",
         description:
-            "Manage all your WordPress sites from one panel: bulk updates and backups, one-click wp-admin login, vulnerability scans, server-level hardening, Varnish and Redis, and every account in its own containers.",
+            "Manage many WordPress sites from one panel: bulk updates and backups, one-click wp-admin login, vulnerability scans, and every account in its own containers.",
     },
     {
         permalink: "/features/containers/",
-        title: "Docker Hosting Control Panel: Run Any Image Next to Your Sites | OpenPanel",
+        title: "Docker Hosting Panel: Run Any Image Next to Your Sites | OpenPanel",
         description:
-            "Let users run any Docker image next to their websites: pick the image, limits, volumes and a domain, and OpenPanel sets up the reverse proxy. Every account runs in its own rootless Podman instance with hard CPU and RAM limits.",
+            "A web panel for Docker hosting: users pick an image, limits and a domain, and OpenPanel sets up the reverse proxy. Every account has its own rootless Podman.",
+    },
+    {
+        permalink: "/features/cache/",
+        title: "Hosting Panel with Varnish, Redis & OPcache Built In | OpenPanel",
+        description:
+            "Varnish page cache per domain, Redis, Valkey or Memcached per account and OPcache for every PHP version. Configured for you, sized from the plan, measured per site.",
+    },
+    {
+        permalink: "/features/tor/",
+        title: "Tor Hosting Panel: .onion Domains Built In | OpenPanel",
+        description:
+            "Host a .onion website from a web hosting panel. Enter .onion as the domain and OpenPanel makes the Tor address and keys and runs Tor in the account. Free.",
     },
     {
         permalink: "/features/email/",
@@ -272,6 +296,12 @@ const SITE_PAGES = [
             "Themes for the OpenPanel user panel, built and shared by the community. Install them from OpenAdmin in one click, or build and submit your own.",
     },
     {
+        permalink: "/features/apps/",
+        title: "App Installers | OpenPanel",
+        description:
+            "Every app OpenPanel installs in one click: WordPress and 20+ CMS and language installers, ready-made Docker app templates, and any Docker image, with a compose to OpenPanel converter.",
+    },
+    {
         permalink: "/roadmap/",
         title: "Roadmap | OpenPanel",
         description:
@@ -309,7 +339,7 @@ SITE_PAGES.push(
         permalink: "/features/security/",
         title: "Security | OpenPanel",
         description:
-            "Ten layers of security built into OpenPanel: firewall and CrowdSec, AI & bot control, WAF, scanned container images, container isolation, resource limits, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, and an activity log.",
+            "Ten layers of security built into OpenPanel: firewall and CrowdSec, SSL and HSTS, Cloudflare-only access, bot control and rate limits, WAF, account isolation, real-time malware scanning, WordPress hardening, mail protection, 2FA, passkeys and an activity log.",
     },
     {
         permalink: "/changelog/",
@@ -321,6 +351,18 @@ SITE_PAGES.push(
         title: "Transparency | OpenPanel",
         description:
             "Public code in separate repositories, public builds on GitHub Actions, Trivy scans, daily install tests on every OS and Playwright tests on every release.",
+    },
+    {
+        permalink: "/security/ruleset/",
+        title: "OpenPanel Rule Set: WAF rules for WordPress",
+        description:
+            "Open WAF rules that block known WordPress plugin vulnerabilities until the site is updated. Every rule is tested against the real exploit.",
+    },
+    {
+        permalink: "/security/vulnerabilities/",
+        title: "Vulnerability tracking | OpenPanel",
+        description:
+            "Every day OpenPanel checks its own code, the services it runs and every container image it uses for known vulnerabilities. The results are public.",
     },
     {
         permalink: "/pricing/",
@@ -347,13 +389,17 @@ const PAGE_OG = {
     "/plesk-alternative/": { label: "Compare", heading: "OpenPanel, the all-included Plesk alternative" },
     "/directadmin-alternative/": { label: "Compare", heading: "OpenPanel, the isolated DirectAdmin alternative" },
     "/cyberpanel-alternative/": { label: "Compare", heading: "OpenPanel, the production-ready CyberPanel alternative" },
-    "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the lighter Enhance alternative" },
+    "/enhance-alternative/": { label: "Compare", heading: "OpenPanel, the flat-rate Enhance alternative" },
     "/about/": { label: "Company", heading: "About OpenPanel" },
     "/features/security/": { label: "Security", heading: "Ten layers of security, built into every server" },
     "/features/wordpress/": { label: "WordPress hosting", heading: "All your WordPress sites, managed from one screen" },
     "/features/containers/": { label: "Docker containers", heading: "Run any Docker image, right next to your websites" },
+    "/features/cache/": { label: "Caching", heading: "Three cache layers, one switch each" },
+    "/features/tor/": { label: "Tor & .onion sites", heading: "Your website on Tor, just add .onion" },
     "/features/email/": { label: "Email hosting", heading: "Email that reaches the inbox, not the spam folder" },
     "/features/ai/": { label: "AI", heading: "Web hosting you can manage by asking" },
+    "/features/api/": { label: "API", heading: "Everything the panel does, over the API" },
+    "/features/cli/": { label: "OpenCLI", heading: "Every click in the panel, also a command" },
     "/changelog/": { label: "Changelog", heading: "What's new in OpenPanel" },
     "/transparency/": { label: "Transparency", heading: "Built in the open, tested every day" },
     "/LICENSE/": { label: "Legal", heading: "License" },
@@ -539,6 +585,24 @@ async function readCache(cacheFile) {
     }
 }
 
+// Removes every .png under dir that isn't in wanted, then any folder left empty.
+// static/img/og is gitignored and holds only what this plugin draws.
+async function pruneOgDir(dir, wanted) {
+    if (!(await fs.pathExists(dir))) return 0;
+    let removed = 0;
+    for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+            removed += await pruneOgDir(full, wanted);
+            if ((await fs.readdir(full)).length === 0) await fs.remove(full);
+        } else if (entry.name.endsWith(".png") && !wanted.has(full)) {
+            await fs.remove(full);
+            removed++;
+        }
+    }
+    return removed;
+}
+
 function pluginOgImages(context) {
     return {
         name: "openpanel-plugin-og-images",
@@ -588,6 +652,7 @@ function pluginOgImages(context) {
             const cacheFile = path.join(context.siteDir, "node_modules", ".cache", "og-images.json");
             const cache = await readCache(cacheFile);
             const nextCache = {};
+            const wanted = new Set();
 
             for (const job of jobs) {
                 const imagePath = permalinkToOgImagePath(job.permalink);
@@ -603,12 +668,24 @@ function pluginOgImages(context) {
                         sizes.push([w, path.join(context.siteDir, "static", permalinkToOgImagePath(job.permalink, w))]);
                     }
                 }
+                for (const [, f] of sizes) wanted.add(f);
                 const present = await Promise.all(sizes.map(([, f]) => fs.pathExists(f)));
                 if (cache[imagePath] === hash && present.every(Boolean)) continue;
 
                 const svg = await renderOgSvg(job);
                 await fs.ensureDir(path.dirname(outputFile));
                 for (const [w, f] of sizes) await fs.writeFile(f, svgToPng(svg, w));
+            }
+
+            // Delete images of pages that were removed or moved, so they don't stay in the
+            // CI cache and get deployed. Only in a full build: the lean dev modes leave out
+            // docs or the blog, and their images would be deleted too.
+            const fullBuild =
+                process.env.NODE_ENV === "production" &&
+                !process.env.DISABLE_DOCS &&
+                !process.env.DISABLE_BLOG;
+            if (fullBuild) {
+                await pruneOgDir(path.join(context.siteDir, "static", "img", "og"), wanted);
             }
 
             await fs.ensureDir(path.dirname(cacheFile));

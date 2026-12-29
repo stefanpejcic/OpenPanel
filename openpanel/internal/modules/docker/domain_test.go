@@ -30,7 +30,7 @@ func TestBindSourceEscapes(t *testing.T) {
 		{"data", false},      // a real folder inside the account
 		{"data/sub", false},  // not created yet, nothing to follow
 		{"newfolder", false}, // doesn't exist yet
-		{"innerlink", false}, // symlink that stays inside the account
+		{"innerlink", true},  // a link that stays inside could point out by the time podman mounts it
 		{"evil", true},       // symlink pointing out of the account
 		{"evil/x", true},     // path through a symlink that points out
 	}

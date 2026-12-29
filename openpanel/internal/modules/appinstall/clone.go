@@ -9,6 +9,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appdeploy"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -16,7 +17,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterPM2Clone wires the /pm2/clone route onto mux.
 func RegisterPM2Clone(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
 		return auth.RequireLogin(a, "helpers")(h)
@@ -46,7 +46,7 @@ func readPrefixedEnvValues(envFile, prefix string) map[string]string {
 	return values
 }
 
-// handlePM2Clone copies an existing app's files and settings onto a new domain/subdirectory, for quick clone/staging copies. Reuses HandleInstall (a direct Go call, not a network request) to create the new container/compose entry/proxy/DB row exactly like a fresh install, then copies the source docroot's files in - HandleInstall never touches docroot files itself, so this can run right after without racing anything it wrote.
+// handlePM2Clone copies an app to another domain, HandleInstall makes the new container like for a fresh install
 func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -59,18 +59,19 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	siteName := strings.ToLower(r.PathValue("site_name"))
 
 	var lookup pm2SiteLookup
+	var srcPort sql.NullString
 	row := a.DB.QueryRowContext(ctx, `
-		SELECT sites.type, sites.site_name, sites.container
+		SELECT sites.type, sites.site_name, sites.container, sites.ports
 		FROM sites
 		JOIN domains ON domains.domain_url = SUBSTRING_INDEX(sites.site_name, '/', 1)
 		WHERE sites.container LIKE ? AND domains.user_id = ?`, "%"+siteName+"%", userID)
-	if scanErr := row.Scan(&lookup.Type, &lookup.SiteName, &lookup.Container); scanErr != nil {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Application not found"})
+	if scanErr := row.Scan(&lookup.Type, &lookup.SiteName, &lookup.Container, &srcPort); scanErr != nil {
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Application not found")})
 		return
 	}
 	kind, ok := kindByAppType(lookup.Type)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be cloned"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Only NodeJS, Python, Ruby, Java or .NET applications can be cloned")})
 		return
 	}
 
@@ -79,7 +80,7 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	targetServiceName := strings.ToLower(strings.TrimSpace(r.FormValue("target_service_name")))
 	startupFile := strings.TrimSpace(r.FormValue("startup_file"))
 	if targetDomainID == "" || targetServiceName == "" || startupFile == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Target domain, service name, and startup file are required"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Target domain, service name, and startup file are required")})
 		return
 	}
 
@@ -87,7 +88,7 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var targetDocrootNull sql.NullString
 	if scanErr := a.DB.QueryRowContext(ctx, "SELECT domain_url, docroot FROM domains WHERE domain_id = ?", targetDomainID).
 		Scan(&targetTopDomain, &targetDocrootNull); scanErr != nil {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Target domain not found"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Target domain not found")})
 		return
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, targetTopDomain) {
@@ -99,7 +100,7 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	srcDomain, srcSubdirectory, _ := strings.Cut(lookup.SiteName, "/")
 	var srcDocrootNull sql.NullString
 	if scanErr := a.DB.QueryRowContext(ctx, "SELECT docroot FROM domains WHERE domain_url = ?", srcDomain).Scan(&srcDocrootNull); scanErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Source domain not found"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Source domain not found")})
 		return
 	}
 	srcDocroot := srcDocrootNull.String
@@ -127,19 +128,21 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	srcHostPath := strings.Replace(srcPath, wwwBase, hostBase, 1)
 	dstHostPath := strings.Replace(targetPath, wwwBase, hostBase, 1)
 
-	// copy the source app's files into place *before* triggering the install below - HandleInstall only considers it successful once the container is observed running, and the container immediately exits if its startup file doesn't exist yet, which HandleInstall would treat as a failed install and roll back. A fresh install avoids this via git_repo_url or a later file upload, but a clone needs its real files to land before the container-start check runs.
+	// files first, the container exits without its startup file and HandleInstall would roll back
 	if info, statErr := tenantfs.Stat(srcHostPath); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Source folder not found on disk: " + srcPath})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Source folder not found on disk: %(path)s", "path", srcPath)})
 		return
 	}
 	if mkErr := tenantfs.MkdirAll(dstHostPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to prepare target folder: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to prepare target folder: %(error)s", "error", mkErr.Error())})
 		return
 	}
 	if cpErr := tenantfs.CopyDir(srcHostPath, dstHostPath); cpErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy application files: " + cpErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy application files: %(error)s", "error", cpErr.Error())})
 		return
 	}
+	// how the source app's restarts went says nothing about the clone
+	appdeploy.At(userContext, dstHostPath).Forget()
 	if uid, uidErr := podmanmanager.GetUID(userContext); uidErr == nil {
 		_ = tenantfs.ChownR(dstHostPath, uid, uid)
 	}
@@ -149,6 +152,8 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		"service_name": {targetServiceName},
 		"subdirectory": {targetSubdirectory},
 		"startup_file": {startupFile},
+		// without it the proxy goes to port 80 and the clone answers 503
+		"port":         {strings.TrimSpace(srcPort.String)},
 		"version":      {orDefault(src["TAG"], "latest")},
 		"requirements": {src["REQUIREMENTS"]},
 		"custom_cmd":   {src["CUSTOM_CMD"]},
@@ -166,7 +171,7 @@ func handlePM2Clone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	installOutput := installRec.Body.String()
 	if strings.Contains(installOutput, `"error"`) {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clone failed: " + firstNDJSONError(installOutput)})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clone failed: %(error)s", "error", firstNDJSONError(installOutput))})
 		return
 	}
 

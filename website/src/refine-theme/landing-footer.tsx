@@ -186,7 +186,6 @@ export const OldLandingFooter = () => {
                                     )}
                                 >
                                     {menu.label}
-                                    {menu.icon}
                                 </div>
                                 <div
                                     className={clsx(

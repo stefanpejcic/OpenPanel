@@ -178,6 +178,7 @@
 <!-- END form -->
 
 
+    <script src="{{static "js/generator.js"}}"></script>
     <script>
 // Sve za pass generate, copy to clipboard i hide/show
         function togglePasswordVisibility() {
@@ -205,7 +206,7 @@
             const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?";
             let password = "";
             for (let i = 0; i < 12; i++) {
-                const randomIndex = Math.floor(Math.random() * characters.length);
+                const randomIndex = randomInt(characters.length);
                 password += characters.charAt(randomIndex);
             }
             return password;

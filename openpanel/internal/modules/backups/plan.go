@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/crons"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/dns"
@@ -104,11 +105,11 @@ var errOutsideRoot = errors.New("path leaves its restore folder")
 
 // within checks that dir, after following symlinks, is root or below it, so a symlink planted in a volume can't send a root-owned write elsewhere
 func within(dir, root string) bool {
-	realDir, err := filepath.EvalSymlinks(dir)
+	realDir, err := paths.EvalSymlinks(dir)
 	if err != nil {
 		return false
 	}
-	realRoot, err := filepath.EvalSymlinks(root)
+	realRoot, err := paths.EvalSymlinks(root)
 	if err != nil {
 		return false
 	}
@@ -175,10 +176,7 @@ func (p *restorePlan) extractEntry(tr io.Reader, name string, uid int) (string, 
 		tr = bytes.NewReader(data)
 	}
 	if strings.HasPrefix(name, "backup/dns/") && strings.HasSuffix(name, ".zone") {
-		// the zone file lands in the shared openpanel_dns container's /etc/bind/zones as root.
-		// Normal edits go through dns.WriteZoneFile, which refuses directives like $INCLUDE
-		// (reads files inside the shared container) and $GENERATE (can exhaust the shared named);
-		// the restore path wrote the archive bytes straight through, so apply the same check here.
+		// restore wrote zone bytes straight into the shared DNS container, check for $INCLUDE and $GENERATE like dns.WriteZoneFile does
 		data, err := io.ReadAll(io.LimitReader(tr, 1<<20+1))
 		if err != nil {
 			return "", err

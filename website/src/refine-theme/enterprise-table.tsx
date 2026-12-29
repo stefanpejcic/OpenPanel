@@ -735,7 +735,7 @@ const CrossIcon = () => {
     );
 };
 
-const TableText = ({ children }) => {
+const TableText = ({ children }: { children?: React.ReactNode }) => {
     return (
         <div
             className={clsx(
@@ -961,8 +961,8 @@ const tableData = [
             },
             {
                 description: "AutoInstaller Apps",
-                community: <TableText>NextCloud, Matomo, phpBB, DokuWiki, TinyFileManager, TinyPhotoGallery</TableText>,
-                enterprise: <TableText>All Community apps + Joomla, Drupal, Moodle, MediaWiki, OpenCart, PrestaShop, Flarum, SofaWiki, OJS</TableText>,
+                community: <TableText>NextCloud, Matomo, phpBB, DokuWiki, MediaWiki, SofaWiki, TinyFileManager, TinyPhotoGallery, Joomla, Drupal, Moodle, OpenCart, PrestaShop, OJS</TableText>,
+                enterprise: <TableText>All Community apps + Flarum</TableText>,
                 valueType: {
                     community: "text",
                     enterprise: "text",
@@ -1702,6 +1702,16 @@ const tableData = [
             {
                 description: "Address Importer / Exporter",
                 feature: ["email_import", "email_export"],
+                community: <CrossIcon />,
+                enterprise: <CheckIcon />,
+                valueType: {
+                    community: "icon",
+                    enterprise: "icon",
+                },
+            },
+            {
+                description: "Email Track Delivery",
+                feature: "email_track",
                 community: <CrossIcon />,
                 enterprise: <CheckIcon />,
                 valueType: {

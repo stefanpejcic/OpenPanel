@@ -30,7 +30,6 @@ const (
 	ViaAI      AuthVia = "ai_assistant"
 )
 
-// UserID returns the authenticated user's ID and whether one is set.
 func UserID(r *http.Request) (int, bool) {
 	v, ok := r.Context().Value(userIDKey).(int)
 	return v, ok

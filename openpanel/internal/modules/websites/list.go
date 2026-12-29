@@ -10,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// SiteRow is one row from the sites table, as read by list_sites().
+// SiteRow is one row from the sites table
 type SiteRow struct {
 	ID          int
 	SiteName    string
@@ -105,6 +105,10 @@ func handleListSites(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			groups = append(groups, SiteGroup{Type: key})
 		}
 		groups[idx].Sites = append(groups[idx].Sites, s)
+	}
+	if rows.Err() != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
 	}
 
 	if r.URL.Query().Get("output") == "json" {

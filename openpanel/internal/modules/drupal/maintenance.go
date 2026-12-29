@@ -12,7 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleDrupalMaintenance reads (GET) or toggles (POST, action=enable|disable) Drupal's built-in maintenance mode via drush's `state:get`/`state:set` on system.maintenance_mode - Drupal core's own front controller already checks this, so no extra code ships into the docroot
+// handleDrupalMaintenance reads or sets system.maintenance_mode with drush
 func handleDrupalMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -62,5 +62,5 @@ func handleDrupalMaintenance(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		status = "enabled"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, action+"d Drupal maintenance mode for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + action + "d successfully.", "status": status})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, action), "status": status})
 }

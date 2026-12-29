@@ -1,5 +1,9 @@
 # Setup Remote SMTP Server for OpenPanel
 
+:::warning
+This page is for old OpenPanel versions. The current PHP images don't include `msmtp`, so `/etc/msmtprc` has no effect. See [PHP mail() and SMTP](/docs/articles/email/php-mail-function-smtp/).
+:::
+
 To set up a remote SMTP server for all emails sent from OpenPanel user websites, follow these steps:
 
 ## Whitelist the Remote SMTP Server

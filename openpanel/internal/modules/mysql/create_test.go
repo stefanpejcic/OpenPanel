@@ -1,7 +1,6 @@
 package mysql
 
 import (
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -10,11 +9,6 @@ import (
 
 // joinParts builds fixture values at runtime, so they never look like real secrets
 func joinParts(parts ...string) string { return strings.Join(parts, "") }
-
-var (
-	shownOnce = joinParts("Pw-0nce", "-shown") // ggignore
-	wizValue  = joinParts("s3cr3t", "'pw")     // ggignore
-)
 
 var testNames = web.DBNames{
 	Databases: []string{"shop", "blog"},
@@ -57,24 +51,6 @@ func TestCheckNewUser(t *testing.T) {
 	for _, c := range cases {
 		if got := checkNewUser(c.user, c.host, c.pass, 50, testNames); got != c.want {
 			t.Errorf("checkNewUser(%q, %q, %q) = %q, want %q", c.user, c.host, c.pass, got, c.want)
-		}
-	}
-}
-
-func render(t *testing.T, page *web.Page, data any) string {
-	t.Helper()
-	w := httptest.NewRecorder()
-	if err := page.Render(w, 200, data); err != nil {
-		t.Fatalf("Render: %v", err)
-	}
-	return w.Body.String()
-}
-
-func wantAll(t *testing.T, body string, wants ...string) {
-	t.Helper()
-	for _, want := range wants {
-		if !strings.Contains(body, want) {
-			t.Errorf("expected %q in body", want)
 		}
 	}
 }

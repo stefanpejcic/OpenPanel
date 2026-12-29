@@ -31,11 +31,11 @@ func runServiceBulkAction(r *http.Request, action, service, userContext string, 
 	var res docker.StartStopResult
 	switch action {
 	case "restart":
-		res = docker.RestartContainer(r.Context(), userContext, service)
+		res = docker.ManageContainer(r.Context(), userContext, service, "restart", "")
 	case "start":
-		res = docker.StartOrStopContainer(r.Context(), userContext, service, "activate", "")
+		res = docker.ManageContainer(r.Context(), userContext, service, "activate", "")
 	case "stop":
-		res = docker.StartOrStopContainer(r.Context(), userContext, service, "deactivate", "")
+		res = docker.ManageContainer(r.Context(), userContext, service, "deactivate", "")
 	default:
 		return web.BulkResult{Message: "Unknown bulk action."}
 	}

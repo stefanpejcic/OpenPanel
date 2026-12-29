@@ -27,14 +27,11 @@ RUN apk add --no-cache \
     gawk \
     tar \
     gzip \
-    acl \
     util-linux-misc \
-    attr \
-    shadow \
-    quota-tools \
     git \
     git-daemon \
-    openssh-client
+    openssh-client \
+    sqlite
 
 
 # OpenCLI is the Go binary from the host, mounted read-only at /usr/local/opencli
@@ -49,6 +46,10 @@ ENV DOCKER_HOST=unix:///run/podman/podman.sock
 
 # Port
 EXPOSE 2083
+
+# hash of this file, opencli update swaps only the binary in a running container when it's the same
+ARG RUNTIME_ID=""
+LABEL com.openpanel.runtime="${RUNTIME_ID}"
 
 # Entrypoint
 CMD ["/openpanel"]

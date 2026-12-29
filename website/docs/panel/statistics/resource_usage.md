@@ -47,7 +47,7 @@ This will open the Historical Resource Usage page that allows you to track histo
 
 ## Historical Data Table
 
-Below the charts, the Historical Resource Usage page lists every recorded data point in a table with the following columns: Date, CPU %, CPU Total, Memory %, Memory Used/Total, Bandwidth Usage, and Warning.
+Below the charts, the Historical Resource Usage page lists every recorded data point in a table with the following columns: Date, CPU %, CPU total, Memory %, Memory used / total, Bandwidth Usage, and Warning.
 
 Results are paginated; toggle **Show all data** to display every recorded entry on a single page instead.
 

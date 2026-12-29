@@ -39,7 +39,7 @@ func SetAccountWAFEnabled(userContext string, enabled bool) error {
 	return tenantfs.WriteFile(path, nil, 0o644)
 }
 
-// injectedContext is like injected() (waf.go) but also returns the account's context, needed for /home/<context>/-rooted paths like wafDisabledMarkerPath - injected() only returns current_username since none of its other callers need context
+// injectedContext is injected() plus the account's context
 func injectedContext(a *appctx.App, r *http.Request) (username, userContext string, err error) {
 	userID, _ := auth.UserID(r)
 	data, err := a.InjectData(r.Context(), userID)
@@ -75,7 +75,7 @@ func handleWAFAccountToggle(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		}
 		enabled := action == "enable"
 		if err := SetAccountWAFEnabled(userContext, enabled); err != nil {
-			writeJSONError(w, http.StatusInternalServerError, "Failed to update WAF: "+err.Error())
+			writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Failed to update WAF: %(error)s", "error", err.Error()))
 			return
 		}
 		verb := "disabled"

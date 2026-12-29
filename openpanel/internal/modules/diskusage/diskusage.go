@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -46,7 +45,7 @@ func isFolder(p string) bool {
 	return err == nil && info.IsDir()
 }
 
-// resolveUnderHome resolves directory (a user-supplied relative or absolute-looking path) under /home/<context>/, rejecting any escape. Unlike filemanager's secure_user_path, the volume root here is the raw account home directory, not the docroot volume - deliberately simpler since this browser only needs to stay within the home dir.
+// resolveUnderHome keeps the path inside /home/<context>/, not only the docroot volume
 func resolveUnderHome(userContext, directory string) (string, error) {
 	volume := "/home/" + userContext + "/"
 	target := filepath.Join(volume, strings.TrimPrefix(directory, "/"))
@@ -168,7 +167,7 @@ func diskUsageOutput(ctx context.Context, a *appctx.App, userContext, actualFold
 		name, args := tenantfs.LowPrio(true, "find", ".", "-maxdepth", "1", "-type", "d", "!", "-name", ".", "-exec", "du", "-sh", "{}", ";")
 		out, err := tenantfs.OutputIn(ctx, "/home/"+userContext, actualFolder, name, args...)
 		if err != nil {
-			if _, ok := err.(*exec.ExitError); !ok {
+			if _, ok := tenantfs.ExitStderr(err); !ok {
 				return "", nil //nolint:nilerr // command failure -> empty output, not an error response
 			}
 			// find/du exit non-zero on permission-denied for individual subdirectories but still write the rest of their output to stdout, so keep using it instead of discarding everything

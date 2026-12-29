@@ -41,7 +41,7 @@ var apiWebserverGroups = map[string][]string{
 	"litespeed":     {"apache", "openresty", "nginx", "openlitespeed"},
 }
 
-// apiFilterServices is deliberately a separate, differently-shaped filter than services.FilterServices: that one hides only the exact alternate service name, while this one hides any service whose name merely contains an alternate webserver's substring, plus a MySQL/MariaDB substring exclusion the other filter doesn't have
+// apiFilterServices matches by substring, unlike services.FilterServices which wants the exact name
 func apiFilterServices(services map[string]any, webserver, mysqlType string) map[string]any {
 	hidden := apiWebserverGroups[webserver]
 	result := map[string]any{}
@@ -152,12 +152,11 @@ func apiContainerStart(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		flag = "pull"
 	}
 
-	response := StartOrStopContainer(ctx, userContext, service, "activate", flag)
+	response := ManageContainer(ctx, userContext, service, "activate", flag)
 	_ = logger.RecordUserAction(a.Config, currentUsername, "started container "+service, reqip.ClientIP(r))
 	writeAPIDockerJSON(w, http.StatusOK, map[string]any{"message": service + " started", "details": response})
 }
 
-// apiContainerStop stops (deactivates) a container.
 func apiContainerStop(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	currentUsername, userContext, err := apiInjected(a, r)
@@ -171,12 +170,11 @@ func apiContainerStop(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := StartOrStopContainer(ctx, userContext, service, "deactivate", "")
+	response := ManageContainer(ctx, userContext, service, "deactivate", "")
 	_ = logger.RecordUserAction(a.Config, currentUsername, "stopped container "+service, reqip.ClientIP(r))
 	writeAPIDockerJSON(w, http.StatusOK, map[string]any{"message": service + " stopped", "details": response})
 }
 
-// apiContainerRestart restarts a container.
 func apiContainerRestart(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	currentUsername, userContext, err := apiInjected(a, r)
@@ -190,7 +188,7 @@ func apiContainerRestart(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	response := RestartContainer(ctx, userContext, service)
+	response := ManageContainer(ctx, userContext, service, "restart", "")
 	if !response.Success {
 		msg := response.Message
 		if msg == "" {

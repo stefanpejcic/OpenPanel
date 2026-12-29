@@ -172,6 +172,8 @@ opencli user-add stefan pejcic324 stefan@pejcic.rs 'Default Plan Nginx'
 </details>
 
 
+The username is 3-20 letters and numbers and starts with a letter. The email can't start with `-` or have spaces, quotes, backslashes or angle brackets.
+
 :::tip
 Provide `generate` as password to generate a strong random password.
 :::
@@ -224,10 +226,19 @@ opencli user-add <USERNAME> <PASSWORD> <EMAIL> "<PLAN_NAME>" --reseller=<RESELLE
 To transfer user account to another server:
 
 ```bash
-opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle]
+opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port 22] [--force] [--live-transfer] [--no-throttle] [--mail-only] [--undo] [-y]
 ```
 
 The transfer is refused before anything is copied when the destination runs the Community edition and the account's domains would bring it over 50 domains. It's also refused when the destination already has 3 or more user accounts, unless both servers have an Enterprise license.
+
+Before anything is copied, the account is compared with the destination. The transfer is refused when:
+
+- there isn't enough disk space or inodes for the account, or for its email when that's on another disk
+- the system user or `/home` folder of the account already exists there, `--force` allows it unless they belong to another account
+- a domain is already there under another account and `--live-transfer` is used
+- Podman doesn't answer
+
+It warns, and in a terminal asks whether to continue, when a service the account uses isn't running there, when disk, RAM or CPU would be tight, when a domain will be left out, when the plan has other limits, when email is stored in a different place, when the processor type is different, or when the account has a dedicated IP address. Without a terminal, for example when started from OpenAdmin, the warnings are only written to the log.
 
 <details>
   <summary>Example output</summary>
@@ -240,6 +251,8 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:30:01] Log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20_2026-09-24_10-30-00.log
 [2026-09-24 10:30:01] PID: 48213
 [2026-09-24 10:30:02] Resolved context for stefan: stefan
+[2026-09-24 10:30:02] Checking disk space and services on 203.0.113.20 ...
+[2026-09-24 10:30:03] Connection to the destination: about 110.4M/s, files are sent without compression.
 [2026-09-24 10:30:03]   Importing new plan...
 [2026-09-24 10:30:03]   Importing user into database...
 [2026-09-24 10:30:03] Listing features on remote server ...
@@ -255,11 +268,13 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 [2026-09-24 10:31:13] FTP accounts restored for context stefan.
 [2026-09-24 10:31:15] Syncing mail data ...
 [2026-09-24 10:31:16] Syncing maildir /var/mail/example.com → /var/mail/example.com ...
+[2026-09-24 10:31:17] Copying the databases of mariadb while it keeps running ...
+[2026-09-24 10:31:40] Databases of mariadb copied, 48M.
 [2026-09-24 10:31:17] Checking podman context ....
 [2026-09-24 10:31:17] Starting containers inside podman context on remote server ...
 [2026-09-24 10:32:01] Reloading services on 203.0.113.20 server ...
 [2026-09-24 10:32:12] Reloading mailserver and webmail on 203.0.113.20 server ...
-[2026-09-24 10:32:20] Recalculating disk and inodes usage for all users on 203.0.113.20 ...
+[2026-09-24 10:32:20] Recalculating disk and inodes usage on 203.0.113.20 in the background ...
 [2026-09-24 10:32:20] Elapsed time: 0h 2m 20s
 [2026-09-24 10:32:20] SUCCESS: Transfer process for user stefan completed.
 ```
@@ -273,8 +288,11 @@ Import started, log file: /var/log/openpanel/admin/transfers/stefan_203.0.113.20
 - `--known-hosts` - with `--identity`, a known_hosts file holding the destination's host key. The connection fails if the key doesn't match. Without it the host key isn't checked.
 - `--port` - SSH port on the destination server (default `22`).
 - `--force` - overwrite the account if the username already exists on the destination server.
-- `--live-transfer` - suspend the account for a final sync after the transfer, then forward its websites and DNS to the new server. If the transfer fails, the account is unsuspended on the source. The DNS zones on the source are kept as `<domain>.zone.pre-move` so the move can be undone.
-- `--no-throttle` - copy at normal priority. By default rsync runs at low CPU and IO priority (`nice -n19`, `ionice -c3`) so the copy doesn't slow down the sites still on this server.
+- `--live-transfer` - also move the visitors: this server answers until the destination is ready, then forwards the websites there and points its DNS zones to it. Requests in between wait a few seconds instead of failing. Mail programs that connect here with IMAP or POP3 open the mailbox on the destination until the account is unsuspended or deleted here. The account is suspended here afterwards. If the websites don't answer on the destination, the account stays on this server. The DNS zones are kept as `<domain>.zone.pre-move` so the move can be undone. Without this option the account keeps running here and is only copied.
+- `--undo` - only with `--account`, put the account back on this server when a live transfer was killed in the middle of the switch.
+- `-y`, `--yes` - don't ask about warnings from the checks.
+- `--no-throttle` - copy at full speed. By default the transfer watches both servers: it slows down to low CPU and IO priority when other accounts start waiting because of it, and runs up to 4 rsyncs at once when there is room.
+- `--mail-only` - for an account that is already transferred, copy only the messages that arrived on this server since then. Run it until DNS points to the new server. What was read, moved or deleted there stays that way.
 
 The destination server needs OpenPanel installed. Files, databases, domains, sites, DNS zones, SSL, FTP and email accounts (Enterprise) are copied, and containers are recreated on the destination from the user's volumes. If a plan with the same name already exists on the destination it's reused, and the log shows a warning when its feature set differs from the source. Progress is written to `/var/log/openpanel/admin/transfers/`.
 
@@ -337,7 +355,19 @@ opencli user-restore --file <ARCHIVE> [--force] [--new-username=<NAME>] [--resel
 
 On the Community edition the restore is refused before anything is created when the backup's domains would bring the server over 50 domains.
 
-The backup holds the account's files, databases, configuration and Compose service definitions, but not container images. The containers are recreated with podman-compose, which pulls every image that isn't already in the account's rootless Podman image store, so the server needs internet access (or those images loaded into that user's image store first). After starting them, the restore checks that every container from the backup is running and reports each one that isn't, with the image it needs, as a warning. Once the image is available, start just that service with `cd /home/<USERNAME> && opencli podman <USERNAME> compose up -d <SERVICE>`.
+Ports from the backup that another account or service on the server uses are replaced with free ones, also in Caddy. The log shows each change.
+
+The backup holds the account's files, databases, configuration and Compose service definitions, but not container images. The containers are recreated with podman-compose, which pulls every image that isn't already in the account's rootless Podman image store, so the server needs internet access (or those images loaded into that user's image store first). After starting them, the restore checks that every container from the backup is running and reports each one that isn't, with the reason, as a warning. Once the image is available, start just that service with `cd /home/<USERNAME> && opencli podman <USERNAME> compose up -d <SERVICE>`.
+
+Backups are treated as untrusted input, so a restore only takes data from them, never instructions:
+
+- Panel database rows (`user.sql`, `plan.sql`, `sites.sql`, MCP tokens and passkeys) are read as plain values and inserted again with only the columns the table has. A file with any other SQL is refused. The username, server and plan always come from the restore, not from the archive.
+- Caddy files for the domains are generated again by `domains-add`. A custom SSL certificate is used only when its key matches, otherwise the domain goes back to AutoSSL. Suspended domains are suspended again with `domains-suspend`, and blocked IPs are rebuilt with `user-block_ip`.
+- The firewall (WAF) settings of each domain are read from its archived Caddy file as known values: mode, protection level, app profiles, disabled rules and tags. Anything else in the file is ignored. Profiles this server has no plugin for are left out with a warning, and the firewall is not turned on if the `waf` module is off on this server.
+- DNS zones are restored without `$INCLUDE` and `$GENERATE` lines.
+- Email accounts, aliases, DKIM keys and FTP accounts are restored only for the domains the restore added. postfwd rate limits are recreated from the plan with `email-ratelimit`.
+- The system password from the archive is not restored, the account is locked like a new one. A subuid/subgid range that overlaps real users is not reused, the account keeps the range this server gave it.
+- Symlinks outside the home directory, device nodes, fifos and sockets are removed from the archive before anything is copied. Files owned by ids outside the account's ranges become the account's, setuid/setgid bits are removed from files, and file capabilities are not restored.
 
 `--reseller=<NAME>` restores the account for a reseller: it's refused when the reseller has reached their account or disk limit, when the plan from the backup doesn't exist or isn't assigned to the reseller, or together with `--force`. The restored account is owned by the reseller.
 
@@ -414,7 +444,7 @@ This action is irreversible and will permanently delete all user data.
 To suspend (temporary disable access) to user, run the follwowing command:
 
 ```bash
-opencli user-suspend <USERNAME> [-y] [--debug]
+opencli user-suspend <USERNAME> [-y] [--keep-vhosts] [--debug]
 ```
 
 <details>
@@ -428,6 +458,12 @@ User 'stefan' suspended successfully.
 </details>
 
 add `-y` flag to disable prompt.
+
+Containers are stopped, domains show the suspended page, and email and FTP accounts can't log in, connections that are open get closed. Passwords don't change, unsuspend turns everything on again.
+
+Email can't be sent or forwarded to other servers either, but new email still arrives. Commands that would change something of a suspended account, like `ftp-add`, `email-setup email add` or `domains-ssl <domain> auto`, stop with `Error: User 'stefan' is suspended, unsuspend the account first.` Commands that only show something, deleting and changing the plan still work. OpenAdmin refuses such changes too.
+
+`--keep-vhosts` leaves the domains and their email as they are, `user-transfer` uses it after it forwarded them.
 
 ### Unsuspend User
 
@@ -518,7 +554,7 @@ Successfully changed password for user stefan, new random generated password is:
 
 ### Login as User
 
-This command allows you to generate an auto-login link for any OpenPanel user.
+This command allows you to generate an auto-login link for any OpenPanel user. `support=1` in the link marks the session as an administrator's, so it isn't counted in the [usage stats](/docs/articles/security/outside-services/#usage-stats).
 
 ```bash
 opencli user-login <USERNAME>
@@ -529,7 +565,7 @@ opencli user-login <USERNAME>
 
 ```bash
 # opencli user-login demouser --open
-https://demo.openpanel.org:2083/login_autologin?admin_token=RMWvZK1cdeRkZQJGVQv682qby9XIPr&username=demouser
+https://demo.openpanel.org:2083/login_autologin?admin_token=RMWvZK1cdeRkZQJGVQv682qby9XIPr&username=demouser&support=1
 ```
 </details>
 
@@ -557,7 +593,7 @@ opencli user-login <USERNAME> --open
 
 ```bash
 # opencli user-login demouser --open
-https://srv.example.com:2083/login_autologin?admin_token=b7f3c9e2a1d84f06&username=demouser
+https://srv.example.com:2083/login_autologin?admin_token=b7f3c9e2a1d84f06&username=demouser&support=1
 ```
 </details>
 
@@ -669,7 +705,7 @@ opencli user-change_plan <username> "<new_plan_name>" [--debug]
 [✔] Tasks ceiling set to 300 (derived from RAM; /home/stefan/TasksMax overrides).
 [✔] Total RAM limit (6G) set successfully.
 [✔] Disk limit (10) and inodes (1000000) applied successfully.
-Changing port speed to 100 is not possible at the moment.
+[✔] Port speed (100 Mbit/s) applied successfully.
 Plan changed successfully for user stefan from Standard plan to Developer Plus
 ```
 </details>
@@ -722,6 +758,25 @@ opencli user-quota --update <username|--all>
 </details>
 
 After an update the report is regenerated and the UI cache is cleared.
+
+To turn on project quotas, so an account's limit counts every file in its home (also files owned by its containers' users), run:
+
+```bash
+opencli user-quota --enable-project
+```
+
+It works on ext4 and XFS when the homes are on `/`. On ext4 the quota features are turned on from the initramfs on the next boot, on XFS the `rootflags` are added to the kernel command line, so project quotas are on after the next reboot. The first boot takes longer since every file is counted once. Until then limits stay as they are, after the reboot accounts are tagged and limited on their own. If project quotas are already on, the command applies them to all users with `opencli user-quota --update --all`.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli user-quota --enable-project
+[2026-12-12 10:15:02] Rebuilding the initramfs (dracut -f --regenerate-all)...
+[2026-12-12 10:15:31] Project quotas will be turned on for /dev/sda1 on the next reboot (the first boot takes longer, every file is counted once).
+[2026-12-12 10:15:31] Until then limits stay user quotas. After the reboot accounts are tagged and limited on their own, or run: opencli user-quota --update --all
+```
+</details>
 
 ### Check / Disable 2FA
 
@@ -821,24 +876,17 @@ opencli user-check <USERNAME>
   <summary>Example output</summary>
 
 ```bash
-# opencli user-check mozda
-===== Checking user: mozda =====
----- Docker Daemon Security ----
-[INFO] Running for user: mozda
-[WARN] Inter-container communication on default bridge is allowed
-[WARN] Docker logging level is not set to 'info' ('default')
-[PASS] Docker is not allowed to modify iptables
-[PASS] Not using deprecated aufs storage driver
-[WARN] TLS authentication for Docker daemon is NOT configured
-[PASS] Docker daemon is NOT listening on TCP socket
-[PASS] Experimental features are NOT enabled
-[PASS] Rootless context is configured
+# opencli user-check stefan
+===== Checking user: stefan =====
+---- Podman Rootless Security ----
+[INFO] Running for user: stefan
+[PASS] Podman is reachable for 'stefan'
+[PASS] Rootless podman is configured
 [PASS] Containers can not get new privileges
-[PASS] Google DNS resolvers are configured
+[PASS] Custom DNS resolvers are configured
 
 ---- System and User Files ----
-[PASS] /home/mozda/docker-data is configured for docker data.
-[PASS] home.mozda.bin.rootlesskit file exists.
+[PASS] /home/stefan/docker-data is configured for podman storage.
 [PASS] .env file exists.
 [PASS] docker-compose.yml file exists.
 [PASS] backup.env file exists.
@@ -846,66 +894,67 @@ opencli user-check <USERNAME>
 [PASS] custom.cnf file exists.
 [PASS] default.vcl file exists.
 [PASS] httpd.conf file exists.
+[FAIL] openlitespeed.conf missing - OpenLitespeed web server can not be configured via UI.
+[PASS] litespeed.conf file exists.
 [PASS] nginx.conf file exists.
 [PASS] openresty.conf file exists.
-[PASS] pma.php file exists.
-[PASS] Disk usage is below quota (3.80 GB used of 4.88 GB).
+[PASS] Disk usage is below quota (3.80 GB used of 9.76 GB).
 [PASS] Inode usage is below quota (113350 used of 1000000).
-[INFO] Checking files ownership for user: mozda (UID: 1004, GID: 1004)
-[WARN] File '/home/mozda/docker-data/overlay2/25af867389efa6af7eb6120dceef0bb601796ab469af0c9c4c798671594be432/diff/var/www/html' is owned by UID:100032 instead of UID:1004
-[FAIL] Some docker files in /home/mozda/docker-data/ are not owned by UID:1004
+[INFO] Checking files ownership for user: stefan (UID: 1004, GID: 1004)
+[PASS] All docker files are owned by UID:1004
 
 ---- Container Security Checks ----
 [INFO] Found 2 running container(s)
----- Container: openresty ----
-[PASS] openresty: Container running from OpenPanel
-[PASS] openresty: Container name matches compose service name: openresty
-[PASS] openresty: Container is running
-[PASS] openresty: Container is running as root
-[PASS] openresty: Using specific tag for image: openresty/openresty:bullseye-fat
-[WARN] openresty: No HEALTHCHECK configured
-[WARN] openresty: SELinux options not set
-[WARN] openresty: --no-new-privileges restriction not set
-[PASS] openresty: No extra Linux capabilities added
-[PASS] openresty: Privileged mode is disabled
-[WARN] openresty: Bind mounts under /home/ or /etc/openpanel/
-[PASS] openresty: Docker socket is NOT mounted
-[PASS] openresty: sshd is NOT running inside container
-[PASS] openresty: Using OpenPanel network (mozda_www)
-[PASS] openresty: All ports are bound to 127.0.0.1
-[PASS] openresty: Memory usage is limited to .50 GB
-[PASS] openresty: CPU usage is limited to .50 CPUs
-[PASS] openresty: PID cgroup limit is set (100)
-[WARN] openresty: Root filesystem is NOT read-only
-[PASS] openresty: Host devices are NOT exposed
-[WARN] openresty: Default ulimit is used
----- Container: php-fpm-8.2 ----
-[PASS] php-fpm-8.2: Container running from OpenPanel
-[PASS] php-fpm-8.2: Container name matches compose service name: php-fpm-8.2
-[PASS] php-fpm-8.2: Container is running
-[PASS] php-fpm-8.2: Container is running as root
-[WARN] php-fpm-8.2: No HEALTHCHECK configured
-[WARN] php-fpm-8.2: SELinux options not set
-[WARN] php-fpm-8.2: --no-new-privileges restriction not set
-[PASS] php-fpm-8.2: No extra Linux capabilities added
-[PASS] php-fpm-8.2: Privileged mode is disabled
-[WARN] php-fpm-8.2: Bind mounts under /home/ or /etc/openpanel/
-[PASS] php-fpm-8.2: Docker socket is NOT mounted
-[PASS] php-fpm-8.2: sshd is NOT running inside container
-[PASS] php-fpm-8.2: Using OpenPanel network (mozda_db)
-[PASS] php-fpm-8.2: No exposed ports
-[PASS] php-fpm-8.2: Memory usage is limited to .25 GB
-[PASS] php-fpm-8.2: CPU usage is limited to .12 CPUs
-[PASS] php-fpm-8.2: PID cgroup limit is set (100)
-[WARN] php-fpm-8.2: Root filesystem is NOT read-only
-[PASS] php-fpm-8.2: Host devices are NOT exposed
-[WARN] php-fpm-8.2: Default ulimit is used
+---- Container: nginx ----
+[PASS] nginx: Container running from OpenPanel
+[PASS] nginx: Container name matches compose service name: nginx
+[PASS] nginx: Container is running
+[PASS] nginx: Container is running as root
+[PASS] nginx: Using specific tag for image: docker.io/library/nginx:1.29-alpine
+[WARN] nginx: No healthcheck configured
+[WARN] nginx: SELinux options not set
+[PASS] nginx: Container cannot acquire additional privileges
+[PASS] nginx: No extra Linux capabilities added
+[PASS] nginx: Privileged mode is disabled
+[WARN] nginx: Bind mounts under /home/ or /etc/openpanel/
+[PASS] nginx: Container engine socket is NOT mounted
+[PASS] nginx: sshd is NOT running inside container
+[PASS] nginx: Using OpenPanel network (stefan_www)
+[PASS] nginx: All ports are bound to 127.0.0.1
+[PASS] nginx: Memory usage is limited to .50 GB
+[PASS] nginx: CPU usage is limited to .50 CPUs
+[PASS] nginx: PID cgroup limit is set (100)
+[WARN] nginx: Root filesystem is NOT read-only
+[PASS] nginx: Host devices are NOT exposed
+[WARN] nginx: Default ulimit is used
+---- Container: php-fpm-8.3 ----
+[PASS] php-fpm-8.3: Container running from OpenPanel
+[PASS] php-fpm-8.3: Container name matches compose service name: php-fpm-8.3
+[PASS] php-fpm-8.3: Container is running
+[PASS] php-fpm-8.3: Container is running as root
+[PASS] php-fpm-8.3: Using specific tag for image: docker.io/openpanel/php-fpm:8.3
+[PASS] php-fpm-8.3: Healthcheck status is healthy
+[WARN] php-fpm-8.3: SELinux options not set
+[PASS] php-fpm-8.3: Container cannot acquire additional privileges
+[PASS] php-fpm-8.3: No extra Linux capabilities added
+[PASS] php-fpm-8.3: Privileged mode is disabled
+[WARN] php-fpm-8.3: Bind mounts under /home/ or /etc/openpanel/
+[PASS] php-fpm-8.3: Container engine socket is NOT mounted
+[PASS] php-fpm-8.3: sshd is NOT running inside container
+[PASS] php-fpm-8.3: Using OpenPanel network (stefan_db)
+[PASS] php-fpm-8.3: No exposed ports
+[PASS] php-fpm-8.3: Memory usage is limited to .25 GB
+[PASS] php-fpm-8.3: CPU usage is limited to .12 CPUs
+[PASS] php-fpm-8.3: PID cgroup limit is set (100)
+[WARN] php-fpm-8.3: Root filesystem is NOT read-only
+[PASS] php-fpm-8.3: Host devices are NOT exposed
+[WARN] php-fpm-8.3: Default ulimit is used
 
 ===== Audit Summary =====
-Total checks performed: 70
-✅ Passed: 50
+Total checks performed: 64
+✅ Passed: 51
 ❌ Failed: 1
-⚠️  Warnings: 16
+⚠️  Warnings: 9
 ℹ️  Info: 3
 
 ⚠️  Critical issues found! Please review and address failed checks.
@@ -936,7 +985,7 @@ Sections, in report order:
 | `files` | Disk and inodes quota, biggest volumes and folders, permission problems, trash and auto-purge, FTP accounts and connections, malware scanner and quarantine |
 | `backups` | Backup destination, schedule, retention, encryption, backup service status, last run, full account archives |
 | `domains` | Domains with size, status (active, suspended), docroot or redirect |
-| `dns` | Nameservers, zone validation, where each domain points, SPF/DKIM/DMARC, dynamic DNS |
+| `dns` | Nameservers, zone validation, where each domain points, SPF/DKIM/DMARC, dynamic DNS. Only while the `dns` module is on |
 | `ssl` | Certificate type, issuer and expiry per domain, AutoSSL errors |
 | `waf` | WAF status, level and profiles per domain, blocked requests, top rules and IPs |
 | `webserver` | Web server, Varnish, config test, vhosts and the folders they serve, error log |
@@ -1172,11 +1221,13 @@ Checking john
 
 ### Block IP
 
-Prevent specific IP addresses or CIDR ranges from accessing any user websites:
+Prevent specific IP addresses or CIDR ranges, IPv4 and IPv6, from accessing any user websites:
 
 ```bash
 opencli user-block_ip <username> [--list='ip_here another_ip' | --delete-all]
 ```
+
+It goes by the visitor's address, also for domains behind Cloudflare. Invalid addresses are skipped, and a list without a valid one changes nothing.
 
 List blocked IPs for a user:
 ```bash

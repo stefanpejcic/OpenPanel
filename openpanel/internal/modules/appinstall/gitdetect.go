@@ -22,10 +22,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// go-git is used only here (the git module shells out to the real git binary instead), so it is
-// safe to pin its HTTP(S) transport process-wide to safenet: that dials only public addresses and
-// re-checks the IP on every connection, so a user-supplied repo URL can't reach an internal
-// service via a redirect or DNS rebinding between the pre-check and the clone's own lookup.
+// only go-git uses this transport so pin it to safenet process-wide, it dials public IPs only and rechecks per connection, no SSRF via redirect or DNS rebinding
 func init() {
 	safe := githttp.NewClient(&http.Client{
 		Transport: safenet.Transport(false),
@@ -66,7 +63,7 @@ func gitAllowed(a *appctx.App, r *http.Request) bool {
 	return false
 }
 
-// nodeEntryCandidates/pythonEntryCandidates/rubyEntryCandidates/javaEntryCandidates are checked in order when there's no manifest to read (or package.json has no "main"), matching the default filenames buildAppRunCommand() falls back to
+// tried in order when no manifest says which file starts the app
 var (
 	nodeEntryCandidates   = []string{"index.js", "server.js", "app.js", "main.js"}
 	pythonEntryCandidates = []string{"app.py", "main.py", "manage.py", "run.py"}
@@ -79,7 +76,7 @@ func isDetectableAppType(appType string) bool {
 	return appType == "nodejs" || appType == "python" || appType == "ruby" || appType == "java" || appType == "dotnet"
 }
 
-// detectStartupFile shallow-clones gitURL into a throwaway temp dir just to guess the entry point file, then discards it - never touches a user's actual app container or docroot. appType picks the candidate list/manifest format. Returns the full /var/www/html/ path, or "" if nothing matched.
+// detectStartupFile clones the repo to a temp folder only to guess the startup file, "" when nothing matched
 func detectStartupFile(ctx context.Context, gitURL string, appType string) (string, error) {
 	file, err := detectEntryFile(ctx, gitURL, appType)
 	if err != nil || file == "" {
@@ -88,9 +85,7 @@ func detectStartupFile(ctx context.Context, gitURL string, appType string) (stri
 	return "/var/www/html/" + file, nil
 }
 
-// resolvePublicGitHost rejects a clone URL whose host resolves to a private, loopback, link-local, CGNAT
-// or otherwise non-public address, so a user-supplied repo URL can't make the panel (running as root)
-// clone from an internal service or the cloud metadata endpoint (SSRF).
+// resolvePublicGitHost refuses repo hosts on private, loopback, link-local or CGNAT addresses, we clone as root so no SSRF to internal services or metadata
 func resolvePublicGitHost(rawURL string) error {
 	parsed, err := url.Parse(rawURL)
 	if err != nil {
@@ -197,21 +192,21 @@ func HandleDetectGitStartupFile(a *appctx.App, w http.ResponseWriter, r *http.Re
 	appType := r.FormValue("app_type")
 
 	if !isValidGitURL(gitURL) || gitURL == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid or missing git repository URL."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid or missing git repository URL.")})
 		return
 	}
 	if !isDetectableAppType(appType) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid app type."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid app type.")})
 		return
 	}
 
 	startupFile, err := detectStartupFile(r.Context(), gitURL, appType)
 	if err != nil {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Could not read repository: " + err.Error()})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Could not read repository: %(error)s", "error", err.Error())})
 		return
 	}
 	if startupFile == "" {
-		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Could not detect a startup file, please set it manually."})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Could not detect a startup file, please set it manually.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]string{"startup_file": startupFile})

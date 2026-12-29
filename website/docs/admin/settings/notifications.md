@@ -9,7 +9,7 @@ Configure OpenAdmin notifications and Email alerts settings.
 <Tabs>
   <TabItem value="openadmin-notifications-view" label="With OpenAdmin" default>
 
-  To view or edit current notification settings, go to **OpenAdmin > Settings > Notifications** or click the 'Edit Settings' button on the Notification page.
+  To view or edit current notification settings, go to **Settings > Notifications** or click the 'Edit Settings' button on the Notification page.
   
   ![Email section with the address for notifications and daily usage reports](/img/openadmin-screenshots/settings/notifications-email.png#gh-light-mode-only)
   ![Email section with the address for notifications and daily usage reports](/img/openadmin-screenshots/settings/notifications-email_dark.png#gh-dark-mode-only)
@@ -52,7 +52,7 @@ Updated load to 10
 
 Temporarily silence email and webhook alerts without changing any of the settings below, useful during planned maintenance so a batch of expected service restarts doesn't flood your inbox.
 
-The control lives on the **Notifications** page itself (next to the search box), not here, click the bell icon to pick a duration: 10 minutes, 30 minutes, 1 hour, 6 hours, or 1 day. While paused, the bell shows "Paused until \<time\>" and doubles as a button to resume immediately.
+The control lives on the **Notifications** page itself above the list, not here. Click **Pause notifications** and pick a duration: 10 minutes, 30 minutes, 1 hour, 6 hours, or 1 day. While paused, the button shows "Paused until \<time\>, resume" and ends the pause when you click it.
 
 Pausing only skips the email/webhook sends, notifications still get logged and show up on the Notifications page as usual, and the pause always expires on its own even if you never click resume.
 
@@ -75,7 +75,7 @@ If email address is set, daily usage report will be sent to the address, schedul
 
 ---
 
-## Webhook
+## Webhooks {#webhook}
 
 Send notifications to one or more webhook URLs (Discord, Slack or any other service that accepts a JSON POST).
 
@@ -85,8 +85,8 @@ Send notifications to one or more webhook URLs (Discord, Slack or any other serv
 
 Every alert is sent to all of the webhooks. Only `http://` and `https://` URLs are accepted.
 
-![Webhook section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook.png#gh-light-mode-only)
-![Webhook section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook_dark.png#gh-dark-mode-only)
+![Webhooks section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook.png#gh-light-mode-only)
+![Webhooks section with the webhook URL field](/img/openadmin-screenshots/settings/notifications-webhook_dark.png#gh-dark-mode-only)
 
 ---
 
@@ -97,7 +97,7 @@ Receive notifications when services are down or unresponsive. Services are check
 ![Services section with a toggle per monitored service](/img/openadmin-screenshots/settings/notifications-services.png#gh-light-mode-only)
 ![Services section with a toggle per monitored service](/img/openadmin-screenshots/settings/notifications-services_dark.png#gh-dark-mode-only)
 
-- **OpenPanel:** Notification if OpenPanel UI fails.
+- **OpenPanel:** Notification if OpenPanel UI fails, or the services it logs users in and opens their files with (`openpanel-broker` and `openpanel-fsagent`). Sentinel starts them again first.
 - **OpenAdmin:** Notification if OpenAdmin UI fails.
 - **Caddy:** Notification if webserver is not responding.
 - **MySQL:** Notification if database is unreachable.
@@ -116,7 +116,7 @@ Services in the `services` option of `notifications.ini` that have no switch on 
 
 Get alerts when resource usage exceeds thresholds (checked every 5 minutes):
 
-* **Load average** - recommended at least 2× the number of CPU cores (max 100).
+* **Load average** - recommended at least 2× the number of CPU cores (max 100). No email is sent when only accounts at their own CPU limit raise the load and the server has free CPU, that is only listed on the **Notifications** page.
 * **CPU %** - recommended 85-95%.
 * **RAM %** - recommended 85-95%, cache isn't counted as used.
 * **Disk Usage %** - recommended 85-95% of the `/` disk, leaving at least 5 GB (or 10% on small disks) when the alert fires.
@@ -137,13 +137,13 @@ Receive notifications when specific server-level actions are detected:
 * **Unusual traffic or SYN flood:** Fires when suspicious traffic or DDoS attacks are detected. When enabled, an additional **Website traffic** section appears where you can set the **Max total connections** and **Max connections per IP** thresholds (on ports 80/443) that trigger the notification.
 
   Under each field the highest value recorded by Sentinel (it saves the number of connections every 5 minutes, for up to 30 days) is shown with a recommended limit of 2× that peak, at least 500 total and 50 per IP. Click **Use** to fill it in. A warning shows if the limit is at or below the recorded peak, since you'd have been alerted then. Recommendations show once there are domains on the server and Sentinel has collected at least 24 hours of data.
-* **Visitors blocked by rate limit:** Checked every 6 hours, fires when visitors to a domain got **429 Too Many Requests** from the [request rate limits](/docs/admin/domains/ratelimit/). The notification lists each domain with how many requests were blocked and the IPs blocked the most. Users who turned on **Visitors blocked by rate limit** on their [Notifications](/docs/panel/account/notifications/#visitors-blocked-by-rate-limit) page also get an email about their own domains. Off by default.
+* **Visitors blocked by rate limit:** Checked every 6 hours, fires when visitors to a domain got **429 Too Many Requests** from the [request rate limits](/docs/admin/domains/ratelimit/). The notification lists each domain with how many requests were blocked and the IP blocked the most. Under each domain, **View blocked requests** opens its access log with only the blocked requests, and **Edit limit** opens its [rate limit](/docs/admin/domains/ratelimit/#change-a-domain). Users who turned on **Visitors blocked by rate limit** on their [Notifications](/docs/panel/account/notifications/#visitors-blocked-by-rate-limit) page also get an email about their own domains. Off by default.
 * **Out of Memory (OOM) errors:** Checks journal logs for system services and user processes killed by OOM in the last 24 hours.
 * **DNS issue detected:** Triggered when the panel domain or nameservers are misconfigured or not resolving to this server. Disable if using external nameservers or a Cloudflare proxy.
 * **OpenAdmin login from new IP:** Triggered when the OpenAdmin panel is accessed from an unrecognized IP address.
-* **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. The IP can be whitelisted in the SSH Allowlist section below.
+* **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. The IP can be added to the [Login whitelist](#login-whitelist) below.
 * **New update available:** Triggered when a new version of OpenPanel is available for update.
-* **Blocked outgoing mail on port 25:** Only checked while **Security > Firewall > Block outgoing mail on port 25** is on. Fires when an account tried to connect straight to other mail servers, which is how malware on a hacked website sends spam. The notification lists each account with the number of blocked attempts, and every detection is also written to `/var/log/openpanel/admin/smtp_block.log`. See [Blocked outgoing mail](/docs/opencli/sentinel/#blocked-outgoing-mail).
+* **Blocked outgoing mail on port 25:** Only checked while [SMTP restrictions](/docs/admin/security/smtp-restrictions/) are enabled. Fires when an account tried to connect straight to other mail servers, which is how malware on a hacked website sends spam. The notification lists each account with the number of blocked attempts, and every detection is also written to `/var/log/openpanel/admin/smtp_block.log`. See [Blocked outgoing mail](/docs/opencli/sentinel/#blocked-outgoing-mail).
 
 ![Server actions section with toggles for reboot, OOM, DNS and other server events](/img/openadmin-screenshots/settings/notifications-server.png#gh-light-mode-only)
 ![Server actions section with toggles for reboot, OOM, DNS and other server events](/img/openadmin-screenshots/settings/notifications-server_dark.png#gh-dark-mode-only)
@@ -201,14 +201,19 @@ Actions are grouped into **OpenAdmin**, **Web Firewall**, **Users**, **FTP**, **
 
 ---
 
-## SSH allowlist
+## Login whitelist
 
-Specify IP addresses (or CIDRs) that will be exempt from SSH and OpenAdmin login checks.
+IP addresses or CIDR ranges you trust, one per line. They are used for:
+
+- **SSH and OpenAdmin logins:** a login from these addresses doesn't send a notification.
+- **CrowdSec:** if [CrowdSec](/docs/admin/security/crowdsec/) is installed, it never blocks them, for example after a few failed SSH logins. A change reaches CrowdSec in a few seconds, and an address you remove from the list can be blocked again.
+
+Only add addresses you trust, because attacks from them aren't blocked by CrowdSec either. Sentinel Firewall (CSF) has its own allow list and can still block them.
 
 Below the list, your current IP and the IPs that logged into OpenAdmin before (from `/var/log/openpanel/admin/login.log`, with the usernames and the last login date) are suggested. Click one to add it to the list. IPs already covered by the list aren't suggested.
 
-![SSH Allowlist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh.png#gh-light-mode-only)
-![SSH Allowlist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh_dark.png#gh-dark-mode-only)
+![Login whitelist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh.png#gh-light-mode-only)
+![Login whitelist section with the allowed IP addresses](/img/openadmin-screenshots/settings/notifications-ssh_dark.png#gh-dark-mode-only)
 
 ---
 

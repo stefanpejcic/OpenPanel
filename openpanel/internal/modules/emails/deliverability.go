@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os/exec"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -26,9 +27,6 @@ const (
 
 var quotedChunkRE = regexp.MustCompile(`"([^"]*)"`)
 
-// dkimKeysContainerPath is where the mail server container mounts the same keys
-const dkimKeysContainerPath = "/tmp/docker-mailserver/opendkim/keys"
-
 // errNoDKIMKey means the mail server answered and the domain has no key, as opposed to the mail server not being reachable
 var errNoDKIMKey = errors.New("no dkim key for the domain")
 
@@ -36,7 +34,7 @@ var errNoDKIMKey = errors.New("no dkim key for the domain")
 var readMailserverDKIMFile = func(ctx context.Context, domain string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, "podman", "exec", mailserverContainerName, "cat", dkimKeysContainerPath+"/"+domain+"/mail.txt").Output()
+	out, err := exec.CommandContext(ctx, "opencli", "panel-svc", "mail-dkim", domain).Output()
 	// cat exits 1 for a missing file, podman's own failures are 125-127
 	var ee *exec.ExitError
 	if errors.As(err, &ee) && ee.ExitCode() == 1 {
@@ -112,6 +110,17 @@ func defaultDMARCRecord(ctx context.Context, a *appctx.App) string {
 	}
 	return "v=DMARC1; p=none;"
 }
+
+// dnsAllowed is false when the DNS module is off or the user doesn't have the feature, DNS records aren't looked up then
+func dnsAllowed(ctx context.Context, a *appctx.App, username string) bool {
+	if !a.ModuleEnabled("dns") {
+		return false
+	}
+	features, err := a.LoadUserFeatures(ctx, username, "")
+	return err == nil && slices.Contains(features, "dns")
+}
+
+const dnsOffMsg = "DNS is turned off for this account, so DNS records aren't checked."
 
 // queryTXTRecords looks up TXT records for name; each returned string is one record's chunks joined together
 func queryTXTRecords(name string) []string {
@@ -236,7 +245,12 @@ func handleEmailsDeliverability(a *appctx.App, w http.ResponseWriter, r *http.Re
 	}
 	domains, _ := a.AllDomainsForUser(ctx, userID)
 
+	dnsOn := dnsAllowed(ctx, a, currentUsername)
 	if r.URL.Query().Get("output") == "json" {
+		if !dnsOn {
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, dnsOffMsg)})
+			return
+		}
 		serverIP := getDedicatedOrSharedIP(ctx, currentUsername)
 
 		results := make([]DeliverabilityCheck, len(domains))
@@ -257,7 +271,7 @@ func handleEmailsDeliverability(a *appctx.App, w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	renderDeliverabilityPage(a, w, r, domains)
+	renderDeliverabilityPage(a, w, r, domains, !dnsOn)
 }
 
 // handleEmailDeliverabilityDomain renders (or, with ?output=json, returns) the deliverability status for a single domain
@@ -276,12 +290,22 @@ func handleEmailDeliverabilityDomain(a *appctx.App, w http.ResponseWriter, r *ht
 		return
 	}
 
+	dnsOn := dnsAllowed(ctx, a, currentUsername)
 	if r.URL.Query().Get("output") == "json" {
+		if !dnsOn {
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, dnsOffMsg)})
+			return
+		}
 		serverIP := getDedicatedOrSharedIP(ctx, currentUsername)
 		web.WriteJSON(w, http.StatusOK, checkDomainDeliverability(ctx, a, domain, serverIP))
 		return
 	}
 
+	if !dnsOn {
+		// the list says why
+		http.Redirect(w, r, "/emails/deliverability", http.StatusFound)
+		return
+	}
 	renderDeliverabilityDomainPage(a, w, r, domain)
 }
 
@@ -291,11 +315,11 @@ func handleGenerateDKIM(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domain := r.PathValue("domain")
 	if !a.CheckExactDomainBelongsToUser(ctx, userID, domain) || !safeDomainPath(domain) {
-		web.WriteJSON(w, http.StatusForbidden, map[string]any{"success": false, "error": "You do not own this domain."})
+		web.WriteJSON(w, http.StatusForbidden, map[string]any{"success": false, "error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 	if !canGenerateDKIM(ctx, domain) {
-		web.WriteJSON(w, http.StatusConflict, map[string]any{"success": false, "error": "This domain already has a DKIM key, or the mail server is not running."})
+		web.WriteJSON(w, http.StatusConflict, map[string]any{"success": false, "error": web.Tr(a, r, "This domain already has a DKIM key, or the mail server is not running.")})
 		return
 	}
 	cctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
@@ -303,11 +327,11 @@ func handleGenerateDKIM(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	out, err := runGenerateDKIM(cctx, domain)
 	if err != nil {
 		log.Printf("EMAILS - DKIM generation for %s failed: %v: %s", domain, err, strings.TrimSpace(string(out)))
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": "Could not generate a DKIM key."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": web.Tr(a, r, "Could not generate a DKIM key.")})
 		return
 	}
 	if _, ok, _ := readDKIMExpectedRecord(ctx, domain); !ok {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": "Could not generate a DKIM key."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"success": false, "error": web.Tr(a, r, "Could not generate a DKIM key.")})
 		return
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{"success": true})

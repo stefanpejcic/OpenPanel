@@ -19,7 +19,7 @@ func loadPage(files ...string) *web.Page {
 var defaultVersionPage = loadPage("php/default.html")
 var settingsPage = loadPage("php/settings.html")
 
-// infoPage is a standalone document (own {{define "layout"}}, no panel chrome) since a raw `php -i` dump is meant to be viewed on its own - must NOT go through web.LoadPage since both it and base.html define "layout" and html/template panics on a duplicate
+// infoPage has its own "layout", so it can't go through web.LoadPage with base.html
 var infoPage = web.MustLoadPage("php/info.html")
 
 var iniEditorPage = loadPage("php/ini_editor.html")

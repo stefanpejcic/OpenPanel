@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"io"
 	"io/fs"
 	"net/http"
@@ -90,7 +91,7 @@ var (
 	wpCLIPathRE = regexp.MustCompile(`^[A-Za-z0-9_\-/.]+$`)
 )
 
-// sanitizeName/sanitizePath/sanitizePHPVersion/sanitizeAdminUser validate input before it's used to build shelled-out wp-cli/podman commands - the ported-from logic had a no-op equivalent check that let tainted values through unsanitized, not a behavior worth preserving.
+// checks for everything that ends up in a wp-cli or podman command
 func sanitizeName(name string) (string, bool) {
 	if name == "" || !wpCLINameRE.MatchString(name) {
 		return "", false
@@ -185,7 +186,6 @@ func findWPConfig(htmlVolume, realPath string) string {
 	return filepath.Join(parent, "wp-config.php")
 }
 
-// getWPConfigDBInfo mirrors get_wp_config_db_info().
 func getWPConfigDBInfo(htmlVolume, realPath string) (dbName, tablePrefix string, err error) {
 	content, readErr := tenantfs.ReadFile(findWPConfig(htmlVolume, realPath))
 	if readErr != nil {
@@ -211,7 +211,7 @@ type wpUser struct {
 	Role       string `json:"role"`
 }
 
-// getWPUsers mirrors get_wp_users(): reads users/usermeta directly, no wp-cli round trip.
+// getWPUsers reads users and usermeta directly, without wp-cli
 func getWPUsers(ctx context.Context, userContext, realPath, roleFilter string) ([]wpUser, error) {
 	dbName, tablePrefix, err := getWPConfigDBInfo(wpHTMLVolume(userContext), realPath)
 	if err != nil {
@@ -273,7 +273,7 @@ func getWPUsers(ctx context.Context, userContext, realPath, roleFilter string) (
 	return users, nil
 }
 
-// phpSerializeAssoc mirrors php_serialize_assoc(): only string/int/bool values, matching the Go call sites (user_id, expires) exactly.
+// phpSerializeAssoc knows only string, int and bool values
 func phpSerializeAssoc(d map[string]any, order []string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "a:%d:{", len(d))
@@ -303,7 +303,6 @@ func safeRunWPCLI(ctx context.Context, userContext string, argv []string) (stdou
 	return string(out), runErr
 }
 
-// handleWPCLI mirrors wp_cli().
 func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	action := strings.ToLower(r.PathValue("action"))
@@ -426,11 +425,9 @@ func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	switch action {
 	case "login":
-		// login mutates state (writes openpanel-login.php, inserts an op_login_* token into
-		// wp_options), so it must not run on a cross-site top-level GET - require POST, which
-		// SameSite=Lax plus the CSRF token then protect, same as the other write actions below.
+		// login writes openpanel-login.php and a token, so POST only where SameSite=Lax and CSRF protect it
 		if r.Method != http.MethodPost {
-			web.WriteJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "This action requires POST."})
+			web.WriteJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": web.Tr(a, r, "This action requires POST.")})
 			return
 		}
 		handleWPCLILogin(a, w, r, currentUsername, userContext, domainParam, realPath, adminUsername)
@@ -496,14 +493,14 @@ func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			_ = tenantfs.Remove(fullPath)
 		}
 		_ = logger.RecordUserAction(a.Config, currentUsername, act+"d maintenance mode", reqip.ClientIP(r))
-		web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Maintenance mode " + act + "d successfully."})
+		web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.MaintenanceToggled(a, r, act)})
 		return
 
 	case "cache":
 		if r.Method == http.MethodPost {
 			_, _ = safeRunWPCLI(ctx, userContext, append(append([]string{}, baseDocker...), subActions["flush"]...))
 			_ = logger.RecordUserAction(a.Config, currentUsername, "flushed cache", reqip.ClientIP(r))
-			web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache flushed successfully."})
+			web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache flushed successfully.")})
 			return
 		}
 		out, _ := safeRunWPCLI(ctx, userContext, append(append([]string{}, baseDocker...), subActions["type"]...))
@@ -542,7 +539,7 @@ func handleWPCLI(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	cmd = append(cmd, "--skip-themes", "--skip-plugins")
 	out, _ := safeRunWPCLI(ctx, userContext, cmd)
 	_ = logger.RecordUserAction(a.Config, currentUsername, "Executed command: wp "+strings.Join(subcmd, " ")+" for website "+domainParam+" using WP Manager", reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Success", "output": strings.TrimSpace(out)})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Success"), "output": strings.TrimSpace(out)})
 }
 
 type wpPlugin struct {
@@ -584,7 +581,7 @@ func handleReinstallPlugins(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	listOut, listErr := podmanmanager.Command(listCtx, userContext, listArgv).Output()
 	plugins, parseErr := pluginsToReinstall(listOut)
 	if listErr != nil || parseErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not list the site's plugins.", "output": strings.TrimSpace(string(listOut))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Could not list the site's plugins."), "output": strings.TrimSpace(string(listOut))})
 		return
 	}
 
@@ -617,20 +614,20 @@ func loginBaseURL(storedSiteURL, site string) string {
 			return strings.TrimSuffix(u.Scheme+"://"+u.Host+u.EscapedPath(), "/")
 		}
 	}
-	return "https://" + strings.TrimSuffix(site, "/")
+	return siteurl.Of(strings.TrimSuffix(site, "/"))
 }
 
-// handleWPCLILogin mirrors the "login" action branch of wp_cli(): generates a one-time autologin link for an administrator via the mu-plugin above.
+// handleWPCLILogin makes a one-time login link for an administrator through the mu-plugin above
 func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, currentUsername, userContext, site, realPath, adminUsername string) {
 	ctx := r.Context()
 
 	admins, usersErr := getWPUsers(ctx, userContext, realPath, "administrator")
 	if usersErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Admin username could not be obtained", "details": "Please try login manually to wp-admin."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Admin username could not be obtained"), "details": "Please try login manually to wp-admin."})
 		return
 	}
 	if len(admins) == 0 {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "No administrator users found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "No administrator users found")})
 		return
 	}
 
@@ -659,24 +656,24 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 	muFilePath := filepath.Join(realPath, "wp-content", "mu-plugins", "openpanel-login.php")
 	muPluginDir := filepath.Dir(muFilePath)
 	if mkErr := tenantfs.MkdirAll(muPluginDir, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed deploying login handler", "details": mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed deploying login handler"), "details": mkErr.Error()})
 		return
 	}
 	if uid, uidErr := podmanmanager.GetUID(userContext); uidErr == nil {
 		_ = tenantfs.Lchown(muPluginDir, uid, uid)
 		if writeErr := tenantfs.WriteFile(muFilePath, []byte(openpanelMuPluginPHP), 0o644); writeErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed deploying login handler", "details": writeErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed deploying login handler"), "details": writeErr.Error()})
 			return
 		}
 		_ = tenantfs.Lchown(muFilePath, uid, uid)
 	} else if writeErr := tenantfs.WriteFile(muFilePath, []byte(openpanelMuPluginPHP), 0o644); writeErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed deploying login handler", "details": writeErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed deploying login handler"), "details": writeErr.Error()})
 		return
 	}
 
 	dbName, tablePrefix, dbErr := getWPConfigDBInfo(wpHTMLVolume(userContext), realPath)
 	if dbErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": dbErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": dbErr.Error()})
 		return
 	}
 
@@ -690,7 +687,7 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 
 	siteURLRows, rowsErr := mysqlmanager.Exec(ctx, userContext, "SELECT option_value FROM `"+optionsTable+"` WHERE option_name = 'siteurl' LIMIT 1", dbName)
 	if rowsErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": rowsErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": rowsErr.Error()})
 		return
 	}
 	storedSiteURL := ""
@@ -701,16 +698,14 @@ func handleWPCLILogin(a *appctx.App, w http.ResponseWriter, r *http.Request, cur
 
 	insertQuery := "INSERT INTO `" + optionsTable + "` (option_name, option_value, autoload) VALUES ('" + optionName + "', '" + optionValue + "', 'no') ON DUPLICATE KEY UPDATE option_value = '" + optionValue + "'"
 	if _, execErr := mysqlmanager.Exec(ctx, userContext, insertQuery, dbName); execErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unable to create login link", "details": execErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unable to create login link"), "details": execErr.Error()})
 		return
 	}
 
 	loginLink := siteURL + "/?op_login=" + token
-	maskedLink := loginLink
+	maskedLink := "*****"
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"
-	} else {
-		maskedLink = "*****"
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "generated auto-login link for wp-admin: "+maskedLink, reqip.ClientIP(r))
 	web.WriteJSON(w, http.StatusOK, map[string]string{"login_link": loginLink})

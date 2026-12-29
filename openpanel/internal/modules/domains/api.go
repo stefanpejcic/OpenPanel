@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
@@ -21,43 +21,46 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the domains REST endpoints onto mux - since Go's ServeMux requires a "{...}" wildcard to be the final segment, each verb gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand, while apiregistry.Add still records each logical route separately for /api/endpoints
+// RegisterAPI wires the domains API, the dispatch functions strip the suffix after the domain themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "domains", "GET /api/domains", func(w http.ResponseWriter, r *http.Request) { apiDomainsList(a, w, r) })
 	apiregistry.Handle(mux, a, "domains", "POST /api/domains", func(w http.ResponseWriter, r *http.Request) { apiDomainsCreate(a, w, r) })
 
-	apiregistry.Add("POST /api/domains/{domain}/suspend")
-	apiregistry.Add("POST /api/domains/{domain}/unsuspend")
-	apiregistry.Add("POST /api/domains/{domain}/ssl")
-	apiregistry.Add("POST /api/domains/{domain}/dns/records")
-	apiregistry.Add("POST /api/domains/{domain}/dns/restart")
-	apiregistry.Add("POST /api/domains/{domain}/purge-cache")
-	mux.Handle("POST /api/domains/{rest...}", auth.RequireAPI(a, "domains")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsPostDispatch(a, w, r) }))))
+	apiregistry.AddGated("POST /api/domains/{domain}/suspend", "domain_suspend")
+	apiregistry.AddGated("POST /api/domains/{domain}/unsuspend", "domain_suspend")
+	apiregistry.AddGated("POST /api/domains/{domain}/ssl", "ssl")
+	apiregistry.AddGated("POST /api/domains/{domain}/dns/records", "dns")
+	apiregistry.AddGated("POST /api/domains/{domain}/dns/restart", "dns")
+	apiregistry.AddGated("POST /api/domains/{domain}/purge-cache", "domains")
+	apiregistry.AddGated("POST /api/domains/{domain}/cloudflare", "domains")
+	apiregistry.AddGated("POST /api/domains/{domain}/hsts", "ssl")
+	apiregistry.AddGated("POST /api/domains/{domain}/ssl/check", "ssl")
+	mux.Handle("POST /api/domains/{rest...}", apiDomainsGate(a, true, apiDomainsPostDispatch))
 
-	apiregistry.Add("GET /api/domains/{domain}/status")
-	apiregistry.Add("GET /api/domains/{domain}/docroot")
-	apiregistry.Add("GET /api/domains/{domain}/redirect")
-	apiregistry.Add("GET /api/domains/{domain}/ssl")
-	apiregistry.Add("GET /api/domains/{domain}/vhost")
-	apiregistry.Add("GET /api/domains/{domain}/dns")
-	apiregistry.Add("GET /api/domains/{domain}/dns/export")
-	apiregistry.Add("GET /api/domains/{domain}/logs")
-	apiregistry.Add("GET /api/domains/{domain}/capitalize")
-	apiregistry.Add("GET /api/domains/{domain}/tlsa-hash")
-	mux.Handle("GET /api/domains/{rest...}", auth.RequireAPI(a, "domains")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsGetDispatch(a, w, r) })))
+	apiregistry.AddGated("GET /api/domains/{domain}/status", "domains")
+	apiregistry.AddGated("GET /api/domains/{domain}/docroot", "docroot")
+	apiregistry.AddGated("GET /api/domains/{domain}/redirect", "redirects")
+	apiregistry.AddGated("GET /api/domains/{domain}/ssl", "ssl")
+	apiregistry.AddGated("GET /api/domains/{domain}/vhost", "edit_vhost")
+	apiregistry.AddGated("GET /api/domains/{domain}/dns", "dns")
+	apiregistry.AddGated("GET /api/domains/{domain}/dns/export", "dns")
+	apiregistry.AddGated("GET /api/domains/{domain}/logs", "domain_logs")
+	apiregistry.AddGated("GET /api/domains/{domain}/capitalize", "capitalize_domains")
+	apiregistry.AddGated("GET /api/domains/{domain}/tlsa-hash", "ssl")
+	mux.Handle("GET /api/domains/{rest...}", apiDomainsGate(a, false, apiDomainsGetDispatch))
 
-	apiregistry.Add("PUT /api/domains/{domain}/docroot")
-	apiregistry.Add("PUT /api/domains/{domain}/redirect")
-	apiregistry.Add("PUT /api/domains/{domain}/vhost")
-	apiregistry.Add("PUT /api/domains/{domain}/dns")
-	apiregistry.Add("PUT /api/domains/{domain}/dns/records/{row_id}")
-	apiregistry.Add("PUT /api/domains/{domain}/capitalize")
-	mux.Handle("PUT /api/domains/{rest...}", auth.RequireAPI(a, "domains")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsPutDispatch(a, w, r) }))))
+	apiregistry.AddGated("PUT /api/domains/{domain}/docroot", "docroot")
+	apiregistry.AddGated("PUT /api/domains/{domain}/redirect", "redirects")
+	apiregistry.AddGated("PUT /api/domains/{domain}/vhost", "edit_vhost")
+	apiregistry.AddGated("PUT /api/domains/{domain}/dns", "dns")
+	apiregistry.AddGated("PUT /api/domains/{domain}/dns/records/{row_id}", "dns")
+	apiregistry.AddGated("PUT /api/domains/{domain}/capitalize", "capitalize_domains")
+	mux.Handle("PUT /api/domains/{rest...}", apiDomainsGate(a, true, apiDomainsPutDispatch))
 
-	apiregistry.Add("DELETE /api/domains/{domain}")
-	apiregistry.Add("DELETE /api/domains/{domain}/redirect")
-	apiregistry.Add("DELETE /api/domains/{domain}/dns/records/{row_id}")
-	mux.Handle("DELETE /api/domains/{rest...}", auth.RequireAPI(a, "domains")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDomainsDeleteDispatch(a, w, r) }))))
+	apiregistry.AddGated("DELETE /api/domains/{domain}", "domains")
+	apiregistry.AddGated("DELETE /api/domains/{domain}/redirect", "redirects")
+	apiregistry.AddGated("DELETE /api/domains/{domain}/dns/records/{row_id}", "dns")
+	mux.Handle("DELETE /api/domains/{rest...}", apiDomainsGate(a, true, apiDomainsDeleteDispatch))
 }
 
 func writeAPIDomainsJSON(w http.ResponseWriter, status int, v any) {
@@ -136,6 +139,41 @@ func apiDomainsGetDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 }
 
+// domainsAPIFeature is the feature the matching page checks for a /api/domains/{rest...} route, so a plan without it can't do it over the API either
+func domainsAPIFeature(rest string) string {
+	if strings.Contains(rest, "/dns/records/") {
+		return "dns"
+	}
+	for _, f := range []struct{ suffix, feature string }{
+		{"/dns/records", "dns"}, {"/dns/restart", "dns"}, {"/dns/export", "dns"}, {"/dns", "dns"},
+		{"/unsuspend", "domain_suspend"}, {"/suspend", "domain_suspend"},
+		{"/ssl/check", "ssl"}, {"/ssl", "ssl"}, {"/tlsa-hash", "ssl"}, {"/hsts", "ssl"},
+		{"/docroot", "docroot"}, {"/redirect", "redirects"}, {"/vhost", "edit_vhost"},
+		{"/logs", "domain_logs"}, {"/capitalize", "capitalize_domains"},
+	} {
+		if strings.HasSuffix(rest, f.suffix) {
+			return f.feature
+		}
+	}
+	return "domains"
+}
+
+// apiDomainsGate checks the route's own feature before dispatching, dns is its own module so it 404s like the page when that's off
+func apiDomainsGate(a *appctx.App, blockSuspended bool, dispatch func(*appctx.App, http.ResponseWriter, *http.Request)) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		feature := domainsAPIFeature(r.PathValue("rest"))
+		if feature == "dns" && !a.ModuleEnabled("dns") {
+			http.NotFound(w, r)
+			return
+		}
+		var h http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { dispatch(a, w, r) })
+		if blockSuspended {
+			h = web.BlockAdminSuspended(a)(h)
+		}
+		auth.RequireAPI(a, feature)(h).ServeHTTP(w, r)
+	})
+}
+
 // apiDomainsPostDispatch dispatches POST /api/domains/{domain}[/suspend|/unsuspend|/ssl|/dns/records|/dns/restart].
 func apiDomainsPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	rest := r.PathValue("rest")
@@ -146,9 +184,18 @@ func apiDomainsPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	case strings.HasSuffix(rest, "/unsuspend"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/unsuspend"))
 		apiDomainsUnsuspend(a, w, r)
+	case strings.HasSuffix(rest, "/ssl/check"):
+		r.SetPathValue("domain", strings.TrimSuffix(rest, "/ssl/check"))
+		apiDomainsSSLCheck(a, w, r)
 	case strings.HasSuffix(rest, "/ssl"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/ssl"))
 		apiDomainsConfigureSSL(a, w, r)
+	case strings.HasSuffix(rest, "/hsts"):
+		r.SetPathValue("domain", strings.TrimSuffix(rest, "/hsts"))
+		apiDomainsHSTS(a, w, r)
+	case strings.HasSuffix(rest, "/cloudflare"):
+		r.SetPathValue("domain", strings.TrimSuffix(rest, "/cloudflare"))
+		apiDomainsCloudflare(a, w, r)
 	case strings.HasSuffix(rest, "/dns/records"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/dns/records"))
 		apiDomainsAddDNSRecord(a, w, r)
@@ -213,7 +260,6 @@ func apiDomainsDeleteDispatch(a *appctx.App, w http.ResponseWriter, r *http.Requ
 
 // ── List & create ────────────────────────────────────────────────────────
 
-// apiDomainsList lists all domains for this account.
 func apiDomainsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -237,19 +283,17 @@ func apiDomainsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		HasDNSZone     bool   `json:"has_dns_zone"`
 	}
 
-	result := make([]apiDomainEntry, 0, len(domainData))
-	for _, d := range domainData {
+	result := parallel.Map(domainData, func(d DomainWithSite) apiDomainEntry {
 		status := isRewriteCondEnabled(ctx, a, d.DomainURL)
-		result = append(result, apiDomainEntry{
+		return apiDomainEntry{
 			Domain: d.DomainURL, Docroot: d.Docroot, PHPVersion: d.PHPVersion, SiteCount: d.SiteCount,
 			RedirectURL: getRedirectURL(d.DomainURL), SSL: status.HTTPS, Status: status.Suspended,
 			SuspendComment: status.SuspendComment, SuspendedBy: status.SuspendedBy, SuspendReason: status.SuspendReason, HasDNSZone: apiFileExists("/etc/bind/zones/" + d.DomainURL + ".zone"),
-		})
-	}
+		}
+	})
 	writeAPIDomainsJSON(w, http.StatusOK, map[string]any{"domains": result, "total": len(result)})
 }
 
-// apiDomainsCreate adds a new domain.
 func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -285,8 +329,7 @@ func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	resolved, ok := resolveUnderVarWWWHTML(docroot)
 	if !ok {
-		// reject rather than silently serving the shared webroot root (/var/www/html/, which exposes
-		// backups/ and wp-config copies) when the submitted docroot is invalid or out of bounds
+		// refuse instead of serving /var/www/html/ itself, which exposes backups/ and wp-config copies
 		writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid document root. It must be a path inside /var/www/html/."})
 		return
 	}
@@ -308,13 +351,13 @@ func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	args := []string{"domains-add", domainURL, currentUsername, "--docroot", resolved}
-	if body.SkipContainers != "" {
+	args := domainsAddArgs(domainURL, currentUsername, resolved)
+	if body.SkipContainers == "--skip_containers" {
 		args = append(args, body.SkipContainers)
 	}
-	if strings.HasSuffix(domainURL, ".onion") {
+	if strings.HasSuffix(domainURL, ".onion") && domainURL != newOnionDomain {
 		if body.HsEd25519PublicKey == "" || body.HsEd25519SecretKey == "" {
-			writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "Both hs_ed25519_public_key and hs_ed25519_secret_key are required for .onion domains."})
+			writeAPIDomainsJSON(w, http.StatusBadRequest, map[string]string{"error": "Both hs_ed25519_public_key and hs_ed25519_secret_key are required for .onion domains. Use .onion as the domain to make a new address."})
 			return
 		}
 		pub, pubOK := resolveUnderVarWWWHTML(body.HsEd25519PublicKey)
@@ -338,11 +381,16 @@ func apiDomainsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if added := addedDomain(string(out), domainURL); added != domainURL {
+		if len(args) < 4 || args[3] != "--docroot" {
+			resolved = "/var/www/html/" + added
+		}
+		domainURL = added
+	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, "added domain "+domainURL+" via API", reqip.ClientIP(r))
 	writeAPIDomainsJSON(w, http.StatusCreated, map[string]string{"domain": domainURL, "docroot": resolved, "output": strings.TrimSpace(string(out))})
 }
 
-// apiDomainsDelete removes a domain.
 func apiDomainsDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -387,13 +435,12 @@ func apiDomainsStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIDomainsJSON(w, http.StatusOK, map[string]any{
 		"domain": domain, "ssl": status.HTTPS, "status": status.Suspended,
 		"suspend_comment": status.SuspendComment, "suspended_by": status.SuspendedBy, "suspend_reason": status.SuspendReason,
-		"redirect_url": getRedirectURL(domain),
+		"redirect_url": getRedirectURL(domain), "hsts": status.HSTS,
 	})
 }
 
 // ── Suspend / unsuspend ─────────────────────────────────────────────────
 
-// apiDomainsSuspend suspends a domain.
 func apiDomainsSuspend(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -506,7 +553,6 @@ func apiDomainsSetDocroot(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 // ── Redirects ────────────────────────────────────────────────────────────
 
-// apiDomainsGetRedirect returns a domain's redirect rule, if any.
 func apiDomainsGetRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domain := r.PathValue("domain")
@@ -515,9 +561,6 @@ func apiDomainsGetRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 	writeAPIDomainsJSON(w, http.StatusOK, map[string]string{"domain": domain, "redirect_url": getRedirectURL(domain)})
 }
-
-// apiHTTPURLRE is the same check as httpURLRE in redirect.go
-var apiHTTPURLRE = httpURLRE
 
 // apiDomainsSetRedirect sets or replaces a domain's redirect rule.
 func apiDomainsSetRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request) {
@@ -866,29 +909,8 @@ func apiDomainsSaveDNS(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		newContent += "\n"
 	}
 
-	tmpFile, tmpErr := os.CreateTemp("", "domains-dns-*.zone")
-	if tmpErr != nil {
-		writeAPIDomainsJSON(w, http.StatusInternalServerError, map[string]string{"error": tmpErr.Error()})
-		return
-	}
-	tmpPath := tmpFile.Name()
-	defer tenantfs.Remove(tmpPath)
-	if _, writeErr := tmpFile.WriteString(newContent); writeErr != nil {
-		_ = tmpFile.Close()
-		writeAPIDomainsJSON(w, http.StatusInternalServerError, map[string]string{"error": writeErr.Error()})
-		return
-	}
-	_ = tmpFile.Close()
-
-	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if cpErr := exec.CommandContext(cctx, "podman", "cp", tmpPath, "openpanel_dns:/tmp/"+domain+".zone").Run(); cpErr != nil {
-		writeAPIDomainsJSON(w, http.StatusInternalServerError, map[string]string{"error": cpErr.Error()})
-		return
-	}
-	checkOut, checkErr := exec.CommandContext(cctx, "podman", "exec", "openpanel_dns", "named-checkzone", domain, "/tmp/"+domain+".zone").CombinedOutput()
-	if checkErr != nil {
-		writeAPIDomainsJSON(w, 422, map[string]string{"error": "Zone validation failed.", "details": strings.TrimSpace(string(checkOut))})
+	if checkOut, code := dns.CheckZone(ctx, domain, newContent); code != 0 {
+		writeAPIDomainsJSON(w, 422, map[string]string{"error": "Zone validation failed.", "details": strings.TrimSpace(checkOut)})
 		return
 	}
 

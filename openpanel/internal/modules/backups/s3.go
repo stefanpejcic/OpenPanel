@@ -11,7 +11,7 @@ import (
 	"github.com/minio/minio-go/v7/pkg/credentials"
 )
 
-// s3Store is the remoteStore implementation for the "s3" backup.env section. Talks to whatever S3-compatible endpoint the "backup" container is configured against (AWS S3 by default, or self-hosted via AWS_ENDPOINT) using the same credentials, so nothing extra needs configuring.
+// s3Store reads backups from S3 or anything compatible set in AWS_ENDPOINT
 type s3Store struct {
 	config map[string]string
 }

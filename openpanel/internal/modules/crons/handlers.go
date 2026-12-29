@@ -20,7 +20,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleCronjobsLog mirrors cronjobs_log().
 func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -38,7 +37,7 @@ func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	jobName := r.URL.Query().Get("job")
 
 	if len(jobName) > 50 {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": "Job name too long"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": web.Tr(a, r, "Job name too long")})
 		return
 	}
 
@@ -49,7 +48,7 @@ func handleCronjobsLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			web.WriteJSON(w, http.StatusOK, []map[string]string{})
 			return
 		}
-		web.WriteJSON(w, status, map[string]any{"error": "Failed to fetch container log"})
+		web.WriteJSON(w, status, map[string]any{"error": web.Tr(a, r, "Failed to fetch container log")})
 		return
 	}
 
@@ -99,7 +98,7 @@ func handleCronjobsView(a *appctx.App, w http.ResponseWriter, r *http.Request, v
 	path := cronFilePath(userContext)
 	if info, statErr := tenantfs.Stat(path); statErr == nil && info.Size() > int64(cronMaxFileSizeBytes(a)) {
 		web.WriteJSON(w, http.StatusBadRequest, map[string]any{
-			"error": "Cron file exceeds the " + cronMaxFileSizeKB(a) + " KB limit. Please contact the administrator.",
+			"error": web.Tr(a, r, "Cron file exceeds the %(size)s KB limit. Please contact the administrator.", "size", cronMaxFileSizeKB(a)),
 		})
 		return
 	}
@@ -159,7 +158,6 @@ func handleCronjobsView(a *appctx.App, w http.ResponseWriter, r *http.Request, v
 	}
 }
 
-// handleCronjobsNew mirrors cronjobs_new().
 func handleCronjobsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, _, userContext, err := auth.Injected(a, r)
@@ -197,7 +195,6 @@ func handleCronjobsNew(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderCronjobsNewPage(a, w, r, serviceNames, phpContainer, dbContainer, names, cronTimeZone(userContext).String())
 }
 
-// writeCronFile mirrors write_cron_file().
 func writeCronFile(path, content string, truncate bool) error {
 	flags := os.O_CREATE | os.O_WRONLY
 	if truncate {
@@ -214,14 +211,14 @@ func writeCronFile(path, content string, truncate bool) error {
 	return err
 }
 
-// stopIdleCron stops the cron container when there's no enabled job, ofelia exits on an empty schedule and the restart policy would keep bringing it back
+// stopIdleCron removes the cron container when there's no enabled job, ofelia exits on an empty schedule and the restart policy would keep bringing it back
 func stopIdleCron(ctx context.Context, userContext string) {
-	if docker.IsServiceRunning(ctx, userContext, "cron") {
+	// down removes the container, so only a missing one is already idle, a just started or crash looping one isn't "running"
+	if docker.GetContainerStatus(ctx, userContext, "cron").State != "not_found" {
 		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
 	}
 }
 
-// restartOrActivateCron mirrors the repeated "activate if not running, else restart" block in save_cronjob(), edit_cronjob(), and delete_cronjob()
 func restartOrActivateCron(ctx context.Context, userContext string) {
 	if !docker.IsServiceRunning(ctx, userContext, "cron") {
 		docker.StartOrStopContainer(ctx, userContext, "cron", "activate", "detached")
@@ -230,7 +227,6 @@ func restartOrActivateCron(ctx context.Context, userContext string) {
 	}
 }
 
-// handleSaveCronjob mirrors save_cronjob().
 func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -333,7 +329,7 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if errMsg := ValidateCronFileFormat(crontabContent); errMsg != "" {
-		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Invalid crons file format: %(err_msg)s", "err_msg", errMsg), "/cronjobs/editor")
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Invalid crons file format: %(error)s", "error", errMsg), "/cronjobs/editor")
 		return
 	}
 	if msg := checkCronContainersAllowed(crontabContent, cronContainers(ctx, userContext)); msg != "" {
@@ -351,13 +347,12 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if hasCronJobs(strings.Split(crontabContent, "\n")) {
 		restartOrActivateCron(ctx, userContext)
 	} else {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
+		stopIdleCron(ctx, userContext)
 	}
 
 	web.FlashRedirect(a, w, r, "success", "Crons file saved successfully!", "/cronjobs/editor")
 }
 
-// handleEditCronjob mirrors edit_cronjob().
 func handleEditCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -441,7 +436,6 @@ func handleEditCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.FlashRedirect(a, w, r, "success", "Cron job was successfully edited.", "/cronjobs")
 }
 
-// handleDeleteCronjob mirrors delete_cronjob().
 func handleDeleteCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -483,7 +477,7 @@ func handleDeleteCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if hasCronJobs(newLines) {
 		restartOrActivateCron(ctx, userContext)
 	} else {
-		docker.StartOrStopContainer(ctx, userContext, "cron", "deactivate", "")
+		stopIdleCron(ctx, userContext)
 	}
 
 	web.FlashRedirect(a, w, r, "success", "Cron job was successfully deleted.", "/cronjobs")

@@ -2,6 +2,7 @@ package nextcloud
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -28,21 +29,13 @@ func unpackNextcloudArchive(ctx context.Context, archivePath, destDir string) er
 	return tenantfs.ExtractZipSubdir(ctx, archivePath, "nextcloud", destDir)
 }
 
-type execError struct {
-	msg string
-	err error
-}
-
-func (e *execError) Error() string { return e.msg }
-func (e *execError) Unwrap() error { return e.err }
-
-// handleInstallStream drives a Nextcloud install end to end over NDJSON: download, extract, create the DB, then run occ maintenance:install (unlike Joomla/OpenCart's web-form installers) - trusted_domains must be set afterward or the site 400s with "Access through untrusted domain"
+// handleInstallStream installs Nextcloud with occ and streams NDJSON, trusted_domains is set after it or the site answers 400
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	userID := in.UserID
 	currentUsername := in.Username
@@ -93,7 +86,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -103,25 +96,25 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
 	if mkErr := tenantfs.MkdirAll(hostOSPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating document root: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating document root: %(error)s", "error", mkErr.Error())})
 		return
 	}
 
 	version := strings.TrimSpace(r.FormValue("nextcloud_version"))
 	if version != "" && !cmsapp.ValidVersion(version) {
-		emit(map[string]any{"error": "Invalid Nextcloud version."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid Nextcloud version.")})
 		return
 	}
 	if version == "" {
 		var latestErr error
 		version, latestErr = latestNextcloudVersion(ctx)
 		if latestErr != nil {
-			emit(map[string]any{"error": "Could not determine latest Nextcloud version: " + latestErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest Nextcloud version: %(error)s", "error", latestErr.Error())})
 			return
 		}
 	}
@@ -134,7 +127,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-P", archiveDir, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": "Error downloading Nextcloud " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading Nextcloud %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -143,21 +136,21 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Extracting files to " + installPath})
 	if unpackErr := unpackNextcloudArchive(ctx, archivePath, hostOSPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting Nextcloud archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting Nextcloud archive: %(error)s", "error", unpackErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 
-	// host-side chown, not podman exec chown - a rootless container's root can't chown files outside its UID mapping (silently failed with "Operation not permitted" when building Joomla)
+	// chown on the host, the container's root can't touch these files
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
-		emit(map[string]any{"error": "Could not determine file owner: " + uidErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine file owner: %(error)s", "error", uidErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
 	if chownErr := tenantfs.ChownR(hostOSPath, uid, uid); chownErr != nil {
-		emit(map[string]any{"error": "Could not set file ownership: " + chownErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not set file ownership: %(error)s", "error", chownErr.Error())})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -171,14 +164,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -194,7 +187,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -216,7 +209,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"-n")
 	out, runErr := podmanmanager.Command(ctx, userContext, occArgv).CombinedOutput()
 	if runErr != nil || !strings.Contains(string(out), "Nextcloud was successfully installed") {
-		emit(map[string]any{"error": "Nextcloud CLI installer failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Nextcloud CLI installer failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 		return
@@ -227,10 +220,10 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	trustedArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php"),
 		installPath+"/occ", "config:system:set", "trusted_domains", "1", "--value="+dom.DomainURL)
 	if _, tErr := podmanmanager.Command(ctx, userContext, trustedArgv).CombinedOutput(); tErr != nil {
-		emit(map[string]any{"error": "Nextcloud installed, but failed to set trusted_domains: " + tErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Nextcloud installed, but failed to set trusted_domains: %(error)s", "error", tErr.Error())})
 	}
 	overwriteURLArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php"),
-		installPath+"/occ", "config:system:set", "overwrite.cli.url", "--value=https://"+selectedDomain)
+		installPath+"/occ", "config:system:set", "overwrite.cli.url", "--value="+siteurl.Of(selectedDomain))
 	_, _ = podmanmanager.Command(ctx, userContext, overwriteURLArgv).CombinedOutput()
 
 	emit(map[string]any{"status": "Deploying admin login helper"})
@@ -246,7 +239,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, version, "nextcloud"); insertErr != nil {
-		emit(map[string]any{"error": "Nextcloud installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Nextcloud installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)

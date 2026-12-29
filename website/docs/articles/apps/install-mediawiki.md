@@ -11,7 +11,7 @@ description: "How to install MediaWiki (the software behind Wikipedia) with Open
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **MediaWiki** module must be enabled for your hosting plan.
+- OpenPanel Community or Enterprise - the **MediaWiki** module must be enabled for your hosting plan.
 - A domain or subdomain, e.g. `wiki.example.com`.
 - A PHP version that meets the MediaWiki release's minimum - OpenPanel checks this before installing and tells you if the domain's PHP version is too old.
 

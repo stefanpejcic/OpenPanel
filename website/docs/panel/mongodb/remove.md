@@ -19,8 +19,8 @@ To remove user access from a database, navigate to **MongoDB > Users > Remove us
 2. **Select a database**
    Choose the database from which the user's role should be revoked.
 
-3. **Select a Role**
+3. **Select a role**
    Choose the role to revoke - it must match a role the user currently holds on that database.
 
-4. **Click 'Remove User from Database'**
+4. **Click Remove user from database**
    After selecting the user, database, and role, click the **Remove user from database** button.

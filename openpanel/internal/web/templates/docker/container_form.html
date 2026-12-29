@@ -247,7 +247,7 @@
             {{if .Editing}}
             {{if .Domain}}
             <p class="text-sm text-gray-900 dark:text-gray-50">
-                <a href="https://{{.Domain}}" target="_blank" rel="noopener" class="font-mono text-blue-500 hover:underline hover:underline-offset-4">{{.Domain}}</a>
+                <a href="{{siteURL .Domain}}" target="_blank" rel="noopener" class="font-mono text-blue-500 hover:underline hover:underline-offset-4">{{.Domain}}</a>
                 <span class="text-gray-500">&rarr; {{.ServiceName}}:{{.Port}}</span>
             </p>
             <p class="mt-2 text-xs text-gray-500">{{.T.Get "Deleting the container removes the proxy from the domain."}}</p>

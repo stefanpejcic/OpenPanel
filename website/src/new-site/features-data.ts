@@ -23,12 +23,12 @@ export interface Category {
 export const CATEGORIES: Category[] = [
     {
         id: "isolation",
-        pages: [{ label: "Docker containers", to: "/features/containers/" }, { label: "Security", to: "/features/security/" }],
+        pages: [{ label: "Containers", to: "/features/containers/" }, { label: "Security", to: "/features/security/" }],
         title: "Isolation & security",
         lead: "Every account runs in its own containers, so one site can't see, slow down or break another.",
         points: [
             "Own web server, database and PHP per account",
-            "CPU, RAM, I/O and process limits per plan and per service",
+            "CPU, RAM, I/O and process limits per plan or service",
             "Firewall, WAF and malware scanning built in",
         ],
         screenshot: "/img/openpanel-screenshots/containers/containers-list.png",
@@ -55,7 +55,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "websites",
-        pages: [{ label: "WordPress hosting", to: "/features/wordpress/" }],
+        pages: [{ label: "WordPress hosting", to: "/features/wordpress/" }, { label: "Caching", to: "/features/cache/" }, { label: "Tor & .onion sites", to: "/features/tor/" }],
         title: "Websites & apps",
         lead: "Pick the web server, PHP version and stack per account, then install WordPress or an app in one click.",
         points: [
@@ -72,6 +72,7 @@ export const CATEGORIES: Category[] = [
             "LiteSpeed",
             "OpenLiteSpeed",
             "Domain Names",
+            "Tor (.onion) domains",
             "SSL certificates",
             "PHP versions",
             "WP Manager",
@@ -93,7 +94,7 @@ export const CATEGORIES: Category[] = [
         lead: "Mailboxes, webmail and spam filtering next to MySQL, PostgreSQL and MongoDB, all managed from the same panel.",
         points: [
             "Email accounts, aliases, forwarders and filters",
-            "MySQL, MariaDB or Percona with phpMyAdmin auto-login",
+            "MySQL, MariaDB or Percona with phpMyAdmin",
             "PostgreSQL and MongoDB when users need them",
         ],
         screenshot: "/img/openpanel-screenshots/emails/emails-list.png",
@@ -106,7 +107,7 @@ export const CATEGORIES: Category[] = [
         lead: "Users manage their own files and backups, and accounts move over from cPanel in one step.",
         points: [
             "File manager without upload limits, FTP sub-users",
-            "Backup schedules and restores users run themselves",
+            "Scheduled backups and self-service restores",
             "Import full cPanel account backups",
         ],
         screenshot: "/img/openpanel-screenshots/files/backups_list-everything.png",
@@ -136,7 +137,7 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "server",
-        pages: [{ label: "Multi-server", to: "/features/clustering/" }],
+        pages: [{ label: "Multi-server", to: "/features/clustering/" }, { label: "OpenCLI", to: "/features/cli/" }],
         title: "Server management",
         lead: "OpenAdmin runs one server or a whole cluster, and OpenCLI automates everything from the terminal.",
         points: [
@@ -175,6 +176,8 @@ export const CATEGORIES: Category[] = [
         dark: false,
         items: [
             "Branding",
+            "Themes",
+            "Plugins",
             "Fully responsive",
             "Dark Mode",
             "Server Info",
@@ -185,12 +188,12 @@ export const CATEGORIES: Category[] = [
     },
     {
         id: "billing",
-        pages: [{ label: "Billing integrations", to: "/features/billing/" }, { label: "AI & MCP", to: "/features/ai/" }],
+        pages: [{ label: "Billing integrations", to: "/features/billing/" }, { label: "REST API", to: "/features/api/" }, { label: "AI & MCP", to: "/features/ai/" }],
         title: "Billing & API",
         lead: "Sell hosting with the billing software you already use, or build on the API and MCP server.",
         points: [
             "Modules for WHMCS, Blesta, FOSSBilling, ClientExec, WISECP and ClientFence",
-            "REST API for everything in OpenAdmin",
+            "REST API for everything in OpenPanel and OpenAdmin",
             "MCP server for AI agents",
         ],
         screenshot: "/img/openadmin-screenshots/settings/api_server-enabled.png",
@@ -203,7 +206,7 @@ export const CATEGORIES: Category[] = [
 const URL_FIX: Record<string, string> = {
     "Resource usage management": "/docs/admin/plans/hosting_plans/",
     PostgreSQL: "/docs/panel/postgresql/databases/",
-    "Terminal Commands": "/docs/opencli/intro/",
+    "Terminal Commands": "/features/cli/",
     "Edit configuration": "/docs/admin/settings/general/",
 };
 

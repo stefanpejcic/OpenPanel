@@ -53,19 +53,6 @@ func TestDebugAndUpdateFormsStayOutOfTheURL(t *testing.T) {
 	}
 }
 
-func TestIsLocalRedirect(t *testing.T) {
-	for _, p := range []string{"/sites", "/website?domain=example.com"} {
-		if !isLocalRedirect(p) {
-			t.Errorf("isLocalRedirect(%q) should be true", p)
-		}
-	}
-	for _, p := range []string{"", "https://evil.test", "//evil.test", `/\evil.test`, "evil.test", "/x?u=https://evil.test"} {
-		if isLocalRedirect(p) {
-			t.Errorf("isLocalRedirect(%q) should be false", p)
-		}
-	}
-}
-
 func TestWPDocrootInContainer(t *testing.T) {
 	for in, want := range map[string]string{
 		"/var/www/html/example.com":     "/var/www/html/example.com",

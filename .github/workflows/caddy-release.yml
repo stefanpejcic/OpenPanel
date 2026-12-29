@@ -146,7 +146,7 @@ jobs:
             echo "## openpanel/caddy-coraza ${{ steps.vars.outputs.tag }}"
             echo
             echo "- Caddy ${{ steps.vars.outputs.version }}, built with $(go version ./caddy-bin | awk '{print $2}')"
-            echo "- Coraza WAF (coraza-caddy v2.6.2) and caddy-ratelimit"
+            echo "- Coraza WAF $(go version -m ./caddy-bin | awk '$2 == "github.com/corazawaf/coraza/v3" {print $3}') and caddy-ratelimit"
             echo "- Alpine packages upgraded at build time"
             echo "- Platforms: linux/amd64, linux/arm64"
             echo

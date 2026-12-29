@@ -408,8 +408,7 @@ func TestMCPSearchPrefersTheNamedGroup(t *testing.T) {
 	}
 }
 
-// blockReason must tell the agent whether it's the token or the account that lacks the feature,
-// so it knows whether to make a wider token or ask for a plan upgrade.
+// blockReason has to say if the token or the account lacks the feature, so the agent knows to make a wider token or ask for an upgrade
 func TestBlockReasonTellsTokenFromAccount(t *testing.T) {
 	tool := &mcpTool{Name: "dns_add", Method: "POST", Path: "/api/dns", Features: []string{"dns"}}
 

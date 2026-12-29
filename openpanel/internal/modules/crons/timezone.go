@@ -254,11 +254,8 @@ func validCronTimeZone(tz string) bool {
 	return false
 }
 
-// setCronTimeZone writes TZ for the user's cron service, then recreates it so the new zone applies, a stopped cron with no enabled jobs stays stopped
-func setCronTimeZone(ctx context.Context, userContext, tz string) error {
-	if !validCronTimeZone(tz) {
-		return errString("Unknown time zone.")
-	}
+func writeCronTimeZone(userContext, tz string) error {
+	defer docker.LockComposeFile(userContext)()
 	path := filepath.Join("/home", userContext, "docker-compose.yml")
 	raw, err := tenantfs.ReadFile(path)
 	if err != nil {
@@ -272,7 +269,15 @@ func setCronTimeZone(ctx context.Context, userContext, tz string) error {
 		return errString("Could not set TZ in docker-compose.yml.")
 	}
 	info, _ := tenantfs.Stat(path)
-	if err := tenantfs.WriteFile(path, []byte(updated), info.Mode().Perm()); err != nil {
+	return tenantfs.WriteFile(path, []byte(updated), info.Mode().Perm())
+}
+
+// setCronTimeZone writes TZ for the user's cron service, then recreates it so the new zone applies, a stopped cron with no enabled jobs stays stopped
+func setCronTimeZone(ctx context.Context, userContext, tz string) error {
+	if !validCronTimeZone(tz) {
+		return errString("Unknown time zone.")
+	}
+	if err := writeCronTimeZone(userContext, tz); err != nil {
 		return err
 	}
 	jobs, _ := tenantfs.ReadFile(cronFilePath(userContext))

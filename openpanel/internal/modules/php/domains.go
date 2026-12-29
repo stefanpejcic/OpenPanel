@@ -3,6 +3,8 @@ package php
 import (
 	"context"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"log"
 	"net/http"
 	"regexp"
 	"strings"
@@ -20,7 +22,7 @@ import (
 
 var phpVersionFormRE = regexp.MustCompile(`^\d+\.\d+$`)
 
-// domainConfDeclaredVersionRE extracts the PHP version from a domain's vhost upstream line (php-fpm-X.Y:9000, or /run/php/php-fpm-X.Y/www.sock in socket mode), distinct from domainConfVersionRE (php.go) which matches the looser pattern against just the first line
+// domainConfDeclaredVersionRE finds the PHP version in the vhost's upstream line, port or socket
 var domainConfDeclaredVersionRE = regexp.MustCompile(`php-fpm-(\d+\.\d+)(?::\d+|/www\.sock)`)
 
 // PHPDomainRow is one row of php/settings.html's table.
@@ -82,10 +84,10 @@ func versionPicks(ctx context.Context, installed []string) []PHPVersionPick {
 	return picks
 }
 
-// handlePHPDomains renders the per-domain PHP version table and handles the version-switch POST from it
-// DomainSwitchHooks run after a domain moved to another PHP version, crons uses it to move that domain's jobs to the new php-fpm container
+// DomainSwitchHooks run after a domain changes PHP version, crons uses it to move that domain's jobs to the new php-fpm container
 var DomainSwitchHooks []func(ctx context.Context, userContext, domain, docroot, from, to string)
 
+// handlePHPDomains renders the per-domain PHP table and handles its version switch POST
 func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -109,7 +111,7 @@ func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		domainURL := r.Form.Get("domain_url")
 		newPHPVersion := r.Form.Get("new_php_version")
 		redirectTo := r.Form.Get("redirect_to")
-		if redirectTo == "" || !strings.HasPrefix(redirectTo, "/") || strings.HasPrefix(redirectTo, "//") || strings.Contains(redirectTo, "://") {
+		if !web.IsLocalPath(redirectTo) {
 			redirectTo = ""
 		}
 		target := "/php/domains"
@@ -176,7 +178,7 @@ func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		_, _ = a.DB.ExecContext(ctx, "UPDATE domains SET php_version = ? WHERE domain_url = ?", newPHPVersion, domainURL)
+		savePHPVersion(ctx, a, domainURL, newPHPVersion)
 		var docroot string
 		_ = a.DB.QueryRowContext(ctx, "SELECT docroot FROM domains WHERE domain_url = ?", domainURL).Scan(&docroot)
 		for _, hook := range DomainSwitchHooks {
@@ -286,4 +288,17 @@ func containsString(list []string, s string) bool {
 		}
 	}
 	return false
+}
+
+// savePHPVersion keeps the domain's version in the panel database, through the broker when the panel can't write domains
+func savePHPVersion(ctx context.Context, a *appctx.App, domainURL, version string) {
+	var err error
+	if grants.Owns {
+		_, err = grants.Change(ctx, grants.Request{Op: "php-version", Domain: domainURL, Code: version})
+	} else {
+		_, err = a.DB.ExecContext(ctx, "UPDATE domains SET php_version = ? WHERE domain_url = ?", version, domainURL)
+	}
+	if err != nil {
+		log.Printf("PHP - could not save version %s of %s: %v", version, domainURL, err)
+	}
 }

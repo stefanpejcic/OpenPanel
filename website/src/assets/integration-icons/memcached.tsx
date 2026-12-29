@@ -3,7 +3,7 @@ import { SVGProps } from "react";
 
 const SvgMemcached = (props: SVGProps<SVGSVGElement>) => (
 
-<svg width="24px" height="24px" viewBox="0 0 254 254" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="24px" height="24px" viewBox="0 0 254 254" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink">
     <defs>
         <linearGradient x1="50.0000061%" y1="100%" x2="50.0000061%" y2="-3.50000005e-06%" id="linearGradient-1">
             <stop stop-color="#574C4A" offset="0%">

@@ -10,6 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cmsclone"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
@@ -17,7 +18,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// mirrors moodle/clone.go's shape (site-limit check, DB create+dump via internal/core/cmsclone, sites insert, cron registration), but docroot is a symlink so this resolves the approot/files siblings itself via appkit.SiteSlug(), and config.inc.php's INI syntax needs line-based regex instead of Moodle's $CFG-> assignments
+// the docroot is a symlink, so the app and files folders are copied instead
 
 // handleOJSClone mirrors moodle/clone.go's handleMoodleClone, adapted for OJS's approot/files/symlink layout (see install.go) and config.inc.php's INI format
 func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
@@ -30,7 +31,7 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	websiteCount, _ := appkit.CountUserWebsites(a, userID)
 	if !cmsclone.WithinSiteLimit(ctx, a, userID, websiteCount) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "You have reached the maximum number of sites allowed" + a.UpgradeMessageForUser(ctx, userID)})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed") + a.UpgradeMessageForUser(ctx, userID)})
 		return
 	}
 
@@ -44,20 +45,20 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	dstDBUserPassword := web.FormOr(r, "target_db_user_password", appkit.RandomString(16))
 
 	if providedDomain == "" || dstDomain == "" || srcDB == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Missing required form fields"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Missing required form fields")})
 		return
 	}
 
 	domainID, docroot, phpVersion, dstDomainWithSubdir, ok := cmsclone.ResolveDestination(ctx, a, dstDomain, dstFolder)
 	if !ok {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Destination domain not found in database"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Destination domain not found in database")})
 		return
 	}
 
 	srcDomain := strings.Split(providedDomain, "/")[0]
 
 	if !cmsclone.ValidDomain(srcDomain) || !cmsclone.ValidDomain(dstDomain) || !cmsclone.ValidDB(srcDB) || !cmsclone.ValidDB(dstDB) || !cmsclone.ValidDB(dstDBUser) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid input"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid input")})
 		return
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, srcDomain) || !a.CheckDomainBelongsToUser(ctx, userID, dstDomain) {
@@ -83,24 +84,24 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	dstFilesContainerPath := "/var/www/html/" + dstSlug + "_ojsfiles"
 
 	if info, statErr := tenantfs.Stat(srcApprootHostPath); statErr != nil || !info.IsDir() {
-		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Source OJS app directory not found: " + srcApprootHostPath})
+		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Source OJS app directory not found: %(path)s", "path", srcApprootHostPath)})
 		return
 	}
 
 	if mkErr := tenantfs.MkdirAll(dstApprootHostPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy OJS files: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy OJS files: %(error)s", "error", mkErr.Error())})
 		return
 	}
 	if cpErr := tenantfs.CopyDir(srcApprootHostPath, dstApprootHostPath); cpErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy OJS app files: " + cpErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy OJS app files: %(error)s", "error", cpErr.Error())})
 		return
 	}
 	if mkErr := tenantfs.MkdirAll(dstFilesHostPath, 0o755); mkErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to create OJS files directory: " + mkErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to create OJS files directory: %(error)s", "error", mkErr.Error())})
 		return
 	}
 	if cpErr := tenantfs.CopyDir(srcFilesHostPath, dstFilesHostPath); cpErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to copy OJS files directory: " + cpErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to copy OJS files directory: %(error)s", "error", cpErr.Error())})
 		return
 	}
 	cmsclone.ChownRecursive(ctx, userContext, dstApprootHostPath, dstFilesHostPath)
@@ -110,19 +111,19 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	const wwwBaseDirectory = "/var/www/html/"
 	dstHostOSPath := strings.Replace(filepath.Clean(docroot), wwwBaseDirectory, htmlVolume, 1)
 	if !strings.HasPrefix(dstHostOSPath, htmlVolume) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid destination path."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid destination path.")})
 		_ = tenantfs.RemoveAll(dstApprootHostPath)
 		_ = tenantfs.RemoveAll(dstFilesHostPath)
 		return
 	}
 	if _, statErr := tenantfs.Lstat(dstHostOSPath); statErr == nil {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Destination path " + docroot + " already exists."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Destination path %(docroot)s already exists.", "docroot", docroot)})
 		_ = tenantfs.RemoveAll(dstApprootHostPath)
 		_ = tenantfs.RemoveAll(dstFilesHostPath)
 		return
 	}
 	if symErr := cmsapp.SymlinkDocroot(userContext, dstApprootContainerPath, dstHostOSPath); symErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Error creating web root symlink: " + symErr.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Error creating web root symlink: %(error)s", "error", symErr.Error())})
 		_ = tenantfs.RemoveAll(dstApprootHostPath)
 		_ = tenantfs.RemoveAll(dstFilesHostPath)
 		return
@@ -148,7 +149,7 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	strContent = iniDatabaseNameRE.ReplaceAllString(strContent, iniBare("name", dstDB))
 	strContent = iniDatabaseUsernameRE.ReplaceAllString(strContent, iniBare("username", dstDBUser))
 	strContent = iniDatabasePasswordRE.ReplaceAllString(strContent, iniBare("password", escapedPassword))
-	strContent = iniBaseURLRE.ReplaceAllString(strContent, iniQuoted("base_url", "https://"+dstDomainWithSubdir))
+	strContent = iniBaseURLRE.ReplaceAllString(strContent, iniQuoted("base_url", siteurl.Of(dstDomainWithSubdir)))
 	strContent = iniFilesDirRE.ReplaceAllString(strContent, iniBare("files_dir", dstFilesContainerPath))
 	if writeErr := tenantfs.WriteFile(configFile, []byte(strContent), 0o644); writeErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"status": "error", "details": writeErr.Error()})
@@ -172,7 +173,7 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	adminEmail := web.FormOr(r, "admin_email", "admin@"+dstDomain)
 	ojsVersion := web.FormOr(r, "ojs_version", "latest")
 	// rewrites hardcoded source-domain URLs left in the database, the generic equivalent of wp-cli's search-replace which OJS lacks
-	cmsclone.SearchReplaceDatabase(ctx, userContext, dstDB, "https://"+providedDomain, "https://"+dstDomainWithSubdir)
+	cmsclone.SearchReplaceDatabase(ctx, userContext, dstDB, siteurl.Of(providedDomain), siteurl.Of(dstDomainWithSubdir))
 
 	cmsclone.FinalizeSite(ctx, w, r, cmsclone.FinalizeParams{
 		App: a, WriteJSON: web.WriteJSON, UserID: userID, Username: currentUsername,

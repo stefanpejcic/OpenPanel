@@ -1,4 +1,4 @@
-// Package moodle installs and manages a Moodle LMS site (downloaded as GitHub tag tarballs from moodle/moodle + Moodle's own genuine non-interactive `admin/cli/install.php` CLI installer) inside an existing domain's docroot, same shape as internal/modules/prestashop and matomo - Moodle 5.x restructured its tree so the actual web-served files live under a `public/` subdirectory, with config.php, admin/, lib/, etc. one level above it outside the web root by design (public/config.php is a tiny shim doing `require __DIR__.'/../config.php'`), so this module extracts the full release into a sibling "app root" directory next to the domain's docroot, then replaces the otherwise-empty docroot with a symlink to <approot>/public - this is the standard supported deployment shape for Moodle 5.x, not an OpenPanel-specific workaround; and since Moodle also requires a periodic `admin/cli/cron.php` run (no emails, enrolments, or scheduled tasks without it), install.go registers a per-minute job via internal/modules/crons.AddJob, and manage.go's uninstall handler removes it via crons.RemoveJobByComment
+// Package moodle installs and manages Moodle, 5.x serves only public/ so the code sits in a sibling folder and the docroot is a symlink to its public/
 package moodle
 
 import (
@@ -13,7 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/crons"
 )
 
-// moodleCronComment is the crons.ini comment used both by install.go's crons.AddJob call and manage.go's crons.RemoveJobByComment call - it must be derived identically in both places to actually find/remove the same job later
+// moodleCronComment names the cron job, install adds it and uninstall finds it by this
 func moodleCronComment(selectedDomain string) string {
 	return "moodle-" + appkit.SiteSlug(selectedDomain)
 }

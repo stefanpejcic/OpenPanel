@@ -15,3 +15,7 @@ To do this, set up the [Temporary Links service for OpenPanel server](https://gi
 ```
 opencli config update temporary_links "https://preview.openpanel.org/index.php"
 ```
+
+## Turn it off
+
+To use no temporary links at all, turn them off in [OpenAdmin > Settings > OpenPanel > Privacy](/docs/admin/settings/openpanel/#privacy). See [all outside services](/docs/articles/security/outside-services/).

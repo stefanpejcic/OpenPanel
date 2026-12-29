@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"io/fs"
 	"log"
 	"net/http"
@@ -16,6 +17,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -390,13 +392,21 @@ func (u siteUpdater) backup(ctx context.Context) (string, error) {
 	return dir, nil
 }
 
+// site key to the func that lets a switch to a new panel version go on
 var autoUpdateRunning sync.Map
 
 func autoUpdateKey(s *wpToolSite) string { return s.UserContext + "|" + s.Site }
 
 func claimAutoUpdate(s *wpToolSite) bool {
-	_, busy := autoUpdateRunning.LoadOrStore(autoUpdateKey(s), struct{}{})
-	return !busy
+	release, ok := handover.Hold()
+	if !ok {
+		return false
+	}
+	if _, busy := autoUpdateRunning.LoadOrStore(autoUpdateKey(s), release); busy {
+		release()
+		return false
+	}
+	return true
 }
 
 func autoUpdateBusy(s *wpToolSite) bool {
@@ -406,7 +416,11 @@ func autoUpdateBusy(s *wpToolSite) bool {
 
 // runSiteAutoUpdate does one claimed run and records it, panics end up as the run's error
 func runSiteAutoUpdate(a *appctx.App, s *wpToolSite, trigger string) {
-	defer autoUpdateRunning.Delete(autoUpdateKey(s))
+	defer func() {
+		if release, ok := autoUpdateRunning.LoadAndDelete(autoUpdateKey(s)); ok {
+			release.(func())()
+		}
+	}()
 	root := wpBackupsRoot(s.UserContext, s.Site)
 	now := time.Now()
 	if _, err := changeAutoUpdateState(root, func(st *autoUpdateState) { st.LastRun = now.Unix() }); err != nil {
@@ -523,6 +537,17 @@ func autoUpdateSweep(a *appctx.App) {
 		return
 	}
 	for _, site := range sites {
+		// nobody is logged in to the account: the broker gives a short grant when the account turned auto-update on itself
+		if grants.Enforced() && !grants.Live(grants.ForContext(site.UserContext), site.Username) {
+			gctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			rep, err := grants.Call(gctx, grants.Request{Op: "autoupdate", User: site.UserContext, Code: site.Site})
+			if err != nil || rep.Grant == "" {
+				cancel()
+				continue
+			}
+			grants.Use(gctx, rep.Grant)
+			cancel()
+		}
 		st, err := readAutoUpdateState(wpBackupsRoot(site.UserContext, site.Site))
 		if err != nil || !autoUpdateDue(st, time.Now()) {
 			continue
@@ -608,7 +633,7 @@ func handleWPToolAutoUpdateSet(a *appctx.App, w http.ResponseWriter, r *http.Req
 		}
 	})
 	if err != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Couldn't save the setting: " + err.Error()})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Couldn't save the setting: %(error)s", "error", err.Error())})
 		return
 	}
 	if on {
@@ -622,11 +647,11 @@ func handleWPToolAutoUpdateSet(a *appctx.App, w http.ResponseWriter, r *http.Req
 func handleWPToolAutoUpdateRun(a *appctx.App, w http.ResponseWriter, r *http.Request, s *wpToolSite) {
 	st, err := readAutoUpdateState(wpBackupsRoot(s.UserContext, s.Site))
 	if err != nil || !st.Enabled {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": "Turn on \"Back up before automatic updates\" first."})
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "Turn on \"Back up before automatic updates\" first.")})
 		return
 	}
 	if !claimAutoUpdate(s) {
-		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": "An automatic update is already running for this site."})
+		web.WriteJSON(w, http.StatusConflict, map[string]string{"error": web.Tr(a, r, "An automatic update is already running for this site.")})
 		return
 	}
 	s.record(a, r, "started an automatic update run")

@@ -25,8 +25,7 @@
 
     const FONT_SIZES = [11, 12, 13, 14, 15, 16, 18, 20, 22, 24];
 
-    // ---------- syntax modes ----------
-    // content sniffing for files whose name says nothing (no extension, error_log, a script with a shebang), result uses Ace's mode names
+    // syntax modes, sniffing content for names that say nothing like error_log or a shebang script, gives Ace mode names
     function sniffMode(text) {
         const head = text.slice(0, 4000);
         const first = head.split('\n', 1)[0];

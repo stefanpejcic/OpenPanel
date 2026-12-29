@@ -161,9 +161,7 @@
             </div>
 
             <script>
-                // isVersionOlder does a numeric per-segment comparison (not a
-                // naive string !== ), so a same-version-different-format quirk
-                // doesn't falsely show the button when nothing is actually newer.
+                // numeric per-segment compare so a format difference doesn't show the button when nothing is newer
                 function isVersionOlder(installed, latest) {
                     const pi = installed.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);
                     const pl = latest.replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0);

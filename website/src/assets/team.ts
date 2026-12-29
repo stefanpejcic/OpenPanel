@@ -2,16 +2,9 @@ export const team = [
     {
         name: "Stefan Pejcic",
         avatar: "/img/team/sp.jpeg",
-        role1: "Co-Founder",
+        role1: "Founder",
         role2: "CEO",
         linkedin: "https://www.linkedin.com/in/stefan-pejcic/",
-    },
-    {
-        name: "Vladimir Duka",
-        avatar: "/img/team/vd.jpeg",
-        role1: "Co-Founder",
-        role2: "Project Manager",
-        linkedin: "https://www.linkedin.com/in/vladimirduka/",
     },
     {
         name: "Radovan Jecmenica",

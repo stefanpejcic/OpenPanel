@@ -51,6 +51,8 @@ func checkNewUser(user, password string, threshold int, names web.DBNames) strin
 		return "Password must be at least 8 characters long"
 	case !validators.IsPasswordStrongEnough(password, threshold):
 		return "Password does not meet the required strength."
+	case validators.IsBreachedPassword(context.Background(), password):
+		return "This password has appeared in a data breach, please choose a different one."
 	case names.HasUser(user):
 		return "A user with this name already exists."
 	}

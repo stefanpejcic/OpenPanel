@@ -13,7 +13,9 @@ import (
 	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 // startup side effects live here: log dirs, dev_mode logging, restart flag, custom startup script, GOMAXPROCS sizing, Redis flush, and direct TLS termination when Caddy isn't already on it
@@ -40,9 +42,16 @@ func configureLogging(a *appctx.App) {
 }
 
 // runStartupTasks runs one-time setup before the HTTP listener starts accepting connections
-func runStartupTasks() {
+func runStartupTasks(successor bool) {
 	ensureLogDirectories()
+	// the previous panel is still finishing its installs, the startup script already ran, and what the restart flag is about (a new port or image) still needs a container restart
+	if successor {
+		return
+	}
 	emptyRestartFlag()
+	if n := appkit.ExpireInstallLocks(); n > 0 {
+		log.Printf("BOOTSTRAP - %d app install(s) were interrupted by the restart, their locks run out in 2 minutes", n)
+	}
 	runCustomStartupScript()
 }
 
@@ -132,8 +141,16 @@ func quotaOverPeriod(quotaStr, periodStr string) (int, bool) {
 	return n, true
 }
 
+// keepInRedis says which keys survive the flush, sessions always and after a switch also logins, imports and password resets that are half way
+func keepInRedis(key string, successor bool) bool {
+	if strings.HasPrefix(key, "session:") {
+		return true
+	}
+	return successor && (!strings.HasPrefix(key, cache.KeyPrefix) || strings.HasPrefix(key, cache.KeyPrefix+"reset_"))
+}
+
 // flushRedisCache clears every Redis key except active sessions once the listener is up, so a restart doesn't log everyone out
-func flushRedisCache(c *cache.Cache) {
+func flushRedisCache(c *cache.Cache, successor bool) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -141,7 +158,7 @@ func flushRedisCache(c *cache.Cache) {
 	var keys []string
 	iter := rdb.Scan(ctx, 0, "*", 1000).Iterator()
 	for iter.Next(ctx) {
-		if key := iter.Val(); !strings.HasPrefix(key, "session:") {
+		if key := iter.Val(); !keepInRedis(key, successor) {
 			keys = append(keys, key)
 		}
 	}
@@ -165,8 +182,7 @@ func flushRedisCache(c *cache.Cache) {
 // caddySSLDir is where Caddy keeps certificates, a var so tests can point it elsewhere
 var caddySSLDir = "/etc/openpanel/caddy/ssl"
 
-// certCandidates lists the cert/key pairs for domain in lookup order: a custom cert (OpenAdmin's SSL page and
-// `opencli domains-ssl custom` write fullchain.pem/key.pem, older guides <domain>.crt/.key) wins over Let's Encrypt
+// certCandidates lists cert/key pairs for domain in lookup order, custom fullchain.pem/key.pem or older <domain>.crt/.key wins over Let's Encrypt
 func certCandidates(domain string) [][2]string {
 	custom := filepath.Join(caddySSLDir, "custom", domain)
 	le := filepath.Join(caddySSLDir, "acme-v02.api.letsencrypt.org-directory", domain)
@@ -191,7 +207,7 @@ func findCert(domain string) (certFile, keyFile string, ok bool) {
 }
 
 func isRegularFile(path string) bool {
-	info, err := os.Stat(path)
+	info, err := tenantfs.Stat(path)
 	return err == nil && info.Mode().IsRegular()
 }
 
@@ -206,23 +222,15 @@ func opencli(args ...string) (string, bool) {
 	return strings.TrimSpace(string(out)), true
 }
 
-// tlsCertPaths decides if this server should terminate TLS itself: only when the domain already has a cert and the admin port isn't 443 - falls back to plain HTTP otherwise (no domain, no cert, Caddy on 443, or listenAddr not matching the configured admin port)
-func tlsCertPaths(listenAddr string) (domain, certFile, keyFile string, ok bool) {
+// tlsCertPaths decides if this server should terminate TLS itself: only when the domain has a cert and Caddy isn't doing it on port 443
+func tlsCertPaths() (domain, certFile, keyFile string, ok bool) {
 	domain, domainOK := opencli("domain")
 	if !domainOK || domain == "" {
 		log.Printf("BOOTSTRAP - could not determine panel domain (opencli domain failed or empty), running plain HTTP.")
 		return "", "", "", false
 	}
-	port, portOK := opencli("port")
-	if port == "" {
-		port = defaultAdminPort
-		log.Printf("BOOTSTRAP - could not determine admin port (opencli port failed or empty, ok=%v), falling back to default port %s.", portOK, port)
-	}
-	if !strings.HasSuffix(listenAddr, ":"+port) {
-		log.Printf("BOOTSTRAP - listen address %q doesn't match configured admin port %q, running plain HTTP.", listenAddr, port)
-		return "", "", "", false
-	}
-
+	// the host's port, the container listens on 2083 whatever it is
+	port, _ := opencli("port")
 	if port == "443" {
 		log.Printf("BOOTSTRAP - port is 443: Caddy handles TLS for %q, server runs plain HTTP.", domain)
 		return "", "", "", false

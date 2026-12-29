@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"log"
 	"net/http"
 	"net/url"
@@ -42,7 +41,7 @@ func (app *App) HandleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.
 		if r.Method == http.MethodPost {
 			w.Header().Set("Content-Type", "application/x-ndjson")
 			flusher, canFlush := w.(http.Flusher)
-			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": "You have reached the maximum number of sites allowed." + plan.UpgradeMessage()})
+			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed.") + plan.UpgradeMessage()})
 			return
 		}
 		web.Flash(a, w, r, "warning", web.Tr(a, r, "You have reached the maximum number of sites allowed.%(upgrade_message)s", "upgrade_message", plan.UpgradeMessage()))
@@ -141,7 +140,7 @@ func SiteQuery(slug string, h Handler) Handler {
 	return func(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		domain, docroot, ok := ResolveSite(r.Context(), a, slug, r.PathValue("site_id"))
 		if !ok {
-			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Site not found"})
+			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Site not found")})
 			return
 		}
 		q := r.URL.Query()
@@ -157,7 +156,7 @@ func SiteQueryPost(slug string, h Handler) Handler {
 	return func(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		siteName, docroot, ok := ResolveSiteDomainDocroot(r.Context(), a, slug, r.PathValue("site_id"))
 		if !ok {
-			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "Site not found"})
+			web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": web.Tr(a, r, "Site not found")})
 			return
 		}
 		cloned := r.Clone(r.Context())
@@ -181,9 +180,16 @@ type Install struct {
 	DomainID     string
 	Domain       appkit.DomainRow
 	Subdirectory string
+	// LockTarget is the folder the install lock is held on
+	LockTarget string
 }
 
-// StartInstall runs the checks every install stream begins with and takes the per-user install lock, when ok the caller must defer appkit.RemoveLockFile(in.Username)
+// Unlock releases the install lock StartInstall took
+func (in *Install) Unlock() {
+	appkit.RemoveLockFile(in.Username, in.LockTarget)
+}
+
+// StartInstall runs the checks every install stream begins with and takes the install lock of the target folder, when ok the caller must defer in.Unlock()
 func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Install, bool) {
 	ctx := r.Context()
 	userID, currentUsername, userContext, err := auth.Injected(a, r)
@@ -199,44 +205,38 @@ func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Insta
 	in := &Install{Ctx: ctx, UserID: userID, Username: currentUsername, UserContext: userContext, IP: reqip.ClientIP(r), Emit: emit}
 	domainID := r.FormValue("domain_id")
 	if domainID == "" {
-		emit(map[string]any{"error": "Missing required field: domain"})
+		emit(map[string]any{"error": web.Tr(a, r, "Missing required field: domain")})
 		return nil, false
 	}
 	in.DomainID = domainID
 
 	emit(map[string]any{"status": "Checking if existing installation processes are running.."})
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		msg := "Error creating lock file: " + err.Error()
-		if errors.Is(err, appkit.ErrInstallInProgress) {
-			msg = err.Error()
-		}
-		emit(map[string]any{"error": msg})
+	// installs into other folders run at the same time, the plan limit counts the sites they will add
+	in.LockTarget = appkit.InstallTargetByID(ctx, a, domainID, strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", "")))
+	if err := appkit.BeginInstall(currentUsername, in.LockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); err != nil {
+		emit(map[string]any{"error": err.Error()})
 		return nil, false
 	}
 	ok := false
 	defer func() {
 		if !ok {
-			appkit.RemoveLockFile(currentUsername)
+			in.Unlock()
 		}
 	}()
 
-	// checked while holding the install lock, so two installs can't both take the last free slot
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		emit(map[string]any{"error": limitErr.Error()})
-		return nil, false
-	}
-
 	dom, found, dbErr := appkit.LookupDomainByID(ctx, a, domainID)
 	if dbErr != nil {
-		emit(map[string]any{"error": "An error occurred fetching docroot for domain from database."})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred fetching docroot for domain from database.")})
 		return nil, false
 	}
 	if !found {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found")})
 		return nil, false
 	}
 	if !a.CheckDomainBelongsToUser(ctx, userID, dom.DomainURL) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return nil, false
 	}
 	in.Domain = dom
@@ -244,7 +244,7 @@ func StartInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) (*Insta
 	emit(map[string]any{"status": "Validating provided data"})
 	in.Subdirectory = strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", ""))
 	if !IsValidSubdirectory(in.Subdirectory) {
-		emit(map[string]any{"error": "Invalid subdirectory."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid subdirectory.")})
 		return nil, false
 	}
 	if msg := ValidateInstallForm(r.FormValue, PasswordStrength(a)); msg != "" {

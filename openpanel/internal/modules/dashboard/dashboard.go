@@ -24,6 +24,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -48,10 +49,10 @@ var dashboardPage = web.MustLoadPage(
 	"dashboard/onboarding.html",
 )
 
-// Register wires the dashboard routes onto mux. "dashboard" is always in EnabledModules (mainModules forces it), so this registers unconditionally like the always-on account routes, not through the enabled_modules dispatch table.
-// dashboardAppKeys is read once at startup, openadmin flags a restart after the setting changes
+// read once at startup, openadmin flags a restart after the setting changes
 var dashboardAppKeys []string
 
+// Register always runs since mainModules forces dashboard on, not through the enabled_modules table
 func Register(mux *http.ServeMux, a *appctx.App) {
 	dashboardAppKeys = parseAppKeys(a.Config.Get("applications_dashboard_items", ""))
 	mux.Handle("/json/resource_usage", auth.RequireLogin(a, "usage")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -63,7 +64,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.HandleFunc("/openpanel", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusFound)
 	})
-	// http.ServeMux's "/" pattern catches any path nothing else matches, so we need an explicit check to 404 anything that isn't the literal root - and that check has to come before RequireLogin, or an unknown route would redirect an unauthenticated visitor to /login instead of 404ing
+	// "/" catches every unknown path, 404 it here before RequireLogin sends it to /login
 	rootHandler := auth.RequireLogin(a, "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/dashboard", http.StatusFound)
 	}))
@@ -160,10 +161,10 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		navTrail  []web.NavLink
 	)
 	if menuStyle == "modern" {
-		navItems = web.BuildSidebarNavKit(userAllowed, upsellAllowed, web.NavPath(r), web.Theme(r))
+		navItems = web.BuildSidebarNavKit(web.WithPrivacy(userAllowed), upsellAllowed, web.NavPath(r), web.Theme(r))
 		navTrail = []web.NavLink{{Label: "Dashboard"}}
 	} else {
-		navGroups = web.BuildClassicSidebarNavKit(userAllowed, upsellAllowed, web.NavPath(r), web.Theme(r))
+		navGroups = web.BuildClassicSidebarNavKit(web.WithPrivacy(userAllowed), upsellAllowed, web.NavPath(r), web.Theme(r))
 	}
 
 	layout := web.LayoutData{
@@ -225,7 +226,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	return DashboardPageData{
 		LayoutData:            layout,
 		View:                  dashboardView(r),
-		Sections:              buildDashboardSections(t, userAllowed, upsellAllowed, menuStyle, dashboardAppKeys, web.Theme(r)),
+		Sections:              buildDashboardSections(t, web.WithPrivacy(userAllowed), upsellAllowed, menuStyle, dashboardAppKeys, web.Theme(r)),
 		TourShow:              d.TourShow,
 		OnboardingShow:        d.OnboardingShow,
 		OnboardingSkip:        d.OnboardingSkip,
@@ -242,6 +243,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		LastLoginAgo:          timeAgo(t, d.LastLoginTime, time.Now()),
 		LastLoginTime:         d.LastLoginTime,
 		IPCountyFlag:          d.IPCountyFlag,
+		LastCountry:           d.LastCountry,
 		NS1:                   d.NS1,
 		NS2:                   d.NS2,
 		NS3:                   d.NS3,
@@ -250,6 +252,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		HowToTopics:           convertHowToTopics(d.HowToTopics),
 		KnowledgeBaseLink:     d.KnowledgeBaseLink,
 		UserWebsitesCount:     countedSites(d.UserWebsites),
+		HasTraffic:            traffic.Ready(),
 		Websites:              dashboardSites(r.Context(), a, currentUsername, userContext, web.Theme(r), d.UserWebsites),
 		ShowSites:             showSites,
 		AltList:               altList,
@@ -294,7 +297,6 @@ func upsellImprovesReachedLimit(d DashboardData) bool {
 		reachedAndImproved(d.FTPCount, d.Plan.FTPLimit, d.Plan.UpsellFTPLimit)
 }
 
-// i18nUserLocale mirrors get_locale()'s per-account locale-file tier, reading /home/<context>/locale via i18n.UserLocale
 func i18nUserLocale(injected map[string]any) string {
 	userContext, _ := injected["context"].(string)
 	return i18n.UserLocale(userContext)
@@ -354,13 +356,13 @@ func handleDiskInodes(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	// quota_report.json is keyed by the system user, which is the context and stays the same after a rename
 	userContext, _ := data["context"].(string)
 	if userContext == "" {
-		writeJSONError(w, http.StatusNotFound, "User ID not found.")
+		writeJSONError(w, http.StatusNotFound, web.Tr(a, r, "User ID not found."))
 		return
 	}
 
 	disk, err := getDiskAndInodesForUser(a, r.Context(), userContext)
 	if err != nil || disk == nil {
-		writeJSONError(w, http.StatusInternalServerError, "Failed to retrieve disk usage information.")
+		writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Failed to retrieve disk usage information."))
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")
@@ -379,7 +381,7 @@ func handleTourComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if _, err := tenantfs.Stat(tourSkipFile); os.IsNotExist(err) {
 		if err := tenantfs.WriteFile(tourSkipFile, nil, 0o644); err != nil {
-			writeJSONError(w, http.StatusInternalServerError, "Could not save tour state.")
+			writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not save tour state."))
 			return
 		}
 	}
@@ -387,7 +389,7 @@ func handleTourComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(map[string]bool{"ok": true})
 }
 
-// handleOnboardingComplete marks the onboarding wizard dismissed for good (finished, skipped, or closed - all treated the same, matching handleTourComplete's skip.tour semantics above), so it won't be offered again on a later dashboard load
+// handleOnboardingComplete hides the onboarding wizard for good
 func handleOnboardingComplete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	data, err := a.InjectData(r.Context(), userID)
@@ -400,7 +402,7 @@ func handleOnboardingComplete(a *appctx.App, w http.ResponseWriter, r *http.Requ
 
 	if _, err := tenantfs.Stat(markerFile); os.IsNotExist(err) {
 		if err := tenantfs.WriteFile(markerFile, nil, 0o644); err != nil {
-			writeJSONError(w, http.StatusInternalServerError, "Could not save onboarding state.")
+			writeJSONError(w, http.StatusInternalServerError, web.Tr(a, r, "Could not save onboarding state."))
 			return
 		}
 	}
@@ -430,6 +432,7 @@ type DashboardData struct {
 	CustomSectionPosition string
 	LastIP                string
 	LastLoginTime         string
+	LastCountry           string
 	NS1, NS2, NS3, NS4    string
 	Plan                  appctx.PlanDetails
 	CPULimit              int
@@ -477,7 +480,6 @@ func countedSites(sites []UserWebsite) int {
 	return n
 }
 
-// buildDashboardData mirrors dashboard()'s full body, everything up through the render_template call
 func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected map[string]any) (DashboardData, error) {
 	currentUsername, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
@@ -540,10 +542,14 @@ func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected
 	if err != nil {
 		return DashboardData{}, err
 	}
-	if len(lastLogins) >= 2 {
-		d.LastIP, d.LastLoginTime = lastLogins[len(lastLogins)-2].IP, lastLogins[len(lastLogins)-2].LoginTime
-	} else if len(lastLogins) == 1 {
-		d.LastIP, d.LastLoginTime = lastLogins[0].IP, lastLogins[0].LoginTime
+	if n := len(lastLogins); n > 0 {
+		// the newest entry is this login, show the one before it
+		last := lastLogins[max(n-2, 0)]
+		d.LastIP, d.LastLoginTime = last.IP, last.LoginTime
+		// failed lookups are saved as UNKNOWN
+		if d.IPCountyFlag == "yes" && len(last.CountryCode) == 2 {
+			d.LastCountry = strings.ToLower(last.CountryCode)
+		}
 	}
 
 	// template only checks for non-empty, so "no" has to become ""
@@ -556,7 +562,7 @@ func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected
 	title, items, position := customSectionForDashboard(a, ctx)
 	d.CustomSectionTitle, d.CustomSectionItems, d.CustomSectionPosition = title, items, position
 
-	if userAllowed["ftp"] && a.Config.Get("twofa_nag", "") == "yes" {
+	if userAllowed["twofa"] && a.Config.Get("twofa_nag", "") == "yes" {
 		status, err := a.Get2FAStatusForUser(ctx, userID)
 		if err == nil {
 			d.TwofaEnabled = status.Enabled
@@ -578,15 +584,12 @@ func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected
 			d.OnboardingShow = true
 			// admin owns the backup destination, so skip that wizard step
 			d.BackupsAdminManaged = userAllowed["backups"] && web.BackupsAdminManaged(userContext)
-			// demo accounts are reset/reused, so keep every step there regardless of what's already set up
-			if !a.DemoMode {
-				d.OnboardingSkip.Webserver = len(userDomains) > 0
-				d.OnboardingSkip.Database = d.DBUsage > 0
-				d.OnboardingSkip.Backups = userAllowed["backups"] && web.BackupDestinationConfigured(userContext)
-				if userAllowed["twofa"] {
-					if status, err := a.Get2FAStatusForUser(ctx, userID); err == nil {
-						d.OnboardingSkip.Twofa = status.Enabled
-					}
+			d.OnboardingSkip.Webserver = len(userDomains) > 0
+			d.OnboardingSkip.Database = d.DBUsage > 0
+			d.OnboardingSkip.Backups = userAllowed["backups"] && web.BackupDestinationConfigured(userContext)
+			if userAllowed["twofa"] {
+				if status, err := a.Get2FAStatusForUser(ctx, userID); err == nil {
+					d.OnboardingSkip.Twofa = status.Enabled
 				}
 			}
 		}
@@ -741,7 +744,6 @@ func loadQuotaReport(a *appctx.App, ctx context.Context) (*quotaReport, error) {
 	})
 }
 
-// DiskInodes mirrors get_disk_and_inodes_for_user()'s dict shape.
 type DiskInodes struct {
 	InodesUsed int64  `json:"inodes_used"`
 	InodesSoft int64  `json:"inodes_soft"`

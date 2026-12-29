@@ -13,7 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/githubapi"
 )
 
-// ojsVersionRE matches pkp/ojs's GitHub tag naming, inconsistent across history (newer tags are bare "3_5_0-5", older ones prefixed "ojs-3_1_2-4") - requiring the string to end right after the build number excludes pre-release tags like "3_4_0rc3"
+// ojsVersionRE matches both tag styles, "3_5_0-5" and "ojs-3_1_2-4", but no rc
 var ojsVersionRE = regexp.MustCompile(`^(?:ojs-)?(\d+)_(\d+)_(\d+)-(\d+)$`)
 
 type githubTag struct {

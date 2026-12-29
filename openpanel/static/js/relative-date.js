@@ -43,10 +43,7 @@ function formatRelativeDay(input) {
         : relativeDatePlural(years, 'yearAgo', 'yearsAgo', 'year');
 }
 
-// Auto-applies formatRelativeDay() to any element marked with
-// data-relative-date, reading the raw date from the attribute (or the
-// element's own text on first run) and writing the formatted result back.
-// The exact date is kept available on hover via the title attribute.
+// formats every data-relative-date element with formatRelativeDay, the exact date stays in the title on hover
 function applyRelativeDates(root) {
     (root || document).querySelectorAll('[data-relative-date]').forEach((el) => {
         const raw = el.getAttribute('data-relative-date') || el.textContent.trim();

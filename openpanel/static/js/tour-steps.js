@@ -370,8 +370,7 @@ window.TOUR_STEPS = [
 ];
 
 (function () {
-    // Redis, Valkey, Memcached, Varnish, OpenSearch and ElasticSearch all share the
-    // same cache/service.html template, so the same step set applies to every path.
+    // Redis, Valkey, Memcached, Varnish, OpenSearch and ElasticSearch share cache/service.html so one step set covers all
     var cachePaths = ['/cache/redis', '/cache/valkey', '/cache/memcached', '/cache/varnish', '/cache/opensearch', '/cache/elasticsearch'];
     cachePaths.forEach(function (path) {
         window.TOUR_STEPS.push(
@@ -1073,6 +1072,14 @@ window.TOUR_STEPS.push(
         element: '#deliverabilityTableBody',
         title: 'Email Deliverability',
         description: 'Checks SPF, DKIM and DMARC records for your domains to help your mail avoid the spam folder.',
+        side: 'top',
+        align: 'start'
+    },
+    {
+        path: '/emails/track',
+        element: '#email-track-table',
+        title: 'Track Delivery',
+        description: 'Every sent and received email with its status. Click one to see each step and why it was not delivered.',
         side: 'top',
         align: 'start'
     },

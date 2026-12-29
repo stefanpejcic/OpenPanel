@@ -15,6 +15,7 @@ const CpanelAlternative: React.FC = () => (
         Table={EnterpriseTable}
         Intro={CpanelIntroContent}
         faq={faq}
+        cloudlinux
     />
 );
 

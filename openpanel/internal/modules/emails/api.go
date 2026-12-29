@@ -21,22 +21,11 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
 
-// RegisterEmailsAPI wires the emails API routes onto mux - literal sub-paths (aliases, configuration, default, deliverability, filters) are registered as their own patterns alongside the generic "{email...}"/"{...}" catch-alls, since Go's ServeMux picks the pattern with more literal segments over the wildcard
+// RegisterEmailsAPI wires the emails API routes onto mux, aliases/default/deliverability/filters live with their own modules in register.go and win over "{email...}" by being more specific
 func RegisterEmailsAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails", func(w http.ResponseWriter, r *http.Request) { apiEmailsList(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "POST /api/emails", func(w http.ResponseWriter, r *http.Request) { apiEmailsCreate(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/configuration/{config_type}/{account...}", func(w http.ResponseWriter, r *http.Request) { apiEmailConfiguration(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/aliases", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasesList(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "POST /api/emails/aliases", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasesCreate(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailGet(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "POST /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailPost(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "DELETE /api/emails/aliases/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailAliasDetailDelete(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultGet(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "PUT /api/emails/default/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDefaultPut(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/deliverability", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityAll(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/deliverability/{domain}", func(w http.ResponseWriter, r *http.Request) { apiEmailDeliverabilityDomain(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "GET /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterGet(a, w, r) })
-	apiregistry.Handle(mux, a, "emails", "PUT /api/emails/filters/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailFilterPut(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "GET /api/emails/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailDetailGet(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "PATCH /api/emails/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailDetailPatch(a, w, r) })
 	apiregistry.Handle(mux, a, "emails", "DELETE /api/emails/{email...}", func(w http.ResponseWriter, r *http.Request) { apiEmailDetailDelete(a, w, r) })
@@ -98,7 +87,6 @@ func apiEmailsList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"emails": entries})
 }
 
-// apiEmailsCreate creates a new mailbox for the current user.
 func apiEmailsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -140,6 +128,14 @@ func apiEmailsCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if domain == "" || username == "" || password == "" {
 		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "domain, username, and password are required"})
+		return
+	}
+	if !validators.IsPasswordStrongEnough(password, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)) {
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "Password does not meet the required strength."})
+		return
+	}
+	if validators.IsBreachedPassword(ctx, password) {
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "This password has appeared in a data breach, please choose a different one."})
 		return
 	}
 	if !apiOwnDomainOr403(a, w, r, userID, domain) {
@@ -281,6 +277,14 @@ func apiEmailDetailPatch(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		format = "G"
 	}
 
+	newPassword := strings.TrimSpace(body.Password)
+	if newPassword != "" {
+		if msg := newPasswordError(ctx, newPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)); msg != "" {
+			writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": msg})
+			return
+		}
+	}
+
 	var actions []string
 
 	if gb != "" {
@@ -292,27 +296,15 @@ func apiEmailDetailPatch(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		actions = append(actions, msg)
 	}
 
-	type restrictionCmd struct{ field, value, verb, direction, logMsg string }
-	for _, c := range []restrictionCmd{
-		{"incoming", "suspend", "add", "receive", "suspended incoming emails"},
-		{"incoming", "allow", "del", "receive", "unsuspended incoming emails"},
-		{"outgoing", "suspend", "add", "send", "suspended outgoing emails"},
-		{"outgoing", "allow", "del", "send", "unsuspended outgoing emails"},
-	} {
-		val := body.Incoming
-		if c.field == "outgoing" {
-			val = body.Outgoing
+	done, failure := changeMailbox(ctx, email, body.Incoming, body.Outgoing, newPassword)
+	actions = append(actions, done...)
+	if failure != "" {
+		if len(actions) > 0 {
+			_ = logger.RecordUserAction(a.Config, currentUsername, strings.Join(actions, "; ")+" for "+email, reqip.ClientIP(r))
 		}
-		if val == c.value {
-			_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "restrict", c.verb, c.direction, email).Run()
-			actions = append(actions, c.logMsg)
-		}
-	}
-
-	newPassword := strings.TrimSpace(body.Password)
-	if newPassword != "" {
-		_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "update", email, newPassword).Run()
-		actions = append(actions, "updated password")
+		InvalidateEmailCache(ctx, a, userID, currentUsername)
+		writeAPIEmailsJSON(w, http.StatusInternalServerError, map[string]any{"error": failure, "actions": actions})
+		return
 	}
 
 	if len(actions) == 0 {
@@ -325,7 +317,6 @@ func apiEmailDetailPatch(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"message": "Updated", "actions": actions})
 }
 
-// apiEmailDetailDelete deletes one email account.
 func apiEmailDetailDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -339,19 +330,24 @@ func apiEmailDetailDelete(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	out, runErr := exec.CommandContext(ctx, "opencli", "email-setup", "email", "del", "-y", email).CombinedOutput()
+	deleteEmails := deleteEmailsRequested(r)
+	out, runErr := exec.CommandContext(ctx, "opencli", emailDelArgs(email, deleteEmails)...).CombinedOutput()
 	if runErr != nil {
 		writeAPIEmailsJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to delete " + email + ": " + strings.TrimSpace(string(out))})
 		return
 	}
-	_ = logger.RecordUserAction(a.Config, currentUsername, "deleted email "+email, reqip.ClientIP(r))
+	action := "deleted email " + email + ", kept its stored emails"
+	if deleteEmails {
+		action = "deleted email " + email + " and its stored emails"
+	}
+	_ = logger.RecordUserAction(a.Config, currentUsername, action, reqip.ClientIP(r))
 	InvalidateEmailCache(ctx, a, userID, currentUsername)
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]string{"message": "Email " + email + " deleted"})
 }
 
 // Client configuration download
 
-// apiEmailConfiguration generates a downloadable mail-client config file (Thunderbird, Outlook, or Apple mobileconfig) for one email account - deliberately its own, simpler templates distinct from the richer ones handleEmailConfiguration (the UI's /emails/configuration route) generates
+// apiEmailConfiguration makes a config file for Thunderbird, Outlook or Apple Mail, simpler than the one in the UI
 func apiEmailConfiguration(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	account := r.PathValue("account")
@@ -451,7 +447,6 @@ func apiEmailAliasesList(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"aliases": GetAliasList(ctx, a, userID, currentUsername, domainSet(domains))})
 }
 
-// apiEmailAliasesCreate creates a new email alias.
 func apiEmailAliasesCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -706,6 +701,10 @@ func apiEmailDeliverabilityAll(a *appctx.App, w http.ResponseWriter, r *http.Req
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	if !dnsAllowed(ctx, a, currentUsername) {
+		writeAPIEmailsJSON(w, http.StatusForbidden, map[string]string{"error": dnsOffMsg})
+		return
+	}
 	domains, _ := a.AllDomainsForUser(ctx, userID)
 	serverIP := getDedicatedOrSharedIP(ctx, currentUsername)
 
@@ -726,7 +725,6 @@ func apiEmailDeliverabilityAll(a *appctx.App, w http.ResponseWriter, r *http.Req
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"domains": results})
 }
 
-// apiEmailDeliverabilityDomain checks deliverability for a single domain.
 func apiEmailDeliverabilityDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -737,6 +735,10 @@ func apiEmailDeliverabilityDomain(a *appctx.App, w http.ResponseWriter, r *http.
 	_, currentUsername, _, err := auth.Injected(a, r)
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	if !dnsAllowed(ctx, a, currentUsername) {
+		writeAPIEmailsJSON(w, http.StatusForbidden, map[string]string{"error": dnsOffMsg})
 		return
 	}
 	serverIP := getDedicatedOrSharedIP(ctx, currentUsername)
@@ -774,7 +776,6 @@ func apiEmailFilterGet(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"email": email, "raw": raw, "parsed": sieveparser.Parse(raw)})
 }
 
-// apiEmailFilterPut writes a new Sieve filter for an email account.
 func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -802,7 +803,8 @@ func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	var body struct {
-		Content *string `json:"content"`
+		Content *string               `json:"content"`
+		Filters *[]sieveparser.Filter `json:"filters"`
 	}
 	if jsonErr := json.NewDecoder(r.Body).Decode(&body); jsonErr != nil {
 		_ = r.ParseForm()
@@ -811,8 +813,21 @@ func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			body.Content = &v
 		}
 	}
+	// filters is what the GUI editor works with, the script is written the same way the page does it
+	if body.Filters != nil {
+		if body.Content != nil {
+			writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "Send content or filters, not both."})
+			return
+		}
+		if vErr := sieveparser.Validate(*body.Filters); vErr != nil {
+			writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": vErr.Error()})
+			return
+		}
+		generated := sieveparser.Generate(*body.Filters)
+		body.Content = &generated
+	}
 	if body.Content == nil {
-		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "content is required"})
+		writeAPIEmailsJSON(w, http.StatusBadRequest, map[string]string{"error": "content or filters is required"})
 		return
 	}
 
@@ -822,5 +837,5 @@ func apiEmailFilterPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "edited sieve filter for "+email, reqip.ClientIP(r))
-	writeAPIEmailsJSON(w, http.StatusOK, map[string]string{"message": "Filter saved"})
+	writeAPIEmailsJSON(w, http.StatusOK, map[string]any{"message": "Filter saved", "raw": *body.Content, "parsed": sieveparser.Parse(*body.Content)})
 }

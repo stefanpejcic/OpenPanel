@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/url"
@@ -19,6 +20,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/fsagent"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/githubapi"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -62,6 +64,7 @@ type HostedRepo struct {
 	Private       bool   `json:"private"`
 	DefaultBranch string `json:"default_branch"`
 	Description   string `json:"description"`
+	PushedAt      string `json:"pushed_at"`
 }
 
 var (
@@ -79,12 +82,19 @@ func isValidFullName(s string) bool {
 }
 
 // openAccountStore pins the account's git dir, the account owns the home above it and could swap the dir between a check by name and the read or write
-func openAccountStore(userContext string) (*os.Root, error) {
+func openAccountStore(userContext string) (paths.Root, error) {
 	if !validContext(userContext) {
 		return nil, errNoContext
 	}
 	dir := accountRoot(userContext)
-	root, err := paths.OpenAccountDir(filepath.Dir(dir), dir)
+	root, err := paths.OpenPanelDir(filepath.Dir(dir), dir)
+	if errors.Is(err, fs.ErrPermission) && fsagent.Enabled() && madeByRoot(dir) {
+		// it's 0700, so the panel can't open what root made (old panel, restored backup) before the host hands it over
+		if herr := gitDirByRoot(userContext); herr != nil {
+			return nil, herr
+		}
+		root, err = paths.OpenPanelDir(filepath.Dir(dir), dir)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -93,11 +103,35 @@ func openAccountStore(userContext string) (*os.Root, error) {
 		root.Close()
 		return nil, err
 	}
-	if st, ok := fi.Sys().(*syscall.Stat_t); !fi.IsDir() || (ok && int(st.Uid) != os.Geteuid()) {
+	// root made it before the panel ran as its own user, the account can make neither
+	if st, ok := fi.Sys().(*syscall.Stat_t); !fi.IsDir() || (ok && st.Uid != 0 && int(st.Uid) != os.Geteuid()) {
 		root.Close()
 		return nil, fmt.Errorf("%s is not owned by the panel", dir)
 	}
+	// git's access() checks ignore caps, so a dir root made (old panel, restored backup) goes to the panel's own user once
+	if st, ok := fi.Sys().(*syscall.Stat_t); ok && st.Uid == 0 && os.Geteuid() != 0 && fsagent.Enabled() {
+		// no caps to chown with, root on the host hands it over
+		_ = gitDirByRoot(userContext)
+	} else if ok && st.Uid == 0 && os.Geteuid() != 0 {
+		uid, gid := os.Geteuid(), os.Getegid()
+		_ = fs.WalkDir(root.FS(), ".", func(p string, _ fs.DirEntry, err error) error {
+			if err == nil {
+				_ = root.Lchown(p, uid, gid)
+			}
+			return nil
+		})
+	}
 	return root, nil
+}
+
+// madeByRoot is true for a dir root owns, a link in its place isn't followed
+func madeByRoot(dir string) bool {
+	fi, err := os.Lstat(dir)
+	if err != nil || !fi.IsDir() {
+		return false
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	return ok && st.Uid == 0
 }
 
 const accountsFile = "accounts.json"
@@ -115,7 +149,7 @@ func loadAccounts(userContext string) ([]Account, error) {
 	return readAccounts(root)
 }
 
-func readAccounts(root *os.Root) ([]Account, error) {
+func readAccounts(root paths.Root) ([]Account, error) {
 	data, err := root.ReadFile(accountsFile)
 	if errors.Is(err, os.ErrNotExist) {
 		return []Account{}, nil
@@ -335,21 +369,22 @@ func hostedRepo(ctx context.Context, acct Account, fullName string) (HostedRepo,
 	return r, nil
 }
 
-func listHostedBranches(ctx context.Context, acct Account, fullName string) ([]string, error) {
+// listHostedBranches returns the repository's branches, truncated when it has more than the pages read
+func listHostedBranches(ctx context.Context, acct Account, fullName string) ([]string, bool, error) {
 	if !isValidFullName(fullName) {
-		return nil, errors.New("invalid repository name")
+		return nil, false, errors.New("invalid repository name")
 	}
 	branches := []string{}
 	for page := 1; page <= maxBranchPages; page++ {
 		resp, err := githubapi.Do(ctx, http.MethodGet, "/repos/"+fullName+"/branches?per_page=100&page="+strconv.Itoa(page), acct.Token, nil, apiTimeout)
 		if err != nil {
-			return nil, apiError(err)
+			return nil, false, apiError(err)
 		}
 		var batch []struct {
 			Name string `json:"name"`
 		}
 		if err := json.Unmarshal(resp.Body, &batch); err != nil {
-			return nil, errors.New("GitHub sent an answer the panel could not read.")
+			return nil, false, errors.New("GitHub sent an answer the panel could not read.")
 		}
 		for _, b := range batch {
 			if isValidBranch(b.Name) {
@@ -357,10 +392,10 @@ func listHostedBranches(ctx context.Context, acct Account, fullName string) ([]s
 			}
 		}
 		if len(batch) < 100 {
-			break
+			return branches, false, nil
 		}
 	}
-	return branches, nil
+	return branches, true, nil
 }
 
 // hookURLFor is the repo's webhook address when GitHub can deliver to it
@@ -494,12 +529,12 @@ func handleHostedBranches(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		web.WriteJSON(w, http.StatusBadGateway, map[string]string{"error": web.Tr(a, r, err.Error())})
 		return
 	}
-	branches, err := listHostedBranches(r.Context(), acct, hosted.FullName)
+	branches, truncated, err := listHostedBranches(r.Context(), acct, hosted.FullName)
 	if err != nil {
 		web.WriteJSON(w, http.StatusBadGateway, map[string]string{"error": web.Tr(a, r, err.Error())})
 		return
 	}
-	web.WriteJSON(w, http.StatusOK, map[string]any{"branches": branches, "default_branch": hosted.DefaultBranch})
+	web.WriteJSON(w, http.StatusOK, map[string]any{"branches": branches, "default_branch": hosted.DefaultBranch, "truncated": truncated})
 }
 
 // shortDate keeps just the day of a stored timestamp

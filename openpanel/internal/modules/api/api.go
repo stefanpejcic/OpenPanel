@@ -9,14 +9,12 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 )
 
-// Register wires /api/endpoints onto mux.
 func Register(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "api", "GET /api/endpoints", func(w http.ResponseWriter, r *http.Request) {
 		handleAPIEndpoints(w, r)
 	})
 }
 
-// handleAPIEndpoints mirrors api_endpoints().
 func handleAPIEndpoints(w http.ResponseWriter, r *http.Request) {
 	endpoints := apiregistry.All()
 	w.Header().Set("Content-Type", "application/json")

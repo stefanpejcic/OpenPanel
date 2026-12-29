@@ -21,7 +21,7 @@ type githubRelease struct {
 	} `json:"assets"`
 }
 
-// listMatomoVersions hits the GitHub releases API and returns every stable version that ships a matomo-X.Y.Z.zip release asset, newest first - this asset is attached directly to the GitHub release (unlike PrestaShop, no separate download host is needed)
+// listMatomoVersions returns the stable releases that have a zip on GitHub, newest first
 func listMatomoVersions(ctx context.Context) ([]string, error) {
 	body, err := githubapi.Get(ctx, "https://api.github.com/repos/matomo-org/matomo/releases?per_page=40", 15*time.Second)
 	if err != nil {

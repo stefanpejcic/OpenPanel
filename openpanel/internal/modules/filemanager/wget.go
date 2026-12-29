@@ -20,6 +20,7 @@ import (
 	"github.com/google/uuid"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
@@ -152,7 +153,7 @@ func filenameFromURL(rawURL string) string {
 	return name
 }
 
-// validateWgetURL only allows http/https, and requires the resolved host to not be a private/loopback/link-local/reserved/multicast/unspecified address - an SSRF guard against http://localhost:6379/ or the AWS metadata endpoint, worthless unless actually called from the download path
+// validateWgetURL allows http/https to public addresses only, so nobody reaches Redis or the cloud metadata
 func validateWgetURL(rawURL string) error {
 	parsed, err := url.Parse(rawURL)
 	if err != nil {
@@ -180,13 +181,13 @@ func validateWgetURL(rawURL string) error {
 
 // handleWgetFiles validates the submitted URL and destination, then kicks off an asynchronous download and returns its download ID for polling
 func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
-	// the form is submitted as multipart/form-data (a JS FormData body), not urlencoded - ParseForm() alone doesn't read multipart bodies, which left every field empty
+	// the form is multipart, ParseForm alone would leave every field empty
 	_ = r.ParseMultipartForm(1 << 20)
 	rawURL := strings.TrimSpace(r.Form.Get("url"))
 	pathParam := strings.TrimSpace(r.Form.Get("path_param"))
 
 	if rawURL == "" {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": "No URL provided"})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]any{"error": web.Tr(a, r, "No URL provided")})
 		return
 	}
 	if verr := validateWgetURL(rawURL); verr != nil {
@@ -212,7 +213,7 @@ func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	filename := filenameFromURL(rawURL)
 	if _, statErr := root.Lstat(path.Join(parentRel, filename)); statErr == nil {
-		web.WriteJSON(w, http.StatusConflict, map[string]any{"error": "File already exists: " + filename})
+		web.WriteJSON(w, http.StatusConflict, map[string]any{"error": web.Tr(a, r, "File already exists: %(filename)s", "filename", filename)})
 		return
 	}
 
@@ -224,11 +225,11 @@ func handleWgetFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	pruneDownloadStates(wgetStateMaxAge)
 	downloadID := uuid.NewString()
 	if err := saveDownloadState(downloadID, info); err != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": "Internal server error during download."})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": web.Tr(a, r, "Internal server error during download.")})
 		return
 	}
 
-	go runWgetWithProgress(a, downloadID)
+	handover.Go(func() { runWgetWithProgress(a, downloadID) })
 
 	web.WriteJSON(w, http.StatusOK, map[string]any{"download_id": downloadID})
 }
@@ -317,7 +318,7 @@ func handleWgetStatus(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	info, ok := loadDownloadStateFor(downloadID, user.Context)
 	if !ok {
-		web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": "Download not found"})
+		web.WriteJSON(w, http.StatusNotFound, map[string]any{"error": web.Tr(a, r, "Download not found")})
 		return
 	}
 

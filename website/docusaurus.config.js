@@ -33,17 +33,23 @@ const siteConfig = {
                           path: "./docs",
                           sidebarPath: require.resolve("./sidebars.js"),
                           editUrl:
-                              "https://github.com/stefanpejcic/openpanel/tree/master/website",
+                              "https://github.com/stefanpejcic/OpenPanel/edit/main/website",
                           showLastUpdateAuthor: true,
                           showLastUpdateTime: true,
                           disableVersioning:
                               process.env.DISABLE_VERSIONING === "true",
                           versions: {
                               current: {
-                                  label: "2.0.34",
+                                  label: "2.1.2",
                               },
+                              // archived docs stay online, but out of Google and the sitemap (they compete with the current pages)
+                              "1.X.X": { noIndex: true },
+                              "0.X.X": { noIndex: true },
                           },
                           lastVersion: "current",
+                          // changelog section headings get a +, *, − or ! badge and the page a legend
+                          // before Docusaurus' own plugins, so entry tags stay out of heading ids and the TOC
+                          beforeDefaultRemarkPlugins: [require("./plugins/remark-changelog-badges")],
                           admonitions: {
                               keywords: [
                                   "additional",
@@ -132,12 +138,18 @@ const siteConfig = {
                             ),
                         ];
                     }
-                    // the separate 2.0.10 docs are gone, its old URLs land on the current page with the same path
+                    // the separate 2.0.10 and 0.3.7 docs are gone, their old URLs land on the current page
+                    // with the same path, or wherever redirects.json says that path has moved
                     if (
                         existingPath.startsWith("/docs/") &&
                         !/^\/docs\/(0|1)\.X\.X(\/|$)/.test(existingPath)
                     ) {
-                        return [existingPath.replace(/^\/docs\//, "/docs/2.0.10/")];
+                        const moved = redirectJson.redirects
+                            .filter((r) => r.from.startsWith("/docs/") && r.to.replace(/\/$/, "") === existingPath.replace(/\/$/, ""))
+                            .map((r) => r.from);
+                        return [existingPath, ...moved].flatMap((p) =>
+                            ["2.0.10", "0.3.7"].map((v) => p.replace(/^\/docs\//, `/docs/${v}/`)),
+                        );
                     }
                     return undefined; // Return a falsy value: no redirect created
                 },
@@ -168,8 +180,8 @@ const siteConfig = {
         [
             "docusaurus-plugin-copy-page-button",
             {
-                // Rendered manually in doc-header.tsx instead, in the
-                // "Get Support" button's old slot.
+                // Rendered manually in doc-page-actions.tsx instead, next to
+                // the Edit link.
                 injectButton: false,
                 // TEMP disabled: postBuild crashes with EISDIR on some
                 // route (reads a path that's actually a directory). Copy/
@@ -197,6 +209,12 @@ const siteConfig = {
         "./plugins/og-images.js",
         "./plugins/changelog-data.js",
         "./plugins/marketplace-data.js",
+        "./plugins/apps-data.js",
+        "./plugins/opencli-data.js",
+        "./plugins/api-data.js",
+        "./plugins/github-stars.js",
+        "./plugins/vulnfeed-data.js",
+        "./plugins/ruleset-data.js",
     ],
     themeConfig: {
         prism: {

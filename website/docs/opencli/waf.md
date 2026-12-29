@@ -35,6 +35,8 @@ It is safe to run again, for example after a failed install: an OWASP CRS alread
 
 It also downloads the official OWASP CRS rule exclusion plugins for WordPress, Drupal, Nextcloud, DokuWiki, phpBB, XenForo and phpMyAdmin into `/etc/openpanel/caddy/coreruleset-plugins/`. Users can turn these on per domain as *App profiles* in OpenPanel > WAF, so the app's normal requests are not blocked as false positives.
 
+The [OpenPanel Rule Set](#openpanel-rule-set) for WordPress plugins is downloaded too, unless you turned it off.
+
 ```bash
 opencli waf enable
 ```
@@ -317,6 +319,8 @@ Update OWASP CRS and the CRS plugins, then make Caddy load them:
 opencli waf update
 ```
 
+While the WAF is off, nothing is downloaded, and `opencli waf plugins install` is refused.
+
 Rulesets disabled with a `.conf.disabled` file stay disabled after the update, even if the update brings back the original file.
 
 The updated rules are checked first. If Caddy does not accept them it keeps running the previous ones and the command says so. Otherwise they are loaded in the background with [`opencli waf reload`](#reload), which can take a minute on a server with many domains.
@@ -357,6 +361,47 @@ opencli waf update log
 ...
 ```
 </details>
+
+## OpenPanel Rule Set
+
+The [OpenPanel Rule Set](https://openpanel.com/security/ruleset/) has our own firewall rules (virtual patches) that block attacks on known vulnerabilities in WordPress plugins until the site is updated. Each rule covers one CVE that the OWASP rules miss. Domains with the WordPress [app profile](/docs/panel/security/waf/#app-profiles) use them, other domains don't. The rules are downloaded when the first domain gets that profile, and updated daily after that. `update` downloads nothing while no domain has it or while the WAF is off, and `enable` needs the WAF to be on.
+
+It is on by default and stored in `/etc/openpanel/caddy/virtual-patching/`. Rule IDs are between `41000000` and `41099999`.
+
+Show the version, the number of rules and the domains that use them:
+
+```bash
+opencli waf ruleset
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli waf ruleset
+OpenPanel Rule Set is on.
+Version: 2026.12.16-134
+Rules:   9 for 6 CVEs
+Domains: 1 with the WordPress profile
+```
+</details>
+
+Check for new rules, this also runs every day from cron:
+
+```bash
+opencli waf ruleset update
+```
+
+The download has to match its SHA-256 checksum and contain only rules with IDs from our range, and Caddy has to accept the configuration. Otherwise the previous rules stay. Caddy is reloaded only when something changed.
+
+Stop or start using the rules on the whole server:
+
+```bash
+opencli waf ruleset disable
+opencli waf ruleset enable
+```
+
+Updates don't turn it back on after `disable`. To turn off a single rule, disable its ID for the domain or the server like any other WAF rule.
 
 ## Reload
 

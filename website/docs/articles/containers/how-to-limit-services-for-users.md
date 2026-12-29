@@ -8,7 +8,7 @@ Every OpenPanel user has their own set of services, such as Redis, Memcached, El
 
 ## How OpenPanel lists services
 
-The services a user can run are the ones defined in their `/home/<USERNAME>/docker-compose.yml` file. When a new user is created, that file is copied from the template at `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. Services are only defined there. They don't run, and don't use any resources, until the user or a feature starts them.
+The services a user can run are the ones defined in their `/home/<USERNAME>/docker-compose.yml` file. When a new user is created, that file is copied from the template at `/etc/openpanel/docker/compose/2.0/docker-compose.yml`. Services are only defined there. They don't run, and don't use any resources, until the user or a feature starts them.
 
 There are two ways to limit a service, and you can combine them:
 
@@ -46,13 +46,13 @@ The `docker` module lets users add their own services on the **Containers** page
 
 ## Remove a service for new users
 
-Remove the service block from the template. You can edit it from **OpenAdmin > Settings > User defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/1.0/docker-compose.yml`. The block starts at the service name, for example `  elasticsearch:`, and ends right before the next service.
+Remove the service block from the template. You can edit it from **OpenAdmin > Settings > User defaults > Advanced**, or in the file `/etc/openpanel/docker/compose/2.0/docker-compose.yml`. The block starts at the service name, for example `  elasticsearch:`, and ends right before the next service.
 
 Or remove it with a script. Set `SERVICES` to the services you want to remove:
 
 ```bash
 SERVICES="elasticsearch opensearch"
-f=/etc/openpanel/docker/compose/1.0/docker-compose.yml
+f=/etc/openpanel/docker/compose/2.0/docker-compose.yml
 cp -p "$f" "$f.bak"
 for s in $SERVICES; do
   awk -v svc="$s" '
@@ -105,9 +105,9 @@ The service's data volume, for example `es_data`, is not deleted. Remove it your
 
 ## Don't run `opencli update --compose`
 
-[`opencli update --compose`](/docs/opencli/update/#templates) replaces the whole template with the latest upstream version, which brings back every removed service for new users. Existing users aren't affected. If you run it, remove the services again. The previous template is saved at `/etc/openpanel/docker/compose/1.0/docker-compose.yml.bak`.
+[`opencli update --compose`](/docs/opencli/update/#templates) replaces the whole template with the latest upstream version, which brings back every removed service for new users. Existing users aren't affected. If you run it, remove the services again. The previous template is saved at `/etc/openpanel/docker/compose/2.0/docker-compose.yml.bak`.
 
-To add a removed service back later, copy its block from the [upstream template](https://github.com/stefanpejcic/openpanel-configuration/blob/main/docker/compose/1.0/docker-compose.yml).
+To add a removed service back later, copy its block from the [upstream template](https://github.com/stefanpejcic/openpanel-configuration/blob/main/docker/compose/2.0/docker-compose.yml).
 
 ## Related
 

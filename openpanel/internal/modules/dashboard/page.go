@@ -14,6 +14,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/domains"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/summary"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
@@ -54,9 +55,12 @@ type DashboardPageData struct {
 	TwofaNag           string
 	TwofaStatusMessage template.HTML
 
-	IPAddress    string
-	LastIP       string
+	IPAddress string
+	LastIP    string
+	// IPCountyFlag is only read by the external themes
 	IPCountyFlag string
+	// LastCountry is the flag file name, empty when unknown or flags are off
+	LastCountry string
 	// LastLoginAgo is LastLoginTime as "2 hours ago"
 	LastLoginAgo, LastLoginTime string
 	NS1, NS2, NS3, NS4          string
@@ -68,7 +72,8 @@ type DashboardPageData struct {
 	UserWebsitesCount int
 	MainDomainsCount  int
 	// Websites is the newest few sites for the Overview's websites card
-	Websites []DashboardSite
+	Websites   []DashboardSite
+	HasTraffic bool
 	// ShowSites is false on plans without sites, AltList then fills that card
 	ShowSites  bool
 	AltList    *DashboardList
@@ -82,7 +87,7 @@ type DashboardPageData struct {
 	EmailLimit    int
 	FTPLimit      int
 
-	// LimitReached is set when any resource above is at/over its plan limit, so the dashboard can surface an upgrade prompt. UpgradePlanName/UpgradeURL are only non-empty when the current plan has an upsell plan configured in openadmin.
+	// LimitReached is true when something is at its plan limit, the upgrade fields are only set when there's an upsell plan
 	LimitReached    bool
 	UpgradePlanName string
 	UpgradeURL      string
@@ -105,6 +110,8 @@ type DashboardSite struct {
 	Suspended             bool
 	// Service and Port are set for apps in their own container, State is its podman state when known
 	Service, Port, State string
+	Domain               string
+	Traffic              *traffic.Graph
 }
 
 // Tile is the op_icon name and hue of the site's type tile
@@ -203,6 +210,7 @@ func dashboardSites(ctx context.Context, a *appctx.App, username, userContext, k
 			Name: s.SiteName, Type: siteTypeLabel(s.Type), Kit: kit,
 			Href:      "/website?domain=" + url.QueryEscape(s.SiteName),
 			Suspended: s.DomainURL != "" && domains.IsSuspended(ctx, a, s.DomainURL),
+			Domain:    s.DomainURL, Traffic: traffic.ForSite(s.SiteName, s.DomainURL),
 		}
 		// apps in their own runtime container don't use the domain's PHP version
 		switch t := strings.ToLower(s.Type); {
@@ -230,12 +238,15 @@ func containerStates(ctx context.Context, a *appctx.App, userContext string) map
 	states, _ := cache.Memoize(ctx, a.Cache, "dashboard_container_states:"+userContext, 30*time.Second, func() (map[string]string, error) {
 		pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
-		argv := podmanmanager.PodmanArgv(userContext, "ps", "-a", "--format", "{{.Names}} {{.State}}")
-		out, err := podmanmanager.Command(pctx, userContext, argv).Output()
+		cs, err := podmanmanager.ListContainers(pctx, userContext, true)
 		if err != nil {
 			return map[string]string{}, nil //nolint:nilerr // no state is shown as plain Active
 		}
-		return parseContainerStates(string(out)), nil
+		var b strings.Builder
+		for _, c := range cs {
+			b.WriteString(c.Name() + " " + c.State + "\n")
+		}
+		return parseContainerStates(b.String()), nil
 	})
 	if states == nil {
 		states = map[string]string{}

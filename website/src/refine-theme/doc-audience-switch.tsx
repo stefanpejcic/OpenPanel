@@ -1,19 +1,23 @@
 import Link from "@docusaurus/Link";
 import { useLocation } from "@docusaurus/router";
 import clsx from "clsx";
-import React from "react";
+import React, { createContext, useContext } from "react";
 
 // User / Admin / CLI / Guides switch on the panel, admin, opencli and articles docs, like Virtualizor's End User / Admin toggle
 const SECTIONS = [
     { key: "panel", label: "User", to: "/docs/panel/intro/" },
     { key: "admin", label: "Admin", to: "/docs/admin/intro/" },
     { key: "opencli", label: "CLI", to: "/docs/opencli/intro/" },
-    { key: "articles", label: "Guides", to: "/docs/articles/intro/" },
+    { key: "articles", label: "Guides", to: "/docs/category/introduction/" },
 ];
+
+// name of the sidebar on the page: the URL of a category (/docs/category/...) doesn't say which section it is in
+export const DocSectionContext = createContext<string | undefined>(undefined);
 
 export const useDocAudience = (): string | undefined => {
     const { pathname } = useLocation();
-    return SECTIONS.find((s) => pathname.startsWith(`/docs/${s.key}/`))?.key;
+    const sidebar = useContext(DocSectionContext);
+    return SECTIONS.find((s) => s.key === sidebar || pathname.startsWith(`/docs/${s.key}/`))?.key;
 };
 
 // `always`: render on every docs page (the header), with no tab selected outside the three sections

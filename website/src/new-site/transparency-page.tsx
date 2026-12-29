@@ -1,8 +1,12 @@
 import React, { useEffect, useState } from "react";
 import Link from "@docusaurus/Link";
+import { usePluginData } from "@docusaurus/useGlobalData";
 import clsx from "clsx";
 
 import { Container, I, Ico, InnerHero, PageShell, PrimaryBtn, Reveal, SecondaryBtn, SectionTitle } from "./ui";
+import { VulnfeedDots } from "./vulnfeed-summary";
+import { AdvisoryTable } from "./advisories";
+import { Toc } from "./page-toc";
 import s from "./new-site.module.css";
 
 // /transparency: how OpenPanel is built, tested, released and updated, all of it in public.
@@ -18,15 +22,15 @@ const Eyebrow = ({ children }: { children: React.ReactNode }) => (
 );
 
 const Section = ({ id, eyebrow, title, text, children }: { id: string; eyebrow: string; title: React.ReactNode; text: React.ReactNode; children: React.ReactNode }) => (
-    <section id={id} className="py-20 landing-lg:py-28 border-0 border-t border-solid border-[color:var(--np-111)] scroll-mt-20">
-        <Container>
+    <section id={id} className="py-20 landing-lg:py-28 border-0 border-t border-solid border-[color:var(--np-111)] scroll-mt-20 first:border-t-0 first:pt-8">
+        <div>
             <Reveal>
                 <Eyebrow>{eyebrow}</Eyebrow>
                 <SectionTitle className="mt-4 !text-[34px] landing-sm:!text-[48px] !leading-[1.05]">{title}</SectionTitle>
                 <p className="mt-5 mb-0 text-[16.5px] leading-[27px] text-[color:var(--np-a1a1a1)]">{text}</p>
             </Reveal>
             <Reveal className="mt-12">{children}</Reveal>
-        </Container>
+        </div>
     </section>
 );
 
@@ -68,6 +72,7 @@ const REPOS: { group: string; items: [string, string, string][] }[] = [
         items: [
             ["OpenMail", "The mail server stack: docker-mailserver and Roundcube", "OpenMail"],
             ["Golub", "Golub, a webmail client written in Go, offered as an alternative to Roundcube", "Golub"],
+            ["Gavran", "Gavran, a database client for MySQL and MariaDB written in Go, a small alternative to phpMyAdmin", "Gavran"],
             ["php-fpm", "PHP 5.6 to 8.6 images, rebuilt and scanned every night", "php-fpm"],
             ["OpenPanel-FTP", "The vsftpd image for FTP accounts", "OpenPanel-FTP"],
             ["openpanel-mobile-app", "Mobile app for OpenPanel accounts and OpenAdmin servers", "openpanel-mobile-app"],
@@ -123,8 +128,8 @@ const PIPELINE: { title: string; text: string; tag?: string }[] = [
     { title: "Commit and pull request", text: "Every change is a public commit or pull request on GitHub, with who made it and why. Anyone can review it or send their own." },
     { title: "Go tests and lint", text: "OpenAdmin and opencli are written in Go. Every push runs the Go tests and the linter, and a change that breaks the build doesn't get in.", tag: "every push" },
     { title: "Public build", text: "Releases are built by GitHub Actions. The workflows and their logs are public, so anyone can see what goes into the image and the binary." },
-    { title: "Scanned and checksummed", text: "Images are scanned for vulnerabilities with Trivy on GitHub and again on Docker Hub. The opencli binary ships with SHA256 checksums, and every image has its digest on Docker Hub." },
-    { title: "Beta, tested by us", text: "A new version is first published with a -beta tag. We run the full Playwright suite against it: 698 tests for the user panel and 781 for OpenAdmin.", tag: "-beta" },
+    { title: "Scanned and checksummed", text: "Images are scanned for vulnerabilities with Trivy on GitHub and again on Docker Hub, and every day with the results in public. The opencli binary ships with SHA256 checksums, and every image has its digest on Docker Hub." },
+    { title: "Beta, tested by us", text: "A new version is first published with a -beta tag. We run the full Playwright suites of both panels against it, the latest results are below.", tag: "-beta" },
     { title: "Release, tested again", text: "Publishing the release starts a GitHub workflow that installs it on a VPS and runs the Playwright suites against it once more." },
     { title: "Your server updates", text: "At 00:15 every night each server checks Docker Hub for a newer image and, if updates are on, updates itself in steps.", tag: "00:15" },
 ];
@@ -147,10 +152,103 @@ const Pipeline = () => (
                 <ExtLink href={`${GH}/OpenPanel/actions`}>GitHub Actions runs</ExtLink>
                 <ExtLink href="https://hub.docker.com/r/openpanel/openpanel/tags">Images on Docker Hub</ExtLink>
                 <ExtLink href={`${GH}/openpanel-tests`}>The Playwright tests</ExtLink>
+                <Link to="/security/vulnerabilities/" className="inline-flex items-center gap-1 text-[13.5px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                    Today's vulnerability scan <Ico d={I.right} size={13} />
+                </Link>
             </div>
         </li>
     </ol>
 );
+
+/* ------------------------------------------------------------------ */
+/* 2b. the latest Playwright run of each panel, from the e2e-results branch */
+/* ------------------------------------------------------------------ */
+
+type E2eRun = {
+    panel: string;
+    label: string;
+    started: string;
+    duration_s: number;
+    passed: number;
+    failed: number;
+    flaky: number;
+    skipped: number;
+    total: number;
+    commit: string;
+    run_url: string;
+};
+
+// snapshot for the first render and if GitHub can't be reached; .github/workflows/e2e-results.yml keeps the live file
+const E2E_SNAPSHOT: E2eRun[] = [
+    { panel: "openadmin", label: "Admin panel (OpenAdmin)", started: "2026-12-14T16:28:12.103Z", duration_s: 5673, passed: 554, failed: 25, flaky: 0, skipped: 52, total: 631, commit: "a7d4e35", run_url: "https://github.com/stefanpejcic/openadmin/actions/runs/49334524637" },
+    { panel: "openpanel", label: "User panel (OpenPanel)", started: "2026-12-15T10:54:32.208Z", duration_s: 3677, passed: 580, failed: 12, flaky: 0, skipped: 90, total: 682, commit: "5707913", run_url: "https://github.com/stefanpejcic/OpenPanel/actions/runs/49523274986" },
+];
+
+const E2E_URL = "https://raw.githubusercontent.com/stefanpejcic/OpenPanel/e2e-results/e2e.json";
+
+const useE2e = () => {
+    const [runs, setRuns] = useState<E2eRun[]>(E2E_SNAPSHOT);
+    useEffect(() => {
+        fetch(E2E_URL)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+                if (Array.isArray(d?.panels) && d.panels.length) setRuns(d.panels);
+            })
+            .catch(() => {});
+    }, []);
+    return runs;
+};
+
+const minutes = (sec: number) => (sec >= 3600 ? `${Math.floor(sec / 3600)}h ${Math.round((sec % 3600) / 60)}m` : `${Math.round(sec / 60)}m`);
+
+const E2eTable = () => {
+    const runs = useE2e();
+    return (
+        <div className="mt-10">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+                <span className="text-[15.5px] text-[color:var(--np-ededed)]">The latest e2e (end-to-end) run of each panel</span>
+                <ExtLink href={`${GH}/openpanel-tests`}>The tests</ExtLink>
+            </div>
+            <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-x-auto">
+                <table className="!table w-full border-collapse text-[14px] min-w-[640px]">
+                    <thead>
+                        <tr className="bg-[color:var(--np-0a0a0a)] text-left text-[12px] tracking-[0.08em] uppercase text-[color:var(--np-6b6b6b)]">
+                            {["Panel", "Last run", "Result", "Run time", ""].map((h) => (
+                                <th key={h} className="px-5 py-3 font-normal border-0">
+                                    {h}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {runs.map((r) => {
+                            const ran = r.passed + r.failed + r.flaky;
+                            return (
+                                <tr key={r.panel} className="border-0 border-t border-solid border-[color:var(--np-161616)]">
+                                    <td className="px-5 py-3 border-0 text-[color:var(--np-ededed)]">{r.label}</td>
+                                    <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-8a8a8a)]">{r.started.slice(0, 16).replace("T", " ")} UTC</td>
+                                    <td className="px-5 py-3 border-0">
+                                        <span className="inline-flex flex-wrap items-center gap-1.5">
+                                            <span className="inline-flex rounded-full px-2.5 py-[3px] text-[12px] bg-[color:var(--np-0d2416)] text-[color:var(--np-3ecf72)]">
+                                                {r.passed + r.flaky} / {ran} passed
+                                            </span>
+                                            {r.failed > 0 && <span className="inline-flex rounded-full px-2.5 py-[3px] text-[12px] bg-[#e5484d1f] text-[#e5484d]">{r.failed} failed</span>}
+                                            {r.skipped > 0 && <span className="text-[12px] text-[color:var(--np-6b6b6b)]">{r.skipped} skipped</span>}
+                                        </span>
+                                    </td>
+                                    <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-d4d4d4)]">{minutes(r.duration_s)}</td>
+                                    <td className="px-5 py-3 border-0">
+                                        <ExtLink href={r.run_url}>Run log</ExtLink>
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+};
 
 /* ------------------------------------------------------------------ */
 /* 3. install tested every day: the table from the OpenPanel README    */
@@ -182,7 +280,8 @@ function parseOsTable(md: string): OsRow[] {
         .map(([os, version, tested, status, time, note]) => ({ os, version, tested, status, time, note }));
 }
 
-const OsTable = () => {
+// the README table, the snapshot until it loads
+const useOsRows = () => {
     const [rows, setRows] = useState<OsRow[]>(OS_SNAPSHOT);
     useEffect(() => {
         fetch(README)
@@ -193,6 +292,11 @@ const OsTable = () => {
             })
             .catch(() => {});
     }, []);
+    return rows;
+};
+
+const OsTable = () => {
+    const rows = useOsRows();
 
     return (
         <div className="rounded-lg border border-solid border-[color:var(--np-1c1c1c)] overflow-x-auto">
@@ -212,7 +316,13 @@ const OsTable = () => {
                         return (
                             <tr key={r.os + r.version} className="border-0 border-t border-solid border-[color:var(--np-161616)]">
                                 <td className="px-5 py-3 border-0 text-[color:var(--np-ededed)]">
-                                    {r.os} {r.version}
+                                    {/* the same logos as the install test card at the top */}
+                                    <span className="inline-flex items-center gap-3">
+                                        <span className="w-7 h-7 shrink-0 rounded-full bg-white border border-solid border-[color:var(--np-262626)] flex items-center justify-center">
+                                            <img src={`/img/os/${r.os.toLowerCase()}.png`} alt="" width={16} height={16} loading="lazy" />
+                                        </span>
+                                        {r.os} {r.version}
+                                    </span>
                                 </td>
                                 <td className="px-5 py-3 border-0 font-mono text-[12.5px] text-[color:var(--np-8a8a8a)]">{r.tested}</td>
                                 <td className="px-5 py-3 border-0">
@@ -280,11 +390,154 @@ const Update = () => (
 /* page                                                                */
 /* ------------------------------------------------------------------ */
 
-const STATS: [string, string][] = [
-    ["1,479", "Playwright tests run on every release"],
-    ["Daily", "install tests on every supported OS"],
-    [String(REPOS.reduce((n, g) => n + g.items.length, 0)), "public repositories, one for each part"],
-    ["100%", "of the code open to read"],
+// small pictures under the numbers
+
+// the latest runs as 25 cells: green for passed, red for failed, in proportion
+const TestRun = ({ runs }: { runs: E2eRun[] }) => {
+    const ran = runs.reduce((n, r) => n + r.passed + r.failed + r.flaky, 0) || 1;
+    const failed = runs.reduce((n, r) => n + r.failed, 0);
+    const red = failed ? Math.max(1, Math.round((failed / ran) * 25)) : 0;
+    return (
+        <div className="flex items-center gap-2">
+            <span className="shrink-0 rounded-[4px] border border-solid border-[color:var(--np-262626)] px-1.5 py-0.5 font-mono text-[10.5px] text-[color:var(--np-a1a1a1)]">e2e</span>
+            <div className="flex flex-1 gap-[3px]" aria-hidden="true">
+                {Array.from({ length: 25 }, (_, i) => (
+                    <span key={i} className={clsx("h-3 flex-1 rounded-[2px] opacity-80", i >= 25 - red ? "bg-[#e5484d]" : "bg-[color:var(--np-3ecf72)]")} />
+                ))}
+            </div>
+        </div>
+    );
+};
+
+// one logo per distribution
+const OsLogos = ({ rows }: { rows: OsRow[] }) => {
+    const names = Array.from(new Set(rows.map((r) => r.os)));
+    return (
+        <div className="flex items-center gap-3">
+        <div className="flex items-center pl-0.5">
+            {names.map((name, i) => {
+                const ok = rows.filter((r) => r.os === name).every((r) => /pass/i.test(r.status));
+                return (
+                    <span
+                        key={name}
+                        title={`${name}: ${ok ? "passed" : "failed"} today`}
+                        // an OS that failed today is faded
+                        className={clsx("w-8 h-8 rounded-full bg-white border border-solid border-[color:var(--np-262626)] ring-2 ring-[color:var(--np-000)] flex items-center justify-center", i > 0 && "-ml-1.5", !ok && "opacity-40 grayscale")}
+                        style={{ zIndex: names.length - i }}
+                    >
+                        <img src={`/img/os/${name.toLowerCase()}.png`} alt={name} width={18} height={18} loading="lazy" />
+                    </span>
+                );
+            })}
+        </div>
+        <span className="hidden widening-start:inline text-[12px] text-[color:var(--np-6b6b6b)]">{names.length} distributions</span>
+        </div>
+    );
+};
+
+// a commit graph: main with the other repositories branching off it
+const RepoGraph = () => (
+    <div className="flex items-center gap-2 text-[color:var(--np-6b6b6b)]">
+        <Ico d={I.github} size={20} className="shrink-0 text-[color:var(--np-ededed)]" />
+        <svg viewBox="0 0 160 24" preserveAspectRatio="xMinYMid meet" className="h-6 min-w-0 flex-1" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <path d="M0 12H160" />
+            <path d="M24 12c8 0 8-8 16-8h20c8 0 8 8 16 8M84 12c8 0 8 8 16 8h20c8 0 8-8 16-8" strokeOpacity="0.6" />
+            {[8, 24, 50, 76, 84, 110, 136, 152].map((x) => (
+                <circle key={x} cx={x} cy={12} r="3" fill="var(--np-fff)" />
+            ))}
+            <circle cx={50} cy={4} r="2.5" fill="currentColor" />
+            <circle cx={110} cy={20} r="2.5" fill="currentColor" />
+        </svg>
+    </div>
+);
+
+// where the feed reads advisories from, one mark each
+// their own logos, NVD as text on a dark circle
+const SOURCES: { name: string; mark: React.ReactNode; dark?: boolean }[] = [
+    // NIST doesn't allow its or the NVD logo without permission, so NVD is plain text
+    { name: "NVD (NIST)", mark: <span className="font-sans text-[9px] font-semibold tracking-tight text-white">NVD</span>, dark: true },
+    { name: "GitHub advisories", mark: <Ico d={I.github} size={15} className="text-[#1f2328]" /> },
+    { name: "Go vulnerability database", mark: <img src="/img/vuln-sources/go.svg" alt="" width={20} height={20} /> },
+    { name: "OSV", mark: <img src="/img/vuln-sources/osv.svg" alt="" width={18} height={18} /> },
+    { name: "Trivy", mark: <img src="/img/vuln-sources/trivy.png" alt="" width={18} height={18} /> },
+];
+
+const CveSources = () => (
+    <div className="flex items-center gap-3">
+        <div className="flex items-center pl-0.5">
+            {SOURCES.map((x, i) => (
+                <span
+                    key={x.name}
+                    title={x.name}
+                    className={clsx(
+                        "w-8 h-8 overflow-hidden rounded-full border border-solid border-[color:var(--np-262626)] ring-2 ring-[color:var(--np-000)] flex items-center justify-center",
+                        x.dark ? "bg-black" : "bg-white",
+                        i > 0 && "-ml-1.5",
+                    )}
+                    style={{ zIndex: SOURCES.length - i }}
+                >
+                    {x.mark}
+                </span>
+            ))}
+        </div>
+        <span className="hidden widening-start:inline text-[12px] text-[color:var(--np-6b6b6b)]">{SOURCES.length} sources</span>
+    </div>
+);
+
+// the numbers under the hero, each one opens the part of the page (or the feed) behind it
+// also at the bottom of the homepage
+export const Stats = () => {
+    const os = useOsRows();
+    const e2e = useE2e();
+    const e2eTotal = e2e.reduce((n, r) => n + r.total, 0);
+    const passing = os.filter((r) => /pass/i.test(r.status)).length;
+    const feed = (
+        usePluginData("vulnfeed-data", undefined, { failfast: false }) as
+            | { summary?: { total: number; fixed: number } }
+            | undefined
+    )?.summary;
+    const items: { n: string; l: string; to: string; pic: React.ReactNode }[] = [
+        { n: e2eTotal.toLocaleString("en-US"), l: "end-to-end tests on the control panel", to: "/transparency/#pipeline", pic: <TestRun runs={e2e} /> },
+        { n: `${passing}/${os.length}`, l: "install tests passed today", to: "/transparency/#install-tests", pic: <OsLogos rows={os} /> },
+        { n: String(REPOS.reduce((n, g) => n + g.items.length, 0)), l: "public repositories on GitHub", to: "/transparency/#open-source", pic: <RepoGraph /> },
+        ...(feed ? [{ n: String(feed.total), l: `CVEs in the stack we ship, ${feed.fixed} fixed`, to: "/security/vulnerabilities/", pic: <CveSources /> }] : []),
+    ];
+    return (
+        <div className={clsx("grid grid-cols-2 border-0 border-y border-solid border-[color:var(--np-1c1c1c)]", items.length === 4 ? "landing-lg:grid-cols-4" : "landing-lg:grid-cols-3")}>
+            {items.map(({ n, l, to, pic }, i) => (
+                <Link
+                    key={l}
+                    to={to}
+                    className={clsx(
+                        "group flex flex-col py-8 px-2 landing-sm:px-6 !no-underline hover:bg-[color:var(--np-0a0a0a)] transition-colors",
+                        i > 0 && "landing-lg:border-0 landing-lg:border-l landing-lg:border-solid landing-lg:border-[color:var(--np-1c1c1c)]",
+                    )}
+                >
+                    <div className="flex items-start justify-between gap-2">
+                        <div className={clsx(s.display, "text-[36px] landing-sm:text-[44px] text-[color:var(--np-ededed)]")}>{n}</div>
+                        <Ico d={I.right} size={14} className="mt-3 text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)] transition-colors" />
+                    </div>
+                    <div className="mt-2 text-[13.5px] text-[color:var(--np-8a8a8a)]">{l}</div>
+                    <div className="mt-auto pt-6 flex h-8 items-center">
+                        <div className="w-full">{pic}</div>
+                    </div>
+                </Link>
+            ))}
+        </div>
+    );
+};
+
+/* ------------------------------------------------------------------ */
+/* contents on the left, like the comparison pages                     */
+/* ------------------------------------------------------------------ */
+
+const SECTIONS: [string, string][] = [
+    ["open-source", "Open source"],
+    ["pipeline", "Build and release"],
+    ["install-tests", "Daily install tests"],
+    ["updates", "Updates"],
+    ["security", "Security reports"],
+    ["plans", "Plans"],
 ];
 
 export default function TransparencyPage() {
@@ -293,17 +546,23 @@ export default function TransparencyPage() {
             title="Transparency | OpenPanel"
             description="How OpenPanel is built in the open: public code in separate repositories, public builds on GitHub Actions, Trivy scans, daily install tests on every OS, Playwright tests on every release, and updates you can read."
             activePage="transparency"
+            tryIt={false}
         >
             <InnerHero
                 crumb={{ label: "OpenPanel", to: "/", current: "Transparency" }}
                 title={
                     <>
-                        Built in the open,
-                        <br className="hidden landing-md:block" /> tested every day
+                        See how it&apos;s built,
+                        <br className="hidden landing-md:block" /> before you run it
                     </>
                 }
                 titleClassName="text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[1080px]"
-                text="Every line of OpenPanel is public, every build runs where you can watch it, and every release is tested on real servers before it reaches yours. Nothing about how we ship is hidden."
+                text={
+                    <>
+                        Every line of code is public, every build runs in the open, and every release is tested on real servers.
+                        <br className="hidden landing-md:block" /> Nothing about how we ship is hidden.
+                    </>
+                }
                 wide="full"
             >
                 <PrimaryBtn to={`${GH}/OpenPanel`} newTab>
@@ -314,139 +573,137 @@ export default function TransparencyPage() {
 
             <section className="pb-20">
                 <Container>
-                    <div className="grid grid-cols-2 landing-lg:grid-cols-4 border-0 border-y border-solid border-[color:var(--np-1c1c1c)]">
-                        {STATS.map(([n, l], i) => (
-                            <div key={l} className={clsx("py-8 px-2 landing-sm:px-6", i > 0 && "landing-lg:border-0 landing-lg:border-l landing-lg:border-solid landing-lg:border-[color:var(--np-1c1c1c)]")}>
-                                <div className={clsx(s.display, "text-[36px] landing-sm:text-[44px]")}>{n}</div>
-                                <div className="mt-2 text-[13.5px] text-[color:var(--np-8a8a8a)]">{l}</div>
-                            </div>
-                        ))}
-                    </div>
+                    <Stats />
                 </Container>
             </section>
 
-            <Section
-                id="open-source"
-                eyebrow="01 · Open source"
-                title="Every part in its own public repository"
-                text="The admin panel, the terminal commands, the configuration, the translations, the themes and every module live in separate repositories. Anyone can read the code, see who changed what and when, open an issue or send a pull request."
-            >
-                <Repos />
-            </Section>
-
-            <Section
-                id="themes"
-                eyebrow="02 · Themes"
-                title="Make the panel yours, then share it"
-                text="The user panel supports themes. Three ship today, Bootstrap, Modern and Saturn, and each is its own repository. Fork one, make it fit your business, and publish it if you like, so other OpenPanel servers can use it too."
-            >
-                <div className="grid gap-3 landing-md:grid-cols-3">
-                    {[
-                        ["Bootstrap", "The default theme", "bootstrap-openpanel-theme"],
-                        ["Modern", "Sidebar layout, Overview and Tools dashboard, guided app installer", "modern-openpanel-theme"],
-                        ["Saturn", "Classic hosting panel look with a navy sidebar", "saturn-openpanel-theme"],
-                    ].map(([n, d, r]) => (
-                        <Card key={n}>
-                            <div className="h-[120px] rounded-md border border-solid border-[color:var(--np-1a1a1a)] bg-[color:var(--np-111)] p-3 flex gap-2">
-                                <div className={clsx("w-[28%] rounded-sm", n === "Saturn" ? "bg-[#1b2a4a]" : "bg-[color:var(--np-1f1f1f)]")} />
-                                <div className="flex-1 flex flex-col gap-2">
-                                    <div className="h-3 w-2/3 rounded-sm bg-[color:var(--np-262626)]" />
-                                    <div className={clsx("flex-1 rounded-sm", n === "Modern" ? "grid grid-cols-2 gap-2" : "bg-[color:var(--np-1a1a1a)]")}>
-                                        {n === "Modern" && [0, 1, 2, 3].map((k) => <div key={k} className="rounded-sm bg-[color:var(--np-1a1a1a)]" />)}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="mt-4 text-[15.5px] text-[color:var(--np-ededed)]">{n}</div>
-                            <p className="mt-1.5 mb-3 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{d}</p>
-                            <ExtLink href={`${GH}/${r}`}>{r}</ExtLink>
-                        </Card>
-                    ))}
-                </div>
-            </Section>
-
-            <Section
-                id="pipeline"
-                eyebrow="03 · Build and release"
-                title="From a commit to your server"
-                text="Nothing is built on a laptop. Every step from the first commit to the update on your server runs in public, and each one has to pass before the next starts."
-            >
-                <Pipeline />
-            </Section>
-
-            <Section
-                id="install-tests"
-                eyebrow="04 · Daily install tests"
-                title="Installed on every supported OS, every day"
-                text="A GitHub workflow installs OpenPanel on a fresh server for each supported operating system, creates a user and logs in as them. The results go into the README on GitHub, and this table reads them from there."
-            >
-                <OsTable />
-                <p className="mt-4 mb-0 text-[13px] text-[color:var(--np-6b6b6b)]">
-                    Install time on a VPS with 2 CPU cores and 2 GB of RAM.{" "}
-                    <a href={`${GH}/OpenPanel#supported-os`} target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-a1a1a1)] underline">
-                        Results on GitHub
-                    </a>
-                </p>
-            </Section>
-
-            <Section
-                id="updates"
-                eyebrow="05 · Updates"
-                title="Updates you can read before they run"
-                text="Your server updates itself from the same public images and scripts everyone can inspect, in small steps that each report back."
-            >
-                <Update />
-            </Section>
-
-            <Section
-                id="security"
-                eyebrow="06 · Security reports"
-                title="Reported privately, fixed in public"
-                text="Independent security researchers and freelancers test OpenPanel all the time. Reports go to us privately on GitHub, CVEs are issued there, and the fix lands in a public commit and the changelog."
-            >
-                <div className="grid gap-3 landing-md:grid-cols-3">
-                    {[
-                        ["Read the security policy", "What's in scope and how to report a vulnerability.", `${GH}/OpenPanel/security/policy`],
-                        ["Report a vulnerability", "A private advisory only our team and you can see.", `${GH}/OpenPanel/security/advisories/new`],
-                        ["Contributing guide", "How to send fixes, features and translations.", `${GH}/OpenPanel/blob/main/CONTRIBUTING.md`],
-                    ].map(([t, d, h]) => (
-                        <Card key={t}>
-                            <div className="text-[15.5px] text-[color:var(--np-ededed)]">{t}</div>
-                            <p className="mt-2 mb-4 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{d}</p>
-                            <ExtLink href={h}>Open on GitHub</ExtLink>
-                        </Card>
-                    ))}
-                </div>
-                <p className="mt-6 mb-0 text-[14px] text-[color:var(--np-a1a1a1)]">
-                    Want to know what protects the servers themselves?{" "}
-                    <Link to="/features/security/" className="!text-[color:var(--np-ededed)] underline">
-                        See the ten layers of security
-                    </Link>
-                    .
-                </p>
-            </Section>
-
-            <Section
-                id="plans"
-                eyebrow="07 · Plans"
-                title="What's done, what's next, what you want"
-                text="You don't have to guess where OpenPanel is going. What shipped, what we're building and what users are asking for are all public."
-            >
-                <div className="grid gap-3 landing-md:grid-cols-3">
-                    {[
-                        ["Changelog", "Every change that goes into an update, version by version.", "/changelog/"],
-                        ["Roadmap", "What we're building next and what's planned for later.", "/roadmap/"],
-                        ["Under consideration", "Ideas from GitHub Discussions. Submit your own and vote on others.", "/roadmap/"],
-                    ].map(([t, d, h]) => (
-                        <Link key={t} to={h} className="group rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] hover:border-[color:var(--np-333)] p-5 !no-underline transition-colors">
-                            <div className="flex items-center justify-between text-[15.5px] text-[color:var(--np-ededed)]">
-                                {t}
-                                <Ico d={I.right} size={14} className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)]" />
-                            </div>
-                            <p className="mt-2 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{d}</p>
+            <Container className="landing-lg:grid landing-lg:grid-cols-[207px_minmax(0,1fr)] landing-lg:gap-10">
+                <Toc sections={SECTIONS} />
+                <div className="min-w-0">
+                <Section
+                    id="open-source"
+                    eyebrow="01 · Open source"
+                    title="Every part in its own public repository"
+                    text="The admin panel, the terminal commands, the configuration, the translations, the themes and every module live in separate repositories. Anyone can read the code, see who changed what and when, open an issue or send a pull request."
+                >
+                    <Repos />
+                    <p className="mt-6 mb-0 text-[14px] text-[color:var(--np-a1a1a1)]">
+                        Themes and plugins for the user panel are separate repositories too, anyone can publish one.{" "}
+                        <Link to="/themes/" className="!text-[color:var(--np-ededed)] underline">
+                            Browse themes
+                        </Link>{" "}
+                        or{" "}
+                        <Link to="/plugins/" className="!text-[color:var(--np-ededed)] underline">
+                            plugins
                         </Link>
-                    ))}
+                        .
+                    </p>
+                </Section>
+
+                <Section
+                    id="pipeline"
+                    eyebrow="02 · Build and release"
+                    title="From a commit to your server"
+                    text="Nothing is built on a laptop. Every step from the first commit to the update on your server runs in public, and each one has to pass before the next starts."
+                >
+                    <Pipeline />
+                    <E2eTable />
+                </Section>
+
+                <Section
+                    id="install-tests"
+                    eyebrow="03 · Daily install tests"
+                    title="Installed on every supported OS, every day"
+                    text="A GitHub workflow installs OpenPanel on a fresh server for each supported operating system, creates a user and logs in as them. The results go into the README on GitHub, and this table reads them from there."
+                >
+                    <OsTable />
+                    <p className="mt-4 mb-0 text-[13px] text-[color:var(--np-6b6b6b)]">
+                        Install time on a VPS with 2 CPU cores and 2 GB of RAM.{" "}
+                        <a href={`${GH}/OpenPanel#supported-os`} target="_blank" rel="noopener noreferrer" className="!text-[color:var(--np-a1a1a1)] underline">
+                            Results on GitHub
+                        </a>
+                    </p>
+                </Section>
+
+                <Section
+                    id="updates"
+                    eyebrow="04 · Updates"
+                    title="Updates you can read before they run"
+                    text="Your server updates itself from the same public images and scripts everyone can inspect, in small steps that each report back."
+                >
+                    <Update />
+                    <p className="mt-4 mb-0 text-[13px] text-[color:var(--np-6b6b6b)]">
+                        How many servers run OpenPanel and how many updated recently, live:{" "}
+                        <Link to="/statistics/" className="!text-[color:var(--np-a1a1a1)] underline">
+                            usage statistics
+                        </Link>
+                    </p>
+                </Section>
+
+                <Section
+                    id="security"
+                    eyebrow="05 · Security reports"
+                    title="Reported privately, fixed in public"
+                    text="Independent security researchers and freelancers test OpenPanel all the time. Reports go to us privately on GitHub, CVEs are issued there, and the fix lands in a public commit and the changelog."
+                >
+                    <div className="grid gap-3 landing-md:grid-cols-3">
+                        {[
+                            ["Read the security policy", "What's in scope and how to report a vulnerability.", `${GH}/OpenPanel/security/policy`],
+                            ["Report a vulnerability", "A private advisory only our team and you can see.", `${GH}/OpenPanel/security/advisories/new`],
+                            ["Contributing guide", "How to send fixes, features and translations.", `${GH}/OpenPanel/blob/main/CONTRIBUTING.md`],
+                        ].map(([t, d, h]) => (
+                            <Card key={t}>
+                                <div className="text-[15.5px] text-[color:var(--np-ededed)]">{t}</div>
+                                <p className="mt-2 mb-4 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{d}</p>
+                                <ExtLink href={h}>Open on GitHub</ExtLink>
+                            </Card>
+                        ))}
+                    </div>
+                    <div className="mt-10">
+                        <div className="mb-1 text-[15.5px] text-[color:var(--np-ededed)]">Every vulnerability reported in OpenPanel</div>
+                        <p className="mt-0 mb-4 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">Which versions it affected and the release that fixed it. All of them are fixed.</p>
+                        <AdvisoryTable limit={5} />
+                    </div>
+                    <div className="mt-10">
+                        <div className="mb-4 text-[15.5px] text-[color:var(--np-ededed)]">And what we find ourselves, every day</div>
+                        <VulnfeedDots
+                            aside={
+                                <p className="m-0 text-[14px] text-[color:var(--np-a1a1a1)]">
+                                    Want to know what protects the servers themselves?{" "}
+                                    <Link to="/features/security/" className="!text-[color:var(--np-ededed)] underline">
+                                        See the ten layers of security
+                                    </Link>
+                                    .
+                                </p>
+                            }
+                        />
+                    </div>
+                </Section>
+
+                <Section
+                    id="plans"
+                    eyebrow="06 · Plans"
+                    title="What's done, what's next, what you want"
+                    text="You don't have to guess where OpenPanel is going. What shipped, what we're building and what users are asking for are all public."
+                >
+                    <div className="grid gap-3 landing-md:grid-cols-3">
+                        {[
+                            ["Changelog", "Every change that goes into an update, version by version.", "/changelog/"],
+                            ["Roadmap", "What we're building next and what's planned for later.", "/roadmap/"],
+                            ["Under consideration", "Ideas from GitHub Discussions. Submit your own and vote on others.", "/roadmap/"],
+                        ].map(([t, d, h]) => (
+                            <Link key={t} to={h} className="group rounded-lg border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)] hover:border-[color:var(--np-333)] p-5 !no-underline transition-colors">
+                                <div className="flex items-center justify-between text-[15.5px] text-[color:var(--np-ededed)]">
+                                    {t}
+                                    <Ico d={I.right} size={14} className="text-[color:var(--np-4a4a4a)] group-hover:text-[color:var(--np-ededed)]" />
+                                </div>
+                                <p className="mt-2 mb-0 text-[13.5px] leading-[21px] text-[color:var(--np-8a8a8a)]">{d}</p>
+                            </Link>
+                        ))}
+                    </div>
+                </Section>
                 </div>
-            </Section>
+            </Container>
         </PageShell>
     );
 }

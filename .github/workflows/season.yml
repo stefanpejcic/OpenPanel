@@ -1,0 +1,52 @@
+# The offices on openpanel.com/solutions/ follow the seasons: the tree next to the desk and the weather outside the window.
+# On the first day of a season this commits website/src/new-site/season.json, and that push starts the website deploy.
+# The dates are in website/scripts/season.mjs.
+name: Season on the website
+
+on:
+  schedule:
+    - cron: "25 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: season
+  cancel-in-progress: false
+
+jobs:
+  season:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # a push with the token that checkout saves doesn't start the deploy, one with secrets.TOKEN does
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set the season of today
+        run: node website/scripts/season.mjs
+
+      - name: Commit it when it changed
+        env:
+          TOKEN: ${{ secrets.TOKEN }}
+        run: |
+          file=website/src/new-site/season.json
+          git add "$file"
+          if git diff --cached --quiet; then
+            echo "The season is the same."
+            exit 0
+          fi
+          season=$(jq -r .season "$file")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Website: the offices on the solutions pages are in the $season season"
+          remote="https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git"
+          git pull --rebase "$remote" main
+          git push "$remote" HEAD:main

@@ -2,6 +2,7 @@ import { useDoc } from "@docusaurus/plugin-content-docs/client";
 import clsx from "clsx";
 import React from "react";
 import { useHistory, useLocation } from "@docusaurus/router";
+import { DocSurveyWidget } from "./doc-survey-widget";
 
 export const TOCItem = ({
     id,
@@ -70,7 +71,12 @@ export const TOCItem = ({
 const RAIL_STEP = 16; // px of indent per heading level
 const JOINT = 12; // px of vertical room for a slanted joint
 
-type Rail = { d: string; total: number; segs: [number, number][]; height: number };
+type Rail = {
+    d: string;
+    total: number;
+    segs: [number, number][];
+    height: number;
+};
 
 const useRail = (
     listRef: React.RefObject<HTMLUListElement>,
@@ -92,7 +98,8 @@ const useRail = (
             lis.forEach((li, i) => {
                 const a = li.firstElementChild as HTMLElement | null;
                 if (!a) return;
-                const x = 1 + (Math.max(2, items[i]?.level ?? 2) - 2) * RAIL_STEP;
+                const x =
+                    1 + (Math.max(2, items[i]?.level ?? 2) - 2) * RAIL_STEP;
                 const top = li.offsetTop;
                 const bottom = top + a.offsetHeight;
                 if (!prev) {
@@ -110,7 +117,9 @@ const useRail = (
                 segs.push([start, len]);
                 prev = { x, bottom };
             });
-            setRail(d ? { d, total: len, segs, height: list.offsetHeight } : null);
+            setRail(
+                d ? { d, total: len, segs, height: list.offsetHeight } : null,
+            );
         };
         compute();
         window.addEventListener("resize", compute);
@@ -122,6 +131,7 @@ const useRail = (
 };
 
 export const DocTOC = () => {
+    const { pathname } = useLocation();
     const location = useLocation();
     const history = useHistory();
 
@@ -153,72 +163,84 @@ export const DocTOC = () => {
     return (
         <div
             className={clsx(
-                "hidden xl:block",
-                "w-full",
+                "hidden xl:flex flex-col gap-6",
+                "w-[216px] shrink-0",
                 "sticky right-0 top-[65px]",
-                "max-w-[260px]",
-                "overflow-auto",
-                "h-[calc(100vh-65px)]",
-                "px-4",
+                // the header and the announcement above it
+                "h-[calc(100vh-113px)]",
+                "pl-4",
                 "py-4",
-                !hasTOC && "invisible",
             )}
         >
-            <div className="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
-                On this page
-            </div>
-            <ul ref={listRef} className="relative m-0 list-none p-0">
-                {items.map((item, i) => {
-                    const prevLevel = i > 0 ? items[i - 1].level : item.level;
-                    return (
-                        <li
-                            key={item.id}
-                            className="m-0 p-0"
-                            style={{
-                                marginLeft: (Math.max(2, item.level) - 2) * RAIL_STEP,
-                                marginTop: prevLevel !== item.level ? JOINT : 0,
-                            }}
+            {/* a long list scrolls by itself, the question under it stays in view */}
+            <div
+                className={clsx("min-h-0 overflow-y-auto", !hasTOC && "hidden")}
+            >
+                <div className="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
+                    On this page
+                </div>
+                <ul ref={listRef} className="relative m-0 list-none p-0">
+                    {items.map((item, i) => {
+                        const prevLevel =
+                            i > 0 ? items[i - 1].level : item.level;
+                        return (
+                            <li
+                                key={item.id}
+                                className="m-0 p-0"
+                                style={{
+                                    marginLeft:
+                                        (Math.max(2, item.level) - 2) *
+                                        RAIL_STEP,
+                                    marginTop:
+                                        prevLevel !== item.level ? JOINT : 0,
+                                }}
+                            >
+                                <TOCItem
+                                    id={item.id}
+                                    value={item.value}
+                                    activeId={activeId}
+                                    level={item.level}
+                                    onIdChange={onIdChange}
+                                />
+                            </li>
+                        );
+                    })}
+                    {rail && (
+                        <svg
+                            aria-hidden="true"
+                            className="pointer-events-none absolute left-0 top-0 overflow-visible"
+                            width={RAIL_STEP * 3 + 4}
+                            height={rail.height}
                         >
-                            <TOCItem
-                                id={item.id}
-                                value={item.value}
-                                activeId={activeId}
-                                level={item.level}
-                                onIdChange={onIdChange}
-                            />
-                        </li>
-                    );
-                })}
-                {rail && (
-                    <svg
-                        aria-hidden="true"
-                        className="pointer-events-none absolute left-0 top-0 overflow-visible"
-                        width={RAIL_STEP * 3 + 4}
-                        height={rail.height}
-                    >
-                        <path
-                            d={rail.d}
-                            fill="none"
-                            strokeWidth={2}
-                            strokeLinejoin="round"
-                            className="stroke-gray-300 dark:stroke-gray-700"
-                        />
-                        {seg && (
                             <path
                                 d={rail.d}
                                 fill="none"
                                 strokeWidth={2}
                                 strokeLinejoin="round"
-                                className="stroke-refine-react-light-link dark:stroke-refine-react-dark-link motion-safe:transition-[stroke-dasharray,stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-out"
-                                style={{
-                                    strokeDasharray: `${seg[1] - seg[0]} ${rail.total + 50}`,
-                                    strokeDashoffset: -seg[0],
-                                }}
+                                className="stroke-gray-300 dark:stroke-gray-700"
                             />
-                        )}
-                    </svg>
-                )}
-            </ul>
+                            {seg && (
+                                <path
+                                    d={rail.d}
+                                    fill="none"
+                                    strokeWidth={2}
+                                    strokeLinejoin="round"
+                                    className="stroke-refine-react-light-link dark:stroke-refine-react-dark-link motion-safe:transition-[stroke-dasharray,stroke-dashoffset] motion-safe:duration-300 motion-safe:ease-out"
+                                    style={{
+                                        strokeDasharray: `${seg[1] - seg[0]} ${rail.total + 50}`,
+                                        strokeDashoffset: -seg[0],
+                                    }}
+                                />
+                            )}
+                        </svg>
+                    )}
+                </ul>
+            </div>
+            <DocSurveyWidget
+                key={pathname}
+                compact
+                className="mt-auto border-0 border-t border-solid border-gray-300 dark:border-gray-700 pt-4"
+            />
         </div>
     );
 };

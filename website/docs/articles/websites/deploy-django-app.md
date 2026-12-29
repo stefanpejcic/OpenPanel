@@ -110,7 +110,7 @@ Add the domain in **OpenPanel → Domains**, then upload the project to the doma
 
 ## Step 4: Create the Python Application
 
-Go to **OpenPanel → Websites → Install App → Setup Python Application**:
+Go to **OpenPanel → Websites → Install app → Set up Python application**:
 
 | Field | Value |
 |---|---|

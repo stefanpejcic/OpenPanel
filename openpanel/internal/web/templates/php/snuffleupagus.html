@@ -1,0 +1,173 @@
+{{define "content"}}
+<!-- START templates/php/snuffleupagus.html -->
+{{$btn := "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-2.5 py-1 text-center text-xs font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600"}}
+{{$primary := "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600"}}
+{{$th := "border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50"}}
+{{$td := "border-b border-gray-200 px-4 py-2.5 text-gray-600 dark:border-gray-800 dark:text-gray-400"}}
+{{$table := "w-full border-t border-gray-200 text-sm dark:border-gray-800 [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8"}}
+{{$green := "inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20"}}
+{{$blue := "inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-blue-50 text-blue-900 ring-blue-500/30 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/20"}}
+{{$gray := "inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20"}}
+{{$red := "inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-red-50 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/20"}}
+
+<section aria-label="{{.Title}}">
+    <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-4 dark:border-gray-800">
+        <div>
+            <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.Title}}</h1>
+            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Snuffleupagus stops dangerous calls inside PHP itself, like a web shell running system() from an upload folder, even before a malware scan finds the file. Turn it on per PHP version, start with Log only to see what it would block."}}</p>
+        </div>
+        {{if .Version}}<a href="/php/snuffleupagus" class="{{$btn}}"><i class="ri-arrow-left-line" aria-hidden="true"></i>{{.T.Get "All PHP versions"}}</a>{{end}}
+    </div>
+
+{{if .Litespeed}}
+    <div class="mx-4 mb-4 rounded-md bg-yellow-50 p-4 text-sm text-yellow-900 sm:mx-6 lg:mx-8 dark:bg-yellow-950/70 dark:text-yellow-500">{{.T.Get "Snuffleupagus is only available with PHP-FPM, your account uses LiteSpeed."}}</div>
+
+{{else if .Version}}
+{{$st := .State}}
+    <!-- status and mode -->
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center gap-3">
+            <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Status"}}:</span>
+            {{if not $st.Supported}}<span class="{{$gray}}">{{.T.Get "Not available for this PHP version"}}</span>
+            {{else if not $st.Enabled}}<span class="{{$gray}}">{{.T.Get "Off"}}</span>
+            {{else if $st.Broken}}<span class="{{$red}}"><i class="ri-error-warning-line" aria-hidden="true"></i>{{.T.Get "Off, your rules have an error"}}</span>
+            {{else if not $st.Running}}<span class="{{$gray}}">{{.T.Get "On, applies when PHP starts"}}</span>
+            {{else if $st.Pending}}<span class="{{$gray}}">{{.T.Get "On, waiting for PHP to restart"}}</span>
+            {{else if eq $st.Mode "enforce"}}<span class="{{$green}}"><i class="ri-shield-check-line" aria-hidden="true"></i>{{.T.Get "Blocking"}}</span>
+            {{else}}<span class="{{$blue}}"><i class="ri-eye-line" aria-hidden="true"></i>{{.T.Get "Log only"}}</span>{{end}}
+        </div>
+
+        {{if $st.Supported}}
+        <div class="mt-4 grid gap-3 sm:grid-cols-3">
+            {{range $opt := (split "off,simulation,enforce" ",")}}
+            {{$active := or (and (eq $opt "off") (not $st.Enabled)) (and $st.Enabled (eq $opt $st.Mode))}}
+            <form method="post" class="rounded-md border p-4 {{if $active}}border-blue-500 ring-2 ring-blue-200 dark:ring-blue-700/30{{else}}border-gray-200 dark:border-gray-800{{end}}">
+                <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"/>
+                {{if eq $opt "off"}}<input type="hidden" name="action" value="disable"/>
+                {{else}}<input type="hidden" name="action" value="mode"/><input type="hidden" name="mode" value="{{$opt}}"/>{{end}}
+                <p class="text-sm font-semibold text-gray-900 dark:text-gray-50">
+                    {{if eq $opt "off"}}{{$.T.Get "Off"}}{{else if eq $opt "simulation"}}{{$.T.Get "Log only"}}{{else}}{{$.T.Get "Block"}}{{end}}
+                </p>
+                <p class="mt-1 min-h-10 text-xs text-gray-500">
+                    {{if eq $opt "off"}}{{$.T.Get "Snuffleupagus is not loaded for this PHP version."}}
+                    {{else if eq $opt "simulation"}}{{$.T.Get "Dangerous calls still run, each one is listed below. Use this first to check nothing on your sites needs them."}}
+                    {{else}}{{$.T.Get "Dangerous calls are stopped, the request ends with an error and is listed below."}}{{end}}
+                </p>
+                <button type="submit" class="{{$btn}} mt-3" {{if $active}}disabled{{end}}>{{if $active}}{{$.T.Get "Current"}}{{else}}{{$.T.Get "Switch"}}{{end}}</button>
+            </form>
+            {{end}}
+        </div>
+        <p class="mt-2 text-xs text-gray-500">{{.T.Get "Switching restarts PHP"}} {{.Version}}. {{.T.Get "The rules also apply to cron jobs and WP-CLI that run with this PHP version."}}</p>
+        {{end}}
+    </div>
+
+    {{if $st.Supported}}
+    <!-- what is checked -->
+    <h2 class="mt-8 px-4 pb-2 text-sm font-semibold text-gray-900 sm:px-6 lg:px-8 dark:text-gray-50">{{.T.Get "What is checked"}}</h2>
+    <div class="overflow-x-auto">
+    <table class="{{$table}}">
+        <thead><tr><th scope="col" class="{{$th}}">{{.T.Get "Rule"}}</th><th scope="col" class="{{$th}}">{{.T.Get "Rule as written"}}</th></tr></thead>
+        <tbody>
+            {{range .Rules}}
+            <tr><td class="{{$td}} font-medium text-gray-900 dark:text-gray-50">{{$.T.Get .Name}}{{if .Server}}<span class="ml-1.5 whitespace-nowrap rounded bg-gray-100 px-1.5 py-0.5 text-xs font-normal text-gray-600 dark:bg-gray-800 dark:text-gray-400" title="{{$.T.Get "Applies in Block mode only"}}">{{$.T.Get "From your hosting provider"}}</span>{{end}}</td><td class="{{$td}}"><code class="text-xs break-all whitespace-pre-line">{{.Raw}}</code></td></tr>
+            {{end}}
+        </tbody>
+    </table>
+    </div>
+
+    <!-- hits -->
+    <h2 class="mt-8 px-4 pb-2 text-sm font-semibold text-gray-900 sm:px-6 lg:px-8 dark:text-gray-50">{{.T.Get "Caught in the last 7 days"}}</h2>
+    {{template "snuffleupagus_hits" (dict "T" .T "Hits" .Hits "CSRF" .CSRFToken "Allow" true "Enabled" $st.Enabled "Version" .Version "Classes" (dict "th" $th "td" $td "table" $table "btn" $btn "green" $green "blue" $blue))}}
+
+    <!-- user rules -->
+    <h2 class="mt-8 px-4 pb-2 text-sm font-semibold text-gray-900 sm:px-6 lg:px-8 dark:text-gray-50">{{.T.Get "Your own rules"}}</h2>
+    <form method="post" class="px-4 pb-8 sm:px-6 lg:px-8">
+        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+        <input type="hidden" name="action" value="rules"/>
+        <p class="mb-2 text-xs text-gray-500">{{.T.Get "Loaded before the OpenPanel rules, the first rule that matches a call wins. The rules are checked by PHP before they are saved."}} <a href="https://snuffleupagus.readthedocs.io/config.html" target="_blank" rel="noopener" class="underline underline-offset-4">{{.T.Get "Rule syntax"}}</a></p>
+        <label for="sp-rules" class="sr-only">{{.T.Get "Your own rules"}}</label>
+        <textarea id="sp-rules" name="rules" rows="10" spellcheck="false" {{if not (and $st.Enabled $st.Running)}}disabled{{end}} class="block w-full rounded-md border border-gray-300 bg-white px-2.5 py-2 font-mono text-xs text-gray-900 shadow-xs outline-hidden focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:disabled:bg-gray-800">{{.UserRules}}</textarea>
+        {{if not (and $st.Enabled $st.Running)}}<p class="mt-2 text-xs text-gray-500">{{.T.Get "Turn Snuffleupagus on for this PHP version to edit your rules."}}</p>{{end}}
+        <button type="submit" class="{{$primary}} mt-3" {{if not (and $st.Enabled $st.Running)}}disabled{{end}}>{{.T.Get "Check and save"}}</button>
+    </form>
+    {{end}}
+
+{{else}}
+    <!-- overview: one row per installed PHP version -->
+    <div class="overflow-x-auto">
+    <table class="{{$table}}">
+        <thead><tr>
+            <th scope="col" class="{{$th}}">{{.T.Get "PHP version"}}</th>
+            <th scope="col" class="{{$th}}">{{.T.Get "Status"}}</th>
+            <th scope="col" class="{{$th}}">{{.T.Get "Caught in the last 7 days"}}</th>
+            <th scope="col" class="{{$th}} text-right"><span class="sr-only">{{.T.Get "Actions"}}</span></th>
+        </tr></thead>
+        <tbody>
+            {{range .Rows}}
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
+                <td class="{{$td}} font-medium text-gray-900 dark:text-gray-50">PHP {{.Version}}</td>
+                <td class="{{$td}}">
+                    {{if not .Supported}}<span class="{{$gray}}">{{$.T.Get "Not available"}}</span>
+                    {{else if not .Enabled}}<span class="{{$gray}}">{{$.T.Get "Off"}}</span>
+                    {{else if eq .Mode "enforce"}}<span class="{{$green}}">{{$.T.Get "Blocking"}}</span>
+                    {{else}}<span class="{{$blue}}">{{$.T.Get "Log only"}}</span>{{end}}
+                </td>
+                <td class="{{$td}} tabular-nums">{{if .Enabled}}{{.Hits}}{{else}}<span class="text-gray-400">—</span>{{end}}</td>
+                <td class="{{$td}} text-right">{{if .Supported}}<a href="/php/php{{.Version}}/snuffleupagus" class="{{$btn}}"><i class="ri-shield-line" aria-hidden="true"></i>{{$.T.Get "Manage"}}</a>{{end}}</td>
+            </tr>
+            {{else}}
+            <tr><td colspan="4" class="{{$td}} py-10 text-center">{{.T.Get "No PHP versions installed."}}</td></tr>
+            {{end}}
+        </tbody>
+    </table>
+    </div>
+
+    {{if .Hits}}
+    <h2 class="mt-8 px-4 pb-2 text-sm font-semibold text-gray-900 sm:px-6 lg:px-8 dark:text-gray-50">{{.T.Get "Latest caught calls"}}</h2>
+    {{template "snuffleupagus_hits" (dict "T" .T "Hits" .Hits "CSRF" .CSRFToken "Allow" false "Enabled" true "Version" "" "Classes" (dict "th" $th "td" $td "table" $table "btn" $btn "green" $green "blue" $blue))}}
+    {{end}}
+{{end}}
+</section>
+<!-- END templates/php/snuffleupagus.html -->
+{{end}}
+{{define "alpine_plugins"}}{{end}}
+
+{{define "snuffleupagus_hits"}}
+{{$T := .T}}{{$c := .Classes}}{{$csrf := .CSRF}}{{$allow := .Allow}}{{$version := .Version}}
+<div class="overflow-x-auto">
+<table class="{{$c.table}}">
+    <thead><tr>
+        <th scope="col" class="{{$c.th}}">{{$T.Get "Time (UTC)"}}</th>
+        <th scope="col" class="{{$c.th}}">{{$T.Get "Action"}}</th>
+        <th scope="col" class="{{$c.th}}">{{$T.Get "Call"}}</th>
+        <th scope="col" class="{{$c.th}}">{{$T.Get "File"}}</th>
+        {{if $allow}}<th scope="col" class="{{$c.th}} text-right"><span class="sr-only">{{$T.Get "Actions"}}</span></th>{{end}}
+    </tr></thead>
+    <tbody>
+        {{range .Hits}}
+        <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/60 align-top">
+            <td class="{{$c.td}} whitespace-nowrap tabular-nums">{{.Time.Format "2006-01-02 15:04"}}{{if not $allow}}<br><span class="text-xs text-gray-400">PHP {{.Version}}</span>{{end}}</td>
+            <td class="{{$c.td}}">{{if eq .Action "blocked"}}<span class="{{$c.green}}">{{$T.Get "Blocked"}}</span>{{else}}<span class="{{$c.blue}}">{{$T.Get "Logged"}}</span>{{end}}</td>
+            <td class="{{$c.td}}"><span class="font-medium text-gray-900 dark:text-gray-50">{{if .Function}}{{.Function}}(){{end}}</span><br><span class="text-xs">{{$T.Get .Rule}}</span></td>
+            <td class="{{$c.td}} break-all"><span class="text-xs">{{if .Domain}}<span class="font-medium">{{.Domain}}</span><br>{{end}}{{.File}}:{{.Line}}{{if .InEval}} (eval){{end}}</span></td>
+            {{if $allow}}
+            <td class="{{$c.td}} text-right">
+                {{if .Allowable}}
+                <form method="post" onsubmit="return confirm({{$T.Get "Allow this file to make this call? Only do this if you know the file and trust it."}})">
+                    <input type="hidden" name="csrf_token" value="{{$csrf}}"/>
+                    <input type="hidden" name="action" value="allow"/>
+                    <input type="hidden" name="function" value="{{.Function}}"/>
+                    <input type="hidden" name="file" value="{{.File}}"/>
+                    <button type="submit" class="{{$c.btn}}">{{$T.Get "Allow this file"}}</button>
+                </form>
+                {{else if .InEval}}<span class="text-xs text-gray-400" title="{{$T.Get "Calls inside eval() can't be allowed per file, use Log only for this PHP version if a site really needs them."}}">{{$T.Get "No exception possible"}}</span>{{end}}
+            </td>
+            {{end}}
+        </tr>
+        {{else}}
+        <tr><td colspan="{{if $allow}}5{{else}}4{{end}}" class="{{$c.td}} py-10 text-center">{{if .Enabled}}{{$T.Get "Nothing caught in the last 7 days."}}{{else}}{{$T.Get "Turn Snuffleupagus on to see what it catches."}}{{end}}</td></tr>
+        {{end}}
+    </tbody>
+</table>
+</div>
+{{end}}

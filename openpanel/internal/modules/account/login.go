@@ -4,27 +4,25 @@ package account
 import (
 	"context"
 	"crypto/hmac"
-	"database/sql"
-	"encoding/json"
 	"fmt"
 	"html/template"
 	"log"
 	"net/http"
-	"net/url"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"sync"
 	"time"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/sysinfo"
+
 	"github.com/google/uuid"
 	"github.com/gorilla/csrf"
 	"github.com/gorilla/sessions"
-	"github.com/pquerna/otp/totp"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/captcha"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
@@ -44,7 +42,6 @@ var validAutologinUsername = regexp.MustCompile(`^[A-Za-z0-9_.-]+$`)
 // Register wires /login, /login_autologin and /logout onto mux; always available regardless of which optional modules are enabled
 func Register(mux *http.ServeMux, a *appctx.App) {
 	limiter := newLoginRateLimiter(a)
-	warmWeakpassList()
 
 	mux.HandleFunc("/login", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
@@ -232,7 +229,7 @@ func handleLoginPassword(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	}
 
 	if result.TwofaEnabled {
-		setTwofaPending(sess, result.UserID)
+		setTwofaPending(sess, result.UserID, result.Grant)
 		_ = a.Sessions.Save(r, w, sess)
 		data.TwofaEnabled = true
 		data.UserID = result.UserID
@@ -240,6 +237,7 @@ func handleLoginPassword(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 		return
 	}
 
+	r = r.WithContext(grants.With(r.Context(), result.Grant))
 	completeLogin(a, w, r, sess, result.UserID, result.Username, "logged in with a password", "password")
 }
 
@@ -257,22 +255,26 @@ func handleLoginTwofa(a *appctx.App, w http.ResponseWriter, r *http.Request, ses
 	data.TwofaEnabled = true
 	data.UserID = userID
 
-	var (
-		username string
-		otp      sql.NullString // otp_secret is NULL until 2FA is set up
-	)
-	row := a.DB.QueryRowContext(r.Context(), "SELECT username, otp_secret FROM users WHERE id = ?", userID)
-	if err := row.Scan(&username, &otp); err != nil {
+	var username string
+	row := a.DB.QueryRowContext(r.Context(), "SELECT username FROM users WHERE id = ?", userID)
+	if err := row.Scan(&username); err != nil {
 		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
 		renderLogin(w, http.StatusOK, data)
 		return
 	}
 
-	if !totp.Validate(code, otp.String) || !claimTOTPCode(r.Context(), a, userID, code) {
+	if !twofaCodeOK(r.Context(), a, userID, code) || !claimTOTPCode(r.Context(), a, userID, code) {
 		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
 		renderLogin(w, http.StatusOK, data)
 		return
 	}
+	g, ok := twofaGrant(r.Context(), sess, code)
+	if !ok {
+		data.ErrorMessage = t.Get("Invalid 2FA code. Please try again.")
+		renderLogin(w, http.StatusOK, data)
+		return
+	}
+	r = r.WithContext(grants.With(r.Context(), g))
 
 	clearTwofaPending(sess)
 	forgetTwofaGuesses(userID)
@@ -310,13 +312,13 @@ func browserFromUserAgent(ua string) string {
 	return browser
 }
 
-// completeLogin establishes the session, logs/notifies, and redirects to the dashboard - shared by password, 2FA, and browser-redirect passkey login. The fetch()-based passkey endpoint needs the same work but a JSON response, hence finishLoginSession below.
+// completeLogin finishes a login and redirects to the dashboard
 func completeLogin(a *appctx.App, w http.ResponseWriter, r *http.Request, sess *sessions.Session, userID int, username, action, notifyKind string) {
 	finishLoginSession(a, w, r, sess, userID, username, action, notifyKind)
 	http.Redirect(w, r, "/dashboard", http.StatusFound)
 }
 
-// finishLoginSession is the common tail for all three success paths: establish the session, append to .lastlogin, log the activity, clear rate-limit state, and fire the login notification. Writes no HTTP response - callers do that themselves.
+// finishLoginSession is what every login does at the end: session, .lastlogin, activity log, rate limit and email, the caller answers
 func finishLoginSession(a *appctx.App, w http.ResponseWriter, r *http.Request, sess *sessions.Session, userID int, username, action, notifyKind string) {
 	ip := reqip.ClientIP(r)
 	knownIP := loginIPIsKnown(username, ip)
@@ -337,6 +339,8 @@ func finishLoginSession(a *appctx.App, w http.ResponseWriter, r *http.Request, s
 
 // logUserLogin creates the Redis-backed session record RequireLogin validates on every later request, the .lastlogin history is written in the background
 func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID int, username, ip string) error {
+	// the new login's grant first: the agents act for the account only with it, the folder below is written through one
+	grants.Use(r.Context(), grants.From(r.Context()))
 	userFolder := filepath.Join("/etc/openpanel/openpanel/core/users", username)
 	if err := tenantfs.MkdirAll(userFolder, 0o755); err != nil {
 		return err
@@ -346,12 +350,18 @@ func logUserLogin(a *appctx.App, r *http.Request, sess *sessions.Session, userID
 	// the country lookup can take seconds, the login shouldn't wait for it
 	go appendLastLogin(a, filepath.Join(userFolder, ".lastlogin"), ip, loginTime, maxRecords)
 
+	// an admin may have used this browser before, autologin sets it again when it applies
+	delete(sess.Values, session.SupportKey)
+
 	sessionToken := uuid.NewString()
 	sessionKey := fmt.Sprintf("session:%d:%s", userID, sessionToken)
 	data := map[string]any{
 		"ip_address": ip,
 		"created_at": time.Now().UTC().Format(isoLayout),
 		"username":   username,
+	}
+	if g := grants.From(r.Context()); g != "" {
+		data["grant"] = g
 	}
 
 	ctx := r.Context()
@@ -388,27 +398,8 @@ func appendLastLogin(a *appctx.App, lastLoginFile, ip string, loginTime time.Tim
 	}
 }
 
-// getCountryCode looks up the country for an IP via a public geolocation API, cached for 6 minutes to avoid hitting it on every login
 func getCountryCode(a *appctx.App, ctx context.Context, ip string) string {
-	code, _ := cache.Memoize(ctx, a.Cache, "get_country_code:"+ip, 6*time.Minute, func() (string, error) {
-		client := &http.Client{Timeout: 5 * time.Second}
-		resp, err := client.Get("https://api.country.is/" + ip)
-		if err != nil {
-			return "UNKNOWN", nil //nolint:nilerr // request failure shouldn't fail the login; fall back to UNKNOWN
-		}
-		defer resp.Body.Close()
-		if resp.StatusCode != http.StatusOK {
-			return "UNKNOWN", nil
-		}
-		var body struct {
-			Country string `json:"country"`
-		}
-		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil || body.Country == "" {
-			return "UNKNOWN", nil
-		}
-		return body.Country, nil
-	})
-	return code
+	return sysinfo.Country(ctx, a.Cache, ip)
 }
 
 func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
@@ -432,18 +423,33 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	tokenPath := fmt.Sprintf("/etc/openpanel/openpanel/core/users/%s/logintoken.txt", usernameToLogin)
-	tokenBytes, err := tenantfs.ReadFile(tokenPath)
-	if err != nil {
+	// the broker compares OpenAdmin's token and signs the login, the panel can't read the token once grants are on
+	rep, brokerErr := grants.Call(r.Context(), grants.Request{Op: "token", User: usernameToLogin, Secret: adminToken})
+	switch {
+	case brokerErr == nil:
+		if adminToken == "" || rep.Err != "" || rep.Grant == "" {
+			data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
+		r = r.WithContext(grants.With(r.Context(), rep.Grant))
+	case grants.Enforced():
 		data.ErrorMessage = t.Get("Error reading token from user files.")
 		renderLogin(w, http.StatusOK, data)
 		return
-	}
-	loginToken := strings.TrimSpace(string(tokenBytes))
-
-	if adminToken == "" || !hmac.Equal([]byte(adminToken), []byte(loginToken)) {
-		data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
-		renderLogin(w, http.StatusOK, data)
-		return
+	default:
+		tokenBytes, err := tenantfs.ReadFile(tokenPath)
+		if err != nil {
+			data.ErrorMessage = t.Get("Error reading token from user files.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
+		loginToken := strings.TrimSpace(string(tokenBytes))
+		if adminToken == "" || !hmac.Equal([]byte(adminToken), []byte(loginToken)) {
+			data.ErrorMessage = t.Get("Autologin failed: Invalid or expired token.")
+			renderLogin(w, http.StatusOK, data)
+			return
+		}
 	}
 
 	var userID int
@@ -474,25 +480,19 @@ func handleAutologin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if err := logUserLogin(a, r, sess, userID, loginUsername, ip); err != nil {
 		log.Printf("LOGIN - failed to record autologin session: %v", err)
 	}
+	if impersonate != "" || r.Form.Get(session.SupportKey) != "" {
+		sess.Values[session.SupportKey] = true
+	}
 	_ = a.Sessions.Save(r, w, sess)
 	_ = logger.RecordUserAction(a.Config, loginUsername, "logged in via admin API", ip)
 
-	if !safeLocalPath(next) {
+	if !web.IsLocalPath(next) {
 		next = "/dashboard"
 	}
 	http.Redirect(w, r, next, http.StatusFound)
 }
 
-// safeLocalPath only lets through same-site paths like /website?domain=x, so next can't redirect off the panel
-func safeLocalPath(p string) bool {
-	if !strings.HasPrefix(p, "/") || strings.HasPrefix(p, "//") || strings.ContainsAny(p, "\\\r\n") {
-		return false
-	}
-	u, err := url.Parse(p)
-	return err == nil && u.Scheme == "" && u.Host == ""
-}
-
-// handleLogout only clears the browser-side session cookie - the server-side Redis record is left to expire on its own TTL instead of being deleted immediately
+// handleLogout clears the cookie, the Redis record expires on its own
 func handleLogout(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 
@@ -510,7 +510,7 @@ func handleLogout(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	// kill the server side record too, otherwise a copied cookie keeps working until the TTL runs out
 	if userID, ok := auth.UserID(r); ok && userID != 0 {
 		if token := auth.SessionToken(r); token != "" {
-			_ = a.Cache.Raw().Del(r.Context(), fmt.Sprintf("session:%d:%s", userID, token)).Err()
+			_, _ = auth.EndSession(r.Context(), a, fmt.Sprintf("session:%d:%s", userID, token), true)
 		}
 	}
 
@@ -562,7 +562,7 @@ func renderLogin(w http.ResponseWriter, status int, data loginPageData) {
 	}
 }
 
-// resolveLocale determines the locale for the pre-auth login page: session value first, then Accept-Language/default - no per-account locale file yet since there's no logged-in user
+// resolveLocale picks the login page's language from the session or Accept-Language
 func resolveLocale(a *appctx.App, r *http.Request, sess *sessions.Session) string {
 	sessionLocale, _ := sess.Values["locale"].(string)
 	return a.I18n.ResolveLocale(r.Context(), sessionLocale, "", r.Header.Get("Accept-Language"))

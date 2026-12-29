@@ -10,6 +10,8 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"github.com/gorilla/sessions"
 	"log"
 	"net/http"
 	"net/mail"
@@ -59,7 +61,7 @@ func RegisterPasswordReset(mux *http.ServeMux, a *appctx.App) {
 	})
 }
 
-// signResetToken produces a tamper-evident, timestamped token embedding the user ID - nothing outside this app ever parses it, just sign/verify round-trip, so an HMAC-SHA256 payload+signature pair is enough
+// signResetToken makes a signed token with the user ID and time
 func signResetToken(secretKey []byte, userID int) string {
 	payload := fmt.Sprintf("%d.%d", userID, time.Now().Unix())
 	mac := hmac.New(sha256.New, secretKey)
@@ -171,7 +173,7 @@ func handleForgotPassword(a *appctx.App, w http.ResponseWriter, r *http.Request)
 			log.Printf("FORGOT_PASSWORD - reset for user ID %d skipped, one was sent less than %s ago", userID, resetCooldown)
 		} else {
 			// mail the address on file, the db match can be looser than the typed string (case, accents)
-			if err := sendPasswordResetEmail(a, ctx, t, userID, username, storedEmail); err != nil {
+			if err := mailResetLink(a, ctx, t, userID, username, storedEmail); err != nil {
 				log.Printf("FORGOT_PASSWORD - failed to send reset email for user ID %d: %v", userID, err)
 			}
 			_ = logger.RecordUserAction(a.Config, username, t.Get("password reset requested"), reqip.ClientIP(r))
@@ -194,7 +196,7 @@ func handleForgotPassword(a *appctx.App, w http.ResponseWriter, r *http.Request)
 // errSMTPNotConfigured is returned when openpanel.config has no [SMTP] mail_server set - handleForgotPassword surfaces this instead of silently pretending the email was sent
 var errSMTPNotConfigured = errors.New("smtp is not configured")
 
-// sendPasswordResetEmail stashes the token in Redis (default TTL 5m, shorter than the token's own 15-minute window - a known quirk, not a bug), then emails the reset link via the same SMTP relay OpenAdmin uses (see loadSMTPConfig)
+// sendPasswordResetEmail keeps the token in Redis for 5 minutes and emails the link
 func sendPasswordResetEmail(a *appctx.App, ctx context.Context, t i18n.Translator, userID int, username, email string) error {
 	cfg, ok := loadSMTPConfig(a)
 	if !ok {
@@ -242,7 +244,7 @@ type smtpConfig struct {
 	UseTLS   bool
 }
 
-// loadSMTPConfig reads openpanel.config for mail_server et al. Config.Load has no notion of [section] headers, but its key=value parser picks these up anyway since a "[SMTP]" line just doesn't match the regex and gets skipped. Returns ok=false if nobody's configured SMTP yet.
+// loadSMTPConfig reads the SMTP settings from openpanel.config, false when there are none
 func loadSMTPConfig(a *appctx.App) (smtpConfig, bool) {
 	host := a.Config.Get("mail_server", "")
 	if host == "" {
@@ -267,7 +269,7 @@ func loadSMTPConfig(a *appctx.App) (smtpConfig, bool) {
 	}, true
 }
 
-// sendMail sends an HTML email over cfg's relay: implicit TLS if UseSSL, STARTTLS if UseTLS and the server advertises it, plaintext otherwise - mirrors OpenAdmin's own mailerSendRun
+// sendMail sends an HTML email over SSL, STARTTLS or plain, like OpenAdmin does
 func sendMail(cfg smtpConfig, to, subject, htmlBody string) error {
 	msg := "From: " + cfg.From + "\r\n" +
 		"To: " + to + "\r\n" +
@@ -343,7 +345,7 @@ func handleResetPasswordToken(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	token := r.PathValue("token")
 	ctx := r.Context()
 
-	userID, tokenStatus := verifyResetToken(a.SecretKey, token)
+	userID, tokenStatus := checkResetToken(ctx, a, token)
 	if tokenStatus != resetTokenValid {
 		errMsg := t.Get("Reset link is invalid")
 		if tokenStatus == resetTokenExpired {
@@ -357,7 +359,10 @@ func handleResetPasswordToken(a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	cachedUserID, cacheErr := a.Cache.Raw().Get(ctx, resetTokenCacheKey(token)).Int()
+	cachedUserID, cacheErr := userID, error(nil)
+	if !grants.Owns {
+		cachedUserID, cacheErr = a.Cache.Raw().Get(ctx, resetTokenCacheKey(token)).Int()
+	}
 	if cacheErr != nil || cachedUserID != userID {
 		errMsg := t.Get("Link has already been used or is invalid")
 		data := basePageData(a, r, t)
@@ -384,7 +389,7 @@ func handleResetPasswordToken(a *appctx.App, w http.ResponseWriter, r *http.Requ
 			return
 		}
 
-		if reason := updatePasswordByID(ctx, a, sess, userID, password); reason != "" {
+		if reason := resetPassword(ctx, a, sess, userID, token, password); reason != "" {
 			errMsg := passwordErrorText(a, r, reason)
 			data := basePageData(a, r, t)
 			data.Title = errMsg
@@ -415,6 +420,57 @@ func handleResetPasswordToken(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	data.Locales = localeOptions(a.I18n.AvailableLocales(ctx))
 	data.PasswordStrength = passwordStrengthThreshold(a)
 	renderPage(w, setNewPasswordPage, http.StatusOK, data)
+}
+
+// mailResetLink has the broker make and send the link when the panel can't set passwords itself, the panel then sees it only once it's opened
+func mailResetLink(a *appctx.App, ctx context.Context, t i18n.Translator, userID int, username, email string) error {
+	if !grants.Owns {
+		return sendPasswordResetEmail(a, ctx, t, userID, username, email)
+	}
+	texts := map[string]string{
+		"Subject":                  t.Get("OpenPanel [%(domain)s] - Password Reset Requested", "domain", sysinfo.GetOpenPanelDomain(ctx, a.Cache)),
+		"Password Reset Requested": t.Get("Password Reset Requested"),
+		"Click the button below to reset your password:": t.Get("Click the button below to reset your password:"),
+		"Reset password": t.Get("Reset password"),
+		"Or copy and paste this link in your browser:":    t.Get("Or copy and paste this link in your browser:"),
+		"Password Reset requested from server:":           t.Get("Password Reset requested from server:"),
+		"Password Reset requested from OpenPanel server:": t.Get("Password Reset requested from OpenPanel server:"),
+		"Click here to login to your account":             t.Get("Click here to login to your account"),
+	}
+	rep, err := grants.Call(ctx, grants.Request{Op: "reset-request", Email: email, Texts: texts})
+	if err == nil && rep.Err != "" {
+		err = errors.New("broker: " + rep.Err)
+	}
+	return err
+}
+
+// checkResetToken asks whoever made the link whether it's still good
+func checkResetToken(ctx context.Context, a *appctx.App, token string) (int, resetTokenStatus) {
+	if !grants.Owns {
+		return verifyResetToken(a.SecretKey, token)
+	}
+	rep, err := grants.Call(ctx, grants.Request{Op: "reset-check", Secret: token})
+	switch {
+	case err == nil && rep.Err == "" && rep.ID > 0:
+		return rep.ID, resetTokenValid
+	case err == nil && rep.Err == "expired":
+		return rep.ID, resetTokenExpired
+	}
+	return 0, resetTokenInvalid
+}
+
+// resetPassword sets the password of an opened reset link
+func resetPassword(ctx context.Context, a *appctx.App, sess *sessions.Session, userID int, token, password string) string {
+	return changePassword(ctx, a, sess, userID, password, func() error {
+		if !grants.Owns {
+			return savePasswordHash(ctx, a, userID, password)
+		}
+		rep, err := grants.Call(ctx, grants.Request{Op: "reset-use", Secret: token, Code: password})
+		if err == nil && rep.Err != "" {
+			err = errors.New("broker: " + rep.Err)
+		}
+		return err
+	})
 }
 
 // revokePasskeysOnRecovery drops every passkey after an emailed reset, so one added by whoever had the account can't log back in

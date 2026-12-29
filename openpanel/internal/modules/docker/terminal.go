@@ -50,8 +50,9 @@ func handleDockerTerminal(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	var activeServiceNames []string
 	if composeData, err := podmanmanager.LoadComposeConfig(ctx, userContext); err == nil {
 		if services, ok := composeData["services"].(map[string]any); ok {
+			running := listRunning(ctx, userContext)
 			for name := range services {
-				if IsServiceRunning(ctx, userContext, name) {
+				if len(podmanmanager.MatchNames(running, name)) > 0 {
 					activeServiceNames = append(activeServiceNames, name)
 				}
 			}

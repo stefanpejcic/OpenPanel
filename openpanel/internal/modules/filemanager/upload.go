@@ -3,9 +3,7 @@ package filemanager
 import (
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -108,7 +106,7 @@ func handleUploadFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				}
 				return
 			}
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": "Error uploading files: " + readErr.Error()})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"error": web.Tr(a, r, "Error uploading files: %(error)s", "error", readErr.Error())})
 			return
 		}
 		pathParam = r.Form.Get("path_param")
@@ -158,16 +156,8 @@ func handleUploadFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				errs = append(errs, "Failed to save "+fh.Filename)
 				continue
 			}
-			dst, createErr := root.OpenFile(destPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
-			if createErr != nil {
-				_ = src.Close()
-				allSuccess = false
-				errs = append(errs, "Failed to save "+fh.Filename)
-				continue
-			}
-			_, copyErr := io.Copy(dst, src)
+			copyErr := root.WriteFileAtomicFrom(destPath, src, 0o644)
 			_ = src.Close()
-			_ = dst.Close()
 			if copyErr != nil {
 				allSuccess = false
 				errs = append(errs, "Failed to save "+fh.Filename)
@@ -208,7 +198,7 @@ func handleUploadFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	renderUploadPage(a, w, r, pathParam, fileLimitMB)
 }
 
-// flashOnlySession queues a flash and saves the session immediately - unlike most POST handlers here, upload_files() always falls through to re-rendering the upload form instead of redirecting, so the flash has to be persisted right away instead of piggybacking on a later redirect's Set-Cookie write
+// flashOnlySession saves the flash right away, the upload form renders again without a redirect that would save it
 func flashOnlySession(a *appctx.App, r *http.Request, w http.ResponseWriter, category, message string) {
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 	flash.Add(sess, category, message)

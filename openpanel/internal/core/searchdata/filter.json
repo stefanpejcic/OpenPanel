@@ -6,6 +6,12 @@
         "name": "Email Deliverability"
     },
     {
+        "description": "See sent and received emails and why some were not delivered.",
+        "link": "/emails/track",
+        "module": "email_track",
+        "name": "Track Delivery"
+    },
+    {
         "description": "Manage Sieve email filters.",
         "link": "/emails/filter",
         "module": "email_filters",
@@ -220,6 +226,18 @@
       "link": "/mysql/phpmyadmin", 
       "module": "phpmyadmin",
       "name": "phpMyAdmin"
+    },
+    {
+      "description": "Browse and edit MySQL databases in Gavran.", 
+      "link": "/mysql/gavran", 
+      "module": "gavran", 
+      "name": "Gavran for MySQL"
+    },
+    {
+      "description": "Browse and edit PostgreSQL databases in Gavran.", 
+      "link": "/postgresql/gavran", 
+      "module": "gavran", 
+      "name": "Gavran for PostgreSQL"
     },
     {
       "description": "Import a file into a MySQL database.", 
@@ -448,6 +466,12 @@
       "link": "/account/notifications", 
       "module": "notifications", 
       "name": "Notification Preferences"
+    },
+    {
+      "description": "Choose if your account is counted in usage stats.",
+      "link": "/account/privacy",
+      "module": "privacy",
+      "name": "Privacy"
     },
     {
       "description": "View and manage Favorites.", 

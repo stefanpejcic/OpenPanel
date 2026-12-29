@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"log"
 	"net/http"
 	"path/filepath"
@@ -25,13 +26,13 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleInstallStream drives a Flarum install end to end over NDJSON: create a Composer project (flarum/flarum), create a MySQL database, run Flarum's own console installer (see runFlarumInstaller's doc comment), then record the site
+// handleInstallStream installs Flarum with composer and its console installer, streams NDJSON
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	userID := in.UserID
 	currentUsername := in.Username
@@ -82,15 +83,15 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		phpContainer = "php-fpm-" + phpVersion
 	}
 
-	// only flarum/core 2.x requires PHP 8.1+ (1.x, what "latest" resolves to since no stable 2.0.0 has shipped, needs only PHP >=7.3) - this guard only applies when the user explicitly types a 2.x version, since otherwise composer would silently fall back to 1.x on old PHP instead of failing
+	// 2.x needs PHP 8.1, composer would quietly install 1.x instead
 	if !isLitespeed && strings.HasPrefix(strings.TrimPrefix(flarumVersion, "v"), "2.") && phpVersionBelow(phpVersion, 8, 1) {
-		emit(map[string]any{"error": "Flarum 2.x requires PHP 8.1 or newer, but this domain is set to PHP " + phpVersion + ". Change the domain's PHP version (or install into a subdirectory using PHP 8.1+) and try again."})
+		emit(map[string]any{"error": web.Tr(a, r, "Flarum 2.x requires PHP 8.1 or newer, but this domain is set to PHP %(php_version)s. Change the domain's PHP version (or install into a subdirectory using PHP 8.1+) and try again.", "php_version", phpVersion)})
 		return
 	}
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -100,22 +101,18 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	if _, statErr := tenantfs.Stat(hostOSPath); statErr == nil {
 		if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 			return
 		}
 	}
 
 	projectConstraint := "flarum/flarum"
 	if flarumVersion != "" && flarumVersion != "latest" {
-		projectConstraint = "flarum/flarum:^" + strings.TrimPrefix(flarumVersion, "v")
+		projectConstraint = skeletonConstraint(flarumVersion)
 	} else {
-		// no explicit pin for "latest" - fetch the real latest *stable* numeric release rather than letting composer's own resolution run unconstrained, so this never silently picks up a future 2.0.0 pre-release the moment one ships
+		// a fixed stable version, composer could pick a 2.0 pre-release
 		if version, verErr := latestFlarumVersion(ctx); verErr == nil {
-			// that's flarum/core's version, the flarum/flarum skeleton lags behind on patch releases so only pin major.minor
-			if parts := strings.SplitN(version, ".", 3); len(parts) >= 2 {
-				version = parts[0] + "." + parts[1]
-			}
-			projectConstraint = "flarum/flarum:^" + version
+			projectConstraint = skeletonConstraint(version)
 		}
 	}
 
@@ -130,14 +127,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// flarum/flarum's docroot is public/, not the project root, same shape as Drupal's web/ quirk - we symlink public/'s entries up into installPath EXCEPT index.php, since its literal `require '../site.php'` resolves against the symlink's own location (SCRIPT_FILENAME) not the real path, landing one directory too high and 500ing on every request; instead we write a tiny wrapper at installPath/index.php that requires the real public/index.php by its absolute path, so its own relative require resolves correctly against public/
+	// symlink public/'s entries into the docroot but not index.php, its require '../site.php' would resolve one folder too high, a small wrapper loads it by full path
 	emit(map[string]any{"status": "Linking public root into docroot"})
 	linkScript := `cd "$1/public" && for f in .[!.]* ..?* *; do [ "$f" = "index.php" ] && continue; [ -e "$f" ] || continue; ln -sfn "public/$f" "$1/$f"; done
 printf '%s\n' '<?php' 'chdir(__DIR__ . "/public"); require __DIR__ . "/public/index.php";' > "$1/index.php"`
 	linkArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "sh", "-c", linkScript, "sh"), installPath)
 	out, runErr = podmanmanager.Command(ctx, userContext, linkArgv).CombinedOutput()
 	if runErr != nil {
-		emit(map[string]any{"error": "Linking public root into docroot failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Linking public root into docroot failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -157,14 +154,14 @@ printf '%s\n' '<?php' 'chdir(__DIR__ . "/public"); require __DIR__ . "/public/in
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		return
 	}
@@ -180,7 +177,7 @@ printf '%s\n' '<?php' 'chdir(__DIR__ . "/public"); require __DIR__ . "/public/in
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -189,7 +186,7 @@ printf '%s\n' '<?php' 'chdir(__DIR__ . "/public"); require __DIR__ . "/public/in
 	appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
 
 	emit(map[string]any{"status": "Running Flarum installer"})
-	baseURL := "https://" + selectedDomain
+	baseURL := siteurl.Of(selectedDomain)
 	out, runErr = runFlarumInstaller(ctx, userContext, phpContainer, installPath, flarumInstallParams{
 		dbHost: mysql.AppDBHost(userContext, mysqlVersion), dbPort: 3306, dbName: dbName, dbUser: dbUser, dbPassword: dbPassword,
 		baseURL: baseURL, forumTitle: forumTitle,
@@ -197,13 +194,13 @@ printf '%s\n' '<?php' 'chdir(__DIR__ . "/public"); require __DIR__ . "/public/in
 	})
 	log.Printf("FLARUM - installer for %s exited (err=%v), output: %s", installPath, runErr, strings.TrimSpace(string(out)))
 	if runErr != nil {
-		emit(map[string]any{"error": "Flarum installer failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Flarum installer failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 		return
 	}
 	if !strings.Contains(string(out), "DONE") {
-		emit(map[string]any{"error": "Flarum installer did not report success: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Flarum installer did not report success: %(output)s", "output", strings.TrimSpace(string(out)))})
 		cmsapp.EmitCleanupFiles(ctx, userContext, phpContainer, installPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 		return
@@ -226,7 +223,7 @@ printf '%s\n' '<?php' 'chdir(__DIR__ . "/public"); require __DIR__ . "/public/in
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, version, "flarum"); insertErr != nil {
-		emit(map[string]any{"error": "Flarum installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Flarum installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
@@ -243,7 +240,7 @@ type flarumInstallParams struct {
 	adminUsername, adminPassword, adminEmail string
 }
 
-// flarumInstallConfig is the --file=<json> schema Flarum's own Install\Console\FileDataProvider expects (reads .debug, .baseUrl, .databaseConfiguration.{driver,host,port,database,username,password,prefix}, .adminUser.{username,password,email}, .settings)
+// flarumInstallConfig is the JSON file Flarum's installer reads
 type flarumInstallConfig struct {
 	Debug                 bool                        `json:"debug"`
 	BaseURL               string                      `json:"baseUrl"`
@@ -272,7 +269,7 @@ type flarumInstallSettings struct {
 	ForumTitle string `json:"forum_title"`
 }
 
-// runFlarumInstaller finishes a Flarum install via its own console installer: `php <installPath>/flarum install --file=<json> --config=...` - two things had to be worked around by testing against a live container rather than trusting docs.flarum.org's browser-wizard-only docs: `install` IS a real supported non-interactive command (Flarum\Install\Console\InstallCommand via FileDataProvider) but isn't registered in the ConsoleServiceProvider list that only applies to an already-installed site, so grepping that list alone misses it; and the container's `php` on PATH is a wrapper (/usr/local/aliases/php in shinsenter/php) that doesn't reliably preserve cwd for relative-path resolution, so the entry script must be an absolute path
+// runFlarumInstaller runs the console installer, not in Flarum's docs, the script path has to be absolute since the php wrapper in the image changes the working folder
 func runFlarumInstaller(ctx context.Context, userContext, phpContainer, installPath string, p flarumInstallParams) ([]byte, error) {
 	cfg := flarumInstallConfig{
 		BaseURL: p.baseURL,
@@ -291,7 +288,7 @@ func runFlarumInstaller(ctx context.Context, userContext, phpContainer, installP
 	}
 
 	const jsonPath = "/tmp/openpanel-flarum-install.json"
-	// --config is resolved as base+"/"+value internally - passing the already-absolute installPath+"/config.php" produced a doubled bogus path and StoreConfig's file_put_contents failed, so this must be a bare relative filename, not the absolute path install.go uses everywhere else
+	// relative on purpose, Flarum puts its base path in front of it
 	const configRelPath = "config.php"
 	flarumScript := installPath + "/flarum"
 	// the JSON is passed as "$1" (a discrete argv element, not interpolated into the shell script text) so its content never needs shell-quoting
@@ -302,7 +299,7 @@ func runFlarumInstaller(ctx context.Context, userContext, phpContainer, installP
 	return podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 }
 
-// phpVersionBelow reports whether version (e.g. "7.2") is older than wantMajor.wantMinor - an unparseable version fails safe as "too old" (blocks the install with a clear message) rather than silently proceeding
+// phpVersionBelow is true when version is older than wanted or can't be read
 func phpVersionBelow(version string, wantMajor, wantMinor int) bool {
 	major, minor := 0, 0
 	if _, err := fmt.Sscanf(version, "%d.%d", &major, &minor); err != nil {

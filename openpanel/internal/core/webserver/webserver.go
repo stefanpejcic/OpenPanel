@@ -17,7 +17,7 @@ import (
 
 // GetEnvFileValue reads one KEY=value line from /home/<context>/.env, stripping a wrapping pair of quotes
 func GetEnvFileValue(userContext, key string) string {
-	content, err := tenantfs.ReadFile("/home/" + userContext + "/.env")
+	content, err := tenantfs.ReadFileSettled("/home/" + userContext + "/.env")
 	if err != nil {
 		return ""
 	}
@@ -146,8 +146,8 @@ func runConfigTest(ctx context.Context, userContext string, argv []string, test 
 }
 
 func isRunning(ctx context.Context, userContext, container string) bool {
-	out, err := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "inspect", "-f", "{{.State.Running}}", container)).Output()
-	return err == nil && strings.TrimSpace(string(out)) == "true"
+	in, err := podmanmanager.InspectContainer(ctx, userContext, container)
+	return err == nil && in.State.Running
 }
 
 // reloadSignals is the graceful reload signal each image's pid 1 (the server's master process) takes
@@ -200,9 +200,16 @@ func reloadWebserver(ctx context.Context, userContext, ws string) error {
 	return nil
 }
 
-// WaitListening waits up to a minute for container to have a listening tcp socket, a php-fpm container runs a few seconds before fpm accepts connections
+// listeningScript is true once a tcp port listens or, for accounts whose webserver reaches php over a socket, once /run/php/<container>/www.sock does
+// www.sock is a link to the socket of this start, a link left from an earlier one points to nothing
+const listeningScript = `awk '$4 == "0A"' /proc/net/tcp /proc/net/tcp6 2>/dev/null | grep -q . && exit 0
+s="${SOCK_ROOT:-/run/php}/$1/www.sock"; [ -S "$s" ] || exit 1
+l=$(readlink "$s") || l=$s
+awk '$4 == "00010000" {print $8}' "${UNIX_TABLE:-/proc/net/unix}" | grep -q "/$1/${l##*/}$"`
+
+// WaitListening waits up to a minute for container to accept connections, a php-fpm container runs a few seconds before fpm does
 func WaitListening(ctx context.Context, userContext, container string) bool {
-	argv := podmanmanager.PodmanArgv(userContext, "exec", container, "sh", "-c", `awk '$4 == "0A"' /proc/net/tcp /proc/net/tcp6 2>/dev/null | grep -q .`)
+	argv := podmanmanager.PodmanArgv(userContext, "exec", container, "sh", "-c", listeningScript, "sh", container)
 	deadline := time.Now().Add(time.Minute)
 	for time.Now().Before(deadline) {
 		if podmanmanager.Command(ctx, userContext, argv).Run() == nil {

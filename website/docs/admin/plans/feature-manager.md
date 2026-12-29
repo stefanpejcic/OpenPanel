@@ -10,7 +10,7 @@ Enabled/disabled features are grouped into **Feature sets** - named collections 
 
 ## Navigating the feature manager
 
-Go to **OpenAdmin > Hosting plans > Feature manager**. The index page has two sections:
+Go to **Hosting plans > Feature manager**. The index page has two sections:
 
 * **Create** - type a name and click **Create** to create a new, empty feature set.
 * **Manage** - pick an existing feature set from the **Manage feature set** dropdown to open and edit it.
@@ -18,17 +18,16 @@ Go to **OpenAdmin > Hosting plans > Feature manager**. The index page has two se
 ![Feature Manager page with the Create and Manage sections](/img/openadmin-screenshots/plans/feature-manager-index.png#gh-light-mode-only)
 ![Feature Manager page with the Create and Manage sections](/img/openadmin-screenshots/plans/feature-manager-index_dark.png#gh-dark-mode-only)
 
-Selecting or creating a feature set opens its edit page, where every available feature is listed in a table:
+Selecting or creating a feature set opens its edit page. Features are grouped by area, the same as on [Modules](/docs/admin/settings/modules/), and the menu on the left shows only the area you pick. Each feature has:
 
-| Column     | Description                                                                 |
-| ---------- | ----------------------------------------------------------------------------- |
-| **Status** | Toggle switch to enable/disable the feature for this feature set.             |
-| **Name**   | Feature title and a short description.                                        |
-| **Type**   | `Community`, `Enterprise`, or `Beta`. Enterprise features can only be toggled on when an Enterprise license is active - otherwise the toggle is disabled. |
-| **Page**   | The OpenPanel page/route the feature controls.                                |
-| **Module** | Whether the underlying [module](/docs/admin/settings/modules/) is enabled. If it shows **Disabled**, the feature has no effect for users even when toggled on here - click it to go enable the module. |
+- **Name, page and description:** the page is the OpenPanel route the feature controls.
+- **Enterprise** or **Beta** label. Enterprise features can only be turned on with an Enterprise license.
+- **Module disabled** label when the [module](/docs/admin/settings/modules/) is off. The feature has no effect until the module is on, click the label to go there.
+- **Switch** that turns the feature on or off for this feature set.
 
-Use the search box to filter features by name or description, and **Enable all** / **Disable all** to toggle every feature at once. Click **Save** to apply your changes - they take effect for users on plans assigned to this feature set right away. The **default** feature set cannot be deleted, and a feature set that is currently assigned to a hosting plan cannot be deleted either.
+When [usage stats](/docs/articles/security/outside-services/#usage-stats) are on, switching off a feature that was used in the last 7 days shows who used it. Only accounts whose plan has this feature set count.
+
+Use the search box to filter features by name, page or description. **Enable all** and **Disable all** change every feature, or only the ones shown when you search or pick an area. Click **Save** to apply your changes - they take effect for users on plans assigned to this feature set right away. The **default** feature set cannot be deleted, and a feature set that is currently assigned to a hosting plan cannot be deleted either.
 
 ![Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons](/img/openadmin-screenshots/plans/feature-manager-edit.png#gh-light-mode-only)
 ![Feature set edit page listing features with a toggle, name, description and type, and the Enable All, Disable All and Save buttons](/img/openadmin-screenshots/plans/feature-manager-edit_dark.png#gh-dark-mode-only)
@@ -54,6 +53,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | Webmail | `/webmail` | Enterprise | Users can auto-login to webmail (Roundcube or Golub) for email accounts. The webmail service must be configured separately. |
 | Email accounts | `/emails` | Enterprise | Users can create and manage email accounts. The mail server must be configured separately. |
 | Email Deliverability | `/emails/deliverability` | Enterprise | Users can check SPF, DKIM and DMARC for their domains. |
+| Track Delivery | `/emails/track` | Enterprise | Users can see all sent and received emails of their account and why some were not delivered. |
 | Email Filters | `/emails/filter` | Enterprise | Users can configure filters and forwarders for their emails. |
 | Email Aliases | `/emails/aliases` | Enterprise | Users can manage aliases (forward from a non-existing address). |
 | Address Importer | `/emails/import` | Enterprise | Users can import email addresses from a CSV file. |
@@ -81,21 +81,21 @@ Use the search box to filter features by name or description, and **Enable all**
 | Backups | `/backups` | Enterprise | Users can configure backups. |
 | Backup Wizard | `/backup-wizard` | Community | Users can generate and download a full account backup. |
 | WordPress | `/wordpress` | Community | WordPress can be installed via the AutoInstaller and users can manage sites with the WP Manager. |
-| Drupal | `/drupal/install` | Enterprise | Drupal can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| Drupal | `/drupal/install` | Community | Drupal can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | Flarum | `/flarum/install` | Enterprise | Flarum can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| SofaWiki | `/sofawiki/install` | Enterprise | SofaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| SofaWiki | `/sofawiki/install` | Community | SofaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | TinyPhotoGallery | `/tinyphotogallery/install` | Community | TinyPhotoGallery can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | TinyFileManager | `/tinyfilemanager/install` | Community | TinyFileManager can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| OJS | `/ojs/install` | Enterprise | Open Journal Systems can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| MediaWiki | `/mediawiki/install` | Enterprise | MediaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| OJS | `/ojs/install` | Community | Open Journal Systems can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| MediaWiki | `/mediawiki/install` | Community | MediaWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | DokuWiki | `/dokuwiki/install` | Community | DokuWiki can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | phpBB | `/phpbb/install` | Community | phpBB can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| OpenCart | `/opencart/install` | Enterprise | OpenCart can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| PrestaShop | `/prestashop/install` | Enterprise | PrestaShop can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| OpenCart | `/opencart/install` | Community | OpenCart can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| PrestaShop | `/prestashop/install` | Community | PrestaShop can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | NextCloud | `/nextcloud/install` | Community | NextCloud can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
 | Matomo | `/matomo/install` | Community | Matomo can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| Moodle | `/moodle/install` | Enterprise | Moodle can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
-| Joomla | `/joomla/install` | Enterprise | Joomla Content Management System (CMS) can be installed using the Autoinstaller and managed via Site Manager. |
+| Moodle | `/moodle/install` | Community | Moodle can be installed using the Autoinstaller and users can use the Site Manager to manage websites. |
+| Joomla | `/joomla/install` | Community | Joomla Content Management System (CMS) can be installed using the Autoinstaller and managed via Site Manager. |
 | Website Builder | `/website-builder` | Community | Users can create HTML websites using the GrapesJS drag-and-drop editor. |
 | Python Applications | `/python` | Enterprise | Containerized Python applications can be set up from the AutoInstaller. |
 | NodeJS Applications | `/nodejs` | Enterprise | Containerized NodeJS applications can be set up from the AutoInstaller. |
@@ -111,7 +111,7 @@ Use the search box to filter features by name or description, and **Enable all**
 | Coraza WAF | `/waf` | Enterprise | Coraza WAF is automatically enabled for new domains, and users can enable/disable protection per domain. |
 | File Manager | `/files` | Community | Users have access to the File Manager to manage website files (`/var/www/html/`). Disable this feature for 'Email-only' or 'DNS-only' plans. |
 | Trash | `/files.trash` | Enterprise | Users can view and manage the Trash folder. |
-| ImunifyAV | `/imunifyav` | Community | Users get ImunifyAV's own interface for their account and a summary of infected files and scans. Needs ImunifyAV installed from **OpenAdmin > Security > ImunifyAV**. |
+| ImunifyAV | `/imunifyav` | Community | Users get ImunifyAV's own interface for their account and a summary of infected files and scans. Needs ImunifyAV installed from **Security > ImunifyAV**. |
 | ClamAV (Malware Scanner) | `/malware-scanner` | Enterprise | The ClamAV service is started and users can run scans against their files. |
 | Fix Permissions | `/fix-permissions` | Community | Users have access to the Fix Permissions tool to change owner and permissions for website files. |
 | Git | `/git` | Enterprise | Users can deploy websites from Git repositories: clone from GitHub, GitLab or Bitbucket, or push to repositories hosted on the server over HTTPS. |
@@ -225,7 +225,7 @@ To try a new feature before all your users get it, create a new feature set with
 
 Features are accessible to users [only if the corresponding **Module** is active](/docs/admin/settings/modules/). Modules control which OpenPanel features are available, while **Feature sets** determine access based on the user's hosting package.
 
-For example, adding the "Docker" feature to a feature set does **not** grant access to the Docker (Containers) page in the UI unless the **Docker module** is also activated under **OpenAdmin > Settings > Modules**. The **Module** column on the feature set's edit page shows the current status of each feature's module, and links straight to the Modules page when it's disabled.
+For example, adding the "Docker" feature to a feature set does **not** grant access to the Docker (Containers) page in the UI unless the **Docker module** is also activated under **Settings > Modules**. The **Module** column on the feature set's edit page shows the current status of each feature's module, and links straight to the Modules page when it's disabled.
 
 Also double check that the feature's **Type** isn't `Enterprise` while running on a Community license - Enterprise features cannot be toggled on without an active Enterprise license.
 

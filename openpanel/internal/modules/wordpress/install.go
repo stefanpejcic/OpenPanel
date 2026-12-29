@@ -2,11 +2,14 @@ package wordpress
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"log"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -28,7 +31,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleInstallPage renders the WordPress install form - when the user is over their site limit, it still falls through to render the form with a warning flash, just skipping the MySQL-ensure-running step and the POST handoff.
+// handleInstallPage renders the form, over the site limit only with a warning
 func handleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)
@@ -46,7 +49,7 @@ func handleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
 			w.Header().Set("Content-Type", "application/x-ndjson")
 			flusher, canFlush := w.(http.Flusher)
-			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": "You have reached the maximum number of sites allowed." + plan.UpgradeMessage()})
+			web.WriteNDJSON(w, flusher, canFlush, map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of sites allowed.") + plan.UpgradeMessage()})
 			return
 		}
 		web.Flash(a, w, r, "warning", web.Tr(a, r, "You have reached the maximum number of sites allowed.%(upgrade_message)s", "upgrade_message", plan.UpgradeMessage()))
@@ -84,26 +87,24 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	mysqlVersion := webserver.GetEnvFileValue(userContext, "MYSQL_TYPE")
 	webServer := webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 
-	if err := appkit.CreateLockFile(currentUsername); err != nil {
-		emit(map[string]any{"error": "Error creating lock file: " + err.Error()})
+	// locked on the target folder, installs into other folders run at the same time and the plan limit counts the sites they will add
+	lockTarget := appkit.InstallTargetByID(ctx, a, domainID, strings.ToLower(strings.ReplaceAll(r.FormValue("subdirectory"), " ", "")))
+	if lockErr := appkit.BeginInstall(currentUsername, lockTarget, func(running int) error {
+		return a.WebsitesLimitErrorPending(ctx, userID, running)
+	}); lockErr != nil {
+		emit(map[string]any{"error": lockErr.Error()})
 		return
 	}
 	// every early return used to leave the lock behind and block scan/clone for minutes
-	defer appkit.RemoveLockFile(currentUsername)
-
-	// checked while holding the install lock, so two installs can't both take the last free slot
-	if limitErr := a.WebsitesLimitError(ctx, userID); limitErr != nil {
-		emit(map[string]any{"error": limitErr.Error()})
-		return
-	}
+	defer appkit.RemoveLockFile(currentUsername, lockTarget)
 
 	dom, found, dbErr := appkit.LookupDomainByID(ctx, a, domainID)
 	if dbErr != nil {
-		emit(map[string]any{"error": "An error occurred fetching docroot for domain from database."})
+		emit(map[string]any{"error": web.Tr(a, r, "An error occurred fetching docroot for domain from database.")})
 		return
 	}
 	if !found {
-		emit(map[string]any{"error": "Domain not found"})
+		emit(map[string]any{"error": web.Tr(a, r, "Domain not found")})
 		return
 	}
 	selectedDomain := dom.DomainURL
@@ -111,7 +112,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	phpVersion := dom.PHPVersion.String
 
 	if !a.CheckDomainBelongsToUser(ctx, userID, selectedDomain) {
-		emit(map[string]any{"error": "You do not own this domain."})
+		emit(map[string]any{"error": web.Tr(a, r, "You do not own this domain.")})
 		return
 	}
 
@@ -139,7 +140,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	// wp core install needs both, the wizard always sends them
 	if strings.TrimSpace(adminUsername) == "" || adminPassword == "" {
-		emit(map[string]any{"error": "Admin username and password are required."})
+		emit(map[string]any{"error": web.Tr(a, r, "Admin username and password are required.")})
 		return
 	}
 	if msg := cmsapp.ValidateInstallForm(r.FormValue, cmsapp.PasswordStrength(a)); msg != "" {
@@ -177,7 +178,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if wpSet != "" && wpSet != wpSetNone {
 		var ok bool
 		if wpProfile, ok = loadWPProfile(wpSet); !ok {
-			emit(map[string]any{"error": "The selected plugins and themes set no longer exists."})
+			emit(map[string]any{"error": web.Tr(a, r, "The selected plugins and themes set no longer exists.")})
 			return
 		}
 	}
@@ -194,34 +195,55 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	for _, fileName := range []string{".htaccess", "wp-config.php", "index.php"} {
 		if _, statErr := tenantfs.Stat(filepath.Join(hostOSPath, fileName)); statErr == nil {
-			emit(map[string]any{"error": "File " + fileName + " already exists in document root: " + installPath})
+			emit(map[string]any{"error": web.Tr(a, r, "File %(file_name)s already exists in document root: %(install_path)s", "file_name", fileName, "install_path", installPath)})
 			return
 		}
 	}
 
 	if mkErr := tenantfs.MkdirAll(hostOSPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating document root: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating document root: %(error)s", "error", mkErr.Error())})
 		return
 	}
 
 	archiveName := "wordpress-" + wordpressVersion + ".tar.gz"
 	archiveDir := "/etc/openpanel/wordpress/archives"
 	archivePath := filepath.Join(archiveDir, archiveName)
-	if _, statErr := tenantfs.Stat(archivePath); statErr != nil {
+	info, statErr := tenantfs.Stat(archivePath)
+	if statErr != nil || archiveOutdated(wordpressVersion, info.ModTime(), time.Now()) {
 		downloadURL := "https://wordpress.org/" + archiveName
 		emit(map[string]any{"status": "Downloading " + downloadURL})
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
-		if runErr := exec.CommandContext(ctx, "wget", "-q", "-P", archiveDir, downloadURL).Run(); runErr != nil {
-			emit(map[string]any{"error": "Error downloading WordPress: " + runErr.Error()})
-			return
+		if runErr := downloadArchive(ctx, downloadURL, archivePath); runErr != nil {
+			if statErr != nil {
+				emit(map[string]any{"error": web.Tr(a, r, "Error downloading WordPress: %(error)s", "error", runErr.Error())})
+				return
+			}
+			emit(map[string]any{"status": "Using existing archive " + archivePath})
 		}
 	} else {
 		emit(map[string]any{"status": "Using existing archive " + archivePath})
 	}
 
+	// read from the archive, so a release that can't run or doesn't fit is refused before anything is unpacked
+	if facts, factsErr := inspectArchive(archivePath); factsErr == nil {
+		checkPHP := phpVersion
+		if isLitespeed {
+			checkPHP = ""
+		}
+		freeKB, freeInodes := quotaRoom(userContext)
+		if msg := installBlockedReason(a, r, facts, checkPHP, freeKB, freeInodes); msg != "" {
+			emit(map[string]any{"error": msg})
+			if subdirectory != "" {
+				// only goes when it is still empty
+				_ = tenantfs.Remove(hostOSPath)
+			}
+			return
+		}
+	}
+
 	emit(map[string]any{"status": "Extracting files to " + installPath})
 	if runErr := tenantfs.ExtractTar(ctx, archivePath, hostOSPath, 1); runErr != nil {
-		emit(map[string]any{"error": "Error extracting WordPress archive: " + runErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting WordPress archive: %(error)s", "error", runErr.Error())})
 		emitCleanupFiles(hostOSPath, emit)
 		return
 	}
@@ -239,7 +261,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	wpConfigFile := filepath.Join(hostOSPath, "wp-config.php")
 	wpConfigSampleFile := filepath.Join(hostOSPath, "wp-config-sample.php")
 	if copyErr := copyFile(wpConfigSampleFile, wpConfigFile); copyErr != nil {
-		emit(map[string]any{"error": "Error creating wp-config.php: " + copyErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating wp-config.php: %(error)s", "error", copyErr.Error())})
 		emitCleanupFiles(hostOSPath, emit)
 		return
 	}
@@ -261,6 +283,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	_ = tenantfs.MkdirAll(muPluginDestDir, 0o755)
 	if _, statErr := tenantfs.Stat(muPluginSrc); statErr == nil {
 		if copyErr := copyFile(muPluginSrc, filepath.Join(muPluginDestDir, "mu-plugin.php")); copyErr == nil {
+			forceSSLAdmin(hostOSPath, siteurl.Secure(selectedDomain))
 			emit(map[string]any{"status": "Added mu-plugin to force HTTPS for wp-admin behind Varnish."})
 		}
 	}
@@ -306,7 +329,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		emitCleanupFiles(hostOSPath, emit)
 		return
 	}
@@ -328,7 +351,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	if dbCreateErr != nil {
 		appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-		emit(map[string]any{"error": "Error creating MySQL database and user: " + dbCreateErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", dbCreateErr.Error())})
 		emitCleanupFiles(hostOSPath, emit)
 		emitCleanupDatabase(ctx, userContext, mysqlVersion, dbName, dbUser, dbHost, emit)
 		return
@@ -338,17 +361,21 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Importing WordPress tables in the database"})
 	wpBaseCmd := podmanmanager.BuildWPCLIBaseCommand(userContext, phpContainer)
 	installArgv := append(append([]string{}, wpBaseCmd...), "core", "install",
-		"--url=https://"+selectedDomain, "--title="+websiteName, "--admin_user="+adminUsername,
+		"--url="+siteurl.Of(selectedDomain), "--title="+websiteName, "--admin_user="+adminUsername,
 		"--admin_password="+adminPassword, "--admin_email="+adminEmail, "--path="+installPath, "--allow-root")
 
 	// a just created database or php container can take a few seconds, retried every 2s instead of one retry after 10s
-	runErr := podmanmanager.Command(ctx, userContext, installArgv).Run()
+	out, runErr := podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	for attempt := 0; runErr != nil && attempt < 5; attempt++ {
 		time.Sleep(2 * time.Second)
-		runErr = podmanmanager.Command(ctx, userContext, installArgv).Run()
+		out, runErr = podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	}
 	if runErr != nil {
-		emit(map[string]any{"error": "Error running wp core install: " + runErr.Error()})
+		reason := runErr.Error()
+		if line := wpErrorLine(string(out)); line != "" {
+			reason = line
+		}
+		emit(map[string]any{"error": web.Tr(a, r, "Error running wp core install: %(error)s", "error", reason)})
 		emitCleanupFiles(hostOSPath, emit)
 		emitCleanupDatabase(ctx, userContext, mysqlVersion, dbName, dbUser, dbHost, emit)
 		return
@@ -405,7 +432,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, installedWordPressVersion(hostOSPath, wordpressVersion), "wordpress"); insertErr != nil {
-		emit(map[string]any{"error": "WordPress installed, but error occurred while saving data to WP Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "WordPress installed, but error occurred while saving data to WP Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
@@ -421,8 +448,8 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{
 		"status":         "WordPress installation completed!",
 		"domain":         selectedDomain,
-		"site_url":       "https://" + selectedDomain,
-		"admin_url":      "https://" + selectedDomain + "/wp-admin",
+		"site_url":       siteurl.Of(selectedDomain),
+		"admin_url":      siteurl.Of(selectedDomain) + "/wp-admin",
 		"admin_username": adminUsername,
 		"admin_email":    adminEmail,
 		"db_name":        dbName,
@@ -432,7 +459,6 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 var tablePrefixRE = regexp.MustCompile(`(\$table_prefix\s*=\s*')[^']*(';)`)
 
-// escapeMySQLString mirrors escape_mysql_string() (duplicated per-package, same as mysql.escapeMySQLString - see that function's doc comment)
 func escapeMySQLString(value string) string {
 	value = strings.ReplaceAll(value, `\`, `\\`)
 	value = strings.ReplaceAll(value, `'`, `\'`)
@@ -453,6 +479,69 @@ func validateInstallInputs(version, dbName, dbUser, prefix string) string {
 		return "Invalid database user: only letters, numbers and underscores are allowed."
 	case !tablePrefixSafeRE.MatchString(prefix):
 		return "Invalid table prefix: only letters, numbers and underscores are allowed."
+	}
+	return ""
+}
+
+// installBlockedReason says why this release can't be installed (old PHP, no space), checked before anything is unpacked
+func installBlockedReason(a *appctx.App, r *http.Request, facts archiveFacts, phpVersion string, freeKB, freeInodes int64) string {
+	switch installBlock(facts, phpVersion, freeKB, freeInodes) {
+	case blockPHP:
+		wp := facts.Version
+		if wp == "" {
+			wp = "this release"
+		}
+		return web.Tr(a, r, "WordPress %(wordpress)s needs PHP %(required)s or newer and this domain runs PHP %(current)s. Change the PHP version of the domain, or pick an older WordPress release.",
+			"wordpress", wp, "required", facts.RequiredPHP, "current", phpVersion)
+	case blockDisk:
+		return web.Tr(a, r, "Not enough disk space: WordPress needs about %(needed)s MB and the account has %(free)s MB left.",
+			"needed", strconv.FormatInt((facts.neededKB()+1023)/1024, 10), "free", strconv.FormatInt(freeKB/1024, 10))
+	case blockInodes:
+		return web.Tr(a, r, "Not enough inodes: WordPress has %(needed)s files and folders and the account can create %(free)s more.",
+			"needed", strconv.FormatInt(facts.Entries, 10), "free", strconv.FormatInt(freeInodes, 10))
+	}
+	return ""
+}
+
+// latestArchiveMaxAge is how long the "latest" archive is reused, a numbered release never changes
+const latestArchiveMaxAge = 6 * time.Hour
+
+func archiveOutdated(version string, downloaded, now time.Time) bool {
+	return version == "latest" && now.Sub(downloaded) > latestArchiveMaxAge
+}
+
+// downloadArchive goes through a temporary file, so a failed or parallel download never leaves half an archive for the next installs
+func downloadArchive(ctx context.Context, url, dest string) error {
+	tmp, err := os.CreateTemp(filepath.Dir(dest), ".download-*")
+	if err != nil {
+		return err
+	}
+	_ = tmp.Close()
+	defer os.Remove(tmp.Name())
+	if err := exec.CommandContext(ctx, "wget", "-q", "-O", tmp.Name(), url).Run(); err != nil {
+		return err
+	}
+	if err := os.Chmod(tmp.Name(), 0o644); err != nil {
+		return err
+	}
+	// wget can set the release date, archiveOutdated needs the time of the download
+	now := time.Now()
+	if err := os.Chtimes(tmp.Name(), now, now); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), dest)
+}
+
+// wpErrorLine picks the line of wp-cli's output that says what went wrong. Only that line: a PHP stack trace under it can hold the arguments, with the admin password
+func wpErrorLine(out string) string {
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "Error:") || strings.Contains(line, "Fatal error:") || strings.Contains(line, "Parse error:") {
+			if r := []rune(line); len(r) > 300 {
+				line = string(r[:300]) + "..."
+			}
+			return line
+		}
 	}
 	return ""
 }
@@ -623,6 +712,20 @@ func installSetItems(ctx context.Context, userContext string, wpBaseCmd []string
 		} else {
 			emit(map[string]any{"status": "Failed to install " + wpType + " '" + item + "'.", "error": strings.TrimSpace(string(out))})
 		}
+	}
+}
+
+var forceSSLAdminRE = regexp.MustCompile(`(define\(\s*['"]FORCE_SSL_ADMIN['"]\s*,\s*)(?i:true|false)(\s*\))`)
+
+// forceSSLAdmin sets FORCE_SSL_ADMIN in the site's copy of our mu-plugin, with it on nobody can log in to a .onion site, https isn't open there
+func forceSSLAdmin(hostPath string, on bool) {
+	file := filepath.Join(hostPath, "wp-content", "mu-plugins", "mu-plugin.php")
+	data, err := tenantfs.ReadFile(file)
+	if err != nil {
+		return
+	}
+	if out := forceSSLAdminRE.ReplaceAll(data, []byte("${1}"+strconv.FormatBool(on)+"${2}")); string(out) != string(data) {
+		_ = tenantfs.WriteFile(file, out, 0o644)
 	}
 }
 

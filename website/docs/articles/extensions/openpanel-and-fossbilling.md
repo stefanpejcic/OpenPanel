@@ -1,8 +1,12 @@
 ---
+title: "FOSSBilling Setup Guide: Automate Hosting Accounts with OpenPanel"
 sidebar_label: "FOSSBilling"
+description: "Connect FOSSBilling, the free open source billing system, to OpenPanel: install the server manager, add a server and a hosting plan, and create accounts automatically."
 ---
 
 # How to Automate Hosting Provisioning with FOSSBilling
+
+[FOSSBilling](https://fossbilling.org/) is a free, open source billing system for hosting companies. With the OpenPanel server manager, it creates, suspends and deletes hosting accounts on your OpenPanel server when customers order, stop paying or cancel.
 
 OpenPanel Enterprise edition has billing integrations with [WHMCS](/docs/articles/extensions/openpanel-and-whmcs/), FOSSBilling, [Blesta](/docs/articles/extensions/openpanel-and-blesta/), [ClientExec](/docs/articles/extensions/openpanel-and-clientexec/) and [WISECP](/docs/articles/extensions/openpanel-and-wisecp/).
 
@@ -59,7 +63,7 @@ in the new form we need to set:
 11. Username: Set OpenAdmin panel username
 12. Password: Set OpenAdmin panel password
 13. Connection port: Set to `2087`
-14. Use secure connection: *Yes* fi you are using domain name for panel access, otherwise *No*
+14. Use secure connection: *Yes* if you are using domain name for panel access, otherwise *No*
 
 and click on the 'Add server' button.
 
@@ -76,8 +80,8 @@ You can also set mysql type and webserver as additional parameters:
 
 | Parameter    | Values |
 | -------- | ------- |
-| `mysql_type`  | `apache` `nginx` `openresty` `varnish+apache`  `varnish+nginx` `varnish+openresty`  |
-| `webserver` | `mysql` `mariadb`     |
+| `webserver`  | `apache` `nginx` `openresty` `varnish+apache`  `varnish+nginx` `varnish+openresty`  |
+| `mysql_type` | `mysql` `mariadb`     |
 
 ![additional parameters](/img/docs-content/S4DGnS4S-2025-05-01-10-33.png)
 

@@ -1,0 +1,155 @@
+---
+title: "Caddy \"too many certificates\": Let's Encrypt Rate Limits Explained"
+description: "Caddy can't get a certificate because of a Let's Encrypt rate limit? Find out which limit you hit, how long to wait, how to stop losing certificates in Docker, and how to run Caddy with hundreds of domains without reaching the limits."
+slug: caddy-too-many-certificates
+authors: stefanpejcic
+tags: [Caddy, SSL, Docker, Hosting, OpenPanel, Tutorial]
+---
+
+If Caddy's log says `too many certificates` or `rateLimited`, Let's Encrypt has refused to issue another certificate for now. **You can't reset the limit, not even by revoking certificates.** You can only wait, or get a certificate from another authority. Caddy tries [ZeroSSL](https://caddyserver.com/docs/automatic-https) by itself when Let's Encrypt fails.
+
+The most common cause with Docker is simple: Caddy's `/data` folder isn't in a volume, so each new container asks for all certificates again.
+
+<!-- truncate -->
+
+## Which limit did you hit?
+
+The error text tells you. These are the [limits of Let's Encrypt](https://letsencrypt.org/docs/rate-limits/) that matter for a web server:
+
+| In the error | Limit | You get one more after |
+|---|---|---|
+| `exact set of identifiers` | 5 certificates for the same names in 7 days | 34 hours |
+| `too many certificates (50)` | 50 new certificates for one domain and its subdomains in 7 days | 202 minutes |
+| `too many failed authorizations` | 5 failed checks for one name in an hour | 12 minutes |
+| `too many new orders` | 300 orders per account in 3 hours | 36 seconds |
+
+You don't have to wait the whole 7 days. The error has a `retry after` time, and that's when the next attempt can work.
+
+To find it:
+
+```bash
+docker logs caddy 2>&1 | grep -iE "ratelimited|too many|obtain"
+```
+
+Without Docker, use `journalctl -u caddy` instead of `docker logs caddy`.
+
+## Fix 1: keep the /data folder
+
+Five identical certificates in a week almost always means that Caddy lost them and asked again. In the official image they are in `/data`. Put it in a volume:
+
+```yaml
+services:
+  caddy:
+    image: docker.io/library/caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
+```
+
+`docker compose down` keeps the volumes. `docker compose down -v` deletes them, together with all certificates. When you move to a new server, copy `/data` too.
+
+## Fix 2: use staging while you test
+
+Let's Encrypt has a test environment with much higher limits. Browsers don't trust its certificates, but it shows whether everything works. Add this at the top of the Caddyfile:
+
+```caddy
+{
+	email admin@example.com
+	acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+}
+```
+
+Remove the `acme_ca` line when the test passes.
+
+## Fix 3: find out why the check fails
+
+With `too many failed authorizations`, waiting doesn't help, because the next check fails too. Caddy has to be reachable from the internet at that name:
+
+```bash
+dig +short A example.com
+dig +short AAAA example.com
+```
+
+- **The `A` record has to be your server's address.** The same goes for `www`, if it's in the Caddyfile.
+- **An old `AAAA` record** is easy to miss. Let's Encrypt tries IPv6 first.
+- **Ports 80 and 443** have to be open, also in the firewall of your cloud provider.
+- **A `CAA` record** can forbid Let's Encrypt. Check with `dig +short CAA example.com`.
+
+## Fix 4: a wildcard for many subdomains
+
+If you have `customer1.example.com`, `customer2.example.com` and so on, 50 new ones a week is the limit. One certificate for `*.example.com` covers all of them. Let's Encrypt only issues it with a DNS check, so Caddy needs the [module for your DNS provider](https://caddyserver.com/docs/automatic-https#dns-challenge).
+
+## Hundreds of domains on one Caddy
+
+The limit of 50 is **for each domain**, so 500 customers with 500 different domains don't reach it. What they can reach is 300 orders in 3 hours, if you add all of them at once. Renewals of existing certificates don't count towards either of those two limits.
+
+It's better to ask for a certificate only when somebody opens the site. Caddy calls this *on-demand TLS*:
+
+```caddy
+{
+	on_demand_tls {
+		ask http://localhost:5555/check
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	reverse_proxy localhost:8080
+}
+```
+
+The `ask` address is required for production. Caddy calls it with `?domain=example.com` and only continues if your application answers with `200`. Without it, anyone could point thousands of names to your server and use up your limits.
+
+### How OpenPanel does it
+
+[OpenPanel](/) has Caddy in front of all websites and uses the same method, already set up:
+
+- A certificate is requested the first time a domain is opened over `https://`, and renewed automatically.
+- Caddy only asks for domains that are on the server.
+- Certificates are stored on the server, outside of the container, so updating or recreating Caddy doesn't lose them.
+
+Each user sees their certificates and expiry dates in **Domains > SSL certificates**:
+
+![SSL certificates page with the expiry date, days left and type of each certificate](/img/openpanel-screenshots/domains/ssl-page.png#gh-light-mode-only)
+![SSL certificates page with the expiry date, days left and type of each certificate](/img/openpanel-screenshots/domains/ssl-page_dark.png#gh-dark-mode-only)
+
+If one is missing, this shows the reason:
+
+```bash
+opencli domains-ssl example.com logs
+```
+
+When you migrate many websites, change DNS in groups instead of all at once. See [SSL renewal failures](/docs/articles/domains/lets-encrypt-rate-limits-renewal-failures/) for every cause and its fix.
+
+## FAQ
+
+### Does restarting Caddy help?
+
+No. Caddy already retries by itself, with longer and longer pauses, for up to 30 days. It also uses the staging environment for retries, so it doesn't use up more of your limit. Restarting only starts that again.
+
+### Can I ask Let's Encrypt for a higher limit?
+
+For new certificates per domain and new orders, yes, there is a form for hosting providers. It takes a few weeks. The limit of 5 identical certificates can't be raised.
+
+### I need a certificate today. What can I do?
+
+If ZeroSSL didn't work either, you can add one more name to the certificate, for example `blog.example.com`. It then isn't the same set of names, and the limit of 5 doesn't apply. The name has to point to your server. You can also [install a certificate](/docs/articles/domains/install-custom-ssl-certificate/) you bought somewhere else.
+
+### Do subdomains count separately?
+
+No. `a.example.com` and `b.example.com` both count towards the 50 for `example.com`.
+
+## Summary
+
+Keep `/data` in a volume, test with staging, and fix DNS before you try again. For many domains, use on-demand TLS with an `ask` check. If you host websites for others, [OpenPanel](/docs/panel/domains/ssl/) has all of this set up from the first domain.

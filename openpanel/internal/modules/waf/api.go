@@ -2,7 +2,11 @@ package waf
 
 import (
 	"encoding/json"
+	"fmt"
+	"io"
+	"math"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -13,12 +17,12 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/parallel"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI registers the WAF API routes onto mux.
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "waf", "GET /api/waf", func(w http.ResponseWriter, r *http.Request) { apiWAFList(a, w, r) })
 	apiregistry.Handle(mux, a, "waf", "GET /api/waf/{domain}", func(w http.ResponseWriter, r *http.Request) { apiWAFDomainGet(a, w, r) })
@@ -27,6 +31,17 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "waf", "GET /api/waf/log/{domain}", func(w http.ResponseWriter, r *http.Request) { apiWAFLog(a, w, r) })
 	apiregistry.Handle(mux, a, "waf", "GET /api/waf/stats/{domain}", func(w http.ResponseWriter, r *http.Request) { apiWAFStats(a, w, r) })
 	apiregistry.Handle(mux, a, "waf", "GET /api/waf/ids/{id_type}", func(w http.ResponseWriter, r *http.Request) { apiWAFIDs(a, w, r) })
+	// the page's handlers, they answer JSON already and read form fields, so a JSON body is turned into those
+	apiregistry.Handle(mux, a, "waf", "POST /api/waf/{domain}/profiles", jsonAsForm(func(w http.ResponseWriter, r *http.Request) {
+		// no profiles and no mode only changes the level, the page always sends the full list
+		if _, ok := r.Form["profiles"]; !ok && r.Form.Get("mode") == "" {
+			r.Form.Set("mode", "level")
+		}
+		handleWAFProfiles(a, w, r)
+	}))
+	apiregistry.Handle(mux, a, "waf", "POST /api/waf/{domain}/rules/disable", jsonAsForm(func(w http.ResponseWriter, r *http.Request) { handleWAFDisableRule(a, w, r) }))
+	apiregistry.Handle(mux, a, "waf", "POST /api/waf/{domain}/rules/enable", jsonAsForm(func(w http.ResponseWriter, r *http.Request) { handleWAFEnableRule(a, w, r) }))
+	apiregistry.Handle(mux, a, "waf", "POST /api/waf/{domain}/purge-log", func(w http.ResponseWriter, r *http.Request) { handleWAFPurgeLog(a, w, r) })
 }
 
 func apiOwnOr403(a *appctx.App, w http.ResponseWriter, r *http.Request, userID int, domain string) bool {
@@ -42,8 +57,9 @@ func apiWAFList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	domains, _ := a.AllDomainsForUser(r.Context(), userID)
 	result := make(map[string]string, len(domains))
-	for _, d := range domains {
-		result[d.DomainURL] = StatusForDomain(d.DomainURL)
+	statuses := parallel.Map(domains, func(d appctx.Domain) string { return StatusForDomain(d.DomainURL) })
+	for i, d := range domains {
+		result[d.DomainURL] = statuses[i]
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{"domains": result})
 }
@@ -161,8 +177,7 @@ func apiWAFDomainRules(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusBadRequest, "removed_rules must contain only numeric IDs")
 			return
 		}
-		// mirror disableRuleForDomain: refuse the CRS anomaly-scoring rules, otherwise the WAF
-		// still shows enabled while blocking is off for the whole domain.
+		// refuse the CRS scoring rules like disableRuleForDomain, or blocking is off while the WAF still shows on
 		if isScoringRule(ruleID) {
 			writeJSONError(w, http.StatusBadRequest, errScoringRule.Error())
 			return
@@ -219,22 +234,11 @@ func apiWAFLog(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	logPath := wafLogPath(domain)
-	content, readErr := tenantfs.ReadFile(logPath)
-	if readErr != nil {
+	// newest first, all.log holds every domain's entries so only this one's are taken
+	allLogs := domainLogTail(domain, math.MaxInt)
+	if len(allLogs) == 0 {
 		web.WriteJSON(w, http.StatusOK, map[string]any{"domain": domain, "entries": []json.RawMessage{}, "total": 0})
 		return
-	}
-
-	var allLogs []json.RawMessage
-	for _, line := range strings.Split(string(content), "\n") {
-		if strings.TrimSpace(line) == "" {
-			continue
-		}
-		allLogs = append(allLogs, json.RawMessage(line))
-	}
-	for i, j := 0, len(allLogs)-1; i < j; i, j = i+1, j-1 {
-		allLogs[i], allLogs[j] = allLogs[j], allLogs[i]
 	}
 
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
@@ -279,7 +283,7 @@ func apiWAFStats(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if seconds <= 0 {
 		seconds = 60
 	}
-	stats := readWAFLogs(wafLogPath(domain), seconds)
+	stats := domainWAFStats(domain, seconds)
 	web.WriteJSON(w, http.StatusOK, map[string]any{
 		"domain": domain, "seconds": seconds, "checks": stats.Checks, "blocks": stats.Blocks,
 	})
@@ -300,4 +304,36 @@ func apiWAFIDs(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		data = []string{}
 	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{idType: data})
+}
+
+// jsonAsForm fills r.Form from a JSON object body, a list becomes repeated values like checkboxes
+func jsonAsForm(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if !strings.Contains(r.Header.Get("Content-Type"), "application/json") {
+			_ = r.ParseForm()
+			next(w, r)
+			return
+		}
+		var body map[string]any
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&body); err != nil {
+			writeJSONError(w, http.StatusBadRequest, "Invalid JSON body.")
+			return
+		}
+		form := url.Values{}
+		for k, v := range body {
+			switch t := v.(type) {
+			case []any:
+				form[k] = []string{}
+				for _, item := range t {
+					form.Add(k, fmt.Sprint(item))
+				}
+			case nil:
+				form.Set(k, "")
+			default:
+				form.Set(k, fmt.Sprint(t))
+			}
+		}
+		r.Form, r.PostForm = form, form
+		next(w, r)
+	}
 }

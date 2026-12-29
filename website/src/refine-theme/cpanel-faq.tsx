@@ -156,7 +156,7 @@ export const faq = [
     },
     {
         question: "What operating systems does OpenPanel Enterprise support?",
-        answer: "OpenPanel Enterprise supports Ubuntu, Debian, AlmaLinux, Rocky Linux, and CentOS, unlike cPanel/WHM which only supports a narrower set of RHEL-based distributions.",
+        answer: "OpenPanel Enterprise supports Ubuntu, Debian, AlmaLinux, Rocky Linux, and CentOS, while cPanel/WHM supports AlmaLinux, Rocky Linux, CloudLinux and Ubuntu, but not Debian.",
     },
     {
         question: "Does OpenPanel run on ARM (AArch64) servers?",

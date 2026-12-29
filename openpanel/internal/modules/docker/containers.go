@@ -57,7 +57,7 @@ func FilterUserServices(userContext string, services map[string]any) map[string]
 	return filterContainerServices(services, webserver, mysqlType)
 }
 
-// filterContainerServices drops every OTHER webserver's service (per webserverHideFilters) and the inactive MySQL/MariaDB variant, using exact name matches - not strings.Contains, which would make "openlitespeed" hide itself since it contains "litespeed"
+// filterContainerServices drops the other webservers and the inactive mysql/mariadb, exact names since "openlitespeed" contains "litespeed"
 func filterContainerServices(services map[string]any, webserver, mysqlType string) map[string]any {
 	filtered := map[string]any{}
 	hide := webserverHideFilters[webserver]
@@ -117,11 +117,11 @@ func handleContainersList(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	dockerData, dataErr := podmanmanager.LoadComposeConfig(ctx, userContext)
 	if dataErr != nil {
 		log.Printf("DOCKER - user %s: failed to load compose config, showing 0 containers: %v", userContext, dataErr)
-		dockerData = map[string]any{"error": "Failed to fetch container data", "details": dataErr.Error()}
+		dockerData = map[string]any{"error": web.Tr(a, r, "Failed to fetch container data"), "details": dataErr.Error()}
 	} else if services, ok := dockerData["services"].(map[string]any); ok {
 		dockerData["services"] = filterContainerServices(services, webserver, mysqlType)
 	} else {
-		dockerData = map[string]any{"error": "Invalid data format", "details": "docker_data does not contain 'services'."}
+		dockerData = map[string]any{"error": web.Tr(a, r, "Invalid data format"), "details": "docker_data does not contain 'services'."}
 	}
 
 	if r.URL.Query().Get("output") == "json" {
@@ -158,7 +158,8 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	username, _ := injected["current_username"].(string)
 	userContext, _ := injected["context"].(string)
 
-	composeData, _ := LoadCompose(userContext)
+	// saving on top of a file that can't be read would drop all other services from it
+	composeData, composeErr := LoadCompose(userContext)
 	availableVolumes := GetAvailableVolumes(composeData)
 	availableNetworks := userNetworks(composeData)
 	existingServices := serviceNames(composeData)
@@ -228,6 +229,11 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	emit(map[string]any{"step": "validate", "status": "Validating container details"})
+
+	if composeErr != nil {
+		fail("docker-compose.yml can't be read, fix it first: " + composeErr.Error())
+		return
+	}
 
 	if !imageRefRE.MatchString(image) {
 		fail("Enter a valid image, for example nginx:latest or ghcr.io/owner/app:1.0.")
@@ -325,13 +331,8 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if domain != "" {
 		setServiceDomain(newService, domain, port)
 	}
-	declareNewVolumes(composeData, r.Form["volume_name"], serviceName)
-
-	services := servicesRaw(composeData)
 	setNoNewPrivileges(newService, nil)
-	services[serviceName] = newService
-	composeData["services"] = services
-	if err := SaveCompose(userContext, composeData); err != nil {
+	if err := addService(userContext, serviceName, newService, r.Form["volume_name"]); err != nil {
 		fail("Failed to save configuration: " + err.Error())
 		return
 	}
@@ -345,19 +346,19 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	emit(map[string]any{"step": "pull", "status": "Downloading image " + image})
 	out, err := podmanmanager.Command(ctx, userContext, podmanmanager.PodmanArgv(userContext, "pull", image)).CombinedOutput()
 	if err != nil {
-		emit(map[string]any{"error": "Container saved, but the image could not be downloaded: " + lastLines(string(out), 5), "saved": true})
+		emit(map[string]any{"error": web.Tr(a, r, "Container saved, but the image could not be downloaded: %(output)s", "output", lastLines(string(out), 5)), "saved": true})
 		return
 	}
 
 	if domain != "" {
 		emit(map[string]any{"step": "start", "status": "Starting container " + serviceName})
 		if res := StartOrStopContainer(ctx, userContext, serviceName, "activate", ""); !res.Success {
-			emit(map[string]any{"error": "Container saved, but it failed to start: " + res.Message, "saved": true})
+			emit(map[string]any{"error": web.Tr(a, r, "Container saved, but it failed to start: %(message)s", "message", res.Message), "saved": true})
 			return
 		}
 		emit(map[string]any{"step": "proxy", "status": "Pointing " + domain + " to the container"})
 		if err := AttachDomainProxy(ctx, userContext, domain, serviceName, port); err != nil {
-			emit(map[string]any{"error": "Container is running, but " + domain + " could not be pointed to it: " + err.Error(), "saved": true})
+			emit(map[string]any{"error": web.Tr(a, r, "Container is running, but %(domain)s could not be pointed to it: %(error)s", "domain", domain, "error", err.Error()), "saved": true})
 			return
 		}
 		registerContainerSite(ctx, a, userID, domain, serviceName, image, port)
@@ -478,17 +479,7 @@ func handleEditContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		newEnvVars[ramKey] = ram
 		newEnvVars[pidsKey] = pids
 
-		currentEnv := LoadEnvFile(userContext)
-		prefix := servicePrefix + "_"
-		for k := range currentEnv {
-			if strings.HasPrefix(k, prefix) {
-				delete(currentEnv, k)
-			}
-		}
-		for k, v := range newEnvVars {
-			currentEnv[k] = v
-		}
-		_ = SaveEnvFile(userContext, currentEnv)
+		_ = ReplaceEnvKeys(userContext, servicePrefix+"_", newEnvVars)
 
 		mappedVolumes := ParseVolumeEntries(
 			r.Form["volume_name"], r.Form["volume_mount"], r.Form["volume_readonly"],
@@ -515,11 +506,8 @@ func handleEditContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 			updatedService["healthcheck"] = hc
 		}
 
-		declareNewVolumes(composeData, r.Form["volume_name"], service)
 		setNoNewPrivileges(updatedService, svc)
-		services[service] = updatedService
-		composeData["services"] = services
-		if err := SaveCompose(userContext, composeData); err != nil {
+		if err := replaceService(userContext, service, updatedService, r.Form["volume_name"]); err != nil {
 			formView.Error = "Failed to save configuration: " + err.Error()
 			renderContainerFormPage(a, w, r, formView)
 			return
@@ -538,8 +526,7 @@ func handleEditContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// GET: populate the form from the existing service definition.
-	// values live in .env behind ${SERVICE_KEY} placeholders, resolve them so saving the edit doesn't wipe them
+	// values live in .env behind ${SERVICE_KEY}, resolve them so saving doesn't wipe them
 	env := LoadEnvFile(userContext)
 	var envLines []string
 	if envRaw, ok := svc["environment"].(map[string]any); ok {
@@ -652,7 +639,7 @@ func handleDeleteContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 
 	if r.Method == http.MethodPost {
-		_ = removeService(ctx, a, userID, userContext, composeData, service, svcRaw)
+		_ = removeService(ctx, a, userID, userContext, service, svcRaw)
 		_ = logger.RecordUserAction(a.Config, username, "deleted container "+service, reqip.ClientIP(r))
 		http.Redirect(w, r, "/containers/new", http.StatusFound)
 		return
@@ -662,7 +649,7 @@ func handleDeleteContainer(a *appctx.App, w http.ResponseWriter, r *http.Request
 }
 
 // removeService stops a service, drops its image and .env keys, and removes it from the compose file
-func removeService(ctx context.Context, a *appctx.App, userID int, userContext string, composeData map[string]any, service string, svcRaw any) error {
+func removeService(ctx context.Context, a *appctx.App, userID int, userContext string, service string, svcRaw any) error {
 	svc, _ := svcRaw.(map[string]any)
 	containerName := service
 	if cn, ok := svc["container_name"].(string); ok && cn != "" {
@@ -680,19 +667,38 @@ func removeService(ctx context.Context, a *appctx.App, userID int, userContext s
 		removeImage(ctx, userContext, imageName)
 	}
 
-	env := LoadEnvFile(userContext)
-	prefix := ServiceKeyPrefix(service) + "_"
-	for k := range env {
-		if strings.HasPrefix(k, prefix) {
-			delete(env, k)
-		}
-	}
-	_ = SaveEnvFile(userContext, env)
+	_ = ReplaceEnvKeys(userContext, ServiceKeyPrefix(service)+"_", nil)
 
-	services := servicesRaw(composeData)
-	delete(services, service)
-	composeData["services"] = services
-	return SaveCompose(userContext, composeData)
+	return UpdateCompose(userContext, func(composeData map[string]any) error {
+		delete(servicesRaw(composeData), service)
+		return nil
+	})
+}
+
+// addService adds a service to the compose file as it is now, the form was checked against a copy from the start of the request
+func addService(userContext, name string, svc map[string]any, volumeNames []string) error {
+	return UpdateCompose(userContext, func(composeData map[string]any) error {
+		services := servicesRaw(composeData)
+		if _, taken := services[name]; taken {
+			return fmt.Errorf("service '%s' already exists in docker-compose.yml", name)
+		}
+		declareNewVolumes(composeData, volumeNames, name)
+		services[name] = svc
+		return nil
+	})
+}
+
+// replaceService is addService for one that has to be there already
+func replaceService(userContext, name string, svc map[string]any, volumeNames []string) error {
+	return UpdateCompose(userContext, func(composeData map[string]any) error {
+		services := servicesRaw(composeData)
+		if _, ok := services[name]; !ok {
+			return fmt.Errorf("service '%s' is no longer in docker-compose.yml", name)
+		}
+		declareNewVolumes(composeData, volumeNames, name)
+		services[name] = svc
+		return nil
+	})
 }
 
 func serviceNames(composeData map[string]any) []string {
@@ -708,7 +714,10 @@ func servicesRaw(composeData map[string]any) map[string]any {
 		return s
 	}
 	m := map[string]any{}
-	composeData["services"] = m
+	// nil for a compose file the account broke, there is nothing to change in it then
+	if composeData != nil {
+		composeData["services"] = m
+	}
 	return m
 }
 
@@ -731,8 +740,7 @@ func lastLines(out string, n int) string {
 	return strings.Join(lines, "\n")
 }
 
-// keepUneditedKeys carries over service keys the edit form doesn't show, so saving the form doesn't drop them:
-// the domain labels (or delete won't know to remove the proxy) and extra_hosts (e.g. mail.example.com:169.254.1.2 so an app can reach the server's mail over TLS)
+// keepUneditedKeys keeps keys the form doesn't show, domain labels so delete removes the proxy and extra_hosts like mail.example.com:169.254.1.2
 func keepUneditedKeys(old, updated map[string]any) {
 	for _, k := range []string{"labels", "extra_hosts"} {
 		if v, ok := old[k]; ok && v != nil {

@@ -1,4 +1,4 @@
-// Package modules resolves openpanel.config's enabled_modules list to Go packages: every module is a normal compiled-in Go package exposing a Register(mux, app) function, and a small static map resolves config names to those functions.
+// Package modules maps the names in enabled_modules to the Register functions of the compiled-in packages
 package modules
 
 import (
@@ -31,6 +31,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/fixpermissions"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/flarum"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/ftp"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/gavran"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/git"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/goaccess"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/imunifyav"
@@ -51,6 +52,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpbb"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/phpsnuffleupagus"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/plugins"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/postgresql"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/prestashop"
@@ -72,7 +74,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// Registrar wires one feature module's routes onto mux.
 type Registrar func(mux *http.ServeMux, a *appctx.App)
 
 // alwaysOn is the set of routes that register regardless of enabled_modules (core login/dashboard/search/etc.), unlike everything dispatched through the for-loop below
@@ -82,7 +83,8 @@ var alwaysOn = []Registrar{
 	account.RegisterAPILogin,      // /api/login, no additional API-key gate
 	api.Register,                  // /api/endpoints, gated internally via apiregistry.Handle
 	dashboard.Register,
-	account.RegisterTheme,             // the theme picker, turned on by allow_user_theme
+	account.RegisterTheme, // the theme picker, turned on by allow_user_theme
+	account.RegisterThemeAPI,
 	dashboard.RegisterAPI,             // gated internally via apiregistry.Handle
 	serverinfo.RegisterHostingJSON,    // core helper endpoint, always available
 	serverinfo.RegisterHostingAPI,     // API twin of RegisterHostingJSON, always available
@@ -100,8 +102,7 @@ var alwaysOn = []Registrar{
 	websites.RegisterSitesAPI,         // gated internally via apiregistry.Handle
 }
 
-// configured maps openpanel.config's enabled_modules entries to their Go package's Register function - every module that exists at all is already compiled in, so this is just a name-to-function lookup.
-// Only modules that have been ported so far appear here - a name present in enabled_modules but missing from this map is silently skipped, the expected state during an incremental port, not a broken install.
+// enabled_modules name to Register func, every module is compiled in, a name missing here is skipped quietly while the port is incomplete
 var configured = map[string]Registrar{
 	// mysql and the rest land here as their phases are ported.
 	"docker": func(mux *http.ServeMux, a *appctx.App) {
@@ -132,6 +133,7 @@ var configured = map[string]Registrar{
 	},
 	"malware_scan": func(mux *http.ServeMux, a *appctx.App) { malwarescan.Register(mux, a); malwarescan.RegisterAPI(mux, a) },
 	"imunifyav":    imunifyav.Register,
+	"gavran":       gavran.Register,
 	"trash":        func(mux *http.ServeMux, a *appctx.App) { trash.Register(mux, a); trash.RegisterAPI(mux, a) },
 	"ftp":          func(mux *http.ServeMux, a *appctx.App) { ftp.Register(mux, a); ftp.RegisterAPI(mux, a) },
 	"backup_wizard": func(mux *http.ServeMux, a *appctx.App) {
@@ -169,7 +171,7 @@ var configured = map[string]Registrar{
 	"mediawiki":  func(mux *http.ServeMux, a *appctx.App) { mediawiki.Register(mux, a); mediawiki.RegisterAPI(mux, a) },
 	"goaccess":   func(mux *http.ServeMux, a *appctx.App) { goaccess.Register(mux, a); goaccess.RegisterAPI(mux, a) },
 	"error_logs": func(mux *http.ServeMux, a *appctx.App) { errorlogs.Register(mux, a); errorlogs.RegisterAPI(mux, a) },
-	"summary":    summary.Register,
+	"summary":    func(mux *http.ServeMux, a *appctx.App) { summary.Register(mux, a); summary.RegisterAPI(mux, a) },
 	"php": func(mux *http.ServeMux, a *appctx.App) {
 		php.Register(mux, a)
 		php.RegisterOptionsAPI(mux, a)
@@ -180,6 +182,10 @@ var configured = map[string]Registrar{
 		php.RegisterPHPMyAdminAPI(mux, a)
 		phpapp.Register(mux, a)
 		phpapp.RegisterAPI(mux, a)
+	},
+	"php_snuffleupagus": func(mux *http.ServeMux, a *appctx.App) {
+		phpsnuffleupagus.Register(mux, a)
+		phpsnuffleupagus.RegisterAPI(mux, a)
 	},
 	"dns":         func(mux *http.ServeMux, a *appctx.App) { dns.Register(mux, a); dns.RegisterAPI(mux, a) },
 	"dynamic_dns": func(mux *http.ServeMux, a *appctx.App) { dynamicdns.Register(mux, a); dynamicdns.RegisterAPI(mux, a) },
@@ -207,8 +213,11 @@ var configured = map[string]Registrar{
 	"mysql_processlist":   mysql.RegisterProcesslist,
 	"mysql_root_password": mysql.RegisterRootPassword,
 	"remote_mysql":        mysql.RegisterRemote,
-	"mongodb":             mongodb.Register,
-	"mongodb_import":      mongodb.RegisterImport,
+	"mongodb":             func(mux *http.ServeMux, a *appctx.App) { mongodb.Register(mux, a); mongodb.RegisterAPI(mux, a) },
+	"mongodb_import": func(mux *http.ServeMux, a *appctx.App) {
+		mongodb.RegisterImport(mux, a)
+		mongodb.RegisterImportAPI(mux, a)
+	},
 	"emails": func(mux *http.ServeMux, a *appctx.App) {
 		emails.RegisterAccounts(mux, a)
 		emails.RegisterEmailsAPI(mux, a)
@@ -221,6 +230,7 @@ var configured = map[string]Registrar{
 		emails.RegisterEmailExportAPI(mux, a)
 	},
 	"email_filters": emails.RegisterFilters,
+	"email_track":   emails.RegisterTrack,
 	"email_import": func(mux *http.ServeMux, a *appctx.App) {
 		emails.RegisterImport(mux, a)
 		emails.RegisterEmailImportAPI(mux, a)
@@ -340,7 +350,7 @@ func RegisterAll(mux *http.ServeMux, a *appctx.App) {
 		log.Printf("APP - Registered module: %s", name)
 	}
 
-	// /json/services backs base.html's site-wide fetchServiceData helper, used by containers.html, the services module's own service cards, and cache's redis/memcached widgets, so it must work whenever either "docker" or "services" is enabled - registered once here, outside the configured map, so it isn't missed when only one is enabled and isn't double-registered (which would panic) when both are
+	// used by both the docker and services modules, so registered once here for either of them
 	if a.ModuleEnabled("docker") || a.ModuleEnabled("services") {
 		docker.RegisterServicesJSON(mux, a)
 	}

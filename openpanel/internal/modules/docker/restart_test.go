@@ -3,16 +3,17 @@ package docker
 import (
 	"context"
 	"os/exec"
+	"strings"
 	"testing"
 )
 
-// A canceled request (client gone between down and up) must not stop the restart halfway
+// A canceled request (client gone halfway) must not stop the restart halfway
 func TestRestartContainerOutlivesRequest(t *testing.T) {
 	var calls []string
 	var ctxErrs []error
 	orig := restartCommand
 	restartCommand = func(ctx context.Context, userContext string, argv []string) *exec.Cmd {
-		calls = append(calls, argv[len(argv)-2]+" "+argv[len(argv)-1])
+		calls = append(calls, strings.Join(argv, " "))
 		ctxErrs = append(ctxErrs, ctx.Err())
 		if _, ok := ctx.Deadline(); !ok {
 			t.Error("restart commands should have a deadline")
@@ -28,8 +29,9 @@ func TestRestartContainerOutlivesRequest(t *testing.T) {
 	if !res.Success {
 		t.Fatalf("restart failed: %+v", res)
 	}
-	if len(calls) != 2 {
-		t.Fatalf("want down and up, got %v", calls)
+	// no down and no deps, restarting varnish must leave the webserver and php running
+	if len(calls) != 1 || calls[0] != "podman-compose up --force-recreate -d --no-deps flaskapp" {
+		t.Fatalf("unexpected commands: %v", calls)
 	}
 	for i, err := range ctxErrs {
 		if err != nil {

@@ -1,9 +1,9 @@
 package mediawiki
 
-// openpanelLoginFileName is the login helper's filename inside the MediaWiki docroot - deployed once at install time (install.go) and read by handleMediaWikiLogin (cli.go) to build the link the browser opens
+// openpanelLoginFileName is the login helper in the docroot
 const openpanelLoginFileName = "openpanel-login.php"
 
-// openpanelLoginPHP mirrors joomla/login_php.go's technique: MediaWiki core ships no CLI equivalent of Drupal's `drush user:login`, so a one-time login has to happen through an actual HTTP request bootstrapped the same way index.php bootstraps itself (via includes/WebStart.php), then binds a User to the current request's session via User::setCookies(), MediaWiki's own documented session-persistence API
+// openpanelLoginPHP logs in by token over HTTP with User::setCookies(), MediaWiki has no CLI for it
 const openpanelLoginPHP = `<?php
 /**
  * OpenPanel one-time admin login handler.

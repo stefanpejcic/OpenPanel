@@ -8,6 +8,7 @@
 {{$primary := "relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600"}}
 
 <script src="{{static "js/data-table.js"}}"></script>
+<script src="{{static "js/git-repo-picker.js"}}"></script>
 <div x-data="gitRepos()" x-init="init()">
 
   {{if .LogView}}
@@ -116,7 +117,7 @@
 
   <!-- add repository -->
   <div x-show="panel === 'create'" x-cloak x-transition class="mx-4 mb-6 rounded-md border border-gray-200 bg-white sm:mx-6 lg:mx-8 dark:border-gray-900 dark:bg-raised">
-    <form method="POST" action="/git" class="space-y-5 p-4 sm:p-6">
+    <form method="POST" action="/git" @submit="if (source === 'remote' && via === 'github' && account) ghCheck($event)" class="space-y-5 p-4 sm:p-6">
       <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
       <input type="hidden" name="action" value="create">
       <input type="hidden" name="source" :value="source">
@@ -180,17 +181,8 @@
               {{range .Accounts}}<option value="{{.ID}}">{{.Title}}{{if ne .Title .Login}} ({{.Login}}){{end}}</option>{{end}}
             </select>
           </div>
-          <div>
-            <label class="{{$lbl}}" for="github_repo">{{.T.Get "Repository"}}</label>
-            <div class="flex items-center gap-2">
-              <input id="github_repo" type="text" name="github_repo" list="github-repos" x-model="ghRepo" @change="loadBranches()" :required="source === 'remote' && via === 'github'" :disabled="source !== 'remote' || via !== 'github'" autocomplete="off" spellcheck="false" :placeholder="ghLoading ? {{toJSON (.T.Get "Loading repositories...")}} : {{toJSON (.T.Get "type to search, owner/repository")}}" class="{{$in}}">
-              <button type="button" @click="loadRepos(true)" :disabled="ghLoading" class="{{$btn}}" title="{{.T.Get "Reload the list from GitHub"}}" aria-label="{{.T.Get "Reload the list from GitHub"}}"><i class="ri-refresh-line text-base leading-none" :class="ghLoading ? 'animate-spin' : ''" aria-hidden="true"></i></button>
-            </div>
-            <datalist id="github-repos"><template x-for="r in ghRepos" :key="r.full_name"><option :value="r.full_name" x-text="r.private ? {{toJSON (.T.Get "private")}} : {{toJSON (.T.Get "public")}}"></option></template></datalist>
-            <p x-show="ghError" x-cloak class="mt-1.5 text-xs text-red-600 dark:text-red-500" x-text="ghError"></p>
-            <p x-show="!ghError && !ghLoading" class="mt-1.5 text-xs text-gray-500"><span x-text="ghRepos.length" class="tabular-nums"></span> {{.T.Get "repositories this account can reach."}} <span x-show="ghTruncated" x-cloak>{{.T.Get "Only the 1000 most recently pushed are listed, type the full owner/repository name for others."}}</span></p>
-          </div>
         </div>
+        {{template "git_repo_list" .}}
         {{else}}
         <div class="rounded-md border border-dashed border-gray-300 p-4 text-sm text-gray-500 dark:border-gray-800">
           {{.T.Get "No GitHub account is connected yet."}} <button type="button" @click="panel = 'accounts'" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Connect a GitHub account"}}</button>
@@ -202,12 +194,12 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label class="{{$lbl}}" for="name">{{.T.Get "Repository name"}}</label>
-          <input id="name" type="text" name="name" pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" :placeholder="source === 'remote' ? {{toJSON (.T.Get "taken from the URL")}} : domain" class="{{$in}}">
+          <input id="name" type="text" name="name" pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" :placeholder="source !== 'remote' ? domain : via === 'github' ? (ghRepo.split('/')[1] || {{toJSON (.T.Get "taken from the repository")}}) : {{toJSON (.T.Get "taken from the URL")}}" class="{{$in}}">
         </div>
         <div>
-          <label class="{{$lbl}}" for="branch">{{.T.Get "Branch"}}</label>
-          <input id="branch" type="text" name="branch" list="github-branches" :placeholder="source === 'remote' ? (via === 'github' && ghDefault ? ghDefault : {{toJSON (.T.Get "default branch")}}) : 'main'" class="{{$in}}">
-          <datalist id="github-branches"><template x-for="b in (source === 'remote' && via === 'github' ? ghBranches : [])" :key="b"><option :value="b"></option></template></datalist>
+          <label class="{{$lbl}}" :for="source === 'remote' && via === 'github' ? 'gh_branch' : 'branch'">{{.T.Get "Branch"}}</label>
+          <input id="branch" type="text" name="branch" x-show="!(source === 'remote' && via === 'github')" :disabled="source === 'remote' && via === 'github'" :placeholder="source === 'remote' ? {{toJSON (.T.Get "default branch")}} : 'main'" class="{{$in}}">
+          <div x-show="source === 'remote' && via === 'github'" x-cloak>{{template "git_branch_pick" .}}</div>
         </div>
         <div>
           <label class="{{$lbl}}" for="domain">{{.T.Get "Website"}}</label>
@@ -310,7 +302,7 @@ function gitRepos() {
   domains.forEach(d => docroots[d.DomainURL] = d.Docroot);
   const first = domains.length ? domains[0].DomainURL : '';
   const accounts = {{toJSON .Accounts}} || [];
-  return Object.assign(table, {
+  return Object.assign(table, gitRepoPicker({ noRepo: {{toJSON (.T.Get "Select a repository from the list.")}} }), {
     panel: new URLSearchParams(location.search).get('new') === '1' ? 'create' : null,
     removing: null,
     matches(...fields) { const q = this.searchQuery.trim().toLowerCase(); return q === '' || fields.some(f => (f || '').toLowerCase().includes(q)); },
@@ -323,29 +315,7 @@ function gitRepos() {
     isSSH(u) { return /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:/.test(u) || u.startsWith('ssh://'); },
     via: 'url',
     account: accounts.length ? accounts[0].id : '',
-    ghRepos: [], ghRepo: '', ghBranches: [], ghDefault: '', ghLoading: false, ghError: '', ghTruncated: false,
     pickVia(v) { this.via = v; if (v === 'github' && this.account && !this.ghRepos.length) this.loadRepos(false); },
-    async loadRepos(refresh) {
-      if (!this.account) return;
-      this.ghLoading = true; this.ghError = ''; this.ghRepo = ''; this.ghBranches = []; this.ghDefault = '';
-      try {
-        const res = await fetch('/git/github/repos.json?account=' + encodeURIComponent(this.account) + (refresh ? '&refresh=1' : ''));
-        const data = await res.json();
-        if (data.error) { this.ghError = data.error; this.ghRepos = []; return; }
-        this.ghRepos = data.repos || []; this.ghTruncated = !!data.truncated;
-      } catch (e) { this.ghError = String(e); } finally { this.ghLoading = false; }
-    },
-    async loadBranches() {
-      this.ghBranches = []; this.ghDefault = '';
-      const repo = this.ghRepo.trim();
-      if (!/^[^\/\s]+\/[^\/\s]+$/.test(repo)) return;
-      try {
-        const res = await fetch('/git/github/branches.json?account=' + encodeURIComponent(this.account) + '&repo=' + encodeURIComponent(repo));
-        const data = await res.json();
-        if (data.error) { this.ghError = data.error; return; }
-        this.ghError = ''; this.ghBranches = data.branches || []; this.ghDefault = data.default_branch || '';
-      } catch (e) { this.ghError = String(e); }
-    },
   });
 }
 </script>

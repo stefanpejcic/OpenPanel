@@ -7,7 +7,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
 )
 
-// RegisterAPI wires the /api/ equivalents of the file manager's routes onto mux, gated behind the "filemanager" feature flag - several handlers already speak pure JSON with no session/flash dependency and are reused unmodified, the listing/edit-file GET handlers support "?output=json" via forceJSONOutput, and everything else (create/rename/permissions/upload/archive/save) needed a JSON-response variant, split across api_crud.go, api_content.go, and api_transfer.go
+// RegisterAPI wires the file manager API, JSON handlers are reused and the rest have variants in api_crud.go, api_content.go and api_transfer.go
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "filemanager", "GET /api/files", func(w http.ResponseWriter, r *http.Request) {
 		handleFiles(a, w, forceJSONOutput(r), "")

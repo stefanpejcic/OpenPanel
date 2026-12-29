@@ -25,14 +25,14 @@ The web server you're using now is marked **Current**. Only web servers defined 
 
 **LiteSpeed** is LiteSpeed Enterprise. It reads Apache style configuration and `.htaccess` files, runs PHP in its own LSPHP and has LSCache with the crawler turned on, so the LiteSpeed Cache plugin works out of the box.
 
-It needs a license: after switching, it starts on a 15-day trial license. Add your serial number any time on the [WebServer Settings](/docs/panel/webserver/webserver_settings/#litespeed-license) page. LiteSpeed gives one trial per server IP, so once the trial on this server has expired LiteSpeed only starts with a serial number.
+It needs a license: after switching, it starts on a 15-day trial license. Add your serial number any time on the [Server settings](/docs/panel/webserver/webserver_settings/#litespeed-license) page. LiteSpeed gives one trial per server IP, so once the trial on this server has expired LiteSpeed only starts with a serial number.
 
 The PHP version comes with the LiteSpeed image, so all your domains run the same PHP version. Change it on the PHP page, the image tag is updated for you.
 
 ## Requirements
 
 - Your hosting plan must include the **Switch WebServer** (`change_ws`) feature.
-- **All domains must be removed** from your account before switching. While you have domains, the page shows how many there are with a link to the Domains page, and the web servers can't be selected.
+- **All domains must be removed** from your account before switching. While you have domains, the page shows how many there are with a **Go to domains** link, and the web servers can't be selected.
 
 :::tip
 To avoid downtime, choose the web server **before adding any domains**. If you already have domains, back up their configuration first, remove them, switch, and then add them again.

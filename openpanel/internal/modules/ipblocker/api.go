@@ -23,7 +23,6 @@ func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "ip_blocker", "DELETE /api/ip-blocker", func(w http.ResponseWriter, r *http.Request) { apiIPBlockerClear(a, w, r) })
 }
 
-// validateIPs mirrors _validate_ips().
 func validateIPs(raw []string) (valid, invalid []string) {
 	for _, ip := range raw {
 		ip = strings.TrimSpace(ip)
@@ -39,7 +38,6 @@ func validateIPs(raw []string) (valid, invalid []string) {
 	return valid, invalid
 }
 
-// apiIPBlockerList mirrors api_ip_blocker_list().
 func apiIPBlockerList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, username, _, err := auth.Injected(a, r)
 	if err != nil {
@@ -69,7 +67,6 @@ func apiIPBlockerList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	web.WriteJSON(w, http.StatusOK, map[string]any{"blocked_ips": ips})
 }
 
-// apiIPBlockerAdd mirrors api_ip_blocker_add().
 func apiIPBlockerAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, username, _, err := auth.Injected(a, r)
 	if err != nil {
@@ -120,7 +117,6 @@ func apiIPBlockerAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// apiIPBlockerClear mirrors api_ip_blocker_clear().
 func apiIPBlockerClear(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, username, _, err := auth.Injected(a, r)
 	if err != nil {

@@ -207,7 +207,7 @@ func handleToggleCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if hasCronJobs(strings.Split(newContent, "\n")) {
 		restartOrActivateCron(r.Context(), userContext)
 	} else {
-		docker.StartOrStopContainer(r.Context(), userContext, "cron", "deactivate", "")
+		stopIdleCron(r.Context(), userContext)
 	}
 	web.FlashRedirect(a, w, r, "success", web.Tr(a, r, msg, "name", name), "/cronjobs")
 }

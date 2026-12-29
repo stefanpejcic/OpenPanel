@@ -41,7 +41,7 @@ server.forward-headers-strategy=framework
 ### Upload and create the app
 
 1. Add the domain in **OpenPanel → Domains** and upload the JAR to the domain folder, e.g. `/var/www/html/example.com/app.jar`, with the [File Manager](/docs/panel/files/files/) or [FTP](/docs/panel/files/FTP/).
-2. Go to **OpenPanel → Websites → Install App → Setup Java Application**:
+2. Go to **OpenPanel → Websites → Install app → Set up Java application**:
 
 | Field | Value |
 |---|---|

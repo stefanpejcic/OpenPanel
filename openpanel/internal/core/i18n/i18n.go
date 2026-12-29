@@ -15,6 +15,7 @@ import (
 	"github.com/leonelquinteros/gotext"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
 const (
@@ -58,7 +59,7 @@ func (m *Manager) foldedIndex(lang string) map[string]string {
 	return idx
 }
 
-// AvailableLocales returns every subdirectory of dir with LC_MESSAGES/messages.po, plus "en", cached for 1h - `opencli locale` busts its own cache after installing a locale but not this one, so a new locale won't show up here until the TTL expires
+// AvailableLocales returns the installed languages and "en", cached 1h so a new one can take that long to show
 func (m *Manager) AvailableLocales(ctx context.Context) []string {
 	locales, _ := cache.Memoize(ctx, m.cache, "app.get_available_locales", time.Hour, func() ([]string, error) {
 		return m.scanLocales(), nil
@@ -113,7 +114,8 @@ func UserLocale(systemUsername string) string {
 	if systemUsername == "" {
 		return ""
 	}
-	data, err := os.ReadFile(filepath.Join("/home", systemUsername, "locale"))
+	// the account owns its home, a link to a device or a pipe here would hang the panel
+	data, err := tenantfs.ReadFile(filepath.Join("/home", systemUsername, "locale"))
 	if err != nil {
 		return ""
 	}

@@ -11,7 +11,7 @@ description: "How to install Drupal 10 or 11 with Composer and Drush on OpenPane
 
 ## Requirements
 
-- **OpenPanel Enterprise** - the **Drupal** module must be enabled for your hosting plan.
+- The **Drupal** module must be enabled for your hosting plan.
 - A domain pointed to the server.
 - PHP 8.3 for Drupal 11 (PHP 8.1+ for Drupal 10).
 

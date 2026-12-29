@@ -3,7 +3,7 @@ package ojs
 // openpanelLoginFileName is the login helper's filename inside the OJS approot, deployed at install time (install.go) and read by handleOJSLogin (login.go)
 const openpanelLoginFileName = "openpanel-login.php"
 
-// openpanelLoginPHP mirrors joomla/login_php.go's technique, but simpler: OJS's own bootstrap sets up everything a normal request needs on its own, so this just calls Application::get()->getRequest() and PKP\security\Validation::registerUserSession()
+// openpanelLoginPHP logs in by token with OJS's own Validation::registerUserSession()
 const openpanelLoginPHP = `<?php
 /**
  * OpenPanel one-time admin login handler.

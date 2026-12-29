@@ -14,6 +14,8 @@ To check the current IP address:
 curl -4Lk https://ip.openpanel.com
 ```
 
+OpenPanel asks the same service. To use another one, see [how to self-host the public IP lookup](/docs/articles/dev-experience/selfhosted-ip-and-country-api/).
+
 ---
 
 For assigning a specific IP address to a user, see: [How to set a Dedicated IP address for a user](/docs/articles/accounts/set-dedicated-ip-address-for-user)

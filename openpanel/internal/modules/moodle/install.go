@@ -2,6 +2,7 @@ package moodle
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os"
 	"os/exec"
@@ -24,7 +25,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// unpackMoodleArchive extracts the GitHub tag tarball (a single top-level "moodle-X.Y.Z/" directory containing config-dist.php, admin/, lib/, and a public/ subdirectory that is the actual web root) directly into destDir, stripping that wrapper directory so destDir itself becomes the Moodle "app root" (approot) - config.php ends up at destDir/config.php, the web-served files at destDir/public/
+// unpackMoodleArchive extracts the GitHub tarball into destDir without its top folder
 func unpackMoodleArchive(ctx context.Context, archivePath, destDir string) error {
 	if err := tenantfs.MkdirAll(destDir, 0o755); err != nil {
 		return err
@@ -32,26 +33,18 @@ func unpackMoodleArchive(ctx context.Context, archivePath, destDir string) error
 	return tenantfs.ExtractTar(ctx, archivePath, destDir, 1)
 }
 
-type execError struct {
-	msg string
-	err error
-}
-
-func (e *execError) Error() string { return e.msg }
-func (e *execError) Unwrap() error { return e.err }
-
 // moodleArchiveURL is GitHub's source tarball for a "X.Y.Z" tag, same tree as download.moodle.org's package
 func moodleArchiveURL(version string) string {
 	return "https://github.com/moodle/moodle/archive/refs/tags/v" + strings.TrimPrefix(version, "v") + ".tar.gz"
 }
 
-// handleInstallStream drives a Moodle install end to end over NDJSON: download the tag tarball from GitHub, extract it into a sibling "app root" directory (see moodle.go's package doc comment for why - Moodle 5.x's public/ split), symlink the domain's actual docroot to <approot>/public, create a MySQL database, run Moodle's own `admin/cli/install.php` non-interactively, then register a per-minute admin/cli/cron.php job via crons.AddJob (Moodle does nothing - no mail, no enrolments, no scheduled tasks - without this running)
+// handleInstallStream installs Moodle and streams NDJSON, the cron job is required, Moodle sends no mail and runs no tasks without it
 func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	in, ok := cmsapp.StartInstall(a, w, r)
 	if !ok {
 		return
 	}
-	defer appkit.RemoveLockFile(in.Username)
+	defer in.Unlock()
 	ctx := in.Ctx
 	userID := in.UserID
 	currentUsername := in.Username
@@ -104,7 +97,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Starting PHP container: " + phpContainer})
 	if !cmsapp.EnsureContainerRunning(ctx, userContext, phpContainer) {
-		emit(map[string]any{"error": "PHP container failed to start. Please check it from Services."})
+		emit(map[string]any{"error": web.Tr(a, r, "PHP container failed to start. Please check it from Services.")})
 		return
 	}
 
@@ -115,11 +108,11 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if info, statErr := tenantfs.Lstat(hostOSPath); statErr == nil {
 		if info.Mode()&os.ModeSymlink == 0 {
 			if entries, readErr := tenantfs.ReadDir(hostOSPath); readErr == nil && len(entries) > 0 {
-				emit(map[string]any{"error": "Directory " + installPath + " already exists and is not empty."})
+				emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists and is not empty.", "install_path", installPath)})
 				return
 			}
 		} else {
-			emit(map[string]any{"error": "Directory " + installPath + " already exists."})
+			emit(map[string]any{"error": web.Tr(a, r, "Directory %(install_path)s already exists.", "install_path", installPath)})
 			return
 		}
 	}
@@ -132,14 +125,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	version := strings.TrimSpace(r.FormValue("moodle_version"))
 	if version != "" && !cmsapp.ValidVersion(version) {
-		emit(map[string]any{"error": "Invalid Moodle version."})
+		emit(map[string]any{"error": web.Tr(a, r, "Invalid Moodle version.")})
 		return
 	}
 	if version == "" {
 		var latestErr error
 		version, latestErr = latestMoodleVersion(ctx)
 		if latestErr != nil {
-			emit(map[string]any{"error": "Could not determine latest Moodle version: " + latestErr.Error() + githubapi.PickVersionHint(latestErr)})
+			emit(map[string]any{"error": web.Tr(a, r, "Could not determine latest Moodle version: %(error)s", "error", latestErr.Error()) + githubapi.PickVersionHint(latestErr)})
 			return
 		}
 	}
@@ -152,7 +145,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		_ = tenantfs.MkdirAll(archiveDir, 0o755)
 		if runErr := exec.CommandContext(ctx, "wget", "-q", "-O", archivePath, downloadURL).Run(); runErr != nil {
 			_ = tenantfs.Remove(archivePath)
-			emit(map[string]any{"error": "Error downloading Moodle " + version + ": " + runErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error downloading Moodle %(version)s: %(error)s", "version", version, "error", runErr.Error())})
 			return
 		}
 	} else {
@@ -161,22 +154,22 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Extracting files to " + approotContainerPath})
 	if unpackErr := unpackMoodleArchive(ctx, archivePath, approotHostPath); unpackErr != nil {
-		emit(map[string]any{"error": "Error extracting Moodle archive: " + unpackErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error extracting Moodle archive: %(error)s", "error", unpackErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		return
 	}
 
 	if mkErr := tenantfs.MkdirAll(datarootHostPath, 0o755); mkErr != nil {
-		emit(map[string]any{"error": "Error creating moodledata directory: " + mkErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating moodledata directory: %(error)s", "error", mkErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		return
 	}
 
-	// host-side chown, not `podman exec ... chown` - the archive was extracted host-side, so the files are owned by this process's own real unmapped UID, and a rootless container's "root" is confined to its own user-namespace's UID range
+	// chown on the host, the files belong to a uid the container's root can't touch
 	emit(map[string]any{"status": "Setting files permissions and owner to '" + userContext + "'"})
 	uid, uidErr := podmanmanager.GetUID(userContext)
 	if uidErr != nil {
-		emit(map[string]any{"error": "Could not determine file owner: " + uidErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Could not determine file owner: %(error)s", "error", uidErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		_ = tenantfs.RemoveAll(datarootHostPath)
 		return
@@ -186,9 +179,9 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 
 	emit(map[string]any{"status": "Linking web root to Moodle's public/ directory"})
 	_ = tenantfs.Remove(hostOSPath)
-	// the symlink target must be the container-visible path (/var/www/html/...), not approotHostPath's host filesystem path - the symlink is created host-side but read by the php-fpm container, which only sees its own /var/www/html/ bind mount, not the host's /home/<user>/docker-data/... tree, so a host-path symlink resolves fine via `ls` but is broken (ENOENT) from inside the container, causing a 403 on every request
+	// container path, a host path looks fine with ls but php-fpm answers 403
 	if symErr := cmsapp.SymlinkDocroot(userContext, approotContainerPath+"/public", hostOSPath); symErr != nil {
-		emit(map[string]any{"error": "Error creating web root symlink: " + symErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Error creating web root symlink: %(error)s", "error", symErr.Error())})
 		_ = tenantfs.RemoveAll(approotHostPath)
 		_ = tenantfs.RemoveAll(datarootHostPath)
 		return
@@ -203,14 +196,14 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if !mysql.CheckMySQLInsideContainer(ctx, userContext, true) {
 		emit(map[string]any{"status": "Checking " + mysqlVersion + " container status.."})
 		if !mysql.CheckMySQLNotTemporary(ctx, userContext, mysqlVersion) {
-			emit(map[string]any{"error": "The " + mysqlVersion + " container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service."})
+			emit(map[string]any{"error": web.Tr(a, r, "The %(mysql_version)s container is either not running or still initializing. Please ensure your plan has sufficient resources to start the service.", "mysql_version", mysqlVersion)})
 			emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 			return
 		}
 	}
 
 	if mysql.DatabaseLimitReached(ctx, a, userID, currentUsername, userContext) {
-		emit(map[string]any{"error": "You have reached the maximum number of databases allowed on your plan." + a.UpgradeMessageForUser(ctx, userID)})
+		emit(map[string]any{"error": web.Tr(a, r, "You have reached the maximum number of databases allowed on your plan.") + a.UpgradeMessageForUser(ctx, userID)})
 		emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 		return
 	}
@@ -226,7 +219,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	for _, q := range queries {
 		if _, execErr := mysqlmanager.Exec(ctx, userContext, q, ""); execErr != nil {
 			appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
-			emit(map[string]any{"error": "Error creating MySQL database and user: " + execErr.Error()})
+			emit(map[string]any{"error": web.Tr(a, r, "Error creating MySQL database and user: %(error)s", "error", execErr.Error())})
 			emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 			cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 			return
@@ -244,7 +237,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		approotContainerPath+"/admin/cli/install.php",
 		"--chmod=0777",
 		"--lang=en",
-		"--wwwroot=https://"+selectedDomain,
+		"--wwwroot="+siteurl.Of(selectedDomain),
 		"--dataroot="+datarootContainerPath,
 		"--dbtype="+dbType,
 		"--dbhost="+mysql.AppDBHost(userContext, mysqlVersion),
@@ -261,13 +254,13 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		"--agree-license")
 	out, runErr := podmanmanager.Command(ctx, userContext, installArgv).CombinedOutput()
 	if runErr != nil {
-		emit(map[string]any{"error": "Moodle CLI installer failed: " + strings.TrimSpace(string(out))})
+		emit(map[string]any{"error": web.Tr(a, r, "Moodle CLI installer failed: %(output)s", "output", strings.TrimSpace(string(out)))})
 		emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath, emit)
 		cmsapp.EmitCleanupDatabase(ctx, userContext, dbName, dbUser, dbHost, emit)
 		return
 	}
 
-	// Moodle writes cache/session data under dataroot only (config.php and the approot's PHP source stay read-only at runtime), but the php-fpm worker process's UID isn't the same UID that just ran the CLI installer above (that ran as this container's mapped "root" via podman exec, same worker-vs-install UID mismatch class of bug fixed for PrestaShop earlier) - --chmod=0777 above already asked Moodle's own installer to apply this to everything it creates under dataroot, but the dataroot directory itself (created by this Go process, not the installer) needs the same treatment explicitly
+	// php-fpm runs as another uid than the installer and has to write to the data folder, which we created ourselves
 	emit(map[string]any{"status": "Setting permissions on moodledata directory"})
 	_ = tenantfs.ChmodR(datarootHostPath, 0o777)
 
@@ -282,7 +275,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	if _, insertErr := a.DB.ExecContext(ctx,
 		"INSERT INTO sites (site_name, domain_id, admin_email, version, type) VALUES (?, ?, ?, ?, ?)",
 		selectedDomain, domainID, adminEmail, version, "moodle"); insertErr != nil {
-		emit(map[string]any{"error": "Moodle installed, but an error occurred while saving to Site Manager: " + insertErr.Error()})
+		emit(map[string]any{"error": web.Tr(a, r, "Moodle installed, but an error occurred while saving to Site Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
@@ -291,7 +284,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(appkit.InstallDoneEvent("Moodle installation completed!", selectedDomain, appkit.InstallInfo{AdminPath: "/login/index.php", AdminUsername: adminUser, AdminEmail: adminEmail, DBName: dbName, DBUser: dbUser}))
 }
 
-// emitCleanupFiles removes a failed install's docroot symlink and its backing approot/dataroot directories - always safe since install.go just created all three
+// emitCleanupFiles removes the symlink and both folders of a failed install
 func emitCleanupFiles(hostOSPath, approotHostPath, datarootHostPath string, emit func(map[string]any)) {
 	_ = tenantfs.Remove(hostOSPath)
 	_ = tenantfs.RemoveAll(approotHostPath)

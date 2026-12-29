@@ -48,6 +48,12 @@
     mask: url(/img/new-site/openpanel-mark-mask.svg) center / contain no-repeat;
 }
 
+/* same scan-line drawing, with the MCP mark (/features/ai/ hero) */
+.mark.mcp {
+    -webkit-mask-image: url(/img/new-site/mcp-mark-mask.svg);
+    mask-image: url(/img/new-site/mcp-mark-mask.svg);
+}
+
 /* fades a stripe layer out towards the bottom and the text */
 .markWrap {
     position: absolute;
@@ -398,14 +404,19 @@
     font-size: 0.88em;
 }
 .prose pre,
-.prose :global(.theme-code-block) {
+.prose :global(.theme-code-block),
+.prose :global(.refine-common-code-block) {
     border-radius: 8px;
     background: var(--np-0a0a0a) !important;
     border: 1px solid var(--np-1c1c1c);
     font-size: 13.5px;
 }
-.prose :global(.theme-code-block) pre {
+/* the block around it has the frame, a second one on pre made it look doubled */
+.prose :global(.theme-code-block) pre,
+.prose :global(.refine-common-code-block) pre {
     border: 0;
+    border-radius: 0;
+    background: transparent !important;
 }
 .prose table {
     display: table;
@@ -542,6 +553,25 @@
     .brandLid { transition: none; }
 }
 
+/* homepage hero illustration: the logo in the middle closes the same way once per beam,
+   timed to the beam reaching it (~1s after a card switches, see landing-hero-center.tsx) */
+.heroLid {
+    transform-box: view-box;
+    transform-origin: 105px 130px;
+    transform: scaleX(0);
+    animation: heroLid 0.9s 0.9s both;
+}
+
+@keyframes heroLid {
+    0% { transform: scaleX(0); animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1); }
+    35%, 60% { transform: scaleX(1); animation-timing-function: cubic-bezier(0.34, 1.3, 0.64, 1); }
+    100% { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heroLid { animation: none; }
+}
+
 /* homepage closing call to action (PinnedFinalCta in home-page.tsx): the section is 260vh
    tall and its content sticks under the header while the scroll progress --p (0..1, set
    by JS) plays the steps below. Each step turns --p into its own 0..1 value (--t) */
@@ -614,3 +644,327 @@
     .closerCard1,
     .closerCard2 { opacity: 1; transform: none; }
 }
+
+/* security page layer drawings: traffic moving along the lines, a scan line over the files */
+.secArt .secFlow { animation: secDash 1.6s linear infinite; }
+.secArt .secFlowBad { animation: secDash 1.2s linear infinite; }
+.secArt .secHit { animation: secDash 0.9s linear infinite; }
+.secArt .secScan { animation: secScan 4.5s ease-in-out infinite; }
+.secArt .secScanX { animation: secScanX 6s ease-in-out infinite; }
+.secArt .secBlink { animation: secBlink 1s steps(1) infinite; }
+.secArt .secPulse { animation: secPulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.secArt .secSpin { animation: secSpin 0.9s linear infinite; transform-box: fill-box; transform-origin: center; }
+.secArt .secDraw { animation: secDraw 7s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+@keyframes secDraw { 0% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
+.secArt .secFill { animation: secFill 6s ease-in-out infinite; }
+.secArt .secFillBar { animation: secFillBar 6s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+.secArt .secFillShow { animation: secFillShow 6s ease-in-out infinite; }
+.secArt .secFillEdge { animation: secFillEdge 6s ease-in-out infinite; }
+@keyframes secFill { 0%, 100% { transform: translateY(196px); } 55%, 85% { transform: translateY(0); } }
+@keyframes secFillBar { 0%, 100% { transform: scaleX(0.25); fill: var(--np-a1a1a1); } 48% { fill: var(--np-a1a1a1); } 55%, 85% { transform: scaleX(1); fill: #e5484d; } }
+@keyframes secFillShow { 0%, 50%, 92%, 100% { opacity: 0; } 56%, 85% { opacity: 1; } }
+@keyframes secFillEdge { 0%, 48%, 95%, 100% { stroke: var(--np-333); stroke-opacity: 1; } 55%, 85% { stroke: #e5484d; stroke-opacity: 0.7; } }
+@keyframes secDash { to { stroke-dashoffset: -24; } }
+@keyframes secScanX { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(516px); } }
+@keyframes secBlink { 50% { opacity: 0; } }
+@keyframes secPulse { 50% { opacity: 0.4; } }
+@keyframes secSpin { to { transform: rotate(360deg); } }
+@keyframes secScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(189px); } }
+@media (prefers-reduced-motion: reduce) {
+    .secArt .secFlow, .secArt .secFlowBad, .secArt .secHit, .secArt .secScan, .secArt .secScanX, .secArt .secBlink, .secArt .secPulse, .secArt .secSpin, .secArt .secDraw, .secArt .secFill, .secArt .secFillBar, .secArt .secFillShow, .secArt .secFillEdge { animation: none; }
+}
+
+/* homepage "Your brand, not ours": the new brand name fades in, also the tools in home-panel.tsx */
+.brandIn { animation: brandIn 0.5s ease; }
+@keyframes brandIn { from { opacity: 0; transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .brandIn { animation: none; } }
+
+/* /pricing/ "-17% yearly" coupon on the Enterprise plan: hover snips, a click tears the coupon off,
+   switches to yearly billing and the stub says what was saved; clicking again mends it */
+.coupon {
+    position: relative; display: inline-flex; align-items: stretch; height: 30px; margin: 0; padding: 0;
+    border: 0; background: none; cursor: pointer; vertical-align: middle;
+    transform: rotate(-5deg); transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+}
+.coupon:hover { transform: rotate(-2deg) scale(1.05); }
+.coupon:active { transform: rotate(-3deg) scale(0.97); }
+.coupon:focus-visible { outline: none; }
+.coupon:focus-visible .couponStub { box-shadow: 0 0 0 2px var(--np-3ecf72); }
+.couponStub, .couponBody {
+    display: flex; align-items: center; gap: 6px; background: var(--np-ededed); color: var(--np-000);
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap;
+}
+.couponStub { position: relative; z-index: 1; padding: 0 8px; border-radius: 6px 0 0 6px; border-right: 2px dashed color-mix(in srgb, var(--np-000) 35%, transparent); }
+.couponBody {
+    padding: 0 10px; border-radius: 0 6px 6px 0; transform-origin: 0 0;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* two half-circle notches along the cut */
+    -webkit-mask: radial-gradient(circle 5px at 0 0, transparent 95%, #fff) top / 100% 51% no-repeat, radial-gradient(circle 5px at 0 100%, transparent 95%, #fff) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(circle 5px at 0 0, transparent 95%, #fff) top / 100% 51% no-repeat, radial-gradient(circle 5px at 0 100%, transparent 95%, #fff) bottom / 100% 51% no-repeat;
+}
+.couponIcon { display: block; transform-origin: 50% 60%; }
+.couponMsg { max-width: 0; opacity: 0; overflow: hidden; transition: max-width 0.5s ease 0.24s, opacity 0.3s ease 0.3s; }
+.couponOn .couponMsg { max-width: 200px; opacity: 1; }
+.couponOff:hover .couponBody { transform: rotate(-7deg); }
+.couponOff:hover .couponIcon { animation: couponSnip 0.45s ease-in-out 2; }
+.couponOn .couponBody { pointer-events: none; animation: couponTear 0.78s forwards; }
+.couponMend .couponBody { animation: couponMend 0.56s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+.couponBit { position: absolute; top: 12px; left: 38px; border-radius: 1px; pointer-events: none; animation: couponBit 0.64s ease 0.14s both; }
+.priceWas { color: var(--np-6b6b6b); text-decoration: line-through; text-decoration-color: var(--np-3ecf72); text-decoration-thickness: 2px; animation: priceWas 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes couponSnip { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-28deg); } }
+@keyframes couponTear {
+    0% { transform: none; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
+    22% { transform: rotate(-12deg); animation-timing-function: cubic-bezier(0.5, 0, 0.4, 1); }
+    40% { opacity: 1; transform: translate(3px, 1px) rotate(9deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5); }
+    100% { opacity: 0; transform: translate(28px, 96px) rotate(58deg); }
+}
+@keyframes couponMend { 0% { opacity: 0; transform: translate(4px, -40px) rotate(-16deg); } 60% { opacity: 1; transform: translateY(2px) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes couponBit { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--r)); } }
+@keyframes priceWas { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+    .couponBody, .couponIcon, .couponBit, .priceWas { animation: none !important; }
+    .couponOn .couponBody { opacity: 0; }
+}
+
+/* /features/security/ "Your server runs code you didn't write": each step's caption slides in */
+.stepIn { animation: stepIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes stepIn { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .stepIn { animation: none; } }
+
+/* /features/security/ hero: each number of the 1-10 count drops in */
+.countIn { animation: countIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes countIn { from { opacity: 0; transform: translateY(-0.35em); } }
+@media (prefers-reduced-motion: reduce) { .countIn { animation: none; } }
+
+/* a white vendor wordmark (ClientExec on /features/billing/), turned dark on the light theme with its colored dots kept */
+:global(html[data-theme="light"]) .wordmarkLight { filter: invert(1) hue-rotate(180deg); }
+
+/* /features/billing/: the billing apps take turns in the flow's "Billing" box, each one comes in from the top */
+@keyframes billIn { from { transform: translateY(-110%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes billOut { from { transform: translateY(0); opacity: 1; } to { transform: translateY(110%); opacity: 0; } }
+.billIn { animation: billIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.billOut { animation: billOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) { .billIn, .billOut { animation: none; } .billOut { display: none; } }
+
+/* scroll story: sections on the left, one pinned drawing on the right (container-scene.tsx).
+   Without it (narrow or low screens, reduced motion) the sections are the usual two-column rows. */
+.scStage { display: none; }
+
+@media (min-width: 1100px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
+    .story { position: relative; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); column-gap: 40px; max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+    .storySections { grid-column: 1; grid-row: 1; position: relative; z-index: 1; }
+    .storySection { min-height: 92vh; display: flex; align-items: center; padding: 48px 0 !important; }
+    .storySection > div { display: block; padding: 0; margin: 0; }
+    .storySection .storyVisual { display: none; }
+    .storyStage { grid-column: 2; grid-row: 1; margin-right: min(0px, calc((1240px - 100vw) / 2)); }
+    .scStage {
+        display: block;
+        position: sticky;
+        top: 64px;
+        height: calc(100vh - 64px);
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.4s;
+        -webkit-mask: linear-gradient(to right, transparent, #000 10%), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+        -webkit-mask-composite: source-in;
+        mask: linear-gradient(to right, transparent, #000 10%), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+        mask-composite: intersect;
+    }
+    .scStage[data-ready] { opacity: 1; }
+    /* home-scene.tsx: the accordion around it is what's pinned */
+    .scStageHome { position: relative; top: 0; height: min(640px, calc(100vh - 150px)); margin-right: min(0px, calc((1240px - 100vw) / 2)); }
+    /* the drawing on the left side of the page: runs out to the left edge, fades on both sides */
+    .scStageLeft {
+        height: min(600px, calc(100vh - 215px));
+        margin: 0 -40px 8px min(0px, calc((1240px - 100vw) / 2));
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+        mask-image: linear-gradient(to right, transparent, #000 10%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    }
+}
+
+/* desk-scene.tsx: pinned under the header at the top of the solutions pages, the drawing over the whole width and the text
+   on the left. Narrow or low screens and reduced motion get a still picture and the list of steps. */
+.desk { display: none; }
+@media (min-width: 1100px) and (min-height: 660px) and (prefers-reduced-motion: no-preference) {
+    .desk { display: block; position: relative; }
+    .deskPin { position: sticky; top: 68px; height: calc(100vh - 68px); overflow: hidden; }
+    .deskFlat { display: none; }
+    .scStageDesk {
+        position: absolute; inset: 0; height: auto; margin: 0;
+        -webkit-mask: linear-gradient(to right, transparent calc(var(--desk-left, 0px) - 40px), #000 calc(var(--desk-left, 0px) + 50px)), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+        -webkit-mask-composite: source-in;
+        mask: linear-gradient(to right, transparent calc(var(--desk-left, 0px) - 40px), #000 calc(var(--desk-left, 0px) + 50px)), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+        mask-composite: intersect;
+    }
+}
+
+.scStage, .scFlight, .scFlat {
+    --sc-line: #7a7a7a;
+    --sc-soft: #4a4a4a;
+    --sc-top: #1f1f1f;
+    --sc-left: #141414;
+    --sc-right: #0b0b0b;
+    --sc-green-top: #143a22;
+    --sc-green-left: #0e2a18;
+    --sc-green-right: #0a1f12;
+    --sc-red: #e5484d;
+    --sc-green: var(--np-3ecf72);
+}
+html[data-theme="light"] .scStage, html[data-theme="light"] .scFlight, html[data-theme="light"] .scFlat {
+    --sc-line: #6b6b6b;
+    --sc-soft: #b4b4b4;
+    --sc-top: #fff;
+    --sc-left: #f4f4f4;
+    --sc-right: #e8e8e8;
+    --sc-green-top: #eefaf2;
+    --sc-green-left: #dcf3e4;
+    --sc-green-right: #cbead6;
+}
+.scStage svg { display: block; }
+.scFlight { position: fixed; inset: 0; z-index: -1; pointer-events: none; visibility: hidden; }
+.scStage svg path, .scStage svg polygon, .scStage svg ellipse, .scFlight path, .scFlight polygon, .scFlight ellipse, .scFlat path, .scFlat polygon, .scFlat ellipse { vector-effect: non-scaling-stroke; stroke-width: 1; stroke-linejoin: round; }
+.scTop, .scLeft, .scRight, .scFront { stroke: var(--sc-line); }
+.scTop { fill: var(--sc-top); }
+.scLeft { fill: var(--sc-left); }
+.scRight { fill: var(--sc-right); }
+.scFront { fill: var(--sc-left); }
+.scLine { fill: none; stroke: var(--sc-soft); }
+.scCut { fill: none; stroke: var(--sc-line); }
+.scGrid { fill: none; stroke: var(--np-1c1c1c); }
+.scText { fill: var(--np-a1a1a1); font-family: var(--ifm-font-family-monospace); }
+.scText.scInk { fill: var(--np-ededed); }
+.scText.scOk { fill: var(--sc-green); }
+.scText.scOver { fill: var(--sc-over); }
+.scLed, .scDot, .scPacket { fill: var(--sc-green); stroke: none; }
+/* cache-scene.tsx: requests that go past Varnish to PHP */
+.scPass { fill: var(--np-ededed); stroke: none; }
+.scPageLines { fill: none; stroke: var(--np-000); }
+.scUp { fill: var(--sc-green); stroke: none; opacity: 0.75; }
+.scSlot { fill: none; stroke: var(--sc-green); stroke-dasharray: 5 4; }
+.scLink { fill: none; stroke: var(--sc-line); stroke-dasharray: 4 4; }
+/* drawn with a dash offset, which only works in the drawing's own units */
+.scStage svg path.scRoute { fill: none; stroke: var(--sc-green); stroke-width: 2.5; vector-effect: none; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.scStage svg path.scRouteAsk { stroke: var(--sc-line); stroke-width: 1.5; }
+.scScreen .scRight { fill: var(--np-000); }
+.scApp[data-live] .scTop { fill: var(--sc-green-top); }
+.scApp[data-live] .scLeft { fill: var(--sc-green-left); }
+.scApp[data-live] .scRight { fill: var(--sc-green-right); }
+.scApp[data-live] :is(.scTop, .scLeft, .scRight) { stroke: var(--sc-green); transition: fill 0.4s, stroke 0.4s; }
+.scApp[data-live] .scLine { stroke: color-mix(in srgb, var(--sc-green) 45%, transparent); }
+/* desk-scene.tsx: a website in trouble */
+.scApp[data-bad] .scTop { fill: color-mix(in srgb, var(--sc-red) 34%, var(--sc-top)); }
+.scApp[data-bad] .scLeft { fill: color-mix(in srgb, var(--sc-red) 24%, var(--sc-left)); }
+.scApp[data-bad] .scRight { fill: color-mix(in srgb, var(--sc-red) 18%, var(--sc-right)); }
+.scApp[data-bad] :is(.scTop, .scLeft, .scRight) { stroke: var(--sc-red); }
+.scApp[data-bad] .scLed { fill: var(--sc-red); }
+/* desk-scene.tsx: the person at the desk and the plant. Limbs are thick lines with a thicker one behind as their edge */
+:is(.scStage, .scFlat) path:is(.scLimb, .scLimbEdge) { fill: none; vector-effect: none; stroke-linecap: round; stroke-linejoin: round; }
+:is(.scStage, .scFlat) path.scLimb { stroke: var(--sc-left); stroke-width: 21; }
+:is(.scStage, .scFlat) path.scLimbEdge { stroke: var(--sc-line); stroke-width: 24; }
+:is(.scStage, .scFlat) path.scBand { fill: none; stroke: var(--np-ededed); stroke-width: 5; vector-effect: none; }
+.scHair { fill: var(--sc-soft); stroke: var(--sc-line); }
+.scLeaf { fill: var(--sc-green-left); stroke: var(--sc-green); }
+/* the lights on the Christmas tree */
+.scBulb { stroke: none; animation: scBulb 2.8s ease-in-out infinite; }
+@keyframes scBulb { 50% { opacity: 0.35; } }
+/* desk-window.tsx and desk-plants.tsx: rain and snow, leaves in the wind, clouds, a leaf that falls from the tree */
+:is(.scStage, .scFlat) path.scBark { vector-effect: none; }
+.scFall { animation: scFall 1s linear infinite; }
+@keyframes scFall { to { transform: translate(var(--dx), var(--dy)); } }
+.scGust { animation: scGust 5s linear infinite; }
+@keyframes scGust {
+    from { transform: translate(-20px, var(--y)) rotate(0deg); }
+    35% { transform: translate(90px, calc(var(--y) + 34px)) rotate(200deg); }
+    65% { transform: translate(190px, calc(var(--y) + 18px)) rotate(330deg); }
+    to { transform: translate(310px, calc(var(--y) + 66px)) rotate(620deg); }
+}
+.scClouds { animation: scClouds 24s ease-in-out infinite alternate; }
+@keyframes scClouds { from { transform: translateX(-14px); } to { transform: translateX(18px); } }
+.scGlow { animation: scGlow 5s ease-in-out infinite; }
+@keyframes scGlow { 50% { opacity: 0.6; } }
+.scDrift { animation: scDrift 9s linear infinite; }
+@keyframes scDrift {
+    from { transform: translate(var(--from), -84px) rotate(0deg); opacity: 0; }
+    6% { opacity: 1; }
+    20% { transform: translate(calc(var(--from) - 12px), -40px) rotate(120deg); }
+    35% { transform: translate(calc(var(--from) + 6px), 4px) rotate(210deg); }
+    48%, 80% { transform: translate(calc(var(--from) - 6px), 40px) rotate(290deg); opacity: 1; }
+    90%, to { transform: translate(calc(var(--from) - 6px), 40px) rotate(290deg); opacity: 0; }
+}
+/* the video on the monitor in desk-screens.tsx */
+.scLaser { animation: scLaser 6s ease-in-out infinite; }
+@keyframes scLaser {
+    0%, 100% { transform: translate(60px, 176px); }
+    18%, 26% { transform: translate(222px, 168px); }
+    44% { transform: translate(196px, 84px); }
+    56%, 62% { transform: translate(72px, 92px); }
+    80% { transform: translate(238px, 182px); }
+}
+.scCatHead { transform-origin: 143px 136px; animation: scCatHead 6s ease-in-out .15s infinite; }
+@keyframes scCatHead {
+    0%, 100% { transform: translate(-6px, 5px) rotate(-12deg); }
+    18%, 26% { transform: translate(6px, 4px) rotate(13deg); }
+    44% { transform: translate(5px, -4px) rotate(7deg); }
+    56%, 62% { transform: translate(-6px, -4px) rotate(-9deg); }
+    80% { transform: translate(7px, 6px) rotate(15deg); }
+}
+.scTail { transform-origin: 118px 172px; animation: scTail 1.7s ease-in-out infinite alternate; }
+@keyframes scTail { from { transform: rotate(-8deg); } to { transform: rotate(12deg); } }
+.scRoad { animation: scRoad 1.1s linear infinite; }
+@keyframes scRoad { to { transform: translateX(-60px); } }
+.scRide { animation: scRide 2.4s ease-in-out infinite alternate; }
+@keyframes scRide { from { transform: translate(-14px, 1px); } 50% { transform: translate(2px, -3px); } to { transform: translate(18px, 1px); } }
+@media (prefers-reduced-motion: reduce) { .scLaser, .scCatHead, .scTail, .scRoad, .scRide, .scBulb, .scFall, .scGust, .scClouds, .scGlow, .scDrift { animation: none; } }
+/* our price on the homepage: see-through, white lines on dark and black on light */
+.scOurs .scTop { fill: color-mix(in srgb, var(--np-ededed) 20%, transparent); }
+.scOurs .scLeft { fill: color-mix(in srgb, var(--np-ededed) 12%, transparent); }
+.scOurs .scRight { fill: color-mix(in srgb, var(--np-ededed) 6%, transparent); }
+.scOurs :is(.scTop, .scLeft, .scRight) { stroke: var(--np-ededed); }
+.scGlass { fill: color-mix(in srgb, var(--np-ededed) 4%, transparent); stroke: var(--sc-line); }
+.scGlassBack { fill: none; stroke: var(--sc-soft); }
+.scGlassRim { fill: none; stroke: var(--sc-line); }
+.scFill { fill: color-mix(in srgb, var(--sc-green) 16%, transparent); stroke: none; }
+.scFillTop { fill: color-mix(in srgb, var(--sc-green) 14%, transparent); stroke: var(--sc-green); }
+.scBusy .scFill { fill: color-mix(in srgb, var(--sc-red) 20%, transparent); }
+.scBusy .scFillTop { fill: color-mix(in srgb, var(--sc-red) 18%, transparent); stroke: var(--sc-red); }
+.scBusy[data-full] :is(.scGlass, .scGlassRim) { stroke: var(--sc-red); }
+.scLabel { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.scLabel > div { position: absolute; left: 0; bottom: 14px; transform: translate(-50%, 6px); opacity: 0; transition: opacity 0.25s, transform 0.25s; }
+.scLabel > div::after { content: ""; position: absolute; left: 50%; top: 100%; height: 14px; width: 1px; background: var(--sc-line); }
+.scLabelHigh > div { bottom: 44px; }
+.scLabelHigh > div::after { height: 44px; }
+.scLabel[data-on] > div { opacity: 1; transform: translate(-50%, 0); }
+
+/* the six cards on the homepage (home-card-arts.tsx): still at rest, their story plays on hover or focus, --d is when a part starts */
+.artBar { width: var(--v); }
+.artShow, .artLate, .artMove, .artPacket, .artBefore { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .artBar { transition: width 0.6s ease, background-color 0.6s ease; }
+    .artShow, .artLate, .artOld, .artArrow { transition: opacity 0.25s ease; }
+    .artCard:is(:hover, :focus-visible) .artBar { width: var(--to); transition-delay: var(--d, 0.1s); }
+    .artCard:is(:hover, :focus-visible) .artHot { background-color: #f59e2b; }
+    .artCard:is(:hover, :focus-visible) .artShow { opacity: 1; transition-delay: 0.5s; }
+    .artCard:is(:hover, :focus-visible) .artLate { opacity: 1; transition-delay: var(--d); }
+    .artCard:is(:hover, :focus-visible) .artOld { opacity: 0; transition-delay: var(--d); }
+    .artCard:is(:hover, :focus-visible) .artArrow { opacity: 0.35; }
+    .artCard:is(:hover, :focus-visible) .artPop { animation: artPop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) var(--d) both; }
+    .artCard:is(:hover, :focus-visible) .artRise { animation: artRise 0.35s ease-out var(--d) both; }
+    .artCard:is(:hover, :focus-visible) .artDraw path { stroke-dasharray: 32; animation: artDraw 0.8s ease-out both; }
+    .artCard:is(:hover, :focus-visible) .artBefore { animation: artBefore var(--d) step-end both; }
+    .artCard:is(:hover, :focus-visible) .artMove { animation: artMove 1.2s ease-in-out both; }
+    .artCard:is(:hover, :focus-visible) .artPacket { animation: artPacket 1.35s linear var(--d) infinite both; }
+    .artCard:is(:hover, :focus-visible) .artBump { animation: artBump 0.45s ease-in-out 0.75s infinite; }
+    .artCard:is(:hover, :focus-visible) .artTyping { animation: artTyping 0.6s ease-in-out var(--d) infinite alternate both; }
+    .artCard:is(:hover, :focus-visible) .artWrite { animation: artWrite 0.7s linear var(--d) both; }
+}
+@keyframes artPop { from { opacity: 0; transform: scale(0.5); } }
+@keyframes artRise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes artDraw { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@keyframes artBefore { from { opacity: 1; } to { opacity: 0; } }
+@keyframes artMove { 0% { opacity: 0; transform: translate(-50%, 0); } 20%, 35% { opacity: 1; transform: translate(-50%, 0); } 75%, 85% { opacity: 1; transform: translate(-50%, 35px); } 100% { opacity: 0; transform: translate(-50%, 35px); } }
+@keyframes artPacket { 0% { opacity: 0; transform: translateX(-14px); } 15%, 45% { opacity: 1; } 60%, 100% { opacity: 0; transform: translateX(16px); } }
+@keyframes artBump { 40% { transform: scale(1.08); } }
+@keyframes artTyping { from { opacity: 0.25; } }
+@keyframes artWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }

@@ -19,12 +19,9 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/validators"
 )
 
-// RegisterAccountAPI wires the /api/account routes onto mux.
 func RegisterAccountAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "account", "GET /api/account", func(w http.ResponseWriter, r *http.Request) { apiAccountGet(a, w, r) })
 	apiregistry.Handle(mux, a, "account", "PATCH /api/account", func(w http.ResponseWriter, r *http.Request) { apiAccountUpdate(a, w, r) })
-	apiregistry.Handle(mux, a, "account", "GET /api/account/sessions", func(w http.ResponseWriter, r *http.Request) { apiAccountSessions(a, w, r) })
-	apiregistry.Handle(mux, a, "account", "DELETE /api/account/sessions/{session_token}", func(w http.ResponseWriter, r *http.Request) { apiAccountSessionTerminate(a, w, r) })
 }
 
 func writeAPIAccountJSON(w http.ResponseWriter, status int, v any) {
@@ -215,7 +212,7 @@ func apiAccountSessionTerminate(a *appctx.App, w http.ResponseWriter, r *http.Re
 	currentUsername, _ := data["current_username"].(string)
 
 	sessionKey := fmt.Sprintf("session:%d:%s", userID, sessionToken)
-	n, delErr := a.Cache.Raw().Del(ctx, sessionKey).Result()
+	n, delErr := auth.EndSession(ctx, a, sessionKey, false)
 	if delErr != nil {
 		writeAPIAccountJSON(w, http.StatusInternalServerError, map[string]string{"error": "Redis error: " + delErr.Error()})
 		return

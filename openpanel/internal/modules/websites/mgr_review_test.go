@@ -1,7 +1,6 @@
 package websites
 
 import (
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -20,24 +19,6 @@ func mgrPage(t *testing.T, domain string) pageData {
 	layout.NavTrail = web.BuildNavTrail(layout.UserAllowed, nil, "/website", "/website", domain, layout.PageTabs)
 	return pageData{LayoutData: layout, CurrentDomain: domain, Docroot: "/var/www/html/" + domain,
 		DiskUsageHref: "/disk-usage/" + domain, InodesExplorerHref: "/inodes-explorer/" + domain}
-}
-
-func renderPage(t *testing.T, p *web.Page, data any) string {
-	t.Helper()
-	w := httptest.NewRecorder()
-	if err := p.Render(w, 200, data); err != nil {
-		t.Fatalf("Render: %v", err)
-	}
-	return w.Body.String()
-}
-
-func mustContain(t *testing.T, body string, want ...string) {
-	t.Helper()
-	for _, s := range want {
-		if !strings.Contains(body, s) {
-			t.Errorf("missing %q", s)
-		}
-	}
 }
 
 func runtimeData(t *testing.T, typ, domain, svc string, running bool) PythonNodeAppsPageData {

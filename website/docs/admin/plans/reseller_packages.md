@@ -27,7 +27,7 @@ Resellers created without a package get the default limits from `/etc/openpanel/
 <Tabs>
   <TabItem value="openadmin-reseller-package-list" label="With OpenAdmin" default>
 
-Navigate to **OpenAdmin > Hosting plans > Reseller packages**. The table shows each package's name and description, Max Accounts, Max Disk, the number of User Packages it allows and how many resellers are on it (hover the number to see who). Click the arrows next to a column name to sort the table by that column, unlimited (`0`) sorts as the largest value.
+Navigate to **Hosting plans > Reseller packages**. The table shows each package's name and description, Max Accounts, Max Disk, the number of User Packages it allows and how many resellers are on it (hover the number to see who). Click the arrows next to a column name to sort the table by that column, unlimited (`0`) sorts as the largest value.
 
 ![Reseller Packages page listing packages with their max accounts, max disk, number of user packages and resellers on each](/img/openadmin-screenshots/plans/reseller_packages-list.png#gh-light-mode-only)
 ![Reseller Packages page listing packages with their max accounts, max disk, number of user packages and resellers on each](/img/openadmin-screenshots/plans/reseller_packages-list_dark.png#gh-dark-mode-only)
@@ -62,7 +62,7 @@ Example output:
 <Tabs>
   <TabItem value="openadmin-reseller-package-new" label="With OpenAdmin" default>
 
-On **OpenAdmin > Hosting plans > Reseller packages** click **Create New**, fill in the name, description, Max Accounts and Max Disk Usage, tick the User Packages resellers on it can assign, and click **Create**.
+On **Hosting plans > Reseller packages** click **Create New**, fill in the name, description, Max Accounts and Max Disk Usage, tick the User Packages resellers on it can assign, and click **Create**.
 
 ![Create New reseller package form with name, description, max accounts, max disk usage and the user packages resellers can assign](/img/openadmin-screenshots/plans/reseller_packages-new.png#gh-light-mode-only)
 ![Create New reseller package form with name, description, max accounts, max disk usage and the user packages resellers can assign](/img/openadmin-screenshots/plans/reseller_packages-new_dark.png#gh-dark-mode-only)
@@ -134,7 +134,7 @@ curl -X POST https://SERVER:2087/api/plans/resellers \
 <Tabs>
   <TabItem value="openadmin-reseller-on-package" label="With OpenAdmin" default>
 
-On **Accounts > Resellers** click **Create New**, set the username and password, pick the package from **Reseller Package** and click **Create**.
+On **Accounts > Resellers** click **Create new**, set the username and password, pick the package from **Reseller Package** and click **Create**.
 
   </TabItem>
   <TabItem value="CLI-reseller-on-package" label="With OpenCLI">

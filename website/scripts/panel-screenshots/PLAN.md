@@ -112,6 +112,7 @@ Legend: ✅ route exists · ⚠️ route missing or differs · — no screenshot
 | mysql/wizard | `/mysql/wizard` | ✅ page |
 | mysql/import | `/mysql/import` | ✅ page |
 | mysql/phpmyadmin | `/mysql/phpmyadmin` | ✅ detail: phpMyAdmin button (the external app stays manual) |
+| mysql/gavran | `/mysql`, `/gavran/mysql/…` | ✅ tab link · window · import dialog · export dialog (test server with `PANEL_URL`, the demo has no Gavran yet) |
 | mysql/processlist | `/mysql/processlist` | ✅ page |
 | mysql/remote | `/mysql/remote-mysql` | ✅ page enabled · page disabled · detail: per-user access |
 | mysql/root-password | `/mysql/root-password` | ✅ page |
@@ -236,6 +237,8 @@ Only the notifications daily report example (an email) is left as an old image.
 | domains/dns-cluster | `/domains/dns-cluster` | page |
 | security/2fa | `/security/2fa` | page |
 | security/basic_auth | `/security/basic_auth` | page |
+| security/center | `/security/center` | page, row (on a server with opencli security status) |
+| security/smtp-restrictions | `/security/smtp-restrictions` | page (needs CSF) |
 | security/firewall | `/security/firewall` | csf |
 | security/imunify | `/security/imunify/` | not-running |
 | security/passkeys | `/security/passkeys` | page |
@@ -278,3 +281,12 @@ Only the notifications daily report example (an email) is left as an old image.
 | settings/api_server | `/settings/api` | enabled, try |
 | advanced/demo-mode_server | `/server/demo-mode` | page |
 | advanced/ssh_server | `/server/ssh` | keys |
+
+## OpenAdmin on a test server
+
+```bash
+ADMIN_URL=https://host:2087 ADMIN_USER=... ADMIN_PASS=... node login.mjs --admin
+ADMIN_URL=https://host:2087 ADMIN_USER=... OUT_DIR=/tmp/shots node shoot.mjs --admin [--dark] [page:shot ...]
+```
+
+`OUT_DIR` saves elsewhere, so the shots can be looked at before they replace the ones in docs. Long tables are cut to 12 rows and names of the test server are swapped for example ones (`DEMO_NAMES`).

@@ -105,17 +105,15 @@ tls {
 ```
 ## Disable WAF
 
-ModSecurity rules do not affect SSL generation: Caddy automatically tries to generate SSL when a website is visited via HTTPS, and this happens before the request is examined by any WAF rules.
+WAF rules do not affect SSL generation: Caddy automatically tries to generate SSL when a website is visited via HTTPS, and this happens before the request is examined by any WAF rules.
 
-However, you can temporarily disable all rules - or disable the WAF completely by simply:
+If you still want to rule out the WAF, turn it off for one domain from OpenAdmin > Security > [Web firewall (Coraza)](/docs/admin/security/waf/#domains), or disable it on the whole server by selecting **Disabled** on the same page, or with:
 
-- Disabling 'waf' module in OpenAdmin > Settings > Modules 
-- Changing image tag from openpanel/caddy-coraza to caddy:latest in OpenAdmin > Services > Service limits > CADDY image.
-- Stop & Start the Web Server from OpenAdmin > Services > Service status.
+```bash
+opencli waf disable
+```
 
-Or use opencli command: ```opencli waf disable```
-
-Note that you need to remove existing domains as well, or edit their files to not have any # modsecurity parts: https://github.com/stefanpejcic/openpanel-configuration/blob/main/caddy/templates/domain.conf_with_modsec#L17-L33
+This disables the `waf` module and turns the firewall off on all existing and new domains, no domain files need to be edited by hand. See [`opencli waf`](/docs/opencli/waf/).
 
 We don’t recommend disabling WAF unless you have another firewall in place - for example, if you’re using a Cloudflare proxy & firewall for all domains.
 

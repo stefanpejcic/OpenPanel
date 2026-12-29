@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path"
@@ -85,6 +86,7 @@ func handleExtractFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	maxMB := atoiDefault(a.Config.Get("filemanager_extract_max_size", "10240"), 10240)
 	limitCtx := paths.WithSizeLimit(timeoutCtx, int64(maxMB)<<20)
+	before, listed := topLevelNames(root, destinationPath)
 	if extractErr := extractArchive(limitCtx, root, archivePath, selectedFile, destinationPath); extractErr != nil {
 		if errors.Is(extractErr, paths.ErrTooLarge) {
 			msg := web.Tr(a, r, "The archive expands to more than %(size)s MB, extraction was stopped.", "size", strconv.Itoa(maxMB))
@@ -99,7 +101,17 @@ func handleExtractFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	chownRecursive(ctx, a, root, destinationPath, user.Context)
+	// only what the archive added: the destination is often the root of every site, walking it all took minutes
+	// (the files come from the account's agent and are the account's already, this covers the rest)
+	if after, ok := topLevelNames(root, destinationPath); listed && ok {
+		for name := range after {
+			if !before[name] {
+				chownRecursive(ctx, a, root, path.Join(destinationPath, name), user.Context)
+			}
+		}
+	} else {
+		chownRecursive(ctx, a, root, destinationPath, user.Context)
+	}
 	_ = logger.RecordUserAction(a.Config, user.Username, "Extracted "+selectedFile+" into "+root.Abs(destinationPath)+" using File Manager", reqip.ClientIP(r))
 	web.FlashRedirect(a, w, r, "success", "File extracted successfully", filesRedirectPath(pathParam))
 }
@@ -127,15 +139,6 @@ func gzOutputName(selectedFile string) string {
 		name = strings.TrimSuffix(name, ext)
 	}
 	return path.Base(name)
-}
-
-// memberRel maps an archive member name to a path under destRel, false if it would climb out of it
-func memberRel(destRel, name string) (string, bool) {
-	clean, ok := paths.MemberName(name)
-	if !ok {
-		return "", false
-	}
-	return path.Join(destRel, clean), true
 }
 
 // isSafeMember reports whether a member stays inside destRel and doesn't pass through a symlink that's already there
@@ -321,7 +324,8 @@ func createArchive(ctx context.Context, root *paths.UserRoot, ext, dirRel, archi
 	ctx, cancel := context.WithTimeout(ctx, time.Duration(maxMinutes)*time.Minute)
 	defer cancel()
 
-	out, err := root.OpenFile(archiveRel, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
+	// O_EXCL, an older archive with this name would be lost even when making the new one fails
+	out, err := root.OpenFile(archiveRel, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if err != nil {
 		return err
 	}
@@ -398,6 +402,10 @@ func handleCompressFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	}
 	maxTime := atoiDefault(a.Config.Get("filemanager_compress_max_time", "5"), 5)
 	if cmdErr := createArchive(ctx, root, ext, parentPath, archivePath, validatedFiles, maxTime); cmdErr != nil {
+		if errors.Is(cmdErr, os.ErrExist) {
+			web.FlashRedirect(a, w, r, "error", "An archive with this name already exists.", filesRedirectPath(pathParam))
+			return
+		}
 		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Archive creation failed: %(err_msg)s", "err_msg", cmdErr.Error()), filesRedirectPath(pathParam))
 		return
 	}
@@ -428,4 +436,20 @@ func selectedArchiveEntries(root *paths.UserRoot, pathParam, parentRel string, s
 		names = append(names, relTo(parentRel, rel))
 	}
 	return names, nil
+}
+
+// topLevelNames lists the names in dir, ok is false when it can't be read
+func topLevelNames(root *paths.UserRoot, dir string) (map[string]bool, bool) {
+	if dir == "" {
+		dir = "."
+	}
+	entries, err := fs.ReadDir(root.FS(), dir)
+	if err != nil {
+		return nil, false
+	}
+	names := make(map[string]bool, len(entries))
+	for _, e := range entries {
+		names[e.Name()] = true
+	}
+	return names, true
 }

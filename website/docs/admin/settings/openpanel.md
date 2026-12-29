@@ -23,7 +23,7 @@ Each logo is either uploaded or set as a URL. When no logo is set, the field off
 
 ## Theme & layout {#display}
 
-- **Theme:** The look of the OpenPanel user panel. **Default** uses the templates built into OpenPanel. Below it are the installed themes (folders in `/etc/openpanel/openpanel/templates/`, shown with their screenshot, version, author and license from the theme's `readme.txt`) and the themes from the official list that aren't installed yet, each with an **Install** button. The chosen theme is saved as `template=` and applies after OpenPanel restarts. To build your own theme or submit one to the list, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
+- **Theme:** The look of the OpenPanel user panel. **Default** uses the templates built into OpenPanel. Below it are the installed themes (folders in `/etc/openpanel/openpanel/templates/`, shown with their screenshot, version, author and license from the theme's `readme.txt`) and the themes from the official list that aren't installed yet, each with an **Install** button. The chosen theme is saved as `template=` and applies within a few seconds. To build your own theme or submit one to the list, see [How to create and install themes](/docs/articles/dev-experience/openpanel-themes/).
   - **Update to x.y.z** shows on an installed theme when the official list has a newer version. It replaces the theme files and keeps the colours saved on its Customize page.
   - **Uninstall** deletes the theme's files. Users who picked it for themselves go back to the server theme, and if it was the server theme, OpenPanel goes back to Default.
 - <span id="users-can-switch-theme"></span>**Users can switch theme:** **No, everyone uses the selected theme** (default) or **Yes, users can pick any installed theme**. When it's on, users pick any installed theme for themselves from their account menu and in the first step of [Onboarding](/docs/panel/dashboard/onboarding/#steps), and the theme selected above stays the default for everyone who doesn't. Saved as `allow_user_theme=` in `openpanel.config`.
@@ -87,13 +87,13 @@ A warning is shown when Validate IP address on session cookie is off (a cookie s
 ## Passwords & 2FA {#passwords}
 
 - **Minimum password strength:** A value between 1-100 setting the minimum password strength for all password fields in OpenPanel (account, FTP, emails, databases and so on).
-- **Check passwords against Weakpass.com:** Passwords set on account creation and reset are checked against Weakpass.com's list of compromised passwords.
+- **Check passwords against Have I Been Pwned:** Every password set in OpenPanel (account, FTP, emails, databases, app installs) is refused if it appeared in a data breach. Only the first 5 characters of the password's SHA-1 hash are sent to [Have I Been Pwned](https://haveibeenpwned.com/Passwords).
 - **Enforce 2FA:** After login, users are sent to the 2FA setup page and can't open other pages until 2FA is configured.
 
-A warning is shown when Minimum password strength is below 50 (weak passwords are accepted) and when the Weakpass.com check is off (passwords found in data breaches can be used).
+A warning is shown when Minimum password strength is below 50 (weak passwords are accepted) and when the Have I Been Pwned check is off (passwords found in data breaches can be used).
 
-![Passwords and 2FA section with the minimum password strength, Weakpass check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords.png#gh-light-mode-only)
-![Passwords and 2FA section with the minimum password strength, Weakpass check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords_dark.png#gh-dark-mode-only)
+![Passwords and 2FA section with the minimum password strength, Have I Been Pwned check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords.png#gh-light-mode-only)
+![Passwords and 2FA section with the minimum password strength, Have I Been Pwned check and Enforce 2FA](/img/openadmin-screenshots/settings/openpanel-passwords_dark.png#gh-dark-mode-only)
 
 ## Accounts
 
@@ -133,7 +133,7 @@ Choose which record types users can add and edit in the OpenPanel [DNS Zone Edit
 | `URI` | No | Maps a name to a URL |
 | `DMARC` | No | Form helper that saves a `TXT` record on `_dmarc`, not a real record type |
 
-Save the settings and restart OpenPanel for the change to apply.
+Save the settings, OpenPanel applies the change within a few seconds.
 
 What changes for users:
 
@@ -300,10 +300,22 @@ Everything the assistant does is written to the user's activity log, for example
 
 Below the settings, **Usage this month** lists every user who used the assistant this month, with the number of questions, actions, input and output tokens, and when they last used it. Tokens are what your provider bills for, so this shows who uses the assistant most and what it costs you.
 
-The settings are saved in the `[AI]` section of `/etc/openpanel/openpanel/conf/openpanel.config`. OpenPanel needs a restart to use the new values.
+The settings are saved in the `[AI]` section of `/etc/openpanel/openpanel/conf/openpanel.config`. OpenPanel uses the new values within a few seconds.
 
 Each question sends the matching parts of the documentation along with the conversation to the provider, and every action adds another call, so API usage is billed by your provider. Use **Requests per user per month** to keep costs in check.
 
 ## Integrations
 
 - **PageSpeed API key:** Used to fetch data from Google PageSpeed Insights. A warning is shown when there are more than 10 sites on the server but no key is set.
+
+## Privacy
+
+Services outside your server that OpenPanel uses, what each one receives, and a switch to turn it off. Nothing is sent to a service that is off.
+
+- **Turn off all optional services** switches all of them off, and also Gravatar and the Have I Been Pwned check. Click **Save changes** to apply it.
+- **Address of the service**: public IP lookup, country lookup, screenshots, website icons, temporary links and support dates have a field for the address of your own service. Leave it empty to use the default one, which is shown in the field.
+- **Google PageSpeed** can check all websites, check them only when an API key is set, or be off.
+- **Count module usage** shows you which modules users need. It's on by default, and users can opt out under *Account > Privacy*.
+- **Share anonymous totals with the OpenPanel project** sends us one report a week. It's on by default. Click **See the next report** to read what it has so far.
+
+[All services, what they receive and how to turn them off](/docs/articles/security/outside-services/)

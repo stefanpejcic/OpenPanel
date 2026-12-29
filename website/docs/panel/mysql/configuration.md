@@ -78,6 +78,14 @@ The list of configurable keys is determined by the system administrator. By defa
 - `max_heap_table_size`
 - `tmp_table_size`
 
+### InnoDB buffer pool
+
+`innodb_buffer_pool_size` is how much memory InnoDB can use for your data and indexes. Unless you set it on this page, it is half of the RAM limit of the MySQL/MariaDB container: 512 MB with 1 GB of RAM, 1 GB with 2 GB. Memory is only taken as the data needs it, a small database doesn't use more because of it.
+
+To give a big database more memory, raise the RAM limit of the container on the **Containers** page. The service is restarted with the new size, which takes a few seconds. A value set on this page always wins and doesn't follow the RAM limit.
+
+Accounts created before OpenPanel 2.0.36 have a fixed value.
+
 **Customizing Available Options**
 
 Administrators can change which keys are exposed here by editing `/etc/openpanel/mysql/keys.txt` (one key per line). If that file doesn't exist, the default list above is used.

@@ -7,7 +7,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// SectionItem mirrors one icon-link dict in dashboard.html's `sections` Jinja literal (e.g. {"key": "filemanager", "href": "/files", ...})
+// SectionItem is one icon link on the dashboard
 type SectionItem struct {
 	Key    string
 	Href   string
@@ -27,7 +27,7 @@ type Section struct {
 	Items []SectionItem
 }
 
-// buildDashboardSections builds the dashboard's section/item list, keeping only items whose key is in allowed (or in upsellAllowed, marked Disabled), for dashboard.html's {{range .Sections}}. Section order matches this slice's literal order. Titles/Labels are run through t.Get so the icon grid picks up the same catalog as the sidebar, instead of staying hardcoded English.
+// buildDashboardSections returns the sections in this order, with allowed items and the upsell ones marked Disabled
 func buildDashboardSections(t i18n.Translator, allowed, upsellAllowed map[string]bool, menuStyle string, appKeys []string, kit string) []Section {
 	all := classicSections()
 	if menuStyle == "modern" {
@@ -74,7 +74,7 @@ func buildDashboardSections(t i18n.Translator, allowed, upsellAllowed map[string
 	return result
 }
 
-// allSections is the modern (menu_style=modern) dashboard: sections and icons follow the sidebar's areas and tab order, single-page areas (Cron Jobs, Server Info) join a neighbouring section instead of standing alone, keys stay the old ones where a section survived so saved orders and custom_dashboard_section.json's before_<key> keep working
+// allSections is the modern dashboard in the sidebar's order, keys don't change so saved orders and custom sections still work
 func allSections() []Section {
 	return []Section{
 		// mautic/flarum omitted: legacy code slated for removal entirely, not ported here (per user decision)
@@ -97,6 +97,7 @@ func allSections() []Section {
 			{"email_default", "/emails/default", "bi-envelope-at", "Catch-all Address", "", false},
 			{"email_filters", "/emails/filter", "bi-funnel", "Filters", "", false},
 			{"email_deliverability", "/emails/deliverability", "bi-envelope-check", "Deliverability", "", false},
+			{"email_track", "/emails/track", "bi-truck", "Track Delivery", "", false},
 			{"email_import", "/emails/import", "bi-envelope-arrow-up", "Import", "", false},
 			{"email_migrate", "/emails/migrate", "bi-arrow-left-right", "Migrate", "", false},
 			{"email_export", "/emails/export", "bi-envelope-arrow-down", "Export", "", false},
@@ -125,6 +126,7 @@ func allSections() []Section {
 			{"mysql_import", "/mysql/import", "bi-database-fill-add", "Import", "", false},
 			{"phpmyadmin", "/phpmyadmin", "bi-box-arrow-up-right", "phpMyAdmin", "_blank", false},
 			{"phpmyadmin", "/phpmyadmin/link", "bi-box-arrow-in-right", "phpMyAdmin Login Form", "_blank", false},
+			{"gavran", "/mysql/gavran", "bi-box-arrow-up-right", "Gavran", "_blank", false},
 			{"remote_mysql", "/mysql/remote-mysql", "bi-hdd-network", "Remote Access", "", false},
 			{"mysql_processlist", "/mysql/processlist", "bi-database-slash", "Running Queries", "", false},
 			{"mysql_conf", "/mysql/configuration", "bi-database-lock", "Configuration", "", false},
@@ -136,6 +138,7 @@ func allSections() []Section {
 			{"postgresql", "/postgresql/users", "bi-people", "Users", "", false},
 			{"postgresql", "/postgresql/wizard", "bi-database-add", "Database Wizard", "", false},
 			{"postgresql_import", "/postgresql/import", "bi-database-fill-add", "Import", "", false},
+			{"gavran", "/postgresql/gavran", "bi-box-arrow-up-right", "Gavran", "_blank", false},
 			{"remote_postgresql", "/postgresql/remote-postgresql", "bi-diagram-3", "Remote Access", "", false},
 			{"postgresql", "/postgresql/processlist", "bi-database-slash", "Running Queries", "", false},
 			{"postgresql_conf", "/postgresql/configuration", "bi-database-lock", "Configuration", "", false},
@@ -152,6 +155,7 @@ func allSections() []Section {
 			{"php", "/php/default", "bi-filetype-php", "Default Version", "", false},
 			{"php_options", "/php/options", "bi-toggles", "Options", "", false},
 			{"php_extensions", "/php/extensions", "bi-puzzle", "Extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "bi-shield-check", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "bi-filetype-php", "php.ini Editor", "", false},
 		}},
 		{Key: "cache", Title: "Cache & Search", Icon: "bi-lightning-charge", Items: []SectionItem{
@@ -195,6 +199,7 @@ func allSections() []Section {
 			{"locale", "/account/language", "bi-translate", "Language", "", false},
 			{"notifications", "/account/notifications", "bi-bell", "Notifications", "", false},
 			{"favorites", "/account/favorites", "bi-star", "Favorites", "", false},
+			{"privacy", "/account/privacy", "bi-eye-slash", "Privacy", "", false},
 			{"api", "/account/api", "bi-braces", "API", "", false},
 			{"mcp", "/account/mcp", "bi-robot", "AI Assistant (MCP)", "", false},
 			{"logout", "/logout", "bi-door-open", "Log out", "", false},
@@ -250,6 +255,7 @@ func classicSections() []Section {
 			{"mysql_import", "/mysql/import", "bi-database-fill-add", "Import Database", "", false},
 			{"phpmyadmin", "/phpmyadmin", "bi-box-arrow-up-right", "Open phpMyAdmin", "_blank", false},
 			{"phpmyadmin", "/phpmyadmin/link", "bi-box-arrow-in-right", "phpMyAdmin Login Form", "_blank", false},
+			{"gavran", "/mysql/gavran", "bi-box-arrow-up-right", "Gavran", "_blank", false},
 			{"mysql_processlist", "/mysql/processlist", "bi-database-slash", "Process List", "", false},
 			{"remote_mysql", "/mysql/remote-mysql", "bi-hdd-network", "Remote Access", "", false},
 			{"mysql_conf", "/mysql/configuration", "bi-database-lock", "MySQL Configuration", "", false},
@@ -260,6 +266,7 @@ func classicSections() []Section {
 			{"postgresql", "/postgresql/users", "bi-people", "Users", "", false},
 			{"postgresql", "/postgresql/wizard", "bi-database-add", "Database Wizard", "", false},
 			{"postgresql_import", "/postgresql/import", "bi-database-fill-add", "Import Database", "", false},
+			{"gavran", "/postgresql/gavran", "bi-box-arrow-up-right", "Gavran", "_blank", false},
 			{"postgresql", "/postgresql/processlist", "bi-database-slash", "Process List", "", false},
 			{"remote_postgresql", "/postgresql/remote-postgresql", "bi-diagram-3", "Remote Access", "", false},
 			{"postgresql_conf", "/postgresql/configuration", "bi-database-lock", "PostgreSQL Configuration", "", false},
@@ -291,6 +298,7 @@ func classicSections() []Section {
 			{"email_aliases", "/emails/aliases", "bi-at", "Aliases", "", false},
 			{"email_filters", "/emails/filter", "bi-funnel", "Filters", "", false},
 			{"email_deliverability", "/emails/deliverability", "bi-envelope-check", "Email Deliverability", "", false},
+			{"email_track", "/emails/track", "bi-truck", "Track Delivery", "", false},
 			{"email_default", "/emails/default", "bi-envelope-at", "Default Address", "", false},
 			{"email_import", "/emails/import", "bi-envelope-arrow-up", "Address Importer", "", false},
 			{"email_migrate", "/emails/migrate", "bi-arrow-left-right", "Migrate Emails", "", false},
@@ -302,6 +310,7 @@ func classicSections() []Section {
 			{"php", "/php/default", "bi-filetype-php", "Default Version", "", false},
 			{"php_options", "/php/options", "bi-toggles", "PHP Options", "", false},
 			{"php_extensions", "/php/extensions", "bi-puzzle", "PHP Extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "bi-shield-check", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "bi-filetype-php", "PHP.INI Editor", "", false},
 		}},
 		{Key: "docker", Title: "Containers", Items: []SectionItem{
@@ -334,6 +343,7 @@ func classicSections() []Section {
 			{"twofa", "/account/2fa", "bi-fingerprint", "Two-Factor Authentication", "", false},
 			{"sessions", "/account/sessions", "bi-people", "Active Sessions", "", false},
 			{"favorites", "/account/favorites", "bi-star", "Favorite Pages", "", false},
+			{"privacy", "/account/privacy", "bi-eye-slash", "Privacy", "", false},
 			{"activity", "/account/activity", "bi-activity", "Account Activity", "", false},
 			{"login_history", "/account/login-history", "bi-person-exclamation", "Login History", "", false},
 			{"logout", "/logout", "bi-door-open", "Log out", "", false},
@@ -452,6 +462,7 @@ func plannerSections() []Section {
 			{"email_default", "/emails/default", "ri-at-line", "Catch-all address", "", false},
 			{"email_filters", "/emails/filter", "ri-filter-3-line", "Filters", "", false},
 			{"email_deliverability", "/emails/deliverability", "ri-mail-check-line", "Deliverability", "", false},
+			{"email_track", "/emails/track", "ri-mail-open-line", "Track delivery", "", false},
 			{"email_import", "/emails/import", "ri-mail-send-line", "Import", "", false},
 			{"email_migrate", "/emails/migrate", "ri-arrow-left-right-line", "Migrate", "", false},
 			{"email_export", "/emails/export", "ri-mail-download-line", "Export", "", false},
@@ -480,6 +491,7 @@ func plannerSections() []Section {
 			{"mysql_import", "/mysql/import", "ri-database-2-line", "Import", "", false},
 			{"phpmyadmin", "/phpmyadmin", "ri-external-link-line", "phpMyAdmin", "_blank", false},
 			{"phpmyadmin", "/phpmyadmin/link", "ri-login-box-line", "phpMyAdmin Login Form", "_blank", false},
+			{"gavran", "/mysql/gavran", "ri-external-link-line", "Gavran", "_blank", false},
 			{"remote_mysql", "/mysql/remote-mysql", "ri-server-line", "Remote access", "", false},
 			{"mysql_processlist", "/mysql/processlist", "ri-database-2-line", "Running queries", "", false},
 			{"mysql_conf", "/mysql/configuration", "ri-database-2-line", "Configuration", "", false},
@@ -491,6 +503,7 @@ func plannerSections() []Section {
 			{"postgresql", "/postgresql/users", "ri-group-line", "Users", "", false},
 			{"postgresql", "/postgresql/wizard", "ri-database-2-line", "Database wizard", "", false},
 			{"postgresql_import", "/postgresql/import", "ri-database-2-line", "Import", "", false},
+			{"gavran", "/postgresql/gavran", "ri-external-link-line", "Gavran", "_blank", false},
 			{"remote_postgresql", "/postgresql/remote-postgresql", "ri-organization-chart", "Remote access", "", false},
 			{"postgresql", "/postgresql/processlist", "ri-database-2-line", "Running queries", "", false},
 			{"postgresql_conf", "/postgresql/configuration", "ri-database-2-line", "Configuration", "", false},
@@ -507,6 +520,7 @@ func plannerSections() []Section {
 			{"php", "/php/default", "ri-code-s-slash-line", "Default version", "", false},
 			{"php_options", "/php/options", "ri-toggle-line", "Options", "", false},
 			{"php_extensions", "/php/extensions", "ri-puzzle-line", "Extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "ri-shield-check-line", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "ri-code-s-slash-line", "php.ini Editor", "", false},
 		}},
 		{Key: "cache", Title: "Cache & search", Icon: "ri-flashlight-line", Items: []SectionItem{
@@ -535,6 +549,7 @@ func plannerSections() []Section {
 			{"locale", "/account/language", "ri-translate-2", "Language", "", false},
 			{"notifications", "/account/notifications", "ri-notification-3-line", "Notifications", "", false},
 			{"favorites", "/account/favorites", "ri-star-line", "Favorites", "", false},
+			{"privacy", "/account/privacy", "ri-eye-off-line", "Privacy", "", false},
 			{"api", "/account/api", "ri-braces-line", "API", "", false},
 			{"mcp", "/account/mcp", "ri-robot-2-line", "AI Assistant (MCP)", "", false},
 			{"logout", "/logout", "ri-door-open-line", "Log out", "", false},
@@ -607,6 +622,7 @@ func plannerClassicSections() []Section {
 			{"mysql_import", "/mysql/import", "ri-database-2-line", "Import database", "", false},
 			{"phpmyadmin", "/phpmyadmin", "ri-external-link-line", "Open phpMyAdmin", "_blank", false},
 			{"phpmyadmin", "/phpmyadmin/link", "ri-login-box-line", "phpMyAdmin Login Form", "_blank", false},
+			{"gavran", "/mysql/gavran", "ri-external-link-line", "Gavran", "_blank", false},
 			{"mysql_processlist", "/mysql/processlist", "ri-database-2-line", "Process list", "", false},
 			{"remote_mysql", "/mysql/remote-mysql", "ri-server-line", "Remote access", "", false},
 			{"mysql_conf", "/mysql/configuration", "ri-database-2-line", "MySQL configuration", "", false},
@@ -617,6 +633,7 @@ func plannerClassicSections() []Section {
 			{"postgresql", "/postgresql/users", "ri-group-line", "Users", "", false},
 			{"postgresql", "/postgresql/wizard", "ri-database-2-line", "Database wizard", "", false},
 			{"postgresql_import", "/postgresql/import", "ri-database-2-line", "Import database", "", false},
+			{"gavran", "/postgresql/gavran", "ri-external-link-line", "Gavran", "_blank", false},
 			{"postgresql", "/postgresql/processlist", "ri-database-2-line", "Process list", "", false},
 			{"remote_postgresql", "/postgresql/remote-postgresql", "ri-organization-chart", "Remote access", "", false},
 			{"postgresql_conf", "/postgresql/configuration", "ri-database-2-line", "PostgreSQL configuration", "", false},
@@ -648,6 +665,7 @@ func plannerClassicSections() []Section {
 			{"email_aliases", "/emails/aliases", "ri-at-line", "Aliases", "", false},
 			{"email_filters", "/emails/filter", "ri-filter-3-line", "Filters", "", false},
 			{"email_deliverability", "/emails/deliverability", "ri-mail-check-line", "Email deliverability", "", false},
+			{"email_track", "/emails/track", "ri-mail-open-line", "Track delivery", "", false},
 			{"email_default", "/emails/default", "ri-at-line", "Default address", "", false},
 			{"email_import", "/emails/import", "ri-mail-send-line", "Address importer", "", false},
 			{"email_migrate", "/emails/migrate", "ri-arrow-left-right-line", "Migrate emails", "", false},
@@ -659,6 +677,7 @@ func plannerClassicSections() []Section {
 			{"php", "/php/default", "ri-code-s-slash-line", "Default version", "", false},
 			{"php_options", "/php/options", "ri-toggle-line", "PHP options", "", false},
 			{"php_extensions", "/php/extensions", "ri-puzzle-line", "PHP extensions", "", false},
+			{"php_snuffleupagus", "/php/snuffleupagus", "ri-shield-check-line", "Snuffleupagus", "", false},
 			{"php_ini", "/php/php_ini_editor", "ri-code-s-slash-line", "PHP INI editor", "", false},
 		}},
 		{Key: "docker", Title: "Containers", Items: []SectionItem{
@@ -693,6 +712,7 @@ func plannerClassicSections() []Section {
 			{"twofa", "/account/2fa", "ri-fingerprint-line", "Two-factor authentication", "", false},
 			{"sessions", "/account/sessions", "ri-group-line", "Active sessions", "", false},
 			{"favorites", "/account/favorites", "ri-star-line", "Favorite pages", "", false},
+			{"privacy", "/account/privacy", "ri-eye-off-line", "Privacy", "", false},
 			{"activity", "/account/activity", "ri-pulse-line", "Account activity", "", false},
 			{"login_history", "/account/login-history", "ri-user-unfollow-line", "Login history", "", false},
 			{"logout", "/logout", "ri-door-open-line", "Log out", "", false},

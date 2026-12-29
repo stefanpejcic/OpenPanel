@@ -19,9 +19,12 @@ import (
 	"syscall"
 	"time"
 
+	"golang.org/x/net/idna"
+
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
@@ -30,7 +33,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
-	"golang.org/x/net/idna"
 )
 
 // wpCacheSite is everything the caching tab needs to know about one WordPress install
@@ -170,8 +172,8 @@ func (s *wpCacheSite) redisPrefix() string {
 func vclHome(userContext string) string { return "/home/" + userContext }
 
 // openVCL opens the account's home as an os.Root, the panel runs as root and the account owns that folder, so a default.vcl symlink must not send the read or write anywhere else
-func openVCL(home string) (*os.Root, error) {
-	root, err := os.OpenRoot(home)
+func openVCL(home string) (paths.Root, error) {
+	root, err := paths.OpenRoot(home)
 	if err != nil {
 		return nil, err
 	}
@@ -666,7 +668,7 @@ func setVarnishForSite(ctx context.Context, a *appctx.App, s *wpCacheSite, on bo
 			// same as the Varnish page: keep going even if the browser gives up
 			opCtx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 			defer cancel()
-			if _, errMsg := cache.StartVarnish(opCtx, s.UserContext); errMsg != "" {
+			if _, errMsg := docker.EnableVarnish(opCtx, s.UserContext, "run"); errMsg != "" {
 				return "", errors.New("Failed to start Varnish: " + errMsg)
 			}
 		}
@@ -774,10 +776,6 @@ func setRedisForSite(ctx context.Context, s *wpCacheSite, on bool) (string, erro
 		return "", fmt.Errorf("could not deactivate the Redis Object Cache plugin: %s", out)
 	}
 	return "Redis object cache is now disabled.", nil
-}
-
-func flushRedisForSite(ctx context.Context, s *wpCacheSite) {
-	cache.FlushRedisPrefix(ctx, s.UserContext, s.redisPrefix())
 }
 
 // setUserIniOpcache adds/removes our opcache.enable=0 lines in the site's .user.ini, keeping whatever else the user has there
@@ -976,14 +974,14 @@ func handleWPCacheAction(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	switch action {
 	case "varnish":
 		if !userAllowed(ctx, a, s, "varnish") {
-			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Varnish is not available on your plan."})
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Varnish is not available on your plan.")})
 			return
 		}
 		msg, err = setVarnishForSite(ctx, a, s, on)
 		_ = logger.RecordUserAction(a.Config, s.Username, onOff+" Varnish page cache for WordPress site "+s.Site, ip)
 	case "varnish-ttl":
 		if !userAllowed(ctx, a, s, "varnish") {
-			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Varnish is not available on your plan."})
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Varnish is not available on your plan.")})
 			return
 		}
 		ttl, _ := strconv.Atoi(r.Form.Get("ttl"))
@@ -991,7 +989,7 @@ func handleWPCacheAction(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		_ = logger.RecordUserAction(a.Config, s.Username, "set Varnish cache lifetime to "+strconv.Itoa(ttl)+"s for domain "+s.Domain, ip)
 	case "redis":
 		if !userAllowed(ctx, a, s, "redis") {
-			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": "Redis is not available on your plan."})
+			web.WriteJSON(w, http.StatusForbidden, map[string]string{"error": web.Tr(a, r, "Redis is not available on your plan.")})
 			return
 		}
 		msg, err = setRedisForSite(ctx, s, on)

@@ -16,7 +16,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 )
 
-// DashboardIconViewCookie is the browser cookie storing the user's chosen dashboard icon-section layout ("icon" or "list"), set client-side by the sidebar's layout toggle and read server-side by ReadDashboardIconView so the dashboard renders the saved layout on first paint with no flicker.
+// DashboardIconViewCookie keeps the chosen dashboard layout, "icon" or "list"
 const DashboardIconViewCookie = "dashboard_icon_view"
 
 // ReadDashboardIconView reads the dashboard_icon_view cookie, a missing or unknown value falls back to the theme's default
@@ -31,10 +31,10 @@ func ReadDashboardIconView(r *http.Request) string {
 	return "list"
 }
 
-// FilemanagerViewCookie is the browser cookie storing the user's chosen filemanager button style ("classic" or "modern"), set client-side by the account menu's style toggle (only shown on /files) and read server-side by ReadFilemanagerView so /files renders the saved style on first paint with no flicker.
+// FilemanagerViewCookie keeps the chosen file manager style, "classic" or "modern"
 const FilemanagerViewCookie = "filemanager_view"
 
-// ReadFilemanagerView resolves the filemanager button style: an explicit ?view= query param wins (it's how the choice propagates across breadcrumb/pagination links), then the filemanager_view cookie, then the admin-configured filemanager_buttons_style default.
+// ReadFilemanagerView takes ?view= first, then the cookie, then the admin's default
 func ReadFilemanagerView(a *appctx.App, r *http.Request) string {
 	if v := r.URL.Query().Get("view"); v == "classic" || v == "modern" {
 		return v
@@ -48,8 +48,7 @@ func ReadFilemanagerView(a *appctx.App, r *http.Request) string {
 // MenuStyleCookie is the browser cookie storing the user's own navigation style ("classic" or "modern"), set client-side by the user menu's toggle and read server-side by ReadMenuStyle.
 const MenuStyleCookie = "menu_style"
 
-// ReadMenuStyle resolves the navigation style: a theme whose readme.txt sets Menu Style always gets that, else the user's menu_style cookie wins, then the admin-configured menu_style, falling back to "classic" for a missing or unknown value.
-// classic is the collapsible-group sidebar, modern the one-link-per-area sidebar with page tabs, area breadcrumbs and the matching dashboard sections.
+// theme's Menu Style wins, then the menu_style cookie, then the admin setting, else classic, classic is grouped sidebar and modern is one link per area with tabs and breadcrumbs
 func ReadMenuStyle(a *appctx.App, r *http.Request) string {
 	if ms := RequestTheme(r).menuStyle; ms != "" {
 		return ms
@@ -70,7 +69,7 @@ func resolveMenuStyle(cookie, configured string) string {
 	return "classic"
 }
 
-// BuildLayoutData assembles the shared app-shell data every authenticated page needs (nav, flashes, branding, translator, ...), factored out so each module doesn't reimplement it - also returns the injected user-context map since callers need fields like current_username/context/hosting_plan for their own page-specific data.
+// BuildLayoutData returns what every page needs (menu, flashes, branding, translations) and the user's data map
 func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, title string) (LayoutData, map[string]any, error) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -123,7 +122,7 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 		logo, logoDark = resellerLogo, ""
 	}
 
-	menuStyle := ReadMenuStyle(a, r)
+	menuStyle, navAllowed := ReadMenuStyle(a, r), WithPrivacy(userAllowed)
 	theme := userTheme(userContext)
 	kit := theme.kit()
 	var (
@@ -139,14 +138,14 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 			tabCtx.BackupsAdminManaged = BackupsAdminManaged(userContext)
 		}
 		serviceTool = tabCtx.ActiveTool
-		pageTabs = BuildPageTabs(userAllowed, upsellAllowed, navPath, tabCtx)
+		pageTabs = BuildPageTabs(navAllowed, upsellAllowed, navPath, tabCtx)
 		if strings.HasPrefix(navPath, "/dashboard") {
 			pageTabs = DashboardTabs(navPath, upsellPlanName != "" && upsellURL != "")
 		}
-		navItems = BuildSidebarNavKit(userAllowed, upsellAllowed, navPath, kit)
-		navTrail = BuildNavTrail(userAllowed, upsellAllowed, navPath, r.URL.Path, t.Get(title), pageTabs)
+		navItems = BuildSidebarNavKit(navAllowed, upsellAllowed, navPath, kit)
+		navTrail = BuildNavTrail(navAllowed, upsellAllowed, navPath, r.URL.Path, t.Get(title), pageTabs)
 	} else {
-		navGroups = BuildClassicSidebarNavKit(userAllowed, upsellAllowed, NavPath(r), kit)
+		navGroups = BuildClassicSidebarNavKit(navAllowed, upsellAllowed, NavPath(r), kit)
 		// the Dashboard/Upgrade tabs belong to the upgrade page, not the menu, so classic keeps them too
 		if strings.HasPrefix(r.URL.Path, "/dashboard") {
 			pageTabs = DashboardTabs(r.URL.Path, upsellPlanName != "" && upsellURL != "")

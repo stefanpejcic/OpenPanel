@@ -3,7 +3,7 @@ title: "Use-After-Rebirth (CVE-2026-143204, CVE-2026-143466): Local Root in the 
 description: "Two Linux kernel bugs let any local user become root, and containers don't stop them. Until your OS ships a fixed kernel, OpenPanel 2.0.34 and new installs apply a temporary sysctl mitigation. Here is what it changes, why, and how to check your server."
 slug: linux-kernel-use-after-rebirth-openpanel
 authors: stefanpejcic
-tags: [Linux, Kernel, Security, Containers, OpenPanel, Updates]
+tags: [Linux, Kernel, Security, Containers, OpenPanel, Updates, existing]
 hide_table_of_contents: false
 ---
 
@@ -79,7 +79,7 @@ A few things to know:
 
 ### It's temporary
 
-These settings are only needed until your server runs a fixed kernel. **OpenPanel 2.0.35 will remove the file** and put the defaults back. Make sure the fixed kernel is installed and the server rebooted by then.
+These settings are only needed until your server runs a fixed kernel. **OpenPanel 2.0.35 removes the file** and puts the defaults back, but only on a kernel built after the fix. On an older kernel the file stays and OpenAdmin asks you to install the kernel update, remove the file and reboot.
 
 ## What you should do
 
@@ -146,3 +146,5 @@ The upstream fix doesn't repair the old behavior, it removes it. After the fixed
 - OpenPanel 2.0.34 and new installs set `kernel.panic_on_oops=1`, `kernel.panic=10` and `net.core.optmem_max=81920` to block the public exploits. User namespaces stay on.
 - The settings are temporary. 2.0.35 removes them.
 - The real fix is the patched kernel plus a reboot. Install it as soon as your OS releases it.
+
+Another local root bug followed a few days later, with its own mitigation: [Dirty Wrap (CVE-2026-145930)](/blog/linux-kernel-dirty-wrap-openpanel).

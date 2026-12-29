@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 )
@@ -13,7 +14,7 @@ import (
 var webmailHostMissing = func(ctx context.Context, host string) bool {
 	lctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	_, err := net.DefaultResolver.LookupHost(lctx, host)
+	_, err := net.DefaultResolver.LookupHost(lctx, strings.TrimSuffix(host, ".")+".")
 	var de *net.DNSError
 	return errors.As(err, &de) && de.IsNotFound
 }

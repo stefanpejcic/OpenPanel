@@ -12,9 +12,9 @@ Navigate to **MongoDB > Databases > New database**:
 ![Create a MongoDB Database form with the database name field](/img/openpanel-screenshots/mongodb/new_db-form_dark.png#gh-dark-mode-only)
 
 1. **Enter a Database Name**
-   Type your desired name into the input field. Only letters, numbers, and underscores are allowed, and the name must be between 1 and 63 characters long.
+   Type your desired name into the input field, or click **Generate** for a random one. Only letters, numbers, and underscores are allowed, and the name must be between 1 and 63 characters long.
 
-2. **Click 'Create Database'**
+2. **Click Create database**
    Once the name is entered, click the **Create database** button to initialize your new MongoDB database.
 
 ---

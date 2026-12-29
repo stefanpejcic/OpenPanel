@@ -2,7 +2,9 @@ package websites
 
 import (
 	"database/sql"
+	"encoding/json"
 	"net/http"
+	"net/url"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -16,33 +18,36 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterSitesAPI wires the /api/sites routes onto mux. Several routes share a <domain> prefix with a literal suffix (e.g. /api/sites/{domain}/safebrowsing, /temporary-link, /visitors, /wp-info), and a domain itself may contain slashes (subfolder installs), so the most specific literal suffix has to win over treating the whole tail as the domain. Since ServeMux requires a "{...}" wildcard to be the final segment, a single "{rest...}" catch-all per method is registered instead, and apiSitesGetDispatch/apiSitesPostDispatch manually strip the known literal suffixes off the tail to resolve the real route. apiregistry.Add still records each logical route separately so /api/endpoints lists them individually.
+// RegisterSitesAPI wires /api/sites, a domain can contain slashes so one "{rest...}" route per method strips the known suffixes itself
 func RegisterSitesAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites", func(w http.ResponseWriter, r *http.Request) { apiSitesList(a, w, r) })
 
-	apiregistry.Add("GET /api/sites/{domain}")
-	apiregistry.Add("GET /api/sites/{domain}/safebrowsing")
-	apiregistry.Add("GET /api/sites/{domain}/pagespeed")
-	apiregistry.Add("GET /api/sites/{domain}/wp-vulnerability")
-	apiregistry.Add("GET /api/sites/{domain}/temporary-link")
-	apiregistry.Add("GET /api/sites/{domain}/visitors")
-	apiregistry.Add("GET /api/sites/{domain}/wp-info")
-	apiregistry.Add("GET /api/sites/{domain}/favicon")
-	apiregistry.Add("GET /api/sites/{domain}/screenshot")
-	// more specific than the "{rest...}" catch-all below, so it wins for this literal prefix - the site-manager's own scoped wp-cli passthrough (distinct from the global POST /api/wp-cli/{action}), reusing handleWordPressWPCLI as-is since it already reads everything from the query string/PathValue and writes JSON directly
+	apiregistry.AddGated("GET /api/sites/{domain}", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/safebrowsing", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/pagespeed", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/wp-vulnerability", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/temporary-link", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/visitors", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/wp-info", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/favicon", "websites")
+	apiregistry.AddGated("GET /api/sites/{domain}/screenshot", "websites")
+	// wins over "{rest...}" below, handleWordPressWPCLI already answers in JSON
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites/wp-cli/{action}", func(w http.ResponseWriter, r *http.Request) { handleWordPressWPCLI(a, w, r) })
-	// database-size takes domain/docroot/database as query params, not a path segment - a more specific literal match than "{rest...}", so it wins for this exact path
+	// wins over "{rest...}", it takes everything from the query
 	apiregistry.Handle(mux, a, "websites", "GET /api/sites/database-size", func(w http.ResponseWriter, r *http.Request) { handleDatabaseSize(a, w, r) })
 
 	mux.Handle("GET /api/sites/{rest...}", auth.RequireAPI(a, "websites")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiSitesGetDispatch(a, w, r) })))
 
-	apiregistry.Add("POST /api/sites/{domain}/pagespeed")
-	apiregistry.Add("POST /api/sites/{domain}/wp-vulnerability")
-	apiregistry.Add("POST /api/sites/{domain}/screenshot")
-	apiregistry.Add("POST /api/sites/bulk")
+	apiregistry.AddGated("POST /api/sites/{domain}/pagespeed", "websites")
+	apiregistry.AddGated("POST /api/sites/{domain}/wp-vulnerability", "websites")
+	apiregistry.AddGated("POST /api/sites/{domain}/screenshot", "websites")
+	apiregistry.AddGated("POST /api/sites/bulk", "websites")
+	apiregistry.AddGated("POST /api/sites/scan", "websites")
+	apiregistry.AddGated("POST /api/sites/scan/add", "websites")
+	apiregistry.AddGated("POST /api/sites/detach", "websites")
 	mux.Handle("POST /api/sites/{rest...}", auth.RequireAPI(a, "websites")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiSitesPostDispatch(a, w, r) })))
 
-	// install_type is a fixed small enum (pip/npm/pnpm), so it's a plain path segment rather than folded into the domain-suffix dispatch above - mirrors the UI's own POST /pm2/install/{install_type}/{selected_domain}
+	// install_type is pip, npm or pnpm, same path as the UI's
 	apiregistry.Handle(mux, a, "websites", "POST /api/sites/{selected_domain}/packages/{install_type}", func(w http.ResponseWriter, r *http.Request) { handleInstallPackages(a, w, r) })
 }
 
@@ -86,6 +91,13 @@ func apiSitesPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	switch {
 	case rest == "bulk":
 		handleSitesBulkAPI(a, w, r)
+	case rest == "scan":
+		r.Header.Set("Accept", "application/json")
+		handleSitesScan(a, w, r)
+	case rest == "scan/add":
+		apiSitesScanAdd(a, w, r)
+	case rest == "detach":
+		apiSitesDetach(a, w, r)
 	case strings.HasSuffix(rest, "/pagespeed"):
 		r.SetPathValue("domain", strings.TrimSuffix(rest, "/pagespeed"))
 		apiPagespeedRefresh(a, w, r)
@@ -100,7 +112,6 @@ func apiSitesPostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	}
 }
 
-// apiSitesList returns every site owned by the current user.
 func apiSitesList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -140,6 +151,10 @@ func apiSitesList(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			Version: nullableStr(version), CreatedDate: nullableStr(createdDate), Type: nullableStr(typ),
 			Container: nullableStr(container), Ports: nullableStr(ports),
 		})
+	}
+	if rows.Err() != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
 	}
 
 	web.WriteJSON(w, http.StatusOK, map[string]any{"sites": sites, "count": len(sites)})
@@ -355,4 +370,35 @@ func writeRawJSON(w http.ResponseWriter, status int, raw []byte) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_, _ = w.Write(raw)
+}
+
+// apiSitesScanAdd lists sites the scan found but couldn't identify, {"sites": ["example.com", ...]} from the scan's candidates
+func apiSitesScanAdd(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Sites []string `json:"sites"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil || len(body.Sites) == 0 {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "sites is required, a list of candidates from POST /api/sites/scan."})
+		return
+	}
+	r.Form = url.Values{"site": body.Sites}
+	r.PostForm = r.Form
+	handleSitesScanAdd(a, w, r)
+}
+
+// apiSitesDetach takes {"id": 12} and removes the site from Site Manager, files and database stay
+func apiSitesDetach(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		ID json.Number `json:"id"`
+	}
+	if json.NewDecoder(r.Body).Decode(&body) != nil || body.ID == "" {
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "id is required."})
+		return
+	}
+	status, msg := detachSite(a, r, body.ID.String(), " via API")
+	if status != http.StatusOK {
+		web.WriteJSON(w, status, map[string]string{"error": msg})
+		return
+	}
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": msg + " detached from Site Manager, its files and database are kept."})
 }

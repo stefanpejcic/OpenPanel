@@ -1203,10 +1203,45 @@ html[data-theme="dark"] .sandpack-container .sp-layout .resize-handler {
 .navbar__search-input:not(:focus):placeholder-shown::placeholder {
     color: transparent;
 }
+/* phones: the open search covers the top of the page across the full width, results right under it */
 @media (max-width: 576px) {
-    .navbar__search-input:focus,
-    .navbar__search-input:not(:placeholder-shown) {
-        width: calc(100vw - 9rem);
+    .navbar__search-input:not(:focus):not(:placeholder-shown) {
+        width: 2.25rem;
+        padding-right: 0;
+        color: transparent;
+    }
+    .navbar__search:focus-within {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        padding: 0 1rem;
+        background: rgb(var(--color-gray-0));
+    }
+    [data-theme="dark"] .navbar__search:focus-within {
+        background: rgb(var(--color-gray-800));
+    }
+    .navbar__search:focus-within > span {
+        width: 100%;
+    }
+    .navbar__search:focus-within > svg {
+        left: 1.75rem;
+        z-index: 1;
+    }
+    .navbar__search:focus-within .algolia-autocomplete,
+    .navbar__search:focus-within .navbar__search-input {
+        display: block !important;
+        width: 100%;
+    }
+    .navbar__search:focus-within [class*="dropdownMenu"] {
+        left: 0 !important;
+        right: 0 !important;
+        width: auto;
+        max-width: none;
+        max-height: calc(100dvh - 8rem);
+        overflow-y: auto;
     }
 }
 
@@ -1384,5 +1419,307 @@ html[data-theme="light"] {
 @media (prefers-reduced-motion: reduce) {
     .np-nav-dash rect {
         animation: none;
+    }
+}
+
+/* changelog: a sign per kind of change instead of emoji, see plugins/remark-changelog-badges.js */
+.changelog-section::before {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 4px;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: var(--changelog-kind, #6b7280);
+}
+.changelog-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.changelog-section::before {
+    content: var(--changelog-sign);
+}
+.changelog-section--important { --changelog-kind: #d97706; --changelog-sign: "!"; }
+.changelog-section--new { --changelog-kind: #16a34a; --changelog-sign: "+"; }
+.changelog-section--improved { --changelog-kind: #2563eb; --changelog-sign: "*"; }
+.changelog-section--fixed { --changelog-kind: #7c3aed; --changelog-sign: "−"; }
+.changelog-section--removed { --changelog-kind: #6b7280; --changelog-sign: "×"; }
+.changelog-section--security { --changelog-kind: #dc2626; --changelog-sign: ""; }
+/* security: a white lock instead of a sign */
+.changelog-section--security::before {
+    background: #dc2626
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")
+        center / 70% no-repeat;
+}
+
+.changelog-released {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+}
+.changelog-update-link {
+    font-size: 0.875rem;
+}
+
+/* "- [!] ..." items: the pay attention badge in place of the bullet */
+.changelog-item--important {
+    position: relative;
+    list-style: none;
+}
+.changelog-item--important::before {
+    content: "!";
+    position: absolute;
+    left: -1.6rem;
+    top: 0.2em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 4px;
+    font-family: var(--ifm-font-family-monospace);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    background: #d97706;
+}
+
+/* changelog entries ("## Title [area, type]"), see plugins/remark-changelog-badges.js: the type
+   is a label in a column of its own, the areas a plain line under the title */
+.changelog-tag {
+    display: inline-block;
+    padding: 0.05rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    color: var(--changelog-tag-fg, #4b5563);
+    background: var(--changelog-tag-bg, #f3f4f6);
+}
+.changelog-tag--none { display: none; }
+.changelog-tag--new { --changelog-tag-fg: #3f6212; --changelog-tag-bg: #ecf3e0; }
+.changelog-tag--improved { --changelog-tag-fg: #1e4f7a; --changelog-tag-bg: #e3edf6; }
+.changelog-tag--fixed { --changelog-tag-fg: #5b4380; --changelog-tag-bg: #ede8f4; }
+.changelog-tag--security { --changelog-tag-fg: #9a3433; --changelog-tag-bg: #f8e4e2; }
+.changelog-tag--removed { --changelog-tag-fg: #57534e; --changelog-tag-bg: #eeecea; }
+[data-theme="dark"] .changelog-tag--new { --changelog-tag-fg: #b9d58f; --changelog-tag-bg: rgba(101, 163, 13, 0.16); }
+[data-theme="dark"] .changelog-tag--improved { --changelog-tag-fg: #a7c7e7; --changelog-tag-bg: rgba(59, 130, 246, 0.16); }
+[data-theme="dark"] .changelog-tag--fixed { --changelog-tag-fg: #c9b8e6; --changelog-tag-bg: rgba(139, 92, 246, 0.16); }
+[data-theme="dark"] .changelog-tag--security { --changelog-tag-fg: #f0aaa6; --changelog-tag-bg: rgba(220, 38, 38, 0.16); }
+[data-theme="dark"] .changelog-tag--removed { --changelog-tag-fg: #c7c2bd; --changelog-tag-bg: rgba(120, 113, 108, 0.2); }
+
+/* "important" is a flag next to the title, the only other label on the page */
+.changelog-flag {
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    color: #92400e;
+}
+[data-theme="dark"] .changelog-flag { color: #f3c98b; }
+
+/* "In this release": a table of type, title and areas, with buttons to show one type only */
+.changelog-index {
+    margin-bottom: 2.5rem;
+}
+.changelog-index__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+.changelog-index__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ifm-color-emphasis-900);
+}
+/* one row that scrolls sideways on phones, wrapped buttons spilled out of the rounded border */
+.changelog-filter {
+    display: flex;
+    flex-wrap: nowrap;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 999px;
+}
+.changelog-filter__button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.2rem 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--ifm-color-emphasis-800);
+    background: transparent;
+    cursor: pointer;
+}
+.changelog-filter__button:hover {
+    background: var(--ifm-color-emphasis-100);
+}
+.changelog-filter__button[aria-pressed="true"] {
+    color: var(--ifm-background-color);
+    background: var(--ifm-color-emphasis-900);
+}
+.changelog-filter__count {
+    opacity: 0.65;
+}
+.changelog-rows {
+    overflow-x: auto;
+    border: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 8px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+.changelog-rows__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.changelog-row {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) 12rem;
+    gap: 1rem;
+    align-items: baseline;
+    min-width: 34rem;
+    margin: 0;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--ifm-color-emphasis-100);
+}
+.changelog-row--head {
+    border-top: 0;
+    padding-block: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ifm-color-emphasis-600);
+    background: var(--ifm-color-emphasis-100);
+}
+.changelog-rows .changelog-row {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+.changelog-rows .changelog-row--head {
+    font-size: 0.75rem;
+}
+/* a table full of underlined links is hard to scan, underline on hover only (beats the dark
+   theme's "html[data-theme] .markdown a" underline) */
+html[data-theme] .markdown .changelog-index .changelog-row__title a {
+    text-decoration: none;
+}
+html[data-theme] .markdown .changelog-index .changelog-row__title a:hover {
+    text-decoration: underline;
+}
+.changelog-row__areas,
+.changelog-meta {
+    font-size: 0.8125rem;
+    color: #667084;
+}
+[data-theme="dark"] .changelog-row__areas,
+[data-theme="dark"] .changelog-meta {
+    color: #9aa3b2;
+}
+.changelog-row__title .changelog-flag {
+    margin-left: 0.25rem;
+}
+
+/* one entry: the type on the left, title, areas line and text on the right */
+.changelog-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    padding: 1.5rem 0 0.5rem;
+    border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+.changelog-item__type {
+    flex: 0 0 6rem;
+    padding-top: 0.3rem;
+}
+.changelog-item__body {
+    flex: 1 1 26rem;
+    min-width: 0;
+}
+.changelog-item .changelog-entry {
+    margin: 0;
+    font-size: 1.25rem;
+}
+.changelog-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.15rem 0 0.75rem;
+    line-height: 1.25rem;
+}
+.changelog-row[hidden],
+.changelog-item[hidden] {
+    display: none;
+}
+/* phones: the areas go under the title instead of a third column */
+@media (max-width: 640px) {
+    .changelog-row {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        row-gap: 0.15rem;
+        min-width: 0;
+    }
+    .changelog-row__areas {
+        grid-column: 2;
+    }
+    .changelog-row--head .changelog-row__areas {
+        display: none;
+    }
+}
+
+/* ":::upgrade" box at the top of a changelog: what to do before and after updating */
+.changelog-upgrade {
+    margin: 0 0 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #e7d9c4;
+    border-radius: 10px;
+    background: #fdf8f0;
+}
+.changelog-upgrade__title {
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: var(--ifm-color-emphasis-900);
+}
+.changelog-upgrade ul {
+    margin: 0;
+}
+.changelog-upgrade li + li {
+    margin-top: 0.35rem;
+}
+[data-theme="dark"] .changelog-upgrade {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* long inline code like a wget URL wraps instead of widening the page on phones */
+.markdown :is(p, li) > code {
+    overflow-wrap: anywhere;
+}
+
+/* the link icon after a heading sticks out past the screen edge on phones, keep room for it */
+@media (max-width: 576px) {
+    .refine-prose :is(h1, h2, h3, h4, h5, h6):has(> a.hash-link) {
+        padding-right: 2.25rem;
     }
 }

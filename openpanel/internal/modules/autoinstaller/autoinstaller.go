@@ -52,7 +52,7 @@ func getAutoinstallerData(ctx context.Context, a *appctx.App, userID int) ([]app
 	return domains, counts, rows.Err()
 }
 
-// handleAutoinstaller renders the autoinstaller hub page. On a database error, the response body is just the bare error text with no wrapping and no non-200 status - preserved exactly as existing production behavior, not something to fix incidentally.
+// handleAutoinstaller renders the list of apps, a database error is returned as plain text with 200 like before
 func handleAutoinstaller(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	userID, _ := auth.UserID(r)
 	ctx := r.Context()
@@ -79,7 +79,7 @@ type autoinstallerData struct {
 	Counts  map[string]int
 }
 
-// upsellData carries what the template needs to grey out disabled tiles and optionally offer an upgrade CTA instead of the plain "contact your administrator" tooltip - populated only when the plan has an upsell target configured (Enterprise-only) that actually grants a given module
+// upsellData is set when the plan has an upsell plan that includes a disabled app
 type upsellData struct {
 	PlanName string
 	URL      string

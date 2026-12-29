@@ -27,10 +27,6 @@ msgid ""
 "continue."
 msgstr ""
 
-#: app.py:577
-msgid "Disabled in demo mode."
-msgstr ""
-
 #: modules/autoinstaller.py:53 templates/dashboard/dashboard.html:166
 #: templates/manager/autoinstaller.html:7
 msgid "Auto Installer"
@@ -2562,6 +2558,9 @@ msgstr ""
 #: modules/account/favorites.py:110 templates/base.html:220
 #: templates/user/favorites.html:10
 msgid "Favorites"
+msgstr ""
+
+msgid "No favorites yet"
 msgstr ""
 
 #: modules/account/forgot_password.py:104
@@ -15052,6 +15051,10 @@ msgid "Detected on"
 msgstr ""
 
 #: internal/web/templates/system/waf_domain.html
+msgid "Also blocks attacks on known plugin vulnerabilities until you update the plugin."
+msgstr ""
+
+#: internal/web/templates/system/waf_domain.html
 msgid "Only turn on profiles for apps you actually run on this domain. Each profile relaxes a few checks on that app's own pages."
 msgstr ""
 
@@ -15325,6 +15328,10 @@ msgstr ""
 
 #: internal/modules/waf/log_summary.go
 msgid "Unsafe data deserialization"
+msgstr ""
+
+#: internal/modules/waf/log_summary.go
+msgid "Known plugin vulnerability"
 msgstr ""
 
 #: internal/modules/waf/log_summary.go
@@ -15805,4 +15812,72 @@ msgstr ""
 
 #: templates/dashboard/usage.html:62
 msgid "Not collected yet"
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Usage stats"
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Your hosting provider counts which panel features are used."
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Include my account"
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Only the feature and how often it was used are saved, never your files, domains or what you typed."
+msgstr ""
+
+#: internal/modules/account/privacy.go
+msgid "Could not save the usage stats setting."
+msgstr ""
+
+#: internal/modules/account/privacy.go
+msgid "Your account is included in usage stats."
+msgstr ""
+
+#: internal/modules/account/privacy.go
+msgid "Your account is no longer included in usage stats."
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Privacy"
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Choose if what you use in the panel is counted."
+msgstr ""
+
+#: internal/web/templates/user/privacy.html
+msgid "Your provider may share totals for the whole server with the OpenPanel project. They never include your name or domains, and nothing you did is in them while this is off."
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Requests (24h)"
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Open access log"
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Requests"
+msgstr ""
+
+#: internal/web/templates/domains/domains.html
+msgid "Server errors"
+msgstr ""
+
+#: internal/web/templates/system/summary.html
+msgid "Traffic"
+msgstr ""
+
+#: internal/web/templates/system/summary.html
+msgid "Red are server errors (5xx)."
+msgstr ""
+
+#: internal/web/templates/system/summary.html
+msgid "Busiest at {hour} with {count} requests in an hour, quietest at {quiet}."
 msgstr ""

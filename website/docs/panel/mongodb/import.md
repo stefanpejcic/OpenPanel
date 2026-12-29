@@ -11,8 +11,8 @@ To import data into a database, navigate to **MongoDB > Import**:
 1. **Select a database**
    Choose the target database into which you want to import the data.
 
-2. **Select a File**
-   Click the **Select** button to choose a `.archive` or `.archive.gz` file from your device.
+2. **Select an archive file**
+   Under **Archive file**, choose a `.archive` or `.archive.gz` file from your device.
 
 3. **Upload**
    Click the **Upload & import** button and wait for the import process to complete.

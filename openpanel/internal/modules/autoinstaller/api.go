@@ -10,7 +10,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the autoinstaller API route onto mux.
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "autoinstaller", "GET /api/autoinstaller", func(w http.ResponseWriter, r *http.Request) {
 		apiHandleAutoinstaller(a, w, r)

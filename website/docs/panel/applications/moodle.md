@@ -47,10 +47,7 @@ The **Maintenance mode** toggle enables or disables Moodle's own front-end maint
 
 ### Backups
 
-Moodle sites get a dedicated backup system, separate from the account-level Backups feature. Real site content, uploads, course files, caches, lives in `moodledata`, not the docroot (which contains only the stock release code, identical across every install of that version), so that's what's backed up:
-
-* Generate an on-demand backup of the database, `moodledata`, or both. Backups are stored per-domain, per-timestamp (`backups/<domain>/<timestamp>/database.sql` and/or `files.tar.gz`) under your account's `html_data` volume.
-* Restore any previous backup date. Restoring the database drops the site's existing prefixed tables first, then imports `database.sql`; restoring files extracts `files.tar.gz` over the current `moodledata` directory.
+Real site content, uploads, course files and caches, lives in `moodledata`, not the docroot (which holds only the stock release code), so that's what's backed up. The **Backups** tab lists the site's backups, newest first, with a search box. **Back up now** saves `moodledata` and the database into `backups/<domain>/<timestamp>/` (`files.tar.gz` and `database.sql`) in your account's `html_data` volume. Each backup's actions menu has **Restore**, **Download files**, **Download database** and **Delete**. Restoring extracts `files.tar.gz` over the `moodledata` directory, and replaces the site's database tables with `database.sql`. There's no scheduled backup, each one is started manually.
 
 ### Clone
 

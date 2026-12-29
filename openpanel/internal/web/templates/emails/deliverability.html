@@ -11,6 +11,9 @@
         </div>
     </div>
 
+    {{if .DNSOff}}
+    <p class="px-4 pb-8 text-sm text-gray-500 sm:px-6 lg:px-8">{{.T.Get "DNS is turned off for this account, so DNS records aren't checked."}}</p>
+    {{else}}
     <div class="flex flex-wrap items-center gap-2 px-4 pb-4 sm:px-6 lg:px-8">
         <div class="relative w-full sm:w-64">
             <input x-model="searchQuery" aria-label="{{.T.Get "Search"}}" class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 pl-8" placeholder="{{.T.Get "Search"}}" type="search"/>
@@ -62,9 +65,10 @@
             </tbody>
         </table>
     </div>
+    {{end}}
 </section>
 
-<script>
+{{if not .DNSOff}}<script>
 function deliverabilityBadge(status) {
     const map = {
         ok: ['bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20', 'OK'],
@@ -116,7 +120,7 @@ document.addEventListener('DOMContentLoaded', function () {
             console.error('Failed to load deliverability status', err);
         });
 });
-</script>
+</script>{{end}}
 
 <!-- END templates/emails/deliverability.html -->
 {{end}}

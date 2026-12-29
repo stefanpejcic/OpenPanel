@@ -10,6 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -32,15 +33,15 @@ func handleMatomoCacheClean(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	argv := podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php", docroot+"/console", "core:clear-caches", "--no-interaction")
 	out, runErr := podmanmanager.Command(ctx, userContext, argv).CombinedOutput()
 	if runErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Clearing cache failed", "details": strings.TrimSpace(string(out))})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Clearing cache failed"), "details": strings.TrimSpace(string(out))})
 		return
 	}
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "cleared Matomo cache for "+domain, reqip.ClientIP(r))
-	web.WriteJSON(w, http.StatusOK, map[string]string{"message": "Cache cleared successfully."})
+	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "Cache cleared successfully.")})
 }
 
-// handleMatomoLogin returns a one-time login link pointing at the openpanel-login.php helper deployed at install time (see login_php.go) - unlike the other CMS modules, no per-request DB token is minted here, since the helper's own baked-in secret token (generated once at install, see login_support.go's saveMatomoCredentials) already gates it
+// handleMatomoLogin returns the link to the login helper, its token is made once at install
 func handleMatomoLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, currentUsername, _, err := auth.Injected(a, r)
@@ -65,11 +66,11 @@ func handleMatomoLogin(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	creds, credErr := loadMatomoCredentials(domain)
 	if credErr != nil {
-		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "No stored admin credentials found for this install"})
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "No stored admin credentials found for this install")})
 		return
 	}
 
-	loginLink := "https://" + domain + "/" + openpanelLoginFileName + "?op_login=" + url.QueryEscape(creds.Token)
+	loginLink := siteurl.Of(domain) + "/" + openpanelLoginFileName + "?op_login=" + url.QueryEscape(creds.Token)
 	maskedLink := loginLink
 	if len(loginLink) > 10 {
 		maskedLink = loginLink[:len(loginLink)-10] + "*****"

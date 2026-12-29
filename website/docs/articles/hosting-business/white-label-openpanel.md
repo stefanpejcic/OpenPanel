@@ -61,6 +61,7 @@ See [OpenPanel settings - Branding](/docs/admin/settings/openpanel/#branding).
 
 - **Sender**: send notifications from your own address and SMTP server - [Notifications settings](/docs/admin/settings/notifications/) and [Fix welcome emails (SMTP)](/docs/articles/support/openpanel-welcome-email-smtp-fix/).
 - **Templates**: rewrite the welcome and notification emails with your branding - [Customizing email templates](/docs/articles/dev-experience/customizing-openadmin-email-templates/).
+- **Password reset email**: it has our logo on the Community edition - [change it in your theme](/docs/articles/dev-experience/customizing-openadmin-email-templates/#password-reset-email).
 
 ---
 

@@ -1,0 +1,146 @@
+---
+title: "How to Limit CPU and RAM per Hosting User on Linux"
+description: "One website is using all the CPU? Find the account behind it, and cap CPU, memory and processes per user with cgroups and systemd or with hosting plans, so a busy site can't slow down the others."
+slug: limit-cpu-and-ram-per-hosting-user-linux
+authors: stefanpejcic
+tags: [Linux, cgroups, Performance, Hosting, Containers, OpenPanel, Tutorial]
+---
+
+**Short answer:** Linux limits CPU and memory per user with **cgroups**. On a server with systemd it's one command: `systemctl set-property user-1001.slice CPUQuota=200% MemoryMax=2G TasksMax=500`. It only works for processes that run in that user's slice, and on most web servers PHP doesn't. This guide shows how to check that and how to limit websites properly.
+
+<!-- truncate -->
+
+## First find who uses the CPU
+
+A limit on the wrong account doesn't help, so look before you change anything.
+
+In OpenAdmin, [**Server > Process manager**](/docs/admin/advanced/processes/) lists the heaviest processes at the top with a link to the account they belong to. Open the account to see its usage and history. From the terminal, this lists the busiest containers of all accounts:
+
+```bash
+for u in $(ls /home); do
+  [ -f /home/$u/docker-compose.yml ] || continue
+  opencli podman $u stats --no-stream --format "{{.CPUPerc}} {{.MemUsage}} $u/{{.Name}}" 2>/dev/null
+done | sort -rn | head -15
+```
+
+```
+187.40% 912MB / 2GB     john/php-fpm-8.3
+ 64.10% 1.1GB / 2GB     john/mariadb
+  3.29% 327MB / 1GB     shop/nodejsapp
+```
+
+On any server with systemd, `systemd-cgtop` shows the same per user and per service. The full search, down to the website and the URL, is in [High CPU or RAM usage: how to find which site is causing it](/docs/articles/server/high-cpu-ram-usage/).
+
+## Limits as part of the hosting plan
+
+In [OpenPanel](/) the limits are fields of the [hosting plan](/docs/admin/plans/hosting_plans/): **CPU** cores, **Memory**, **Disk**, **Inodes** and **Port speed**. Every account on the plan gets them.
+
+They cover the whole account. The web server, PHP, database and cache all run in the user's own containers, inside one cgroup, so the sum of all of them can't go over the plan. The limit on the number of processes comes from the memory of the plan: 1,000 for each GB, with 1,000 as the minimum.
+
+Users can divide their share between services in [**Containers**](/docs/panel/containers/containers/), for example more memory for the database and less for the cache:
+
+![Containers page listing the services of an account with their CPU and memory](/img/openpanel-screenshots/containers/containers-list.png#gh-light-mode-only)
+![Containers page listing the services of an account with their CPU and memory](/img/openpanel-screenshots/containers/containers-list_dark.png#gh-dark-mode-only)
+
+These are [hard limits](/docs/articles/containers/are-plan-limits-hard-or-soft-limits/). An account with 2 cores can't borrow a third one, even when the server is idle.
+
+## Limits with systemd, without a panel
+
+Every logged-in user has a slice named `user-UID.slice`. Set the limits on it:
+
+```bash
+id -u john          # 1001
+systemctl set-property user-1001.slice CPUQuota=200% MemoryMax=2G TasksMax=500
+```
+
+- **`CPUQuota=200%`** is two full cores. 50% is half of one core.
+- **`MemoryMax=2G`** is the most memory. When the user goes over it, the kernel kills one of their processes.
+- **`TasksMax=500`** is the number of processes and threads, which stops fork bombs.
+
+The change applies right away and survives a reboot. Check it with:
+
+```bash
+systemctl show user-1001.slice -p CPUQuotaPerSecUSec -p MemoryMax -p TasksMax
+```
+
+We tested it with a user limited to `CPUQuota=50%` and `MemoryMax=256M`. An endless loop stayed at exactly 50% of a core. A script that asked for 600 MB was stopped at 256 MB:
+
+```
+Memory cgroup out of memory: Killed process 67750 (python3) ... anon-rss:261508kB
+```
+
+If the server has swap, also set `MemorySwapMax=0`. Otherwise the user continues in swap after reaching the limit, and slows down the disk for everybody.
+
+## Why the user slice doesn't limit websites
+
+This is where most guides stop, and where the limit doesn't work. PHP-FPM is a system service. Its pools run **as** the user `john`, but they were started by `php-fpm.service`, so they are in `system.slice` and not in John's slice. Check where a process belongs:
+
+```bash
+cat /proc/$(pgrep -u john php-fpm | head -1)/cgroup
+```
+
+```
+0::/system.slice/php8.4-fpm.service
+```
+
+You have two options:
+
+**1. Limit the pool.** `pm.max_children` caps how many PHP processes a site can have, and `memory_limit` caps each of them. Together they give a rough upper limit for memory, but not for CPU.
+
+**2. Give each site its own PHP-FPM service.** Copy the unit file for every user, with its own configuration, and put it into the user's own slice:
+
+```ini
+# /etc/systemd/system/php-fpm-john.service
+[Service]
+Type=notify
+ExecStart=/usr/sbin/php-fpm8.4 --nodaemonize --fpm-config /etc/php/8.4/fpm/john.conf
+Slice=user-1001.slice
+
+[Install]
+WantedBy=multi-user.target
+```
+
+This works for PHP. The database is still one MySQL for all sites, and a slow query from one of them uses CPU that no user limit sees. To cap that as well, every site needs its own database server, which is the point where containers become easier than unit files.
+
+## Limits with Docker or Podman
+
+If each site has its own containers, set the limits in the Compose file:
+
+```yaml
+services:
+  php:
+    image: docker.io/library/php:8.4-fpm
+    cpus: 1.5
+    mem_limit: 512m
+    pids_limit: 100
+```
+
+These are per container. A site with PHP, a web server and a database has three separate limits and no common one. To limit them together, start them under one parent cgroup with `cgroup_parent`, or run each customer's containers rootless under their own Linux user and limit that user's slice. The second one is what OpenPanel does.
+
+## Limit the traffic, not only the resources
+
+When an account reaches its CPU limit, its sites get slow but the others don't notice. If the load comes from bots, the site stays slow until the bots stop. [**Domains > Rate limiting**](/docs/admin/domains/ratelimit/) in OpenAdmin caps requests per minute for each visitor and each domain, and [blocking AI crawlers](/blog/block-ai-bots-nginx-apache-wordpress) often removes the largest part of the load.
+
+## FAQ
+
+### What happens when a user reaches the CPU limit?
+
+Nothing is stopped. The processes wait for their next share of CPU time, so pages load slower. Only that user's sites are affected.
+
+### What happens when a user reaches the memory limit?
+
+The kernel stops one process in that group, usually the biggest. In a container with a restart policy the service starts again by itself. If it happens often, the limit is too low or the site has a problem.
+
+### Is this the same as CloudLinux LVE?
+
+The purpose is the same and the mechanism is similar: limits per account enforced by the kernel. cgroups are part of every current Linux kernel. We compared the features in [CloudLinux features in OpenPanel](/docs/articles/hosting-business/cloudlinux-features-in-openpanel/).
+
+### Can I sell more CPU and RAM than the server has?
+
+Yes, most hosting companies do, because accounts rarely use their maximum at the same time. Leave room for the system, and look at real use: small WordPress accounts need [about 220 MB of RAM each](/blog/how-much-ram-wordpress-sites-openpanel).
+
+## Summary
+
+Use cgroups, through systemd or containers, and check that the website's processes are really in the group you limit. PHP-FPM pools aren't in the user's slice by default, and a shared database never is.
+
+[OpenPanel](/) puts the web server, PHP and database of each account in one group, so the CPU and memory in the plan are the limit for everything that account runs.

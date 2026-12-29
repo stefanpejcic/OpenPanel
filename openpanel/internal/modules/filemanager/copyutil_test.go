@@ -148,3 +148,23 @@ func TestOpenRegularRefusesFifo(t *testing.T) {
 	}
 	f.Close()
 }
+
+func TestCopyIntoItselfIsRefused(t *testing.T) {
+	base := t.TempDir()
+	os.MkdirAll(filepath.Join(base, "site", "sub"), 0o755)
+	os.WriteFile(filepath.Join(base, "site", "a.txt"), []byte("x"), 0o644)
+	os.MkdirAll(filepath.Join(base, "site2"), 0o755)
+	root, err := os.OpenRoot(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer root.Close()
+	for _, dst := range []string{"site/copy", "site/sub/site"} {
+		if err := copyTree(root, "site", dst); !errors.Is(err, errCopyIntoItself) {
+			t.Errorf("copying site to %s: %v", dst, err)
+		}
+	}
+	if err := copyTree(root, "site", "site2/site"); err != nil {
+		t.Errorf("a folder whose name only starts the same: %v", err)
+	}
+}

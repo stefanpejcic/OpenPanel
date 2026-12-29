@@ -2,6 +2,7 @@ import { CommonThemeToggle } from "@site/src/refine-theme/common-theme-toggle";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
+import { usePluginData } from "@docusaurus/useGlobalData";
 import { useLocation } from "@docusaurus/router";
 import clsx from "clsx";
 
@@ -41,7 +42,7 @@ Then connect over SSH and:
 1. Check that the server meets the requirements, and stop and tell me if it doesn't:
    - a clean install of Ubuntu 22.04, 24.04 or 26.04 (24.04 recommended), Debian 10-13, AlmaLinux 9.5 or 10, or Rocky Linux 9.6 or 10
    - no other control panel or web server installed
-   - at least 1 GB RAM (4 GB recommended) and 20 GB disk, with 5 GB free
+   - at least 2 GB RAM (4 GB recommended) and 20 GB disk, with 5 GB free
    - x86_64 or ARM64, a full VM or bare metal (not OpenVZ, LXC or Docker), and a public IPv4 address
 2. Run the installer as root: ${INSTALL_CMD}
 3. When it finishes, give me the OpenAdmin URL (https://SERVER_IP:2087) and the admin username and password that the installer printed.
@@ -52,7 +53,7 @@ export const REPO = "stefanpejcic/OpenPanel";
 // last known GitHub star count (2026-12-07), shown until/unless the live count loads
 // customer area (licences, invoices), same target as the old header's "Account" link
 export const LOGIN_URL = "https://my.openpanel.com/clientarea.php";
-export const STARS_FALLBACK = "788";
+export const STARS_FALLBACK = "800";
 
 
 export const LOGOS = [
@@ -92,7 +93,7 @@ export const FOOTER = [
             ["OpenPanel", "/docs/panel/intro/"],
             ["OpenAdmin", "/docs/admin/intro/"],
             ["OpenCLI", "/docs/opencli/intro/"],
-            ["REST API", "/docs/admin/api/"],
+            ["REST API", "/features/api/"],
             ["Changelog", "/changelog/"],
         ],
     },
@@ -112,8 +113,8 @@ export const FOOTER = [
             ["Install command generator", "/install"],
             ["Resource calculator", "/calculator/"],
             ["Mobile app", "/features/mobile"],
-            ["Plugins", "/plugins/"],
-            ["Themes", "/themes/"],
+            ["Compose converter", "/features/apps/#convert"],
+            ["Website security check", "/security/audit/"],
         ],
     },
 ];
@@ -172,6 +173,18 @@ export const SecondaryBtn = ({ to, children, className, event, conversion, newTa
     >
         {children}
     </Link>
+);
+
+// the only two buttons on the homepage: PageShell's `free` puts them in the header, the mobile menu and the closing section too
+export const InstallFreeBtn = ({ place, className, children = "Install free" }: { place: string; className?: string; children?: React.ReactNode }) => (
+    <PrimaryBtn to="/install/" event={`install_free_${place}`} className={className}>
+        {children}
+    </PrimaryBtn>
+);
+export const LiveDemoBtn = ({ place, className }: { place: string; className?: string }) => (
+    <SecondaryBtn to="/demo/" event={`demo_open_${place}`} className={className}>
+        Live demo
+    </SecondaryBtn>
 );
 
 export const Reveal = ({ children, className }: { children: React.ReactNode; className?: string }) => {
@@ -264,9 +277,9 @@ export const Logo = ({ size, className }: { size: number; className?: string }) 
     </span>
 );
 
-const MARK_HOST = "M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z";
+export const MARK_HOST = "M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z";
 
-const MARK_BOX = "M1195 1510 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z";
+export const MARK_BOX = "M1195 1510 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z";
 
 // header logo: the box cut out of the hexagon is open on its left side; on hover of the
 // parent `s.brand` link that side swings shut like a lid, and opens again when the pointer leaves
@@ -388,7 +401,7 @@ export const AgentPromptButton = () => {
 type NavLink = { label: string; to: string; desc?: string; badge?: string; icon?: string; group?: string; stack?: boolean; highlight?: boolean };
 
 // line icons (24px grid, one path each) for the dropdown menu items
-const NI = {
+export const NI = {
     features: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
     ai: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z M18.5 14.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z",
     servers: "M4 4h16v6H4z M4 14h16v6H4z M8 7h.01 M8 17h.01",
@@ -410,20 +423,34 @@ const NI = {
     // WordPress "W" logo (Simple Icons, CC0), drawn filled
     wordpress: "M21.469 6.825c.84 1.537 1.318 3.3 1.318 5.175 0 3.979-2.156 7.456-5.363 9.325l3.295-9.527c.615-1.54.82-2.771.82-3.864 0-.405-.026-.78-.07-1.11m-7.981.105c.647-.03 1.232-.105 1.232-.105.582-.075.514-.93-.067-.899 0 0-1.755.135-2.88.135-1.064 0-2.85-.15-2.85-.15-.585-.03-.661.855-.075.885 0 0 .54.061 1.125.09l1.68 4.605-2.37 7.08L5.354 6.9c.649-.03 1.234-.1 1.234-.1.585-.075.516-.93-.065-.896 0 0-1.746.138-2.874.138-.2 0-.438-.008-.69-.015C4.911 3.15 8.235 1.215 12 1.215c2.809 0 5.365 1.072 7.286 2.833-.046-.003-.091-.009-.141-.009-1.06 0-1.812.923-1.812 1.914 0 .89.513 1.643 1.06 2.531.411.72.89 1.643.89 2.977 0 .915-.354 1.994-.821 3.479l-1.075 3.585-3.9-11.61.001.014zM12 22.784c-1.059 0-2.081-.153-3.048-.437l3.237-9.406 3.315 9.087c.024.053.05.101.078.149-1.12.393-2.325.609-3.582.609M1.211 12c0-1.564.336-3.05.935-4.39L7.29 21.709C3.694 19.96 1.212 16.271 1.211 12M12 0C5.385 0 0 5.385 0 12s5.385 12 12 12 12-5.385 12-12S18.615 0 12 0",
     containers: "M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9",
+    cache: "M13 2L4 14h7l-1 8 9-12h-7z",
+    cli: "M4 5h16v14H4z M8 10l2.5 2L8 14 M13 14.5h3",
+    api: "M8 5c-2 0-3 1-3 3v1.5c0 1.5-1 2.5-2 2.5 1 0 2 1 2 2.5V16c0 2 1 3 3 3 M16 5c2 0 3 1 3 3v1.5c0 1.5 1 2.5 2 2.5-1 0-2 1-2 2.5V16c0 2-1 3-3 3 M9.5 12h.01 M12 12h.01 M14.5 12h.01",
     mail: "M3 6h18v12H3z M3 7l9 6 9-6",
     transparency: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
     plugins: "M4 7h3a1 1 0 0 0 1-1V5a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0-1 1v3a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a2 2 0 0 0-4 0v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a2 2 0 0 0 0-4H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1",
+    apps: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M17 14v6 M14 17h6",
     themes: "M12 21a9 9 0 1 1 9-9c0 1.7-1.3 3-3 3h-1.8a1.5 1.5 0 0 0-1.1 2.5 1.5 1.5 0 0 1-1.1 2.5z M7.5 11.5h.01 M10.5 7.5h.01 M15.5 8.5h.01",
 };
 // speed of the running dashed outline on a highlighted menu item
 const dashRate = (el: HTMLElement, rate: number) =>
     el.querySelector(".np-nav-dash rect")?.getAnimations().forEach((a) => (a.playbackRate = rate));
 
+// brand color of each panel we compare to (sampled from their logos), a left edge on hover in the menu and on the homepage
+export const PANEL_COLORS: Record<string, string> = {
+    "/cpanel-alternative/": "#ff6c2c",
+    "/plesk-alternative/": "#53bce6",
+    "/directadmin-alternative/": "#30b0e0",
+    "/cyberpanel-alternative/": "#f05a1e",
+    "/enhance-alternative/": "#00b4d8",
+};
+export const panelEdge = (to: string): React.CSSProperties | undefined => (PANEL_COLORS[to] ? ({ "--pc": PANEL_COLORS[to] } as React.CSSProperties) : undefined);
+
 // icon value that draws the OpenPanel logo instead of a path from NI
 const NAV_LOGO = "openpanel-logo";
 
 type NavItem =
-    | { label: string; to: string }
+    | { label: string; to: string; strong?: boolean } // strong: brighter than the other links
     | { label: string; items: NavLink[]; all?: { label: string; to: string }; side?: { title: string; to?: string; cols?: 2; links: NavLink[] }[]; ask?: NavAsk; cta: NavLink & { text?: string } };
 
 // "Just ask" card on the right of a dropdown: a prompt typed into a box, the result under it
@@ -438,14 +465,14 @@ export const NAV: NavItem[] = [
         items: [
             { group: "Features", label: "WordPress Manager", icon: NI.wordpress, to: "/features/wordpress/", desc: "All your sites, managed from one screen." },
             { group: "Features", label: "Docker Containers", icon: NI.containers, to: "/features/containers/", badge: "Enterprise", desc: "Run any Docker image next to your websites." },
-            { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with live SPF, DKIM and DMARC checks." },
-            { group: "Features", label: "Security", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
+            { group: "Features", label: "Email", icon: NI.mail, to: "/features/email/", badge: "Enterprise", desc: "Mailboxes with SPF, DKIM, DMARC checks." },
+            { group: "Features", label: "Security & PHP Patches", icon: NI.security, to: "/features/security/", desc: "Ten layers of protection, built in." },
             { group: "Features", label: "Multi-Server", icon: NI.servers, to: "/features/clustering/", badge: "Enterprise", desc: "All your servers in one OpenAdmin." },
-            { group: "Marketplace", label: "Plugins", icon: NI.plugins, to: "/plugins/", desc: "New pages for the user panel." },
-            { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
-            { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
-            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
-            { group: "Get started", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
+            { group: "Features", label: "App Installers", icon: NI.apps, to: "/features/apps/", desc: "One-click apps, Docker templates, any image." },
+            { group: "Features", label: "Caching", icon: NI.cache, to: "/features/cache/", desc: "Varnish, Redis and OPcache in every account." },
+            { group: "Features", label: "OpenCLI", icon: NI.cli, to: "/features/cli/", desc: "Every click in the panel, also a command." },
+            { group: "Features", label: "REST API", icon: NI.api, to: "/features/api/", badge: "Enterprise", desc: "Every endpoint of both panels, on one page." },
+            { group: "Features", label: "Mobile App", icon: NI.android, to: "/features/mobile/", desc: "Your servers on your phone." },
         ],
         // prompts from the list on /features/ai/, each one a change the assistant asks to approve first
         ask: {
@@ -496,17 +523,21 @@ export const NAV: NavItem[] = [
         cta: { label: "Compare Community and Enterprise", to: "/pricing/#compare" },
     },
     { label: "Pricing", to: "/pricing/" },
-    { label: "Enterprise", to: "/enterprise/" },
+    { label: "Enterprise", to: "/enterprise/", strong: true },
     { label: "Docs", to: "/docs/" },
     {
         label: "Resources",
         items: [
-            { label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
-            { label: "How-to Guides", icon: NI.guides, to: "/docs/articles/intro/", desc: "Step-by-step guides for common tasks." },
-            { label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
-            { label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
-            { label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
-            { label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
+            { group: "Learn & support", label: "Blog", icon: NI.blog, to: "/blog", desc: "Guides and news about Linux hosting." },
+            { group: "Learn & support", label: "How-to Guides", icon: NI.guides, to: "/docs/category/introduction/", desc: "Step-by-step guides for common tasks." },
+            { group: "Learn & support", label: "Changelog", icon: NI.changelog, to: "/changelog/", desc: "Every release, documented as it ships." },
+            { group: "Learn & support", label: "Roadmap", icon: NI.roadmap, to: "/roadmap/", desc: "What we're building next." },
+            { group: "Learn & support", label: "Transparency", icon: NI.transparency, to: "/transparency/", desc: "How we build, test and ship, in public." },
+            { group: "Learn & support", label: "Support", icon: NI.support, to: "/support/", desc: "Tickets, community help and bug reports." },
+            { group: "Marketplace", label: "Plugins", icon: NI.plugins, to: "/plugins/", desc: "New pages for the user panel." },
+            { group: "Marketplace", label: "Themes", icon: NI.themes, to: "/themes/", desc: "A new look for the user panel." },
+            { group: "Get started", stack: true, label: "Community Edition", icon: NI.community, to: "/community/", desc: "Free, for your own VPS." },
+            { group: "Get started", label: "Live Demo", icon: NAV_LOGO, to: "/demo/", highlight: true, desc: "Try it in your browser." },
         ],
         cta: { label: "Join Discord", to: "https://discord.com/invite/7bNY8fANqF" },
     },
@@ -696,18 +727,20 @@ const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close:
                                     <span aria-hidden="true" className="text-[color:var(--np-8a8a8a)] transition-transform group-hover:translate-x-0.5">&rarr;</span>
                                 </Link>
                             );
-                            const groups = [...new Set(item.items.map((it) => it.group).filter(Boolean))] as string[];
+                            const groups = Array.from(new Set(item.items.map((it) => it.group).filter(Boolean))) as string[];
                             // a group marked stack shares the column of the group before it
                             const columns: string[][] = [];
                             for (const g of groups) {
                                 if (columns.length && item.items.some((it) => it.group === g && it.stack)) columns[columns.length - 1].push(g);
                                 else columns.push([g]);
                             }
+                            // a long group on its own is laid out in two columns under its title
+                            const wide = groups.length === 1 && item.items.length > 6;
                             if (groups.length) {
                                 return (
                                     <div className="p-2 flex">
                                         {columns.map((col, ci) => (
-                                            <div key={col[0]} className={clsx("flex flex-col", ci === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
+                                            <div key={col[0]} className={clsx("flex flex-col", wide ? "w-[704px]" : ci === 0 ? "w-[380px]" : "w-[300px] border-0 border-l border-solid border-[color:var(--np-1c1c1c)] pl-2 ml-2")}>
                                             {col.map((g, gi) => (
                                             <React.Fragment key={g}>
                                                 <div className={clsx("flex items-center justify-between px-3 pt-2.5 pb-1", gi > 0 && "mt-2")}>
@@ -723,7 +756,12 @@ const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close:
                                                         </Link>
                                                     )}
                                                 </div>
-                                                {item.items.map((it, i) => (it.group === g ? renderItem(it, i) : null))}
+                                                <div
+                                                    className={clsx(wide ? "grid grid-flow-col grid-cols-2 content-start" : "flex flex-col")}
+                                                    style={wide ? { gridTemplateRows: `repeat(${Math.ceil(item.items.length / 2)}, auto)` } : undefined}
+                                                >
+                                                    {item.items.map((it, i) => (it.group === g ? renderItem(it, i) : null))}
+                                                </div>
                                             </React.Fragment>
                                             ))}
                                             </div>
@@ -757,7 +795,17 @@ const NavPanel = ({ item, open, close }: { item: DropItem; open: boolean; close:
                                         )}
                                         <div className={g.cols === 2 ? "grid grid-cols-2 gap-x-4 gap-y-2.5" : "flex flex-col gap-2.5"}>
                                             {g.links.map((l) => (
-                                                <Link key={l.to} to={l.to} {...ext(l.to)} onClick={() => close()} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]">
+                                                <Link
+                                                    key={l.to}
+                                                    to={l.to}
+                                                    {...ext(l.to)}
+                                                    onClick={() => close()}
+                                                    style={panelEdge(l.to)}
+                                                    className={clsx(
+                                                        "text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-fff)]",
+                                                        PANEL_COLORS[l.to] && "-ml-2.5 pl-2.5 transition-shadow hover:shadow-[inset_2px_0_0_var(--pc)]",
+                                                    )}
+                                                >
                                                     {l.label}
                                                     <ExtArrow to={l.to} />
                                                 </Link>
@@ -863,7 +911,7 @@ const DesktopNav = () => {
                         </svg>
                     </button>
                 ) : (
-                    <Link key={item.label} to={item.to} onMouseEnter={hide} className="text-[13.5px] !text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)] transition-colors">
+                    <Link key={item.label} to={item.to} onMouseEnter={hide} className={clsx("whitespace-nowrap text-[13.5px] transition-colors", item.strong ? "!text-[color:var(--np-ededed)]" : "!text-[color:var(--np-a1a1a1)] hover:!text-[color:var(--np-ededed)]")}>
                         {item.label}
                     </Link>
                 ),
@@ -913,7 +961,7 @@ const DesktopNav = () => {
     );
 };
 
-const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) => (
+const MobileMenu = ({ open, onClose, free }: { open: boolean; onClose: () => void; free?: boolean }) => (
     <div className={clsx("landing-md:hidden fixed inset-0 top-[68px] z-50 bg-[color:var(--np-000)] overflow-y-auto transition-opacity", open ? "opacity-100" : "opacity-0 pointer-events-none")}>
         <Container className="py-6 flex flex-col gap-8">
             {NAV.map((item) =>
@@ -964,8 +1012,8 @@ const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => void }) =
                 ),
             )}
             <div className="flex flex-wrap gap-2">
-                <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>
-                <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>
+                {free ? <InstallFreeBtn place="menu" /> : <PrimaryBtn to="/trial" conversion>Start free trial</PrimaryBtn>}
+                {free ? <LiveDemoBtn place="menu" /> : <SecondaryBtn to="/demo">Live Demo</SecondaryBtn>}
             </div>
             <a href={LOGIN_URL} {...ext(LOGIN_URL)} className="text-[15px] !text-[color:var(--np-a1a1a1)]">
                 Log in to your account
@@ -1032,21 +1080,14 @@ const brandLinkHandlers = {
     },
 };
 
-export const Header = ({ solid = false, trackProgress = false }: { solid?: boolean; trackProgress?: boolean }) => {
-    // saved count shown right away; the live GitHub count replaces it when the API answers
-    // (it is rate-limited, so this fallback is what visitors see when it fails)
-    const [stars, setStars] = useState<string>(STARS_FALLBACK);
-    useEffect(() => {
-        fetch(`https://api.github.com/repos/${REPO}`)
-            .then((r) => r.json())
-            .then((d) => {
-                if (typeof d?.stargazers_count === "number") {
-                    const n = d.stargazers_count;
-                    setStars(n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
-                }
-            })
-            .catch(() => {});
-    }, []);
+// GitHub stars, counted at build time by plugins/github-stars.js; the saved count when that request failed
+export const useGithubStars = () => {
+    const built = (usePluginData("github-stars") as { stars: number | null } | undefined)?.stars;
+    return typeof built === "number" ? (built >= 1000 ? `${(built / 1000).toFixed(1)}k` : String(built)) : STARS_FALLBACK;
+};
+
+export const Header = ({ solid = false, trackProgress = false, free = false }: { solid?: boolean; trackProgress?: boolean; free?: boolean }) => {
+    const stars = useGithubStars();
 
     const [scrolled, setScrolled] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
@@ -1094,9 +1135,13 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                         Log in
                         <ExtArrow to={LOGIN_URL} />
                     </a>
-                    <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" conversion>
-                        Start free trial
-                    </PrimaryBtn>
+                    {free ? (
+                        <InstallFreeBtn place="header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" />
+                    ) : (
+                        <PrimaryBtn to="/trial" event="trial_click_landing_header" className="!px-3 !py-2.5 !text-[13.5px] whitespace-nowrap" conversion>
+                            Start free trial
+                        </PrimaryBtn>
+                    )}
                     <button
                         type="button"
                         aria-label="Menu"
@@ -1107,7 +1152,7 @@ export const Header = ({ solid = false, trackProgress = false }: { solid?: boole
                     </button>
                 </div>
             </Container>
-            <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} />
+            <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} free={free} />
             {trackProgress && <ReadProgress />}
         </header>
     );
@@ -1166,7 +1211,7 @@ export const FinalCtaIntro = () => (
     </>
 );
 
-export const FinalCtaEnterpriseCard = () => (
+export const FinalCtaEnterpriseCard = ({ free }: { free?: boolean }) => (
     <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
         <div>
             <div className="text-[13px] text-[color:var(--np-8a8a8a)] tracking-[0.12em] uppercase">Enterprise</div>
@@ -1174,10 +1219,19 @@ export const FinalCtaEnterpriseCard = () => (
                 €14.95 per server per month, no matter how many accounts you host.
             </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-            <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
-            <SecondaryBtn to="/trial" event="trial_click_landing_final" conversion>Start free trial</SecondaryBtn>
-        </div>
+        {free ? (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <LiveDemoBtn place="final" />
+                <Link to="/pricing/" className="text-[15px] font-medium !text-[color:var(--np-ededed)]">
+                    See pricing &rarr;
+                </Link>
+            </div>
+        ) : (
+            <div className="flex flex-wrap gap-2">
+                <PrimaryBtn to="/enterprise" event="purchase_click_landing_final">Purchase license</PrimaryBtn>
+                <SecondaryBtn to="/trial" event="trial_click_landing_final" conversion>Start free trial</SecondaryBtn>
+            </div>
+        )}
     </div>
 );
 
@@ -1189,7 +1243,7 @@ export const FinalCtaOr = () => (
     </div>
 );
 
-export const FinalCtaCommunityCard = () => {
+export const FinalCtaCommunityCard = ({ free }: { free?: boolean }) => {
     const { copied, copy } = useCopy();
     return (
         <div className="rounded-md bg-[color:var(--np-0a0a0a)] p-8 landing-sm:p-10 flex flex-col justify-between gap-10 min-h-[260px] h-full">
@@ -1199,16 +1253,20 @@ export const FinalCtaCommunityCard = () => {
                     Free forever, with the basic features and a 3 user limit.
                 </p>
             </div>
-            <button
-                type="button"
-                onClick={copy}
-                className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
-            >
-                <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
-                <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
-                    {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
-                </span>
-            </button>
+            {free ? (
+                <div><InstallFreeBtn place="final" /></div>
+            ) : (
+                <button
+                    type="button"
+                    onClick={copy}
+                    className="self-start max-w-full cursor-pointer inline-flex items-center gap-3 rounded-full bg-[color:var(--np-141414)] hover:bg-[color:var(--np-1a1a1a)] border border-solid border-[color:var(--np-262626)] px-5 py-3 transition-colors"
+                >
+                    <code className="truncate bg-transparent border-0 p-0 text-[13px] text-[color:var(--np-a1a1a1)]">{INSTALL_CMD}</code>
+                    <span className="shrink-0 text-[color:var(--np-8a8a8a)]">
+                        {copied ? <Ico d={I.check} size={16} className="text-[color:var(--np-3ecf72)]" /> : <Ico d={I.copy} size={16} />}
+                    </span>
+                </button>
+            )}
         </div>
     );
 };
@@ -1239,7 +1297,7 @@ export const FinalCta = () => (
 // progress (--p, 0..1) on the section; every movement is computed from it in CSS
 // (.closer* in new-site.module.css). Narrow or short screens and reduced motion get the
 // plain section (same content as FinalCta on the other pages).
-export const PinnedFinalCta = ({ question }: { question: React.ReactNode }) => {
+export const PinnedFinalCta = ({ question, free }: { question: React.ReactNode; free?: boolean }) => {
     const ref = useRef<HTMLElement>(null);
     useEffect(() => {
         const el = ref.current;
@@ -1282,13 +1340,13 @@ export const PinnedFinalCta = ({ question }: { question: React.ReactNode }) => {
                     </div>
                     <div className="mt-12 grid grid-cols-1 landing-md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
                         <div className={s.closerCard1}>
-                            <FinalCtaEnterpriseCard />
+                            <FinalCtaEnterpriseCard free={free} />
                         </div>
                         <div className={s.closerCard1}>
                             <FinalCtaOr />
                         </div>
                         <div className={s.closerCard2}>
-                            <FinalCtaCommunityCard />
+                            <FinalCtaCommunityCard free={free} />
                         </div>
                     </div>
                 </Container>
@@ -1449,6 +1507,8 @@ export const InnerHero = ({
     titleClassName,
     textClassName,
     badge,
+    byline,
+    background,
 }: {
     crumb?: { label: string; to: string; current?: string };
     title: React.ReactNode;
@@ -1459,9 +1519,11 @@ export const InnerHero = ({
     titleClassName?: string;
     textClassName?: string; // overrides the width set by `wide`
     badge?: React.ReactNode; // small pill above the title, e.g. the edition name
+    byline?: React.ReactNode; // line right under the title, e.g. who is quoted
+    background?: React.ReactNode; // in place of the scan-line blocks
 }) => (
     <section className="relative">
-        <HeroLines />
+        {background ?? <HeroLines />}
         <Container className="relative pt-20 landing-lg:pt-24 pb-16 text-center flex flex-col items-center">
             {crumb && (
                 <div className="mb-5 flex items-center gap-2 text-[13px] text-[color:var(--np-8a8a8a)]">
@@ -1477,6 +1539,7 @@ export const InnerHero = ({
                 </span>
             )}
             <h1 className={clsx(s.display, titleClassName ?? "text-[44px] landing-sm:text-[64px] landing-lg:text-[72px] max-w-[900px]")}>{title}</h1>
+            {byline && <div className="mt-6">{byline}</div>}
             <p className={clsx("mt-6 mb-0 text-[16.5px] leading-[26px] text-[color:var(--np-a1a1a1)]", textClassName ?? (wide === "full" ? "max-w-none" : wide ? "max-w-[720px]" : "max-w-[560px]"))}>{text}</p>
             {children && <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>}
             {note && <p className="mt-4 mb-0 text-[12px] text-[color:var(--np-8a8a8a)]">{note}</p>}
@@ -1499,6 +1562,16 @@ export const Split = ({ title, text, children, id }: { title: React.ReactNode; t
             <div className="min-w-0">{children}</div>
         </Container>
     </section>
+);
+
+// one grey line for readers who run CloudLinux today, to the page that maps its features
+export const CloudLinuxNote = ({ className }: { className?: string }) => (
+    <span className={clsx("block m-0 text-[13.5px] leading-[21px] text-[color:var(--np-6b6b6b)]", className)}>
+        These limits replace CloudLinux LVE.{" "}
+        <Link to="/docs/articles/hosting-business/cloudlinux-features-in-openpanel/" className="!text-[color:var(--np-a1a1a1)] underline underline-offset-4 decoration-[color:var(--np-3a3a3a)] hover:!text-[color:var(--np-ededed)]">
+            Compare features
+        </Link>
+    </span>
 );
 
 export const CheckList = ({ items, className }: { items: React.ReactNode[]; className?: string }) => (
@@ -1550,7 +1623,7 @@ export const Faq = ({ items, className, defaultOpen = null }: { items: { questio
 // the line above the open item fills as you scroll through it; clicking an item
 // scrolls to it. Narrow screens and reduced motion: items auto-advance on a timer.
 const ACCORDION_STEP = 380; // px of page scroll per item
-const ACCORDION_TOP = 120; // sticky offset, clears the header
+export const ACCORDION_TOP = 120; // sticky offset, clears the header
 
 export const FeatureAccordion = ({
     title,
@@ -1559,13 +1632,19 @@ export const FeatureAccordion = ({
     interval = 7000,
     reverse = false,
     actions,
+    autoplay = false,
+    scene,
+    wideText = false,
 }: {
     title: React.ReactNode;
     text: React.ReactNode;
     items: { title: string; badge?: string; text: React.ReactNode; visual: React.ReactNode }[];
+    scene?: (pos: React.MutableRefObject<number>, active: number) => React.ReactNode; // one drawing for all items while pinned, it follows the scroll position 0..items.length
     interval?: number;
     reverse?: boolean;
     actions?: React.ReactNode; // buttons under the list
+    wideText?: boolean; // the text takes the whole column
+    autoplay?: boolean; // always move on by itself on a timer, on every screen and also under the mouse, never pinned to the scroll
 }) => {
     const [active, setActive] = useState(0);
     const [paused, setPaused] = useState(false);
@@ -1573,12 +1652,14 @@ export const FeatureAccordion = ({
     const [fill, setFill] = useState(0); // 0..1, progress through the open item in scroll mode
     const outer = useRef<HTMLDivElement>(null);
     const inner = useRef<HTMLDivElement>(null);
+    const scenePos = useRef(0);
+    const step = scene ? 560 : ACCORDION_STEP; // a drawing needs more room to move
     const [innerH, setInnerH] = useState(0);
 
     // scroll mode only on wide screens without reduced motion
     useEffect(() => {
         const mq = window.matchMedia("(min-width: 1296px) and (prefers-reduced-motion: no-preference)");
-        const on = () => setScrollMode(mq.matches);
+        const on = () => setScrollMode(!autoplay && mq.matches);
         on();
         mq.addEventListener("change", on);
         return () => mq.removeEventListener("change", on);
@@ -1599,7 +1680,8 @@ export const FeatureAccordion = ({
         const onScroll = () => {
             if (!outer.current) return;
             const scrolled = ACCORDION_TOP - outer.current.getBoundingClientRect().top;
-            const pos = Math.min(Math.max(scrolled / ACCORDION_STEP, 0), items.length - 0.001);
+            const pos = Math.min(Math.max(scrolled / step, 0), items.length - 0.001);
+            scenePos.current = pos;
             setActive(Math.floor(pos));
             setFill(pos - Math.floor(pos));
         };
@@ -1611,26 +1693,26 @@ export const FeatureAccordion = ({
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", onScroll);
         };
-    }, [scrollMode, items.length]);
+    }, [scrollMode, items.length, step]);
 
     const choose = (i: number) => {
         if (!scrollMode || !outer.current) return setActive(i);
         const top = outer.current.getBoundingClientRect().top + window.scrollY - ACCORDION_TOP;
-        window.scrollTo({ top: top + i * ACCORDION_STEP + 2, behavior: "smooth" });
+        window.scrollTo({ top: top + i * step + 2, behavior: "smooth" });
     };
 
     return (
         <section className="py-20 landing-lg:py-28">
             <div
                 ref={outer}
-                style={scrollMode && innerH ? { height: innerH + (items.length - 1) * ACCORDION_STEP + ACCORDION_STEP / 2 } : undefined}
+                style={scrollMode && innerH ? { height: innerH + (items.length - 1) * step + step / 2 } : undefined}
             >
-                <div ref={inner} className={clsx(scrollMode && "sticky")} style={scrollMode ? { top: ACCORDION_TOP } : undefined}>
+                <div ref={inner} data-pin={scrollMode && scene ? "" : undefined} className={clsx(scrollMode && "sticky")} style={scrollMode ? { top: ACCORDION_TOP } : undefined}>
                     <Container className={clsx("grid grid-cols-1 gap-12 landing-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] landing-lg:gap-20 items-start")}>
                         <div className={clsx(reverse && "landing-lg:order-2")}>
                             <SectionTitle>{title}</SectionTitle>
-                            <p className="mt-6 mb-10 max-w-[440px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{text}</p>
-                            <div onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+                            <p className={clsx("mt-6 mb-10 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]", wideText ? "landing-lg:text-[15px] landing-lg:tracking-[-0.01em]" : "max-w-[440px]")}>{text}</p>
+                            <div onMouseEnter={() => !autoplay && setPaused(true)} onMouseLeave={() => setPaused(false)}>
                                 {items.map((it, i) => {
                                     const on = i === active;
                                     return (
@@ -1654,7 +1736,7 @@ export const FeatureAccordion = ({
                                                         style={{ animationDuration: `${interval}ms` }}
                                                     />
                                                 ))}
-                                            <span className={clsx("block text-[17px] transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
+                                            <span role="heading" aria-level={3} className={clsx("block text-[17px] transition-colors", on ? "text-[color:var(--np-ededed)]" : "text-[color:var(--np-8a8a8a)]")}>
                                                 {it.title}
                                                 <NavBadge text={it.badge} />
                                             </span>
@@ -1670,7 +1752,7 @@ export const FeatureAccordion = ({
                             {actions && <div className="mt-8 flex flex-wrap gap-2">{actions}</div>}
                         </div>
                         <div className={clsx("relative min-w-0 overflow-hidden landing-lg:overflow-visible", reverse && "landing-lg:order-1")}>
-                            {items.map((it, i) => (
+                            {scrollMode && scene ? scene(scenePos, active) : items.map((it, i) => (
                                 <div
                                     key={it.title}
                                     className={clsx("transition-opacity duration-500", i === active ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0")}
@@ -1705,10 +1787,10 @@ export const VisualCard = ({ title, chips, text, children }: { title: string; ch
 );
 
 // Centered closing CTA.
-export const CenterCta = ({ title, children }: { title: React.ReactNode; children: React.ReactNode }) => (
+export const CenterCta = ({ title, children, titleClassName = "max-w-[900px]" }: { title: React.ReactNode; children: React.ReactNode; titleClassName?: string }) => (
     <section className="py-24 landing-lg:py-32">
         <Container className="text-center flex flex-col items-center">
-            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] max-w-[900px] [text-wrap:balance]")}>{title}</h2>
+            <h2 className={clsx(s.display, "text-[40px] landing-sm:text-[64px] [text-wrap:balance]", titleClassName)}>{title}</h2>
             <div className="mt-9 w-full flex flex-wrap justify-center gap-2">{children}</div>
         </Container>
     </section>
@@ -1788,6 +1870,7 @@ export const PageShell = ({
     children,
     tryIt = true,
     closer,
+    free,
 }: {
     title: string;
     description: string;
@@ -1797,6 +1880,8 @@ export const PageShell = ({
     tryIt?: boolean;
     // the question that opens the scroll animated closing section; without it, the plain FinalCta
     closer?: React.ReactNode;
+    // "Install free" and "Live demo" in place of the trial and purchase buttons, on the homepage
+    free?: boolean;
 }) => {
     // pages without their own image get the one generated for their route
     const { pathname } = useLocation();
@@ -1811,10 +1896,10 @@ export const PageShell = ({
             <meta property="og:image:type" content="image/png" />
         </Head>
         <div className={s.page}>
-            <Header />
+            <Header free={free} />
             <main>
                 {children}
-                {closer ? <PinnedFinalCta question={closer} /> : tryIt && <FinalCta />}
+                {closer ? <PinnedFinalCta question={closer} free={free} /> : tryIt && <FinalCta />}
             </main>
             <Footer />
         </div>

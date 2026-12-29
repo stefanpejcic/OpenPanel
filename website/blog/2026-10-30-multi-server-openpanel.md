@@ -3,7 +3,7 @@ title: "Multi-Server in OpenPanel 2.0.20: Manage All Your Servers From One OpenA
 description: "OpenPanel 2.0.20 adds multi-server clustering to Enterprise. Manage users, settings and services of every server from one OpenAdmin, apply settings everywhere, move accounts between servers, and add new servers right from the install command. The price stays the same."
 slug: multi-server-openpanel
 authors: stefanpejcic
-tags: [OpenPanel, OpenAdmin, Enterprise, Multi-Server, Cluster, Hosting]
+tags: [OpenPanel, OpenAdmin, Enterprise, Multi-Server, Cluster, Hosting, existing]
 hide_table_of_contents: false
 is_featured: true
 ---
@@ -116,6 +116,8 @@ The **Servers** table on the master lists every server with its users, load, mem
 ## Pricing
 
 Multi-Server is part of OpenPanel Enterprise at no extra cost. The license is still **€14.95 per server per month**, and every Enterprise feature works the same on every server in the cluster. There are no cluster add-ons and no per-account fees.
+
+For logging in to servers over SSH or to their panels through a jump server, OpenPanel also works with [Ezeelogin](/blog/openpanel-ezeelogin-integration).
 
 ## Get started
 

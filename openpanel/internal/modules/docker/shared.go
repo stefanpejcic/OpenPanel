@@ -10,43 +10,34 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-// ComposeContainer is a small start/stop/status/restart helper other modules use directly on the shared services (redis, memcached, mysql, postgres, phpmyadmin, valkey) rather than through the docker-compose.yml edit/save flow the rest of this package uses, exported here since internal/app can't import this package - "restart" is fire-and-forget, so this reports whether it launched, not whether it finished.
+// ComposeContainer starts, stops, restarts or checks a shared service for other modules, restart only reports whether it launched
 func ComposeContainer(ctx context.Context, userContext, name, action string) bool {
 	switch action {
-	case "start", "stop", "restart":
-		var sub []string
-		switch action {
-		case "start":
-			sub = []string{"up", "-d"}
-		case "stop":
-			sub = []string{"down"}
-		case "restart":
-			sub = []string{"restart"}
+	case "stop":
+		return StartOrStopContainer(ctx, userContext, name, "deactivate", "").Success
+	case "start":
+		// through StartOrStopContainer: the account's compose lock, the image pulled outside it, nothing for a running one
+		return StartOrStopContainer(ctx, userContext, name, "activate", "").Success
+	case "restart":
+		argv := podmanmanager.PodmanComposeArgv("-f", homePath(userContext, "docker-compose.yml"), "restart", name)
+		// fire-and-forget: use context.Background() rather than ctx, since the request context is canceled as soon as the HTTP response is written and would otherwise kill the process mid-restart
+		cmd := podmanmanager.Command(context.Background(), userContext, argv)
+		if err := cmd.Start(); err != nil {
+			return false
 		}
-		argv := podmanmanager.PodmanComposeArgv(append([]string{"-f", homePath(userContext, "docker-compose.yml")}, append(sub, name)...)...)
-
-		if action == "restart" {
-			// fire-and-forget: use context.Background() rather than ctx, since the request context is canceled as soon as the HTTP response is written and would otherwise kill the process mid-restart
-			cmd := podmanmanager.Command(context.Background(), userContext, argv)
-			if err := cmd.Start(); err != nil {
-				return false
-			}
-			go func() { _ = cmd.Wait() }() // reap, avoid a zombie process
-			return true
-		}
-
-		cmd := podmanmanager.Command(ctx, userContext, argv)
-		return cmd.Run() == nil
+		go func() {
+			_ = cmd.Wait() // reap, avoid a zombie process
+			syncVarnish(context.Background(), userContext, name)
+		}()
+		return true
 	case "status":
-		argv := podmanmanager.PodmanArgv(userContext, "ps", "-q", "-f", "name="+name)
-		out, err := podmanmanager.Command(ctx, userContext, argv).Output()
-		return err == nil && len(out) > 0
+		return IsServiceRunning(ctx, userContext, name)
 	default:
 		return false
 	}
 }
 
-// StartComposeServiceIfNotRunning resolves the "sql"/"ws" meta-names to the actual configured MySQL/webserver service (also syncing the MySQL root password into my.cnf when starting "sql"), then activates it via StartOrStopContainer - but only when it isn't already running. `podman-compose up -d` on an already-running container isn't always a no-op, and needlessly recreating a live database container drops its unix socket for a few seconds, breaking any query issued in that window - see the "postgres socket not found" class of bug this guards against.
+// StartComposeServiceIfNotRunning resolves "sql"/"ws" to the real service and starts it only when it's down, up -d on a running database can recreate it and drop its socket
 func StartComposeServiceIfNotRunning(ctx context.Context, userContext, serviceName string) {
 	switch serviceName {
 	case "sql":
@@ -69,9 +60,7 @@ func StartComposeServiceIfNotRunning(ctx context.Context, userContext, serviceNa
 // serviceReadyTimeout bounds how long a caller waits for a just-started service, a cold mariadb/postgres needs ~20-40s
 var serviceReadyTimeout = 90 * time.Second
 
-// waitUntilReady waits for a started container to pass its healthcheck, right after start mariadb answers
-// "Access denied" from its init server and postgres has no socket yet, so querying it at once fails.
-// A container without a healthcheck counts as ready once it's running; on timeout the caller's query reports the error.
+// waitUntilReady waits for the healthcheck, right after start mariadb says Access denied and postgres has no socket, no healthcheck means running is enough
 func waitUntilReady(ctx context.Context, userContext, serviceName string, timeout time.Duration) {
 	deadline := time.Now().Add(timeout)
 	for {
@@ -82,12 +71,23 @@ func waitUntilReady(ctx context.Context, userContext, serviceName string, timeou
 		if time.Now().After(deadline) || ctx.Err() != nil {
 			return
 		}
+		if st.State == "running" && st.Health == "starting" {
+			// the templates check every 120s, the first check right after start fails, so run it now instead of waiting 2 minutes
+			runHealthcheck(ctx, userContext, serviceName)
+		}
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(time.Second):
+		case <-time.After(2 * time.Second):
 		}
 	}
+}
+
+// runHealthcheck runs a container's healthcheck once, podman keeps the result as its health status; swapped in tests
+var runHealthcheck = func(ctx context.Context, userContext, container string) {
+	cctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+	_ = podmanmanager.Command(cctx, userContext, podmanmanager.PodmanArgv(userContext, "healthcheck", "run", container)).Run()
 }
 
 // syncMyCnfPassword sets the password= lines in my.cnf, done in Go because the value comes from the account's .env and must never be read as a sed script

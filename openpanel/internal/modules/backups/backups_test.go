@@ -249,3 +249,27 @@ func TestUnquoteEnv(t *testing.T) {
 		}
 	}
 }
+
+func TestClearedSections(t *testing.T) {
+	// every SSH field saved empty: the destination is cleared
+	env := map[string]string{"SSH_HOST_NAME": "", "SSH_USER": "", "BACKUP_CRON_EXPRESSION": "@daily"}
+	cleared := clearedSections(env, map[string]string{"SSH_HOST_NAME": "", "SSH_USER": ""})
+	if !cleared["ssh"] || len(cleared) != 1 {
+		t.Fatalf("got %v, want only ssh", cleared)
+	}
+	if got := envLine("SSH_USER", "", cleared); got != "# SSH_USER=" {
+		t.Errorf("cleared line = %q", got)
+	}
+	if got := envLine("BACKUP_CRON_EXPRESSION", "@daily", cleared); got != "BACKUP_CRON_EXPRESSION=@daily" {
+		t.Errorf("other line = %q", got)
+	}
+	// one field still set keeps the destination
+	env["SSH_HOST_NAME"] = "backup.example.com"
+	if c := clearedSections(env, map[string]string{"SSH_USER": ""}); c["ssh"] {
+		t.Error("ssh with a host should stay")
+	}
+	// only the schedule saved: no destination is touched
+	if c := clearedSections(map[string]string{}, map[string]string{"BACKUP_CRON_EXPRESSION": "@daily"}); len(c) != 0 {
+		t.Errorf("schedule only cleared %v", c)
+	}
+}

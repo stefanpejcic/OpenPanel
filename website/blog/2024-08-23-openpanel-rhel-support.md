@@ -13,6 +13,10 @@ OpenPanel now supports all major RHEL Distributions: AlmaLinux, Fedora, RockyLin
 
 <!--truncate-->
 
+:::info This post is from 2024
+The versions below are the ones supported at the time. OpenPanel now supports Ubuntu 22.04, 24.04 and 26.04, Debian 10-13, AlmaLinux 9.5 and 10, Rocky Linux 9.6 and 10, and CentOS 9.5. See the [current system requirements](/docs/articles/install-update/system-requirements/).
+:::
+
 
 Starting from OpenPanel [0.2.6](/docs/changelog/0.2.6/) the following OS are supported:
 
@@ -20,7 +24,7 @@ Starting from OpenPanel [0.2.6](/docs/changelog/0.2.6/) the following OS are sup
 - **RockyLinux 9.3**
 - **CentOS 9**
 - **Ubuntu 22 and 24**
-- **Debian 11 and 12**
+- **[Debian 11 and 12](/blog/openpanel-supports-debian12)**
 
 ### A Control Panel for All
 

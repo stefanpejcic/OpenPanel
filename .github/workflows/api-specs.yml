@@ -1,0 +1,56 @@
+# The OpenAPI files on the website and in the panel are generated from the endpoint lists of OpenPanel and OpenAdmin.
+# Fails when one of them wasn't generated again after an endpoint changed. OpenAdmin is another repository, so it also runs every day.
+name: API specs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "openpanel/internal/core/apidocs/api_endpoints.json"
+      - "openpanel/static/openapi.yaml"
+      - "website/scripts/generate_openapi.py"
+      - "website/static/openpanel-openapi.yaml"
+      - "website/static/openadmin-openapi.yaml"
+      - ".github/workflows/api-specs.yml"
+  pull_request:
+    paths:
+      - "openpanel/internal/core/apidocs/api_endpoints.json"
+      - "openpanel/static/openapi.yaml"
+      - "website/scripts/generate_openapi.py"
+      - "website/static/openpanel-openapi.yaml"
+      - "website/static/openadmin-openapi.yaml"
+      - ".github/workflows/api-specs.yml"
+  schedule:
+    - cron: "40 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: OpenPanel
+
+      # next to OpenPanel, its script writes to ../OpenPanel/website/static
+      - uses: actions/checkout@v4
+        with:
+          repository: stefanpejcic/openadmin
+          path: openadmin
+
+      - name: Generate the files again
+        run: |
+          pip install --quiet pyyaml
+          python3 OpenPanel/website/scripts/generate_openapi.py
+          python3 openadmin/scripts/generate_openapi.py
+
+      - name: Compare with the committed ones
+        working-directory: OpenPanel
+        run: |
+          if ! git diff --exit-code; then
+            echo "::error::The API files are out of date. Run website/scripts/generate_openapi.py here and scripts/generate_openapi.py in the openadmin repository, then commit the changed files."
+            exit 1
+          fi

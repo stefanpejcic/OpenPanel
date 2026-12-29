@@ -14,7 +14,6 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 )
 
-// RegisterAPI wires the services API routes onto mux.
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "services", "GET /api/services", func(w http.ResponseWriter, r *http.Request) { apiServicesList(a, w, r) })
 	apiregistry.Handle(mux, a, "services", "GET /api/services/{service}", func(w http.ResponseWriter, r *http.Request) { apiServiceGet(a, w, r) })
@@ -144,14 +143,13 @@ func apiServiceAction(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	var success bool
 	if action == "restart" {
-		docker.StartOrStopContainer(ctx, userContext, service, "deactivate", "")
-		success = docker.StartOrStopContainer(ctx, userContext, service, "activate", "").Success
+		success = docker.ManageContainer(ctx, userContext, service, "restart", "").Success
 	} else {
 		dockerAction := "deactivate"
 		if action == "enable" {
 			dockerAction = "activate"
 		}
-		success = docker.StartOrStopContainer(ctx, userContext, service, dockerAction, "").Success
+		success = docker.ManageContainer(ctx, userContext, service, dockerAction, "").Success
 	}
 
 	if !success {

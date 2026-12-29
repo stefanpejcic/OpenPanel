@@ -124,10 +124,10 @@ func handleContainersBulk(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		switch req.Action {
 		case "start", "stop":
 			upDown := map[string]string{"start": "activate", "stop": "deactivate"}[req.Action]
-			res := StartOrStopContainer(ctx, userContext, service, upDown, "")
+			res := ManageContainer(ctx, userContext, service, upDown, "")
 			return web.BulkResult{OK: res.Success, Message: res.Message}
 		case "restart":
-			res := RestartContainer(ctx, userContext, service)
+			res := ManageContainer(ctx, userContext, service, "restart", "")
 			return web.BulkResult{OK: res.Success, Message: res.Message}
 		case "cpu", "ram":
 			msg, ok := updateContainerRAMOrCPU(a, ctx, userContext, planID, service, req.Action, value)
@@ -139,7 +139,7 @@ func handleContainersBulk(a *appctx.App, w http.ResponseWriter, r *http.Request)
 			if !canDeleteService(service) {
 				return web.BulkResult{Message: "Built-in containers can't be deleted."}
 			}
-			if err := removeService(ctx, a, userID, userContext, composeData, service, svcRaw); err != nil {
+			if err := removeService(ctx, a, userID, userContext, service, svcRaw); err != nil {
 				return web.BulkResult{Message: "Failed to update docker-compose.yml."}
 			}
 			return web.BulkResult{OK: true, Message: "Deleted."}

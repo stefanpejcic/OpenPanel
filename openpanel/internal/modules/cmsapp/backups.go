@@ -1,10 +1,12 @@
 package cmsapp
 
 import (
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"net/http"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -43,11 +45,7 @@ func htmlVolume(userContext string) string {
 	return "/home/" + userContext + "/docker-data/volumes/" + userContext + "_html_data/_data/"
 }
 
-// ownsSelectedDomain checks the domain part of "domain.tld/sub" belongs to the user and that the
-// optional subdirectory part is a plain path. The whole selected_domain gets interpolated into
-// shell commands and filesystem paths (e.g. the tar step's bash -c in HandleRunBackup), so the
-// prefix being an owned domain isn't enough - the suffix must carry no shell metacharacters or ".."
-// either, otherwise "owned.tld/x$(...)" would inject into that command.
+// ownsSelectedDomain checks domain.tld/sub's domain is the user's and sub is a plain path, it goes into shell and paths so no metacharacters or ..
 func ownsSelectedDomain(a *appctx.App, r *http.Request, userID int, selectedDomain string) bool {
 	domain, sub := selectedDomain, ""
 	if idx := strings.Index(selectedDomain, "/"); idx != -1 {
@@ -174,7 +172,7 @@ func (app *App) HandleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *htt
 	}
 
 	if !backupDateRE.MatchString(backupDate) {
-		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid backup date."})
+		web.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": web.Tr(a, r, "Invalid backup date.")})
 		return
 	}
 
@@ -254,7 +252,7 @@ func (app *App) HandleRestoreBackup(a *appctx.App, w http.ResponseWriter, r *htt
 			runErr := cmd.Run()
 			f.Close()
 			if runErr != nil {
-				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Database import failed: " + runErr.Error()})
+				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Database import failed: %(error)s", "error", runErr.Error())})
 				return
 			}
 			_ = logger.RecordUserAction(a.Config, currentUsername, "restored "+app.Name+" database backup from "+databaseSQLPathInContainer+" on "+selectedDomain, ipAddress)
@@ -275,6 +273,11 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 	docroot := r.URL.Query().Get("docroot")
 	if app.FilesDir == nil && (docroot == "" || !appkit.SafeDocroot(docroot)) {
 		http.Error(w, "Document root is not provided or invalid.", http.StatusInternalServerError)
+		return
+	}
+	// apps with their own files dir don't use it, an unsafe one is still refused
+	if docroot != "" && !appkit.SafeDocroot(docroot) {
+		http.Error(w, "Document root is invalid.", http.StatusBadRequest)
 		return
 	}
 
@@ -330,11 +333,11 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 		dbInfo := app.DBInfo(userContext, docroot, selectedDomain)
 		dbName, tablePrefix := dbInfo["database_name"], dbInfo["database_prefix"]
 		if app.DBMode == DBPrefixed && (dbName == "" || tablePrefix == "") {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to determine database name/prefix from " + app.ConfigFile + "."})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to determine database name/prefix from %(config_file)s.", "config_file", app.ConfigFile)})
 			return
 		}
 		if dbName == "" {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to determine database name from " + app.ConfigFile + "."})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Failed to determine database name from %(config_file)s.", "config_file", app.ConfigFile)})
 			return
 		}
 
@@ -346,10 +349,12 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 		case "mariadb":
 			dumpCmd = "mariadb-dump"
 		default:
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "Unsupported MYSQL_TYPE: " + mysqlVersion})
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "Unsupported MYSQL_TYPE: %(mysql_version)s", "mysql_version", mysqlVersion)})
 			return
 		}
 
+		// a database that was just started answers Access denied until its init is done, the table query failed (exit 1)
+		docker.StartComposeServiceIfNotRunning(ctx, userContext, mysqlVersion)
 		dumpArgv := podmanmanager.PodmanArgv(userContext, "exec", mysqlVersion, dumpCmd, "-u", "root", "--single-transaction", dbName)
 		if app.DBMode != DBWhole {
 			tables, execErr := app.matchingTables(r, userContext, dbName, tablePrefix)
@@ -358,18 +363,21 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 				return
 			}
 			if len(tables) == 0 {
-				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "No matching tables found"})
+				web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": web.Tr(a, r, "No matching tables found")})
 				return
 			}
 			dumpArgv = append(dumpArgv, tables...)
 		}
-		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/database.sql")
-		if _, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).Output(); runErr != nil {
-			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": dumpCmd + " failed: " + runErr.Error()})
+		// a name of its own: every CMS and WordPress backup of the account dumps into the same volume, a shared database.sql
+		// was renamed away by whichever backup finished first
+		dumpName := "database-" + strconv.FormatInt(time.Now().UnixNano(), 36) + ".sql"
+		dumpArgv = append(dumpArgv, "--result-file=/tmp/dumps/"+dumpName)
+		if out, runErr := podmanmanager.Command(ctx, userContext, dumpArgv).CombinedOutput(); runErr != nil {
+			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": dumpCmd + " failed: " + runErr.Error() + " " + lastLine(string(out))})
 			return
 		}
 
-		mysqlDumpPath := filepath.Join(mysqlDumpVolume, "database.sql")
+		mysqlDumpPath := filepath.Join(mysqlDumpVolume, dumpName)
 		if renameErr := tenantfs.Rename(mysqlDumpPath, filepath.Join(backupDirectory, "database.sql")); renameErr != nil {
 			web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": renameErr.Error()})
 			return
@@ -402,4 +410,10 @@ func (app *App) HandleRunBackup(a *appctx.App, w http.ResponseWriter, r *http.Re
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, logAction, reqip.ClientIP(r))
 	_, _ = w.Write([]byte("Backup completed successfully!"))
+}
+
+// lastLine is the last non-empty line of a command's output, where the error is
+func lastLine(out string) string {
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	return strings.TrimSpace(lines[len(lines)-1])
 }

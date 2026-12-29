@@ -1,0 +1,158 @@
+---
+title: "BIND9 DNS Cluster: Primary and Secondary Server Setup"
+description: "Set up BIND9 with a primary (master) and a secondary (slave) DNS server: tested configuration with a TSIG key, how to check that changes are copied, why a secondary stays on old records, and how to add new domains automatically."
+slug: bind9-dns-cluster
+authors: stefanpejcic
+tags: [DNS, Linux, Hosting, OpenPanel, Tutorial]
+---
+
+A BIND9 cluster is one **primary** server where you edit the zones, and one or more **secondary** servers that copy them. If the primary goes down, the secondary keeps answering, so your domains still resolve. Older guides call them master and slave.
+
+The part most guides leave out is new domains: a normal secondary copies changes in the zones it knows about, but **it doesn't find out about a new domain by itself**. This guide covers both.
+
+<!-- truncate -->
+
+## Before you start
+
+- **Two servers in different places.** Two nameservers on the same machine, or in the same rack, go down together.
+- **Port 53 open for both UDP and TCP.** Normal queries use UDP, but zones are copied over TCP. If only UDP is open, the secondary answers nothing or stays on old records.
+
+In the examples the primary is `203.0.113.10`, the secondary is `203.0.113.20` and the domain is `example.com`.
+
+## With a hosting panel
+
+On a hosting server domains are added every day, so the list on the secondary has to follow. [OpenPanel](/) does this from **OpenAdmin > Domains > DNS cluster**, in the [Enterprise edition](/enterprise/):
+
+1. Prepare BIND on the second server, as described in the [DNS cluster guide](/docs/articles/domains/how-to-setup-dns-cluster-in-openpanel/). It can be another OpenPanel server or only BIND9.
+2. Click **Enable DNS Clustering**.
+3. Click **Add server** and enter its IPv4 address. OpenAdmin checks the connection before it lets you continue.
+
+![DNS Cluster page in OpenAdmin with the Enable DNS Clustering button](/img/openadmin-screenshots/domains/dns-cluster-page.png#gh-light-mode-only)
+![DNS Cluster page in OpenAdmin with the Enable DNS Clustering button](/img/openadmin-screenshots/domains/dns-cluster-page_dark.png#gh-dark-mode-only)
+
+All existing zones are copied to the new server. After that, every domain and every DNS change your users make is copied too.
+
+## By hand: primary and secondary
+
+### 1. Create a key
+
+The key makes sure that only your secondary can copy the zones. Run this on the primary:
+
+```bash
+tsig-keygen -a hmac-sha256 transfer-key
+```
+
+Copy the whole `key "transfer-key" { ... };` block into `/etc/bind/named.conf.local` on **both** servers.
+
+### 2. Configure the primary
+
+In `/etc/bind/named.conf.local`, below the key:
+
+```
+zone "example.com" {
+    type primary;
+    file "/etc/bind/db.example.com";
+    allow-transfer { key transfer-key; };
+    also-notify { 203.0.113.20 key transfer-key; };
+};
+```
+
+The zone file `/etc/bind/db.example.com` has to list both nameservers:
+
+```
+$TTL 3600
+@   IN SOA ns1.example.com. admin.example.com. ( 2027012001 3600 900 1209600 300 )
+@   IN NS  ns1.example.com.
+@   IN NS  ns2.example.com.
+ns1 IN A   203.0.113.10
+ns2 IN A   203.0.113.20
+@   IN A   203.0.113.10
+www IN A   203.0.113.10
+```
+
+### 3. Configure the secondary
+
+```
+zone "example.com" {
+    type secondary;
+    file "/var/cache/bind/db.example.com";
+    primaries { 203.0.113.10 key transfer-key; };
+};
+```
+
+Keep the file in `/var/cache/bind`. On Ubuntu and Debian BIND isn't allowed to write to `/etc/bind`, so a path there ends with `permission denied`.
+
+### 4. Check and reload
+
+On both servers:
+
+```bash
+named-checkconf
+rndc reload
+```
+
+Then set `ns1` and `ns2` with their IP addresses (glue records) at your domain registrar.
+
+## Test it
+
+Ask both servers for the serial number of the zone. It has to be the same:
+
+```bash
+dig +short SOA example.com @203.0.113.10
+dig +short SOA example.com @203.0.113.20
+```
+
+Also check that a stranger can't copy the zone. Without the key this should end with `Transfer failed`:
+
+```bash
+dig AXFR example.com @203.0.113.10
+```
+
+## The secondary still has the old record
+
+Nearly always it's the **serial number**. The secondary only copies a zone when the serial in the SOA record is higher than its own. We changed the `www` record twice on two BIND 9.20 servers, once with a new serial and once without:
+
+| Change on the primary | Primary answers | Secondary answers |
+|---|---|---|
+| New IP, serial raised | `203.0.113.99` | `203.0.113.99` within 5 seconds |
+| New IP, same serial | `203.0.113.50` | `203.0.113.99`, the old one |
+
+BIND doesn't report the second case as an error, and `named-checkzone` says `OK`. Raise the serial with every change. The usual format is the date and a counter, like `2027012002`. A panel does it for you.
+
+If the serial is right, look at these:
+
+- **TCP port 53 is closed** on the primary. Test it from the secondary with `dig +tcp SOA example.com @203.0.113.10`.
+- **The key is different** on the two servers. The log then has a `TSIG` error. Read it with `journalctl -u named`.
+- **The clocks are different.** TSIG allows a difference of 5 minutes.
+
+To copy a zone right away, run `rndc retransfer example.com` on the secondary.
+
+## New domains on the secondary
+
+With the configuration above, each new domain needs its own `zone` block on both servers. There are three ways to avoid that:
+
+- **Catalog zones**, built into BIND since version 9.11. The primary publishes a special zone with the list of domains, and the secondary adds and removes zones from it.
+- **`rndc addzone`** from a script. It needs `allow-new-zones yes;` on the secondary.
+- **A panel** that does it when a domain is added.
+
+## FAQ
+
+### What happens when the primary is down?
+
+The secondary keeps answering. We stopped the primary and it still returned the right address. It goes on until the *expire* time in the SOA record, 1209600 seconds or 14 days in our example. You can't change records in the meantime.
+
+### Do I need the same nameservers for every domain?
+
+No, but it's simpler. Use one pair, like `ns1` and `ns2.yourcompany.com`, for all customers.
+
+### Is a DNS cluster the same as a multi-server cluster?
+
+No. A DNS cluster only copies DNS zones. [Multi-server](/blog/multi-server-openpanel) manages several hosting servers from one admin panel. You can use both.
+
+### Does it also protect the websites?
+
+No. The domain still resolves, but if the website is on the server that's down, it doesn't open.
+
+## Summary
+
+For a few domains, a primary, a secondary and a TSIG key are enough. Raise the serial with every change and keep TCP port 53 open. When domains are added all the time, use catalog zones, or let [OpenPanel](/docs/admin/domains/dns-cluster/) copy every new zone for you.

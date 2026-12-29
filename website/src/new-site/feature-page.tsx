@@ -9,16 +9,17 @@ import clsx from "clsx";
 import { FaqSchema } from "@site/src/refine-theme/faq-schema";
 import { SoftwareApplicationSchema } from "@site/src/refine-theme/software-application-schema";
 import { COMPARE_INTRO, COMPARE_PAGES } from "@site/src/refine-theme/solutions-page";
-import { Shot } from "./solution-page";
+import { Window } from "./flow-kit";
 import { CenterCta, CheckList, Container, Faq, I, Ico, InnerHero, PageShell, PrimaryBtn, SecondaryBtn, SectionTitle, StatRow } from "./ui";
 import { FEATURE_PAGES, type FeaturePageData, type FeatureFaq } from "./feature-pages-data";
+import s from "./new-site.module.css";
 
 const SITE = "https://openpanel.com";
 
 // second, grey half of a two-tone headline
 export const FeatureAccent = ({ children }: React.PropsWithChildren) => <span className="text-[color:var(--np-8a8a8a)]">{children}</span>;
 
-const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
+export const EditionPill = ({ edition }: { edition: "community" | "enterprise" }) => (
     <span
         className={clsx(
             "rounded-full border border-solid px-2.5 py-0.5 text-[11.5px] leading-[16px]",
@@ -59,11 +60,53 @@ const BreadcrumbSchema = ({ items }: { items: { name: string; url: string }[] })
     />
 );
 
+// One row per capability, illustration alternating left and right. With a scene, wide screens
+// show the text on the left and one drawing pinned on the right instead (css: .story).
+const Sections = ({ p }: { p: FeaturePageData }) => {
+    const Scene = p.scene;
+    const rows = p.sections.map((sec, i) => (
+        <React.Fragment key={sec.id}>
+            {sec.before}
+            <section id={sec.id} className={clsx("py-16 landing-lg:py-24 scroll-mt-20", Scene && s.storySection)}>
+                <Container className="grid gap-10 landing-lg:grid-cols-2 landing-lg:gap-16 items-center">
+                    <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-2")}>
+                        <div className="flex items-center gap-3">
+                            <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(i + 1).padStart(2, "0")}</span>
+                            {sec.edition && <EditionPill edition={sec.edition} />}
+                        </div>
+                        <SectionTitle className="!mt-4 mb-0 !text-[30px] landing-sm:!text-[40px]">{sec.title}</SectionTitle>
+                        <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">{sec.text}</p>
+                        <CheckList items={sec.points} className="mt-6" />
+                        {sec.docs && (
+                            <Link to={sec.docs.to} className="mt-5 inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
+                                {sec.docs.label} <Ico d={I.right} size={14} />
+                            </Link>
+                        )}
+                        {sec.note && <div className="mt-4">{sec.note}</div>}
+                    </div>
+                    <div className={clsx("min-w-0", Scene && s.storyVisual)}>
+                        <Window alt={sec.visualAlt}>{sec.visual}</Window>
+                    </div>
+                </Container>
+            </section>
+        </React.Fragment>
+    ));
+    if (!Scene) return <>{rows}</>;
+    return (
+        <div className={s.story}>
+            <div className={s.storySections}>{rows}</div>
+            <div className={s.storyStage}>
+                <Scene sectionIds={p.sections.map((x) => x.id)} />
+            </div>
+        </div>
+    );
+};
+
 export const FeaturePage = ({ slug }: { slug: string }) => {
     const p = FEATURE_PAGES.find((x) => x.slug === slug) as FeaturePageData;
     const url = `${SITE}/features/${p.slug}/`;
     const faq = [...p.faq, COMPARE_FAQ];
-    const related = [...FEATURE_PAGES.filter((x) => x.slug !== p.slug).map((x) => ({ label: x.short, text: x.lead, to: `/features/${x.slug}/` })), ...p.related];
+    const related = [...FEATURE_PAGES.filter((x) => x.slug !== p.slug && !x.unlisted).map((x) => ({ label: x.short, text: x.lead, to: `/features/${x.slug}/` })), ...p.related];
 
     return (
         <PageShell title={p.metaTitle} description={p.metaDescription} activePage="features" tryIt={false}>
@@ -86,7 +129,7 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
 
             <section className="pb-8">
                 <Container className={p.heroVisual ? "max-w-[1180px]" : "max-w-[1000px]"}>
-                    {p.heroVisual ?? <Shot src={p.heroImage!} alt={p.heroImageAlt ?? ""} />}
+                    {p.heroVisual}
                     <div className="mt-4 flex flex-wrap justify-center gap-2">
                         {p.heroBadges.map((b) => (
                             <span key={b} className="inline-flex items-center gap-1.5 rounded-full border border-solid border-[color:var(--np-2a2a2a)] px-3 py-1.5 text-[12.5px] text-[color:var(--np-ededed)]">
@@ -100,39 +143,12 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
 
             <StatRow items={p.stats} />
 
-            {/* one row per capability, screenshot alternating left and right */}
-            {p.sections.map((sec, i) => (
-                <React.Fragment key={sec.id}>
-                {sec.before}
-                <section id={sec.id} className="py-16 landing-lg:py-24 scroll-mt-20">
-                    <Container className="grid gap-10 landing-lg:grid-cols-2 landing-lg:gap-16 items-center">
-                        <div className={clsx("min-w-0", i % 2 === 1 && "landing-lg:order-2")}>
-                            <div className="flex items-center gap-3">
-                                <span className="font-mono text-[12px] text-[color:var(--np-6b6b6b)]">{String(i + 1).padStart(2, "0")}</span>
-                                {sec.edition && <EditionPill edition={sec.edition} />}
-                            </div>
-                            <SectionTitle className="mt-4 mb-0 !text-[30px] landing-sm:!text-[40px]">{sec.title}</SectionTitle>
-                            <p className="mt-5 mb-0 text-[16px] leading-[26px] text-[color:var(--np-a1a1a1)] [&_a]:!text-[color:var(--np-ededed)] [&_a]:underline">{sec.text}</p>
-                            <CheckList items={sec.points} className="mt-6" />
-                            {sec.docs && (
-                                <Link to={sec.docs.to} className="mt-5 inline-flex items-center gap-1 text-[14px] !text-[color:var(--np-ededed)] !no-underline hover:underline">
-                                    {sec.docs.label} <Ico d={I.right} size={14} />
-                                </Link>
-                            )}
-                        </div>
-                        {/* tall screenshots are cut off, the top of the page is what matters */}
-                        <div className="min-w-0 max-h-[640px] overflow-hidden rounded-lg">
-                            <Shot src={sec.image} alt={sec.imageAlt} />
-                        </div>
-                    </Container>
-                </section>
-                </React.Fragment>
-            ))}
+            <Sections p={p} />
 
             <section className="py-20 landing-lg:py-28">
                 <Container>
-                    <SectionTitle className="m-0 max-w-[900px]">{p.compareTitle}</SectionTitle>
-                    <p className="mt-6 mb-0 max-w-[640px] text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{p.compareSubtitle}</p>
+                    <SectionTitle className="m-0">{p.compareTitle}</SectionTitle>
+                    <p className="mt-6 mb-0 text-[16px] leading-[25px] text-[color:var(--np-a1a1a1)]">{p.compareSubtitle}</p>
                     <div className="mt-12 rounded-lg bg-[color:var(--np-0a0a0a)] overflow-hidden">
                         <div className="grid grid-cols-[1.2fr_1fr_1fr] gap-3 px-5 landing-sm:px-8 py-4 text-[12px] landing-sm:text-[13px] uppercase tracking-[0.1em] text-[color:var(--np-6b6b6b)] border-0 border-b border-solid border-[color:var(--np-1c1c1c)]">
                             <span />
@@ -183,7 +199,7 @@ export const FeaturePage = ({ slug }: { slug: string }) => {
                 </Container>
             </section>
 
-            <CenterCta title={p.ctaTitle}>
+            <CenterCta title={p.ctaTitle} titleClassName={p.ctaTitleClassName}>
                 <PrimaryBtn to="/trial" event={`trial_click_cta_feature_${p.slug}`} conversion>
                     Start free 30-day trial
                 </PrimaryBtn>

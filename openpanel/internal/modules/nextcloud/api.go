@@ -10,7 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// handleNextcloudVersions backs nextcloud_install.html's version dropdown - there's no GitHub releases API to hit client-side the way joomla/opencart's install forms do, so this exposes the server-side HTML-scrape result (version.go) as JSON instead
+// handleNextcloudVersions returns the versions for the install form
 func handleNextcloudVersions(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	versions, err := listNextcloudVersions(r.Context())
 	if err != nil {

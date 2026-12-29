@@ -15,13 +15,14 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mcptokens"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/sysinfo"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
-const notifyConfigFilePath = "/etc/openpanel/openpanel/conf/openpanel.config"
+var notifyConfigFilePath = "/etc/openpanel/openpanel/conf/openpanel.config"
 
 // userEmail is a notification for the panel user, OpenAdmin shows Details as a table with bold values and Tips under it
 type userEmail struct {
@@ -245,7 +246,7 @@ func notifyLogin(a *appctx.App, ctx context.Context, userID int, username string
 	checkIfUserShouldBeNotified(a, ctx, userID, username, "notify_account_login", message)
 }
 
-// checkIfUserShouldBeNotified fires an async notification email if "notifications" is enabled and the user opted into key (or key is the always-on "notify_always"). username is passed by the caller rather than re-derived, since some callers (like the username-change flow) already know a value that may not match InjectData's cached current_username yet.
+// checkIfUserShouldBeNotified sends the email in the background if it's on and the user wants it, username is passed in since the cached one can be old after a rename
 func checkIfUserShouldBeNotified(a *appctx.App, ctx context.Context, userID int, username, key string, message userEmail) {
 	data, err := a.InjectData(ctx, userID)
 	if err != nil {
@@ -264,7 +265,7 @@ func checkIfUserShouldBeNotified(a *appctx.App, ctx context.Context, userID int,
 	email, _ := data["current_email"].(string)
 
 	fire := func() {
-		go notifyUserOfChange(a, username, message, email)
+		handover.Go(func() { notifyUserOfChange(a, username, message, email) })
 	}
 
 	if key == "notify_always" {
@@ -279,8 +280,7 @@ func checkIfUserShouldBeNotified(a *appctx.App, ctx context.Context, userID int,
 // generateRandomTokenOnce rewrites the *existing* mail_security_token= line in openpanel.config in place - a no-op if that line isn't already there, never appends a missing key
 func generateRandomTokenOnce() string {
 	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
-	// this token authenticates the panel to OpenAdmin's /send_email, so draw it from crypto/rand,
-	// not math/rand which is predictable
+	// this token authenticates us to OpenAdmin's /send_email, so crypto/rand
 	b := make([]byte, 64)
 	max := big.NewInt(int64(len(alphabet)))
 	for i := range b {
@@ -312,6 +312,17 @@ func generateRandomTokenOnce() string {
 	return token
 }
 
+// mailToken is the token OpenAdmin checks on /send_email: the one in openpanel.config, opencli changes it and the panel can only read the file
+func mailToken() string {
+	content, _ := tenantfs.ReadFile(notifyConfigFilePath)
+	for _, line := range strings.Split(string(content), "\n") {
+		if v, ok := strings.CutPrefix(line, "mail_security_token="); ok && len(strings.TrimSpace(v)) >= 32 {
+			return strings.TrimSpace(v)
+		}
+	}
+	return generateRandomTokenOnce()
+}
+
 // notifyUserOfChange looks up the recipient email if not already known, then POSTs to the local "openadmin" service's /send_email; meant to be called via `go notifyUserOfChange(...)`
 func notifyUserOfChange(a *appctx.App, username string, message userEmail, currentEmail string) {
 	ctx := context.Background()
@@ -323,8 +334,6 @@ func notifyUserOfChange(a *appctx.App, username string, message userEmail, curre
 			currentEmail = email.String
 		}
 	}
-
-	token := generateRandomTokenOnce()
 
 	adminPort := sysinfo.GetOpenAdminPort()
 	forceDomain := sysinfo.GetOpenPanelDomain(ctx, a.Cache)
@@ -338,7 +347,6 @@ func notifyUserOfChange(a *appctx.App, username string, message userEmail, curre
 	targetURL := protocol + "://" + domain + ":" + adminPort + "/send_email"
 	details, _ := json.Marshal(message.Details)
 	form := url.Values{
-		"transient": {token},
 		"recipient": {currentEmail},
 		"subject":   {message.Subject},
 		"body":      {message.Text},
@@ -348,7 +356,16 @@ func notifyUserOfChange(a *appctx.App, username string, message userEmail, curre
 	}
 
 	client := &http.Client{Timeout: 20 * time.Second}
-	resp, err := client.PostForm(targetURL, form)
+	var resp *http.Response
+	var err error
+	// opencli may change the token between our read and the check, so a refused one is read again once
+	for range 2 {
+		form.Set("transient", mailToken())
+		if resp, err = client.PostForm(targetURL, form); err != nil || resp.StatusCode != http.StatusUnauthorized {
+			break
+		}
+		resp.Body.Close()
+	}
 	if err != nil {
 		log.Printf("NOTIFICATIONS - Error sending notification to %s: %v", targetURL, err)
 		return

@@ -11,7 +11,7 @@ WordPress powers over 40% of all websites, making it the world’s most popular 
 
 <!--truncate-->
 
-![wp-manager](https://i.postimg.cc/bpRjSrKG/slika.png)
+![wp-manager](/img/blog/wp-manager.png)
 
 ---
 
@@ -36,7 +36,7 @@ Go to **OpenAdmin > Settings > Modules** and enable the modules required for Wor
 - **Redis/Memcached** – Optional object caching for WP  
 - **Temporary Domains** – Optional preview domains for testing  
 
-![screenshot](https://i.postimg.cc/Tf0BnRL5/enable-modules.png)
+![screenshot](/img/blog/enable-modules.png)
 
 
 ### Step 2: Create a Feature Set
@@ -45,11 +45,11 @@ Create a new feature set for WordPress-only plans:
 
 1. Go to **OpenAdmin > Hosting Plans > Feature Manager**  
 2. Under *Add a new feature list*, enter: `wp_only` and click **Create**
-   ![screenshot](https://i.postimg.cc/wT4WZjLW/create-feature-set.png)
+   ![screenshot](/img/blog/create-feature-set.png)
 3. Select the new feature set under *Manage feature set*
-   ![screenshot](https://i.postimg.cc/ryJZGJm2/edit-feature-set.png)
+   ![screenshot](/img/blog/edit-feature-set.png)
 4. Enable relevant features: WordPress, Domains, File Manager, MySQL, PHP Options, and any optional features you need.  
-   ![screenshot](https://i.postimg.cc/2SP0j9Hh/edit-features.gif)
+   ![screenshot](/img/blog/wp-only-edit-features.gif)
 
 ### Step 3: Create Hosting Plans
 
@@ -64,14 +64,14 @@ Example plans:
 - **Managed WP**  
 - **Managed WP PRO**  
 
-![screenshot](https://i.postimg.cc/RVZsgH66/create-wp-plan.png)
+![screenshot](/img/blog/create-wp-plan.png)
 
 
 ### Step 4: Create User Accounts
 
 After setting up plans, you can create WordPress hosting accounts manually via OpenAdmin, through the terminal, or via third-party billing systems like WHMCS or FOSSBilling. OpenPanel supports OpenLiteSpeed, MariaDB, and Varnish to maximize server performance.  
 
-![screenshot](https://i.postimg.cc/7hxs8CKR/create-user-on-plan.png)
+![screenshot](/img/blog/create-user-on-plan.png)
 
 ----
 
@@ -88,7 +88,7 @@ Setting up WordPress has never been easier. OpenPanel lets you:
 * Enable SSL with Let’s Encrypt automatically.
 * Choose the WordPress version for your site.
 
-![install wp](https://i.postimg.cc/sDs3WhjX/ch-FDXHD5jjx-G.png)
+![install wp](/img/blog/install-wordpress.png)
 
 Quick installs make it simple to launch new client projects or test ideas without the usual setup hassle.
 
@@ -186,7 +186,9 @@ OpenPanel gives WordPress hosting a modern edge:
 * **Fast Setup:** One-click installs, plugin/theme templates, LiteSpeed + Varnish caching, and instant preview domains.
 * **Reliable Security:** Coraza WAF, SSL automation, and customizable protection rules.
 * **Flexible Hosting:** Manage multiple WordPress sites on a single server.
-* **Full Control:** Open-source, transparent, and highly customizable.
+* **Full Control:** The [source code is public on GitHub](/blog/openpanel-built-in-the-open), and the panel is highly customizable.
 * **Cost-Effective:** No expensive control panel licenses.
+
+To choose a server, see [how much RAM WordPress sites need](/blog/how-much-ram-wordpress-sites-openpanel). Feature sets work for other plans too, for example [file storage hosting](/blog/storage-file-hosting-with-openpanel).
 
 Ready to give it a try? [Start Here](https://openpanel.com/enterprise/)

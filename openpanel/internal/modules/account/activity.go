@@ -89,7 +89,7 @@ func classifyActivity(action string) string {
 	return ActivityKindInfo
 }
 
-// parseActivityLine splits on a literal single space, not whitespace-collapsing, since logger.go's format has an intentional double space between timestamp and IP that needs to land as an empty token to keep later fields at the right index - skips lines with fewer than 6 tokens; parts[4] is always the literal word "User", nothing to branch on there
+// parseActivityLine splits on single spaces, the log has two between time and IP and the empty token keeps the rest in place
 func parseActivityLine(line string) (ActivityLogRow, bool) {
 	parts := strings.Split(line, " ")
 	if len(parts) < 6 {

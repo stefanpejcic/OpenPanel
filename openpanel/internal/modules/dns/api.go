@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"os"
 	"os/exec"
 	"strconv"
 	"strings"
@@ -19,20 +18,20 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
-// RegisterAPI wires the DNS REST endpoints onto mux. Several routes share a domain prefix with a literal suffix (e.g. /api/dns/<domain>/raw), but http.ServeMux needs a "{...}" wildcard to be the final segment - so each verb gets one "{rest...}" catch-all and the dispatch funcs below strip the known suffix by hand. apiregistry.Add still records each logical route separately.
+// RegisterAPI wires the DNS API, the dispatch functions strip the suffix after the domain themselves
 func RegisterAPI(mux *http.ServeMux, a *appctx.App) {
 	apiregistry.Handle(mux, a, "dns", "GET /api/dns", func(w http.ResponseWriter, r *http.Request) { apiDNSList(a, w, r) })
 
-	apiregistry.Add("GET /api/dns/{domain}")
-	apiregistry.Add("GET /api/dns/{domain}/raw")
-	apiregistry.Add("GET /api/dns/{domain}/export")
+	apiregistry.AddGated("GET /api/dns/{domain}", "dns")
+	apiregistry.AddGated("GET /api/dns/{domain}/raw", "dns")
+	apiregistry.AddGated("GET /api/dns/{domain}/export", "dns")
 	mux.Handle("GET /api/dns/{rest...}", auth.RequireAPI(a, "dns")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDNSGetDispatch(a, w, r) })))
 
-	apiregistry.Add("PUT /api/dns/{domain}/raw")
+	apiregistry.AddGated("PUT /api/dns/{domain}/raw", "dns")
 	mux.Handle("PUT /api/dns/{rest...}", auth.RequireAPI(a, "dns")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDNSPutDispatch(a, w, r) }))))
 
-	apiregistry.Add("POST /api/dns/{domain}/records")
-	apiregistry.Add("POST /api/dns/{domain}/reset")
+	apiregistry.AddGated("POST /api/dns/{domain}/records", "dns")
+	apiregistry.AddGated("POST /api/dns/{domain}/reset", "dns")
 	mux.Handle("POST /api/dns/{rest...}", auth.RequireAPI(a, "dns")(web.BlockAdminSuspended(a)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { apiDNSPostDispatch(a, w, r) }))))
 
 	apiregistry.Handle(mux, a, "dns", "PATCH /api/dns/{domain}/records/{row_id}", func(w http.ResponseWriter, r *http.Request) { apiDNSUpdateRecord(a, w, r) })
@@ -195,29 +194,8 @@ func apiDNSRawPut(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		newContent += "\n"
 	}
 
-	tmpFile, tmpErr := os.CreateTemp("", "dns-zone-*.zone")
-	if tmpErr != nil {
-		writeAPIDNSJSON(w, http.StatusInternalServerError, map[string]string{"error": tmpErr.Error()})
-		return
-	}
-	tmpPath := tmpFile.Name()
-	defer tenantfs.Remove(tmpPath)
-	if _, writeErr := tmpFile.WriteString(newContent); writeErr != nil {
-		_ = tmpFile.Close()
-		writeAPIDNSJSON(w, http.StatusInternalServerError, map[string]string{"error": writeErr.Error()})
-		return
-	}
-	_ = tmpFile.Close()
-
-	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if cpErr := exec.CommandContext(cctx, "podman", "cp", tmpPath, "openpanel_dns:/tmp/"+domain+".zone").Run(); cpErr != nil {
-		writeAPIDNSJSON(w, http.StatusInternalServerError, map[string]string{"error": cpErr.Error()})
-		return
-	}
-	checkOut, checkErr := exec.CommandContext(cctx, "podman", "exec", "openpanel_dns", "named-checkzone", domain, "/tmp/"+domain+".zone").CombinedOutput()
-	if checkErr != nil {
-		writeAPIDNSJSON(w, http.StatusBadRequest, map[string]string{"error": "Zone validation failed", "details": strings.TrimSpace(string(checkOut))})
+	if checkOut, code := CheckZone(ctx, domain, newContent); code != 0 {
+		writeAPIDNSJSON(w, http.StatusBadRequest, map[string]string{"error": "Zone validation failed", "details": strings.TrimSpace(checkOut)})
 		return
 	}
 

@@ -11,8 +11,8 @@ To import tables into a database, navigate to **PostgreSQL > Import**:
 1. **Select a database**
    Choose the target database into which you want to import the tables.
 
-2. **Select a File**
-   Click the **Select** button to choose a `.sql` or `.sql.gz` export file from your device.
+2. **Select an SQL file**
+   Under **SQL file**, choose a `.sql` or `.sql.gz` export file from your device.
 
 3. **Upload**
    Click the **Upload & import** button and wait for the import process to complete.

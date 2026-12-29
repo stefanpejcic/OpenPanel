@@ -15,7 +15,7 @@ type NavGroup struct {
 	Active bool
 }
 
-// BuildClassicSidebarNav builds the classic (menu_style=classic) sidebar's feature-conditional menu groups from user_allowed/user_upsell_allowed and the current request path, one group per feature area, each included only when the user has access to (or could upsell into) at least one feature in it.
+// BuildClassicSidebarNav builds the classic menu, a group shows when the user has at least one of its features
 func BuildClassicSidebarNav(allowed, upsellAllowed map[string]bool, path string) []NavGroup {
 	return BuildClassicSidebarNavKit(allowed, upsellAllowed, path, defaultTheme.kit())
 }
@@ -95,6 +95,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 			{Href: "/mysql/users", Label: "Users", Active: path == "/mysql/users"},
 		}
 		links = add(links, "phpmyadmin", "/mysql/phpmyadmin", "phpMyAdmin", path == "/mysql/phpmyadmin", "_blank")
+		links = add(links, "gavran", "/mysql/gavran", "Gavran", path == "/mysql/gavran", "_blank")
 		links = append(links,
 			NavLink{Href: "/mysql/wizard", Label: "Database wizard", Active: path == "/mysql/wizard"},
 			NavLink{Href: "/mysql/new", Label: "Create database", Active: path == "/mysql/new"},
@@ -117,6 +118,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 			{Href: "/postgresql", Label: "Databases", Active: path == "/postgresql"},
 			{Href: "/postgresql/users", Label: "Users", Active: path == "/postgresql/users"},
 		}
+		links = add(links, "gavran", "/postgresql/gavran", "Gavran", path == "/postgresql/gavran", "_blank")
 		links = append(links,
 			NavLink{Href: "/postgresql/wizard", Label: "Database wizard", Active: path == "/postgresql/wizard"},
 			NavLink{Href: "/postgresql/new", Label: "Create database", Active: path == "/postgresql/new"},
@@ -192,7 +194,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// Emails group
-	if has("emails", "email_filters", "email_aliases", "email_default", "email_import", "email_migrate", "email_deliverability", "webmail") {
+	if has("emails", "email_filters", "email_aliases", "email_default", "email_import", "email_migrate", "email_deliverability", "email_track", "webmail") {
 		var links []NavLink
 		if allowed["emails"] {
 			links = append(links,
@@ -212,6 +214,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 		links = add(links, "email_import", "/emails/import", "Address importer", strings.HasPrefix(path, "/emails/import"), "")
 		links = add(links, "email_migrate", "/emails/migrate", "Migrate emails", strings.HasPrefix(path, "/emails/migrate"), "")
 		links = add(links, "email_deliverability", "/emails/deliverability", "Email deliverability", strings.HasPrefix(path, "/emails/deliverability"), "")
+		links = add(links, "email_track", "/emails/track", "Track delivery", strings.HasPrefix(path, "/emails/track"), "")
 		open := strings.HasPrefix(path, "/email")
 		groups = append(groups, NavGroup{"Emails", emailIcon, "emails-menu", links, open, open})
 	}
@@ -230,7 +233,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// PHP group
-	if has("php", "php_options", "php_ini", "php_extensions") {
+	if has("php", "php_options", "php_ini", "php_extensions", "php_snuffleupagus") {
 		links := []NavLink{
 			{Href: "/php/domains", Label: "Select PHP version", Active: path == "/php/domains"},
 			{Href: "/php/default", Label: "Default version", Active: path == "/php/default"},
@@ -238,6 +241,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 		links = add(links, "php_options", "/php/options", "PHP options", strings.HasPrefix(path, "/php") && strings.Contains(path, "/options"), "")
 		links = add(links, "php_extensions", "/php/extensions", "PHP extensions", strings.HasPrefix(path, "/php") && strings.Contains(path, "/extensions"), "")
 		links = add(links, "php_ini", "/php/php_ini_editor", "PHP INI editor", strings.HasPrefix(path, "/php") && strings.Contains(path, "/php_ini_editor"), "")
+		links = add(links, "php_snuffleupagus", "/php/snuffleupagus", "Snuffleupagus", strings.HasPrefix(path, "/php") && strings.Contains(path, "/snuffleupagus"), "")
 		open := strings.HasPrefix(path, "/php")
 		groups = append(groups, NavGroup{"PHP", phpIcon, "php-menu", links, open, open})
 	}
@@ -276,11 +280,12 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// Account group
-	if has("account", "twofa", "passkeys", "favorites", "login_history", "notifications", "locale", "sessions", "activity", "mcp") {
+	if has("account", "twofa", "passkeys", "favorites", "login_history", "notifications", "locale", "sessions", "activity", "mcp", "privacy") {
 		var links []NavLink
 		links = add(links, "account", "/account", "Email & password", path == "/account", "")
 		links = add(links, "locale", "/account/language", "Change language", strings.HasPrefix(path, "/account/language"), "")
 		links = add(links, "notifications", "/account/notifications", "Email notifications", strings.HasPrefix(path, "/account/notifications"), "")
+		links = add(links, "privacy", "/account/privacy", "Privacy", strings.HasPrefix(path, "/account/privacy"), "")
 		links = add(links, "twofa", "/account/2fa", "2FA", strings.HasPrefix(path, "/account/2fa"), "")
 		links = add(links, "passkeys", "/account/passkeys", "Passkeys", strings.HasPrefix(path, "/account/passkeys"), "")
 		links = add(links, "sessions", "/account/sessions", "Active sessions", strings.HasPrefix(path, "/account/sessions"), "")
