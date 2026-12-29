@@ -270,28 +270,24 @@ export const HomePanel = () => {
 
                 <div aria-hidden="true" className="relative flex-1 min-w-0 flex flex-col">
                     <div className={clsx("h-[50px] shrink-0 flex items-center justify-between gap-5 px-5 border-b", line)}>
-                        {/* the switch stays on the part that is on the screen */}
-                        <span className="flex-1 flex items-center justify-between max-w-[calc(50vw-240px)]">
-                            <span className={ink}>Dashboard</span>
-                            <span className="flex rounded-md bg-[color:var(--np-161616)] p-0.5">
-                                {[["", "Overview", "dashboard"], [TOOLS_VIEW, "Tools", "apps-2"]].map(([to, label, icon]) => (
-                                    <span
-                                        key={label}
-                                        onPointerEnter={(e) => e.pointerType === "mouse" && show(to)}
-                                        onClick={() => {
-                                            hold.current.until = Date.now() + 6000; // for a tap, it has no hover
-                                            show(to);
-                                        }}
-                                        className={clsx(
-                                            "relative flex items-center gap-1.5 h-[26px] px-2.5 rounded cursor-pointer text-[12px] transition-[transform,color] duration-150",
-                                            page === to ? clsx("bg-[color:var(--np-000)]", ink) : clsx("hover:text-[color:var(--np-ededed)]", dim),
-                                            to && press === "tools" && "scale-95 !text-[color:var(--np-ededed)]",
-                                        )}
-                                    >
-                                        <Ico d={TOOL_ICONS[icon]} size={13} filled /> {label}
-                                    </span>
-                                ))}
-                            </span>
+                        <span className="flex items-center gap-5">
+                            {[["", "Overview"], [TOOLS_VIEW, "Tools"]].map(([to, label]) => (
+                                <span
+                                    key={label}
+                                    onPointerEnter={(e) => e.pointerType === "mouse" && show(to)}
+                                    onClick={() => {
+                                        hold.current.until = Date.now() + 6000; // for a tap, it has no hover
+                                        show(to);
+                                    }}
+                                    className={clsx(
+                                        "cursor-pointer transition-colors duration-150",
+                                        page === to ? ink : clsx("hover:text-[color:var(--np-ededed)]", dim),
+                                        to && press === "tools" && "!text-[color:var(--np-ededed)]",
+                                    )}
+                                >
+                                    {label}
+                                </span>
+                            ))}
                         </span>
                         <span className={clsx("shrink-0 flex items-center gap-4", mid)}>
                             <Ico d={SEARCH} size={14} />
