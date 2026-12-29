@@ -1,6 +1,6 @@
 {
   "price": "14.95€ / month",
-  "buy_url": "https://my.openpanel.com/index.php?rp=/store/openpanel/enterprise-license",
+  "buy_url": "https://my.openpanel.com/index.php?rp=/store/openpanel/enterprise-license&billingcycle=monthly&skipconfig=1",
   "compare_url": "https://openpanel.com/enterprise/",
   "limits": [
     {

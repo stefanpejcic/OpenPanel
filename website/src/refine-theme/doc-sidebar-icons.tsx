@@ -59,7 +59,7 @@ const BY_LABEL: Record<string, keyof typeof P> = {
     email: "mail", emails: "mail", backups: "archive", backup: "archive",
     services: "layers", "processes & services": "cpu", security: "shield", waf: "shield", crowdsec: "shield", imunify: "shield", "imunify360": "shield", imunifyav: "shield",
     "real-time malware scanning": "shield", "malware-realtime": "shield",
-    server: "server", "server management": "server", "server information": "info", "web servers": "server", "web server config": "server",
+    "multi-server": "network", server: "server", "server management": "server", "server information": "info", "web servers": "server", "web server config": "server",
     system: "cpu", settings: "settings", config: "settings", "openadmin api": "api", "openpanel api": "api", api: "api",
     license: "key", licensing: "key", files: "folder", "file management": "folder", ftp: "folder",
     php: "code", "developer experience": "code", "cache & search": "bolt", statistics: "chart", report: "chart",

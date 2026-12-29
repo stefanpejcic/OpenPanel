@@ -96,4 +96,4 @@ To reboot when a new kernel is installed, add a cron job that runs at a quiet ti
 
 A reboot takes the websites down for a minute or two while the server and the users' containers start again. [Sentinel](/docs/opencli/sentinel/) sends a *SYSTEM REBOOT!* notification after every reboot with its cause, an automatic reboot by unattended-upgrades included, so you know when it happened.
 
-If you'd rather reboot by hand, leave the automatic reboot off and watch the **Kernel** row in the Security center, or reboot from [Server > Reboot](/docs/admin/system/reboot/) in OpenAdmin.
+If you'd rather reboot by hand, leave the automatic reboot off and watch the **Kernel** row in the Security center, or reboot from [Server > Server reboot](/docs/admin/advanced/reboot/) in OpenAdmin.

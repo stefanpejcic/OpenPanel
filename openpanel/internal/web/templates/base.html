@@ -23,6 +23,8 @@
     <!-- THEME: light, dark or split (dark sidebar, light content), no saved pick follows the system -->
     <script>(function(){var t=localStorage.getItem('color-theme'),c=document.documentElement.classList;if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){c.add('dark');c.remove('theme-split');}else{c.remove('dark');c.toggle('theme-split',t==='split');}})();</script>
 
+    {{if not .Bare}}<script src="{{static "js/login-move.js"}}" data-page="panel" data-ms="800" data-menu="#fff"></script>{{end}}
+
     <!-- SIDEBAR CLOSE / OPEN -->
     <style>[x-cloak] { display: none !important;}</style>
     <!-- with both logos set only the one for the current mode shows -->

@@ -26,7 +26,7 @@ Migration can be performed via OpenAdmin UI or from the terminal:
 
 ### Using OpenAdmin
 
-On the old server, login to **OpenAdmin** and navigate to **System > Migrate**, provide the new server’s IP address and root credentials:
+On the old server, login to **OpenAdmin** and navigate to **Server > Migrate**, provide the new server’s IP address and root credentials:
 
 Click on the 'Start migration' button and wait for the process to complete:
 

@@ -217,7 +217,7 @@ The administrator-level panel on port `2087`. Create and manage user accounts, c
 
 ## Multi-server management
 
-Manage multiple OpenPanel servers from a single **OpenAdmin** master under **System > Multi-server** *(Enterprise)*. Each server stays a complete, independent installation with its own users, domains, email and DNS — so slave servers continue running normally even if the master is unreachable.
+Manage multiple OpenPanel servers from a single **OpenAdmin** master under **Dashboard > Multi-server** *(Enterprise)*. Each server stays a complete, independent installation with its own users, domains, email and DNS — so slave servers continue running normally even if the master is unreachable.
 
 - **Unified control:** Switch between servers from the sidebar, search across every node and view combined users, domains, services and usage.
 - **Apply & sync everywhere:** Save settings across all servers at once or keep policies automatically synchronized from the master.
@@ -234,10 +234,10 @@ Manage multiple OpenPanel servers from a single **OpenAdmin** master under **Sys
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page_dark.png">
-    <img src="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page.png" alt="OpenAdmin System > Multi-server management dashboard" width="800">
+    <img src="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page.png" alt="OpenAdmin Dashboard > Multi-server management dashboard" width="800">
   </picture>
   <br>
-  <a href="https://openpanel.com/docs/admin/system/multi-server/">Multi-server documentation →</a>
+  <a href="https://openpanel.com/docs/admin/multi-server/">Multi-server documentation →</a>
 </div>
 
 ## Connect your AI assistant (MCP)
@@ -354,7 +354,7 @@ There is no uninstaller. Because OpenPanel configures system-wide containers, ne
 <details>
 <summary><b>Can one panel manage multiple servers?</b></summary>
 
-Yes, with OpenPanel Enterprise. Connect additional OpenPanel servers under **System > Multi-server** in OpenAdmin to manage users, sync settings, restart services and move accounts across your cluster from one master login while each server remains self-contained: [Multi-server documentation](https://openpanel.com/docs/admin/system/multi-server/).
+Yes, with OpenPanel Enterprise. Connect additional OpenPanel servers under **Dashboard > Multi-server** in OpenAdmin to manage users, sync settings, restart services and move accounts across your cluster from one master login while each server remains self-contained: [Multi-server documentation](https://openpanel.com/docs/admin/multi-server/).
 </details>
 
 More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).

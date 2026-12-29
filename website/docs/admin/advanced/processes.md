@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 2
 ---
 
 # Process manager
@@ -13,14 +13,14 @@ The process table includes the following details:
 - **Priority** – The process's current scheduling priority.
 - **CPU** – Percentage of CPU usage.
 - **Memory** – Percentage of Memory usage.
-- **Command** – The command or service that launched the process.
+- **Command** – The command or service that launched the process. A long command is cut, click it to see all of it.
 
 ![Process Manager listing system processes with a checkbox, PID, owner, priority, CPU and memory usage, command, and Trace and Kill links](/img/openadmin-screenshots/advanced/processes-list.png#gh-light-mode-only)
 ![Process Manager listing system processes with a checkbox, PID, owner, priority, CPU and memory usage, command, and Trace and Kill links](/img/openadmin-screenshots/advanced/processes-list_dark.png#gh-dark-mode-only)
 
 Use this tool to identify resource-heavy or suspicious processes, manage system load, or terminate unresponsive services.
 
-Processes using 90% or more CPU, or 20% or more RAM, are listed above the table:
+Processes using 90% or more CPU, or 20% or more RAM, are listed above the table, all system processes in one message and those of each OpenPanel user in another:
 
 - for a process in an OpenPanel user's container (owned by the user, or by a UID in their range in `/etc/subuid`), it links to the user and recommends checking their container limits for a misconfiguration or their sites for unusual traffic.
 - for a system process, it links to trace the process to see what it's doing, or recommends restarting its service.

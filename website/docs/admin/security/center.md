@@ -77,7 +77,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 - **Kernel:** a kernel security update that is not installed, or a newer kernel that waits for a reboot. With [Canonical Livepatch, KernelCare or kpatch](/docs/articles/security/kernel-livepatch/) active, a waiting reboot is only a reminder. A newer kernel that is not a security update is only mentioned.
 - **Security updates:** pending security updates for the other packages.
 - **[OpenPanel updates](/docs/admin/settings/updates/):** the installed version, automatic updates and whether the last update completed.
-- **Cluster:** on a [multi-server](/docs/admin/system/multi-server/) master, servers that are offline, have a service down or run an older version. On a slave, the follow mode and changes not applied yet.
+- **Cluster:** on a [multi-server](/docs/admin/multi-server/) master, servers that are offline, have a service down or run an older version. On a slave, the follow mode and changes not applied yet.
 - **Admin panel access:** whether the OpenAdmin login page is public, restricted in the firewall or behind [Basic Auth](/docs/admin/security/basic_auth/).
 - **Admin two-factor authentication:** [2FA](/docs/admin/security/2fa/) or a [passkey](/docs/admin/security/passkeys/) for every administrator.
 - **API access:** the API is enabled while the OpenAdmin port is public.

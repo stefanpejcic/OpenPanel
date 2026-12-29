@@ -197,6 +197,46 @@ The *Running out of Disk Space!* alert then says how much each step freed, where
 ```
 </details>
 
+### Disk health
+
+On a dedicated server, Sentinel reads once an hour what the SATA and NVMe disks report about themselves (SMART) and sends an alert when one has a problem. It reads this straight from the disk, no package is needed. It only reads, doesn't run disk tests and doesn't wake up a sleeping disk. On a virtual server the check is skipped, because it only sees the host's virtual disk.
+
+| Alert | When | Severity |
+|---|---|---|
+| *Disk sda is failing* | the disk reports that it's about to fail | critical |
+| *Disk sda is read-only* | an NVMe disk stopped accepting writes | critical |
+| *Disk sda has no spare blocks left* | an NVMe disk is under its own minimum of spare blocks | critical |
+| *Disk sda stopped answering* | no answer on 2 checks in a row | critical |
+| *Disk sda disappeared* | the disk was there on the last check and isn't anymore, it's forgotten after 7 days | critical |
+| *Disk sda has 16 unreadable sectors*, *Disk nvme0n1 had 3 read errors* | any, again when the number doubles, critical from 10 | warning |
+| *Disk sda has 24 bad sectors* | any, again when the number doubles | warning |
+| *Disk sda is almost worn out* | an SSD used 90% of the writes it's made for, again at 100% | warning |
+| *Disk sda is too hot* | 2 checks in a row at 60°C (HDD), 70°C (SSD) or 80°C (NVMe) | warning |
+
+USB disks are skipped. Disks behind a hardware RAID controller can't be read directly, they are checked only if `smartctl` is already installed on the server. The last result is saved in `/var/lib/openpanel/disk_health.json` and shown in OpenAdmin > Server > Resource usage, under Disk usage.
+
+`opencli admin notifications update smart no` turns the alerts off, or the **Disk problems (SMART)** switch on OpenAdmin > Settings > Notifications.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli sentinel
+...
+[✔] Disk health is good (4 disks).
+...
+# opencli sentinel
+...
+[✘] Disk sdc is failing. Disk sdc (ST4000NM0035, serial ZC1A2B3C) reports that it's about to fail. Back up its data now and replace the disk.
+[!] Disk sdc has 24 bad sectors. Disk sdc (ST4000NM0035, serial ZC1A2B3C) moved the data from bad sectors to spare ones, nothing is lost yet. Make sure there is a backup, you get another alert if the number doubles.
+...
+# opencli sentinel
+...
+[✔] Disk health check skipped, this is a virtual server.
+...
+```
+</details>
+
 ### Top users
 
 High load, CPU and RAM alerts name the 3 users using the most CPU (or RAM for the RAM alert), read from each user's `user-UID.slice` cgroup, e.g. *Top users: stefan (45% CPU, 1.2GB RAM, 3% IO wait), pejcic (12% CPU, 800MB RAM, 0% IO wait).* CPU is the share of all server cores over one second and IO wait is the `some avg10` value from the slice's `io.pressure`. Each user is already capped by their plan's CPU and RAM limits on that slice, so Sentinel only reports them and doesn't throttle anyone.
@@ -329,7 +369,7 @@ The alert is only marked as resolved by a check that could tell: it stays while 
 
 ### Timeouts
 
-So a hung `podman` command can't stop monitoring, every podman call Sentinel makes has a timeout, each check in the parallel part (logins, disk, load, RAM, CPU, SWAP, DNS, user containers, rate limits, mail queue, mail report, blocklists, license expiry) is stopped after 10 minutes, and the whole run is stopped after 15 minutes. A stopped check sends a *Sentinel checks did not finish* alert listing which checks hung, and a stopped run sends a critical *Sentinel checks timed out!* alert. Both are resolved on the next run that finishes in time. If a previous run is still going, the new one exits with *Error: Another instance is already running.*
+So a hung `podman` command can't stop monitoring, every podman call Sentinel makes has a timeout, each check in the parallel part (logins, disk, disk health, load, RAM, CPU, SWAP, DNS, user containers, rate limits, mail queue, mail report, blocklists, license expiry) is stopped after 10 minutes, and the whole run is stopped after 15 minutes. A stopped check sends a *Sentinel checks did not finish* alert listing which checks hung, and a stopped run sends a critical *Sentinel checks timed out!* alert. Both are resolved on the next run that finishes in time. If a previous run is still going, the new one exits with *Error: Another instance is already running.*
 
 <details>
   <summary>Example output</summary>
@@ -473,7 +513,7 @@ CPU, RAM and load alerts list the top processes with the user running each one a
 ### SWAP usage alert
 ![sentinel_highswap.png](/img/docs-content/JzgBmdnx-sentinel-highswap.png)
 
-When SWAP usage is over the threshold and there is enough free RAM, Sentinel clears it with `swapoff -a && swapon -a` and logs a *SWAP cleared* info notification. It clears SWAP at most once every 24 hours. If SWAP fills up again within that time, Sentinel doesn't clear it again. Instead it sends one *High SWAP usage!* alert, because the server probably needs more RAM.
+When SWAP usage is over the threshold and there is enough free RAM, Sentinel clears it and logs a *SWAP cleared* info notification. It turns off the SWAP that is on and turns the same back on with its priority, also when it isn't in `/etc/fstab`. If some of it doesn't turn back on, you get a *SWAP re-enable failed* alert with the reason. It clears SWAP at most once every 24 hours. If SWAP fills up again within that time, Sentinel doesn't clear it again. Instead it sends one *High SWAP usage!* alert, because the server probably needs more RAM.
 
 <details>
   <summary>Example output</summary>

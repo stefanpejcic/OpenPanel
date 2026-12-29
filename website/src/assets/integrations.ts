@@ -331,7 +331,7 @@ export const integrations: IntegrationsType = {
             icon: ServerCog,
             description:
                 "Manage several OpenPanel servers from one OpenAdmin: see users, domains and services of all servers, apply settings everywhere and move accounts between servers.",
-            url: "/docs/admin/system/multi-server/",
+            url: "/docs/admin/multi-server/",
             status: "enterprise",
         },
         {

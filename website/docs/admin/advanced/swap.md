@@ -1,16 +1,16 @@
 ---
-sidebar_position: 5
+sidebar_position: 3
 ---
 
 # Swap
 
-*OpenAdmin > System > Swap* lets Administrators view current swap usage, change the swap file allocation, and drop (clear) swap.
+*OpenAdmin > Server > Swap* lets Administrators view current swap usage, change the swap file allocation, and drop (clear) swap.
 
 Step-by-step guide: [How to Add or Resize Swap](/docs/articles/server/how-to-add-swap/)
 
 ### Current usage
 
-Shows total, used (with the percentage) and free swap in GB (as reported by `free -m`) and a table of every active swap device (name, type, size, used, priority, from `swapon --show`). The alert threshold shown here is the same `swap=` value used by Sentinel's own swap check.
+Shows how much RAM and swap is in use, as 100 squares each, one square is 1%. The squares turn yellow from 75% and red from 90%, and a line below says whether that's healthy. Under it is a table of every active swap device (name, type, size, used, priority, from `swapon --show`).
 
 When swap is more than 90% used, a warning is shown: the server is short on memory, so add RAM, lower memory usage on [Processes](/docs/admin/advanced/processes), or increase swap.
 
@@ -33,7 +33,7 @@ A recommended swap size is shown when the size is smaller than it, or no swap is
 
 ### Drop swap
 
-Runs `swapoff -a; swapon -a`, the same cleanup Sentinel performs automatically when swap usage crosses its threshold. This moves swapped-out pages back into RAM without changing the swap size.
+Turns off the swap that is on and turns the same back on, the same cleanup Sentinel performs automatically when swap usage crosses its threshold. This moves swapped-out pages back into RAM without changing the swap size.
 
 The section shows how much is in swap next to the available RAM. When the swapped-out memory wouldn't fit in the available RAM (with 256 MB to spare), the **Drop Swap** button is disabled and a warning is shown, and the server refuses the request too.
 

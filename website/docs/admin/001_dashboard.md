@@ -16,7 +16,7 @@ When something is wrong, the line under **Welcome** shows the most urgent unread
 The dashboard page contains widgets:
 
 - **Tasks** widget: Lists background tasks that are running now.
-- **Cluster** widget: On Enterprise, shows every server of a [multi-server](/docs/admin/system/multi-server/) cluster with its users, domains, version and unread notifications.
+- **Cluster** widget: On Enterprise, shows every server of a [multi-server](/docs/admin/multi-server/) cluster with its users, domains, version and unread notifications.
 - **Daily summary** tab: Displays yesterday's traffic and issues for all accounts combined, see [Daily Summary](/docs/admin/daily-summary). Shown only when the [Daily Summary module](/docs/admin/settings/modules/#daily-summary) is enabled.
 - **User activity** widget: Displays real-time combined activity log of all OpenPanel users.
 - **Latest news** widget: Displays articles from the OpenPanel blog that matter to servers already running OpenPanel, like new features and security updates.
@@ -35,7 +35,7 @@ The dashboard flags problems it finds above or inside the related widget:
 - **Usage stats are not being collected**: the resource usage chart has no data from the last few minutes, so what it shows is old. Check that the cron service is running and the `opencli sentinel` schedule on [Scheduled actions](/docs/admin/advanced/crons/).
 - **Long running tasks**: a task that has been running for over 20 hours is most likely stuck. Check it on the [Tasks](/docs/admin/advanced/tasks/) page, a hung task can block the next run of its cron.
 - **Servers with problems**: on a multi-server master, servers that are offline, have a service down or have disk or RAM over 90%. Paused servers are left out.
-- **OS support ending**: the System information widget warns when the server's OS stops getting security updates soon, or already has. On a standalone server with few accounts it also points to the [migration guide](/docs/admin/system/migrate/), since everything can be moved to a server with a current OS.
+- **OS support ending**: the System information widget warns when the server's OS stops getting security updates soon, or already has. On a standalone server with few accounts it also points to the [migration guide](/docs/admin/advanced/migrate/), since everything can be moved to a server with a current OS.
 - **OpenPanel update**: versions older than 2.0.22 are asked to update, since 2.0.22 brings a lot of security fixes.
 - **Many package updates**: a large number of available package updates means the server hasn't been upgraded in a long time. Back up the server first, then run the upgrade from the [Terminal](/docs/admin/advanced/terminal/).
 
@@ -121,7 +121,7 @@ The **Resource usage** widget displays the current CPU % and RAM % usage, the pe
 
 ## Cluster
 
-On a [multi-server](/docs/admin/system/multi-server/) master, the **Cluster** widget lists every server with three bars for its health: green when it's healthy, orange when its disk or RAM is almost full, red when it's offline or a service is down, and grey when it's paused. Each value opens the page to act on it: users and domains of that server, the updates page, its notifications and the sync settings.
+On a [multi-server](/docs/admin/multi-server/) master, the **Cluster** widget lists every server with three bars for its health: green when it's healthy, orange when its disk or RAM is almost full, red when it's offline or a service is down, and grey when it's paused. Each value opens the page to act on it: users and domains of that server, the updates page, its notifications and the sync settings.
 
 On a single server it shows that the server is standalone, and on a slave which master manages it.
 
@@ -154,9 +154,9 @@ OpenAdmin menu lists all available options in the OpenAdmin interface. Simply cl
 The menu comes in two styles, set by the **Menu style** option on [**Settings > OpenPanel**](/docs/admin/settings/openpanel/#display) (the same option sets the default for OpenPanel users):
 
 - **Classic** (default): items are grouped in expandable sections, like the screenshot below.
-- **Modern**: the sidebar has one link per area - Accounts, Hosting Plans, Domains, Emails, Backups, then **Server** (Services, Security, Server, System) and **Settings** (Settings, License & Support) - and the pages of that area are shown as tabs at the top of each page.
+- **Modern**: the sidebar has one link per area - Accounts, Hosting Plans, Domains, Emails, Backups, then **Server** (Services, Security, Server) and **Settings** (Settings, License & Support) - and the pages of that area are shown as tabs at the top of each page.
 
-These docs use the Modern names, so a path like **System > Server time** means: click **System** in the sidebar, then the **Server time** tab. In the Classic menu the same pages are in the expandable groups, for example **Server > Server time**.
+These docs use the Modern names, so a path like **Server > Server time** means: click **Server** in the sidebar, then the **Server time** tab. In the Classic menu the same pages are in the expandable groups. The dashboard has tabs of its own in both styles: Notifications, Daily summary, [Multi-server](/docs/admin/multi-server/) and License.
 
 In the Modern menu, a colored dot next to a sidebar item flags something that needs attention - hover it to see what:
 
@@ -165,8 +165,8 @@ In the Modern menu, a colored dot next to a sidebar item flags something that ne
 
 Settings pages (General, OpenPanel, User Defaults, PHP, Notifications, Updates, Custom Code and Service Limits) ask for confirmation before you leave with changes that weren't saved.
 
-![OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Settings and Advanced sections](/img/openadmin-screenshots/001_dashboard-menu.png#gh-light-mode-only)
-![OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Settings and Advanced sections](/img/openadmin-screenshots/001_dashboard-menu_dark.png#gh-dark-mode-only)
+![OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Server and Settings sections](/img/openadmin-screenshots/001_dashboard-menu.png#gh-light-mode-only)
+![OpenAdmin sidebar menu with the Accounts, Hosting Plans, Domains, Emails, Services, Security, Server and Settings sections](/img/openadmin-screenshots/001_dashboard-menu_dark.png#gh-dark-mode-only)
 
 ## Search
 
@@ -196,3 +196,15 @@ To log out of the OpenAdmin account, click your username in the bottom-left corn
 
 ![Account menu opened from the username in the bottom-left corner of the sidebar, with the Sign out option](/img/openadmin-screenshots/001_dashboard-logout.png#gh-light-mode-only)
 ![Account menu opened from the username in the bottom-left corner of the sidebar, with the Sign out option](/img/openadmin-screenshots/001_dashboard-logout_dark.png#gh-dark-mode-only)
+
+## Recent messages
+
+The **Recent messages** button in the top bar lists the results of your actions from the last 7 days, with the button and the page they came from. They are kept only in that browser, and **Clear all** removes them. Errors also stay on the screen until you close them, and the full output of a command is under **Details**.
+
+## Lists
+
+Search, filters and sorting of most lists stay in the address of the page, so a reload, the Back button or a shared link opens the same list.
+
+## Features you don't use yet
+
+Pages like the web firewall, Emails, FTP, DNS cluster or Multi-server explain with a drawing what the feature does until you start using it. Close it with **×** and it isn't shown again.

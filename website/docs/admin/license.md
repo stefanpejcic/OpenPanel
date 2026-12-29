@@ -8,12 +8,14 @@ Add your OpenPanel Enterprise license key to unlock premium features.
 
 ## Upgrade from the Community edition
 
-Without a license the page shows how much of the Community limits you use: accounts, domains and websites. Next to them are the price and what Enterprise adds. **Get Enterprise** opens the store and **Compare editions** the full comparison.
+Without a license the page shows the price and what Enterprise adds. **Buy a license** puts the yearly license in the cart on my.openpanel.com, two months are free compared to paying monthly. **Compare editions** opens the full comparison.
 
-![License page of the Community edition with the used limits, the price and the Enterprise features](/img/openadmin-screenshots/license-upgrade.png#gh-light-mode-only)
-![License page of the Community edition with the used limits, the price and the Enterprise features](/img/openadmin-screenshots/license-upgrade_dark.png#gh-dark-mode-only)
+When the server reaches one of the Community limits, the page also shows how many accounts, domains and websites you have.
 
-After you buy a license, click **I have a key**, paste the key and click **Save key**. The key is checked first, then restart OpenAdmin from the message to turn the Enterprise features on. Your accounts and settings stay as they are.
+![License page of the Community edition with the yearly price and what Enterprise adds](/img/openadmin-screenshots/license-upgrade.png#gh-light-mode-only)
+![License page of the Community edition with the yearly price and what Enterprise adds](/img/openadmin-screenshots/license-upgrade_dark.png#gh-dark-mode-only)
+
+After you buy a license, click **I have a key** or **Enter a key**, paste the key and click **Save key**. The key is checked first, then restart OpenAdmin from the message to turn the Enterprise features on. Your accounts and settings stay as they are.
 
 For a step-by-step guide, see [Upgrading to OpenPanel Enterprise and activating License](/docs/articles/license/upgrade_to_openpanel_enterprise_and-activate_license/).
 

@@ -35,13 +35,13 @@ bash <(curl -sSL https://openpanel.org) --swap=4
 
 ## From OpenAdmin
 
-Go to **OpenAdmin → System → Swap**:
+Go to **OpenAdmin → Server → Swap**:
 
 - **Current usage** - total, used and free swap, and every active swap device.
 - **Change allocation** - enter a new size to recreate `/swapfile` at that size. It's added to `/etc/fstab` so it survives reboots. Swap is briefly turned off while the file is recreated.
 - **Drop swap** - moves swapped-out data back into RAM (`swapoff -a; swapon -a`) without changing the size.
 
-See [Swap](/docs/admin/system/swap/).
+See [Swap](/docs/admin/advanced/swap/).
 
 ---
 

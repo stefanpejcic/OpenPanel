@@ -1,10 +1,10 @@
 ---
-sidebar_position: 2
+sidebar_position: 6
 ---
 
 # Change root password
 
-Use **System > Root password** to securely update the SSH password for the root user.
+Use **Server > Root password** to securely update the SSH password for the root user.
 
 :::info
 This page is available only to the Super Admin. Admin and Reseller logins will see a 403 error on this page.

@@ -4,7 +4,7 @@ sidebar_position: 6
 
 # Manage servers
 
-The **Servers** table on **System > Multi-server** lists the master and every slave with its users, load, RAM, disk and OpenPanel version.
+The **Servers** table on **Dashboard > Multi-server** lists the master and every slave with its users, load, RAM, disk and OpenPanel version.
 
 A strip above the table sums up the cluster: the number of **Servers** (and how many are offline or paused), **Users** on all servers, **Settings** changed since the last sync, and **Updates**, how many servers are behind the latest version, or **All up to date**.
 

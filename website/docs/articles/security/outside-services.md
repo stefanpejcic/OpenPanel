@@ -99,7 +99,7 @@ Scripts, fonts and app logos in OpenPanel and OpenAdmin come from your server, n
 
 ## Clusters
 
-On a [cluster](/docs/admin/system/multi-server/), the other servers ask the master first and the master asks the service, so the same question isn't sent by every server. They ask the service themselves only if the master doesn't answer.
+On a [cluster](/docs/admin/multi-server/), the other servers ask the master first and the master asks the service, so the same question isn't sent by every server. They ask the service themselves only if the master doesn't answer.
 
 - Privacy settings are synced from the master to all servers.
 - Each server keeps its own public IP address.

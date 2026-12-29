@@ -11,9 +11,9 @@ import { ClusterTerminals } from "./cluster-terminals";
 import { ClusterApply, ClusterMove, ClusterOverview, ClusterServers, ClusterServices, ClusterSync, ClusterUsers } from "./cluster-shots";
 
 // Multi-server clustering (Enterprise, 2.0.20+). Text follows the docs under
-// /docs/admin/system/multi-server/ and the blog post /blog/multi-server-openpanel/.
+// /docs/admin/multi-server/ and the blog post /blog/multi-server-openpanel/.
 
-const DOCS = "/docs/admin/system/multi-server/";
+const DOCS = "/docs/admin/multi-server/";
 
 const features = [
     {
@@ -128,7 +128,7 @@ const faq = [
     },
     {
         question: "Do I need a fresh server to join a cluster?",
-        answer: "No. An existing server joins with a join code generated under System > Multi-Server on it. For a new VPS, the master generates an install command with --join-cluster, and the server joins on its own when the install finishes.",
+        answer: "No. An existing server joins with a join code generated under Dashboard > Multi-Server on it. For a new VPS, the master generates an install command with --join-cluster, and the server joins on its own when the install finishes.",
     },
     {
         question: "What are the requirements?",
@@ -176,7 +176,7 @@ export default function ClusteringPage() {
 
             <section className="pb-8">
                 <Container className="max-w-[1100px]">
-                    <Window alt="System > Multi-server on the master: totals, the Servers table and a new server joining with the install command">
+                    <Window alt="Dashboard > Multi-server on the master: totals, the Servers table and a new server joining with the install command">
                         <ClusterOverview />
                     </Window>
                 </Container>

@@ -92,7 +92,7 @@ The **Who's hitting the server** section reads the Caddy access logs of all doma
 ![Who's hitting the server section with the totals, top bots and user-agents, top networks and top hit URLs](/img/openadmin-screenshots/security/bot-control-traffic.png#gh-light-mode-only)
 ![Who's hitting the server section with the totals, top bots and user-agents, top networks and top hit URLs](/img/openadmin-screenshots/security/bot-control-traffic_dark.png#gh-dark-mode-only)
 
-The **Per-site AI crawler policies** table shows the same counts for each domain, click a domain to see the report for just that domain. Click a column header to sort by domain, owner, hits, AI hits, blocked hits or policy (from Allow to Block), the time window and the picked domain stay. On a [multi-server](/docs/admin/system/multi-server/) master the totals, the domain picker and the tables cover every server, the tables have a **Server** column and the server picker is on the right of the page title.
+The **Per-site AI crawler policies** table shows the same counts for each domain, click a domain to see the report for just that domain. Click a column header to sort by domain, owner, hits, AI hits, blocked hits or policy (from Allow to Block), the time window and the picked domain stay. On a [multi-server](/docs/admin/multi-server/) master the totals, the domain picker and the tables cover every server, the tables have a **Server** column and the server picker is on the right of the page title.
 
 ## Resellers
 
