@@ -40,9 +40,11 @@ type restartOps struct {
 	probe    func(ctx context.Context) appHealth
 	crashes  func(ctx context.Context) int
 	recreate func(ctx context.Context) ([]byte, error)
-	logs     func(ctx context.Context) []string
-	now      func() time.Time
-	sleep    func(time.Duration)
+	// buildFailed is true once the build step gave up, the container then idles so it neither crashes nor answers
+	buildFailed func() bool
+	logs        func(ctx context.Context) []string
+	now         func() time.Time
+	sleep       func(time.Duration)
 }
 
 type restartCheck struct {
@@ -82,12 +84,16 @@ func beginRestartCheck(ctx context.Context, a *appctx.App, userContext, service,
 	_ = a.DB.QueryRowContext(ctx, "SELECT ports FROM sites WHERE site_name = ?", siteName).Scan(&ports)
 	port := int(ports.Int64)
 	upgradeStartCommand(userContext, service)
+	clearBuildFailed(userContext, service, kind)
 	c := &restartCheck{
 		dir: dir, canProbe: port > 0 && probeCommand(kind.AppType, port) != nil, lock: restartLock(userContext, service),
 		ops: restartOps{
-			probe:   func(ctx context.Context) appHealth { return probeApp(ctx, userContext, service, kind.AppType, port) },
-			crashes: func(ctx context.Context) int { return containerRestarts(ctx, userContext, service) },
+			probe:       func(ctx context.Context) appHealth { return probeApp(ctx, userContext, service, kind.AppType, port) },
+			crashes:     func(ctx context.Context) int { return containerRestarts(ctx, userContext, service) },
+			buildFailed: func() bool { return buildFailedFn(userContext, service, kind) },
 			recreate: func(ctx context.Context) ([]byte, error) {
+				// a note from the commit that failed must not count against the one that worked
+				clearBuildFailed(userContext, service, kind)
 				out, err := docker.ServiceUp(ctx, userContext, service, true, false)
 				if err == nil {
 					refreshProxyUpstreams(ctx, userContext)
@@ -257,6 +263,8 @@ func (c *restartCheck) wait(ctx context.Context) (reason string, httpStatus int,
 				return "", 0, errSuperseded
 			}
 			continue
+		case !h.Listening && c.ops.buildFailed():
+			return appdeploy.BuildFailed, 0, nil
 		case !c.canProbe:
 			if elapsed >= restartNoPortWait {
 				return "", 0, nil
@@ -332,6 +340,7 @@ func restartMessage(s appdeploy.State) string {
 		appdeploy.Crashed:     "it kept crashing",
 		appdeploy.ServerError: "it only answered with server errors",
 		appdeploy.NoAnswer:    "it didn't answer within 15 minutes",
+		appdeploy.BuildFailed: "its build failed",
 		appdeploy.StartFailed: "its container could not be started",
 	}[s.Reason]
 	switch s.Status {

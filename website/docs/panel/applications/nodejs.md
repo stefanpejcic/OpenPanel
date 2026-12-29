@@ -109,6 +109,7 @@ On this page, you can view important details such as:
 You also have several management options:
 
 * **Actions** – Start, stop, or restart the container.
+* **Rebuild** – Runs the build step again and restarts the app. Shown for apps whose start command has a build step. A build that fails shows as **Build failed**, with the reason in the logs.
 * **Overview** – Status, version, CPU and memory limits, the start/stop/restart actions, **Quick tasks** shortcuts to the other tabs, and the app's folder and size.
 * **Options** – The container's service name and port, the start command read from `docker-compose.yml` (with a copy button) and the web server in front of it. Below that you change the startup file or command, the Git repository URL, the working directory and package installation settings (NPM), the version, and the resource limits (CPU, Memory, PIDs). A set Git repository is re-fetched and reset to its latest commit on every restart, overwriting local changes; clear the field and save to disconnect it.
 * **Install packages** – View and manage `package.json`, and run NPM/PNPM installations.

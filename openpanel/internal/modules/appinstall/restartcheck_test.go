@@ -26,7 +26,9 @@ type fakeApp struct {
 	newest    string
 	up        func(commit string, since time.Duration) (h appHealth, crashes int)
 	recreates int
-	onSleep   func()
+	// broken is a commit whose build fails, the container then idles
+	broken  string
+	onSleep func()
 }
 
 func up(status int) appHealth {
@@ -73,8 +75,11 @@ func newFakeApp(t *testing.T, running string) (*fakeApp, *restartCheck) {
 		probe:    func(context.Context) appHealth { h, _ := f.look(); return h },
 		crashes:  func(context.Context) int { _, n := f.look(); return n },
 		recreate: func(context.Context) ([]byte, error) { f.recreates++; f.start(); return nil, nil },
-		logs:     func(context.Context) []string { return []string{"npm error"} },
-		now:      func() time.Time { return f.clock },
+		buildFailed: func() bool {
+			return f.broken != "" && f.file(".git/refs/heads/master") == f.broken && f.clock.Sub(f.started) >= time.Minute
+		},
+		logs: func(context.Context) []string { return []string{"npm error"} },
+		now:  func() time.Time { return f.clock },
 		sleep: func(d time.Duration) {
 			f.clock = f.clock.Add(d)
 			if f.onSleep != nil {
@@ -271,5 +276,37 @@ func TestStartOfARunningAppIsNotChecked(t *testing.T) {
 	serviceState = func(context.Context, string, string) string { return "running" }
 	if c := beginStartCheck(context.Background(), nil, "nobody", "shop", "example.com", NodeJS); c != nil {
 		t.Error("a running app got a new check")
+	}
+}
+
+// a failed build leaves the container idling, that must not take the whole 15 minutes to notice
+func TestRestartCheckFailedBuild(t *testing.T) {
+	behave := func(broken string) func(string, time.Duration) (appHealth, int) {
+		return func(commit string, _ time.Duration) (appHealth, int) {
+			if commit == broken {
+				return building, 0
+			}
+			return up(200), 0
+		}
+	}
+	f, c := newFakeApp(t, commitA)
+	f.broken, f.up = commitB, behave(commitB)
+	began := f.clock
+	s := f.deploy(c, commitB)
+	if s.Status != appdeploy.RolledBack || s.Reason != appdeploy.BuildFailed || s.Commit != commitB || f.recreates != 1 {
+		t.Errorf("a commit that doesn't build: %+v, recreated %d times", s, f.recreates)
+	}
+	if took := f.clock.Sub(began); took > 3*time.Minute {
+		t.Errorf("going back took %s", took)
+	}
+	if msg := restartMessage(s); !strings.Contains(msg, "its build failed") {
+		t.Errorf("message = %q", msg)
+	}
+
+	// the first deploy has nothing to go back to
+	f, c = newFakeApp(t, commitB)
+	f.broken, f.up = commitB, behave(commitB)
+	if s := f.deploy(c, commitB); s.Status != appdeploy.Failed || s.Reason != appdeploy.BuildFailed || f.recreates != 0 {
+		t.Errorf("no working commit: %+v, recreated %d times", s, f.recreates)
 	}
 }

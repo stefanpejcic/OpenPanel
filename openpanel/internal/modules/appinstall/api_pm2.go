@@ -54,7 +54,7 @@ func apiPM2GetDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	http.NotFound(w, r)
 }
 
-// apiPM2PostDispatch dispatches POST /api/pm2/{site_name}/start|stop|restart.
+// apiPM2PostDispatch dispatches POST /api/pm2/{site_name}/start|stop|restart|rebuild.
 func apiPM2PostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	rest := r.PathValue("rest")
 	switch {
@@ -67,6 +67,9 @@ func apiPM2PostDispatch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case strings.HasSuffix(rest, "/restart"):
 		r.SetPathValue("site_name", strings.TrimSuffix(rest, "/restart"))
 		apiPM2Action(a, w, r, "restart")
+	case strings.HasSuffix(rest, "/rebuild"):
+		r.SetPathValue("site_name", strings.TrimSuffix(rest, "/rebuild"))
+		apiPM2Action(a, w, r, "rebuild")
 	default:
 		http.NotFound(w, r)
 	}
@@ -190,7 +193,21 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 			check = beginStartCheck(ctx, a, userContext, service, siteName, kind)
 		}
 		out, runErr = docker.ServiceUp(ctx, userContext, service, false, false)
-	case "restart":
+	case "restart", "rebuild":
+		if action == "rebuild" {
+			if !isApp {
+				writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": "Only NodeJS, Python, Ruby, Java or .NET applications can be rebuilt"})
+				return
+			}
+			svc, _, _ := strings.Cut(service, "_")
+			if flagErr := flagRebuild(userContext, svc, kind); flagErr != nil {
+				writeAPIPM2JSON(w, http.StatusBadRequest, map[string]string{"error": flagErr.Error()})
+				return
+			}
+		}
+		if isApp {
+			clearBuildFailed(userContext, service, kind)
+		}
 		if !opts.NoPull {
 			out, runErr = run(podmanmanager.PodmanComposeArgv("-f", composeFile, "pull", service))
 		}
@@ -211,8 +228,12 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 		refreshProxyUpstreams(ctx, userContext)
 		check.watch()
 	}
-	_ = logger.RecordUserAction(a.Config, currentUsername, action+"ed PM2 application "+siteName, reqip.ClientIP(r))
-	answer := map[string]string{"message": "Application " + siteName + " " + action + "ed successfully"}
+	done := action + "ed"
+	if action == "rebuild" {
+		done = "rebuilt"
+	}
+	_ = logger.RecordUserAction(a.Config, currentUsername, done+" PM2 application "+siteName, reqip.ClientIP(r))
+	answer := map[string]string{"message": "Application " + siteName + " " + done + " successfully"}
 	if check != nil {
 		answer["next"] = "The app starts from the newest commit now. Poll GET /api/deploy/status?site=" + siteName + ", last_restart there says whether it came up or went back to the last working commit."
 	}

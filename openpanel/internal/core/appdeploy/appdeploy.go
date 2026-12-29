@@ -31,6 +31,7 @@ const (
 	Crashed     = "crashed"
 	ServerError = "server_error"
 	NoAnswer    = "no_answer"
+	BuildFailed = "build_failed"
 	StartFailed = "start_failed"
 )
 
