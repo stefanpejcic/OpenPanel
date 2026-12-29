@@ -102,7 +102,7 @@ Configure services for the MailServer stack:
 | **Postfwd**                             | Postfwd policy weight daemon used for Postfix policy/rate checks.            |
 | **Amavis**                             | Amavis content filter (used for ClamAV & SpamAssassin).                      |
 | **DNS block lists**                    | Enables DNS block lists in Postscreen.                                       |
-| **Rspamd**                              | Enable or disable Rspamd.                                                    |
+| **Rspamd**                              | Spam filter that learns from the Junk folder, see [Rspamd](/docs/admin/emails/rspamd/). |
 | **SpamAssassin**                        | Analyzes incoming mail and assigns a spam score.                            |
 | **MTA-STS**                            | Enables MTA-STS support for outbound mail.                                  |
 | **OpenDKIM service**                   | Enables the OpenDKIM service for email signing.                             |
@@ -124,6 +124,8 @@ A warning is shown as you toggle the services:
 - **Spoof protection** off: any mailbox can send emails as any address, also on domains of other users.
 - **Only SMTP** on: receiving email won't work, since IMAP and POP3 are disabled.
 - **Rspamd**, **Amavis** and **ClamAV** all off: incoming mail isn't checked for spam or viruses, so enabling at least one of them is recommended.
+
+To use Rspamd, turn it on from the [Rspamd](/docs/admin/emails/rspamd/) page. It also turns off the services that do the same job.
 
 ### Spoof protection {#spoof-protection}
 

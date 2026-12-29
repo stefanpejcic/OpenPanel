@@ -3,9 +3,7 @@ package filemanager
 import (
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -158,16 +156,8 @@ func handleUploadFiles(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 				errs = append(errs, "Failed to save "+fh.Filename)
 				continue
 			}
-			dst, createErr := root.OpenFile(destPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
-			if createErr != nil {
-				_ = src.Close()
-				allSuccess = false
-				errs = append(errs, "Failed to save "+fh.Filename)
-				continue
-			}
-			_, copyErr := io.Copy(dst, src)
+			copyErr := root.WriteFileAtomicFrom(destPath, src, 0o644)
 			_ = src.Close()
-			_ = dst.Close()
 			if copyErr != nil {
 				allSuccess = false
 				errs = append(errs, "Failed to save "+fh.Filename)

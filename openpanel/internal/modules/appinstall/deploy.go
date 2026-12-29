@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -461,9 +462,9 @@ func deployVerdict(site string, health appHealth) (int, string) {
 	fix := "A fix in the repo needs a push and POST /api/pm2/" + site + "/restart, a different start command needs PATCH /api/pm2/" + site + " with custom_cmd and a restart. Only a different port needs DELETE /api/pm2/" + site + " and a new deploy, which removes the app's environment variables."
 	switch {
 	case health.Listening && health.Problem == "":
-		return http.StatusOK, "The app is answering. Open https://" + site + "/ to check it."
+		return http.StatusOK, "The app is answering. Open " + siteurl.Of(site) + "/ to check it."
 	case health.Listening:
-		return http.StatusAccepted, "Installed and something answers on the port, but " + health.Problem + ". Read the logs and open https://" + site + "/ to see what it serves. " + fix
+		return http.StatusAccepted, "Installed and something answers on the port, but " + health.Problem + ". Read the logs and open " + siteurl.Of(site) + "/ to see what it serves. " + fix
 	case health.Container == "running":
 		return http.StatusAccepted, "Installed, but the app isn't answering yet (it may still be installing dependencies or building). Poll GET /api/deploy/status?site=" + site + " and read the logs."
 	}

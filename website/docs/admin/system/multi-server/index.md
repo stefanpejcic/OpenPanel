@@ -30,4 +30,5 @@ All of this is under **System > Multi-server** on the master.
 - Servers trust each other through the join code. It carries the certificate fingerprint of the new server, so the master only talks to that machine, and every request between them is signed.
 - When you open a slave from the master, the master logs you in there with an account named `cluster_<your username>`. It has no password and can't be used to log in directly, and the activity log on the slave shows your name.
 - Nothing is shared between servers except what you choose to apply or sync. Each slave keeps its own users, domains, mail and DNS.
+- [Rspamd](/docs/admin/emails/rspamd/) of a slave is also reached through its OpenAdmin, so its port stays closed and its password stays on that server. Every server filters its own mail, and what one learns isn't shared with the others.
 - A slave that doesn't answer within 10 seconds is left out of lists and dashboard totals, so one broken server doesn't slow down the master. Its row on the **Servers** table shows it as offline.

@@ -2,6 +2,7 @@ package wordpress
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"log"
 	"net/http"
 	"os"
@@ -282,6 +283,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	_ = tenantfs.MkdirAll(muPluginDestDir, 0o755)
 	if _, statErr := tenantfs.Stat(muPluginSrc); statErr == nil {
 		if copyErr := copyFile(muPluginSrc, filepath.Join(muPluginDestDir, "mu-plugin.php")); copyErr == nil {
+			forceSSLAdmin(hostOSPath, siteurl.Secure(selectedDomain))
 			emit(map[string]any{"status": "Added mu-plugin to force HTTPS for wp-admin behind Varnish."})
 		}
 	}
@@ -359,7 +361,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{"status": "Importing WordPress tables in the database"})
 	wpBaseCmd := podmanmanager.BuildWPCLIBaseCommand(userContext, phpContainer)
 	installArgv := append(append([]string{}, wpBaseCmd...), "core", "install",
-		"--url=https://"+selectedDomain, "--title="+websiteName, "--admin_user="+adminUsername,
+		"--url="+siteurl.Of(selectedDomain), "--title="+websiteName, "--admin_user="+adminUsername,
 		"--admin_password="+adminPassword, "--admin_email="+adminEmail, "--path="+installPath, "--allow-root")
 
 	// a just created database or php container can take a few seconds, retried every 2s instead of one retry after 10s
@@ -446,8 +448,8 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	emit(map[string]any{
 		"status":         "WordPress installation completed!",
 		"domain":         selectedDomain,
-		"site_url":       "https://" + selectedDomain,
-		"admin_url":      "https://" + selectedDomain + "/wp-admin",
+		"site_url":       siteurl.Of(selectedDomain),
+		"admin_url":      siteurl.Of(selectedDomain) + "/wp-admin",
 		"admin_username": adminUsername,
 		"admin_email":    adminEmail,
 		"db_name":        dbName,
@@ -710,6 +712,20 @@ func installSetItems(ctx context.Context, userContext string, wpBaseCmd []string
 		} else {
 			emit(map[string]any{"status": "Failed to install " + wpType + " '" + item + "'.", "error": strings.TrimSpace(string(out))})
 		}
+	}
+}
+
+var forceSSLAdminRE = regexp.MustCompile(`(define\(\s*['"]FORCE_SSL_ADMIN['"]\s*,\s*)(?i:true|false)(\s*\))`)
+
+// forceSSLAdmin sets FORCE_SSL_ADMIN in the site's copy of our mu-plugin, with it on nobody can log in to a .onion site, https isn't open there
+func forceSSLAdmin(hostPath string, on bool) {
+	file := filepath.Join(hostPath, "wp-content", "mu-plugins", "mu-plugin.php")
+	data, err := tenantfs.ReadFile(file)
+	if err != nil {
+		return
+	}
+	if out := forceSSLAdminRE.ReplaceAll(data, []byte("${1}"+strconv.FormatBool(on)+"${2}")); string(out) != string(data) {
+		_ = tenantfs.WriteFile(file, out, 0o644)
 	}
 }
 

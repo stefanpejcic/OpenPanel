@@ -2,6 +2,7 @@ package moodle
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os"
 	"os/exec"
@@ -236,7 +237,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		approotContainerPath+"/admin/cli/install.php",
 		"--chmod=0777",
 		"--lang=en",
-		"--wwwroot=https://"+selectedDomain,
+		"--wwwroot="+siteurl.Of(selectedDomain),
 		"--dataroot="+datarootContainerPath,
 		"--dbtype="+dbType,
 		"--dbhost="+mysql.AppDBHost(userContext, mysqlVersion),

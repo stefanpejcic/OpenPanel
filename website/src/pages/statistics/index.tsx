@@ -17,7 +17,7 @@ interface ApiData {
 const FALLBACK: ApiData = {
     active_install: 22700,
     recent_updates: 11,
-    latest_version: "2.0.40",
+    latest_version: "2.1.2",
     last_updated: "2026-12-02T15:33:18Z",
 };
 

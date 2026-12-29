@@ -173,6 +173,7 @@ func updatePHPVersionPreference(userContext, newPHPVersion string) error {
 		placeholder = "DEFAULT_PHP_VERSION"
 	}
 
+	defer docker.LockEnvFile(userContext)()
 	configFilePath := "/home/" + userContext + "/.env"
 	content, err := tenantfs.ReadFile(configFilePath)
 	if err != nil {

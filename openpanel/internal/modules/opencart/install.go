@@ -2,6 +2,7 @@ package opencart
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -207,7 +208,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 	appkit.InvalidateMySQLCaches(ctx, a, userContext, currentUsername)
 
 	emit(map[string]any{"status": "Running OpenCart CLI installer"})
-	httpServer := "https://" + selectedDomain + "/"
+	httpServer := siteurl.Of(selectedDomain) + "/"
 	// cli_install.php only recognizes space-separated "--flag value" pairs - "--flag=value" silently fails to populate anything
 	installArgv := append(podmanmanager.PodmanArgv(userContext, "exec", phpContainer, "php"),
 		installPath+"/install/cli_install.php", "install",

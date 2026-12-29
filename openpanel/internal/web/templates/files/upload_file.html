@@ -481,7 +481,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="flex items-center justify-between  gap-x-3">
                 <div class="flex space-x-2 items-center">
                 <div class="size-8 flex justify-center items-center rounded-md border border-gray-200 bg-white text-gray-500 dark:border-gray-800 dark:bg-gray-950"><i class="ri-upload-line"></i></div>
-                    <p class="text-sm font-medium text-gray-900 dark:text-gray-50">${currentFileName}</p>
+                    <p class="text-sm font-medium text-gray-900 dark:text-gray-50" data-upload-name></p>
                 </div>
                 <div class="inline-flex items-center gap-x-2">
                     <button type="button" aria-label="{{.T.Get "Cancel"}}" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 cancel-btn"><i class="ri-close-line"></i></button>
@@ -496,6 +496,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
             </div>
         `;
+        progressContainer.querySelector('[data-upload-name]').textContent = currentFileName;
 
         document.getElementById('upload-progress-container').appendChild(progressContainer);
 

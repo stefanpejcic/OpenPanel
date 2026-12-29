@@ -22,6 +22,7 @@ On the master, lists show the rows of every server:
 - The dashboard totals, the daily summary and the **Servers** widget cover all servers.
 - **Services** shows the status of each service on every server, with **RESTART NEEDED** in the column of the server that needs it. When several servers need the same restart, **Restart on all &lt;number&gt; servers** under the service name restarts it everywhere at once.
 - The resource usage in the header shows the highest value of all servers, and the tooltip lists each server.
+- **Emails > Rspamd** shows the statistics and history of [every server that has it on](/docs/admin/emails/rspamd/#servers).
 - Search finds pages and accounts on every server. Accounts from another server are shown with its name, like `john (server2)`.
 - Notifications from all servers are listed together, and **Acknowledge all** applies to every server.
 

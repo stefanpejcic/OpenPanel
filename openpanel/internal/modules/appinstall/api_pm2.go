@@ -336,11 +336,13 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 		rebuild = true
 	}
+	unlockEnv := docker.LockEnvFile(userContext)
 	content, _ := tenantfs.ReadFile(envFile)
 	if version != "" && strings.Contains("\n"+string(content), "\n"+prefix+"TAG=") {
 		_, _ = a.DB.ExecContext(ctx, "UPDATE sites SET version = ? WHERE site_name = ?", version, siteNameLower)
 	}
 	_ = tenantfs.WriteFile(envFile, []byte(setAppEnv(string(content), prefix, set)), 0o644)
+	unlockEnv()
 	if rebuild {
 		if cmdErr := setComposeCommand(userContext, service, command); cmdErr != nil {
 			writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "The settings are saved, but the start command could not be written: " + cmdErr.Error()})
@@ -374,17 +376,15 @@ func appCommand(kind Kind, saved func(name string) string, set map[string]string
 
 // setComposeCommand writes the start command of one service, the way the Options tab does
 func setComposeCommand(userContext, service, command string) error {
-	composeData, err := docker.LoadCompose(userContext)
-	if err != nil {
-		return err
-	}
-	services, _ := composeData["services"].(map[string]any)
-	svc, ok := services[service].(map[string]any)
-	if !ok {
-		return errors.New("service not found in docker-compose.yml")
-	}
-	svc["command"] = `sh -c "` + command + `"`
-	return docker.SaveCompose(userContext, composeData)
+	return docker.UpdateCompose(userContext, func(composeData map[string]any) error {
+		services, _ := composeData["services"].(map[string]any)
+		svc, ok := services[service].(map[string]any)
+		if !ok {
+			return errors.New("service not found in docker-compose.yml")
+		}
+		svc["command"] = `sh -c "` + command + `"`
+		return nil
+	})
 }
 
 // setAppEnv gives the app's lines in .env new values, settings that aren't in set and lines the file doesn't have stay as they are
@@ -443,38 +443,14 @@ func apiPM2Delete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		RemoveServiceProxies(ctx, userContext, strings.ToLower(serviceName.String))
 	}
 
-	composeData, loadErr := docker.LoadCompose(userContext)
-	if loadErr != nil {
-		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + loadErr.Error()})
+	if err := removeAppService(userContext, strings.ToLower(serviceName.String), kind.DataVolume); err != nil && !errors.Is(err, errServiceMissing) {
+		writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + err.Error()})
 		return
-	}
-	serviceKey := strings.ToLower(serviceName.String)
-	if services, ok := composeData["services"].(map[string]any); ok {
-		if _, exists := services[serviceKey]; exists {
-			delete(services, serviceKey)
-			if saveErr := docker.SaveCompose(userContext, composeData); saveErr != nil {
-				writeAPIPM2JSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to update docker-compose.yml: " + saveErr.Error()})
-				return
-			}
-		}
 	}
 
 	envFile := "/home/" + userContext + "/.env"
 	if fileExists(envFile) {
-		serviceNameUp := strings.ToUpper(serviceName.String)
-		commentPrefix := "# " + kind.PyOrNode + ": " + serviceNameUp
-		prefix := serviceNameUp + "_" + kind.PyOrNode + "_"
-		content, _ := tenantfs.ReadFile(envFile)
-		lines := strings.Split(string(content), "\n")
-		filtered := make([]string, 0, len(lines))
-		for _, line := range lines {
-			trimmed := strings.TrimSpace(line)
-			if strings.HasPrefix(trimmed, prefix) || strings.HasPrefix(trimmed, commentPrefix) {
-				continue
-			}
-			filtered = append(filtered, line)
-		}
-		_ = tenantfs.WriteFile(envFile, []byte(strings.Join(filtered, "\n")), 0o644)
+		_ = removeAppEnv(userContext, kind, strings.ToUpper(serviceName.String))
 	}
 
 	if _, execErr := a.DB.ExecContext(ctx, "DELETE FROM sites WHERE site_name = ?", siteName); execErr != nil {

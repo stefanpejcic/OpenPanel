@@ -1,77 +1,33 @@
 ---
-sidebar_label: "RSPAMD GUI"
+sidebar_label: "Rspamd web interface"
+description: "Open the Rspamd web interface from OpenAdmin over HTTPS, without opening port 11334 or setting a password."
 ---
 
-# How to Access the Rspamd Web Interface (Port 11334)
+# How to open the Rspamd web interface
 
-[Rspamd](https://rspamd.com/) is an advanced spam filtering system that offers many different ways to filter messages, including regular expressions and statistical analysis. Each message is analyzed by rspamd and given a spam score.
+[Rspamd](https://rspamd.com/) is the spam filter of the mail server in [OpenPanel Enterprise edition](/enterprise/). Its web interface shows statistics, the score of every email and the rules behind it.
 
-![rspamd gui](/img/docs-content/wHkc2j15-2025-08-11-17-56-1.png)
+1. Go to **OpenAdmin > Emails > Rspamd**.
+2. If Rspamd is off, click **Turn on Rspamd** and wait for the mail server to restart.
+3. The interface opens on the same page, you don't need a separate login.
 
-[OpenPanel Enterprise edition](https://openpanel.com/enterprise/#compare) includes RSPAMD by default.
+![Rspamd's web interface inside OpenAdmin](/img/openadmin-screenshots/emails/rspamd-page.png#gh-light-mode-only)
+![Rspamd's web interface inside OpenAdmin](/img/openadmin-screenshots/emails/rspamd-page_dark.png#gh-dark-mode-only)
 
-## How to enable Rspamd
+The [Rspamd page in the documentation](/docs/admin/emails/rspamd/) explains the scores, how it [learns from the Junk folder](/docs/admin/emails/rspamd/#learning) for each user, and how to change its settings.
 
-To enable RSPAMD:
+## Port 11334
 
-1. Go to **OpenAdmin > Emails > Settings**.
-2. Enable the 'RSPAMD' option.
-  ![rspamd enable openadmin](/img/docs-content/M6gTbRyZ-2025-08-11-18-04.png)
-3. Save changes and restart the email server.
-  ![rspamd restart openadmin](/img/docs-content/6KPyXsDs-2025-08-11-18-05.png)
+Before OpenPanel 2.1.2 the interface was opened at `http://<server IP>:11334`, with a port you had to open in the firewall and a password you had to set. From 2.1.2:
 
-> **NOTE**: If Rspamd is enabled, you should disable the following services (as they provide overlapping functionality): *Amavis, SpamAssassin, OpenDKIM, OpenDMARC*.
+- the port listens on the server itself only and `http://<server IP>:11334` doesn't work anymore
+- the update removes `11334` from the open ports in CSF
+- a password that was set inside the container isn't needed, OpenAdmin has its own
 
-### Setting a Password for the Rspamd GUI
+To reach the interface without OpenAdmin, for example from a script, use an SSH tunnel:
 
-You must set a controller password before logging in.
+```bash
+ssh -L 11334:127.0.0.1:11334 root@<server IP>
+```
 
-1. Open a terminal and run:
-
-   ```bash
-   podman exec -it openadmin_mailserver rspamadm pw
-   ```
-
-   * Enter your new password.
-   * You'll receive a hashed value, for example:
-
-     ```
-     $2$mu7yqw9bn9heied5aeh8utec173umcub$oesyhcdpayqob6emzctn76c3dfrr1ipsi1hmht4a9sm7ytui8wjy
-     ```
-
-2. Enter the mailserver container:
-
-   ```bash
-   podman exec -it openadmin_mailserver sh
-   ```
-
-3. Add the hashed password to the configuration:
-
-   ```bash
-   echo 'password = "HASH_HERE";' >> /etc/rspamd/local.d/worker-controller.inc
-   ```
-
-4. Exit the container and restart the mailserver:
-
-   ```bash
-   exit
-   podman restart openadmin_mailserver
-   ```
-
-## How to access the RSPAMD GUI
-
-Rspamd includes a web-based GUI that displays statistics and filtering data.
-
-The interface is accessible via port `11334`.
-
-The port is closed until you open it in the firewall: add `11334` to the TCP ports on *OpenAdmin > Security > Firewall*, or add it to `TCP_IN` in `/etc/csf/csf.conf` and run `csf -r`.
-
-![rspamd login](/img/docs-content/HWSMgjMf-2025-08-11-17-56.png)
-
-1. Open your browser and visit:
-
-   ```
-   http://<SERVER_IP_ADDRESS>:11334
-   ```
-2. Enter the password you configured.
-3. You now have access to the Rspamd dashboard.
+Then open `http://127.0.0.1:11334`. The password is in `/usr/local/mail/openmail/docker-data/dms/config/rspamd/override.d/worker-controller.inc`.

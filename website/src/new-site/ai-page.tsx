@@ -60,7 +60,7 @@ const features = [
         badges: ["Allow, limit or block", "Googlebot unaffected", "Policy per site"],
         title: "Decide what AI crawlers get from your websites",
         description:
-            "Allow, rate-limit or block GPTBot, ClaudeBot, PerplexityBot, Bytespider, CCBot and 15 other AI crawlers, per website or for every website at once. Googlebot, Bingbot and normal visitors are never affected.",
+            "Allow, rate-limit or block GPTBot, ClaudeBot, PerplexityBot, Bytespider, CCBot and 54 other AI crawlers, per website or for every website at once. Googlebot, Bingbot and normal visitors are never affected.",
         points: [
             "Per-site policy: allow, rate-limit (429) or block (403)",
             "See which bots hit each site, from where and on which URLs",

@@ -1140,7 +1140,7 @@ Saved 56 emails from the mail server logs.
 
 ## Fix mail permissions
 
-Set the correct owner on mail folders for all domains:
+A mailbox has to belong to the user its domain is on, otherwise email to it can be delayed and then returned to the sender. Set the correct owner for all domains:
 ```bash
 opencli email-quotas
 ```
@@ -1150,11 +1150,64 @@ opencli email-quotas
 
 ```bash
 # opencli email-quotas
-2026-09-24 10:30:00 : Total mail domains in /home/*/mail/: [2]
-2026-09-24 10:30:00 : [*] DOMAIN: example.com [1/2]
-2026-09-24 10:30:00 : Checking username and docker context for domain..
+2026-12-27 10:30:00 : Total mail domains in /var/mail/: [2]
+2026-12-27 10:30:00 : [*] DOMAIN: example.com [1/2]
+2026-12-27 10:30:00 : USERNAME: stefan - CONTEXT: stefan (UID: 1003)
 ...
-2026-09-24 10:30:01 : Finished processing a total of 2 domains.
+2026-12-27 10:30:01 : Setting the UID of 1 accounts in /usr/local/mail/openmail/docker-data/dms/config/postfix-accounts.cf
+2026-12-27 10:30:06 : /var/mail/example.com: owner of 12 files changed to 1003:1003
+...
+2026-12-27 10:30:06 : Finished processing a total of 2 domains.
+```
+</details>
+
+Or only for some addresses or domains:
+```bash
+opencli email-quotas info@example.com example.net
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-quotas info@example.com example.net
+2026-12-27 10:31:00 : Total mail domains in /var/mail/: [2]
+...
+2026-12-27 10:31:01 : Finished processing a total of 2 domains.
+```
+</details>
+
+It corrects the UID in `postfix-accounts.cf` first, waits until the mail server uses it, and then changes only files that have a wrong owner. When something could not be changed it prints the error and exits with code 1. Runs are logged to `/var/log/openpanel/admin/email-quotas.log`.
+
+A domain's mail folder that was moved with a symlink is followed when emails are stored in one place for the whole server, but not in users' home folders. Domains that aren't on the server anymore are skipped.
+
+To only see which mailboxes have a wrong owner, without changing anything, add `--check`:
+```bash
+opencli email-quotas --check
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-quotas --check
+info@example.com: the mail server has no UID for it, should be 1003
+sales@example.com: example.com/sales/cur/1.mail belongs to UID 0, should be 1003
+Checked 12 mailboxes, 2 with a wrong owner.
+```
+</details>
+
+The exit code is 1 when there are any. With `--check --json`:
+```bash
+opencli email-quotas --check --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli email-quotas --check --json
+{"checked":12,"wrong":[{"email":"info@example.com","reason":"the mail server has no UID for it, should be 1003"}],"errors":[]}
 ```
 </details>
 

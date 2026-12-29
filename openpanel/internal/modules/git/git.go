@@ -397,16 +397,37 @@ func isoTime(stored string) string {
 
 // runGit runs git against a bare repo with prompts and odd transports disabled
 func runGit(ctx context.Context, userContext string, env []string, args ...string) (string, error) {
-	dir, done, err := pinGitRoot(userContext)
+	cmd, done, err := gitCommand(ctx, userContext, env, args...)
 	if err != nil {
 		return "", err
 	}
 	defer done()
+	out, err := cmd.CombinedOutput()
+	// git echoes paths back, show the real dir instead of the /proc handle
+	text := strings.TrimSpace(procDirRE.ReplaceAllString(string(out), accountRoot(userContext)))
+	if err != nil {
+		if text == "" {
+			text = err.Error()
+		}
+		return text, fmt.Errorf("%s", redact(text))
+	}
+	return text, nil
+}
+
+// procDirRE is a pinGitRoot path
+var procDirRE = regexp.MustCompile(`/proc/\d+/fd/\d+`)
+
+// gitCommand is git on the account's repos, rootRef in args and env is its pinned git dir until done is called
+func gitCommand(ctx context.Context, userContext string, env []string, args ...string) (cmd *exec.Cmd, done func(), err error) {
+	dir, done, err := pinGitRoot(userContext)
+	if err != nil {
+		return nil, nil, err
+	}
 	args = slices.Clone(args)
 	for i := range args {
 		args[i] = strings.ReplaceAll(args[i], rootRef, dir)
 	}
-	cmd := exec.CommandContext(ctx, "git", append(safeDirArgs(userContext), args...)...)
+	cmd = exec.CommandContext(ctx, "git", append(safeDirArgs(userContext), args...)...)
 	cmd.Env = append(os.Environ(),
 		"GIT_TERMINAL_PROMPT=0",
 		"GIT_ALLOW_PROTOCOL=http:https:ssh",
@@ -415,16 +436,7 @@ func runGit(ctx context.Context, userContext string, env []string, args ...strin
 	for _, e := range env {
 		cmd.Env = append(cmd.Env, strings.ReplaceAll(e, rootRef, dir))
 	}
-	out, err := cmd.CombinedOutput()
-	// git echoes paths back, show the real dir instead of the /proc handle
-	text := strings.TrimSpace(strings.ReplaceAll(string(out), dir, accountRoot(userContext)))
-	if err != nil {
-		if text == "" {
-			text = err.Error()
-		}
-		return text, fmt.Errorf("%s", redact(text))
-	}
-	return text, nil
+	return cmd, done, nil
 }
 
 var userinfoRE = regexp.MustCompile(`(https?://)[^/@\s]+@`)

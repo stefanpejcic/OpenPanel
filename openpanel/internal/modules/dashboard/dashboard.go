@@ -562,7 +562,7 @@ func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected
 	title, items, position := customSectionForDashboard(a, ctx)
 	d.CustomSectionTitle, d.CustomSectionItems, d.CustomSectionPosition = title, items, position
 
-	if userAllowed["ftp"] && a.Config.Get("twofa_nag", "") == "yes" {
+	if userAllowed["twofa"] && a.Config.Get("twofa_nag", "") == "yes" {
 		status, err := a.Get2FAStatusForUser(ctx, userID)
 		if err == nil {
 			d.TwofaEnabled = status.Enabled

@@ -41,6 +41,14 @@ func (l *loginRateLimiter) Allow(ip string) bool {
 	defer l.mu.Unlock()
 
 	now := time.Now()
+	ip = limitKey(ip)
+	if len(l.windows) > 10000 {
+		for k, old := range l.windows {
+			if now.Sub(old.start) >= time.Minute {
+				delete(l.windows, k)
+			}
+		}
+	}
 	w, ok := l.windows[ip]
 	if !ok || now.Sub(w.start) >= time.Minute {
 		w = &window{start: now}
@@ -48,6 +56,19 @@ func (l *loginRateLimiter) Allow(ip string) bool {
 	}
 	w.count++
 	return w.count <= l.limit
+}
+
+// limitKey is the address limits are counted for, an IPv6 visitor has a whole /64 to pick from
+func limitKey(ip string) string {
+	a, err := netip.ParseAddr(ip)
+	if err != nil || a.Unmap().Is4() {
+		return ip
+	}
+	p, err := a.WithZone("").Prefix(64)
+	if err != nil {
+		return ip
+	}
+	return p.String()
 }
 
 const failedLoginLogPath = "/var/log/openpanel/user/failed_login.log"

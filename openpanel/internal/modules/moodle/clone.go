@@ -11,6 +11,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cmsclone"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
@@ -152,7 +153,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	strContent = cloneMoodleDBNameRE.ReplaceAllString(strContent, `CFG->dbname   = '`+dstDB+`'`)
 	strContent = cloneMoodleDBUserRE.ReplaceAllString(strContent, `CFG->dbuser   = '`+dstDBUser+`'`)
 	strContent = cloneMoodleDBPasswordRE.ReplaceAllString(strContent, `CFG->dbpass   = '`+escapedPassword+`'`)
-	strContent = cloneMoodleWwwrootRE.ReplaceAllString(strContent, `CFG->wwwroot   = 'https://`+dstDomainWithSubdir+`'`)
+	strContent = cloneMoodleWwwrootRE.ReplaceAllString(strContent, `CFG->wwwroot   = '`+siteurl.Of(dstDomainWithSubdir)+`'`)
 	strContent = cloneMoodleDatarootRE.ReplaceAllString(strContent, `CFG->dataroot  = '`+dstDatarootContainerPath+`'`)
 	if writeErr := tenantfs.WriteFile(configFile, []byte(strContent), 0o644); writeErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"status": "error", "details": writeErr.Error()})
@@ -176,7 +177,7 @@ func handleMoodleClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	adminEmail := web.FormOr(r, "admin_email", "admin@"+dstDomain)
 	moodleVersion := web.FormOr(r, "moodle_version", "latest")
 	// links to the old domain inside the content
-	cmsclone.SearchReplaceDatabase(ctx, userContext, dstDB, "https://"+providedDomain, "https://"+dstDomainWithSubdir)
+	cmsclone.SearchReplaceDatabase(ctx, userContext, dstDB, siteurl.Of(providedDomain), siteurl.Of(dstDomainWithSubdir))
 
 	cmsclone.FinalizeSite(ctx, w, r, cmsclone.FinalizeParams{
 		App: a, WriteJSON: web.WriteJSON, UserID: userID, Username: currentUsername,

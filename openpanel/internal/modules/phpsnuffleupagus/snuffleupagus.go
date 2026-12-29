@@ -201,17 +201,19 @@ func SetMode(ctx context.Context, userContext, version, mode string) error {
 		}
 	}
 
-	composeData, err := docker.LoadCompose(userContext)
-	if err != nil {
-		return errors.New("could not read docker-compose.yml")
-	}
-	svc, vols, ok := serviceVolumes(composeData, version)
-	if !ok {
+	notInstalled := false
+	if err := docker.UpdateCompose(userContext, func(composeData map[string]any) error {
+		svc, vols, ok := serviceVolumes(composeData, version)
+		if !ok {
+			notInstalled = true
+			return errors.New("not installed")
+		}
+		svc["volumes"] = withMounts(vols, version, mode)
+		return nil
+	}); notInstalled {
 		return fmt.Errorf("PHP %s is not installed", version)
-	}
-	svc["volumes"] = withMounts(vols, version, mode)
-	if err := docker.SaveCompose(userContext, composeData); err != nil {
-		return errors.New("could not save docker-compose.yml")
+	} else if err != nil {
+		return errors.New("could not change docker-compose.yml")
 	}
 
 	// a stopped service picks the mounts up on its next start

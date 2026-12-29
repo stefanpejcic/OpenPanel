@@ -67,6 +67,11 @@ func copyTree(root paths.Root, src, dst string) error {
 		return os.ErrExist
 	}
 
+	// the walk would find what it just copied and go on until the path is too long
+	if insideOf(src, dst) {
+		return errCopyIntoItself
+	}
+
 	return fs.WalkDir(root.FS(), src, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -91,6 +96,12 @@ func copyTree(root paths.Root, src, dst string) error {
 		}
 		return nil
 	})
+}
+
+var errCopyIntoItself = errors.New("a folder can't be copied into itself")
+
+func insideOf(dir, p string) bool {
+	return dir == "." || p == dir || strings.HasPrefix(p, dir+"/")
 }
 
 var errFolderNameSlash = errors.New("folder name can't contain a slash")

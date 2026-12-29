@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
@@ -33,7 +34,7 @@ func cloneConfig(c *cmsapp.Clone) map[string]any {
 		s = cloneMediaWikiDBNameRE.ReplaceAllStringFunc(s, func(string) string { return `$wgDBname = "` + c.DstDB + `"` })
 		s = cloneMediaWikiDBUserRE.ReplaceAllStringFunc(s, func(string) string { return `$wgDBuser = "` + c.DstDBUser + `"` })
 		s = cloneMediaWikiDBPasswordRE.ReplaceAllStringFunc(s, func(string) string { return `$wgDBpassword = "` + escapedPassword + `"` })
-		s = cloneMediaWikiServerRE.ReplaceAllStringFunc(s, func(string) string { return `$wgServer = "https://` + c.DstDomain + `"` })
+		s = cloneMediaWikiServerRE.ReplaceAllStringFunc(s, func(string) string { return `$wgServer = "` + siteurl.Of(c.DstDomain) + `"` })
 		return cloneMediaWikiScriptPathRE.ReplaceAllStringFunc(s, func(string) string { return `$wgScriptPath = "` + dstScriptPath + `"` })
 	}, "Failed to set 'wgDBname' in LocalSettings.php")
 }

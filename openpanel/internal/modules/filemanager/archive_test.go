@@ -5,9 +5,11 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
@@ -210,5 +212,48 @@ func TestExtractUppercaseGzNextToItself(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(filepath.Join(home, "data.GZ")); !bytes.Equal(got, archive) {
 		t.Fatal("data.GZ was overwritten by its own output")
+	}
+}
+
+func TestArchiveKeepsAnOlderOneWithItsName(t *testing.T) {
+	root, _ := withUserRoot(t)
+	if err := root.WriteFile("backup.zip", []byte("old backup"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := createArchive(context.Background(), root, "zip", ".", "backup.zip", []string{"missing"}, 1); !errors.Is(err, os.ErrExist) {
+		t.Errorf("got %v", err)
+	}
+	if b, _ := root.ReadFile("backup.zip"); string(b) != "old backup" {
+		t.Errorf("the older archive is now %q", b)
+	}
+}
+
+type brokenReader struct{ sent bool }
+
+func (b *brokenReader) Read(p []byte) (int, error) {
+	if b.sent {
+		return 0, syscall.ENOSPC
+	}
+	b.sent = true
+	return copy(p, "half"), nil
+}
+
+func TestFailedUploadKeepsTheOldFile(t *testing.T) {
+	root, _ := withUserRoot(t)
+	root.WriteFile("index.php", []byte("old"), 0o600)
+	if err := root.WriteFileAtomicFrom("index.php", &brokenReader{}, 0o644); err == nil {
+		t.Error("no error")
+	}
+	if b, _ := root.ReadFile("index.php"); string(b) != "old" {
+		t.Errorf("got %q", b)
+	}
+	if n, _ := topLevelNames(root, "."); len(n) != 1 {
+		t.Errorf("left behind: %v", n)
+	}
+	if err := root.WriteFileAtomicFrom("index.php", strings.NewReader("new"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if fi, _ := root.Stat("index.php"); fi.Size() != 3 || fi.Mode().Perm() != 0o600 {
+		t.Errorf("size %d mode %v", fi.Size(), fi.Mode())
 	}
 }

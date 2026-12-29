@@ -2,6 +2,7 @@ package tenantfs
 
 import (
 	"errors"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/safefile"
 	"io"
 	"io/fs"
 	"os"
@@ -113,20 +114,17 @@ func homeReadFile(base, rel string) ([]byte, error) {
 }
 
 func homeWriteFile(base, rel string, data []byte, perm os.FileMode) error {
-	f, err := openHomeFile(base, rel, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
-	if err != nil {
-		return err
-	}
-	if err := requireRegular(f); err != nil {
-		f.Close()
-		return err
-	}
-	_, werr := f.Write(data)
-	cerr := f.Close()
-	if werr != nil {
-		return werr
-	}
-	return cerr
+	return safefile.With(func(flag int) (*os.File, error) {
+		f, err := openHomeFile(base, rel, flag, perm)
+		if err != nil {
+			return nil, err
+		}
+		if err := requireRegular(f); err != nil {
+			f.Close()
+			return nil, err
+		}
+		return f, nil
+	}, data)
 }
 
 // homeLstat stats the final component without following it, the same as Lstat.

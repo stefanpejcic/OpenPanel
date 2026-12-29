@@ -17,6 +17,7 @@ import (
 	"unicode"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/extdata"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 )
 
 // all: is needed since embed skips _ and . names and partials like user/_login.html use _
@@ -39,6 +40,8 @@ var funcMap = template.FuncMap{
 		}
 		return ""
 	},
+	// siteURL is the address of a site, http for .onion ones
+	"siteURL":   siteurl.Of,
 	"hasPrefix": strings.HasPrefix,
 	"hasSuffix": strings.HasSuffix,
 	// contains reports whether the first argument contains the second as a substring

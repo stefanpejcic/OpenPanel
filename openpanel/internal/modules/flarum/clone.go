@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"regexp"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
@@ -23,6 +24,6 @@ func cloneConfig(c *cmsapp.Clone) map[string]any {
 		s = cloneFlarumDatabaseRE.ReplaceAllString(s, "'database' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDB)+"',")
 		s = cloneFlarumUsernameRE.ReplaceAllString(s, "'username' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUser)+"',")
 		s = cloneFlarumPasswordRE.ReplaceAllString(s, "'password' => '"+cmsapp.EscapePHPSingleQuoted(c.DstDBUserPassword)+"',")
-		return cloneFlarumURLRE.ReplaceAllString(s, "'url' => 'https://"+cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir)+"',")
+		return cloneFlarumURLRE.ReplaceAllString(s, "'url' => '"+siteurl.Of(cmsapp.EscapePHPSingleQuoted(c.DstDomainWithSubdir))+"',")
 	}, "Failed to set 'database' in config.php")
 }

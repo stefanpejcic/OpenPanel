@@ -116,7 +116,7 @@ echo | openssl s_client -connect example.com:443 -servername example.com 2>/dev/
 
 The **Security headers** category reads the response headers of the home page: `Strict-Transport-Security` (HSTS), `Content-Security-Policy` and how strict it is, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. It also checks that cookies are `Secure`, `HttpOnly` and `SameSite`, that CORS doesn't allow any origin with credentials, and that scripts loaded from CDNs use Subresource Integrity.
 
-**How to fix it:** in OpenPanel, the administrator turns on [HSTS](/docs/admin/domains/domains/) for a domain, or for many domains at once from the bulk actions bar. On other servers, add the headers in the web server. In Nginx:
+**How to fix it:** in OpenPanel, the administrator turns on [HSTS](/docs/admin/domains/) for a domain, or for many domains at once from the bulk actions bar. On other servers, add the headers in the web server. In Nginx:
 
 ```nginx
 add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;

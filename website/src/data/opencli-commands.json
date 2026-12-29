@@ -62,7 +62,7 @@
  {
   "name": "domains-add",
   "desc": "Add a domain name for user.",
-  "usage": "opencli domains-add <DOMAIN_NAME> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--debug] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY]"
+  "usage": "opencli domains-add <DOMAIN_NAME|.onion> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--debug] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY]"
  },
  {
   "name": "domains-all",
@@ -130,6 +130,11 @@
   "usage": "opencli domains-test <DOMAIN_NAME>[/SUBFOLDER] [RUNS] [--load <N|auto>]"
  },
  {
+  "name": "domains-transfer",
+  "desc": "Moves a domain with everything on it to another user, or lists what would move and what stops it.",
+  "usage": "opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --finish | <DOMAIN> --delete-source [-y]"
+ },
+ {
   "name": "domains-unsuspend",
   "desc": "Unsuspend a domain name",
   "usage": "opencli domains-unsuspend <DOMAIN-NAME> [--by=admin|user]"
@@ -166,8 +171,8 @@
  },
  {
   "name": "email-quotas",
-  "desc": "Fixes email permission issues for all domains.",
-  "usage": "opencli email-quotas"
+  "desc": "Fixes the owner of mailboxes, for all domains or only the given ones.",
+  "usage": "opencli email-quotas [<EMAIL|DOMAIN>...] [--check [--json]]"
  },
  {
   "name": "email-ratelimit",
@@ -317,7 +322,7 @@
  {
   "name": "plan-edit",
   "desc": "Edit an existing hosting plan (Package) and modify its parameters.",
-  "usage": "opencli plan-edit id=<ID> name=\"<TEXT>\" description=\"<TEXT>\" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--debug]"
+  "usage": "opencli plan-edit id=<ID> name=\"<TEXT>\" description=\"<TEXT>\" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--no-apply] [--debug]"
  },
  {
   "name": "plan-list",

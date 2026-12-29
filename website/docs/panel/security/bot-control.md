@@ -6,7 +6,7 @@ sidebar_position: 1.5
 
 The **AI & bot control** page lets you decide what known AI crawlers can do on each of your websites, and shows who is hitting a website. Normal visitors and search engines like Googlebot and Bingbot are never affected.
 
-The crawlers it recognizes are GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Perplexity-User, Bytespider, CCBot, Amazonbot, Meta-ExternalAgent, Meta-ExternalFetcher, Meta-WebIndexer, FacebookBot, Diffbot, Omgilibot, cohere-ai, YouBot, DuckAssistBot, Timpibot and Scrapy.
+It recognizes 59 [AI crawlers](#crawlers).
 
 The page is available when the `bot_control` feature is enabled on your hosting plan.
 
@@ -24,6 +24,43 @@ The page lists your domains with their current policy. Pick one of three for eac
 | **Block** | HTTP `403` on every request. |
 
 The change is applied right away. If the web server rejects it, nothing is changed and you see the reason.
+
+## AI crawlers on the list {#crawlers}
+
+The policies apply to these 59 crawlers:
+
+| Operator | User agents |
+|---|---|
+| Anthropic | ClaudeBot, Claude-Web, anthropic-ai, Claude-User, Claude-SearchBot |
+| Amazon | Amazonbot, Amzn-SearchBot, Amzn-User, bedrockbot |
+| Meta | Meta-ExternalAgent, Meta-ExternalFetcher, Meta-WebIndexer, FacebookBot |
+| Moonshot AI | KimiBot, Kimi-User, Kimi-SearchBot, MoonshotBot |
+| OpenAI | GPTBot, ChatGPT-User, OAI-SearchBot, OAI-AdsBot |
+| ByteDance | Bytespider, TikTokSpider, DoubaoBot |
+| Exa | ExaSearchBot, ExaBot, ExaUser |
+| Google | Google-CloudVertexBot, Google-NotebookLM, Gemini-Deep-Research |
+| Mistral | MistralAI-User, MistralAI-Index, MistralAI-Training |
+| Alibaba | QwenBot, TongyiBot |
+| Baidu | ERNIEBot, YiyanBot |
+| Cohere | cohere-ai, cohere-training-data-crawler |
+| Perplexity | PerplexityBot, Perplexity-User |
+| xAI | GrokBot, xAI-Grok |
+| Ai2 | AI2Bot |
+| Common Crawl | CCBot |
+| DeepSeek | DeepSeekBot |
+| Diffbot | Diffbot |
+| DuckDuckGo | DuckAssistBot |
+| Firecrawl | FirecrawlAgent |
+| Huawei | PanguBot |
+| ImageSift | ImagesiftBot |
+| img2dataset | img2dataset |
+| Phind | PhindBot |
+| Tavily | TavilyBot |
+| Tencent | Hunyuan |
+| Timpi | Timpibot |
+| Webz.io | Omgilibot |
+| You.com | YouBot |
+| Any (scraping framework) | Scrapy |
 
 ## Who's hitting me
 

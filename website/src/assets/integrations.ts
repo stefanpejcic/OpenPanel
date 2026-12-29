@@ -118,6 +118,14 @@ export const integrations: IntegrationsType = {
             status: "stable",
         },
         {
+            name: "Tor (.onion) domains",
+            icon: Domain,
+            description:
+                "Put a website on the Tor network: enter .onion as the domain and the address, its keys and the Tor service are made for you.",
+            url: "/features/tor/",
+            status: "stable",
+        },
+        {
             name: "File Manager",
             icon: Folder,
             description:

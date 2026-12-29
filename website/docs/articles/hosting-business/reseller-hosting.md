@@ -29,7 +29,7 @@ You (Super Admin)
 
 ## Step 1: Prepare the Plans Resellers Can Sell
 
-Resellers don't create plans - they assign plans you've made. Create a few tiers first, for example Starter and Business - see [Suggested hosting plan limits](/docs/articles/hosting-business/hosting-plan-templates/).
+Resellers assign the plans you give them to their clients and can't change those plans. They can also create plans of their own. Create a few tiers first, for example Starter and Business - see [Suggested hosting plan limits](/docs/articles/hosting-business/hosting-plan-templates/).
 
 Tip: give reseller plans a clear name prefix (e.g. `R-Starter`, `R-Business`) so you can tell them apart from your direct-customer plans.
 

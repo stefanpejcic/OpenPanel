@@ -6,7 +6,7 @@ sidebar_position: 2.5
 
 The **Security > AI & Bot Control** page lets you allow, rate-limit or block known AI crawlers on every website on the server, and shows who is hitting the server: which bots, from which networks and on which URLs.
 
-Search engines like Googlebot and Bingbot and normal visitors are never affected, the rules only match the user agents of known AI crawlers: GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-Web, anthropic-ai, PerplexityBot, Perplexity-User, Bytespider, CCBot, Amazonbot, Meta-ExternalAgent, Meta-ExternalFetcher, Meta-WebIndexer, FacebookBot, Diffbot, Omgilibot, cohere-ai, YouBot, DuckAssistBot, Timpibot and Scrapy.
+Search engines like Googlebot and Bingbot and normal visitors are never affected, the rules only match the user agents of [known AI crawlers](#crawlers).
 
 The page needs the `bot_control` module. While it's off, a box at the top of the page says so, with an **Enable module** button. Turning the module on also shows the [AI & bot control page](/docs/panel/security/bot-control/) to users whose plan has the `bot_control` feature.
 
@@ -31,6 +31,43 @@ Change the policy of one domain from the **Change policy** column of the **Per-s
 ![Per-site AI crawler policies table with the hits, AI hits and blocked requests of each domain, its policy and the Change policy dropdown](/img/openadmin-screenshots/security/bot-control-policies_dark.png#gh-dark-mode-only)
 
 Caddy is reloaded after every change. If Caddy rejects the new config, every changed file is put back and the error message shows Caddy's reason. Domains whose config has no place for the rule (suspended domains or empty configs) are skipped and listed in the message instead of failing the whole change.
+
+## AI crawlers on the list {#crawlers}
+
+The policies apply to these 59 crawlers:
+
+| Operator | User agents |
+|---|---|
+| Anthropic | ClaudeBot, Claude-Web, anthropic-ai, Claude-User, Claude-SearchBot |
+| Amazon | Amazonbot, Amzn-SearchBot, Amzn-User, bedrockbot |
+| Meta | Meta-ExternalAgent, Meta-ExternalFetcher, Meta-WebIndexer, FacebookBot |
+| Moonshot AI | KimiBot, Kimi-User, Kimi-SearchBot, MoonshotBot |
+| OpenAI | GPTBot, ChatGPT-User, OAI-SearchBot, OAI-AdsBot |
+| ByteDance | Bytespider, TikTokSpider, DoubaoBot |
+| Exa | ExaSearchBot, ExaBot, ExaUser |
+| Google | Google-CloudVertexBot, Google-NotebookLM, Gemini-Deep-Research |
+| Mistral | MistralAI-User, MistralAI-Index, MistralAI-Training |
+| Alibaba | QwenBot, TongyiBot |
+| Baidu | ERNIEBot, YiyanBot |
+| Cohere | cohere-ai, cohere-training-data-crawler |
+| Perplexity | PerplexityBot, Perplexity-User |
+| xAI | GrokBot, xAI-Grok |
+| Ai2 | AI2Bot |
+| Common Crawl | CCBot |
+| DeepSeek | DeepSeekBot |
+| Diffbot | Diffbot |
+| DuckDuckGo | DuckAssistBot |
+| Firecrawl | FirecrawlAgent |
+| Huawei | PanguBot |
+| ImageSift | ImagesiftBot |
+| img2dataset | img2dataset |
+| Phind | PhindBot |
+| Tavily | TavilyBot |
+| Tencent | Hunyuan |
+| Timpi | Timpibot |
+| Webz.io | Omgilibot |
+| You.com | YouBot |
+| Any (scraping framework) | Scrapy |
 
 ## Rate limit
 

@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 )
@@ -43,6 +44,16 @@ func cloneShopURL(c *cmsapp.Clone) {
 	_, _ = mysqlmanager.Exec(c.Ctx, c.UserContext,
 		"UPDATE `ps_shop_url` SET domain = '"+escapedDstDomain+"', domain_ssl = '"+escapedDstDomain+"', physical_uri = '"+escapedURI+"'",
 		c.DstDB)
+	// the copy keeps the setting of the source, and with it on a .onion shop redirects to https
+	if siteurl.Secure(c.ProvidedDomain) != siteurl.Secure(c.DstDomain) {
+		ssl := "0"
+		if siteurl.Secure(c.DstDomain) {
+			ssl = "1"
+		}
+		_, _ = mysqlmanager.Exec(c.Ctx, c.UserContext,
+			"UPDATE `ps_configuration` SET value = '"+ssl+"' WHERE name IN ('PS_SSL_ENABLED', 'PS_SSL_ENABLED_EVERYWHERE')",
+			c.DstDB)
+	}
 }
 
 func escapeMySQLString(value string) string {

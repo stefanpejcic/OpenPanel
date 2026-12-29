@@ -118,7 +118,7 @@
 
 {{else}}
         {{range .Accounts}}
-            <tr x-show="searchQuery === '' || '{{.Username}}'.toLowerCase().includes(searchQuery.toLowerCase()) || '{{.Path}}'.toLowerCase().includes(searchQuery.toLowerCase())" class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
+            <tr x-show="searchQuery === '' || String({{toJSON .Username}}).toLowerCase().includes(searchQuery.toLowerCase()) || String({{toJSON .Path}}).toLowerCase().includes(searchQuery.toLowerCase())" class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 {{template "bulk_row_checkbox" (dict "T" $.T "Key" .Username "Label" .Username)}}
                             <td x-show="columns.username" class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400" data-sort-col="username" data-sort-value="{{.Username}}"><span class="inline-flex items-center gap-1.5 font-medium text-gray-900 dark:text-gray-50"><i class="ri-user-line text-gray-400"></i> {{.Username}}</span></td>
                             <td x-show="columns.path" class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 max-w-72 truncate" data-sort-col="path" data-sort-value="{{.Path}}">{{if $.UserAllowed.filemanager}}<a href="/files{{replace .Path "/var/www/html" ""}}" class="hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50">{{end}}<i class="ri-folder-line text-orange-500"></i> {{.Path}}{{if $.UserAllowed.filemanager}}</a>{{end}}</td>

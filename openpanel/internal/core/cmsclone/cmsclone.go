@@ -126,7 +126,8 @@ func CreateDatabaseAndDump(ctx context.Context, userContext, mysqlVersion, dumpC
 	}
 
 	// srcDB/dstDB are already validated by ValidDB, so no quoting here - backticks would actually break this, since bash -c treats an unescaped backtick as command substitution, not SQL quoting
-	dumpTablesCmd := dumpCmd + " --single-transaction --quick " + srcDB + " | " + mysqlVersion + " " + dstDB
+	// pipefail, otherwise a dump that breaks off counts as done and the clone gets a part of the database
+	dumpTablesCmd := "set -o pipefail; " + dumpCmd + " --single-transaction --quick " + srcDB + " | " + mysqlVersion + " " + dstDB
 	fullDBArgv := podmanmanager.PodmanArgv(userContext, "exec", mysqlVersion, "bash", "-c", dumpTablesCmd)
 	if runErr := podmanmanager.Command(ctx, userContext, fullDBArgv).Run(); runErr != nil {
 		return escapedPassword, &dumpStageError{runErr}

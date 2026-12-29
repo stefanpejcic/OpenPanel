@@ -67,7 +67,7 @@ blog.example.com	/var/www/html/blog.example.com
 Add a domain name for a user. Add `--debug` to see every step (checks, DNS zone, vhost, Caddy):
 
 ```bash
-opencli domains-add <DOMAIN_NAME> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY] [--debug]
+opencli domains-add <DOMAIN_NAME|.onion> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY] [--debug]
 ```
 
 <details>
@@ -218,20 +218,57 @@ Domain example.com added successfully
 
 ### Onion (Tor) domains
 
-When adding a `.onion` domain, you can pass an existing hidden service key pair instead of generating a new one:
+To make a new Tor address use `.onion` as the domain. The keys are made on the server and the address is printed when it's added:
 
 ```bash
-opencli domains-add <ONION_DOMAIN> <USERNAME> --hs_ed25519_public_key <KEY> --hs_ed25519_secret_key <KEY>
+opencli domains-add .onion <USERNAME>
 ```
 
 <details>
   <summary>Example output</summary>
 
 ```bash
-# opencli domains-add abcdefghijklmnop.onion stefan --hs_ed25519_public_key <KEY> --hs_ed25519_secret_key <KEY>
-Domain abcdefghijklmnop.onion added successfully
+# opencli domains-add .onion stefan
+Domain um4h2y75lkxkwwjapjwbrcbvu4stc4r4hzswgt6iysifqym4iesq5uad.onion added successfully
 ```
 </details>
+
+To have an existing website on Tor too, give its folder:
+
+```bash
+opencli domains-add .onion <USERNAME> --docroot /var/www/html/example.com
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-add .onion stefan --docroot /var/www/html/example.com
+Domain c5tozhhewwt5vlj6ov65lj25awxxsmkpf5mzz3fqcmsdj56ef6ixfgad.onion added successfully
+```
+</details>
+
+For an address you already have, both key files are required. They have to be in the user's `/var/www/html/`:
+
+```bash
+opencli domains-add <ONION_DOMAIN> <USERNAME> --hs_ed25519_public_key <FILE> --hs_ed25519_secret_key <FILE>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-add um4h2y75lkxkwwjapjwbrcbvu4stc4r4hzswgt6iysifqym4iesq5uad.onion stefan --hs_ed25519_public_key /var/www/html/keys/hs_ed25519_public_key --hs_ed25519_secret_key /var/www/html/keys/hs_ed25519_secret_key
+Domain um4h2y75lkxkwwjapjwbrcbvu4stc4r4hzswgt6iysifqym4iesq5uad.onion added successfully
+```
+</details>
+
+- Only v3 addresses work, those with 56 characters. Keys that are not for the address are refused.
+- The keys are kept in `/home/<USERNAME>/tor/hidden_service/<ADDRESS>/` and are part of the account's backup. **Without them the address can't be used again**, and `opencli domains-delete` deletes them.
+- A folder with key files should not be the docroot of a website, anyone could download them.
+- `.onion` domains don't get SSL, a DNS zone or email.
+- Tor goes straight to the account's webserver, not through Caddy. The WAF, IP Blocker, rate limits and redirects of the server don't apply to `.onion` domains, and `opencli domains-suspend` refuses them. Suspend the account or delete the domain.
+- No port has to be opened in the firewall. The Tor container starts with the first `.onion` domain of the user and is removed with the last one.
 
 ## Suspend
 
@@ -284,6 +321,27 @@ Domain suspended successfully.
 
 The comment is saved on one line, line breaks and other control characters are removed.
 
+Only the website is suspended by default. Pick what to suspend with `--only`, any combination of `web`, `mail` and `ftp`:
+
+```bash
+opencli domains-suspend <DOMAIN_NAME> --only=<web,mail,ftp> [--by=admin]
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-suspend example.com --by=admin --only=mail,ftp
+Domain suspended successfully.
+```
+</details>
+
+- `web` - visitors see the suspended page. All containers the domain's vhost points to are stopped. PHP, the webserver, databases, caches and containers that another website uses keep running. The vhost is renamed to `<domain>.conf.suspended`, with OpenLiteSpeed it's also commented out in `openlitespeed.conf`, and unsuspend puts it back.
+- `mail` - nobody can log in to the domain's mailboxes, open sessions are closed and email from the domain is rejected, from scripts too. New email still arrives. Aliases, the default address and mailbox filters don't forward to other servers, email to an alias that only forwards is returned to the sender.
+- `ftp` - the FTP accounts of the domain (`user@example.com`) can't log in and open connections are closed.
+
+Passwords don't change. Running it again with other services adds them to what's suspended already. While email or FTP is suspended, new accounts for it can't be added.
+
 ## Unsuspend
 
 Unsuspend a domain name:
@@ -292,7 +350,7 @@ Unsuspend a domain name:
 opencli domains-unsuspend <DOMAIN_NAME> [--by=admin]
 ```
 
-A domain suspended with `--by=admin` can only be unsuspended with `--by=admin`, otherwise the command fails with `ERROR: Domain example.com was suspended by the administrator and can only be unsuspended by them.`
+It turns on everything `domains-suspend` turned off: website with its containers, email with aliases, and FTP. A domain suspended with `--by=admin` can only be unsuspended with `--by=admin`, otherwise the command fails with `ERROR: Domain example.com was suspended by the administrator and can only be unsuspended by them.`
 
 <details>
   <summary>Example output</summary>
@@ -474,6 +532,142 @@ Limits reached:
      Fix: Raise PHP_FPM_8_5_CPU in /home/sock3nginx/.env (now 1.0) and recreate the container, or raise the CPU in the hosting plan.
   2. php-fpm-8.5 ran out of PHP workers (pm.max_children = 20), requests queued.
      Fix: pm.max_children is tuned from the container memory, raise PHP_FPM_8_5_RAM in /home/sock3nginx/.env and recreate php-fpm-8.5, or turn on the page cache so fewer requests reach PHP.
+```
+</details>
+
+## Transfer a domain
+
+Move a domain and everything on it to another user on this server:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> [-y]
+```
+
+It first lists what moves and asks before it starts, `-y` skips the question.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob -y
+...
+Copying files ...
+  /var/www/html/example.com
+Copying databases ...
+  stefan_wp
+Preparing containers of bob ...
+Pausing the websites, visitors wait from here ...
+Copying the last changes ...
+  stefan_wp
+Starting the websites at bob ...
+Checking that they answer ...
+  example.com: 200
+Switching the domain to bob ...
+Moving the rest ...
+example.com belongs to bob now, moved in 48s.
+The old files and databases are still at stefan. When everything works delete them with: opencli domains-transfer example.com --delete-source
+```
+</details>
+
+- Files and databases are copied while the websites work. Then requests wait while only the last changes are copied, visitors don't get an error page.
+- When any step up to the switch fails, or a website that worked gives an error at the new user, everything goes back to how it was.
+- What moves after the switch (cron jobs, FTP, email and the rest) can't stop the transfer. If something there fails it's a warning with what to do.
+- The exit code is 0 when everything moved, 1 when nothing did and 2 when the domain moved with warnings.
+- A database or database user that already exists at the new user gets a new name, like `stefan_wp_2`, and the website's settings are changed to it.
+- PHP limits and extensions of the new user are not changed, the differences are listed.
+- The IP blocker is set per user, after the transfer the list of the new user is used.
+- Between MariaDB and MySQL, collations that MySQL doesn't have are changed to the closest one. If the import still fails, nothing is moved.
+- Git repositories have to be added again at the new user.
+- Logs are in `/var/log/openpanel/admin/domain-transfers/`.
+
+These can't be transferred yet: PostgreSQL databases, Tor websites, suspended domains and users, and application containers with volumes other than `html_data`. With application containers both users need the same webserver. It's also refused when the new user already has a folder with the same name, when one of them has the same port in `.env` as another account, and when files of the last transfer are still at the old user.
+
+### Delete from source
+
+Delete the old files and databases, after you see that everything works at the new user. This can't be undone:
+```bash
+opencli domains-transfer <DOMAIN> --delete-source [-y]
+```
+
+Folders and databases that something else at the old user still uses are kept, with the reason: another domain, an FTP account, a cron job, a container or the code of another website. The same goes for a database that was written to after the transfer.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com --delete-source -y
+Deleted /var/www/html/example.com
+Deleted the database stefan_wp
+```
+</details>
+
+### Interrupted transfer
+
+When the server restarts or the process is killed during a transfer, [Sentinel](/docs/admin/settings/notifications/) sorts it out on its next check and sends a notification. You can also do it yourself.
+
+Before the switch, put everything back to the old user and delete the copies at the new one:
+```bash
+opencli domains-transfer <DOMAIN> --undo
+```
+
+After the switch the websites already work at the new user, so only the rest is moved (cron jobs, FTP, email):
+```bash
+opencli domains-transfer <DOMAIN> --finish
+```
+
+If you use the wrong one, it only tells you which one to run.
+
+### Check
+
+See everything that would move, what to look at first and what makes it impossible. Nothing is changed:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> --check
+```
+
+For a user that doesn't exist yet use `--new-plan=<PLAN>` instead of the username.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob --check
+Transfer of example.com from stefan to bob
+
+Moves with the domain:
+  Domains: 2
+    - blog.example.com
+    - example.com
+  Websites: 1
+    - example.com (wordpress)
+  Files: 1
+    - /var/www/html/example.com (212.4 MB, 4120 files)
+  Databases and their users: 1
+    - stefan_wp (18.2 MB, user stefan_wp)
+  PHP versions: 1
+    - 8.4
+...
+
+Check before the transfer:
+  - PHP 8.4 of bob applies to all its websites and is not changed. Different there: memory_limit 128M (now 512M).
+
+Nothing was changed.
+```
+</details>
+
+- Subdomains of the domain move with it. A subdomain can move alone only when subdomain sharing is allowed.
+- Databases are found from the settings of WordPress, Joomla, Drupal, PrestaShop, MediaWiki, OpenCart, phpBB, Moodle, Matomo and applications with a `.env` file. For other websites it says that none was found.
+- Cron jobs move when their command has the domain or its folder in it, or when they run in a container that moves.
+
+The exit code is 1 when the transfer is not possible. With `--json`:
+```bash
+opencli domains-transfer <DOMAIN> <USERNAME> --check --json
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-transfer example.com bob --check --json
+{"domain":"example.com","from":"stefan","to":"bob","possible":true,"bytes":241591910,"files":4120,"items":[{"key":"domains","label":"Domains","count":1,"details":["example.com"]}],"warnings":[],"blockers":[]}
 ```
 </details>
 
@@ -1042,7 +1236,7 @@ openpanel_dns
 
 ## DNSSEC
 
-Enable [DNSSEC](https://en.wikipedia.org/wiki/Domain_Name_System_Security_Extensions) for a domain and re-sign after changes the zone.
+Enable [DNSSEC](https://en.wikipedia.org/wiki/Domain_Name_System_Security_Extensions) for a domain. After that the zone is signed again on its own: right after a change in OpenPanel, within 5 minutes after any other change, and once a week, since signatures last 30 days.
 
 ```bash
 opencli domains-dnssec <DOMAIN_NAME> [--update | --check]
@@ -1050,7 +1244,7 @@ opencli domains-dnssec <DOMAIN_NAME> [--update | --check]
 
 ### Enable
 
-Enable DNSSEC for a domain (generates keys and signs the zone):
+Enable DNSSEC for a domain. It generates ECDSA P-256 keys (algorithm 13), signs the zone and prints the DS record to add at the registrar of the domain. A domain that already has DNSSEC keeps its keys and is only signed again:
 ```bash
 opencli domains-dnssec <DOMAIN_NAME>
 ```
@@ -1060,8 +1254,7 @@ opencli domains-dnssec <DOMAIN_NAME>
 
 ```bash
 # opencli domains-dnssec example.com
-example.com.		IN DS 24568 7 1 3F2B0C6E4A8D9E1B7C5A2F0D6E8B4A1C9D7E3F5A
-example.com.		IN DS 24568 7 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
+example.com.		IN DS 24568 13 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
 ```
 </details>
 
@@ -1077,14 +1270,13 @@ opencli domains-dnssec <DOMAIN_NAME> --check
 
 ```bash
 # opencli domains-dnssec example.com --check
-example.com.		IN DS 24568 7 1 3F2B0C6E4A8D9E1B7C5A2F0D6E8B4A1C9D7E3F5A
-example.com.		IN DS 24568 7 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
+example.com.		IN DS 24568 13 2 9A1C7E5B3D2F8A6C4E0B9D7F1A3C5E7B9D2F4A6C8E0B1D3F5A7C9E2B4D6F8A0C
 ```
 </details>
 
 ### Update
 
-Re-sign the zone after DNS changes and reload the DNS service:
+Sign the zone right now and reload the DNS service:
 ```bash
 opencli domains-dnssec <DOMAIN_NAME> --update
 ```
@@ -1250,6 +1442,8 @@ Update the zone file for a specific domain:
 ```bash
 opencli domains-update_ns <DOMAIN_NAME>
 ```
+
+Only the nameservers of the domain itself are replaced, those of delegated subdomains stay.
 
 <details>
   <summary>Example output</summary>

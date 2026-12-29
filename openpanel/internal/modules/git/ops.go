@@ -139,7 +139,12 @@ func initRepo(ctx context.Context, userContext string, r *Repo) error {
 	if err != nil {
 		return err
 	}
-	if _, err := runGit(cctx, userContext, env, "clone", "--bare", "-q", "--", r.RemoteURL, dir); err != nil {
+	wctx, stop := watchStorage(cctx, userContext, gitStorageLimit)
+	_, err = runGit(wctx, userContext, env, "clone", "--bare", "-q", "--", r.RemoteURL, dir)
+	if stop() {
+		err = errGitStorageFull
+	}
+	if err != nil {
 		removeInRoot(userContext, r.Name+".git")
 		return err
 	}
@@ -180,7 +185,14 @@ func fetchRepo(ctx context.Context, userContext string, r Repo) (string, error) 
 	if err != nil {
 		return "", err
 	}
-	return runGit(cctx, userContext, env, "-C", repoDir(r.Name), "fetch", "--prune", "origin")
+	// a fetch that ends a little over the limit is kept, like before, only one that keeps growing is stopped
+	wctx, stop := watchStorage(cctx, userContext, 2*gitStorageLimit)
+	out, err := runGit(wctx, userContext, env, "-C", repoDir(r.Name), "fetch", "--prune", "origin")
+	if stop() {
+		dropPartialPacks(userContext, r.Name)
+		return out, errGitStorageFull
+	}
+	return out, err
 }
 
 // branchCommit returns the branch tip, false when the branch doesn't exist yet (e.g. nothing pushed)
@@ -229,6 +241,9 @@ func deployRepo(ctx context.Context, userContext string, r Repo) (commit, output
 
 	cctx, cancel := context.WithTimeout(ctx, deployTimeout)
 	defer cancel()
+	if err := checkTree(cctx, userContext, r.Name, r.Branch); err != nil {
+		return "", "", err
+	}
 	dir := repoDir(r.Name)
 	// git checks out into a root-only staging tree, the target is writable by the account so only os.Root ever writes there
 	stage := stageDir(r.Name)
@@ -236,7 +251,8 @@ func deployRepo(ctx context.Context, userContext string, r Repo) (commit, output
 		return "", "", err
 	}
 	before := trackedFiles(cctx, userContext, dir, stage)
-	out, err := runGit(cctx, userContext, nil, "--git-dir="+dir, "--work-tree="+stage, "checkout", "-f", "-q", r.Branch)
+	// -C and not --git-dir: git tests that path with access(), which can't pass our /proc handle while the container has file caps
+	out, err := runGit(cctx, userContext, nil, "-C", dir, "--work-tree="+stage, "checkout", "-f", "-q", r.Branch)
 	if err != nil {
 		return "", out, err
 	}
@@ -400,7 +416,7 @@ func removeRepo(userContext, name string) error {
 // trackedFiles lists what the deploy index currently holds
 func trackedFiles(ctx context.Context, userContext, gitDir, workTree string) map[string]bool {
 	files := map[string]bool{}
-	out, err := runGit(ctx, userContext, nil, "--git-dir="+gitDir, "--work-tree="+workTree, "ls-files", "-z")
+	out, err := runGit(ctx, userContext, nil, "-C", gitDir, "--work-tree="+workTree, "ls-files", "-z")
 	if err != nil {
 		return files
 	}

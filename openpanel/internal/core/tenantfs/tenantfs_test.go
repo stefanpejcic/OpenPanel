@@ -166,6 +166,36 @@ func TestExtractTarStripAndCopyDir(t *testing.T) {
 	}
 }
 
+func TestCopyDirIntoItself(t *testing.T) {
+	volume, _ := fakeHome(t)
+	site := filepath.Join(volume, "example.com")
+	if err := MkdirAll(filepath.Join(site, "styles"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteFile(filepath.Join(site, "styles", "a.css"), []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := CopyDir(site, site+"/"); err == nil {
+		t.Error("a folder was copied over itself")
+	}
+	if got, _ := os.ReadFile(filepath.Join(site, "styles", "a.css")); string(got) != "a" {
+		t.Fatalf("a.css = %q after a copy over itself", got)
+	}
+	forum := filepath.Join(site, "forum")
+	if err := MkdirAll(forum, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := CopyDir(site, forum); err != nil {
+		t.Fatalf("CopyDir: %v", err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(forum, "styles", "a.css")); string(got) != "a" {
+		t.Errorf("copied a.css = %q", got)
+	}
+	if _, err := os.Stat(filepath.Join(forum, "forum")); err == nil {
+		t.Error("the copy has itself inside")
+	}
+}
+
 func TestOutsideVolumesPassThrough(t *testing.T) {
 	fakeHome(t)
 	dir := t.TempDir()
@@ -327,6 +357,12 @@ func TestVolumePrefixSymlinkNotFollowed(t *testing.T) {
 	// alice's container swapped her volume dir for a link to bob's, the link is hers so it must not be followed
 	if err := os.Symlink(bobVol, filepath.Join(vols, "alice_html_data")); err != nil {
 		t.Fatal(err)
+	}
+	if os.Getuid() == 0 {
+		// a link root made is the administrator's
+		if err := os.Lchown(filepath.Join(vols, "alice_html_data"), 1005, 1005); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if data, err := ReadFile(filepath.Join(vols, "alice_html_data", "_data", "secret.txt")); err == nil {
 		t.Fatalf("read bob's file through alice's volume: %q", data)

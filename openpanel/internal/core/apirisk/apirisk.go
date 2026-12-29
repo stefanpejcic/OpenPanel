@@ -60,6 +60,10 @@ func Classify(method, path, desc string) Risk {
 	if method == http.MethodGet && path == wpCLIWritePath+"<action>" {
 		return Change
 	}
+	// a GET, but it adds the sites it finds
+	if path == "/api/wordpress/scan" {
+		return Change
+	}
 	switch method {
 	case http.MethodGet, http.MethodHead:
 		return Read

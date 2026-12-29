@@ -335,8 +335,8 @@ c6.183-2.355,12.954,0.883,15.31,7.066c7.066,19.138,10.6,39.453,10.6,60.063C653.7
                             <div class="pl-3">
                                 <div class="text-left font-medium text-gray-900 dark:text-gray-50">{{$site.SiteName}}</div>
                                 <div class="text-gray-500">
-<a class="domain_link inline-flex items-center gap-1 text-xs text-blue-500 hover:underline hover:underline-offset-4" href="https://{{$site.SiteName}}" target="_blank">
-<span>https://<span class="punycode">{{$site.SiteName}}</span></span><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" aria-hidden="true" class="remixicon size-3.5 shrink-0"><path d="M10 6V8H5V19H16V14H18V20C18 20.5523 17.5523 21 17 21H4C3.44772 21 3 20.5523 3 20V7C3 6.44772 3.44772 6 4 6H10ZM21 3V11H19L18.9999 6.413L11.2071 14.2071L9.79289 12.7929L17.5849 5H13V3H21Z"></path></svg>
+<a class="domain_link inline-flex items-center gap-1 text-xs text-blue-500 hover:underline hover:underline-offset-4" href="{{siteURL $site.SiteName}}" target="_blank">
+<span>{{if eq (siteURL $site.SiteName) (printf "http://%s" $site.SiteName)}}http{{else}}https{{end}}://<span class="punycode">{{$site.SiteName}}</span></span><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" aria-hidden="true" class="remixicon size-3.5 shrink-0"><path d="M10 6V8H5V19H16V14H18V20C18 20.5523 17.5523 21 17 21H4C3.44772 21 3 20.5523 3 20V7C3 6.44772 3.44772 6 4 6H10ZM21 3V11H19L18.9999 6.413L11.2071 14.2071L9.79289 12.7929L17.5849 5H13V3H21Z"></path></svg>
 </a>
                                 </div>
                             </div>
@@ -485,6 +485,8 @@ const i18n = {
     updateAvailableTitle: {{toJSON (.T.Get "A newer version (%s) is available")}}
 };
 function noSpeedDataLink(siteName) {
+    // PageSpeed can't open Tor addresses
+    if (siteName.split('/')[0].endsWith('.onion')) return '';
     const pageSpeedURL = "https://pagespeed.web.dev/report?url=" + encodeURIComponent("https://" + siteName);
     return `<a href="${pageSpeedURL}" target="_blank" rel="noopener" title="${i18n.checkOnPageSpeed}" class="inline-flex items-center text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300">
         <i class="ri-dashboard-3-line text-base" aria-hidden="true"></i>

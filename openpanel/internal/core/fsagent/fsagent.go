@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/safefile"
 )
 
 // EnvVar holds the socket dir, set in the OpenPanel container once it runs without file capabilities
@@ -482,15 +483,7 @@ func (c *Client) ReadFile(p string) ([]byte, error) {
 }
 
 func (c *Client) WriteFile(p string, data []byte, perm fs.FileMode) error {
-	f, err := c.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
-	if err != nil {
-		return err
-	}
-	if _, err := f.Write(data); err != nil {
-		f.Close()
-		return err
-	}
-	return f.Close()
+	return safefile.With(func(flag int) (*os.File, error) { return c.OpenFile(p, flag, perm) }, data)
 }
 
 // Exec runs argv as the account with dir as its working dir, it returns the exit code

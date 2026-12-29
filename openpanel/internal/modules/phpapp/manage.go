@@ -168,14 +168,7 @@ func handleDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	prefix := phpAppEnvPrefix(siteName)
-	env := docker.LoadEnvFile(userContext)
-	for k := range env {
-		if strings.HasPrefix(k, prefix) {
-			delete(env, k)
-		}
-	}
-	_ = docker.SaveEnvFile(userContext, env)
+	_ = docker.ReplaceEnvKeys(userContext, phpAppEnvPrefix(siteName), nil)
 
 	_ = logger.RecordUserAction(a.Config, username, "deleted PHP application "+siteName, reqip.ClientIP(r))
 	web.WriteJSON(w, http.StatusOK, map[string]string{"message": web.Tr(a, r, "PHP application removed.")})

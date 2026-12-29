@@ -2,6 +2,7 @@ package matomo
 
 import (
 	"context"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"net/http"
 	"os/exec"
 	"path/filepath"
@@ -221,7 +222,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		schema = "Mysql"
 	}
 	wizardResult, wizardErr := runMatomoInstallWizard(ctx, matomoWizardParams{
-		SiteURL:       "https://" + selectedDomain + "/",
+		SiteURL:       siteurl.Of(selectedDomain) + "/",
 		UserContext:   userContext,
 		PHPContainer:  phpContainer,
 		WebServer:     webServer,

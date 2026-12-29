@@ -107,7 +107,7 @@ Usage: opencli domain [set <domain_name> | ip] [--debug] [--no-restart]
 ------------------------
 opencli domains-add
 Description: Add a domain name for user.
-Usage: opencli domains-add <DOMAIN_NAME> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--debug] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY]
+Usage: opencli domains-add <DOMAIN_NAME|.onion> <USERNAME> [--docroot DOCUMENT_ROOT] [--php_version N.N] [--skip_caddy] [--skip_vhost] [--skip_containers] [--skip_dns] [--skip-sentinel] [--keep-permissions] [--with-www] [--debug] [--hs_ed25519_public_key KEY --hs_ed25519_secret_key KEY]
 ------------------------
 opencli domains-all
 Description: Lists all domain names currently hosted on the server.
@@ -155,12 +155,16 @@ Usage: opencli domains-stats [USERNAME] [--debug]
 ------------------------
 opencli domains-suspend
 Description: Suspend a domain name
-Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>]
+Usage: opencli domains-suspend <DOMAIN-NAME> [--comment="<COMMENT>"] [--by=admin|user] [--template=<NAME>] [--only=web,mail,ftp]
 ------------------------
 opencli domains-test
 Description: Test a website speed through every layer (DNS, Caddy/WAF, Varnish, webserver, PHP, database), check limits and settings, and show the biggest issue with a fix.
 Usage: opencli domains-test <DOMAIN_NAME>[/SUBFOLDER] [RUNS] [--load <N|auto>]
 ------------------------
+opencli domains-transfer
+Description: Moves a domain with everything on it to another user, or lists what would move and what stops it.
+Usage: opencli domains-transfer <DOMAIN> <USERNAME> [--check [--json]] [-y] [--new-plan=<PLAN>] | <DOMAIN> --undo | <DOMAIN> --finish | <DOMAIN> --delete-source [-y]
+-------------------------
 opencli domains-unsuspend
 Description: Unsuspend a domain name
 Usage: opencli domains-unsuspend <DOMAIN-NAME> [--by=admin|user]
@@ -191,8 +195,8 @@ Description: Pass commands through to docker-mailserver's setup CLI inside the m
 Usage: opencli email-manage <COMMAND> [<ARGS>...]
 ------------------------
 opencli email-quotas
-Description: Fixes email permission issues for all domains.
-Usage: opencli email-quotas
+Description: Fixes the owner of mailboxes, for all domains or only the given ones.
+Usage: opencli email-quotas [<EMAIL|DOMAIN>...] [--check [--json]]
 ------------------------
 opencli email-ratelimit
 Description: Configure rate-limiting using postfwd for domains and users. 
@@ -330,7 +334,7 @@ Docs: https://openpanel.com/docs/opencli/plan/
 ------------------------
 opencli plan-edit
 Description: Edit an existing hosting plan (Package) and modify its parameters.
-Usage: opencli plan-edit id=<ID> name="<TEXT>" description="<TEXT>" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--debug]
+Usage: opencli plan-edit id=<ID> name="<TEXT>" description="<TEXT>" emails=<COUNT> ftp=<COUNT> domains=<COUNT> websites=<COUNT> disk=<COUNT> inodes=<COUNT> databases=<COUNT> cpu=<COUNT> ram=<COUNT> bandwidth=<COUNT> feature_set=<NAME> max_email_quota=<COUNT> max_hourly_email=<COUNT> [--no-apply] [--debug]
 ------------------------
 opencli plan-list
 Description: Display all plans: id, name, description, limits..
@@ -474,11 +478,11 @@ Docs: https://openpanel.com/docs/opencli/user/
 ------------------------
 opencli user-suspend
 Description: Suspend user: stop all containers and suspend domains.
-Usage: opencli user-suspend <USERNAME> [-y] [--debug]
+Usage: opencli user-suspend <USERNAME> [-y] [--keep-vhosts] [--debug]
 ------------------------
 opencli user-transfer
 Description: Transfers a single user account from this server to another.
-Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle]
+Usage: opencli user-transfer --account <OPENPANEL_USER> --host <DESTINATION_IP> --username <DESTINATION_SSH_USERNAME> --password <DESTINATION_SSH_PASSWORD> [--port <SSH_PORT>] [--force] [--live-transfer] [--no-throttle] [--mail-only] [--undo] [-y]
 ------------------------
 opencli user-unsuspend
 Description: Unsuspend user: start all containers and unsuspend domains

@@ -50,7 +50,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 - **WAF rule updates:** the rule set is up to date.
 - **[Hidden files protection](/docs/admin/domains/vhost_templates/):** every server block in the Nginx, OpenResty and Apache VirtualHost templates blocks hidden files such as `.git` and `.env`, except `.well-known`.
 - **Website rate limits:** domains with [rate limiting](/docs/admin/domains/ratelimit/) turned off.
-- **[Cloudflare-only access](/docs/admin/domains/domains/):** domains proxied through Cloudflare (their DNS points to Cloudflare IP addresses) without Cloudflare-only access, and domains with Cloudflare-only access that are not proxied, whose visitors get a 403 error.
+- **[Cloudflare-only access](/docs/admin/domains/):** domains proxied through Cloudflare (their DNS points to Cloudflare IP addresses) without Cloudflare-only access, and domains with Cloudflare-only access that are not proxied, whose visitors get a 403 error.
 - **Bot control:** [AI & bot control](/docs/admin/security/bot-control/) (optional).
 - **Default PHP version:** the [default PHP version](/docs/admin/settings/defaults/) for new accounts compared with the latest one, and whether it reached its end of life.
 - **End-of-life PHP versions:** domains that still use an end-of-life PHP version (optional).
@@ -63,7 +63,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 
 **Email**
 - **Mail server image** and **Roundcube image:** whether a newer image is available and the last vulnerability check from [Podman](/docs/admin/services/podman/).
-- **Spam and virus filtering:** Rspamd, or Amavis with SpamAssassin, and ClamAV (optional).
+- **Spam and virus filtering:** [Rspamd](/docs/admin/emails/rspamd/), or Amavis with SpamAssassin, and ClamAV (optional).
 - **Mail login protection:** Fail2ban for IMAP, POP3 and SMTP logins.
 - **DKIM and DMARC:** the OpenDKIM and OpenDMARC services.
 - **Reverse DNS (PTR):** the server IP has a PTR record that matches the mail server hostname.

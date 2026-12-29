@@ -10,6 +10,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/appkit"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/cmsclone"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
@@ -148,7 +149,7 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	strContent = iniDatabaseNameRE.ReplaceAllString(strContent, iniBare("name", dstDB))
 	strContent = iniDatabaseUsernameRE.ReplaceAllString(strContent, iniBare("username", dstDBUser))
 	strContent = iniDatabasePasswordRE.ReplaceAllString(strContent, iniBare("password", escapedPassword))
-	strContent = iniBaseURLRE.ReplaceAllString(strContent, iniQuoted("base_url", "https://"+dstDomainWithSubdir))
+	strContent = iniBaseURLRE.ReplaceAllString(strContent, iniQuoted("base_url", siteurl.Of(dstDomainWithSubdir)))
 	strContent = iniFilesDirRE.ReplaceAllString(strContent, iniBare("files_dir", dstFilesContainerPath))
 	if writeErr := tenantfs.WriteFile(configFile, []byte(strContent), 0o644); writeErr != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]any{"status": "error", "details": writeErr.Error()})
@@ -172,7 +173,7 @@ func handleOJSClone(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	adminEmail := web.FormOr(r, "admin_email", "admin@"+dstDomain)
 	ojsVersion := web.FormOr(r, "ojs_version", "latest")
 	// rewrites hardcoded source-domain URLs left in the database, the generic equivalent of wp-cli's search-replace which OJS lacks
-	cmsclone.SearchReplaceDatabase(ctx, userContext, dstDB, "https://"+providedDomain, "https://"+dstDomainWithSubdir)
+	cmsclone.SearchReplaceDatabase(ctx, userContext, dstDB, siteurl.Of(providedDomain), siteurl.Of(dstDomainWithSubdir))
 
 	cmsclone.FinalizeSite(ctx, w, r, cmsclone.FinalizeParams{
 		App: a, WriteJSON: web.WriteJSON, UserID: userID, Username: currentUsername,

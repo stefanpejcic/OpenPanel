@@ -294,3 +294,25 @@ func TestRemoveRedirectLinesOnlyDropsRedir(t *testing.T) {
 		t.Fatal("a multi-line value removed more than the redir line")
 	}
 }
+
+func TestNewOnionDomain(t *testing.T) {
+	for _, c := range []struct{ domain, docroot, want string }{
+		{".onion", "/var/www/html", "domains-add .onion ana"},
+		{".onion", "/var/www/html/.onion", "domains-add .onion ana"},
+		{".onion", "/var/www/html/example.com", "domains-add .onion ana --docroot /var/www/html/example.com"},
+		{"example.com", "/var/www/html", "domains-add example.com ana --docroot /var/www/html"},
+	} {
+		if got := strings.Join(domainsAddArgs(c.domain, "ana", c.docroot), " "); got != c.want {
+			t.Errorf("%s %s: %q", c.domain, c.docroot, got)
+		}
+	}
+	for out, want := range map[string]string{
+		"Starting\nDomain abc.onion added successfully\nmore": "abc.onion",
+		"FATAL ERROR: x": ".onion",
+		"":               ".onion",
+	} {
+		if got := addedDomain(out, ".onion"); got != want {
+			t.Errorf("%q: %s", out, got)
+		}
+	}
+}

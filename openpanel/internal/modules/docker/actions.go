@@ -211,6 +211,7 @@ func setContainerEnvLimit(userContext, envVar, value string) string {
 	if !ValidEnvValue(value) || !envKeyRE.MatchString(envVar) {
 		return "Invalid limit value."
 	}
+	defer LockEnvFile(userContext)()
 	envPath := homePath(userContext, ".env")
 	data, err := tenantfs.ReadFile(envPath)
 	if err != nil {

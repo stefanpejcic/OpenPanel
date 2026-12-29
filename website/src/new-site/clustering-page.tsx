@@ -56,9 +56,10 @@ const features = [
         points: [
             "The resource usage in the header shows the busiest server, its tooltip lists each one",
             "Acknowledge all clears notifications on every server",
+            "Rspamd's spam statistics and mail history from every server on one page, together or one by one",
             "A server going offline or a failed sync is sent by email or webhook, like any other Sentinel alert",
         ],
-        badges: ["Service status per server", "One notification list", "Offline alerts"],
+        badges: ["Service status per server", "One notification list", "Spam filter of all servers"],
         Visual: ClusterServices,
         visualAlt: "Services page with a status column for each server",
         link: `${DOCS}manage-servers`,
@@ -136,6 +137,10 @@ const faq = [
     {
         question: "Are user data or databases shared between servers?",
         answer: "No. Nothing is shared except what you choose to apply or sync. Each server keeps its own users, domains, mail, DNS and databases; accounts only change servers when you move them.",
+    },
+    {
+        question: "Can I see the spam filter of all servers in one place?",
+        answer: "Yes, from OpenPanel 2.1.2. Emails > Rspamd on the master shows the statistics and history of every server that has Rspamd on. The master reaches it through the OpenAdmin of each server, so no extra port is open. Every server still filters its own mail and learns from its own users.",
     },
     {
         question: "Can a server use different settings than the master?",

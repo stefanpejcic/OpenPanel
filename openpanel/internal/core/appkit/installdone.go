@@ -1,5 +1,7 @@
 package appkit
 
+import "gist.github.com/stefanpejcic/openpanel/internal/core/siteurl"
+
 // InstallInfo is what the install page shows once the app is up, empty fields are just left out
 type InstallInfo struct {
 	AdminPath     string
@@ -11,7 +13,7 @@ type InstallInfo struct {
 
 // InstallDoneEvent builds the last NDJSON event of an install, the page keeps these on screen instead of redirecting
 func InstallDoneEvent(status, domain string, info InstallInfo) map[string]any {
-	siteURL := "https://" + domain
+	siteURL := siteurl.Of(domain)
 	ev := map[string]any{"status": status, "domain": domain, "site_url": siteURL}
 	add := func(k, v string) {
 		if v != "" {

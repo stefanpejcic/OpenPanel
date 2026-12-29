@@ -1334,11 +1334,11 @@ const LAYERS: Layer[] = [
         ...layerMeta("mail"),
         title: "Clean mail in, no spam out",
         text: [
-            "Incoming mail is checked by Rspamd or SpamAssassin and scanned by ClamAV, with DNS block lists and fail2ban on the mail server. Spam lands in Junk and infected mail is rejected.",
+            "Incoming mail is checked by Rspamd and scanned by ClamAV, with DNS block lists and fail2ban on the mail server. Spam lands in Junk, infected mail is rejected, and Rspamd learns from what each user moves to Junk.",
             "Outgoing mail is signed with DKIM, every domain's SPF, DKIM and DMARC records are checked, and an hourly sending limit per plan and per domain stops a hacked account from sending spam.",
             "Turn on SMTP restrictions and malware can't skip the mail server to send spam straight to other mail servers on port 25.",
         ],
-        points: ["Rspamd, SpamAssassin and ClamAV on incoming mail", "SPF, DKIM and DMARC checked for every domain", "Hourly sending limit and SMTP restrictions"],
+        points: ["Rspamd and ClamAV on incoming mail, learning from Junk", "SPF, DKIM and DMARC checked for every domain", "Hourly sending limit and SMTP restrictions"],
         note: "SMTP restrictions has its own page under Security in OpenAdmin, is applied by the firewall and works in both editions, also without the mail server.",
         docs: { label: "Mail server docs", to: "/docs/admin/emails/settings/#enable-services" },
         more: { label: "Email deliverability", to: "/docs/admin/emails/deliverability/" },

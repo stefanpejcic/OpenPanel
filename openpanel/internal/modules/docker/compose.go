@@ -119,7 +119,7 @@ func LoadEnvFile(userContext string) map[string]string {
 	return env
 }
 
-// SaveEnvFile writes env as the full contents of /home/<context>/.env, updating existing lines in place so comments and order survive, and appending new keys sorted
+// SaveEnvFile writes env as the full contents of /home/<context>/.env (hold LockEnvFile since env was loaded), updating existing lines in place so comments and order survive, and appending new keys sorted
 func SaveEnvFile(userContext string, env map[string]string) error {
 	path := homePath(userContext, ".env")
 	existing, _ := tenantfs.ReadFile(path)
@@ -203,6 +203,7 @@ func SetEnvValue(userContext, variableName, newValue string) string {
 		return "invalid characters"
 	}
 
+	defer LockEnvFile(userContext)()
 	path := homePath(userContext, ".env")
 	var lines []string
 	if data, err := tenantfs.ReadFile(path); err == nil {
@@ -292,6 +293,7 @@ func UpdateEnvFileWithVars(userContext string, newEnvVars map[string]string) {
 	if len(newEnvVars) == 0 {
 		return
 	}
+	defer LockEnvFile(userContext)()
 	current := LoadEnvFile(userContext)
 	for k, v := range newEnvVars {
 		current[k] = v
@@ -385,6 +387,7 @@ const perconaImage = "percona/percona-server:8.0"
 
 // setComposePerconaConfig switches mysql between the official image and Percona, whose image isn't root and needs a user override plus the shared socket path
 func setComposePerconaConfig(userContext string, percona bool) error {
+	defer LockComposeFile(userContext)()
 	composeData, err := LoadCompose(userContext)
 	if err != nil {
 		return err

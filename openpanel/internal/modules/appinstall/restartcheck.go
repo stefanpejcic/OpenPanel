@@ -322,6 +322,7 @@ const oldGitStart = "git fetch --depth 1 origin HEAD && git reset --hard FETCH_H
 
 // upgradeStartCommand gives an app installed by an older panel the current start command
 func upgradeStartCommand(userContext, service string) {
+	defer docker.LockComposeFile(userContext)()
 	compose, err := docker.LoadCompose(userContext)
 	if err != nil {
 		return

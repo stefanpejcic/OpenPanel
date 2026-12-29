@@ -6,6 +6,8 @@ type Item = { type: string; label?: string; href?: string; docId?: string; items
 
 // hand picked, newest first; the version pages hold the full lists
 export const HIGHLIGHTS: [string, string, string][] = [
+    ["2.1.2", "Transfer a domain to another user", "A domain moves with its files, databases, apps, email, FTP and SSL, and everything goes back to the old user if a step fails."],
+    ["2.1.1", "Move accounts without errors", "Websites stay online while an account moves to another server: visitors wait a few seconds at most, and every requirement is checked before anything is copied."],
     ["2.1.0", "New look", "OpenAdmin and OpenPanel are black and white like openpanel.com, with tabs in the top bar, clearer statuses and new charts, in light and dark mode."],
     ["2.1.0", "Traffic of every domain", "A small graph of the requests and server errors in the last 24 hours next to each domain, in OpenAdmin and OpenPanel."],
     ["2.0.40", "OpenPanel without root", "The OpenPanel container runs as its own user with no Linux capabilities, and one account can't reach another through it."],

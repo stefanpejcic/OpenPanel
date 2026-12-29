@@ -95,6 +95,12 @@ Click an action, confirm it, and it runs on the selected plans one after another
 
 To create a new hosting package, click the **Create new** button and configure the desired limits:
 
+To start from the limits of another plan, pick it under **Copy from an existing plan**. It fills in the limits and the feature set, the name and description stay empty. Resellers can copy only plans they created.
+
+Click **∞** in a field for no limit, it's the same as entering `0`. Under disk, CPU and memory you see how much the server has, and a warning when the plan has more than that. Port speed shows the speed of the network card when the server knows it, most VPSes don't. Your provider can give you less than the card supports.
+
+If the plan can't be created, for example because the name is taken, the form stays open with everything you entered.
+
 
 * **Name** – Plan name.
 * **Description** – Optional plan description. It is visible to users on their Server Information page, not just to admins.
@@ -107,7 +113,7 @@ To create a new hosting package, click the **Create new** button and configure t
 * **Websites** – Max number of websites the user can install/manage on this plan. Includes WordPress, NodeJS, Python and Website Builder. Use `0` for unlimited.
 * **Databases** – Max number of MySQL and PostgreSQL databases the user can have on this plan. The limit applies separately to each engine (e.g. a value of `10` allows up to 10 MySQL databases *and* up to 10 PostgreSQL databases). Use `0` for unlimited.
 * **Email Accounts** – Max number of email accounts the user can create and manage on this plan. Use `0` for unlimited.
-* **Mailbox quota** – Max mailbox size for email accounts that user can set on this plan. Examples: `100k`, `250M`, `3G`, `1T`, or `0` for unlimited.
+* **Mailbox quota** – Max mailbox size for email accounts that user can set on this plan. Enter a number and pick KB, MB, GB or TB, or use `0` for unlimited.
 * **Max hourly emails** – Max number of emails that all addresses under this account can send within one hour. Use `0` for unlimited. The limit of each domain can be changed in [Emails > Domain Limits](/docs/admin/emails/domain-limits).
 * **FTP accounts** – Max number of FTP accounts the user can create and manage on this plan. Use `0` for unlimited.
 * **Feature set** – Feature set that determines which features users on this plan have access to.
@@ -144,7 +150,14 @@ To change plan limits, go to **Hosting plans > User packages**, click the **...*
 ![Edit plan page with the limits of an existing hosting package](/img/openadmin-screenshots/plans/hosting_plans-edit_dark.png#gh-dark-mode-only)
 
 
-The new limits will be applied immediately to all accounts using the package.
+Under the title you see how many users are on the plan, and who they are when there are 10 or fewer. Click the number to open them on the Users page.
+
+When the plan has users and you change its disk, inodes, CPU, memory, port speed or max hourly emails, saving asks who gets the new limits. The question lists the users on the plan, or links to them when there are more than 10:
+
+- **Apply to existing users** – new users and everyone already on the plan.
+- **Only new users** – users already on the plan keep their current limits. To apply the new ones to them later, use [`opencli plan-apply`](/docs/opencli/plan/#apply-plan).
+
+All other limits and the feature set always change for everyone on the plan. Port speed is set again from the plan after a server reboot, and max hourly emails whenever email limits are regenerated, so existing users get the new values of those two then.
 
 ## List users on plan
 

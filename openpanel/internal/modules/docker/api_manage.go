@@ -91,7 +91,12 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	composeData, _ := LoadCompose(userContext)
+	// saving on top of a file that can't be read would drop all other services from it
+	composeData, err := LoadCompose(userContext)
+	if err != nil {
+		writeAPIDockerJSON(w, http.StatusConflict, map[string]string{"error": "docker-compose.yml can't be read, fix it first: " + err.Error()})
+		return
+	}
 	existingServices := serviceNames(composeData)
 
 	body, volNames, volMounts, volReadonly := decodeContainerServiceBody(r)
@@ -150,7 +155,6 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 	// only mutate .env once the request has passed validation, so a rejected request leaves it alone
 	UpdateEnvFileWithVars(userContext, newEnvVars)
-	declareNewVolumes(composeData, volNames, serviceName)
 	mappedVolumes := ParseVolumeEntries(volNames, volMounts, volReadonly, body.AddSocket)
 
 	newService := map[string]any{
@@ -173,11 +177,8 @@ func apiContainerCreate(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		newService["healthcheck"] = hc
 	}
 
-	services := servicesRaw(composeData)
 	setNoNewPrivileges(newService, nil)
-	services[serviceName] = newService
-	composeData["services"] = services
-	if saveErr := SaveCompose(userContext, composeData); saveErr != nil {
+	if saveErr := addService(userContext, serviceName, newService, volNames); saveErr != nil {
 		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to save configuration: " + saveErr.Error()})
 		return
 	}
@@ -266,19 +267,8 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	// write .env only after validation passes, so a rejected edit doesn't mutate it
-	currentEnv := LoadEnvFile(userContext)
-	prefix := servicePrefix + "_"
-	for k := range currentEnv {
-		if strings.HasPrefix(k, prefix) {
-			delete(currentEnv, k)
-		}
-	}
-	for k, v := range newEnvVars {
-		currentEnv[k] = v
-	}
-	_ = SaveEnvFile(userContext, currentEnv)
+	_ = ReplaceEnvKeys(userContext, servicePrefix+"_", newEnvVars)
 
-	declareNewVolumes(composeData, volNames, serviceName)
 	mappedVolumes := ParseVolumeEntries(volNames, volMounts, volReadonly, body.AddSocket)
 
 	updatedService := map[string]any{
@@ -306,9 +296,7 @@ func apiContainerEdit(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	oldSvc, _ := services[service].(map[string]any)
 	setNoNewPrivileges(updatedService, oldSvc)
-	services[service] = updatedService
-	composeData["services"] = services
-	if saveErr := SaveCompose(userContext, composeData); saveErr != nil {
+	if saveErr := replaceService(userContext, service, updatedService, volNames); saveErr != nil {
 		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to save configuration: " + saveErr.Error()})
 		return
 	}
@@ -351,7 +339,7 @@ func apiContainerDelete(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	userID, _ := auth.UserID(r)
-	_ = removeService(ctx, a, userID, userContext, composeData, service, svcRaw)
+	_ = removeService(ctx, a, userID, userContext, service, svcRaw)
 
 	_ = logger.RecordUserAction(a.Config, currentUsername, "deleted container "+service, reqip.ClientIP(r))
 	writeAPIDockerJSON(w, http.StatusOK, map[string]string{"message": fmt.Sprintf("Service '%s' deleted successfully.", service)})

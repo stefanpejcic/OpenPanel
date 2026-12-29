@@ -948,6 +948,13 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 	outgoing := r.Form.Get("outgoing")
 	emailPassword := r.Form.Get("email_password")
 
+	if emailPassword != "" {
+		if msg := newPasswordError(ctx, emailPassword, validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)); msg != "" {
+			http.Error(w, "ERROR: "+web.Tr(a, r, msg), http.StatusBadRequest)
+			return
+		}
+	}
+
 	var actionsTaken []string
 
 	if gb != "" {
@@ -959,42 +966,17 @@ func postSingleEmail(a *appctx.App, w http.ResponseWriter, r *http.Request, emai
 		actionsTaken = append(actionsTaken, msg)
 	}
 
-	type restrictionCmd struct {
-		field, value, verb, direction, logMsg string
-	}
-	for _, c := range []restrictionCmd{
-		{"incoming", "suspend", "add", "receive", "suspended incoming emails"},
-		{"incoming", "allow", "del", "receive", "unsuspended incoming emails"},
-		{"outgoing", "suspend", "add", "send", "suspended outgoing emails"},
-		{"outgoing", "allow", "del", "send", "unsuspended outgoing emails"},
-	} {
-		formVal := incoming
-		if c.field == "outgoing" {
-			formVal = outgoing
-		}
-		if formVal == c.value {
-			_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "restrict", c.verb, c.direction, email).Run()
-			actionsTaken = append(actionsTaken, c.logMsg)
-		}
-	}
+	done, failure := changeMailbox(ctx, email, incoming, outgoing, emailPassword)
+	actionsTaken = append(actionsTaken, done...)
 
-	if emailPassword != "" {
-		threshold := validators.ClampPasswordStrength(a.Config.Get("password_strength", ""), 50)
-		if !validators.IsPasswordStrongEnough(emailPassword, threshold) {
-			http.Error(w, "ERROR: Password does not meet the required strength.", http.StatusBadRequest)
-			return
-		}
-		if validators.IsBreachedPassword(ctx, emailPassword) {
-			http.Error(w, "ERROR: "+web.Tr(a, r, "This password has appeared in a data breach, please choose a different one."), http.StatusBadRequest)
-			return
-		}
-		_ = exec.CommandContext(ctx, "opencli", "email-setup", "email", "update", email, emailPassword).Run()
-		actionsTaken = append(actionsTaken, "updated password")
+	if len(actionsTaken) > 0 {
+		_ = logger.RecordUserAction(a.Config, currentUsername, strings.Join(actionsTaken, "; ")+" for email "+email, reqip.ClientIP(r))
 	}
-
-	ipAddress := reqip.ClientIP(r)
-	_ = logger.RecordUserAction(a.Config, currentUsername, strings.Join(actionsTaken, "; ")+" for email "+email, ipAddress)
 	InvalidateEmailCache(ctx, a, userID, currentUsername)
+	if failure != "" {
+		web.FlashRedirect(a, w, r, "error", web.Tr(a, r, "Error: %(msg)s", "msg", failure), r.URL.Path)
+		return
+	}
 	web.FlashRedirect(a, w, r, "success", web.Tr(a, r, "Settings saved for email %(email)s", "email", email), r.URL.Path)
 }
 

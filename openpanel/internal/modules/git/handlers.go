@@ -354,6 +354,9 @@ func doAction(ctx context.Context, a *appctx.App, r *http.Request, userID int, u
 	name := strings.TrimSpace(v.Get("repo"))
 	ip := reqip.ClientIP(r)
 	tr := func(msg string, kv ...any) string { return web.Tr(a, r, msg, kv...) }
+	if repo, ok := getRepo(userContext, name); ok && web.IsAdminSuspended(repo.Domain) {
+		return actionResult{}, errors.New("Domain " + repo.Domain + " was suspended by the administrator and can't be changed. Please contact support.")
+	}
 	switch v.Get("action") {
 	case "create":
 		repo, pw, err := createRepo(ctx, a, userID, userContext, v)

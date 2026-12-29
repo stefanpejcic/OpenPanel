@@ -40,7 +40,7 @@ The files are on the server in `/var/log/caddy/domlogs/<domain>/`.
 
 Select one or more domains in the table, or open the log of a domain:
 
-- **Delete older logs** removes all rotated logs. [Statistics](/docs/admin/domains/domains/) made after that can't include those days.
+- **Delete older logs** removes all rotated logs. [Statistics](/docs/admin/domains/) made after that can't include those days.
 - **Empty current log** (**Empty log** on the page of a domain) removes the requests since the last rotation. The user no longer sees them in OpenPanel, and the usage on **Domains > Rate limiting** starts over.
 
 Deleted logs can't be restored. Both are recorded in the activity log.

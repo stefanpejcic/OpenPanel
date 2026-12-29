@@ -14,6 +14,7 @@ import (
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/handover"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 const (
@@ -128,8 +129,10 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		Path: gitBin,
 		Args: append(safeDirArgs(userContext), "http-backend"),
 		Root: httpPrefix + user,
+		// started in the pinned dir with a relative root, git can't access() a /proc path while the container has file caps
+		Dir: gitDir,
 		Env: append([]string{
-			"GIT_PROJECT_ROOT=" + gitDir,
+			"GIT_PROJECT_ROOT=.",
 			"GIT_HTTP_EXPORT_ALL=1",
 			"REMOTE_USER=" + user,
 			"PATH=" + os.Getenv("PATH"),
@@ -138,6 +141,11 @@ func handleSmartHTTP(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 
 	if service != "git-receive-pack" || rest != "git-receive-pack" {
 		h.ServeHTTP(w, r)
+		return
+	}
+
+	if web.IsAdminSuspended(repo.Domain) {
+		http.Error(w, "the website is suspended", http.StatusForbidden)
 		return
 	}
 
