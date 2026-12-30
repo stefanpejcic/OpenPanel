@@ -15889,3 +15889,43 @@ msgstr ""
 #: templates/user/_login.html
 msgid "Switch between light and dark"
 msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "Checking how to run this repository..."
+msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "The form is filled in from the repository, check it before you start the installation."
+msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "The repository is added to the Git page and its files are copied to the application's folder, over files with the same name. A push updates the files, restart the application to run the new code."
+msgstr ""
+
+#: internal/modules/appinstall/github.go
+msgid "Nothing to start was found at the top of this repository, fill in the startup file or command by hand."
+msgstr ""
+
+#: internal/modules/appinstall/install.go
+msgid "A repository from a connected GitHub account can only be picked in the panel."
+msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "Where the code comes from"
+msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "Files in the folder"
+msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "The code is already uploaded, choose the file that starts it."
+msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "Git repository"
+msgstr ""
+
+#: internal/web/templates/manager/app_install.html
+msgid "Get the code from a repository URL or your GitHub account."
+msgstr ""

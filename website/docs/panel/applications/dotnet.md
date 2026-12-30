@@ -22,6 +22,7 @@ On the next page, you can configure the following settings:
 * **Startup file** – The `.dll` executed at startup with the `dotnet` command, for example `/var/www/html/example.com/out/MyApp.dll`.
 * **Custom startup command** – Use a custom startup command instead of the default `dotnet <startup file>`.
 * **Git repository URL** – Optional. The app's code is fetched from this repository every time the container starts, and the startup file is detected from the project file.
+* **GitHub account** – Under **Git repository** in the Startup step, shown when your plan includes Git. Pick a repository and branch of a [connected GitHub account](/docs/panel/applications/git#connect-a-github-account), private ones included, without a token in the URL. See [Install from a GitHub account](#install-from-a-github-account).
 * **Version** – Select a .NET version (8.0 and newer) from Microsoft's official `mcr.microsoft.com/dotnet/sdk` images.
 * **Run dotnet publish before starting the app** – Run `dotnet publish -c Release -o out` in the app folder before starting the application, so the startup file is then `out/MyApp.dll`. Skip this if you upload an already published app.
 * **Resource presets** – **Small** (0.25 CPU, 0.25 GB, 100 processes), **Medium** (0.5 CPU, 1 GB, 500 processes) or **Large** (1 CPU, 2 GB, 1000 processes) fill in the three limits below in one click. Medium is the default.
@@ -29,12 +30,26 @@ On the next page, you can configure the following settings:
 * **Memory** – Amount of memory (in GB) allocated to the application.
 * **Max processes** – The most processes the application's container can run at once.
 
+![Install .NET Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/dotnet_install-form.png#gh-light-mode-only)
+![Install .NET Application form with the application details, domain, startup file and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/dotnet_install-form_dark.png#gh-dark-mode-only)
+
 After completing the form, click **Start installation**.
 The installation process will be displayed below the form. Once complete, you’ll be redirected to the management page where you can view all your applications.
 
 :::info
 .NET applications run on Linux with ASP.NET Core's built-in Kestrel server, and the domain's web server (Nginx, Apache, OpenResty or LiteSpeed) forwards requests to it. You don't pick a different web server for .NET. Classic ASP.NET Framework 4.x apps (WebForms, MVC 5) need Windows and IIS and can't run on OpenPanel.
 :::
+
+### Install from a GitHub account
+
+1. In the Startup step click **Git repository**. With an account connected it opens on **GitHub account**, otherwise switch to it and click **Connect a GitHub account**, which opens the Git page. The list loads when you come back.
+2. Pick the repository and the branch. OpenPanel looks at the repository and fills in the port, version, startup file or command, so check them before you start the installation.
+3. The repository is added to the [Git page](/docs/panel/applications/git) and its files are copied to the application's folder, over files with the same name.
+
+![Startup step of the .NET install form with a GitHub account, branch and private repository picked, and the startup command filled in](/img/openpanel-screenshots/applications/dotnet_install-github.png#gh-light-mode-only)
+![Startup step of the .NET install form with a GitHub account, branch and private repository picked, and the startup command filled in](/img/openpanel-screenshots/applications/dotnet_install-github_dark.png#gh-dark-mode-only)
+
+A push then updates the files, but the application keeps running the old code until you click **Restart**. These applications don't go back to the last working commit by themselves, that works only with a **Git repository URL**. Removing the application leaves the repository on the Git page, remove it there too if you no longer need it.
 
 ### Example App
 

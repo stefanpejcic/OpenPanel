@@ -7,10 +7,7 @@
     <header class="flex items-center justify-between gap-4">
         <div>
             <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get .Kind.Title}}</h1>
-            <div class="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-gray-500">
-                <p id="description_type">{{.T.Get "Create a new"}} {{.Display.Label}} {{.T.Get "application."}}</p>
-                {{if .HowToGuides}}<a href="https://openpanel.com/docs/panel/applications/{{.Kind.AppType}}/#example-app" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Hello World example"}}<i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>{{end}}
-            </div>
+            <p id="description_type" class="mt-1 text-sm text-gray-500">{{.T.Get "Create a new"}} {{.Display.Label}} {{.T.Get "application."}}</p>
         </div>
         <div id="headerRing" class="hidden flex-shrink-0">
             <div class="relative w-12 h-12">
@@ -112,6 +109,108 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+
+{{if .UserAllowed.git}}<script src="{{static "js/git-repo-picker.js"}}"></script>{{end}}
+<script>
+// step 3 of the form, the GitHub part is only there when the plan has Git
+function appSource() {
+  const base = {
+    showCustomCommand: false, showGitRepo: false, via: 'url', gitUrl: '', needsFile: true,
+    // with Git the fields come after the repository, they get filled in from it
+    startupShown() { return !this.showGitRepo || (this.via === 'github' ? !!this.ghRepo && !this.detecting : this.gitUrl !== ''); },
+    openGit() { this.showGitRepo = true; },
+    pickUrl() { this.via = 'url'; },
+  };
+  if (!window.gitRepoPicker) return base;
+  const noRepo = {{toJSON (.T.Get "Select a repository from the list.")}};
+  const byId = id => document.getElementById(id);
+  let run = 0, timer = null, filledStartup = null;
+
+  function appFolder() {
+    const domain = byId('domain_id');
+    const opt = domain.options[domain.selectedIndex];
+    const sub = byId('subdirectory').value.trim().toLowerCase();
+    return ((opt && opt.getAttribute('docroot')) || '/var/www/html').replace(/\/+$/, '') + (sub ? '/' + sub : '');
+  }
+  function setStartup(plan) {
+    const field = byId('startup_file');
+    const file = plan.startup_file ? appFolder() + '/' + plan.startup_file.replace(/^\/var\/www\/html\//, '') : '';
+    field.value = filledStartup = file;
+    byId('file-check-result').textContent = '';
+  }
+  function pickVersion(wanted, triesLeft) {
+    const field = byId('version');
+    if (field.tagName !== 'SELECT') { field.value = wanted; return; }
+    const option = Array.from(field.options).find(o => o.value === wanted || o.value.startsWith(wanted + '.'));
+    if (option) field.value = option.value;
+    else if (triesLeft > 0) setTimeout(() => pickVersion(wanted, triesLeft - 1), 300);
+  }
+
+  return Object.assign(base, gitRepoPicker({ noRepo }), {
+    source: 'remote', viaPicked: false, reposAsked: false, accounts: [], account: '', accountsLoading: false, accountsError: '',
+    plan: null, detecting: false, detectError: '',
+    usesGithub() { return this.showGitRepo && this.via === 'github'; },
+    init() {
+      this.$watch('ghBranch', () => this.detectSoon());
+      this.$watch('ghRepo', () => { run++; this.plan = null; this.detecting = false; this.detectError = ''; });
+      // a closed Git box sends nothing, the shared picker disables its fields without a source
+      this.$watch('showGitRepo', v => { this.source = v ? 'remote' : ''; if (!v) this.needsFile = true; });
+      this.$watch('via', v => { if (v === 'url') this.needsFile = true; });
+      // the account is connected on the Git page in another tab
+      window.addEventListener('focus', () => { if (this.usesGithub() && !this.accounts.length) this.loadAccounts(); });
+      const moved = () => { if (this.usesGithub() && this.plan && byId('startup_file').value === filledStartup) setStartup(this.plan); };
+      byId('domain_id').addEventListener('change', moved);
+      byId('subdirectory').addEventListener('input', moved);
+      window.appSourceReady = e => !this.usesGithub() || this.ghCheck(e);
+      this.loadAccounts();
+    },
+    openGit() { this.showGitRepo = true; this.askRepos(); },
+    pickUrl() { this.via = 'url'; this.viaPicked = true; },
+    pickGithub() { this.via = 'github'; this.viaPicked = true; if (this.accounts.length) this.askRepos(); else this.loadAccounts(); },
+    // GitHub is asked for the list only once it is on screen
+    askRepos() { if (this.usesGithub() && this.account && !this.reposAsked) { this.reposAsked = true; this.loadRepos(false); } },
+    async loadAccounts() {
+      if (this.accountsLoading) return;
+      this.accountsLoading = true; this.accountsError = '';
+      try {
+        const data = await (await fetch('/git/github/accounts.json')).json();
+        if (data.error) { this.accountsError = data.error; return; }
+        this.accounts = data.accounts || [];
+        this.account = this.accounts.length ? this.accounts[0].id : '';
+        // with an account connected Git opens on it, unless a URL was picked or typed
+        if (this.account && !this.viaPicked && !this.gitUrl) this.via = 'github';
+        this.askRepos();
+      } catch (e) { this.accountsError = String(e); } finally { this.accountsLoading = false; }
+    },
+    detectSoon() { clearTimeout(timer); if (this.ghRepo && this.ghBranch) timer = setTimeout(() => this.detect(), 500); },
+    async detect() {
+      const mine = ++run;
+      this.detecting = true; this.plan = null; this.detectError = '';
+      try {
+        const res = await fetch('/json/detect_github_app', {
+          method: 'POST', headers: { 'X-CSRF-TOKEN': csrf_token },
+          body: new URLSearchParams({ account: this.account, github_repo: this.ghRepo, branch: this.ghBranch, app_type: {{toJSON .Kind.AppType}} }),
+        });
+        const data = await res.json();
+        if (mine !== run) return;
+        if (data.error) { this.detectError = data.error; return; }
+        this.fill(data);
+        this.plan = data;
+      } catch (e) { if (mine === run) this.detectError = String(e); } finally { if (mine === run) this.detecting = false; }
+    },
+    fill(plan) {
+      setStartup(plan);
+      // frameworks start with a command, so there is no single file to name
+      this.needsFile = !plan.start_cmd;
+      if (plan.port) byId('port').value = plan.port;
+      byId('requirements').checked = !!plan.install_dependencies;
+      byId('custom_cmd').value = plan.start_cmd || '';
+      this.showCustomCommand = !!plan.start_cmd;
+      if (plan.version && plan.version !== 'latest') pickVersion(plan.version, 20);
+    },
+  });
+}
+</script>
 
 <!-- form -->
 <div class="max-w-3xl px-4 pb-8 sm:px-6 lg:px-8" id="toAddActive">
@@ -284,21 +383,87 @@ document.addEventListener('DOMContentLoaded', function() {
         </script>
     </div>
 
-    <div class="p-4 sm:p-6" x-data="{ showCustomCommand: false, showGitRepo: false }">
+    <div class="p-4 sm:p-6" x-data="appSource()">
         <div class="mb-4 flex items-center gap-2.5">
             <div class="inline-flex size-6 items-center justify-center rounded-md bg-gray-100 text-xs font-medium text-gray-600 tabular-nums dark:bg-gray-800 dark:text-gray-400">3</div>
             <span class="text-sm font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Startup"}}</span>
         </div>
 
+        {{if .UserAllowed.git}}
+        <div class="mb-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" role="group" aria-label="{{.T.Get "Where the code comes from"}}">
+                <button type="button" id="use_folder_files" @click="showGitRepo = false" :aria-pressed="(!showGitRepo).toString()" :class="!showGitRepo ? 'border-blue-500 ring-1 ring-blue-500' : 'border-gray-200 dark:border-gray-800'" class="flex w-full cursor-pointer items-start gap-2 rounded-md border bg-white p-3 text-left text-sm transition outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:bg-gray-950">
+                    <i class="ri-folder-line text-gray-400 dark:text-gray-500 text-lg leading-none" aria-hidden="true"></i>
+                    <span><span class="block font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Files in the folder"}}</span><span class="block text-xs text-gray-500">{{.T.Get "The code is already uploaded, choose the file that starts it."}}</span></span>
+                </button>
+                <button type="button" id="open_git_repo_field" @click="openGit()" :aria-pressed="(showGitRepo).toString()" :class="showGitRepo ? 'border-blue-500 ring-1 ring-blue-500' : 'border-gray-200 dark:border-gray-800'" class="flex w-full cursor-pointer items-start gap-2 rounded-md border bg-white p-3 text-left text-sm transition outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:bg-gray-950">
+                    <i class="ri-git-branch-line text-gray-400 dark:text-gray-500 text-lg leading-none" aria-hidden="true"></i>
+                    <span><span class="block font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Git repository"}}</span><span class="block text-xs text-gray-500">{{.T.Get "Get the code from a repository URL or your GitHub account."}}</span></span>
+                </button>
+            </div>
+            <div id="git_repo_field" x-show="showGitRepo" x-cloak class="mt-4 mb-4">
+                <div class="mb-3 inline-flex rounded-md bg-gray-100 p-0.5 dark:bg-gray-900" role="group" aria-label="{{.T.Get "Where the repository is picked from"}}">
+                    <button type="button" @click="pickUrl()" :aria-pressed="(via === 'url').toString()" :class="via === 'url' ? 'bg-white text-gray-900 shadow-xs dark:bg-gray-800 dark:text-gray-50' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-50'" class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium transition outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2"><i class="ri-link text-base leading-none" aria-hidden="true"></i>{{.T.Get "Repository URL"}}</button>
+                    <button type="button" id="via-github" @click="pickGithub()" :aria-pressed="(via === 'github').toString()" :class="via === 'github' ? 'bg-white text-gray-900 shadow-xs dark:bg-gray-800 dark:text-gray-50' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-50'" class="inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-sm font-medium transition outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2"><i class="ri-github-fill text-base leading-none" aria-hidden="true"></i>{{.T.Get "GitHub account"}}</button>
+                </div>
+                <div x-show="via === 'url'">
+                <label class="flex justify-between mb-2 text-sm font-medium text-gray-900 dark:text-gray-50" for="git_repo_url" x-data="{tooltip: false }">
+                    <span>{{.T.Get "Git repository URL"}}</span>
+                    <span @mouseenter="tooltip = true" @mouseleave="tooltip = false" class="relative cursor-pointer">
+<i class="ri-question-line text-base" aria-hidden="true"></i>
+                        <div x-show="tooltip" x-transition x-cloak class="absolute z-10 mt-2 w-64 rounded-md bg-gray-950 px-3 py-2 text-xs font-normal text-gray-50 shadow-lg dark:bg-gray-800" style="top: 100%; right: 0;">{{.T.Get "Optional. If set, the app's code is fetched from this repository and reset to its latest commit every time the container starts, before install/startup runs."}}</div>
+                    </span>
+                </label>
+                <input type="text" name="git_repo_url" id="git_repo_url" :disabled="!showGitRepo || via === 'github'" :required="showGitRepo && via === 'url'" x-model.trim="gitUrl" placeholder="https://github.com/user/repo.git"
+                    class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
+                <p class="mt-1.5 text-xs text-gray-500">{{.T.Get "Only https:// URLs are supported, and only public repositories - for a private repo, generate a personal access token and embed it in the URL, e.g."}} <code>https://&lt;token&gt;@github.com/user/repo.git</code></p>
+                <div id="git-detect-result" class="mt-2 text-xs text-gray-600 dark:text-gray-400">&nbsp;</div>
+                </div>
+                <div id="github_source" x-show="via === 'github'" x-cloak>
+                    <p x-show="accountsLoading" class="text-sm text-gray-500">{{.T.Get "Loading..."}}</p>
+                    <p x-show="accountsError" class="text-xs text-red-600 dark:text-red-500" role="alert" x-text="accountsError"></p>
+                    <div x-show="!accountsLoading && !accountsError && !accounts.length" class="rounded-md border border-dashed border-gray-300 p-4 text-sm text-gray-500 dark:border-gray-800">
+                        {{.T.Get "No GitHub account is connected yet."}} <a href="/git?accounts=1" target="_blank" class="font-medium text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Connect a GitHub account"}}</a>
+                    </div>
+                    <div x-show="accounts.length">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-50" for="account">{{.T.Get "GitHub account"}}</label>
+                                <select id="account" name="account" x-model="account" @change="loadRepos(false)" :disabled="!usesGithub()" class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 pl-3 hover:bg-gray-50 dark:hover:bg-gray-950/50 dark:[color-scheme:dark]">
+                                    <template x-for="a in accounts" :key="a.id"><option :value="a.id" :selected="a.id === account" x-text="a.title === a.login ? a.title : a.title + ' (' + a.login + ')'"></option></template>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm font-medium text-gray-900 dark:text-gray-50" for="gh_branch">{{.T.Get "Branch"}}</label>
+                                {{template "git_branch_pick" .}}
+                            </div>
+                        </div>
+                        {{template "git_repo_list" .}}
+                        <div id="github-detect-result" x-show="ghRepo" class="mt-2 text-xs text-gray-600 dark:text-gray-400" aria-live="polite">
+                            <p x-show="detecting">{{.T.Get "Checking how to run this repository..."}}</p>
+                            <p x-show="!detecting && detectError"><i class="ri-error-warning-line text-yellow-600 dark:text-yellow-500" aria-hidden="true"></i> <span x-text="detectError"></span></p>
+                            <div x-show="!detecting && plan">
+                                <p><i class="ri-check-line text-emerald-600 dark:text-emerald-500" aria-hidden="true"></i> {{.T.Get "The form is filled in from the repository, check it before you start the installation."}} <span class="font-medium text-gray-900 dark:text-gray-50" x-text="plan ? plan.framework : ''"></span></p>
+                                <ul class="mt-1 space-y-1"><template x-for="n in (plan && plan.notes) || []" :key="n"><li x-text="n"></li></template></ul>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-xs text-gray-500">{{.T.Get "The repository is added to the Git page and its files are copied to the application's folder, over files with the same name. A push updates the files, restart the application to run the new code."}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {{end}}
+
+        <div id="startup_fields" x-show="startupShown()">
         <div class="mb-1">
             <label class="flex justify-between mb-2 text-sm font-medium text-gray-900 dark:text-gray-50" for="startup_file" x-data="{tooltip: false }">
-                <span>{{.T.Get "Startup file"}}<span class="ml-0.5 text-red-600 dark:text-red-500">*</span></span>
+                <span>{{.T.Get "Startup file"}}<span x-show="needsFile" class="ml-0.5 text-red-600 dark:text-red-500">*</span></span>
                 <span @mouseenter="tooltip = true" @mouseleave="tooltip = false" class="relative cursor-pointer">
 <i class="ri-question-line text-base" aria-hidden="true"></i>
                     <div x-show="tooltip" x-transition x-cloak class="absolute z-10 mt-2 w-64 rounded-md bg-gray-950 px-3 py-2 text-xs font-normal text-gray-50 shadow-lg dark:bg-gray-800" style="top: 100%; left: 0;">{{.T.Get "Startup file is the main entry point of the application, usually app.py or app.js file."}}</div>
                 </span>
             </label>
-            <input type="text" name="startup_file" id="startup_file" required value="/var/www/html/"
+            <input type="text" name="startup_file" id="startup_file" :required="startupShown() && needsFile" value="/var/www/html/"
                 class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
             <div id="file-check-result" class="mt-2 text-xs text-gray-600 dark:text-gray-400">&nbsp;</div>
         </div>
@@ -318,22 +483,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     </template>
                     <span>{{.T.Get "Custom startup command"}}</span>
                 </span>
-
-                {{if .UserAllowed.git}}
-                <span
-                    id="open_git_repo_field"
-                    @click="showGitRepo = !showGitRepo"
-                    role="button" tabindex="0" @keydown.enter.prevent="$el.click()" class="flex w-fit cursor-pointer items-center gap-1 text-xs font-medium text-blue-500 hover:underline hover:underline-offset-4"
-                >
-                    <template x-if="!showGitRepo">
-                        <i class="ri-add-line text-xs" aria-hidden="true"></i>
-                    </template>
-                    <template x-if="showGitRepo">
-                        <i class="ri-subtract-line text-xs" aria-hidden="true"></i>
-                    </template>
-                    <span>{{.T.Get "Git repository URL"}}</span>
-                </span>
-                {{end}}
             </div>
 
             <div id="custom_command_field" x-show="showCustomCommand" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
@@ -350,22 +499,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <input type="text" name="custom_cmd" id="custom_cmd" placeholder=""
                     class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
             </div>
-
-            {{if .UserAllowed.git}}
-            <div id="git_repo_field" x-show="showGitRepo" x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-800">
-                <label class="flex justify-between mb-2 text-sm font-medium text-gray-900 dark:text-gray-50" for="git_repo_url" x-data="{tooltip: false }">
-                    <span>{{.T.Get "Git repository URL"}}</span>
-                    <span @mouseenter="tooltip = true" @mouseleave="tooltip = false" class="relative cursor-pointer">
-<i class="ri-question-line text-base" aria-hidden="true"></i>
-                        <div x-show="tooltip" x-transition x-cloak class="absolute z-10 mt-2 w-64 rounded-md bg-gray-950 px-3 py-2 text-xs font-normal text-gray-50 shadow-lg dark:bg-gray-800" style="top: 100%; right: 0;">{{.T.Get "Optional. If set, the app's code is fetched from this repository and reset to its latest commit every time the container starts, before install/startup runs."}}</div>
-                    </span>
-                </label>
-                <input type="text" name="git_repo_url" id="git_repo_url" placeholder="https://github.com/user/repo.git"
-                    class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
-                <p class="mt-1.5 text-xs text-gray-500">{{.T.Get "Only https:// URLs are supported, and only public repositories - for a private repo, generate a personal access token and embed it in the URL, e.g."}} <code>https://&lt;token&gt;@github.com/user/repo.git</code></p>
-                <div id="git-detect-result" class="mt-2 text-xs text-gray-600 dark:text-gray-400">&nbsp;</div>
-            </div>
-            {{end}}
+        </div>
         </div>
 
         <div class="flex items-center gap-3 border-t border-gray-200 pt-4 dark:border-gray-800" x-data="{tooltip: false}">
@@ -565,7 +699,7 @@ const ICON_DONE = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" w
 const ICON_ERROR = `<svg class="size-5 shrink-0 text-red-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 15V17H13V15H11ZM11 7V13H13V7H11Z"/></svg>`;
 
 const INSTALL_STEPS = [
-  { id: 'step-preflight', triggers: ['Checking if existing installation', 'Validating provided data'] },
+  { id: 'step-preflight', triggers: ['Checking if existing installation', 'Validating provided data', 'Getting the code from GitHub'] },
   { id: 'step-compose',   triggers: ['Generating docker-compose entry', 'Starting the actual install', "Added '", 'Service added successfully'] },
   { id: 'step-container', triggers: ['Starting docker container', 'Checking if container started', 'is running successfully'] },
   { id: 'step-proxy',     triggers: ['Detecting installed webserver', 'Editing Apache configuration', 'Editing Nginx configuration', 'Editing Litespeed configuration', 'Editing OpenResty configuration', 'Unknown webserver'] },
@@ -690,6 +824,11 @@ document.getElementById("installForm").addEventListener("submit", function(event
 
   if (document.querySelector("#domain_id").selectedIndex === 0) {
     showToast({{toJSON (.T.Get "Please select a domain name.")}}, 'warning');
+    return;
+  }
+
+  if (window.appSourceReady && !window.appSourceReady(event)) {
+    showToast({{toJSON (.T.Get "Select a repository from the list.")}}, 'warning');
     return;
   }
 

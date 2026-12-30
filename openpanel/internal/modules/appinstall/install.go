@@ -20,6 +20,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/cmsapp"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/git"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/websites"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -199,7 +200,16 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 	customCmd := r.FormValue("custom_cmd")
 	requirements := normalizeRequirements(r.FormValue("requirements"))
 	gitRepoURL := strings.TrimSpace(r.FormValue("git_repo_url"))
+	githubRepo := strings.TrimSpace(r.FormValue("github_repo"))
 	if !gitAllowed(a, r) {
+		gitRepoURL, githubRepo = "", ""
+	}
+	if githubRepo != "" {
+		// an API token can be limited to this app type, it must not reach the connected GitHub accounts through here
+		if strings.HasPrefix(r.URL.Path, "/api/") {
+			emit(map[string]any{"error": web.Tr(a, r, "A repository from a connected GitHub account can only be picked in the panel.")})
+			return
+		}
 		gitRepoURL = ""
 	}
 
@@ -265,6 +275,28 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		subdirectory = strings.ReplaceAll(subdirectory, " ", "")
 		installPath = docroot + "/" + subdirectory
 		selectedDomain = selectedDomain + "/" + subdirectory
+	}
+
+	githubRepoName, appStarted := "", false
+	if githubRepo != "" {
+		emit(map[string]any{"status": "Getting the code from GitHub: " + githubRepo})
+		name, removeRepo, gitErr := git.AddForApp(ctx, a, r, userID, currentUsername, userContext, git.AppSource{
+			Account: r.FormValue("account"), Repo: githubRepo, Branch: strings.TrimSpace(r.FormValue("branch")), Domain: topDomain, TargetDir: installPath,
+		})
+		if gitErr != nil {
+			emit(map[string]any{"error": web.Tr(a, r, gitErr.Error())})
+			return
+		}
+		githubRepoName = name
+		defer func() {
+			if !appStarted {
+				removeRepo()
+			}
+		}()
+	}
+
+	if gitRepoURL != "" && useStagedRepo(userContext, gitRepoURL, installPath) {
+		emit(map[string]any{"status": "Using the copy of the repository that was already downloaded"})
 	}
 
 	emit(map[string]any{"status": "Generating docker-compose entry for " + kind.label() + " application: '" + serviceName + "'"})
@@ -378,7 +410,13 @@ func HandleInstall(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	appStarted = true
 	emit(map[string]any{"status": "Container '" + serviceName + "' is running successfully."})
+	if githubRepoName != "" {
+		if note := strings.TrimSpace(git.HookForApp(ctx, a, r, currentUsername, userContext, githubRepoName)); note != "" {
+			emit(map[string]any{"status": note})
+		}
+	}
 
 	emit(map[string]any{"status": "Detecting installed webserver"})
 	webServerType, _ := docker.GetEnvValue(userContext, "WEB_SERVER")

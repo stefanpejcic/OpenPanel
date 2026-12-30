@@ -324,6 +324,24 @@ const quarantineAction = (name, button, alt) => ({
   crop: { from: '#quarantine-table thead', to: '#quarantine-table tbody tr:nth-of-type(2)', pad: 8 },
 });
 
+// the GitHub part of an app's install form with a made-up account, the detection is a POST that shoot.mjs would stop
+const githubInstall = (type, repo, description, plan) => async page => {
+  const json = (url, body) => page.route(url, route => route.fulfill({ json: body }));
+  const pushed = new Date(Date.now() - 864e5).toISOString();
+  await json('**/git/github/accounts.json', { accounts: [{ id: 'a1', login: 'example', title: 'example' }], repos: {} });
+  await json('**/git/github/repos.json*', { repos: [{ full_name: `example/${repo}`, private: true, description, default_branch: 'main', pushed_at: pushed }] });
+  await json('**/git/github/branches.json*', { branches: ['main', 'develop'], default_branch: 'main' });
+  await json('**/json/detect_github_app', { app_type: type, install_dependencies: true, version: 'latest', ...plan });
+  // the form asks for the accounts as it loads, so load it again with the made-up one
+  await page.reload();
+  await page.locator('#open_git_repo_field').click();
+  await page.locator('#gh-opt-0').click();
+  await page.waitForTimeout(1500);
+  await page.setViewportSize({ width: VIEWPORT_WIDTH, height: await page.evaluate(() => document.documentElement.scrollHeight) });
+  await page.evaluate(() => document.querySelector('[x-data="appSource()"]').setAttribute('data-shot', 'startup'));
+};
+const githubAlt = 'Startup section of the install form with a GitHub account, branch and private repository picked, and the startup command filled in';
+
 export const pages = {
   // bulk actions are new in 2.0.12, until the demo has them: PANEL_URL=https://host:2083 node shoot.mjs mysql/databases
   'mysql/databases': {
@@ -2024,6 +2042,7 @@ export const pages = {
         alt: 'Add Repository form with the remote and local source options, repository URL, name, branch, website, deploy directory, deployment mode and deploy actions',
         prepare: all(click('#add-repository', 600), async page => {
           await page.evaluate(() => document.querySelector('[x-show="panel === \'create\'"]').setAttribute('data-shot', 'create'));
+          await page.evaluate(() => document.querySelector('#via-github')?.previousElementSibling.click());
           await fill({ '#remote_url': 'https://github.com/example/blog-theme.git' })(page);
           await page.waitForTimeout(400);
         }),
@@ -2165,9 +2184,13 @@ export const pages = {
       { name: 'site', alt: 'Python application page with its status, runtime version, CPU and memory limits, and Stop and Restart actions', viewportHeight: 900, crop: { content: 'main', maxHeight: 900 } },
     ],
   },
+  // GitHub account in the install forms is new in 2.1.3, until the demo has it: PANEL_URL=https://host:2083 node shoot.mjs applications/nodejs_install
   'applications/python_install': {
     url: '/python/install',
-    shots: [{ name: 'form', alt: 'Install Python Application form with the application details, domain, startup file and the Small, Medium and Large resource presets', crop: 'content' }],
+    shots: [
+      { name: 'form', alt: 'Install Python Application form with the application details, domain, startup file and the Small, Medium and Large resource presets', crop: 'content' },
+      { name: 'github', alt: githubAlt, prepare: githubInstall('python', 'api', 'Flask API', { framework: 'flask', startup_file: '/var/www/html/app.py', start_cmd: 'flask --app app:app run --host 0.0.0.0 --port 8000', port: 8000 }), crop: { from: '[data-shot=startup]' } },
+    ],
   },
   'applications/nodejs': {
     url: '/website?domain=nodejs.tests.openpanel.org',
@@ -2178,15 +2201,31 @@ export const pages = {
   },
   'applications/nodejs_install': {
     url: '/nodejs/install',
-    shots: [{ name: 'form', alt: 'Install Node.js Application form with the application details, domain, startup file and the Small, Medium and Large resource presets', crop: 'content' }],
+    shots: [
+      { name: 'form', alt: 'Install Node.js Application form with the application details, domain, startup file and the Small, Medium and Large resource presets', crop: 'content' },
+      { name: 'github', alt: githubAlt, prepare: githubInstall('nodejs', 'shop', 'Next.js shop', { framework: 'next', start_cmd: 'npm run build && HOST=0.0.0.0 PORT=3000 npm start', port: 3000, notes: ['npm run build runs on every start.'] }), crop: { from: '[data-shot=startup]' } },
+    ],
   },
   'applications/ruby_install': {
     url: '/ruby/install',
-    shots: [{ name: 'form', alt: 'Install Ruby Application form with the application details, domain, startup command and the Small, Medium and Large resource presets', crop: 'content' }],
+    shots: [
+      { name: 'form', alt: 'Install Ruby Application form with the application details, domain, startup command and the Small, Medium and Large resource presets', crop: 'content' },
+      { name: 'github', alt: githubAlt, prepare: githubInstall('ruby', 'blog', 'Rack blog', { framework: 'rack', start_cmd: 'bundle exec rackup -o 0.0.0.0 -p 3000', port: 3000 }), crop: { from: '[data-shot=startup]' } },
+    ],
   },
   'applications/java_install': {
     url: '/java/install',
-    shots: [{ name: 'form', alt: 'Install Java Application form with the application details, domain, startup command and the Small, Medium and Large resource presets', crop: 'content' }],
+    shots: [
+      { name: 'form', alt: 'Install Java Application form with the application details, domain, startup command and the Small, Medium and Large resource presets', crop: 'content' },
+      { name: 'github', alt: githubAlt, prepare: githubInstall('java', 'orders', 'Spring Boot service', { framework: 'spring-boot', start_cmd: 'mvn -q -DskipTests spring-boot:run -Dspring-boot.run.arguments=--server.port=8080', port: 8080 }), crop: { from: '[data-shot=startup]' } },
+    ],
+  },
+  'applications/dotnet_install': {
+    url: '/dotnet/install',
+    shots: [
+      { name: 'form', alt: 'Install .NET Application form with the application details, domain, startup file and the Small, Medium and Large resource presets', crop: 'content' },
+      { name: 'github', alt: githubAlt, prepare: githubInstall('dotnet', 'store', 'ASP.NET Core store', { framework: 'aspnetcore', start_cmd: 'dotnet out/Store.dll', port: 8080, version: '8.0' }), crop: { from: '[data-shot=startup]' } },
+    ],
   },
   'applications/builder': {
     url: '/website-builder/install',

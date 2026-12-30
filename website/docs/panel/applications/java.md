@@ -25,6 +25,7 @@ On the next page, you can configure the following settings:
 * **Startup file** – The file executed at startup with the `java` command. Defaults to `Main.java`.
 * **Custom startup command** – Use a custom startup command instead of the default `java` (for example `java -jar target/app.jar` for a Maven build).
 * **Git repository URL** – Optional, shown when your plan includes Git. The app's code is fetched from this public `https://` repository and reset to its latest commit every time the container starts, before install and startup run. For a private repository embed a personal access token in the URL.
+* **GitHub account** – Under **Git repository** in the Startup step, shown when your plan includes Git. Pick a repository and branch of a [connected GitHub account](/docs/panel/applications/git#connect-a-github-account), private ones included, without a token in the URL. See [Install from a GitHub account](#install-from-a-github-account).
 * **Version** – Select a JDK version from Docker Hub's official `eclipse-temurin` LTS tags.
 * **Run Maven install before starting the app** – Run `mvn install` using the project's `pom.xml` before starting the application. Skip this for a single-file app or one that's already built.
 * **Resource presets** – **Small** (0.25 CPU, 0.25 GB, 100 processes), **Medium** (0.5 CPU, 1 GB, 500 processes) or **Large** (1 CPU, 2 GB, 1000 processes) fill in the three limits below in one click. Medium is the default.
@@ -38,6 +39,17 @@ The installation process will be displayed below the form. Once complete, you’
 :::info
 Since Java 11 ([JEP 330](https://openjdk.org/jeps/330)), `java SomeFile.java` runs a single source file directly, it's compiled in memory with no separate `javac` step and no build tool required. That's the default here, matching the "just run one file" model of the Node.js, Python, and Ruby application types for a quick app. Projects that do have a `pom.xml` can enable **Run Install** to run `mvn install` first, then use a custom startup command to run the resulting build.
 :::
+
+### Install from a GitHub account
+
+1. In the Startup step click **Git repository**. With an account connected it opens on **GitHub account**, otherwise switch to it and click **Connect a GitHub account**, which opens the Git page. The list loads when you come back.
+2. Pick the repository and the branch. OpenPanel looks at the repository and fills in the port, version, startup file or command, so check them before you start the installation.
+3. The repository is added to the [Git page](/docs/panel/applications/git) and its files are copied to the application's folder, over files with the same name.
+
+![Startup step of the Java install form with a GitHub account, branch and private repository picked, and the startup command filled in](/img/openpanel-screenshots/applications/java_install-github.png#gh-light-mode-only)
+![Startup step of the Java install form with a GitHub account, branch and private repository picked, and the startup command filled in](/img/openpanel-screenshots/applications/java_install-github_dark.png#gh-dark-mode-only)
+
+A push then updates the files, but the application keeps running the old code until you click **Restart**. These applications don't go back to the last working commit by themselves, that works only with a **Git repository URL**. Removing the application leaves the repository on the Git page, remove it there too if you no longer need it.
 
 ### Example App
 
