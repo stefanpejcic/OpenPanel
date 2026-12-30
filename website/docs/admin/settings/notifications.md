@@ -141,8 +141,8 @@ Receive notifications when specific server-level actions are detected:
 * **Out of Memory (OOM) errors:** Checks journal logs for system services and user processes killed by OOM in the last 24 hours.
 * **Disk problems (SMART):** Only on dedicated servers, checked once an hour. Fires when a disk reports that it's failing, has bad or unreadable sectors, is almost worn out, too hot, stops answering or disappears. When this is off, **Server > Resource usage** still shows the health of the disks. See [Disk health](/docs/opencli/sentinel#disk-health).
 * **DNS issue detected:** Triggered when the panel domain or nameservers are misconfigured or not resolving to this server. Disable if using external nameservers or a Cloudflare proxy.
-* **OpenAdmin login from new IP:** Triggered when the OpenAdmin panel is accessed from an unrecognized IP address.
-* **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. The IP can be added to the [Login whitelist](#login-whitelist) below.
+* **OpenAdmin login from new IP:** Triggered when the OpenAdmin panel is accessed from an unrecognized IP address. An email or webhook is sent for every new IP, while **Notifications** keeps the unread ones of the same administrator in one entry with all the addresses.
+* **SSH login from new IP:** Triggered when root SSH access is detected from an unknown IP address. Every new IP is sent by email or webhook and added to the same unread notification. The IP can be added to the [Login whitelist](#login-whitelist) below.
 * **New update available:** Triggered when a new version of OpenPanel is available for update.
 * **Blocked outgoing mail on port 25:** Only checked while [SMTP restrictions](/docs/admin/security/smtp-restrictions/) are enabled. Fires when an account tried to connect straight to other mail servers, which is how malware on a hacked website sends spam. The notification lists each account with the number of blocked attempts, and every detection is also written to `/var/log/openpanel/admin/smtp_block.log`. See [Blocked outgoing mail](/docs/opencli/sentinel/#blocked-outgoing-mail).
 
