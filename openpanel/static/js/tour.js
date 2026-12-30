@@ -44,6 +44,49 @@
         }
     }
 
+    function sleep(ms) {
+        return new Promise(function (done) { setTimeout(done, ms); });
+    }
+
+    // on the page and not folded, in the other dashboard view or in the closed phone menu
+    function isShown(el) {
+        var r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+    }
+
+    // driver.js takes aria attributes off the elements it leaves, so the one found first is remembered
+    function shownElement(step) {
+        if (step.found && step.found.isConnected && isShown(step.found)) return step.found;
+        return step.found = Array.prototype.find.call(document.querySelectorAll(step.element), function (el) {
+            if (!isShown(el)) return false;
+            var r = el.getBoundingClientRect();
+            if (r.left >= 0 && r.left < window.innerWidth) return true;
+            // a wide table can bring the cell into view, the closed phone menu can't
+            el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            r = el.getBoundingClientRect();
+            return r.left < window.innerWidth && r.right > 0;
+        });
+    }
+
+    // the dashboard view the tour started in, put back when it leaves the page
+    var startView = null;
+
+    function viewButtons() {
+        return document.querySelectorAll('#tour-dashboard-view button');
+    }
+
+    function currentView() {
+        var b = viewButtons();
+        if (b.length < 2) return null;
+        return b[1].getAttribute('aria-pressed') === 'true' ? 'tools' : 'overview';
+    }
+
+    function setView(view) {
+        if (!view || !currentView() || currentView() === view) return false;
+        viewButtons()[view === 'tools' ? 1 : 0].click();
+        return true;
+    }
+
     var i18n = {};
 
     function tr(str) {
@@ -70,31 +113,58 @@
     var currentPageStartIndex = 0;
     var currentPageEndIndex = 0;
 
-    function findPageStart(globalIndex) {
-        var steps = window.TOUR_STEPS || [];
-        var path = normalizePath(steps[globalIndex].path);
-        var j = globalIndex;
-        while (j > 0 && normalizePath(steps[j - 1].path) === path) j--;
-        return j;
+    var busy = false;
+
+    function steps() {
+        return window.TOUR_STEPS || [];
     }
 
-    function goToAdjacentPage(direction) {
-        var steps = window.TOUR_STEPS || [];
-        if (!steps.length) return;
-        if (direction > 0) {
-            if (currentPageEndIndex >= steps.length) return;
-            setState(true, currentPageEndIndex);
-            window.location.href = normalizePath(steps[currentPageEndIndex].path);
-        } else {
-            if (currentPageStartIndex <= 0) return;
-            var target = findPageStart(currentPageStartIndex - 1);
-            setState(true, target);
-            window.location.href = normalizePath(steps[target].path);
+    function findPageStart(index) {
+        while (index > 0 && steps()[index - 1].path === steps()[index].path) index--;
+        return index;
+    }
+
+    // index of the first step on the next page
+    function findPageEnd(index) {
+        var path = steps()[index].path;
+        while (index < steps().length && steps()[index].path === path) index++;
+        return index;
+    }
+
+    function openStep(index, direction) {
+        setView(startView);
+        setState(true, index);
+        try { sessionStorage.setItem('op_tour_dir', direction < 0 ? '-1' : '1'); } catch (e) {}
+        window.location.href = steps()[index].path;
+    }
+
+    // pages outside the plan answer 403 without the panel around them, so ask before going there
+    function canOpen(path) {
+        return fetch(path, { method: 'HEAD', credentials: 'same-origin' })
+            .then(function (r) { return r.ok && normalizePath(new URL(r.url).pathname) === normalizePath(path); })
+            .catch(function () { return false; });
+    }
+
+    async function goToAdjacentPage(direction) {
+        if (busy) return;
+        busy = true;
+        var i = direction > 0 ? currentPageEndIndex : currentPageStartIndex - 1;
+        while (i >= 0 && i < steps().length) {
+            var start = findPageStart(i);
+            if (await canOpen(steps()[start].path)) { openStep(start, direction); return; }
+            i = direction > 0 ? findPageEnd(start) : start - 1;
         }
+        busy = false;
+        if (direction > 0) finish();
+    }
+
+    function finish() {
+        if (driverObj) { driverObj.destroy(); return; }
+        setState(false);
     }
 
     document.addEventListener('keyup', function (e) {
-        if (!driverObj) return;
+        if (!driverObj || !driverObj.isActive() || /^(input|textarea|select)$/i.test(e.target.tagName)) return;
         if (e.key === 'ArrowDown') goToAdjacentPage(1);
         else if (e.key === 'ArrowUp') goToAdjacentPage(-1);
     });
@@ -108,98 +178,113 @@
         popover.footer.appendChild(hint);
     }
 
+    // switches to the view or menu a step needs, false when there is still nothing to point at
+    async function prepare(step) {
+        var wait = setView(step.view);
+        if (step.beforeShow) { runHook(step.beforeShow); wait = true; }
+        if (wait) await sleep(200);
+        return !!shownElement(step);
+    }
+
     function buildAndShow(startIndex) {
-        var steps = window.TOUR_STEPS || [];
         var path = currentPath();
-        var pageSteps = [];
-        var i = startIndex;
-        while (i < steps.length && normalizePath(steps[i].path) === path) {
-            pageSteps.push(steps[i]);
-            i++;
-        }
-        var nextIndexAfterPage = i;
-        currentPageStartIndex = startIndex;
-        currentPageEndIndex = nextIndexAfterPage;
+        // the panel sent us to another page than the one asked for, go on with the next
+        currentPageStartIndex = findPageStart(startIndex);
+        currentPageEndIndex = findPageEnd(startIndex);
+        var direction = 1;
+        try {
+            direction = sessionStorage.getItem('op_tour_dir') === '-1' ? -1 : 1;
+            sessionStorage.removeItem('op_tour_dir');
+        } catch (e) {}
+        if (normalizePath(steps()[startIndex].path) !== path) { goToAdjacentPage(direction); return; }
 
-        var visibleSteps = pageSteps.filter(function (s) {
-            return document.querySelector(s.element);
-        });
-        if (!visibleSteps.length) {
-            setState(false);
-            return;
-        }
+        var pageSteps = steps().slice(currentPageStartIndex, currentPageEndIndex);
+        var active = -1;
+        startView = currentView();
 
-        var driverSteps = visibleSteps.map(function (step, localIdx) {
-            var isLastOnPage = localIdx === visibleSteps.length - 1;
-            var nextVisible = visibleSteps[localIdx + 1];
-            var isFinalStep = isLastOnPage && nextIndexAfterPage >= steps.length;
-            var crossesToNextPage = isLastOnPage && !isFinalStep;
-
-            var popover = {
-                title: tr(step.title),
-                description: tr(step.description),
-                side: step.side || 'bottom',
-                align: step.align || 'start',
-                showButtons: ['next', 'close'],
-                nextBtnText: isFinalStep ? tr('Finish') : tr('Next')
-                // leave onNextClick/onCloseClick unset, not undefined, driver.js spreads our config over its defaults and undefined kills the built-in handlers
-            };
-
-            if (crossesToNextPage) {
-                // going to another page, save progress and navigate, the unload tears the driver down
-                popover.onNextClick = function () {
-                    setState(true, nextIndexAfterPage);
-                    window.location.href = normalizePath(steps[nextIndexAfterPage].path);
-                };
-            } else if (nextVisible && nextVisible.beforeShow) {
-                popover.onNextClick = function () {
-                    runHook(nextVisible.beforeShow);
-                    // a hook can swap what's on screen, so place the popover after the layout settles
-                    setTimeout(function () {
-                        driverObj.moveNext();
-                        setTimeout(function () { if (driverObj.refresh) driverObj.refresh(); }, 700);
-                    }, 150);
-                };
+        // a long smooth scroll can stop short, so finish it before the popover is placed again
+        function settle() {
+            if (!driverObj.isActive()) return;
+            var el = driverObj.getActiveElement();
+            if (el && el.isConnected) {
+                var r = el.getBoundingClientRect();
+                if (r.top >= window.innerHeight - 20 || r.bottom <= 20) el.scrollIntoView({ block: 'center' });
             }
+            driverObj.refresh();
+        }
 
-            // _tourStep points back to our step config for beforeHide, driver.js ignores extra keys
-            return { element: step.element, popover: popover, _tourStep: step };
-        });
+        // next, back and the arrow keys all come here
+        async function move(from, dir) {
+            if (busy) return;
+            busy = true;
+            var old = pageSteps[active];
+            for (var i = from; i >= 0 && i < pageSteps.length; i += dir) {
+                var step = pageSteps[i];
+                if (old && old.beforeHide && old.beforeShow !== step.beforeShow) runHook(old.beforeHide);
+                old = step;
+                if (!(await prepare(step))) continue;
+                active = i;
+                driverObj.getConfig().steps[i].element = shownElement(step);
+                if (driverObj.isActive()) driverObj.moveTo(i); else driverObj.drive(i);
+                setState(true, currentPageStartIndex + i);
+                setTimeout(settle, 700);
+                busy = false;
+                return;
+            }
+            busy = false;
+            if (dir < 0) {
+                // already at the first one, stay on it
+                if (active >= 0) prepare(pageSteps[active]);
+                return;
+            }
+            goToAdjacentPage(active < 0 ? direction : 1);
+        }
 
+        var last = currentPageEndIndex >= steps().length;
         driverObj = window.driver.js.driver({
             allowClose: true,
             allowKeyboardControl: true,
             overlayOpacity: 0.6,
             stagePadding: 4,
             smoothScroll: true,
-            steps: driverSteps,
+            steps: pageSteps.map(function (step, i) {
+                return {
+                    popover: {
+                        title: tr(step.title),
+                        description: tr(step.description),
+                        side: step.side || 'bottom',
+                        align: step.align || 'start',
+                        showButtons: ['next', 'close'],
+                        nextBtnText: last && i === pageSteps.length - 1 ? tr('Finish') : tr('Next'),
+                        onNextClick: function () { move(active + 1, 1); },
+                        onPrevClick: function () { move(active - 1, -1); }
+                    }
+                };
+            }),
             onPopoverRender: addKeyboardHint,
             // onDestroyed only fires when the tour really ends, unlike onDeselected on every step, so clear state here or a refresh mid tour loses the place
-            onDestroyed: function (activeElement, activeStep) {
+            onDestroyed: function () {
                 setState(false);
                 markComplete();
-                runHook(activeStep && activeStep._tourStep && activeStep._tourStep.beforeHide);
+                runHook(pageSteps[active] && pageSteps[active].beforeHide);
+                setView(startView);
             }
         });
 
         setState(true, startIndex);
-        if (visibleSteps[0].beforeShow) runHook(visibleSteps[0].beforeShow);
-        driverObj.drive();
+        move(startIndex - currentPageStartIndex, 1);
     }
 
     function start(fromCurrentPage) {
-        var steps = window.TOUR_STEPS || [];
-        if (!steps.length) return;
+        if (!steps().length) return;
         var path = currentPath();
         var idx = 0;
         if (fromCurrentPage) {
-            var found = steps.findIndex(function (s) { return normalizePath(s.path) === path; });
+            var found = steps().findIndex(function (s) { return normalizePath(s.path) === path; });
             idx = found === -1 ? 0 : found;
         }
-        var targetPath = normalizePath(steps[idx].path);
-        if (targetPath !== path) {
-            setState(true, idx);
-            window.location.href = targetPath;
+        if (normalizePath(steps()[idx].path) !== path) {
+            openStep(idx, 1);
             return;
         }
         loadI18n().then(function () { buildAndShow(idx); });

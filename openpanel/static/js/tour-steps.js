@@ -1,7 +1,8 @@
 /* OpenPanel UI product tour - step definitions, grouped by page in walkthrough order.
    Add new pages by appending more entries with the matching `path`. Steps whose
    `element` selector isn't found on the page (feature disabled for this user,
-   Enterprise-only, widget hidden, etc.) are skipped automatically by tour.js. */
+   Enterprise-only, widget hidden, etc.) are skipped automatically by tour.js.
+   `view` is the dashboard view a step lives in, tour.js switches to it. */
 window.TOUR_HOOKS = {
     openProfileMenu: function () {
         var btn = document.getElementById('user-btn-info');
@@ -13,19 +14,21 @@ window.TOUR_HOOKS = {
         var menu = document.getElementById('popup-menu');
         if (btn && menu && !menu.classList.contains('hidden')) btn.click();
     },
-    // the switch sits in the tabs bar, its first button is Overview and the second Tools
-    showOverview: function () {
-        var b = document.querySelectorAll('#tour-dashboard-view button')[0];
-        if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
-    },
-    showTools: function () {
-        var b = document.querySelectorAll('#tour-dashboard-view button')[1];
-        if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
-    },
     // the MCP form starts folded, the connect snippets live inside it
     openMcpForm: function () {
+        // not aria-expanded, driver.js sets that on the button it points at
         var b = document.getElementById('mcp-add-button');
-        if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
+        var form = document.getElementById('mcp-add');
+        if (b && form && !form.offsetHeight) b.click();
+    },
+    // on a computer the star shows only while the mouse is over the tool
+    showStar: function () {
+        var s = document.querySelector('#dash-tools [data-star]:not([hidden])');
+        if (s) s.style.opacity = 1;
+    },
+    hideStar: function () {
+        var s = document.querySelector('#dash-tools [data-star]:not([hidden])');
+        if (s) s.style.opacity = '';
     },
     openSearchBox: function () {
         var btn = document.getElementById('openSearchBtn');
@@ -41,7 +44,7 @@ window.TOUR_STEPS = [
         description: 'Switch between the Overview, with your sites and plan at a glance, and Tools, with every feature as a shortcut. The panel remembers the one you used last.',
         side: 'bottom',
         align: 'end',
-        beforeShow: 'showOverview'
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -49,15 +52,17 @@ window.TOUR_STEPS = [
         title: 'Plan Usage',
         description: 'How much of your plan you use. A number turns yellow at 90% of its limit and red once the limit is reached. Click one to open that page.',
         side: 'bottom',
-        align: 'end'
+        align: 'end',
+        view: 'overview'
     },
     {
         path: '/dashboard',
         element: '#tour-add-buttons',
         title: 'Add a Domain or Website',
-        description: 'Start here to add a domain or install a new website. When your plan is full, the button explains why it is unavailable.',
+        description: 'Start here to add a domain or install a new website. A short form opens right here, so you stay on the dashboard. When your plan is full, the button explains why it is unavailable.',
         side: 'bottom',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -65,7 +70,17 @@ window.TOUR_STEPS = [
         title: 'Your Websites',
         description: 'Your busiest websites first, with what they run on and whether they are up. On plans without websites this shows your email accounts, databases, FTP accounts or containers instead.',
         side: 'top',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
+    },
+    {
+        path: '/dashboard',
+        element: '#dashboard_sites tbody td:last-child button, #dashboard_sites tbody td:last-child a',
+        title: 'Row shortcuts',
+        description: 'Open what you need straight from the row, like files, DNS and SSL for a website or webmail for an email account.',
+        side: 'left',
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -73,7 +88,8 @@ window.TOUR_STEPS = [
         title: 'Collapse a Widget',
         description: 'Every widget here can be folded away. The panel remembers what you collapsed.',
         side: 'left',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -81,7 +97,8 @@ window.TOUR_STEPS = [
         title: 'Usage',
         description: 'Disk space, inodes, CPU and memory for your account, compared to your plan.',
         side: 'top',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -89,7 +106,8 @@ window.TOUR_STEPS = [
         title: 'Quick Actions',
         description: 'Shortcuts to the tools people open most often.',
         side: 'top',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -97,7 +115,8 @@ window.TOUR_STEPS = [
         title: 'Two-Factor Authentication',
         description: 'Add an extra layer of security to your account with 2FA. Click the button here to enable it.',
         side: 'left',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -105,7 +124,8 @@ window.TOUR_STEPS = [
         title: 'General Information',
         description: 'Your username, plan, IP address, last login and nameservers. Copy buttons are on the right.',
         side: 'left',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -113,7 +133,8 @@ window.TOUR_STEPS = [
         title: 'General How-to',
         description: 'Short guides for common tasks. They open in a new tab.',
         side: 'left',
-        align: 'start'
+        align: 'start',
+        view: 'overview'
     },
     {
         path: '/dashboard',
@@ -122,7 +143,16 @@ window.TOUR_STEPS = [
         description: 'Type a few letters to filter every tool on this page. Press / from anywhere on the dashboard to jump here.',
         side: 'bottom',
         align: 'end',
-        beforeShow: 'showTools'
+        view: 'tools'
+    },
+    {
+        path: '/dashboard',
+        element: '#tools-look',
+        title: 'Details or Columns',
+        description: 'Details says what each tool does, Columns fits more of them on the screen. The panel remembers your choice.',
+        side: 'bottom',
+        align: 'end',
+        view: 'tools'
     },
     {
         path: '/dashboard',
@@ -130,15 +160,19 @@ window.TOUR_STEPS = [
         title: 'Your Shortcuts',
         description: 'Every feature you have access to, grouped into sections like Domains, Websites, Email and Files.',
         side: 'top',
-        align: 'start'
+        align: 'start',
+        view: 'tools'
     },
     {
         path: '/dashboard',
-        element: '#dashboard-sortable-area [id^="section-title-"] button',
-        title: 'Show/Hide a Section',
-        description: 'Collapse or expand a section once you know its tools by heart.',
+        element: '#dash-tools [data-tool]:has([data-star]:not([hidden]))',
+        title: 'Star a tool',
+        description: 'Click the star next to a tool to keep it in Favorites, in the sidebar and at the top of this page. Click it again to remove it.',
         side: 'bottom',
-        align: 'end'
+        align: 'start',
+        view: 'tools',
+        beforeShow: 'showStar',
+        beforeHide: 'hideStar'
     },
     {
         path: '/dashboard',
@@ -146,7 +180,8 @@ window.TOUR_STEPS = [
         title: 'Reorder Sections',
         description: 'Drag a section by its title to move it. Your order is remembered for next time.',
         side: 'top',
-        align: 'start'
+        align: 'start',
+        view: 'tools'
     },
     {
         path: '/dashboard',
@@ -155,7 +190,7 @@ window.TOUR_STEPS = [
         description: 'Lock the layout so sections can no longer be dragged, or reset it to the default order.',
         side: 'top',
         align: 'end',
-        beforeHide: 'showOverview'
+        view: 'tools'
     },
     {
         path: '/dashboard',
@@ -246,8 +281,8 @@ window.TOUR_STEPS = [
     {
         path: '/files',
         element: '#dropdownToggleButton',
-        title: 'Filter',
-        description: 'Filter the listing to show only files or only folders.',
+        title: 'Show columns',
+        description: 'Choose which columns to display, like owner or permissions.',
         side: 'bottom',
         align: 'start'
     },
@@ -274,6 +309,14 @@ window.TOUR_STEPS = [
         title: 'Domains',
         description: 'View all your domains - their status, PHP version, SSL and more, depending on which columns you show.',
         side: 'top',
+        align: 'start'
+    },
+    {
+        path: '/domains',
+        element: '[data-php-pick]',
+        title: 'PHP version',
+        description: 'Pick another version here to switch the domain to it. It takes a few seconds.',
+        side: 'bottom',
         align: 'start'
     },
     {
@@ -344,6 +387,15 @@ window.TOUR_STEPS = [
     },
 
     {
+        path: '/mongodb',
+        element: '#databases-table',
+        title: 'Databases',
+        description: 'Lists your MongoDB databases.',
+        side: 'top',
+        align: 'start'
+    },
+
+    {
         path: '/sites',
         element: '#sites-table',
         title: 'Site manager',
@@ -361,9 +413,9 @@ window.TOUR_STEPS = [
     },
     {
         path: '/sites',
-        element: '#sites-new-button',
+        element: '#sites-new-button, main a[href="/auto-installer"]',
         title: 'Add a Website',
-        description: 'Click New to install WordPress or another supported app.',
+        description: 'Install WordPress or another app, or bring a website you already have.',
         side: 'bottom',
         align: 'end'
     }
@@ -376,7 +428,7 @@ window.TOUR_STEPS = [
         window.TOUR_STEPS.push(
             {
                 path: path,
-                element: 'form button[type="submit"]',
+                element: 'main form button[type="submit"]',
                 title: 'Enable / Disable',
                 description: 'Click here to turn this caching service on or off for your account.',
                 side: 'bottom',
@@ -435,14 +487,6 @@ window.TOUR_STEPS.push(
         side: 'bottom',
         align: 'end'
     },
-    {
-        path: '/emails',
-        element: '#export_emails_csv',
-        title: 'Export',
-        description: 'Export your email accounts to a CSV file.',
-        side: 'bottom',
-        align: 'end'
-    },
 
     {
         path: '/php/domains',
@@ -486,30 +530,14 @@ window.TOUR_STEPS.push(
         side: 'bottom',
         align: 'start'
     },
-    {
-        path: '/php/options',
-        element: '#save-changes-button',
-        title: 'Save changes',
-        description: 'Toggle options like upload limits or execution time, then click here to save.',
-        side: 'bottom',
-        align: 'end'
-    },
 
     {
         path: '/php/extensions',
         element: '#php_version',
         title: 'Select Version',
-        description: 'Pick which PHP version to manage extensions for.',
+        description: 'Pick a PHP version to see its extensions and install new ones.',
         side: 'bottom',
         align: 'start'
-    },
-    {
-        path: '/php/extensions',
-        element: '#open-install-modal',
-        title: 'Install Extension',
-        description: 'Click here to browse and install additional PHP extensions for the selected version.',
-        side: 'bottom',
-        align: 'end'
     },
 
     {
@@ -520,21 +548,14 @@ window.TOUR_STEPS.push(
         side: 'bottom',
         align: 'start'
     },
+
     {
-        path: '/php/php_ini_editor',
-        element: '#editor',
-        title: 'php.ini Content',
-        description: 'Edit the raw php.ini content directly here.',
+        path: '/php/snuffleupagus',
+        element: 'main table',
+        title: 'PHP Snuffleupagus',
+        description: 'Extra protection that stops dangerous PHP calls. Click Manage to turn it on for a PHP version and see what it caught.',
         side: 'top',
         align: 'start'
-    },
-    {
-        path: '/php/php_ini_editor',
-        element: '#save-changes-button',
-        title: 'Save',
-        description: 'Click Save to apply your changes to this php.ini file.',
-        side: 'bottom',
-        align: 'end'
     },
 
     {
@@ -543,6 +564,14 @@ window.TOUR_STEPS.push(
         title: 'Containers',
         description: 'Lists the Docker containers behind your account - webserver, database, cache and other services - with live CPU/RAM and status.',
         side: 'top',
+        align: 'start'
+    },
+    {
+        path: '/containers',
+        element: '#containers-table [id^="dropdownHoverButton-"]',
+        title: 'Actions',
+        description: 'Start, stop or restart a container, open its logs or terminal, or change its version.',
+        side: 'left',
         align: 'start'
     },
     {
@@ -587,14 +616,6 @@ window.TOUR_STEPS.push(
         side: 'bottom',
         align: 'end'
     },
-    {
-        path: '/cronjobs',
-        element: '#editForm',
-        title: 'Edit Raw Crontab',
-        description: 'Prefer editing the crontab directly? Use this editor to make changes to the raw file.',
-        side: 'top',
-        align: 'start'
-    },
 
     {
         path: '/security/ip-blocker',
@@ -631,6 +652,24 @@ window.TOUR_STEPS.push(
     },
 
     {
+        path: '/summary',
+        element: 'section[aria-label]:has(h1)',
+        title: 'Daily summary',
+        description: 'What happened on your account and websites each day, with what needs fixing first.',
+        side: 'bottom',
+        align: 'start'
+    },
+
+    {
+        path: '/error-logs',
+        element: '#errorLogsTable',
+        title: 'Error logs',
+        description: 'Errors from all your websites and services in one place. Search or filter them above the table.',
+        side: 'top',
+        align: 'start'
+    },
+
+    {
         path: '/process-manager',
         element: '#process-manager-table',
         title: 'Process Manager',
@@ -644,6 +683,15 @@ window.TOUR_STEPS.push(
         element: '#waf-domains-table',
         title: 'Web firewall',
         description: 'Turn the Coraza Web Application Firewall on or off for each of your domains individually.',
+        side: 'top',
+        align: 'start'
+    },
+
+    {
+        path: '/server/bot-control',
+        element: 'main table',
+        title: 'AI & bot control',
+        description: 'Allow, slow down or block AI crawlers for each website. Click Who’s hitting me to see their visits.',
         side: 'top',
         align: 'start'
     },
@@ -707,6 +755,14 @@ window.TOUR_STEPS.push(
         title: 'Two-Factor Authentication',
         description: 'Scan this QR code with an authenticator app, then enter the generated code to enable 2FA on your account.',
         side: 'right',
+        align: 'start'
+    },
+    {
+        path: '/account/2fa',
+        element: 'main:not(:has(#qrcode)) form[action="/account/2fa"]:not([data-confirm]) button[type="submit"]',
+        title: 'Two-Factor Authentication',
+        description: 'Add an extra layer of security to your account with 2FA. Click the button here to enable it.',
+        side: 'bottom',
         align: 'start'
     },
 
@@ -859,9 +915,9 @@ window.TOUR_STEPS.push(
 
     {
         path: '/domains/redirect',
-        element: '#save-redirect',
+        element: 'button[aria-controls="new-redirect"]',
         title: 'Redirects',
-        description: 'Select a domain, set the URL it should redirect to, then click Save Redirect.',
+        description: 'Click New redirect, pick a domain, then enter the address visitors should be sent to.',
         side: 'bottom',
         align: 'end'
     },
@@ -877,53 +933,37 @@ window.TOUR_STEPS.push(
 
     {
         path: '/domains/ssl',
-        element: '#certData',
-        title: 'SSL',
-        description: 'Shows the SSL certificate currently installed for the selected domain - issuer, validity dates and more.',
-        side: 'top',
-        align: 'start'
-    },
-    {
-        path: '/domains/ssl',
-        element: '#view-cert',
-        title: 'Certificate Files',
-        description: 'View the raw certificate and key files for this domain.',
+        element: 'main table',
+        title: 'SSL certificates',
+        description: 'Every domain with its certificate and when it expires. Click a domain for details, or install your own certificate from its Actions menu.',
         side: 'top',
         align: 'start'
     },
 
     {
         path: '/domains/docroot',
-        element: '#new_docroot',
-        title: 'Change Docroot',
-        description: 'Point the selected domain to a different folder on disk to serve its website from.',
-        side: 'bottom',
+        element: 'main table',
+        title: 'Change docroot',
+        description: 'Click Change next to a domain to serve its website from a different folder.',
+        side: 'top',
         align: 'start'
     },
 
     {
         path: '/domains/vhosts',
-        element: '#editor-container',
+        element: 'main table',
         title: 'Edit virtual hosts',
-        description: 'Edit the raw virtual host (vhost/Caddyfile) configuration for the selected domain.',
+        description: 'Click Edit vhost next to a domain to edit its virtual host file.',
         side: 'top',
         align: 'start'
     },
 
     {
         path: '/domains/log',
-        element: '#logs-table',
-        title: 'Raw access logs',
-        description: 'View the raw access log entries for the selected domain.',
+        element: 'main table',
+        title: 'Access logs',
+        description: 'Click View log next to a domain to see every request it received, newest first.',
         side: 'top',
-        align: 'start'
-    },
-    {
-        path: '/domains/log',
-        element: '#showAllCheckbox',
-        title: 'Show All',
-        description: 'Toggle to show all log entries instead of a limited preview.',
-        side: 'bottom',
         align: 'start'
     },
 
@@ -1033,6 +1073,22 @@ window.TOUR_STEPS.push(
         side: 'top',
         align: 'start'
     },
+    {
+        path: '/auto-installer',
+        element: '#apps-search-input',
+        title: 'Search',
+        description: 'Search by name, or narrow the list with the filters next to it.',
+        side: 'bottom',
+        align: 'start'
+    },
+    {
+        path: '/auto-installer',
+        element: 'main div.grid:has(> a[href="/files"], > a[href="/git"])',
+        title: 'Already have a website?',
+        description: 'Upload its files or deploy it from Git instead of installing an app.',
+        side: 'top',
+        align: 'start'
+    },
 
     {
         path: '/wordpress',
@@ -1047,6 +1103,23 @@ window.TOUR_STEPS.push(
         element: '#scanButton',
         title: 'Scan for Existing Installations',
         description: 'Already have WordPress installed outside the panel? Scan to detect and manage it from here.',
+        side: 'bottom',
+        align: 'end'
+    },
+
+    {
+        path: '/git',
+        element: '#add-repository',
+        title: 'Add repository',
+        description: 'Deploy a website from GitHub or any other Git address.',
+        side: 'bottom',
+        align: 'end'
+    },
+    {
+        path: '/git',
+        element: '#github-accounts',
+        title: 'GitHub accounts',
+        description: 'Connect your GitHub account once, then pick a repository from a list.',
         side: 'bottom',
         align: 'end'
     },
@@ -1081,6 +1154,14 @@ window.TOUR_STEPS.push(
         title: 'Track Delivery',
         description: 'Every sent and received email with its status. Click one to see each step and why it was not delivered.',
         side: 'top',
+        align: 'start'
+    },
+    {
+        path: '/emails/track',
+        element: '#track-filter',
+        title: 'Search',
+        description: 'Find an email by its sender or recipient.',
+        side: 'bottom',
         align: 'start'
     },
     {
@@ -1128,7 +1209,7 @@ window.TOUR_STEPS.push(
         path: '/containers/image/change',
         element: '#versions-table',
         title: 'Software Versions',
-        description: 'Each service with the image tag it runs. Pick a newer tag to switch a service to it.',
+        description: 'Each service with the image tag it runs. Pick another tag to switch to it, a running service starts again on the new version.',
         side: 'bottom',
         align: 'start'
     },
@@ -1144,7 +1225,7 @@ window.TOUR_STEPS.push(
         path: '/containers/mysql',
         element: 'main form',
         title: 'Change MySQL type',
-        description: 'Switch between MySQL and MariaDB for your account.',
+        description: 'Choose the database server for your MySQL databases.',
         side: 'top',
         align: 'start'
     },
@@ -1168,18 +1249,18 @@ window.TOUR_STEPS.push(
 
     {
         path: '/domains/suspend',
-        element: '#confirm-suspend',
+        element: 'main table',
         title: 'Suspend a domain',
-        description: 'Select a domain, then confirm to suspend it - visitors will see a suspended page instead of the site.',
-        side: 'bottom',
+        description: 'Click Suspend next to a domain and confirm. Visitors will see a suspended page instead of the site.',
+        side: 'top',
         align: 'start'
     },
     {
         path: '/domains/unsuspend',
-        element: '#confirm-unsuspend',
+        element: 'main table',
         title: 'Unsuspend a domain',
-        description: 'Select a suspended domain, then confirm to bring it back online.',
-        side: 'bottom',
+        description: 'Suspended domains are listed here. Click Unsuspend next to one to bring it back online.',
+        side: 'top',
         align: 'start'
     },
 
@@ -1255,23 +1336,7 @@ window.TOUR_STEPS.push(
         path: '/file-manager/upload',
         element: '#change_to_wget',
         title: 'Download from URL Instead',
-        description: 'Prefer to fetch a file from a URL instead of uploading from your device? Click here to switch.',
-        side: 'top',
-        align: 'start'
-    },
-    {
-        path: '/file-manager/upload?method=download',
-        element: '#fileWget',
-        title: 'File URL',
-        description: 'Paste the URL of the file you want the server to download directly into the current folder.',
-        side: 'bottom',
-        align: 'start'
-    },
-    {
-        path: '/file-manager/upload?method=download',
-        element: '#change_to_upload',
-        title: 'Upload from Device Instead',
-        description: 'Prefer to upload a file from your own device instead? Click here to switch.',
+        description: 'Fetch a file straight from a URL instead of uploading it from your device.',
         side: 'top',
         align: 'start'
     },

@@ -212,4 +212,6 @@ The conversation is kept in your browser while the tab is open, so it stays when
 
 On first login, a short guided tour highlights the main areas of the interface. You can skip it at any time; it won't reappear once dismissed.
 
-The tour can be started from the last step of the [Onboarding](/docs/panel/dashboard/onboarding/) wizard.
+The tour can be started from the last step of the [Onboarding](/docs/panel/dashboard/onboarding/) wizard, or at any time from the profile menu at the bottom of the sidebar. Started from the menu it begins with the page you are on, then goes on to the other pages included in your plan.
+
+Click **Next** or use the **←** and **→** keys to move between steps, and **↑** and **↓** to move between pages. Press **Esc** to close it.
