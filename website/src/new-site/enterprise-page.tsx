@@ -437,7 +437,14 @@ export default function EnterprisePage() {
                         <VisualCard
                             title="Your server, your data"
                             chips={["Cloud / VPS", "Dedicated", "ARM64"]}
-                            text="Runs on any Debian-based or RHEL-based server. Your customers' files, databases and emails stay on it."
+                            text={
+                                <>
+                                    Runs on any Debian-based or RHEL-based server. Your customers&apos; files, databases and emails stay on it.{" "}
+                                    <Link to="/docs/articles/security/outside-services/" className="!text-[color:var(--np-ededed)] underline">
+                                        What is sent and how to turn it off
+                                    </Link>
+                                </>
+                            }
                         >
                             <ServerArt />
                         </VisualCard>
