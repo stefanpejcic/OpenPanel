@@ -34,8 +34,8 @@ Installing WordPress is quick and automatic. OpenPanel takes care of everything,
 2. Open **Websites** from the sidebar and click **+ New Website**.
 3. Choose I**nstall WordPress**.
 
-![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page.png#gh-light-mode-only)
-![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page_dark.png#gh-dark-mode-only)
+![Auto Installer page with search, filters by type, two big cards for WordPress and Website builder, and smaller cards for the other applications](/img/openpanel-screenshots/applications/autoinstaller-page.png#gh-light-mode-only)
+![Auto Installer page with search, filters by type, two big cards for WordPress and Website builder, and smaller cards for the other applications](/img/openpanel-screenshots/applications/autoinstaller-page_dark.png#gh-dark-mode-only)
 
 Then fill in the form:
 

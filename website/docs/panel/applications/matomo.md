@@ -10,7 +10,7 @@ Install and manage [Matomo](https://matomo.org/), self-hosted, privacy-focused w
 
 ## Install Matomo
 
-Navigate to **OpenPanel > Websites > Install app** and click **Install Matomo**.
+Navigate to **OpenPanel > Websites > Install app** and click **Matomo**.
 
 ![Install Matomo form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/matomo-form.png#gh-light-mode-only)
 ![Install Matomo form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/matomo-form_dark.png#gh-dark-mode-only)

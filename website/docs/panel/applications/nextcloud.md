@@ -10,7 +10,7 @@ Install and manage [Nextcloud](https://nextcloud.com/) sites in an existing doma
 
 ## Install Nextcloud
 
-Navigate to **OpenPanel > Websites > Install app** and click **Install Nextcloud**.
+Navigate to **OpenPanel > Websites > Install app** and click **Nextcloud**.
 
 ![Install Nextcloud form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/nextcloud-form.png#gh-light-mode-only)
 ![Install Nextcloud form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/nextcloud-form_dark.png#gh-dark-mode-only)

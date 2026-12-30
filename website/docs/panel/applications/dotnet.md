@@ -12,7 +12,7 @@ Step-by-step guide: [Deploy a .NET / ASP.NET Core app](/docs/articles/websites/d
 
 ## Create an Application
 
-To create a new .NET application, navigate to **OpenPanel > Websites > Install app** and click **Set up .NET application**.
+To create a new .NET application, navigate to **OpenPanel > Websites > Install app** and click **.NET**.
 
 On the next page, you can configure the following settings:
 

@@ -10,7 +10,7 @@ sidebar_position: 5
 
 ## Create a Website
 
-To create a new website open **Websites > Install app** and under **Website Builder** click on the "Create website" button.
+To create a new website open **Websites > Install app** and click **Website builder**.
 
 ![Website Builder page with the domain and folder to create the website in](/img/openpanel-screenshots/applications/builder-form.png#gh-light-mode-only)
 ![Website Builder page with the domain and folder to create the website in](/img/openpanel-screenshots/applications/builder-form_dark.png#gh-dark-mode-only)

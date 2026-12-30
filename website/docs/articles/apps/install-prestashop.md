@@ -21,7 +21,7 @@ description: "How to install PrestaShop and start an online store with OpenPanel
 ## Install PrestaShop
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install PrestaShop**.
+2. Go to **OpenPanel → Websites → Install app** and click **PrestaShop**.
 3. Choose the **domain**, the **PrestaShop version** (*Latest*), and enter the **admin first name, last name, email and password**.
 4. Start the installation.
 

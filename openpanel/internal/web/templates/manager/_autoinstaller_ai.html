@@ -1,0 +1,105 @@
+{{define "autoinstaller_ai"}}
+{{$mcp := and .UserAllowed.mcp .UserAllowed.api}}
+{{if or .AskAI $mcp}}
+<style>
+/* same conversation as on openpanel.com/features/ai */
+.ai-points{margin-top:16px;border-top:1px solid #2e2e2e;font-size:14px;line-height:20px;color:#d4d4d4}
+.ai-points li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #2e2e2e}.ai-points i{color:#a3a3a3}
+.ai-win{width:100%;overflow:hidden;border:1px solid #262626;border-radius:8px;background:#0a0a0a;color:#ededed;font-size:14px;line-height:22px}
+.ai-top{display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-bottom:1px solid #1f1f1f;font-size:12px;color:#8a8a8a}
+.ai-top i{width:9px;height:9px;border-radius:50%;background:#2e2e2e}.ai-top span{margin-left:8px}
+.ai-body{display:flex;flex-direction:column;height:376px;padding:16px;transition:opacity .3s}
+.ai-body.off{opacity:0}
+.ai-talk{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:12px;min-height:0;overflow:hidden}
+.ai-ask{align-self:flex-end;max-width:85%;padding:8px 14px;border-radius:8px;background:#1c1c1c}
+.ai-say{max-width:92%;color:#a1a1a1}.ai-say.ok{color:#ededed}
+.ai-card{width:100%;max-width:25rem;padding:12px 14px;border:1px solid #2a2a2a;border-radius:8px;background:#0f0f0f}
+.ai-card h3{font-size:13px;font-weight:500}
+.ai-card dl{display:grid;grid-template-columns:72px 1fr;gap:2px 0;margin:6px 0 10px;font-family:var(--font-mono);font-size:12px}.ai-card dt{color:#8a8a8a}
+.ai-b{display:inline-block;margin-right:6px;padding:3px 14px;border-radius:99px;background:#1c1c1c;font-size:12.5px}
+.ai-b.go{background:#ededed;color:#000;font-weight:500;transition:transform .15s}.ai-b.press{transform:scale(.94);box-shadow:0 0 0 2px #0f0f0f,0 0 0 4px #3ecf72}
+.ai-b.yes{background:none;box-shadow:inset 0 0 0 1px #2a2a2a;color:#3ecf72}
+.ai-type{display:flex;align-items:center;gap:12px;margin-top:12px;padding:8px 8px 8px 14px;border:1px solid #262626;border-radius:8px;font-size:13.5px}
+.ai-type>span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#8a8a8a}.ai-type>span.on{color:#ededed}
+.ai-type>b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1c1c1c;color:#8a8a8a}.ai-type>b.on{background:#ededed;color:#000}
+@media(min-width:75rem){.ai-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:32px}}
+@media(max-width:40rem){.ai-body{height:430px}}
+</style>
+{{if .AskAI}}<button type="button" x-show="aiHidden && (!cat || cat==='AI') && !q" x-cloak @click.stop="openAssistant()" class="mt-6 block text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-50">{{.T.Get "Or ask AI to do it"}}</button>
+{{else}}<a href="/account/mcp" x-show="aiHidden && (!cat || cat==='AI') && !q" x-cloak class="mt-6 block text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-50">{{.T.Get "Connect an assistant"}}</a>{{end}}
+<div x-show="!aiHidden && (!cat || cat==='AI') && !q" class="dark group relative my-6 rounded-lg px-4 py-7 sm:px-8 sm:py-10" style="background:#171717;color:#fafafa">
+    <button type="button" @click="hideAI()" aria-label="{{.T.Get "Don't show this again"}}" title="{{.T.Get "Don't show this again"}}" class="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full border border-gray-800 bg-gray-950 text-gray-50 transition hover:bg-gray-900 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100 pointer-coarse:opacity-100"><i class="ri-close-line text-base leading-none" aria-hidden="true"></i></button>
+    <div class="ai-grid grid grid-cols-1 items-center gap-y-8">
+        <div>
+            <h2 class="text-sm font-semibold text-gray-50">{{if .AskAI}}{{.T.Get "Or ask AI to do it"}}{{else}}{{.T.Get "Or ask your AI assistant to do it"}}{{end}}</h2>
+            <p class="mt-1 text-sm leading-6 text-gray-400">{{if and .AskAI $mcp}}{{.T.Get "Use the AI Assistant of the panel, or connect your own. Both can add domains and install apps for you."}}{{else if .AskAI}}{{.T.Get "Tell the AI Assistant what you need, and it can add domains and install apps here for you."}}{{else}}{{.T.Get "Connect Claude, Cursor, Codex or another MCP client, and it can add domains and install apps here for you."}}{{end}}</p>
+            <ul class="ai-points">
+                {{if .AskAI}}<li><i class="ri-check-line" aria-hidden="true"></i>{{.T.Get "Already in the panel, nothing to set up"}}</li>
+                <li><i class="ri-check-line" aria-hidden="true"></i>{{if $mcp}}{{.T.Get "Or connect Claude, Codex, Cursor, VS Code"}}{{else}}{{.T.Get "Changes only run after you approve them"}}{{end}}</li>
+                <li><i class="ri-check-line" aria-hidden="true"></i>{{.T.Get "Deploys apps from public Git repositories"}}</li>
+                {{else}}<li><i class="ri-check-line" aria-hidden="true"></i>{{.T.Get "Works with Claude, Codex, Cursor, VS Code"}}</li>
+                <li><i class="ri-check-line" aria-hidden="true"></i>{{.T.Get "Deploys apps from public Git repositories"}}</li>
+                <li><i class="ri-check-line" aria-hidden="true"></i>{{.T.Get "You choose: read-only, or no deletes"}}</li>{{end}}
+                <li><i class="ri-check-line" aria-hidden="true"></i>{{.T.Get "Every change is in your activity log"}}</li>
+            </ul>
+            <div class="mt-5 flex flex-wrap items-center gap-4">
+                {{if .AskAI}}<button type="button" @click.stop="openAssistant()" class="rounded-md bg-gray-50 px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-200">{{.T.Get "Open AI Assistant"}}</button>{{end}}
+                {{if $mcp}}<a href="/account/mcp" class="rounded-md px-3 py-2 text-sm font-medium {{if .AskAI}}border border-gray-700 text-gray-50 hover:bg-gray-800{{else}}bg-gray-50 text-gray-900 hover:bg-gray-200{{end}}">{{if .AskAI}}{{.T.Get "Connect your own"}}{{else}}{{.T.Get "Connect an assistant"}}{{end}}</a>{{end}}
+                {{if not (and .IsEnterprise (or .Logo .LogoDark))}}<a href="{{if $mcp}}https://openpanel.com/docs/panel/account/mcp/{{else}}https://openpanel.com/docs/panel/dashboard/dashboard/#ai-assistant{{end}}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-medium text-gray-50"><span class="border-b border-gray-400">{{.T.Get "View documentation"}}</span><i class="ri-arrow-right-up-line" aria-hidden="true"></i></a>{{end}}
+            </div>
+        </div>
+        <div class="ai-win" x-data="aiChat()" aria-hidden="true">
+            <div class="ai-top"><i></i><i></i><i></i><span>{{.T.Get "AI Assistant"}}</span></div>
+            <div class="ai-body" :class="off&&'off'">
+                <div class="ai-talk">
+                    <div class="ai-ask" x-show="step>=1" x-text="s.ask"></div>
+                    <div class="ai-say animate-pulse" x-show="step===1">…</div>
+                    <div class="ai-say" x-show="step>=2" x-text="s.say.slice(0,said)"></div>
+                    <div class="ai-card" x-show="step>=3">
+                        <h3 x-text="s.title"></h3>
+                        <dl><template x-for="(r,i) in s.rows" :key="i"><span x-text="r" :style="i%2===0&&'color:#8a8a8a'"></span></template></dl>
+                        <span x-show="step<5"><span class="ai-b go" :class="step===4&&'press'">{{.T.Get "Approve"}}</span><span class="ai-b">{{.T.Get "Cancel"}}</span></span>
+                        <span class="ai-b yes" x-show="step>=5">{{.T.Get "Approved"}}</span>
+                    </div>
+                    <div class="ai-say ok" x-show="step>=5" x-text="s.done.slice(0,told)"></div>
+                </div>
+                <div class="ai-type"><span :class="step===0&&typed&&'on'" x-text="step===0&&typed?s.ask.slice(0,typed):{{toJSON (.T.Get "Ask a question...")}}"></span><b :class="step===0&&typed&&'on'"><i class="ri-arrow-up-line" aria-hidden="true"></i></b></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function aiChat() {
+    const chats = [
+        { ask: {{toJSON (.T.Get "Install WordPress on example.com")}}, say: {{toJSON (.T.Get "Nothing is installed there yet. I'll add WordPress, please approve:")}}, title: {{toJSON (.T.Get "Install WordPress")}}, rows: ['domain', 'example.com', 'version', 'latest'], done: {{toJSON (.T.Get "Done. WordPress is ready on example.com, open it from Site manager.")}} },
+        { ask: {{toJSON (.T.Get "Deploy my Node.js app from GitHub")}}, say: {{toJSON (.T.Get "I found the start command. I'll set it up on app.example.com, please approve:")}}, title: {{toJSON (.T.Get "Set up Node.js application")}}, rows: ['domain', 'app.example.com', 'start', 'npm start'], done: {{toJSON (.T.Get "Done. The app is running on app.example.com.")}} },
+    ];
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    return {
+        s: chats[0], step: 0, typed: 0, said: 0, told: 0, off: false,
+        init() {
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.step = 5; this.said = this.told = 999; return; }
+            const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); this.play(); } }, { threshold: .4 });
+            io.observe(this.$el);
+        },
+        async stream(key, text, ms, by) {
+            for (let i = 0; i <= text.length; i += by) { this[key] = i; await wait(ms); }
+            this[key] = text.length;
+        },
+        // both conversations play once, the last one stays
+        async play() {
+            for (const s of chats) {
+                Object.assign(this, { s, step: 0, typed: 0, said: 0, told: 0, off: false });
+                await wait(500); await this.stream('typed', s.ask, 50, 1); await wait(350);
+                this.step = 1; await wait(800);
+                this.step = 2; await this.stream('said', s.say, 22, 2); await wait(250);
+                this.step = 3; await wait(1200); this.step = 4; await wait(600);
+                this.step = 5; await this.stream('told', s.done, 20, 2);
+                if (s !== chats[chats.length - 1]) { await wait(2800); this.off = true; await wait(400); }
+            }
+        },
+    };
+}
+</script>
+{{end}}
+{{end}}

@@ -12,10 +12,10 @@ Step-by-step guide: [Deploy a Node.js / Next.js app](/docs/articles/websites/dep
 
 ## Create an Application
 
-To create a new Node.js application, navigate to **OpenPanel > Websites > Install app** and click **Set up Node.js application**.
+To create a new Node.js application, navigate to **OpenPanel > Websites > Install app** and click **Node.js**.
 
-![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page.png#gh-light-mode-only)
-![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page_dark.png#gh-dark-mode-only)
+![Auto Installer page with search, filters by type, two big cards for WordPress and Website builder, and smaller cards for the other applications](/img/openpanel-screenshots/applications/autoinstaller-page.png#gh-light-mode-only)
+![Auto Installer page with search, filters by type, two big cards for WordPress and Website builder, and smaller cards for the other applications](/img/openpanel-screenshots/applications/autoinstaller-page_dark.png#gh-dark-mode-only)
 
 On the next page, you can configure the following settings:
 

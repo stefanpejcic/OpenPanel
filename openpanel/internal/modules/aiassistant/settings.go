@@ -104,6 +104,9 @@ func defaultBaseURL(provider string) string {
 	return ""
 }
 
+// CanMakeChanges is true when the assistant works and the admin lets it do more than look things up
+func (s Settings) CanMakeChanges() bool { return s.Configured() && s.Actions == modeAll }
+
 // Configured reports whether there's enough set to actually call the provider, custom endpoints (ollama etc.) may not need a key
 func (s Settings) Configured() bool {
 	switch s.Provider {

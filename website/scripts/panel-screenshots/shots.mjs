@@ -2020,7 +2020,7 @@ export const pages = {
   },
   'applications/autoinstaller': {
     url: '/auto-installer',
-    shots: [{ name: 'page', alt: 'Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications', crop: { content: 'main', maxHeight: 1000 } }],
+    shots: [{ name: 'page', alt: 'Auto Installer page with search, filters by type, two big cards for WordPress and Website builder, and smaller cards for the other applications', crop: { content: 'main', maxHeight: 1000 } }],
   },
   'applications/wp_install': {
     url: '/wordpress/install',

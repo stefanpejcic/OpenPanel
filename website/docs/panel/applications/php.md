@@ -12,7 +12,7 @@ Step-by-step guide: [Deploy a Laravel app (Composer, scheduler and queue workers
 
 ## Install a PHP Application
 
-Navigate to **OpenPanel > Websites > Install app** and click **Set up PHP application**.
+Navigate to **OpenPanel > Websites > Install app** and click **PHP**.
 
 ![Install PHP Application form with the domain and folder, and an optional Composer project to create](/img/openpanel-screenshots/applications/php_install-form.png#gh-light-mode-only)
 ![Install PHP Application form with the domain and folder, and an optional Composer project to create](/img/openpanel-screenshots/applications/php_install-form_dark.png#gh-dark-mode-only)

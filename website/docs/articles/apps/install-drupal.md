@@ -20,7 +20,7 @@ description: "How to install Drupal 10 or 11 with Composer and Drush on OpenPane
 ## Install Drupal
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install Drupal**.
+2. Go to **OpenPanel → Websites → Install app** and click **Drupal**.
 3. Fill in:
    - **Domain** (and optional subfolder),
    - **Site name**,

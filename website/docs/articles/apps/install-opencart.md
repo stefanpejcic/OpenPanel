@@ -20,7 +20,7 @@ description: "How to install OpenCart and launch an online store with OpenPanel:
 ## Install OpenCart
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install OpenCart**.
+2. Go to **OpenPanel → Websites → Install app** and click **OpenCart**.
 3. Choose the **domain**, **OpenCart version** (*Latest*), and the **admin username, password and email**.
 4. Start the installation.
 

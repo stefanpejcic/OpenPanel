@@ -22,7 +22,7 @@ OpenPanel installs and configures Matomo in one click.
 ## Install Matomo
 
 1. Add `analytics.example.com` in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install Matomo**.
+2. Go to **OpenPanel → Websites → Install app** and click **Matomo**.
 3. Choose the **Matomo version** (*Latest*), the **domain**, and the **admin login, email and password**.
 4. Optionally expand **Database settings** - the name, user and password are generated for you.
 5. Start the installation.

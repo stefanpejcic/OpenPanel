@@ -10,7 +10,7 @@ Install and manage [Open Journal Systems (OJS)](https://pkp.sfu.ca/software/ojs/
 
 ## Install OJS
 
-Navigate to **OpenPanel > Websites > Install app** and click **Install OJS**.
+Navigate to **OpenPanel > Websites > Install app** and click **Open Journal Systems (OJS)**.
 
 ![Install OJS form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/ojs-form.png#gh-light-mode-only)
 ![Install OJS form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/ojs-form_dark.png#gh-dark-mode-only)

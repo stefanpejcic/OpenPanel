@@ -26,7 +26,7 @@ Add `cloud.example.com` in **OpenPanel → Domains** ([Add a new domain](/docs/p
 
 ## Step 2: Install Nextcloud
 
-1. Go to **OpenPanel → Websites → Install app** and click **Install Nextcloud**.
+1. Go to **OpenPanel → Websites → Install app** and click **Nextcloud**.
 2. Select the **domain** and leave the subfolder empty to install at the root.
 3. Choose the **Nextcloud version** - *Latest* is recommended.
 4. Enter the **admin username**, **password** (leave empty to generate one) and **email**.

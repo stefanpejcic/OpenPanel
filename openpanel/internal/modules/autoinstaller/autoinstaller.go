@@ -17,6 +17,17 @@ import (
 var technologies = []string{
 	"wordpress", "drupal", "joomla", "opencart", "nextcloud", "prestashop", "matomo", "moodle", "mediawiki", "sitebuilder", "node", "python", "php",
 	"java", "dotnet", "ruby", "bun", "mautic", "flarum", "fossbilling", "tinyphotogallery", "tinyfilemanager", "ojs",
+	"phpbb", "dokuwiki", "sofawiki",
+}
+
+// countSite adds one site to every technology its type names, phpBB isn't a PHP app
+func countSite(counts map[string]int, siteType string) {
+	siteType = strings.ToLower(siteType)
+	for _, t := range technologies {
+		if strings.Contains(siteType, t) && (t != "php" || !strings.Contains(siteType, "phpbb")) {
+			counts[t]++
+		}
+	}
 }
 
 // getAutoinstallerData returns every domain the user owns, plus a per-technology count of sites whose type contains that technology's name (case-insensitively)
@@ -42,12 +53,7 @@ func getAutoinstallerData(ctx context.Context, a *appctx.App, userID int) ([]app
 		if scanErr := rows.Scan(&siteType); scanErr != nil {
 			return nil, nil, scanErr
 		}
-		siteTypeLower := strings.ToLower(siteType)
-		for _, t := range technologies {
-			if strings.Contains(siteTypeLower, t) {
-				counts[t]++
-			}
-		}
+		countSite(counts, siteType)
 	}
 	return domains, counts, rows.Err()
 }

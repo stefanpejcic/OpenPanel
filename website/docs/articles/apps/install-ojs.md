@@ -20,7 +20,7 @@ description: "How to install Open Journal Systems (OJS) for academic journal pub
 ## Install OJS
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install OJS**.
+2. Go to **OpenPanel → Websites → Install app** and click **Open Journal Systems (OJS)**.
 3. Fill in the **domain**, **OJS version** (*Latest*), and the **admin username, password and email** - this becomes the *Site Administrator*.
 4. Start the installation.
 

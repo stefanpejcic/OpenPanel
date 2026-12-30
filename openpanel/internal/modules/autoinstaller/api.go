@@ -2,7 +2,6 @@ package autoinstaller
 
 import (
 	"net/http"
-	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
@@ -51,12 +50,7 @@ func apiHandleAutoinstaller(a *appctx.App, w http.ResponseWriter, r *http.Reques
 			return
 		}
 		sites = append(sites, siteEntry{SiteName: siteName, Type: siteType})
-		lowerType := strings.ToLower(siteType)
-		for _, t := range technologies {
-			if strings.Contains(lowerType, t) {
-				counts[t]++
-			}
-		}
+		countSite(counts, siteType)
 	}
 	if err := rows.Err(); err != nil {
 		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})

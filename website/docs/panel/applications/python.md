@@ -12,10 +12,10 @@ Step-by-step guides: [Deploy a Flask app](/docs/articles/websites/deploy-flask-a
 
 ## Create an Application
 
-To create a new Python application, navigate to **OpenPanel > Websites > Install app** and click **Set up Python application**.
+To create a new Python application, navigate to **OpenPanel > Websites > Install app** and click **Python**.
 
-![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page.png#gh-light-mode-only)
-![Auto Installer page with cards for WordPress, Joomla, Drupal, Website Builder, PrestaShop, OpenCart and other applications](/img/openpanel-screenshots/applications/autoinstaller-page_dark.png#gh-dark-mode-only)
+![Auto Installer page with search, filters by type, two big cards for WordPress and Website builder, and smaller cards for the other applications](/img/openpanel-screenshots/applications/autoinstaller-page.png#gh-light-mode-only)
+![Auto Installer page with search, filters by type, two big cards for WordPress and Website builder, and smaller cards for the other applications](/img/openpanel-screenshots/applications/autoinstaller-page_dark.png#gh-dark-mode-only)
 
 On the next page, you can configure the following settings:
 

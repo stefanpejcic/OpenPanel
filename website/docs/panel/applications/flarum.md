@@ -10,7 +10,7 @@ Install and manage [Flarum](https://flarum.org/) forums in an existing domain, v
 
 ## Install Flarum
 
-Navigate to **OpenPanel > Websites > Install app** and click **Install Flarum**.
+Navigate to **OpenPanel > Websites > Install app** and click **Flarum**.
 
 ![Install Flarum form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/flarum-form.png#gh-light-mode-only)
 ![Install Flarum form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/flarum-form_dark.png#gh-dark-mode-only)

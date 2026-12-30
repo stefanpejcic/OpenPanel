@@ -20,7 +20,7 @@ description: "How to install MediaWiki (the software behind Wikipedia) with Open
 ## Install MediaWiki
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install MediaWiki**.
+2. Go to **OpenPanel → Websites → Install app** and click **MediaWiki**.
 3. Choose the **domain**, **MediaWiki version** (*Latest*), **site name**, and the **admin username, password and email**.
 4. Start the installation.
 

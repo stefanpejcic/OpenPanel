@@ -20,7 +20,7 @@ description: "How to install Joomla with OpenPanel in one click: choosing a vers
 ## Install Joomla
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install Joomla**.
+2. Go to **OpenPanel → Websites → Install app** and click **Joomla**.
 3. Fill in:
    - **Domain** (leave the subfolder empty to install at the root),
    - **Site name**,

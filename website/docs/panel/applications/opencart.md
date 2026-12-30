@@ -10,7 +10,7 @@ Install and manage [OpenCart](https://www.opencart.com/) sites in an existing do
 
 ## Install OpenCart
 
-Navigate to **OpenPanel > Websites > Install app** and click **Install OpenCart**.
+Navigate to **OpenPanel > Websites > Install app** and click **OpenCart**.
 
 ![Install OpenCart form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/opencart-form.png#gh-light-mode-only)
 ![Install OpenCart form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/opencart-form_dark.png#gh-dark-mode-only)

@@ -20,7 +20,7 @@ description: "How to install Flarum, a modern open-source forum, with OpenPanel:
 ## Install Flarum
 
 1. Add the domain in **OpenPanel → Domains** ([Add a new domain](/docs/panel/domains/new/)).
-2. Go to **OpenPanel → Websites → Install app** and click **Install Flarum**.
+2. Go to **OpenPanel → Websites → Install app** and click **Flarum**.
 3. Fill in the **domain**, **Flarum version** (*Latest* stable), **forum title**, and **admin username, password and email**.
 4. Start the installation.
 

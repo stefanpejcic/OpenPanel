@@ -12,7 +12,7 @@ Step-by-step guide: [Deploy a Java / Spring Boot app](/docs/articles/websites/de
 
 ## Create an Application
 
-To create a new Java application, navigate to **OpenPanel > Websites > Install app** and click **Set up Java application**.
+To create a new Java application, navigate to **OpenPanel > Websites > Install app** and click **Java**.
 
 ![Install Java Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/java_install-form.png#gh-light-mode-only)
 ![Install Java Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/java_install-form_dark.png#gh-dark-mode-only)

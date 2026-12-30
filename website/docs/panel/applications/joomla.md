@@ -10,7 +10,7 @@ Install and manage [Joomla](https://www.joomla.org/) sites in an existing domain
 
 ## Install Joomla
 
-Navigate to **OpenPanel > Websites > Install app** and click **Install Joomla**.
+Navigate to **OpenPanel > Websites > Install app** and click **Joomla**.
 
 ![Install Joomla form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/joomla-form.png#gh-light-mode-only)
 ![Install Joomla form with the site details, domain and location, and admin credentials](/img/openpanel-screenshots/applications/joomla-form_dark.png#gh-dark-mode-only)

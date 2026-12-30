@@ -12,7 +12,7 @@ Step-by-step guide: [Deploy a Ruby / Rails app](/docs/articles/websites/deploy-r
 
 ## Create an Application
 
-To create a new Ruby application, navigate to **OpenPanel > Websites > Install app** and click **Set up Ruby application**.
+To create a new Ruby application, navigate to **OpenPanel > Websites > Install app** and click **Ruby**.
 
 ![Install Ruby Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/ruby_install-form.png#gh-light-mode-only)
 ![Install Ruby Application form with the application details, domain, startup command and the Small, Medium and Large resource presets](/img/openpanel-screenshots/applications/ruby_install-form_dark.png#gh-dark-mode-only)
