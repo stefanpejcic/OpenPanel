@@ -370,7 +370,7 @@ More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).
 
 ## Version
 
-Latest OpenPanel version is: **2.1.2** - [View Changelog](https://openpanel.com/docs/changelog/2.1.2/)
+Latest OpenPanel version is: **2.1.3** - [View Changelog](https://openpanel.com/docs/changelog/2.1.3/)
 
 ## Team
 
