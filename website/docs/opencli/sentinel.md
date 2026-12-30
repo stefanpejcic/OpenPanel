@@ -269,6 +269,20 @@ Checking traffic:
 ```
 </details>
 
+### What the traffic alerts tell you
+
+When there is something to report, Sentinel reads the last 10 minutes from the end of the access logs in `/var/log/caddy/domlogs/`, at most 8 MB per domain and 64 MB together. If a busy log has more than that, the number of requests ends with a `+`. The part of an address after `?` is never saved, since it can hold tokens.
+
+| Alert | What it has |
+|---|---|
+| *High traffic from* | The websites the IP opened and the accounts they belong to, the pages it opened most with the answer of the server, the browser it reported, the number of requests and how many were refused (4xx), and how much was sent. |
+| *Possible SYN flood* | The number of different IPs, the 5 with the most half-open connections, whether SYN cookies are on, and the number of working connections. These connections are never completed, so there is no website or page to show. |
+| *High total connections* | The websites with the most requests, the IPs with the most connections, and the pages opened most. |
+
+When most of the requests are clearly the same thing, the alert says so in one sentence: guessing passwords on a WordPress login, a scan for pages that don't exist, one page opened over and over, or a crawler. An IP with connections but no finished requests may only be holding them open. For a SYN flood it says whether blocking helps, because a flood from many IPs with a few connections each usually uses fake addresses.
+
+Emails and webhooks have the main part of it as text.
+
 ### Mail queue
 
 Sentinel checks the queue of the `openadmin_mailserver` container on every run. When more than 500 emails are waiting, not counting ones on hold, a *Large mail queue!* alert lists the 5 senders with the most queued emails and the OpenPanel user each one belongs to. A sudden big queue from one mailbox usually means its password was stolen or a website form is abused by spammers.

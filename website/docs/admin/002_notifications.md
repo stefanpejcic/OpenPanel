@@ -33,7 +33,7 @@ OpenPanel tracks and notifies you of these events, grouped into categories:
 
 Each notification type can be individually disabled, and admins can set custom threshold limits.
 
-Each notification has a severity: **Critical** (e.g. a service is down and Sentinel couldn't restart it), **Warning** (e.g. high resource usage or a DNS issue) or **Info** (e.g. an update finished, a user action, or something Sentinel fixed on its own). The severity and category are under each title, and unread notifications have a bar in the list in the color of their severity.
+Each notification has a severity: **Critical** (e.g. a service is down and Sentinel couldn't restart it), **Warning** (e.g. high resource usage or a DNS issue) or **Info** (e.g. an update finished, a user action, or something Sentinel fixed on its own). The severity and category are under each title, and unread notifications have a bar in the list, red for **Critical** and gray for the others.
 
 Use the filters next to the search box to show only unread or resolved notifications, a single severity, or a single category (Service, Resources, Security, DNS, Traffic, System, Update, Action).
 
@@ -46,6 +46,23 @@ Under the page title, **Last check** shows when [`opencli sentinel`](/docs/openc
 Click **Pause notifications** to pause email/webhook alerts for a set time (10 min up to 1 day), see [Pause Notifications](/docs/admin/settings/notifications#pause-notifications).
 
 To manage notification settings, click the **Edit settings** button on the Notifications page or navigate to: [Settings > Notifications](/docs/admin/settings/notifications).
+
+## Traffic alerts
+
+*High traffic from*, *Possible SYN flood* and *High total connections* show what was going on in the 10 minutes before the alert:
+
+- **Websites** that were opened, the account of each one and the number of requests. Click a domain to open its access log, for a single IP already filtered by that IP.
+- **Most opened** pages, with the answer of the server, for example `POST /wp-login.php` answered 403.
+- **Browser** the IP reported, the number of refused requests and how much was sent.
+- One sentence about what it looks like, for example password guessing on a WordPress login, only when that is clear from the requests.
+
+With several IPs in one alert, each one has a short line with what it did and a link to the access log.
+
+A SYN flood has no websites or pages, because its connections are never completed. It shows how many different IPs there are, which have the most connections, and whether blocking them would help.
+
+**Block IP for 1 hour** blocks the IP in Sentinel Firewall, and it is unblocked on its own after that. The button is shown for a single public IPv4 address, when the firewall is installed and Sentinel hasn't already blocked it. Your own IP can't be blocked this way.
+
+Alerts from before version 2.1.3 don't have this information. See [`opencli sentinel`](/docs/opencli/sentinel/) for how it is collected.
 
 ## Acknowledging a notification
 
