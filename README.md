@@ -278,7 +278,7 @@ The install script is automatically tested against each distribution below:
 | Debian | 12 | 2026-12-29 08:59 UTC | ✅ Pass | 3m9s |  |
 | Debian | 13 | 2026-12-29 09:09 UTC | ✅ Pass | 2m38s |  |
 | AlmaLinux | 9.7 | 2026-12-29 08:11 UTC | ✅ Pass | 7m45s | **recommended for ARM CPU** |
-| AlmaLinux | 10 | 2026-12-29 07:55 UTC | ✅ Pass | 10m40s |  |
+| AlmaLinux | 10 | 2026-12-30 07:41 UTC | ✅ Pass | 10m34s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
 | RockyLinux | 10 | 2026-12-29 09:16 UTC | ✅ Pass | 11m29s |  |
