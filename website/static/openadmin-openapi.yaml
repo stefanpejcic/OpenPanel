@@ -7624,7 +7624,8 @@ paths:
   /api/system:
     get:
       summary: 'Returns a snapshot of host system information: hostname, OS, kernel version, CPU model,
-        uptime (seconds), running process count, OpenPanel version, and available package updates count.'
+        uptime (seconds), running process count, OpenPanel version, and available package updates count.
+        A reseller only gets the hostname, time and uptime.'
       description: '**Access:** Any authenticated user.'
       operationId: system
       tags:
@@ -7681,6 +7682,7 @@ paths:
   /api/usage/cpu:
     get:
       summary: Returns per-core CPU usage percentages from a 1-second blocking sample, keyed by core name.
+        A reseller gets one `total` for the whole server.
       description: '**Access:** Any authenticated user.'
       operationId: usage_cpu
       tags:
@@ -7709,7 +7711,7 @@ paths:
   /api/usage/memory:
     get:
       summary: 'Returns current RAM usage: raw byte figures (total/available/used/percent) plus a human-readable
-        version of the same figures.'
+        version of the same figures. A reseller only gets the percent.'
       description: '**Access:** Any authenticated user.'
       operationId: usage_memory
       tags:
@@ -7781,6 +7783,7 @@ paths:
     get:
       summary: Returns disk usage for every mounted filesystem (excluding pseudo-filesystems, /snap, and
         podman storage), each with device, mountpoint, fstype, and total/used/free bytes plus used percent.
+        A reseller only gets the `percent` of `/`.
       description: '**Access:** Any authenticated user.'
       operationId: usage_server
       tags:
