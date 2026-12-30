@@ -190,6 +190,14 @@ Press **Ctrl + K** (or **Cmd + K** on macOS) on any page to show the list of ava
 ![Keyboard shortcuts dialog opened with Ctrl + K, listing the key combinations for OpenAdmin pages](/img/openadmin-screenshots/001_dashboard-shortcuts.png#gh-light-mode-only)
 ![Keyboard shortcuts dialog opened with Ctrl + K, listing the key combinations for OpenAdmin pages](/img/openadmin-screenshots/001_dashboard-shortcuts_dark.png#gh-dark-mode-only)
 
+## Take the tour
+
+The tour walks you through the pages of OpenAdmin and points at the things that matter on each one. Click your username in the bottom-left corner and select **Take the tour**. It starts from the page you're on, or from the dashboard if that page isn't part of the tour.
+
+- **Next**, or the **←** and **→** keys, go through the steps, **↑** and **↓** go to the previous or next page of the tour.
+- **Esc** or the **×** button ends it. You can start it again at any time.
+- Only the pages your account can open are shown.
+
 ## Logout
 
 To log out of the OpenAdmin account, click your username in the bottom-left corner and select **Sign out**.
