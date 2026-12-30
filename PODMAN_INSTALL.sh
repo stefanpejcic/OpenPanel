@@ -907,6 +907,18 @@ patch_sentinel_sshd_session() {
     fi
 }
 
+# the images are pulled in the background at the same time, so it can be slow. wget itself doesn't retry when DNS fails
+download_sentinel() {
+    local i
+    for i in 1 2 3 4 5; do
+        (( i > 1 )) && sleep 5
+        wget --timeout=30 --tries=1 --inet4-only -O csf.tgz https://raw.githubusercontent.com/sentinelfirewall/sentinel/main/csf.tgz >/dev/null 2>&1 \
+            && tar -tzf csf.tgz >/dev/null 2>&1 && return 0
+    done
+    rm -f csf.tgz
+    return 1
+}
+
 setup_firewall() {
     if [[ "$SKIP_FIREWALL" == true ]]; then
         echo "Skipping firewall (--skip-firewall)."
@@ -928,8 +940,8 @@ setup_firewall() {
     mkdir -p /usr/local/admin/modules/security/
     wget --timeout=3 --tries=3 --inet4-only -O /usr/local/admin/modules/security/csf.pl https://raw.githubusercontent.com/stefanpejcic/openadmin/refs/heads/main/modules/security/csf.pl  >/dev/null 2>&1
 
-    wget --timeout=3 --tries=3 --inet4-only https://raw.githubusercontent.com/sentinelfirewall/sentinel/main/csf.tgz >/dev/null 2>&1
-    tar -xzf csf.tgz; rm csf.tgz
+    download_sentinel || die 1 "Failed to download Sentinel Firewall (csf.tgz) from raw.githubusercontent.com, check the network and DNS of the server."
+    tar -xzf csf.tgz; rm -f csf.tgz
     ( cd csf && sh install.sh >/dev/null 2>&1 )
     rm -rf csf
 
@@ -1643,6 +1655,9 @@ clean_notifications
 join_cluster
 run_post_install
 project_quota_notice
+exit 0   # everything that stops the install exits with an error before this
 ) 200>/root/openpanel_install.lock
+status=$?
 
 rm -f /root/openpanel_install.lock
+exit "$status"
