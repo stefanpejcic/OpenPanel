@@ -567,7 +567,7 @@ opencli user-login <USERNAME>
 
 ```bash
 # opencli user-login demouser --open
-https://demo.openpanel.org:2083/login_autologin?admin_token=RMWvZK1cdeRkZQJGVQv682qby9XIPr&username=demouser&support=1
+https://demo.openpanel.com:2083/login_autologin?admin_token=RMWvZK1cdeRkZQJGVQv682qby9XIPr&username=demouser&support=1
 ```
 </details>
 

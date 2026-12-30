@@ -178,7 +178,7 @@ facebook.com
 openpanel.com
 pejcic.rs
 openpanel.org
-demo.openpanel.org
+demo.openpanel.com
 ```
 
 Stored in `/etc/openpanel/openpanel/conf/domain_restriction.txt` file.
