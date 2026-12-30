@@ -13,7 +13,7 @@ This is the main OpenPanel website. Technical documentation is at https://openpa
 - Automation: REST API with 160+ endpoints, opencli, and a built-in MCP server for Claude, Cursor and Codex.
 - Billing: provisioning modules for WHMCS, FOSSBilling, Blesta, ClientExec and WISECP.
 - Security: firewall with CrowdSec, CorazaWAF with the OWASP Core Rule Set, AI crawler and bot control, scanned container images, real-time malware scanning, WordPress vulnerability scans, 2FA and passkeys, activity log.
-- Privacy: no telemetry. The server only contacts OpenPanel for updates, the license check and vulnerability lists; customer data never leaves the server.
+- Privacy: websites, databases and emails stay on the server. Anonymous weekly totals (counts, versions, module usage) are sent to OpenPanel by default, never usernames, domains or IP addresses, and can be turned off, like the other optional outside services: [what is sent and how to turn it off](https://openpanel.com/docs/articles/security/outside-services/).
 - Migration: imports cPanel, DirectAdmin and CyberPanel backups. Free migration service with an annual Enterprise license (up to 20 accounts and 500 GB).
 - License: the source of every component is public on GitHub. OpenPanel UI and OpenAdmin are distributed under a EULA; opencli and configuration files under CC BY-NC 4.0. It is source-available, not OSI open source.
 - Transparency: public builds on GitHub Actions, daily install tests on every supported OS, a public vulnerability feed for the code, services and images it ships, and every reported vulnerability with affected and fixed versions.

@@ -437,7 +437,7 @@ export default function EnterprisePage() {
                         <VisualCard
                             title="Your server, your data"
                             chips={["Cloud / VPS", "Dedicated", "ARM64"]}
-                            text="Runs on any Debian-based or RHEL-based server. Your customers' data never leaves your server."
+                            text="Runs on any Debian-based or RHEL-based server. Your customers' files, databases and emails stay on it."
                         >
                             <ServerArt />
                         </VisualCard>

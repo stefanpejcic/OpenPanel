@@ -138,7 +138,10 @@ const beliefs = [
         icon: I.server,
         title: "It runs on your server",
         description:
-            "OpenPanel is installed on your server and your data stays there. Nothing goes through our servers, and the panel doesn't depend on us being online.",
+            <>
+                OpenPanel is installed on your server, and your files, databases and emails stay there. A few features ask services outside it,{" "}
+                <Link to="/docs/articles/security/outside-services/">see what each one receives and how to turn it off</Link>.
+            </>,
     },
 ];
 
