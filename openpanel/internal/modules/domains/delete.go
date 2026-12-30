@@ -1,6 +1,7 @@
 package domains
 
 import (
+	"context"
 	"net/http"
 	"os/exec"
 	"strings"
@@ -48,6 +49,10 @@ func handleDeleteDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	if r.Method == http.MethodPost {
+		if countSubdomains(ctx, a, domainURL) > 0 {
+			web.FlashRedirect(a, w, r, "error", "Please remove the subdomains first in order to delete the domain name.", "/domains")
+			return
+		}
 		out, cmdErr := exec.CommandContext(ctx, "opencli", "domains-delete", domainURL).CombinedOutput()
 		if cmdErr == nil && strings.Contains(strings.ToLower(string(out)), "deleted successfully") {
 			_ = logger.RecordUserAction(a.Config, currentUsername, "deleted domain "+domainURL, reqip.ClientIP(r))
@@ -59,7 +64,7 @@ func handleDeleteDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	}
 
 	// GET
-	siteCount, subdomainCount := 0, 0
+	siteCount := 0
 	var sites []SiteRow
 
 	rows, siteErr := a.DB.QueryContext(ctx, `
@@ -75,11 +80,12 @@ func handleDeleteDomain(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		siteCount = len(sites)
-
-		_ = a.DB.QueryRowContext(ctx, `
-			SELECT COUNT(*) FROM domains WHERE domain_url LIKE ? AND domain_url != ?
-		`, "%."+domainURL, domainURL).Scan(&subdomainCount)
 	}
 
-	renderDeleteDomainPage(a, w, r, domainURL, docroot, siteCount, subdomainCount, sites)
+	renderDeleteDomainPage(a, w, r, domainURL, docroot, siteCount, countSubdomains(ctx, a, domainURL), sites)
+}
+
+func countSubdomains(ctx context.Context, a *appctx.App, domainURL string) (n int) {
+	_ = a.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM domains WHERE domain_url LIKE ?", "%."+domainURL).Scan(&n)
+	return n
 }

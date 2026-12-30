@@ -1006,6 +1006,7 @@ document.addEventListener('click', function (e) {
         shown = toggle.checked;
         try { localStorage.setItem(KEY, shown ? 'on' : 'off'); } catch (e) {}
         apply();
+        reveal();
     });
 
     function node(path, name, depth, hasChildren, icon) {
@@ -1079,6 +1080,8 @@ document.addEventListener('click', function (e) {
 
     // open the way down to the folder on screen
     async function reveal() {
+        // switched off or on a phone, it loads once it shows
+        if (!tree.offsetParent) return;
         await expand(root);
         let li = root;
         const parts = current ? current.split('/') : [];
@@ -1096,6 +1099,7 @@ document.addEventListener('click', function (e) {
         }
     }
     reveal();
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', reveal);
 
     const HERE = ['bg-gray-100', 'font-medium', 'text-gray-900', 'dark:bg-gray-800/70', 'dark:text-gray-50'];
     const AWAY = ['text-gray-700', 'hover:bg-gray-50', 'dark:text-gray-300', 'dark:hover:bg-gray-900/60'];
@@ -1125,7 +1129,8 @@ document.addEventListener('click', function (e) {
         const open = li.getAttribute('aria-expanded') === 'true';
         li.querySelector(':scope > ul').innerHTML = '';
         delete li.dataset.loaded;
-        if (open) await expand(li);
+        if (!tree.offsetParent) collapse(li);
+        else if (open) await expand(li);
         return reveal();
     };
 })();

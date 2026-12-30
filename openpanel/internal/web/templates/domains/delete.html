@@ -49,7 +49,7 @@
             <ul class="divide-y divide-gray-200 rounded-md border border-gray-200 text-sm dark:divide-gray-800 dark:border-gray-800">
                 <li class="flex items-start gap-3 px-4 py-3 text-gray-900 dark:text-gray-50"><i class="ri-check-line text-base leading-5 text-emerald-600 dark:text-emerald-500" aria-hidden="true"></i><span>{{.T.Get "Folder"}} <code class="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-gray-900 dark:bg-gray-800 dark:text-gray-50">{{.Docroot}}</code> {{.T.Get "and all associated data will be kept."}}</span></li>
                     {{if .UserAllowed.ftp}}
-                <li class="flex items-start gap-3 px-4 py-3 text-gray-900 dark:text-gray-50"><i class="ri-check-line text-base leading-5 text-emerald-600 dark:text-emerald-500" aria-hidden="true"></i><span>{{.T.Get "FTP accounts that have a path under this domain document root will remain."}}</span></li>
+                <li class="flex items-start gap-3 px-4 py-3 text-gray-900 dark:text-gray-50"><i class="ri-check-line text-base leading-5 text-emerald-600 dark:text-emerald-500" aria-hidden="true"></i><span>{{.T.Get "FTP accounts on this domain will be deleted, their files remain on disk."}}</span></li>
                     {{end}}
                 <li class="flex items-start gap-3 px-4 py-3 text-gray-900 dark:text-gray-50"><i class="ri-close-line text-base leading-5 text-red-600 dark:text-red-500" aria-hidden="true"></i><span>{{.T.Get "Websites that use this domain name will immediately stop working."}}</span></li>
                 {{if .UserAllowed.emails}}

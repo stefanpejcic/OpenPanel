@@ -177,3 +177,15 @@ func TestPeekBulkActionKeepsBody(t *testing.T) {
 		t.Fatalf("request after peek: %+v ok=%v", req, ok)
 	}
 }
+
+func TestSortBulkItems(t *testing.T) {
+	r := httptest.NewRequest(http.MethodPost, "/domains/bulk", strings.NewReader(`{"action":"delete","items":["example.com","other.com","a.b.example.com","blog.example.com"]}`))
+	SortBulkItems(r, func(x, y string) int { return strings.Count(y, ".") - strings.Count(x, ".") })
+	var req BulkRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(req.Items, " "); got != "a.b.example.com blog.example.com example.com other.com" || req.Action != "delete" {
+		t.Errorf("got %q %q", req.Action, got)
+	}
+}

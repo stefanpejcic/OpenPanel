@@ -36,7 +36,7 @@ func domainsBulkActions(t i18n.Translator, phpVersions []string) []web.BulkActio
 		{Key: "hsts", Label: t.Get("HSTS"), Confirm: t.Get("Set HSTS for the selected domains, domains without a valid SSL certificate are skipped:"), Feature: "ssl",
 			Input: &web.BulkInput{Type: "select", Options: []web.BulkOption{{Value: "enable", Label: t.Get("On")}, {Value: "disable", Label: t.Get("Off")}}}},
 		{Key: "purge", Label: t.Get("Purge cache"), Confirm: t.Get("Purge the server cache for the selected domains?"), Features: cache.PurgeFeatures},
-		{Key: "delete", Label: t.Get("Delete"), Confirm: t.Get("Permanently delete the selected domains, including their websites, files and DNS zones? This cannot be undone."), Danger: true},
+		{Key: "delete", Label: t.Get("Delete"), Confirm: t.Get("Delete the selected domains with their DNS zones, SSL certificates, email and FTP accounts? Their websites stop working, files stay on the disk. This cannot be undone."), Danger: true},
 	}
 }
 
@@ -48,6 +48,11 @@ func handleDomainsBulk(a *appctx.App, mux http.Handler, w http.ResponseWriter, r
 		return
 	}
 	actions := web.AllowedBulkActions(a, r, domainsBulkActions(web.RequestTranslator(a, r), php.InstalledVersionsSorted(r, a, userContext)))
+
+	// subdomains go first, a domain that still has one isn't deleted
+	if web.PeekBulkAction(r) == "delete" {
+		web.SortBulkItems(r, func(x, y string) int { return strings.Count(y, ".") - strings.Count(x, ".") })
+	}
 
 	// the firewall switch writes every conf first and reloads caddy once
 	if web.PeekBulkAction(r) == "waf" {

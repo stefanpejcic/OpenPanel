@@ -158,6 +158,20 @@ func PeekBulkAction(r *http.Request) string {
 	return req.Action
 }
 
+// SortBulkItems puts the selected items in another order for whoever decodes the request next
+func SortBulkItems(r *http.Request, cmp func(a, b string) int) {
+	body, err := io.ReadAll(r.Body)
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	var req BulkRequest
+	if err != nil || json.Unmarshal(body, &req) != nil {
+		return
+	}
+	slices.SortStableFunc(req.Items, cmp)
+	if sorted, err := json.Marshal(req); err == nil {
+		r.Body = io.NopCloser(bytes.NewReader(sorted))
+	}
+}
+
 // RunBulk calls fn for every item and collects the results in order
 func RunBulk(items []string, fn func(item string) BulkResult) []BulkResult {
 	results := make([]BulkResult, 0, len(items))

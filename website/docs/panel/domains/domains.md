@@ -144,7 +144,7 @@ Tick the checkbox of one or more domains, or the checkbox in the table header to
 | **WAF** | Turns the firewall **On** or **Off** for the selected domains. |
 | **Cloudflare** | **Restrict to Cloudflare** or **Unrestrict** the selected domains, see [Cloudflare-only access](#cloudflare-only-access). |
 | **HSTS** | Turns [HSTS](#hsts) **On** or **Off** for the selected domains, the ones without a valid SSL certificate are skipped. |
-| **Delete** | Permanently deletes the selected domains, including their websites, files and DNS zones. |
+| **Delete** | Deletes the selected domains with their DNS zones, SSL certificates, email and FTP accounts. Their websites stop working, files stay on the disk. A domain with a subdomain is skipped unless you select the subdomain too. |
 
 :::info
 Actions only show when your plan includes that feature, for example **Suspend** and **Unsuspend** need domain suspension, and **Change PHP version** needs PHP. Selected domains that don't support an action, like a domain that is already suspended, are skipped.
