@@ -42,6 +42,7 @@
     html:not(.sidebar-open) #sidebar :is([data-nav-text],[data-nav-chevron],[data-nav-label],#sidebar-search-box,#sidebar-search-empty,#sidebar-expand-all,#logo_brand_name){display:none!important}
     html:not(.sidebar-open) #sidebar #logo_section{justify-content:center;padding:0 .5rem}
     html:not(.sidebar-open) #sidebar [data-sidebar="content"]{scrollbar-width:none}
+    #sidebar [data-sidebar="content"]>[data-sidebar="group"]{flex-shrink:0}
     html:not(.sidebar-open) #sidebar [data-sidebar="content"]::-webkit-scrollbar{display:none}
     html:not(.sidebar-open) #sidebar [data-sidebar="menu"]{align-items:center}
     html:not(.sidebar-open) #sidebar [data-sidebar="menu"]>li{width:2.5rem}
@@ -186,6 +187,7 @@
     </script>
     <script defer src="{{static "js/showtoasts.js"}}"></script>
     <script defer src="{{static "js/confirm.js"}}"></script>
+    <script defer src="{{static "js/keep-form.js"}}"></script>
     <script defer src="{{static "js/table-sort.js"}}"></script>
     <script defer src="{{static "js/health-toast.js"}}"></script>
     <script defer src="{{static "js/relative-date.js"}}"></script>
@@ -196,6 +198,7 @@
     <script defer src="{{static "js/tab-overflow.js"}}"></script>
     <script defer src="{{static "js/row-menu.js"}}"></script>
     <script defer src="{{static "js/keep-filled.js"}}"></script>
+    {{if or (hasSuffix .RequestPath "/install") (eq .RequestPath "/domains/new")}}<script src="{{static "js/prefill-install.js"}}"></script>{{end}}
     <script defer src="{{static "js/sidebar-search.js"}}"></script>
     {{template "alpine_plugins" .}}
     <script defer src="{{static "vendor/alpinejs/alpinejs3xx.min.js"}}"></script>

@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <tbody>
 
                     <tr class="bg-blue-50/60 align-top dark:bg-blue-950/30 [&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-800" id="addRecordRow" style="display: none;">
-                        <form method="POST" action="/domains/dns/add-record/">
+                        <form method="POST" action="/domains/dns/add-record/" data-keep="add_record_error">
             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
 
             <td></td>
@@ -203,6 +203,7 @@ document.addEventListener('DOMContentLoaded', function () {
                               </div>
 
                                   <input type="text" name="Domain" class="d-none" required value="{{.Domain}}" hidden>
+                                  <p id="add_record_error" role="alert" hidden data-offline="{{.T.Get "A network error occurred. Please try again."}}" class="mt-2 max-w-md text-sm break-words whitespace-pre-line text-red-600 dark:text-red-500"></p>
                             </td>
                             <td class="px-4 text-right">
                                 <div class="flex justify-end gap-2">
@@ -711,10 +712,11 @@ DomainNewRow();
       cancelDNSRecordButton.addEventListener("click", function() {
           addRecordRow.style.display = "none";
 
-          const inputFields = addRecordRow.querySelectorAll("input");
-          inputFields.forEach(function(inputField) {
-              inputField.value = "";
-          });
+          // reset keeps the hidden domain and csrf fields, emptying them broke the next add
+          const typeSelect = addRecordRow.querySelector('select[name="Type"]');
+          typeSelect.form.reset();
+          document.getElementById("add_record_error").hidden = true;
+          typeSelect.dispatchEvent(new Event("change", { bubbles: true }));
       });
 </script>
 

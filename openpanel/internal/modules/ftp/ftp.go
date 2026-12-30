@@ -324,6 +324,10 @@ func handleAddFTPAccount(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		if strings.Contains(string(out), "Success: FTP user") {
 			_ = logger.RecordUserAction(a.Config, currentUsername, "created FTP account "+ftpUsername, reqip.ClientIP(r))
 			_ = a.Cache.Delete(ctx, "count_ftp_accounts:"+userContext)
+			if web.QuickForm(r) {
+				web.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "name": ftpUsername, "path": ftpPath})
+				return
+			}
 			http.Redirect(w, r, "/ftp?created="+url.QueryEscape(ftpUsername), http.StatusFound)
 			return
 		}

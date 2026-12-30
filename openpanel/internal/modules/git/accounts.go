@@ -583,3 +583,9 @@ func repoLinks(accounts []Account, repos []Repo) map[string]repoLink {
 	}
 	return links
 }
+
+// ConnectedAccounts are the connected accounts without their tokens, for pages outside Git
+func ConnectedAccounts(userContext string) []AccountView {
+	accounts, _ := loadAccounts(userContext)
+	return accountViews(accounts, nil)
+}

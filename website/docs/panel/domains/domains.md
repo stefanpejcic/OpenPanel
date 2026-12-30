@@ -15,7 +15,7 @@ From this interface, you can view:
 
 * **Requests (24h)**: a graph of the requests to the domain per hour and their number, hours with server errors are partly red. Hover over the graph for the numbers of an hour, click it to open the [access log](/docs/panel/statistics/logs/). The numbers are refreshed every 10 minutes, and the column is hidden until the server has counted some
 * **Document root**: the folder where the website files are stored
-* **PHP version** used by the domain
+* **PHP version** used by the domain. Pick another one from the list to change it, without leaving the page. On LiteSpeed all domains use the same version, so there is no list.
 * **SSL**: the state of the domain's certificate, see [SSL column](#ssl-column)
 * **WAF**: a toggle to turn the firewall on or off, see [WAF column](#waf-column)
 * **Cloudflare**: an orange cloud next to the domain name when it only accepts traffic from Cloudflare, see [Cloudflare-only access](#cloudflare-only-access)

@@ -26,6 +26,7 @@ import (
 // invalidateDatabasesInfo clears the account's databases_info cache
 func invalidateDatabasesInfo(ctx context.Context, a *appctx.App, userContext string) {
 	_ = a.Cache.Delete(ctx, "databases_info:"+userContext)
+	_ = a.Cache.Delete(ctx, "dashboard_db_rows:"+userContext)
 }
 
 func invalidateDatabaseCount(ctx context.Context, a *appctx.App, currentUsername string) {

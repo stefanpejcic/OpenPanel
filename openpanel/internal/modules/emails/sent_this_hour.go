@@ -79,6 +79,20 @@ func sentCounters(in []hourlyCounter, now time.Time) []sentCounter {
 }
 
 // handleSentThisHour answers GET /emails/sent-this-hour, loaded after the page since reading postfwd takes a moment
+// HourTileShown tells the dashboard to keep room for the tile, its number comes after the page
+func HourTileShown(ctx context.Context, c *cache.Cache, username string) bool {
+	shown, _ := c.Raw().Exists(ctx, "emails.hour_tile:"+username).Result()
+	return shown == 1
+}
+
+func rememberHourTile(ctx context.Context, c *cache.Cache, username string, shown bool) {
+	if shown {
+		c.Raw().Set(ctx, "emails.hour_tile:"+username, 1, 30*24*time.Hour)
+		return
+	}
+	c.Raw().Del(ctx, "emails.hour_tile:"+username)
+}
+
 func handleSentThisHour(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	_, username, _, err := auth.Injected(a, r)
 	if err != nil {
@@ -88,5 +102,8 @@ func handleSentThisHour(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	usage, _ := cache.Memoize(r.Context(), a.Cache, "emails.sent_this_hour:"+username, 20*time.Second, func() (hourlyUsage, error) {
 		return readHourlyUsage(r.Context(), username), nil
 	})
+	if usage.OK {
+		rememberHourTile(r.Context(), a.Cache, username, len(usage.Counters) > 0)
+	}
 	web.WriteJSON(w, http.StatusOK, map[string]any{"available": usage.OK, "counters": sentCounters(usage.Counters, time.Now())})
 }

@@ -1,5 +1,12 @@
 #ai-assistant-btn[aria-expanded="true"]{color:var(--color-blue-500);background:color-mix(in oklab,var(--color-blue-500) 10%,transparent)}
 .ai-btn-label{letter-spacing:.04em}
+.ai-face{width:18px;height:18px;flex:none}
+.ai-face rect{transform-box:fill-box;transform-origin:center}
+#ai-assistant-btn:hover .ai-face rect{animation:ai-blink .55s steps(4,jump-none)}
+#ai-assistant-btn.is-thinking .ai-face g{animation:ai-look 1.6s ease-in-out infinite}
+@keyframes ai-blink{0%,100%{transform:none}35%,65%{transform:scaleY(.3)}}
+@keyframes ai-look{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
+@media(prefers-reduced-motion:reduce){#ai-assistant-btn .ai-face *{animation:none!important}}
 .ai-drawer{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(420px,100vw);display:flex;flex-direction:column;background:var(--color-white);color:var(--color-gray-900);border-left:1px solid var(--color-gray-200);box-shadow:-8px 0 24px rgba(0,0,0,.08);transform:translateX(100%);transition:transform .2s ease}
 .ai-drawer.ai-open{transform:translateX(0)}
 .dark .ai-drawer{background:var(--color-gray-950);color:var(--color-gray-50);border-left-color:var(--color-gray-800)}

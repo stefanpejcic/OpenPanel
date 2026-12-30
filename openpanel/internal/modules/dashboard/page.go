@@ -26,11 +26,11 @@ type HowToTopic struct {
 	Title string
 }
 
-// CustomSectionItem mirrors one entry of custom_section_items.
+// CustomSectionItem is a link the admin added, it embeds SectionItem so Tools draws it like the others
 type CustomSectionItem struct {
-	URL   string
-	Icon  string
-	Label string
+	SectionItem
+	// URL is only read by the external themes
+	URL string
 }
 
 // DashboardPageData is everything dashboard.html and its includes need, combining the shared app-shell data (web.LayoutData) with dashboard()'s own render_template kwargs
@@ -74,9 +74,12 @@ type DashboardPageData struct {
 	// Websites is the newest few sites for the Overview's websites card
 	Websites   []DashboardSite
 	HasTraffic bool
+	// HourTile is set when the last answer had an hourly limit, so the tile has its place from the start
+	HourTile bool
 	// ShowSites is false on plans without sites, AltList then fills that card
 	ShowSites  bool
 	AltList    *DashboardList
+	Quick      *QuickForms
 	DBUsage    int
 	EmailCount int
 	FTPCount   int

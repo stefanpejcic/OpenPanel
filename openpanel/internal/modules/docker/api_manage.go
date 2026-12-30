@@ -514,16 +514,13 @@ func apiContainerChangeImage(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		writeAPIDockerJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid image tag."})
 		return
 	}
-	envVar, _ := imageTagVar(userContext, service)
-
-	result := ManageContainer(ctx, userContext, service, "deactivate", "")
-	if !result.Success {
+	stopped, startErr := changeImageTag(ctx, userContext, service, value)
+	if !stopped {
 		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Failed to stop the service in order to delete old image."})
 		return
 	}
-
-	if errMsg := SetEnvValue(userContext, envVar, value); errMsg != "" {
-		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": "Could not update the environment file: " + errMsg})
+	if startErr != "" {
+		writeAPIDockerJSON(w, http.StatusInternalServerError, map[string]string{"error": fmt.Sprintf("Failed to start %s: %s", service, startErr)})
 		return
 	}
 	_ = logger.RecordUserAction(a.Config, currentUsername, fmt.Sprintf("changed image tag for %s to %s", service, value), reqip.ClientIP(r))

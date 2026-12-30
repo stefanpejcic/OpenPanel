@@ -143,6 +143,7 @@ func TestRenderAddButtonsAtLimit(t *testing.T) {
 		View: "overview", ShowSites: true,
 		MainDomainsCount: 2, DomainsLimit: 2, UserWebsitesCount: 1, WebsitesLimit: 5,
 	}
+	data.Quick = buildQuick(testApp(t), data, nil, nil, "u")
 	w := httptest.NewRecorder()
 	if err := dashboardPage.Render(w, 200, data); err != nil {
 		t.Fatalf("Render: %v", err)

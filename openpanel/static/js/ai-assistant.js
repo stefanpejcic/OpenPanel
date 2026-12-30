@@ -214,6 +214,7 @@
 
   function setBusy(b) {
     busy = b;
+    btn.classList.toggle('is-thinking', b);
     send.disabled = b;
   }
 

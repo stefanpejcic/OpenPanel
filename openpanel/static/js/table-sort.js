@@ -106,7 +106,7 @@
         const head = table.tHead.rows[table.tHead.rows.length - 1];
         Array.from(head.cells).forEach((th, i) => {
             const label = th.textContent.trim();
-            if (!label || th.colSpan > 1 || th.querySelector('input, select, button, a') || th.hasAttribute('x-text') || th.hasAttribute('x-html') || th.closest('template')) return;
+            if (!label || th.hasAttribute('data-no-sort') || th.colSpan > 1 || th.querySelector('input, select, button, a') || th.hasAttribute('x-text') || th.hasAttribute('x-html') || th.closest('template')) return;
             // columns of buttons, menus or selects have nothing to sort by
             if (/^(actions?|options|manage)$/i.test(label) || isControlColumn(table, i, head.cells.length)) return;
             const btn = document.createElement('button');

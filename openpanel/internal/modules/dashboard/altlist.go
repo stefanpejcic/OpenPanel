@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"html/template"
+	"net/url"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -28,6 +30,8 @@ type DashboardList struct {
 	Kind, Title, Desc, Href, Icon, NameLabel, MetaLabel, Empty string
 	HasState, HasType, HasTraffic                              bool
 	Rows                                                       []DashboardListRow
+	// NewRow has the type and links of a row added without a reload
+	NewRow DashboardListRow
 }
 
 // DashboardListRow is one line of that card, State is Running or Stopped for containers
@@ -37,8 +41,81 @@ type DashboardListRow struct {
 	TypeLabel string
 	TypeIcon  template.HTML
 	Traffic   *traffic.Graph
+	Links     []DashboardListLink
 	size      int64
 }
+
+// DashboardListLink opens the row somewhere useful, webmail for a mailbox or phpMyAdmin for a database
+type DashboardListLink struct {
+	Label, Href string
+	NewTab      bool
+}
+
+// rowLinks only offers what the plan has
+func rowLinks(kind string, r DashboardListRow, allowed map[string]bool) []DashboardListLink {
+	var out []DashboardListLink
+	add := func(ok bool, label, href string, newTab bool) {
+		if ok {
+			out = append(out, DashboardListLink{label, href, newTab})
+		}
+	}
+	switch kind {
+	case "emails":
+		add(allowed["webmail"], "Webmail", "/webmail/"+r.Name, true)
+	case "databases":
+		add(allowed["phpmyadmin"] && r.Href == "/mysql", "phpMyAdmin", "/phpmyadmin/?route=/database/structure&db="+url.QueryEscape(r.Name), true)
+		add(allowed["gavran"] && (r.Href == "/mysql" || r.Href == "/postgresql"), "Gavran", r.Href+"/gavran", true)
+	case "ftp":
+		add(true, "Filezilla", "/ftp/configuration/filezilla/"+r.Name, false)
+		add(true, "Cyberduck", "/ftp/configuration/cyberduck/"+r.Name, false)
+	case "containers":
+		add(allowed["terminal"] && r.State == "Running", "Terminal", "/containers/terminal/"+r.Name, false)
+		add(true, "Logs", "/containers/logs?container="+url.QueryEscape(r.Name)+"&lines=20", false)
+	}
+	return out
+}
+
+// newRowName stands in for the name in the links of a row the short form adds
+const newRowName = "__name__"
+
+// setLinks fills the links of every row and of the ones added without a reload
+func (l *DashboardList) setLinks(allowed map[string]bool) {
+	for i, r := range l.Rows {
+		l.Rows[i].Links = rowLinks(l.Kind, r, allowed)
+	}
+	if l.CanCreate() {
+		l.NewRow.Links = rowLinks(l.Kind, DashboardListRow{Name: newRowName, State: "Running", Href: l.Href}, allowed)
+	}
+}
+
+// HasLinks is false when no row can have a link, the column is left out then
+func (l DashboardList) HasLinks() bool {
+	return len(l.NewRow.Links) > 0 || slices.ContainsFunc(l.Rows, func(r DashboardListRow) bool { return len(r.Links) > 0 })
+}
+
+// CanCreate is true when the card has a short form, databases only on MySQL
+func (l DashboardList) CanCreate() bool {
+	return l.Kind == "emails" || l.Kind == "ftp" || l.Kind == "containers" || l.Kind == "databases" && l.Href == "/mysql"
+}
+
+// New is the name and the full page of the button that adds one more
+func (l DashboardList) New() (label, href string) {
+	switch l.Kind {
+	case "emails":
+		return "New email", "/emails/new"
+	case "databases":
+		return "New database", "/mysql/wizard"
+	case "ftp":
+		return "New FTP account", "/ftp/new"
+	case "domains":
+		return "Add domain", "/domains/new"
+	}
+	return "New service", "/containers/new"
+}
+
+// NewLabel and NewHref are New for the template
+func (l DashboardList) NewLabel() string { s, _ := l.New(); return s }
+func (l DashboardList) NewHref() string  { _, s := l.New(); return s }
 
 const altListRows = 6
 
@@ -73,6 +150,7 @@ func dashboardAltList(ctx context.Context, a *appctx.App, userID int, username, 
 		}
 		l := &DashboardList{Kind: "databases", Title: "Databases", Desc: "Your databases on every engine, the biggest first.", Href: href, Icon: "ri-database-2-line", NameLabel: "Database", MetaLabel: "Size", HasType: true, Empty: "No databases yet"}
 		l.Rows = databaseRows(ctx, a, username, userContext, allowed)
+		l.NewRow = dbRow("", mysqlKind(userContext), href, 0)
 		return l
 	case allowed["ftp"]:
 		l := &DashboardList{Kind: "ftp", Title: "FTP accounts", Desc: "FTP users and their folders, the most used first.", Href: "/ftp", Icon: "ri-folder-shared-line", NameLabel: "User", MetaLabel: "Used", Empty: "No FTP accounts yet"}
@@ -118,7 +196,7 @@ func databaseRows(ctx context.Context, a *appctx.App, username, userContext stri
 	if a.Cache == nil {
 		return nil
 	}
-	key := fmt.Sprintf("dashboard_db_rows:%s:%t%t%t", username, allowed["mysql"], allowed["postgresql"], allowed["mongodb"])
+	key := "dashboard_db_rows:" + userContext
 	rows, _ := cache.Memoize(ctx, a.Cache, key, 10*time.Minute, func() ([]DashboardListRow, error) {
 		var out []DashboardListRow
 		if allowed["mysql"] {
@@ -133,11 +211,19 @@ func databaseRows(ctx context.Context, a *appctx.App, username, userContext stri
 		sort.SliceStable(out, func(i, j int) bool { return out[i].size > out[j].size })
 		return firstN(out, altListRows), nil
 	})
-	return rows
+	// cached for all engines, the plan may have lost one since
+	return slices.DeleteFunc(rows, func(r DashboardListRow) bool { return !allowed[strings.TrimPrefix(r.Href, "/")] })
 }
 
 func dbRow(name, kind, href string, size int64) DashboardListRow {
 	return DashboardListRow{Name: name, Meta: humanSize(size), Href: href, TypeLabel: dbTypeLabels[kind], TypeIcon: dbTypeIcons[kind], size: size}
+}
+
+func mysqlKind(userContext string) string {
+	if strings.EqualFold(strings.Trim(webserver.GetEnvFileValue(userContext, "MYSQL_TYPE"), `"' `), "mariadb") {
+		return "mariadb"
+	}
+	return "mysql"
 }
 
 // mysqlRows only asks when the socket is there, a stopped MySQL isn't woken up for the dashboard
@@ -145,10 +231,7 @@ func mysqlRows(ctx context.Context, a *appctx.App, userContext string) []Dashboa
 	if !mysqlmanager.SocketExists(userContext) {
 		return nil
 	}
-	kind := "mysql"
-	if strings.EqualFold(strings.Trim(webserver.GetEnvFileValue(userContext, "MYSQL_TYPE"), `"' `), "mariadb") {
-		kind = "mariadb"
-	}
+	kind := mysqlKind(userContext)
 	q := "SELECT s.schema_name, COALESCE(SUM(t.data_length + t.index_length), 0) FROM information_schema.schemata s " +
 		"LEFT JOIN information_schema.tables t ON t.table_schema = s.schema_name WHERE s.schema_name NOT IN (" +
 		restrictedDatabasesSQL(a.Config) + ") GROUP BY s.schema_name"

@@ -44,7 +44,7 @@ Each row in the table represents a containerized service and displays:
 - **PIDs** – Processes running in the container and the most it can run.
 - **Status** – A badge showing whether the service is currently **Enabled** (running) or **Disabled** (stopped).
 - **Actions** – The **⋮** menu of the service:
-  - **Start** if the service is stopped, or **Stop** if it's running.
+  - **Start** if the service is stopped, or **Restart** and **Stop** if it's running.
   - **Terminal** opens a web terminal (`podman exec`) for that container, and **Logs** jumps to its log output.
   - **Change version** opens [Software versions](/docs/panel/containers/change/) for that service, when its image can be changed.
   - **Edit** and **Delete** are only shown for services you added yourself, core services (webserver, database, cache, etc.) can't be edited or deleted from this page.

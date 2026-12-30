@@ -40,8 +40,11 @@ var dashboardPage = web.MustLoadPage(
 	"partials/punnycode.html",
 	"partials/theme_switcher.html",
 	"dashboard/dashboard.html",
+	"dashboard/_tools.html",
+	"dashboard/_quick.html",
+	"manager/_app_icons.html",
 	"dashboard/custom_message.html",
-	"dashboard/custom_section.html",
+	"dashboard/custom_section.html", // only for the external themes, they bring their own copy
 	"dashboard/twofa.html",
 	"dashboard/information.html",
 	"dashboard/usage.html",
@@ -78,6 +81,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /dashboard/tour/complete", auth.RequireLogin(a, "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handleTourComplete(a, w, r)
 	})))
+	mux.Handle("GET /dashboard/quick.json", auth.RequireLogin(a, "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { handleQuickState(a, w, r) })))
 	mux.Handle("GET /dashboard/tour/i18n", auth.RequireLogin(a, "dashboard")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		handleTourI18n(a, w, r)
 	})))
@@ -222,8 +226,11 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	if !showSites {
 		uid, _ := auth.UserID(r)
 		altList = dashboardAltList(r.Context(), a, uid, currentUsername, userContext, userAllowed, d.Domains)
+		if altList != nil {
+			altList.setLinks(userAllowed)
+		}
 	}
-	return DashboardPageData{
+	page := DashboardPageData{
 		LayoutData:            layout,
 		View:                  dashboardView(r),
 		Sections:              buildDashboardSections(t, web.WithPrivacy(userAllowed), upsellAllowed, menuStyle, dashboardAppKeys, web.Theme(r)),
@@ -233,7 +240,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		BackupsAdminManaged:   d.BackupsAdminManaged,
 		CustomMessage:         template.HTML(d.CustomMessage), //nolint:gosec // matches Jinja's `custom_message|safe`: admin-authored HTML from a local file, not user input
 		CustomSectionTitle:    d.CustomSectionTitle,
-		CustomSectionItems:    convertCustomSectionItems(d.CustomSectionItems),
+		CustomSectionItems:    convertCustomSectionItems(t, d.CustomSectionItems),
 		CustomSectionPosition: d.CustomSectionPosition,
 		TwofaEnabled:          d.TwofaEnabled,
 		TwofaNag:              d.TwofaNag,
@@ -253,6 +260,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		KnowledgeBaseLink:     d.KnowledgeBaseLink,
 		UserWebsitesCount:     countedSites(d.UserWebsites),
 		HasTraffic:            traffic.Ready(),
+		HourTile:              userAllowed["emails"] && emails.HourTileShown(r.Context(), a.Cache, currentUsername),
 		Websites:              dashboardSites(r.Context(), a, currentUsername, userContext, web.Theme(r), d.UserWebsites),
 		ShowSites:             showSites,
 		AltList:               altList,
@@ -269,6 +277,8 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		UpgradePlanName:       upgradePlanName,
 		UpgradeURL:            upgradeURL,
 	}
+	page.Quick = buildQuick(a, page, d.Domains, d.UserWebsites, userContext)
+	return page
 }
 
 // anyPlanLimitReached reports whether the user is at or over any plan limit shown on the dashboard's usage widget, so the upgrade banner only appears when it's actually relevant
@@ -302,13 +312,20 @@ func i18nUserLocale(injected map[string]any) string {
 	return i18n.UserLocale(userContext)
 }
 
-func convertCustomSectionItems(items []map[string]any) []CustomSectionItem {
+func convertCustomSectionItems(t i18n.Translator, items []map[string]any) []CustomSectionItem {
 	result := make([]CustomSectionItem, 0, len(items))
 	for _, m := range items {
 		url, _ := m["url"].(string)
 		icon, _ := m["icon"].(string)
 		label, _ := m["label"].(string)
-		result = append(result, CustomSectionItem{URL: url, Icon: icon, Label: label})
+		item := CustomSectionItem{URL: url, SectionItem: SectionItem{Href: url, Icon: icon, Label: t.Get(label)}}
+		if strings.HasPrefix(icon, "bi-") {
+			item.Icon = "bi " + icon
+		}
+		if strings.HasPrefix(url, "http") {
+			item.Target = "_blank"
+		}
+		result = append(result, item)
 	}
 	return result
 }
@@ -681,37 +698,41 @@ func getDatabaseCount(a *appctx.App, ctx context.Context, username, userContext 
 
 func GetUserWebsites(a *appctx.App, ctx context.Context, userID int) ([]UserWebsite, error) {
 	return cache.Memoize(ctx, a.Cache, fmt.Sprintf("get_user_websites:%d", userID), 30*time.Second, func() ([]UserWebsite, error) {
-		rows, err := a.DB.QueryContext(ctx, `
+		return queryUserWebsites(ctx, a, userID)
+	})
+}
+
+func queryUserWebsites(ctx context.Context, a *appctx.App, userID int) ([]UserWebsite, error) {
+	rows, err := a.DB.QueryContext(ctx, `
 			SELECT s.site_name, s.type, d.domain_url, d.php_version, s.container, s.ports, s.admin_email FROM sites s
 			JOIN domains d ON d.domain_id = s.domain_id
 			WHERE d.user_id = ? ORDER BY s.id DESC LIMIT 1000`, userID)
-		if err != nil {
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var sites []UserWebsite
+	for rows.Next() {
+		var (
+			s          UserWebsite
+			siteName   sql.NullString
+			siteType   sql.NullString
+			domainURL  sql.NullString
+			phpVersion sql.NullString
+			container  sql.NullString
+			ports      sql.NullString
+			adminEmail sql.NullString
+		)
+		if err := rows.Scan(&siteName, &siteType, &domainURL, &phpVersion, &container, &ports, &adminEmail); err != nil {
 			return nil, err
 		}
-		defer rows.Close()
-
-		var sites []UserWebsite
-		for rows.Next() {
-			var (
-				s          UserWebsite
-				siteName   sql.NullString
-				siteType   sql.NullString
-				domainURL  sql.NullString
-				phpVersion sql.NullString
-				container  sql.NullString
-				ports      sql.NullString
-				adminEmail sql.NullString
-			)
-			if err := rows.Scan(&siteName, &siteType, &domainURL, &phpVersion, &container, &ports, &adminEmail); err != nil {
-				return nil, err
-			}
-			s.SiteName, s.Type, s.DomainURL, s.PHPVersion = siteName.String, siteType.String, domainURL.String, phpVersion.String
-			s.Container, s.Ports = container.String, ports.String
-			s.Unmetered = appctx.ScanListed(adminEmail.String, siteType.String)
-			sites = append(sites, s)
-		}
-		return sites, rows.Err()
-	})
+		s.SiteName, s.Type, s.DomainURL, s.PHPVersion = siteName.String, siteType.String, domainURL.String, phpVersion.String
+		s.Container, s.Ports = container.String, ports.String
+		s.Unmetered = appctx.ScanListed(adminEmail.String, siteType.String)
+		sites = append(sites, s)
+	}
+	return sites, rows.Err()
 }
 
 type quotaReport struct {

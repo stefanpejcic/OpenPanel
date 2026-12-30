@@ -24,6 +24,11 @@ func handleDatabasesWizard(a *appctx.App, w http.ResponseWriter, r *http.Request
 	}
 	mysqlVersion := GetMySQLVersion(ctx, a, userContext)
 
+	// the dashboard has no page to wait on, so MySQL is started for it
+	if web.QuickForm(r) && r.Method == http.MethodPost && docker.GetContainerStatus(ctx, userContext, mysqlVersion).State != "running" {
+		docker.StartOrStopContainer(ctx, userContext, mysqlVersion, "activate", "detached")
+		CheckMySQLInsideContainer(ctx, userContext, true)
+	}
 	status := docker.GetContainerStatus(ctx, userContext, mysqlVersion)
 	if status.State != "running" {
 		web.FlashRedirect(a, w, r, "warning", web.Tr(a, r, "%(mysql_version)s service is not ready yet. Please wait for the installation to finish before creating a database.", "mysql_version", mysqlVersion), "/mysql")
@@ -44,6 +49,10 @@ func handleDatabasesWizard(a *appctx.App, w http.ResponseWriter, r *http.Request
 		// the form gets back what was typed, the prefix is shown next to the field anyway
 		res, msg := runWizard(r, a, userContext, currentUsername, wizardInput{Database: databaseName, User: dbUser, Host: dbHost, Password: password, Privileges: selectedPrivs})
 		if msg != "" {
+			if web.QuickForm(r) {
+				web.WriteJSON(w, http.StatusOK, map[string]any{"error": msg})
+				return
+			}
 			web.Flash(a, w, r, "error", msg)
 			renderWizardForm(a, w, r, mysqlVersion, databaseName, dbUser)
 			return
@@ -52,11 +61,16 @@ func handleDatabasesWizard(a *appctx.App, w http.ResponseWriter, r *http.Request
 		_ = logger.RecordUserAction(a.Config, currentUsername,
 			"used wizard to create MySQL database "+databaseName+", user "+dbUser+", privileges "+privilegesSQL, reqip.ClientIP(r))
 
+		if web.QuickForm(r) {
+			web.WriteJSON(w, http.StatusOK, map[string]any{"ok": true, "name": databaseName, "user": dbUser})
+			return
+		}
 		renderWizardSuccess(a, w, r, mysqlVersion, databaseName, dbUser, password, dbHost, privilegesSQL)
 		return
 	}
 
-	renderWizardForm(a, w, r, mysqlVersion, "", "")
+	q := r.URL.Query()
+	renderWizardForm(a, w, r, mysqlVersion, q.Get("database_name"), q.Get("db_user"))
 }
 
 type wizardInput struct {

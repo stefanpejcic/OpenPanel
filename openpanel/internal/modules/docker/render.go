@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -65,6 +66,7 @@ type ContainerRow struct {
 	Icon            string
 	Hue             string
 	ImageChangeable bool
+	Running         bool
 }
 
 // ContainersPageData is containers.html's full template context.
@@ -74,6 +76,8 @@ type ContainersPageData struct {
 	TotalRAM int
 	Rows     []ContainerRow
 	Created  CreatedContainer
+	// RunningCount is for the line under the title, the stats call updates it later
+	RunningCount int
 }
 
 // CreatedContainer fills the section above the table, a blank Service hides it
@@ -271,9 +275,16 @@ func renderContainersPage(a *appctx.App, w http.ResponseWriter, r *http.Request,
 	data := ContainersPageData{LayoutData: layout, TotalCPU: totalCPU, TotalRAM: totalRAM}
 	if services, ok := dockerData["services"].(map[string]any); ok {
 		data.Rows = buildContainerRows(services)
+		userContext, _ := injected["context"].(string)
+		running := listRunning(r.Context(), userContext)
+		for i := range data.Rows {
+			if slices.Contains(running, data.Rows[i].DisplayName) {
+				data.Rows[i].Running = true
+				data.RunningCount++
+			}
+		}
 		data.Created = createdContainerFor(r.URL.Query().Get("created"), data.Rows, services)
 		if data.Created.Service != "" {
-			userContext, _ := injected["context"].(string)
 			data.Created.Running = GetContainerStatus(r.Context(), userContext, data.Created.DisplayName).State == "running"
 		}
 	}

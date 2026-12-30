@@ -62,6 +62,27 @@ func SiteModules() []string {
 	return out
 }
 
+// SiteApp is one app that makes a website, Sites is how many of them the user has
+type SiteApp struct {
+	ID, Name, Href string
+	Sites          int
+}
+
+// SiteApps are the ones in the plan, in the order of this page, types are the types of the user's sites
+func SiteApps(allowed map[string]bool, types []string) []SiteApp {
+	counts := map[string]int{}
+	for _, t := range types {
+		countSite(counts, t)
+	}
+	var out []SiteApp
+	for _, ap := range apps {
+		if ap.Category != catDocker && allowed[ap.Module] {
+			out = append(out, SiteApp{ap.ID, ap.Name, ap.Href, counts[ap.Count]})
+		}
+	}
+	return out
+}
+
 // templateCategory puts the AI templates under their own filter, all others are under Docker
 func templateCategory(t dockertemplates.Template) string {
 	if strings.EqualFold(t.Category, "AI") {

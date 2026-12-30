@@ -108,6 +108,9 @@ func targetsOverlap(a, b string) bool {
 	return a == b || strings.HasPrefix(a, b+"/") || strings.HasPrefix(b, a+"/")
 }
 
+// RunningInstalls are the folders something is being installed or updated in right now
+func RunningInstalls(username string) []string { return runningInstalls(username) }
+
 // InstallRunning is true while any install or update of the account runs
 func InstallRunning(username string) bool {
 	return len(runningInstalls(username)) > 0
@@ -253,6 +256,7 @@ func CountUserWebsites(a *appctx.App, userID int) (int, error) {
 // InvalidateMySQLCaches drops the cached database list/count after an install or remove touches them
 func InvalidateMySQLCaches(ctx context.Context, a *appctx.App, userContext, currentUsername string) {
 	_ = a.Cache.Delete(ctx, "databases_info:"+userContext)
+	_ = a.Cache.Delete(ctx, "dashboard_db_rows:"+userContext)
 	_ = a.Cache.Delete(ctx, "get_database_count:"+currentUsername)
 }
 

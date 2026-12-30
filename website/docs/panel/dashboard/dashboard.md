@@ -26,13 +26,29 @@ A row of tiles shows how many websites, domains, databases, email accounts and F
 
 If your plan has the Emails feature and an hourly email limit, **Emails this hour** shows how many emails you sent out of that limit. It turns yellow at 80% and red once the limit is reached, hover it to see when it resets. Read more in [Hourly limit](/docs/panel/emails/#hourly-limit).
 
-Next to the tiles, **New website** and **Add domain** open the forms to add them. When you have used all websites or domains on your plan, the button is disabled and hovering over it tells you so.
+Click a number to open that page. **Emails this hour** opens [Track delivery](/docs/panel/emails/track_delivery/) when it is enabled on your plan.
+
+### Add a domain or website
+
+**Add domain** and **New website**, below your username, open a short form without leaving the dashboard:
+
+![New website form open on the dashboard, with WordPress, Git and AI to choose from](/img/openpanel-screenshots/dashboard/dashboard-new-website.png#gh-light-mode-only)
+![New website form open on the dashboard, with WordPress, Git and AI to choose from](/img/openpanel-screenshots/dashboard/dashboard-new-website_dark.png#gh-dark-mode-only)
+
+- **Add domain**: type the domain and click **Add domain**. The document root is filled in for you. If the docroot feature is enabled on your plan, **Custom** next to it opens the full form, where you can pick another folder.
+- **New website**: pick what to install, then one of your domains. WordPress and Website builder are installed right away. Other choices open their install form with the domain already filled in. **AI** creates a token so an AI assistant can manage your account.
+
+You can leave the page while a website is being installed, the installation continues. When you come back, the dashboard shows its progress.
+
+When you have used all websites or domains on your plan, the button is disabled and hovering over it tells you so.
 
 ### Websites
 
-Lists up to six of your websites, the busiest first by the requests in the latest [Daily summary](/docs/panel/statistics/daily_summary/) (newest first when there is none yet), with what they run on (for example WordPress or a Node.js app) a graph of their requests in the last 24 hours (a website in a subfolder, like `example.com/blog`, has only its own), and their status: **Active**, **Running**, **Stopped** or **Suspended**. Click a site's name to manage it, or open the **Actions** menu on its row for **Manage**, **Open site**, **File manager**, **DNS zone** and **SSL**. **View all** opens the [Sites](/docs/panel/applications/sites/) page.
+Lists up to six of your websites, the busiest first by the requests in the latest [Daily summary](/docs/panel/statistics/daily_summary/) (newest first when there is none yet), with what they run on (for example WordPress or a Node.js app), a graph of their requests in the last 24 hours (a website in a subfolder, like `example.com/blog`, has only its own), and their status: **Active**, **Running**, **Stopped** or **Suspended**. Click a site's name to manage it, or open the **Actions** menu on its row for **Manage**, **Open site**, **File manager**, **DNS zone** and **SSL**. **View all** opens the [Sites](/docs/panel/applications/sites/) page.
 
-**Scan** finds sites that were installed by hand and adds them to Site manager. If you have no websites yet, the section has a **New website** button instead.
+**Scan** finds sites that were installed by hand and adds them to Site manager. If you have no websites yet, **New website** opens the form in this section.
+
+On plans without websites, this section lists what your plan is for instead: email accounts, databases, FTP accounts, containers or domains. A button for a new one opens a short form here too, and shows the login details once it is created. Links on each row open the tool you use with it, for example **Webmail** for an email account or **phpMyAdmin** for a database.
 
 ### Usage
 
@@ -47,28 +63,36 @@ Shortcuts to the tools you are most likely to need, such as File manager, phpMyA
 
 ## Tools
 
-All features available on your plan, grouped in sections like Websites, Domains, Email, Files and Databases. Each tool is an icon with its name below it.
+All features available on your plan, grouped in sections like Websites, Domains, Email, Files and Databases.
+
+Use the two buttons at the top right to choose how the tools are shown:
+
+- **Details**: each tool with a short description.
+- **Columns**: only the names, in columns, so more of them fit on the screen.
+
+![Tools view in the Details look, each tool with a short description](/img/openpanel-screenshots/dashboard/dashboard-tools.png#gh-light-mode-only)
+![Tools view in the Details look, each tool with a short description](/img/openpanel-screenshots/dashboard/dashboard-tools_dark.png#gh-dark-mode-only)
+
+![Tools view in the Columns look, tool names grouped by section](/img/openpanel-screenshots/dashboard/dashboard-tools-columns.png#gh-light-mode-only)
+![Tools view in the Columns look, tool names grouped by section](/img/openpanel-screenshots/dashboard/dashboard-tools-columns_dark.png#gh-dark-mode-only)
 
 When your hosting provider offers an upgrade plan, tools that are only in that plan are shown greyed out. Hovering over one says *Upgrade to &lt;plan&gt; to use this feature.*, and clicking it opens the [Upgrade now](/docs/panel/dashboard/upgrade/) tab.
 
-Type in **Find a tool** at the top to filter the icons, for example *DNS*, *PHP version* or *backups*. Press **/** anywhere on the Tools view to jump to it.
+Type in **Find a tool** at the top to filter the tools, for example *DNS*, *PHP version* or *backups*, and press **Enter** to open the first one. Press **/** anywhere on the Tools view to jump to it.
+
+In the Details look, click the **star** next to a tool to add it to your [Favorites](#favorites). Favorites are listed first, click the star again to remove one.
 
 ### Customize the layout
 
-You can rearrange the sections to suit how you work:
-
-- **Reorder**: drag a section by its title to move it.
-- **Collapse**: click **Hide icons** on the right of a section's title to hide its icons, and **Show icons** to show them again.
-
-Below the sections, next to **Layout**:
+In the Details look, drag a section by its title to move it. Below the sections, next to **Layout**:
 
 - **Lock layout**: stops sections from being dragged, so you can't move them by accident, for example while scrolling on a phone. Click **Unlock layout** to allow it again.
-- **Reset layout**: puts every section back in its original order and expands any collapsed sections.
+- **Reset layout**: puts every section back in its original order.
 
-![Tools view with the Layout row, showing the lock and reset buttons](/img/openpanel-screenshots/dashboard/dashboard-layout.png#gh-light-mode-only)
-![Tools view with the Layout row, showing the lock and reset buttons](/img/openpanel-screenshots/dashboard/dashboard-layout_dark.png#gh-dark-mode-only)
+![Layout row below the tools, with the lock and reset buttons](/img/openpanel-screenshots/dashboard/dashboard-layout.png#gh-light-mode-only)
+![Layout row below the tools, with the lock and reset buttons](/img/openpanel-screenshots/dashboard/dashboard-layout_dark.png#gh-dark-mode-only)
 
-The section order, collapsed sections and lock are saved in your browser, so they apply only on that browser and are cleared if you clear its site data.
+The section order, the look and the lock are saved in your browser, so they apply only on that browser and are cleared if you clear its site data.
 
 ### Daily summary notice
 
@@ -103,7 +127,7 @@ If enabled by the Administrator, the **General how-to** section will display lin
 
 ## Favorites
 
-When [Favorites feature](/docs/admin/settings/modules/#favorites) is enabled by Administrator, users can bookmark up to 10 pages from the OpenPanel interface. These pages will appear in the sidebar menu. To add a page to favorites, simply left-click the star icon in the top-right corner of any page. To remove a page, right-click the same icon.
+When [Favorites feature](/docs/admin/settings/modules/#favorites) is enabled by Administrator, users can bookmark up to 10 pages from the OpenPanel interface. These pages will appear in the sidebar menu. You can also add a page with the star next to it on the [Tools](#tools) view. To add a page to favorites, simply left-click the star icon in the top-right corner of any page. To remove a page, right-click the same icon.
 
 ![Star icon in the top-right corner of the page header, used to add the current page to favorites](/img/openpanel-screenshots/dashboard/dashboard-favorites.png#gh-light-mode-only)
 ![Star icon in the top-right corner of the page header, used to add the current page to favorites](/img/openpanel-screenshots/dashboard/dashboard-favorites_dark.png#gh-dark-mode-only)

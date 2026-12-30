@@ -280,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </form>
                 </td>
 
-                <form id="editForm" method="post" action="/cronjobs/edit">
+                <form id="editForm" method="post" action="/cronjobs/edit" data-keep="cron_error_{{$item.Key}}">
     <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"/>
 
                 <input type="text" class="hidden" name="original_command" value="{{$item.Command}}" required>
@@ -325,6 +325,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="flex flex-col gap-2">
                             <input type="text" name="comment" aria-label="{{$.T.Get "Comment"}}" class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500" placeholder="{{$.T.Get "optional"}}" value="{{$item.Comment}}">
                             <input type="text" name="command" aria-label="{{$.T.Get "Command"}}" class="block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 font-mono" value="{{$item.Command}}">
+                            <p id="cron_error_{{$item.Key}}" role="alert" hidden data-offline="{{$.T.Get "A network error occurred. Please try again."}}" class="text-sm break-words whitespace-pre-line text-red-600 dark:text-red-500"></p>
                     </div>
                 </td>
                 <td x-show="editing" x-cloak class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 w-48">

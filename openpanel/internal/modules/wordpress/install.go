@@ -33,6 +33,7 @@ import (
 
 // handleInstallPage renders the form, over the site limit only with a warning
 func handleInstallPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	r = web.QuickContext(r)
 	ctx := r.Context()
 	userID, _, userContext, err := auth.Injected(a, r)
 	if err != nil {
@@ -435,6 +436,7 @@ func handleInstallStream(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 		emit(map[string]any{"error": web.Tr(a, r, "WordPress installed, but error occurred while saving data to WP Manager: %(error)s", "error", insertErr.Error())})
 		return
 	}
+	_ = a.Cache.Delete(ctx, "get_user_websites:"+strconv.Itoa(userID))
 	websites.TriggerScreenshotGeneration(a, selectedDomain)
 	waf.EnableProfileForNewSite(a, selectedDomain, "wordpress")
 

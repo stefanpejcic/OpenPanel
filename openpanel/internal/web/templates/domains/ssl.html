@@ -213,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <p class="mt-1 text-sm/6 text-gray-500">{{.T.Get "Insert certificate files to be used for this domain."}}</p>
                     </div>
 
-                    <form class="md:col-span-2" method="POST" action="/domains/ssl">
+                    <form class="md:col-span-2" method="POST" action="/domains/ssl" data-keep="ssl_error">
                         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
                         <input type="hidden" name="action" value="custom">
                         <input type="hidden" id="domain_name" name="domain_name" value="{{.DomainName}}" required/>
@@ -235,6 +235,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             </div>
                         </div>
 
+                        <p id="ssl_error" role="alert" hidden data-offline="{{.T.Get "A network error occurred. Please try again."}}" class="mt-4 text-sm break-words whitespace-pre-line text-red-600 dark:text-red-500"></p>
                         <div class="mt-6 flex justify-end border-t border-gray-200 pt-6 dark:border-gray-800">
                             <button type="submit" class="w-full sm:w-auto relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">{{.T.Get "Configure custom certificate"}}</button>
                         </div>
@@ -344,7 +345,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <!-- custom certificate form from the domain page, ?install= opens it on load -->
 <div x-data="{ open: {{if .Install}}true{{else}}false{{end}}, domain: {{if .Install}}{{toJSON .Install}}{{else}}{{toJSON (index .Certs 0).Domain}}{{end}} }" @ssl-install.window="if ($event.detail) domain = $event.detail; open = true; $nextTick(() => $refs.cert.focus())" @keydown.escape.window="open = false">
 <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @click.self="open = false" role="dialog" aria-modal="true" aria-labelledby="ssl-install-title">
-    <form method="POST" action="/domains/ssl" class="flex max-h-full w-full max-w-2xl flex-col rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-950">
+    <form method="POST" action="/domains/ssl" data-keep="ssl_install_error" class="flex max-h-full w-full max-w-2xl flex-col rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-800 dark:bg-gray-950">
         <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
         <input type="hidden" name="action" value="custom">
         <input type="hidden" name="return_to" value="list">
@@ -373,6 +374,7 @@ document.addEventListener('DOMContentLoaded', function () {
 ...
 -----END PRIVATE KEY-----" required></textarea>
             </div>
+            <p id="ssl_install_error" role="alert" hidden data-offline="{{.T.Get "A network error occurred. Please try again."}}" class="text-sm break-words whitespace-pre-line text-red-600 dark:text-red-500"></p>
         </div>
         <div class="flex flex-col-reverse gap-2 border-t border-gray-200 px-6 py-4 sm:flex-row sm:justify-end dark:border-gray-800">
             <button type="button" @click="open = false" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 cursor-pointer">{{.T.Get "Cancel"}}</button>

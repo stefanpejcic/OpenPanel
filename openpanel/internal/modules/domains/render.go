@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/php"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -48,6 +49,8 @@ type DomainsPageData struct {
 	NextPage                  int
 	PageEntries               []PageEntry
 	Filters                   []DomainFilter
+	// PHPVersions is empty on LiteSpeed, it has one version for all domains
+	PHPVersions []string
 }
 
 // DomainsSummary feeds the tiles above the domains table, counted over the rows on this page
@@ -162,7 +165,8 @@ func renderDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ro
 		return
 	}
 	userContext, _ := injectedData["context"].(string)
-	layout.BulkActions = web.AllowedBulkActions(a, r, domainsBulkActions(layout.T, php.InstalledVersionsSorted(r, a, userContext)))
+	phpVersions := php.InstalledVersionsSorted(r, a, userContext)
+	layout.BulkActions = web.AllowedBulkActions(a, r, domainsBulkActions(layout.T, phpVersions))
 	data := DomainsPageData{
 		LayoutData: layout, HasTraffic: traffic.Ready(), Domains: rows, TotalPages: totalPages, CurrentPage: currentPage,
 		StartLineNumber: startLine, EndLineNumber: endLine, TotalDomains: totalDomains,
@@ -170,6 +174,9 @@ func renderDomainsPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ro
 		PageEntries: buildPageEntries(currentPage, totalPages),
 		Filters:     buildDomainFilters(layout.T, layout.UserAllowed, rows),
 		MainDomains: mainDomains,
+	}
+	if !strings.Contains(strings.ToLower(webserver.GetEnvFileValue(userContext, "WEB_SERVER")), "litespeed") {
+		data.PHPVersions = phpVersions
 	}
 	if planID, _ := injectedData["hosting_plan"].(int); planID > 0 {
 		if plan, err := a.QueryPlanDetailsByID(r.Context(), planID); err == nil {

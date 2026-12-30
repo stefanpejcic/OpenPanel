@@ -82,6 +82,7 @@ func renderGrapesJSEditor(a *appctx.App, w http.ResponseWriter, r *http.Request,
 
 // handleWebsiteBuilderInstall serves the "create website" form on GET and dispatches to createHTMLSiteStream on POST, after checking the plan's site limit.
 func handleWebsiteBuilderInstall(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	r = web.QuickContext(r)
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
 

@@ -74,6 +74,10 @@ func handleMCPCreateToken(a *appctx.App, w http.ResponseWriter, r *http.Request)
 
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 	fail := func(msg string) {
+		if web.QuickForm(r) {
+			web.WriteJSON(w, http.StatusOK, map[string]any{"error": web.Tr(a, r, msg)})
+			return
+		}
 		flash.Add(sess, "error", msg)
 		_ = a.Sessions.Save(r, w, sess)
 		http.Redirect(w, r, "/account/mcp", http.StatusFound)
@@ -114,6 +118,11 @@ func handleMCPCreateToken(a *appctx.App, w http.ResponseWriter, r *http.Request)
 	_ = logger.RecordUserAction(a.Config, username, "created a new MCP token ("+name+tokenScopeNote(scope, userFeatures)+expiryNote+")", reqip.ClientIP(r))
 	checkIfUserShouldBeNotified(a, ctx, userID, username, "notify_api_token_change", mcpTokenEmail(a, r, username, name, tokenScope(scope, userFeatures, expiresInDays), true))
 
+	if web.QuickForm(r) {
+		_, origin := rpIDAndOrigin(r)
+		web.WriteJSON(w, http.StatusOK, map[string]any{"token": rawToken, "url": origin + "/mcp"})
+		return
+	}
 	sess.Values["mcp_new_token"] = rawToken
 	flash.Add(sess, "success", web.Tr(a, r, "Token \"%(name)s\" created. Copy it below - it will not be shown again.", "name", name))
 	_ = a.Sessions.Save(r, w, sess)

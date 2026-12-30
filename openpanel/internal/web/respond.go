@@ -1,6 +1,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/url"
@@ -34,7 +35,39 @@ func Flash(a *appctx.App, w http.ResponseWriter, r *http.Request, category, mess
 	_ = a.Sessions.Save(r, w, sess)
 }
 
+// QuickForm is true for the short forms on the dashboard, they get JSON back instead of another page
+func QuickForm(r *http.Request) bool { return r.Header.Get("X-Dashboard-Form") == "1" }
+
+// QuickContext keeps a request running after the browser leaves, only for requests that ask for it
+func QuickContext(r *http.Request) *http.Request {
+	if !QuickForm(r) {
+		return r
+	}
+	return r.WithContext(context.WithoutCancel(r.Context()))
+}
+
+// keepForm is a form with data-keep, it stays open when the server says no
+func keepForm(r *http.Request) bool { return r.Header.Get("X-Keep-Form") == "1" }
+
 func FlashRedirect(a *appctx.App, w http.ResponseWriter, r *http.Request, category, message, path string) {
+	if QuickForm(r) {
+		key := "error"
+		if category == "success" {
+			key = "ok"
+		}
+		WriteJSON(w, http.StatusOK, map[string]any{key: Tr(a, r, message)})
+		return
+	}
+	if keepForm(r) {
+		// keep-form.js shows the error in the form, nothing typed is lost
+		if category != "success" {
+			WriteJSON(w, http.StatusOK, map[string]any{"error": Tr(a, r, message)})
+			return
+		}
+		Flash(a, w, r, category, message)
+		WriteJSON(w, http.StatusOK, map[string]any{"go": path})
+		return
+	}
 	Flash(a, w, r, category, message)
 	http.Redirect(w, r, path, http.StatusFound)
 }

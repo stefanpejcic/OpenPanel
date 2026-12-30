@@ -29,8 +29,8 @@ The internal **cron**, **backup** and **docker-proxy** services and the PHP serv
 
 After confirmation:
 
-- The service is stopped.
 - The new tag is saved to the service's image variable in `.env`.
-- The next time the service starts, the new image is pulled and the service runs on it. Start it from [Containers](/docs/panel/containers/) or let the page that uses it start it.
+- A service that was running is stopped and started again on the new version. The new image is pulled first, so this can take a minute.
+- A service that was stopped stays stopped, and runs on the new version the next time it starts.
 
 > ⚠️ Make sure the new tag is compatible with your current configuration and data to avoid service disruption. For example a newer major version of a database may not start on data created by an older one.

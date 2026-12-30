@@ -148,6 +148,7 @@ func selectedNetworks(submitted, available []string) []string {
 
 // handleAddContainer shows the add-service form and, on POST, validates and appends a new service to docker-compose.yml
 func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
+	r = web.QuickContext(r)
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
 	injected, err := a.InjectData(ctx, userID)
@@ -198,6 +199,9 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	networks := selectedNetworks(r.Form["network"], availableNetworks)
 	healthcheck := strings.TrimSpace(r.Form.Get("healthcheck"))
 	domain := strings.ToLower(strings.TrimSpace(r.Form.Get("domain")))
+	if web.QuickForm(r) {
+		networks = quickNetworks(availableNetworks)
+	}
 
 	formView := containerFormView{
 		Volumes: availableVolumes, Networks: availableNetworks,
@@ -348,6 +352,15 @@ func handleAddContainer(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		emit(map[string]any{"error": web.Tr(a, r, "Container saved, but the image could not be downloaded: %(output)s", "output", lastLines(string(out), 5)), "saved": true})
 		return
+	}
+
+	// the full form leaves starting to the list, the dashboard's has no such button
+	if domain == "" && web.QuickForm(r) {
+		emit(map[string]any{"step": "start", "status": "Starting container " + serviceName})
+		if res := StartOrStopContainer(ctx, userContext, serviceName, "activate", ""); !res.Success {
+			emit(map[string]any{"error": web.Tr(a, r, "Container saved, but it failed to start: %(message)s", "message", res.Message), "saved": true})
+			return
+		}
 	}
 
 	if domain != "" {
@@ -767,4 +780,12 @@ func setNoNewPrivileges(svc, old map[string]any) {
 		}
 	}
 	svc["security_opt"] = append(opts, "no-new-privileges:true")
+}
+
+// quickNetworks is the web network when the account has it, else the first one
+func quickNetworks(available []string) []string {
+	if containsString(available, proxyNetwork) {
+		return []string{proxyNetwork}
+	}
+	return available[:min(1, len(available))]
 }

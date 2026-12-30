@@ -117,7 +117,7 @@
 
   <!-- add repository -->
   <div x-show="panel === 'create'" x-cloak x-transition class="mx-4 mb-6 rounded-md border border-gray-200 bg-white sm:mx-6 lg:mx-8 dark:border-gray-900 dark:bg-raised">
-    <form method="POST" action="/git" x-init="$watch('panel', () => showRepos()); showRepos()" @submit="if (source === 'remote' && via === 'github' && account) ghCheck($event)" class="space-y-5 p-4 sm:p-6">
+    <form method="POST" action="/git" x-init="prefill(); $watch('panel', () => showRepos()); showRepos()" @submit="if (source === 'remote' && via === 'github' && account) ghCheck($event)" class="space-y-5 p-4 sm:p-6">
       <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
       <input type="hidden" name="action" value="create">
       <input type="hidden" name="source" :value="source">
@@ -318,6 +318,13 @@ function gitRepos() {
     account: accounts.length ? accounts[0].id : '',
     pickVia(v) { this.via = v; this.showRepos(); },
     // GitHub is asked for the list only once it is on screen
+    // links from the dashboard's short form bring what was picked there
+    prefill() {
+      const q = new URLSearchParams(location.search), has = k => q.get(k) || '';
+      if (docroots[has('domain')]) { this.domain = has('domain'); this.target = docroots[this.domain] + (/^[\w.\/-]+$/.test(has('folder')) && !has('folder').includes('..') ? '/' + has('folder') : ''); }
+      if (has('url')) { this.via = 'url'; this.url = has('url'); }
+      if (accounts.some(a => a.id === has('account'))) { this.via = 'github'; this.account = has('account'); if (has('repo')) this.loadRepos(false).then(() => this.ghPick({ full_name: has('repo') })); }
+    },
     showRepos() { if (this.panel === 'create' && this.via === 'github' && this.account && !this.ghRepos.length && !this.ghLoading) this.loadRepos(false); },
   });
 }

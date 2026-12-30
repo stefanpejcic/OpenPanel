@@ -190,7 +190,18 @@
                     </td>
                     {{end}}
 
-                    <td x-show="columns.php" class="px-4 py-2.5 whitespace-nowrap text-center tabular-nums text-gray-600 select-text dark:text-gray-400" data-sort-col="php" data-sort-value="{{$domain.PHPVersion}}">{{if $root.UserAllowed.php}}<a href="/php/domains" class="hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50">{{end}}{{$domain.PHPVersion}}{{if $root.UserAllowed.php}}</a>{{end}}</td>
+                    <td x-show="columns.php" class="px-4 py-2.5 whitespace-nowrap text-center tabular-nums text-gray-600 select-text dark:text-gray-400" data-sort-col="php" data-sort-value="{{$domain.PHPVersion}}">{{if and $root.UserAllowed.php $root.PHPVersions $domain.PHPVersion (ne $domain.PHPVersion "/") (ne $domain.SuspendedBy "admin") (not (hasSuffix $domain.DomainURL ".onion"))}}
+                        <form method="POST" action="/php/domains" class="inline-block">
+                            <input type="hidden" name="csrf_token" value="{{$root.CSRFToken}}">
+                            <input type="hidden" name="domain_url" value="{{$domain.DomainURL}}">
+                            <input type="hidden" name="old_php_version" value="{{$domain.PHPVersion}}">
+                            <input type="hidden" name="redirect_to" value="/domains">
+                            <select name="new_php_version" aria-label="{{$root.T.Get "Change PHP version"}} {{$domain.DomainURL}}" title="{{$root.T.Get "Change PHP version"}}" data-php-pick data-from="{{$domain.PHPVersion}}" class="cursor-pointer appearance-none rounded border border-transparent bg-transparent px-2 py-1 text-center text-sm tabular-nums text-gray-600 hover:border-gray-300 hover:text-gray-900 outline outline-0 outline-blue-500 focus-visible:outline-2 dark:bg-gray-950 dark:text-gray-400 dark:hover:border-gray-800 dark:hover:text-gray-50">
+                                {{$listed := false}}{{range $root.PHPVersions}}{{if eq . $domain.PHPVersion}}{{$listed = true}}{{end}}{{end}}{{if not $listed}}<option value="{{$domain.PHPVersion}}" selected>{{$domain.PHPVersion}}</option>{{end}}
+                                {{range $root.PHPVersions}}<option value="{{.}}"{{if eq . $domain.PHPVersion}} selected{{end}}>{{.}}</option>{{end}}
+                            </select>
+                        </form>
+                        {{else}}{{if $root.UserAllowed.php}}<a href="/php/domains" class="hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50">{{end}}{{$domain.PHPVersion}}{{if $root.UserAllowed.php}}</a>{{end}}{{end}}</td>
 
                     <td x-show="columns.site_count" class="px-4 py-2.5 whitespace-nowrap tabular-nums text-gray-600 select-text dark:text-gray-400" data-sort-col="site_count" data-sort-value="{{$domain.SiteCount}}">{{if or $root.UserAllowed.nodejs $root.UserAllowed.python $root.UserAllowed.wordpress $root.UserAllowed.website_builder}}{{if gt $domain.SiteCount 0}}<a href="/sites" class="hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50">{{$domain.SiteCount}}</a>{{else}}{{$domain.SiteCount}}{{end}}{{end}}</td>
 
@@ -447,6 +458,20 @@ if (window.registerShortcut) registerShortcut(['N'], '{{.T.Get "Add new domain"}
 {{if .HasTraffic}}<script>window.trafficLabels = { requests: {{toJSON (.T.Get "Requests")}}, errors: {{toJSON (.T.Get "Server errors")}} };</script>
 <script src="{{static "js/charts.js"}}"></script>
 <script src="{{static "js/traffic-graph.js"}}"></script>{{end}}
+
+<script>
+// the version in a row switches as soon as another one is picked
+document.addEventListener('change', e => {
+    const pick = e.target.closest('[data-php-pick]');
+    if (!pick || pick.value === pick.dataset.from) return;
+    pick.form.elements.redirect_to.value = location.pathname + location.search;
+    pick.form.submit();
+    pick.disabled = true;
+    pick.classList.add('animate-pulse');
+});
+// Back brings the page with the picked version still in the list
+window.addEventListener('pageshow', () => document.querySelectorAll('[data-php-pick]').forEach(s => { s.disabled = false; s.classList.remove('animate-pulse'); s.value = s.dataset.from; }));
+</script>
 
 <!-- END templates/domains/domains.html -->
 {{end}}
