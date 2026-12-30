@@ -75,8 +75,12 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 type Step = "idle" | "open" | "installing" | "done";
 
 const EDGE = 90; // px at the top and the bottom where the mouse scrolls the tools
-const Tools = () => {
+const LOOKS = [["Details", "list-check-2"], ["Columns", "layout-column"]];
+const Tools = ({ onTap }: { onTap: () => void }) => {
     const view = useRef<HTMLDivElement>(null);
+    const [look, setLook] = useState("Details");
+    const [stars, setStars] = useState(["files/", "emails/", "mysql/databases/", "domains/ssl/"]); // pages of the favorites
+    const columns = look === "Columns";
     const mouse = useRef({ y: -1, still: 0 }); // y in the view, -1 when the mouse isn't over it
     useEffect(() => {
         const el = view.current!;
@@ -104,34 +108,92 @@ const Tools = () => {
         return () => cancelAnimationFrame(frame);
     }, []);
     const wait = (ms: number) => (mouse.current.still = performance.now() + ms);
-    return (
-        // scrolls down to the last section by itself; the mouse stops it, and scrolls it with the wheel or near the top and the bottom
-        <div
-            ref={view}
-            onPointerMove={(e) => {
-                if (e.pointerType === "mouse") mouse.current.y = e.clientY - e.currentTarget.getBoundingClientRect().top;
-            }}
-            onPointerLeave={() => (mouse.current.y = -1)}
-            onWheel={() => wait(400)}
-            onTouchMove={() => wait(6000)}
-            className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-            <div className={clsx("max-w-[calc(50vw-200px)] px-5 pt-4 pb-20 flex flex-col gap-3")}>
-                {TOOLS.map(([title, items]) => (
-                    <div key={title} className="rounded-md border border-solid border-[color:var(--np-1c1c1c)] bg-[color:var(--np-0a0a0a)]">
-                        <div className={clsx("px-3 py-1.5 border-b font-medium", line, ink)}>{title}</div>
-                        <div className="grid grid-cols-[repeat(auto-fill,minmax(66px,1fr))] p-1">
-                            {items.map(([icon, label, page]) => (
-                                <Link key={label} to={`/docs/panel/${page}`} tabIndex={-1} className="rounded no-underline hover:no-underline hover:bg-[color:var(--np-1c1c1c)] flex flex-col items-center gap-1.5 px-0.5 py-2 text-center">
-                                    <Ico d={TOOL_ICONS[icon]} size={20} filled className={ink} />
-                                    <span className={clsx("text-[10px] leading-[12px] tracking-[-0.02em]", mid)}>{label.replace(/(Tiny|Photo|File)(?=[A-Z])/g, "$1\u200b") /* too long for one line */}</span>
-                                </Link>
-                            ))}
-                        </div>
-                    </div>
-                ))}
+    const pick = (to: string) => {
+        if (to === look) return;
+        view.current!.scrollTop = 0;
+        wait(1000);
+        setLook(to);
+    };
+    const row = ([icon, label, text, page]: (typeof TOOLS)[number][2][number]) => {
+        const on = stars.includes(page);
+        return (
+            <div key={page} className={clsx("group/row relative rounded hover:bg-[color:var(--np-1c1c1c)]", columns ? "-mx-1.5" : "-mx-2")}>
+                <Link to={`/docs/panel/${page}`} tabIndex={-1} className={clsx("flex no-underline hover:no-underline", columns ? "px-1.5 py-[3px]" : "gap-2.5 py-1.5 pl-2 pr-6")}>
+                    {!columns && <Ico d={TOOL_ICONS[icon]} size={16} filled className={clsx("shrink-0", ink)} />}
+                    <span className="min-w-0">
+                        <span className={clsx("block", columns ? clsx("text-[11.5px] leading-[16px]", mid) : clsx("truncate text-[12px] leading-[16px] font-medium", ink))}>{label}</span>
+                        {!columns && <span className={clsx("line-clamp-2 text-[11px] leading-[15px]", dim)}>{text}</span>}
+                    </span>
+                </Link>
+                {!columns && (
+                    <span
+                        title={on ? "Remove from Favorites" : "Add to Favorites"}
+                        onClick={() => setStars(on ? stars.filter((p) => p !== page) : [...stars, page])}
+                        className={clsx("absolute right-1 top-1 cursor-pointer p-1", on ? "text-[#eab308]" : clsx("opacity-0 group-hover/row:opacity-100 hover:text-[color:var(--np-ededed)]", dim))}
+                    >
+                        <Ico d={TOOL_ICONS[on ? "star-fill" : "star"]} size={12} filled className="block" />
+                    </span>
+                )}
             </div>
-        </div>
+        );
+    };
+    const favorites = TOOLS.flatMap(([, , items]) => items).filter(([, , , page]) => stars.includes(page));
+    const sections: typeof TOOLS = columns || !favorites.length ? TOOLS : [["Favorites", "star", favorites], ...TOOLS];
+    const width = "max-w-[calc(50vw-200px)] px-5"; // the part that is on the screen
+    return (
+        <>
+            <div className={clsx("shrink-0 flex items-center gap-2 pt-4 pb-3", width)}>
+                <div className="mr-auto shrink-0">
+                    <div className={clsx("text-[15px] font-medium", ink)}>Welcome back, john</div>
+                    <div className={clsx("text-[11.5px]", dim)}>Pro · 203.0.113.10</div>
+                </div>
+                <span className={clsx("flex h-[30px] min-w-0 flex-[0_1_240px] items-center gap-2 rounded-md border border-solid border-[color:var(--np-2a2a2a)] px-2.5 text-[11.5px]", dim)}>
+                    <Ico d={SEARCH} size={12} className="shrink-0" />
+                    <span className="truncate">Find a tool</span>
+                </span>
+                <span className="flex h-[30px] shrink-0 gap-0.5 rounded-md bg-[color:var(--np-161616)] p-0.5">
+                    {LOOKS.map(([to, icon]) => (
+                        <span
+                            key={to}
+                            title={to}
+                            onClick={() => {
+                                onTap();
+                                pick(to);
+                            }}
+                            className={clsx(
+                                "flex w-[26px] cursor-pointer items-center justify-center rounded transition-colors duration-150",
+                                look === to ? clsx("bg-[color:var(--np-000)] shadow-sm", ink) : clsx("hover:text-[color:var(--np-ededed)]", dim),
+                            )}
+                        >
+                            <Ico d={TOOL_ICONS[icon]} size={13} filled />
+                        </span>
+                    ))}
+                </span>
+            </div>
+            {/* scrolls down to the last section by itself; the mouse stops it, and scrolls it with the wheel or near the top and the bottom */}
+            <div
+                ref={view}
+                onPointerMove={(e) => {
+                    if (e.pointerType === "mouse") mouse.current.y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+                }}
+                onPointerLeave={() => (mouse.current.y = -1)}
+                onWheel={() => wait(400)}
+                onTouchMove={() => wait(6000)}
+                className="flex-1 min-h-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+                <div key={look} className={clsx(width, "pb-20", columns && "columns-[125px] gap-x-6")}>
+                    {sections.map(([title, icon, items]) => (
+                        <div key={title} className={columns ? "break-inside-avoid pb-5" : clsx("border-b py-3.5 first:pt-1 last:border-b-0", line)}>
+                            <div className={clsx("flex items-center gap-1.5 text-[12.5px] font-semibold", ink, columns && clsx("mb-1 border-b pb-1.5", line))}>
+                                {columns && <Ico d={TOOL_ICONS[icon]} size={14} filled className={clsx("shrink-0", mid)} />}
+                                {title}
+                            </div>
+                            {columns ? items.map(row) : <div className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-x-6">{items.map(row)}</div>}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </>
     );
 };
 
@@ -225,7 +287,7 @@ export const HomePanel = () => {
         <div
             ref={root}
             role="group"
-            aria-label="Preview of OpenPanel: on the dashboard a user adds a WordPress website and it appears in the list as active, then the view with the icons of all tools opens."
+            aria-label="Preview of OpenPanel: on the dashboard a user adds a WordPress website and it appears in the list as active, then the list of tools opens."
             onPointerEnter={(e) => {
                 if (e.pointerType === "mouse") hold.current.mouse = true;
             }}
@@ -298,7 +360,7 @@ export const HomePanel = () => {
 
                     {page && (
                         <div key={page} className={clsx("flex-1 min-h-0 flex flex-col overflow-hidden", s.brandIn)}>
-                            <Tools />
+                            <Tools onTap={() => (hold.current.until = Date.now() + 6000)} />
                         </div>
                     )}
                     {/* stays mounted under the tools */}
