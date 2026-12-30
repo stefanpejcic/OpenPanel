@@ -68,3 +68,17 @@ func TestLoginsOfOneAccount(t *testing.T) {
 		t.Fatal("refused grant kept")
 	}
 }
+
+func TestKeepIsForItsOwnAccount(t *testing.T) {
+	b, _ := json.Marshal(Claims{User: "keepana", Ctx: "keepana1", Kind: "full", Exp: time.Now().Add(time.Hour).Unix(), SID: "keep"})
+	g := "g1." + base64.RawURLEncoding.EncodeToString(b) + ".x"
+	Keep(g)
+	defer Drop(g)
+	if l := AllForContext("keepana1"); len(l) != 1 || l[0] != g {
+		t.Fatalf("got %v", l)
+	}
+	if l := AllForContext("keepbob"); len(l) != 0 {
+		t.Fatalf("another account got %v", l)
+	}
+	Keep("junk")
+}

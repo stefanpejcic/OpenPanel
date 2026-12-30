@@ -85,7 +85,7 @@ OpenAdmin (**Configuration** tab) and the panel (**Backups > Destination**) read
    SSH_PORT=23
    ```
 
-3. Do this in the template `/etc/openpanel/backups/backup.env` and in each existing account's `/home/<context>/backup.env`. Some accounts' `backup.env` can be a symlink to the template; with `sed -i` use `--follow-symlinks`, otherwise `sed` replaces the link with a regular file. No restart is needed: `opencli docker-backup` reads the file on every run.
+3. Do this in the template `/etc/openpanel/backups/backup.env` and in each existing account's `/home/<context>/backup.env`. Every account has its own copy, a change made in the template by hand doesn't reach it. Saving the template in OpenAdmin updates the accounts whose backups are admin-managed and whose copy is the same as the template before the change. No restart is needed: `opencli docker-backup` reads the file on every run.
 
 4. Check with one account before the next scheduled run:
 
