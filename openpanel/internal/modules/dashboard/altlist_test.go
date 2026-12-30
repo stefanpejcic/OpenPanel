@@ -6,7 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -35,8 +37,34 @@ func TestSitesAllowed(t *testing.T) {
 	if sitesAllowed(map[string]bool{"emails": true}) {
 		t.Error("an email-only plan has no sites")
 	}
-	if !sitesAllowed(map[string]bool{"nodejs": true}) {
-		t.Error("nodejs counts as sites")
+	for _, m := range []string{"nodejs", "joomla", "php", "ruby", "website_builder"} {
+		if !sitesAllowed(map[string]bool{m: true}) {
+			t.Errorf("%s counts as sites", m)
+		}
+	}
+	if sitesAllowed(map[string]bool{"docker": true, "domains": true, "joomla": false}) {
+		t.Error("containers and domains alone aren't sites")
+	}
+}
+
+func TestDomainRows(t *testing.T) {
+	busy := traffic.Day(append(make([][2]int, 23), [2]int{40, 1}))
+	rows := domainRows([]appctx.Domain{{DomainURL: "quiet.rs", Docroot: "/var/www/html/quiet.rs", PHPVersion: "8.4"}, {DomainURL: "busy.rs"}},
+		func(d string) *traffic.Graph {
+			if d == "busy.rs" {
+				return busy
+			}
+			return nil
+		})
+	if len(rows) != 2 || rows[0].Name != "busy.rs" || rows[1].Sub != "/var/www/html/quiet.rs" || rows[1].Meta != "8.4" {
+		t.Errorf("rows = %+v", rows)
+	}
+}
+
+func TestAltListDomainsOnly(t *testing.T) {
+	l := dashboardAltList(t.Context(), nil, 1, "u", "u", map[string]bool{"domains": true}, []appctx.Domain{{DomainURL: "example.com"}})
+	if l == nil || l.Kind != "domains" || len(l.Rows) != 1 {
+		t.Fatalf("list = %+v", l)
 	}
 }
 

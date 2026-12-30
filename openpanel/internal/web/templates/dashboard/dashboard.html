@@ -299,6 +299,7 @@
               <tr class="border-b border-gray-200 text-xs font-medium text-gray-500 dark:border-gray-800">
                 <th scope="col" class="py-2.5 pr-4 pl-6 text-left font-medium">{{$root.T.Get .NameLabel}}</th>
                 {{if .HasType}}<th scope="col" class="hidden px-4 py-2.5 text-left font-medium sm:table-cell">{{$root.T.Get "Type"}}</th>{{end}}
+                {{if .HasTraffic}}<th scope="col" class="hidden px-4 py-2.5 text-left font-medium whitespace-nowrap sm:table-cell">{{$root.T.Get "Requests"}}</th>{{end}}
                 {{if .MetaLabel}}<th scope="col" class="py-2.5 pr-6 pl-4 text-right font-medium">{{$root.T.Get .MetaLabel}}</th>{{end}}
                 {{if .HasState}}<th scope="col" class="py-2.5 pr-6 pl-4 text-center font-medium">{{$root.T.Get "Status"}}</th>{{end}}
               </tr>
@@ -317,6 +318,7 @@
                   </a>
                 </td>
                 {{if $l.HasType}}<td class="hidden px-4 py-2.5 whitespace-nowrap sm:table-cell"><span class="inline-flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">{{.TypeIcon}}{{.TypeLabel}}</span></td>{{end}}
+                {{if $l.HasTraffic}}<td class="hidden px-4 py-2.5 whitespace-nowrap text-gray-600 sm:table-cell dark:text-gray-400" data-sort-value="{{with .Traffic}}{{.Total}}{{else}}0{{end}}">{{$domain := .Name}}{{with .Traffic}}{{if $root.UserAllowed.domain_logs}}<a href="/domains/log/{{$domain}}" title="{{$root.T.Get "Open access log"}}" class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-blue-500 hover:underline hover:underline-offset-4">{{.Short}}</span></a>{{else}}<span class="inline-flex items-center gap-3">{{.SVG}}<span class="tabular-nums text-gray-900 dark:text-gray-50">{{.Short}}</span></span>{{end}}{{else}}&mdash;{{end}}</td>{{end}}
                 {{if $l.MetaLabel}}<td class="py-2.5 pr-6 pl-4 text-right tabular-nums whitespace-nowrap text-gray-700 dark:text-gray-300">{{.Meta}}</td>{{end}}
                 {{if $l.HasState}}<td class="py-2.5 pr-6 pl-4 text-center"><span class="inline-flex items-center gap-x-1.5 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300"><span class="size-2 rounded-full {{if eq .State "Running"}}bg-emerald-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{$root.T.Get .State}}</span></td>{{end}}
               </tr>

@@ -16,7 +16,9 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/podmanmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/postgresmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/traffic"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/autoinstaller"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/emails"
 )
@@ -24,7 +26,7 @@ import (
 // DashboardList stands in for the websites card on plans without sites
 type DashboardList struct {
 	Kind, Title, Desc, Href, Icon, NameLabel, MetaLabel, Empty string
-	HasState, HasType                                          bool
+	HasState, HasType, HasTraffic                              bool
 	Rows                                                       []DashboardListRow
 }
 
@@ -34,17 +36,23 @@ type DashboardListRow struct {
 	// TypeLabel and TypeIcon say which engine a database row is on
 	TypeLabel string
 	TypeIcon  template.HTML
+	Traffic   *traffic.Graph
 	size      int64
 }
 
 const altListRows = 6
 
-// sitesAllowed matches the Websites tile in PlanTiles
+// sitesAllowed is true once the plan has any app that makes a website
 func sitesAllowed(allowed map[string]bool) bool {
-	return allowed["wordpress"] || allowed["website_builder"] || allowed["nodejs"] || allowed["python"]
+	for _, m := range autoinstaller.SiteModules() {
+		if allowed[m] {
+			return true
+		}
+	}
+	return false
 }
 
-// dashboardAltList picks emails, then databases, then FTP, then containers, whichever the plan has first
+// dashboardAltList picks emails, then databases, then FTP, then containers, then domains, whichever the plan has first
 func dashboardAltList(ctx context.Context, a *appctx.App, userID int, username, userContext string, allowed map[string]bool, domains []appctx.Domain) *DashboardList {
 	switch {
 	case allowed["emails"]:
@@ -74,8 +82,28 @@ func dashboardAltList(ctx context.Context, a *appctx.App, userID int, username, 
 		l := &DashboardList{Kind: "containers", Title: "Containers", Desc: "The services on your account, running ones first.", Href: "/containers", Icon: "ri-stack-line", NameLabel: "Service", HasState: true, Empty: "No containers yet"}
 		l.Rows = containerRows(ctx, a, userContext)
 		return l
+	case allowed["domains"]:
+		l := &DashboardList{Kind: "domains", Title: "Domains", Desc: "Point a domain to your account and start hosting it.", Href: "/domains", Icon: "ri-global-line", NameLabel: "Domain", MetaLabel: "PHP version", HasTraffic: traffic.Ready(), Empty: "No domains yet"}
+		l.Rows = domainRows(domains, traffic.For)
+		return l
 	}
 	return nil
+}
+
+// domainRows puts the busiest domains first, the order they came in breaks ties
+func domainRows(domains []appctx.Domain, graph func(string) *traffic.Graph) []DashboardListRow {
+	rows := make([]DashboardListRow, 0, len(domains))
+	for _, d := range domains {
+		rows = append(rows, DashboardListRow{Name: d.DomainURL, Sub: d.Docroot, Meta: d.PHPVersion, Href: "/domains", Traffic: graph(d.DomainURL)})
+	}
+	total := func(r DashboardListRow) int {
+		if r.Traffic == nil {
+			return 0
+		}
+		return r.Traffic.Total
+	}
+	sort.SliceStable(rows, func(i, j int) bool { return total(rows[i]) > total(rows[j]) })
+	return firstN(rows, altListRows)
 }
 
 func firstN[T any](s []T, n int) []T {
@@ -149,8 +177,7 @@ func postgresRows(ctx context.Context, userContext string) []DashboardListRow {
 	var out []DashboardListRow
 	for _, r := range res {
 		if len(r) >= 2 {
-			n, _ := strconv.ParseInt(fmt.Sprint(r[1]), 10, 64)
-			out = append(out, dbRow(fmt.Sprint(r[0]), "postgresql", "/postgresql", n))
+			out = append(out, dbRow(mysqlmanager.ToString(r[0]), "postgresql", "/postgresql", int64(mysqlmanager.ToInt(r[1]))))
 		}
 	}
 	return out

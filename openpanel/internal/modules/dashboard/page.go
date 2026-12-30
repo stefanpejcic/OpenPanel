@@ -338,7 +338,7 @@ func (d DashboardPageData) PlanTiles() []PlanTile {
 		return t
 	}
 	var tiles []PlanTile
-	if allowed["wordpress"] || allowed["website_builder"] || allowed["nodejs"] || allowed["python"] {
+	if sitesAllowed(allowed) {
 		tiles = append(tiles, tile("websites", "Websites", "/sites", web.ByKit(d.ThemeKit, "browser", "ri-window-line"), d.UserWebsitesCount, d.WebsitesLimit))
 	}
 	if allowed["domains"] {

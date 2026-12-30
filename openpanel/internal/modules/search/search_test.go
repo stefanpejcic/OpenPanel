@@ -2,8 +2,12 @@ package search
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/searchdata"
 )
 
@@ -43,7 +47,7 @@ func TestFeaturesJSONEmbedded(t *testing.T) {
 	}
 }
 
-func TestSearchFeaturesFiltersByModuleAndCapsAt100(t *testing.T) {
+func TestSearchFeaturesFiltersByModuleAndFitsTheCap(t *testing.T) {
 	var routes []map[string]string
 	_ = json.Unmarshal(searchdata.FeaturesJSON, &routes)
 
@@ -63,8 +67,32 @@ func TestSearchFeaturesFiltersByModuleAndCapsAt100(t *testing.T) {
 	if count == 0 {
 		t.Fatal("expected at least one route to pass the allow-everything filter")
 	}
-	if count > 100 {
-		// searchFeatures caps at 100, sanity check our test data isn't already violating that assumption
-		t.Logf("embedded filter.json has %d routes matching allowed modules - handler will cap at 100", count)
+	if count > 150 {
+		t.Fatalf("filter.json has %d routes, searchFeatures cuts the list at 150", count)
+	}
+
+}
+
+func TestFeaturePagesAreTranslated(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "sr", "LC_MESSAGES"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	po := "msgid \"\"\nmsgstr \"Content-Type: text/plain; charset=UTF-8\\n\"\n\nmsgid \"Create database\"\nmsgstr \"Napravi bazu\"\n\nmsgid \"Redirects\"\nmsgstr \"Preusmerenja\"\n"
+	if err := os.WriteFile(filepath.Join(dir, "sr", "LC_MESSAGES", "messages.po"), []byte(po), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	names := map[string]map[string]string{}
+	for _, p := range featurePages(i18n.NewManager(dir, nil).Translator("sr"), map[string]bool{"mysql": true, "redirects": true, "websites": true}) {
+		names[p["link"]] = p
+	}
+	if got := names["/mysql/new"]["name"]; got != "MySQL: Napravi bazu" {
+		t.Errorf("mysql name = %q", got)
+	}
+	if p := names["/domains/redirect"]; p["name"] != "Preusmerenja" || !strings.Contains(p["keywords"], "Redirects") {
+		t.Errorf("redirects = %v", p)
+	}
+	if _, ok := names["/sites"]; ok {
+		t.Error("Sites shows without any app in the plan")
 	}
 }

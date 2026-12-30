@@ -1,10 +1,12 @@
 package dashboard
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/searchdata"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -146,6 +148,26 @@ func TestWebsitesItemsIconsPerKit(t *testing.T) {
 	for key := range appItems {
 		if appItemsClassicIcons[key] == "" {
 			t.Errorf("appItems %q has no classic icon", key)
+		}
+	}
+}
+
+func TestSearchPagesUseTheSameModuleAsTools(t *testing.T) {
+	var pages []map[string]string
+	if err := json.Unmarshal(searchdata.FeaturesJSON, &pages); err != nil {
+		t.Fatal(err)
+	}
+	module := map[string]string{}
+	for _, sections := range [][]Section{allSections(), classicSections()} {
+		for _, s := range sections {
+			for _, it := range s.Items {
+				module[it.Href] = it.Key
+			}
+		}
+	}
+	for _, p := range pages {
+		if want, ok := module[p["link"]]; ok && want != p["module"] {
+			t.Errorf("%s (%s) has module %q, Tools has %q", p["name"], p["link"], p["module"], want)
 		}
 	}
 }

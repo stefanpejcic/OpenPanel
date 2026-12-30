@@ -51,6 +51,17 @@ var apps = []app{
 	{"containers", "docker", "/containers/new", "Docker image", "Run any image from a registry", catDocker, "container", ""},
 }
 
+// SiteModules are the features that let a plan have websites, a plain container isn't one
+func SiteModules() []string {
+	var out []string
+	for _, ap := range apps {
+		if ap.Category != catDocker {
+			out = append(out, ap.Module)
+		}
+	}
+	return out
+}
+
 // templateCategory puts the AI templates under their own filter, all others are under Docker
 func templateCategory(t dockertemplates.Template) string {
 	if strings.EqualFold(t.Category, "AI") {

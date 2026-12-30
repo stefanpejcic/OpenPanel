@@ -134,14 +134,16 @@ function searchComponent() {
             // MODULES / PAGES — always shown first, on top of any entity results
             fetch('/json/search/features').then(r => r.json()).then(features => {
                 if (requestId !== this.searchRequestId) return;
-                const items = [];
+                // accents don't matter, and pages with the word in their name come first
+                const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const q = fold(searchLower), byName = [], byRest = [];
                 features.forEach(item => {
-                    const name = item.name || '';
-                    if (name.toLowerCase().includes(searchLower)) {
-                        items.push({
-                            id: name,
-                            link: item.link,
-                            html: `<h3 class="m-0">
+                    const named = fold(item.name).includes(q);
+                    if (!named && !fold(item.keywords + ' ' + item.description).includes(q)) return;
+                    (named ? byName : byRest).push({
+                        id: item.link,
+                        link: item.link,
+                        html: `<h3 class="m-0">
                                     <a class="dropdown-item flex w-full" href="${esc(item.link)}">
                                         ${esc(item.name)}<br>
                                         <p class="dropdown-item-description" style="display:contents; font-size: 0.7em; margin-bottom: 0px;">
@@ -149,10 +151,9 @@ function searchComponent() {
                                         </p>
                                     </a>
                                 </h3>`
-                        });
-                    }
+                    });
                 });
-                this.moduleItems = items;
+                this.moduleItems = [...byName, ...byRest];
                 this.renderDropdown();
             }).catch(() => {});
 

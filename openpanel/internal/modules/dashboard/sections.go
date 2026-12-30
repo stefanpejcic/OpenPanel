@@ -74,6 +74,24 @@ func buildDashboardSections(t i18n.Translator, allowed, upsellAllowed map[string
 	return result
 }
 
+// ToolName is a page's name in Tools, with its section since many are just "Import" or "Users"
+type ToolName struct {
+	Name       string
+	Translated bool
+}
+
+// ToolNames maps every page in Tools to its translated name
+func ToolNames(t i18n.Translator) map[string]ToolName {
+	names := map[string]ToolName{}
+	for _, s := range plannerSections() {
+		for _, it := range s.Items {
+			label := t.Get(it.Label)
+			names[it.Href] = ToolName{Name: t.Get(s.Title) + ": " + label, Translated: label != it.Label}
+		}
+	}
+	return names
+}
+
 // allSections is the modern dashboard in the sidebar's order, keys don't change so saved orders and custom sections still work
 func allSections() []Section {
 	return []Section{
@@ -177,7 +195,6 @@ func allSections() []Section {
 			{"docker", "/containers/logs", "bi-file-binary", "Logs", "", false},
 			{"change_image", "/containers/image/change", "bi-textarea-t", "Software Versions", "", false},
 			{"crons", "/cronjobs", "bi-calendar2-week", "Cron Jobs", "", false},
-			{"timezone", "/server/timezone", "bi-clock", "Change TimeZone", "", false},
 		}},
 		{Key: "advanced", Title: "Statistics", Icon: "bi-bar-chart", Items: []SectionItem{
 			{"usage", "/server/usage", "bi-speedometer2", "Resource Usage", "", false},
@@ -330,7 +347,6 @@ func classicSections() []Section {
 			{"error_logs", "/error-logs", "bi-bug", "Error Logs", "", false},
 			{"summary", "/summary", "bi-journal-text", "Daily Summary", "", false},
 			{"process_manager", "/process-manager", "bi-cpu", "Process Manager", "", false},
-			{"timezone", "/server/timezone", "bi-clock", "Change TimeZone", "", false},
 			{"webserver_conf", "/server/webserver_conf", "bi-hdd-network", "Webserver Configuration", "", false},
 			{"waf", "/server/waf", "bi-shield-lock", "WAF Settings", "", false},
 			{"waf", "/server/waf/log", "bi-shield-exclamation", "WAF Logs", "", false},
@@ -542,7 +558,6 @@ func plannerSections() []Section {
 			{"docker", "/containers/logs", "ri-file-code-line", "Logs", "", false},
 			{"change_image", "/containers/image/change", "ri-text-block", "Software versions", "", false},
 			{"crons", "/cronjobs", "ri-calendar-line", "Cron jobs", "", false},
-			{"timezone", "/server/timezone", "ri-time-line", "Change timezone", "", false},
 		}},
 		{Key: "account", Title: "Account", Icon: "ri-account-circle-line", Items: []SectionItem{
 			{"account", "/account", "ri-user-settings-line", "Login details", "", false},
@@ -697,7 +712,6 @@ func plannerClassicSections() []Section {
 			{"error_logs", "/error-logs", "ri-bug-line", "Error logs", "", false},
 			{"summary", "/summary", "ri-file-list-3-line", "Daily summary", "", false},
 			{"process_manager", "/process-manager", "ri-cpu-line", "Process manager", "", false},
-			{"timezone", "/server/timezone", "ri-time-line", "Change timezone", "", false},
 			{"webserver_conf", "/server/webserver_conf", "ri-server-line", "Webserver configuration", "", false},
 			{"waf", "/server/waf", "ri-shield-keyhole-line", "WAF settings", "", false},
 			{"waf", "/server/waf/log", "ri-error-warning-line", "WAF logs", "", false},

@@ -247,7 +247,7 @@ func BuildClassicSidebarNavKit(allowed, upsellAllowed map[string]bool, path, kit
 	}
 
 	// Advanced group
-	if has("crons", "services", "ssh", "usage", "error_logs", "summary", "process_manager", "webserver_conf", "timezone", "waf", "bot_control", "imunifyav", "ip_blocker", "info") {
+	if has("crons", "services", "usage", "error_logs", "summary", "process_manager", "webserver_conf", "waf", "bot_control", "imunifyav", "ip_blocker", "info") {
 		var links []NavLink
 		links = add(links, "services", "/services", "Services", strings.HasPrefix(path, "/services"), "")
 		links = add(links, "crons", "/cronjobs", "Cron jobs", strings.HasPrefix(path, "/cronjobs"), "")

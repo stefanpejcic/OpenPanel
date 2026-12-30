@@ -7,10 +7,12 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/searchdata"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/crons"
@@ -119,7 +121,7 @@ func HandleSearch(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	case "folders":
 		searchFolders(a, w, r, userContext)
 	case "features":
-		searchFeatures(w, web.WithPrivacy(userAllowed))
+		searchFeatures(w, web.RequestTranslator(a, r), web.WithPrivacy(userAllowed))
 	case "websites":
 		searchWebsites(a, w, r, userID)
 	case "mysql_databases":
@@ -157,21 +159,46 @@ func limitItems(items []item, n int) []item {
 }
 
 // FEATURES
-func searchFeatures(w http.ResponseWriter, userAllowed map[string]bool) {
+func searchFeatures(w http.ResponseWriter, t i18n.Translator, userAllowed map[string]bool) {
+	web.WriteJSON(w, http.StatusOK, featurePages(t, userAllowed))
+}
+
+// featurePages lists the pages the user can open in their language, keywords holds the other names the page can be found by
+func featurePages(t i18n.Translator, userAllowed map[string]bool) []map[string]string {
 	var allRoutes []map[string]string
 	_ = json.Unmarshal(searchdata.FeaturesJSON, &allRoutes)
+	tools := dashboard.ToolNames(t)
 
 	filtered := make([]map[string]string, 0, len(allRoutes))
 	for _, route := range allRoutes {
-		if userAllowed[route["module"]] {
-			filtered = append(filtered, route)
-			if len(filtered) >= 100 {
-				break
+		if !userAllowed[route["module"]] {
+			continue
+		}
+		// websites is always allowed, the page makes sense only with an app
+		if route["link"] == "/sites" && !slices.ContainsFunc(web.WebsiteAppKeys, func(k string) bool { return userAllowed[k] }) {
+			continue
+		}
+		english := route["name"]
+		route["name"] = t.Get(english)
+		route["description"] = t.Get(route["description"])
+		route["keywords"] = english
+		if tool, ok := tools[route["link"]]; ok {
+			route["keywords"] += " " + tool.Name
+			// no translation for our name, the one from Tools usually has it
+			if route["name"] == english && tool.Translated {
+				route["name"] = tool.Name
 			}
 		}
+		if prefix := route["prefix"]; prefix != "" {
+			route["name"] = prefix + ": " + route["name"]
+			delete(route, "prefix")
+		}
+		filtered = append(filtered, route)
+		if len(filtered) >= 150 {
+			break
+		}
 	}
-
-	web.WriteJSON(w, http.StatusOK, filtered)
+	return filtered
 }
 
 // WEBSITES

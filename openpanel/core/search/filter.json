@@ -1,596 +1,908 @@
 [
-    {
-        "description": "Check SPF, DKIM and DMARC DNS records for your domains.",
-        "link": "/emails/deliverability",
-        "module": "email_deliverability",
-        "name": "Email Deliverability"
-    },
-    {
-        "description": "Manage Sieve email filters.",
-        "link": "/emails/filter",
-        "module": "email_filters",
-        "name": "Manage Filters"
-    },
-    {
-        "description": "Manage aliases (forward from non-existing address).",
-        "link": "/emails/aliases",
-        "module": "email_aliases",
-        "name": "Email Aliases"
-    },
-    {
-        "description": "Import email addresses from file.",
-        "link": "/emails/import",
-        "module": "email_import",
-        "name": "Address Importer"
-    },
-    {
-        "description": "Copy emails from another IMAP server into your account.",
-        "link": "/emails/migrate",
-        "module": "email_migrate",
-        "name": "Migrate Emails"
-    },
-    {
-        "description": "Create default (catch-all) email addresses.",
-        "link": "/emails/default",
-        "module": "email_default",
-        "name": "Default Address"
-    },
-    {
-      "description": "Remove a PostgreSQL User from Database.", 
-      "link": "/postgresql/remove", 
-      "module": "postgresql", 
-      "name": "Remove PostgreSQL User from Database"
-    },
-    {
-      "description": "Assign a PostgreSQL User to Database.", 
-      "link": "/postgresql/assign", 
-      "module": "postgresql", 
-      "name": "Assign PostgreSQL User to Database"
-    },
-    {
-      "description": "Create a new PostgreSQL database user.", 
-      "link": "/postgresql/user", 
-      "module": "postgresql", 
-      "name": "Create Database user"
-    },
-    {
-      "description": "Create a new PostgreSQL Database.", 
-      "link": "/postgresql/new", 
-      "module": "mypostgresqlsql", 
-      "name": "Create Database"
-    },
-    {
-      "description": "Set a new MySQL root password.", 
-      "link": "/mysql/root-password", 
-      "module": "mysql", 
-      "name": "Change MySQL root password"
-    },
-    {
-      "description": "Remove a MySQL User from Database.", 
-      "link": "/mysql/remove", 
-      "module": "mysql", 
-      "name": "Remove User from Database"
-    },
-    {
-      "description": "One-click install for WordPress, NodeJS, Python...", 
-      "link": "/auto-installer", 
-      "module": "autoinstaller", 
-      "name": "AutoInstaller"
-    },
-    {
-      "description": "Assign a MySQL User to Database.", 
-      "link": "/mysql/assign", 
-      "module": "mysql", 
-      "name": "Assign User to Database"
-    },
-    {
-      "description": "Create a new MySQL database user.", 
-      "link": "/mysql/user", 
-      "module": "mysql", 
-      "name": "Create Database user"
-    },
-    {
-      "description": "Create a new MySQL Database.", 
-      "link": "/mysql/new", 
-      "module": "mysql", 
-      "name": "Create Database"
-    },
-    {
-      "description": "Download files from URL.", 
-      "link": "/file-manager/upload?method=download", 
-      "module": "filemanager", 
-      "name": "Download from URL"
-    },
-    {
-      "description": "Upload files from device.", 
-      "link": "/file-manager/upload?method=upload", 
-      "module": "filemanager", 
-      "name": "Upload files"
-    },
-    {
-      "description": "Manage your WordPress websites.",
-      "link": "/wordpress",
-      "module": "wordpress",
-      "name": "WordPress Manager"
-    },
-    {
-      "description": "Deploy websites from Git repositories (GitHub, GitLab, Bitbucket or push over HTTPS).",
-      "link": "/git",
-      "module": "git",
-      "name": "Git"
-    },
-    {
-      "description": "Manage your Drupal websites.",
-      "link": "/drupal",
-      "module": "drupal",
-      "name": "Drupal Manager"
-    },
-    {
-      "description": "Install Drupal CMS.",
-      "link": "/drupal/install",
-      "module": "drupal",
-      "name": "Install Drupal"
-    },
-    {
-      "description": "Manage your files and folders.", 
-      "link": "/files", 
-      "module": "filemanager", 
-      "name": "File Manager"
-    }, 
-    {
-      "description": "Manage FTP sub-accounts.", 
-      "link": "/ftp", 
-      "module": "ftp", 
-      "name": "FTP Accounts"
-    }, 
-    {
-      "description": "Configure backups: Destination, retention, schedule, etc.",
-      "link": "/backups",
-      "module": "backups",
-      "name": "Backups"
-    },
-    {
-      "description": "Generate and download a full backup of your account: files, databases, emails, DNS, SSL and more.",
-      "link": "/backup-wizard",
-      "module": "backup_wizard",
-      "name": "Backup Wizard"
-    },
-    {
-      "description": "Change backup settings: schedule, exclude, etc.", 
-      "link": "/backups/settings", 
-      "module": "backups", 
-      "name": "Backup Settings"
-    }, 
-    {
-      "description": "Select destination: S3, WebDAV, Azure, Dropbox or SSH.", 
-      "link": "/backups/destinations", 
-      "module": "backups", 
-      "name": "Backup Destinations"
-    }, 
-    {
-      "description": "Explore your account disk usage.", 
-      "link": "/disk-usage/", 
-      "module": "disk_usage", 
-      "name": "Disk Usage"
-    }, 
-    {
-      "description": "Explore your account inodes usage.", 
-      "link": "/inodes-explorer/", 
-      "module": "inodes", 
-      "name": "Inodes Explorer"
-    }, 
-    {
-      "description": "Create and manage MySQL databases.", 
-      "link": "/mysql", 
-      "module": "mysql", 
-      "name": "MySQL Databases"
-    }, 
-    {
-        "description": "Create and manage MySQL Users.", 
-        "link": "/mysql/users", 
-        "module": "mysql", 
-        "name": "MySQL Users"
-    },
-    {
-        "description": "Create MySQL database, new user and grant all privileges.", 
-        "link": "/mysql/wizard", 
-        "module": "mysql", 
-        "name": "MySQL Database Wizard"
-    },
-    {
-      "description": "phpMyAdmin configuration.", 
-      "link": "/mysql/phpmyadmin", 
-      "module": "phpmyadmin",
-      "name": "phpMyAdmin"
-    },
-    {
-      "description": "Import a file into a MySQL database.", 
-      "link": "/mysql/import", 
-      "module": "mysql_import", 
-      "name": "Import MySQL"
-    },
-    {
-      "description": "Allow remote access to all MySQL databases.", 
-      "link": "/mysql/remote-mysql", 
-      "module": "remote_mysql", 
-      "name": "Remote MySQL Access"
-    },
-    {
-      "description": "Create and manage PostgreSQL databases.", 
-      "link": "/postgresql", 
-      "module": "postgresql", 
-      "name": "PostgreSQL Databases"
-    }, 
-    {
-        "description": "Create and manage PostgreSQL Users.", 
-        "link": "/postgresql/users", 
-        "module": "postgresql", 
-        "name": "PostgreSQL Users"
-    },
-    {
-        "description": "Create PostgreSQL database, new user and grant all privileges.", 
-        "link": "/postgresql/wizard", 
-        "module": "postgresql", 
-        "name": "PostgreSQL Database Wizard"
-    },
-    {
-      "description": "Allow remote access to all PostgreSQL databases.",
-      "link": "/postgresql/remote-postgresql", 
-      "module": "remote_postgresql", 
-      "name": "Remote PostgreSQL"
-    }, 
-    {
-      "description": "Manage your domain names.", 
-      "link": "/domains", 
-      "module": "domains", 
-      "name": "Domain Names"
-    },
-    {
-      "description": "Add a domain name.", 
-      "link": "/domains/new", 
-      "module": "domains", 
-      "name": "Add Domain"
-    }, 
-    {
-      "description": "View generated statistics reports for domains.", 
-      "link": "/domains/log", 
-      "module": "domains", 
-      "name": "Domain Visitors"
-    }, 
-    {
-      "description": "Create and manage redirects.", 
-      "link": "/domains", 
-      "module": "redirects", 
-      "name": "Redirects"
-    }, 
-    {
-      "description": "Manage SSL Configuration for domains.", 
-      "link": "/domains/ssl", 
-      "module": "ssl", 
-      "name": "SSL"
-    }, 
-    {
-      "description": "Suspend a domain to temporary disable website.",
-      "link": "/domains/suspend",
-      "module": "domain_suspend",
-      "name": "Suspend Domain"
-    },
-    {
-      "description": "Unsuspend a domain to enable website.",
-      "link": "/domains/unsuspend",
-      "module": "domain_suspend",
-      "name": "Unsuspend Domain"
-    },
-    {
-      "description": "Change document root (folder) for a domain.", 
-      "link": "/domains/docroot", 
-      "module": "docroot", 
-      "name": "Change Docroot"
-    }, 
-    {
-      "description": "View RAM & CPU resource usage.", 
-      "link": "/server/usage", 
-      "module": "usage", 
-      "name": "Resource Usage"
-    }, 
-    {
-      "description": "Create and Schedule tasks.", 
-      "link": "/cronjobs", 
-      "module": "crons", 
-      "name": "CronJobs"
-    }, 
-    {
-      "description": "Block IP addresses from accessing websites.", 
-      "link": "/security/ip-blocker", 
-      "module": "ip_blocker", 
-      "name": "IP Blocker"
-    }, 
-    {
-      "description": "Manage system services.", 
-      "link": "/services/", 
-      "module": "services", 
-      "name": "Services"
-    }, 
-    {
-      "description": "Edit your DNS zone files.", 
-      "link": "/domains/edit-dns-zone", 
-      "module": "domains", 
-      "name": "DNS Zone Editor"
-    }, 
-    {
-      "description": "Use REDIS caching.", 
-      "link": "/cache/redis", 
-      "module": "redis", 
-      "name": "REDIS"
-    }, 
-    {
-      "description": "Use Memcached caching.", 
-      "link": "/cache/memcached", 
-      "module": "memcached", 
-      "name": "Memcached"
-    }, 
-    {
-      "description": "Enable/Disable WAF for domains.", 
-      "link": "/server/waf", 
-      "module": "waf", 
-      "name": "Coraza WAF"
-    },
-    {
-      "description": "View server & OpenPanel information", 
-      "link": "/server/info", 
-      "module": "info", 
-      "name": "Server Information"
-    },
-    {
-      "description": "Change password or email address.", 
-      "link": "/account", 
-      "module": "account", 
-      "name": "Password & Security"
-    },
-    {
-        "description": "Change locale for your account.", 
-        "link": "/account/language", 
-        "module": "locale", 
-        "name": "Change Language"
-    },
-    {
-      "description": "Enable/Disable 2FA.", 
-      "link": "/account/2fa", 
-      "module": "twofa", 
-      "name": "Two-Factor Authentication (2FA)"
-    },
-    {
-      "description": "Configure Passkeys for security.", 
-      "link": "/account/passkeys", 
-      "module": "passkeys", 
-      "name": "Passkeys"
-    },
-    {
-      "description": "Change password or email address.", 
-      "link": "/account/notifications", 
-      "module": "notifications", 
-      "name": "Notification Preferences"
-    },
-    {
-      "description": "View and manage Favorites.", 
-      "link": "/account/favorites", 
-      "module": "favorites", 
-      "name": "Favorites"
-    },
-    {
-      "description": "View and manage active sessions.", 
-      "link": "/account/sessions", 
-      "module": "sessions", 
-      "name": "Active Sessions"
-    },
-    {
-      "description": "View account activity logs.", 
-      "link": "/account/activity",
-      "module": "activity", 
-      "name": "Account Activity"
-    },
-    {
-      "description": "View last 20 logins for your account.", 
-      "link": "/account/login-history", 
-      "module": "login_history", 
-      "name": "Login History"
-    },
-    {
-        "description": "Setup a containerized NodeJS application.",
-        "link": "/nodejs/install",
-        "module": "nodejs",
-        "name": "Install NodeJS Application"
-    },
-    {
-        "description": "Setup a containerized Python application.",
-        "link": "/python/install",
-        "module": "python",
-        "name": "Install Python Application"
-    },
-    {
-        "description": "Show current mysql process list.", 
-        "link": "/mysql/processlist", 
-        "module": "mysql", 
-        "name": "Show MySQL Processes"
-    },
-    {
-        "description": "Show current postgres process list.", 
-        "link": "/postgresql/processlist", 
-        "module": "postgresql", 
-        "name": "Show PostgreSQL Processes"
-    },
-    {
-        "description": "Change PHP version for domain.", 
-        "link": "/php/domains",
-        "module": "php",  
-        "name": "PHP versions"
-    },
-    {
-        "description": "Default PHP version.", 
-        "link": "/php/default",
-        "module": "php",  
-        "name": "Default PHP version"
-    },
-    {
-        "description": "Edit PHP.INI file.", 
-        "link": "/php/php_ini_editor",
-        "module": "php_ini",  
-        "name": "PHP.INI file"
-    },
-    {
-        "description": "Edit options for PHP versions.",
-        "link": "/php/options",
-        "module": "php_options",
-        "name": "PHP Options"
-    },
-    {
-        "description": "Enable, disable, or install PHP extensions.",
-        "link": "/php/extensions",
-        "module": "php_extensions",
-        "name": "PHP Extensions"
-    },
-    {
-        "description": "Edit MySQL Configuration.", 
-        "module": "mysql_conf",
-        "link": "/mysql/configuration", 
-        "name": "Edit MySQL Configuration"
-    },
-    {
-        "description": "Edit PostgreSQL Configuration.", 
-        "module": "postgresql_conf",
-        "link": "/postgresql/configuration", 
-        "name": "Edit PostgreSQL Configuration"
-    },
-    {
-        "description": "Edit Webserver Configuration.", 
-        "link": "/server/webserver_conf", 
-        "module": "webserver_conf",
-        "name": "Webserver Configuration"
-    }, 
-    {
-      "description": "Manage SSH access.", 
-      "link": "/ssh", 
-      "module": "ssh",
-      "name": "SSH"
-    },
-    {
-      "description": "Search files for malicious programs.", 
-      "link": "/malware-scanner", 
-      "module": "malware_scan",
-      "name": "ClamAV Malware Scanner"
-    },
-    {
-      "description": "Elasticsearch full-text search engine.", 
-      "link": "/cache/elasticsearch", 
-      "module": "elasticsearch",
-      "name": "Elasticsearch"
-    },
-    {
-      "description": "Opensearch full-text search engine.", 
-      "link": "/cache/opensearch", 
-      "module": "opensearch",
-      "name": "Opensearch"
-    },
-    {
-      "description": "Varnish Caching",
-      "link": "/cache/varnish",
-      "module": "varnish",
-      "name": "Varnish"
-    },
-    {
-      "description": "Monitor and terminate active processes.", 
-      "link": "/process-manager", 
-      "module": "process_manager",
-      "name": "Process Manager"
-    },
-    {
-      "description": "Reset permissions for files and folders.", 
-      "link": "/fix-permissions", 
-      "module": "fix_permissions",
-      "name": "Fix Permissions"
-    },
-    {
-        "description": "Redirect Domain to URL", 
-        "link": "/domains/redirect", 
-        "module": "redirect",
-        "name": "Redirect Domain"
-    },
-    {
-        "description": "Edit VHosts File", 
-        "link": "/domains/vhosts", 
-        "module": "edit_vhost",
-        "name": "Edit VHosts"
-    },
-    {
-        "description": "GoAccess logs", 
-        "link": "/domains/stats", 
-        "module": "goaccess",
-        "name": "GoAccess logs"
-    },
-    {
-        "description": "Email accounts", 
-        "link": "/emails", 
-        "module": "emails",
-        "name": "Emails"
-    },
-    {
-        "description": "Create an Email", 
-        "link": "/emails/new", 
-        "module": "emails",
-        "name": "Create an Email"
-    },
-    {
-        "description": "Manage services", 
-        "link": "/services", 
-        "module": "services",
-        "name": "Services"
-    },
-    {
-        "description": "Manage Resources for Containers.", 
-        "link": "/containers", 
-        "module": "docker",
-        "name": "Containers"
-    },
-    {
-        "description": "Execute commands in Containers.", 
-        "link": "/containers/terminal", 
-        "module": "docker",
-        "name": "Docker Terminal"
-    },
-    {
-        "description": "View Container Logs.", 
-        "link": "/containers/logs", 
-        "module": "docker",
-        "name": "Logs"
-    },
-    {
-        "description": "Change container image (tags).",
-        "link": "/containers/image/change", 
-        "module": "docker",
-        "name": "Change Tag"
-    },
-    {
-        "description": "Switch between Nginx and Apache.", 
-        "link": "/containers/webserver", 
-        "module": "docker",
-        "name": "Switch Webserver"
-    },
-    {
-        "description": "Switch between MySQL and MariaDB.", 
-        "link": "/containers/mysql", 
-        "module": "docker",
-        "name": "Switch MySQL Type"
-    },
-    {
-      "description": "View and manage files in Trash.",
-      "link": "/files.trash",
-      "module": "trash",
-      "name": "Trash"
-    },
-    {
-      "description": "Browse all REST API endpoints with examples and authentication guide.",
-      "link": "/account/api",
-      "module": "api",
-      "name": "API Reference"
-    }
-  ]
+  {
+    "description": "Check SPF, DKIM and DMARC DNS records for your domains.",
+    "link": "/emails/deliverability",
+    "module": "email_deliverability",
+    "name": "Email Deliverability"
+  },
+  {
+    "description": "Sent and received emails, and what happened to each one.",
+    "link": "/emails/track",
+    "module": "email_track",
+    "name": "Track Delivery"
+  },
+  {
+    "description": "Each email account can have its own Sieve filters.",
+    "link": "/emails/filter",
+    "module": "email_filters",
+    "name": "Manage Filters"
+  },
+  {
+    "description": "Forward mail from an alias address to any destination.",
+    "link": "/emails/aliases",
+    "module": "email_aliases",
+    "name": "Email Aliases"
+  },
+  {
+    "description": "Import email accounts from a CSV file.",
+    "link": "/emails/import",
+    "module": "email_import",
+    "name": "Address Importer"
+  },
+  {
+    "description": "Copy folders and messages from another IMAP server into one of your email accounts. Messages already copied are skipped, so a migration can safely be run again.",
+    "link": "/emails/migrate",
+    "module": "email_migrate",
+    "name": "Migrate Emails"
+  },
+  {
+    "description": "Catch any email that is sent to an invalid email address for your domain.",
+    "link": "/emails/default",
+    "module": "email_default",
+    "name": "Default Address"
+  },
+  {
+    "description": "Remove a PostgreSQL User from Database.",
+    "link": "/postgresql/remove",
+    "module": "postgresql",
+    "name": "Remove user from database",
+    "prefix": "PostgreSQL"
+  },
+  {
+    "description": "Assign a PostgreSQL User to Database.",
+    "link": "/postgresql/assign",
+    "module": "postgresql",
+    "name": "Assign user to database",
+    "prefix": "PostgreSQL"
+  },
+  {
+    "description": "Create a new PostgreSQL database user.",
+    "link": "/postgresql/user",
+    "module": "postgresql",
+    "name": "Create user",
+    "prefix": "PostgreSQL"
+  },
+  {
+    "description": "Create a new PostgreSQL Database.",
+    "link": "/postgresql/new",
+    "module": "postgresql",
+    "name": "Create database",
+    "prefix": "PostgreSQL"
+  },
+  {
+    "description": "Set a new root password for this MySQL server.",
+    "link": "/mysql/root-password",
+    "module": "mysql_root_password",
+    "name": "Change MySQL root password"
+  },
+  {
+    "description": "Remove a MySQL User from Database.",
+    "link": "/mysql/remove",
+    "module": "mysql",
+    "name": "Remove user from database",
+    "prefix": "MySQL"
+  },
+  {
+    "description": "Install WordPress or another app with the auto-installer.",
+    "link": "/auto-installer",
+    "module": "autoinstaller",
+    "name": "AutoInstaller"
+  },
+  {
+    "description": "Assign a MySQL User to Database.",
+    "link": "/mysql/assign",
+    "module": "mysql",
+    "name": "Assign user to database",
+    "prefix": "MySQL"
+  },
+  {
+    "description": "Create a new MySQL database user.",
+    "link": "/mysql/user",
+    "module": "mysql",
+    "name": "Create user",
+    "prefix": "MySQL"
+  },
+  {
+    "description": "Create a new MySQL Database.",
+    "link": "/mysql/new",
+    "module": "mysql",
+    "name": "Create database",
+    "prefix": "MySQL"
+  },
+  {
+    "description": "Paste the URL of the file you want the server to download directly into the current folder.",
+    "link": "/file-manager/upload?method=download",
+    "module": "filemanager",
+    "name": "Download from URL"
+  },
+  {
+    "description": "Upload your website files using the file manager.",
+    "link": "/file-manager/upload?method=upload",
+    "module": "filemanager",
+    "name": "Upload files"
+  },
+  {
+    "description": "Your WordPress sites with their version and quick actions. Search here to find one.",
+    "link": "/wordpress",
+    "module": "wordpress",
+    "name": "WordPress Manager"
+  },
+  {
+    "description": "Add a repository to deploy a website from Git.",
+    "link": "/git",
+    "module": "git",
+    "name": "Git"
+  },
+  {
+    "description": "Install Drupal CMS.",
+    "link": "/drupal/install",
+    "module": "drupal",
+    "name": "Install Drupal"
+  },
+  {
+    "description": "Install Joomla CMS.",
+    "link": "/joomla/install",
+    "module": "joomla",
+    "name": "Install Joomla"
+  },
+  {
+    "description": "Install OpenCart.",
+    "link": "/opencart/install",
+    "module": "opencart",
+    "name": "Install OpenCart"
+  },
+  {
+    "description": "Install Nextcloud.",
+    "link": "/nextcloud/install",
+    "module": "nextcloud",
+    "name": "Install Nextcloud"
+  },
+  {
+    "description": "Install PrestaShop.",
+    "link": "/prestashop/install",
+    "module": "prestashop",
+    "name": "Install PrestaShop"
+  },
+  {
+    "description": "Browse your website files. Click any part of the path to jump back to that folder.",
+    "link": "/files",
+    "module": "filemanager",
+    "name": "File Manager"
+  },
+  {
+    "description": "Lists your FTP accounts and the folder each one has access to.",
+    "link": "/ftp",
+    "module": "ftp",
+    "name": "FTP Accounts"
+  },
+  {
+    "description": "When backups run, what they include, how long they are kept and who hears about it.",
+    "link": "/backups",
+    "module": "backups",
+    "name": "Backups"
+  },
+  {
+    "description": "Create and download backups of your account.",
+    "link": "/backup-wizard",
+    "module": "backup_wizard",
+    "name": "Backup Wizard"
+  },
+  {
+    "description": "Change backup settings: schedule, exclude, etc.",
+    "link": "/backups/settings",
+    "module": "backups",
+    "name": "Backup Settings"
+  },
+  {
+    "description": "Select destination: S3, WebDAV, Azure, Dropbox or SSH.",
+    "link": "/backups/destination",
+    "module": "backups",
+    "name": "Backup Destinations"
+  },
+  {
+    "description": "Browse folders to see how much space each one uses. Click a folder to drill into it.",
+    "link": "/disk-usage/",
+    "module": "disk_usage",
+    "name": "Disk Usage"
+  },
+  {
+    "description": "Explore your account inodes usage.",
+    "link": "/inodes-explorer/",
+    "module": "inodes",
+    "name": "Inodes Explorer"
+  },
+  {
+    "description": "Lists your MySQL/MariaDB databases. Click a database name to manage its tables.",
+    "link": "/mysql",
+    "module": "mysql",
+    "name": "MySQL Databases"
+  },
+  {
+    "description": "Lists your MySQL users and which databases each one has access to.",
+    "link": "/mysql/users",
+    "module": "mysql",
+    "name": "MySQL Users"
+  },
+  {
+    "description": "Create a database, a user and grant access between them - all in one step.",
+    "link": "/mysql/wizard",
+    "module": "mysql",
+    "name": "MySQL Database Wizard"
+  },
+  {
+    "description": "phpMyAdmin configuration.",
+    "link": "/mysql/phpmyadmin",
+    "module": "phpmyadmin",
+    "name": "phpMyAdmin"
+  },
+  {
+    "description": "Opens in a new tab",
+    "link": "/mysql/gavran",
+    "module": "gavran",
+    "name": "Gavran for MySQL"
+  },
+  {
+    "description": "Opens in a new tab",
+    "link": "/postgresql/gavran",
+    "module": "gavran",
+    "name": "Gavran for PostgreSQL"
+  },
+  {
+    "description": "Upload a .sql file to import into an existing database.",
+    "link": "/mysql/import",
+    "module": "mysql_import",
+    "name": "Import MySQL"
+  },
+  {
+    "description": "Connect to a database on this server from another device or location over the internet.",
+    "link": "/mysql/remote-mysql",
+    "module": "remote_mysql",
+    "name": "Remote MySQL Access"
+  },
+  {
+    "description": "Lists your PostgreSQL databases. Click a database name to manage it.",
+    "link": "/postgresql",
+    "module": "postgresql",
+    "name": "PostgreSQL Databases"
+  },
+  {
+    "description": "Lists your PostgreSQL users and which databases each one has access to.",
+    "link": "/postgresql/users",
+    "module": "postgresql",
+    "name": "PostgreSQL Users"
+  },
+  {
+    "description": "Create a database, a user and grant access between them - all in one step.",
+    "link": "/postgresql/wizard",
+    "module": "postgresql",
+    "name": "PostgreSQL Database Wizard"
+  },
+  {
+    "description": "Connection details for accessing this PostgreSQL server remotely.",
+    "link": "/postgresql/remote-postgresql",
+    "module": "remote_postgresql",
+    "name": "Remote PostgreSQL"
+  },
+  {
+    "description": "Create a new MongoDB database to store and organize collections of documents.",
+    "link": "/mongodb",
+    "module": "mongodb",
+    "name": "MongoDB Databases"
+  },
+  {
+    "description": "Create a new MongoDB user with a unique username and password. Assign it a role on a database afterward from the Assign User page.",
+    "link": "/mongodb/users",
+    "module": "mongodb",
+    "name": "MongoDB Users"
+  },
+  {
+    "description": "Create a new MongoDB database, set up a user with a secure password, and grant it a role on the database.",
+    "link": "/mongodb/wizard",
+    "module": "mongodb",
+    "name": "MongoDB Database Wizard"
+  },
+  {
+    "description": "Create a new MongoDB Database.",
+    "link": "/mongodb/new",
+    "module": "mongodb",
+    "name": "Create database",
+    "prefix": "MongoDB"
+  },
+  {
+    "description": "Create a new MongoDB database user.",
+    "link": "/mongodb/user",
+    "module": "mongodb",
+    "name": "Create user",
+    "prefix": "MongoDB"
+  },
+  {
+    "description": "Assign a MongoDB User to Database.",
+    "link": "/mongodb/assign",
+    "module": "mongodb",
+    "name": "Assign user to database",
+    "prefix": "MongoDB"
+  },
+  {
+    "description": "Remove a MongoDB User from Database.",
+    "link": "/mongodb/remove",
+    "module": "mongodb",
+    "name": "Remove user from database",
+    "prefix": "MongoDB"
+  },
+  {
+    "description": "Select a local mongodump archive to upload and restore into a MongoDB database.",
+    "link": "/mongodb/import",
+    "module": "mongodb_import",
+    "name": "Import MongoDB Database"
+  },
+  {
+    "description": "Shows currently running MongoDB operations. Click Kill to stop a slow one.",
+    "link": "/mongodb/processlist",
+    "module": "mongodb",
+    "name": "Show MongoDB Processes"
+  },
+  {
+    "description": "View all your domains - their status, PHP version, SSL and more, depending on which columns you show.",
+    "link": "/domains",
+    "module": "domains",
+    "name": "Domain Names"
+  },
+  {
+    "description": "Add a domain name.",
+    "link": "/domains/new",
+    "module": "domains",
+    "name": "Add Domain"
+  },
+  {
+    "description": "Every request the web server handled for a domain, newest first.",
+    "link": "/domains/log",
+    "module": "domain_logs",
+    "name": "Domain Visitors"
+  },
+  {
+    "description": "Send every visitor of a domain to another URL. Email and the domain's other services keep working.",
+    "link": "/domains/redirect",
+    "module": "redirects",
+    "name": "Redirects"
+  },
+  {
+    "description": "View and change SSL settings for a domain.",
+    "link": "/domains/ssl",
+    "module": "ssl",
+    "name": "SSL"
+  },
+  {
+    "description": "Select a domain, then confirm to suspend it - visitors will see a suspended page instead of the site.",
+    "link": "/domains/suspend",
+    "module": "domain_suspend",
+    "name": "Suspend Domain"
+  },
+  {
+    "description": "Select a suspended domain, then confirm to bring it back online.",
+    "link": "/domains/unsuspend",
+    "module": "domain_suspend",
+    "name": "Unsuspend Domain"
+  },
+  {
+    "description": "Point the selected domain to a different folder on disk to serve its website from.",
+    "link": "/domains/docroot",
+    "module": "docroot",
+    "name": "Change Docroot"
+  },
+  {
+    "description": "View current resource usage for all websites and services.",
+    "link": "/server/usage",
+    "module": "usage",
+    "name": "Resource Usage"
+  },
+  {
+    "description": "Run commands on a schedule, like a WordPress cron, a cleanup script or a nightly report.",
+    "link": "/cronjobs",
+    "module": "crons",
+    "name": "CronJobs"
+  },
+  {
+    "description": "Block single addresses or whole ranges from reaching any of your websites.",
+    "link": "/security/ip-blocker",
+    "module": "ip_blocker",
+    "name": "IP Blocker"
+  },
+  {
+    "description": "Control known AI crawlers and inspect who is hitting this site.",
+    "link": "/server/bot-control",
+    "module": "bot_control",
+    "name": "AI & Bot Control"
+  },
+  {
+    "description": "Manage system services.",
+    "link": "/services/",
+    "module": "services",
+    "name": "Services"
+  },
+  {
+    "description": "Pick a domain to view and edit its DNS records - as a table, or as a raw zone file.",
+    "link": "/domains/edit-dns-zone",
+    "module": "dns",
+    "name": "DNS Zone Editor"
+  },
+  {
+    "description": "Redis (Remote Dictionary Server) is an in-memory, key/value store that is used primarily as an application cache or quick-response database.",
+    "link": "/cache/redis",
+    "module": "redis",
+    "name": "REDIS"
+  },
+  {
+    "description": "Use Memcached caching.",
+    "link": "/cache/memcached",
+    "module": "memcached",
+    "name": "Memcached"
+  },
+  {
+    "description": "Protect your websites from attacks like SQL injection, cross-site scripting and malicious bots.",
+    "link": "/server/waf",
+    "module": "waf",
+    "name": "Coraza WAF"
+  },
+  {
+    "description": "View current server specification and system usage.",
+    "link": "/server/info",
+    "module": "info",
+    "name": "Server Information"
+  },
+  {
+    "description": "Update the email address and password used to log into your account.",
+    "link": "/account",
+    "module": "account",
+    "name": "Password & Security"
+  },
+  {
+    "description": "Choose the language OpenPanel is shown in for your account.",
+    "link": "/account/language",
+    "module": "locale",
+    "name": "Change Language"
+  },
+  {
+    "description": "Add an extra layer of security to your account and websites.",
+    "link": "/account/2fa",
+    "module": "twofa",
+    "name": "Two-Factor Authentication (2FA)"
+  },
+  {
+    "description": "Configure Passkeys for security.",
+    "link": "/account/passkeys",
+    "module": "passkeys",
+    "name": "Passkeys"
+  },
+  {
+    "description": "Choose which email notifications you want to receive, then click Save Preferences.",
+    "link": "/account/notifications",
+    "module": "notifications",
+    "name": "Notification Preferences"
+  },
+  {
+    "description": "Choose if your account is counted in usage stats.",
+    "link": "/account/privacy",
+    "module": "privacy",
+    "name": "Privacy"
+  },
+  {
+    "description": "Pages you’ve starred for quick access from the sidebar. Remove one from here, or by right-clicking its star.",
+    "link": "/account/favorites",
+    "module": "favorites",
+    "name": "Favorites"
+  },
+  {
+    "description": "View all currently active sessions for your account.",
+    "link": "/account/sessions",
+    "module": "sessions",
+    "name": "Active Sessions"
+  },
+  {
+    "description": "Search and filter the full activity log for your account.",
+    "link": "/account/activity",
+    "module": "activity",
+    "name": "Account Activity"
+  },
+  {
+    "description": "Shows past logins to your account, including the IP address and time.",
+    "link": "/account/login-history",
+    "module": "login_history",
+    "name": "Login History"
+  },
+  {
+    "description": "Run docker containers.",
+    "link": "/containers/new",
+    "module": "docker",
+    "name": "Run Containers"
+  },
+  {
+    "description": "Setup a containerized NodeJS application.",
+    "link": "/nodejs/install",
+    "module": "nodejs",
+    "name": "Install NodeJS Application"
+  },
+  {
+    "description": "Setup a containerized Python application.",
+    "link": "/python/install",
+    "module": "python",
+    "name": "Install Python Application"
+  },
+  {
+    "description": "Shows currently running MySQL queries/connections, useful for spotting slow or stuck queries.",
+    "link": "/mysql/processlist",
+    "module": "mysql_processlist",
+    "name": "Show MySQL Processes"
+  },
+  {
+    "description": "Shows currently running PostgreSQL queries/connections.",
+    "link": "/postgresql/processlist",
+    "module": "postgresql",
+    "name": "Show PostgreSQL Processes"
+  },
+  {
+    "description": "Shows the PHP version each of your domains is currently using, and flags outdated or insecure versions.",
+    "link": "/php/domains",
+    "module": "php",
+    "name": "PHP versions"
+  },
+  {
+    "description": "Choose the default PHP version used for all new domains.",
+    "link": "/php/default",
+    "module": "php",
+    "name": "Default PHP version"
+  },
+  {
+    "description": "Select a PHP version to edit its php.ini file directly.",
+    "link": "/php/php_ini_editor",
+    "module": "php_ini",
+    "name": "PHP.INI file"
+  },
+  {
+    "description": "Modify PHP options such as memory limits, error reporting, and extension settings.",
+    "link": "/php/options",
+    "module": "php_options",
+    "name": "PHP Options"
+  },
+  {
+    "description": "Enable, disable, or install PHP extensions per PHP version.",
+    "link": "/php/extensions",
+    "module": "php_extensions",
+    "name": "PHP Extensions"
+  },
+  {
+    "description": "Tune MySQL server configuration values directly.",
+    "module": "mysql_conf",
+    "link": "/mysql/configuration",
+    "name": "Edit MySQL Configuration"
+  },
+  {
+    "description": "Tune PostgreSQL server configuration values directly.",
+    "module": "postgresql_conf",
+    "link": "/postgresql/configuration",
+    "name": "Edit PostgreSQL Configuration"
+  },
+  {
+    "description": "Edit the main webserver configuration file directly. Click Save Changes when done.",
+    "link": "/server/webserver_conf",
+    "module": "webserver_conf",
+    "name": "Webserver Configuration"
+  },
+  {
+    "description": "Scan files for malicious programs with the Clam AntiVirus Scanner (ClamAV) antivirus software.",
+    "link": "/malware-scanner",
+    "module": "malware_scan",
+    "name": "ClamAV Malware Scanner"
+  },
+  {
+    "description": "Malware ImunifyAV found in your files, and the scans of your account.",
+    "link": "/imunifyav",
+    "module": "imunifyav",
+    "name": "ImunifyAV"
+  },
+  {
+    "description": "Elasticsearch full-text search engine.",
+    "link": "/cache/elasticsearch",
+    "module": "elasticsearch",
+    "name": "Elasticsearch"
+  },
+  {
+    "description": "OpenSearch is an open-source, distributed search and analytics suite for large volumes of data.",
+    "link": "/cache/opensearch",
+    "module": "opensearch",
+    "name": "Opensearch"
+  },
+  {
+    "description": "Enable/disable Varnish cache per domain.",
+    "link": "/cache/varnish",
+    "module": "varnish",
+    "name": "Varnish"
+  },
+  {
+    "description": "View and manage currently running processes on the server.",
+    "link": "/process-manager",
+    "module": "process_manager",
+    "name": "Process Manager"
+  },
+  {
+    "description": "Click to pick the folder whose file and folder permissions should be reset to the recommended defaults.",
+    "link": "/fix-permissions",
+    "module": "fix_permissions",
+    "name": "Fix Permissions"
+  },
+  {
+    "description": "Edit the raw virtual host (vhost/Caddyfile) configuration for the selected domain.",
+    "link": "/domains/vhosts",
+    "module": "edit_vhost",
+    "name": "Edit VHosts"
+  },
+  {
+    "description": "View html reports generated from domain access logs.",
+    "link": "/domains/stats",
+    "module": "goaccess",
+    "name": "GoAccess logs"
+  },
+  {
+    "description": "Email accounts",
+    "link": "/emails",
+    "module": "emails",
+    "name": "Emails"
+  },
+  {
+    "description": "Create an Email",
+    "link": "/emails/new",
+    "module": "emails",
+    "name": "Create an Email"
+  },
+  {
+    "description": "Every service on your account with its status and resource usage. Start, stop or restart one from its row.",
+    "link": "/services",
+    "module": "services",
+    "name": "Services"
+  },
+  {
+    "description": "Each service runs in its own container, with its own CPU, memory and versions you pick.",
+    "link": "/containers",
+    "module": "docker",
+    "name": "Containers"
+  },
+  {
+    "description": "Select active service to open web terminal.",
+    "link": "/containers/terminal",
+    "module": "terminal",
+    "name": "Container Terminal"
+  },
+  {
+    "description": "Select a container to view its logs here.",
+    "link": "/containers/logs",
+    "module": "docker",
+    "name": "Logs"
+  },
+  {
+    "description": "Each service with the image tag it runs. Pick a newer tag to switch a service to it.",
+    "link": "/containers/image/change",
+    "module": "change_image",
+    "name": "Change Tag"
+  },
+  {
+    "description": "Choose the webserver that will power your websites.",
+    "link": "/containers/webserver",
+    "module": "change_ws",
+    "name": "Switch Webserver"
+  },
+  {
+    "description": "Switch between MySQL and MariaDB for your account.",
+    "link": "/containers/mysql",
+    "module": "change_db",
+    "name": "Switch MySQL Type"
+  },
+  {
+    "description": "Deleted files are kept here. Select one or more items to restore or permanently delete them.",
+    "link": "/files.trash",
+    "module": "trash",
+    "name": "Trash"
+  },
+  {
+    "description": "Browse all REST API endpoints with examples and authentication guide.",
+    "link": "/account/api",
+    "module": "api",
+    "name": "API Reference"
+  },
+  {
+    "description": "All your websites - WordPress, Node.js, Python and others - grouped by type, with their admin email, version, speed score and actions.",
+    "link": "/sites",
+    "module": "websites",
+    "name": "Sites"
+  },
+  {
+    "description": "Drag and drop pages, no code",
+    "link": "/website-builder/install",
+    "module": "website_builder",
+    "name": "Install Website Builder"
+  },
+  {
+    "description": "Classic forum",
+    "link": "/phpbb/install",
+    "module": "phpbb",
+    "name": "Install phpBB"
+  },
+  {
+    "description": "Modern, simple forum",
+    "link": "/flarum/install",
+    "module": "flarum",
+    "name": "Install Flarum"
+  },
+  {
+    "description": "The wiki behind Wikipedia",
+    "link": "/mediawiki/install",
+    "module": "mediawiki",
+    "name": "Install MediaWiki"
+  },
+  {
+    "description": "Small wiki, no database",
+    "link": "/dokuwiki/install",
+    "module": "dokuwiki",
+    "name": "Install DokuWiki"
+  },
+  {
+    "description": "Small wiki in PHP, no database",
+    "link": "/sofawiki/install",
+    "module": "sofawiki",
+    "name": "Install SofaWiki"
+  },
+  {
+    "description": "Visitor statistics you own",
+    "link": "/matomo/install",
+    "module": "matomo",
+    "name": "Install Matomo"
+  },
+  {
+    "description": "One page photo gallery",
+    "link": "/tinyphotogallery/install",
+    "module": "tinyphotogallery",
+    "name": "Install TinyPhotoGallery"
+  },
+  {
+    "description": "File manager in one PHP file",
+    "link": "/tinyfilemanager/install",
+    "module": "tinyfilemanager",
+    "name": "Install TinyFileManager"
+  },
+  {
+    "description": "Online courses",
+    "link": "/moodle/install",
+    "module": "moodle",
+    "name": "Install Moodle"
+  },
+  {
+    "description": "Journals and peer review",
+    "link": "/ojs/install",
+    "module": "ojs",
+    "name": "Install OJS"
+  },
+  {
+    "description": "Rails and other Ruby apps",
+    "link": "/ruby/install",
+    "module": "ruby",
+    "name": "Install Ruby"
+  },
+  {
+    "description": "Spring Boot and other JAR apps",
+    "link": "/java/install",
+    "module": "java",
+    "name": "Install Java"
+  },
+  {
+    "description": "ASP.NET Core apps",
+    "link": "/dotnet/install",
+    "module": "dotnet",
+    "name": "Install .NET"
+  },
+  {
+    "description": "Laravel, Symfony and Composer projects",
+    "link": "/php/install",
+    "module": "php",
+    "name": "Install PHP"
+  },
+  {
+    "description": "Read and send emails in the browser.",
+    "link": "/webmail/",
+    "module": "webmail",
+    "name": "Webmail"
+  },
+  {
+    "description": "Export your email accounts to a CSV file.",
+    "link": "/emails/export",
+    "module": "email_export",
+    "name": "Address Exporter"
+  },
+  {
+    "description": "Current FTP sessions of all sub-accounts.",
+    "link": "/ftp/connections",
+    "module": "ftp",
+    "name": "FTP Connections"
+  },
+  {
+    "description": "Add an entry that automatically keeps a DNS record updated with a changing IP address.",
+    "link": "/domains/dynamic-dns",
+    "module": "dynamic_dns",
+    "name": "Dynamic DNS"
+  },
+  {
+    "description": "Log in to phpMyAdmin with a database user.",
+    "link": "/phpmyadmin/link",
+    "module": "phpmyadmin",
+    "name": "phpMyAdmin Login Form"
+  },
+  {
+    "description": "Upload a .sql file to import into an existing database.",
+    "link": "/postgresql/import",
+    "module": "postgresql_import",
+    "name": "Import PostgreSQL Database"
+  },
+  {
+    "description": "Snuffleupagus stops dangerous calls inside PHP, like a web shell in an upload folder.",
+    "link": "/php/snuffleupagus",
+    "module": "php_snuffleupagus",
+    "name": "Snuffleupagus"
+  },
+  {
+    "description": "Set up PHP for a domain step by step.",
+    "link": "/php/wizard",
+    "module": "php",
+    "name": "PHP wizard"
+  },
+  {
+    "description": "Valkey is an in-memory key/value store (a community-driven fork of Redis) used primarily as an application cache or fast, low-latency database.",
+    "link": "/cache/valkey",
+    "module": "valkey",
+    "name": "Valkey"
+  },
+  {
+    "description": "Restore files and databases from a backup.",
+    "link": "/backups/list",
+    "module": "backups",
+    "name": "Restore Backups"
+  },
+  {
+    "description": "PHP, web server, database and HTTP 5xx errors for all your websites in one place.",
+    "link": "/error-logs",
+    "module": "error_logs",
+    "name": "Error Logs"
+  },
+  {
+    "description": "What happened on your account and websites each day, with what needs fixing first.",
+    "link": "/summary",
+    "module": "summary",
+    "name": "Daily Summary"
+  },
+  {
+    "description": "View past CPU and Memory usage.",
+    "link": "/server/usage/history",
+    "module": "usage",
+    "name": "Resource Usage History"
+  },
+  {
+    "description": "Requests the firewall checked or blocked, per domain.",
+    "link": "/server/waf/log",
+    "module": "waf",
+    "name": "Web Firewall Logs"
+  },
+  {
+    "description": "Connect an AI assistant to your account with a token.",
+    "link": "/account/mcp",
+    "module": "mcp",
+    "name": "AI Assistant (MCP)"
+  },
+  {
+    "description": "Edit the cron file directly.",
+    "link": "/cronjobs/editor",
+    "module": "crons",
+    "name": "Cron file editor"
+  },
+  {
+    "description": "See when cron jobs ran and what they printed.",
+    "link": "/cronjobs/logs",
+    "module": "crons",
+    "name": "Cron logs"
+  }
+]
