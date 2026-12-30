@@ -63,10 +63,12 @@ func restart(app App) Step { return Step{API: "POST /api/pm2/" + app.Site + "/re
 func setting(field, deployField string, value any, deployValue ...any) func(App) []Step {
 	return func(app App) []Step {
 		if app.NotInstalled {
+			// a copy: this function is shared by every request, changing value would give the deploy's form to all later hints
+			v := value
 			if len(deployValue) > 0 {
-				value = deployValue[0]
+				v = deployValue[0]
 			}
-			return []Step{{API: "POST /api/deploy", Body: map[string]any{deployField: value}}}
+			return []Step{{API: "POST /api/deploy", Body: map[string]any{deployField: v}}}
 		}
 		return []Step{{API: "PATCH /api/pm2/" + app.Site, Body: map[string]any{field: value}}, restart(app)}
 	}

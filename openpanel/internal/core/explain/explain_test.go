@@ -78,6 +78,39 @@ func TestExplain(t *testing.T) {
 	}
 }
 
+// podman's flag is enough for the memory message, the rules file only adds to it
+func TestOutOfMemoryNeedsNoRules(t *testing.T) {
+	t.Cleanup(ReadFrom(filepath.Join(t.TempDir(), "none.yml")))
+	f := Explain("nodejs", "bye", true)
+	if f == nil || f.Code != outOfMemory || !f.BuiltIn || f.Text() != "The app ran out of memory." || !reflect.DeepEqual(f.Actions, []string{"raise_memory_limit"}) {
+		t.Fatalf("got %+v", f)
+	}
+	if got := hintsJSON(t, App{Site: "example.com"}, f.Actions...); !strings.Contains(got, `"body":{"ram":null}`) || !strings.Contains(got, "tab=options") {
+		t.Errorf("no way to the memory limit: %s", got)
+	}
+	if f := Explain("nodejs", "Error: Cannot find module 'express'\nKilled", false); f != nil {
+		t.Errorf("nothing is read out of a log without rules, got %+v", f)
+	}
+	if f := Restore("python", outOfMemory, map[string]string{"x": "y"}); f == nil || !f.BuiltIn || len(f.Facts) != 0 {
+		t.Errorf("got %+v", f)
+	}
+	if f := Restore("nodejs", "missing-node-module", map[string]string{"module": "express"}); f != nil {
+		t.Errorf("got %+v", f)
+	}
+}
+
+func TestText(t *testing.T) {
+	t.Cleanup(ReadFrom(testRules))
+	f := Explain("nodejs", "Error: Cannot find module 'express'", false)
+	if f == nil || f.BuiltIn || f.Text() != "The app needs the package express, but it isn't installed." {
+		t.Errorf("got %+v", f)
+	}
+	// the admin's own wording wins over the built-in one
+	if f := Explain("ruby", "bye", true); f == nil || f.BuiltIn || f.Code != outOfMemory {
+		t.Errorf("got %+v", f)
+	}
+}
+
 func TestFactsAreOnlyPlainNames(t *testing.T) {
 	rules, problems, err := Parse([]byte("format: 1\nrules:\n  - {code: a, match: 'need (?P<x>.*)', message: 'It needs %(x)s.', actions: []}\n"))
 	if err != nil || len(problems) > 0 {
@@ -233,6 +266,24 @@ func TestHints(t *testing.T) {
 		if got := hintsJSON(t, app, ActionNames()...); strings.Contains(got, "DELETE") {
 			t.Errorf("a hint deletes something: %s", got)
 		}
+	}
+}
+
+// the actions are shared by all requests, a hint for a failed install must not change the ones after it
+func TestHintsDontChangeEachOther(t *testing.T) {
+	installed, failed := App{Site: "example.com"}, App{NotInstalled: true}
+	for _, name := range ActionNames() {
+		before := hintsJSON(t, installed, name)
+		deploy := hintsJSON(t, failed, name)
+		if after := hintsJSON(t, installed, name); after != before {
+			t.Errorf("%s after a failed install:\n got %s\nwant %s", name, after, before)
+		}
+		if again := hintsJSON(t, failed, name); again != deploy {
+			t.Errorf("%s for a second failed install:\n got %s\nwant %s", name, again, deploy)
+		}
+	}
+	if got := hintsJSON(t, installed, "install_dependencies"); !strings.Contains(got, `{"requirements":"1"}`) {
+		t.Errorf("got %s", got)
 	}
 }
 

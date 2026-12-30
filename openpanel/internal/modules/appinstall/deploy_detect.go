@@ -8,9 +8,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
-
-	"github.com/go-git/go-git/v5"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
@@ -47,32 +44,19 @@ func buildOnce(build string) string {
 		" && (cp .git/op-head .git/op-built 2>/dev/null || true)))"
 }
 
-// cloneForDetect shallow-clones a public https repo into a temp dir the caller removes
-func cloneForDetect(ctx context.Context, gitURL string) (string, error) {
-	if err := resolvePublicGitHost(gitURL); err != nil {
-		return "", err
-	}
-	tmpDir, err := os.MkdirTemp("", "opdeploy-*")
-	if err != nil {
-		return "", err
-	}
-	cloneCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
-	if _, err := git.PlainCloneContext(cloneCtx, tmpDir, false, &git.CloneOptions{URL: gitURL, Depth: 1, SingleBranch: true}); err != nil {
-		_ = tenantfs.RemoveAll(tmpDir)
-		return "", err
-	}
-	return tmpDir, nil
-}
-
-// DetectStack clones gitURL and works out how to run it
-func DetectStack(ctx context.Context, gitURL string) (*StackPlan, error) {
-	dir, err := cloneForDetect(ctx, gitURL)
-	if err != nil {
-		return nil, err
-	}
-	defer tenantfs.RemoveAll(dir)
-	return detectStackInDir(dir)
+// DetectStack gets the account a copy of gitURL and works out how to run it
+func DetectStack(ctx context.Context, userContext, gitURL string) (*StackPlan, error) {
+	var plan *StackPlan
+	err := withStagedRepo(ctx, userContext, gitURL, func(repo stagedRepo) error {
+		dir, err := fetchForDetect(ctx, repo)
+		if err != nil {
+			return err
+		}
+		defer tenantfs.RemoveAll(dir)
+		plan, err = detectStackInDir(dir)
+		return err
+	})
+	return plan, err
 }
 
 func has(dir, name string) bool {
@@ -80,13 +64,16 @@ func has(dir, name string) bool {
 	return err == nil
 }
 
+// maxDetectFile is as much of a file as the detection reads
+const maxDetectFile = 256 * 1024
+
 func readSmall(dir, name string) string {
 	f, err := os.Open(filepath.Join(dir, name))
 	if err != nil {
 		return ""
 	}
 	defer f.Close()
-	buf := make([]byte, 256*1024)
+	buf := make([]byte, maxDetectFile)
 	n, _ := f.Read(buf)
 	return string(buf[:n])
 }

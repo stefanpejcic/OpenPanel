@@ -35,7 +35,7 @@ func displayFor(kind Kind) kindDisplay {
 	}
 }
 
-var installPage = web.LoadPage("manager/_install_wizard.html", "manager/app_install.html")
+var installPage = web.LoadPage("manager/_install_wizard.html", "manager/app_install.html", "partials/git_repo_list.html")
 
 // InstallPageData is manager/app_install.html's template context.
 type InstallPageData struct {
@@ -43,8 +43,6 @@ type InstallPageData struct {
 	Kind    Kind
 	Display kindDisplay
 	Domains []appctx.Domain
-	// HowToGuides shows the link to the docs example, same setting as the how-to widget on the dashboard
-	HowToGuides bool
 }
 
 func renderInstallPage(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.Request, domains []appctx.Domain) {
@@ -53,7 +51,7 @@ func renderInstallPage(kind Kind, a *appctx.App, w http.ResponseWriter, r *http.
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	data := InstallPageData{LayoutData: layout, Kind: kind, Display: displayFor(kind), Domains: domains, HowToGuides: a.Config.Get("how_to_guides", "") == "yes"}
+	data := InstallPageData{LayoutData: layout, Kind: kind, Display: displayFor(kind), Domains: domains}
 	if err := installPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("APPINSTALL - install template render error: %v", err)
 	}

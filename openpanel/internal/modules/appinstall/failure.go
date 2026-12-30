@@ -32,7 +32,11 @@ func newFailure(a *appctx.App, r *http.Request, f *explain.Finding, app explain.
 	for i := range hints {
 		hints[i].Label = web.Tr(a, r, hints[i].Label)
 	}
-	return &failure{Code: f.Code, Message: web.Tr(a, r, f.Message, f.KV()...), Hints: hints}
+	message := f.Text()
+	if f.BuiltIn {
+		message = web.Tr(a, r, f.Message)
+	}
+	return &failure{Code: f.Code, Message: message, Hints: hints}
 }
 
 // installedApp is what the hints need about an app that has a site

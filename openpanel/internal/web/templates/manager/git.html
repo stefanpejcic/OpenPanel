@@ -117,7 +117,7 @@
 
   <!-- add repository -->
   <div x-show="panel === 'create'" x-cloak x-transition class="mx-4 mb-6 rounded-md border border-gray-200 bg-white sm:mx-6 lg:mx-8 dark:border-gray-900 dark:bg-raised">
-    <form method="POST" action="/git" @submit="if (source === 'remote' && via === 'github' && account) ghCheck($event)" class="space-y-5 p-4 sm:p-6">
+    <form method="POST" action="/git" x-init="$watch('panel', () => showRepos()); showRepos()" @submit="if (source === 'remote' && via === 'github' && account) ghCheck($event)" class="space-y-5 p-4 sm:p-6">
       <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
       <input type="hidden" name="action" value="create">
       <input type="hidden" name="source" :value="source">
@@ -303,7 +303,7 @@ function gitRepos() {
   const first = domains.length ? domains[0].DomainURL : '';
   const accounts = {{toJSON .Accounts}} || [];
   return Object.assign(table, gitRepoPicker({ noRepo: {{toJSON (.T.Get "Select a repository from the list.")}} }), {
-    panel: new URLSearchParams(location.search).get('new') === '1' ? 'create' : null,
+    panel: new URLSearchParams(location.search).get('new') === '1' ? 'create' : new URLSearchParams(location.search).get('accounts') === '1' ? 'accounts' : null,
     removing: null,
     matches(...fields) { const q = this.searchQuery.trim().toLowerCase(); return q === '' || fields.some(f => (f || '').toLowerCase().includes(q)); },
     open: location.hash.startsWith('#repo-') ? decodeURIComponent(location.hash.slice(6)) : null,
@@ -313,9 +313,12 @@ function gitRepos() {
     target: docroots[first] || '',
     docroots: docroots,
     isSSH(u) { return /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:/.test(u) || u.startsWith('ssh://'); },
-    via: 'url',
+    // with an account connected its repositories come first, the URL is one click away
+    via: accounts.length ? 'github' : 'url',
     account: accounts.length ? accounts[0].id : '',
-    pickVia(v) { this.via = v; if (v === 'github' && this.account && !this.ghRepos.length) this.loadRepos(false); },
+    pickVia(v) { this.via = v; this.showRepos(); },
+    // GitHub is asked for the list only once it is on screen
+    showRepos() { if (this.panel === 'create' && this.via === 'github' && this.account && !this.ghRepos.length && !this.ghLoading) this.loadRepos(false); },
   });
 }
 </script>

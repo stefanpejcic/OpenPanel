@@ -7,10 +7,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"time"
 
-	"github.com/go-git/go-git/v5"
 	gitclient "github.com/go-git/go-git/v5/plumbing/transport/client"
 	githttp "github.com/go-git/go-git/v5/plumbing/transport/http"
 
@@ -36,6 +34,9 @@ func init() {
 func RegisterGitDetect(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /json/detect_git_startup_file", auth.RequireLogin(a, "git")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		HandleDetectGitStartupFile(a, w, r)
+	})))
+	mux.Handle("POST /json/detect_github_app", auth.RequireLogin(a, "git")(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		HandleDetectGithubApp(a, w, r)
 	})))
 }
 
@@ -76,9 +77,9 @@ func isDetectableAppType(appType string) bool {
 	return appType == "nodejs" || appType == "python" || appType == "ruby" || appType == "java" || appType == "dotnet"
 }
 
-// detectStartupFile clones the repo to a temp folder only to guess the startup file, "" when nothing matched
-func detectStartupFile(ctx context.Context, gitURL string, appType string) (string, error) {
-	file, err := detectEntryFile(ctx, gitURL, appType)
+// detectStartupFile guesses the startup file from the account's copy of the repo, "" when nothing matched
+func detectStartupFile(ctx context.Context, userContext, gitURL, appType string) (string, error) {
+	file, err := detectEntryFile(ctx, userContext, gitURL, appType)
 	if err != nil || file == "" {
 		return "", err
 	}
@@ -114,75 +115,51 @@ func gitIPIsPublic(ip net.IP) bool {
 		ip.IsInterfaceLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() || gitCGNAT.Contains(ip))
 }
 
-func detectEntryFile(ctx context.Context, gitURL string, appType string) (string, error) {
-	if err := resolvePublicGitHost(gitURL); err != nil {
-		return "", err
-	}
-	tmpDir, mkErr := os.MkdirTemp("", "opdetect-*")
-	if mkErr != nil {
-		return "", mkErr
-	}
-	defer tenantfs.RemoveAll(tmpDir)
-
-	cloneCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
-	defer cancel()
-
-	_, cloneErr := git.PlainCloneContext(cloneCtx, tmpDir, false, &git.CloneOptions{
-		URL:          gitURL,
-		Depth:        1,
-		SingleBranch: true,
+func detectEntryFile(ctx context.Context, userContext, gitURL, appType string) (string, error) {
+	var file string
+	err := withStagedRepo(ctx, userContext, gitURL, func(repo stagedRepo) error {
+		var err error
+		file, err = entryFile(ctx, repo, appType)
+		return err
 	})
-	if cloneErr != nil {
-		return "", cloneErr
-	}
+	return file, err
+}
 
+func entryFile(ctx context.Context, repo stagedRepo, appType string) (string, error) {
+	candidates := pythonEntryCandidates
 	switch appType {
 	case "nodejs":
-		if pkgBytes, readErr := tenantfs.ReadFile(tmpDir + "/package.json"); readErr == nil {
-			var pkg struct {
-				Main string `json:"main"`
-			}
-			if json.Unmarshal(pkgBytes, &pkg) == nil && pkg.Main != "" {
-				if fileExists(tmpDir + "/" + pkg.Main) {
-					return pkg.Main, nil
-				}
-			}
+		var pkg struct {
+			Main string `json:"main"`
 		}
-		for _, candidate := range nodeEntryCandidates {
-			if fileExists(tmpDir + "/" + candidate) {
-				return candidate, nil
-			}
+		data, _ := repo.Read(ctx, "package.json")
+		if json.Unmarshal(data, &pkg) == nil && pkg.Main != "" && repo.isFile(pkg.Main) {
+			return pkg.Main, nil
 		}
-		return "", nil
+		candidates = nodeEntryCandidates
 	case "ruby":
-		for _, candidate := range rubyEntryCandidates {
-			if fileExists(tmpDir + "/" + candidate) {
-				return candidate, nil
-			}
-		}
-		return "", nil
+		candidates = rubyEntryCandidates
 	case "java":
-		for _, candidate := range javaEntryCandidates {
-			if fileExists(tmpDir + "/" + candidate) {
-				return candidate, nil
-			}
-		}
-		return "", nil
+		candidates = javaEntryCandidates
 	case "dotnet":
+		dir, err := fetchForDetect(ctx, repo)
+		if err != nil {
+			return "", err
+		}
+		defer tenantfs.RemoveAll(dir)
 		// the repo has sources, the dll only shows up after the publish step writes it to out/
-		if proj := rootCsproj(tmpDir); proj != "" {
-			dll, _ := csprojInfo(tmpDir, proj)
+		if proj := rootCsproj(dir); proj != "" {
+			dll, _ := csprojInfo(dir, proj)
 			return "out/" + dll, nil
 		}
 		return "", nil
-	default:
-		for _, candidate := range pythonEntryCandidates {
-			if fileExists(tmpDir + "/" + candidate) {
-				return candidate, nil
-			}
-		}
-		return "", nil
 	}
+	for _, c := range candidates {
+		if repo.isFile(c) {
+			return c, nil
+		}
+	}
+	return "", nil
 }
 
 // HandleDetectGitStartupFile powers the install form's "Git repository URL" field: on blur, it guesses the startup file from the repo, but the field stays editable - a best-effort suggestion, not a requirement
@@ -200,7 +177,12 @@ func HandleDetectGitStartupFile(a *appctx.App, w http.ResponseWriter, r *http.Re
 		return
 	}
 
-	startupFile, err := detectStartupFile(r.Context(), gitURL, appType)
+	_, _, userContext, err := auth.Injected(a, r)
+	if err != nil || userContext == "" {
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+		return
+	}
+	startupFile, err := detectStartupFile(r.Context(), userContext, gitURL, appType)
 	if err != nil {
 		web.WriteJSON(w, http.StatusOK, map[string]string{"error": web.Tr(a, r, "Could not read repository: %(error)s", "error", err.Error())})
 		return

@@ -65,7 +65,7 @@ type State struct {
 	FinishedAt *time.Time `json:"finished_at,omitempty"`
 }
 
-// Cause is what the failure rules made of the log. The account can write it too, explain.Restore checks it.
+// Cause is why the restart failed, as explain found it. The account can write it too, explain.Restore checks it.
 type Cause struct {
 	Code  string            `json:"code"`
 	Facts map[string]string `json:"facts,omitempty"`

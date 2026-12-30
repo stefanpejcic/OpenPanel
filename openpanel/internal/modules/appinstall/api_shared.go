@@ -78,7 +78,12 @@ func apiDetectGitStartupFile(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	startupFile, err := detectStartupFile(r.Context(), body.GitRepoURL, body.AppType)
+	_, userContext, err := injectedContext(a, r)
+	if err != nil || userContext == "" {
+		web.WriteJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+		return
+	}
+	startupFile, err := detectStartupFile(r.Context(), userContext, body.GitRepoURL, body.AppType)
 	if err != nil {
 		web.WriteJSON(w, http.StatusOK, map[string]string{"error": "Could not read repository: " + err.Error()})
 		return

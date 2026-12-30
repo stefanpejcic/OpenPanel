@@ -1,4 +1,4 @@
-// Package explain turns the log of an app that didn't build or start into one sentence with a stable code and something to do about it. The rules are a file in openpanel-configuration, without the file or a matching rule there is just no explanation.
+// Package explain says in one sentence, with a stable code and something to do about it, why an app didn't build or start. That it ran out of memory is known from podman. Anything read out of the log needs rules, and those are a file the server's admin can add: OpenPanel ships none, what npm or pip print changes with their versions.
 package explain
 
 import (
@@ -25,28 +25,34 @@ const (
 	// newestLines is the part of a log that is searched first, a log can still have the error of an earlier start in it
 	newestLines = 40
 
-	// outOfMemory is the rule used when podman says the container was killed for memory and the log says nothing
+	// outOfMemory is the code for a container podman says was killed for memory
 	outOfMemory = "out-of-memory"
 )
+
+// memoryFinding needs no rules file, a rule with the same code replaces its text
+func memoryFinding() *Finding {
+	return &Finding{Code: outOfMemory, Message: "The app ran out of memory.", Actions: []string{"raise_memory_limit"}, BuiltIn: true}
+}
 
 // ruleLog always reaches the container log, the default logger is silenced outside dev_mode and nobody would hear that a rule was skipped
 var ruleLog = log.New(os.Stderr, "", log.LstdFlags)
 
-// Finding is why something failed. Message still has its %(name)s placeholders, so it can be translated first.
+// Finding is why something failed
 type Finding struct {
-	Code    string
+	Code string
+	// Message still has its %(name)s placeholders, Text fills them in
 	Message string
 	Facts   map[string]string
 	Actions []string
+	// BuiltIn is a message of OpenPanel's own, which has translations. One from the rules file is shown as the admin wrote it.
+	BuiltIn bool
 }
 
-// KV is the facts as the name, value pairs web.Tr takes
-func (f *Finding) KV() []any {
-	var kv []any
-	for name, value := range f.Facts {
-		kv = append(kv, name, value)
-	}
-	return kv
+// Text is the message with the facts filled in
+func (f *Finding) Text() string {
+	return placeholderRE.ReplaceAllStringFunc(f.Message, func(m string) string {
+		return f.Facts[placeholderRE.FindStringSubmatch(m)[1]]
+	})
 }
 
 var (
@@ -128,13 +134,16 @@ func matchIn(rules []Rule, kind, output string) *Finding {
 	return nil
 }
 
-// Explain says why an app of this kind (nodejs, python...) failed, nil when no rule knows. oomKilled is podman's flag, it only counts when the log says nothing because podman keeps it after later crashes too.
+// Explain says why an app of this kind (nodejs, python...) failed, nil when it isn't known. oomKilled is podman's flag, it only counts when no rule finds something in the log because podman keeps it after later crashes too.
 func Explain(kind, output string, oomKilled bool) *Finding {
 	rules := loaded.get()
 	if f := Match(rules, kind, output); f != nil || !oomKilled {
 		return f
 	}
-	return find(rules, kind, outOfMemory, nil)
+	if f := find(rules, kind, outOfMemory, nil); f != nil {
+		return f
+	}
+	return memoryFinding()
 }
 
 // Restore builds a finding from what was saved of it. The account can write that file, so it only comes back when the rules still have the code and the facts are clean.
@@ -142,7 +151,10 @@ func Restore(kind, code string, facts map[string]string) *Finding {
 	if code == "" {
 		return nil
 	}
-	return find(loaded.get(), kind, code, facts)
+	if f := find(loaded.get(), kind, code, facts); f != nil || code != outOfMemory {
+		return f
+	}
+	return memoryFinding()
 }
 
 func find(rules []Rule, kind, code string, facts map[string]string) *Finding {

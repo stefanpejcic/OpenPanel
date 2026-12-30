@@ -1,4 +1,4 @@
-// check-failure-rules tests a failure_rules.yml the way the panel reads it, openpanel-configuration runs it on every change
+// check-failure-rules tests a failure_rules.yml the way the panel reads it, for an admin who wrote one
 package main
 
 import (

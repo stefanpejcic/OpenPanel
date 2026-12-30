@@ -42,7 +42,7 @@ var deployServiceRE = regexp.MustCompile(`^[a-z][a-z0-9]{1,30}$`)
 
 // RegisterDeployAPI wires the deploy routes, mux is kept so the installer runs behind its own feature gate
 func RegisterDeployAPI(mux *http.ServeMux, a *appctx.App) {
-	apiregistry.HandleAny(mux, a, runtimeFeatures, "POST /api/deploy/detect", func(w http.ResponseWriter, r *http.Request) { apiDeployDetect(w, r) })
+	apiregistry.HandleAny(mux, a, runtimeFeatures, "POST /api/deploy/detect", func(w http.ResponseWriter, r *http.Request) { apiDeployDetect(a, w, r) })
 	apiregistry.HandleAny(mux, a, runtimeFeatures, "POST /api/deploy", func(w http.ResponseWriter, r *http.Request) { apiDeploy(a, mux, w, r) })
 	apiregistry.HandleAny(mux, a, runtimeFeatures, "GET /api/deploy/status", func(w http.ResponseWriter, r *http.Request) { apiDeployStatus(a, w, r) })
 }
@@ -61,7 +61,7 @@ func detectError(w http.ResponseWriter, err error) {
 	writeDeployJSON(w, status, map[string]string{"error": "Could not detect how to run the repository: " + err.Error()})
 }
 
-func apiDeployDetect(w http.ResponseWriter, r *http.Request) {
+func apiDeployDetect(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		RepoURL string `json:"repo_url"`
 	}
@@ -71,7 +71,12 @@ func apiDeployDetect(w http.ResponseWriter, r *http.Request) {
 		writeDeployJSON(w, http.StatusBadRequest, map[string]string{"error": "repo_url must be a public https:// git repository URL."})
 		return
 	}
-	plan, err := DetectStack(r.Context(), repo)
+	_, userContext, err := injectedContext(a, r)
+	if err != nil || userContext == "" {
+		writeDeployJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+		return
+	}
+	plan, err := DetectStack(r.Context(), userContext, repo)
 	if err != nil {
 		detectError(w, err)
 		return
@@ -390,7 +395,12 @@ func apiDeploy(a *appctx.App, mux http.Handler, w http.ResponseWriter, r *http.R
 
 	plan := &StackPlan{}
 	if req.AppType == "" || req.StartCmd == "" {
-		detected, err := DetectStack(ctx, req.RepoURL)
+		_, userContext, err := injectedContext(a, r)
+		if err != nil || userContext == "" {
+			writeDeployJSON(w, http.StatusInternalServerError, map[string]string{"error": "internal error"})
+			return
+		}
+		detected, err := DetectStack(ctx, userContext, req.RepoURL)
 		if err != nil {
 			detectError(w, err)
 			return

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -219,6 +220,27 @@ func apiPM2Action(a *appctx.App, w http.ResponseWriter, r *http.Request, action 
 	writeAPIPM2JSON(w, http.StatusOK, answer)
 }
 
+// pm2Update is the body of PATCH /api/pm2/<site>
+type pm2Update struct {
+	Version      string  `json:"version"`
+	Requirements *string `json:"requirements"`
+	StartupFile  string  `json:"startup_file"`
+	CustomCmd    string  `json:"custom_cmd"`
+	Workdir      string  `json:"workdir"`
+	CPU          string  `json:"cpu"`
+	RAM          string  `json:"ram"`
+}
+
+// readPM2Update refuses a body it can't read: with a number or true where a string belongs the field would be read as empty, and an empty requirements turns that setting off
+func readPM2Update(r io.Reader) (pm2Update, error) {
+	var body pm2Update
+	// no body at all changes nothing, as before
+	if err := json.NewDecoder(r).Decode(&body); err != nil && !errors.Is(err, io.EOF) {
+		return pm2Update{}, err
+	}
+	return body, nil
+}
+
 func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	userID, _ := auth.UserID(r)
@@ -257,16 +279,11 @@ func apiPM2Update(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var body struct {
-		Version      string  `json:"version"`
-		Requirements *string `json:"requirements"`
-		StartupFile  string  `json:"startup_file"`
-		CustomCmd    string  `json:"custom_cmd"`
-		Workdir      string  `json:"workdir"`
-		CPU          string  `json:"cpu"`
-		RAM          string  `json:"ram"`
+	body, jsonErr := readPM2Update(r.Body)
+	if jsonErr != nil {
+		writeAPIPM2JSON(w, http.StatusBadRequest, map[string]any{"errors": []string{"The request body isn't valid JSON, every value has to be a string: " + jsonErr.Error()}})
+		return
 	}
-	_ = json.NewDecoder(r.Body).Decode(&body)
 
 	version := strings.TrimSpace(body.Version)
 	startupFile := strings.TrimSpace(body.StartupFile)

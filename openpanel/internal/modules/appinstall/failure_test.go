@@ -125,6 +125,30 @@ func TestSetAppEnv(t *testing.T) {
 	}
 }
 
+func TestReadPM2Update(t *testing.T) {
+	for name, body := range map[string]string{
+		"true for a string":   `{"requirements": true}`,
+		"number for a string": `{"ram": 2}`,
+		"not json":            `requirements=1`,
+		"cut off":             `{"requirements": "1"`,
+		"a list":              `["1"]`,
+	} {
+		if got, err := readPM2Update(strings.NewReader(body)); err == nil {
+			t.Errorf("%s was read as %+v", name, got)
+		}
+	}
+	got, err := readPM2Update(strings.NewReader(`{"requirements": "1", "ram": "2"}`))
+	if err != nil || got.Requirements == nil || *got.Requirements != "1" || got.RAM != "2" {
+		t.Errorf("got %+v, %v", got, err)
+	}
+	if got, err := readPM2Update(strings.NewReader(`{"ram": "2"}`)); err != nil || got.Requirements != nil {
+		t.Errorf("requirements left out should stay unset: %+v, %v", got, err)
+	}
+	if _, err := readPM2Update(strings.NewReader("")); err != nil {
+		t.Errorf("no body: %v", err)
+	}
+}
+
 func TestAppCommand(t *testing.T) {
 	node, _ := kindByAppType("nodejs")
 	saved := func(env map[string]string) func(string) string {

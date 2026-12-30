@@ -33,7 +33,7 @@ const (
 	// 100 per page, so the picker lists up to 1000 repositories and 300 branches
 	maxRepoPages   = 10
 	maxBranchPages = 3
-	hostedCacheTTL = time.Minute
+	hostedCacheTTL = 10 * time.Minute
 )
 
 // githubCloneBase is swapped out in tests that clone from a loopback server
