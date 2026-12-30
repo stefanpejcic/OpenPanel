@@ -15950,3 +15950,11 @@ msgstr ""
 msgid "See what uses disk space"
 
 msgstr ""
+
+#: templates/user/login.html
+msgid "Caps Lock is on."
+msgstr ""
+
+#: templates/user/_login.html
+msgid "Switch between light and dark"
+msgstr ""

@@ -235,6 +235,21 @@ func Use(ctx context.Context, g string) {
 	}
 }
 
+// Keep adds g for the file agents only, the broker isn't told so it runs no commands for it
+func Keep(g string) {
+	c, ok := Read(g)
+	if !ok || c.Kind != "full" {
+		return
+	}
+	store.Lock()
+	defer store.Unlock()
+	if store.m[c.User] == nil {
+		store.m[c.User] = map[string]string{}
+	}
+	store.m[c.User][c.SID] = g
+	store.ctx[c.context()] = c.User
+}
+
 // Register tells the broker g counts for commands
 func Register(ctx context.Context, g string) error {
 	rep, err := Call(ctx, Request{Op: "register", Grant: g})

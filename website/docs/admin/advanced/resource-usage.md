@@ -9,11 +9,13 @@ Real-time server-wide resource usage, for the whole physical/virtual machine Ope
 Use **Server > Resource usage** to view it. Circles at the top show the current CPU, RAM, swap and disk use and stay in view while you scroll. The load, CPU and memory charts start with the last 5 hours and continue live. The page is split into sections:
 
 - **Load average** – the 1, 5 and 15 minute load average, refreshed every 2 seconds.
-- **CPU usage** – the load per core, busier squares stand out more, and the total over time.
-- **Memory & swap** – RAM and swap in use. **Drop cache** frees memory the kernel keeps for file caching, and **Clear swap** empties the swap.
-- **Disk usage** – free, used and total space on the root filesystem, with its device and filesystem type.
+- **CPU usage** – the load of every core and thread on a [drawing of the processor](#cpu), and the total over time.
+- **Memory & swap** – RAM and swap in use, with a [drawing of the RAM](#memory). **Drop cache** frees memory the kernel keeps for file caching, and **Clear swap** empties the swap.
+- **Disk usage** – free, used and total space on the root filesystem, with its biggest folders, device and filesystem type, and a [drawing of the disks](#disks) with their health.
 - **Disk IO** – read and write throughput across all disks.
-- **Network IO** – traffic sent and received across all interfaces.
+- **Network IO** – traffic sent and received by the server.
+
+Disk IO and Network IO show the current speed as **Squares** or **Rings**. Pick one with the button next to the title, it applies to both.
 
 Clicking the load or CPU usage opens the [Process manager](/docs/admin/advanced/processes/) sorted by CPU, and clicking the memory opens it sorted by memory. Resellers see the same page without these links and buttons.
 
@@ -21,6 +23,34 @@ A warning is shown at the top of the page, and updates live, when CPU, RAM, swap
 
 ![Resource usage page with the load average, CPU, memory, disk and network sections](/img/openadmin-screenshots/advanced/resource-usage-page.png#gh-light-mode-only)
 ![Resource usage page with the load average, CPU, memory, disk and network sections](/img/openadmin-screenshots/advanced/resource-usage-page_dark.png#gh-dark-mode-only)
+
+## CPU
+
+Every core of the processor has a frame with a square for each of its threads. The busier a thread is, the stronger its color. Hover a square to see its core and load. The drawing turns red when 90% or more of the CPU is used.
+
+Next to it are the model, the number of cores and threads, the speed and the busiest thread. A server with several processors has a drawing for each. A virtual server shows the cores it got from its host.
+
+## Memory
+
+The drawing shows how much of the RAM is **Used**, how much is **Cache** (files kept in memory to spare the disk, freed when programs need it) and how much is **Free**. It turns red when 90% or more is used.
+
+On a dedicated server there is a drawing for each memory module and an outline for each free slot, with the number of modules, their type (and ECC), speed and slots next to it. Point at a module to see its slot, size, maker and part number. The memory is spread over all modules, so they fill up together. Virtual servers don't report their modules, so there is one drawing.
+
+![Memory with four 8 GB modules, most of it is cache](/img/openadmin-screenshots/server/ram-modules.png#gh-light-mode-only)
+![Memory with four 8 GB modules, most of it is cache](/img/openadmin-screenshots/server/ram-modules_dark.png#gh-dark-mode-only)
+
+## Disks
+
+Every disk of the server has its own drawing, as an SSD, HDD or NVMe disk. Point at one to see its details. With a single disk you can pick the drawing yourself, with the button next to **Disk**.
+
+The squares are green when all is well, yellow for a disk with a warning, and red for a disk with a critical problem or when the root filesystem is 90% full or more.
+
+The sizes of the biggest folders are measured again in the background when they are older than a day.
+
+On dedicated servers administrators also see a table with what each disk reports about itself (SMART): **Health**, **Temperature**, **Powered on**, **Life used** and **Bad sectors**, with the problem under the disk that has one. Sentinel reads it once an hour, and it's hidden when the last check is older than 24 hours. See [Disk health](/docs/opencli/sentinel#disk-health) for the alerts.
+
+![Disk usage with four SSD disks, one is failing and one is almost worn out](/img/openadmin-screenshots/server/disk-health.png#gh-light-mode-only)
+![Disk usage with four SSD disks, one is failing and one is almost worn out](/img/openadmin-screenshots/server/disk-health_dark.png#gh-dark-mode-only)
 
 ## History
 

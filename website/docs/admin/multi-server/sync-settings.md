@@ -35,7 +35,7 @@ Servers without ImunifyAV skip both lists.
 
 ## On a slave
 
-**System > Multi-server** on a slave shows the master and the sync settings for that slave:
+**Dashboard > Multi-server** on a slave shows the master and the sync settings for that slave:
 
 - **Sync from master** pulls the master's settings now.
 - **Undo last sync** restores the settings from before the last sync. Each sync keeps a backup, the last 10 are kept.

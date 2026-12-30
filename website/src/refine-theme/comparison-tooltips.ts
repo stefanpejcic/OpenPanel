@@ -122,7 +122,7 @@ const tips: Record<string, Tip> = {
     "Sieve (RFC 5228) filtering": { description: "Users write mail filters with the Sieve language." },
     "Autologin to Webmail": { description: "Open webmail for a mailbox without typing its password." },
     "Export Addresses": { description: "Export the list of email addresses of an account." },
-    "Multi-Server management": { description: "Manage several servers from one admin panel: users, domains and services of all servers in one place, settings applied everywhere, and accounts moved between servers.", link: "/docs/admin/system/multi-server/" },
+    "Multi-Server management": { description: "Manage several servers from one admin panel: users, domains and services of all servers in one place, settings applied everywhere, and accounts moved between servers.", link: "/docs/admin/multi-server/" },
 };
 
 // a tooltip in the shape the Enterprise table's hover card takes

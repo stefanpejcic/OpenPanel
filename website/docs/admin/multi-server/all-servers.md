@@ -24,7 +24,7 @@ On the master, lists show the rows of every server:
 - The resource usage in the header shows the highest value of all servers, and the tooltip lists each server.
 - **Emails > Rspamd** shows the statistics and history of [every server that has it on](/docs/admin/emails/rspamd/#servers).
 - Search finds pages and accounts on every server. Accounts from another server are shown with its name, like `john (server2)`.
-- Notifications from all servers are listed together, and **Acknowledge all** applies to every server.
+- Notifications from all servers are listed together, newest first, with a mark for the server each one is from, and **Acknowledge all** applies to every server.
 
 ![Users list with accounts from all servers and a Server column and filter](/img/openadmin-screenshots/multi-server/users-all-servers.png#gh-light-mode-only)
 ![Users list with accounts from all servers and a Server column and filter](/img/openadmin-screenshots/multi-server/users-all-servers_dark.png#gh-dark-mode-only)
@@ -40,7 +40,7 @@ On the master, lists show the rows of every server:
 
 ## Actions on rows of other servers
 
-Links, menus and buttons in a row act on the server the row belongs to. Opening a user from another server switches to that server. Bulk actions split the selection and run on each row's own server.
+Links, menus and buttons in a row act on the server the row belongs to. Opening a user from another server switches to that server. Bulk actions split the selection and run on each row's own server. A longer one shows how many rows are done on all servers together, like "3 / 10".
 
 When creating something, like a user, administrator or reseller, pick the server in the form.
 

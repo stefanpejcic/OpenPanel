@@ -21,10 +21,28 @@
     <!-- Custom CSS code -->
     <link rel="stylesheet" href="{{static "css/custom.css"}}">
 {{if ne .LoginLayout "split"}}
+    <script src="{{static "js/login-move.js"}}" data-page="login" data-ms="800" data-menu="#fff"></script>
+    <!-- form on the left half, cubes on the other one, phones get a card -->
+    <style>
+    html { --login-form: #fff; --login-side: #f2f2f2; --login-line: #e5e5e5; }
+    html.dark { --login-form: #121212; --login-side: #1d1d1d; --login-line: #2e2e2e; }
+    html.dark body { background-color: var(--login-side); }
+    @media (min-width: 1024px) {
+      html { background: var(--login-form); }
+      html body { background: none !important; }
+      body::before { content: ""; position: fixed; inset: 0 0 0 50%; z-index: -2; background: var(--login-side); border-left: 1px solid var(--login-line); }
+      #login-cubes { clip-path: inset(0 50% 0 0); transform: scaleX(-1); }
+      .login { width: 50%; }
+      .login-head { display: flex; justify-content: flex-start; margin-bottom: 2.5rem; }
+      .login-box > .p-6 { padding: 0; border: 0; box-shadow: none; background: none !important; }
+      .login-box h1, .login-box p, .login-box div.text-center { text-align: left; }
+      .login-box h1 { font-size: 1.625rem; line-height: 1.25; letter-spacing: -.02em; }
+      .login-box .rounded-full.mx-auto { margin-left: 0; }
+    }
+    </style>
     <style>html:not(.dark) .op-logo-dark,html.dark .op-logo-light{display:none!important}</style>
-    <!-- faint cubes from the logo, faded behind the form -->
-    <style>html{--login-bg:var(--color-gray-50)}html.dark{--login-bg:var(--color-gray-950)}body{background-image:radial-gradient(ellipse at center,var(--login-bg) 25%,transparent 100%),url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='55.43' height='96'%3e%3cpath d='M27.71 0 55.43 16V48L27.71 64 0 48V16ZM0 16 27.71 32 55.43 16M27.71 32V64M0 80 27.71 64 55.43 80M27.71 64V96M0 0V16M55.43 0V16M0 80V96M55.43 80V96' fill='none' stroke='%236b7280' stroke-opacity='.22'/%3e%3c/svg%3e");background-position:center}</style>
 {{end}}
+    <style>html:not(.dark) #theme-btn .ri-sun-line,html.dark #theme-btn .ri-moon-line{display:none}</style>
   </head>
 
   <body class="mx-auto min-h-svh bg-gray-50 antialiased dark:bg-gray-950">
@@ -44,17 +62,19 @@
   </ul>
 </aside>
 {{end}}
-  <div class="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center px-4 py-10">
+  <!-- from the top and not centered, so the title is at the same height as on OpenAdmin's login -->
+  <div class="{{if ne .LoginLayout "split"}}login {{end}}flex min-h-svh w-full flex-col px-4 pb-10" style="padding-top:max(2.5rem,calc(50vh - 17rem))">
+  <div class="login-box mx-auto w-full max-w-sm">
 
 <!-- brand: the admin's logo or name when set, the OpenPanel mark otherwise -->
-<div class="mb-6 flex items-center justify-center">
+<div class="login-head mb-6 flex items-center justify-center">
 {{if or .Logo .LogoDark}}
 <a href="." class="flex items-center">{{if and .Logo .LogoDark}}<img src="{{.Logo}}" alt="{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}" class="h-12 op-logo-light"><img src="{{.LogoDark}}" alt="{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}" class="h-12 op-logo-dark">{{else}}<img src="{{or .Logo .LogoDark}}" alt="{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}" class="h-12">{{end}}</a>
 {{else if .BrandName}}
 <a href="." class="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-50">{{.BrandName}}</a>
 {{else}}
-<a href="https://openpanel.com?utm=2083_login_page" target="_blank" class="flex items-center gap-3 rounded-md outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2">
-<span class="flex size-9 items-center justify-center rounded-md bg-white p-1.5 shadow-xs ring-1 ring-gray-200 dark:ring-gray-800"><svg aria-hidden="true" version="1.0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 213.000000 215.000000" preserveAspectRatio="xMidYMid meet" class="size-6 text-black"><g transform="translate(0.000000,215.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none"><path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z"></path></g></svg></span>
+<a href="https://openpanel.com?utm=2083_login_page" target="_blank" class="flex items-center gap-2.5 rounded-md outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2">
+<svg aria-hidden="true" version="1.0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 213.000000 215.000000" preserveAspectRatio="xMidYMid meet" class="size-7 shrink-0 text-gray-900 dark:text-gray-50"><g transform="translate(0.000000,215.000000) scale(0.100000,-0.100000)" fill="currentColor" stroke="none"><path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z"></path></g></svg>
 <span class="text-lg font-semibold tracking-tight text-gray-900 dark:text-gray-50">OpenPanel</span>
 </a>
 {{end}}
@@ -63,8 +83,9 @@
 <!-- START individual login template file -->
 {{template "content" .}}
 <!-- END individual login template file -->
+<script src="{{static "js/login-form.js"}}"></script>
 
-<!-- footer: language on the left, the OpenPanel credit on the right -->
+<!-- footer: language on the left, the OpenPanel credit and light/dark on the right -->
 <div class="mt-6 flex items-center justify-between gap-4 text-xs text-gray-500">
   <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
 
@@ -103,9 +124,12 @@
       </div>
     </div>
 
+  <div class="flex items-center gap-2">
 {{if not .IsEnterprise}}
   <a href="https://openpanel.com?utm=2083_login_page" target="_blank" class="rounded hover:text-gray-900 hover:underline hover:underline-offset-4 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:hover:text-gray-50">{{.T.Get "Powered by OpenPanel"}}</a>
 {{end}}
+    <button type="button" id="theme-btn" aria-label="{{.T.Get "Switch between light and dark"}}" title="{{.T.Get "Switch between light and dark"}}" class="-mr-1.5 inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 hover:text-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-gray-50"><i class="ri-moon-line text-base" aria-hidden="true"></i><i class="ri-sun-line text-base" aria-hidden="true"></i></button>
+  </div>
 </div>
 
 <script>
@@ -146,6 +170,12 @@
     if (!dropdown.contains(e.target)) setOpen(false);
   });
 
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('color-theme', dark ? 'dark' : 'light');
+    window.dispatchEvent(new Event('resize')); // the cubes are drawn again in the new colors
+  });
+
   document.querySelectorAll('[data-toggle-password]').forEach(function (b) {
     b.addEventListener('click', function () {
       var input = document.getElementById(b.getAttribute('data-toggle-password'));
@@ -183,8 +213,13 @@
 
 
   </div>
+  </div>
 </section>
 
+{{if and (ne .LoginLayout "split") (not .Logo) (not .LogoDark)}}
+    <!-- cubes in the background, an admin's own logo gets a plain page -->
+    <script src="{{static "js/login-cubes.js"}}"></script>
+{{end}}
   </body>
 
   <!-- Custom code in footer -->

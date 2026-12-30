@@ -1,10 +1,10 @@
 ---
-sidebar_position: 4
+sidebar_position: 10
 ---
 
 # Server reboot
 
-Initiate a reboot of the server from **System > Server reboot**. Pick the **Reboot type** and click **Reboot server**:
+Initiate a reboot of the server from **Server > Server reboot**. Pick the **Reboot type** and click **Reboot server**:
 
 - **Graceful reboot (recommended)** stops services and lets them save their data first, then the operating system restarts normally.
 - **Hard reboot** restarts at once, even if a service hangs. Unsaved data can be lost, so only use it if the server is unresponsive.

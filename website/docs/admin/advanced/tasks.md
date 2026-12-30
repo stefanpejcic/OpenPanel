@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 8
 ---
 
 # Tasks
@@ -21,7 +21,7 @@ Only `opencli` commands are listed. To see every process on the server, use the 
 
 ## Multi-Server
 
-On a [multi-server](/docs/admin/system/multi-server/) master, the page lists the tasks of every server and adds a **Server** column:
+On a [multi-server](/docs/admin/multi-server/) master, the page lists the tasks of every server and adds a **Server** column:
 
 - A cron job that runs the same command on the same schedule on several servers is shown once, with all of those servers in the **Server** column. If the schedule differs on a server, that server gets its own row.
 - **Trace** and **Kill** act on the server the command runs on.

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/paths"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/appinstall"
+	"io"
 	"io/fs"
 	"log"
 	"net/http"
@@ -24,6 +25,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/accesslog"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/grants"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/usage"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules"
@@ -64,6 +66,11 @@ func main() {
 
 	// opencli docker-backup runs this after each user's backup so /backups/list shows it without a manual reindex
 	if len(os.Args) == 3 && os.Args[1] == "backups-reindex" {
+		// opencli sends a grant for this account over stdin, an older one sends nothing
+		if fi, err := os.Stdin.Stat(); err == nil && fi.Mode()&os.ModeCharDevice == 0 {
+			g, _ := io.ReadAll(io.LimitReader(os.Stdin, 4096))
+			grants.Keep(strings.TrimSpace(string(g)))
+		}
 		if err := backups.ReindexUser(os.Args[2]); err != nil {
 			fmt.Fprintln(os.Stderr, "reindex failed:", err)
 			os.Exit(1)

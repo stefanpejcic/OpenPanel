@@ -117,30 +117,6 @@
       "to": "/docs/category/cache-search/"
     },
     {
-      "from": "/docs/admin/advanced/timezone",
-      "to": "/docs/admin/system/timezone/"
-    },
-    {
-      "from": "/docs/admin/advanced/root-password",
-      "to": "/docs/admin/system/root-password/"
-    },
-    {
-      "from": "/docs/admin/advanced/ssh",
-      "to": "/docs/admin/system/ssh/"
-    },
-    {
-      "from": "/docs/admin/advanced/reboot",
-      "to": "/docs/admin/system/reboot/"
-    },
-    {
-      "from": "/docs/admin/advanced/swap",
-      "to": "/docs/admin/system/swap/"
-    },
-    {
-      "from": "/docs/admin/advanced/migrate",
-      "to": "/docs/admin/system/migrate/"
-    },
-    {
       "from": "/docs/admin/advanced/cpanel",
       "to": "/docs/admin/backups/import/"
     },
@@ -526,7 +502,7 @@
     },
     {
       "from": "/docs/admin/server/ssh",
-      "to": "/docs/admin/system/ssh/"
+      "to": "/docs/admin/advanced/ssh/"
     },
     {
       "from": "/docs/admin/server/crons",
@@ -534,7 +510,7 @@
     },
     {
       "from": "/docs/admin/server/timezone",
-      "to": "/docs/admin/system/timezone/"
+      "to": "/docs/admin/advanced/timezone/"
     },
     {
       "from": "/docs/category/plans",
@@ -559,6 +535,58 @@
     {
       "from": "/blog/openpanel-enterprise-price-update",
       "to": "/pricing/"
+    },
+    {
+      "from": "/docs/admin/system/timezone",
+      "to": "/docs/admin/advanced/timezone/"
+    },
+    {
+      "from": "/docs/admin/system/root-password",
+      "to": "/docs/admin/advanced/root-password/"
+    },
+    {
+      "from": "/docs/admin/system/ssh",
+      "to": "/docs/admin/advanced/ssh/"
+    },
+    {
+      "from": "/docs/admin/system/reboot",
+      "to": "/docs/admin/advanced/reboot/"
+    },
+    {
+      "from": "/docs/admin/system/swap",
+      "to": "/docs/admin/advanced/swap/"
+    },
+    {
+      "from": "/docs/admin/system/migrate",
+      "to": "/docs/admin/advanced/migrate/"
+    },
+    {
+      "from": "/docs/admin/system/multi-server",
+      "to": "/docs/admin/multi-server/"
+    },
+    {
+      "from": "/docs/admin/system/multi-server/add-servers",
+      "to": "/docs/admin/multi-server/add-servers/"
+    },
+    {
+      "from": "/docs/admin/system/multi-server/all-servers",
+      "to": "/docs/admin/multi-server/all-servers/"
+    },
+    {
+      "from": "/docs/admin/system/multi-server/manage-servers",
+      "to": "/docs/admin/multi-server/manage-servers/"
+    },
+    {
+      "from": "/docs/admin/system/multi-server/move-accounts",
+      "to": "/docs/admin/multi-server/move-accounts/"
+    },
+    {
+      "from": "/docs/admin/system/multi-server/sync-settings",
+      "to": "/docs/admin/multi-server/sync-settings/"
+    },
+    {
+      "from": "/docs/category/system",
+      "to": "/docs/category/server/"
     }
   ]
 }

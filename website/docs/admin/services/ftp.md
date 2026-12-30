@@ -13,6 +13,8 @@ The *Services > FTP* page lets you review the FTP sub-accounts associated with O
 ![FTP page on the Accounts tab with the FTP service status and the table of FTP accounts with their owner, path and quota](/img/openadmin-screenshots/services/ftp-accounts.png#gh-light-mode-only)
 ![FTP page on the Accounts tab with the FTP service status and the table of FTP accounts with their owner, path and quota](/img/openadmin-screenshots/services/ftp-accounts_dark.png#gh-dark-mode-only)
 
+If the FTP server isn't installed yet, the page explains what it's for and has an **Install the FTP server** button. The installation takes a few minutes and runs in the background with its output on the page, so you can leave and come back later.
+
 The FTP service must be running for the accounts list to be available.
 
 The **Accounts** tab table includes the following details:

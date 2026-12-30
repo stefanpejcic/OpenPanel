@@ -1566,7 +1566,7 @@ const tableData = [
                         "Manage several OpenPanel servers from one OpenAdmin: users, domains and services of all servers in one place, settings applied everywhere, and accounts moved between servers.",
                     link: "",
                     type: "enterprise",
-                    help_link: "https://openpanel.com/docs/admin/system/multi-server/",
+                    help_link: "https://openpanel.com/docs/admin/multi-server/",
                 },
                 community: <CrossIcon />,
                 enterprise: <CheckIcon />,

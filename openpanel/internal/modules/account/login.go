@@ -110,6 +110,7 @@ type loginPageData struct {
 	Logo              string
 	LogoDark          string
 	Favicon           string
+	Host              string // the address of the panel, shown under the title
 	CSRFToken         string
 	Locales           []localeOption
 	PasswordReset     string
@@ -136,12 +137,14 @@ type loginPageData struct {
 
 func basePageData(a *appctx.App, r *http.Request, t i18n.Translator) loginPageData {
 	widget := captcha.GetWidget(a.Config)
+	host, _ := rpIDAndOrigin(r)
 	return loginPageData{
 		Title:            "Login",
 		BrandName:        a.Config.Get("brand_name", ""),
 		Logo:             a.Config.Get("logo", ""),
 		LogoDark:         a.Config.Get("logo_dark", ""),
 		Favicon:          a.Config.Get("favicon", ""),
+		Host:             host,
 		PasswordReset:    a.Config.Get("password_reset", "yes"),
 		LoginLayout:      a.Config.Get("login_layout", "card"),
 		IsEnterprise:     strings.HasPrefix(a.LicenseKey, "enterprise"),

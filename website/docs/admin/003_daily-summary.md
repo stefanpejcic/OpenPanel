@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Daily summary
 
-The **Daily summary** tab, next to **Dashboard**, **Notifications** and **License**, shows one day of the whole server: the [daily summaries](/docs/panel/statistics/daily_summary/) of all OpenPanel accounts added up, plus the server's own health, mail, backups, PageSpeed checks and web firewall. On a [multi-server](/docs/admin/system/multi-server/) master it covers every server in the cluster, and each row says which server it's on.
+The **Daily summary** tab, next to **Dashboard**, **Notifications** and **License**, shows one day of the whole server: the [daily summaries](/docs/panel/statistics/daily_summary/) of all OpenPanel accounts added up, plus the server's own health, mail, backups, PageSpeed checks and web firewall. On a [multi-server](/docs/admin/multi-server/) master it covers every server in the cluster, and each row says which server it's on.
 
 An orange exclamation mark on the tab means something needs attention. It goes away once you open the tab, until the summary of a newer day needs attention again.
 

@@ -20,6 +20,14 @@ export const plannedFeatures: { icon: React.ReactNode; title: string; link?: str
         title: "Export OpenAdmin settings",
     },
     {
+        icon: <MonitorIcon />,
+        title: "Bulk actions for databases in OpenAdmin: select several and run one action on all of them, like for users, domains and websites",
+    },
+    {
+        icon: <SelfHostedIcon />,
+        title: "Incremental backups: after the first full backup only the changes are saved, so backups are faster and take less space",
+    },
+    {
         icon: <SelfHostedIcon />,
         title: "Ongoing improvements in container isolation",
     },

@@ -217,7 +217,7 @@ The administrator-level panel on port `2087`. Create and manage user accounts, c
 
 ## Multi-server management
 
-Manage multiple OpenPanel servers from a single **OpenAdmin** master under **System > Multi-server** *(Enterprise)*. Each server stays a complete, independent installation with its own users, domains, email and DNS — so slave servers continue running normally even if the master is unreachable.
+Manage multiple OpenPanel servers from a single **OpenAdmin** master under **Dashboard > Multi-server** *(Enterprise)*. Each server stays a complete, independent installation with its own users, domains, email and DNS — so slave servers continue running normally even if the master is unreachable.
 
 - **Unified control:** Switch between servers from the sidebar, search across every node and view combined users, domains, services and usage.
 - **Apply & sync everywhere:** Save settings across all servers at once or keep policies automatically synchronized from the master.
@@ -234,10 +234,10 @@ Manage multiple OpenPanel servers from a single **OpenAdmin** master under **Sys
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page_dark.png">
-    <img src="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page.png" alt="OpenAdmin System > Multi-server management dashboard" width="800">
+    <img src="https://openpanel.com/img/openadmin-screenshots/multi-server/cluster-page.png" alt="OpenAdmin Dashboard > Multi-server management dashboard" width="800">
   </picture>
   <br>
-  <a href="https://openpanel.com/docs/admin/system/multi-server/">Multi-server documentation →</a>
+  <a href="https://openpanel.com/docs/admin/multi-server/">Multi-server documentation →</a>
 </div>
 
 ## Connect your AI assistant (MCP)
@@ -273,17 +273,17 @@ The install script is automatically tested against each distribution below:
 <!-- OS_TEST_RESULTS_START -->
 | Operating System | Version | Last Tested | Status | Average install time[^2] | Notes |
 |---|---|---|---|---|---|
-| Ubuntu | 24 | 2026-12-29 08:52 UTC | ✅ Pass | 2m25s | **recommended for AMD CPU** |
-| Ubuntu | 26 | 2026-12-29 08:38 UTC | ✅ Pass | 8m31s |  |
-| Debian | 12 | 2026-12-29 08:59 UTC | ✅ Pass | 3m9s |  |
-| Debian | 13 | 2026-12-29 09:09 UTC | ✅ Pass | 2m38s |  |
-| AlmaLinux | 9.7 | 2026-12-29 08:11 UTC | ✅ Pass | 7m45s | **recommended for ARM CPU** |
-| AlmaLinux | 10 | 2026-12-29 07:55 UTC | ✅ Pass | 10m40s |  |
+| Ubuntu | 24 | 2026-12-30 08:30 UTC | ✅ Pass | 2m37s | **recommended for AMD CPU** |
+| Ubuntu | 26 | 2026-12-30 08:23 UTC | ✅ Pass | 2m37s |  |
+| Debian | 12 | 2026-12-30 08:38 UTC | ✅ Pass | 2m54s |  |
+| Debian | 13 | 2026-12-30 08:47 UTC | ✅ Pass | 2m45s |  |
+| AlmaLinux | 9.7 | 2026-12-30 07:56 UTC | ✅ Pass | 7m55s | **recommended for ARM CPU** |
+| AlmaLinux | 10 | 2026-12-30 07:41 UTC | ✅ Pass | 10m34s |  |
 | OracleLinux | 10 | |  |  |  |
 | RockyLinux | 9.6 | | | |  |
-| RockyLinux | 10 | 2026-12-29 09:16 UTC | ✅ Pass | 11m29s |  |
+| RockyLinux | 10 | 2026-12-30 08:55 UTC | ✅ Pass | 12m43s |  |
 | CentOS | 9.5 | | | |  |
-| CentOS | 10 | 2026-12-29 08:24 UTC | ✅ Pass | 9m41s |  |
+| CentOS | 10 | 2026-12-30 08:09 UTC | ✅ Pass | 9m5s |  |
 
 <!-- OS_TEST_RESULTS_END -->
 
@@ -354,7 +354,7 @@ There is no uninstaller. Because OpenPanel configures system-wide containers, ne
 <details>
 <summary><b>Can one panel manage multiple servers?</b></summary>
 
-Yes, with OpenPanel Enterprise. Connect additional OpenPanel servers under **System > Multi-server** in OpenAdmin to manage users, sync settings, restart services and move accounts across your cluster from one master login while each server remains self-contained: [Multi-server documentation](https://openpanel.com/docs/admin/system/multi-server/).
+Yes, with OpenPanel Enterprise. Connect additional OpenPanel servers under **Dashboard > Multi-server** in OpenAdmin to manage users, sync settings, restart services and move accounts across your cluster from one master login while each server remains self-contained: [Multi-server documentation](https://openpanel.com/docs/admin/multi-server/).
 </details>
 
 More answers are in the [full FAQ](https://openpanel.com/docs/articles/faq/).

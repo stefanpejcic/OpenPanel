@@ -12228,6 +12228,9 @@ paths:
                 smtp_block:
                   type: string
                   example: 'yes'
+                smart:
+                  type: string
+                  example: 'yes'
                 admin_create:
                   type: string
                   example: 'yes'
@@ -12258,6 +12261,7 @@ paths:
                 attack: 'yes'
                 mail_hold: 'yes'
                 smtp_block: 'yes'
+                smart: 'yes'
                 admin_create: 'yes'
                 ssh_whitelist: |
                   203.0.113.0/24

@@ -8,7 +8,7 @@ This feature allows administrators to transfer (copy) individual accounts from o
 
 To migrate all users and files at once, please refer to the [Server Migration Documentation](/docs/articles/transfers/migrate-openadmin-to-new-server/).
 
-If both servers are in the same [multi-server cluster](/docs/admin/system/multi-server/), use [Move account](/docs/admin/system/multi-server/move-accounts) instead, it needs no SSH details and lets you cancel the move.
+If both servers are in the same [multi-server cluster](/docs/admin/multi-server/), use [Move account](/docs/admin/multi-server/move-accounts) instead, it needs no SSH details and lets you cancel the move.
 
 ## How to Transfer an Account
 

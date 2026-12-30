@@ -42,9 +42,9 @@ Here is the MySQL page in OpenPanel, first with the Classic menu and then with t
 
 The same setting switches the OpenAdmin menu. In the Modern style OpenAdmin gets:
 
-- One sidebar link per area (Accounts, Hosting Plans, Domains, Emails, Backups, Services, Security, Server, System, Settings), with pages as tabs.
+- One sidebar link per area (Accounts, Hosting Plans, Domains, Emails, Backups, Services, Security, Server, Settings), with pages as tabs.
 - Status dots in the sidebar when a service is down or settings need a restart.
-- A **Documentation** button next to the tabs that opens the docs for the current page, right inside OpenAdmin.
+- A **Documentation** link in the user menu that opens the docs of the page you're on.
 
 The Users page in OpenAdmin, Classic and Modern:
 

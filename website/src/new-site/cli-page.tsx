@@ -175,7 +175,7 @@ const EXAMPLES: Example[] = [
             { text: "── node-2 ──", tone: "dim" },
             { text: "2.1.2" },
         ],
-        docs: "/docs/admin/system/multi-server/all-servers/",
+        docs: "/docs/admin/multi-server/all-servers/",
     },
 ];
 

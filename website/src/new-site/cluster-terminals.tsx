@@ -6,11 +6,11 @@ import { CheckList, Container, Reveal } from "./ui";
 import s from "./new-site.module.css";
 
 // Create a cluster / Scale / Troubleshoot on /features/clustering/. Commands and their output come from
-// /docs/admin/system/multi-server/add-servers and the Multi-Server section of /docs/opencli/intro/.
+// /docs/admin/multi-server/add-servers and the Multi-Server section of /docs/opencli/intro/.
 
 type Line = { cmd?: string; text?: string; tone?: "ok" | "dim" | "head" };
 
-const DOCS = "/docs/admin/system/multi-server/";
+const DOCS = "/docs/admin/multi-server/";
 
 const SECTIONS: {
     eyebrow: string;

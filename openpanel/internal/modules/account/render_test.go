@@ -537,3 +537,39 @@ func TestAlertWasDisabled(t *testing.T) {
 		}
 	}
 }
+
+// the cubes are only for panels without their own logo picture
+func TestLoginCubesOnlyWithoutLogo(t *testing.T) {
+	mgr := i18n.NewManager(t.TempDir(), nil)
+	for _, c := range []struct {
+		name string
+		data loginPageData
+		want bool
+	}{
+		{"default", loginPageData{}, true},
+		{"brand name", loginPageData{BrandName: "Host"}, true},
+		{"logo", loginPageData{Logo: "/logo.png"}, false},
+		{"dark logo", loginPageData{LogoDark: "/logo.png"}, false},
+		{"split", loginPageData{LoginLayout: "split"}, false},
+	} {
+		c.data.T = mgr.Translator("en")
+		w := httptest.NewRecorder()
+		if err := loginPage.Render(w, 200, c.data); err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if got := strings.Contains(w.Body.String(), "login-cubes.js"); got != c.want {
+			t.Errorf("%s: cubes = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// passkeys.js needs csrf_token, the login page doesn't use base.html that sets it
+func TestLoginPageSetsCSRFForPasskeys(t *testing.T) {
+	w := httptest.NewRecorder()
+	if err := loginPage.Render(w, 200, loginPageData{T: i18n.NewManager(t.TempDir(), nil).Translator("en"), CSRFToken: "tok123"}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(w.Body.String(), `var csrf_token = "tok123"`) {
+		t.Error("csrf_token isn't set on the login page")
+	}
+}

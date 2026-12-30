@@ -180,6 +180,25 @@ SecRuleEngine DetectionOnly is now set for domain example.com
 ```
 </details>
 
+### Several domains at once
+
+`enable`, `disable` and `monitor` take any number of domains. Caddy reloads once for all of them:
+
+```bash
+opencli waf domain <DOMAIN_NAME> <DOMAIN_NAME> ... <enable|disable|monitor>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli waf domain example.com example.net missing.com disable
+Domain missing.com not found!
+SecRuleEngine Off is now set for domain example.com
+SecRuleEngine Off is now set for domain example.net
+```
+</details>
+
 The enable, disable and monitor commands return once Caddy has reloaded, so the change is live when they finish. If Caddy does not accept its configuration, for example because another domain's file is broken, the domain is put back to the setting it had and the command exits with a non-zero code:
 
 <details>

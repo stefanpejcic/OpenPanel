@@ -121,3 +121,5 @@ OpenAdmin is available on port `2087` of your server (for example `https://serve
 
 ![OpenAdmin login form with the username and password fields, Remember me, passkey sign-in and the Switch to OpenPanel button](/img/openadmin-screenshots/000_intro-login.png#gh-light-mode-only)
 ![OpenAdmin login form with the username and password fields, Remember me, passkey sign-in and the Switch to OpenPanel button](/img/openadmin-screenshots/000_intro-login_dark.png#gh-dark-mode-only)
+
+A login ends when you close the browser, or after 12 hours. Check **Keep me signed in** to stay signed in on that device for 31 days. OpenAdmin remembers the username of the last login in that browser, click **Not you?** to sign in with another one.

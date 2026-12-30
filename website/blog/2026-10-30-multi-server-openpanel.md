@@ -33,7 +33,7 @@ The servers trust each other through a one-time join code that carries the new s
 
 A slave that doesn't answer within 10 seconds is left out of lists until it's back, so one broken server can't slow down the master.
 
-![System > Multi-Server on the master with the Servers table and the Add server form](/img/blog/multi_server_cluster_page.png)
+![Dashboard > Multi-Server on the master with the Servers table and the Add server form](/img/blog/multi_server_cluster_page.png)
 
 ## What you can do from the master
 
@@ -93,7 +93,7 @@ The master sets up a temporary SSH key between the two servers for the move and 
 
 ## Adding servers
 
-**An existing server:** open **System > Multi-Server** on it and click **Generate join code**, then paste the code and the server's address into **Add server** on the master. The first server you add makes the current one the master.
+**An existing server:** open **Dashboard > Multi-Server** on it and click **Generate join code**, then paste the code and the server's address into **Add server** on the master. The first server you add makes the current one the master.
 
 **A brand new server:** click **Generate install command** on the master. You get the usual OpenPanel install command with one extra option:
 
@@ -121,6 +121,6 @@ For logging in to servers over SSH or to their panels through a jump server, Ope
 
 ## Get started
 
-Update to OpenPanel 2.0.20, then open **System > Multi-Server** in OpenAdmin. For an overview of everything it does, see the [multi-server clustering page](/features/clustering/). The [Multi-Server documentation](/docs/admin/system/multi-server/) covers each step: [adding servers](/docs/admin/system/multi-server/add-servers), [working with all servers](/docs/admin/system/multi-server/all-servers), [syncing settings](/docs/admin/system/multi-server/sync-settings), [moving accounts](/docs/admin/system/multi-server/move-accounts) and [managing servers](/docs/admin/system/multi-server/manage-servers).
+Update to OpenPanel 2.0.20, then open **Dashboard > Multi-Server** in OpenAdmin. For an overview of everything it does, see the [multi-server clustering page](/features/clustering/). The [Multi-Server documentation](/docs/admin/multi-server/) covers each step: [adding servers](/docs/admin/multi-server/add-servers), [working with all servers](/docs/admin/multi-server/all-servers), [syncing settings](/docs/admin/multi-server/sync-settings), [moving accounts](/docs/admin/multi-server/move-accounts) and [managing servers](/docs/admin/multi-server/manage-servers).
 
 Questions or feedback? Let us know on [Discord](https://discord.openpanel.com/) or in [GitHub Discussions](https://github.com/stefanpejcic/OpenPanel/discussions).

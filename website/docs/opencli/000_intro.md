@@ -541,7 +541,7 @@ Usage: opencli locale <CODE>
 
 ## Multi-Server
 
-On a [Multi-Server](/docs/admin/system/multi-server/) master that has other servers, OpenCLI works with all of them from the master's terminal. On a single server or on a slave, every command works exactly as before.
+On a [Multi-Server](/docs/admin/multi-server/) master that has other servers, OpenCLI works with all of them from the master's terminal. On a single server or on a slave, every command works exactly as before.
 
 | Commands | On the master |
 |---|---|

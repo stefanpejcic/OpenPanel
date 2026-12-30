@@ -561,9 +561,11 @@ const Prices = () => (
 );
 
 const TERMS: [string, React.ReactNode, string, React.ReactNode][] = [
-    ["Your server, your data", <OsArt key="os" />, "Install on your own server, AMD64 or ARM.\n\nNo telemetry: the server only asks us for updates, the license and vulnerability lists, your customers' information and data never leave your server.", <TermLinks key="l" links={[
+    ["Your server, your data", <OsArt key="os" />, "Install on your own server, AMD64 or ARM.\n\nWebsites, databases and emails stay on your server. Once a week it sends us anonymous totals, like the number of websites and which modules are used, never usernames, domains or IP addresses. You can turn this off in Privacy settings.", <TermLinks key="l" links={[
         ["System requirements", "/docs/articles/install-update/system-requirements/"],
         ["Daily install tests", "/transparency/#install-tests"],
+        ["What is sent", "/docs/articles/security/outside-services/#usage-stats"],
+        ["Turn it off", "/docs/articles/security/outside-services/#turn-it-off"],
     ]} />],
     ["Your brand, not ours", <BrandArt key="brand" />, "Apply your colors and logo, rename the panel, set your own nameservers and hide any feature you don't want users to see.", <TermLinks key="l" links={[
         ["White-label guide", "/docs/articles/hosting-business/white-label-openpanel/"],

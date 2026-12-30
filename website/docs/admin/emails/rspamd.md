@@ -75,7 +75,7 @@ If you have your own password in `/usr/local/mail/openmail/docker-data/dms/confi
 
 ## Several servers {#servers}
 
-On the master of a [multi-server setup](/docs/admin/system/multi-server/), the interface shows all servers that have Rspamd on. Status, throughput and history are added together, and the list next to the logo picks one server.
+On the master of a [multi-server setup](/docs/admin/multi-server/), the interface shows all servers that have Rspamd on. Status, throughput and history are added together, and the list next to the logo picks one server.
 
 The other servers are reached through the master, so you don't open any port between them for this.
 

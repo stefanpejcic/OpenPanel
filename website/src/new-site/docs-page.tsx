@@ -35,7 +35,7 @@ const MAIN = [
             ["Firewall", "/docs/admin/security/firewall/"],
             ["WAF", "/docs/admin/security/waf/"],
             ["Notifications", "/docs/admin/notifications/"],
-            ["Multi-server", "/docs/admin/system/multi-server/"],
+            ["Multi-server", "/docs/admin/multi-server/"],
         ],
     },
     {

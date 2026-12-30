@@ -1,6 +1,6 @@
-// Animated illustrations for /features/clustering/, drawn after System > Multi-server and the
+// Animated illustrations for /features/clustering/, drawn after Dashboard > Multi-server and the
 // merged lists in OpenAdmin (internal/webtemplates/server_cluster.html, internal/cluster).
-// Texts follow docs/admin/system/multi-server/.
+// Texts follow docs/admin/multi-server/.
 import React, { useState } from "react";
 import clsx from "clsx";
 

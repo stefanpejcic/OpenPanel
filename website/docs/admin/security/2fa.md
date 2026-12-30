@@ -17,6 +17,10 @@ Use **Security > Two-factor authentication** to set it up.
 ![Two-Factor Authentication page with the QR code to scan, the secret key and the field for the authentication code](/img/openadmin-screenshots/security/2fa-page.png#gh-light-mode-only)
 ![Two-Factor Authentication page with the QR code to scan, the secret key and the field for the authentication code](/img/openadmin-screenshots/security/2fa-page_dark.png#gh-dark-mode-only)
 
+## Sign in with 2FA
+
+After your password, enter the 6-digit code from the authenticator app. You can also paste the whole code. It's sent as soon as all six digits are in.
+
 ## Disable 2FA
 
 From the same page, disable 2FA for your account at any time.

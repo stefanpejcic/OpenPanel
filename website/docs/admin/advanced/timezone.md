@@ -1,10 +1,10 @@
 ---
-sidebar_position: 1
+sidebar_position: 9
 ---
 
 # Server time
 
-Use the **System > Server time** page to update the system-wide timezone for both the host operating system and the OpenPanel user interface.
+Use the **Server > Server time** page to update the system-wide timezone for both the host operating system and the OpenPanel user interface.
 
 Changing the timezone ensures that logs, scheduled tasks, and UI timestamps align with your desired regional time settings.
 

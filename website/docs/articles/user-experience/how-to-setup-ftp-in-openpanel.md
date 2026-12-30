@@ -38,7 +38,7 @@ The FTP feature uses the `vsftpd` server.
 To start it:
 
 * Navigate to **OpenAdmin > Services > FTP**
-* Click **Start FTP Server**
+* Click **Install the FTP server** if it isn't installed yet, and wait for it to finish. If it's installed but stopped, click **Start FTP server**
 
 ![Start FTP Server](/img/docs-content/pdMTHCNw-2025-07-09-11-35.png)
 

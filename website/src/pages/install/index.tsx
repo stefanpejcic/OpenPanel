@@ -53,7 +53,7 @@ const GROUPS: Group[] = [
                 kind: "text",
                 placeholder: "Code from the master server",
                 description: "Paste the code from Generate install command on the master server. Needs a license key.",
-                docs: "/docs/admin/system/multi-server/add-servers/#install-a-new-server-straight-into-the-cluster",
+                docs: "/docs/admin/multi-server/add-servers/#install-a-new-server-straight-into-the-cluster",
                 validate: (_v, all) => (str(all.key) ? undefined : "Needs the Enterprise license key above, the installer stops without it."),
             },
         ],
