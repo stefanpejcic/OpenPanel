@@ -40,7 +40,7 @@ On the master, lists show the rows of every server:
 
 ## Actions on rows of other servers
 
-Links, menus and buttons in a row act on the server the row belongs to. Opening a user from another server switches to that server. Bulk actions split the selection and run on each row's own server.
+Links, menus and buttons in a row act on the server the row belongs to. Opening a user from another server switches to that server. Bulk actions split the selection and run on each row's own server. A longer one shows how many rows are done on all servers together, like "3 / 10".
 
 When creating something, like a user, administrator or reseller, pick the server in the form.
 
