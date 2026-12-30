@@ -147,4 +147,4 @@ If the repository can't be reached when the container starts, the app starts fro
 
 ### Why the app doesn't start
 
-When the app doesn't build or start and OpenPanel knows the error in its log, **Overview** says what went wrong, with a button to the setting that fixes it. For example *The app ran out of memory* links to the memory limit. For other errors, open **Logs**.
+When the app ran out of memory, **Overview** says so, with a button to the memory limit. For other errors, open **Logs**.
