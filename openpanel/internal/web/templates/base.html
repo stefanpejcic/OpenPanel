@@ -517,7 +517,11 @@
         if (!side) return;
         const rail = () => window.innerWidth >= 768 && !document.documentElement.classList.contains('sidebar-open');
         let tip = null, timer = null, current = null;
-        const close = () => { if (current) current.classList.remove('rail-open'); current = null; };
+        // top is only for the flyout, left on the list it moves it down in the open sidebar
+        const close = () => {
+            if (current) { current.classList.remove('rail-open'); current.querySelector(':scope > ul').style.top = ''; }
+            current = null;
+        };
         const open = (li) => {
             clearTimeout(timer);
             if (current !== li) close();
