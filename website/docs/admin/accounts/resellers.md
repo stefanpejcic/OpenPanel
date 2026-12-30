@@ -105,6 +105,7 @@ Besides their users, [User Packages](/docs/admin/plans/hosting_plans), the Featu
 | **Domains > Domains** | List, add, suspend, unsuspend and delete their users' domains, change PHP version, WAF, HSTS, Cloudflare and DNS for them, and use the bulk actions. The SSL, VirtualHost, Caddy and config file editors stay with administrators. |
 | **Domains > DNS zone editor** | Edit the DNS zones of their users' domains. |
 | **Domains > Rate limiting** | Set default, custom or no rate limits for their users' domains. The server default can only be changed by administrators. |
+| **Websites** | See the websites of their users, log in to WordPress, update it, check PageSpeed, vulnerabilities and malware, pull and deploy Git repositories, scan their users for websites that are missing and detach websites. The VirtualHost editor stays with administrators. See [Websites](/docs/admin/websites/websites). |
 | **Databases** | See the MySQL, MariaDB, PostgreSQL and MongoDB databases of their users, and export, import or open them in phpMyAdmin. See [MySQL Databases](/docs/admin/databases/mysql). |
 | **Emails > Accounts** | Add email accounts on their users' domains, change their password, quota and send/receive restrictions, delete them and open webmail. |
 | **Emails > Queue** | See queued messages sent from their users' domains or sent only to their users, and retry or delete them. Retry all and Delete all only act on those messages. |
@@ -115,9 +116,9 @@ Besides their users, [User Packages](/docs/admin/plans/hosting_plans), the Featu
 | **Security > Web firewall (Coraza)** | The Domains and Logs tabs for their users' domains, including per domain and per user WAF rules. The overview and server wide rules stay with administrators. |
 | **Security > ImunifyAV** | A list of their users with the last scan and infected files. **Scan** queues a scan of the user's files and **Open** opens ImunifyAV logged in as that user, so only that user's files are shown. Installing ImunifyAV is up to the administrator. |
 | **Server > Resource usage** | View server load, memory, CPU, disk and network usage, without the links to the process manager or the Drop Cache buttons. |
-| **Server > Scheduled actions** | View the system jobs and their schedule, read only. |
 | **Settings > Locales** | Install and update locales. Setting the default locale and deleting locales stays with administrators. |
+| **Settings > API Access** | A reference with only the endpoints a reseller can call, where they can be tried on their own users. Shown when the administrator turned on the [API](/docs/admin/settings/api). |
 
-The same rules apply to the API endpoints behind these pages when they're called with a reseller's token, see the [OpenAdmin API](/docs/admin/api/).
+The same rules apply to the API endpoints behind these pages when they're called with a reseller's token, see [Reseller tokens](/docs/admin/api/#reseller-tokens).
 
 Business guide: [How to offer reseller hosting with OpenPanel](/docs/articles/hosting-business/reseller-hosting/)

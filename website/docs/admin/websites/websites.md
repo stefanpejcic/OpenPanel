@@ -6,6 +6,8 @@ sidebar_position: 1
 
 Websites page lists every website in Site Manager across all users on the server: WordPress and other CMS installs, Website Builder sites and Node.js, Python, Ruby or Java apps.
 
+Resellers see only the websites of their own users, with the same actions except **Edit virtual host**.
+
 ## List websites
 
 <Tabs>

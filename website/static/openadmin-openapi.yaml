@@ -1725,7 +1725,8 @@ paths:
   /api/domains:
     get:
       summary: Lists all domains registered on the server.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: domains
       tags:
       - Domains
@@ -1785,7 +1786,8 @@ paths:
       summary: Adds a new domain for a user by invoking 'opencli domains-add <domain> <username> --docroot
         <docroot>'. docroot defaults to /var/www/html/<domain> if omitted, and must always fall under
         /var/www/html/. With '.onion' as the domain a new Tor address is made, it is in stdout.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: domains_new
       tags:
       - Domains
@@ -1843,7 +1845,8 @@ paths:
         the DNS zone file (seg3=''dns''), the Caddy config snippet (seg3=''caddy''), SSL status/info (seg3=''ssl''),
         or the JSON access log (seg3=''log''); any other combination returns 404. Each sub-route has its
         own response shape -- see the docroot example below for the ''docroot'' case.'
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: get_domains_seg2_seg3
       tags:
       - Domains
@@ -1893,7 +1896,8 @@ paths:
         is the domain, invoking ''opencli domains-<action> <domain>''. Suspend takes an optional body
         with template, comment and services, any of web, mail and ftp, without services only the website
         is suspended.'
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: post_domains_seg2_seg3
       tags:
       - Domains
@@ -2587,7 +2591,8 @@ paths:
     get:
       summary: Lists the websites in Site Manager (WordPress and other detected apps) of all users, with
         domain, owner, version and the latest PageSpeed result. Sort with ?sort=&direction=.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: websites
       tags:
       - Websites
@@ -2688,7 +2693,8 @@ paths:
     post:
       summary: Scans user files for websites that are not in Site Manager yet and adds them. username
         scans one user, leave it out to scan everyone. Runs in the background.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: websites_scan
       tags:
       - Websites
@@ -2729,7 +2735,8 @@ paths:
     post:
       summary: Removes a website from Site Manager, its files and database are kept. id is the website
         id from GET /api/websites.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: websites_detach
       tags:
       - Websites
@@ -2770,7 +2777,8 @@ paths:
     post:
       summary: Runs git on every repository of a website. {action} is pull (repositories cloned from a
         remote) or deploy (repositories with a deploy mode).
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: websites_git_action
       tags:
       - Websites
@@ -2817,7 +2825,8 @@ paths:
     post:
       summary: Starts a check of a website in the background. {check} is pagespeed or vulnerability (WordPress
         only). The result shows up in GET /api/websites.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: websites_check
       tags:
       - Websites
@@ -3938,7 +3947,8 @@ paths:
     get:
       summary: Lists all mailserver email accounts with their quotas; returns an empty list with a non-running
         status if the mailserver container isn't up.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: get_emails_accounts
       tags:
       - Email
@@ -3983,7 +3993,8 @@ paths:
       summary: 'Performs one account-management action, selected by the ''action'' field: ''password''
         (change password), ''quota-set'', ''quota-del'', or ''restrict'' (add/remove a send or receive
         restriction).'
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: post_emails_accounts
       tags:
       - Email
@@ -4026,7 +4037,8 @@ paths:
       - bearerAuth: []
     delete:
       summary: Deletes one or more email accounts given in the 'emails' array.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: delete_emails_accounts
       tags:
       - Email
@@ -4069,7 +4081,8 @@ paths:
   /api/emails/queue:
     get:
       summary: Returns the current Postfix mail queue contents along with the mailserver's running status.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: get_emails_queue
       tags:
       - Email
@@ -4099,7 +4112,8 @@ paths:
     post:
       summary: Retries or deletes queued mail. 'action' is 'retry' or 'delete'; 'scope' is 'all' or 'selected'
         (with 'queue_ids' listing specific queue IDs when scope is 'selected').
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: post_emails_queue
       tags:
       - Email
@@ -11161,7 +11175,8 @@ paths:
       summary: Lists translation locales available on GitHub, marking which are installed locally and
         which one is the current default. update_available is true when the installed file differs from
         the latest version on GitHub.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: get_settings_locales
       tags:
       - Settings - Locales
@@ -11245,7 +11260,8 @@ paths:
         to update every locale that has an update available. With {"locale": "all"} or any ''update''
         value the response also carries ''installed'' and ''failed'' arrays, and success is false if any
         locale failed to download. The default locale can''t be deleted.'
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: post_settings_locales
       tags:
       - Settings - Locales
@@ -12564,7 +12580,8 @@ paths:
         must be one of "cpanel", "cyberpanel" or "directadmin" (unlike the HTML /import/{panel_type} route,
         "openpanel" restores are not exposed here -- see /user/import instead); any other value returns
         400.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: get_import_panel_type
       tags:
       - Import & Transfers
@@ -12592,7 +12609,8 @@ paths:
         DirectAdmin also takes the optional `username` (import under another name, needed when the DirectAdmin
         one isn't allowed, like admin) and `php_versions` (the old server's PHP versions in DirectAdmin's
         order, like "8.3,7.4").
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: post_import_panel_type
       tags:
       - Import & Transfers
@@ -12645,7 +12663,8 @@ paths:
         is a Go 1.22+ wildcard path segment and may contain slashes (a nested relative path under the
         import log directory); a path that resolves outside that directory, or a missing/non-file target,
         returns 404.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: import_logs_account_log_filename
       tags:
       - Import & Transfers
@@ -12683,7 +12702,8 @@ paths:
         DirectAdmin (<user|reseller|admin>.<creator>.<user>.tar[.gz|.zst] or backup-*.tar[.gz|.zst]) or
         OpenPanel (<user>_<date>_<time>.tar.gz) style backup archives and returns the matched absolute
         paths as a flat array. Delegates to the same logic as the HTML admin /json/backup-files route.
-      description: '**Access:** Administrator or user role (the reseller role is blocked).'
+      description: '**Access:** Administrator/user role, or a reseller limited to their own accounts and
+        assigned plans.'
       operationId: import_backup_files
       tags:
       - Import & Transfers
