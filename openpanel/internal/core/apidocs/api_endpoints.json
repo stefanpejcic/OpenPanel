@@ -6352,7 +6352,7 @@
         },
         "body_schema": {
           "type": "object",
-          "description": "JSON only (no form fallback; a body that fails to decode is treated as empty). Each non-empty field rewrites the matching line in the account's .env, except requirements, which is always rewritten. Restart the app for changes to take effect.",
+          "description": "JSON only (no form fallback; a body that fails to decode is treated as empty). Each non-empty field rewrites the matching line in the account's .env, and requirements also when it's empty. requirements, startup_file and custom_cmd also rewrite the app's start command in docker-compose.yml. Restart the app for changes to take effect.",
           "properties": {
             "version": {
               "type": "string",
@@ -6361,7 +6361,7 @@
             },
             "requirements": {
               "type": "string",
-              "description": "\"1\", \"on\", \"true\" or \"yes\" (case-insensitive) runs the dependency install (npm/pip/bundle/mvn) before start; anything else, including leaving it out, turns it off."
+              "description": "\"1\", \"on\", \"true\" or \"yes\" (case-insensitive) runs the dependency install (npm/pip/bundle/mvn) before start; anything else turns it off. Leave it out to keep the current setting."
             },
             "startup_file": {
               "type": "string",
@@ -6369,7 +6369,7 @@
             },
             "custom_cmd": {
               "type": "string",
-              "description": "Custom startup command that replaces the default run command; must not contain \"..\" or newlines."
+              "description": "Custom startup command that replaces the default run command, at most 500 characters; must not contain quotes, backslashes, backticks, \"..\" or newlines."
             },
             "workdir": {
               "type": "string",
@@ -6810,7 +6810,7 @@
       {
         "method": "POST",
         "path": "/api/deploy",
-        "description": "Deploy a git repository to a domain in one call: detect the stack, install it as a Node.js, Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when the app answers / with a non-empty 2xx page or a redirect, 202 when it is installed but not answering yet or answers with an error or an empty page (poll /api/deploy/status, health.problem says which), 422 when the install failed. The account, and an MCP token if one is used, need the feature of the detected runtime (nodejs, python, ruby, java or dotnet), otherwise the answer is 403 with a hint.",
+        "description": "Deploy a git repository to a domain in one call: detect the stack, install it as a Node.js, Python, Ruby or Java app with a reverse proxy, then wait until it answers HTTP. Returns 200 when the app answers / with a non-empty 2xx page or a redirect, 202 when it is installed but not answering yet or answers with an error or an empty page (poll /api/deploy/status, health.problem says which), 422 when the install failed. The account, and an MCP token if one is used, need the feature of the detected runtime (nodejs, python, ruby, java or dotnet), otherwise the answer is 403 with a hint. When the panel knows the error, failure has a code, a sentence and hints with the API calls that fix it.",
         "body": {
           "repo_url": "https://github.com/user/app",
           "domain": "example.com"
@@ -6891,7 +6891,7 @@
       {
         "method": "GET",
         "path": "/api/deploy/status",
-        "description": "Health of a deployed app: container state, whether it answers HTTP on its port, the status code, a problem line when / answers with an error or an empty page, and the newest log lines. Apps with a git repository also have last_restart: whether the newest commit came up after a restart (status checking, ok, rolling_back, rolled_back, rollback_failed or failed) or the app went back to the last working one, with both commits, the reason and the log of the failed start.",
+        "description": "Health of a deployed app: container state, whether it answers HTTP on its port, the status code, a problem line when / answers with an error or an empty page, and the newest log lines. Apps with a git repository also have last_restart: whether the newest commit came up after a restart (status checking, ok, rolling_back, rolled_back, rollback_failed or failed) or the app went back to the last working one, with both commits, the reason and the log of the failed start. failure says why the app doesn't work when the panel knows the error: a code, a sentence and hints with the API calls that fix it.",
         "params": "?site=example.com",
         "query_schema": {
           "type": "object",

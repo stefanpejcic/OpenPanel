@@ -171,6 +171,7 @@
                 {{else if eq .Status "rollback_failed"}}{{$.T.Get "The cause is probably not in the commit. Check the environment variables, the database and the memory limit."}}{{end}}
                 {{end}}
             </p>
+            {{if .Bad}}<div id="app-failure" hidden class="mt-3 text-sm text-gray-900 dark:text-gray-50"></div>{{end}}
             {{if .Logs}}
             <details class="mt-2 text-sm">
                 <summary class="cursor-pointer text-blue-500 hover:underline hover:underline-offset-4">{{$.T.Get "Log of the failed start"}}</summary>
@@ -196,7 +197,38 @@
             })();
         </script>
         {{end}}
+        {{else}}
+        <div id="app-failure" role="status" hidden class="border-b border-gray-200 px-4 py-4 text-sm text-gray-900 sm:px-6 lg:px-8 dark:border-gray-800 dark:text-gray-50"></div>
         {{end}}
+        <script>
+            // asked after the page is shown, looking at the container and its log takes a moment
+            (async function () {
+                const box = document.getElementById('app-failure');
+                if (!box) return;
+                let failure;
+                try {
+                    const res = await fetch('/pm2/failure/' + {{toJSON $.Service}});
+                    if (!res.ok) return;
+                    failure = (await res.json()).failure;
+                } catch (e) { return; }
+                if (!failure) return;
+                const text = document.createElement('p');
+                text.className = 'font-medium';
+                text.textContent = failure.message;
+                box.append(text);
+                const links = document.createElement('div');
+                links.className = 'mt-2 flex flex-wrap gap-2';
+                failure.hints.filter(h => h.page).forEach(h => {
+                    const link = document.createElement('a');
+                    link.href = h.page;
+                    link.textContent = h.label;
+                    link.className = 'inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-900 shadow-xs hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60';
+                    links.append(link);
+                });
+                if (links.children.length) box.append(links);
+                box.hidden = false;
+            })();
+        </script>
 
         <dl class="grid grid-cols-2 gap-x-8 gap-y-5 px-4 py-6 sm:grid-cols-4 sm:px-6 lg:px-8">
             <div><dt class="text-sm text-gray-500">{{.T.Get "Status"}}</dt><dd class="mt-1 flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-50"><span class="size-2 shrink-0 rounded-full {{if eq .PM2Status "true"}}bg-emerald-500{{else if eq .PM2Status "false"}}bg-red-500{{else}}bg-gray-400{{end}}" aria-hidden="true"></span>{{if eq .PM2Status "true"}}{{.T.Get "Active"}}{{else if eq .PM2Status "false"}}{{.T.Get "Inactive"}}{{else}}{{.T.Get "Unknown"}}{{end}}</dd></div>
@@ -706,6 +738,8 @@
             }
 
             const versions = data.map(item => item.latest).filter(v => v);
+            // the list only has full versions, without this an app on "22" or "latest" got the newest one when any setting was saved
+            if (currentVersion && !versions.includes(currentVersion)) versions.unshift(currentVersion);
 
             versions.forEach(version => {
                 const option = document.createElement('option');

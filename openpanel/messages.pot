@@ -15854,6 +15854,7 @@ msgstr ""
 msgid "Your provider may share totals for the whole server with the OpenPanel project. They never include your name or domains, and nothing you did is in them while this is off."
 msgstr ""
 
+
 #: internal/web/templates/domains/domains.html
 msgid "Requests (24h)"
 msgstr ""
@@ -15880,6 +15881,38 @@ msgstr ""
 
 #: internal/web/templates/system/summary.html
 msgid "Busiest at {hour} with {count} requests in an hour, quietest at {quiet}."
+
+#: internal/core/explain/explain.go
+msgid "The app ran out of memory."
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Raise the memory limit"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Change the version"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Change the startup command"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Install packages before startup"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Set environment variables"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "Fix the code and restart"
+msgstr ""
+
+#: internal/core/explain/hints.go
+msgid "See what uses disk space"
+
 msgstr ""
 
 #: templates/user/login.html

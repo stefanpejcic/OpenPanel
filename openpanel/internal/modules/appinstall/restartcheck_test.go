@@ -27,6 +27,8 @@ type fakeApp struct {
 	up        func(commit string, since time.Duration) (h appHealth, crashes int)
 	recreates int
 	onSleep   func()
+	logs      []string
+	oom       bool
 }
 
 func up(status int) appHealth {
@@ -65,15 +67,16 @@ func (f *fakeApp) look() (appHealth, int) {
 }
 
 func newFakeApp(t *testing.T, running string) (*fakeApp, *restartCheck) {
-	f := &fakeApp{t: t, root: t.TempDir(), clock: time.Now()}
+	f := &fakeApp{t: t, root: t.TempDir(), clock: time.Now(), logs: []string{"npm error"}}
 	f.put(".git/HEAD", "ref: refs/heads/master")
 	f.put(".git/refs/heads/master", running)
 	f.put(".git/op-built", running)
-	return f, &restartCheck{dir: appdeploy.At("nobody", f.root), canProbe: true, lock: &sync.Mutex{}, ops: restartOps{
+	return f, &restartCheck{dir: appdeploy.At("nobody", f.root), kind: "nodejs", canProbe: true, lock: &sync.Mutex{}, ops: restartOps{
 		probe:    func(context.Context) appHealth { h, _ := f.look(); return h },
 		crashes:  func(context.Context) int { _, n := f.look(); return n },
 		recreate: func(context.Context) ([]byte, error) { f.recreates++; f.start(); return nil, nil },
-		logs:     func(context.Context) []string { return []string{"npm error"} },
+		logs:     func(context.Context) []string { return append([]string{}, f.logs...) },
+		oom:      func(context.Context) bool { return f.oom },
 		now:      func() time.Time { return f.clock },
 		sleep: func(d time.Duration) {
 			f.clock = f.clock.Add(d)
