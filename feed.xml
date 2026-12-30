@@ -1,6 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-29T13:35:07+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-30T12:53:05+00:00</updated>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-111497|ghcr.io/open-webui/open-webui:main|pyarrow</id><title>[CRITICAL] ghcr.io/open-webui/open-webui:main: CVE-2026-111497</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-111497"/><summary>Affects our version. pyarrow 20.0.0, fixed in 26.0.1. brotli: Out-of-Bounds Write in Google Brotli Decoder</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-p9q2-3w37-w9wr|mobile-app|minimatch</id><title>[MEDIUM] mobile-app: GHSA-p9q2-3w37-w9wr</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-p9q2-3w37-w9wr"/><summary>Affects our version. minimatch 11.0.12, fixed in 11.0.25. minimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-2c5r-wgj8-9fr5|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-2c5r-wgj8-9fr5</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-2c5r-wgj8-9fr5"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.5.0. Forge: pem.decode() reads a different PEM message than other parsers</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-2j99-9xr9-8qvj|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-2j99-9xr9-8qvj</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-2j99-9xr9-8qvj"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: Incomplete PKCS#7 padding validation in RC2 decryption</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-3749-gxg9-4qm7|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-3749-gxg9-4qm7</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-3749-gxg9-4qm7"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: X.509 name constraints bypass via the deprecated subjectAltName extension OID</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-4f2g-8g52-xpr2|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-4f2g-8g52-xpr2</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-4f2g-8g52-xpr2"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: basicConstraints bypass via duplicate extensions in verifyCertificateChain()</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-6jp5-wpxx-g65c|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-6jp5-wpxx-g65c</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-6jp5-wpxx-g65c"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.5.0. Forge: Denial of service via many signature checks in certificate chain verification</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-6pgf-8pq2-6hv6|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-6pgf-8pq2-6hv6</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-6pgf-8pq2-6hv6"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: Denial of service via unbounded PBE iteration counts in PKCS#12 and encrypted private keys</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-7748-3pxh-4r6r|mobile-app|node-forge</id><title>[MEDIUM] mobile-app: GHSA-7748-3pxh-4r6r</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-7748-3pxh-4r6r"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: TLS crash on resuming a session whose handshake did not complete</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-7v6x-962f-pq9p|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-7v6x-962f-pq9p</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-7v6x-962f-pq9p"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.6. Forge: TLS certificate verification bypass when replies are processed synchronously</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-c2f4-jhh5-6jxf|mobile-app|node-forge</id><title>[MEDIUM] mobile-app: GHSA-c2f4-jhh5-6jxf</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-c2f4-jhh5-6jxf"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: Prototype pollution in forge.form.serialize() via form field names</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-c8g7-6j84-27x3|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-c8g7-6j84-27x3</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-c8g7-6j84-27x3"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: ASN.1 OID arcs not validated as decimal numbers in asn1.oidToDer</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-ch2x-r546-f75q|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-ch2x-r546-f75q</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-ch2x-r546-f75q"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: Denial of service in RSA key generation with an even public exponent or an invalid key size</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-fmgx-xj44-xhxr|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-fmgx-xj44-xhxr</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-fmgx-xj44-xhxr"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: RSA public-key operations accept keys of any size</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-fx9c-v7fv-x2gr|mobile-app|node-forge</id><title>[MEDIUM] mobile-app: GHSA-fx9c-v7fv-x2gr</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-fx9c-v7fv-x2gr"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: X.509 name constraints bypass via directoryName string types</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-g43v-85q5-vxpx|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-g43v-85q5-vxpx</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-g43v-85q5-vxpx"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5.  Forge: Name constraints bypass via a trailing dot in host names in verifyCertificateChain()</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-gf9w-p28v-g2cc|mobile-app|node-forge</id><title>[MEDIUM] mobile-app: GHSA-gf9w-p28v-g2cc</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-gf9w-p28v-g2cc"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.6. Forge: PKCS#12 and X.509 authentication bypass via ASN.1 BMPString values accepted as OCTET STRINGs</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-hvfg-x766-5wj9|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-hvfg-x766-5wj9</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-hvfg-x766-5wj9"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: ASN.1 quadratic parsing time via BIT STRING decoding</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-m29p-c7xq-xwj3|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-m29p-c7xq-xwj3</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-m29p-c7xq-xwj3"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: X.509 name constraints of a trust anchor not applied when the chain ends in a self-issued certificate</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-mvv2-m5qf-cfcc|mobile-app|node-forge</id><title>[MEDIUM] mobile-app: GHSA-mvv2-m5qf-cfcc</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-mvv2-m5qf-cfcc"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: TLS client crash on a TLS 1.1 record shorter than the explicit IV</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-v534-89xw-5wvm|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-v534-89xw-5wvm</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-v534-89xw-5wvm"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: Name constraints bypass via wildcard dNSNames in verifyCertificateChain()</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-w9q8-q27m-pgqx|mobile-app|node-forge</id><title>[MEDIUM] mobile-app: GHSA-w9q8-q27m-pgqx</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-w9q8-q27m-pgqx"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.6. Forge: TLS client certificate requirement bypass via session resumption</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-wh4r-fjr5-fj52|mobile-app|node-forge</id><title>[HIGH] mobile-app: GHSA-wh4r-fjr5-fj52</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-wh4r-fjr5-fj52"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.6. Forge: TLS server certificate verification bypass via sessions of other hosts</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-x728-49rf-gm68|mobile-app|node-forge</id><title>[MEDIUM] mobile-app: GHSA-x728-49rf-gm68</title>
+<updated>2026-12-30T12:53:05+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-x728-49rf-gm68"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.4.5. Forge: AES-GCM accepts an empty IV and reads unsupported IV types as empty</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:GHSA-4f24-j528-49r3|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-4f24-j528-49r3</title>
 <updated>2026-12-29T10:33:19+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-4f24-j528-49r3"/><summary>Affects our version. node-forge 1.4.4, fixed in 1.5.0. Forge: Certificates can be changed without invalidating their signature through another encoding</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:GHSA-8vcw-c7rf-mfwq|mobile-app|node-forge</id><title>[LOW] mobile-app: GHSA-8vcw-c7rf-mfwq</title>
@@ -554,52 +602,4 @@ directories permitted by the configuration but not directly reachable by any UR
 <updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47137"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.4. vm2: vm2: Sandbox escape leading to arbitrary code execution via security bypass</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-47140|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47140</title>
 <updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47140"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.4. vm2: vm2: Arbitrary code execution due to incomplete sandbox restrictions</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-47208|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47208</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47208"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.4. vm2: vm2: Sandbox Breakout Using Promise Species</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-47210|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47210</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47210"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.4. vm2: vm2: Arbitrary code execution via sandbox escape when executing untrusted code with async support.</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-47686|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47686</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47686"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.6. vm2: vm2: Missing Error.cause Sanitization Enables VM2 Sandbox Escape to RCE</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-47698|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47698</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47698"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.6. vm2: vm2: Sandbox Breakout Using Dangerous Host Proto Mutators</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92934|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92934</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92934"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.8. vm2: vm2 before 3.11.8 Sandbox Escape RCE via AggregateError</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92944|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92944</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92944"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.7. vm2: vm2 3.10.2 through 3.11.6 Sandbox Escape via Promise Protector</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92946|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92946</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92946"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.7. vm2: vm2 before 3.11.7 Remote Code Execution via require.external</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92947|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92947</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92947"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.7. vm2: vm2 before 3.11.7 Memory Disclosure via Buffer Pool</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92948|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92948</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92948"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.7. vm2: vm2 3.9.6 through 3.11.5 Sandbox Escape via node:test</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92951|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92951</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92951"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.7. vm2: vm2 before 3.11.7 Module Allowlist Bypass via Custom Resolver</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92953|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92953</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92953"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.8. vm2: vm2 3.11.0 through 3.11.7 Prototype Pollution via TypedArray</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92954|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92954</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92954"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.8. vm2: vm2 3.10.0 through 3.11.5 Denial of Service via Host Promise</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92955|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92955</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92955"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.8. vm2: vm2 before 3.11.8 Sandbox Escape via NodeVM</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92956|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92956</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92956"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.7. vm2: vm2 3.10.1 through 3.11.6 Sandbox Escape via WebAssembly.compileStreaming</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-92957|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-92957</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-92957"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.7. vm2: vm2 before 3.11.7 Authentication Bypass via node: Prefix</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-93605|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-93605</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-93605"/><summary>Affects our version. vm2 3.11.2, fixed in 3.12.1. vm2: vm2 NodeVM before 3.12.1 Remote Code Execution via child_process</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:GHSA-m5w8-4gq2-6f8x|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: GHSA-m5w8-4gq2-6f8x</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://github.com/advisories/GHSA-m5w8-4gq2-6f8x"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.6. vm2: NodeVM `builtin: [&#x27;*&#x27;]` exposes `os` and `dns` — process-wide observability reads AND writes that hijack the host (sibling class of GHSA-9g8x-92q2-p28f)</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2024-24790|flowiseai/flowise:latest|stdlib</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2024-24790</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2024-24790"/><summary>Affects our version. stdlib v1.20.7, fixed in 1.21.11, 1.22.4. golang: net/netip: Unexpected behavior from Is methods for IPv4-mapped IPv6 addresses</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2025-68121|flowiseai/flowise:latest|stdlib</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2025-68121</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-68121"/><summary>Affects our version. stdlib v1.20.7, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3. crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-137199|ghost:alpine|cross-spawn</id><title>[CRITICAL] ghost:alpine: CVE-2026-137199</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-137199"/><summary>Affects our version. cross-spawn 7.0.6, fixed in 7.1.0, 6.0.7. cross-spawn: cross-spawn: Command injection on Windows when spawning batch files</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2025-68121|ghost:alpine|stdlib</id><title>[CRITICAL] ghost:alpine: CVE-2025-68121</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-68121"/><summary>Affects our version. stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3. crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2025-14813|opensearchproject/opensearch:2.19.8|org.bouncycastle:bcprov-jdk15to18</id><title>[CRITICAL] opensearchproject/opensearch:2.19.8: CVE-2025-14813</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-14813"/><summary>Affects our version. org.bouncycastle:bcprov-jdk15to18 1.79, fixed in 1.84. bouncycastle: BC-JAVA: GOSTCTR implementation unable to process more than 255 blocks correctly</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-8763|opensearchproject/opensearch:2.19.8|org.bouncycastle:bcprov-jdk15to18</id><title>[CRITICAL] opensearchproject/opensearch:2.19.8: CVE-2026-8763</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-8763"/><summary>Affects our version. org.bouncycastle:bcprov-jdk15to18 1.79, fixed in 1.85. org.bouncycastle/bcprov-jdk15on: org.bouncycastle/bcpkix-jdk15on: Bouncy Castle for Java: Name Constraints bypass via trailing dot in rfc822Name and URI</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2025-68121|postgres:17.9-alpine|stdlib</id><title>[CRITICAL] postgres:17.9-alpine: CVE-2025-68121</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-68121"/><summary>Affects our version. stdlib v1.24.6, fixed in 1.24.13, 1.25.7, 1.26.0-rc.3. crypto/tls: crypto/tls: Incorrect certificate validation during TLS session resumption</summary></entry>
 </feed>

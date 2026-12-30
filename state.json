@@ -105,7 +105,7 @@
 "url": "https://github.com/stefanpejcic/OpenPanel/security/advisories/GHSA-232x-r557-52v9"
 }
 ],
-"last_run": "2026-12-29T13:35:07+00:00",
+"last_run": "2026-12-30T12:53:05+00:00",
 "products": [
 "Apache httpd",
 "BIND 9",
@@ -29234,6 +29234,23 @@
 "title": "brotli: Out-of-Bounds Write in Google Brotli Decoder",
 "url": "https://avd.aquasec.com/nvd/cve-2026-111497"
 },
+"CVE-2026-111497|ghcr.io/open-webui/open-webui:main|pyarrow": {
+"affected": true,
+"aliases": [],
+"component": "ghcr.io/open-webui/open-webui:main",
+"detail": "pyarrow 20.0.0, fixed in 26.0.1",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"fixed": "26.0.1",
+"id": "CVE-2026-111497",
+"installed": "20.0.0",
+"key": "CVE-2026-111497|ghcr.io/open-webui/open-webui:main|pyarrow",
+"pkg": "pyarrow",
+"published": "2026-10-22T14:17:37.19Z",
+"severity": "CRITICAL",
+"source": "trivy",
+"title": "brotli: Out-of-Bounds Write in Google Brotli Decoder",
+"url": "https://avd.aquasec.com/nvd/cve-2026-111497"
+},
 "CVE-2026-111497|grafana/grafana-oss:latest|brotli-libs": {
 "affected": true,
 "aliases": [],
@@ -44552,6 +44569,8 @@
 "detail": "busybox 1.38.0-r9, fixed in 1.38.0-r12",
 "first_seen": "2026-12-18T11:22:50+00:00",
 "fixed": "1.38.0-r12",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of n8nio/n8n:latest",
 "id": "CVE-2026-124747",
 "installed": "1.38.0-r9",
 "key": "CVE-2026-124747|n8nio/n8n:latest|busybox",
@@ -44569,6 +44588,8 @@
 "detail": "busybox-binsh 1.38.0-r9, fixed in 1.38.0-r12",
 "first_seen": "2026-12-18T11:22:50+00:00",
 "fixed": "1.38.0-r12",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of n8nio/n8n:latest",
 "id": "CVE-2026-124747",
 "installed": "1.38.0-r9",
 "key": "CVE-2026-124747|n8nio/n8n:latest|busybox-binsh",
@@ -44586,6 +44607,8 @@
 "detail": "ssl_client 1.38.0-r9, fixed in 1.38.0-r12",
 "first_seen": "2026-12-18T11:22:50+00:00",
 "fixed": "1.38.0-r12",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of n8nio/n8n:latest",
 "id": "CVE-2026-124747",
 "installed": "1.38.0-r9",
 "key": "CVE-2026-124747|n8nio/n8n:latest|ssl_client",
@@ -90637,6 +90660,74 @@ null
 "title": "xdgmime: heap-based buffer overflow in _xdg_mime_magic_parse_magic_line() in xdgmimemagic.c",
 "url": "https://avd.aquasec.com/nvd/cve-2026-16118"
 },
+"CVE-2026-162048|ghost:alpine|tar": {
+"affected": true,
+"aliases": [],
+"component": "ghost:alpine",
+"detail": "tar 8.1.3, fixed in 8.1.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"fixed": "8.1.5",
+"id": "CVE-2026-162048",
+"installed": "8.1.3",
+"key": "CVE-2026-162048|ghost:alpine|tar",
+"pkg": "tar",
+"published": "2026-12-29T18:19:23.053Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "node-tar is a tar archive manipulation library for Node.js. From 8.0.0 ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-162048"
+},
+"CVE-2026-162092|ghost:alpine|tar": {
+"affected": true,
+"aliases": [],
+"component": "ghost:alpine",
+"detail": "tar 8.1.3, fixed in 8.1.4",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"fixed": "8.1.4",
+"id": "CVE-2026-162092",
+"installed": "8.1.3",
+"key": "CVE-2026-162092|ghost:alpine|tar",
+"pkg": "tar",
+"published": "2026-12-29T18:19:23.34Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "node-tar is a tar archive manipulation library for Node.js. From 8.0.0 ...",
+"url": "https://avd.aquasec.com/nvd/cve-2026-162092"
+},
+"CVE-2026-162103|joplin/server:latest|html-minifier": {
+"affected": true,
+"aliases": [],
+"component": "joplin/server:latest",
+"detail": "html-minifier 4.0.0, fixed in 5.6.4",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"fixed": "5.6.4",
+"id": "CVE-2026-162103",
+"installed": "4.0.0",
+"key": "CVE-2026-162103|joplin/server:latest|html-minifier",
+"pkg": "html-minifier",
+"published": "2026-12-29T19:25:59.797Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "HTML Minifier: Template injection through escaped template delimiters that minification decodes",
+"url": "https://avd.aquasec.com/nvd/cve-2026-162103"
+},
+"CVE-2026-162110|joplin/server:latest|html-minifier": {
+"affected": true,
+"aliases": [],
+"component": "joplin/server:latest",
+"detail": "html-minifier 4.0.0, fixed in 5.6.1",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"fixed": "5.6.1",
+"id": "CVE-2026-162110",
+"installed": "4.0.0",
+"key": "CVE-2026-162110|joplin/server:latest|html-minifier",
+"pkg": "html-minifier",
+"published": "2026-12-29T20:19:20.68Z",
+"severity": "HIGH",
+"source": "trivy",
+"title": "HTML Minifier: Denial of service through quadratic processing time on crafted input",
+"url": "https://avd.aquasec.com/nvd/cve-2026-162110"
+},
 "CVE-2026-16221|flowiseai/flowise:3.1.3|fast-uri": {
 "affected": true,
 "aliases": [],
@@ -105523,9 +105614,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "symfony/cache v5.4.46, fixed in 6.4.0, 6.4.40, 7.1.0, 5.0.0, 5.2.0, 5.3.0, 7.2.0, 7.4.0, 7.3.0, 7.4.12, 8.0.12, 4.0.0, 5.1.0, 5.4.0, 6.2.0, 6.3.0, 3.0.0, 5.4.52, 6.1.0",
+"detail": "symfony/cache v5.4.46, fixed in 8.0.12, 3.0.0, 5.0.0, 5.1.0, 5.3.0, 6.4.0, 5.2.0, 6.3.0, 6.4.40, 7.2.0, 7.3.0, 7.4.0, 5.4.0, 5.4.52, 6.1.0, 6.2.0, 7.4.12, 4.0.0, 7.1.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "6.4.0, 6.4.40, 7.1.0, 5.0.0, 5.2.0, 5.3.0, 7.2.0, 7.4.0, 7.3.0, 7.4.12, 8.0.12, 4.0.0, 5.1.0, 5.4.0, 6.2.0, 6.3.0, 3.0.0, 5.4.52, 6.1.0",
+"fixed": "8.0.12, 3.0.0, 5.0.0, 5.1.0, 5.3.0, 6.4.0, 5.2.0, 6.3.0, 6.4.40, 7.2.0, 7.3.0, 7.4.0, 5.4.0, 5.4.52, 6.1.0, 6.2.0, 7.4.12, 4.0.0, 7.1.0",
 "id": "CVE-2026-45073",
 "installed": "v5.4.46",
 "key": "CVE-2026-45073|phpmyadmin:latest|symfony/cache",
@@ -106639,9 +106730,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
+"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "3.27.0, 2.0.0, 3.0.0",
+"fixed": "2.0.0, 3.0.0, 3.27.0",
 "id": "CVE-2026-46636",
 "installed": "v3.11.3",
 "key": "CVE-2026-46636|phpmyadmin:latest|twig/twig",
@@ -108017,9 +108108,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
+"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
+"fixed": "3.27.0, 2.0.0, 3.0.0",
 "id": "CVE-2026-48805",
 "installed": "v3.11.3",
 "key": "CVE-2026-48805|phpmyadmin:latest|twig/twig",
@@ -108051,9 +108142,9 @@ null
 "affected": true,
 "aliases": [],
 "component": "phpmyadmin:latest",
-"detail": "twig/twig v3.11.3, fixed in 2.0.0, 3.0.0, 3.27.0",
+"detail": "twig/twig v3.11.3, fixed in 3.27.0, 2.0.0, 3.0.0",
 "first_seen": "2026-12-11T08:20:22+00:00",
-"fixed": "2.0.0, 3.0.0, 3.27.0",
+"fixed": "3.27.0, 2.0.0, 3.0.0",
 "id": "CVE-2026-48807",
 "installed": "v3.11.3",
 "key": "CVE-2026-48807|phpmyadmin:latest|twig/twig",
@@ -134250,6 +134341,8 @@ null
 "detail": "golang.org/x/net v0.62.0, fixed in 0.64.0",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "0.64.0",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of henrygd/beszel:latest",
 "id": "CVE-2026-97044",
 "installed": "v0.62.0",
 "key": "CVE-2026-97044|henrygd/beszel:latest|golang.org/x/net",
@@ -134267,6 +134360,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of henrygd/beszel:latest",
 "id": "CVE-2026-97044",
 "installed": "v1.27.4",
 "key": "CVE-2026-97044|henrygd/beszel:latest|stdlib",
@@ -135452,6 +135547,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of henrygd/beszel:latest",
 "id": "CVE-2026-97048",
 "installed": "v1.27.4",
 "key": "CVE-2026-97048|henrygd/beszel:latest|stdlib",
@@ -135851,6 +135948,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of henrygd/beszel:latest",
 "id": "CVE-2026-97049",
 "installed": "v1.27.4",
 "key": "CVE-2026-97049|henrygd/beszel:latest|stdlib",
@@ -136182,6 +136281,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.27.5",
 "first_seen": "2026-12-17T11:43:26+00:00",
 "fixed": "1.27.5",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of henrygd/beszel:latest",
 "id": "CVE-2026-97050",
 "installed": "v1.27.4",
 "key": "CVE-2026-97050|henrygd/beszel:latest|stdlib",
@@ -136496,6 +136597,8 @@ null
 "detail": "stdlib v1.27.4, fixed in 1.26.12, 1.27.5",
 "first_seen": "2026-12-16T16:00:38+00:00",
 "fixed": "1.26.12, 1.27.5",
+"fixed_on": "2026-12-30T12:53:05+00:00",
+"how": "newer build of henrygd/beszel:latest",
 "id": "CVE-2026-97053",
 "installed": "v1.27.4",
 "key": "CVE-2026-97053|henrygd/beszel:latest|stdlib",
@@ -141203,6 +141306,22 @@ null
 "title": "MATCHED_VAR_NAME reports REQUEST_XML for a match through XML",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-27h8-q3p9-wx4g"
 },
+"GHSA-2c5r-wgj8-9fr5|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159085"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-2c5r-wgj8-9fr5",
+"key": "GHSA-2c5r-wgj8-9fr5|mobile-app|node-forge",
+"published": "2026-12-30T00:50:51Z",
+"severity": "LOW",
+"source": "osv",
+"title": "Forge: pem.decode() reads a different PEM message than other parsers",
+"url": "https://osv.dev/vulnerability/GHSA-2c5r-wgj8-9fr5"
+},
 "GHSA-2ch7-3w32-hp44|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -141242,6 +141361,22 @@ null
 "source": "ghsa",
 "title": "RWY-261113: 901181 XML attribute gate removes attribute inspection from the 944 Java rules on LTS",
 "url": "https://github.com/coreruleset/coreruleset/security/advisories/GHSA-2f4p-gfgj-6xh8"
+},
+"GHSA-2j99-9xr9-8qvj|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161308"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-2j99-9xr9-8qvj",
+"key": "GHSA-2j99-9xr9-8qvj|mobile-app|node-forge",
+"published": "2026-12-29T23:29:42Z",
+"severity": "LOW",
+"source": "osv",
+"title": "Forge: Incomplete PKCS#7 padding validation in RC2 decryption",
+"url": "https://osv.dev/vulnerability/GHSA-2j99-9xr9-8qvj"
 },
 "GHSA-2pff-7gg5-xxqp|Coraza WAF": {
 "affected": false,
@@ -141424,6 +141559,22 @@ null
 "source": "osv",
 "title": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS",
 "url": "https://osv.dev/vulnerability/GHSA-343g-5v7x-x325"
+},
+"GHSA-3749-gxg9-4qm7|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161318"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-3749-gxg9-4qm7",
+"key": "GHSA-3749-gxg9-4qm7|mobile-app|node-forge",
+"published": "2026-12-29T18:33:08Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: X.509 name constraints bypass via the deprecated subjectAltName extension OID",
+"url": "https://osv.dev/vulnerability/GHSA-3749-gxg9-4qm7"
 },
 "GHSA-37g9-w4hg-h9qr|mobile-app|ws": {
 "affected": true,
@@ -141845,6 +141996,22 @@ null
 "title": "Forge: Certificates can be changed without invalidating their signature through another encoding",
 "url": "https://osv.dev/vulnerability/GHSA-4f24-j528-49r3"
 },
+"GHSA-4f2g-8g52-xpr2|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161320"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-4f2g-8g52-xpr2",
+"key": "GHSA-4f2g-8g52-xpr2|mobile-app|node-forge",
+"published": "2026-12-29T18:04:57Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: basicConstraints bypass via duplicate extensions in verifyCertificateChain()",
+"url": "https://osv.dev/vulnerability/GHSA-4f2g-8g52-xpr2"
+},
 "GHSA-4hh9-mcr9-r7qf|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -142243,6 +142410,22 @@ null
 "title": "t:jsDecode decodes backslash-a as BEL instead of the letter a",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6h5w-jg32-29jh"
 },
+"GHSA-6jp5-wpxx-g65c|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-159083"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.5.0",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-6jp5-wpxx-g65c",
+"key": "GHSA-6jp5-wpxx-g65c|mobile-app|node-forge",
+"published": "2026-12-30T00:49:31Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: Denial of service via many signature checks in certificate chain verification",
+"url": "https://osv.dev/vulnerability/GHSA-6jp5-wpxx-g65c"
+},
 "GHSA-6jpm-p5cq-9q44|mobile-app|terser": {
 "affected": true,
 "aliases": [
@@ -142280,6 +142463,22 @@ null
 "source": "ghsa",
 "title": "Multipart part-header lines ended by a bare LF are not flagged",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-6mcm-5v9h-vh74"
+},
+"GHSA-6pgf-8pq2-6hv6|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161292"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-6pgf-8pq2-6hv6",
+"key": "GHSA-6pgf-8pq2-6hv6|mobile-app|node-forge",
+"published": "2026-12-29T23:34:25Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: Denial of service via unbounded PBE iteration counts in PKCS#12 and encrypted private keys",
+"url": "https://osv.dev/vulnerability/GHSA-6pgf-8pq2-6hv6"
 },
 "GHSA-6qr9-75qr-2cxg|Coraza WAF": {
 "affected": false,
@@ -142577,6 +142776,22 @@ null
 "title": "Body processor selection rules miss a Content-Type with leading Unicode white space",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7734-j387-57m9"
 },
+"GHSA-7748-3pxh-4r6r|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161314"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-7748-3pxh-4r6r",
+"key": "GHSA-7748-3pxh-4r6r|mobile-app|node-forge",
+"published": "2026-12-29T18:47:15Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: TLS crash on resuming a session whose handshake did not complete",
+"url": "https://osv.dev/vulnerability/GHSA-7748-3pxh-4r6r"
+},
 "GHSA-77g8-6c73-226c|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -142694,6 +142909,22 @@ null
 "source": "ghsa",
 "title": "Unquoted multipart name or filename with braces or asterisk is read differently by other parsers and raises no MULTIPART_STRICT_ERROR",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-7cq8-xvrv-qg93"
+},
+"GHSA-7v6x-962f-pq9p|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161286"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-7v6x-962f-pq9p",
+"key": "GHSA-7v6x-962f-pq9p|mobile-app|node-forge",
+"published": "2026-12-30T00:45:55Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: TLS certificate verification bypass when replies are processed synchronously",
+"url": "https://osv.dev/vulnerability/GHSA-7v6x-962f-pq9p"
 },
 "GHSA-7xrh-q7wf-g6rf|Coraza WAF": {
 "affected": false,
@@ -143245,6 +143476,22 @@ null
 "title": "Windows path-authz bypass via backslash in the path_regexp matcher (MatchPathRE)",
 "url": "https://github.com/caddyserver/caddy/security/advisories/GHSA-c293-7rw2-3gwv"
 },
+"GHSA-c2f4-jhh5-6jxf|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161312"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-c2f4-jhh5-6jxf",
+"key": "GHSA-c2f4-jhh5-6jxf|mobile-app|node-forge",
+"published": "2026-12-29T18:48:06Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: Prototype pollution in forge.form.serialize() via form field names",
+"url": "https://osv.dev/vulnerability/GHSA-c2f4-jhh5-6jxf"
+},
 "GHSA-c45g-2f24-mj29|OWASP CRS": {
 "affected": false,
 "aliases": [],
@@ -143323,6 +143570,22 @@ null
 "title": "minimatch: minimatch.escape() output matches more or less than the literal input",
 "url": "https://osv.dev/vulnerability/GHSA-c859-jr93-m5j4"
 },
+"GHSA-c8g7-6j84-27x3|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161305"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-c8g7-6j84-27x3",
+"key": "GHSA-c8g7-6j84-27x3|mobile-app|node-forge",
+"published": "2026-12-29T23:30:55Z",
+"severity": "LOW",
+"source": "osv",
+"title": "Forge: ASN.1 OID arcs not validated as decimal numbers in asn1.oidToDer",
+"url": "https://osv.dev/vulnerability/GHSA-c8g7-6j84-27x3"
+},
 "GHSA-cg23-cv27-838v|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -143362,6 +143625,22 @@ null
 "source": "ghsa",
 "title": "Multipart boundary text inside a line is not flagged",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-cg77-q7qh-7w58"
+},
+"GHSA-ch2x-r546-f75q|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161306"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-ch2x-r546-f75q",
+"key": "GHSA-ch2x-r546-f75q|mobile-app|node-forge",
+"published": "2026-12-29T23:19:58Z",
+"severity": "LOW",
+"source": "osv",
+"title": "Forge: Denial of service in RSA key generation with an even public exponent or an invalid key size",
+"url": "https://osv.dev/vulnerability/GHSA-ch2x-r546-f75q"
 },
 "GHSA-cj6x-9248-qp4j|Coraza WAF": {
 "affected": false,
@@ -143643,6 +143922,38 @@ null
 "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
 "url": "https://osv.dev/vulnerability/GHSA-ffhw-4r4q-5cwv"
 },
+"GHSA-fmgx-xj44-xhxr|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161304"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-fmgx-xj44-xhxr",
+"key": "GHSA-fmgx-xj44-xhxr|mobile-app|node-forge",
+"published": "2026-12-29T23:30:19Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: RSA public-key operations accept keys of any size",
+"url": "https://osv.dev/vulnerability/GHSA-fmgx-xj44-xhxr"
+},
+"GHSA-fx9c-v7fv-x2gr|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161317"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-fx9c-v7fv-x2gr",
+"key": "GHSA-fx9c-v7fv-x2gr|mobile-app|node-forge",
+"published": "2026-12-29T18:38:17Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: X.509 name constraints bypass via directoryName string types",
+"url": "https://osv.dev/vulnerability/GHSA-fx9c-v7fv-x2gr"
+},
 "GHSA-fxfj-x3w2-w4rq|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -143735,6 +144046,22 @@ null
 "title": "minimatch has potential denial of service via globparts amplification",
 "url": "https://osv.dev/vulnerability/GHSA-g3hv-75wg-m249"
 },
+"GHSA-g43v-85q5-vxpx|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161290"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-g43v-85q5-vxpx",
+"key": "GHSA-g43v-85q5-vxpx|mobile-app|node-forge",
+"published": "2026-12-29T23:36:24Z",
+"severity": "HIGH",
+"source": "osv",
+"title": " Forge: Name constraints bypass via a trailing dot in host names in verifyCertificateChain()",
+"url": "https://osv.dev/vulnerability/GHSA-g43v-85q5-vxpx"
+},
 "GHSA-g553-2pgc-rw6v|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -143818,6 +144145,22 @@ null
 "source": "ghsa",
 "title": "JSON body processor rescans nested values once per enclosing level",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-gf8v-w523-3m8g"
+},
+"GHSA-gf9w-p28v-g2cc|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161285"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-gf9w-p28v-g2cc",
+"key": "GHSA-gf9w-p28v-g2cc|mobile-app|node-forge",
+"published": "2026-12-30T00:48:15Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: PKCS#12 and X.509 authentication bypass via ASN.1 BMPString values accepted as OCTET STRINGs",
+"url": "https://osv.dev/vulnerability/GHSA-gf9w-p28v-g2cc"
 },
 "GHSA-ghv9-86vm-4v8m|mobile-app|cross-spawn": {
 "affected": true,
@@ -144169,6 +144512,22 @@ null
 "title": "gRPC-Go: xDS RBAC and HTTP/2 Vulnerabilities",
 "url": "https://github.com/advisories/GHSA-hrxh-6v49-42gf"
 },
+"GHSA-hvfg-x766-5wj9|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161291"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-hvfg-x766-5wj9",
+"key": "GHSA-hvfg-x766-5wj9|mobile-app|node-forge",
+"published": "2026-12-29T23:34:48Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: ASN.1 quadratic parsing time via BIT STRING decoding",
+"url": "https://osv.dev/vulnerability/GHSA-hvfg-x766-5wj9"
+},
 "GHSA-hxv9-gx4h-hpw4|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -144497,6 +144856,22 @@ null
 "title": "multipart/mixed request bodies are not parsed as multipart",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-jw4w-cm73-8xmp"
 },
+"GHSA-m29p-c7xq-xwj3|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161319"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-m29p-c7xq-xwj3",
+"key": "GHSA-m29p-c7xq-xwj3|mobile-app|node-forge",
+"published": "2026-12-29T18:06:34Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: X.509 name constraints of a trust anchor not applied when the chain ends in a self-issued certificate",
+"url": "https://osv.dev/vulnerability/GHSA-m29p-c7xq-xwj3"
+},
 "GHSA-m45q-9cg6-r8j8|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -144681,6 +145056,22 @@ null
 "title": "Zod can exhaust memory while validating oversized constrained collections",
 "url": "https://osv.dev/vulnerability/GHSA-mrhx-c7xc-m3w5"
 },
+"GHSA-mvv2-m5qf-cfcc|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161315"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-mvv2-m5qf-cfcc",
+"key": "GHSA-mvv2-m5qf-cfcc|mobile-app|node-forge",
+"published": "2026-12-29T18:43:35Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: TLS client crash on a TLS 1.1 record shorter than the explicit IV",
+"url": "https://osv.dev/vulnerability/GHSA-mvv2-m5qf-cfcc"
+},
 "GHSA-mwj6-mfrc-8vvq|Caddy": {
 "affected": false,
 "aliases": [],
@@ -144775,6 +145166,22 @@ null
 "source": "osv",
 "title": "node-tar: ReadEntry pending PAX size reapplication permits metadata-body file smuggling ",
 "url": "https://osv.dev/vulnerability/GHSA-p96f-8xj2-g85p"
+},
+"GHSA-p9q2-3w37-w9wr|mobile-app|minimatch": {
+"affected": true,
+"aliases": [
+"CVE-2026-162207"
+],
+"component": "mobile-app",
+"detail": "minimatch 11.0.12, fixed in 11.0.25",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-p9q2-3w37-w9wr",
+"key": "GHSA-p9q2-3w37-w9wr|mobile-app|minimatch",
+"published": "2026-12-30T00:40:10Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "minimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation",
+"url": "https://osv.dev/vulnerability/GHSA-p9q2-3w37-w9wr"
 },
 "GHSA-ph3c-p786-j4rp|mobile-app|tar": {
 "affected": true,
@@ -145511,6 +145918,22 @@ null
 "title": "Forge: Certificates can be issued for a different name if a name has characters above 0xFF",
 "url": "https://osv.dev/vulnerability/GHSA-v27q-xm59-5w47"
 },
+"GHSA-v534-89xw-5wvm|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161288"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-v534-89xw-5wvm",
+"key": "GHSA-v534-89xw-5wvm|mobile-app|node-forge",
+"published": "2026-12-29T23:35:34Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: Name constraints bypass via wildcard dNSNames in verifyCertificateChain()",
+"url": "https://osv.dev/vulnerability/GHSA-v534-89xw-5wvm"
+},
 "GHSA-v53p-9fqp-m79j|flowiseai/flowise:3.1.3|nodemailer": {
 "affected": true,
 "aliases": [],
@@ -145887,6 +146310,22 @@ null
 "title": "Forge: RSA multi-prime private keys are read as two-prime keys, and signatures leak a factor of the modulus",
 "url": "https://osv.dev/vulnerability/GHSA-w73w-hhm4-q25p"
 },
+"GHSA-w9q8-q27m-pgqx|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161283"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-w9q8-q27m-pgqx",
+"key": "GHSA-w9q8-q27m-pgqx|mobile-app|node-forge",
+"published": "2026-12-30T00:47:04Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: TLS client certificate requirement bypass via session resumption",
+"url": "https://osv.dev/vulnerability/GHSA-w9q8-q27m-pgqx"
+},
 "GHSA-wfgm-rqhm-7g2r|Coraza WAF": {
 "affected": false,
 "aliases": [],
@@ -145946,6 +146385,22 @@ null
 "source": "ghsa",
 "title": "t:htmlEntityDecode reports no change when the decoded value has the same length, so multiMatch skips it",
 "url": "https://github.com/corazawaf/coraza/security/advisories/GHSA-wg8m-wxc5-83f4"
+},
+"GHSA-wh4r-fjr5-fj52|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161284"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.6",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-wh4r-fjr5-fj52",
+"key": "GHSA-wh4r-fjr5-fj52|mobile-app|node-forge",
+"published": "2026-12-30T00:46:16Z",
+"severity": "HIGH",
+"source": "osv",
+"title": "Forge: TLS server certificate verification bypass via sessions of other hosts",
+"url": "https://osv.dev/vulnerability/GHSA-wh4r-fjr5-fj52"
 },
 "GHSA-wmr3-vx6j-2mwx|Fail2ban": {
 "affected": null,
@@ -146130,6 +146585,22 @@ null
 "source": "trivy",
 "title": "devalue: stringifyAsync can cause an unhandled rejection despite a caught returned promise",
 "url": "https://github.com/advisories/GHSA-x5rw-q4pp-hg5g"
+},
+"GHSA-x728-49rf-gm68|mobile-app|node-forge": {
+"affected": true,
+"aliases": [
+"CVE-2026-161316"
+],
+"component": "mobile-app",
+"detail": "node-forge 1.4.4, fixed in 1.4.5",
+"first_seen": "2026-12-30T12:53:05+00:00",
+"id": "GHSA-x728-49rf-gm68",
+"key": "GHSA-x728-49rf-gm68|mobile-app|node-forge",
+"published": "2026-12-29T18:40:44Z",
+"severity": "MEDIUM",
+"source": "osv",
+"title": "Forge: AES-GCM accepts an empty IV and reads unsupported IV types as empty",
+"url": "https://osv.dev/vulnerability/GHSA-x728-49rf-gm68"
 },
 "GHSA-x956-5g5f-3c6r|Coraza WAF": {
 "affected": false,
