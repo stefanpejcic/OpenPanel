@@ -39,7 +39,7 @@ In [OpenPanel](/) you don't set this number. Every PHP version of every user run
 | 1 GB | 15 |
 | 2 GB | 31 |
 
-To get more workers, raise the RAM of the PHP service in [**Containers**](/docs/panel/containers/containers/). The number follows, and it can't grow over what the memory allows.
+To get more workers, raise the RAM of the PHP service in [**Containers**](/docs/panel/containers/). The number follows, and it can't grow over what the memory allows.
 
 **PHP > Options** also reads the PHP-FPM log. If the workers ran out, you see a note there, next to suggestions for `memory_limit` and OPcache:
 

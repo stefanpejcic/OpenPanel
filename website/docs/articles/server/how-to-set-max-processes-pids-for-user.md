@@ -12,7 +12,7 @@ By default the PID limit is **autocalculated from the user's plan RAM**, at a ra
 
 For example, a plan with 4GB RAM gets a TasksMax ceiling of 4000. A plan with 0GB (unlimited) RAM still gets a ceiling: unlimited plans are capped at 90% of the server's RAM, and the PID limit is derived from that, so on a server with 32GB of RAM it's about 28000 tasks.
 
-Each service container of the user (web server, PHP, database...) also has its own PIDs limit, 100 by default, that the user can change from [Containers](/docs/panel/containers/containers/#editing-resources). The `TasksMax` ceiling covers all of them together.
+Each service container of the user (web server, PHP, database...) also has its own PIDs limit, 100 by default, that the user can change from [Containers](/docs/panel/containers/#editing-resources). The `TasksMax` ceiling covers all of them together.
 
 ## Overriding the limit for a single user
 

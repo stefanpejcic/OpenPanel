@@ -51,13 +51,13 @@ The limits come from the user's [hosting plan](/docs/admin/plans/hosting_plans/)
 - **Memory**: the plan's RAM value is a hard limit for the whole account. An account's memory is never swapped to disk, so one full account can't slow down the disk for everyone. On servers that support zswap (Ubuntu 26.04, Debian 13, AlmaLinux and Rocky Linux 10, new installs from 2.0.35) the account's cold memory is compressed in RAM instead, up to its RAM limit and at most a quarter of the swap, which leaves more real memory for the busy sites. On other systems accounts have no swap, and a container that reaches the limit is restarted.
 - **Unlimited plans** (`0`) still get a safety ceiling: CPU is capped at all cores but two (at least half of the cores), and memory at 90% of the server's RAM, so one account can't take the whole server.
 
-Inside those limits, users can give each of their services its own CPU, memory and PIDs limit from [Containers](/docs/panel/containers/containers/#editing-resources), for example more memory for MySQL and less for Redis. They can do this only if you allow it: the Containers page is an Enterprise feature that you turn on per plan in the [Feature Manager](/docs/admin/plans/feature-manager/). Without it, the services keep their default limits and the plan's limits still apply to the account as a whole.
+Inside those limits, users can give each of their services its own CPU, memory and PIDs limit from [Containers](/docs/panel/containers/#editing-resources), for example more memory for MySQL and less for Redis. They can do this only if you allow it: the Containers page is an Enterprise feature that you turn on per plan in the [Feature Manager](/docs/admin/plans/feature-manager/). Without it, the services keep their default limits and the plan's limits still apply to the account as a whole.
 
 ### Processes (NPROC)
 
 The number of processes and threads an account can run at once is set from the plan's RAM: **1000 per GB**, at least 1000. A plan with 4 GB RAM can run 4000. You can set a different number for one user, see [Setting the Max Processes (PIDs) Limit for a User](/docs/articles/server/how-to-set-max-processes-pids-for-user/).
 
-Every service container also has its own PIDs limit, 100 by default, which the user can change from [Containers](/docs/panel/containers/containers/#editing-resources).
+Every service container also has its own PIDs limit, 100 by default, which the user can change from [Containers](/docs/panel/containers/#editing-resources).
 
 ### Entry processes (EP)
 
@@ -97,7 +97,7 @@ CageFS gives every cPanel user their own view of the filesystem so they can't se
 
 ## Databases (MySQL Governor)
 
-MySQL Governor tracks every account's queries in one shared MySQL server and throttles the ones that use too much. In OpenPanel there is no shared database server for users: each user runs their own MySQL or MariaDB container. Its CPU and memory come out of the user's own limits and can be set separately from [Containers](/docs/panel/containers/containers/#editing-resources), so slow queries on one account don't affect the databases of another.
+MySQL Governor tracks every account's queries in one shared MySQL server and throttles the ones that use too much. In OpenPanel there is no shared database server for users: each user runs their own MySQL or MariaDB container. Its CPU and memory come out of the user's own limits and can be set separately from [Containers](/docs/panel/containers/#editing-resources), so slow queries on one account don't affect the databases of another.
 
 ---
 

@@ -37,7 +37,7 @@ In [OpenPanel](/) the limits are fields of the [hosting plan](/docs/admin/plans/
 
 They cover the whole account. The web server, PHP, database and cache all run in the user's own containers, inside one cgroup, so the sum of all of them can't go over the plan. The limit on the number of processes comes from the memory of the plan: 1,000 for each GB, with 1,000 as the minimum.
 
-Users can divide their share between services in [**Containers**](/docs/panel/containers/containers/), for example more memory for the database and less for the cache:
+Users can divide their share between services in [**Containers**](/docs/panel/containers/), for example more memory for the database and less for the cache:
 
 ![Containers page listing the services of an account with their CPU and memory](/img/openpanel-screenshots/containers/containers-list.png#gh-light-mode-only)
 ![Containers page listing the services of an account with their CPU and memory](/img/openpanel-screenshots/containers/containers-list_dark.png#gh-dark-mode-only)
