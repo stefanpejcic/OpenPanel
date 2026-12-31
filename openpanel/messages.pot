@@ -16163,3 +16163,35 @@ msgstr ""
 #: internal/web/templates/files/disk_usage.html
 msgid "Counted at"
 msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "Pick a look"
+msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "Supported"
+msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "Database server"
+msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "Page caching"
+msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "You're all set!"
+msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "What would you like to do next?"
+msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "Applying..."
+msgstr ""
+
+#: internal/web/templates/dashboard/onboarding.html
+msgid "New default"
+msgstr ""

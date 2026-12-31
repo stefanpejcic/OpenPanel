@@ -33,6 +33,12 @@ func handleAccountTheme(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	username, _ := data["current_username"].(string)
 	_ = logger.RecordUserAction(a.Config, username, "changed theme to "+folder, reqip.ClientIP(r))
 
+	// the setup wizard stays open and shows the new theme itself
+	if r.URL.Query().Get("output") == "json" {
+		web.WriteJSON(w, http.StatusOK, map[string]any{"theme": folder})
+		return
+	}
+
 	sess, _ := a.Sessions.Get(r, session.CookieName)
 	flash.Add(sess, "success", web.Tr(a, r, "Theme changed."))
 	_ = a.Sessions.Save(r, w, sess)

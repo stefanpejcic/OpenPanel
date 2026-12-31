@@ -198,8 +198,9 @@ func TestRenderChangeMySQLPage(t *testing.T) {
 	if !strings.Contains(body, `name="new_sql" value="percona"`) || !strings.Contains(body, "/static/img/servers/percona.svg") {
 		t.Error("expected a percona card with its icon")
 	}
-	if !strings.Contains(body, `name="new_sql" value="mysql" checked disabled`) || !strings.Contains(body, "Choose a database server") {
-		t.Error("expected the current type locked and the switch button")
+	// the current type has no value, so picking it again can't be submitted
+	if !strings.Contains(body, `name="new_sql" value="" checked`) || strings.Contains(body, `value="mysql"`) || !strings.Contains(body, "Choose a database server") {
+		t.Error("expected the current type checked without a value and the switch button")
 	}
 
 	w = httptest.NewRecorder()
@@ -262,8 +263,8 @@ func TestRenderChangeWebserverPage(t *testing.T) {
 		if !strings.Contains(body, `name="new_ws" value="apache"`) || !strings.Contains(body, "/static/img/servers/apache.svg") {
 			t.Error("expected an apache card with its icon")
 		}
-		if !strings.Contains(body, `name="new_ws" value="nginx" checked disabled`) {
-			t.Error("the current webserver should be shown checked and not selectable")
+		if !strings.Contains(body, `name="new_ws" value="" checked`) || strings.Contains(body, `value="nginx"`) {
+			t.Error("the current webserver should be checked and have no value to submit")
 		}
 		if !strings.Contains(body, "Choose a webserver") {
 			t.Error("expected the switch button when there are no domains")

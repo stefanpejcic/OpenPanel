@@ -1,7 +1,8 @@
 {{define "content"}}
 <!-- START templates/php/default.html -->
 
-<section aria-label="{{.T.Get "Default PHP version"}}" x-data="{ choice: '' }">
+<link rel="stylesheet" href="{{static "css/pick.css"}}">
+<section aria-label="{{.T.Get "Default PHP version"}}" x-data="{ choice: '', now: {{toJSON (replace .PHPDefaultVersion "php" "")}}, levels: { {{range .Choices}}{{toJSON .Version}}: {{toJSON .Level}}, {{end}} }, until: { {{range .Choices}}{{toJSON .Version}}: {{toJSON .Until}}, {{end}} } }">
     <div class="px-4 pt-6 pb-4 sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
         <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Default PHP version"}}</h1>
         <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{if .IsLitespeed}}{{.T.Get "OpenLiteSpeed uses one PHP version for all domains. Changing it restarts the web server."}}{{else}}{{.T.Get "New domains use it. Your existing domains keep the version they have."}}{{end}}</p>
@@ -13,7 +14,10 @@
             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
             <input type="hidden" name="previous_version" value="{{replace .PHPDefaultVersion "php" ""}}"/>
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div class="min-w-0 flex-1">
+                <div class="flex min-w-0 flex-1 items-center gap-4">
+                <!-- one item keyed by version, so a new pick draws the ring again -->
+                <div class="op-pick-vars size-16 shrink-0" aria-hidden="true"><template x-for="v in [choice || now].filter(Boolean)" :key="v"><span class="op-pick-ring is-big" :class="levels[v] === 'unsupported' && 'is-old'"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-text="v.split('.').slice(0, 2).join('.')"></span></span></template></div>
+                <div class="min-w-0" x-show="!choice">
                     <p class="text-xs text-gray-500">{{.T.Get "Default now"}}</p>
                     {{with .Current}}
                     <p id="current_default_version" data-version="{{.Version}}" class="mt-0.5 flex items-center gap-2 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">PHP {{.Version}}
@@ -23,6 +27,12 @@
                     <p id="current_default_version" data-version="{{$.PHPDefaultVersion}}" class="mt-0.5 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">{{if .PHPDefaultVersion}}PHP {{.PHPDefaultVersion}}{{else}}{{.T.Get "Not set"}}{{end}}</p>
                     {{end}}
                     <p class="mt-0.5 text-xs text-gray-500">{{with .Current}}{{if .Until}}{{$.T.Get "Security fixes until"}} {{.Until}} &middot; {{else if eq .Level "unsupported"}}{{$.T.Get "No security fixes"}} &middot; {{end}}{{end}}{{.DomainCount}} {{if eq .DomainCount 1}}{{.T.Get "domain uses it"}}{{else}}{{.T.Get "domains use it"}}{{end}}</p>
+                </div>
+                <div class="min-w-0" x-show="choice" x-cloak id="new_default_version">
+                    <p class="text-xs text-gray-500">{{.T.Get "New default"}}</p>
+                    <p class="mt-0.5 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50" x-text="'PHP ' + choice"></p>
+                    <p class="mt-0.5 text-xs text-gray-500"><span x-show="until[choice]">{{.T.Get "Security fixes until"}} <span x-text="until[choice]"></span></span><span x-show="levels[choice] === 'unsupported'">{{.T.Get "No security fixes"}}</span>&nbsp;</p>
+                </div>
                 </div>
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                     <select name="new_php_version" x-model="choice" required aria-label="{{.T.Get "New default PHP version"}}" class="min-w-48 block w-full appearance-none rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-950/50 dark:[color-scheme:dark]">

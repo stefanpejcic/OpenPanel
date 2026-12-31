@@ -1,6 +1,8 @@
 {{define "onboarding"}}{{if .OnboardingShow}}
 <!-- START templates/dashboard/onboarding.html -->
 
+<link rel="stylesheet" href="{{static "css/pick.css"}}">
+<link rel="stylesheet" href="{{static "css/onboarding.css"}}">
 <script src="{{static "vendor/qrcodejs/qrcode.min.js"}}"></script>
 <script>window.PasskeyI18n = { registerStart: '{{.T.Get "Failed to start passkey registration."}}', save: '{{.T.Get "Failed to save passkey."}}', loginStart: '{{.T.Get "Failed to start passkey login."}}', login: '{{.T.Get "Passkey login failed."}}' };</script>
 <script src="{{static "js/passkeys.js"}}"></script>
@@ -30,63 +32,36 @@
     x-effect="mountCustomStep()"
 >
 <template x-teleport="body">
-    <div x-show="open" x-cloak
-         class="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
-         @keydown.escape.window="open = false">
+    <div x-show="open" x-cloak class="ob" :class="currentStep() === 'theme' && 'is-theme'" @keydown.escape.window="if (open) dismiss()">
+        <!-- "dark" also turns custom steps from custom.js to their dark colours -->
+        <section class="ob-box dark" role="dialog" aria-modal="true" aria-labelledby="ob_name" tabindex="-1" x-init="$nextTick(() => $el.focus())">
+            <button type="button" class="ob-x" @click="finish()" aria-label="{{.T.Get "Close"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414L13.414 12l4.95 4.95-1.414 1.414L12 13.414l-4.95 4.95-1.414-1.414L10.586 12 5.636 7.05l1.414-1.414L12 10.586z"/></svg></button>
 
-        <div class="bg-white dark:bg-raised border border-gray-200 dark:border-gray-900 rounded-md shadow-lg w-full max-w-xl mx-4 flex flex-col"
-             style="height: min(640px, 85vh);">
-
-            <!-- Header -->
-            <div class="flex items-center justify-between px-5 py-4 border-b border-gray-200 dark:border-gray-800 shrink-0">
-                <div>
-                    <h2 class="text-base font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Let's set up your account"}}</h2>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5" x-text="stepLabel()"></p>
-                </div>
-                <button type="button" @click="finish()" aria-label="{{.T.Get "Close"}}" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800/80 dark:hover:text-gray-50 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                        <path d="M12 10.586l4.95-4.95 1.414 1.414L13.414 12l4.95 4.95-1.414 1.414L12 13.414l-4.95 4.95-1.414-1.414L10.586 12 5.636 7.05l1.414-1.414L12 10.586z"/>
-                    </svg>
-                </button>
+            <div class="ob-side">
+                <h2 class="ob-name" id="ob_name">{{.T.Get "Let's set up your account"}}</h2>
+                <p>{{/* the step's name is only shown on phones, where the list is a row of lines */}}<b style="font-weight:400" x-text="stepLabel()"></b><span x-text="' · ' + stepTitle(currentStep())"></span></p>
+                <ol class="ob-steps" :style="'--p:' + (stepList.length > 1 ? stepIndex / (stepList.length - 1) : 0)">
+                    <template x-for="(step, idx) in stepList" :key="step">
+                        <li><button type="button" @click="goToStep(idx)" :class="idx < stepIndex && 'is-done'" :aria-current="idx === stepIndex ? 'step' : null" :aria-label="stepTitle(step)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15.17L19.19 5.98L20.61 7.39L10 18L3.64 11.64L5.05 10.22L10 15.17Z"/></svg></i><span x-text="stepTitle(step)"></span></button></li>
+                    </template>
+                </ol>
             </div>
 
-            <!-- Tabs -->
-            <div class="flex overflow-x-auto px-5 py-2 border-b border-gray-200 dark:border-gray-800 shrink-0 [scrollbar-width:none]">
-                <template x-for="(step, idx) in stepList" :key="step">
-                    <button type="button" @click="stepIndex = idx; error = ''; if (step === 'security') securityChoice = null"
-                            class="flex-1 shrink-0 whitespace-nowrap border-b-2 px-2 py-1.5 text-xs font-medium transition"
-                            :aria-current="idx === stepIndex ? 'step' : null"
-                            x-effect="if (idx === stepIndex) $el.scrollIntoView({ block: 'nearest', inline: 'nearest' })"
-                            :class="idx === stepIndex ? 'border-blue-500 text-blue-500' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'"
-                            x-text="stepTitle(step)">
-                    </button>
-                </template>
-            </div>
+            <div class="ob-main">
+            <div class="ob-body" x-ref="body">
 
-            <!-- Body -->
-            <div class="overflow-y-auto flex-1 px-5 py-4">
-
-                <template x-if="error">
-                    <div class="mb-4 flex gap-3 rounded-md bg-red-50 p-4 text-sm text-red-900 dark:bg-red-950/70 dark:text-red-500" role="alert"><i class="ri-error-warning-line text-base leading-5" aria-hidden="true"></i><span x-text="error"></span></div>
-                </template>
+                <template x-if="error"><p class="ob-error" role="alert" x-text="error"></p></template>
 
                 <!-- Step: theme, only when allow_user_theme=yes -->
                 <template x-if="currentStep() === 'theme'">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">{{.T.Get "Pick how your panel looks, click a theme to switch to it."}}</p>
-                        <template x-if="themeApplied">
-                            <p class="mt-3 rounded-md bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-400">{{.T.Get "Theme applied."}} {{if eq .ThemeFolder "saturn"}}{{.T.Get "You can switch back any time from Theme in the General Information box on the dashboard."}}{{else}}{{.T.Get "You can switch back any time from Panel theme in the account menu at the bottom left."}}{{end}}</p>
-                        </template>
-                        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <h3 class="ob-title">{{.T.Get "Pick a look"}}</h3>
+                        <p class="ob-text">{{.T.Get "Pick how your panel looks, click a theme to switch to it."}}</p>
+                        <div class="ob-themes" role="radiogroup" aria-label="{{.T.Get "Theme"}}">
                             <template x-for="t in opts.themes" :key="t.Folder">
-                                <button type="button" @click="pickTheme(t.Folder)" :disabled="loading"
-                                        class="overflow-hidden rounded-md border text-left transition"
-                                        :class="opts.theme === t.Folder ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-200 hover:border-gray-300 dark:border-gray-800'">
-                                    <img :src="'/account/theme/screenshot/' + encodeURIComponent(t.Folder)" :alt="t.Name" loading="lazy" class="w-full object-cover object-top bg-gray-100 dark:bg-gray-900" style="height:8.5rem">
-                                    <span class="flex items-center justify-between gap-2 px-3 py-2">
-                                        <span class="text-sm font-medium text-gray-900 dark:text-gray-50" x-text="t.Name"></span>
-                                        <span x-show="opts.theme === t.Folder" class="text-xs font-medium text-blue-500">{{.T.Get "Current"}}</span>
-                                    </span>
+                                <button type="button" role="radio" :aria-checked="(opts.theme === t.Folder).toString()" @click="pickTheme(t.Folder)">
+                                    <img :src="'/account/theme/screenshot/' + encodeURIComponent(t.Folder)" alt="" loading="lazy" @error="$el.style.visibility = 'hidden'">
+                                    <span><span style="padding:0" x-text="t.Name"></span><small x-show="opts.theme === t.Folder" x-text="themeLoading ? txt.applying : txt.current"></small></span>
                                 </button>
                             </template>
                         </div>
@@ -96,52 +71,53 @@
                 <!-- Step: webserver -->
                 <template x-if="currentStep() === 'webserver'">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">{{.T.Get "Choose the webserver that will power your websites."}}</p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "You can change this later from Containers."}}</p>
-                        <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+                        <h3 class="ob-title">{{.T.Get "Choose a webserver"}}</h3>
+                        <p class="ob-text">{{.T.Get "Choose the webserver that will power your websites."}} {{.T.Get "You can change this later from Containers."}}</p>
+                        <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Webserver"}}">
                             <template x-for="opt in webserverOptions" :key="opt.value">
-                                <label class="flex items-center gap-3 px-4 py-3 cursor-pointer"
-                                       :class="webserverChoice === opt.value ? 'bg-gray-50 dark:bg-gray-900' : 'hover:bg-gray-50 dark:hover:bg-gray-900/60'">
+                                <label class="op-pick-card">
                                     <input type="radio" name="onb_webserver" :value="opt.value" x-model="webserverChoice">
-                                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-white p-1.5 ring-1 ring-gray-200 dark:ring-gray-800 [&>svg]:size-6" x-html="opt.icon"></span>
-                                    <span>
-                                        <span class="flex items-center gap-1.5">
-                                            <span class="text-sm font-medium text-gray-900 dark:text-gray-50" x-text="opt.label"></span>
-                                            <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20" x-show="opt.value === currentWebserver">{{.T.Get "Default"}}</span>
-                                        </span>
-                                        <span class="block text-xs text-gray-500 dark:text-gray-400" x-text="opt.description"></span>
-                                    </span>
+                                    <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span class="op-pick-logo" x-show="opt.icon" x-html="opt.icon"></span></span>
+                                    <span class="op-pick-text"><strong x-text="opt.label"></strong><small x-text="opt.description"></small></span>
+                                    <span class="op-pick-tag" x-show="opt.value === currentWebserver">{{.T.Get "Default"}}</span>
                                 </label>
                             </template>
                         </div>
                     </div>
                 </template>
 
-                <!-- Step: php -->
+                <!-- Step: php, the same card as on /php/default -->
                 <template x-if="currentStep() === 'php'">
                     <div>
+                        <h3 class="ob-title">{{.T.Get "Choose a PHP version"}}</h3>
                         <template x-if="phpIsLitespeed">
-                            <p class="text-sm text-gray-500 dark:text-gray-400"><span x-text="phpService === 'litespeed' ? '{{.T.Get "LiteSpeed uses the PHP version of its image"}}' : '{{.T.Get "OpenLiteSpeed uses the latest PHP version"}}'"></span> (<span class="font-medium text-gray-700 dark:text-gray-300" x-text="currentPhp"></span>) {{.T.Get "for all domains."}}</p>
+                            <p class="ob-text"><span x-text="phpService === 'litespeed' ? '{{.T.Get "LiteSpeed uses the PHP version of its image"}}' : '{{.T.Get "OpenLiteSpeed uses the latest PHP version"}}'"></span> (<span x-text="currentPhp"></span>) {{.T.Get "for all domains."}}</p>
                         </template>
                         <template x-if="!phpIsLitespeed">
                             <div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400">{{.T.Get "Choose the default PHP version used for all new domains."}}</p>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "You can set a different version per domain later from PHP settings."}}</p>
-                                <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-                                    <template x-for="v in phpVersions" :key="v">
-                                        <label class="flex items-center gap-3 px-4 py-3 cursor-pointer"
-                                               :class="phpChoice === v ? 'bg-gray-50 dark:bg-gray-900' : 'hover:bg-gray-50 dark:hover:bg-gray-900/60'">
-                                            <input type="radio" name="onb_php" :value="v" x-model="phpChoice">
-                                            <span>
-                                                <span class="flex items-center gap-1.5">
-                                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-50" x-text="'PHP ' + v"></span>
-                                                    <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20" x-show="v === currentPhp">{{.T.Get "Default"}}</span>
-                                                </span>
-                                                <span class="block text-xs text-gray-500 dark:text-gray-400" x-text="phpDescription(v)"></span>
-                                            </span>
-                                        </label>
-                                    </template>
+                                <p class="ob-text">{{.T.Get "Choose the default PHP version used for all new domains."}} {{.T.Get "You can set a different version per domain later from PHP settings."}}</p>
+                                <template x-if="phpChoice">
+                                <div class="ob-php op-pick-dark">
+                                    <div class="ob-php-row">
+                                        <!-- one item keyed by version, so a new pick draws the ring again -->
+                                        <template x-for="v in [phpChoice]" :key="v"><span class="op-pick-ring is-big" :class="phpLevel(v) === 'unsupported' && 'is-old'"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-text="v"></span></span></template>
+                                        <div class="ob-php-now">
+                                            <small x-text="phpChoice === currentPhp ? txt.now : txt.next"></small>
+                                            <strong><span x-text="'PHP ' + phpChoice"></span><span class="ob-bars" x-show="phpLevel(phpChoice)" :class="'is-' + phpLevel(phpChoice)" aria-hidden="true"><i></i><i></i><i></i></span></strong>
+                                            <small x-text="phpUntil(phpChoice) ? txt.fixes + ' ' + phpUntil(phpChoice) : (phpLevel(phpChoice) === 'unsupported' ? txt.old : '')"></small>
+                                        </div>
+                                        <select x-model="phpChoice" id="onb_php" aria-label="{{.T.Get "New default PHP version"}}">
+                                            <optgroup label="{{.T.Get "Supported"}}">
+                                                <template x-for="v in phpVersions.filter(v => phpLevel(v) !== 'unsupported')" :key="v"><option :value="v" :selected="v === phpChoice" x-text="'PHP ' + v + (phpUntil(v) ? ' (' + txt.until + ' ' + phpUntil(v) + ')' : '')"></option></template>
+                                            </optgroup>
+                                            <optgroup label="{{.T.Get "No security fixes"}}" x-show="phpVersions.some(v => phpLevel(v) === 'unsupported')">
+                                                <template x-for="v in phpVersions.filter(v => phpLevel(v) === 'unsupported')" :key="v"><option :value="v" :selected="v === phpChoice" x-text="'PHP ' + v"></option></template>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    <p class="ob-php-old" role="status" x-show="phpLevel(phpChoice) === 'unsupported'">{{.T.Get "This version no longer gets security fixes. Pick it only if a website needs it."}}</p>
                                 </div>
+                                </template>
                             </div>
                         </template>
                     </div>
@@ -150,21 +126,15 @@
                 <!-- Step: database -->
                 <template x-if="currentStep() === 'database'">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">{{.T.Get "Choose the database server for your account."}}</p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "You can change this later from Containers."}}</p>
-                        <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+                        <h3 class="ob-title">{{.T.Get "Choose a database server"}}</h3>
+                        <p class="ob-text">{{.T.Get "Choose the database server for your account."}} {{.T.Get "You can change this later from Containers."}}</p>
+                        <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Database server"}}">
                             <template x-for="opt in databaseOptions" :key="opt.value">
-                                <label class="flex items-center gap-3 px-4 py-3 cursor-pointer"
-                                       :class="databaseChoice === opt.value ? 'bg-gray-50 dark:bg-gray-900' : 'hover:bg-gray-50 dark:hover:bg-gray-900/60'">
+                                <label class="op-pick-card">
                                     <input type="radio" name="onb_database" :value="opt.value" x-model="databaseChoice">
-                                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-white p-1.5 ring-1 ring-gray-200 dark:ring-gray-800 [&>svg]:size-6" x-html="opt.icon"></span>
-                                    <span>
-                                        <span class="flex items-center gap-1.5">
-                                            <span class="text-sm font-medium text-gray-900 dark:text-gray-50" x-text="opt.label"></span>
-                                            <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20" x-show="opt.value === currentDatabase">{{.T.Get "Default"}}</span>
-                                        </span>
-                                        <span class="block text-xs text-gray-500 dark:text-gray-400" x-text="opt.description"></span>
-                                    </span>
+                                    <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span class="op-pick-logo" x-show="opt.icon" x-html="opt.icon"></span></span>
+                                    <span class="op-pick-text"><strong x-text="opt.label"></strong><small x-text="opt.description"></small></span>
+                                    <span class="op-pick-tag" x-show="opt.value === currentDatabase">{{.T.Get "Default"}}</span>
                                 </label>
                             </template>
                         </div>
@@ -174,53 +144,45 @@
                 <!-- Step: varnish -->
                 <template x-if="currentStep() === 'varnish'">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "Varnish caches your websites at the edge, taking load off your webserver."}}</p>
-                        <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
+                        <h3 class="ob-title">{{.T.Get "Page caching"}}</h3>
+                        <p class="ob-text">{{.T.Get "Varnish caches your websites at the edge, taking load off your webserver."}}</p>
+                        <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Varnish"}}">
                             <template x-for="opt in varnishOptions" :key="opt.value">
-                                <label class="flex items-center gap-3 px-4 py-3 cursor-pointer"
-                                       :class="varnishChoice === opt.value ? 'bg-gray-50 dark:bg-gray-900' : 'hover:bg-gray-50 dark:hover:bg-gray-900/60'">
+                                <label class="op-pick-card">
                                     <input type="radio" name="onb_varnish" :value="opt.value" x-model="varnishChoice">
-                                    <span>
-                                        <span class="flex items-center gap-1.5">
-                                            <span class="text-sm font-medium text-gray-900 dark:text-gray-50" x-text="opt.label"></span>
-                                            <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20" x-show="opt.value === currentVarnish">{{.T.Get "Default"}}</span>
-                                        </span>
-                                        <span class="block text-xs text-gray-500 dark:text-gray-400" x-text="opt.description"></span>
-                                    </span>
+                                    <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-text="opt.value === 'enabled' ? txt.on : txt.off"></span></span>
+                                    <span class="op-pick-text"><strong x-text="opt.label"></strong><small x-text="opt.description"></small></span>
+                                    <span class="op-pick-tag" x-show="opt.value === currentVarnish">{{.T.Get "Default"}}</span>
                                 </label>
                             </template>
                         </div>
-                        <p x-show="phpIsLitespeed || (webserverChoice || '').includes('litespeed')" class="mt-3 text-sm text-yellow-600 dark:text-yellow-500">{{.T.Get "Varnish isn't recommended with LiteSpeed or OpenLiteSpeed, they already cache pages with LSCache."}}</p>
+                        <p x-show="phpIsLitespeed || (webserverChoice || '').includes('litespeed')" class="ob-note">{{.T.Get "Varnish isn't recommended with LiteSpeed or OpenLiteSpeed, they already cache pages with LSCache."}}</p>
                     </div>
                 </template>
 
                 <!-- Step: backups -->
                 <template x-if="currentStep() === 'backups'">
                     <div>
+                        <h3 class="ob-title">{{.T.Get "Backups"}}</h3>
                         <template x-if="!backupTarget">
                             <div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "Pick where your backups should be stored."}}</p>
-                                <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-                                    <template x-for="opt in backupDestinations" :key="opt.value">
-                                        <label class="flex items-start gap-3 px-4 py-3 cursor-pointer"
-                                               :class="pendingBackupTarget === opt.value ? 'bg-gray-50 dark:bg-gray-900' : 'hover:bg-gray-50 dark:hover:bg-gray-900/60'">
-                                            <input type="radio" class="mt-1" name="onb_backup_target" :value="opt.value" x-model="pendingBackupTarget">
-                                            <span>
-                                                <span class="flex items-center gap-1.5">
-                                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-50" x-text="opt.label"></span>
-                                                    <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20" x-show="opt.value === currentBackupTarget">{{.T.Get "Default"}}</span>
-                                                </span>
-                                                <span class="block text-xs text-gray-500 dark:text-gray-400" x-text="opt.description"></span>
-                                            </span>
-                                        </label>
-                                    </template>
-                                </div>
+                                <p class="ob-text">{{.T.Get "Pick where your backups should be stored."}}</p>
+                                <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Backups"}}">
+                            <template x-for="opt in backupDestinations" :key="opt.value">
+                                <label class="op-pick-card">
+                                    <input type="radio" name="onb_backup_target" :value="opt.value" x-model="pendingBackupTarget">
+                                    <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-text="backupMarks[opt.value] || ''"></span></span>
+                                    <span class="op-pick-text"><strong x-text="opt.label"></strong><small x-text="opt.description"></small></span>
+                                    <span class="op-pick-tag" x-show="opt.value === currentBackupTarget">{{.T.Get "Default"}}</span>
+                                </label>
+                            </template>
+                        </div>
                             </div>
                         </template>
 
                         <template x-if="backupTarget">
                             <div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">{{.T.Get "Destination:"}} <span class="font-medium text-gray-700 dark:text-gray-300" x-text="backupTarget"></span></p>
+                                <p class="ob-text">{{.T.Get "Destination:"}} <span x-text="backupTarget"></span></p>
 
                                 <div class="mt-3">
                                     <label for="onb_backup_sources" class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "What to back up"}}</label>
@@ -246,14 +208,10 @@
                                     </template>
                                 </div>
 
-                                <template x-if="backupTestResult === 'ok'">
-                                    <div class="mt-4 rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-500">{{.T.Get "Connection successful."}}</div>
-                                </template>
-                                <template x-if="backupTestResult === 'error'">
-                                    <div class="mt-4 flex gap-3 rounded-md bg-red-50 p-4 text-sm text-red-900 dark:bg-red-950/70 dark:text-red-500" role="alert"><i class="ri-error-warning-line text-base leading-5" aria-hidden="true"></i><span x-text="backupTestError"></span></div>
-                                </template>
+                                <template x-if="backupTestResult === 'ok'"><p class="ob-ok" style="margin:1rem 0 0">{{.T.Get "Connection successful."}}</p></template>
+                                <template x-if="backupTestResult === 'error'"><p class="ob-error" style="margin:1rem 0 0" role="alert" x-text="backupTestError"></p></template>
 
-                                <button type="button" @click="changeBackupTarget()" class="mt-3 text-xs text-blue-500 hover:underline hover:underline-offset-4">{{.T.Get "Choose a different destination"}}</button>
+                                <button type="button" @click="changeBackupTarget()" class="ob-back" style="margin:1rem 0 0!important">{{.T.Get "Choose a different destination"}}</button>
                             </div>
                         </template>
                     </div>
@@ -262,85 +220,53 @@
                 <!-- Step: security -->
                 <template x-if="currentStep() === 'security'">
                     <div>
+                        <h3 class="ob-title">{{.T.Get "Security"}}</h3>
+                        <p class="ob-text">{{.T.Get "Add an extra layer of security to your account and websites."}}</p>
                         <template x-if="!securityChoice && !soloSecurityOption()">
-                            <div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "Add an extra layer of security to your account and websites."}}</p>
-                                <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-                                    <label x-show="opts.waf" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="securityChoice = 'waf'">
-                                        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="wafIcon"></span>
-                                        <span>
-                                            <span class="flex items-center gap-1.5">
-                                                <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Web application firewall"}}</span>
-                                                <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20" x-show="securityCompleted.waf">{{.T.Get "Configured"}}</span>
-                                            </span>
-                                            <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Filters malicious requests to your websites before they reach your applications."}}</span>
-                                        </span>
-                                    </label>
-                                    <label x-show="opts.ipBlocker" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="securityChoice = 'ipBlocker'">
-                                        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="ipBlockerIcon"></span>
-                                        <span>
-                                            <span class="flex items-center gap-1.5">
-                                                <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "IP blocker"}}</span>
-                                                <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20" x-show="securityCompleted.ipBlocker">{{.T.Get "Configured"}}</span>
-                                            </span>
-                                            <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Deny specific IPs or CIDR ranges access to your websites."}}</span>
-                                        </span>
-                                    </label>
-                                    <label x-show="opts.twofa" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="securityChoice = 'twofa'">
-                                        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="twofaIcon"></span>
-                                        <span>
-                                            <span class="flex items-center gap-1.5">
-                                                <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Two-factor authentication"}}</span>
-                                                <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20" x-show="securityCompleted.twofa">{{.T.Get "Configured"}}</span>
-                                            </span>
-                                            <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Use an authenticator app (Google Authenticator, Authy, etc.) to generate one-time codes."}}</span>
-                                        </span>
-                                    </label>
-                                    <label x-show="opts.passkeys" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="securityChoice = 'passkeys'">
-                                        <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="passkeyIcon"></span>
-                                        <span>
-                                            <span class="flex items-center gap-1.5">
-                                                <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Passkey"}}</span>
-                                                <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20" x-show="securityCompleted.passkeys">{{.T.Get "Configured"}}</span>
-                                            </span>
-                                            <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Sign in with your device's fingerprint, face recognition, or a security key - no password needed."}}</span>
-                                        </span>
-                                    </label>
-                                </div>
+                            <div class="op-pick op-pick-dark">
+                            <button type="button" x-show="opts.waf" class="op-pick-card" @click="securityChoice = 'waf'">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="wafIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Web application firewall"}}</strong><small>{{.T.Get "Filters malicious requests to your websites before they reach your applications."}}</small></span>
+                                <span class="op-pick-tag" x-show="securityCompleted.waf">{{.T.Get "Configured"}}</span>
+                            </button>
+                            <button type="button" x-show="opts.ipBlocker" class="op-pick-card" @click="securityChoice = 'ipBlocker'">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="ipBlockerIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "IP blocker"}}</strong><small>{{.T.Get "Deny specific IPs or CIDR ranges access to your websites."}}</small></span>
+                                <span class="op-pick-tag" x-show="securityCompleted.ipBlocker">{{.T.Get "Configured"}}</span>
+                            </button>
+                            <button type="button" x-show="opts.twofa" class="op-pick-card" @click="securityChoice = 'twofa'">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="twofaIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Two-factor authentication"}}</strong><small>{{.T.Get "Use an authenticator app (Google Authenticator, Authy, etc.) to generate one-time codes."}}</small></span>
+                                <span class="op-pick-tag" x-show="securityCompleted.twofa">{{.T.Get "Configured"}}</span>
+                            </button>
+                            <button type="button" x-show="opts.passkeys" class="op-pick-card" @click="securityChoice = 'passkeys'">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="passkeyIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Passkey"}}</strong><small>{{.T.Get "Sign in with your device's fingerprint, face recognition, or a security key - no password needed."}}</small></span>
+                                <span class="op-pick-tag" x-show="securityCompleted.passkeys">{{.T.Get "Configured"}}</span>
+                            </button>
                             </div>
                         </template>
 
                         <template x-if="securityChoice === 'waf' || soloSecurityOption() === 'waf'">
                             <div>
-                                <div class="flex items-center gap-3 mb-3">
-                                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="wafIcon"></span>
-                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Web application firewall"}}</span>
-                                </div>
-                                <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-                                    <template x-for="opt in wafOptions" :key="opt.value">
-                                        <label class="flex items-center gap-3 px-4 py-3 cursor-pointer"
-                                               :class="wafChoice === opt.value ? 'bg-gray-50 dark:bg-gray-900' : 'hover:bg-gray-50 dark:hover:bg-gray-900/60'">
-                                            <input type="radio" name="onb_waf" :value="opt.value" x-model="wafChoice">
-                                            <span>
-                                                <span class="flex items-center gap-1.5">
-                                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-50" x-text="opt.label"></span>
-                                                    <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20" x-show="opt.value === currentWAF">{{.T.Get "Default"}}</span>
-                                                </span>
-                                                <span class="block text-xs text-gray-500 dark:text-gray-400" x-text="opt.description"></span>
-                                            </span>
-                                        </label>
-                                    </template>
-                                </div>
+                                <p class="ob-sub"><span x-html="wafIcon"></span>{{.T.Get "Web application firewall"}}</p>
+                                <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Web application firewall"}}">
+                            <template x-for="opt in wafOptions" :key="opt.value">
+                                <label class="op-pick-card">
+                                    <input type="radio" name="onb_waf" :value="opt.value" x-model="wafChoice">
+                                    <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-text="opt.value === 'enabled' ? txt.on : txt.off"></span></span>
+                                    <span class="op-pick-text"><strong x-text="opt.label"></strong><small x-text="opt.description"></small></span>
+                                    <span class="op-pick-tag" x-show="opt.value === currentWAF">{{.T.Get "Default"}}</span>
+                                </label>
+                            </template>
+                        </div>
                             </div>
                         </template>
 
                         <template x-if="securityChoice === 'ipBlocker' || soloSecurityOption() === 'ipBlocker'">
                             <div>
-                                <div class="flex items-center gap-3 mb-3">
-                                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="ipBlockerIcon"></span>
-                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "IP blocker"}}</span>
-                                </div>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "Enter one IP address or CIDR range per line. Leave empty to allow all IPs."}}</p>
+                                <p class="ob-sub"><span x-html="ipBlockerIcon"></span>{{.T.Get "IP blocker"}}</p>
+                                <p class="ob-text">{{.T.Get "Enter one IP address or CIDR range per line. Leave empty to allow all IPs."}}</p>
                                 <textarea x-model="ipBlockerText" rows="6" placeholder="203.0.113.5&#10;198.51.100.0/24"
                                           aria-label="{{.T.Get "IP blocker"}}" class="min-h-24 font-mono text-xs block w-full appearance-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500"></textarea>
                             </div>
@@ -348,39 +274,25 @@
 
                         <template x-if="securityChoice === 'twofa' || soloSecurityOption() === 'twofa'">
                             <div x-init="if (!twofaSecret && !twofaEnabled) { loading = true; submitTwofaChoice().finally(() => loading = false); }">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="twofaIcon"></span>
-                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Two-factor authentication"}}</span>
-                                </div>
-                                <template x-if="!twofaSecret && !twofaEnabled">
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">{{.T.Get "Setting up…"}}</p>
-                                </template>
+                                <p class="ob-sub"><span x-html="twofaIcon"></span>{{.T.Get "Two-factor authentication"}}</p>
+                                <template x-if="!twofaSecret && !twofaEnabled"><p class="ob-text">{{.T.Get "Setting up…"}}</p></template>
                                 <template x-if="twofaSecret && !twofaEnabled">
                                     <div>
-                                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-2">{{.T.Get "Scan the QR code with your 2FA app, then enter the 6-digit code below."}}</p>
+                                        <p class="ob-text">{{.T.Get "Scan the QR code with your 2FA app, then enter the 6-digit code below."}}</p>
                                         <div class="flex justify-center my-3"><div class="rounded-md bg-white p-5" id="onb_qrcode"></div></div>
                                         <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" x-model="twofaCode" placeholder="{{.T.Get "6-digit code"}}"
                                                aria-label="{{.T.Get "6-digit code"}}" class="mx-auto max-w-xs text-center tabular-nums block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
                                     </div>
                                 </template>
-                                <template x-if="twofaEnabled">
-                                    <div class="rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-500">{{.T.Get "Two-factor authentication is now enabled."}}</div>
-                                </template>
+                                <template x-if="twofaEnabled"><p class="ob-ok">{{.T.Get "Two-factor authentication is now enabled."}}</p></template>
                             </div>
                         </template>
 
                         <template x-if="securityChoice === 'passkeys' || soloSecurityOption() === 'passkeys'">
                             <div x-init="if (!passkeyDone) { loading = true; submitPasskeysChoice().finally(() => loading = false); }">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="passkeyIcon"></span>
-                                    <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Passkey"}}</span>
-                                </div>
-                                <template x-if="!passkeyDone">
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">{{.T.Get "Follow your browser/device prompt to register a passkey…"}}</p>
-                                </template>
-                                <template x-if="passkeyDone">
-                                    <div class="rounded-md bg-emerald-50 p-3 text-sm text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-500">{{.T.Get "Passkey saved."}}</div>
-                                </template>
+                                <p class="ob-sub"><span x-html="passkeyIcon"></span>{{.T.Get "Passkey"}}</p>
+                                <template x-if="!passkeyDone"><p class="ob-text">{{.T.Get "Follow your browser/device prompt to register a passkey…"}}</p></template>
+                                <template x-if="passkeyDone"><p class="ob-ok">{{.T.Get "Passkey saved."}}</p></template>
                             </div>
                         </template>
                     </div>
@@ -390,66 +302,50 @@
                      (see static/js/custom.js) - lets a deployment add its own
                      wizard step (e.g. Redis) without touching this template. -->
                 <template x-if="customSteps[currentStep()]">
-                    <div id="onb_custom_step_host"></div>
+                    <div>
+                        <h3 class="ob-title" style="margin-bottom:.25rem" x-text="stepTitle(currentStep())"></h3>
+                        <div id="onb_custom_step_host"></div>
+                    </div>
                 </template>
 
                 <!-- Step: tour (Finish) -->
                 <template x-if="currentStep() === 'tour'">
                     <div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400 mb-3">{{.T.Get "You're all set! What would you like to do next?"}}</p>
-                        <div class="divide-y divide-gray-200 overflow-hidden rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-                            <label class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="startTour()">
-                                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="tourIcon"></span>
-                                <span>
-                                    <span class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Take the tour"}}</span>
-                                    <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "A guided walkthrough of the OpenPanel UI and pages. You can also start it anytime from the menu."}}</span>
-                                </span>
-                            </label>
-                            <label x-show="opts.domains" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="goToNextStep('/domains/new')">
-                                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="domainIcon"></span>
-                                <span>
-                                    <span class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Add a domain"}}</span>
-                                    <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Point a domain to your account and start hosting it."}}</span>
-                                </span>
-                            </label>
-                            <label x-show="opts.filemanager" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="goToNextStep('/file-manager/upload?method=upload')">
-                                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="uploadIcon"></span>
-                                <span>
-                                    <span class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Upload files"}}</span>
-                                    <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Upload your website files using the file manager."}}</span>
-                                </span>
-                            </label>
-                            <label x-show="opts.mysql" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="goToNextStep('/mysql/wizard')">
-                                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="databaseIcon"></span>
-                                <span>
-                                    <span class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Create a database"}}</span>
-                                    <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Set up a new database and user with the database wizard."}}</span>
-                                </span>
-                            </label>
-                            <label x-show="opts.autoinstaller" class="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60" @click="goToNextStep('/auto-installer')">
-                                <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" x-html="websiteIcon"></span>
-                                <span>
-                                    <span class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "Add a website"}}</span>
-                                    <span class="block text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Install WordPress or another app with the auto-installer."}}</span>
-                                </span>
-                            </label>
+                        <h3 class="ob-title">{{.T.Get "You're all set!"}}</h3>
+                        <p class="ob-text">{{.T.Get "What would you like to do next?"}}</p>
+                        <div class="op-pick op-pick-dark">
+                            <button type="button" class="op-pick-card" @click="startTour()">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="tourIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Take the tour"}}</strong><small>{{.T.Get "A guided walkthrough of the OpenPanel UI and pages. You can also start it anytime from the menu."}}</small></span>
+                            </button>
+                            <button type="button" x-show="opts.domains" class="op-pick-card" @click="goToNextStep('/domains/new')">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="domainIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Add a domain"}}</strong><small>{{.T.Get "Point a domain to your account and start hosting it."}}</small></span>
+                            </button>
+                            <button type="button" x-show="opts.filemanager" class="op-pick-card" @click="goToNextStep('/file-manager/upload?method=upload')">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="uploadIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Upload files"}}</strong><small>{{.T.Get "Upload your website files using the file manager."}}</small></span>
+                            </button>
+                            <button type="button" x-show="opts.mysql" class="op-pick-card" @click="goToNextStep('/mysql/wizard')">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="databaseIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Create a database"}}</strong><small>{{.T.Get "Set up a new database and user with the database wizard."}}</small></span>
+                            </button>
+                            <button type="button" x-show="opts.autoinstaller" class="op-pick-card" @click="goToNextStep('/auto-installer')">
+                                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="websiteIcon"></span></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Add a website"}}</strong><small>{{.T.Get "Install WordPress or another app with the auto-installer."}}</small></span>
+                            </button>
                         </div>
                     </div>
                 </template>
 
             </div>
 
-            <!-- Footer -->
-            <div class="flex items-center justify-between px-5 py-4 border-t border-gray-200 dark:border-gray-800 shrink-0">
-                <button type="button" @click="skip()" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-transparent bg-transparent px-3 py-2 text-sm font-medium text-gray-900 shadow-none transition hover:bg-gray-100 disabled:pointer-events-none disabled:text-gray-400 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 dark:text-gray-50 dark:hover:bg-gray-800/80" :disabled="loading">{{.T.Get "Skip"}}</button>
-                <button type="button" @click="advance()" :disabled="loading"
-                        class="relative inline-flex items-center justify-center rounded-md border px-4 py-2 text-center text-sm font-medium shadow-xs disabled:opacity-50 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
-                    <span x-show="!loading" x-text="isLastStep() ? '{{.T.Get "Finish"}}' : '{{.T.Get "Continue"}}'"></span>
-                    <span x-show="loading">{{.T.Get "Please wait…"}}</span>
-                </button>
+            <div class="ob-foot">
+                <button type="button" @click="skip()">{{.T.Get "Skip"}}</button>
+                <button type="button" class="ob-next" @click="advance()" :disabled="loading"><span x-show="!loading" x-text="isLastStep() ? '{{.T.Get "Finish"}}' : '{{.T.Get "Continue"}}'"></span><span x-show="loading">{{.T.Get "Please wait…"}}</span></button>
             </div>
-
-        </div>
+            </div>
+        </section>
     </div>
 </template>
 </div>
@@ -615,8 +511,22 @@ function onboardingWizard(opts) {
         // steps registered at runtime through window.OPOnboardingSteps by key, so custom.js can add one like Redis without forking this
         customSteps: {},
 
-        // set by pickTheme before the reload, read once here since init() runs twice (Alpine and x-init)
-        themeApplied: (function () { try { const v = localStorage.getItem('onboarding_theme_applied') === '1'; localStorage.removeItem('onboarding_theme_applied'); return v; } catch (e) { return false; } })(),
+        // texts the markup above reads, an apostrophe in a translation would break them inside an attribute
+        txt: {
+            applying: '{{.T.Get "Applying..."}}', current: '{{.T.Get "Current"}}',
+            now: '{{.T.Get "Default now"}}', next: '{{.T.Get "New default"}}',
+            fixes: '{{.T.Get "Security fixes until"}}', until: '{{.T.Get "until"}}', old: '{{.T.Get "No security fixes"}}',
+            on: '{{.T.Get "On"}}', off: '{{.T.Get "Off"}}'
+        },
+
+        backupMarks: { none: '\u2013', s3: 'S3', webdav: 'DAV', ssh: 'SSH', azure: 'Az', dropbox: 'Db' },
+
+        // savedTheme is what the server has, startTheme what this page was opened with
+        startTheme: opts.theme,
+        savedTheme: opts.theme,
+        themeTurn: 0,
+        themeSave: Promise.resolve(),
+        themeLoading: false,
 
         stepTitles: {
             theme: '{{.T.Get "Theme"}}',
@@ -638,6 +548,8 @@ function onboardingWizard(opts) {
             const step = this.currentStep();
             const def = this.customSteps[step];
             this.$nextTick(() => {
+                const body = document.querySelector('.ob-body');
+                if (body) body.scrollTop = 0;
                 const host = document.getElementById('onb_custom_step_host');
                 if (!host) return;
                 host.innerHTML = '';
@@ -655,28 +567,9 @@ function onboardingWizard(opts) {
             return avail.length === 1 ? avail[0] : null;
         },
 
-        // phpDescription comes from the version_status /php/domains computes, so it never needs updating per release
-        phpDescription(v) {
-            const info = this.phpVersionStatus[v];
-            if (!info) return '';
-            // level alone doesn't split Supported from Security-Fixes Only, both are secure, so match the label text, most specific first
-            const label = (info.label || '').toLowerCase();
-            // "Unsupported" contains "supported", so end of life has to be checked first
-            if (info.level === 'unsupported' || label.indexOf('unsupported') !== -1) {
-                return '{{.T.Get "No longer receives any patches - you should definitely plan an upgrade."}}';
-            }
-            if (info.is_latest || label.indexOf('latest') !== -1) {
-                return '{{.T.Get "The latest version - recommended for the newest features and performance."}}';
-            }
-            if (label.indexOf('security') !== -1) {
-                return '{{.T.Get "Security fixes only - fine for older apps, but you should plan an upgrade."}}';
-            }
-            if (label.indexOf('supported') !== -1) {
-                return '{{.T.Get "Fully supported - use this if your apps aren't yet tested on the latest version."}}';
-            }
-            // other labels (e.g. "Upcoming Release") get no hint, like phpVersionDescription in render.go, not the end of life one
-            return '';
-        },
+        // support level and end of security fixes come from the version_status /php/default sends, empty when it doesn't know them
+        phpLevel(v) { return (this.phpVersionStatus[v] || {}).level || ''; },
+        phpUntil(v) { return (this.phpVersionStatus[v] || {}).until || ''; },
 
         init() {
             let s = [];
@@ -797,14 +690,55 @@ function onboardingWizard(opts) {
             return { ok: resp.ok, data: data };
         },
 
-        // pickTheme saves the theme and reloads, the new theme only shows on a fresh page
-        async pickTheme(folder) {
+        // pickTheme saves the theme and shows the dashboard in it behind the wizard, saves run one by one and the last click wins
+        pickTheme(folder) {
             if (folder === this.opts.theme) return;
-            this.loading = true;
-            const { ok } = await this.formPost('/account/theme', { theme: folder });
-            if (!ok) { this.loading = false; this.error = '{{.T.Get "Could not change the theme."}}'; return; }
-            try { localStorage.setItem('onboarding_theme_applied', '1'); } catch (e) {}
-            window.location.reload();
+            const turn = ++this.themeTurn;
+            this.error = '';
+            this.opts.theme = folder;
+            this.themeLoading = true;
+            this.themeSave = this.themeSave.then(async () => {
+                if (turn !== this.themeTurn) return;
+                const { ok } = await this.formPost('/account/theme?output=json', { theme: folder }).catch(() => ({ ok: false }));
+                if (ok) this.savedTheme = folder;
+                if (turn !== this.themeTurn) return;
+                if (!ok) {
+                    this.opts.theme = this.savedTheme;
+                    this.themeLoading = false;
+                    this.error = '{{.T.Get "Could not change the theme."}}';
+                    return;
+                }
+                this.showTheme(turn);
+            });
+        },
+
+        // showTheme loads the real dashboard in a frame over the old page, on phones the wizard covers it all so there's nothing to show
+        showTheme(turn) {
+            if (window.innerWidth < 768) { this.themeLoading = false; return; }
+            const old = Array.from(document.querySelectorAll('.ob-live'));
+            const frame = document.createElement('iframe');
+            frame.className = 'ob-live';
+            frame.inert = true;
+            frame.tabIndex = -1;
+            frame.setAttribute('aria-hidden', 'true');
+            frame.title = '{{.T.Get "Theme"}}';
+            frame.onload = () => {
+                if (turn !== this.themeTurn) { frame.remove(); return; }
+                frame.classList.add('is-on');
+                this.themeLoading = false;
+                setTimeout(() => old.forEach(f => f.remove()), 400);
+            };
+            frame.src = '/dashboard?preview=1';
+            document.body.append(frame);
+        },
+        themeChanged() {
+            return this.savedTheme !== this.startTheme || this.opts.theme !== this.startTheme;
+        },
+
+        goToStep(idx) {
+            this.stepIndex = idx;
+            this.error = '';
+            if (this.currentStep() === 'security') this.securityChoice = null;
         },
 
         changeBackupTarget() {
@@ -987,21 +921,39 @@ function onboardingWizard(opts) {
         },
 
         startTour() {
+            if (!this.themeChanged()) {
+                this.finish();
+                setTimeout(() => { if (window.OPTour) window.OPTour.start(false); }, 200);
+                return;
+            }
+            // the page has to open in the new theme first, tour.js goes on from here
+            try { localStorage.setItem('op_tour_active', '1'); localStorage.setItem('op_tour_index', '0'); } catch (e) {}
             this.finish();
-            setTimeout(() => { if (window.OPTour) window.OPTour.start(false); }, 200);
         },
 
         goToNextStep(url) {
-            this.finish();
-            window.location.href = url;
+            this.finish(url);
         },
 
-        finish() {
+        // Escape only closes it for now, unless the theme changed and the page has to load again anyway
+        dismiss() {
+            if (this.themeChanged()) this.finish();
+            else this.open = false;
+        },
+
+        // finish hides the wizard for good, then opens url or loads this page again when its theme is an old one
+        finish(url) {
             this.open = false;
-            fetch('/dashboard/onboarding/complete', {
+            const done = fetch('/dashboard/onboarding/complete', {
                 method: 'POST',
+                keepalive: true,
                 headers: { 'X-CSRF-Token': this.opts.csrf }
-            }).catch(() => {});
+            }).then(r => r.json()).then(d => !!d.ok).catch(() => false);
+            if (!url && !this.themeChanged()) return;
+            Promise.all([done, this.themeSave]).then(([saved]) => {
+                // when it couldn't be saved the wizard would only open again
+                window.location.href = url || (saved ? '/dashboard' : '/dashboard?preview=1');
+            });
         }
     };
 }

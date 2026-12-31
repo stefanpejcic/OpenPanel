@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html/template"
 	"log"
+	"maps"
 	"net/http"
 	"os"
 	"strconv"
@@ -113,7 +114,16 @@ func handleDashboard(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// the setup wizard shows this page behind itself after a theme pick, without the wizard, tour and yesterday's summary notice
+	preview := r.URL.Query().Get("preview") == "1"
+	if preview {
+		data.OnboardingShow, data.TourShow = false, false
+	}
 	page := buildDashboardPageData(a, w, r, injected, data)
+	if preview {
+		page.UserAllowed = maps.Clone(page.UserAllowed)
+		delete(page.UserAllowed, "summary")
+	}
 	if err := dashboardPage.Render(w, http.StatusOK, page); err != nil {
 		log.Printf("DASHBOARD - template render error: %v", err)
 	}

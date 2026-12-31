@@ -110,7 +110,11 @@ func handleDefaultPHPVersion(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		versionStatus := make(map[string]map[string]any, len(installedVersions))
 		for _, v := range installedVersions {
 			level, label := classifyPHPVersionLevel(v, versionsAPI)
-			versionStatus[v] = map[string]any{"level": level, "label": label, "is_latest": versionsAPI[v].IsLatestVersion}
+			// without the version list nothing is known, not that everything is too old
+			if len(versionsAPI) == 0 {
+				level, label = "", ""
+			}
+			versionStatus[v] = map[string]any{"level": level, "label": label, "is_latest": versionsAPI[v].IsLatestVersion, "until": supportUntil(versionsAPI[v].EOLDate, time.Now())}
 		}
 		web.WriteJSON(w, http.StatusOK, map[string]any{
 			"version": phpDefaultVersion, "service": service, "is_litespeed": isLitespeed,

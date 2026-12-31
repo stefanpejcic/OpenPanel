@@ -4,6 +4,7 @@
 {{define "content"}}
 <!-- START templates/docker/change_webserver.html -->
 
+<link rel="stylesheet" href="{{static "css/pick.css"}}">
 <section aria-label="{{.T.Get "Change webserver"}}" x-data="{ choice: '', label: '' }">
     <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
         <div>
@@ -22,20 +23,15 @@
         </div>
         {{end}}
 
-        <fieldset class="divide-y divide-gray-200 rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800 {{if .DomainCount}}pointer-events-none{{end}}">
+        <fieldset class="op-pick"{{if .DomainCount}} disabled{{end}}>
             <legend class="sr-only">{{.T.Get "Webserver"}}</legend>
             {{range .Choices}}
-            <label class="flex items-center gap-3 px-4 py-3 first:rounded-t-md last:rounded-b-md {{if .Current}}bg-gray-50 dark:bg-gray-900{{else}}cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60{{end}}"
-                   {{if not .Current}}:class="choice === {{toJSON .Value}} && 'bg-blue-50/60 dark:bg-blue-400/5'"{{end}}>
-                <input type="radio" name="new_ws" value="{{.Value}}" {{if .Current}}checked disabled{{else}}x-model="choice" @change="label = {{toJSON .Label}}"{{end}} {{if $.DomainCount}}disabled{{end}}>
-                <span class="shrink-0 rounded-md border border-gray-200 bg-white p-1 dark:border-gray-800">{{if .Icon}}<img src="{{static (printf "img/servers/%s.svg" .Icon)}}" alt="" class="size-8">{{else}}<i class="ri-stack-line flex size-8 items-center justify-center text-xl text-gray-500" aria-hidden="true"></i>{{end}}</span>
-                <span class="min-w-0">
-                    <span class="flex items-center gap-2">
-                        <span class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.Label}}</span>
-                        {{if .Current}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-gray-50 text-gray-900 ring-gray-500/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/20">{{$.T.Get "Current"}}</span>{{end}}
-                    </span>
-                    {{if .Description}}<span class="mt-0.5 block text-xs text-gray-500">{{$.T.Get .Description}}</span>{{end}}
-                </span>
+            <label class="op-pick-card">
+                {{/* the current one can be picked again to undo, its empty value keeps the button off */}}
+                <input type="radio" name="new_ws" value="{{if not .Current}}{{.Value}}{{end}}"{{if .Current}} checked{{end}} x-model="choice" @change="label = {{toJSON .Label}}">
+                <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span class="op-pick-logo">{{if .Icon}}<img src="{{static (printf "img/servers/%s.svg" .Icon)}}" alt="">{{else}}<i class="ri-stack-line" aria-hidden="true"></i>{{end}}</span></span>
+                <span class="op-pick-text"><strong>{{.Label}}</strong>{{if .Description}}<small>{{$.T.Get .Description}}</small>{{end}}</span>
+                {{if .Current}}<span class="op-pick-tag">{{$.T.Get "Current"}}</span>{{end}}
             </label>
             {{end}}
         </fieldset>

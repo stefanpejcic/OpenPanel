@@ -10,7 +10,7 @@ The wizard reads a global array, `window.OPOnboardingSteps`, when it initializes
 | --- | --- | --- |
 | `key` | Yes | A unique string identifying the step. |
 | `render(host, wizard)` | Yes | Called to draw the step. `host` is an empty `<div>` to fill with your markup; `wizard` is the onboarding wizard's Alpine component instance. |
-| `title` | No | Label shown in the wizard's step tabs. Falls back to `key`. |
+| `title` | No | Label shown in the wizard's list of steps. Falls back to `key`. |
 | `enabled(opts)` | No | Return `false` to hide the step for a given user. `opts` mirrors the same feature flags the built-in steps use (`opts.php`, `opts.mysql`, etc.) - use it if you want your step gated on an existing feature. |
 | `init(wizard)` | No | Called once, when the wizard opens, before the user reaches your step - use it to prefetch current state (e.g. whether a service is already running). Can be async. |
 | `submit(wizard)` | No | Called when the user clicks **Continue** on your step. Return `false` (or reject) to keep the user on the step with `wizard.error` set to a message; return `true` to advance. Can be async. If omitted, the step always advances. |
@@ -82,6 +82,7 @@ window.OPOnboardingSteps.push({
 A few things worth noting about the example:
 
 - `wizard.getJSON(url)` and `wizard.formPost(url, params)` are the same helpers the built-in steps use to talk to OpenPanel's own session-authenticated page routes (not the Bearer-token `/api/*` routes) - they already attach the CSRF token, so you don't need to handle that yourself.
+- The wizard is always dark, in every theme and also when the panel is in light mode, so the `dark:` classes are the ones that apply.
 - Setting `wizard.error` reuses the wizard's existing error banner, shown above the step content.
 - `this` inside the step definition refers to the object you pushed onto `window.OPOnboardingSteps`, so it's a convenient place to stash per-step state (like `_choice` above) between `init`, `render`, and `submit`.
 

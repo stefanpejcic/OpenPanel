@@ -340,6 +340,8 @@ func RequireAPIAny(a *appctx.App, featureNames ...string) func(http.Handler) htt
 			if WriteGuard != nil && WriteGuard(a, w, r, userID) {
 				return
 			}
+			// RequireLogin sets it too, the theme endpoints read the account from it
+			r = r.WithContext(context.WithValue(r.Context(), userContextKey{}, details.Context))
 			countUsage(next, w, r, featureName, userID, details.Context)
 		})
 	}

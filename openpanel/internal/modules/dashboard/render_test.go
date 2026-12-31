@@ -246,6 +246,11 @@ func TestRenderDashboardPageOnboarding(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "onboardingWizard(") {
 		t.Error("expected the onboarding wizard")
 	}
+	for _, want := range []string{"css/onboarding.css", "css/pick.css", "/dashboard?preview=1", `name="onb_webserver"`, `id="onb_php"`, `id="onb_custom_step_host"`} {
+		if !strings.Contains(w.Body.String(), want) {
+			t.Errorf("the wizard misses %q", want)
+		}
+	}
 }
 
 // CPU and memory tiles only render when the usage module is on (issue #1330)
