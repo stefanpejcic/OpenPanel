@@ -117,5 +117,6 @@ After you raise a limit, raise the number of workers too. The new limit applies 
 
 ## Related
 
+- [Make free and top show the container's own limits](/docs/articles/containers/show-container-limits-in-free-and-top/), for server admins
 - [Are hosting plan CPU, RAM and process limits hard or soft limits?](/docs/articles/containers/are-plan-limits-hard-or-soft-limits/)
 - [Set the maximum number of processes for a user](/docs/articles/server/how-to-set-max-processes-pids-for-user/)
