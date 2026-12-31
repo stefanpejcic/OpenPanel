@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -50,6 +51,14 @@ func InstalledThemes() []ThemeOption {
 	}
 	sort.Slice(themes, func(i, j int) bool { return strings.ToLower(themes[i].Name) < strings.ToLower(themes[j].Name) })
 	return append(out, themes...)
+}
+
+// starterTheme has the same templates as Default, it is only there to be copied into a new theme
+const starterTheme = "bootstrap"
+
+// UserThemes is what a user can pick from: the starter theme is left out, unless they are on it
+func UserThemes(current string) []ThemeOption {
+	return slices.DeleteFunc(InstalledThemes(), func(t ThemeOption) bool { return t.Folder == starterTheme && t.Folder != current })
 }
 
 // readmeHeader is one "Key: value" header line of a theme's readme.txt
@@ -136,7 +145,7 @@ func ApplyTheme(l *LayoutData, r *http.Request) {
 	d := RequestTheme(r)
 	l.theme, l.ThemeKit, l.ThemeFolder, l.ThemeSwitch = d, d.kit(), d.folder(), AllowUserTheme
 	if AllowUserTheme {
-		l.ThemeOptions = InstalledThemes()
+		l.ThemeOptions = UserThemes(d.folder())
 	}
 }
 

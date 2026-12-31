@@ -10,7 +10,7 @@ Settings for the OpenPanel user panel, grouped in sections: how it looks, what u
 
 ## Branding
 
-- **Brand name:** Shown in the OpenPanel sidebar and on login pages when no logo is set.
+- **Brand name:** Shown in the OpenPanel sidebar, on login pages and in the setup wizard when no logo is set.
 - **Favicon:** Icon shown in the browser tab on every OpenPanel page. At least 32×32px. Leave empty to use the OpenPanel icon.
 - **Logo:** Shown instead of the brand name on light backgrounds: the login page in light mode, and the sidebar when the theme gives it a light colour.
 - **Logo for dark backgrounds:** A light-coloured version of the logo for the login page in dark mode and a dark sidebar, which is the Modern theme's default in both modes. Leave empty to use the Logo everywhere.

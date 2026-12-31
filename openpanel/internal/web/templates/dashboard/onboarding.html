@@ -2,6 +2,7 @@
 <!-- START templates/dashboard/onboarding.html -->
 
 <link rel="stylesheet" href="{{static "css/pick.css"}}">
+<link rel="stylesheet" href="{{static "vendor/remixicon/remixicon.css"}}">
 <link rel="stylesheet" href="{{static "css/onboarding.css"}}">
 <script src="{{static "vendor/qrcodejs/qrcode.min.js"}}"></script>
 <script>window.PasskeyI18n = { registerStart: '{{.T.Get "Failed to start passkey registration."}}', save: '{{.T.Get "Failed to save passkey."}}', loginStart: '{{.T.Get "Failed to start passkey login."}}', login: '{{.T.Get "Passkey login failed."}}' };</script>
@@ -28,21 +29,21 @@
         username: {{toJSON .CurrentUsername}},
         passkeyDefaultName: {{if .CurrentUsername}}{{toJSON (.T.Get "%(name)s's passkey" "name" .CurrentUsername)}}{{else}}{{toJSON (.T.Get "My passkey")}}{{end}}
     })"
-    x-init="init()"
     x-effect="mountCustomStep()"
 >
 <template x-teleport="body">
-    <div x-show="open" x-cloak class="ob" :class="currentStep() === 'theme' && 'is-theme'" @keydown.escape.window="if (open) dismiss()">
+    <div x-show="open" x-cloak class="ob" :class="{ 'is-theme': currentStep() === 'theme' }" @keydown.escape.window="if (open) dismiss()">
         <!-- "dark" also turns custom steps from custom.js to their dark colours -->
-        <section class="ob-box dark" role="dialog" aria-modal="true" aria-labelledby="ob_name" tabindex="-1" x-init="$nextTick(() => $el.focus())">
+        <section class="ob-box dark" role="dialog" aria-modal="true" aria-labelledby="ob_name" tabindex="-1" x-ref="box" @keydown.tab="keepFocus($event)">
             <button type="button" class="ob-x" @click="finish()" aria-label="{{.T.Get "Close"}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.586l4.95-4.95 1.414 1.414L13.414 12l4.95 4.95-1.414 1.414L12 13.414l-4.95 4.95-1.414-1.414L10.586 12 5.636 7.05l1.414-1.414L12 10.586z"/></svg></button>
 
             <div class="ob-side">
+                <div class="ob-brand">{{template "onboarding_logo" .}}{{if not (or .Logo .LogoDark)}}<span>{{or .BrandName "OpenPanel"}}</span>{{end}}</div>
                 <h2 class="ob-name" id="ob_name">{{.T.Get "Let's set up your account"}}</h2>
                 <p>{{/* the step's name is only shown on phones, where the list is a row of lines */}}<b style="font-weight:400" x-text="stepLabel()"></b><span x-text="' · ' + stepTitle(currentStep())"></span></p>
                 <ol class="ob-steps" :style="'--p:' + (stepList.length > 1 ? stepIndex / (stepList.length - 1) : 0)">
                     <template x-for="(step, idx) in stepList" :key="step">
-                        <li><button type="button" @click="goToStep(idx)" :class="idx < stepIndex && 'is-done'" :aria-current="idx === stepIndex ? 'step' : null" :aria-label="stepTitle(step)"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15.17L19.19 5.98L20.61 7.39L10 18L3.64 11.64L5.05 10.22L10 15.17Z"/></svg></i><span x-text="stepTitle(step)"></span></button></li>
+                        <li><button type="button" @click="goToStep(idx)" :class="isDone(step) && 'is-done'" :aria-current="idx === stepIndex ? 'step' : null" :aria-label="stepTitle(step) + (isDone(step) ? ', ' + txt.done : '')"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 15.17L19.19 5.98L20.61 7.39L10 18L3.64 11.64L5.05 10.22L10 15.17Z"/></svg></i><span><span x-text="stepTitle(step)"></span><small x-text="stepNote(step)"></small></span></button></li>
                     </template>
                 </ol>
             </div>
@@ -55,7 +56,7 @@
                 <!-- Step: theme, only when allow_user_theme=yes -->
                 <template x-if="currentStep() === 'theme'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "Pick a look"}}</h3>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "Pick a look"}}</h3>
                         <p class="ob-text">{{.T.Get "Pick how your panel looks, click a theme to switch to it."}}</p>
                         <div class="ob-themes" role="radiogroup" aria-label="{{.T.Get "Theme"}}">
                             <template x-for="t in opts.themes" :key="t.Folder">
@@ -71,7 +72,7 @@
                 <!-- Step: webserver -->
                 <template x-if="currentStep() === 'webserver'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "Choose a webserver"}}</h3>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "Choose a webserver"}}</h3>
                         <p class="ob-text">{{.T.Get "Choose the webserver that will power your websites."}} {{.T.Get "You can change this later from Containers."}}</p>
                         <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Webserver"}}">
                             <template x-for="opt in webserverOptions" :key="opt.value">
@@ -89,7 +90,7 @@
                 <!-- Step: php, the same card as on /php/default -->
                 <template x-if="currentStep() === 'php'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "Choose a PHP version"}}</h3>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "Choose a PHP version"}}</h3>
                         <template x-if="phpIsLitespeed">
                             <p class="ob-text"><span x-text="phpService === 'litespeed' ? '{{.T.Get "LiteSpeed uses the PHP version of its image"}}' : '{{.T.Get "OpenLiteSpeed uses the latest PHP version"}}'"></span> (<span x-text="currentPhp"></span>) {{.T.Get "for all domains."}}</p>
                         </template>
@@ -126,7 +127,7 @@
                 <!-- Step: database -->
                 <template x-if="currentStep() === 'database'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "Choose a database server"}}</h3>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "Choose a database server"}}</h3>
                         <p class="ob-text">{{.T.Get "Choose the database server for your account."}} {{.T.Get "You can change this later from Containers."}}</p>
                         <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Database server"}}">
                             <template x-for="opt in databaseOptions" :key="opt.value">
@@ -144,7 +145,7 @@
                 <!-- Step: varnish -->
                 <template x-if="currentStep() === 'varnish'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "Page caching"}}</h3>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "Page caching"}}</h3>
                         <p class="ob-text">{{.T.Get "Varnish caches your websites at the edge, taking load off your webserver."}}</p>
                         <div class="op-pick op-pick-dark" role="radiogroup" aria-label="{{.T.Get "Varnish"}}">
                             <template x-for="opt in varnishOptions" :key="opt.value">
@@ -163,7 +164,7 @@
                 <!-- Step: backups -->
                 <template x-if="currentStep() === 'backups'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "Backups"}}</h3>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "Backups"}}</h3>
                         <template x-if="!backupTarget">
                             <div>
                                 <p class="ob-text">{{.T.Get "Pick where your backups should be stored."}}</p>
@@ -182,11 +183,11 @@
 
                         <template x-if="backupTarget">
                             <div>
-                                <p class="ob-text">{{.T.Get "Destination:"}} <span x-text="backupTarget"></span></p>
+                                <p class="ob-text">{{.T.Get "Destination:"}} <span x-text="(backupDestinations.find(o => o.value === backupTarget) || {}).label"></span></p>
 
-                                <div class="mt-3">
-                                    <label for="onb_backup_sources" class="block text-sm font-medium text-gray-900 dark:text-gray-50">{{.T.Get "What to back up"}}</label>
-                                    <select id="onb_backup_sources" x-model="backupSources" class="mt-2 block w-full appearance-none rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-950/50 dark:[color-scheme:dark]">
+                                <div class="ob-field">
+                                    <label for="onb_backup_sources">{{.T.Get "What to back up"}}</label>
+                                    <select id="onb_backup_sources" x-model="backupSources">
                                         <option value="/backup">{{.T.Get "Everything"}}</option>
                                         <option value="/backup/html">{{.T.Get "Website files"}}</option>
                                         <option value="/backup/01-mail">{{.T.Get "Emails"}}</option>
@@ -197,13 +198,12 @@
                                     </select>
                                 </div>
 
-                                <div class="mt-4 space-y-3">
+                                <div class="ob-fields">
                                     <template x-for="field in backupFields" :key="field">
-                                        <div>
-                                            <label :for="'onb_bf_' + field" class="block text-sm font-medium text-gray-900 dark:text-gray-50" x-text="field"></label>
+                                        <div class="ob-field">
+                                            <label :for="'onb_bf_' + field" x-text="field"></label>
                                             <input :type="/PASSWORD|SECRET|KEY/.test(field) ? 'password' : 'text'"
-                                                   x-model="backupValues[field]" :id="'onb_bf_' + field"
-                                                   class="mt-2 block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
+                                                   x-model="backupValues[field]" :id="'onb_bf_' + field" autocomplete="off">
                                         </div>
                                     </template>
                                 </div>
@@ -220,7 +220,7 @@
                 <!-- Step: security -->
                 <template x-if="currentStep() === 'security'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "Security"}}</h3>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "Security"}}</h3>
                         <p class="ob-text">{{.T.Get "Add an extra layer of security to your account and websites."}}</p>
                         <template x-if="!securityChoice && !soloSecurityOption()">
                             <div class="op-pick op-pick-dark">
@@ -268,7 +268,7 @@
                                 <p class="ob-sub"><span x-html="ipBlockerIcon"></span>{{.T.Get "IP blocker"}}</p>
                                 <p class="ob-text">{{.T.Get "Enter one IP address or CIDR range per line. Leave empty to allow all IPs."}}</p>
                                 <textarea x-model="ipBlockerText" rows="6" placeholder="203.0.113.5&#10;198.51.100.0/24"
-                                          aria-label="{{.T.Get "IP blocker"}}" class="min-h-24 font-mono text-xs block w-full appearance-none rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500"></textarea>
+                                          aria-label="{{.T.Get "IP blocker"}}" class="ob-area"></textarea>
                             </div>
                         </template>
 
@@ -279,9 +279,9 @@
                                 <template x-if="twofaSecret && !twofaEnabled">
                                     <div>
                                         <p class="ob-text">{{.T.Get "Scan the QR code with your 2FA app, then enter the 6-digit code below."}}</p>
-                                        <div class="flex justify-center my-3"><div class="rounded-md bg-white p-5" id="onb_qrcode"></div></div>
+                                        <div class="ob-qr" id="onb_qrcode"></div>
                                         <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" x-model="twofaCode" placeholder="{{.T.Get "6-digit code"}}"
-                                               aria-label="{{.T.Get "6-digit code"}}" class="mx-auto max-w-xs text-center tabular-nums block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500">
+                                               aria-label="{{.T.Get "6-digit code"}}" class="ob-code" autocomplete="one-time-code">
                                     </div>
                                 </template>
                                 <template x-if="twofaEnabled"><p class="ob-ok">{{.T.Get "Two-factor authentication is now enabled."}}</p></template>
@@ -303,7 +303,7 @@
                      wizard step (e.g. Redis) without touching this template. -->
                 <template x-if="customSteps[currentStep()]">
                     <div>
-                        <h3 class="ob-title" style="margin-bottom:.25rem" x-text="stepTitle(currentStep())"></h3>
+                        <h3 class="ob-title" tabindex="-1" x-text="stepTitle(currentStep())"></h3>
                         <div id="onb_custom_step_host"></div>
                     </div>
                 </template>
@@ -311,12 +311,13 @@
                 <!-- Step: tour (Finish) -->
                 <template x-if="currentStep() === 'tour'">
                     <div>
-                        <h3 class="ob-title">{{.T.Get "You're all set!"}}</h3>
+                        <svg class="ob-end" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="29" pathLength="1"/><path d="M21 33l8 8 15-17" pathLength="1"/></svg>
+                        <h3 class="ob-title" tabindex="-1">{{.T.Get "You're all set!"}}</h3>
                         <p class="ob-text">{{.T.Get "What would you like to do next?"}}</p>
-                        <div class="op-pick op-pick-dark">
+                        <div class="op-pick op-pick-dark ob-next-list">
                             <button type="button" class="op-pick-card" @click="startTour()">
                                 <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="tourIcon"></span></span>
-                                <span class="op-pick-text"><strong>{{.T.Get "Take the tour"}}</strong><small>{{.T.Get "A guided walkthrough of the OpenPanel UI and pages. You can also start it anytime from the menu."}}</small></span>
+                                <span class="op-pick-text"><strong>{{.T.Get "Take the tour"}}</strong><small>{{if or (not .BrandName) (eq .BrandName "OpenPanel")}}{{.T.Get "A guided walkthrough of the OpenPanel UI and pages. You can also start it anytime from the menu."}}{{else}}{{.T.Get "A guided walkthrough of the panel and its pages. You can also start it anytime from the menu."}}{{end}}</small></span>
                             </button>
                             <button type="button" x-show="opts.domains" class="op-pick-card" @click="goToNextStep('/domains/new')">
                                 <span class="op-pick-ring"><svg class="op-pick-draw" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg><span x-html="domainIcon"></span></span>
@@ -342,7 +343,7 @@
 
             <div class="ob-foot">
                 <button type="button" @click="skip()">{{.T.Get "Skip"}}</button>
-                <button type="button" class="ob-next" @click="advance()" :disabled="loading"><span x-show="!loading" x-text="isLastStep() ? '{{.T.Get "Finish"}}' : '{{.T.Get "Continue"}}'"></span><span x-show="loading">{{.T.Get "Please wait…"}}</span></button>
+                <button type="button" class="ob-next" @click="advance()" :disabled="loading"><span x-show="!loading" x-text="isLastStep() ? '{{.T.Get "Finish"}}' : '{{.T.Get "Continue"}}'"></span><span x-show="loading" class="ob-wait"><i aria-hidden="true"></i>{{.T.Get "Please wait…"}}</span></button>
             </div>
             </div>
         </section>
@@ -355,6 +356,7 @@ function onboardingWizard(opts) {
     return {
         opts: opts,
         open: false,
+        doneSteps: {},
         loading: false,
         error: '',
         stepList: [],
@@ -516,7 +518,7 @@ function onboardingWizard(opts) {
             applying: '{{.T.Get "Applying..."}}', current: '{{.T.Get "Current"}}',
             now: '{{.T.Get "Default now"}}', next: '{{.T.Get "New default"}}',
             fixes: '{{.T.Get "Security fixes until"}}', until: '{{.T.Get "until"}}', old: '{{.T.Get "No security fixes"}}',
-            on: '{{.T.Get "On"}}', off: '{{.T.Get "Off"}}'
+            on: '{{.T.Get "On"}}', done: '{{.T.Get "Done"}}', off: '{{.T.Get "Off"}}'
         },
 
         backupMarks: { none: '\u2013', s3: 'S3', webdav: 'DAV', ssh: 'SSH', azure: 'Az', dropbox: 'Db' },
@@ -524,6 +526,7 @@ function onboardingWizard(opts) {
         // savedTheme is what the server has, startTheme what this page was opened with
         startTheme: opts.theme,
         savedTheme: opts.theme,
+        shownStep: '',
         themeTurn: 0,
         themeSave: Promise.resolve(),
         themeLoading: false,
@@ -550,6 +553,9 @@ function onboardingWizard(opts) {
             this.$nextTick(() => {
                 const body = document.querySelector('.ob-body');
                 if (body) body.scrollTop = 0;
+                // a new step starts at its title, for the keyboard and screen readers
+                if (this.shownStep && this.shownStep !== step) { const title = document.querySelector('.ob-title'); if (title) title.focus({ preventScroll: true }); }
+                this.shownStep = step;
                 const host = document.getElementById('onb_custom_step_host');
                 if (!host) return;
                 host.innerHTML = '';
@@ -593,6 +599,8 @@ function onboardingWizard(opts) {
             s.push('tour');
             this.stepList = s;
             this.open = true;
+            // the box takes the focus, so the next Tab is the first button in it
+            this.$nextTick(() => { const el = document.querySelector('.ob-box'); if (el) el.focus({ preventScroll: true }); });
 
             if (this.opts.webserver) {
                 this.getJSON('/containers/webserver?output=json&available=1').then(({ ok, data }) => {
@@ -660,6 +668,45 @@ function onboardingWizard(opts) {
                     if (ok) this.currentBackupTarget = data.active || 'none';
                 });
             }
+        },
+
+        // keepFocus keeps Tab inside the box, the page behind can't be used while it's open
+        keepFocus(e) {
+            const all = Array.from(this.$refs.box.querySelectorAll('button, input, select, textarea, a[href]')).filter(el => !el.disabled && el.offsetParent !== null);
+            if (!all.length) return;
+            const first = all[0], last = all[all.length - 1], at = document.activeElement;
+            if (e.shiftKey && (at === first || at === this.$refs.box)) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+        },
+
+        // isDone ticks a step that was confirmed here or that the account had already set up
+        isDone(step) {
+            if (this.doneSteps[step]) return true;
+            if (step === 'varnish') return this.currentVarnish === 'enabled';
+            if (step === 'backups') return this.currentBackupTarget !== 'none';
+            if (step === 'security') return this.securityOn().length > 0;
+            return false;
+        },
+        securityOn() {
+            const on = [];
+            if (this.opts.waf && this.currentWAF === 'enabled') on.push('{{.T.Get "Web application firewall"}}');
+            if (this.opts.ipBlocker && this.currentIPBlockerText) on.push('{{.T.Get "IP blocker"}}');
+            if (this.twofaEnabled) on.push('{{.T.Get "Two-factor authentication"}}');
+            if (this.passkeyDone) on.push('{{.T.Get "Passkey"}}');
+            return on;
+        },
+        // stepNote is what a ticked step was set to, under its name
+        stepNote(step) {
+            if (!this.isDone(step)) return '';
+            const label = (list, v) => (list.find(o => o.value === v) || {}).label || v || '';
+            if (step === 'theme') return ((this.opts.themes || []).find(t => t.Folder === this.opts.theme) || {}).Name || '';
+            if (step === 'webserver') return label(this.webserverOptions, this.currentWebserver);
+            if (step === 'php') return this.currentPhp ? 'PHP ' + this.currentPhp : '';
+            if (step === 'database') return label(this.databaseOptions, this.currentDatabase);
+            if (step === 'varnish') return this.currentVarnish === 'enabled' ? this.txt.on : this.txt.off;
+            if (step === 'backups') return label(this.backupDestinations, this.currentBackupTarget);
+            if (step === 'security') return this.securityOn().join(', ');
+            return '';
         },
 
         currentStep() {
@@ -767,7 +814,7 @@ function onboardingWizard(opts) {
             } finally {
                 this.loading = false;
             }
-            if (ok) this.moveNext();
+            if (ok) { this.doneSteps[this.currentStep()] = true; this.moveNext(); }
         },
 
         moveNext() {
@@ -787,6 +834,7 @@ function onboardingWizard(opts) {
             if (this.webserverChoice === this.currentWebserver) return true;
             const { ok, data } = await this.formPost('/containers/webserver?output=json', { new_ws: this.webserverChoice });
             if (!ok) { this.error = data.error || '{{.T.Get "Failed to switch webserver."}}'; return false; }
+            this.currentWebserver = this.webserverChoice;
             return true;
         },
 
@@ -795,6 +843,7 @@ function onboardingWizard(opts) {
             if (this.databaseChoice === this.currentDatabase) return true;
             const { ok, data } = await this.formPost('/containers/mysql?output=json', { new_sql: this.databaseChoice });
             if (!ok) { this.error = data.error || '{{.T.Get "Failed to switch database server."}}'; return false; }
+            this.currentDatabase = this.databaseChoice;
             return true;
         },
 
@@ -814,6 +863,7 @@ function onboardingWizard(opts) {
             if (this.phpChoice === this.currentPhp) return true;
             const { ok, data } = await this.formPost('/php/default?output=json', { new_php_version: this.phpChoice, previous_version: this.currentPhp || '' });
             if (!ok) { this.error = data.error || '{{.T.Get "Failed to set default PHP version."}}'; return false; }
+            this.currentPhp = this.phpChoice;
             return true;
         },
 
@@ -845,6 +895,7 @@ function onboardingWizard(opts) {
                 if (statusData.reindexing) continue;
                 if (statusData.error) { this.backupTestResult = 'error'; this.backupTestError = statusData.error; return false; }
                 this.backupTestResult = 'ok';
+                this.currentBackupTarget = this.backupTarget;
                 return true;
             }
             this.backupTestResult = 'error';
@@ -961,3 +1012,6 @@ function onboardingWizard(opts) {
 
 <!-- END templates/dashboard/onboarding.html -->
 {{end}}{{end}}
+
+{{/* the panel's own logo on the dark setup, one that is only made for light pages gets a white tile */}}
+{{define "onboarding_logo"}}{{if .LogoDark}}<img src="{{.LogoDark}}" alt="{{or .BrandName "OpenPanel"}}">{{else if .Logo}}<img src="{{.Logo}}" class="is-light" alt="{{or .BrandName "OpenPanel"}}">{{else if or (not .BrandName) (eq .BrandName "OpenPanel")}}<svg aria-hidden="true" viewBox="0 0 213 215"><g transform="translate(0 215) scale(.1 -.1)" fill="currentColor"><path pathLength="1" d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z"/></g></svg>{{end}}{{end}}

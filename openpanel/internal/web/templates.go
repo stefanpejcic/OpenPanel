@@ -62,6 +62,7 @@ var funcMap = template.FuncMap{
 	"join":      strings.Join,
 	"lower":     strings.ToLower,
 	"upper":     strings.ToUpper,
+	"initial":   initial,
 	// truncate returns the first n bytes of s, or the whole string if it's already shorter
 	"truncate": func(s string, n int) string {
 		if len(s) <= n {
@@ -343,4 +344,12 @@ func (f *Fragment) ExecuteTemplate(w io.Writer, name string, data any) error {
 		f.tmpl = t
 	})
 	return f.tmpl.ExecuteTemplate(w, name, data)
+}
+
+// initial is the first letter of a name, a whole one in any alphabet
+func initial(s string) string {
+	for _, r := range s {
+		return strings.ToUpper(string(r))
+	}
+	return ""
 }

@@ -12,7 +12,9 @@ The Onboarding wizard must be enabled by the Administrator. Steps for things you
 
 ## When it appears
 
-The wizard opens automatically on your first login, before you've added a domain or a database. It won't reappear once you finish it, skip it, or close it, whichever comes first.
+The wizard opens automatically on your first login, before you've added a domain or a database. It won't reappear once you finish it or close it with the **×**. Pressing Escape only hides it until you open the dashboard again.
+
+When your provider has set a brand name or logo, the wizard shows them instead of OpenPanel's.
 
 ## Steps
 

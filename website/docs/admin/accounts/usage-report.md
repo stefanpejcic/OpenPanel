@@ -4,7 +4,7 @@ sidebar_position: 5
 
 # Usage report
 
-**Accounts > Usage report** shows the disk, traffic and websites of every account for one month. Administrators see all accounts with their owner, resellers only their own.
+**Accounts > Usage report** is for [resellers](/docs/admin/accounts/resellers). It shows the disk, traffic and websites of each of their accounts for one month. Administrators don't have this page.
 
 | Column | What it is |
 |---|---|
