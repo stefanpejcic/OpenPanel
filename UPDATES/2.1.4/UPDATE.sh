@@ -169,7 +169,9 @@ JAVA = {
 
 # first and last line of a node, a block collection's own end mark is already at the next key
 OLD_MONGO = ["CMD-SHELL", 'mongosh --quiet --norc --eval "db.adminCommand({ping: 1}).ok" | grep -q 1']
-NEW_MONGO = r'''['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/27017 && echo GET / HTTP/1.0 >&3 && echo >&3 && timeout 3 grep -q MongoDB <&3"']'''
+NEW_MONGO = r"""['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/27017 && printf ''\63\0\0\0\1\0\0\0\0\0\0\0\335\7\0\0\0\0\0\0\0\36\0\0\0\20ping\0\1\0\0\0\2\44db\0\6\0\0\0admin\0\0'' >&3 && timeout 3 head -c 38 <&3 | grep -q ok"']"""
+# new installs had this for a day, MongoDB 8.3 does not answer HTTP
+HTTP_MONGO = yaml.safe_load(r"""['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/27017 && echo GET / HTTP/1.0 >&3 && echo >&3 && timeout 3 grep -q MongoDB <&3"']""")
 
 
 def last(n):
@@ -276,12 +278,12 @@ def java(p, svc, name):
 
 def mongodb(p, svc):
     hc = pairs(p["healthcheck"][1]) if "healthcheck" in p else {}
-    if "test" not in hc or svc["healthcheck"]["test"] != OLD_MONGO:
+    if "test" not in hc or svc["healthcheck"]["test"] not in (OLD_MONGO, HTTP_MONGO):
         return None
     k, v = hc["test"]
     svc["healthcheck"]["test"] = yaml.safe_load(NEW_MONGO)
     pad = " " * k.start_mark.column
-    return [(k.start_mark.line, last(v), [pad + "# mongosh needs 100 MB and seconds of CPU for every check, mongod answers a plain HTTP request by itself", pad + "test: " + NEW_MONGO])]
+    return [(k.start_mark.line, last(v), [pad + "# mongosh needs 100 MB and seconds of CPU for every check, this is the ping command as bytes, it needs no login", pad + "test: " + NEW_MONGO])]
 
 
 def norm(svc):
@@ -525,3 +527,18 @@ if [ -f "$CLAMAV_ENV" ] && ! grep -q '^CLAMAV_IDLE_STOP=' "$CLAMAV_ENV"; then
     printf '# minutes without a scan after which ClamAV stops, the next scan starts it again, 0 keeps it running all the time\nCLAMAV_IDLE_STOP=10\n' >> "$CLAMAV_ENV"
 fi
 clamav_on_demand
+
+# many short ImunifyAV scans in a row stopped the unit that passes their results to notifications until the next reboot
+IMUNIFY_UNIT="${IMUNIFY_UNIT:-/etc/systemd/system/openpanel-imunify-notify.service}"
+IMUNIFY_SPOOL="${IMUNIFY_SPOOL:-/var/spool/openpanel-imunify/new}"
+fix_imunify_notify() {
+    [ -f "$IMUNIFY_UNIT" ] || return 0
+    grep -q '^StartLimitIntervalSec=0' "$IMUNIFY_UNIT" && return 0
+    # results that waited for more than a day are old news, nobody gets an email about them now
+    [ -d "$IMUNIFY_SPOOL" ] && find "$IMUNIFY_SPOOL" -maxdepth 1 -type f -name '*.json' -mmin +1440 -delete
+    sed -i -e 's/^\[Service\]$/StartLimitIntervalSec=0\n\n[Service]/' -e '/^ExecStart=/a ExecStartPost=/bin/sleep 2' "$IMUNIFY_UNIT"
+    systemctl daemon-reload
+    systemctl reset-failed openpanel-imunify-notify.path openpanel-imunify-notify.service 2>/dev/null
+    systemctl restart openpanel-imunify-notify.path || echo "ImunifyAV notifications could not be started, run 'opencli imunify hook' by hand."
+}
+fix_imunify_notify

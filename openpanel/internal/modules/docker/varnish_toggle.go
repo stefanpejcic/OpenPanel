@@ -99,6 +99,14 @@ func ManageContainer(ctx context.Context, userContext, service, action, flag str
 		}
 		return StartStopResult{Success: true, Message: "Container 'varnish' activated successfully."}
 	}
+	// varnish exits when it can't resolve the webserver, sentinel stops both for an account without domains
+	if service == varnishService && action != "deactivate" {
+		if webserver, _ := GetEnvValue(userContext, "WEB_SERVER"); webserver != "" && !alreadyRunning(ctx, userContext, webserver) {
+			if res := StartWebserverVerified(ctx, userContext, webserver); !res.Success {
+				return res
+			}
+		}
+	}
 	if action == "restart" {
 		return RestartContainer(ctx, userContext, service)
 	}
