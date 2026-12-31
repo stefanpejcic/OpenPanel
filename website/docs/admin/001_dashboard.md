@@ -41,13 +41,35 @@ The dashboard flags problems it finds above or inside the related widget:
 
 ## Onboarding
 
-After logging in, OpenAdmin opens an onboarding guide (`/onboarding`) until it's dismissed. It walks through getting a new server ready in three steps:
+On a new server OpenAdmin opens a setup (`/onboarding`) after the first login. It takes you through everything a server needs before the first account, one step at a time, and you can skip any of them.
 
-1. **Enable modules & services** – choose which services run on the server. Services already running are checked, and newly checked ones start in the background when you continue. The Community edition offers OpenPanel and the CSF firewall; Enterprise also offers Email + Webmail, FTP, DNS, phpMyAdmin and ImunifyAV.
-2. **Server configuration** – recommended settings to review before going live: modules, a custom domain for panel access, SMTP and notifications, and update preferences. Each card opens its settings page.
-3. **Users and plans** – the default PHP version and web server, hosting plans and their features, and the first user account (or importing accounts from a backup on Enterprise).
+![Setup of a new server with the list of steps on the left and the services on the right](/img/openadmin-screenshots/001_dashboard-setup.png)
 
-**Skip for now** opens the dashboard and shows the guide again at the next login. **Dismiss and don't show this again** on the first screen, or **Got it, take me to the dashboard** after the last step, hides it for good. **Skip to dashboard** at the top leaves the guide right away.
+| Step | What you set |
+| --- | --- |
+| **License** | Community, or an Enterprise key. On Enterprise this step is already done and the setup starts at the next one. |
+| **Server** | The domain OpenPanel and OpenAdmin open on. The DNS record is checked while you type, and the SSL certificate is issued while you go on. On Enterprise you can also connect the server to your other OpenPanel servers. |
+| **Services** | DNS, email with webmail, FTP and Gavran. |
+| **Security** | Firewall, CrowdSec, SSH only with a key or closed, a malware scanner, two-factor authentication, a passkey and automatic updates. |
+| **Notifications** | Where alerts go, how they're sent and what they're about, with a test email and a Slack or Discord webhook. |
+| **Defaults** | Webserver, database and PHP version of new accounts, and whether new users see the OpenPanel wizard. |
+| **Look** | Your name, logo and favicon, and the theme. |
+| **Languages** | Which languages users can have, and the one for everyone else. |
+| **Backups** | You back up all accounts to one place, or each user makes their own. |
+| **Accounts** | Create the first account, import a backup or connect a billing system. |
+| **Finish** | What was skipped or didn't start, and what to do next. |
+
+Email, FTP, ClamAV, backups by users, imports and billing need Enterprise. On Community they are shown with a lock.
+
+- **Continue** saves the step. Services and other slow parts start in the background, so you don't wait for them. If one doesn't start, the reason and **Try again** are on the last step.
+- **Skip** leaves the step as it is. The setup always shows what the server uses now, and saving a step changes only what you changed on it.
+- You can use the `←` and `→` keys to move between steps. `Esc` asks if you want to leave, and pressing it again leaves.
+- After a reload, or in another browser, the setup continues on the same step with what you typed. Passwords and keys are not kept, enter them again.
+- When the new domain works, **Open the dashboard** takes you to it and you stay signed in. The link for that works once, for 5 minutes.
+
+When you leave before the end, the dashboard shows how many steps are done, with **Continue setup**. Close that card and it doesn't come back. You can open the setup again at any time on `/onboarding`.
+
+Nothing here is only in the setup, every setting also has its own page in OpenAdmin.
 
 ## Customize the dashboard
 

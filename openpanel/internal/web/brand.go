@@ -8,13 +8,13 @@ import (
 )
 
 // brandFileRe matches the only names OpenAdmin's logo upload writes, anything else in the dir is never served
-var brandFileRe = regexp.MustCompile(`^(logo|logo_dark)\.(png|jpg|webp|gif|svg)$`)
+var brandFileRe = regexp.MustCompile(`^(logo|logo_dark|favicon)\.(png|jpg|webp|gif|svg)$`)
 
 var brandTypes = map[string]string{
 	".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".svg": "image/svg+xml",
 }
 
-// ServeBrandFile serves /brand/{file}, the logos uploaded in OpenAdmin > Settings > OpenPanel. It's public because the login page shows them.
+// ServeBrandFile serves /brand/{file}, the logos and the favicon uploaded in OpenAdmin > Settings > OpenPanel. It's public because the login page shows them.
 func ServeBrandFile(dir string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("file")

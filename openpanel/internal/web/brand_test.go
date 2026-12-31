@@ -47,7 +47,7 @@ func TestServeBrandFile(t *testing.T) {
 		t.Errorf("svg needs the sandbox csp and nosniff, got csp %q", csp)
 	}
 
-	for _, p := range []string{"/brand/secret.key", "/brand/logo.html", "/brand/favicon.png", "/brand/..%2fsecret.key", "/brand/logo_dark.png"} {
+	for _, p := range []string{"/brand/secret.key", "/brand/logo.html", "/brand/..%2fsecret.key", "/brand/logo_dark.png"} {
 		if code := get(p).Code; code != 404 {
 			t.Errorf("%s: want 404, got %d", p, code)
 		}

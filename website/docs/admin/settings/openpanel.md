@@ -11,12 +11,12 @@ Settings for the OpenPanel user panel, grouped in sections: how it looks, what u
 ## Branding
 
 - **Brand name:** Shown in the OpenPanel sidebar and on login pages when no logo is set.
-- **Favicon:** Icon shown in the browser tab on every OpenPanel page. Enter the full URL of a `.ico`, `.png` or `.svg` image, at least 32×32px. Leave empty to use the OpenPanel icon.
+- **Favicon:** Icon shown in the browser tab on every OpenPanel page. At least 32×32px. Leave empty to use the OpenPanel icon.
 - **Logo:** Shown instead of the brand name on light backgrounds: the login page in light mode, and the sidebar when the theme gives it a light colour.
 - **Logo for dark backgrounds:** A light-coloured version of the logo for the login page in dark mode and a dark sidebar, which is the Modern theme's default in both modes. Leave empty to use the Logo everywhere.
 - **Logout URL:** Where users are sent after logging out, usually your main website.
 
-Each logo is either uploaded or set as a URL. When no logo is set, the field offers an upload, and **Use an image URL instead** switches to a URL field. Once a logo is set, its path or URL is shown, with **Upload a new image** to replace it. Uploads can be PNG, JPEG, WebP, GIF or SVG, up to 1 MB, recommended size 200×36px. They're saved as `/etc/openpanel/openpanel/brand/logo.<ext>` and `logo_dark.<ext>` and served by OpenPanel at `/brand/`. A new upload replaces the old file of the same logo, and switching a logo to a URL or clearing it removes its upload. The other logo is never touched.
+The favicon and each logo are either uploaded or set as a URL. When nothing is set, the field offers an upload, and **Use an image URL instead** switches to a URL field. Once an image is set, its path or URL is shown, with **Upload a new image** to replace it. Uploads can be PNG, JPEG, WebP, GIF or SVG, up to 1 MB, recommended size 200×36px for a logo. They're saved in `/etc/openpanel/openpanel/brand/` as `logo.<ext>`, `logo_dark.<ext>` and `favicon.<ext>` and served by OpenPanel at `/brand/`. A new upload replaces the old file of the same image, and switching to a URL or clearing the field removes the upload. The other images are never touched. A favicon in the `.ico` format can only be set as a URL.
 
 ![Branding section with the brand name, favicon, logo and logout URL](/img/openadmin-screenshots/settings/openpanel-branding.png#gh-light-mode-only)
 ![Branding section with the brand name, favicon, logo and logout URL](/img/openadmin-screenshots/settings/openpanel-branding_dark.png#gh-dark-mode-only)
