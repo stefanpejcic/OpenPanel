@@ -16,7 +16,7 @@ import (
 
 var postgresPortRE = regexp.MustCompile(`^(127\.0\.0\.1:)?(\d+):5432$`)
 
-// handleRemotePostgres toggles PostgreSQL's exposed port between bound to 127.0.0.1 (disabled) and 0.0.0.0 (enabled for remote access)
+// handleRemotePostgres opens PostgreSQL's port on the server (enabled for remote access) or closes it (disabled)
 func handleRemotePostgres(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -40,7 +40,7 @@ func handleRemotePostgres(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		portChanged := false
 		switch r.Form.Get("action") {
 		case "enable":
-			docker.SetEnvValue(userContext, "POSTGRES_PORT", remotePostgresPortOnly+":5432")
+			docker.SetDatabasePort(userContext, "POSTGRES", "5432", remotePostgresPortOnly, true)
 			_ = logger.RecordUserAction(a.Config, currentUsername, "enabled remote PostgreSQL", ipAddress)
 			web.Flash(a, w, r, "success", "Remote PostgreSQL access is now enabled.")
 			portChanged = true
@@ -48,7 +48,7 @@ func handleRemotePostgres(a *appctx.App, w http.ResponseWriter, r *http.Request)
 			if strings.Contains(postgresRemotePortOriginal, "127.0.0.1") {
 				web.Flash(a, w, r, "info", "Remote PostgreSQL access is already disabled.")
 			} else {
-				docker.SetEnvValue(userContext, "POSTGRES_PORT", "127.0.0.1:"+remotePostgresPortOnly+":5432")
+				docker.SetDatabasePort(userContext, "POSTGRES", "5432", remotePostgresPortOnly, false)
 				_ = logger.RecordUserAction(a.Config, currentUsername, "disabled remote PostgreSQL", ipAddress)
 				web.Flash(a, w, r, "success", "Remote PostgreSQL access is now disabled.")
 				portChanged = true

@@ -7,7 +7,7 @@ sidebar_position: 5
 Move an account from one server to another under **Move account** on the master, or from the **Transfer** tab of the account. The master handles the SSH keys between the two servers for the move and removes them when it's done.
 
 1. Pick the server to move from, the account and the server to move to.
-2. If the account belongs to a reseller, choose to copy the reseller to the new server or to leave the account without a reseller there.
+2. If the account belongs to a reseller, a choice shows up: copy the reseller to the new server or leave the account without a reseller there.
 3. Click **Start move**.
 
 ![Move account form with the source, account and destination, and a list of previous moves](/img/openadmin-screenshots/multi-server/move-account.png#gh-light-mode-only)

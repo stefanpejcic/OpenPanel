@@ -125,6 +125,10 @@ func serviceIcon(name string) (icon, hue string) {
 // servicePorts reads compose ports in short ("8080:80/tcp") or long ({published, target}) syntax
 func servicePorts(details map[string]any) (targets, mappings []string) {
 	ports, _ := details["ports"].([]any)
+	// the database has a plain string, empty while remote access is off
+	if one, _ := details["ports"].(string); one != "" {
+		ports = []any{one}
+	}
 	for _, p := range ports {
 		switch v := p.(type) {
 		case string:

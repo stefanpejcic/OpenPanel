@@ -101,6 +101,14 @@
                 </div>
                 <div role="separator" aria-orientation="horizontal" class="-mx-1 my-1 h-px border-t border-gray-200 dark:border-gray-800"></div>
                 {{end}}
+                {{if .SupportURL}}
+                <div role="group">
+                    <a role="menuitem" id="support-link" href="{{.SupportURL}}" target="_blank" rel="noopener noreferrer" tabindex="-1" data-orientation="vertical" class="group/DropdownMenuItem relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-2 pr-1 outline-none transition-colors sm:text-sm text-gray-900 dark:text-gray-50 focus-visible:bg-gray-100 focus-visible:dark:bg-gray-900 hover:bg-gray-100 hover:dark:bg-gray-900">
+                        {{.T.Get "Support"}}
+                        <i class="ri-arrow-right-up-line mb-1 ml-1 shrink-0 text-gray-500 text-xs leading-none" aria-hidden="true"></i>
+                    </a>
+                </div>
+                {{end}}
                 <div role="group">
                     <div role="menuitem" id="tour-start-button" class="group/DropdownMenuItem relative flex cursor-pointer select-none items-center rounded-md py-1.5 pl-2 pr-1 outline-none transition-colors sm:text-sm text-gray-900 dark:text-gray-50 focus-visible:bg-gray-100 focus-visible:dark:bg-gray-900 hover:bg-gray-100 hover:dark:bg-gray-900" tabindex="-1" data-orientation="vertical" @click="isOpen = false; OPTour.start(true)">
                         {{.T.Get "Take the tour"}}

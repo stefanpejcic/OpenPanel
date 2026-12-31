@@ -24,12 +24,16 @@ For a step-by-step guide, see [Upgrading to OpenPanel Enterprise and activating 
 With a license the page shows:
 
 - **Status:** **Active**, or **Not confirmed** when my.openpanel.com didn't confirm the license. Check there that it is active and allows the IP of this server, then click **Re-verify**.
-- **Details:** the owner, email, billing cycle, the date you registered and the next due date.
-- **Servers:** IP addresses the license works on, this server is marked.
-- **License key:** replace it here if you get a new one.
+- **What you host:** the number of accounts, domains and websites on this server, there is no limit for them. Next to it is when the license renews.
+- **Included in your license:** what Enterprise adds, each part opens its page in OpenAdmin.
+- **Details:** the owner and email from my.openpanel.com.
+- **Servers:** IP addresses the license works on, this server is marked. For servers in the same [cluster](/docs/admin/multi-server) you also see the name, status, version and number of accounts and domains.
+- **License key:** hidden until you click **Show**. Replace it here if you get a new one.
 
-![License page with the status, details, servers and the license key](/img/openadmin-screenshots/license-key.png#gh-light-mode-only)
-![License page with the status, details, servers and the license key](/img/openadmin-screenshots/license-key_dark.png#gh-dark-mode-only)
+**Open a support ticket** and **Manage license** open my.openpanel.com.
+
+![License page with the status, number of accounts, domains and websites, and what the license includes](/img/openadmin-screenshots/license-key.png#gh-light-mode-only)
+![License page with the status, number of accounts, domains and websites, and what the license includes](/img/openadmin-screenshots/license-key_dark.png#gh-dark-mode-only)
 
 **Downgrade** removes the license key and turns off all Enterprise features, after you confirm it. You can add the key again later.
 
@@ -39,5 +43,5 @@ When the next due date is 7 days away or less, a warning is shown above the deta
 
 When reaching out to support, generate a system report to provide detailed information about your setup. **Generate report** saves the report on the server and shows the path to the file, send its content to the support team.
 
-![Support section with the Generate report button](/img/openadmin-screenshots/license-support.png#gh-light-mode-only)
-![Support section with the Generate report button](/img/openadmin-screenshots/license-support_dark.png#gh-dark-mode-only)
+![Server report section with the Generate report button](/img/openadmin-screenshots/license-support.png#gh-light-mode-only)
+![Server report section with the Generate report button](/img/openadmin-screenshots/license-support_dark.png#gh-dark-mode-only)

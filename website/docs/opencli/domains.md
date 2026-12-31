@@ -1435,7 +1435,7 @@ Processed domain example.net for user stefan
 Change nameservers for a single or all dns zones.
 
 ```bash
-opencli domains-update_ns <DOMAIN_NAME>|--all
+opencli domains-update_ns <DOMAIN_NAME>|--all|--reseller=<NAME>
 ```
 
 Update the zone file for a specific domain:
@@ -1443,7 +1443,7 @@ Update the zone file for a specific domain:
 opencli domains-update_ns <DOMAIN_NAME>
 ```
 
-Only the nameservers of the domain itself are replaced, those of delegated subdomains stay.
+Only the nameservers of the domain itself are replaced, those of delegated subdomains stay. Domains of a reseller who set [their own nameservers](/docs/admin/accounts/resellers#nameservers) get those, with `--all` too.
 
 <details>
   <summary>Example output</summary>
@@ -1467,6 +1467,20 @@ opencli domains-update_ns --all [-y]
 You are about to update all zone files. This action cannot be undone.
 Proceed? (y/n)
 y
+Nameservers have been updated and BIND9 zones reloaded.
+```
+</details>
+
+Update the zone files of all domains of a reseller's accounts:
+```bash
+opencli domains-update_ns --reseller=<NAME>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli domains-update_ns --reseller=reseller1
 Nameservers have been updated and BIND9 zones reloaded.
 ```
 </details>

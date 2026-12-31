@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/auth"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // dnsNS is a var so tests don't need DNS
@@ -28,6 +30,12 @@ func checkDNSHosting(ctx context.Context, a *appctx.App, domain, serverIP string
 	ours := map[string]bool{}
 	for _, k := range []string{"ns1", "ns2", "ns3", "ns4"} {
 		if v := normalizeHost(a.Config.Get(k, "")); v != "" {
+			ours[v] = true
+		}
+	}
+	// the account's reseller can have their own, the domain may still be on the server's
+	for _, v := range web.Nameservers(a.Config, auth.ContextOf(ctx)) {
+		if v = normalizeHost(v); v != "" {
 			ours[v] = true
 		}
 	}

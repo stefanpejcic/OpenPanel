@@ -1002,14 +1002,14 @@ func apiMySQLRemoteAccessToggle(a *appctx.App, w http.ResponseWriter, r *http.Re
 
 	var enabled bool
 	if action == "enable" {
-		docker.SetEnvValue(userContext, "MYSQL_PORT", port+":3306")
+		docker.SetDatabasePort(userContext, "MYSQL", "3306", port, true)
 		enabled = true
 	} else {
 		if strings.Contains(rawPort, "127.0.0.1") {
 			writeAPIMySQLJSON(w, http.StatusOK, map[string]any{"enabled": false, "message": "Remote access is already disabled."})
 			return
 		}
-		docker.SetEnvValue(userContext, "MYSQL_PORT", "127.0.0.1:"+port+":3306")
+		docker.SetDatabasePort(userContext, "MYSQL", "3306", port, false)
 		enabled = false
 	}
 

@@ -123,12 +123,13 @@ const ENTERPRISE_ADDONS: Record<string, AddonCost> = {
         label: "FTP",
         description: "FTP/SFTP access for hosted accounts.",
     },
+    // 2.1.4: 992 MB RAM and one core while it scans, stopped otherwise; still counted, the server needs room for it during a scan
     clamav: {
-        cpu: 4,
-        ramGb: 4,
+        cpu: 1,
+        ramGb: 1,
         diskGb: 0.8,
         label: "ClamAV",
-        description: "Antivirus scanning for uploaded files and email.",
+        description: "Malware scanning for website files. Uses CPU and RAM only during scans, or all the time with real-time scanning.",
     },
     imunifyav: {
         cpu: 1,

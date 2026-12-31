@@ -107,16 +107,21 @@ func SaveUserTheme(userContext, folder string) bool {
 	return tenantfs.WriteFile(userThemeFile(userContext), []byte(folder+"\n"), 0o644) == nil
 }
 
-// userTheme is the theme a user sees, template= unless switching is on and they picked one that still exists
+// userTheme is the theme a user sees: their own pick when switching is on, then the reseller's, then template=, one that was deleted is skipped
 func userTheme(userContext string) *themeDef {
-	if !AllowUserTheme {
-		return defaultTheme
+	if AllowUserTheme {
+		if def := themeByName(UserThemeChoice(userContext)); def != nil {
+			return def
+		}
 	}
-	if def := themeByName(UserThemeChoice(userContext)); def != nil {
+	if def := themeByName(ResellerOf(userContext).Theme); def != nil {
 		return def
 	}
 	return defaultTheme
 }
+
+// CurrentTheme is the folder of the theme r's user sees, "default" for the built-in one
+func CurrentTheme(r *http.Request) string { return RequestTheme(r).folder() }
 
 // RequestTheme is the theme r's page renders with
 func RequestTheme(r *http.Request) *themeDef {
@@ -145,7 +150,7 @@ func (d *themeDef) folder() string {
 
 // staticTheme is the theme a /static request is for: ?t= from {{static}}, then the cookie set with the last page
 func staticTheme(r *http.Request) *themeDef {
-	if !AllowUserTheme {
+	if !themesVary() {
 		return defaultTheme
 	}
 	name := r.URL.Query().Get("t")
@@ -162,7 +167,7 @@ func staticTheme(r *http.Request) *themeDef {
 
 // setThemeCookie remembers the page's theme for the static files it pulls in without ?t=
 func setThemeCookie(w http.ResponseWriter, d *themeDef) {
-	if !AllowUserTheme {
+	if !themesVary() {
 		return
 	}
 	http.SetCookie(w, &http.Cookie{Name: themeCookie, Value: d.folder(), Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 31536000})

@@ -9,9 +9,9 @@ Use **Backups > Import Account** (Enterprise) to create an OpenPanel account fro
 | Backup type | Backup file | Package | Who can import |
 |---|---|---|---|
 | **OpenPanel** | `<user>_<date>_<time>.tar.gz` | taken from the backup | administrators and resellers |
-| **cPanel** | `cpmove-<user>.tar.gz` or `backup-*.tar.gz` | required | administrators |
-| **CyberPanel** | `backup-*.tar.gz` | required | administrators |
-| **DirectAdmin** | `user.<creator>.<user>.tar.gz`, `.tar.zst` or `.tar`, and `backup-*.tar.gz` | required | administrators |
+| **cPanel** | `cpmove-<user>.tar.gz` or `backup-*.tar.gz` | required | administrators and resellers |
+| **CyberPanel** | `backup-*.tar.gz` | required | administrators and resellers |
+| **DirectAdmin** | `user.<creator>.<user>.tar.gz`, `.tar.zst` or `.tar`, and `backup-*.tar.gz` | required | administrators and resellers |
 
 ![Account Imports page with the import logs and the Import Account button](/img/openadmin-screenshots/advanced/cpanel-page.png#gh-light-mode-only)
 ![Account Imports page with the import logs and the Import Account button](/img/openadmin-screenshots/advanced/cpanel-page_dark.png#gh-dark-mode-only)
@@ -35,9 +35,9 @@ The import runs in the background. Its log is listed on the **Account imports** 
 
 ### Backup file
 
-The file picker lists backups in `/`, `/home` and `/root` whose names match the table above, and the ones you uploaded.
+The file picker lists backups in `/`, `/home` and `/root` whose names match the table above, and the ones you uploaded. Resellers only see the backups they uploaded.
 
-To upload a backup instead, choose the file under **Backup file**, click **Upload** and it's selected once the upload finishes. Administrators can upload `.tar.gz`, and for DirectAdmin also `.tar.zst` and plain `.tar` backups. Resellers can upload `.tar.gz` only. Uploads are saved to `/home/reseller_imports/<your username>/`.
+To upload a backup instead, choose the file under **Backup file**, click **Upload** and it's selected once the upload finishes. You can upload `.tar.gz`, and for DirectAdmin also `.tar.zst` and plain `.tar` backups. Uploads are saved to `/home/reseller_imports/<your username>/`.
 
 ## OpenPanel backups
 
@@ -62,11 +62,19 @@ Imported with [DirectAdmin-to-OpenPanel](https://github.com/stefanpejcic/DirectA
 
 ## Imports by resellers
 
-Resellers can import **OpenPanel** backups. cPanel, CyberPanel and DirectAdmin imports are only available to administrators.
+Resellers can import **OpenPanel**, **cPanel**, **CyberPanel** and **DirectAdmin** backups.
 
-- A reseller can only restore backups they uploaded themselves.
-- The restored account belongs to the reseller and counts toward their limits: the import is refused when the reseller has reached Max Accounts or Max Disk Usage, or when the plan from the backup doesn't exist on this server or isn't assigned to the reseller.
+- A reseller can only import backups they uploaded themselves.
+- The imported account belongs to the reseller and counts toward their limits: the import is refused when the reseller has reached Max Accounts or Max Disk Usage.
+- The package has to be one assigned to the reseller. For OpenPanel backups that is the plan saved in the backup, for the others the reseller selects it.
 - An existing account is never overwritten.
+
+For cPanel, CyberPanel and DirectAdmin backups, these also apply:
+
+- The import stops before anything is created when any domain from the backup already exists on this server.
+- The unpacked backup has to fit in the disk and inodes of the selected package, and in what is left of the reseller's Max Disk Usage.
+- When an import fails halfway, the new account is deleted, so it doesn't count toward the limits.
+- A reseller can run one import at a time.
 - Resellers only see the logs of their own imports.
 
 ## API

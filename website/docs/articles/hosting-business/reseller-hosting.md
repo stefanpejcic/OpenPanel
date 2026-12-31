@@ -60,7 +60,7 @@ The reseller logs in at your OpenAdmin address (e.g. `https://panel.yourhost.com
 
 ## Step 4: Reseller Branding
 
-Resellers can set their own **logo** from their **Reseller Account** page - it's shown instead of your logo in their clients' OpenPanel. Combined with custom nameservers on their own domain, their clients see the reseller's brand.
+Resellers set their own **brand name**, **logo** for light and dark mode, **favicon** and **support link** on their **Reseller Account** page. Their clients see them in OpenPanel instead of yours. They can also choose the [OpenPanel theme](/docs/admin/accounts/resellers/#openpanel-theme) for their clients. The login page keeps your branding.
 
 For your own company branding, see [White-label OpenPanel](/docs/articles/hosting-business/white-label-openpanel/).
 

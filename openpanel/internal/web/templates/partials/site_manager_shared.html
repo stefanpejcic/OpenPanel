@@ -873,6 +873,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const completeEl = document.getElementById('malwareScanComplete');
     const resultsEl = document.getElementById('malwareScanResults');
 
+    let scanError = '';
     let scanLineBuffer = '';
     let scannedCount = 0;
     let malwareCount = 0;
@@ -888,8 +889,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     function handleScanLine(line) {
         if (!line) return;
 
+        // what the scanner is doing before the first file
+        if (line.startsWith('Scanning: ')) {
+            currentEl.textContent = line.slice(10);
+            return;
+        }
+
         if (line.startsWith('Error: ')) {
-            appendScanResult(i18n.scanFailed + line.slice(7));
+            scanError = line.slice(7);
+            appendScanResult(i18n.scanFailed + scanError);
             return;
         }
 
@@ -909,6 +917,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         btn.disabled = true;
         btn.innerHTML = '<svg class="animate-spin size-4 text-current" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"> <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle> <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path> </svg>' + i18n.scanning;
 
+        scanError = '';
         scanLineBuffer = '';
         scannedCount = 0;
         malwareCount = 0;
@@ -932,6 +941,10 @@ document.addEventListener("DOMContentLoaded", async () => {
                     if (done) {
                         if (scanLineBuffer.trim()) handleScanLine(scanLineBuffer.trim());
                         progressEl.style.display = 'none';
+                        if (scanError) {
+                            if (typeof showToast === 'function') showToast(i18n.scanFailed + scanError, 'error');
+                            return;
+                        }
                         const summary = `${i18n.scanComplete} ${scannedCount} ${i18n.filesScanned}`;
                         completeEl.textContent = summary;
                         completeEl.style.display = 'block';

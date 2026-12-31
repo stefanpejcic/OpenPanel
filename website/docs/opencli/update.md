@@ -272,7 +272,7 @@ The container is still recreated, with a short interruption, when it runs a vers
 
 ## Terminal
 
-Update only OpenCLI *(the `/usr/local/opencli/opencli` binary from the latest [stefanpejcic/opencli release](https://github.com/stefanpejcic/opencli/releases), checked against its `SHA256SUMS`, files left in `/usr/local/opencli` by older versions are removed)*:
+Update only OpenCLI *(the `/usr/local/opencli/opencli` binary from the latest [stefanpejcic/opencli release](https://github.com/stefanpejcic/opencli/releases), checked against its `SHA256SUMS`, files left in `/usr/local/opencli` by older versions are removed; `/usr/local/opencli/opencli-fsagent`, the file agent of the accounts, is updated the same way)*:
 ```bash
 opencli update --cli
 ```
@@ -567,7 +567,21 @@ opencli update --clamav
 ```
 </details>
 
-If the container is not running, only the files are updated:
+If ClamAV is [stopped because nothing is scanned](/docs/opencli/clamav/), the image is downloaded and the next scan starts ClamAV with it:
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli update --clamav
+[INFO] Downloading configuration files from github
+[INFO] [✔] /etc/openpanel/clamav updated
+[INFO] Checking for a newer clamav image
+[INFO] [✔] clamav is stopped, the next scan starts it with this image
+```
+</details>
+
+If ClamAV is turned off or not enabled, only the files are updated:
 
 <details>
   <summary>Example output</summary>

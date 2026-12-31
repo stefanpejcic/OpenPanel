@@ -115,13 +115,6 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 	panelDir, _ := injected["panel_dir"].(string)
 	isEnterprise, _ := injected["is_enterprise"].(bool)
 
-	// a reseller can set their own logo (RESELLER_LOGO_URL), applied instead of the global default for every account they own - except the login page, which always uses the global default (built via LoginPageData, not this function)
-	logo := a.Config.Get("logo", "")
-	logoDark := a.Config.Get("logo_dark", "")
-	if resellerLogo := webserver.GetEnvFileValue(userContext, "RESELLER_LOGO_URL"); resellerLogo != "" {
-		logo, logoDark = resellerLogo, ""
-	}
-
 	menuStyle, navAllowed := ReadMenuStyle(a, r), WithPrivacy(userAllowed)
 	theme := userTheme(userContext)
 	kit := theme.kit()
@@ -155,14 +148,9 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 	layout := LayoutData{
 		// t.Get falls back to its input unchanged when no catalog entry matches (e.g. a dynamic title like "Delete container "+service), so it's safe to call unconditionally
 		Title:             t.Get(title),
-		BrandName:         a.Config.Get("brand_name", ""),
-		Logo:              logo,
-		LogoDark:          logoDark,
-		Favicon:           a.Config.Get("favicon", ""),
 		CSRFToken:         csrf.Token(r),
 		PanelDir:          panelDir,
 		Lang:              locale,
-		FoundABugLink:     a.Config.Get("found_a_bug_link", ""),
 		PanelVersion:      panelVersion,
 		CustomCSS:         a.CustomCSS,
 		CustomJS:          true, // the custom-JS <script> tag is always emitted, whether or not custom.js has real content (see base.html)
@@ -193,6 +181,7 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 		FilemanagerView:   ReadFilemanagerView(a, r),
 		T:                 t,
 	}
+	ApplyBranding(&layout, a, userContext)
 	ApplyTheme(&layout, r)
 
 	return layout, injected, nil

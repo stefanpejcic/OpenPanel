@@ -701,7 +701,7 @@ func apiPsqlRemoteAccessStatus(a *appctx.App, w http.ResponseWriter, r *http.Req
 	})
 }
 
-// apiPsqlRemoteAccessToggle enables or disables remote access by rebinding PostgreSQL's exposed port between 0.0.0.0 and 127.0.0.1
+// apiPsqlRemoteAccessToggle enables or disables remote access by opening or closing PostgreSQL's port on the server
 func apiPsqlRemoteAccessToggle(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	_, currentUsername, userContext, err := auth.Injected(a, r)
@@ -728,14 +728,14 @@ func apiPsqlRemoteAccessToggle(a *appctx.App, w http.ResponseWriter, r *http.Req
 
 	var enabled bool
 	if action == "enable" {
-		docker.SetEnvValue(userContext, "POSTGRES_PORT", port+":5432")
+		docker.SetDatabasePort(userContext, "POSTGRES", "5432", port, true)
 		enabled = true
 	} else {
 		if strings.Contains(rawPort, "127.0.0.1") {
 			writeAPIPsqlJSON(w, http.StatusOK, map[string]any{"enabled": false, "message": "Remote access is already disabled."})
 			return
 		}
-		docker.SetEnvValue(userContext, "POSTGRES_PORT", "127.0.0.1:"+port+":5432")
+		docker.SetDatabasePort(userContext, "POSTGRES", "5432", port, false)
 		enabled = false
 	}
 

@@ -538,6 +538,16 @@ download_opencli() {
     [[ -n "$cli_sum" && "$(sha256sum /usr/local/opencli/opencli.new | awk '{print $1}')" == "$cli_sum" ]] || { rm -f /usr/local/opencli/opencli.new; die 1 "Checksum of the downloaded opencli binary doesn't match SHA256SUMS."; }
     chmod 755 /usr/local/opencli/opencli.new
     mv -f /usr/local/opencli/opencli.new /usr/local/opencli/opencli
+
+    # small binary for the accounts' file agents, without it they run from opencli itself and only use more memory
+    local agent_binary="${cli_binary/opencli-/opencli-fsagent-}" agent=/usr/local/opencli/opencli-fsagent agent_sum
+    agent_sum=$(curl -fsSL --retry 3 "$cli_url/SHA256SUMS" | awk -v f="$agent_binary" '$2 == f {print $1}') || agent_sum=""
+    if [[ -n "$agent_sum" ]] && curl -fsSL --retry 3 "$cli_url/$agent_binary" -o "$agent.new" && [[ "$(sha256sum "$agent.new" | awk '{print $1}')" == "$agent_sum" ]]; then
+        chmod 755 "$agent.new" && mv -f "$agent.new" "$agent"
+    else
+        rm -f "$agent.new"
+        warn "The file agent binary could not be downloaded, later run: opencli update --cli"
+    fi
 }
 
 download_config() {

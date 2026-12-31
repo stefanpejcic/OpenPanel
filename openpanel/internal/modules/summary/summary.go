@@ -122,6 +122,7 @@ type Summary struct {
 	Logins       []Login    `json:"logins"`
 	Changes      []string   `json:"changes"`
 	Usage        []UsageBar `json:"usage"`
+	DiskUsed     int64      `json:"disk_used,omitempty"` // bytes, OpenAdmin's usage report reads it
 	Facts        []string   `json:"facts"`
 }
 

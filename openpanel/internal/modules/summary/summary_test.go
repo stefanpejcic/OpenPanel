@@ -501,3 +501,12 @@ func TestCollectWAFSharedLog(t *testing.T) {
 		t.Fatal("another account's entry was counted")
 	}
 }
+
+func TestCheckDiskSavesExactUsage(t *testing.T) {
+	b := testBuilder(t)
+	write(t, quotaReportPath, `{"users":[{"username":"other","disk_used":9,"disk_hard":0},{"username":"stefan","disk_used":2048,"disk_hard":0}]}`)
+	b.checkDisk(context.Background())
+	if b.s.DiskUsed != 2048*1024 || len(b.s.Usage) != 0 {
+		t.Errorf("disk %d, bars %v", b.s.DiskUsed, b.s.Usage)
+	}
+}

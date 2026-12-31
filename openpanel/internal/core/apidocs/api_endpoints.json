@@ -4033,7 +4033,7 @@
       {
         "method": "POST",
         "path": "/api/malware-scanner/scan",
-        "description": "Run ClamAV scan.",
+        "description": "Run ClamAV scan. ClamAV is started first if it isn't running, which can add up to a minute. 503 means nothing was scanned.",
         "body": {
           "directory": "/var/www/html"
         }
@@ -7417,7 +7417,7 @@
       {
         "method": "GET",
         "path": "/api/account/theme",
-        "description": "The panel theme the user sees and the installed themes they can pick from. allowed is false when the admin turned theme switching off (allow_user_theme), theme is then always default.",
+        "description": "The panel theme the user sees and the installed themes they can pick from. allowed is false when the admin turned theme switching off (allow_user_theme), theme is then the one the reseller or the administrator chose.",
         "response": {
           "allowed": true,
           "theme": "default",

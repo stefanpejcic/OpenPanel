@@ -27,7 +27,7 @@ type RootPasswordPageData struct {
 	Service       string // MYSQL_TYPE: mysql or mariadb, also the host apps reach it on
 	ServerVersion string // number from VERSION(), "" when the service isn't answering
 	Running       bool   // the mysqld socket is there
-	RemoteOn      bool   // MYSQL_PORT is published on all interfaces
+	RemoteOn      bool   // remote access is turned on
 	RemotePort    string // host port from MYSQL_PORT, "" when it isn't set the usual way
 }
 

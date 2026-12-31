@@ -127,7 +127,16 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 			if action == "activate" && flag != "pull" && alreadyRunning(context.Background(), userContext, containerName) {
 				return
 			}
-			if err := cmd.Run(); err != nil {
+			var stderr bytes.Buffer
+			cmd.Stderr = &stderr
+			err := cmd.Run()
+			if err != nil && action == "activate" && strings.Contains(stderr.String(), "KeyError") {
+				_ = removeStopped(context.Background(), userContext, containerName)
+				again := exec.Command(argv[0], argv[1:]...)
+				again.Dir, again.Env = dir, cmd.Env
+				err = again.Run()
+			}
+			if err != nil {
 				log.Printf("DOCKER - %s of %s for %s failed: %v", action, containerName, userContext, err)
 			}
 			if action == "activate" {
@@ -160,8 +169,17 @@ func StartOrStopContainer(ctx context.Context, userContext, containerName, actio
 	err := cmd.Run()
 	// a container that was just stopped can hold its port for a few seconds more (its rootlessport is still exiting),
 	// a start right after a stop failed with "address already in use"
-	for i := 0; i < 5 && err != nil && action == "activate" && strings.Contains(stderr.String(), "address already in use"); i++ {
-		time.Sleep(2 * time.Second)
+	for i := 0; i < 5 && err != nil && action == "activate"; i++ {
+		switch {
+		case strings.Contains(stderr.String(), "address already in use"):
+			time.Sleep(2 * time.Second)
+		case i == 0 && strings.Contains(stderr.String(), "KeyError"):
+			// podman-compose 1.3.0 crashes on up of a stopped varnish, sentinel leaves one like that
+			_ = removeStopped(ctx, userContext, containerName)
+		default:
+			i = 5
+			continue
+		}
 		stdout.Reset()
 		stderr.Reset()
 		cmd = exec.CommandContext(ctx, argv[0], argv[1:]...)

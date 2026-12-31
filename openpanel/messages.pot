@@ -15988,4 +15988,22 @@ msgstr ""
 
 #: internal/modules/php/merge.go:550
 msgid "Different php.ini values: %(values)s"
+
+#: internal/modules/malwarescan/malwarescan.go
+msgid "Downloading the malware scanner, this is only needed once..."
+msgstr ""
+
+#: internal/modules/malwarescan/malwarescan.go
+msgid "Updating malware signatures..."
+msgstr ""
+
+#: internal/modules/malwarescan/malwarescan.go
+msgid "Starting the malware scanner..."
+msgstr ""
+
+#: internal/modules/malwarescan/malwarescan.go
+msgid "Loading malware signatures..."
+
+#: internal/web/templates/partials/_footer.html
+msgid "Support"
 msgstr ""

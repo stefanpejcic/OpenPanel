@@ -88,7 +88,9 @@ Click an action, confirm it, and it runs on the selected resellers one after ano
 When a Reseller logs in, they see a **Reseller Account** page (`/account`) instead of the full Accounts section, where they can:
 
 - **Change password** – Set a new password for their own login.
-- **Branding** – Set a custom **Logo URL** shown instead of the default OpenPanel logo on every account they own (does not apply to the login page).
+- **Branding** – Set their own name, logos, favicon and support link, see [Branding](#branding).
+- **Nameservers** – Set their own nameservers, see [Nameservers](#nameservers).
+- **OpenPanel theme** – Choose how OpenPanel looks for their users, see [OpenPanel theme](#openpanel-theme).
 - **My activity log** – The button in the top right opens their own [Activity Log](/docs/admin/accounts/activity). Resellers can only see their own log, not the logs of other resellers or administrators.
 
 ![Reseller Account page with the My Activity Log button, Change Password and Branding](/img/openadmin-screenshots/accounts/resellers-account.png#gh-light-mode-only)
@@ -96,12 +98,63 @@ When a Reseller logs in, they see a **Reseller Account** page (`/account`) inste
 
 Resellers also have their own **Two-factor authentication** and **Passkeys** pages under Security, scoped to their own login only.
 
+## Branding, nameservers and theme
+
+Resellers set these on their **Reseller Account** page, and administrators in the reseller's **Edit plans & limits**. They apply to every account the reseller owns, existing ones too, and an empty field uses the server's value. When an account gets another owner, it gets that owner's settings.
+
+### Branding
+
+| Field | Where users see it |
+|---|---|
+| **Brand name** | In the browser tab, next to the menu when there is no logo, and as the name in two-factor authentication apps |
+| **Logo URL**, **Dark mode logo URL** | At the top of the menu. With only one of them set, it's used in both modes |
+| **Favicon URL** | In the browser tab |
+| **Support link** | **Support** in the account menu, a page or an address like `mailto:support@example.com`. The *Found a bug?* link is hidden then |
+
+The login page and the emails sent by the server keep the server's branding, since the login page doesn't know yet whose user is logging in.
+
+### Nameservers
+
+Shown when the [DNS module](/docs/admin/settings/modules) is on. The reseller's nameservers are used in the DNS zones of new domains and shown to their users in OpenPanel. Set at least **Nameserver 1** and **Nameserver 2**.
+
+1. At the domain registrar, register `ns1.example.com` and `ns2.example.com` as nameservers (glue records) with the IP address of this server.
+2. Add A records for both names, with the same IP address.
+3. Enter them under **Nameservers** and save. If a name doesn't point to this server yet, it's saved and a warning is shown.
+
+DNS zones of existing domains are changed only when **Also change the nameservers in the DNS zones of existing domains** is ticked. An administrator can do the same with [`opencli domains-update_ns --reseller=<name>`](/docs/opencli/domains).
+
+### OpenPanel theme
+
+Resellers can choose any theme that is installed on the server. Installing, updating and removing themes stays with administrators, in [**Settings > OpenPanel**](/docs/admin/settings/openpanel).
+
+A user's own choice comes first, when users are allowed to pick a theme, then the reseller's, then the server's. When a theme is uninstalled, the accounts that used it get the server's theme.
+
+## Reseller notifications
+
+Resellers have their own **Notifications** page. It shows only what is about their accounts and limits, never the server, its services or other people's accounts:
+
+| Alert | When |
+|---|---|
+| **Disk usage** | An account is close to the disk or inode limit of its plan, or reached it. |
+| **Malware** | A malware scan found infected files on an account. |
+| **SSL certificates** | A certificate of an account's domain expires soon, has expired or could not be renewed. |
+| **Your limits** | The reseller uses 90% or more of the accounts or the disk space they can have. It's checked every 4 hours, repeated after 7 days and marked **Resolved** once there is room again. |
+
+The first three come from the same checks that email the user, see [Limit warnings, malware and SSL](/docs/panel/account/notifications/). The reseller gets them even when the user turned their own emails off or has no email address.
+
+Under **Settings > Notifications** the reseller sets a contact email and turns each alert on or off. Until an address is set, alerts are only shown on the page. Pausing and snoozing are for administrators only.
+
+What a reseller reads or deletes doesn't change the administrators' notifications, and administrators get the same ones as before. The entries are in `/var/log/openpanel/admin/resellers/<reseller>.log`, the settings in `/etc/openpanel/openadmin/resellers/<reseller>.notifications.ini`.
+
 ## Pages resellers can use
 
 Besides their users, [User Packages](/docs/admin/plans/hosting_plans), the Feature Manager and their own account, resellers can open these OpenAdmin pages. Each one only shows the users a reseller owns, those users' domains, databases and the emails on those domains:
 
 | Page | What resellers can do |
 |---|---|
+| **Users** | Manage their users, and [send a message](/docs/admin/accounts/users#send-a-message) to the selected or all of them. |
+| **Usage report** | Disk, traffic and websites of their accounts per month, with a CSV export. See [Usage report](/docs/admin/accounts/usage-report). |
+| **Notifications** | Problems on their accounts and their own limits. See [Reseller notifications](#reseller-notifications). |
 | **Domains > Domains** | List, add, suspend, unsuspend and delete their users' domains, change PHP version, WAF, HSTS, Cloudflare and DNS for them, and use the bulk actions. The SSL, VirtualHost, Caddy and config file editors stay with administrators. |
 | **Domains > DNS zone editor** | Edit the DNS zones of their users' domains. |
 | **Domains > Rate limiting** | Set default, custom or no rate limits for their users' domains. The server default can only be changed by administrators. |
@@ -111,7 +164,7 @@ Besides their users, [User Packages](/docs/admin/plans/hosting_plans), the Featu
 | **Emails > Queue** | See queued messages sent from their users' domains or sent only to their users, and retry or delete them. Retry all and Delete all only act on those messages. |
 | **Emails > Email deliverability** | See the DKIM, SPF and DMARC status of their users' domains. See [Email Deliverability](/docs/admin/emails/deliverability). |
 | **Emails > Track delivery** | See sent and received emails of their users. See [Track delivery](/docs/admin/emails/track_delivery). |
-| **Backups > Import Account** | Upload and restore OpenPanel backups as their own users, within their limits, and see the logs of their own imports. See [Imports by resellers](/docs/admin/backups/import#imports-by-resellers). |
+| **Backups > Import Account** | Upload OpenPanel, cPanel, CyberPanel and DirectAdmin backups and import them as their own users, within their limits, and see the logs of their own imports. See [Imports by resellers](/docs/admin/backups/import#imports-by-resellers). |
 | **Services > FTP** | See FTP accounts on their users' domains and set their quota. The Configuration tab isn't shown. |
 | **Security > Web firewall (Coraza)** | The Domains and Logs tabs for their users' domains, including per domain and per user WAF rules. The overview and server wide rules stay with administrators. |
 | **Security > ImunifyAV** | A list of their users with the last scan and infected files. **Scan** queues a scan of the user's files and **Open** opens ImunifyAV logged in as that user, so only that user's files are shown. Installing ImunifyAV is up to the administrator. |

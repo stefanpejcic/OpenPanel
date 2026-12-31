@@ -143,7 +143,7 @@ OpenPanel is a Go application that uses [MySQL](#mysql) to store user data and r
 The container runs as the `openpanel` system user (its uid and gid are `OPENPANEL_UID` and `OPENPANEL_GID` in `/root/.env`) with no Linux capabilities and without the root Podman socket. Three services on the host do the privileged work for it:
 
 - `openpanel-broker` runs the opencli commands the interface uses, and refuses and logs everything else.
-- `openpanel-fsagent@<user>` is one file agent per account. It runs as the account inside its rootless user namespace, and OpenPanel reaches the account's files, Podman socket and database sockets through it. It starts on demand through its socket and quits after 10 idle minutes.
+- `openpanel-fsagent@<user>` is one file agent per account. It runs as the account inside its rootless user namespace, and OpenPanel reaches the account's files, Podman socket and database sockets through it. It starts on demand through its socket and quits after 10 idle minutes. It is a small binary of its own, `/usr/local/opencli/opencli-fsagent`, that uses about 2 MB of memory. If that binary is missing or doesn't run, the agent runs from `opencli` itself and works the same, with more memory.
 - `openpanel-fsagent-system` serves the folders outside homes that OpenPanel writes (Caddy domains, account settings, FTP users, DNS zones, mailboxes, Caddy logs). It runs as root but serves only those folders and runs no commands, Landlock keeps it from opening anything else.
 
 The broker checks every login and signs a grant for that one account. It also changes passwords, email addresses, 2FA, passkeys and MCP tokens, and sends the password reset email. The broker and the file agents act for an account only with its grant, so one account can't reach another through OpenPanel. A grant ends early when the user logs out (after 10 minutes, so what they started can finish) or ends the session, and at once when the password changes or the account is suspended, renamed or deleted. This is on when `/etc/openpanel/openpanel/grant.enforce` exists, the installer and the update to 2.0.40 create it. Users log in again once after that update.
@@ -180,6 +180,8 @@ OpenAdmin is a Go application that utilizes [SQLite](https://www.sqlite.org/) fo
 
 [ClamAV](https://www.clamav.net/) is an open-source antivirus engine for detecting trojans, viruses, malware & other malicious threats. OpenPanel uses ClamAV for the `malware_scanner` feature.
 
+ClamAV runs only while files are scanned: a scan started from OpenPanel, the API or the terminal, or by the weekly cron, starts it. It stops 10 minutes after the last scan, which frees about 1 GB of memory. While real-time scanning uses ClamAV, it runs all the time. The number of minutes is `CLAMAV_IDLE_STOP` in `/root/.env`, see [`opencli clamav`](/docs/opencli/clamav/).
+
 
 Admins can set memory (RAM) and CPU limits for ClamAV service by modifying the `/root/.env` file:
 
@@ -194,7 +196,7 @@ ClamAV version can be set by changing the `latest` tag to any version from [hub.
 CLAMAV_VERSION="latest"
 ```
 
-ClamAV updates its signature database daily and keeps it in RAM. The container runs on `openpanel_network` with the fixed IP `172.20.0.8`, which has internet access for the update. The `CLAMAV_DB_AUTOUPDATE` setting from `/root/.env` is no longer used, except on servers that had it set to `"none"` before 2.0.35: those keep running ClamAV without a network and without updates.
+ClamAV keeps its signature database in RAM while it runs and updates it daily. If it was stopped, the signatures are updated before the scan that starts it, at most once a day. The container runs on `openpanel_network` with the fixed IP `172.20.0.8`, which has internet access for the update. The `CLAMAV_DB_AUTOUPDATE` setting from `/root/.env` is no longer used, except on servers that had it set to `"none"` before 2.0.35: those keep running ClamAV without a network and without updates.
 
 Before this change ClamAV used `network_mode: ${CLAMAV_DB_AUTOUPDATE}` without a fixed IP. If it started before the DNS container, it could take `172.20.0.2` from bind9. The 2.0.35 update moves ClamAV to the fixed IP on existing servers, and recreates `openpanel_dns` if it lost its IP.
 

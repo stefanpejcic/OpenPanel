@@ -6,6 +6,8 @@ sidebar_position: 7
 
 Configure OpenAdmin notifications and Email alerts settings.
 
+Resellers have a shorter page here, with a contact email and their own alerts. See [Reseller notifications](/docs/admin/accounts/resellers#reseller-notifications).
+
 <Tabs>
   <TabItem value="openadmin-notifications-view" label="With OpenAdmin" default>
 

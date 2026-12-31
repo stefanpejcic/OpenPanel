@@ -43,9 +43,9 @@
       <div class="dq-body mt-3">
       <div x-show="$store.dq.cur.id!=='ai'" class="grid gap-3 @md:grid-cols-2">
         <div class="min-w-0" :class="!$store.dq.cur.versions && $store.dq.cur.id!=='git' && '@md:col-span-2'"><label for="dq-s" class="mb-1.5 block text-xs text-gray-500">{{.T.Get "Domain"}}</label>
-      <div class="relative" @click.outside="$store.dq.list=false">
+      <div class="relative" @click.outside="$store.dq.list=false" @focusout="if (!$el.contains($event.relatedTarget)) $store.dq.list=false">
         <input id="dq-s" x-model.trim="$store.dq.dom" @focus="$store.dq.list=true" @input="$store.dq.list=true;$store.dq.err=''" placeholder="{{.T.Get "Select a domain"}}" autocapitalize="none" autocomplete="off" spellcheck="false" class="in block w-full appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden font-mono">
-        <ul x-show="$store.dq.list && $store.dq.free.length" class="max-h-52 overflow-y-auto absolute inset-x-0 top-full z-10 mt-1 rounded-md border border-gray-200 bg-white p-1 text-sm shadow-lg dark:border-gray-800 dark:bg-gray-950">
+        <ul x-show="$store.dq.list && $store.dq.free.length" @mousedown.prevent class="max-h-52 overflow-y-auto absolute inset-x-0 top-full z-10 mt-1 rounded-md border border-gray-200 bg-white p-1 text-sm shadow-lg dark:border-gray-800 dark:bg-gray-950">
           <template x-for="d in $store.dq.free" :key="d"><li><button type="button" @click="$store.dq.dom=d;$store.dq.list=false;$store.dq.err=''" class="w-full truncate rounded px-2 py-1.5 text-left font-mono hover:bg-gray-100 dark:hover:bg-gray-900" x-text="d"></button></li></template>
         </ul>
       </div>

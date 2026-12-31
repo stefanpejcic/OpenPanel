@@ -157,8 +157,11 @@ func RequireLogin(a *appctx.App, featureNames ...string) func(http.Handler) http
 type userContextKey struct{}
 
 // UserContext is the logged-in account's context (its /home folder), "" outside RequireLogin
-func UserContext(r *http.Request) string {
-	c, _ := r.Context().Value(userContextKey{}).(string)
+func UserContext(r *http.Request) string { return ContextOf(r.Context()) }
+
+// ContextOf is UserContext for code that only has the request's context
+func ContextOf(ctx context.Context) string {
+	c, _ := ctx.Value(userContextKey{}).(string)
 	return c
 }
 

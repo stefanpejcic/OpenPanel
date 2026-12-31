@@ -19,7 +19,12 @@ Commands:
   list                                          List all current admin users.
   new <user> <pass> [--reseller|--super] [--plan=<name>] Add a new user, optionally as a reseller (on a reseller plan) or super admin.
   password <user> <pass>                        Reset the password for the specified admin user.
-  update <user> --plan=<name> --allowed_plans=[] --max_accounts=<int> --max_disk_blocks=1000000 --logo_url=<url> Assign a reseller plan, limits, and branding for reseller.
+  update <user> --plan=<name> --allowed_plans=[] --max_accounts=<int> --max_disk_blocks=1000000 Assign a reseller plan and limits.
+  update <user> --brand_name=<name> --logo_url=<url> --logo_dark_url=<url> --favicon_url=<url> --support_url=<url> Branding for the accounts a reseller owns.
+  update <user> --ns1=<host> --ns2=<host> [--ns3=<host>] [--ns4=<host>] Nameservers for the domains of a reseller's accounts.
+  update <user> --theme=<folder>                OpenPanel theme for a reseller's accounts, default for the built-in one.
+  sync-account <username|--reseller=<name>>     Save the owner's branding, nameservers and theme in the account again.
+  nameservers <username>                        Nameservers set by the account's reseller, nothing when it uses the server's.
   rename <old> <new>                            Change the admin username.
   suspend <user>                                Suspend admin user.
   unsuspend <user>                              Unsuspend admin user.
@@ -43,6 +48,7 @@ Examples:
   opencli admin new stefan SuperStrong1 --reseller
   opencli admin new stefan SuperStrong1 --reseller --plan=reseller_basic
   opencli admin update stefan --plan=reseller_pro
+  opencli admin update stefan --ns1=ns1.example.com --ns2=ns2.example.com
   opencli admin new stefan SuperStrong1 --super
   opencli admin password stefan SuperStrong2
   opencli admin rename stefan pejcic
@@ -215,10 +221,10 @@ Super Administrator 'stefan' created.
 
 ### Update Reseller
 
-To set allowed plans, limits and logo for a reseller account. Only the flags that are passed are changed:
+To set allowed plans and limits for a reseller account. Only the flags that are passed are changed:
 
 ```bash
-opencli admin update <username> --allowed_plans=<id1,id2> --max_accounts=<NUMBER> --max_disk_blocks=<NUMBER> --logo_url=<URL>
+opencli admin update <username> --allowed_plans=<id1,id2> --max_accounts=<NUMBER> --max_disk_blocks=<NUMBER>
 ```
 
 To move the reseller to a [Reseller Package](/docs/admin/plans/reseller_packages) pass `--plan=<package>`. It sets Max Accounts, Max Disk Usage and allowed plans from the package, other flags passed together with it take precedence over the package's values. Moving to a package with fewer accounts or less disk than the reseller already uses is refused:
@@ -237,6 +243,54 @@ Reseller reseller1 updated successfully.
 
 # opencli admin update reseller1 --plan=reseller_small
 Error: Reseller 'reseller1' has 12 accounts, plan 'reseller_small' allows only 10. Remove accounts first.
+```
+</details>
+
+### Reseller Branding, Nameservers and Theme
+
+These apply to every account the reseller owns. An empty value, for example `--logo_url=`, goes back to the server's:
+
+```bash
+opencli admin update <username> --brand_name=<NAME> --logo_url=<URL> --logo_dark_url=<URL> --favicon_url=<URL> --support_url=<URL>
+opencli admin update <username> --ns1=<HOSTNAME> --ns2=<HOSTNAME> [--ns3=<HOSTNAME>] [--ns4=<HOSTNAME>]
+opencli admin update <username> --theme=<FOLDER>
+```
+
+`ns1` and `ns2` have to be set together. The nameservers are used for new domains, for existing ones run [`opencli domains-update_ns --reseller=<name>`](/docs/opencli/domains). `--theme` takes the folder of an installed theme, or `default` for the built-in one.
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli admin update reseller1 --brand_name="Example Agency"
+Reseller reseller1 updated successfully.
+
+# opencli admin update reseller1 --ns1=ns1.example.com --ns2=ns2.example.com
+Reseller reseller1 updated successfully.
+Warning: nameserver ns2.example.com doesn't resolve yet, add its A record and glue record at the domain registrar.
+```
+</details>
+
+The settings are saved in each account. After changing an account's owner directly in the database, save them again:
+
+```bash
+opencli admin sync-account <username>
+opencli admin sync-account --reseller=<name>
+```
+
+To see the nameservers an account gets from its reseller, nothing is printed when it uses the server's:
+
+```bash
+opencli admin nameservers <username>
+```
+
+<details>
+  <summary>Example output</summary>
+
+```bash
+# opencli admin nameservers stefan
+ns1.example.com
+ns2.example.com
 ```
 </details>
 

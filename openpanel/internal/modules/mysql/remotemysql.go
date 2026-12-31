@@ -75,7 +75,7 @@ func handleRemoteMySQL(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		portChanged := false
 		switch r.Form.Get("action") {
 		case "enable":
-			docker.SetEnvValue(userContext, "MYSQL_PORT", remoteMySQLPortOnly+":3306")
+			docker.SetDatabasePort(userContext, "MYSQL", "3306", remoteMySQLPortOnly, true)
 			_ = logger.RecordUserAction(a.Config, currentUsername, "enabled remote MySQL", ipAddress)
 			web.Flash(a, w, r, "success", "Remote MySQL access is now enabled.")
 			portChanged = true
@@ -83,7 +83,7 @@ func handleRemoteMySQL(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 			if strings.Contains(mysqlRemotePortOriginal, "127.0.0.1") {
 				web.Flash(a, w, r, "info", "Remote MySQL access is already disabled.")
 			} else {
-				docker.SetEnvValue(userContext, "MYSQL_PORT", "127.0.0.1:"+remoteMySQLPortOnly+":3306")
+				docker.SetDatabasePort(userContext, "MYSQL", "3306", remoteMySQLPortOnly, false)
 				_ = logger.RecordUserAction(a.Config, currentUsername, "disabled remote MySQL", ipAddress)
 				web.Flash(a, w, r, "success", "Remote MySQL access is now disabled.")
 				portChanged = true

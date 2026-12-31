@@ -153,7 +153,7 @@ Command `opencli backup` backs up the OpenPanel and OpenAdmin system configurati
 
 
 ## files-malware_scan --all
-Command `opencli files-malware_scan --all` scans website files of all users with ClamAV and quarantines any infected file found. Requires ClamAV to be enabled on the server.
+Command `opencli files-malware_scan --all` scans website files of all users with ClamAV and quarantines any infected file found. Requires ClamAV to be enabled on the server. The scan [starts ClamAV](/docs/opencli/clamav/) if it isn't running, and it stops again 10 minutes after the scan.
 
 - **Default schedule:** weekly on Sunday at 00:00 (`0 0 * * 0`)
 - **Documentation:** [opencli files-malware_scan](/docs/opencli/files/#malware-scan)

@@ -101,7 +101,7 @@ func StaticFile(rel string) string {
 	return StaticURL(rel)
 }
 
-// themeStaticURL is {{static}} for theme d, ?t= names the theme when users can switch so a cached file never comes from another theme
+// themeStaticURL is {{static}} for theme d, ?t= names the theme when accounts can have different ones so a cached file never comes from another theme
 func themeStaticURL(d *themeDef, rel string) string {
 	u := "/static/" + rel
 	sep := "?"
@@ -114,7 +114,7 @@ func themeStaticURL(d *themeDef, rel string) string {
 		u += sep + "v=" + h
 		sep = "&"
 	}
-	if AllowUserTheme {
+	if themesVary() {
 		u += sep + "t=" + d.folder()
 	}
 	return u

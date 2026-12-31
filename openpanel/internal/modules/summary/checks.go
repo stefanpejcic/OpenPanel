@@ -564,6 +564,7 @@ func (b *builder) checkDisk(ctx context.Context) {
 		}
 		// quota numbers are 1K blocks
 		used, limit := u.DiskUsed*1024, u.DiskHard*1024
+		b.s.DiskUsed = used
 		if limit > 0 {
 			pct := int(used * 100 / limit)
 			b.s.Usage = append(b.s.Usage, UsageBar{Title: "Disk space", Used: humanBytes(used), Total: humanBytes(limit), Percent: pct, Limit: 85})

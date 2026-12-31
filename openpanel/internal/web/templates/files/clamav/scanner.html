@@ -155,7 +155,7 @@
         if (!line) return;
 
         if (line.startsWith('Scanning: ')) {
-            document.getElementById('scan-progress-current').textContent = line;
+            document.getElementById('scan-progress-current').textContent = line.slice(10);
             return;
         }
 

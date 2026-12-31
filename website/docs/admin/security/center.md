@@ -59,7 +59,7 @@ The list is grouped by where each feature works, in the same order as on the pag
 
 **Malware**
 - **Real-time file scanning:** new and changed files are scanned as they are written, with ImunifyAV, ClamAV or maldet. Turn it on or off with the button in this row, or with [`opencli malware-realtime`](/docs/opencli/malware-realtime/).
-- **Malware scanner:** scheduled scans with ImunifyAV or ClamAV and their results.
+- **Malware scanner:** scheduled scans with ImunifyAV or ClamAV and their results. ClamAV [runs only while files are scanned](/docs/opencli/clamav/), so a stopped ClamAV that starts when a scan needs it is shown as working.
 
 **Email**
 - **Mail server image** and **Roundcube image:** whether a newer image is available and the last vulnerability check from [Podman](/docs/admin/services/podman/).

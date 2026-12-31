@@ -1124,17 +1124,19 @@ When disabled:
 
 ## ClamAV
 
-The **`malware_scan`** module starts a ClamAV service and allows users to scan files.
+The **`malware_scan`** module allows users to scan their files for malware with ClamAV.
 
 When enabled:
 * Users can access the [**Security > Malware scanner** page](/docs/panel/security/malware-scanner/).
-* ClamAV service is started on the server.
+* ClamAV and its signatures are downloaded in the background, so the first scan doesn't have to wait for them.
+* ClamAV runs only while files are scanned. A scan starts it, and it stops 10 minutes after the last one to free about 1 GB of memory. While [real-time scanning](/docs/opencli/malware-realtime/) uses ClamAV, it runs all the time.
 
 When disabled:
 * Users can not access the *Security > Malware scanner* page.
-* ClamAV service is not started on the server.
+* Scans don't start ClamAV. If its container was already created, `opencli files-malware_scan` still uses it.
 
 Customize options:
+* To **change when ClamAV stops**, or to keep it running all the time, see [`opencli clamav`](/docs/opencli/clamav/#when-it-stops).
 * To **customize the cpu/memory limits for the ClamAV service** refer to: [*OpenAdmin > Services > Service limits*](/docs/admin/services/limits/).
 
 ## ImunifyAV {#imunifyav}

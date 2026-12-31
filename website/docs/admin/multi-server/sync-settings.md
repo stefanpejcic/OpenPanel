@@ -13,7 +13,7 @@ Under **Sync settings** on the master, each server shows when it was last synced
 ![Sync settings section with each server, its mode, last sync and differences](/img/openadmin-screenshots/multi-server/sync-settings.png#gh-light-mode-only)
 ![Sync settings section with each server, its mode, last sync and differences](/img/openadmin-screenshots/multi-server/sync-settings_dark.png#gh-dark-mode-only)
 
-Select the servers and click **Sync to selected**. Settings always synced are the shared OpenPanel and OpenAdmin options, feature sets, custom code, blocked user agents, forbidden usernames, notification settings, DNS zone templates and the ImunifyAV ignore list. Two groups are optional:
+Select the servers and click **Sync to selected**. Settings always synced are the shared OpenPanel and OpenAdmin options, feature sets, custom code, blocked user agents, forbidden usernames, notification settings, DNS zone templates and the ImunifyAV ignore list and settings. Two groups are optional:
 
 - **SMTP, captcha, AI, Cloudflare and Google PageSpeed** credentials (the PageSpeed key is the file `/etc/openpanel/openpanel/service/pagespeed.api`).
 - **Nameservers**.
@@ -29,9 +29,21 @@ The [ignore list of ImunifyAV](/docs/admin/security/imunify/) is merged instead 
 - Paths added on the master are added on the slaves. When you remove one on the master, it's removed from slaves that got it from there.
 - Paths a slave added itself stay.
 - Paths inside one account, like `/home/USERNAME/...`, don't sync, since the account exists only on its own server. Paths for all accounts, like `/home/*/docker-data/overlay`, do.
-- `/etc/sysconfig/imunify360/malware-filters-admin-conf/ignored.txt`, the patterns of the real-time scanner, syncs the same way.
+- `/etc/sysconfig/imunify360/malware-filters-admin-conf/ignored.txt`, the patterns of the real-time scanner, syncs the same way. Patterns that name one account, like `^/home/USERNAME/...`, don't.
 
-Servers without ImunifyAV skip both lists.
+### ImunifyAV settings
+
+The settings of ImunifyAV itself sync one by one, so everything else in its config stays as it is on each server:
+
+- **Scanning**: what happens with malware that's found, real-time, ModSecurity, FTP, cron job and database scans, cloud-assisted and rapid scan, and the largest file to scan or send for analysis.
+- **Schedule** of the automatic scan.
+- **Cleanup**: how long original files are kept, and whether infected files are emptied instead of removed.
+- **Permissions**: what users may do on their ImunifyAV page.
+- **Error reports and usage data** sent to the vendor.
+
+These never sync: CPU, disk and RAM limits, the number of scans at once, HyperScan, admin contacts, the license, `integration.conf` and notification hooks.
+
+OpenPanel and OpenAdmin don't reload for ImunifyAV changes. Servers without ImunifyAV skip its lists and settings. A server that follows the master gets them within 5 minutes after you install it there. If ImunifyAV isn't running on a server, the other settings still sync and a server that follows the master tries again.
 
 ## On a slave
 
@@ -40,5 +52,5 @@ Servers without ImunifyAV skip both lists.
 - **Sync from master** pulls the master's settings now.
 - **Undo last sync** restores the settings from before the last sync. Each sync keeps a backup, the last 10 are kept.
 - **Sync mode**: **Manual** only syncs when you ask. **Follow master** picks up changes on the master within 5 minutes. Servers added with a join code start in manual mode, servers added with the install command follow the master.
-- **Pinned settings** stay local even in follow mode. Enter one per line, like `openpanel:USERS.session_duration`, or `imunify:ignore_list` for the ImunifyAV ignore list.
+- **Pinned settings** stay local even in follow mode. Enter one per line, like `openpanel:USERS.session_duration`, `imunify:ignore_list` for the ImunifyAV ignore list, `imunify:settings` for all ImunifyAV settings, or one of them, like `imunify:MALWARE_SCAN_SCHEDULE.hour`. The name of each setting is shown in **Differences**.
 - **Leave cluster** makes the server standalone again. Nothing else on it changes.

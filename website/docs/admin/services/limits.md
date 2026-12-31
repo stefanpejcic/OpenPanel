@@ -53,7 +53,9 @@ Under each limit a recommendation is shown when the value is below the recommend
 | **ftp** | 0.5 plus 0.1 per 10 users, no more than 3 GB RAM and 2 CPU, only when the FTP module is enabled |
 | **phpmyadmin** | at least 2 CPU, and RAM of at least 1 GB or more to fit `PHPMYADMIN_MEMORY_LIMIT` and `PHPMYADMIN_UPLOAD_LIMIT`, only when the phpMyAdmin module is enabled |
 
-`CLAMD_STARTUP_DELAY` is recommended between 30 and 600 seconds, since ClamAV downloads its malware signature database on startup.
+`CLAMD_STARTUP_DELAY` is recommended between 30 and 600 seconds, since ClamAV loads its malware signature database on startup.
+
+`CLAMAV_IDLE_STOP` is the number of minutes without a scan after which ClamAV stops, 10 by default. The next scan starts it again. `0` keeps it running all the time. Changes to the ClamAV limits made while it's stopped apply the next time it starts.
 
 ### Suggestions
 

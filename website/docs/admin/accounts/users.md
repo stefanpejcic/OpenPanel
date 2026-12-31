@@ -109,6 +109,7 @@ Tick the checkbox of one or more users, or the checkbox in the table header to s
 | **Disable 2FA** | Turns off two-factor authentication, users without 2FA are skipped. |
 | **Delete Passkeys** | Deletes all passkeys of the selected users, they have to register them again to log in with a passkey. Users without passkeys are skipped. |
 | **Generate backup** | Starts a full account backup for each selected user in the background, the same as **Export > Generate full account backup**. |
+| **Send message** | Emails the selected or all users, see [Send a message](#send-a-message). |
 | **Delete** | Permanently deletes the selected users with all their websites, databases, emails and files. |
 | **Scan with ImunifyAV** | Starts an ImunifyAV malware scan of the selected users' files. Shown when ImunifyAV is installed, not to resellers. |
 | **Transfer** | Moves the selected accounts to another server over SSH, two at a time, see [Transfer to another server](#export). Enter the remote server, port and SSH login, click **Test connection**, then **Start transfer**. Tick **Live transfer** to suspend each account here and forward DNS to the remote server when it's done. The password is only used for this transfer and isn't saved. Not shown to resellers. |
@@ -121,6 +122,19 @@ Actions that need a value, like **Plan**, ask for it in the bar before you confi
 ![Plan step of the bulk actions bar with a dropdown of hosting plans for two selected users](/img/openadmin-screenshots/accounts/users-bulk-plan_dark.png#gh-dark-mode-only)
 
 Click an action, confirm it, and it runs on the selected users one after another. When it's done the page reloads with a notice listing the users it worked for, or which ones failed and why.
+
+### Send a message
+
+Select one or more users and click **Send message** to email them, for example about planned maintenance. Enter a subject, the text and a reply-to address. Tick **Send to all accounts** to reach everyone, not only the users on this page of the list. Resellers can only write to their own users.
+
+- Each account gets its own email, so users don't see each other's addresses. Accounts with the same address get one email together.
+- It's sent from the address in [SMTP settings](/docs/admin/settings/notifications#smtp-settings), replies go to the reply-to address. Resellers have to enter one, their contact email from **Settings > Notifications** is filled in.
+- The text is sent as plain text, HTML isn't used.
+- One message can go to at most 500 accounts, and the next one can be sent when the previous one is done.
+
+The emails are sent one after another and the dialog shows how many are done. You can leave the page, sending goes on. When it's done the page reloads with a notice that lists who got it, and which accounts were skipped because they have no email address or failed and why.
+
+To show a message on a user's dashboard instead, use **Custom message** on the [Overview](#overview) tab.
 
 ## Create users
 

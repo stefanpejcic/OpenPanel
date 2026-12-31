@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -91,8 +92,8 @@ func renderDNSListPage(a *appctx.App, w http.ResponseWriter, r *http.Request, do
 		}
 	}
 	data := DNSPageData{LayoutData: layout, Domains: withZone, Picks: picks, Zones: zones, ZoneRecords: total}
-	for _, k := range []string{"ns1", "ns2", "ns3", "ns4"} {
-		if v := a.Config.Get(k, ""); v != "" {
+	for _, v := range web.Nameservers(a.Config, auth.UserContext(r)) {
+		if v != "" {
 			data.Nameservers = append(data.Nameservers, v)
 		}
 	}

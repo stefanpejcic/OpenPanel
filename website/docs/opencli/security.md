@@ -35,7 +35,7 @@ on       brute_force      blocks_24h=36 blocks_total=349 ftp_tries=10 mail_tries
 on       waf_rules        age_days=3 updated=2026-11-30 version=4.31.0
 on       bot_control      blocked=1 domains=36 rate_limited=1
 on       imunify_scan     interval=month last_scan=2026-12-01 last_scan_files=2394 last_scan_malicious=0
-on       clamav           container=running module=true
+on       clamav           container=stopped module=true on_demand=true
 on       auto_repair      license=imunifyAVPlus
 on       rbl_server       checked=9 checked_at=2026-12-04 00:00:14 listed=[]
 ```
@@ -108,7 +108,7 @@ opencli security status --json
 | `bot_control` | domains that block or rate-limit AI crawlers | `/etc/openpanel/caddy/botcontrol.conf` exists |
 | `realtime_scan` | `opencli malware-realtime status --json` | enabled |
 | `imunify_scan` | ImunifyAV scan schedule and the last scheduled scan | a schedule is set |
-| `clamav` | the `clamav` container | running |
+| `clamav` | the `clamav` container | running, or stopped until a scan needs it (`on_demand=true`) |
 | `auto_repair` | ImunifyAV license type | a license that can clean files (ImunifyAV+ or Imunify360) |
 | `rbl_server` | the last Sentinel blacklist check in `/var/lib/openpanel/rbl/` | the server IP is not listed (`warn` if it is) |
 | `os_updates` | waiting security updates (`dnf updateinfo` or `apt-get -s full-upgrade`, once for all repositories and once for the security one), whether a reboot is needed, and on Debian and Ubuntu `kernel_available`, the newest kernel APT offers above the running one, also when it isn't a security update | no security updates are waiting, `warn` if there are, `unknown` if the package manager gives no answer |

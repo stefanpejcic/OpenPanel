@@ -77,7 +77,7 @@ The [calculator](/calculator) estimates **CPU, RAM and disk** from the options y
 - The **CPU / RAM limit per user** from your hosting plans. The limits give the *maximum* if every user maxes out at once; the recommendation is based on typical usage.
 - **Database** (MySQL or MariaDB), **web server** (Nginx, Apache, OpenResty, OpenLiteSpeed) and the number of **PHP versions** each user has - each adds shared disk space, and each extra PHP version an account uses adds about 45 MB of RAM.
 - **Caching** (Redis, Valkey, Memcached), and **Varnish** for accounts with more than 5 websites on servers with at least 100,000 page views a day.
-- **Add-ons**: DNS, phpMyAdmin, email, FTP, ClamAV and ImunifyAV. **ClamAV** is the heaviest (about 4 GB of RAM) - use ImunifyAV if you're short on memory.
+- **Add-ons**: DNS, phpMyAdmin, email, FTP, ClamAV and ImunifyAV. **ClamAV** is the heaviest (about 1 GB of RAM, only while files are scanned) - use ImunifyAV if you're short on memory.
 
 It also shows whether the setup fits the free **Community** edition or needs **Enterprise**. You can share the result - the settings are saved in the URL.
 

@@ -82,11 +82,18 @@ jobs:
           ssh -i ~/.ssh/id "root@${{ secrets.TEST_SSH_HOST }}" '
             set -e
             BIN=/usr/local/opencli/opencli
-            FILE="opencli-$(uname -m | sed "s/x86_64/amd64/; s/aarch64/arm64/")"
+            ARCH=$(uname -m | sed "s/x86_64/amd64/; s/aarch64/arm64/")
+            FILE="opencli-$ARCH"; AGENT="opencli-fsagent-$ARCH"
             URL=https://github.com/stefanpejcic/opencli/releases/latest/download
             TMP=$(mktemp -d); trap "rm -rf $TMP" EXIT; cd "$TMP"
             curl -fsSL --retry 3 -O "$URL/$FILE" -O "$URL/SHA256SUMS"
+            # releases before 2.1.4 have no file agent of their own
+            if grep -q " $AGENT\$" SHA256SUMS; then curl -fsSL --retry 3 -O "$URL/$AGENT"; fi
             sha256sum --ignore-missing -c SHA256SUMS
+            if [ -f "$AGENT" ] && ! cmp -s "$AGENT" "$BIN-fsagent"; then
+              install -m 755 "$AGENT" "$BIN-fsagent.new" && mv -f "$BIN-fsagent.new" "$BIN-fsagent"
+              systemctl stop "openpanel-fsagent@*.service" 2>/dev/null || true
+            fi
             if cmp -s "$FILE" "$BIN"; then echo "opencli is already the latest build"; exit 0; fi
             install -m 755 "$FILE" "$BIN.new" && mv -f "$BIN.new" "$BIN"
             # running services keep the old binary, the agents start again from their sockets

@@ -185,6 +185,7 @@ POSTGRES_PORT="127.0.0.1:32779:5432"
 
 * Ports are generated during user creation but can be modified by the administrator. After changes, run `opencli podman USERNAME compose down` and `opencli podman USERNAME compose up -d` from `/home/USERNAME` for the changes to take effect.
 * ⚠️ Rootless Podman prevents the use of ports under **1024**.
+* `MYSQL_PORT` and `POSTGRES_PORT` only reserve the ports of the databases. The port is open while `MYSQL_PUBLISH` is `"${MYSQL_PORT}"` and closed while it is empty, the same goes for `POSTGRES_PUBLISH`. Turn them on and off on the Remote access pages of [MySQL](/docs/panel/mysql/remote/) and [PostgreSQL](/docs/panel/postgresql/remote/).
 * Services should not expose ports externally unless remote access is required (e.g., remote MySQL or PostgreSQL).
 
 ---

@@ -34,7 +34,7 @@ In **OpenAdmin → Settings → OpenPanel → Branding**, set:
 
 See [OpenPanel settings - Branding](/docs/admin/settings/openpanel/#branding).
 
-**Resellers** can set their own logo for their customers' accounts from their *Reseller Account* page - see [Reseller hosting](/docs/articles/hosting-business/reseller-hosting/).
+**Resellers** can set their own brand name, logos, favicon and support link for their customers' accounts from their *Reseller Account* page - see [Reseller hosting](/docs/articles/hosting-business/reseller-hosting/).
 
 ---
 

@@ -99,6 +99,9 @@ type LayoutData struct {
 	ThemeOptions []ThemeOption
 	theme        *themeDef
 
+	// SupportURL is the reseller's support page or address for the account menu, "" when there's none
+	SupportURL string
+
 	T i18n.Translator
 }
 

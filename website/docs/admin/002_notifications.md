@@ -47,6 +47,10 @@ Click **Pause notifications** to pause email/webhook alerts for a set time (10 m
 
 To manage notification settings, click the **Edit settings** button on the Notifications page or navigate to: [Settings > Notifications](/docs/admin/settings/notifications).
 
+## Notifications for resellers
+
+Resellers see their own Notifications page, only with alerts about their accounts and limits. See [Reseller notifications](/docs/admin/accounts/resellers#reseller-notifications).
+
 ## Traffic alerts
 
 *High traffic from*, *Possible SYN flood* and *High total connections* show what was going on in the 10 minutes before the alert:

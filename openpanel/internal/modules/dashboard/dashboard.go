@@ -173,14 +173,9 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 
 	layout := web.LayoutData{
 		Title:             "Dashboard",
-		BrandName:         a.Config.Get("brand_name", ""),
-		Logo:              a.Config.Get("logo", ""),
-		LogoDark:          a.Config.Get("logo_dark", ""),
-		Favicon:           a.Config.Get("favicon", ""),
 		CSRFToken:         csrf.Token(r),
 		PanelDir:          panelDir,
 		Lang:              locale,
-		FoundABugLink:     a.Config.Get("found_a_bug_link", ""),
 		PanelVersion:      panelVersion,
 		CustomCSS:         a.CustomCSS,
 		CustomJS:          true, // matches base.html's always-true url_for() guard - not tied to a.CustomJS on purpose
@@ -207,6 +202,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 		DashboardIconView: web.ReadDashboardIconView(r),
 		T:                 t,
 	}
+	web.ApplyBranding(&layout, a, userContext)
 	web.ApplyTheme(&layout, r)
 
 	// classic keeps a Dashboard tab without an upsell, its bar also holds the Overview/Tools switch
@@ -586,10 +582,8 @@ func buildDashboardData(a *appctx.App, ctx context.Context, userID int, injected
 		}
 	}
 	d.TwofaNag = a.Config.Get("twofa_nag", "")
-	d.NS1 = a.Config.Get("ns1", "")
-	d.NS2 = a.Config.Get("ns2", "")
-	d.NS3 = a.Config.Get("ns3", "")
-	d.NS4 = a.Config.Get("ns4", "")
+	ns := web.Nameservers(a.Config, userContext)
+	d.NS1, d.NS2, d.NS3, d.NS4 = ns[0], ns[1], ns[2], ns[3]
 
 	tourSkipFile := fmt.Sprintf("/home/%s/skip.tour", userContext)
 	_, statErr := tenantfs.Stat(tourSkipFile)

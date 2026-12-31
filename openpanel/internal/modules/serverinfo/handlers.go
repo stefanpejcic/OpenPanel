@@ -158,12 +158,9 @@ func buildHostingPlan(a *appctx.App, r *http.Request, userContext string, planID
 		}
 	}
 
-	var ns1, ns2, ns3, ns4 string
-	if v := a.Config.Get("ns1", ""); v != "" {
-		ns1 = v
-		ns2 = a.Config.Get("ns2", "")
-		ns3 = a.Config.Get("ns3", "")
-		ns4 = a.Config.Get("ns4", "")
+	ns := web.Nameservers(a.Config, userContext)
+	if ns[0] == "" {
+		ns = [4]string{}
 	}
 
 	return map[string]any{
@@ -182,7 +179,7 @@ func buildHostingPlan(a *appctx.App, r *http.Request, userContext string, planID
 		"plan_disk_limit":      plan.DiskLimit,
 		"plan_inodes_limit":    plan.InodesLimit,
 		"plan_bandwidth":       plan.Bandwidth,
-		"ns1":                  ns1, "ns2": ns2, "ns3": ns3, "ns4": ns4,
+		"ns1":                  ns[0], "ns2": ns[1], "ns3": ns[2], "ns4": ns[3],
 	}
 }
 

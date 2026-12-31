@@ -224,7 +224,7 @@ Permissions applied successfully to /var/www/html/
 
 Scans a user's website files (`html_data` volume) with ClamAV. Infected files are moved to the `.quarantine/` folder in the user's files and are listed on the Quarantine page in OpenPanel. Files marked as safe in OpenPanel are skipped, and so are `vendor/` and `node_modules/` folders.
 
-Requires the ClamAV service (`clamav` container) to be running.
+Requires the Malware Scanner module, or an existing `clamav` container. If ClamAV isn't running, the scan [starts it](/docs/opencli/clamav/), updates its signatures and waits until it's ready. If it can't be started, the command prints an error and exits with code 1 without scanning.
 
 Each scan is saved to `/etc/openpanel/openpanel/core/users/<USERNAME>/malware_scans.jsonl` and shows up as *Scheduled* on the user's Malware Scanner > Scan Logs page (last 50 scans are kept).
 
@@ -238,6 +238,8 @@ opencli files-malware_scan <USERNAME>
 
 ```bash
 # opencli files-malware_scan stefan
+Starting ClamAV, it only runs while files are scanned...
+Loading malware signatures...
 Scanning files for user: stefan (4812 files, vendor/ and node_modules/ excluded)
   QUARANTINED: /var/www/html/example.com/wp-content/uploads/shell.php (Php.Webshell.Generic)
   1 infected file(s) quarantined for stefan.
@@ -273,6 +275,8 @@ Calculates total disk usage for all users owned by each reseller and saves the c
 ```bash
 opencli files-calculate_resellers_storage
 ```
+
+It also adds a notification for resellers who use 90% or more of their accounts or disk space, see [Reseller notifications](/docs/admin/accounts/resellers#reseller-notifications).
 
 <details>
   <summary>Example output</summary>

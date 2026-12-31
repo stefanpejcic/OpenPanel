@@ -23,7 +23,7 @@ If you're unsure about the security implications or need assistance, consult wit
 
 ## Enable remote PostgreSQL access
 
-Remote PostgreSQL access is disabled by default.
+Remote PostgreSQL access is disabled by default, and while it is disabled the database has no port open on the server. Websites and OpenPanel don't need one, they connect inside your account.
 
 To enable remote access to your databases, go to **PostgreSQL > Remote access** and click **Click to enable** under **Status**.
 
@@ -36,6 +36,8 @@ Once enabled, the page will show two sets of connection details:
 ![Remote and Local PostgreSQL connection details with the server address and port for each](/img/openpanel-screenshots/postgresql/remote-connection_dark.png#gh-dark-mode-only)
 
 :::info
+Enabling or disabling remote access restarts only the database, which takes a few seconds, your data stays. The port number is reserved for your account, so it is the same every time you enable it.
+
 The remote port is unique to your PostgreSQL instance. Avoid using the standard port `5432` for remote access, as it will not function.
 :::
 

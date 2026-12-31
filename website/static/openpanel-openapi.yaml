@@ -14916,7 +14916,8 @@ paths:
   /api/account/theme:
     get:
       summary: The panel theme the user sees and the installed themes they can pick from. allowed is false
-        when the admin turned theme switching off (allow_user_theme), theme is then always default.
+        when the admin turned theme switching off (allow_user_theme), theme is then the one the reseller
+        or the administrator chose.
       operationId: get_account_theme
       tags:
       - Dashboard

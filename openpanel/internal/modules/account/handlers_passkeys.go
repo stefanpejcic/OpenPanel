@@ -73,7 +73,7 @@ func handlePasskeysRegisterBegin(a *appctx.App, w http.ResponseWriter, r *http.R
 	}
 	rows.Close()
 
-	wa, waErr := newWebAuthnForRequest(r, a.Config.Get("brand_name", ""))
+	wa, waErr := newWebAuthnForRequest(r, web.BrandName(a.Config, auth.UserContext(r)))
 	if waErr != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
@@ -145,7 +145,7 @@ func handlePasskeysRegisterComplete(a *appctx.App, w http.ResponseWriter, r *htt
 	}
 	username, _ := data["current_username"].(string)
 
-	wa, waErr := newWebAuthnForRequest(r, a.Config.Get("brand_name", ""))
+	wa, waErr := newWebAuthnForRequest(r, web.BrandName(a.Config, auth.UserContext(r)))
 	if waErr != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return

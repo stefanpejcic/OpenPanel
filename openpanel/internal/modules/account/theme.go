@@ -80,10 +80,7 @@ func RegisterThemeAPI(mux *http.ServeMux, a *appctx.App) {
 }
 
 func apiThemeGet(w http.ResponseWriter, r *http.Request) {
-	current := web.UserThemeChoice(auth.UserContext(r))
-	if current == "" || !web.AllowUserTheme {
-		current = "default"
-	}
+	current := web.CurrentTheme(r)
 	themes := []map[string]string{}
 	for _, t := range web.InstalledThemes() {
 		themes = append(themes, map[string]string{"folder": t.Folder, "name": t.Name})

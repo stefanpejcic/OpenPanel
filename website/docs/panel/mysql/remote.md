@@ -23,7 +23,7 @@ If you're unsure about the security implications or need assistance, consult wit
 
 ## Enable remote MySQL access
 
-Remote MySQL access is disabled by default.
+Remote MySQL access is disabled by default, and while it is disabled the database has no port open on the server. Websites, phpMyAdmin and OpenPanel don't need one, they connect inside your account.
 
 To enable remote access to your databases, go to **MySQL > Remote access** and click **Click to enable** under **Status**.
 
@@ -42,6 +42,8 @@ To allow a user from a new host, click **Add access**, enter the **Username** (a
 ![Remote and Local connection details with the server address and port for each](/img/openpanel-screenshots/mysql/remote-connection_dark.png#gh-dark-mode-only)
 
 :::info
+Enabling or disabling remote access restarts only the database, which takes a few seconds, your data stays. The port number is reserved for your account, so it is the same every time you enable it.
+
 The remote port is unique to your MySQL instance. Avoid using the standard port `3306` for remote access, as it will not function.
 :::
 

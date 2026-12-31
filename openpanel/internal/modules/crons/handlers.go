@@ -312,11 +312,9 @@ func handleSaveCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		}
 		ipAddress := reqip.ClientIP(r)
 		_ = logger.RecordUserAction(a.Config, currentUsername, "added a new cron job", ipAddress)
-		web.Flash(a, w, r, "success", "Cron job created and saved successfully!")
-
 		restartOrActivateCron(ctx, userContext)
 
-		http.Redirect(w, r, "/cronjobs?created="+url.QueryEscape(truncatedComment), http.StatusFound)
+		web.FlashRedirect(a, w, r, "success", "Cron job created and saved successfully!", "/cronjobs?created="+url.QueryEscape(truncatedComment))
 		return
 	}
 

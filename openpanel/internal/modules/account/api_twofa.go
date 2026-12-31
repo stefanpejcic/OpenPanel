@@ -13,6 +13,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/sysinfo"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // RegisterTwofaAPI wires 2FA in two calls, setup saves the secret and confirm turns it on
@@ -27,9 +28,9 @@ func otpauthURL(username, secret, issuer string) string {
 	return "otpauth://totp/" + url.PathEscape(username) + "?secret=" + secret + "&issuer=" + url.QueryEscape(issuer)
 }
 
-// twofaIssuerName is the account issuer shown in the user's authenticator app: brand_name, falling back to the panel's domain, falling back to "OpenPanel"
+// twofaIssuerName is the account issuer shown in the user's authenticator app: the reseller's name or brand_name, falling back to the panel's domain, falling back to "OpenPanel"
 func twofaIssuerName(a *appctx.App, ctx context.Context) string {
-	if brandName := a.Config.Get("brand_name", ""); brandName != "" {
+	if brandName := web.BrandName(a.Config, auth.ContextOf(ctx)); brandName != "" {
 		return brandName
 	}
 	if domain := sysinfo.GetOpenPanelDomain(ctx, a.Cache); domain != "" {

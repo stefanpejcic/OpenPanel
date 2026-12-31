@@ -171,7 +171,7 @@ Usage: opencli domains-unsuspend <DOMAIN-NAME> [--by=admin|user]
 ------------------------
 opencli domains-update_ns
 Description: Change nameservers for a single or all dns zones.
-Usage: opencli domains-update_ns <DOMAIN_NAME | --all> [-y]
+Usage: opencli domains-update_ns <DOMAIN_NAME | --all | --reseller=<NAME>> [-y]
 ------------------------
 opencli domains-user
 Description: Lists all domain names currently owned by a specific user.
@@ -293,6 +293,11 @@ opencli ftp-quota
 Description: Show or set the disk quota for an FTP sub-user.
 Usage: opencli ftp-quota <username> [<quota>] <openpanel_username> [--debug]
 Docs: https://openpanel.com/docs/opencli/ftp/
+------------------------
+opencli clamav
+Description: Shows the state of the ClamAV malware scanner and starts it, it stops by itself when nothing is scanned.
+Usage: opencli clamav <status [--json]|start|idle-stop>
+Docs: https://openpanel.com/docs/opencli/clamav/
 ------------------------
 opencli imunify
 Description: Install and manage ImunifyAV service.
