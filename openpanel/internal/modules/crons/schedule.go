@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -215,6 +217,23 @@ func handleToggleCronjob(a *appctx.App, w http.ResponseWriter, r *http.Request) 
 func init() {
 	docker.ServiceSwitchHooks = append(docker.ServiceSwitchHooks, moveCronJobsToService)
 	php.DomainSwitchHooks = append(php.DomainSwitchHooks, moveDomainCronJobs)
+	php.CronJobsLeft = cronJobsLeft
+}
+
+// cronJobsLeft says if an active job stays in container after the jobs of these domains move with them
+func cronJobsLeft(userContext, container string, domains []appctx.Domain) bool {
+	content, err := tenantfs.ReadFile(cronFilePath(userContext))
+	if err != nil {
+		return !os.IsNotExist(err)
+	}
+	return jobsLeft(string(content), container, domains)
+}
+
+func jobsLeft(content, container string, domains []appctx.Domain) bool {
+	for _, d := range domains {
+		content, _, _ = moveDomainJobs(content, d.DomainURL, d.Docroot, container, "moved")
+	}
+	return slices.ContainsFunc(ParseCronFile(content), func(j CronJob) bool { return j.Container == container && !j.Disabled })
 }
 
 // moveDomainCronJobs points the jobs of one domain that ran in its old php-fpm container at the new one, jobs of other domains stay where they are

@@ -225,7 +225,8 @@ func handlePHPDomains(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	renderPHPSettingsPage(a, w, r, rows, counts, outdated, installedVersions)
+	mayMerge := len(planPHPMerges(mergeFacts{Rows: rows, Default: phpDefaultVersion, Installed: installedVersions, API: phpVersionsData})) > 0
+	renderPHPSettingsPage(a, w, r, rows, counts, outdated, installedVersions, mayMerge)
 }
 
 // buildPHPDomainRows resolves each domain's PHP version from its vhost config's php-fpm-X.Y:port upstream line (falling back to "/"), and tallies per-version counts plus the number of domains on an outdated version

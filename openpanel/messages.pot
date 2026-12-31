@@ -15929,3 +15929,63 @@ msgstr ""
 #: internal/web/templates/manager/app_install.html
 msgid "Get the code from a repository URL or your GitHub account."
 msgstr ""
+
+#: internal/web/templates/php/settings.html:40
+msgid "Run fewer PHP versions"
+msgstr ""
+
+#: internal/web/templates/php/settings.html:41
+msgid ""
+"Every PHP version in use runs in its own container. Moving these domains to "
+"a version you already use leaves one less in memory. Nothing changes until "
+"you confirm."
+msgstr ""
+
+#: internal/web/templates/php/settings.html:65
+msgid ""
+"Test the sites after the move. To go back, pick the old version for the "
+"domain in the table below, it starts again on its own. An unused version is "
+"stopped within about an hour."
+msgstr ""
+
+#: internal/modules/php/merge.go:494
+msgid "Move from PHP %(from)s to PHP %(to)s"
+msgstr ""
+
+#: internal/modules/php/merge.go:495
+msgid "PHP %(version)s uses %(memory)s of memory right now."
+msgstr ""
+
+#: internal/modules/php/merge.go:513
+msgid "%(list)s and %(count)s more"
+msgstr ""
+
+#: internal/modules/php/merge.go:519
+msgid ""
+"This is a new major PHP version. Older code, plugins and themes often stop "
+"working on it, so make a backup and test the site first."
+msgstr ""
+
+#: internal/modules/php/merge.go:522
+msgid ""
+"PHP %(to)s is older than PHP %(from)s. Code written for the newer version "
+"may not run on it."
+msgstr ""
+
+#: internal/modules/php/merge.go:531
+msgid ""
+"The panel can't tell which PHP version these sites need, check that first: "
+"%(domains)s"
+msgstr ""
+
+#: internal/modules/php/merge.go:537
+msgid "The PHP extensions of the two versions could not be compared."
+msgstr ""
+
+#: internal/modules/php/merge.go:539
+msgid "Extensions that PHP %(to)s doesn't have enabled: %(extensions)s"
+msgstr ""
+
+#: internal/modules/php/merge.go:550
+msgid "Different php.ini values: %(values)s"
+msgstr ""

@@ -30,6 +30,72 @@ document.addEventListener('DOMContentLoaded', function () {
 {{end}}
 <!-- END version counters -->
 
+{{if .MayMerge}}
+<!-- suggestion to run fewer PHP versions -->
+<div id="php-merge" x-data="phpMerge()" x-show="moves.length" x-cloak class="mx-4 mb-4 rounded-md border border-gray-200 p-4 text-sm sm:mx-6 lg:mx-8 dark:border-gray-800">
+    <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+            <i class="ri-lightbulb-line text-lg text-blue-500" aria-hidden="true"></i>
+            <div>
+                <h2 class="font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Run fewer PHP versions"}}</h2>
+                <p class="max-w-3xl text-gray-500 dark:text-gray-400">{{.T.Get "Every PHP version in use runs in its own container. Moving these domains to a version you already use leaves one less in memory. Nothing changes until you confirm."}}</p>
+            </div>
+        </div>
+        <button type="button" @click="dismiss()" :disabled="busy" title="{{.T.Get "Dismiss"}}" aria-label="{{.T.Get "Dismiss"}}" class="shrink-0 text-gray-400 hover:text-gray-900 dark:hover:text-gray-50"><i class="ri-close-line text-lg" aria-hidden="true"></i></button>
+    </div>
+    <template x-for="m in moves" :key="m.from">
+        <div class="mt-3 border-t border-gray-200 pt-3 dark:border-gray-800">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="font-medium text-gray-900 dark:text-gray-50" x-text="m.title"></p>
+                    <p class="text-gray-600 dark:text-gray-400"><span x-text="m.domains.join(', ')"></span></p>
+                    <p class="text-gray-600 dark:text-gray-400" x-text="m.saving"></p>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-2">
+                    <button type="button" x-show="confirming !== m.from" @click="confirming = m.from" :disabled="busy" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">{{.T.Get "Move"}}</button>
+                    <button type="button" x-show="confirming === m.from" @click="confirming = ''" :disabled="busy" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">{{.T.Get "Cancel"}}</button>
+                    <button type="button" x-show="confirming === m.from" @click="move(m)" :disabled="busy" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60"><span x-text="busy ? {{toJSON (.T.Get "Moving...")}} : {{toJSON (.T.Get "Confirm")}}"></span></button>
+                </div>
+            </div>
+            <template x-for="n in m.notes" :key="n.text">
+                <p class="mt-1 text-xs" :class="n.warning ? 'text-yellow-700 dark:text-yellow-400' : 'text-gray-500 dark:text-gray-400'"><i :class="n.warning ? 'ri-error-warning-line' : 'ri-information-line'" aria-hidden="true"></i> <span x-text="n.text"></span></p>
+            </template>
+        </div>
+    </template>
+    <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">{{.T.Get "Test the sites after the move. To go back, pick the old version for the domain in the table below, it starts again on its own. An unused version is stopped within about an hour."}}</p>
+</div>
+<script>
+function phpMerge() {
+    const KEY = 'php_merge_dismissed';
+    const id = (m) => m.from + '>' + m.to + ':' + m.domains.join(',');
+    const dismissed = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+    return {
+        moves: [], confirming: '', busy: false,
+        init() {
+            fetch('/php/domains/merge').then(r => r.ok ? r.json() : {}).then(d => {
+                const gone = dismissed();
+                this.moves = (d.suggestions || []).filter(m => !gone.includes(id(m)));
+            }).catch(() => {});
+        },
+        dismiss() {
+            try { localStorage.setItem(KEY, JSON.stringify(dismissed().concat(this.moves.map(id)).slice(-50))); } catch (e) {}
+            this.moves = [];
+        },
+        move(m) {
+            this.busy = true;
+            fetch('/php/domains/bulk', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf_token },
+                body: JSON.stringify({ action: 'version', value: m.to, items: m.domains })
+            })
+                .then(r => { if (!r.ok) throw new Error(); window.location.reload(); })
+                .catch(() => { this.busy = false; showToast({{toJSON (.T.Get "Error occurred during bulk action.")}}, 'error'); });
+        }
+    };
+}
+</script>
+{{end}}
+
 <!-- domains table -->
 {{template "bulk_open" (dict "T" .T "Table" "#php-domains-table" "Endpoint" "/php/domains/bulk")}}
 <div class="relative overflow-x-auto">

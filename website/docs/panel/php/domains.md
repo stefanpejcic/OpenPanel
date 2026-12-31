@@ -23,6 +23,24 @@ If you are using OpenLitespeed or Litespeed as webserver, PHP version can not be
 
 Step-by-step guide: [How to change the PHP version per domain](/docs/articles/websites/change-php-version-per-domain/)
 
+## Run fewer PHP versions
+
+Every PHP version in use runs in its own container. When a version is used by three domains or fewer and they can all move to another version your account already runs, a **Run fewer PHP versions** suggestion appears above the table. It lists which domains to move, to which version, and how much memory the version uses at that moment. Nothing changes until you click **Move** and then **Confirm**.
+
+How the suggestion is chosen:
+
+- The nearest newer version that still gets updates is suggested. An older one only comes up when you don't use a newer one, and never across a major version. Unsupported versions are never suggested.
+- A move to a new major version, like 7.4 to 8.3, comes with a warning. Older code often stops working on it, so make a backup first.
+- If `composer.json`, a package in `composer.lock` or WordPress doesn't support the version, the move isn't suggested. For an older version, the PHP version that plugins and themes require is checked too. For other sites the panel can't tell what they need and says so.
+- Your default version isn't suggested for emptying, because it keeps running anyway. Neither is a version that an active cron job would still need. A cron job that belongs to a domain moves together with the domain.
+- Extensions missing in the new version and different `php.ini` values are listed under the move.
+
+Test the sites after the move. To go back, pick the old version for the domain in the table and click **Change**. The old version starts again and its `php.ini` is still there, but extensions you installed in it may have to be installed again.
+
+A version no domain uses is usually stopped right after the move, otherwise within about an hour.
+
+Click **X** to hide the suggestion in that browser. It comes back only when there is a different move to suggest. It isn't shown on OpenLiteSpeed and LiteSpeed, where all domains share one PHP version.
+
 ## Bulk Actions
 
 Tick the checkbox of one or more domains, or the checkbox in the table header to select every domain shown by the current search. A bar appears at the bottom of the page with the number selected, a **Clear** link and these actions:
