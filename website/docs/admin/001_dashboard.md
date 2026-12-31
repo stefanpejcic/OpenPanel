@@ -43,6 +43,8 @@ The dashboard flags problems it finds above or inside the related widget:
 
 On a new server OpenAdmin opens a setup (`/onboarding`) after the first login. It takes you through everything a server needs before the first account, one step at a time, and you can skip any of them.
 
+If the server was already set up from the terminal, with a domain, an address for alerts and at least one account, the dashboard opens instead. Resellers never see the setup.
+
 ![Setup of a new server with the list of steps on the left and the services on the right](/img/openadmin-screenshots/001_dashboard-setup.png)
 
 | Step | What you set |
@@ -64,6 +66,7 @@ Email, FTP, ClamAV, backups by users, imports and billing need Enterprise. On Co
 - **Continue** saves the step. Services and other slow parts start in the background, so you don't wait for them. If one doesn't start, the reason and **Try again** are on the last step.
 - **Skip** leaves the step as it is. The setup always shows what the server uses now, and saving a step changes only what you changed on it.
 - You can use the `←` and `→` keys to move between steps. `Esc` asks if you want to leave, and pressing it again leaves.
+- What is already set up on the server is ticked when the setup opens, and it starts at the first step that isn't.
 - After a reload, or in another browser, the setup continues on the same step with what you typed. Passwords and keys are not kept, enter them again.
 - When the new domain works, **Open the dashboard** takes you to it and you stay signed in. The link for that works once, for 5 minutes.
 

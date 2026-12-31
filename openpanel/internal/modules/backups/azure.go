@@ -5,9 +5,12 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"regexp"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/storage/azblob"
 )
+
+var azureAccountRe = regexp.MustCompile(`\{\{\s*\.AccountName\s*\}\}`)
 
 // azureStore is the remoteStore implementation for the "azure" backup.env section (Azure Blob Storage).
 type azureStore struct {
@@ -45,7 +48,8 @@ func (s *azureStore) client() (*azblob.Client, string, error) {
 		return nil, "", err
 	}
 
-	serviceURL := s.config["AZURE_STORAGE_ENDPOINT"]
+	// the backup tool fills in the account name by itself, the default address in backup.env has it
+	serviceURL := azureAccountRe.ReplaceAllLiteralString(s.config["AZURE_STORAGE_ENDPOINT"], account)
 	if serviceURL == "" {
 		serviceURL = "https://" + account + ".blob.core.windows.net/"
 	}
