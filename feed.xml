@@ -1,6 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom"><title>OpenPanel vulnerability feed</title><id>urn:openpanel-vulnfeed</id>
-<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-30T12:53:05+00:00</updated>
+<link href="https://openpanel.com/security/vulnerabilities/"/><updated>2026-12-31T13:10:42+00:00</updated>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-146371|ghcr.io/open-webui/open-webui:main|linux-libc-dev</id><title>[CRITICAL] ghcr.io/open-webui/open-webui:main: CVE-2026-146371</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146371"/><summary>Affects our version. linux-libc-dev 6.12.122-1, fixed in 6.12.123-1. In the Linux kernel, the following vulnerability has been resolved:  n ...</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-162279|huginn/huginn:latest|debug</id><title>[CRITICAL] huginn/huginn:latest: CVE-2026-162279</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-162279"/><summary>Affects our version. debug 1.11.1, fixed in 1.11.2. debug: Remote debugger cookie is not checked for some kinds of clients</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-162280|huginn/huginn:latest|debug</id><title>[CRITICAL] huginn/huginn:latest: CVE-2026-162280</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-162280"/><summary>Affects our version. debug 1.11.1, fixed in 1.11.2. debug: Remote rdbg cookie can be bypassed by sending the unauthenticated &#x27;-&#x27; sentinel</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-146371|phpmyadmin:latest|linux-libc-dev</id><title>[CRITICAL] phpmyadmin:latest: CVE-2026-146371</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146371"/><summary>Affects our version. linux-libc-dev 6.12.122-1, fixed in 6.12.123-1. In the Linux kernel, the following vulnerability has been resolved:  n ...</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-146371|roundcube/roundcubemail:latest|linux-libc-dev</id><title>[CRITICAL] roundcube/roundcubemail:latest: CVE-2026-146371</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146371"/><summary>Affects our version. linux-libc-dev 6.12.122-1, fixed in 6.12.123-1. In the Linux kernel, the following vulnerability has been resolved:  n ...</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-162279|ruby:3.3-slim|debug</id><title>[CRITICAL] ruby:3.3-slim: CVE-2026-162279</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-162279"/><summary>Affects our version. debug 1.9.2, fixed in 1.11.2. debug: Remote debugger cookie is not checked for some kinds of clients</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-162280|ruby:3.3-slim|debug</id><title>[CRITICAL] ruby:3.3-slim: CVE-2026-162280</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-162280"/><summary>Affects our version. debug 1.9.2, fixed in 1.11.2. debug: Remote rdbg cookie can be bypassed by sending the unauthenticated &#x27;-&#x27; sentinel</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:CVE-2026-146371|varnish:stable|linux-libc-dev</id><title>[CRITICAL] varnish:stable: CVE-2026-146371</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-146371"/><summary>Affects our version. linux-libc-dev 6.12.122-1, fixed in 6.12.123-1. In the Linux kernel, the following vulnerability has been resolved:  n ...</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-69rp-mmxg-f33g|mobile-app|@isaacs/nonrecursive-glob-match</id><title>[MEDIUM] mobile-app: GHSA-69rp-mmxg-f33g</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-69rp-mmxg-f33g"/><summary>Affects our version. @isaacs/nonrecursive-glob-match 1.1.0, fixed in 1.1.11. minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-ph72-6qx5-m2gq|mobile-app|glob</id><title>[MEDIUM] mobile-app: GHSA-ph72-6qx5-m2gq</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-ph72-6qx5-m2gq"/><summary>Affects our version. glob 14.0.9, fixed in 15.0.5. Glob: includeChildMatches:false ignore pattern built from unescaped directory name leaks children and suppresses siblings</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-w4g8-mp59-hhc3|mobile-app|glob</id><title>[LOW] mobile-app: GHSA-w4g8-mp59-hhc3</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-w4g8-mp59-hhc3"/><summary>Affects our version. glob 14.0.9, fixed in 15.0.14. Glob: Bypass of childrenIgnored() in GlobWalker.#step() and Processor.processPatterns() for Literal Path Prefixes</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-69rp-mmxg-f33g|mobile-app|minimatch</id><title>[MEDIUM] mobile-app: GHSA-69rp-mmxg-f33g</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-69rp-mmxg-f33g"/><summary>Affects our version. minimatch 11.0.12, fixed in 11.0.23. minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-x3pc-7mcg-p4r2|mobile-app|minimatch</id><title>[MEDIUM] mobile-app: GHSA-x3pc-7mcg-p4r2</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-x3pc-7mcg-p4r2"/><summary>Affects our version. minimatch 11.0.12, fixed in 11.0.14. minimatch cache weight ignores optimizationLevel:2 row expansion, retaining about 50 MB per 144-byte pattern and exhausting the Node.js heap</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-25qv-j4h4-x525|mobile-app|ws</id><title>[HIGH] mobile-app: GHSA-25qv-j4h4-x525</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-25qv-j4h4-x525"/><summary>Affects our version. ws 7.5.15, fixed in 5.2.10, 6.2.9, 7.5.16, 8.23.4. ws: DoS via event loop blocking when parsing WebSocket frames</summary></entry>
+<entry><id>urn:openpanel-vulnfeed:GHSA-8862-65x6-997w|mobile-app|ws</id><title>[HIGH] mobile-app: GHSA-8862-65x6-997w</title>
+<updated>2026-12-31T13:10:42+00:00</updated><link href="https://osv.dev/vulnerability/GHSA-8862-65x6-997w"/><summary>Affects our version. ws 7.5.15, fixed in 5.2.10, 6.2.9, 7.5.16, 8.23.4. ws: DoS via unaborted decompression after payload limit exceeded</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-111497|ghcr.io/open-webui/open-webui:main|pyarrow</id><title>[CRITICAL] ghcr.io/open-webui/open-webui:main: CVE-2026-111497</title>
 <updated>2026-12-30T12:53:05+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-111497"/><summary>Affects our version. pyarrow 20.0.0, fixed in 26.0.1. brotli: Out-of-Bounds Write in Google Brotli Decoder</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:GHSA-p9q2-3w37-w9wr|mobile-app|minimatch</id><title>[MEDIUM] mobile-app: GHSA-p9q2-3w37-w9wr</title>
@@ -572,34 +602,4 @@ directories permitted by the configuration but not directly reachable by any UR
 <updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-70470"/><summary>Affects our version. flowise 3.1.2, fixed in 3.1.3. Flowise: Pyodide validator Unicode homoglyph bypass leads to RCE</summary></entry>
 <entry><id>urn:openpanel-vulnfeed:CVE-2026-70477|flowiseai/flowise:latest|flowise</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-70477</title>
 <updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-70477"/><summary>Affects our version. flowise 3.1.2, fixed in 3.1.3. Flowise: CSV Agent Prompt Injection Remote Code Execution Vulnerability</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-70478|flowiseai/flowise:latest|flowise</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-70478</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-70478"/><summary>Affects our version. flowise 3.1.2, fixed in 3.1.3. Flowise: Unauthenticated OAuth2 token refresh endpoint returns access tokens — enables token theft for any connected service</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-73483|flowiseai/flowise:latest|flowise</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-73483</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-73483"/><summary>Affects our version. flowise 3.1.2, fixed in 3.1.3. Flowise NodeVM sandbox escape via puppeteer allowlist - authenticated RCE and arbitrary file read via Chromium</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-73487|flowiseai/flowise:latest|flowise</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-73487</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-73487"/><summary>Affects our version. flowise 3.1.2, fixed in 3.1.3. Flowise Prompt Injection to RCE and SSRF via CSV/Airtable Agent Python Validator Bypass</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2025-7783|flowiseai/flowise:latest|form-data</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2025-7783</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2025-7783"/><summary>Affects our version. form-data 2.3.3, fixed in 2.5.4, 3.0.4, 4.0.4. form-data: Unsafe random function in form-data</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-106445|flowiseai/flowise:latest|handlebars</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-106445</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-106445"/><summary>Affects our version. handlebars 4.7.9, fixed in 4.7.10. handlebars: Handlebars: JavaScript Injection via Own Property Check Bypass</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-106446|flowiseai/flowise:latest|handlebars</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-106446</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-106446"/><summary>Affects our version. handlebars 4.7.9, fixed in 4.7.10. handlebars: Handlebars: JavaScript Injection via AST Type Confusion in compile (Program.blockParams)</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-126837|flowiseai/flowise:latest|mongodb</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-126837</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-126837"/><summary>Affects our version. mongodb 6.21.0, fixed in 7.8.0. MongoDB Node.js driver SRV validation can redirect database traffic outside the expected domain</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-90711|flowiseai/flowise:latest|proxy-addr</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-90711</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-90711"/><summary>Affects our version. proxy-addr 2.0.7, fixed in 2.0.8. proxy-addr: proxy-addr vulnerable to IP spoofing via IPv4-mapped IPv6 trust subnet</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-59940|flowiseai/flowise:latest|seroval</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-59940</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-59940"/><summary>Affects our version. seroval 0.5.1, fixed in 1.5.3. seroval: Seroval: `seroval.fromJSON()` Promise resolver type confusion invokes attacker-controlled methods during deserialization</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-59873|flowiseai/flowise:latest|tar</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-59873</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-59873"/><summary>Affects our version. tar 6.2.1, fixed in 7.5.19. tar: node-tar: Denial of Service via crafted gzip bomb</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-100721|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-100721</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-100721"/><summary>Affects our version. vm2 3.11.2, fixed in 3.12.2. vm2: vm2 before 3.12.2 Authorization Bypass via Custom Resolver</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-45411|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-45411</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-45411"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.3. vm2: vm2: Arbitrary Code Execution due to sandbox escape vulnerability</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-47131|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47131</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47131"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.4. vm2: vm2: Arbitrary code execution via sandbox escape vulnerability</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-47137|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47137</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47137"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.4. vm2: vm2: Sandbox escape leading to arbitrary code execution via security bypass</summary></entry>
-<entry><id>urn:openpanel-vulnfeed:CVE-2026-47140|flowiseai/flowise:latest|vm2</id><title>[CRITICAL] flowiseai/flowise:latest: CVE-2026-47140</title>
-<updated>2026-12-11T08:55:57+00:00</updated><link href="https://avd.aquasec.com/nvd/cve-2026-47140"/><summary>Affects our version. vm2 3.11.2, fixed in 3.11.4. vm2: vm2: Arbitrary code execution due to incomplete sandbox restrictions</summary></entry>
 </feed>
