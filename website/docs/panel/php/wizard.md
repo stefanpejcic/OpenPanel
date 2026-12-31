@@ -31,7 +31,7 @@ Click a version to open it. Next to its name you'll see its support status and w
 | **Edit php.ini** | Opens this version in the [php.ini Editor](/docs/panel/php/php_ini_editor/), if your plan has it. |
 | **phpinfo()** | Opens the `phpinfo()` output of this version in a new tab. |
 
-If some of your domains run a version that no longer gets security fixes, a warning above the tabs names them.
+If some of your domains run a version that no longer gets security fixes, a warning above the tabs names them. You can close it: it stays hidden in that browser for 30 days, or until another domain runs such a version.
 
 ## Extensions
 

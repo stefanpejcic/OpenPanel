@@ -15,7 +15,12 @@ The page is available when the `bot_control` feature is enabled on your hosting 
 ![AI & bot control page explaining the Allow, Rate-limit and Block policies, with a policy dropdown and a Who's hitting me button for each domain](/img/openpanel-screenshots/security/bot-control-list.png#gh-light-mode-only)
 ![AI & bot control page explaining the Allow, Rate-limit and Block policies, with a policy dropdown and a Who's hitting me button for each domain](/img/openpanel-screenshots/security/bot-control-list_dark.png#gh-dark-mode-only)
 
-The page lists your domains with their current policy. Pick one of three for each domain:
+The page lists your domains with their traffic in the last 24 hours and their current policy:
+
+- **Requests (24h)**, **AI crawlers** (with their share of all requests and the most active one) and **Blocked**. The numbers load after the page and are refreshed every 5 minutes. Click a column to sort by it.
+- A warning icon marks the domains where AI crawlers that aren't blocked make up 30% or more of the requests, with at least 100 of them.
+
+Pick one of three policies for each domain:
 
 | Policy | What AI crawlers get |
 |---|---|
@@ -23,7 +28,9 @@ The page lists your domains with their current policy. Pick one of three for eac
 | **Rate-limit** | A limited number of requests per minute per crawler, over that HTTP `429`. The number is set by the server administrator, the page shows it in the **Rate-limit** label (10 by default). |
 | **Block** | HTTP `403` on every request. |
 
-The change is applied right away. If the web server rejects it, nothing is changed and you see the reason.
+The change is applied right away and the page stays open, so you can go on with the next domain. If the web server rejects it, nothing is changed and you see the reason.
+
+To change several domains at once, select them, click **Change policy** at the bottom, pick the policy and confirm.
 
 ## AI crawlers on the list {#crawlers}
 

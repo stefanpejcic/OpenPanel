@@ -29,10 +29,12 @@
 </div>
 
 <!-- list -->
+{{if .Passkeys}}{{template "bulk_open" (dict "T" .T "Table" "#passkeys-table" "Endpoint" "/account/passkeys/bulk")}}{{end}}
 <div id="passkeys-list" class="CrawlerStatusCard overflow-x-auto">
-    <table class="border-t border-gray-200 dark:border-gray-800 w-full text-sm [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8">
+    <table id="passkeys-table" class="border-t border-gray-200 dark:border-gray-800 w-full text-sm [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8">
         <thead>
             <tr>
+                {{if .Passkeys}}{{template "bulk_head_checkbox" .}}{{end}}
                 <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Name"}}</th>
                 <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-center text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Added"}}</th>
                 <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-center text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Last used"}}</th>
@@ -43,6 +45,7 @@
             {{if .Passkeys}}
             {{range .Passkeys}}
             <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
+                {{template "bulk_row_checkbox" (dict "T" $.T "Key" (print .ID) "Label" .Name "Skip" "")}}
                 <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 font-medium text-gray-900 dark:text-gray-50"><span class="inline-flex items-center gap-2"><i class="ri-key-2-line text-gray-400" aria-hidden="true"></i>{{.Name}}</span></td>
                 <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 tabular-nums">{{.CreatedAt}}</td>
                 <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400 tabular-nums">{{if .LastUsedAt.Valid}}{{.LastUsedAt.String}}{{else}}<span class="text-gray-400 dark:text-gray-600">{{$.T.Get "Never"}}</span>{{end}}</td>
@@ -68,6 +71,7 @@
         </tbody>
     </table>
 </div>
+{{if .Passkeys}}{{template "bulk_bar" .}}</div>{{end}}
 </section>
 <!-- END list -->
 

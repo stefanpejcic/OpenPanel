@@ -24,8 +24,12 @@ The catch-all starts working once the domain has at least one email account or a
 Most mail sent to made-up addresses is spam. The best destination is an email account on the same domain with room to spare. An outside address gets that spam forwarded from the server, which can hurt the server's sending reputation, and a full mailbox bounces it back to forged senders.
 :::
 
+To use the same destination for several domains, select them in the list, click **Set destination**, enter one address and confirm.
+
 ## Removing a Catch-all
 
 If a catch-all is already set, **Current configuration** shows where it delivers to, and a **Remove catch-all** button appears. Clicking it and confirming deletes the rule, and unmatched emails for that domain will be rejected.
 
 Alternatively, clear the destination field and click **Save** to achieve the same result.
+
+To remove it from several domains at once, select them in the list and click **Remove catch-all**.

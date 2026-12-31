@@ -40,6 +40,7 @@
                     <li><strong>{{.T.Get "Allow"}}</strong> &mdash; {{.T.Get "Lets known AI crawlers and search engines access the site normally."}}</li>
                     <li><strong>{{.T.Get "Rate-limit (%(limit)s/min)" "limit" (print .RateLimit)}}</strong> &mdash; {{.T.Get "Caps known AI crawlers at %(limit)s requests/minute per crawler per site (HTTP 429); normal visitors and search engines (Googlebot, Bingbot) are unaffected." "limit" (print .RateLimit)}}</li>
                     <li><strong>{{.T.Get "Block (403)"}}</strong> &mdash; {{.T.Get "Immediately blocks known AI crawlers with HTTP 403; normal visitors and search engines are unaffected."}}</li>
+                    <li>{{.T.Get "The limit of %(limit)s requests per minute is set by the administrator of the server, for all domains." "limit" (print .RateLimit)}}</li>
                 </ul>
             </div>
         </div>

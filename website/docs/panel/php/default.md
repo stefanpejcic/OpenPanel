@@ -6,27 +6,15 @@ sidebar_position: 2
 
 Choose the PHP version that new domains use by default.
 
-![Default PHP version page with a card for each installed PHP version, its support status and the current default marked](/img/openpanel-screenshots/php/default-form.png#gh-light-mode-only)
-![Default PHP version page with a card for each installed PHP version, its support status and the current default marked](/img/openpanel-screenshots/php/default-form_dark.png#gh-dark-mode-only)
-
-Each installed PHP version is shown as a card, newest first, with its support status:
-
-| Status | Meaning |
-|---|---|
-| **The latest version** | The newest release, recommended for the newest features and performance. |
-| **Fully supported** | Still gets bug and security fixes, use it if your apps aren't tested on the latest version yet. |
-| **Security fixes only** | Fine for older apps, but you should plan an upgrade. |
-| **No longer receives any patches** | End of life, you should definitely plan an upgrade. |
-
-The current default version is marked **Default**.
+The page shows the current default, how long it gets security fixes and how many of your domains run on it.
 
 Only the PHP versions your hosting provider offers are listed, so you may see fewer versions than on other servers.
 
 ## Change the Default Version
 
 1. Navigate to **PHP > Default version**.
-2. Click the card of the PHP version you want.
-3. Click **Set PHP &lt;version&gt; as default**.
+2. Pick the new version under **Change to...**. Supported versions are listed first, with the month their security fixes end. Versions under **No security fixes** should be used only if a website needs them.
+3. Click **Save**.
 
 The new default is used for domains you add from now on. Existing domains keep their version, you can change it per domain on the [Version per Domain](/docs/panel/php/domains/) page.
 

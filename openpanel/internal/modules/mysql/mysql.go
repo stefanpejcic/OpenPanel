@@ -12,6 +12,7 @@ import (
 	"gist.github.com/stefanpejcic/openpanel/internal/core/mysqlmanager"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/docker"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 // stripQuotes strips a single layer of matching quotes, used here on raw config values before splitting them into restricted-name lists
@@ -90,6 +91,11 @@ var mysqlStartupTime = 10
 
 // mysqlImportMaxSizeGB is the max upload size for a database import, read once at Register() time from the mysql_import_max_size_gb config value
 var mysqlImportMaxSizeGB = "1"
+
+// ImportBodyLimit is the biggest import request, the dump plus 1 MB for the rest of the form
+func ImportBodyLimit() int64 {
+	return int64(web.AtoiDefault(mysqlImportMaxSizeGB, 1))<<30 + 1<<20
+}
 
 func loadTuningConfig(a *appctx.App) {
 	if v, err := strconv.Atoi(a.Config.Get("mysql_startup_time", "10")); err == nil {

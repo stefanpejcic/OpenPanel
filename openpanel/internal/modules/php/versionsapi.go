@@ -87,6 +87,7 @@ type VersionInfo struct {
 	IsFutureVersion bool   `json:"isFutureVersion"`
 	IsNextVersion   bool   `json:"isNextVersion"`
 	ReleaseDate     string `json:"releaseDate"`
+	EOLDate         string `json:"eolDate"`
 }
 
 // released is false for versions the API lists ahead of their release, like the next minor
@@ -101,7 +102,8 @@ func (v VersionInfo) released(now time.Time) bool {
 func fetchPHPVersionsAPI(ctx context.Context) map[string]VersionInfo {
 	if info, err := tenantfs.Stat(phpAPIVersionsFile); err == nil {
 		if time.Since(info.ModTime()) < phpAPIVersionsTTL {
-			if data, ok := readVersionsAPICache(); ok {
+			// files saved before 2.1.4 have no dates
+			if data, ok := readVersionsAPICache(); ok && hasEOLDates(data) {
 				return data
 			}
 		}
@@ -117,31 +119,9 @@ func fetchPHPVersionsAPI(ctx context.Context) map[string]VersionInfo {
 		return last
 	}
 
-	var body struct {
-		Data map[string]struct {
-			Name            string `json:"name"`
-			StatusLabel     string `json:"statusLabel"`
-			IsEOLVersion    bool   `json:"isEOLVersion"`
-			IsSecureVersion bool   `json:"isSecureVersion"`
-			IsLatestVersion bool   `json:"isLatestVersion"`
-			IsFutureVersion bool   `json:"isFutureVersion"`
-			IsNextVersion   bool   `json:"isNextVersion"`
-		} `json:"data"`
-	}
-	if err := json.Unmarshal(raw, &body); err != nil || len(body.Data) == 0 {
+	versionsData := parseVersionsAPI(raw)
+	if len(versionsData) == 0 {
 		return last
-	}
-
-	versionsData := make(map[string]VersionInfo, len(body.Data))
-	for _, v := range body.Data {
-		versionsData[v.Name] = VersionInfo{
-			StatusLabel:     v.StatusLabel,
-			IsEOLVersion:    v.IsEOLVersion,
-			IsSecureVersion: v.IsSecureVersion,
-			IsLatestVersion: v.IsLatestVersion,
-			IsFutureVersion: v.IsFutureVersion,
-			IsNextVersion:   v.IsNextVersion,
-		}
 	}
 
 	_ = tenantfs.MkdirAll(filepath.Dir(phpAPIVersionsFile), 0o755)
@@ -150,6 +130,33 @@ func fetchPHPVersionsAPI(ctx context.Context) map[string]VersionInfo {
 	}
 
 	return versionsData
+}
+
+// parseVersionsAPI reads the API answer into a map by version
+func parseVersionsAPI(raw []byte) map[string]VersionInfo {
+	var body struct {
+		Data map[string]struct {
+			Name string `json:"name"`
+			VersionInfo
+		} `json:"data"`
+	}
+	if json.Unmarshal(raw, &body) != nil {
+		return nil
+	}
+	out := make(map[string]VersionInfo, len(body.Data))
+	for _, v := range body.Data {
+		out[v.Name] = v.VersionInfo
+	}
+	return out
+}
+
+func hasEOLDates(data map[string]VersionInfo) bool {
+	for _, v := range data {
+		if v.EOLDate != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func readVersionsAPICache() (map[string]VersionInfo, bool) {

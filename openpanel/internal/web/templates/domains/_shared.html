@@ -20,8 +20,8 @@
 {{end}}
 
 {{define "domain_list"}}
-<!-- domain_list(T, Rows []web.DomainPick, Base, Action, Icon, DetailLabel, BadgeLabel, NoteInDetail, LongDetail, EmptyText); short middle columns sit centered under their headers, LongDetail keeps a column of paths or addresses left, EmptyText replaces the dash there, Search shows the search box even on short lists; FirstLabel and Noun/Nouns rename the first column and the count for lists of something other than domains -->
-{{$T := .T}}{{$base := .Base}}{{$action := .Action}}{{$icon := .Icon}}
+<!-- domain_list(T, Rows []web.DomainPick, Base, Action, Icon, DetailLabel, BadgeLabel, NoteInDetail, LongDetail, EmptyText); short middle columns sit centered under their headers, LongDetail keeps a column of paths or addresses left, EmptyText replaces the dash there, Search shows the search box even on short lists; FirstLabel and Noun/Nouns rename the first column and the count for lists of something other than domains; Page (the page data) and BulkEndpoint add the checkboxes and the bulk bar with Page.BulkActions -->
+{{$T := .T}}{{$base := .Base}}{{$action := .Action}}{{$icon := .Icon}}{{$bulk := .BulkEndpoint}}
 <div x-data="{ q: '' }">
 <!-- quick jump and search; #domains is the picker the upstream pages had, choosing one opens it -->
 {{if or (not .NoPicker) .Search (gt (len .Rows) 5)}}
@@ -37,10 +37,12 @@
     {{if not .NoPicker}}{{template "domain_picker" .}}{{end}}
 </div>
 {{end}}
+{{if $bulk}}{{template "bulk_open" (dict "T" $T "Table" "#domain-list-table" "Endpoint" $bulk)}}{{end}}
 <div class="overflow-x-auto">
-<table class="w-full border-t border-gray-200 text-sm dark:border-gray-800 [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8">
+<table id="domain-list-table" class="w-full border-t border-gray-200 text-sm dark:border-gray-800 [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8">
     <thead>
         <tr>
+            {{if $bulk}}{{template "bulk_head_checkbox" (dict "T" $T)}}{{end}}
             <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{if .FirstLabel}}{{$T.Get .FirstLabel}}{{else}}{{$T.Get "Domain"}}{{end}}</th>
             {{if .DetailLabel}}<th scope="col" class="border-b border-gray-200 px-4 py-2.5 {{if .LongDetail}}text-left{{else}}text-center{{end}} text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{$T.Get .DetailLabel}}</th>{{end}}
             {{if .BadgeLabel}}<th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-center text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50">{{$T.Get .BadgeLabel}}</th>{{end}}
@@ -52,6 +54,7 @@
         {{range .Rows}}
         {{$onion := hasSuffix .Domain ".onion"}}
         <tr x-show="q === '' || $el.dataset.search.includes(q.toLowerCase())" data-search="{{lower .Domain}}" class="hover:bg-gray-50 dark:hover:bg-gray-900/60 [&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-800">
+            {{if $bulk}}{{$skip := .BulkSkip}}{{if or .Disabled $onion}}{{$skip = "*"}}{{end}}{{template "bulk_row_checkbox" (dict "T" $T "Key" .Domain "Label" .Domain "Skip" $skip)}}{{end}}
             <td class="px-4 py-2.5 whitespace-nowrap font-medium text-gray-900 dark:text-gray-50">
                 {{if or .Disabled $onion}}<span class="punycode">{{.Domain}}</span>{{else}}<a href="{{$base}}{{.Domain}}" class="hover:underline hover:underline-offset-4"><span class="punycode">{{.Domain}}</span></a>{{end}}
             </td>
@@ -73,6 +76,7 @@
     </tbody>
 </table>
 </div>
+{{if $bulk}}{{template "bulk_bar" .Page}}</div>{{end}}
 <p class="px-4 pt-3 pb-6 text-xs text-gray-500 sm:px-6 lg:px-8"><span class="tabular-nums">{{len .Rows}}</span> {{if .Noun}}{{if eq (len .Rows) 1}}{{$T.Get .Noun}}{{else}}{{$T.Get .Nouns}}{{end}}{{else if eq (len .Rows) 1}}{{$T.Get "domain"}}{{else}}{{$T.Get "domains"}}{{end}}</p>
 </div>
 {{end}}

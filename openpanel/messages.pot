@@ -16007,3 +16007,131 @@ msgid "Loading malware signatures..."
 #: internal/web/templates/partials/_footer.html
 msgid "Support"
 msgstr ""
+
+#: cmd/openpanel/bodylimit.go
+msgid "The request is too big, this page takes up to %(limit)s MB."
+msgstr ""
+
+#: internal/modules/account/handlers_passkeys.go
+msgid "Remove the selected passkeys? You won't be able to sign in with them anymore."
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "Invalid bot policy."
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "Failed to update bot policy: %(error)s"
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "AI & bot policy updated for %(domain)s."
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "Change policy"
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "AI crawler policy for the selected domains:"
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "AI crawler policy"
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "Rate-limit (%(limit)s/min)"
+msgstr ""
+
+#: internal/modules/botcontrol/handlers.go
+msgid "Block (403)"
+msgstr ""
+
+#: internal/modules/emails/bulk.go
+msgid "Set destination"
+msgstr ""
+
+#: internal/modules/emails/bulk.go
+msgid "Deliver mail to unknown addresses at the selected domains to:"
+msgstr ""
+
+#: internal/modules/emails/bulk.go
+msgid "Remove the catch-all for the selected domains? Emails to unknown addresses will be rejected."
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "New domains use it. Your existing domains keep the version they have."
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "Default now"
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "Security fixes until"
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "No security fixes"
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "domain uses it"
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "domains use it"
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "New default PHP version"
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "Change to..."
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "until"
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "This version no longer gets security fixes. Pick it only if a website needs it."
+msgstr ""
+
+#: internal/web/templates/php/default.html
+msgid "To change the version of existing domains, open"
+msgstr ""
+
+#: internal/web/templates/partials/install_success.html
+msgid "Copied to clipboard"
+msgstr ""
+
+#: internal/web/templates/system/bot_control.html
+msgid "The limit of %(limit)s requests per minute is set by the administrator of the server, for all domains."
+msgstr ""
+
+#: internal/web/templates/system/bot_control.html
+msgid "No domains found for this account."
+msgstr ""
+
+#: internal/web/templates/system/bot_control.html
+msgid "AI crawlers"
+msgstr ""
+
+#: internal/web/templates/system/bot_control.html
+msgid "Who's hitting me"
+msgstr ""
+
+#: internal/web/templates/system/bot_control.html
+msgid "Domains where AI crawlers make up a big part of the traffic and aren't blocked are marked."
+msgstr ""
+
+#: internal/web/templates/system/bot_control.html
+msgid "AI crawlers make up a big part of this domain's traffic"
+msgstr ""
+
+#: internal/web/templates/system/bot_control.html
+msgid "No access log yet"
+msgstr ""

@@ -149,7 +149,7 @@ func main() {
 	})(handler)
 	handler = auth.LoadUser(a)(handler)
 	handler = exemptAPIFromCSRF(func(next http.Handler) http.Handler {
-		return limitAnonymousBody(a.Sessions, csrfMiddleware(next))
+		return limitBody(a.Sessions, func(path string) int64 { return bodyLimit(a, path) }, func(w http.ResponseWriter, r *http.Request, limit int64) { refuseBody(a, w, r, limit) }, csrfMiddleware(next))
 	}, handler)
 
 	// static files skip the session and csrf work so they don't get a cookie and can be cached

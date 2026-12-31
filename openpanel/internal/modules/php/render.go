@@ -1,11 +1,13 @@
 package php
 
 import (
+	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"log"
 	"net/http"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/webserver"
@@ -34,6 +36,30 @@ type DefaultVersionPageData struct {
 	Service           string
 	IsLitespeed       bool
 	Choices           []PHPVersionChoice
+	DomainCount       int // domains that run on the default version now
+}
+
+// Current is the choice that's the default now, nil when that version isn't installed anymore
+func (d DefaultVersionPageData) Current() *PHPVersionChoice {
+	for i := range d.Choices {
+		if d.Choices[i].Current {
+			return &d.Choices[i]
+		}
+	}
+	return nil
+}
+
+// Supported and Unsupported are the versions to change to, the ones without security fixes are listed apart
+func (d DefaultVersionPageData) Supported() []PHPVersionChoice   { return d.others(false) }
+func (d DefaultVersionPageData) Unsupported() []PHPVersionChoice { return d.others(true) }
+
+func (d DefaultVersionPageData) others(unsupported bool) (out []PHPVersionChoice) {
+	for _, c := range d.Choices {
+		if !c.Current && (c.Level == "unsupported") == unsupported {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 // PHPVersionChoice is one version card on the default PHP version page
@@ -43,6 +69,16 @@ type PHPVersionChoice struct {
 	Current     bool
 	Level       string // good, secure or unsupported, for the badge colour
 	Label       string
+	Until       string // month its security fixes end, like Dec 2029, empty once they ended
+}
+
+// supportUntil is the month of an API date, empty when it's unknown or already over
+func supportUntil(date string, now time.Time) string {
+	end, err := time.Parse("2006-01-02", date)
+	if err != nil || date < now.Format("2006-01-02") {
+		return ""
+	}
+	return end.Format("Jan 2006")
 }
 
 // phpVersionDescription is the same support hint the onboarding wizard shows, from the version's status label
@@ -86,7 +122,7 @@ func phpVersionChoices(installed []string, current string, isLitespeed bool, api
 		out = append(out, PHPVersionChoice{
 			Version: v, Description: phpVersionDescription(info, known),
 			Current: v == current || strings.HasPrefix(current, v+"."),
-			Level:   level, Label: label,
+			Level:   level, Label: statusLabelText(label), Until: supportUntil(info.EOLDate, time.Now()),
 		})
 	}
 	return out
@@ -117,15 +153,28 @@ func versionLess(a, b string) bool {
 	return len(pa) < len(pb)
 }
 
-func renderDefaultPage(a *appctx.App, w http.ResponseWriter, r *http.Request, phpDefaultVersion, service string, installedVersions []string, isLitespeed bool) {
+func renderDefaultPage(a *appctx.App, w http.ResponseWriter, r *http.Request, userContext, phpDefaultVersion, service string, installedVersions []string, isLitespeed bool) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Default PHP version")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	api := fetchPHPVersionsAPI(r.Context())
 	data := DefaultVersionPageData{
 		LayoutData: layout, PHPDefaultVersion: phpDefaultVersion, Service: service, IsLitespeed: isLitespeed,
-		Choices: phpVersionChoices(installedVersions, phpDefaultVersion, isLitespeed, fetchPHPVersionsAPI(r.Context())),
+		Choices: phpVersionChoices(installedVersions, phpDefaultVersion, isLitespeed, api),
+	}
+	userID, _ := auth.UserID(r)
+	domains, _ := a.AllDomainsForUser(r.Context(), userID)
+	if isLitespeed {
+		data.DomainCount = len(domains)
+	} else {
+		rows, _, _ := buildPHPDomainRows(userContext, domains, api)
+		for _, row := range rows {
+			if row.PHPVersion == phpDefaultVersion {
+				data.DomainCount++
+			}
+		}
 	}
 	if err := defaultVersionPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("PHP - default version template render error: %v", err)

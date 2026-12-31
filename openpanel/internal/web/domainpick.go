@@ -15,6 +15,8 @@ type DomainPick struct {
 	// Disabled greys out the row action, Note (a msgid) says why
 	Disabled bool
 	Note     string
+	// BulkSkip is the bulk actions this row can't run, comma separated
+	BulkSkip string
 }
 
 // FormatBytes renders a byte count as "1.2 MB".

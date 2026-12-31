@@ -504,8 +504,14 @@ func renderDefaultAddressPage(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 	data := DefaultAddressPageData{LayoutData: layout, Domain: domain, Domains: domains, Current: current}
 	if domain == "" {
+		data.BulkActions = defaultBulkActions(layout.T)
 		for _, d := range domains {
-			data.Picks = append(data.Picks, web.DomainPick{Domain: d.DomainURL, Detail: checkCurrentDefaultAliasForDomain(d.DomainURL)})
+			detail := checkCurrentDefaultAliasForDomain(d.DomainURL)
+			p := web.DomainPick{Domain: d.DomainURL, Detail: detail}
+			if detail == "" {
+				p.BulkSkip = "remove"
+			}
+			data.Picks = append(data.Picks, p)
 		}
 	}
 	if err := defaultAddressPage.Render(w, http.StatusOK, data); err != nil {

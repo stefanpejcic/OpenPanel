@@ -3,11 +3,15 @@ package botcontrol
 import (
 	"context"
 	"errors"
+	"net/http/httptest"
 	"net/netip"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
+	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
 func TestClassifyUserAgent(t *testing.T) {
@@ -218,6 +222,94 @@ func TestBrowserDenialsNotCountedAsBotBlocks(t *testing.T) {
 	for _, n := range report.TopNetworks {
 		if strings.HasPrefix(n.Network, "198.51.100") && n.Blocked != 0 {
 			t.Fatalf("browser network shows %d blocked", n.Blocked)
+		}
+	}
+}
+
+func TestSetDomainPoliciesReloadsOnce(t *testing.T) {
+	dir := t.TempDir() + "/"
+	oldDir, oldReload := caddyDomainsDir, reloadCaddy
+	defer func() { caddyDomainsDir, reloadCaddy = oldDir, oldReload }()
+	caddyDomainsDir = dir
+
+	const conf = "example {\n    # botcontrol: allow\n    reverse_proxy x\n}\n"
+	names := []string{"a.example.com", "b.example.com", "c.example.com"}
+	reset := func() {
+		for _, n := range names {
+			if err := os.WriteFile(domainConfigPath(n), []byte(conf), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+
+	reset()
+	reloads := 0
+	reloadCaddy = func(context.Context) error { reloads++; return nil }
+	failed := setDomainPolicies(context.Background(), append(names, "a.example.com", "missing.example.com"), PolicyBlock)
+	if reloads != 1 {
+		t.Errorf("caddy reloaded %d times, want 1", reloads)
+	}
+	if len(failed) != 1 || failed["missing.example.com"] == nil {
+		t.Errorf("failed = %v, want only the domain without a config", failed)
+	}
+	for _, n := range names {
+		if p := getDomainPolicy(n); p != PolicyBlock {
+			t.Errorf("%s is %s", n, p)
+		}
+	}
+
+	// caddy refuses b only, the other two still get the policy
+	reset()
+	reloadCaddy = func(context.Context) error {
+		if getDomainPolicy("b.example.com") == PolicyBlock {
+			return errors.New("bad b")
+		}
+		return nil
+	}
+	failed = setDomainPolicies(context.Background(), names, PolicyBlock)
+	if len(failed) != 1 || failed["b.example.com"] == nil {
+		t.Errorf("failed = %v, want only b", failed)
+	}
+	for n, want := range map[string]Policy{"a.example.com": PolicyBlock, "b.example.com": PolicyAllow, "c.example.com": PolicyBlock} {
+		if p := getDomainPolicy(n); p != want {
+			t.Errorf("%s is %s, want %s", n, p, want)
+		}
+	}
+}
+
+func TestSummarize(t *testing.T) {
+	bots := []BotStat{{Name: "Chrome", Category: CatHuman}, {Name: "Googlebot", Category: CatSearchEngine}, {Name: "GPTBot", Category: CatAITraining}}
+	for _, c := range []struct {
+		name string
+		r    TrafficReport
+		busy bool
+	}{
+		{"half of the traffic", TrafficReport{TotalRequests: 1000, AIRequests: 500, TopBots: bots}, true},
+		{"already blocked", TrafficReport{TotalRequests: 1000, AIRequests: 500, BlockedCount: 490, TopBots: bots}, false},
+		{"small share", TrafficReport{TotalRequests: 10000, AIRequests: 500, TopBots: bots}, false},
+		{"quiet site", TrafficReport{TotalRequests: 20, AIRequests: 20, TopBots: bots}, false},
+	} {
+		sum := summarize(c.r)
+		if sum.Busy != c.busy || sum.TopBot != "GPTBot" {
+			t.Errorf("%s: %+v", c.name, sum)
+		}
+	}
+}
+
+func TestRenderList(t *testing.T) {
+	mgr := i18n.NewManager(t.TempDir(), nil)
+	tr := mgr.Translator("en")
+	data := ListPageData{LayoutData: web.LayoutData{T: tr, CSRFToken: "x", RequestPath: "/server/bot-control"}, RateLimit: 25,
+		Rows: []DomainPolicyRow{{DomainURL: "example.com", Policy: PolicyBlock}}}
+	data.BulkActions = bulkActions(tr)
+	w := httptest.NewRecorder()
+	if err := botControlListPage.Render(w, 200, data); err != nil {
+		t.Fatal(err)
+	}
+	body := w.Body.String()
+	for _, want := range []string{`value="block" selected`, "Rate-limit (25/min)", "set by the administrator", `data-bulk-action="policy"`, `value="example.com" data-bulk-skip=""`} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page has no %q", want)
 		}
 	}
 }

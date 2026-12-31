@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"regexp"
 	"strings"
+	"sync"
 
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
@@ -164,28 +165,86 @@ func getDomainPolicy(domainName string) Policy {
 	return policyFromConfig(string(content))
 }
 
+// policyMu keeps two changes apart, otherwise a config caddy rejects would fail the other one too
+var policyMu sync.Mutex
+
 // setDomainPolicy puts the old file back if caddy rejects the change, otherwise caddy won't start next time.
 func setDomainPolicy(ctx context.Context, domainName string, p Policy) error {
-	path := domainConfigPath(domainName)
-	content, err := tenantfs.ReadFile(path)
-	if err != nil {
-		return err
+	policyMu.Lock()
+	defer policyMu.Unlock()
+	return changePolicies(ctx, []string{domainName}, p)[domainName]
+}
+
+// setDomainPolicies returns the domains that failed, when caddy rejects the lot it's done again one by one to find the bad one
+func setDomainPolicies(ctx context.Context, domains []string, p Policy) map[string]error {
+	policyMu.Lock()
+	defer policyMu.Unlock()
+	failed := changePolicies(ctx, domains, p)
+	if len(domains) < 2 {
+		return failed
 	}
-	updated, err := rewritePolicy(string(content), domainName, p)
-	if err != nil {
-		return err
-	}
-	if updated == string(content) {
-		return nil
-	}
-	if err := tenantfs.WriteFile(path, []byte(updated), 0o644); err != nil {
-		return err
-	}
-	if err := reloadCaddy(ctx); err != nil {
-		if rerr := tenantfs.WriteFile(path, content, 0o644); rerr != nil {
-			return fmt.Errorf("caddy rejected the change (%v) and restoring %s failed: %v", err, path, rerr)
+	for _, d := range domains {
+		var rejected *caddyRejected
+		if errors.As(failed[d], &rejected) && !rejected.stuck {
+			if err := changePolicies(ctx, []string{d}, p)[d]; err != nil {
+				failed[d] = err
+			} else {
+				delete(failed, d)
+			}
 		}
-		return fmt.Errorf("caddy rejected the change, nothing was changed: %v", err)
 	}
-	return nil
+	return failed
+}
+
+// caddyRejected means the reload failed, stuck is a config that couldn't be put back
+type caddyRejected struct {
+	msg   string
+	stuck bool
+}
+
+func (e *caddyRejected) Error() string { return e.msg }
+
+// changePolicies writes the new policy to every domain's config and reloads caddy once, if that fails all of them get the old config back
+func changePolicies(ctx context.Context, domains []string, p Policy) map[string]error {
+	failed := map[string]error{}
+	old := map[string][]byte{}
+	for _, d := range domains {
+		if _, seen := old[d]; seen {
+			continue
+		}
+		path := domainConfigPath(d)
+		content, err := tenantfs.ReadFile(path)
+		if err != nil {
+			failed[d] = err
+			continue
+		}
+		updated, err := rewritePolicy(string(content), d, p)
+		if err != nil {
+			failed[d] = err
+			continue
+		}
+		if updated == string(content) {
+			continue
+		}
+		if err := tenantfs.WriteFile(path, []byte(updated), 0o644); err != nil {
+			failed[d] = err
+			continue
+		}
+		old[d] = content
+	}
+	if len(old) == 0 {
+		return failed
+	}
+	err := reloadCaddy(ctx)
+	if err == nil {
+		return failed
+	}
+	for d, content := range old {
+		if rerr := tenantfs.WriteFile(domainConfigPath(d), content, 0o644); rerr != nil {
+			failed[d] = &caddyRejected{msg: fmt.Sprintf("caddy rejected the change (%v) and restoring %s failed: %v", err, domainConfigPath(d), rerr), stuck: true}
+			continue
+		}
+		failed[d] = &caddyRejected{msg: fmt.Sprintf("caddy rejected the change, nothing was changed: %v", err)}
+	}
+	return failed
 }

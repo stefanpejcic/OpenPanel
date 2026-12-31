@@ -70,7 +70,7 @@ window.installLog = {
 };
 
 document.getElementById('installLogCopy').addEventListener('click', () => {
-  navigator.clipboard.writeText(document.getElementById('installLog').textContent).then(() => showToast({{toJSON (.T.Get "Copied to clipboard")}}, 'success'));
+  copyToClipboard(document.getElementById('installLog').textContent).then(() => showToast({{toJSON (.T.Get "Copied to clipboard")}}, 'success'));
 });
 
 document.getElementById('installLogToggle').addEventListener('click', e => {
@@ -113,7 +113,7 @@ function showInstallSuccess(data, opts = {}) {
     btn.onclick = () => {
       const el = document.getElementById(btn.dataset.copy);
       const val = el.dataset.secret !== undefined ? el.dataset.secret : el.textContent;
-      navigator.clipboard.writeText(val).then(() => showToast({{toJSON (.T.Get "Copied to clipboard")}}, 'success'));
+      copyToClipboard(val).then(() => showToast({{toJSON (.T.Get "Copied to clipboard")}}, 'success'));
     };
   });
 

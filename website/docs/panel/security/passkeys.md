@@ -19,4 +19,4 @@ Your browser will prompt you to authenticate using your device's built-in method
 On the login page, click **Sign in with a passkey**. Your browser will ask you to verify your identity using the same device method you used during registration. No password is required.
 
 ## Managing Passkeys
-You can register multiple passkeys: for example, one on your laptop and one on your phone. Each registered passkey is listed on the **Passkeys** page with its **Name**, when it was **Added** and when it was **Last used**. Click **Remove** and confirm to remove one that is no longer needed.
+You can register multiple passkeys: for example, one on your laptop and one on your phone. Each registered passkey is listed on the **Passkeys** page with its **Name**, when it was **Added** and when it was **Last used**. Click **Remove** and confirm to remove one that is no longer needed, or select several and click **Remove** at the bottom of the page.

@@ -72,6 +72,9 @@ func RegisterDefault(mux *http.ServeMux, a *appctx.App) {
 
 	mux.Handle("GET /emails/default/", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleDefaultAlias(a, w, r) }))
 	mux.Handle("POST /emails/default/", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleDefaultAlias(a, w, r) }))
+	mux.Handle("POST /emails/default/bulk", requireLogin(func(w http.ResponseWriter, r *http.Request) {
+		web.ServeBulkDispatch(a, mux, w, r, defaultBulkActions(web.RequestTranslator(a, r)), defaultBulkRoute)
+	}))
 	mux.Handle("GET /emails/default/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleDefaultAlias(a, w, r) }))
 	mux.Handle("POST /emails/default/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleDefaultAlias(a, w, r) }))
 

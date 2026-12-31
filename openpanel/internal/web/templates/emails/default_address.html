@@ -15,7 +15,7 @@
 <!-- END page header -->
 
 {{if .Picks}}
-    {{template "domain_list" (dict "T" .T "Rows" .Picks "Base" "/emails/default/" "Action" "Edit" "Icon" "ri-pencil-line" "DetailLabel" "Delivers to" "LongDetail" true "EmptyText" "Not set" "Search" true)}}
+    {{template "domain_list" (dict "T" .T "Rows" .Picks "Base" "/emails/default/" "Action" "Edit" "Icon" "ri-pencil-line" "DetailLabel" "Delivers to" "LongDetail" true "EmptyText" "Not set" "Search" true "Page" . "BulkEndpoint" "/emails/default/bulk")}}
 {{else}}
     {{template "no_domain" .}}
 {{end}}

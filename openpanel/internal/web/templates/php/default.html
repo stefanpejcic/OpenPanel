@@ -2,53 +2,44 @@
 <!-- START templates/php/default.html -->
 
 <section aria-label="{{.T.Get "Default PHP version"}}" x-data="{ choice: '' }">
-    <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
-        <div>
-            <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Default PHP version"}}</h1>
-            <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{.T.Get "Choose the default PHP version used for all new domains."}}</p>
-        </div>
+    <div class="px-4 pt-6 pb-4 sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
+        <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "Default PHP version"}}</h1>
+        <p class="mt-1 text-sm text-gray-500 max-w-3xl">{{if .IsLitespeed}}{{.T.Get "OpenLiteSpeed uses one PHP version for all domains. Changing it restarts the web server."}}{{else}}{{.T.Get "New domains use it. Your existing domains keep the version they have."}}{{end}}</p>
     </div>
 
-    <form method="POST" action="/php/default" class="max-w-2xl px-4 pb-8 sm:px-6 lg:px-8">
-        <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
-        <input type="hidden" name="previous_version" value="{{replace .PHPDefaultVersion "php" ""}}"/>
-
-        {{if .IsLitespeed}}
-        <div class="mb-4 flex gap-3 rounded-md bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950/70 dark:text-blue-400">
-            <i class="ri-information-line shrink-0 text-xl leading-5" aria-hidden="true"></i>
-            <p>{{.T.Get "OpenLiteSpeed uses one PHP version for all domains. Changing it restarts the web server."}}</p>
-        </div>
-        {{end}}
-
-        <fieldset>
-            <legend class="sr-only">{{.T.Get "Default PHP version"}}</legend>
-            <div id="php_versions" class="divide-y divide-gray-200 rounded-md border border-gray-200 dark:divide-gray-800 dark:border-gray-800">
-                {{range .Choices}}
-                <label {{if .Current}}id="current_default_version" {{end}}class="flex items-center gap-3 px-4 py-3 transition {{if .Current}}bg-gray-50 dark:bg-gray-900{{else}}cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900/60{{end}}"
-                       {{if not .Current}}:class="choice === {{toJSON .Version}} && 'bg-blue-50/60 dark:bg-blue-950/40'"{{end}}>
-                    <input type="radio" name="new_php_version" value="{{.Version}}" {{if .Current}}checked disabled{{else}}x-model="choice"{{end}}>
-                    <span class="min-w-0">
-                        <span class="flex items-center gap-2">
-                            <span class="text-sm font-medium text-gray-900 dark:text-gray-50">PHP {{.Version}}</span>
-                            {{if .Current}}<span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-blue-50 text-blue-900 ring-blue-500/30 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/30">{{$.T.Get "Default"}}</span>{{end}}
-                        </span>
-                        {{if .Description}}<span class="mt-0.5 block text-xs text-gray-500">{{$.T.Get .Description}}</span>{{end}}
-                    </span>
-                </label>
-                {{else}}
-                <p class="px-4 py-10 text-center text-sm text-gray-500">{{.T.Get "No PHP versions are installed."}}</p>
-                {{end}}
+    <div class="max-w-3xl px-4 pb-8 sm:px-6 lg:px-8">
+        {{if .Choices}}
+        <form method="POST" action="/php/default" class="rounded-md border border-gray-200 p-4 sm:p-5 dark:border-gray-800">
+            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
+            <input type="hidden" name="previous_version" value="{{replace .PHPDefaultVersion "php" ""}}"/>
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs text-gray-500">{{.T.Get "Default now"}}</p>
+                    {{with .Current}}
+                    <p id="current_default_version" data-version="{{.Version}}" class="mt-0.5 flex items-center gap-2 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">PHP {{.Version}}
+                        {{if .Level}}<span class="flex gap-0.5" aria-hidden="true"><span class="h-3.5 w-1 rounded-sm {{if eq .Level "good"}}bg-emerald-500{{else if eq .Level "secure"}}bg-yellow-500{{else}}bg-red-500{{end}}"></span><span class="h-3.5 w-1 rounded-sm {{if eq .Level "good"}}bg-emerald-500{{else if eq .Level "secure"}}bg-yellow-500{{else}}bg-gray-300 dark:bg-gray-800{{end}}"></span><span class="h-3.5 w-1 rounded-sm {{if eq .Level "good"}}bg-emerald-500{{else}}bg-gray-300 dark:bg-gray-800{{end}}"></span></span>{{end}}
+                    </p>
+                    {{else}}
+                    <p id="current_default_version" data-version="{{$.PHPDefaultVersion}}" class="mt-0.5 text-lg font-semibold tabular-nums text-gray-900 dark:text-gray-50">{{if .PHPDefaultVersion}}PHP {{.PHPDefaultVersion}}{{else}}{{.T.Get "Not set"}}{{end}}</p>
+                    {{end}}
+                    <p class="mt-0.5 text-xs text-gray-500">{{with .Current}}{{if .Until}}{{$.T.Get "Security fixes until"}} {{.Until}} &middot; {{else if eq .Level "unsupported"}}{{$.T.Get "No security fixes"}} &middot; {{end}}{{end}}{{.DomainCount}} {{if eq .DomainCount 1}}{{.T.Get "domain uses it"}}{{else}}{{.T.Get "domains use it"}}{{end}}</p>
+                </div>
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <select name="new_php_version" x-model="choice" required aria-label="{{.T.Get "New default PHP version"}}" class="min-w-48 block w-full appearance-none rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 aria-[invalid=true]:border-red-500 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:disabled:border-gray-700 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-950/50 dark:[color-scheme:dark]">
+                        <option value="">{{.T.Get "Change to..."}}</option>
+                        {{with .Supported}}<optgroup label="{{$.T.Get "Supported"}}">{{range .}}<option value="{{.Version}}">PHP {{.Version}}{{if .Until}} ({{$.T.Get "until"}} {{.Until}}){{end}}</option>{{end}}</optgroup>{{end}}
+                        {{with .Unsupported}}<optgroup label="{{$.T.Get "No security fixes"}}">{{range .}}<option value="{{.Version}}">PHP {{.Version}}</option>{{end}}</optgroup>{{end}}
+                    </select>
+                    <button type="submit" :disabled="!choice" class="w-full sm:w-auto relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">{{.T.Get "Save"}}</button>
+                </div>
             </div>
-        </fieldset>
-
-        <div class="mt-6 flex flex-col-reverse gap-2 border-t border-gray-200 pt-6 sm:flex-row sm:justify-end dark:border-gray-800">
-            <a href="/php/domains" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-gray-300 bg-white text-gray-900 hover:bg-gray-50 disabled:text-gray-400 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:text-gray-600">{{.T.Get "Back to PHP versions"}}</a>
-            <button type="submit" :disabled="!choice" class="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 text-center text-sm font-medium shadow-xs transition-all duration-100 ease-in-out disabled:pointer-events-none disabled:shadow-none outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2 border-black bg-black text-white hover:bg-gray-800 disabled:border-gray-300 disabled:bg-gray-300 disabled:text-gray-500 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60 dark:disabled:bg-gray-900 dark:disabled:text-gray-600">
-                <span x-show="!choice">{{.T.Get "Choose a PHP version"}}</span>
-                <span x-show="choice" x-cloak>{{.T.Get "Set"}} PHP <span x-text="choice"></span> {{.T.Get "as default"}}</span>
-            </button>
-        </div>
-    </form>
+            {{if .Unsupported}}<p x-show="[{{range .Unsupported}}'{{.Version}}',{{end}}].includes(choice)" x-cloak role="status" class="mt-4 text-sm text-red-600 dark:text-red-500">{{.T.Get "This version no longer gets security fixes. Pick it only if a website needs it."}}</p>{{end}}
+        </form>
+        {{if not .IsLitespeed}}<p class="mt-4 text-sm text-gray-500">{{.T.Get "To change the version of existing domains, open"}} <a href="/php/domains" class="font-medium text-gray-900 underline underline-offset-4 dark:text-gray-50">{{.T.Get "Version per domain"}}</a>.</p>{{end}}
+        {{else}}
+        <p class="rounded-md border border-gray-200 px-4 py-10 text-center text-sm text-gray-500 dark:border-gray-800">{{.T.Get "No PHP versions are installed."}}</p>
+        {{end}}
+    </div>
 </section>
 
 <!-- END templates/php/default.html -->

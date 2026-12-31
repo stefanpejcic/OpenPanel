@@ -166,6 +166,7 @@ func renderPasskeysPage(a *appctx.App, w http.ResponseWriter, r *http.Request, p
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	layout.BulkActions = passkeysBulkActions(layout.T)
 	data := PasskeysPageData{LayoutData: layout, Passkeys: passkeys, UnavailableReason: unavailableReason}
 	if err := passkeysPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("ACCOUNT - passkeys template render error: %v", err)

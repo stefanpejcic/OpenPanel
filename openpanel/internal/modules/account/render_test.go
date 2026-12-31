@@ -238,6 +238,7 @@ func TestRenderPasskeysPage(t *testing.T) {
 			LayoutData: baseLayout(mgr, "/account/passkeys"),
 			Passkeys:   []passkeyRow{{ID: 5, Name: "MacBook Touch ID", CreatedAt: "2026-08-01 10:00:00"}},
 		}
+		data.BulkActions = passkeysBulkActions(mgr.Translator("en"))
 		w := httptest.NewRecorder()
 		if err := passkeysPage.Render(w, 200, data); err != nil {
 			t.Fatalf("Render: %v", err)
@@ -245,6 +246,9 @@ func TestRenderPasskeysPage(t *testing.T) {
 		body := w.Body.String()
 		if !strings.Contains(body, "MacBook Touch ID") || !strings.Contains(body, "/account/passkeys/5/delete") {
 			t.Error("expected passkey row and delete form in body")
+		}
+		if !strings.Contains(body, `value="5" data-bulk-skip=""`) || !strings.Contains(body, `data-bulk-action="remove"`) {
+			t.Error("expected a checkbox and the bulk bar")
 		}
 	})
 }

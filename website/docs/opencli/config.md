@@ -2280,6 +2280,8 @@ Updated filemanager_download_size to 2000
 ### `filemanager_upload_size`
 Maximum file size (in MB) allowed for uploading files in the File Manager.
 
+One upload can carry several files, up to twice this size in total. A bigger request is refused before it is received.
+
 **Check current value**:
 ```bash
 opencli config get filemanager_upload_size

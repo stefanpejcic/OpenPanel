@@ -16,6 +16,7 @@ import (
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/flash"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/i18n"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/logger"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/reqip"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/session"
@@ -384,6 +385,33 @@ func handlePasskeysLoginComplete(a *appctx.App, w http.ResponseWriter, r *http.R
 	writeJSONPasskeys(w, http.StatusOK, map[string]any{"success": true, "redirect": "/dashboard"})
 }
 
+func passkeysBulkActions(t i18n.Translator) []web.BulkAction {
+	return []web.BulkAction{
+		{Key: "remove", Label: t.Get("Remove"), Confirm: t.Get("Remove the selected passkeys? You won't be able to sign in with them anymore."), Danger: true},
+	}
+}
+
+func handlePasskeysBulk(a *appctx.App, h http.Handler, w http.ResponseWriter, r *http.Request) {
+	userID, _ := auth.UserID(r)
+	passkeys, err := getPasskeysForUser(r.Context(), a, userID)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	// the summary shows names, the ids mean nothing to the user
+	names := map[string]string{}
+	for _, p := range passkeys {
+		names[strconv.Itoa(p.ID)] = p.Name
+	}
+	web.ServeBulkDispatch(a, h, w, r, passkeysBulkActions(web.RequestTranslator(a, r)), func(_, _, id string) (*web.BulkCall, web.BulkResult) {
+		name, ok := names[id]
+		if !ok {
+			return web.Skip("Passkey not found.")
+		}
+		return web.Call(web.BulkCall{Label: name, Method: http.MethodPost, Path: "/account/passkeys/" + id + "/delete"})
+	})
+}
+
 // RegisterPasskeys wires the passkey routes onto mux, gated behind "passkeys" - including the unauthenticated /login/passkey/* endpoints
 func RegisterPasskeys(mux *http.ServeMux, a *appctx.App) {
 	requireLogin := func(h http.HandlerFunc) http.Handler {
@@ -394,6 +422,8 @@ func RegisterPasskeys(mux *http.ServeMux, a *appctx.App) {
 	mux.Handle("POST /account/passkeys/register/begin", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePasskeysRegisterBegin(a, w, r) }))
 	mux.Handle("POST /account/passkeys/register/complete", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePasskeysRegisterComplete(a, w, r) }))
 	mux.Handle("POST /account/passkeys/{id}/delete", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePasskeysDelete(a, w, r) }))
+
+	mux.Handle("POST /account/passkeys/bulk", requireLogin(func(w http.ResponseWriter, r *http.Request) { handlePasskeysBulk(a, mux, w, r) }))
 
 	mux.HandleFunc("POST /login/passkey/begin", func(w http.ResponseWriter, r *http.Request) { handlePasskeysLoginBegin(a, w, r) })
 	mux.HandleFunc("POST /login/passkey/complete", func(w http.ResponseWriter, r *http.Request) { handlePasskeysLoginComplete(a, w, r) })

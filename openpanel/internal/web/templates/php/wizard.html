@@ -28,11 +28,12 @@
     {{else}}
 
     {{if not .IsLitespeed}}
-    <template x-if="outdated().length">
+    <template x-if="showOutdated()">
         <div class="px-4 pb-4 sm:px-6 lg:px-8">
             <div class="flex gap-3 rounded-md p-4 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950/70 dark:text-amber-400" role="status">
                 <i class="ri-error-warning-line text-lg leading-5" aria-hidden="true"></i>
                 <p><span class="font-semibold tabular-nums" x-text="outdated().length"></span> <span x-text="outdated().length === 1 ? i18n.outdatedOne : i18n.outdatedMany"></span> <span class="font-mono text-xs" x-text="outdated().map(d => d.d + ' (' + d.v + ')').join(', ')"></span></p>
+                <button type="button" @click="hideOutdated()" title="{{.T.Get "Dismiss"}}" aria-label="{{.T.Get "Dismiss"}}" class="ml-auto shrink-0 self-start opacity-60 hover:opacity-80"><i class="ri-close-line text-lg leading-5" aria-hidden="true"></i></button>
             </div>
         </div>
     </template>
@@ -303,6 +304,16 @@ function phpWizard(cfg) {
         on(v) { return this.domains.filter(d => d.v === v); },
         others() { return this.versions.filter(v => v.installed && v.v !== this.open); },
         outdated() { return this.domains.filter(d => d.level === 'unsupported'); },
+        // closing the notice hides it for 30 days, unless another domain ends up on an old version
+        outdatedHidden: (() => { try { return JSON.parse(localStorage.getItem('php_outdated_dismissed')) || {}; } catch (e) { return {}; } })(),
+        showOutdated() {
+            const hidden = Date.now() - (this.outdatedHidden.at || 0) < 30 * 24 * 60 * 60 * 1000 ? this.outdatedHidden.domains || [] : [];
+            return this.outdated().some(d => !hidden.includes(d.d + ' ' + d.v));
+        },
+        hideOutdated() {
+            this.outdatedHidden = { at: Date.now(), domains: this.outdated().map(d => d.d + ' ' + d.v) };
+            try { localStorage.setItem('php_outdated_dismissed', JSON.stringify(this.outdatedHidden)); } catch (e) {}
+        },
         bar(level, i) {
             const off = 'bg-gray-300 dark:bg-gray-700';
             const c = { good: ['bg-emerald-500', 'bg-emerald-500', 'bg-emerald-500'], secure: ['bg-yellow-500', 'bg-yellow-500', off], unsupported: ['bg-red-500', off, off] }[level] || [off, off, off];

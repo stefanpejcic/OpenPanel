@@ -14,5 +14,7 @@ func Register(mux *http.ServeMux, a *appctx.App) {
 	}
 
 	mux.Handle("/server/bot-control", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleBotControlList(a, w, r) }))
+	mux.Handle("GET /server/bot-control/{domain}/summary", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleSummary(a, w, r) }))
+	mux.Handle("POST /server/bot-control/bulk", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleBulk(a, w, r) }))
 	mux.Handle("/server/bot-control/{domain}", requireLogin(func(w http.ResponseWriter, r *http.Request) { handleBotControlDomain(a, w, r) }))
 }

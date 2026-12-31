@@ -231,10 +231,7 @@ func ensureDomain(ctx context.Context, a *appctx.App, userID int, username, doma
 		}
 	}
 
-	args := []string{"domains-add", domain, username, "--docroot", docroot}
-	if phpVersion != "" {
-		args = append(args, "--php_version", phpVersion)
-	}
+	args := domainsAddArgs(domain, username, docroot, phpVersion)
 	out, err := exec.CommandContext(ctx, "opencli", args...).CombinedOutput()
 	if err != nil {
 		lines := strings.Split(strings.TrimSpace(string(out)), "\n")
@@ -242,6 +239,15 @@ func ensureDomain(ctx context.Context, a *appctx.App, userID int, username, doma
 	}
 	plan.domains[domain] = true
 	return nil
+}
+
+// domainsAddArgs keeps the permissions of files that were restored before their domain
+func domainsAddArgs(domain, username, docroot, phpVersion string) []string {
+	args := []string{"domains-add", domain, username, "--docroot", docroot, "--keep-permissions"}
+	if phpVersion != "" {
+		args = append(args, "--php_version", phpVersion)
+	}
+	return args
 }
 
 // restoreSelectedItems is the paths/mailboxes/domains/dns_zones branch of handleRestoreFromBackup, it streams the archive instead of downloading all of it first

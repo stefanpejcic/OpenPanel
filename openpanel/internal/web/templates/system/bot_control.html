@@ -4,16 +4,16 @@
 <!-- START templates/system/bot_control.html -->
 
 <div>
-    <div class="border-b flex flex-col border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950 p-4 sm:p-6 lg:p-8 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-4 px-4 pt-6 pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div>
             <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.T.Get "AI & bot control"}}</h1>
-            <p class="text-sm text-gray-500 dark:text-gray-400">
+            <p class="mt-1 max-w-3xl text-sm text-gray-500">
                 {{.T.Get "Allow, rate-limit, or block known AI crawlers per site without affecting search engines like Googlebot or Bingbot."}}
             </p>
         </div>
     </div>
 
-    <div class="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div class="px-4 pb-4 sm:px-6 lg:px-8">
         <div class="flex gap-3 rounded-md bg-blue-50 p-4 text-sm text-blue-900 dark:bg-blue-950/70 dark:text-blue-400">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="remixicon size-5 shrink-0 mt-0.5"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM11 11V17H13V11H11ZM11 7V9H13V7H11Z"></path></svg>
             <div class="space-y-1">
@@ -22,60 +22,157 @@
                     <li><strong>{{.T.Get "Allow"}}</strong> &mdash; {{.T.Get "Lets known AI crawlers and search engines access the site normally."}}</li>
                     <li><strong>{{.T.Get "Rate-limit (%(limit)s/min)" "limit" (print .RateLimit)}}</strong> &mdash; {{.T.Get "Caps known AI crawlers at %(limit)s requests/minute per crawler per site (HTTP 429); normal visitors and search engines (Googlebot, Bingbot) are unaffected." "limit" (print .RateLimit)}}</li>
                     <li><strong>{{.T.Get "Block (403)"}}</strong> &mdash; {{.T.Get "Immediately blocks known AI crawlers with HTTP 403; normal visitors and search engines are unaffected."}}</li>
+                    <li>{{.T.Get "The limit of %(limit)s requests per minute is set by the administrator of the server, for all domains." "limit" (print .RateLimit)}}</li>
                 </ul>
             </div>
         </div>
-        {{if not .Rows}}
-        <div class="rounded-md border border-gray-200 dark:border-gray-800 p-6 text-center text-sm text-gray-500">
-            {{.T.Get "No domains found for this account."}}
-        </div>
-        {{else}}
-        <div class="overflow-x-auto rounded-md border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950">
-            <table class="w-full divide-y divide-gray-200 dark:divide-gray-800 text-sm">
-                <thead class="bg-gray-50 dark:bg-gray-900">
-                    <tr>
-                        <th class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">{{.T.Get "Domain"}}</th>
-                        <th class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-300">{{.T.Get "AI crawler policy"}}</th>
-                        <th class="px-4 py-3 text-right font-medium text-gray-600 dark:text-gray-300">{{.T.Get "Actions"}}</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-200 dark:divide-gray-800">
-                    {{range .Rows}}
-                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/60">
-                        <td class="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">
-                            <a href="/server/bot-control/{{.DomainURL}}" class="hover:underline text-blue-600 dark:text-blue-400">{{.DomainURL}}</a>
-                        </td>
-                        <td class="px-4 py-3">
-                            {{if eq (printf "%s" .Policy) "block"}}
-                            <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-red-50 text-red-900 ring-red-600/20 dark:bg-red-400/10 dark:text-red-400 dark:ring-red-400/20">{{$.T.Get "Blocked (403)"}}</span>
-                            {{else if eq (printf "%s" .Policy) "ratelimit"}}
-                            <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-yellow-50 text-yellow-900 ring-yellow-600/30 dark:bg-yellow-400/10 dark:text-yellow-500 dark:ring-yellow-400/20">{{$.T.Get "Rate-limited (%(limit)s/min)" "limit" (print $.RateLimit)}}</span>
-                            {{else}}
-                            <span class="inline-flex items-center gap-x-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset bg-emerald-50 text-emerald-900 ring-emerald-600/30 dark:bg-emerald-400/10 dark:text-emerald-400 dark:ring-emerald-400/20">{{$.T.Get "Allowed"}}</span>
-                            {{end}}
-                        </td>
-                        <td class="px-4 py-3 text-right">
-                            <div class="inline-flex items-center gap-2">
-                                <form method="post" action="/server/bot-control/{{.DomainURL}}" class="inline-flex items-center gap-1.5">
-                                    <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"/>
-                                    <input type="hidden" name="return_to" value="list"/>
-                                    <select name="policy" onchange="this.form.submit()" class="rounded-md border border-gray-300 bg-white px-2.5 py-1 text-xs dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100">
-                                        <option value="allow" {{if eq (printf "%s" .Policy) "allow"}}selected{{end}}>{{$.T.Get "Allow"}}</option>
-                                        <option value="ratelimit" {{if eq (printf "%s" .Policy) "ratelimit"}}selected{{end}}>{{$.T.Get "Rate-limit"}}</option>
-                                        <option value="block" {{if eq (printf "%s" .Policy) "block"}}selected{{end}}>{{$.T.Get "Block"}}</option>
-                                    </select>
-                                </form>
-                                <a href="/server/bot-control/{{.DomainURL}}" class="rounded-md border border-gray-300 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
-                                    {{$.T.Get "Who's hitting me"}}
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {{end}}
-                </tbody>
-            </table>
-        </div>
-        {{end}}
     </div>
+
+    {{if not .Rows}}
+    <div class="mx-4 mb-6 rounded-md border border-gray-200 p-6 text-center text-sm text-gray-500 sm:mx-6 lg:mx-8 dark:border-gray-800">
+        {{.T.Get "No domains found for this account."}}
+    </div>
+    {{else}}
+    <div x-data="botControl()">
+    <div class="px-4 pb-4 sm:px-6 lg:px-8">
+        <div class="relative w-full sm:w-64">
+            <label for="bot-control-search" class="sr-only">{{.T.Get "Search"}}</label>
+            <input id="bot-control-search" x-model="q" type="search" placeholder="{{.T.Get "Search"}}"
+                class="block w-full appearance-none rounded-md border border-gray-300 bg-white py-1.5 pr-2.5 pl-8 text-sm text-gray-900 shadow-xs outline-hidden transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:placeholder:text-gray-500 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden">
+            <i class="ri-search-line pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-base leading-none text-gray-400 dark:text-gray-600" aria-hidden="true"></i>
+        </div>
+    </div>
+
+    {{template "bulk_open" (dict "T" .T "Table" "#bot-control-table" "Endpoint" "/server/bot-control/bulk")}}
+    <div class="overflow-x-auto">
+        <table id="bot-control-table" class="w-full border-t border-gray-200 text-sm dark:border-gray-800 [&_th:first-child]:pl-4 sm:[&_th:first-child]:pl-6 lg:[&_th:first-child]:pl-8 [&_td:first-child]:pl-4 sm:[&_td:first-child]:pl-6 lg:[&_td:first-child]:pl-8 [&_th:last-child]:pr-4 sm:[&_th:last-child]:pr-6 lg:[&_th:last-child]:pr-8 [&_td:last-child]:pr-4 sm:[&_td:last-child]:pr-6 lg:[&_td:last-child]:pr-8">
+            <thead>
+                <tr>
+                    {{template "bulk_head_checkbox" .}}
+                    {{template "bot_th" (dict "Label" (.T.Get "Domain") "Key" "domain" "Type" "string")}}
+                    {{template "bot_th" (dict "Label" (.T.Get "Requests (24h)") "Key" "requests" "Type" "number")}}
+                    {{template "bot_th" (dict "Label" (.T.Get "AI crawlers") "Key" "ai" "Type" "number")}}
+                    {{template "bot_th" (dict "Label" (.T.Get "Blocked") "Key" "blocked" "Type" "number")}}
+                    {{template "bot_th" (dict "Label" (.T.Get "AI crawler policy") "Key" "policy" "Type" "string")}}
+                    <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-right text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50"><span class="sr-only">{{.T.Get "Actions"}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{range .Rows}}
+                <tr x-show="q === '' || $el.dataset.domain.includes(q.trim().toLowerCase())" data-domain="{{lower .DomainURL}}" class="hover:bg-gray-50 dark:hover:bg-gray-900/60 [&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-800">
+                    {{template "bulk_row_checkbox" (dict "T" $.T "Key" .DomainURL "Label" .DomainURL "Skip" "")}}
+                    <td class="px-4 py-2.5 whitespace-nowrap font-medium text-gray-900 dark:text-gray-50" data-sort-col="domain" data-sort-value="{{.DomainURL}}">
+                        <a href="/server/bot-control/{{.DomainURL}}" class="hover:underline hover:underline-offset-4"><span class="punycode">{{.DomainURL}}</span></a>
+                    </td>
+                    <td class="px-4 py-2.5 whitespace-nowrap tabular-nums text-gray-600 dark:text-gray-400" data-stat="requests" data-sort-col="requests" data-sort-value="0"><span class="text-gray-400 dark:text-gray-600">…</span></td>
+                    <td class="px-4 py-2.5 whitespace-nowrap tabular-nums text-gray-600 dark:text-gray-400" data-stat="ai" data-sort-col="ai" data-sort-value="0"><span class="text-gray-400 dark:text-gray-600">…</span></td>
+                    <td class="px-4 py-2.5 whitespace-nowrap tabular-nums text-gray-600 dark:text-gray-400" data-stat="blocked" data-sort-col="blocked" data-sort-value="0"><span class="text-gray-400 dark:text-gray-600">…</span></td>
+                    <td class="px-4 py-2.5 whitespace-nowrap" data-sort-col="policy" data-sort-value="{{.Policy}}">
+                        <form method="post" action="/server/bot-control/{{.DomainURL}}" @submit.prevent class="inline-flex items-center gap-2">
+                            <input type="hidden" name="csrf_token" value="{{$.CSRFToken}}"/>
+                            <input type="hidden" name="return_to" value="list"/>
+                            <select name="policy" data-saved="{{.Policy}}" @change="save($el)" aria-label="{{$.T.Get "AI crawler policy"}} {{.DomainURL}}"
+                                class="block w-auto appearance-none rounded-md border border-gray-300 bg-white px-2.5 py-1.5 text-sm text-gray-900 shadow-xs outline-hidden transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200 disabled:opacity-60 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:focus:border-blue-700 dark:focus:ring-blue-700/30 dark:[color-scheme:dark]">
+                                <option value="allow" {{if eq (printf "%s" .Policy) "allow"}}selected{{end}}>{{$.T.Get "Allow"}}</option>
+                                <option value="ratelimit" {{if eq (printf "%s" .Policy) "ratelimit"}}selected{{end}}>{{$.T.Get "Rate-limit (%(limit)s/min)" "limit" (print $.RateLimit)}}</option>
+                                <option value="block" {{if eq (printf "%s" .Policy) "block"}}selected{{end}}>{{$.T.Get "Block (403)"}}</option>
+                            </select>
+                            <i data-saving hidden class="ri-loader-4-line animate-spin text-base text-gray-400" aria-hidden="true"></i>
+                        </form>
+                    </td>
+                    <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                        <a href="/server/bot-control/{{.DomainURL}}" class="relative inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-gray-300 bg-white px-2.5 text-center text-sm font-medium text-gray-900 shadow-xs transition-all duration-100 ease-in-out outline outline-0 outline-offset-2 outline-blue-500 hover:bg-gray-50 focus-visible:outline-2 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-50 dark:hover:bg-gray-900/60"><i class="ri-bar-chart-box-line text-base leading-none" aria-hidden="true"></i>{{$.T.Get "Who's hitting me"}}</a>
+                    </td>
+                </tr>
+                {{end}}
+            </tbody>
+        </table>
+    </div>
+    {{template "bulk_bar" .}}
+    </div>
+    <p class="px-4 pt-3 pb-6 text-xs text-gray-500 sm:px-6 lg:px-8">{{.T.Get "Domains where AI crawlers make up a big part of the traffic and aren't blocked are marked."}}</p>
+    </div>
+    <script>
+    function botControl() {
+        const i18n = { busy: {{toJSON (.T.Get "AI crawlers make up a big part of this domain's traffic")}}, noLog: {{toJSON (.T.Get "No access log yet")}}, failed: {{toJSON (.T.Get "Failed to save.")}} };
+        const url = (row, tail) => '/server/bot-control/' + encodeURIComponent(row.dataset.domain) + (tail || '');
+        const put = (row, stat, value, text) => {
+            const cell = row.querySelector('[data-stat="' + stat + '"]');
+            cell.dataset.sortValue = value;
+            cell.textContent = text;
+            return cell;
+        };
+        return {
+            q: '',
+            init() {
+                // two at a time, every row reads a log on the server
+                const rows = Array.from(this.$root.querySelectorAll('tr[data-domain]'));
+                const next = async () => {
+                    for (let row; (row = rows.shift());) await this.stats(row);
+                };
+                next();
+                next();
+            },
+            async stats(row) {
+                let d = null;
+                try {
+                    const res = await fetch(url(row, '/summary'), { headers: { Accept: 'application/json' } });
+                    if (res.ok) d = await res.json();
+                } catch (e) {}
+                if (!d || d.no_log) {
+                    ['requests', 'ai', 'blocked'].forEach(s => { put(row, s, 0, '—').title = d ? i18n.noLog : ''; });
+                    return;
+                }
+                put(row, 'requests', d.requests, d.requests.toLocaleString());
+                const share = d.requests ? Math.round(d.ai * 100 / d.requests) : 0;
+                const ai = put(row, 'ai', d.ai, d.ai.toLocaleString() + (d.ai ? ' (' + share + '%)' : ''));
+                if (d.top_bot) {
+                    const top = document.createElement('span');
+                    top.className = 'block text-xs font-normal text-gray-500';
+                    top.textContent = d.top_bot;
+                    ai.appendChild(top);
+                }
+                if (d.busy) {
+                    row.dataset.busy = '1';
+                    ai.classList.remove('text-gray-600', 'dark:text-gray-400');
+                    ai.classList.add('font-medium', 'text-yellow-700', 'dark:text-yellow-500');
+                    ai.title = i18n.busy;
+                    const icon = document.createElement('i');
+                    icon.className = 'ri-error-warning-line mr-1 align-middle text-base leading-none';
+                    icon.setAttribute('role', 'img');
+                    icon.setAttribute('aria-label', i18n.busy);
+                    ai.prepend(icon);
+                }
+                put(row, 'blocked', d.blocked, d.blocked.toLocaleString());
+            },
+            async save(select) {
+                const form = select.form, row = select.closest('tr'), spin = form.querySelector('[data-saving]');
+                // read before the select is disabled, a disabled field isn't sent
+                const body = new URLSearchParams(new FormData(form));
+                select.disabled = true;
+                spin.hidden = false;
+                try {
+                    const res = await fetch(url(row), { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-Token': csrf_token }, body: body });
+                    const d = await res.json().catch(() => ({}));
+                    if (!res.ok || !d.policy) throw new Error(d.error || i18n.failed);
+                    select.dataset.saved = d.policy;
+                    select.closest('td').dataset.sortValue = d.policy;
+                    showToast(d.message, 'success');
+                } catch (e) {
+                    select.value = select.dataset.saved;
+                    showToast(e.message || i18n.failed, 'error');
+                } finally {
+                    select.disabled = false;
+                    spin.hidden = true;
+                }
+            }
+        };
+    }
+    </script>
+    {{end}}
 </div>
+{{end}}
+
+{{define "bot_th"}}
+<th scope="col" class="border-b border-gray-200 px-4 py-1 text-left text-xs font-semibold whitespace-nowrap text-gray-900 dark:border-gray-800 dark:text-gray-50"><button type="button" data-sort-key="{{.Key}}" data-sort-type="{{.Type}}" onclick="sortTableColumn(event, this);" class="group -mx-1.5 inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded px-1.5 py-1 text-xs font-semibold text-gray-900 transition hover:bg-gray-100 dark:text-gray-50 dark:hover:bg-gray-900 outline outline-0 outline-offset-2 outline-blue-500 focus-visible:outline-2">{{.Label}}<i class="ri-arrow-up-down-line text-sm leading-none text-gray-400 group-hover:text-gray-600 dark:text-gray-600 dark:group-hover:text-gray-400" aria-hidden="true"></i></button></th>
 {{end}}

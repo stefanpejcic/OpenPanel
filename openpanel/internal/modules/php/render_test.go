@@ -21,24 +21,37 @@ func baseLayout(mgr *i18n.Manager, path string) web.LayoutData {
 
 func TestRenderDefaultPage(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
-	api := map[string]VersionInfo{"8.4": {StatusLabel: "Latest", IsLatestVersion: true}, "8.2": {StatusLabel: "Security fixes only"}}
+	api := map[string]VersionInfo{"8.4": {StatusLabel: "Latest", IsLatestVersion: true, EOLDate: "2098-12-31"}, "8.2": {StatusLabel: "Security fixes only", IsSecureVersion: true, EOLDate: "2099-12-31"}, "7.4": {StatusLabel: "Unsupported", IsEOLVersion: true, EOLDate: "2022-11-28"}}
 	data := DefaultVersionPageData{
-		LayoutData: baseLayout(mgr, "/php/default"), PHPDefaultVersion: "8.2", Service: "php-fpm-8.2",
-		Choices: phpVersionChoices([]string{"8.2", "8.4"}, "8.2", false, api),
+		LayoutData: baseLayout(mgr, "/php/default"), PHPDefaultVersion: "8.2", Service: "php-fpm-8.2", DomainCount: 3,
+		Choices: phpVersionChoices([]string{"7.4", "8.2", "8.4"}, "8.2", false, api),
 	}
 	w := httptest.NewRecorder()
 	if err := defaultVersionPage.Render(w, 200, data); err != nil {
 		t.Fatalf("Render: %v", err)
 	}
 	body := w.Body.String()
-	if !strings.Contains(body, `name="new_php_version" value="8.2" checked disabled`) {
-		t.Error("expected the current default locked")
+	for _, want := range []string{
+		`id="current_default_version" data-version="8.2"`, "Security fixes until Dec 2099", "3 domains use it",
+		`<optgroup label="Supported"><option value="8.4">PHP 8.4 (until Dec 2098)</option></optgroup>`,
+		`<optgroup label="No security fixes"><option value="7.4">PHP 7.4</option></optgroup>`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("missing %s", want)
+		}
 	}
-	if !strings.Contains(body, `name="new_php_version" value="8.4" x-model="choice"`) || !strings.Contains(body, "The latest version") {
-		t.Error("expected a selectable 8.4 card with its description")
+	if strings.Contains(body, `<option value="8.2"`) {
+		t.Error("the current default isn't something to change to")
 	}
-	if strings.Index(body, `name="new_php_version" value="8.4"`) > strings.Index(body, `name="new_php_version" value="8.2"`) {
-		t.Error("newest version should be listed first")
+
+	// a default that was uninstalled is still named, and everything installed can be picked
+	data.PHPDefaultVersion, data.Choices = "8.1", phpVersionChoices([]string{"8.4"}, "8.1", false, api)
+	w = httptest.NewRecorder()
+	if err := defaultVersionPage.Render(w, 200, data); err != nil {
+		t.Fatalf("Render: %v", err)
+	}
+	if body = w.Body.String(); !strings.Contains(body, "PHP 8.1") || !strings.Contains(body, `<option value="8.4"`) {
+		t.Error("expected the missing default and the installed version")
 	}
 }
 

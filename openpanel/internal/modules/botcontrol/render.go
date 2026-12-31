@@ -43,6 +43,7 @@ func renderListPage(a *appctx.App, w http.ResponseWriter, r *http.Request, rows 
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	layout.BulkActions = bulkActions(layout.T)
 	data := ListPageData{
 		LayoutData:    layout,
 		Rows:          rows,

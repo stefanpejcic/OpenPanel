@@ -230,8 +230,9 @@ func TestRenderDefaultAddressPage(t *testing.T) {
 		data := DefaultAddressPageData{
 			LayoutData: baseLayout(mgr, "/emails/default/"),
 			Domains:    []appctx.Domain{{DomainURL: "example.com"}},
-			Picks:      []web.DomainPick{{Domain: "example.com", Detail: "catchall@example.com"}},
+			Picks:      []web.DomainPick{{Domain: "example.com", Detail: "catchall@example.com", BulkSkip: "remove"}},
 		}
+		data.BulkActions = defaultBulkActions(mgr.Translator("en"))
 		w := httptest.NewRecorder()
 		if err := defaultAddressPage.Render(w, 200, data); err != nil {
 			t.Fatalf("Render: %v", err)
@@ -239,6 +240,9 @@ func TestRenderDefaultAddressPage(t *testing.T) {
 		body := w.Body.String()
 		if !strings.Contains(body, `href="/emails/default/example.com"`) || !strings.Contains(body, "catchall@example.com") {
 			t.Error("expected domain row with its catch-all target")
+		}
+		if !strings.Contains(body, `value="example.com" data-bulk-skip="remove"`) || !strings.Contains(body, `data-bulk-action="catchall"`) {
+			t.Error("expected a checkbox per domain and the bulk bar")
 		}
 	})
 

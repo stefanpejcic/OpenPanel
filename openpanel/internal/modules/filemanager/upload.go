@@ -46,12 +46,22 @@ func uploadBatchMB(fileLimitMB int) int {
 	return uploadBatchFactor * fileLimitMB
 }
 
+func uploadBodyLimit(fileLimitMB int) int64 {
+	return int64(uploadBatchMB(fileLimitMB))<<20 + uploadSlack
+}
+
+// UploadBodyLimit is the biggest upload request File Manager takes
+func UploadBodyLimit(a *appctx.App) int64 { return uploadBodyLimit(uploadSizeMB(a)) }
+
+// EditBodyLimit is the biggest save from the editor, url encoding can make the text three times as long
+func EditBodyLimit(a *appctx.App) int64 { return int64(editSizeMB(a))*3<<20 + uploadSlack }
+
 // errUploadTooLarge is a request over the batch cap, nothing of it is saved
 var errUploadTooLarge = errors.New("upload too large")
 
 // readUploadForm parses an upload, refusing it before reading anything when Content-Length is over the cap and cutting it off once it passes the cap otherwise
 func readUploadForm(w http.ResponseWriter, r *http.Request, fileLimitMB int) error {
-	limit := int64(uploadBatchMB(fileLimitMB))<<20 + uploadSlack
+	limit := uploadBodyLimit(fileLimitMB)
 	if r.ContentLength > limit {
 		return errUploadTooLarge
 	}

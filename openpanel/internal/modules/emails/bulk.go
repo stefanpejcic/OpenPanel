@@ -85,3 +85,23 @@ func aliasesBulkRoute(action, value, alias string) (*web.BulkCall, web.BulkResul
 	}
 	return web.Skip("Unknown bulk action.")
 }
+
+func defaultBulkActions(t i18n.Translator) []web.BulkAction {
+	return []web.BulkAction{
+		{Key: "catchall", Label: t.Get("Set destination"), Confirm: t.Get("Deliver mail to unknown addresses at the selected domains to:"), Input: &web.BulkInput{Type: "email", Placeholder: "name@example.com"}},
+		{Key: "remove", Label: t.Get("Remove catch-all"), Confirm: t.Get("Remove the catch-all for the selected domains? Emails to unknown addresses will be rejected."), Danger: true},
+	}
+}
+
+func defaultBulkRoute(action, value, domain string) (*web.BulkCall, web.BulkResult) {
+	form := url.Values{}
+	switch action {
+	case "catchall":
+		form.Set("destination", value)
+	case "remove":
+		form.Set("destination", "")
+	default:
+		return web.Skip("Unknown bulk action.")
+	}
+	return web.Call(web.BulkCall{Method: http.MethodPost, Path: "/emails/default/" + url.PathEscape(domain), Form: form})
+}
