@@ -55,6 +55,41 @@ Under each limit a recommendation is shown when the value is below the recommend
 
 `CLAMD_STARTUP_DELAY` is recommended between 30 and 600 seconds, since ClamAV downloads its malware signature database on startup.
 
+### Suggestions
+
+A note above the table suggests a way to use less memory when Caddy or phpMyAdmin holds a lot of it for days. Nothing changes until you confirm it. Click the **×** on a note to close it, it doesn't come back.
+
+OpenAdmin reads the memory of both containers every 10 minutes, without the file cache. A note shows after an hour or more of high use in total on a day, on at least 3 of the last 7 days, so one large import doesn't bring it up.
+
+#### Caddy with less memory
+
+Shows when Caddy holds over 300 MB and over 5% of the server's memory. **Apply and restart Caddy** sets `GOGC=50`, so Caddy frees memory it no longer needs more often.
+
+:::warning
+Caddy restarts to apply it. All websites are down for a few seconds.
+:::
+
+What we measured with the WAF on for every site:
+
+| Sites | Memory at 50 requests per second | Highest after a burst of requests |
+|---|---|---|
+| 60 | 213 MB, with `GOGC=50` 124 MB | 337 MB, with `GOGC=50` 223 MB |
+| 200 | 288 MB, with `GOGC=50` 159 MB | 485 MB, with `GOGC=50` 272 MB |
+
+An idle Caddy saves much less, 97 MB went down to 84 MB with 60 sites. The price is CPU: Caddy used up to about 25% more CPU time per request. Leave it at the default if Caddy is often close to its CPU limit.
+
+OpenAdmin adds `GOGC=${CADDY_GOGC:-100}` to the `caddy` service in `/root/docker-compose.yml` and `CADDY_GOGC="50"` to `/root/.env`, the rest of both files stays as it is. If Caddy doesn't start, both files are put back and Caddy starts with the old settings.
+
+To turn it off, click **caddy** in the table, set **GOGC** to `100`, save and restart Caddy.
+
+#### Gavran next to phpMyAdmin
+
+Shows when phpMyAdmin uses 80% or more of its memory limit, while the phpMyAdmin module is on and the [Gavran](/docs/admin/settings/modules/#gavran) module is off. After you change the limit of phpMyAdmin, the counting starts over.
+
+**Open Modules** opens **Settings > Modules** with Gavran in the search. Gavran is a lighter database client that works next to phpMyAdmin, so you can turn it on and let users try it before you turn phpMyAdmin off. Databases stay the same with both. Before you turn phpMyAdmin off, check that your users don't need something only it has, like the Designer. If they do, raise `PHPMYADMIN_RAM` instead.
+
+In our test an import of a 58 MB SQL file took phpMyAdmin to 62 MB of memory and Gavran to 10 MB.
+
 ---
 
 To edit limits via the terminal, modify the `/root/.env` file directly.
