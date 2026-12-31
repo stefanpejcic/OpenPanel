@@ -58,31 +58,31 @@ func getPlatformInfo() platformInfo {
 	return info
 }
 
-// cpuModel is "Intel Xeon Processor (Cascadelake) · 4 cores" from /proc/cpuinfo, ARM boards name it Hardware or CPU part instead of model name
+// cpuModel is "Intel Xeon Processor (Cascadelake)" from /proc/cpuinfo, ARM boards name it Hardware or CPU part instead of model name
 func cpuModel(cpuinfo string) string {
-	model, cores := "", 0
 	for _, line := range strings.Split(cpuinfo, "\n") {
-		k, v, ok := strings.Cut(line, ":")
-		if !ok {
-			continue
-		}
-		k, v = strings.TrimSpace(k), strings.TrimSpace(v)
-		switch k {
-		case "processor":
-			cores++
+		k, v, _ := strings.Cut(line, ":")
+		switch strings.TrimSpace(k) {
 		case "model name", "Hardware", "cpu model":
-			if model == "" {
-				model = v
+			if v = strings.TrimSpace(v); v != "" {
+				return v
 			}
 		}
 	}
-	if model == "" {
-		return ""
+	return ""
+}
+
+// withPlanCores adds the plan's cores to the CPU model, /proc/cpuinfo counts the ones of the whole server
+func withPlanCores(model, planCPU string) string {
+	cores, err := strconv.ParseFloat(strings.TrimSpace(planCPU), 64)
+	if model == "" || err != nil || cores <= 0 {
+		return model
 	}
-	if cores > 1 {
-		return model + " · " + strconv.Itoa(cores) + " cores"
+	unit := " cores"
+	if cores == 1 {
+		unit = " core"
 	}
-	return model
+	return model + " · " + strconv.FormatFloat(cores, 'f', -1, 64) + unit
 }
 
 var (

@@ -165,7 +165,6 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	avatarType, _ := injected["avatar_type"].(string)
 	gravatarURL, _ := injected["gravatar_image_url"].(string)
 	panelVersion, _ := injected["panel_version"].(string)
-	panelDir, _ := injected["panel_dir"].(string)
 	isEnterprise, _ := injected["is_enterprise"].(bool)
 
 	menuStyle := web.ReadMenuStyle(a, r)
@@ -184,7 +183,7 @@ func buildDashboardPageData(a *appctx.App, w http.ResponseWriter, r *http.Reques
 	layout := web.LayoutData{
 		Title:             "Dashboard",
 		CSRFToken:         csrf.Token(r),
-		PanelDir:          panelDir,
+		PanelDir:          i18n.TextDir(locale),
 		Lang:              locale,
 		PanelVersion:      panelVersion,
 		CustomCSS:         a.CustomCSS,
@@ -630,12 +629,16 @@ func PlanUsage(a *appctx.App, ctx context.Context, userID int, injected map[stri
 	}
 
 	usage := map[string]int{}
-	if sites, err := GetUserWebsites(a, ctx, userID); err == nil {
-		usage["websites"] = len(sites)
+	if sitesAllowed(userAllowed) {
+		if sites, err := GetUserWebsites(a, ctx, userID); err == nil {
+			usage["websites"] = len(sites)
+		}
 	}
 	if userDomains, err := a.AllDomainsForUser(ctx, userID); err == nil {
-		main, _ := appctx.Categorize(userDomains)
-		usage["domains"] = len(main)
+		if userAllowed["domains"] {
+			main, _ := appctx.Categorize(userDomains)
+			usage["domains"] = len(main)
+		}
 		if userAllowed["emails"] {
 			domainSet := make(map[string]bool, len(userDomains))
 			for _, dm := range userDomains {

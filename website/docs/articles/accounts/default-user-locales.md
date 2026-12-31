@@ -86,6 +86,8 @@ echo 'es' > /etc/openpanel/openpanel/default_locale
 
 If no other locale setting is found, OpenPanel defaults to English (`en`), which is included by default.
 
+Languages such as Arabic also turn the interface from right to left, see [Right-to-Left Languages](/docs/articles/accounts/right-to-left-languages/).
+
 ---
 
 ## Checking Which Locale Is Active

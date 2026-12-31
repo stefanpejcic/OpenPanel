@@ -278,15 +278,13 @@ func (a *App) InjectData(ctx context.Context, userID int) (map[string]any, error
 	upsellAllowed := a.upsellAllowedModules(ctx, plan, allowed)
 
 	return map[string]any{
-		"user_id":           userID,
-		"current_username":  details.Username,
-		"context":           details.Context,
-		"current_email":     details.Email,
-		"hosting_plan":      details.PlanID,
-		"hosting_plan_name": details.PlanName,
-		"panel_version":     sysinfo.GetOpenPanelVersion(ctx, a.Cache),
-		// "dir" is the config key for UI text direction (ltr/rtl), not a filesystem path
-		"panel_dir":           a.Config.Get("dir", "ltr"),
+		"user_id":             userID,
+		"current_username":    details.Username,
+		"context":             details.Context,
+		"current_email":       details.Email,
+		"hosting_plan":        details.PlanID,
+		"hosting_plan_name":   details.PlanName,
+		"panel_version":       sysinfo.GetOpenPanelVersion(ctx, a.Cache),
 		"avatar_type":         a.AvatarType,
 		"gravatar_image_url":  gravatarURL(a.AvatarType, details.Email),
 		"user_allowed":        userAllowed,

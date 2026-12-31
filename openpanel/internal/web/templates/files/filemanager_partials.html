@@ -520,7 +520,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400">
                <div class="flex items-center gap-2">
                   <div><i class="ri-folder-fill text-orange-500"></i></div>
-                  <h6 class="text-sm font-medium text-gray-900 dark:text-gray-50">
+                  <h6 dir="auto" class="text-sm font-medium text-gray-900 dark:text-gray-50">
                      <a href="{{.Href}}" class="hover:underline hover:underline-offset-4">
                      {{.Name}}
                      </a>
@@ -531,14 +531,14 @@ document.addEventListener("DOMContentLoaded", function () {
             <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400" data-download-url="{{.DownloadURL}}" data-upload-folder="{{$.PathParam}}">
                <div class="flex items-center gap-2">
                   <div><i class="ri-file-line text-gray-400"></i></div>
-                  <h6 class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.Name}}</h6>
+                  <h6 dir="auto" class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.Name}}</h6>
                </div>
             </td>
             {{else if eq .Type "symlink"}}
             <td class="border-b border-gray-200 px-4 py-2.5 whitespace-nowrap text-gray-600 dark:border-gray-800 dark:text-gray-400">
                <div class="flex items-center gap-2">
                   <div><i class="ri-link text-gray-400"></i></div>
-                  <h6 class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.Name}} ({{.LinkTarget}})</h6>
+                  <h6 dir="auto" class="text-sm font-medium text-gray-900 dark:text-gray-50">{{.Name}} ({{.LinkTarget}})</h6>
                </div>
             </td>
             {{end}}

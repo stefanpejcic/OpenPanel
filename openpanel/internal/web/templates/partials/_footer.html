@@ -16,8 +16,8 @@
     <div class="border-t border-gray-200 dark:border-gray-800"></div>
 
     <div x-data="{ isOpen: false }" @click.away="isOpen = false">
-        <div dir="ltr" id="popup-menu" :class="{ 'hidden': !isOpen }" class="hidden">
-            <div data-side="top" data-align="start" role="menu" aria-orientation="vertical" data-state="open" dir="ltr" class="relative z-50 overflow-hidden rounded-md border p-1 shadow-xl shadow-black/[2.5%] min-w-48 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-50 border-gray-200 dark:border-gray-800 will-change-[transform,opacity] data-[state=closed]:animate-hide data-[side=bottom]:animate-slideDownAndFade data-[side=left]:animate-slideLeftAndFade data-[side=right]:animate-slideRightAndFade data-[side=top]:animate-slideUpAndFade" tabindex="-1" data-orientation="vertical">
+        <div id="popup-menu" :class="{ 'hidden': !isOpen }" class="hidden">
+            <div data-side="top" data-align="start" role="menu" aria-orientation="vertical" data-state="open" class="relative z-50 overflow-hidden rounded-md border p-1 shadow-xl shadow-black/[2.5%] min-w-48 bg-white dark:bg-gray-950 text-gray-900 dark:text-gray-50 border-gray-200 dark:border-gray-800 will-change-[transform,opacity] data-[state=closed]:animate-hide data-[side=bottom]:animate-slideDownAndFade data-[side=left]:animate-slideLeftAndFade data-[side=right]:animate-slideRightAndFade data-[side=top]:animate-slideUpAndFade" tabindex="-1" data-orientation="vertical">
                 <!-- Content inside Popup -->
                 <div class="px-2 py-2 text-xs font-medium text-gray-500 dark:text-gray-500">OpenPanel {{.PanelVersion}}</div>
                 <div role="separator" aria-orientation="horizontal" class="-mx-1 my-1 h-px border-t border-gray-200 dark:border-gray-800"></div>

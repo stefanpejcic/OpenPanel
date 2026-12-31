@@ -3,6 +3,7 @@ package serverinfo
 import (
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -116,9 +117,10 @@ func handleUsageHistory(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 }
 
 // buildHostingInfo gathers platform/uname info, uptime, load average, and the server's public IP - the data behind both /json/system/hosting/info and /api/hosting/info
-func buildHostingInfo(a *appctx.App, r *http.Request, username string) map[string]any {
+func buildHostingInfo(a *appctx.App, r *http.Request, username string, planID int) map[string]any {
 	uptime, loadAvg := getUptimeAndLoad()
 	platform := getPlatformInfo()
+	plan, _ := a.QueryPlanDetailsByID(r.Context(), planID)
 
 	return map[string]any{
 		"system":    platform.System,
@@ -126,7 +128,7 @@ func buildHostingInfo(a *appctx.App, r *http.Request, username string) map[strin
 		"release":   platform.Release,
 		"version":   platform.Version,
 		"machine":   platform.Machine,
-		"processor": platform.Processor,
+		"processor": withPlanCores(platform.Processor, plan.CPU),
 		"ip":        a.GetCachedIPForUserOrPublicIPv4(r.Context(), username),
 		"uptime":    uptime,
 		"load_avg":  loadAvg,
@@ -141,12 +143,13 @@ func handleSystemHostingInfo(a *appctx.App, w http.ResponseWriter, r *http.Reque
 		return
 	}
 	username, _ := data["current_username"].(string)
+	planID, _ := data["hosting_plan"].(int)
 
-	web.WriteJSON(w, http.StatusOK, buildHostingInfo(a, r, username))
+	web.WriteJSON(w, http.StatusOK, buildHostingInfo(a, r, username, planID))
 }
 
-// buildHostingPlan gathers the user's hosting plan limits plus the webserver/mysql type and nameservers configured for their context - the data behind both /json/system/hosting/plan and /api/hosting/plan
-func buildHostingPlan(a *appctx.App, r *http.Request, userContext string, planID int) map[string]any {
+// buildHostingPlan gathers the plan limits, webserver/mysql type and nameservers for what the account can use - the data behind both /json/system/hosting/plan and /api/hosting/plan
+func buildHostingPlan(a *appctx.App, r *http.Request, userContext string, planID int, show map[string]bool) map[string]any {
 	plan := appctx.PlanDetails{
 		DomainsLimit: "0", WebsitesLimit: "0", DBLimit: "0", CPU: "0", RAM: "0",
 		EmailLimit: "0", FTPLimit: "0", DiskLimit: "0", InodesLimit: "0",
@@ -158,29 +161,44 @@ func buildHostingPlan(a *appctx.App, r *http.Request, userContext string, planID
 		}
 	}
 
-	ns := web.Nameservers(a.Config, userContext)
-	if ns[0] == "" {
-		ns = [4]string{}
+	out := map[string]any{
+		"context":           userContext,
+		"plan_cpu_limit":    plan.CPU,
+		"plan_ram_limit":    plan.RAM,
+		"plan_description":  plan.Description,
+		"plan_disk_limit":   plan.DiskLimit,
+		"plan_inodes_limit": plan.InodesLimit,
+		"plan_bandwidth":    plan.Bandwidth,
 	}
-
-	return map[string]any{
-		"context":              userContext,
-		"plan_webserver":       webserver.GetEnvFileValue(userContext, "WEB_SERVER"),
-		"plan_mysql":           webserver.GetEnvFileValue(userContext, "MYSQL_TYPE"),
-		"plan_domains_limit":   plan.DomainsLimit,
-		"plan_db_limit":        plan.DBLimit,
-		"plan_cpu_limit":       plan.CPU,
-		"plan_ram_limit":       plan.RAM,
-		"plan_websites_limit":  plan.WebsitesLimit,
-		"plan_ftp_limit":       plan.FTPLimit,
-		"plan_email_limit":     plan.EmailLimit,
-		"plan_max_email_quota": plan.MaxEmailQuota,
-		"plan_description":     plan.Description,
-		"plan_disk_limit":      plan.DiskLimit,
-		"plan_inodes_limit":    plan.InodesLimit,
-		"plan_bandwidth":       plan.Bandwidth,
-		"ns1":                  ns[0], "ns2": ns[1], "ns3": ns[2], "ns4": ns[3],
+	if show["webserver"] {
+		out["plan_webserver"] = webserver.GetEnvFileValue(userContext, "WEB_SERVER")
 	}
+	if show["mysql"] {
+		out["plan_mysql"] = webserver.GetEnvFileValue(userContext, "MYSQL_TYPE")
+	}
+	if show["domains"] {
+		out["plan_domains_limit"] = plan.DomainsLimit
+	}
+	if show["websites"] {
+		out["plan_websites_limit"] = plan.WebsitesLimit
+	}
+	if show["databases"] {
+		out["plan_db_limit"] = plan.DBLimit
+	}
+	if show["emails"] {
+		out["plan_email_limit"], out["plan_max_email_quota"] = plan.EmailLimit, plan.MaxEmailQuota
+	}
+	if show["ftp"] {
+		out["plan_ftp_limit"] = plan.FTPLimit
+	}
+	if show["nameservers"] {
+		ns := web.Nameservers(a.Config, userContext)
+		if ns[0] == "" {
+			ns = [4]string{}
+		}
+		out["ns1"], out["ns2"], out["ns3"], out["ns4"] = ns[0], ns[1], ns[2], ns[3]
+	}
+	return out
 }
 
 // handleSystemHostingPlan returns the user's hosting plan limits plus the webserver/mysql type and nameservers configured for their context
@@ -193,7 +211,7 @@ func handleSystemHostingPlan(a *appctx.App, w http.ResponseWriter, r *http.Reque
 	userContext, _ := data["context"].(string)
 	planID, _ := data["hosting_plan"].(int)
 
-	plan := buildHostingPlan(a, r, userContext, planID)
+	plan := buildHostingPlan(a, r, userContext, planID, shownItems(data))
 	// the modern theme's Plan tab shows usage next to each limit
 	if web.Theme(r) == web.ThemeModern {
 		if userID, ok := auth.UserID(r); ok {
@@ -229,12 +247,16 @@ func getEnvPort(context, key string) string {
 	return ""
 }
 
-// buildHostingPorts gathers the host-exposed ports for the user's MySQL and Postgres containers - the data behind both /json/system/hosting/ports and /api/hosting/ports
-func buildHostingPorts(username string) map[string]any {
-	return map[string]any{
-		"remote_mysql_port":    getEnvPort(username, "MYSQL_PORT"),
-		"remote_postgres_port": getEnvPort(username, "POSTGRES_PORT"),
+// buildHostingPorts gathers the host-exposed ports of the databases the account can reach remotely - the data behind both /json/system/hosting/ports and /api/hosting/ports
+func buildHostingPorts(username string, show map[string]bool) map[string]any {
+	ports := map[string]any{}
+	if show["remote_mysql"] {
+		ports["remote_mysql_port"] = getEnvPort(username, "MYSQL_PORT")
 	}
+	if show["remote_postgresql"] {
+		ports["remote_postgres_port"] = getEnvPort(username, "POSTGRES_PORT")
+	}
+	return ports
 }
 
 // handleSystemHostingPorts returns the host-exposed ports for the user's MySQL and Postgres containers
@@ -246,7 +268,7 @@ func handleSystemHostingPorts(a *appctx.App, w http.ResponseWriter, r *http.Requ
 	}
 	username, _ := data["current_username"].(string)
 
-	web.WriteJSON(w, http.StatusOK, buildHostingPorts(username))
+	web.WriteJSON(w, http.StatusOK, buildHostingPorts(username, shownItems(data)))
 }
 
 // readUsageLines parses every JSON line of /home/<context>/resource_usage.txt, skipping bad ones
@@ -299,14 +321,32 @@ func readFeatures(path string) ([]byte, bool) {
 	return raw, true
 }
 
-// handleSystemFeatures serves the local features list, 404 tells the page to use the GitHub copy
-func handleSystemFeatures(w http.ResponseWriter, _ *http.Request) {
+// handleSystemFeatures serves the account's features from the local list, 404 tells the page to use the GitHub copy
+func handleSystemFeatures(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	raw, ok := readFeatures(featuresFile)
 	if !ok {
 		web.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "features list not found"})
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.Header().Set("Cache-Control", "private, max-age=3600")
-	_, _ = w.Write(raw)
+	data, err := injected(a, r)
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	allowed, _ := data["user_allowed"].([]string)
+	web.WriteJSON(w, http.StatusOK, filterFeatures(raw, allowed))
+}
+
+// filterFeatures keeps the entries of the features list the account has, as they are in the file
+func filterFeatures(raw []byte, allowed []string) []json.RawMessage {
+	var all []json.RawMessage
+	_ = json.Unmarshal(raw, &all)
+	out := []json.RawMessage{}
+	for _, entry := range all {
+		var f Feature
+		if json.Unmarshal(entry, &f) == nil && slices.Contains(allowed, f.Name) {
+			out = append(out, entry)
+		}
+	}
+	return out
 }

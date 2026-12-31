@@ -1,5 +1,6 @@
 /* static/src/input.css */
 /* build: npx @tailwindcss/cli@4.1.6 -i static/src/input.css -o static/dist/output.css --minify */
+/* then: node static/src/rtl.mjs, it writes the mirrored output.rtl.css for right-to-left languages */
 
 @import "tailwindcss" source(none);
 @custom-variant dark (&:where(.dark, .dark *));

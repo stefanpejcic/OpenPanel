@@ -542,3 +542,15 @@ fix_imunify_notify() {
     systemctl restart openpanel-imunify-notify.path || echo "ImunifyAV notifications could not be started, run 'opencli imunify hook' by hand."
 }
 fix_imunify_notify
+
+# the direction of the text comes from each user's language now, the dir option isn't read anymore
+PANEL_CONFIG="${PANEL_CONFIG:-/etc/openpanel/openpanel/conf/openpanel.config}"
+drop_dir_option() {
+    grep -qE '^[[:space:]]*dir[[:space:]]*=' "$PANEL_CONFIG" 2>/dev/null || return 0
+    local tmp
+    tmp=$(mktemp) || return 0
+    # written into the same file, its owner and mode stay
+    sed -E '/^[[:space:]]*dir[[:space:]]*=/d' "$PANEL_CONFIG" > "$tmp" && [ -s "$tmp" ] && cat "$tmp" > "$PANEL_CONFIG"
+    rm -f "$tmp"
+}
+drop_dir_option

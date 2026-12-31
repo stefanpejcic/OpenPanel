@@ -186,7 +186,7 @@
 
                     {{if $root.UserAllowed.docroot}}
                     <td x-show="columns.docroot" class="px-4 py-2.5 whitespace-nowrap text-gray-600 select-text dark:text-gray-400" data-sort-col="docroot" data-sort-value="{{$domain.Docroot}}">
-                        {{if $root.UserAllowed.filemanager}}<a href="/files{{replace $domain.Docroot "/var/www/html" ""}}" class="hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50" title="{{$domain.Docroot}}">{{else}}<span title="{{$domain.Docroot}}">{{end}}<span class="inline-flex max-w-[18rem] items-center gap-1.5"><i class="ri-folder-fill text-base leading-none text-orange-500" aria-hidden="true"></i><span class="domain_link truncate">{{$domain.Docroot}}</span></span>{{if $root.UserAllowed.filemanager}}</a>{{else}}</span>{{end}}
+                        {{if $root.UserAllowed.filemanager}}<a href="/files{{replace $domain.Docroot "/var/www/html" ""}}" class="hover:text-gray-900 hover:underline hover:underline-offset-4 dark:hover:text-gray-50" title="{{$domain.Docroot}}">{{else}}<span title="{{$domain.Docroot}}">{{end}}<span class="inline-flex max-w-[18rem] items-center gap-1.5"><i class="ri-folder-fill text-base leading-none text-orange-500" aria-hidden="true"></i><span dir="ltr" class="domain_link truncate">{{$domain.Docroot}}</span></span>{{if $root.UserAllowed.filemanager}}</a>{{else}}</span>{{end}}
                     </td>
                     {{end}}
 

@@ -107,6 +107,14 @@ func TestResolveLocalePriority(t *testing.T) {
 	}
 }
 
+func TestTextDir(t *testing.T) {
+	for locale, want := range map[string]string{"ar": "rtl", "ar_SA": "rtl", "he-il": "rtl", "FA": "rtl", "en": "ltr", "sr": "ltr", "es-ar": "ltr", "": "ltr"} {
+		if got := TextDir(locale); got != want {
+			t.Errorf("TextDir(%q) = %q, want %q", locale, got, want)
+		}
+	}
+}
+
 func TestSubstitute(t *testing.T) {
 	got := substitute("Firewall for %(domain)s is now %(status)s", []string{"domain", "example.com", "status", "On"})
 	want := "Firewall for example.com is now On"

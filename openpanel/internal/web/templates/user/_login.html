@@ -1,5 +1,5 @@
 {{define "layout"}}<!DOCTYPE html>
-<html lang="en" class="op-ink">
+<html lang="{{.T.Locale}}" class="op-ink" dir="{{.T.Dir}}">
   <!-- START templates/user/_login.html -->
   <head>
     <meta charset="utf-8">
@@ -10,7 +10,7 @@
     <link rel="shortcut icon" type="image/x-icon" href="{{if .Favicon}}{{.Favicon}}{{else}}{{static "images/favicon.svg"}}{{end}}">
     <title>{{.T.Get .Title}} - {{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}</title>
     <link rel="stylesheet" href="{{static "vendor/remixicon/remixicon.css"}}">
-    <link rel="stylesheet" href="{{static "dist/output.css"}}">
+    <link rel="stylesheet" href="{{if eq .T.Dir "rtl"}}{{static "dist/output.rtl.css"}}{{else}}{{static "dist/output.css"}}{{end}}">
 
     <!-- dark mode follows the saved theme, or the device setting if none is saved, same as base.html -->
     <script>if(localStorage.getItem('color-theme')==='dark'||(!('color-theme' in localStorage)&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}</script>
@@ -30,14 +30,15 @@
     @media (min-width: 1024px) {
       html { background: var(--login-form); }
       html body { background: none !important; }
-      body::before { content: ""; position: fixed; inset: 0 0 0 50%; z-index: -2; background: var(--login-side); border-left: 1px solid var(--login-line); }
+      body::before { content: ""; position: fixed; inset-block: 0; inset-inline: 50% 0; z-index: -2; background: var(--login-side); border-inline-start: 1px solid var(--login-line); }
       #login-cubes { clip-path: inset(0 50% 0 0); transform: scaleX(-1); }
+      [dir=rtl] #login-cubes { transform: none; }
       .login { width: 50%; }
       .login-head { display: flex; justify-content: flex-start; margin-bottom: 2.5rem; }
       .login-box > .p-6 { padding: 0; border: 0; box-shadow: none; background: none !important; }
-      .login-box h1, .login-box p, .login-box div.text-center { text-align: left; }
+      .login-box h1, .login-box p, .login-box div.text-center { text-align: start; }
       .login-box h1 { font-size: 1.625rem; line-height: 1.25; letter-spacing: -.02em; }
-      .login-box .rounded-full.mx-auto { margin-left: 0; }
+      .login-box .rounded-full.mx-auto { margin-inline-start: 0; }
     }
     </style>
     <style>html:not(.dark) .op-logo-dark,html.dark .op-logo-light{display:none!important}</style>

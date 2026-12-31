@@ -10,7 +10,7 @@
     const onLogin = page === 'login';
     const isLogin = url => /^\/(login|reset_password)(\/|$)/.test(new URL(url).pathname);
     const time = share => Math.round(ms * share) + 'ms';
-    const LOGIN_HALF = 'clip-path: inset(0 0 0 50%);'; // only the side with the cubes
+    const LOGIN_HALF = root.dir === 'rtl' ? 'clip-path: inset(0 50% 0 0);' : 'clip-path: inset(0 0 0 50%);'; // only the side with the cubes
 
     const style = document.createElement('style');
     style.textContent = `

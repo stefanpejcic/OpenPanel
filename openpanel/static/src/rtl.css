@@ -1,0 +1,7 @@
+
+/* paths, commands and code are read left to right in every language */
+code, kbd, samp, pre, .font-mono, .CodeMirror, .xterm, .monaco-editor, textarea.font-mono, input[type=url], input[type=email], input[type=tel], input[type=number] { direction: ltr; unicode-bidi: isolate; }
+pre, .CodeMirror, .xterm, textarea.font-mono { text-align: left; }
+input[type=url], input[type=email], input[type=tel], input[type=number], div.font-mono, p.font-mono, td.font-mono, input.font-mono { text-align: right; }
+/* arrows point the way the text goes */
+:is([class*="ri-arrow-left"], [class*="ri-arrow-right"], [class*="ri-arrow-go-"], [class*="ri-logout-box-r"]):not([class*="rtl:"]) { scale: -1 1; }

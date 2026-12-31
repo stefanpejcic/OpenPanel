@@ -47,7 +47,7 @@ func TestHandleSystemFeaturesWithoutFile(t *testing.T) {
 		t.Skip("features file exists on this machine")
 	}
 	w := httptest.NewRecorder()
-	handleSystemFeatures(w, httptest.NewRequest("GET", "/json/system/features", nil))
+	handleSystemFeatures(nil, w, httptest.NewRequest("GET", "/json/system/features", nil))
 	if w.Code != 404 {
 		t.Errorf("status = %d, want 404 so the page falls back to GitHub", w.Code)
 	}

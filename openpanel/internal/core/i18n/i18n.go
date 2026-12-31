@@ -122,6 +122,16 @@ func UserLocale(systemUsername string) string {
 	return strings.TrimSpace(string(data))
 }
 
+// TextDir is the direction a language is written in, for the dir attribute of <html>
+func TextDir(locale string) string {
+	lang, _, _ := strings.Cut(strings.ReplaceAll(strings.ToLower(locale), "_", "-"), "-")
+	switch lang {
+	case "ar", "fa", "he", "ur", "ps", "yi", "ug", "dv", "ckb":
+		return "rtl"
+	}
+	return "ltr"
+}
+
 // ResolveLocale runs the locale priority chain; sessionLocale/userLocale are pre-extracted by the caller since this package doesn't know about sessions or the user DB
 func (m *Manager) ResolveLocale(ctx context.Context, sessionLocale, userLocale, acceptLanguageHeader string) string {
 	if sessionLocale != "" {
@@ -201,6 +211,9 @@ func (t Translator) HTML(s template.HTML) template.HTML {
 func (t Translator) GetN(str, plural string, n int) string {
 	return t.manager.locale(t.locale).GetN(str, plural, n)
 }
+
+// Dir is the text direction of the translator's language
+func (t Translator) Dir() string { return TextDir(t.locale) }
 
 func (t Translator) Locale() string {
 	return t.locale

@@ -30,27 +30,36 @@
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-map-pin-line text-base" aria-hidden="true"></i> {{.T.Get "IP address"}}</span></th>
 					<td id="ip" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 font-mono text-xs"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{if or .Show.mysql .Show.postgresql .Show.mongodb}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-router-line text-base" aria-hidden="true"></i> {{.T.Get "Ports"}}</span></th>
 					<td class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50">
 						<ul role="list" class="space-y-1.5">
+							{{if .Show.remote_mysql}}
 							<li class="flex items-center gap-3">
 								<span class="inline-flex w-16 justify-center rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-gray-900 tabular-nums dark:bg-gray-800 dark:text-gray-50" id="remote_mysql_port">&nbsp;</span>
 								<span class="truncate text-gray-600 dark:text-gray-400">{{.T.Get "Remote MySQL port"}}</span>
 							</li>
+							{{end}}
+							{{if .Show.mysql}}
 							<li class="flex items-center gap-3">
 								<span class="inline-flex w-16 justify-center rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-gray-900 tabular-nums dark:bg-gray-800 dark:text-gray-50">3306</span>
 								<span class="truncate text-gray-600 dark:text-gray-400">{{.T.Get "Local MySQL port"}}</span>
 							</li>
+							{{end}}
+							{{if .Show.remote_postgresql}}
 							<li class="flex items-center gap-3">
 								<span class="inline-flex w-16 justify-center rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-gray-900 tabular-nums dark:bg-gray-800 dark:text-gray-50" id="remote_postgres_port">&nbsp;</span>
 								<span class="truncate text-gray-600 dark:text-gray-400">{{.T.Get "Remote PostgreSQL port"}}</span>
 							</li>
+							{{end}}
+							{{if .Show.postgresql}}
 							<li class="flex items-center gap-3">
 								<span class="inline-flex w-16 justify-center rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-gray-900 tabular-nums dark:bg-gray-800 dark:text-gray-50">5432</span>
 								<span class="truncate text-gray-600 dark:text-gray-400">{{.T.Get "Local PostgreSQL port"}}</span>
 							</li>
-							{{if index .UserAllowed "mongodb"}}
+							{{end}}
+							{{if .Show.mongodb}}
 							<li class="flex items-center gap-3">
 								<span class="inline-flex w-16 justify-center rounded bg-gray-100 px-1 py-0.5 font-mono text-xs text-gray-900 tabular-nums dark:bg-gray-800 dark:text-gray-50">27017</span>
 								<span class="truncate text-gray-600 dark:text-gray-400">{{.T.Get "Local MongoDB port"}}</span>
@@ -59,6 +68,7 @@
 						</ul>
 					</td>
 				</tr>
+				{{end}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-ubuntu-line text-base" aria-hidden="true"></i> {{.T.Get "OS"}}</span></th>
 					<td id="system" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
@@ -75,12 +85,14 @@
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-cpu-line text-base" aria-hidden="true"></i> {{.T.Get "Processor"}}</span></th>
 					<td id="processor" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{if .Show.nameservers}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-global-line text-base" aria-hidden="true"></i> {{.T.Get "Nameservers"}}</span></th>
 					<td class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50">
 						<ul role="list" id="nameservers" class="space-y-1.5"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></ul>
 					</td>
 				</tr>
+				{{end}}
 			</tbody>
 			<tbody data-tab="plan" hidden>
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
@@ -107,42 +119,56 @@
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-ram-2-line text-base" aria-hidden="true"></i> {{.T.Get "Memory limit"}}</span></th>
 					<td id="plan_ram_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{if .Show.databases}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-database-2-line text-base" aria-hidden="true"></i> {{.T.Get "Database limit"}}</span></th>
 					<td id="plan_db_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{end}}
+				{{if .Show.websites}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-chrome-line text-base" aria-hidden="true"></i> {{.T.Get "Websites limit"}}</span></th>
 					<td id="plan_websites_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{end}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-hard-drive-3-line text-base" aria-hidden="true"></i> {{.T.Get "Disk limit"}}</span></th>
 					<td id="plan_disk_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{if .Show.domains}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-global-line text-base" aria-hidden="true"></i> {{.T.Get "Domains limit"}}</span></th>
 					<td id="plan_domains_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
-				<tr class="{{if not (index .UserAllowed "emails")}}hidden {{end}}domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
+				{{end}}
+				{{if .Show.emails}}
+				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-mail-line text-base" aria-hidden="true"></i> {{.T.Get "Email limit"}}</span></th>
 					<td id="plan_email_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
-				<tr class="{{if not (index .UserAllowed "ftp")}}hidden {{end}}domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
+				{{end}}
+				{{if .Show.ftp}}
+				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-folder-line text-base" aria-hidden="true"></i> {{.T.Get "FTP limit"}}</span></th>
 					<td id="plan_ftp_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{end}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-file-code-line text-base" aria-hidden="true"></i> {{.T.Get "Inodes limit"}}</span></th>
 					<td id="plan_inodes_limit" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50 tabular-nums"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{if .Show.mysql}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-database-2-line text-base" aria-hidden="true"></i> {{.T.Get "MySQL server"}}</span></th>
 					<td id="plan_mysql" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{end}}
+				{{if .Show.webserver}}
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
 					<th scope="row" class="w-1/3 border-b border-gray-200 px-4 py-2.5 align-top whitespace-nowrap text-gray-500 dark:border-gray-800 text-left font-normal"><span class="inline-flex items-center gap-2"><i class="ri-server-line text-base" aria-hidden="true"></i> {{.T.Get "Web server"}}</span></th>
 					<td id="plan_webserver" class="border-b border-gray-200 px-4 py-2.5 text-gray-900 dark:border-gray-800 dark:text-gray-50"><span class="text-gray-400">{{.T.Get "Loading..."}}</span></td>
 				</tr>
+				{{end}}
 			</tbody>
 			<tbody data-tab="panel" hidden>
 				<tr class="domain_row hover:bg-gray-50 dark:hover:bg-gray-900/60">
@@ -223,6 +249,7 @@ document.addEventListener('DOMContentLoaded', function () {
         })
         .catch(err => console.error('Error fetching hosting info:', err));
 
+    {{if or .Show.remote_mysql .Show.remote_postgresql}}
     // PORTS
     fetch('/json/system/hosting/ports', { headers: csrfHeaders })
         .then(res => res.json())
@@ -231,6 +258,7 @@ document.addEventListener('DOMContentLoaded', function () {
             setText('remote_postgres_port', response.remote_postgres_port);
         })
         .catch(err => console.error('Error fetching ports:', err));
+    {{end}}
 
     // HOSTING PACKAGE
     fetch('/json/system/hosting/plan', { headers: csrfHeaders })
@@ -238,6 +266,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(response => {
             setText('context', response.context);
 
+            {{if .Show.nameservers}}
             const nsContainer = document.getElementById('nameservers');
             nsContainer.innerHTML = '';
             [response.ns1, response.ns2, response.ns3, response.ns4].forEach((ns, i) => {
@@ -258,6 +287,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 li.textContent = {{toJSON (.T.Get "Not set")}};
                 nsContainer.appendChild(li);
             }
+            {{end}}
 
             function formatLimit(value) {
                 return value == 0 ? '<i class="ri-infinity-line"></i>' : value;

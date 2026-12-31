@@ -67,9 +67,9 @@
             {{range $i, $part := .Breadcrumbs}}
             <li class="flex">
                {{if eq $i 2}}
-               <a href="/files?view={{$.View}}" class="text-gray-900 hover:underline hover:underline-offset-4 dark:text-gray-50">{{$part.Name}}</a>
+               <a href="/files?view={{$.View}}" class="text-gray-900 hover:underline hover:underline-offset-4 dark:text-gray-50" dir="ltr">{{$part.Name}}</a>
                {{else}}
-               <a href="/files/{{$part.Path}}?view={{$.View}}" class="text-gray-900 hover:underline hover:underline-offset-4 dark:text-gray-50">{{$part.Name}}</a>
+               <a href="/files/{{$part.Path}}?view={{$.View}}" class="text-gray-900 hover:underline hover:underline-offset-4 dark:text-gray-50" dir="ltr">{{$part.Name}}</a>
                {{end}}
             </li>
             {{if not $part.Last}}

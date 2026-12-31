@@ -179,16 +179,11 @@ func ensurePHPServiceRunning(ctx context.Context, userContext, service string) (
 
 // getActiveAndDisabledExtensions inspects the running PHP container to determine which extensions are active (loaded by `php -m`) versus disabled (conf.d file renamed to *.disabled)
 func getActiveAndDisabledExtensions(ctx context.Context, userContext, service string) (active, disabled map[string]bool) {
-	active = map[string]bool{}
-
-	modArgv := podmanmanager.PodmanArgv(userContext, "exec", service, "php", "-m")
-	if out, err := runShort(ctx, userContext, modArgv); err == nil {
-		active = parseModules(out)
-	}
-
-	lsArgv := podmanmanager.PodmanArgv(userContext, "exec", service, "sh", "-c", "ls -1 "+confDPath+"/ 2>/dev/null")
-	out, _ := runShort(ctx, userContext, lsArgv)
-	return active, parseDisabled(out)
+	// one exec for both lists, each one costs a new process in the container
+	argv := podmanmanager.PodmanArgv(userContext, "exec", service, "sh", "-c", extensionsScript)
+	out, _ := runShort(ctx, userContext, argv)
+	mods, confs, _ := strings.Cut(out, imageExtensionsMark)
+	return parseModules(mods), parseDisabled(confs)
 }
 
 func parseModules(out string) map[string]bool {
@@ -214,6 +209,9 @@ func parseDisabled(out string) map[string]bool {
 
 const imageExtensionsMark = "@@conf.d@@"
 
+// extensionsScript lists the loaded extensions, then the files that turn them on or off
+const extensionsScript = "php -m; echo '" + imageExtensionsMark + "'; ls -1 " + confDPath + "/ 2>/dev/null; true"
+
 // imageExtensions reads the extensions of a PHP version that has no container from its image, that's what a start would give:
 // installed and switched off extensions live in the container and go away with it. Starting the service only to list them waited
 // for every other start of the account, over 30s during app installs. ok is false when there is a container or no local image
@@ -228,7 +226,7 @@ func imageExtensions(ctx context.Context, userContext, service string) (active, 
 	cctx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	out, err := podmanmanager.Command(cctx, userContext, podmanmanager.PodmanArgv(userContext, "run", "--rm", "--pull=never", "--network=none",
-		"--entrypoint", "sh", image, "-c", "php -m; echo '"+imageExtensionsMark+"'; ls -1 "+confDPath+"/ 2>/dev/null")).Output()
+		"--entrypoint", "sh", image, "-c", extensionsScript)).Output()
 	if err != nil {
 		return nil, nil, false
 	}

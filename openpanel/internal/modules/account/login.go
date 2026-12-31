@@ -72,11 +72,11 @@ type localeOption struct {
 }
 
 // flagOverrides maps locale codes to a different flag image code, for locales whose ISO code doesn't match the corresponding country flag
-var flagOverrides = map[string]string{"en": "gb", "zh": "cn", "uk": "ua", "lo": "la", "ne": "np", "sr": "rs", "sv": "se"}
+var flagOverrides = map[string]string{"ar": "sa", "en": "gb", "zh": "cn", "uk": "ua", "lo": "la", "ne": "np", "sr": "rs", "sv": "se"}
 
 // localeNames are the native and English names shown next to each flag, unknown locales fall back to their code
 var localeNames = map[string][2]string{
-	"en": {"English", "English"}, "bg": {"Български", "Bulgarian"}, "de": {"Deutsch", "German"},
+	"ar": {"العربية", "Arabic"}, "en": {"English", "English"}, "bg": {"Български", "Bulgarian"}, "de": {"Deutsch", "German"},
 	"es": {"Español", "Spanish"}, "fr": {"Français", "French"}, "hu": {"Magyar", "Hungarian"},
 	"it": {"Italiano", "Italian"}, "lo": {"ລາວ", "Lao"}, "ne": {"नेपाली", "Nepali"},
 	"nl": {"Nederlands", "Dutch"}, "pl": {"Polski", "Polish"}, "pt": {"Português", "Portuguese"},

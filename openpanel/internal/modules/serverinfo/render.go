@@ -6,11 +6,13 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/modules/autoinstaller"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -24,12 +26,41 @@ var (
 type ServerInfoPageData struct {
 	web.LayoutData
 	Features []Feature
+	Show     map[string]bool // the items from itemFeatures the account can use
 }
 
 // Feature is one entry of OpenAdmin's features.json, only what the page lists
 type Feature struct {
 	Name     string `json:"name"`
 	HelpLink string `json:"help_link"`
+}
+
+// itemFeatures are the features that make an item of the page useful, any one of them is enough
+var itemFeatures = map[string][]string{
+	"mysql":             {"mysql", "mysql_import", "phpmyadmin", "remote_mysql", "mysql_processlist", "mysql_conf", "mysql_root_password", "change_db"},
+	"remote_mysql":      {"remote_mysql"},
+	"postgresql":        {"postgresql", "postgresql_import", "remote_postgresql", "postgresql_conf"},
+	"remote_postgresql": {"remote_postgresql"},
+	"mongodb":           {"mongodb", "mongodb_import"},
+	"databases":         {"mysql", "postgresql", "mongodb"},
+	"nameservers":       {"domains", "dns"},
+	"domains":           {"domains"},
+	"websites":          autoinstaller.SiteModules(),
+	"webserver":         append(autoinstaller.SiteModules(), "domains", "change_ws", "webserver_conf"),
+	"emails":            {"emails"},
+	"ftp":               {"ftp"},
+}
+
+// shownItems is the itemFeatures keys the account has a feature for, the page and the JSON leave out the rest
+func shownItems(data map[string]any) map[string]bool {
+	allowed, _ := data["user_allowed"].([]string)
+	show := map[string]bool{}
+	for item, features := range itemFeatures {
+		if slices.ContainsFunc(features, func(f string) bool { return slices.Contains(allowed, f) }) {
+			show[item] = true
+		}
+	}
+	return show
 }
 
 const featuresFile = "/etc/openpanel/openadmin/config/features.json"
@@ -54,12 +85,12 @@ func enabledFeatures(allowed map[string]bool) []Feature {
 }
 
 func renderServerInfoPage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
-	layout, _, err := web.BuildLayoutData(a, w, r, "Server information")
+	layout, data, err := web.BuildLayoutData(a, w, r, "Server information")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	if err := serverInfoPage.Render(w, http.StatusOK, ServerInfoPageData{LayoutData: layout, Features: enabledFeatures(layout.UserAllowed)}); err != nil {
+	if err := serverInfoPage.Render(w, http.StatusOK, ServerInfoPageData{LayoutData: layout, Features: enabledFeatures(layout.UserAllowed), Show: shownItems(data)}); err != nil {
 		log.Printf("SERVERINFO - server info template render error: %v", err)
 	}
 }

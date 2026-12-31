@@ -112,7 +112,6 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 	avatarType, _ := injected["avatar_type"].(string)
 	gravatarURL, _ := injected["gravatar_image_url"].(string)
 	panelVersion, _ := injected["panel_version"].(string)
-	panelDir, _ := injected["panel_dir"].(string)
 	isEnterprise, _ := injected["is_enterprise"].(bool)
 
 	menuStyle, navAllowed := ReadMenuStyle(a, r), WithPrivacy(userAllowed)
@@ -149,7 +148,7 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 		// t.Get falls back to its input unchanged when no catalog entry matches (e.g. a dynamic title like "Delete container "+service), so it's safe to call unconditionally
 		Title:             t.Get(title),
 		CSRFToken:         csrf.Token(r),
-		PanelDir:          panelDir,
+		PanelDir:          i18n.TextDir(locale),
 		Lang:              locale,
 		PanelVersion:      panelVersion,
 		CustomCSS:         a.CustomCSS,

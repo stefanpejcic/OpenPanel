@@ -86,37 +86,6 @@ Updated favicon to https://example.com/favicon.ico
 ```
 </details>
 
-### `dir`
-Text direction of the OpenPanel interface: `ltr` (left-to-right) or `rtl` (right-to-left). Default is `ltr`.
-
-**Check current value**:
-```bash
-opencli config get dir
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config get dir
-ltr
-```
-</details>
-
-**Set new value**:
-```bash
-opencli config update dir rtl
-```
-
-<details>
-  <summary>Example output</summary>
-
-```bash
-# opencli config update dir rtl
-Updated dir to rtl
-```
-</details>
-
 ### brand_name
 
 `brand_name` allows you to brand the OpenPanel name that users see in their user panel with your custom brand name.

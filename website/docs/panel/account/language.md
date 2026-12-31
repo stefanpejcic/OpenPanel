@@ -18,6 +18,8 @@ You can also change the language before signing in, from the language picker at 
 
 
 
+In languages written from right to left, such as Arabic, the whole interface is mirrored.
+
 ## Available Languages
 Languages are configured by Administrator from [OpenAdmin > Settings > Locales](/docs/admin/settings/locales/)
 
