@@ -1497,7 +1497,7 @@ export const pages = {
   },
   'php/default': {
     url: '/php/default',
-    shots: [{ name: 'form', alt: 'Default PHP version page with a card for each installed PHP version, its support status and the current default marked', crop: 'content' }],
+    shots: [{ name: 'form', alt: 'Default PHP version page with the current default, how long it gets security fixes and a list to pick another version', crop: 'content' }],
   },
   'php/extensions': {
     url: '/php/8.5/extensions',
