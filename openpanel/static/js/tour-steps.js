@@ -836,14 +836,6 @@ window.TOUR_STEPS.push(
         side: 'top',
         align: 'start'
     },
-    {
-        path: '/disk-usage',
-        element: '#folderChart',
-        title: 'Usage Breakdown',
-        description: 'A visual breakdown of disk usage for the current folder.',
-        side: 'left',
-        align: 'start'
-    },
 
     {
         path: '/inodes-explorer',
@@ -851,14 +843,6 @@ window.TOUR_STEPS.push(
         title: 'Inode Usage',
         description: 'Browse folders to see how many inodes (files) each one contains.',
         side: 'top',
-        align: 'start'
-    },
-    {
-        path: '/inodes-explorer',
-        element: '#folderChart',
-        title: 'Inodes Breakdown',
-        description: 'A visual breakdown of inode usage for the current folder.',
-        side: 'left',
         align: 'start'
     },
 

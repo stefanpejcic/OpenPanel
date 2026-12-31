@@ -27,7 +27,7 @@ const disableTerminalFlagFile = "/etc/openpanel/disable_openpanel_terminal_ui"
 // handleDockerTerminal renders either the service picker (no container_name) or the terminal page itself
 func handleDockerTerminal(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 	if _, err := tenantfs.Stat(disableTerminalFlagFile); err == nil {
-		http.Error(w, "Web Terminal access is disabled.", http.StatusForbidden)
+		renderTerminalOffPage(a, w, r)
 		return
 	}
 

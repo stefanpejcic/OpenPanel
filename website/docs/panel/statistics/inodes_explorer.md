@@ -6,26 +6,24 @@ sidebar_position: 3
 
 Inode usage is a critical aspect of managing your hosting environment. Inodes are data structures that store information about files and directories on your server. Monitoring and optimizing inode usage is vital to prevent issues related to inode limits.
 
-## Inode Usage Chart
-
-The Inode Usage Chart provides a visual representation of inode usage across directories. It enables you to identify areas with high inode consumption and take action as needed.
-
-![Inodes Explorer page with a table of inode counts per folder and a bar chart](/img/openpanel-screenshots/files/inodes-page.png#gh-light-mode-only)
-![Inodes Explorer page with a table of inode counts per folder and a bar chart](/img/openpanel-screenshots/files/inodes-page_dark.png#gh-dark-mode-only)
+![Inodes Explorer page with a table of inode counts per folder and their share](/img/openpanel-screenshots/files/inodes-page.png#gh-light-mode-only)
+![Inodes Explorer page with a table of inode counts per folder and their share](/img/openpanel-screenshots/files/inodes-page_dark.png#gh-dark-mode-only)
 
 ## Browsing Inodes
 
-The **Largest folders** table lists directories with their **Inodes** count and **Share** of the total. This includes everything on your account: emails, files, folders, and anything else you store on the server. Click **Reload data** to count them again, and **File manager** to open a directory in the [File Manager](/docs/panel/files/files/).
+The table lists directories, largest first, with their **Inodes** count and **Share** of the total. This includes everything on your account: emails, files, folders, and anything else you store on the server. Click **File manager** to open a directory in the [File Manager](/docs/panel/files/files/).
 
 To explore a inodes for a specific directory, click on the directory name in the table.
 
 To navigate to the parent directory, click on **Up one level**.
 
+In accounts with many files the page first opens with the folder names, and the numbers appear when they are counted. One count is used for 10 minutes, also for the folders below, and its time is shown as **Counted at**. Click **Reload data** to count again.
+
 ## Usage Example
 
 Suppose you need to check the inode usage of a specific directory. Here's a simple guide:
 
-1. Navigate to **Statistics > Inode usage** and scroll to **Largest folders**.
+1. Navigate to **Statistics > Inode usage**.
 2. Click on the file or directory you want to inspect.
 3. Review the inode count.
 
@@ -50,7 +48,7 @@ If you encounter issues related to inode usage, consider these steps:
 
 1. Verify your permissions to access inodes and directories.
 2. Ensure that your inode usage data source is correctly configured.
-3. Clear your browser cache if you encounter display problems with the Inode Usage Chart or table.
+3. Clear your browser cache if you encounter display problems with the table.
 
 ---
 

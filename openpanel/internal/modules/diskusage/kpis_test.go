@@ -57,7 +57,7 @@ func TestImageStoragePrune(t *testing.T) {
 }
 
 func TestBuildDiskKPIs(t *testing.T) {
-	rows := parseDuOutput("9.2G\tdocker-data\n868K\tphp.ini\n0\timapsync", "/disk-usage/")
+	rows := rowsOf("9.2G\tdocker-data\n868K\tphp.ini\n0\timapsync", "/disk-usage/")
 	quota := &dashboard.DiskInodes{DiskUsed: 5 * 1024 * 1024, DiskSoft: 10 * 1024 * 1024, InodesUsed: 312480, InodesSoft: 1000000}
 
 	k := buildDiskKPIs(quota, rows, true, 1288490188, true)
@@ -100,7 +100,7 @@ func TestRenderDiskUsageKPIs(t *testing.T) {
 	mgr := i18n.NewManager(t.TempDir(), nil)
 	layout := baseLayout(mgr, "/disk-usage/")
 	layout.UserAllowed["trash"] = true
-	rows := parseDuOutput("9.2G\tdocker-data\n868K\tphp.ini", "/disk-usage/")
+	rows := rowsOf("9.2G\tdocker-data\n868K\tphp.ini", "/disk-usage/")
 	data := DiskUsagePageData{LayoutData: layout, Rows: rows, KPIs: buildDiskKPIs(&dashboard.DiskInodes{DiskUsed: 5 << 20, DiskSoft: 10 << 20, InodesUsed: 312480, InodesSoft: 1000000}, rows, true, 2048, true)}
 	data.KPIs.TrashHref = "/files.trash"
 	w := httptest.NewRecorder()

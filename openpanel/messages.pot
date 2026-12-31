@@ -16135,3 +16135,31 @@ msgstr ""
 #: internal/web/templates/system/bot_control.html
 msgid "No access log yet"
 msgstr ""
+
+#: internal/web/templates/files/folders_pending.html
+msgid "Counting the folders. With many files this can take a minute, you can leave the page and come back."
+msgstr ""
+
+#: internal/web/templates/files/folders_pending.html
+msgid "The folders could not be counted. Reload the page to try again."
+msgstr ""
+
+#: internal/web/templates/docker/terminal_off.html
+msgid "Run commands inside your containers from the browser."
+msgstr ""
+
+#: internal/web/templates/docker/terminal_off.html
+msgid "The terminal is turned off on this server"
+msgstr ""
+
+#: internal/web/templates/docker/terminal_off.html
+msgid "Your hosting provider turned it off. Contact them if you need it."
+msgstr ""
+
+#: internal/web/templates/docker/terminal_off.html
+msgid "Back to containers"
+msgstr ""
+
+#: internal/web/templates/files/disk_usage.html
+msgid "Counted at"
+msgstr ""

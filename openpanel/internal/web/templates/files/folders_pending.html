@@ -1,0 +1,68 @@
+{{define "alpine_plugins"}}{{end}}
+{{define "flowbite_js"}}{{end}}
+
+{{define "content"}}
+<!-- START templates/files/folders_pending.html -->
+<section aria-label="{{.Heading}}">
+    <div class="px-4 pt-6 pb-4 sm:px-6 lg:px-8 border-b border-gray-200 mb-6 dark:border-gray-800">
+        <h1 class="text-lg font-semibold text-gray-900 dark:text-gray-50">{{.Heading}}</h1>
+        <p id="count-status" role="status" class="mt-1 flex items-center gap-2 text-sm text-gray-500"><i class="ri-loader-4-line animate-spin" aria-hidden="true"></i><span>{{.T.Get "Counting the folders. With many files this can take a minute, you can leave the page and come back."}}</span></p>
+    </div>
+</section>
+
+<div class="px-4 pb-4 sm:px-6 lg:px-8">
+    <nav aria-label="{{.T.Get "Breadcrumb"}}" class="rounded-md bg-gray-50 px-3 py-2 dark:bg-gray-900">
+        <ol role="list" class="flex flex-wrap items-center gap-1 text-sm">
+            <li class="flex">
+                <a class="inline-flex items-center gap-1.5 {{if .Breadcrumbs}}text-gray-500 hover:text-gray-900 dark:hover:text-gray-50{{else}}font-medium text-gray-900 dark:text-gray-50{{end}}" href="{{.Root}}"><i class="ri-home-4-line" aria-hidden="true"></i>{{.T.Get "Home"}}</a>
+            </li>
+            {{if .Breadcrumbs}}<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 shrink-0 text-gray-400 dark:text-gray-600" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg>{{end}}
+            {{range .Breadcrumbs}}
+                <li class="flex">
+                    <a class="{{if .Last}}font-medium text-gray-900 dark:text-gray-50{{else}}text-gray-500 hover:text-gray-900 dark:hover:text-gray-50{{end}}" href="{{.Path}}"{{if .Last}} aria-current="page"{{end}}>{{.Name}}</a>
+                </li>
+                {{if not .Last}}
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-4 shrink-0 text-gray-400 dark:text-gray-600" aria-hidden="true"><path d="M13.1717 12.0007L8.22192 7.05093L9.63614 5.63672L16.0001 12.0007L9.63614 18.3646L8.22192 16.9504L13.1717 12.0007Z"></path></svg>
+                {{end}}
+            {{end}}
+        </ol>
+    </nav>
+</div>
+
+<div class="pb-8">
+    <table class="w-full border-t border-gray-200 text-sm dark:border-gray-800">
+        <thead>
+            <tr>
+                <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-left text-xs font-semibold text-gray-900 sm:px-6 lg:px-8 dark:border-gray-800 dark:text-gray-50">{{.T.Get "Directory"}}</th>
+                <th scope="col" class="border-b border-gray-200 px-4 py-2.5 text-right text-xs font-semibold text-gray-900 sm:px-6 lg:px-8 dark:border-gray-800 dark:text-gray-50">{{.ValueLabel}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .Folders}}
+            <tr>
+                <td class="border-b border-gray-200 px-4 py-2.5 font-medium break-all text-gray-900 sm:px-6 lg:px-8 dark:border-gray-800 dark:text-gray-50"><i class="ri-folder-line mr-2 text-base font-normal text-gray-400 dark:text-gray-500" aria-hidden="true"></i>{{.}}</td>
+                <td class="border-b border-gray-200 px-4 py-2.5 sm:px-6 lg:px-8 dark:border-gray-800"><span class="ml-auto block h-3 w-14 animate-pulse rounded bg-gray-200 dark:bg-gray-800" aria-hidden="true"></span></td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+</div>
+
+<script>
+(function () {
+    let failed = 0;
+    // the server waits a moment on each check, so this doesn't hammer it
+    function check() {
+        fetch(location.pathname + '?ready=1', { cache: 'no-store' })
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(d => { failed = 0; d.ready ? location.reload() : setTimeout(check, 1000); })
+            .catch(() => {
+                if (++failed < 5) return setTimeout(check, 3000);
+                document.getElementById('count-status').textContent = {{toJSON (.T.Get "The folders could not be counted. Reload the page to try again.")}};
+            });
+    }
+    setTimeout(check, 500);
+})();
+</script>
+<!-- END templates/files/folders_pending.html -->
+{{end}}

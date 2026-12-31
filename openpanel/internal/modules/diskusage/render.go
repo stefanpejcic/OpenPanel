@@ -6,8 +6,10 @@ import (
 	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/dirscan"
 	"gist.github.com/stefanpejcic/openpanel/internal/modules/dashboard"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
@@ -79,41 +81,23 @@ func escapePath(p string) string {
 // Row is one folders_to_navigate table row.
 type Row struct {
 	Directory, Count, Href, FileManagerHref string
+	Share                                   string  // of this folder, like 12%
+	ShareWidth                              float64 // the same for the bar
 }
 
-// parseDuOutput splits each "<size> <path>" line of `du` output into a table row
-func parseDuOutput(output, urlPath string) []Row {
+// buildRows turns the counted folders into table rows with links and their share of this folder
+func buildRows(res dirscan.Result, urlPath string) []Row {
 	base := escapePath(urlPath)
-	var rows []Row
-	for _, line := range strings.Split(output, "\n") {
-		if strings.TrimSpace(line) == "" {
-			continue
-		}
-		count, directory, ok := splitDuLine(line)
-		if !ok {
-			continue
-		}
-
-		row := Row{Directory: directory, Count: count, Href: base + url.PathEscape(directory) + "/"}
+	rows := make([]Row, 0, len(res.Entries))
+	for _, e := range res.Entries {
+		row := Row{Directory: e.Name, Count: dirscan.HumanKB(e.Value), Href: base + url.PathEscape(e.Name) + "/"}
+		row.ShareWidth, row.Share = dirscan.Share(e.Value, res.Total)
 		if fmBase, ok := fileManagerBase(base); ok {
-			row.FileManagerHref = fmBase + url.PathEscape(directory)
+			row.FileManagerHref = fmBase + url.PathEscape(e.Name)
 		}
 		rows = append(rows, row)
 	}
 	return rows
-}
-
-// splitDuLine splits a du line at the tab, trimming spaces after the size cut leading spaces off folder names
-func splitDuLine(line string) (size, name string, ok bool) {
-	if size, name, ok = strings.Cut(line, "\t"); ok {
-		return size, name, name != ""
-	}
-	// not du's own format, split at the first run of whitespace
-	fields := strings.Fields(line)
-	if len(fields) < 2 {
-		return "", "", false
-	}
-	return fields[0], strings.TrimLeft(strings.TrimPrefix(line, fields[0]), " "), true
 }
 
 // DiskUsagePageData is disk_usage.html's template context.
@@ -124,6 +108,7 @@ type DiskUsagePageData struct {
 	ShowUpLink  bool
 	UpLink      string
 	KPIs        DiskKPIs
+	CountedAt   time.Time
 }
 
 // pagePath is the request path with a trailing slash, what the row links are built on
@@ -134,7 +119,7 @@ func pagePath(r *http.Request) string {
 	return r.URL.Path
 }
 
-func renderDiskUsagePage(a *appctx.App, w http.ResponseWriter, r *http.Request, duOutput string, quota *dashboard.DiskInodes, trashBytes int64, trashOK bool) {
+func renderDiskUsagePage(a *appctx.App, w http.ResponseWriter, r *http.Request, res dirscan.Result, quota *dashboard.DiskInodes, trashBytes int64, trashOK bool) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Disk usage")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -146,7 +131,8 @@ func renderDiskUsagePage(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	data := DiskUsagePageData{
 		LayoutData:  layout,
 		Breadcrumbs: buildBreadcrumbs("disk-usage", urlPath),
-		Rows:        parseDuOutput(duOutput, urlPath),
+		Rows:        buildRows(res, urlPath),
+		CountedAt:   res.At,
 	}
 	data.KPIs = buildDiskKPIs(quota, data.Rows, urlPath == "/disk-usage/", trashBytes, trashOK)
 	if layout.UserAllowed["trash"] {
@@ -161,6 +147,43 @@ func renderDiskUsagePage(a *appctx.App, w http.ResponseWriter, r *http.Request, 
 	}
 
 	if err := diskUsagePage.Render(w, http.StatusOK, data); err != nil {
+		log.Printf("DISK_USAGE - template render error: %v", err)
+	}
+}
+
+var pendingPage = web.MustLoadPage(
+	"base.html",
+	"partials/_header.html",
+	"partials/_footer.html",
+	"partials/_service.html",
+	"partials/_search.html",
+	"partials/_impersonate.html",
+	"partials/_service_js.html",
+	"partials/punnycode.html",
+	"partials/theme_switcher.html",
+	"files/folders_pending.html",
+)
+
+// PendingPageData is folders_pending.html's template context, the page before the folders are counted.
+type PendingPageData struct {
+	web.LayoutData
+	Heading, ValueLabel, Root string
+	Breadcrumbs               []Breadcrumb
+	Folders                   []string
+}
+
+func renderPendingPage(a *appctx.App, w http.ResponseWriter, r *http.Request, folder string) {
+	layout, _, err := web.BuildLayoutData(a, w, r, "Disk usage")
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	data := PendingPageData{
+		LayoutData: layout, Heading: layout.T.Get("Disk usage"), ValueLabel: layout.T.Get("Size"), Root: "/disk-usage/",
+		Breadcrumbs: buildBreadcrumbs("disk-usage", r.URL.Path), Folders: dirscan.Subfolders(folder),
+	}
+	if err := pendingPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("DISK_USAGE - template render error: %v", err)
 	}
 }

@@ -5,9 +5,12 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"strconv"
 	"strings"
+	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/dirscan"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -78,25 +81,19 @@ func escapePath(p string) string {
 // Row is one folders_to_navigate table row.
 type Row struct {
 	Directory, Count, Href, FileManagerHref string
+	Share                                   string  // of this folder, like 12%
+	ShareWidth                              float64 // the same for the bar
 }
 
-// parseInodesOutput splits each "<count> <path>" line of inodesOutput into a table row, skipping the "." directory row
-func parseInodesOutput(output, urlPath string) []Row {
+// buildRows turns the counted folders into table rows with links and their share of this folder
+func buildRows(res dirscan.Result, urlPath string) []Row {
 	base := escapePath(urlPath)
-	var rows []Row
-	for _, line := range strings.Split(output, "\n") {
-		if strings.TrimSpace(line) == "" {
-			continue
-		}
-		// inodesOutput writes "<count> <name>", trimming more than that one space cut leading spaces off folder names
-		count, directory, ok := strings.Cut(line, " ")
-		if !ok || directory == "" || directory == "." {
-			continue
-		}
-
-		row := Row{Directory: directory, Count: count, Href: base + url.PathEscape(directory) + "/"}
+	rows := make([]Row, 0, len(res.Entries))
+	for _, e := range res.Entries {
+		row := Row{Directory: e.Name, Count: strconv.FormatInt(e.Value, 10), Href: base + url.PathEscape(e.Name) + "/"}
+		row.ShareWidth, row.Share = dirscan.Share(e.Value, res.Total)
 		if fmBase, ok := fileManagerBase(base); ok {
-			row.FileManagerHref = fmBase + url.PathEscape(directory)
+			row.FileManagerHref = fmBase + url.PathEscape(e.Name)
 		}
 		rows = append(rows, row)
 	}
@@ -110,9 +107,10 @@ type InodesPageData struct {
 	Rows        []Row
 	ShowUpLink  bool
 	UpLink      string
+	CountedAt   time.Time
 }
 
-func renderInodesPage(a *appctx.App, w http.ResponseWriter, r *http.Request, inodesOutputText string) {
+func renderInodesPage(a *appctx.App, w http.ResponseWriter, r *http.Request, res dirscan.Result) {
 	layout, _, err := web.BuildLayoutData(a, w, r, "Inode usage")
 	if err != nil {
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -127,7 +125,8 @@ func renderInodesPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ino
 	data := InodesPageData{
 		LayoutData:  layout,
 		Breadcrumbs: buildBreadcrumbs("inodes-explorer", urlPath),
-		Rows:        parseInodesOutput(inodesOutputText, urlPath),
+		Rows:        buildRows(res, urlPath),
+		CountedAt:   res.At,
 	}
 	if urlPath != "/inodes-explorer/" {
 		data.ShowUpLink = true
@@ -138,6 +137,43 @@ func renderInodesPage(a *appctx.App, w http.ResponseWriter, r *http.Request, ino
 	}
 
 	if err := inodesPage.Render(w, http.StatusOK, data); err != nil {
+		log.Printf("INODES - template render error: %v", err)
+	}
+}
+
+var pendingPage = web.MustLoadPage(
+	"base.html",
+	"partials/_header.html",
+	"partials/_footer.html",
+	"partials/_service.html",
+	"partials/_search.html",
+	"partials/_impersonate.html",
+	"partials/_service_js.html",
+	"partials/punnycode.html",
+	"partials/theme_switcher.html",
+	"files/folders_pending.html",
+)
+
+// PendingPageData is folders_pending.html's template context, the page before the folders are counted.
+type PendingPageData struct {
+	web.LayoutData
+	Heading, ValueLabel, Root string
+	Breadcrumbs               []Breadcrumb
+	Folders                   []string
+}
+
+func renderPendingPage(a *appctx.App, w http.ResponseWriter, r *http.Request, folder string) {
+	layout, _, err := web.BuildLayoutData(a, w, r, "Inode usage")
+	if err != nil {
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	data := PendingPageData{
+		LayoutData: layout, Heading: layout.T.Get("Inode usage"), ValueLabel: layout.T.Get("Inodes"), Root: "/inodes-explorer/",
+		Breadcrumbs: buildBreadcrumbs("inodes-explorer", r.URL.Path), Folders: dirscan.Subfolders(folder),
+	}
+	if err := pendingPage.Render(w, http.StatusOK, data); err != nil {
 		log.Printf("INODES - template render error: %v", err)
 	}
 }

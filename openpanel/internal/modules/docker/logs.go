@@ -24,7 +24,13 @@ func FetchContainerLog(ctx context.Context, a *appctx.App, userContext, serviceN
 	key := "_fetch_container_log:" + userContext + ":" + serviceName + ":" + strconv.Itoa(tail)
 	var failed result
 	r, err := cache.Memoize(ctx, a.Cache, key, 60*time.Second, func() (result, error) {
-		body, status := runPodmanLogs(ctx, userContext, "logs", "--tail", strconv.Itoa(tail), serviceName)
+		body, status := readRecentLogs(tail, func(since time.Duration) (string, int) {
+			args := []string{"logs"}
+			if since > 0 {
+				args = append(args, "--since", strconv.FormatInt(int64(since.Seconds()), 10)+"s")
+			}
+			return runPodmanLogs(ctx, userContext, append(args, "--tail", strconv.Itoa(tail), serviceName)...)
+		})
 		if status != http.StatusOK {
 			// returning an error keeps a failed read out of the cache, it used to stick for a minute
 			failed = result{Body: body, Status: status}
@@ -36,6 +42,32 @@ func FetchContainerLog(ctx context.Context, a *appctx.App, userContext, serviceN
 		return failed.Body, failed.Status
 	}
 	return r.Body, r.Status
+}
+
+// logWindows are tried in order, podman reads a container's whole journal even for the last lines and a busy one takes over 10 seconds
+var logWindows = []time.Duration{time.Hour, 6 * time.Hour, 0}
+
+// readRecentLogs widens the window until there are tail lines, 0 is the whole log
+func readRecentLogs(tail int, read func(since time.Duration) (string, int)) (string, int) {
+	partial := ""
+	for _, since := range logWindows {
+		if since > 0 && tail <= 0 {
+			continue
+		}
+		body, status := read(since)
+		if status != http.StatusOK {
+			// the newest lines are better than an error when only the longer read fails
+			if partial != "" {
+				return partial, http.StatusOK
+			}
+			return body, status
+		}
+		if since == 0 || strings.Count(body, "\n") >= tail {
+			return body, status
+		}
+		partial = body
+	}
+	return partial, http.StatusOK
 }
 
 var errLogFetch = errors.New("podman logs failed")

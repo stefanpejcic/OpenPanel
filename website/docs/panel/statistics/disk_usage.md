@@ -7,26 +7,23 @@ sidebar_position: 2
 
 Disk usage refers to the amount of space occupied by the content of your websites, including databases, files, videos, images, emails, and web pages. Monitoring disk usage is crucial to ensure efficient resource management and to prevent storage-related issues.
 
-## Disk Usage Chart
-
-The Disk Usage Chart provides a visual representation of disk usage per directory. It allows you to quickly assess which directories are consuming the most storage space.
-
-![Disk Usage page with a table of folder sizes and a bar chart of disk usage per folder](/img/openpanel-screenshots/files/disk_usage-page.png#gh-light-mode-only)
-![Disk Usage page with a table of folder sizes and a bar chart of disk usage per folder](/img/openpanel-screenshots/files/disk_usage-page_dark.png#gh-dark-mode-only)
+![Disk Usage page with a table of folder sizes and their share](/img/openpanel-screenshots/files/disk_usage-page.png#gh-light-mode-only)
+![Disk Usage page with a table of folder sizes and their share](/img/openpanel-screenshots/files/disk_usage-page_dark.png#gh-dark-mode-only)
 
 ## Browsing Directories
 
-The **Largest folders** table lists directories with their **Size** and **Share** of the total. You can navigate through directories and view their sizes. Click **Reload data** to calculate the sizes again, and **File manager** to open a directory in the [File Manager](/docs/panel/files/files/).
+The table lists directories, largest first, with their **Size** and **Share** of the total. You can navigate through directories and view their sizes. Click **File manager** to open a directory in the [File Manager](/docs/panel/files/files/).
 
 To navigate to a specific directory, click on the directory name in the table.
 
 To return to the parent directory, click on **Up one level**.
 
+In accounts with many files the page first opens with the folder names, and the numbers appear when they are counted. One count is used for 10 minutes, also for the folders below, and its time is shown as **Counted at**. Click **Reload data** to count again.
 
 ## Usage Example
 Suppose you want to check the disk usage of a specific directory. Follow these steps:
 
-1. Navigate to **Statistics > Disk usage** and scroll to **Largest folders**.
+1. Navigate to **Statistics > Disk usage**.
 2. Click on the directory you want to explore.
 3. View the directory's size and content.
 
@@ -58,7 +55,7 @@ If you encounter any issues while using the Disk Usage feature, consider the fol
 
 1. Ensure that you have appropriate permissions to access the directories.
 2. Verify that the disk usage data source is correctly configured.
-3. Clear your browser cache if you experience any display issues with the chart or table.
+3. Clear your browser cache if you experience any display issues with the table.
 
 ---
 

@@ -1,19 +1,18 @@
-// Package inodes is a per-top-level-directory inode count browser (`find . -printf '%h\n'`, tallied by first path segment).
+// Package inodes is a per-directory inode count browser, dirscan does the counting.
 package inodes
 
 import (
-	"context"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
-	"time"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
-	"gist.github.com/stefanpejcic/openpanel/internal/core/cache"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/dirscan"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/tenantfs"
 )
 
@@ -76,58 +75,48 @@ func handleInodesExplorer(a *appctx.App, w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	output := inodesOutput(ctx, a, userContext, actualFolder)
-
+	home := "/home/" + userContext
 	if r.URL.Query().Get("output") == "json" {
-		writeJSON(w, output)
+		res, _ := dirscan.Default.Folder(ctx, dirscan.Inodes, home, actualFolder, dirscan.APIAge, 0)
+		writeJSON(w, inodesText(res))
 		return
 	}
 
-	renderInodesPage(a, w, r, output)
+	if dirscan.IsReload(r) {
+		dirscan.Default.Refresh(dirscan.Inodes, actualFolder)
+	}
+	res, ready := dirscan.Default.Folder(ctx, dirscan.Inodes, home, actualFolder, dirscan.PageAge, dirscan.PageWait)
+	if r.URL.Query().Get("ready") != "" {
+		writeJSON(w, map[string]bool{"ready": ready})
+		return
+	}
+	if !ready {
+		renderPendingPage(a, w, r, actualFolder)
+		return
+	}
+	renderInodesPage(a, w, r, res)
 }
 
-type countedFolder struct {
-	Folder string
-	Count  int
+// withOwnFiles adds "." for what's right in the folder, API clients get it next to the subfolders
+func withOwnFiles(res dirscan.Result) []dirscan.Entry {
+	own := res.Total
+	for _, e := range res.Entries {
+		own -= e.Value
+	}
+	entries := slices.Clone(res.Entries)
+	if own > 0 {
+		entries = append(entries, dirscan.Entry{Name: ".", Value: own})
+	}
+	slices.SortStableFunc(entries, func(a, b dirscan.Entry) int { return cmp.Compare(b.Value, a.Value) })
+	return entries
 }
 
-// inodesOutput counts files per top-level folder, cached 10s, -printf needs GNU find
-func inodesOutput(ctx context.Context, a *appctx.App, userContext, actualFolder string) string {
-	out, _ := cache.Memoize(ctx, a.Cache, "inodes_explorer:"+userContext+":"+actualFolder, 10*time.Second, func() (string, error) {
-		name, args := tenantfs.LowPrio(true, "find", ".", "-printf", "%h\n")
-		raw, err := tenantfs.OutputIn(ctx, "/home/"+userContext, actualFolder, name, args...)
-		if err != nil {
-			if _, ok := tenantfs.ExitStderr(err); !ok {
-				return "", nil //nolint:nilerr // command failure -> empty output, not an error response
-			}
-			// find exits non-zero on permission-denied for individual subdirectories but still writes the rest of its output to stdout, so keep using it instead of discarding everything
-		}
-
-		counts := map[string]int{}
-		var order []string
-		for _, line := range strings.Split(string(raw), "\n") {
-			if line == "" {
-				continue
-			}
-			line = strings.TrimPrefix(line, "./")
-			topLevel, _, _ := strings.Cut(line, "/")
-			if _, ok := counts[topLevel]; !ok {
-				order = append(order, topLevel)
-			}
-			counts[topLevel]++
-		}
-
-		folders := make([]countedFolder, 0, len(order))
-		for _, f := range order {
-			folders = append(folders, countedFolder{Folder: f, Count: counts[f]})
-		}
-		sort.SliceStable(folders, func(i, j int) bool { return folders[i].Count > folders[j].Count })
-
-		lines := make([]string, len(folders))
-		for i, f := range folders {
-			lines[i] = fmt.Sprintf("%d %s", f.Count, f.Folder)
-		}
-		return strings.Join(lines, "\n"), nil
-	})
-	return out
+// inodesText is one "<count> <folder>" line per folder, scripts read it from ?output=json
+func inodesText(res dirscan.Result) string {
+	entries := withOwnFiles(res)
+	lines := make([]string, len(entries))
+	for i, e := range entries {
+		lines[i] = fmt.Sprintf("%d %s", e.Value, e.Name)
+	}
+	return strings.Join(lines, "\n")
 }

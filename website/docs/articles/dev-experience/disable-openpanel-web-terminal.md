@@ -14,6 +14,10 @@ There is no setting in OpenAdmin to do so, but you can manually create a file th
    touch /etc/openpanel/disable_openpanel_terminal_ui
    ```
 
+The Terminal page then says that the terminal is turned off. To show your own text there, write it to the file:
 
+```bash
+echo "The terminal is off during maintenance, back on Monday." > /etc/openpanel/disable_openpanel_terminal_ui
+```
 
-  
+To turn the terminal on again, delete the file.

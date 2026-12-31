@@ -2,11 +2,11 @@ package diskusage
 
 import (
 	"net/http"
-	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/dirscan"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -49,20 +49,10 @@ func apiHandleDiskUsage(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	output := diskUsageOutput(ctx, a, userContext, actualFolder)
-
-	var entries []diskUsageEntry
-	for _, line := range strings.Split(output, "\n") {
-		if line == "" {
-			continue
-		}
-		parts := strings.SplitN(line, "\t", 2)
-		if len(parts) == 2 {
-			entries = append(entries, diskUsageEntry{Size: parts[0], Path: parts[1]})
-		}
-	}
-	if entries == nil {
-		entries = []diskUsageEntry{}
+	res, _ := dirscan.Default.Folder(ctx, dirscan.Size, "/home/"+userContext, actualFolder, dirscan.APIAge, 0)
+	entries := make([]diskUsageEntry, 0, len(res.Entries))
+	for _, e := range res.Entries {
+		entries = append(entries, diskUsageEntry{Size: dirscan.HumanKB(e.Value), Path: e.Name})
 	}
 
 	writeJSON(w, map[string]any{"directory": directory, "entries": entries})

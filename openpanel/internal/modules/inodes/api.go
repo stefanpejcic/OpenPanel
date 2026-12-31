@@ -2,12 +2,11 @@ package inodes
 
 import (
 	"net/http"
-	"strconv"
-	"strings"
 
 	appctx "gist.github.com/stefanpejcic/openpanel/internal/app"
 	"gist.github.com/stefanpejcic/openpanel/internal/auth"
 	"gist.github.com/stefanpejcic/openpanel/internal/core/apiregistry"
+	"gist.github.com/stefanpejcic/openpanel/internal/core/dirscan"
 	"gist.github.com/stefanpejcic/openpanel/internal/web"
 )
 
@@ -49,22 +48,10 @@ func apiHandleInodes(a *appctx.App, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	output := inodesOutput(ctx, a, userContext, actualFolder)
-
-	var entries []inodesEntry
-	for _, line := range strings.Split(output, "\n") {
-		if line == "" {
-			continue
-		}
-		rawCount, folder, ok := strings.Cut(line, " ")
-		if !ok || folder == "" {
-			continue
-		}
-		count, _ := strconv.Atoi(rawCount)
-		entries = append(entries, inodesEntry{Folder: folder, InodeCount: count})
-	}
-	if entries == nil {
-		entries = []inodesEntry{}
+	res, _ := dirscan.Default.Folder(ctx, dirscan.Inodes, "/home/"+userContext, actualFolder, dirscan.APIAge, 0)
+	entries := []inodesEntry{}
+	for _, e := range withOwnFiles(res) {
+		entries = append(entries, inodesEntry{Folder: e.Name, InodeCount: int(e.Value)})
 	}
 
 	writeJSON(w, map[string]any{"directory": directory, "entries": entries})
