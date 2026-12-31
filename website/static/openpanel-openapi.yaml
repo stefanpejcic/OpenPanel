@@ -7749,7 +7749,8 @@ paths:
       - bearerAuth: []
   /api/malware-scanner/scan:
     post:
-      summary: Run ClamAV scan.
+      summary: Run ClamAV scan. ClamAV is started first if it isn't running, which can add up to a minute.
+        503 means nothing was scanned.
       operationId: malware_scanner_scan
       tags:
       - Malware Scanner
