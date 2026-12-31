@@ -13,6 +13,8 @@ More information: [OpenPanel Community VS Enterprise edition](/enterprise)
 
 ## Purchase License
 
+The fastest way is from OpenAdmin: open **License & Support** and click **Try 30 days free** or **Buy a license**, there is no key to copy. See [Trial or license from OpenAdmin](/docs/admin/license/#trial-or-license-from-openadmin).
+
 To purchase a license for the OpenPanel Enterprise edition [click here](https://my.openpanel.com/cart.php?a=add&pid=1). New customers can [try Enterprise free for 30 days](/blog/openpanel-enterprise-free-trial/) first.
 
 After payment, the license key is issued automatically and you will see it under **Licenses > My Licenses**:

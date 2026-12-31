@@ -8,14 +8,30 @@ Add your OpenPanel Enterprise license key to unlock premium features.
 
 ## Upgrade from the Community edition
 
-Without a license the page shows the price and what Enterprise adds. **Buy a license** puts the yearly license in the cart on my.openpanel.com, two months are free compared to paying monthly. **Compare editions** opens the full comparison.
+Without a license the page shows the price and what Enterprise adds. You can start a free trial or buy a license without leaving OpenAdmin, see [Trial or license from OpenAdmin](#trial-or-license-from-openadmin). **Compare editions** opens the full comparison.
 
 When the server reaches one of the Community limits, the page also shows how many accounts, domains and websites you have.
 
 ![License page of the Community edition with the yearly price and what Enterprise adds](/img/openadmin-screenshots/license-upgrade.png#gh-light-mode-only)
 ![License page of the Community edition with the yearly price and what Enterprise adds](/img/openadmin-screenshots/license-upgrade_dark.png#gh-dark-mode-only)
 
-After you buy a license, click **I have a key** or **Enter a key**, paste the key and click **Save key**. The key is checked first, then restart OpenAdmin from the message to turn the Enterprise features on. Your accounts and settings stay as they are.
+### Trial or license from OpenAdmin
+
+**Try 30 days free** and **Buy a license** open a window where you:
+
+1. Pick the free trial, yearly or monthly. Two months are free when you pay yearly.
+2. Enter your name, email and country. We send a 6 digit code to the email, it works for 15 minutes.
+3. Enter the code. This makes your account on my.openpanel.com. The email with a link to set its password comes to the same address.
+
+The trial turns on right away and doesn't need a credit card. It is for new customers only: an email that already has an account on my.openpanel.com can buy a license, but can't start a trial.
+
+For a yearly or monthly license click **Open the payment** and pay on my.openpanel.com. If you already had an account, you need to log in there first. When the payment is through, the payment window closes and Enterprise turns on. You can also close OpenAdmin before that, the server checks for the payment every 2 minutes. An order that isn't paid is kept for 7 days, click **Buy a license** again to continue it.
+
+The same window opens from the License step of the [setup](/docs/admin/dashboard/), and the setup then goes on where you stopped. Only administrators can order a license, resellers can't.
+
+### Enter a key
+
+If you already have a license, click **I have a key** or **Enter a key**, paste the key and click **Save key**. The key is checked first, then restart OpenAdmin from the message to turn the Enterprise features on. Your accounts and settings stay as they are.
 
 For a step-by-step guide, see [Upgrading to OpenPanel Enterprise and activating License](/docs/articles/license/upgrade_to_openpanel_enterprise_and-activate_license/).
 
