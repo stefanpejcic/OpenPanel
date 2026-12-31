@@ -4,7 +4,7 @@ sidebar_position: 1
 
 # Hosting Plans
 
-Hosting plans outline the available services and limitations for users. [Docker images](https://dev.openpanel.co/images/) specify the pre-installed services for a plan. [Enabled Features](/docs/admin/settings/openpanel/#enable-features) determine which pages users can access from the OpenPanel interface. 
+Hosting plans outline the available services and limitations for users. [Docker images](https://dev.openpanel.com/images/) specify the pre-installed services for a plan. [Enabled Features](/docs/admin/settings/openpanel/#enable-features) determine which pages users can access from the OpenPanel interface. 
 
 
 ## List hosting plans

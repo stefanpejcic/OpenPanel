@@ -67,7 +67,7 @@ To confirm receipt of a notification, select the checkmark icon located in front
 To receive email alerts, simply add your email address to the 'Email for notifications' field or leave it empty to disable email alerts.
 
 
-If enabled, by default OpenPanel will send email alerts from noreply@openpanel.co
+If enabled, by default OpenPanel will send email alerts from noreply@openpanel.com
 
 To configure your own SMTP for email delivery, you need to update values:
 

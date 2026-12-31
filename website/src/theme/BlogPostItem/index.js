@@ -26,8 +26,8 @@ export default function BlogPostItem({ className }) {
                 <Link itemProp="url" to={permalink}>
                     <div className="not-prose relative m-0 h-40 hover:brightness-90">
                         <img
-                            src={`https://openpanel.co${frontMatter.image?.replace(
-                                "https://openpanel.co",
+                            src={`https://openpanel.com${frontMatter.image?.replace(
+                                "https://openpanel.com",
                                 "",
                             )}?h=160`}
                             alt={title}

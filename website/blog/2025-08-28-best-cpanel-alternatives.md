@@ -9,11 +9,16 @@ tags: [OpenPanel, comparison, cPanel, hosting, alternative]
 hide_table_of_contents: false
 ---
 
-**Short answer:** for a hosting business, the best cPanel alternatives are **OpenPanel** (flat price per server, every account in its own containers), **DirectAdmin** (the closest to a classic cPanel setup) and **Enhance** (pay per website, built for several servers). **Plesk** is the one to pick if you need Windows. If you only host your own sites, **HestiaCP**, **CloudPanel**, **CyberPanel** and **ISPConfig** are free.
-
 We make OpenPanel, so read our part with that in mind. The prices below come from each vendor's own pricing page, checked on December 17, 2026, and we list what each panel doesn't do, ours included.
 
 <!-- truncate -->
+
+## TL;DR
+
+- **Why people leave cPanel:** it charges per account, and its [list prices have gone up every year since 2021](https://colossuscloud.com/en/articles/cpanel-pricing-increases-oakley-capital/). A 100-account license was [$45 a month in 2019](https://www.theregister.com/2019/06/28/cpanel_price_hikes/) and is [$76.99 now](https://www.cpanel.net/pricing/), for a product that dates from 1996 and is [still built on Perl](https://docs.cpanel.net/release-notes/release-notes).
+- **For a hosting business:** **OpenPanel** (every account in its own containers, [public source code](https://github.com/stefanpejcic/OpenPanel), €14.95 per server since the paid edition launched in 2024), **DirectAdmin** (the closest to a classic cPanel setup) or **Enhance** (pay per website, built for several servers).
+- **For Windows servers:** **Plesk**.
+- **For your own sites, free:** **HestiaCP**, **CloudPanel**, **CyberPanel** or **ISPConfig**.
 
 ## cPanel alternatives compared
 

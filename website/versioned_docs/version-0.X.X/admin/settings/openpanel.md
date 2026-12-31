@@ -41,7 +41,7 @@ opencli config update ns2 your_ns2.domain.com
 :::info
 After creating nameservers it can take up to 12h for the records to be globally accessible. Use a tool such as [whatsmydns.net](https://www.whatsmydns.net/) to monitor the status.
 
-If you still experience problems after the propagation process, then please check this guide: [dns server not responding to requests](https://community.openpanel.co/d/5-dns-server-does-not-respond-to-request-for-domain-zone).
+If you still experience problems after the propagation process, then please check this guide: [dns server not responding to requests](https://community.openpanel.com/d/5-dns-server-does-not-respond-to-request-for-domain-zone).
 :::
 
 

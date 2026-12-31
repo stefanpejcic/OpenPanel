@@ -16,6 +16,12 @@ If you run a small hosting business on cPanel, you've probably already done the 
 
 It doesn't compare every panel on the market, that's in our list of the [best cPanel alternatives](/blog/best-cpanel-alternatives/). It's written by the OpenPanel team, so you know where we stand, but we've tried to be direct about where cPanel still wins, where migration is genuinely painful, and who should probably stay put. If OpenPanel isn't the right fit for your operation, we'd rather you know that upfront.
 
+## TL;DR
+
+- **cPanel** charges per account and gets more expensive every year. Premier, the 100-account license, went from [$45 a month in 2019](https://www.theregister.com/2019/06/28/cpanel_price_hikes/) to [$76.99](https://www.cpanel.net/pricing/), with [an increase every year since 2021](https://colossuscloud.com/en/articles/cpanel-pricing-increases-oakley-capital/). It's also an old product: first released in 1996 and [still built on Perl](https://docs.cpanel.net/release-notes/release-notes).
+- **OpenPanel** Enterprise is €14.95 a month per server for any number of accounts, the same price as when it launched in 2024. The [source code is public on GitHub](https://github.com/stefanpejcic/OpenPanel), and every account runs in its own containers.
+- **Switch** if the license bill or shared services are your problem. **Stay** if your clients' contracts name cPanel or your tooling is built on the WHM API.
+
 ---
 
 ## How cPanel Pricing Changed

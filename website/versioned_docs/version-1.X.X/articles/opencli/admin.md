@@ -54,7 +54,7 @@ opencli admin
 Example:
 ```bash
 # opencli admin
-● OpenAdmin is running and is available on: https://server.openpanel.co:2087/
+● OpenAdmin is running and is available on: https://server.openpanel.com:2087/
 ```
 
 ### Enable / Disable OpenAdmin

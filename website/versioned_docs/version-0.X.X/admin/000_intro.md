@@ -122,7 +122,7 @@ Run `opencli admin` command to find the address on which admin panel is accessib
 
 ```bash
 root@server:/home# opencli admin
-● AdminPanel is running and is available on: https://server.openpanel.co:2087/
+● AdminPanel is running and is available on: https://server.openpanel.com:2087/
 ```
 
 To login to admin panel you need a username and password.
@@ -145,7 +145,7 @@ root@server:/home# opencli admin password stefan ba63vfav7fq36vas
 Password for user 'stefan' changed.
 
 ===============================================================
-● AdminPanel is running and is available on: https://server.openpanel.co:2087/
+● AdminPanel is running and is available on: https://server.openpanel.com:2087/
 
 - username: stefan
 - password: ba63vfav7fq36vas

@@ -28,7 +28,7 @@ The dashboard page contains 13 widgets:
 - **Quick start guide** widget: Displays recommended steps for the Administrator to perform after installing OpenPanel.
 - **Services status** widget: Displays the status of monitored services and actions to control them.
 - **System Information** widget: Displays server configuration.
-- **Latest News** widget: Displays latest news from [the openpanel.co blog](/blog/).
+- **Latest News** widget: Displays latest news from [the openpanel.com blog](/blog/).
 - **CPU** widget: Illustrates real-time usage for each CPU core with color indicators.
 - **Disk usage** widget: Presents server partitions and disk usage for each partition.
 
@@ -82,7 +82,7 @@ The System Information widget displays overview about your server configuration:
 
 ## Latest News
 
-The Latest News widget displays last 10 posts from [openpanel.co/blog](/blog/):
+The Latest News widget displays last 10 posts from [openpanel.com/blog](/blog/):
 
 
 

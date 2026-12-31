@@ -22,5 +22,5 @@ To enable a feature check it and click on save.
 As an advanced security measure, you can temporarily disable access to the OpenAdmin interface. This will disable the admin panel and you can turn it back on when needed by executing the command `opencli admin on`
 
 ## Server Information Report
-Generate a report on server information and service status, and provide it when reaching out for support on [community.openpanel.co](https://community.openpanel.co/)
+Generate a report on server information and service status, and provide it when reaching out for support on [community.openpanel.com](https://community.openpanel.com/)
 

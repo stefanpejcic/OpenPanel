@@ -370,7 +370,7 @@ const TableTabs = ({ activeTab, setActiveTab }) => {
                         )}
                     >
                         cPanel/WHM
-                        <span className={clsx("block", "text-left", "text-xs landing-sm:text-sm", "font-normal", "dark:text-gray-400 text-gray-500")}>26 - 60€/ month</span>
+                        <span className={clsx("block", "text-left", "text-xs landing-sm:text-sm", "font-normal", "dark:text-gray-400 text-gray-500")}>$32.99 - $76.99 / month</span>
                     </div>
                 </div>
                 <div
@@ -507,7 +507,7 @@ const tableData = [
             {
                 description: "Monthly Pricing",
                 cpanel: (
-                    <TableText>26 - 60€/ month</TableText>
+                    <TableText>$32.99 - $76.99 / month</TableText>
                 ),
                 openpanel: (
                     <TableText>14.95€ / month</TableText>
@@ -1587,7 +1587,7 @@ const tableData = [
                 description: "Annual Pricing",
                 cpanel: (
                     <div className={clsx("h-full")}>
-                        <TableText>312 - 720€ / year</TableText>
+                        <TableText>$363 - $924 / year</TableText>
                     </div>
                 ),
                 openpanel: (

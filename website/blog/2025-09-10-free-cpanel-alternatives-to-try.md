@@ -9,11 +9,18 @@ tags: [OpenPanel, comparison, cPanel, hosting, alternative]
 hide_table_of_contents: false
 ---
 
-**Short answer:** cPanel has no free version, only a trial. The best free cPanel alternatives are **HestiaCP** for a small VPS with email, **CloudPanel** for PHP, Node.js and Python apps without email, **CyberPanel** for WordPress on OpenLiteSpeed, and **OpenPanel Community** if you want every account isolated in its own containers. HestiaCP, CyberPanel, ISPConfig, Virtualmin GPL and Froxlor are open source.
+cPanel has no free version, only a trial. These seven panels do, and most of them are open source.
 
 We make OpenPanel, so we also list where our free edition is more limited than the others. Licenses and features were checked on each project's site on December 17, 2026.
 
 <!-- truncate -->
+
+## TL;DR
+
+- **cPanel** starts at [$32.99 a month for one account](https://www.cpanel.net/pricing/), and its [list prices have gone up every year since 2021](https://colossuscloud.com/en/articles/cpanel-pricing-increases-oakley-capital/).
+- **Best free picks:** **HestiaCP** for a small VPS with email, **CloudPanel** for PHP, Node.js and Python apps without email, **CyberPanel** for WordPress on OpenLiteSpeed.
+- **OpenPanel Community** if you want every account isolated in its own containers. The [source code is public](https://github.com/stefanpejcic/OpenPanel) under a non-commercial license, and if you outgrow the free limits, Enterprise is €14.95 per server, the same price since it launched in 2024.
+- **Open source licenses:** HestiaCP, CyberPanel, ISPConfig, Virtualmin GPL and Froxlor.
 
 ## Free cPanel alternatives compared
 

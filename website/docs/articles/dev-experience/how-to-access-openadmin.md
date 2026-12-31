@@ -31,7 +31,7 @@ root@server:/home# opencli admin password stefan ba63vfav7fq36vas
 Password for user 'stefan' changed.
 
 ===============================================================
-● OpenAdmin is running and is available on: https://server.openpanel.co:2087/
+● OpenAdmin is running and is available on: https://server.openpanel.com:2087/
 
 - username: stefan
 - password: ba63vfav7fq36vas

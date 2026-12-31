@@ -92,7 +92,7 @@ Default blacklists:
 | Blacklist            | URL                                                                  |
 |-----------------|----------------------------------------------------------------------|
 | AbuseIPDB (DISABLED)       | [https://api.abuseipdb.com/api/v2/blacklist](https://api.abuseipdb.com/api/v2/blacklist) |
-| OpenPanel       | [https://api.openpanel.co/blocklist.txt](https://api.openpanel.co/blocklist.txt) |
+| OpenPanel       | [https://api.openpanel.com/blocklist.txt](https://api.openpanel.com/blocklist.txt) |
 | Spamhaus DROP   | [https://www.spamhaus.org/drop/drop.lasso](https://www.spamhaus.org/drop/drop.lasso) |
 | Spamhaus DROP  | [https://www.spamhaus.org/drop/edrop.lasso](https://www.spamhaus.org/drop/edrop.lasso) |
 | DShield         | [https://www.dshield.org/feeds/suspiciousdomains_Low.txt](https://www.dshield.org/feeds/suspiciousdomains_Low.txt) |
