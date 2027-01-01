@@ -96,6 +96,7 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 	upsellURL, _ := injected["upsell_url"].(string)
 
 	currentUsername, _ := injected["current_username"].(string)
+	contactEmail, _ := injected["current_email"].(string)
 	sessionLocale, _ := sess.Values["locale"].(string)
 	userContext, _ := injected["context"].(string)
 	userLocale := i18n.UserLocale(userContext)
@@ -167,6 +168,7 @@ func BuildLayoutData(a *appctx.App, w http.ResponseWriter, r *http.Request, titl
 		UpsellURL:         upsellURL,
 		IsEnterprise:      isEnterprise,
 		CurrentUsername:   currentUsername,
+		ContactEmail:      contactEmail,
 		HostingPlanName:   hostingPlanName,
 		MySQLPrefix:       mysqlmanager.Prefix(a.Config, userContext),
 		AvatarType:        avatarType,

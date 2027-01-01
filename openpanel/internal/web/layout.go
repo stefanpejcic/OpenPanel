@@ -67,6 +67,7 @@ type LayoutData struct {
 	UpsellURL      string
 
 	CurrentUsername string
+	ContactEmail    string // the account's email, the installers start with it
 	HostingPlanName string
 	AvatarType      string
 	GravatarURL     string
